@@ -867,7 +867,7 @@ code { font-family: var(--font-mono); font-size: 12.5px; color: var(--pz-ink); b
         </div>
       </div>
 
-      <h3 class="sub">3d. Credit, Prepaid, and adding from inside a bank</h3>
+      <h3 class="sub">3d. Credit, Prepaid, and adding from inside an account</h3>
       <div class="row-of">
         <div class="col after">
           <h3><span class="dot"></span>Credit</h3>
@@ -894,6 +894,7 @@ code { font-family: var(--font-mono); font-size: 12.5px; color: var(--pz-ink); b
             <div class="sheet">
               <div class="face bm sm"><div class="t"><span>Banque Misr Prepaid</span><span>PREPAID</span></div><div class="b"><span>•••• 1234</span><small>Meeza</small></div></div>
               <div class="seg"><span>Debit</span><span>Credit</span><span class="on">Prepaid</span></div>
+              <p class="hint" style="margin:-4px 4px 0">Has its own balance you top up.</p>
               <div class="card list">
                 <div class="r"><span class="k">Bank or wallet</span><span class="v"><span class="mark s m-bm">BM</span>Banque Misr</span><svg class="i chev"><use href="#i-chevron-right"/></svg></div>
                 <div class="r"><span class="k">Card last 4 <span class="opt">optional</span></span><span class="l4"><span>1</span><span>2</span><span>3</span><span>4</span></span></div>
@@ -907,12 +908,12 @@ code { font-family: var(--font-mono); font-size: 12.5px; color: var(--pz-ink); b
           <p class="cap">Internet and virtual cards from Egyptian banks are prepaid (Banque Misr's Visa Internet Card needs no account), so "Virtual" is a switch here, not a type. Balance required, 0 allowed.</p>
         </div>
         <div class="col after">
-          <h3><span class="dot"></span>From inside CIB</h3>
+          <h3><span class="dot"></span>From inside CIB Current: Debit</h3>
           <div class="frame"><div class="scr scrim">
             <div class="sheet">
               <div class="sh"><div class="t"><h4>Add a card</h4><p>CIB Current</p></div><span class="close"><svg class="i"><use href="#i-x"/></svg></span></div>
               <div class="face cib sm"><div class="t"><span>CIB</span><span>DEBIT</span></div><div class="b"><span>•••• ····</span><small>Visa</small></div></div>
-              <div class="seg"><span class="on">Debit</span><span>Credit</span></div>
+              <div class="seg"><span class="on">Debit</span><span>Credit</span><span>Prepaid</span></div>
               <div class="card list">
                 <div class="r"><span class="k">Account</span><span class="v"><span class="mark s m-cib">CIB</span>CIB Current <svg class="i" style="width:14px;height:14px"><use href="#i-lock"/></svg></span></div>
                 <div class="r"><span class="k">Card last 4 <span class="opt">optional</span></span><span class="l4"><span class="e">·</span><span class="e">·</span><span class="e">·</span><span class="e">·</span></span></div>
@@ -921,7 +922,40 @@ code { font-family: var(--font-mono); font-size: 12.5px; color: var(--pz-ink); b
               <div class="btn">Add card</div>
             </div>
           </div></div>
-          <p class="cap">Bank and account prefilled and locked, as today. Only the types that make sense here: no Prepaid, no account step.</p>
+          <p class="cap">Bank and account prefilled and locked, as today. All three types are offered, from every entry.</p>
+        </div>
+      </div>
+      <div class="row-of">
+        <div class="col after">
+          <h3><span class="dot"></span>From inside CIB Current: Prepaid</h3>
+          <div class="frame"><div class="scr scrim">
+            <div class="sheet">
+              <div class="sh"><div class="t"><h4>Add a card</h4><p>CIB</p></div><span class="close"><svg class="i"><use href="#i-x"/></svg></span></div>
+              <div class="face cib sm"><div class="t"><span>CIB Prepaid</span><span>PREPAID</span></div><div class="b"><span>•••• 3380</span><small>Meeza</small></div></div>
+              <div class="seg"><span>Debit</span><span>Credit</span><span class="on">Prepaid</span></div>
+              <p class="hint" style="margin:-4px 4px 0">Has its own balance you top up.</p>
+              <div class="card list">
+                <div class="r"><span class="k">Bank<small>Saved as its own card, not inside CIB Current</small></span><span class="v"><span class="mark s m-cib">CIB</span>CIB <svg class="i" style="width:14px;height:14px"><use href="#i-lock"/></svg></span></div>
+                <div class="r"><span class="k">Card last 4 <span class="opt">optional</span></span><span class="l4"><span>3</span><span>3</span><span>8</span><span>0</span></span></div>
+                <div class="r"><span class="k">Name</span><span class="v muted">CIB Prepaid ••3380</span></div>
+                <div class="r"><span class="k">Balance on card now<span class="req">Required</span><small>What is on it today; 0 is fine</small></span><span class="v amt">500.00</span></div>
+              </div>
+              <div class="btn">Add prepaid card</div>
+            </div>
+          </div></div>
+          <p class="cap">Picking Prepaid changes the locked Account row into the bank, and says the card is its own. The balance is an opening balance, never a transfer from CIB Current: the account's balance already reflects money moved earlier.</p>
+        </div>
+        <div class="col after">
+          <h3><span class="dot"></span>After saving</h3>
+          <div class="frame"><div class="scr"><div class="pad">
+            <div class="crop">CIB bank page</div>
+            <div class="sechead"><b>Accounts<i>1</i></b></div>
+            <div class="card list"><div class="acc"><span class="mark m-cib">CIB</span><span class="t"><b>CIB Current</b><small>1 card</small></span><span class="bal">24,300<small>18,100 free</small></span></div></div>
+            <div class="sechead"><b>Prepaid cards<i>1</i></b></div>
+            <div class="card list"><div class="acc"><span class="mini cib">••3380</span><span class="t"><b>CIB Prepaid</b><small>Its own balance</small></span><span class="bal">500</span></div></div>
+            <div class="toast">Saved under CIB as its own card<span class="link" style="min-height:0">View</span></div>
+          </div></div></div>
+          <p class="cap">The card is listed under the bank, beside the account, never inside it. A toast says where it went, so it does not look lost from the account page. Later top-ups preselect CIB Current as the source, and count as a transfer.</p>
         </div>
       </div>
 
@@ -1245,7 +1279,8 @@ code { font-family: var(--font-mono); font-size: 12.5px; color: var(--pz-ink); b
     <ol class="dec">
       <li><em>Council</em><br><b>Hero overflow: a "+1" chip, with the full note on a card over the page.</b><span>Dropping parts silently hides money facts (critic, skeptic). All four voices agreed the exact amount swaps into the figure's own place for 4 seconds. Dissent: the pragmatist would drop parts and skip the chip. Build note: test at the largest text size, where 151px becomes a minimum.</span></li>
       <li><em>You + council</em><br><b>First-account guide approved.</b><span>Fixes: found accounts first; the third card is Wallet (Cash already exists and stays its own row); a quiet link into bank-message setup.</span></li>
-      <li><em>You + research</em><br><b>Type bar stays Debit · Credit · Prepaid, under the preview.</b><span>Egyptian banks list internet and virtual cards as prepaid, so "Virtual" is a switch on Prepaid. A store card is credit from a shop, so it is added as Credit. No "Other" is needed. Store installment plans (valU and similar) stay in pay-later. Existing virtual and store cards need a counted data move (money-logic work).</span></li>
+      <li><em>You + research + council, unanimous</em><br><b>The third type is "Prepaid" (مسبقة الدفع), not "Other".</b><span>Banks print "prepaid" on these cards (Meeza prepaid, Charge &amp; Go, Banque Misr's internet card), and the word explains the required balance. "Other" would collect cards that break the money model. Virtual and internet cards are prepaid, so "Virtual" is a switch on Prepaid. A store card is money owed, so it is Credit, where "Paid from" can stay "Decide later". Store installment plans (valU) stay in pay-later. A one-line hint under the bar: "Has its own balance you top up." Check the Arabic label fits a 320px bar. Existing virtual and store cards need a counted data move (money-logic work).</span></li>
+      <li><em>You + research + council, unanimous</em><br><b>Prepaid is offered when adding a card from inside an account, saved as its own card under the bank.</b><span>CIB and NBE sell prepaid cards to their own customers as a separate product with its own balance; NBE lets you fill one from your account. Picking Prepaid there turns the locked Account row into the bank; after saving, a toast says where the card went. Prepaid is not hidden for banks we think don't sell it (HSBC Egypt shows none online): a stale product list would block real cards. The starting balance is an opening balance, never a transfer; later top-ups preselect the account. Needs a money test so the prepaid save path never gets an account parent.</span></li>
       <li><em>Council</em><br><b>Top-up: four equal choices, as you liked.</b><span>Salaries loaded onto prepaid cards are common, and a hidden switch would under-count income (critic, architect). My account uses the shared AccountPicker. Dissent: skeptic and pragmatist wanted three choices plus a switch; answered by preselecting the likely choice from the message.</span></li>
       <li><em>You</em><br><b>"Add card" on the Banks header, as drawn.</b><span></span></li>
       <li><em>Council, unanimous</em><br><b>Merge prompt: a PendingRow only, with Undo.</b><span>No dialog on open. "No, it's a different account" keeps it apart; two candidates ask which one; the merge is re-checked when tapped.</span></li>
