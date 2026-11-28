@@ -44,6 +44,12 @@ describe('exact amount swapped in place', () => {
     expect(revert).toHaveBeenCalledTimes(1)
     expect(EXACT_MS).toBe(4000)
   })
+  it('a figure that is already exact keeps its size and gets no underline when tapped', () => {
+    const props = { figure: '142,180.50', exact: '142,180.50', compact: false, onToggle: () => {}, ariaLabel: 'x' }
+    const tapped = renderToStaticMarkup(h(ExactFigure, { ...props, swapped: true }))
+    expect(tapped).toContain('text-[32px]')
+    expect(tapped).not.toContain('underline')
+  })
   it('a second tap cancels the pending revert', () => {
     vi.useFakeTimers()
     const revert = vi.fn()
