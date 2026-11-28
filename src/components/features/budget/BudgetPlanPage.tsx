@@ -20,7 +20,7 @@ import { navigate } from '@/lib/navigation/navigate'
 import { findLineView } from '@/lib/budget/planView'
 import type { LineView, PlanMode } from '@/lib/budget/planView.types'
 import type { BudgetBlock } from '@/lib/store/types'
-import { PlanBar, PlanPickerRow } from './PlanBar'
+import { PlanBar } from './PlanBar'
 import { BudgetLinesList } from './BudgetLinesList'
 import { SegmentPage } from './SegmentPage'
 import { useBudgetTakeover } from './useBudgetTakeover'
@@ -30,9 +30,10 @@ import { LineSheet } from './sheets/LineSheet'
 import { AddLineSheet } from './sheets/AddLineSheet'
 import { ActivateSheet } from './sheets/ActivateSheet'
 import { ComparePlansSheet } from './sheets/ComparePlansSheet'
-import { PlanDeck } from './PlanDeck'
+import { activeFirst, PlanDeck } from './PlanDeck'
 import { ModalShell } from '@/components/modals/ModalShell'
 import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
+import { SectionHead } from '@/components/features/savings-v3/SavingsSections'
 import { ManualBuilder } from './builder/ManualBuilder'
 import { CreateChooser } from './builder/CreateChooser'
 import { StudioPage } from './studio/StudioPage'
@@ -196,7 +197,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
     ? new Date(Number(sinceKey.slice(0, 4)), Number(sinceKey.slice(5, 7)) - 1, 1).toLocaleDateString(intlTag(locale), { month: 'short' })
     : null
   const deckActions = {
-    plans: [...plans].sort((x, y) => Number(y.id === activeId) - Number(x.id === activeId)),
+    plans: activeFirst(plans, activeId),
     onDuplicate: planActions.duplicate,
     onRename: planActions.rename,
     onDelete: planActions.remove,
@@ -205,21 +206,14 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
   const applied = view.plan.id === selectActivePlan(plans, activeId)?.id
   // The month hero carries the Close chip itself (Light touch `page-budget`); elsewhere the close card stays.
   const heroHasClose = mode === 'month' && applied && !view.learning && everydayPace(view) != null
+  const openPlans = (id: string) => {
+    setSelectedPlanId(id)
+    setSwitcherOpen(true)
+  }
   const hero = (
     <>
-      {/* Mockup `page-budget`: Month | Plan first; the plan picker becomes a quiet row at the end of the page. */}
-      <PlanBar
-        picker={false}
-        planName={view.plan.name}
-        state={applied ? 'active' : view.plan.status === 'draft' ? 'draft' : 'ready'}
-        mode={mode}
-        onModeChange={setMode}
-        expanded={switcherOpen}
-        onOpenPlans={() => {
-          setSelectedPlanId(view.plan.id)
-          setSwitcherOpen(true)
-        }}
-      />
+      {/* Mockup `page-budget`: Month | Plan first; the plans strip sits under the hero. */}
+      <PlanBar mode={mode} onModeChange={setMode} />
       {monthClose && !heroHasClose ? <MonthCloseCard month={closeMonth} onOpen={() => setCloseOpen(true)} /> : null}
       <FlowStrip
         view={view}
@@ -227,20 +221,14 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         onApply={applied ? undefined : () => (view.plan.status === 'draft' ? openBuilder(view.plan.id) : onActivate(view.plan.id))}
         onCloseMonth={monthClose && heroHasClose ? () => setCloseOpen(true) : undefined}
       />
+      <section>
+        <SectionHead title={deckCopy.deck.plans} count={plans.length} action={{ label: deckCopy.deck.allPlans, onClick: () => openPlans(view.plan.id) }} />
+        <PlanDeck look="strip" plans={deckActions.plans} activeId={activeId} summaries={summaries} income={view.income} onSelect={openPlans} onNew={startBuild} />
+      </section>
       {view.needsUpgrade && view.plan.categories.length > 0 && !upgradeLater ? (
         <UpgradeBanner lineCount={view.plan.categories.length} onReview={act.groupLegacyLines} onLater={() => setUpgradeLater(true)} />
       ) : null}
       <BudgetLinesList view={view} onOpenBlock={setSegment} onOpenLine={setLineId} />
-      <PlanPickerRow
-        className="-mt-2"
-        planName={view.plan.name}
-        state={applied ? 'active' : view.plan.status === 'draft' ? 'draft' : 'ready'}
-        expanded={switcherOpen}
-        onOpenPlans={() => {
-          setSelectedPlanId(view.plan.id)
-          setSwitcherOpen(true)
-        }}
-      />
     </>
   )
   return (
