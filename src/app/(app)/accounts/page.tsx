@@ -9,6 +9,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { PageGrid } from '@/components/layout/PageGrid'
+import { cn } from '@/lib/utils'
 import { PageHero } from '@/components/layout/PageHero'
 import { AccountsHero } from '@/components/features/accounts/AccountsHero'
 import { AccountRow } from '@/components/features/accounts/AccountRow'
@@ -277,14 +278,9 @@ export default function AccountsPage() {
   const heroShort = firstShort && shortMethod
     ? { text: ltShort.title(accountDisplayName(shortMethod), moneyFlex(firstShort.short, firstShort.currency)), onPress: () => setSheet({ kind: 'short', id: firstShort.accountId }) }
     : undefined
-  const home = (
+  const hasNeeds = (!rateDismissed && missingRates.length > 0) || asking.length > 0 || detected.length > 0 || unplaced.length > 0
+  const needsYou = (
     <>
-      <PageHero inset>
-        <AccountsHero model={missingRates.length > 0 && !model.approx ? { ...model, approx: true } : model} currency={base} netWorth={nw.netWorth} creditOwed={owed}
-          segments={heroSegments} hidden={heroMasked} onToggleHidden={toggle} onSetAside={() => setSheet({ kind: 'setAside' })}
-          short={heroShort} />
-      </PageHero>
-      <PageGrid stack primary={<div className="space-y-5 px-4 py-4 lg:px-0 lg:pt-0">
         {rateDismissed ? null : <RateAlert currencies={missingRates} onDismiss={() => setRateDismissed(true)} />}
         {asking.map((e) => {
           const m = viewOf(e.accountId)?.method
@@ -306,10 +302,43 @@ export default function AccountsPage() {
             <Button variant="secondary" size="touch" onClick={() => setSheet({ kind: 'unplaced' })}>{t.unplacedReview}</Button>
           </Card>
         ) : null}
+    </>
+  )
+  const otherCards = groups.otherCards.length > 0 ? (
+          <section>
+            <SectionHeader title={t.standaloneCards} count={groups.otherCards.length} />
+            {cardList(groups.otherCards.map((f) => f.method))}
+          </section>
+  ) : null
+  // Desktop rail only: the provider tiles keep their card faces, so on phone credit cards stay inside their bank.
+  const creditCards = [...groups.banks, ...groups.wallets].flatMap((g) => g.cards.filter((f) => f.method.type === 'credit_card').map((f) => f.method))
+  // ponytail: the rail exists only when it has something; Set aside stays the hero's link until it has an inline list.
+  const rail = hasNeeds || creditCards.length > 0 || otherCards ? (
+    <div className="space-y-5">
+      {needsYou}
+      {creditCards.length > 0 ? (
+        <section>
+          <SectionHeader title={t.creditCards} count={creditCards.length} />
+          {cardList(creditCards)}
+        </section>
+      ) : null}
+      {otherCards}
+    </div>
+  ) : undefined
+  const inRail = rail ? 'rail:hidden' : undefined
+  const home = (
+    <PageGrid stack dashboard secondary={rail} className="lg:pt-4" primary={<>
+      <PageHero inset className="lg:px-0 lg:pt-0 rail:max-w-none">
+        <AccountsHero model={missingRates.length > 0 && !model.approx ? { ...model, approx: true } : model} currency={base} netWorth={nw.netWorth} creditOwed={owed}
+          segments={heroSegments} hidden={heroMasked} onToggleHidden={toggle} onSetAside={() => setSheet({ kind: 'setAside' })}
+          short={heroShort} />
+      </PageHero>
+      <div className="space-y-5 px-4 py-4 lg:px-0 lg:pt-[var(--page-body-pt)]">
+        <div className={cn('space-y-5 empty:hidden', inRail)}>{needsYou}</div>
         {groups.banks.length > 0 ? (
           <section>
             <SectionHeader title={t.banks} count={groups.banks.length} onAdd={() => setSheet({ kind: 'add' })} addLabel={t.addAccount} />
-            <div className="flex flex-col gap-2.5">{groups.banks.map(renderProviderCard)}</div>
+            <div className="flex flex-col gap-2.5 @2xl:grid @2xl:grid-cols-2">{groups.banks.map(renderProviderCard)}</div>
           </section>
         ) : null}
         {walletCount > 0 || cashRow ? (
@@ -317,20 +346,15 @@ export default function AccountsPage() {
             <SectionHeader title={t.walletsCash} count={walletCount}
               onAdd={groups.banks.length > 0 ? undefined : () => setSheet({ kind: 'add' })} addLabel={t.addAccount} />
             <div className="flex flex-col gap-2.5">
-              {groups.wallets.map(renderProviderCard)}
+              <div className="flex flex-col gap-2.5 empty:hidden @2xl:grid @2xl:grid-cols-2">{groups.wallets.map(renderProviderCard)}</div>
               {groups.cash.length > 0 ? <Card padding="none" className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-2xl">{groups.cash.map(renderRow)}</Card> : null}
               {cashRow}
             </div>
           </section>
         ) : null}
-        {groups.otherCards.length > 0 ? (
-          <section>
-            <SectionHeader title={t.standaloneCards} count={groups.otherCards.length} />
-            {cardList(groups.otherCards.map((f) => f.method))}
-          </section>
-        ) : null}
-      </div>} />
-    </>
+        {otherCards ? <div className={inRail}>{otherCards}</div> : null}
+      </div>
+    </>} />
   )
 
   /** A bank or wallet on its own: the tinted hero, its accounts with their cards, its credit cards, closed accounts. */

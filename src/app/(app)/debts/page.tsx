@@ -20,13 +20,16 @@ import { useDebtTabData } from '@/hooks/useDebtTabData'
 import { firstNonEmptyFamily, type DebtFamily } from '@/lib/debts/debtFamily'
 import { useRequireAuthAction } from '@/hooks/useRequireAuthAction'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
-import { useT } from '@/lib/i18n'
+import { useLocale, useT } from '@/lib/i18n'
+import { formatLocalized } from '@/lib/i18n/dateFormat'
+import { MASK } from '@/lib/privacy/mask'
+import { FactsTable } from '@/components/ui/FactsTable'
 import { useDebtsSubsLtCopy } from '@/lib/i18n/debtsSubsLtCopy'
 import { useDebtsV9Copy } from '@/lib/i18n/debtsV9Copy'
 import { useMask } from '@/lib/privacy/useMask'
 import { SkeletonList } from '@/components/ui/SkeletonList'
 import { convertCurrency } from '@/lib/utils/currency'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatCurrency, formatWhole } from '@/lib/utils/formatters'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { OptionChip } from '@/components/ui/OptionChip'
@@ -44,6 +47,8 @@ export default function DebtsPage() {
   const t = useT()
   const c = useDebtsSubsLtCopy().debts
   const v9 = useDebtsV9Copy().list
+  const detailCopy = useDebtsV9Copy().detail
+  const { locale } = useLocale()
   const masked = useMask('lists')
   const data = useDebtTabData()
 
@@ -107,6 +112,15 @@ export default function DebtsPage() {
   const editCard = editCardId ? paymentMethods.find((m) => m.id === editCardId) : undefined
   const parentOf = (pmId?: string | null) => (pmId ? paymentMethods.find((m) => m.id === pmId) : undefined)
 
+  // Desktop rail only (PageGrid `dashboard`): the payments still due, soonest first. Phone keeps the hero's next payment.
+  const schedule = empty || data.upcoming.length === 0 ? undefined : (
+    <FactsTable label={detailCopy.schedule} rows={data.upcoming.slice(0, 6).map((p) => ({
+      label: p.name,
+      value: <span className="font-mono-numbers">{masked ? MASK : `${formatWhole(p.amount)} ${data.base}`}</span>,
+      sub: formatLocalized(p.date, 'MMM d', locale),
+    }))} />
+  )
+
   const sheets = (
     <>
       <AddDebtOptionSheet open={addOpen} onClose={() => setAddOpen(false)} />
@@ -131,8 +145,14 @@ export default function DebtsPage() {
 
   return (
     <div>
-      {empty ? null : (
-      <PageHero inset>
+      <PageGrid
+          stack
+          dashboard
+          className={empty ? undefined : 'lg:pt-4'}
+          secondary={schedule}
+          primary={<>
+            {empty ? null : (
+      <PageHero inset className="lg:px-0 lg:pt-0 rail:max-w-none">
       <DebtPortfolioHero
         owed={data.owed}
         base={data.base}
@@ -151,12 +171,8 @@ export default function DebtsPage() {
         clearedCount={clearedCount}
       />
       </PageHero>
-      )}
-
-      <PageGrid
-          stack
-          primary={
-            <div className="px-4 pb-6 pt-4 lg:px-0 lg:pt-0">
+            )}
+            <div className={`px-4 pb-6 pt-4 lg:px-0 ${empty ? 'lg:pt-0' : 'lg:pt-[var(--page-body-pt)]'}`}>
                 {empty ? (
                   <EmptyState
                     variant="card"
@@ -200,7 +216,7 @@ export default function DebtsPage() {
                   </>
                 )}
             </div>
-          }
+          </>}
         />
 
       {sheets}

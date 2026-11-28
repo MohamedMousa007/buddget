@@ -398,6 +398,7 @@ export function useDebtTabData() {
 
     return {
       nextPayment: outlook.next,
+      upcoming: outlook.ahead,
       overdue: outlook.overdue,
       dueThisMonth: outlook.dueAhead,
       debtFreeDate: outlook.debtFreeDate,

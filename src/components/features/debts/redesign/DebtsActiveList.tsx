@@ -92,10 +92,13 @@ function SectionHead({ title, count, right }: { title: string; count: number; ri
   )
 }
 
+const TWO_UP = '@2xl:grid @2xl:grid-cols-2 @2xl:divide-y-0 @2xl:[&>*:nth-child(n+3)]:border-t @2xl:[&>*:nth-child(even)]:border-s @2xl:[&>*]:border-[var(--color-brand-border)]'
+
 function Rows({ rows, onOpen }: { rows: RowModel[]; onOpen: (id: string) => void }) {
   if (rows.length === 0) return null
   return (
-    <Card padding="none" divide className="overflow-hidden">
+    // Two per row only inside a wide `@container` (the Debts dashboard column from 1280px); the phone list is unchanged.
+    <Card padding="none" divide className={`overflow-hidden ${TWO_UP}`}>
       {rows.map((row) => <DebtListRow key={row.id} row={row} onOpen={() => onOpen(row.id)} />)}
     </Card>
   )
