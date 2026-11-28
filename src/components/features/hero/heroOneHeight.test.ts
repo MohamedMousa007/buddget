@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement as h, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { AccountsHero } from '@/components/features/accounts/AccountsHero'
+import { DebtPortfolioHero } from '@/components/features/debts/redesign/DebtPortfolioHero'
+import { MIN_FIGURE, shrunkSize } from './useShrinkToFit'
 import { inOutNote } from '@/components/features/flow/useFlowBand'
 import { SavingsHero } from '@/components/features/savings-v3/SavingsHero'
 import type { AccountsModel } from '@/lib/accounts/useAccounts'
@@ -105,6 +107,24 @@ describe('Accounts hero', () => {
     expect(html).toMatch(/aria-label="[^"]*18,412,345\.5[^"]*EGP"/)
   })
   it('reserves the note line with no note, so it is as tall as a hero with one', () => {
+    expect(html).toContain('min-h-[1.21875rem]')
+  })
+})
+
+describe('a figure that does not fit shrinks, the unit stays', () => {
+  it('shrinks by exactly the overflow, never grows, never goes below the floor', () => {
+    expect(shrunkSize(32, 130, 0)).toBe(32)
+    expect(shrunkSize(32, 130, 26)).toBe(25)
+    expect(shrunkSize(26, 130, -4)).toBe(26)
+    expect(shrunkSize(32, 130, 100)).toBe(MIN_FIGURE)
+  })
+  it('Debts: the unit cannot shrink, and an empty note is a blank reserved line', () => {
+    const html = renderToStaticMarkup(h(DebtPortfolioHero, {
+      owed: 138420, base: 'EGP', clearedPct: 0, borrowedTotal: 0, activeCount: 1, nextPayment: null, overdue: null,
+      dueThisMonth: 0, paidThisMonth: 0, debtFreeDate: null, unplannedCount: 0, lastClearedAt: null, paidOff: 0, clearedCount: 0,
+    }))
+    expect(html).toMatch(/<span class="shrink-0 whitespace-nowrap[^"]*">EGP<\/span>/)
+    expect(html).not.toContain('—')
     expect(html).toContain('min-h-[1.21875rem]')
   })
 })

@@ -39,8 +39,8 @@ interface AccountsHeroProps {
   short?: { text: string; onPress: () => void }
 }
 
-/** Note-line buttons keep a 44px target past their text. */
-const NOTE_HIT = "relative after:absolute after:-inset-x-1 after:-inset-y-3 after:content-['']"
+/** Note-line buttons keep a 44px target past their text (the card clips more than 12px below the line). */
+const NOTE_HIT = "relative after:absolute after:-inset-x-1 after:-top-[12.5px] after:-bottom-3 after:content-['']"
 
 /** The three biggest providers, then the rest as one segment. */
 export function heroSplit(segments: HeroSegment[]): { shown: HeroSegment[]; rest: number; total: number } {

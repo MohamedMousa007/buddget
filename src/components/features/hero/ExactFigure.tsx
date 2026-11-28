@@ -34,7 +34,7 @@ export function ExactFigure({ figure, exact, compact, swapped, onToggle, ariaLab
   const common = { type: 'button' as const, onClick: onToggle, 'aria-pressed': swapped, 'aria-label': ariaLabel }
   const button = caption === undefined ? (
     <button {...common} data-raw-button-ok="the hero figure itself: a tap shows the exact amount"
-      className={`-my-[5px] min-w-0 shrink whitespace-nowrap py-[5px] text-start font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${differs ? fitExactNumber(text) : fitBigNumber(text)} ${compact || differs ? DOTTED : ''}`}>
+      className={`relative -my-[5px] min-w-0 shrink whitespace-nowrap py-[5px] after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-['']text-start font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${differs ? fitExactNumber(text) : fitBigNumber(text)} ${compact || differs ? DOTTED : ''}`}>
       {text}
     </button>
   ) : (
