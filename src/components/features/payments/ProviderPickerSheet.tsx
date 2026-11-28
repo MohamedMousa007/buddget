@@ -2,7 +2,8 @@
 
 import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
 import { useMemo, useState, type ReactNode } from 'react'
-import { Search, Check, Plus } from 'lucide-react'
+import { ArrowLeft, Search, Check, Plus } from 'lucide-react'
+import { IconButton } from '@/components/ui/IconButton'
 import { ModalShell } from '@/components/modals/ModalShell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -63,6 +64,10 @@ export interface ProviderPickerSheetProps {
   subtitle?: ReactNode
   /** Shown when the search matches no item (items mode). */
   emptyLabel?: (query: string) => string
+  /** A back arrow beside the title (a second step, e.g. a bank's accounts). */
+  onBack?: () => void
+  /** No search field (a short list). */
+  hideSearch?: boolean
 }
 
 /** Items whose name or subtitle contains the query (case-insensitive); all of them for an empty query. */
@@ -85,7 +90,7 @@ export function groupPickerItems(items: readonly ProviderPickerItem[]): [string,
 
 export function ProviderPickerSheet({
   open, selectedId, popularIds = [], onPick, onCustom, onClose, issuesType, excludeTypes, zIndexClassName,
-  items, title, searchPlaceholder, customLabel: customLabelOverride, subtitle, emptyLabel,
+  items, title, searchPlaceholder, customLabel: customLabelOverride, subtitle, emptyLabel, onBack, hideSearch = false,
 }: ProviderPickerSheetProps) {
   const t = useT()
   const [query, setQuery] = useState('')
@@ -148,7 +153,9 @@ export function ProviderPickerSheet({
   return (
     <ModalShell open={open} onBackdropClick={onClose} scrollChild zIndexClassName={zIndexClassName} panelClassName="h-[64dvh] md:w-[420px]">
       <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
-        <V3SheetHeader title={title ?? t.paymentMethods.chooseProvider} subtitle={subtitle} onClose={onClose} />
+        <V3SheetHeader title={title ?? t.paymentMethods.chooseProvider} subtitle={subtitle} onClose={onClose}
+          leading={onBack ? <IconButton aria-label={t.common.back} onClick={onBack} variant="sheetAction"><ArrowLeft className="rtl:rotate-180" /></IconButton> : undefined} />
+        {hideSearch ? null : (
         <div className="relative mb-2.5 shrink-0">
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-brand-text-muted)]" />
           <Input
@@ -157,6 +164,7 @@ export function ProviderPickerSheet({
             className="h-12 rounded-xl border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] ps-10 pe-3 text-[0.9375rem] text-[var(--color-brand-text-primary)] text-start"
           />
         </div>
+        )}
         {shownItems ? (
           <div role="radiogroup" aria-label={title} className="native-scroll -mx-1 flex max-h-[52dvh] min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1">
             {sections ? sections.map(([group, list]) => (

@@ -248,8 +248,10 @@ export function PaymentMethodSetupSheet({
   const offeredTypes = useMemo(() => {
     const brand = brandId && brandId !== '__custom' ? PAYMENT_BRANDS[brandId] : null
     const allowed = typesForBrand(brand)
-    return CARD_SETUP_TYPES.filter((t) => (allowed.includes(t) && !excludeTypes?.includes(t)) || t === type)
-  }, [brandId, type, excludeTypes])
+    // A new card is Debit | Credit | Prepaid only (pay-later lives in Debts, wallets are accounts); edits keep every kind.
+    const pool = editing ? CARD_SETUP_TYPES : CARD_TYPES
+    return pool.filter((t) => (allowed.includes(t) && !excludeTypes?.includes(t)) || t === type)
+  }, [brandId, type, excludeTypes, editing])
 
   // A type change on a new card drops the account pick (inside an account, Debit and Credit stay under it, Prepaid never).
   const pickType = (v: PaymentMethodType) => {
@@ -604,7 +606,8 @@ export function PaymentMethodSetupSheet({
           selectedId={linkedId ?? null} zIndexClassName={z.currency}
           onPick={(a) => { setLinkedId(a.id); setCurCode(a.currency); setCurFromAccount(true); setAccountsOf(null) }}
           onNew={() => { setLinkedId(undefined); setAccountsOf(null) }}
-          onClose={() => { setBrandId(null); setProviderName(''); setLinkedId(undefined); setAccountsOf(null) }} />
+          onClose={() => { setBrandId(null); setProviderName(''); setLinkedId(undefined); setAccountsOf(null) }}
+          onBack={() => { setBrandId(null); setProviderName(''); setLinkedId(undefined); setAccountsOf(null); setProviderSheetOpen(true) }} />
       ) : null}
       {open && pendingCard ? (
         <AddAccountSheet open initialKind={brand?.type === 'wallet' ? 'wallet' : 'bank_account'} prefill={{ provider: providerName.trim(), last4: '', currency: String(curCode) }} onClose={onClose}

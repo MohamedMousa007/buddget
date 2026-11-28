@@ -33,6 +33,14 @@ export const currencyClash = (account: Pick<PaymentMethod, 'currency'>, cardCurr
  */
 export const currencyOnBankPick = (current: string, bankCurrency: string, kept: boolean): string => (kept ? current : bankCurrency)
 
+/**
+ * Banks whose SMS name the account number, so the new account's last 4 is worth asking (spec WS3 3c). A bank typed by
+ * name (no catalogue brand) is asked too. ponytail: a hand list; derive it from the SMS templates once they tell account
+ * numbers from card numbers.
+ */
+const ACCOUNT_NUMBER_IN_SMS = ['hsbc']
+export const asksAccountTail = (brandId: string | null): boolean => !brandId || ACCOUNT_NUMBER_IN_SMS.some((b) => brandId.startsWith(b))
+
 /** The Prepaid balance field: required, 0 allowed. Null while empty or not a number. */
 export function prepaidOpening(text: string): number | null {
   if (text.trim() === '') return null

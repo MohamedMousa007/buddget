@@ -24,7 +24,7 @@ import { PAYMENT_BRANDS, QUICK_ADD, QUICK_ADD_BLEND, PAYMENT_TYPE_META, brandIss
 import type { Currency, PaymentMethod } from '@/lib/store/types'
 import { isSavableTail } from '@/lib/accounts/identity/accountRef'
 import { useReattribute } from '@/lib/accounts/useReattribute'
-import { writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { asksAccountTail, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
 import { tailClash } from '@/lib/accounts/identity/tailClash'
 import { accountDisplayName } from '@/lib/accounts/accountTitle'
 import { useActionToast } from '@/components/ui/ActionToast'
@@ -205,7 +205,8 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
                 options={[{ value: 'bank_account', label: t.typeBank }, { value: 'wallet', label: t.typeWallet }]} />
             </div>
           ) : null}
-          <AmountHero value={balance} onChange={setBalance} currency={isCash ? String(cashCur) : String(currency)} label={t.balanceToday} aria-label={t.balanceToday}
+          <AmountHero value={balance} onChange={setBalance} currency={isCash ? String(cashCur) : String(currency)} aria-label={t.balanceToday}
+            label={forCard ? `${t.balanceToday} \u00b7 ${lt.addAccount.optional}` : t.balanceToday} placeholder={forCard ? '\u2013' : undefined}
             onCurrencyChange={isCash || forCard ? undefined : (c) => { setCurrency(c as Currency); setCurrencyChosen(true) }} base={base}
             line={isCash ? '' : kind === 'wallet' ? lt.addAccount.walletLine : lt.addAccount.bankLine} />
           {!isCash ? (
@@ -219,7 +220,7 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
                       {forCard ? <Lock aria-hidden className="size-3.5 shrink-0 opacity-60" /> : null}
                     </>
                   ) : <span className="text-[var(--color-brand-text-muted)]">{lt.addAccount.choose}</span>} />
-                <Last4Tiles value={last4} onChange={setLast4} optional />
+                {forCard && !asksAccountTail(brandId) ? null : <Last4Tiles value={last4} onChange={setLast4} optional />}
                 <InputRow label={t.accountName} value={label} onChange={setLabel} placeholder={defaultName || lt.addAccount.optional} />
               </Card>
               {forCard ? (

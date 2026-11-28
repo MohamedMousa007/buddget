@@ -129,7 +129,7 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
                 </span>
               ))}
             </span>
-            <span className="shrink-0 whitespace-nowrap">{t.accountsCount(model.accounts.length)}</span>
+            <span className="shrink-0 whitespace-nowrap">{t.accountsCount(model.accounts.filter((a) => a.method.type !== 'prepaid_card').length)}</span>
           </BandScale>
         </>
       }

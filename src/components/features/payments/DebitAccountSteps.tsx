@@ -45,13 +45,18 @@ interface BankAccountsSheetProps {
   onPick: (account: PaymentMethod) => void
   onNew: () => void
   onClose: () => void
+  /** Back to the bank picker. */
+  onBack: () => void
 }
+
+/** A short list needs no search field. */
+const SEARCH_FROM = 6
 
 /**
  * WS3 3b: the bank's accounts, nothing preselected. Other-currency accounts stay listed, greyed with the reason, once the card's
  * currency is chosen. The pinned CTA is "New {Bank} account". Mount it only while open: it reads every balance.
  */
-export function BankAccountsSheet({ bank, accounts, cardCurrency, currencyChosen, selectedId, zIndexClassName, onPick, onNew, onClose }: BankAccountsSheetProps) {
+export function BankAccountsSheet({ bank, accounts, cardCurrency, currencyChosen, selectedId, zIndexClassName, onPick, onNew, onClose, onBack }: BankAccountsSheetProps) {
   const lt = useAccountsLtCopy().cardFlow
   const t = useT().accountsPage
   const model = useAccounts()
@@ -70,6 +75,6 @@ export function BankAccountsSheet({ bank, accounts, cardCurrency, currencyChosen
   return (
     <ProviderPickerSheet open items={items} selectedId={selectedId} title={bank} subtitle={lt.whichAccount} zIndexClassName={zIndexClassName}
       onPick={(id) => { const a = accounts.find((x) => x.id === id); if (a && !currencyClash(a, cardCurrency, currencyChosen)) onPick(a) }}
-      onCustom={onNew} customLabel={lt.newAccountAt(bank)} onClose={onClose} />
+      onCustom={onNew} customLabel={lt.newAccountAt(bank)} onClose={onClose} onBack={onBack} hideSearch={accounts.length < SEARCH_FROM} />
   )
 }

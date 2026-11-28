@@ -51,6 +51,8 @@ export function ProviderCard({ group, base, masked, alert = false, onOpen, onFac
   const byId = new Map<string, PaymentMethod>(group.accounts.map((a) => [a.method.id, a.method]))
   const parentOf = (f: ProviderFace) => (f.parentAccountId ? byId.get(f.parentAccountId) : undefined)
   const amount = (n: number) => (masked ? MASK : moneyFlex(n, base))
+  // Accounts with no balance yet make no total: "Set balance", as their rows say, never a 0.
+  const unknown = group.accounts.length > 0 && group.accounts.every((a) => !a.balance)
 
   return (
     <Card padding="none">
@@ -64,8 +66,12 @@ export function ProviderCard({ group, base, masked, alert = false, onOpen, onFac
           </span>
           <span className="shrink-0 text-end">
             <span className="block whitespace-nowrap font-mono-numbers text-base font-semibold tracking-[-0.02em] text-[var(--color-brand-text-primary)]">
-              {group.approx && !masked ? '≈ ' : ''}{amount(group.totalInBase)}{' '}
-              <span className="text-[0.71875rem] font-normal text-[var(--color-brand-text-muted)]">{base}</span>
+              {unknown ? <span className="text-sm text-[var(--color-brand-primary-ink)]">{t.setBalance}</span> : (
+                <>
+                  {group.approx && !masked ? '≈ ' : ''}{amount(group.totalInBase)}{' '}
+                  <span className="text-[0.71875rem] font-normal text-[var(--color-brand-text-muted)]">{base}</span>
+                </>
+              )}
             </span>
             {masked ? null : group.shortInBase > 0 ? (
               <span dir="auto" className="mt-0.5 block whitespace-nowrap font-mono-numbers text-[0.71875rem] font-semibold text-[var(--color-brand-amber)]">{short.row(moneyFlex(group.shortInBase, base))}</span>
