@@ -57,6 +57,26 @@ export async function chooseMethod(page: Page, sheet: Locator, name: string) {
   await pickMethod(page, new RegExp(`^${name}`))
 }
 
+/**
+ * Wealth has no page-level "Add money" (a pocket's own sheet has one, the + menu's Savings tile opens the sheet straight
+ * away); the journeys that set money aside open it from the + menu (as Q3 checks).
+ */
+export async function openAddMoney(page: Page) {
+  await quickAdd(page, /^Savings/)
+  await expect(dialog(page, 'Add money')).toBeVisible()
+}
+
+/** Add pocket's home: a pocket kind ("Cash At home…") is a radio; an account you already have is behind "Pick an account". */
+export async function pickPocketHome(page: Page, add: Locator, kind: RegExp) {
+  await add.waitFor()
+  const radio = add.getByRole('radio', { name: kind })
+  if (await radio.count()) return radio.first().click()
+  await add.getByRole('button', { name: /^Pick an account/ }).click()
+  const pick = dialog(page, 'In an account you already have')
+  await pick.getByRole('radio', { name: kind }).first().click()
+  await expect(pick).toBeHidden()
+}
+
 /** Opens the global + and one of its entries. */
 export async function quickAdd(page: Page, entry: RegExp) {
   await page.getByRole('button', { name: 'Quick add' }).click()
@@ -151,13 +171,14 @@ export async function trackCash(page: Page, balance: number) {
   await expect(d).toBeHidden()
 }
 
-/** Accounts tab > Add account (or the empty-state "Add one myself"). */
+/** Accounts tab > Add account (or the empty-state guide's "Bank account"). */
 export async function addAccount(page: Page, o: { kind: 'Bank' | 'Wallet' | 'Cash'; provider?: RegExp; balance: number }) {
   if (o.kind === 'Cash') return trackCash(page, o.balance)
   await page.goto('/accounts', { waitUntil: 'domcontentloaded' })
-  const first = page.getByRole('button', { name: 'Add one myself' })
+  // WS3 (PR #67): an empty Accounts page is a guide with "Bank account", "Card" and "Wallet" rows; both open "Add an account".
+  const first = page.getByRole('button', { name: /^Bank account Current or savings/ })
   const more = page.getByRole('button', { name: 'Add account' }).first()
-  await expect(first.or(more)).toBeVisible({ timeout: 60_000 })
+  await expect(first.or(more).first()).toBeVisible({ timeout: 60_000 })
   if (await first.isVisible()) await first.click()
   else await more.click()
   await fillAccountSheet(page, o)

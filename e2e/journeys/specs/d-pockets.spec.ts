@@ -2,7 +2,7 @@
 import type { Page } from '@playwright/test'
 import { expect, goto, localWait, test, tile, netWorth } from '../lib/fixtures'
 import { serverRows } from '../lib/server'
-import { addAccount, addBorrow, blur, dialog, pickPocket, withdrawFor } from '../lib/ui'
+import { addAccount, addBorrow, blur, dialog, pickPocket, withdrawFor, pickPocketHome, openAddMoney } from '../lib/ui'
 
 const netWorthFlow = async (page: Page) => { await goto(page, '/flow'); return netWorth(page) }
 const qnbBalance = async (page: Page) => {
@@ -16,7 +16,7 @@ async function newPocket(page: Page, o: { kind: RegExp; name?: string; amount: n
   await goto(page, '/wealth')
   await page.getByRole('button', { name: 'Add pocket', exact: true }).first().click()
   const add = dialog(page, 'Add pocket')
-  await add.getByRole('radio', { name: o.kind }).click()
+  await pickPocketHome(page, add, o.kind)
   await add.getByRole('button', { name: 'Add pocket', exact: true }).click()
   const form = dialog(page, /^New /)
   if (o.name) await form.getByRole('textbox').first().fill(o.name)
@@ -38,7 +38,7 @@ test('D savings pocket allocate > withdraw > balances > net worth', async ({ pag
 
   await test.step('allocate 1,000 from QNB: QNB 4,000, pocket 1,000, net worth unchanged', async () => {
     await goto(page, '/wealth')
-    await page.getByRole('button', { name: 'Add money' }).first().click()
+    await openAddMoney(page)
     const d = dialog(page, 'Add money')
     await pickPocket(page, d, 'Into', /QA Pocket/)
     await d.getByRole('textbox', { name: 'Amount' }).fill('1000')
@@ -135,7 +135,7 @@ test('D4 Add pocket from Add money keeps the amount and selects the new pocket [
   void user
   await addAccount(page, { kind: 'Bank', provider: /^QNB Alahli/, balance: 5000 })
   await goto(page, '/wealth')
-  await page.getByRole('button', { name: 'Add money' }).first().click()
+  await openAddMoney(page)
   const d = dialog(page, 'Add money')
   await d.getByRole('textbox', { name: 'Amount' }).fill('250')
   await blur(page)
@@ -170,7 +170,7 @@ test('D5 reserve cap: setting aside more than the account has free is refused wi
   expect(await availableNow(page)).toBe(4500)
 
   await goto(page, '/wealth')
-  await page.getByRole('button', { name: 'Add money' }).first().click()
+  await openAddMoney(page)
   const d = dialog(page, 'Add money')
   await pickPocket(page, d, 'Into', /QA Cap Pocket/)
   await d.getByRole('textbox', { name: 'Amount' }).fill('4501')
