@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
+import { BandNoteLine } from '@/components/features/hero/BandNoteLine'
 import { BAND_FG2, BAND_MIX, HeroBand } from '@/components/features/hero/HeroBand'
 import { fitBigNumber } from '@/components/features/hero/fitText'
 import type { GoalRow } from '@/hooks/useGoalRows'
@@ -45,6 +46,7 @@ export function GoalsHero({ rows }: { rows: GoalRow[] }) {
   return (
     <HeroBand
       contained
+      fixedHeight
       label={c.savedLabel}
       numbers={
         <>
@@ -67,10 +69,12 @@ export function GoalsHero({ rows }: { rows: GoalRow[] }) {
       }
       note={
         monthly > 0 || next ? (
-          <span className="flex flex-wrap gap-x-4 font-mono-numbers">
-            {monthly > 0 ? <span><b className="font-semibold text-[var(--flow-band-fg)]">{hidden ? MASK : c.aMonth(formatWhole(monthly))}</b></span> : null}
-            {next ? <span>{c.nextFinish(next)}</span> : null}
-          </span>
+          <BandNoteLine
+            parts={[
+              monthly > 0 ? <b className="font-mono-numbers font-semibold text-[var(--flow-band-fg)]">{hidden ? MASK : c.aMonth(formatWhole(monthly))}</b> : null,
+              next ? <span className="font-mono-numbers">{c.nextFinish(next)}</span> : null,
+            ]}
+          />
         ) : undefined
       }
     />

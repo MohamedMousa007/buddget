@@ -83,6 +83,7 @@ export function FlowSummaryBand({ variant, label, status, setBudget, big, of, si
       aside={aside}
       fitCells
       contained={contained}
+      fixedHeight={contained}
       note={loading ? undefined : note}
       cells={stats ? (stats as [FlowBandStat, FlowBandStat, FlowBandStat]) : undefined}
       numbers={loading ? (

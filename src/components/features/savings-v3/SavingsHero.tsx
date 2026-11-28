@@ -61,6 +61,7 @@ export function SavingsHero({
   return (
     <HeroBand
       contained
+      fixedHeight
       bareBar={note === undefined}
       label={label ?? t.holdLabel}
       aside={badges}

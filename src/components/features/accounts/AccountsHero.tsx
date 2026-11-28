@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import { fitBigNumber } from '@/components/features/hero/fitText'
+import { useEffect, useState } from 'react'
+import { BandNoteLine } from '@/components/features/hero/BandNoteLine'
+import { autoRevert, ExactFigure } from '@/components/features/hero/ExactFigure'
 import { EyeOff } from 'lucide-react'
 import { BAND_FG2, BAND_MIX, BandScale, HeroBand } from '@/components/features/hero/HeroBand'
 import { IconButton } from '@/components/ui/IconButton'
@@ -62,7 +63,7 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
   const nwFig = heroFigure(netWorth, currency, locale)
   const shownExact = hidden ? null : exact
   const toggle = (k: 'free' | 'nw') => setExact(exact === k ? null : k)
-  const dotted = 'underline decoration-dotted decoration-2 underline-offset-[6px] decoration-[color-mix(in_oklab,var(--flow-band-fg)_45%,transparent)]'
+  useEffect(() => (exact ? autoRevert(() => setExact(null)) : undefined), [exact])
   const { shown, rest, total } = heroSplit(segments)
   const bars = rest > 0 ? [...shown, { key: 'rest', label: '', value: rest }] : shown
   const pct = (v: number) => (total > 0 ? (v / total) * 100 : 0)
@@ -73,7 +74,7 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
       // The mockup's hero has no eye. Hiding balances lives in Settings > Privacy; while they are hidden, the eye stays
       // here so they can be shown again where they were masked.
       aside={hidden ? (
-        <IconButton onClick={onToggleHidden} aria-label={t.showBalances} aria-pressed variant="onBand" size="sm">
+        <IconButton onClick={onToggleHidden} aria-label={t.showBalances} aria-pressed variant="onBand" size="sm" className="-my-[5px]">
           <EyeOff className="size-4" aria-hidden />
         </IconButton>
       ) : undefined}
@@ -84,11 +85,8 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
             {hidden ? (
               <span className="shrink-0 font-mono-numbers text-[32px] font-semibold leading-none tracking-[-0.03em]">{MASK}</span>
             ) : (
-              <button type="button" onClick={() => toggle('free')} aria-expanded={exact === 'free'} data-raw-button-ok="the hero figure itself: a tap shows the exact amount"
-                aria-label={v9.showExact(v9.freeToSpend, `${moneyFlex(free, currency)} ${currency}`)}
-                className={`-my-[5px] min-w-0 shrink py-[5px] text-start font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${fitBigNumber(big.text)} ${big.compact ? dotted : ''}`}>
-                {big.text}
-              </button>
+              <ExactFigure figure={big.text} exact={moneyFlex(free, currency)} compact={big.compact} swapped={shownExact === 'free'}
+                onToggle={() => toggle('free')} ariaLabel={v9.showExact(v9.freeToSpend, `${moneyFlex(free, currency)} ${currency}`)} />
             )}
             <span className={`min-w-0 truncate whitespace-nowrap text-[0.8125rem] ${BAND_FG2}`}>{currency}</span>
           </p>
@@ -98,22 +96,12 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
               {t.netWorth}
             </p>
           ) : (
-            <button type="button" onClick={() => toggle('nw')} aria-expanded={exact === 'nw'} data-raw-button-ok="the net worth figure: a tap shows the exact amount"
-              aria-label={v9.showExact(t.netWorth, `${moneyFlex(netWorth, currency)} ${currency}`)}
-              className={`-me-1 min-h-11 shrink-0 rounded-lg px-1 text-end text-[0.71875rem] leading-[1.3] ${BAND_FG2}`}>
-              <b className={`block font-mono-numbers text-[0.9375rem] text-[var(--flow-band-fg)] ${nwFig.compact ? 'underline decoration-dotted underline-offset-4' : ''}`}>{nwFig.text}</b>
-              {t.netWorth}
-            </button>
+            <ExactFigure figure={nwFig.text} exact={moneyFlex(netWorth, currency)} compact={nwFig.compact} swapped={shownExact === 'nw'}
+              onToggle={() => toggle('nw')} ariaLabel={v9.showExact(t.netWorth, `${moneyFlex(netWorth, currency)} ${currency}`)}
+              caption={shownExact === 'nw' ? v9.exactly(t.netWorth) : t.netWorth} />
           )}
         </>
       }
-      afterNumbers={shownExact ? (
-        <p role="status" className="mt-1.5 inline-flex min-h-7 items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--flow-band-fg)_16%,transparent)] px-3 font-mono-numbers text-[0.8125rem] font-semibold">
-          {shownExact === 'nw'
-            ? v9.exactlyOf(t.netWorth, `${moneyFlex(netWorth, currency)} ${currency}`)
-            : v9.exactly(`${moneyFlex(free, currency)} ${currency}`)}
-        </p>
-      ) : undefined}
       bar={
         <>
           <div className="flex h-1.5 gap-[3px]" style={total > 0 ? undefined : { background: BAND_MIX, borderRadius: 9999 }}>
@@ -121,9 +109,9 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
           </div>
           <BandScale>
             {/* Names are never cut ("CIB 44%"): a legend entry that does not fit wraps onto a hidden second line. */}
-            <span className="flex h-[15.75px] min-w-0 flex-wrap items-center gap-x-3 overflow-hidden">
+            <span className="flex h-[0.984375rem] min-w-0 flex-wrap items-center gap-x-3 overflow-hidden">
               {shown.map((s, i) => (
-                <span key={s.key} className="inline-flex h-[15.75px] shrink-0 items-center gap-1.5 whitespace-nowrap">
+                <span key={s.key} className="inline-flex h-[0.984375rem] shrink-0 items-center gap-1.5 whitespace-nowrap">
                   <span className="size-2 shrink-0 rounded-[2px]" style={{ background: TONES[i] }} aria-hidden />
                   {s.label} {Math.round(pct(s.value))}%
                 </span>
@@ -133,9 +121,11 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
           </BandScale>
         </>
       }
+      fixedHeight
       note={short || model.heldInBase > 0 || creditOwed > 0 ? (
-        <span>
-          {[
+        <BandNoteLine
+          separator=" · "
+          parts={[
             short ? (
               <button key="short" type="button" onClick={short.onPress} data-raw-button-ok="an inline link in the hero's note line" className={`${NOTE_HIT} font-bold text-[var(--flow-band-fg)]`}>{short.text}</button>
             ) : null,
@@ -145,8 +135,8 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
               </button>
             ) : null,
             creditOwed > 0 ? <span key="owed"><b className="font-mono-numbers font-semibold text-[var(--flow-band-fg)]">{fmt(creditOwed)}</b> {lt.owedOnCards}</span> : null,
-          ].filter(Boolean).flatMap((el, i) => (i ? [<span key={`d${i}`}> · </span>, el] : [el]))}
-        </span>
+          ]}
+        />
       ) : undefined}
     />
   )
