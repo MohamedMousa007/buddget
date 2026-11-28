@@ -133,6 +133,9 @@ describe('Flow and Savings notes go through the one-line "+N" row', () => {
     // Each part is drawn once on the line and once in the hidden measuring row.
     expect(html.match(/\+35,500/g)).toHaveLength(2)
     expect(html).not.toContain('gap-4')
+    // No layout engine here: an inline-level box around the icon is what made Flow 154px instead of 151px.
+    expect(html).not.toContain('inline-flex items-center gap-1')
+    expect(html).toContain('<span class="flex items-center gap-1"><svg')
   })
   it('Savings: the added-this-month note is a part, and the slot stays when there is none', () => {
     const withNote = renderToStaticMarkup(h(SavingsHero, { ...wealth, note: h('span', null, '+5,000 added') }))
