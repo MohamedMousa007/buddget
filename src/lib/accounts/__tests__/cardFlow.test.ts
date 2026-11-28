@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PaymentMethod } from '@/lib/store/types'
-import { accountsByBrand, currencyClash, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { accountsByBrand, currencyClash, currencyOnBankPick, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
 
 const pm = (id: string, over: Partial<PaymentMethod> = {}): PaymentMethod =>
   ({ id, name: id, type: 'bank_account', currency: 'EGP', isDefault: false, ...over }) as PaymentMethod
@@ -62,6 +62,24 @@ describe('the account link', () => {
     expect(prepaidOpening('abc')).toBeNull()
     expect(prepaidOpening('-5')).toBeNull()
     expect(prepaidOpening('0')).toBe(0)
+  })
+})
+
+describe('currency across picks', () => {
+  it('a USD account, then Credit, then another bank keeps USD', () => {
+    // Pick CIB's USD account: the card takes USD from it (not a currency the user chose).
+    let code = 'USD'
+    const fromAccount = true
+    // Switch to Credit: the link drops, the currency stays.
+    expect(linkAfterTypeChange('credit_card', undefined)).toBeUndefined()
+    // Change bank to an EGP bank: nothing resets behind the user's back.
+    code = currencyOnBankPick(code, 'EGP', fromAccount)
+    expect(code).toBe('USD')
+  })
+
+  it('with nothing kept, a bank pick takes the bank currency; a chosen currency always stays', () => {
+    expect(currencyOnBankPick('EGP', 'SAR', false)).toBe('SAR')
+    expect(currencyOnBankPick('USD', 'EGP', true)).toBe('USD')
   })
 })
 

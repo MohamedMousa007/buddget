@@ -15,7 +15,9 @@ import { Pill } from '@/components/ui/PillButton'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { AddAccountSheet } from '@/components/features/accounts/AddAccountSheet'
 import { BankAccountsSheet, debitBankItems } from '@/components/features/payments/DebitAccountSteps'
-import { accountsByBrand, linkAfterTypeChange, planNewCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { accountsByBrand, currencyOnBankPick, linkAfterTypeChange, planNewCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { tailClash } from '@/lib/accounts/identity/tailClash'
+import { useActionToast } from '@/components/ui/ActionToast'
 import { setOpeningBalance } from '@/lib/accounts/actions'
 import { useLightTouchCopy } from '@/lib/i18n/lightTouchCopy'
 import { Button } from '@/components/ui/button'
@@ -130,6 +132,9 @@ export function PaymentMethodSetupSheet({
   // A credit card that hangs under no account: the account that pays its bill (its hold-back lands there).
   const [paysFromId, setPaysFromId] = useState<string | undefined>(undefined)
   const [curTouched, setCurTouched] = useState(false)
+  // The currency came from an account the user picked: a later bank pick keeps it.
+  const [curFromAccount, setCurFromAccount] = useState(false)
+  const toast = useActionToast()
   // Credit-card debt terms (only when type === 'credit_card').
   const [ccLimit, setCcLimit] = useState('')
   const [ccOutstanding, setCcOutstanding] = useState('')
@@ -158,7 +163,7 @@ export function PaymentMethodSetupSheet({
     /* eslint-disable react-hooks/set-state-in-effect -- initialise form when the sheet opens */
     if (open && !prevOpen.current) {
       setProviderSheetOpen(false); setCurSheetOpen(false); setDaySheetOpen(false); setThemePicked(false); setCurTouched(false)
-      setPrepaidBalance(''); setIsVirtual(!!editing?.isVirtual); setAccountsOf(null); setPendingCard(null)
+      setPrepaidBalance(''); setIsVirtual(!!editing?.isVirtual); setAccountsOf(null); setPendingCard(null); setCurFromAccount(false)
       if (editing) {
         const { provider, tag: decTag } = decomposePaymentMethodName(editing.name, editing.last4)
         // A label an older version folded into the name ("CIB · Salary") is shown as the label it always was.
@@ -222,7 +227,7 @@ export function PaymentMethodSetupSheet({
     if (editing) { relink(b.name, cur); return }
     // Add card never guesses the account: a debit card at a bank with accounts lists them, always for an explicit pick.
     setLinkedId(linkAfterTypeChange(t, parentAccountId))
-    if (!curTouched) setCurCode(cur)
+    setCurCode(currencyOnBankPick(curCode, cur, curTouched || curFromAccount) as Currency)
     if (debitFlow && t === 'debit_card' && (byBrand.get(id)?.length ?? 0) > 0) setAccountsOf(id)
   }
   // A provider the user picks re-checks the link (never on open, so an SMS or account prefill stands). The card takes the account's currency until the user sets one.
@@ -290,7 +295,8 @@ export function PaymentMethodSetupSheet({
     const provider = providerName.trim()
     // Typed or stored digits are always kept, whatever the type or Name: SMS matching reads them.
     const use4 = last4.length > 0 && isSavableTail(last4)
-    const words = label.trim()
+    // A new prepaid card keeps its approved name, "{Bank} Prepaid ••1234", when the Name field was left empty.
+    const words = label.trim() || (type === 'prepaid_card' && !editing ? defaultName : '')
     const name = composePaymentMethodName(provider, { last4: use4 ? last4 : undefined })
     // `color` stays a real hex (avatars and tints read it): an edited method's own colour, else the brand's, until a face is
     // picked; then the face colour's first stop.
@@ -298,6 +304,9 @@ export function PaymentMethodSetupSheet({
     const look = encodeFace(effectiveFace)
     const virtual = type === 'prepaid_card' && isVirtual
     const payload = { name, type, currency: curCode, color, cardStyle: look.cardStyle, cardTheme: look.cardTheme, isDefault, paysFromPaymentMethodId, isVirtual: virtual || undefined, ...(use4 ? { last4 } : {}), ...(words ? { label: words } : {}) }
+    // Same number on two methods makes every SMS with it ambiguous: say so, never block.
+    const clash = use4 ? tailClash(paymentMethods, last4, editing?.id) : undefined
+    if (clash) toast(flow.tailClash(accountDisplayName(clash), last4), { tone: 'warning' })
     if (needsAccount) { setPendingCard(payload); return }
     let pmId: string
     if (editing) {
@@ -568,7 +577,7 @@ export function PaymentMethodSetupSheet({
             </Button>
           </div>
           <CurrencySheet open={open && curSheetOpen} value={curCode} base={baseCurrency} zIndexClassName={z.currency}
-            onSelect={(c) => { setCurCode(c as Currency); setCurTouched(true); setCurSheetOpen(false) }} onClose={() => setCurSheetOpen(false)} />
+            onSelect={(c) => { setCurCode(c as Currency); setCurTouched(true); setCurFromAccount(false); setCurSheetOpen(false) }} onClose={() => setCurSheetOpen(false)} />
           <DayOfMonthSheet open={open && daySheetOpen} value={dueDay} title={lt.dueDay} zIndexClassName={z.currency}
             onChange={(d) => { setCcStatementDay(String(d)); setDaySheetOpen(false) }} onClose={() => setDaySheetOpen(false)} />
         </div>
@@ -593,8 +602,9 @@ export function PaymentMethodSetupSheet({
       {open && accountsBrand ? (
         <BankAccountsSheet bank={accountsBrand.name} accounts={byBrand.get(accountsOf as string) ?? []} cardCurrency={String(curCode)} currencyChosen={curTouched}
           selectedId={linkedId ?? null} zIndexClassName={z.currency}
-          onPick={(a) => { setLinkedId(a.id); setCurCode(a.currency); setAccountsOf(null) }}
-          onNew={() => { setLinkedId(undefined); setAccountsOf(null) }} onClose={() => setAccountsOf(null)} />
+          onPick={(a) => { setLinkedId(a.id); setCurCode(a.currency); setCurFromAccount(true); setAccountsOf(null) }}
+          onNew={() => { setLinkedId(undefined); setAccountsOf(null) }}
+          onClose={() => { setBrandId(null); setProviderName(''); setLinkedId(undefined); setAccountsOf(null) }} />
       ) : null}
       {open && pendingCard ? (
         <AddAccountSheet open initialKind={brand?.type === 'wallet' ? 'wallet' : 'bank_account'} prefill={{ provider: providerName.trim(), last4: '', currency: String(curCode) }} onClose={onClose}

@@ -5,6 +5,8 @@ export interface ToastItem {
   undoLabel?: string
   /** Positive (default) is the green ✓; warning is amber for a problem the user should know about. */
   tone?: "positive" | "warning"
+  /** A follow-up the toast offers ("View"): a button like Undo's, never an undo. */
+  action?: { label: string; onPress: () => void }
 }
 
 export const MAX_TOASTS = 3

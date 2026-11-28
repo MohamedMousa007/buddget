@@ -25,6 +25,9 @@ import type { Currency, PaymentMethod } from '@/lib/store/types'
 import { isSavableTail } from '@/lib/accounts/identity/accountRef'
 import { useReattribute } from '@/lib/accounts/useReattribute'
 import { writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { tailClash } from '@/lib/accounts/identity/tailClash'
+import { accountDisplayName } from '@/lib/accounts/accountTitle'
+import { useActionToast } from '@/components/ui/ActionToast'
 import type { AccountPrefill } from '@/lib/store/useSettingsStore'
 import { BrandMark } from './BrandMark'
 import { bankLogoForName } from '@/lib/payment/bankLogos'
@@ -118,6 +121,12 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
 
   // The digits are kept whenever they were typed (SMS matching needs them), even when a label is what the user sees.
   const digits = last4.length > 0 && isSavableTail(last4) ? last4 : undefined
+  const toast = useActionToast()
+  // Same number on two methods makes every SMS with it ambiguous: say so, never block.
+  const warnClash = () => {
+    const clash = digits ? tailClash(methods, digits) : undefined
+    if (clash && digits) toast(lt.cardFlow.tailClash(accountDisplayName(clash), digits), { tone: 'warning' })
+  }
   const draft = (): NewPaymentMethod => {
     const words = label.trim()
     return {
@@ -138,6 +147,7 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
       setOpeningBalance(id, amount)
       return id
     }
+    warnClash()
     const id = addPaymentMethod(draft())
     setOpeningBalance(id, amount)
     if (digits) void reattribute(id, digits)
@@ -147,6 +157,7 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
   // The card's account step: an empty balance stays unset (the row then shows "Set balance"), never a 0.
   const saveForCard = () => {
     if (!forCard || !canSave) return
+    warnClash()
     const { accountId, cardId } = writeAccountWithCard({ addPaymentMethod, setOpeningBalance: (id, n) => setOpeningBalance(id, n) }, draft(), balance.trim() === '' ? null : opening, forCard.card)
     if (digits) void reattribute(accountId, digits)
     forCard.onSaved(cardId)

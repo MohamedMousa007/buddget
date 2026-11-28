@@ -238,7 +238,7 @@ export default function AccountsPage() {
     const m = useFinanceStore.getState().paymentMethods.find((x) => x.id === id)
     if (m?.type !== 'prepaid_card') return
     const key = providerKeyOf(m)
-    toast(flow.savedOwn(accountTitle(m)), { undo: () => { close(); openProvider(key) }, undoLabel: flow.view })
+    toast(flow.savedOwn(accountTitle(m)), { action: { label: flow.view, onPress: () => { close(); openProvider(key) } } })
   }
   const parentOf = (m: PaymentMethod) => (m.parentId ? model.accounts.find((a) => a.method.id === m.parentId)?.method : undefined)
   const cardList = (cards: PaymentMethod[]) => (

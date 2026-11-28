@@ -208,6 +208,7 @@ export interface AccountsLtCopy {
     noBankAccountSub: (bank: string) => string
     addBankAccount: (bank: string) => string
     prepaidCards: string
+    tailClash: (method: string, tail: string) => string
   }
 }
 
@@ -364,6 +365,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       noBankAccountSub: (b) => `Only needed if your money is at ${b} too. A credit card works without one.`,
       addBankAccount: (b) => `Add ${b} account`,
       prepaidCards: 'Prepaid cards',
+      tailClash: (m, t) => `${m} already uses \u2022\u2022${t}. Bank messages with this number may land on either.`,
     },
     v9: {
       freeToSpend: 'Free to spend',
@@ -564,6 +566,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       noBankAccountSub: (b) => `تحتاجه فقط إن كان مالك في ${b} أيضًا. بطاقة الائتمان تعمل بدونه.`,
       addBankAccount: (b) => `أضف حساب ${b}`,
       prepaidCards: 'بطاقات مسبقة الدفع',
+      tailClash: (m, t) => `${m} يستخدم \u2022\u2022${t} بالفعل. قد تذهب رسائل البنك بهذا الرقم إلى أيٍّ منهما.`,
     },
     v9: {
       freeToSpend: 'متاح للصرف',

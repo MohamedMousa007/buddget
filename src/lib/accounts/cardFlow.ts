@@ -27,6 +27,12 @@ export const linkAfterTypeChange = (type: PaymentMethodType, parentAccountId: st
 export const currencyClash = (account: Pick<PaymentMethod, 'currency'>, cardCurrency: string, currencyChosen: boolean): boolean =>
   currencyChosen && String(account.currency) !== cardCurrency
 
+/**
+ * The card's currency after a bank is picked: the bank's own currency, unless the user chose one or it came from an
+ * account picked earlier (a USD account, then Credit, then another bank keeps USD; nothing resets behind the user's back).
+ */
+export const currencyOnBankPick = (current: string, bankCurrency: string, kept: boolean): string => (kept ? current : bankCurrency)
+
 /** The Prepaid balance field: required, 0 allowed. Null while empty or not a number. */
 export function prepaidOpening(text: string): number | null {
   if (text.trim() === '') return null
