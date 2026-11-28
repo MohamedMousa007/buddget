@@ -3,7 +3,7 @@ import { createElement as h, isValidElement, type ReactElement, type ReactNode }
 import { renderToStaticMarkup } from 'react-dom/server'
 import { budgetDeckCopyEn } from '@/lib/i18n/budgetPage/deckCopy'
 import type { BudgetPlan } from '@/lib/store/types'
-import { activeFirst, PlanDeck, type PlanStripProps } from './PlanDeck'
+import { PlanDeck, type PlanStripProps } from './PlanDeck'
 
 vi.mock('./useDeckCopy', () => ({ useBudgetDeckCopy: () => budgetDeckCopyEn }))
 
@@ -11,7 +11,7 @@ const plan = (id: string, name: string, status: BudgetPlan['status'] = 'archived
 const plans = [plan('r', 'Ramadan'), plan('d', 'Trip', 'draft'), plan('b', 'Balanced')]
 
 const props = (over: Partial<PlanStripProps> = {}): PlanStripProps => ({
-  look: 'strip', plans: activeFirst(plans, 'b'), activeId: 'b', summaries: {}, income: 30000, onSelect: () => {}, onNew: () => {}, ...over,
+  look: 'strip', plans, activeId: 'b', summaries: {}, income: 30000, onSelect: () => {}, onNew: () => {}, ...over,
 })
 
 type Node = ReactElement<{ onClick?: () => void; children?: ReactNode }>

@@ -91,7 +91,7 @@ function PlanStrip(p: PlanStripProps) {
   const c = useBudgetDeckCopy().deck
   return (
     <div className="native-scroll hide-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 py-0.5">
-      {p.plans.map((plan) => {
+      {activeFirst(p.plans, p.activeId).map((plan) => {
         const active = plan.id === p.activeId
         const state = stateLabel(plan, p.activeId, c)
         const figures = [
