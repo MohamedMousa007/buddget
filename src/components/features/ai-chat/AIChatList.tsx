@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Lightbulb, Search, SquarePen, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
 import { ChatHeaderButton } from '@/components/features/ai-chat/ChatHeaderButton'
 import { Input } from '@/components/ui/input'
@@ -58,7 +57,7 @@ export function AIChatList({ chats, activeId, onOpen, onNew, onDelete, onBack, o
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {groups.length === 0 ? (
-          <EmptyState variant="card" size="section" className="border-0 bg-transparent px-2" iconTone="neutral" icon={<Search />} title={chats.length === 0 ? copy.empty : copy.noMatch} />
+          <p className="px-3 py-8 text-center text-sm text-[var(--color-brand-text-muted)]">{chats.length === 0 ? copy.empty : copy.noMatch}</p>
         ) : (
           groups.map((g) => (
             <section key={g.key} aria-label={copy.groups[g.key]}>

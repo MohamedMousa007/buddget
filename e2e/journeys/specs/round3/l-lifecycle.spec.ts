@@ -85,7 +85,7 @@ async function checkFromServer(browser: Browser, email: string, e: Expected) {
 
 async function newPocket(page: Page, o: { kind: RegExp; name: string; amount: number }) {
   await goto(page, '/wealth')
-  await page.getByRole('button', { name: 'Add pocket', exact: true }).first().click()
+  await page.getByRole('button', { name: /^(Add pocket$|Pocket\s*Money for later)/ }).first().click()
   const add = dialog(page, 'Add pocket')
   await add.getByRole('radio', { name: o.kind }).click()
   await add.getByRole('button', { name: 'Add pocket', exact: true }).click()

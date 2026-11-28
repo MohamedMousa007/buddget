@@ -569,7 +569,7 @@ export const ar: Dictionary = {
     investEmptyBody: 'الذهب والشهادات والصناديق والأسهم التي تملكها.',
     investEmptyCta: 'أضف استثمارًا',
     activityEmptyTitle: 'لا حركات ادخار بعد',
-    activityEmptyBody: 'هنا تظهر الإيداعات والسحوبات والتحويلات بين المحافظ الادخارية.',
+    activityEmptyBody: 'هنا تظهر الإيداعات والسحوبات والتحويلات بين الجيوب.',
     feeds: (goal, pct) => `يغذّي ${goal} · ${pct}%`,
     deleteTitle: (name) => `حذف ${name}؟`,
     deleteBody: 'سيُحذف مع سجله. يمكنك التراجع لبضع ثوانٍ.',
