@@ -24,6 +24,17 @@ import { DEFAULT_MARKET_RATES } from '@/lib/store/defaultFinanceData'
 import { effectiveSender } from '@/lib/sms/routingKey'
 import { SMS_FLAGS } from '@/lib/sms/smsFlags'
 import type { Currency } from '@/lib/store/types'
+import { TOP_UP_SOURCE_HOLD } from '@/lib/sms/pairing'
+import { bookHeldTopUp } from '@/lib/sms/heldTopUp'
+
+const idSchema = z.string().min(1).max(64)
+/** The answer to "Where did the money come from?" on a held top-up (failure_code top_up_source). */
+const topUpSchema = z.discriminatedUnion('source', [
+  z.object({ source: z.literal('account'), paymentMethodId: idSchema, accountAmount: z.number().positive().finite().optional(), fundingExpenseId: idSchema.optional() }),
+  z.object({ source: z.literal('cash'), cashOnHand: z.number().nonnegative().finite().optional(), cashCurrency: z.enum(Constants.public.Enums.currency_code).optional() }),
+  z.object({ source: z.literal('outside') }),
+  z.object({ source: z.literal('income') }),
+])
 
 const bodySchema = z
   .object({
@@ -31,6 +42,7 @@ const bodySchema = z
     hash: z.string().min(1).optional(),
     // Optional currency confirmation/correction for `currency_provisional` rows.
     currency: z.enum(Constants.public.Enums.currency_code).optional(),
+    topUp: topUpSchema.optional(),
   })
   .refine((d) => !!d.logId || !!d.hash, { message: 'Provide logId or hash' })
 
@@ -64,12 +76,16 @@ export async function POST(request: Request) {
   }
 
   // Claim the row atomically: only one concurrent confirm (push tap + sheet, double tap) gets it.
+  // An answered top-up claims only a held top-up, and clears its hold in the same write: a bank debit landing while
+  // this books must not still read it as an unanswered hold and post the transfer a second time.
+  const topUp = parsed.data.topUp ?? null
   let claim = service
     .from('sms_parse_log')
-    .update({ awaiting_confirmation: false, user_confirmed_at: new Date().toISOString() })
+    .update({ awaiting_confirmation: false, user_confirmed_at: new Date().toISOString(), ...(topUp ? { failure_code: null } : {}) })
     .eq('user_id', userId)
     .eq('awaiting_confirmation', true)
     .eq('parsed_ok', true)
+  if (topUp) claim = claim.eq('failure_code', TOP_UP_SOURCE_HOLD)
 
   claim = parsed.data.logId
     ? claim.eq('id', parsed.data.logId)
@@ -89,8 +105,25 @@ export async function POST(request: Request) {
   const release = (failure: { status: string; failure_code: string }) =>
     service.from('sms_parse_log').update({ awaiting_confirmation: true, user_confirmed_at: null, ...failure }).eq('id', row.id)
   const fail = async (reason: string, status: number) => {
-    await release({ status: 'add_failed', failure_code: reason })
+    // A top-up that could not be booked goes back to waiting for its answer, never into the rescue list.
+    await release(topUp ? { status: 'logged', failure_code: TOP_UP_SOURCE_HOLD } : { status: 'add_failed', failure_code: reason })
     return NextResponse.json({ ok: false, reason }, { status })
+  }
+
+  // A held top-up is never income by default: a confirm without an answer (an older build's held sheet, a push
+  // action) puts it back as it was and says the answer is needed.
+  if (!topUp && row.failure_code === TOP_UP_SOURCE_HOLD) {
+    await release({ status: 'logged', failure_code: TOP_UP_SOURCE_HOLD })
+    return NextResponse.json({ ok: false, reason: 'needs_source' }, { status: 409 })
+  }
+
+  /** The top-up answer as the classifier's result shape, so the booking below links and finalises it the same way. */
+  const bookAnswer = async (smsRow: Parameters<typeof createSmsTransaction>[1], answer: Parameters<typeof bookHeldTopUp>[2]) => {
+    const res = await bookHeldTopUp(service, { ...smsRow, logId: row.id }, answer)
+    return {
+      expenseId: res.expenseId, incomeId: null, debtPaymentId: null, error: res.error,
+      outcome: res.linked ? ('transfer_paired' as const) : ('expense' as const), category: 'Top up' as string | null, kind: smsRow.kind,
+    }
   }
 
   const senderKey = effectiveSender(row.sender, row.raw_body ?? '', row.bank_name)
@@ -138,7 +171,8 @@ export async function POST(request: Request) {
     // Salary matching, transfer pairing and debt picking read the SMS text. Once retention has removed it, booking
     // would silently degrade (wrong category, no counterparty), so say so instead.
     const kind = (row.kind ?? null) as SmsExpenseKind
-    if (row.raw_body == null && (isIncomeKind(kind) || kind === 'own_transfer' || kind === 'cc_payoff' || kind === 'installment_payment')) {
+    const answered = topUp && topUp.source !== 'income' ? topUp : null
+    if (!answered && row.raw_body == null && (isIncomeKind(kind) || kind === 'own_transfer' || kind === 'cc_payoff' || kind === 'installment_payment')) {
       return fail('raw_purged', 410)
     }
 
@@ -149,7 +183,7 @@ export async function POST(request: Request) {
 
     // Re-run the full classifier so a user-confirmed row gets the same
     // transfer/CC/subscription/salary handling as the auto path.
-    const tx = await createSmsTransaction(service, {
+    const smsRow = {
       userId,
       amount: row.amount,
       currency: row.currency,
@@ -178,8 +212,12 @@ export async function POST(request: Request) {
       counterpartyIsSelf: row.counterparty_is_self ?? null,
       smsFlags: smsFlags.length ? smsFlags : undefined,
       // The user confirmed this row, so its kind is no longer only a model's assertion.
-      kindSource: 'code',
-    }, { exchangeRates: DEFAULT_MARKET_RATES, userConfirmed: true })
+      kindSource: 'code' as const,
+    }
+    const tx = answered
+      ? await bookAnswer(smsRow, answered)
+      : await createSmsTransaction(service, smsRow, { exchangeRates: DEFAULT_MARKET_RATES, userConfirmed: true })
+    if (tx.error === 'bad_source' || tx.error === 'no_card' || tx.error === 'no_cash') return fail(tx.error, 422)
 
     const { expenseId, incomeId, debtPaymentId } = tx
     const postedSomething = !!(expenseId || incomeId || debtPaymentId)

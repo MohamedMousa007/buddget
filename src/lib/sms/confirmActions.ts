@@ -1,5 +1,6 @@
 import { apiFetchAuth } from '@/lib/apiBase'
 import { deviceIdHeader } from '@/lib/native/deviceId'
+import type { TopUpAnswer } from './heldTopUp'
 
 /**
  * Both routes claim the row atomically, so a repeat call (double tap, retry after a lost response, another device
@@ -39,6 +40,21 @@ export async function dismissSmsLog(logId: string): Promise<boolean> {
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...(await deviceIdHeader()) },
       body: JSON.stringify({ logId }),
+    })
+    return await accepted(res)
+  } catch {
+    return false
+  }
+}
+
+/** Answers "Where did the money come from?" on a held top-up via /api/sms/confirm. Resolves false when it failed. */
+export async function answerTopUp(logId: string, topUp: TopUpAnswer): Promise<boolean> {
+  try {
+    const res = await apiFetchAuth('/api/sms/confirm', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...(await deviceIdHeader()) },
+      body: JSON.stringify({ logId, topUp }),
     })
     return await accepted(res)
   } catch {

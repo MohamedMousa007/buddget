@@ -11,6 +11,9 @@ export const CREDIT_KINDS = new Set(['income', 'instant_transfer_in', 'refund'])
 /** failure_code of a message held because the SMS model-call allowance was spent: it was never read, so it can only be dismissed. */
 export const AI_QUOTA_HOLD = 'ai_quota_held'
 
+/** failure_code of a wallet/prepaid credit held for "Where did this come from?" (never income by default). */
+export const TOP_UP_SOURCE_HOLD = 'top_up_source'
+
 export type HeldGroup = 'ready' | 'check' | 'locked'
 
 type Held = Pick<PendingConfirmation, 'kind' | 'failure_code' | 'expense_id' | 'income_id'>

@@ -12,6 +12,7 @@ import type { ServiceClient } from '@/lib/supabase/service'
 import type { SmsExpenseKind } from './createSmsExpense'
 import type { MoneyDirection } from './directionGuard'
 import { PASS_THROUGH_WINDOW_MS } from './passThrough'
+import { TOP_UP_SOURCE_HOLD } from './heldReview'
 import {
   PAYMENT_BRANDS,
   decomposePaymentMethodName,
@@ -218,8 +219,7 @@ export async function recordOwnTransferEvidence(
  * come from ADNOC, and only this tells them apart. Deliberately excludes a bare "load",
  * which shows up in unrelated wording too often to be a signal.
  */
-/** failure_code of a wallet/prepaid credit held for "Where did this come from?" (never income by default). */
-export const TOP_UP_SOURCE_HOLD = 'top_up_source'
+export { TOP_UP_SOURCE_HOLD }
 
 const TOP_UP_WORDING = /\btop[\s-]?up\b|\btopup\b|\breload\b|\brecharge\b|شحن|تعبئة/i
 

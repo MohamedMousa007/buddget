@@ -25,6 +25,8 @@ import { CashCurrencySheet } from '@/components/features/accounts/CashCurrencySh
 import { FixGapSheet } from '@/components/features/accounts/FixGapSheet'
 import { DetectedAccountsSheet } from '@/components/features/accounts/DetectedAccountsSheet'
 import { PendingRow } from '@/components/ui/PendingRow'
+import { TopUpPendingRows } from '@/components/features/accounts/TopUpSheet'
+import { MergePromptRows } from '@/components/features/accounts/MergePromptRows'
 import { PromptBanner } from '@/components/ui/PromptBanner'
 import { CloseAccountMoneySheet, ShortfallSheet } from '@/components/features/accounts/SetAsideAnswerSheet'
 import { shortfallEpisodes } from '@/lib/savings/shortfall'
@@ -314,6 +316,8 @@ export default function AccountsPage() {
               dismissLabel={ltShort.keep} onDismiss={() => settlePrompt(e.key)} />
           ) : null
         })}
+        <TopUpPendingRows />
+        <MergePromptRows />
         {detected.length > 0 ? (
           <PendingRow tone="teal" icon={Landmark} title={all.notifications.accountsLabel(detected.length)} subtitle={all.notifications.accountsHint} onPress={() => setSheet({ kind: 'found' })} />
         ) : null}
