@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarCheck, Landmark, MessageSquareText, type LucideIcon } from 'lucide-react'
+import { CalendarCheck, Landmark, MessageSquareText, WalletCards, type LucideIcon } from 'lucide-react'
 import { useT } from '@/lib/i18n'
 import { useMembershipCopy } from '@/lib/i18n/membershipCopy'
+import { useTopUpMergeCopy } from '@/lib/i18n/topUpMergeCopy'
 import { billingOn, useBillingStore } from '@/lib/billing/billingStore'
 import { weekCheckState } from '@/lib/loyalty/weekCheck'
 import { useWeekCheckStore } from '@/lib/loyalty/weekCheckStore'
@@ -17,14 +18,16 @@ import { navigate } from '@/lib/navigation/navigate'
 import { pendingCopy, pendingKinds, pendingSeverity, type PendingEntry, type PendingKind, type PendingLabels } from '@/lib/alerts/pendingSummary'
 
 /** Teal = a review of something, amber = a balance is off until it is answered. */
-export const PENDING_TONE: Record<PendingKind, 'teal' | 'amber'> = { heldMessages: 'teal', unplacedExpenses: 'amber', accountsFound: 'teal', weeklyCheck: 'teal' }
+export const PENDING_TONE: Record<PendingKind, 'teal' | 'amber'> = { topUps: 'amber', heldMessages: 'teal', unplacedExpenses: 'amber', accountsFound: 'teal', weeklyCheck: 'teal' }
 
-export const PENDING_ICON: Record<PendingKind, LucideIcon> = { heldMessages: MessageSquareText, unplacedExpenses: Landmark, accountsFound: Landmark, weeklyCheck: CalendarCheck }
+export const PENDING_ICON: Record<PendingKind, LucideIcon> = { topUps: WalletCards, heldMessages: MessageSquareText, unplacedExpenses: Landmark, accountsFound: Landmark, weeklyCheck: CalendarCheck }
 
 /** What is waiting on the user right now: the one list the Flow row and the Inbox both read. */
 export function usePendingEntries(): PendingEntry[] {
   const held = usePendingSmsStore((s) => s.held)
   const heldSince = usePendingSmsStore((s) => s.heldSince)
+  const topUps = usePendingSmsStore((s) => s.topUps.length)
+  const topUpsSince = usePendingSmsStore((s) => s.topUps.reduce((min, p) => Math.min(min, Date.parse(p.received_at) || min), Infinity))
   // A string, so the selector result is stable until the count or the oldest date actually changes.
   const unplaced = useFinanceStore((s) => {
     const list = unplacedSmsExpenses(s.expenses)
@@ -40,12 +43,13 @@ export function usePendingEntries(): PendingEntry[] {
   return useMemo(() => {
     const [n, since] = unplaced.split(':')
     return pendingKinds([
+      { kind: 'topUps', count: topUps, ...(Number.isFinite(topUpsSince) ? { since: topUpsSince } : {}) },
       { kind: 'heldMessages', count: held, ...(heldSince != null ? { since: heldSince } : {}) },
       { kind: 'unplacedExpenses', count: Number(n), ...(since ? { since: Number(since) } : {}) },
       { kind: 'accountsFound', count: accounts },
       { kind: 'weeklyCheck', count: weekDue ? 1 : 0 },
     ])
-  }, [held, heldSince, unplaced, accounts, weekDue])
+  }, [topUps, topUpsSince, held, heldSince, unplaced, accounts, weekDue])
 }
 
 /** What the avatar dot shows: none, amber, or red after a week. The clock is re-read hourly, enough for a seven-day rule. */
@@ -62,16 +66,17 @@ export function usePendingSeverity(): 'none' | 'amber' | 'red' {
 export function usePendingLabels(): PendingLabels {
   const t = useT()
   const week = useMembershipCopy().week
+  const topUp = useTopUpMergeCopy().topUp
   return useMemo(
     () => ({
       mixedTitle: t.notifications.mixedTitle,
       label: (kind, count) =>
-        kind === 'heldMessages' ? t.notifications.heldLabel(count) : kind === 'unplacedExpenses' ? t.notifications.unplacedLabel(count) : kind === 'weeklyCheck' ? week.label : t.notifications.accountsLabel(count),
+        kind === 'topUps' ? topUp.pendingLabel(count) : kind === 'heldMessages' ? t.notifications.heldLabel(count) : kind === 'unplacedExpenses' ? t.notifications.unplacedLabel(count) : kind === 'weeklyCheck' ? week.label : t.notifications.accountsLabel(count),
       hint: (kind) =>
-        kind === 'heldMessages' ? t.notifications.heldHint : kind === 'unplacedExpenses' ? t.accountsPage.unplacedSub : kind === 'weeklyCheck' ? week.hint : t.notifications.accountsHint,
+        kind === 'topUps' ? topUp.rowSub : kind === 'heldMessages' ? t.notifications.heldHint : kind === 'unplacedExpenses' ? t.accountsPage.unplacedSub : kind === 'weeklyCheck' ? week.hint : t.notifications.accountsHint,
       more: t.notifications.moreKinds,
     }),
-    [t, week],
+    [t, week, topUp],
   )
 }
 

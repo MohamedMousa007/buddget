@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   gate: vi.fn(),
   filters: [] as [string, unknown][],
   undoneMidBooking: false,
+  book: vi.fn(),
 }))
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/server/clientGate', () => ({ gateOutdatedClient: async () => null }))
@@ -18,6 +19,7 @@ vi.mock('@/lib/auth/resolveApiUser', () => ({ resolveApiUserId: h.user, resolveA
 vi.mock('@/lib/server/userTimeZone', () => ({ getUserTimeZone: async () => 'Africa/Cairo' }))
 vi.mock('@/lib/sms/deviceGate', () => ({ smsDeviceGate: h.gate }))
 vi.mock('@/lib/sms/dispatch', () => ({ createSmsTransaction: h.create }))
+vi.mock('@/lib/sms/heldTopUp', () => ({ bookHeldTopUp: h.book }))
 vi.mock('@/lib/supabase/service', () => ({
   createServiceRoleClient: () => ({
     rpc: h.rpc,
@@ -62,6 +64,7 @@ describe('POST /api/sms/confirm', () => {
     h.failTable = null
     h.undoneMidBooking = false
     h.claimRow = pending()
+    h.book.mockReset().mockResolvedValue({ expenseId: 'e9', linked: false, error: null })
   })
 
   it('refuses an undone message with 409 and books nothing', async () => {
@@ -210,5 +213,56 @@ describe('POST /api/sms/confirm', () => {
     h.claimRow = pending({ expense_id: 'purchase1' })
     await post({ logId: LOG_ID, currency: 'USD' })
     expect(h.filters).toContainEqual(['sms_log_id', LOG_ID])
+  })
+
+  describe('a held top-up answered "Where did the money come from?"', () => {
+    const topUpRow = () => pending({ kind: 'instant_transfer_in', raw_body: null, failure_code: null, account_last4: '1234', bank_name: 'Banque Misr' })
+
+    it('claims only a held top-up and clears its hold in the same write, so a late debit cannot also post it', async () => {
+      h.claimRow = topUpRow()
+      const res = await post({ logId: LOG_ID, topUp: { source: 'outside' } })
+      expect(res.status).toBe(200)
+      expect(logUpdates()[0]).toEqual({ awaiting_confirmation: false, user_confirmed_at: expect.any(String), failure_code: null })
+      expect(h.filters).toContainEqual(['failure_code', 'top_up_source'])
+      expect(h.book).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ logId: LOG_ID, amount: 50, last4: '1234' }), { source: 'outside' })
+      expect(h.create).not.toHaveBeenCalled()
+    })
+
+    it('links the posted Top up to the message and keeps its kind pairable', async () => {
+      h.claimRow = topUpRow()
+      await post({ logId: LOG_ID, topUp: { source: 'account', paymentMethodId: 'acc-1', accountAmount: 30 } })
+      expect(h.book.mock.calls[0][2]).toEqual({ source: 'account', paymentMethodId: 'acc-1', accountAmount: 30 })
+      expect(logUpdates().at(-1)).toMatchObject({ status: 'tapped', failure_code: null, kind: 'instant_transfer_in', expense_id: 'e9', income_id: null, category: 'Top up' })
+    })
+
+    it('a completed funding transfer posts nothing new and still succeeds', async () => {
+      h.claimRow = topUpRow()
+      h.book.mockResolvedValue({ expenseId: null, linked: true, error: null })
+      expect((await post({ logId: LOG_ID, topUp: { source: 'account', paymentMethodId: 'acc-1', fundingExpenseId: 'e1' } })).status).toBe(200)
+    })
+
+    it('"It was income" books through the classifier as a confirmed credit', async () => {
+      h.claimRow = pending({ kind: 'instant_transfer_in', raw_body: 'EGP 1,500 loaded', failure_code: null })
+      h.create.mockResolvedValue({ expenseId: null, incomeId: 'i1', debtPaymentId: null, outcome: 'income' })
+      const res = await post({ logId: LOG_ID, topUp: { source: 'income' } })
+      expect(res.status).toBe(200)
+      expect(h.book).not.toHaveBeenCalled()
+      expect(h.create).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ userConfirmed: true }))
+      expect(await res.json()).toMatchObject({ ok: true, incomeId: 'i1', isIncome: true })
+    })
+
+    it('a refused source goes back to waiting for its answer, never into the rescue list', async () => {
+      h.claimRow = topUpRow()
+      h.book.mockResolvedValue({ expenseId: null, linked: false, error: 'bad_source' })
+      const res = await post({ logId: LOG_ID, topUp: { source: 'account', paymentMethodId: 'card-itself' } })
+      expect(res.status).toBe(422)
+      expect(logUpdates()).toContainEqual({ awaiting_confirmation: true, user_confirmed_at: null, status: 'logged', failure_code: 'top_up_source' })
+    })
+
+    it('rejects a malformed answer before claiming', async () => {
+      const res = await post({ logId: LOG_ID, topUp: { source: 'account' } })
+      expect(res.status).toBe(400)
+      expect(h.updates).toHaveLength(0)
+    })
   })
 })

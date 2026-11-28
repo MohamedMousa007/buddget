@@ -1,0 +1,83 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { useFinanceStore } from '@/lib/store/useFinanceStore'
+import { confirmProvisional, mergeIntoCandidate } from '@/lib/accounts/provisional'
+import { mergeCandidateFor, mergeCandidatesFor } from '@/lib/accounts/identity/tailClash'
+
+/** Owner round 3f: "Is CIB ••5521 your CIB Current?" (PendingRow + sheet; Yes merges with Undo, No stops asking). */
+const s = () => useFinanceStore.getState()
+const method = (id: string) => s().paymentMethods.find((m) => m.id === id)
+const onProvisional = () => s().paymentMethods.find((m) => m.provisional && m.last4 === '5521')
+
+let prov: string
+let current: string
+beforeEach(() => {
+  s().reset()
+  current = s().addPaymentMethod({ name: 'CIB Current', type: 'bank_account', currency: 'EGP', isDefault: false, openingBalance: 24_300, openingAt: '2026-11-01T00:00:00.000Z' })
+  s().addPaymentMethod({ name: 'NBE Payroll', type: 'bank_account', currency: 'EGP', isDefault: false })
+  prov = s().addPaymentMethod({ name: 'CIB ••5521', type: 'bank_account', currency: 'EGP', isDefault: false, last4: '5521', provisional: true })
+  s().addExpense({ description: 'Coffee', amount: 50, currency: 'EGP', category: 'Food', date: '2026-11-20', paymentMethodId: prov, smsLogId: 'l1' } as never)
+  s().addExpense({ description: 'Rent', amount: 2_000, currency: 'EGP', category: 'Housing', date: '2026-11-21', paymentMethodId: prov, smsLogId: 'l2' } as never)
+  s().addExpense({ description: 'From NBE', amount: 100, currency: 'EGP', category: 'Transfer', date: '2026-11-22', paymentMethodId: 'other', toPaymentMethodId: prov, smsLogId: 'l3' } as never)
+})
+
+const rowsOnAccount = (id: string) => s().expenses.filter((e) => e.paymentMethodId === id || e.toPaymentMethodId === id).map((e) => e.description).sort()
+
+describe('merge prompt', () => {
+  it('finds exactly one candidate: the CIB account with no number', () => {
+    expect(mergeCandidateFor(s().paymentMethods, prov)?.id).toBe(current)
+  })
+
+  it('Yes moves all history onto the real account and teaches it the digits', () => {
+    const undo = mergeIntoCandidate(prov, current)
+    expect(undo).toBeTypeOf('function')
+    expect(method(prov)).toBeUndefined()
+    expect(rowsOnAccount(current)).toEqual(['Coffee', 'From NBE', 'Rent'])
+    expect(method(current)?.last4).toBe('5521')
+    // The merged account answers to the number now, so the prompt is gone.
+    expect(s().paymentMethods.some((m) => m.provisional)).toBe(false)
+  })
+
+  it('Undo restores exactly: the provisional account with its digits and history, and the target without the number', () => {
+    const before = rowsOnAccount(prov)
+    mergeIntoCandidate(prov, current)!()
+    const back = onProvisional()
+    expect(back).toBeDefined()
+    expect(back?.name).toBe('CIB ••5521')
+    expect(rowsOnAccount(back!.id)).toEqual(before)
+    expect(rowsOnAccount(current)).toEqual([])
+    expect(method(current)?.last4).toBeUndefined()
+    expect(method(current)?.last4Aliases ?? []).toEqual([])
+    // And it asks again, as before the merge.
+    expect(mergeCandidateFor(s().paymentMethods, back!.id)?.id).toBe(current)
+  })
+
+  it('No keeps it apart and stops the asking; its Undo asks again', () => {
+    const undo = confirmProvisional(prov)
+    expect(method(prov)?.provisional).toBe(false)
+    expect(mergeCandidateFor(s().paymentMethods, prov)).toBeUndefined()
+    expect(rowsOnAccount(prov)).toHaveLength(3)
+    undo()
+    expect(mergeCandidateFor(s().paymentMethods, prov)?.id).toBe(current)
+  })
+
+  it('two candidates: no single guess (no row), but both are offered for "Which one?"', () => {
+    const savings = s().addPaymentMethod({ name: 'CIB Savings', type: 'bank_account', currency: 'EGP', isDefault: false })
+    expect(mergeCandidateFor(s().paymentMethods, prov)).toBeUndefined()
+    expect(mergeCandidatesFor(s().paymentMethods, prov).map((m) => m.id).sort()).toEqual([current, savings].sort())
+    expect(mergeIntoCandidate(prov, savings)).toBeTypeOf('function')
+    expect(rowsOnAccount(savings)).toHaveLength(3)
+  })
+
+  it('stale at tap: a target that learned another number meanwhile is not merged into, and nothing moves', () => {
+    s().updatePaymentMethod(current, { last4: '9999' })
+    expect(mergeIntoCandidate(prov, current)).toBeNull()
+    expect(rowsOnAccount(prov)).toHaveLength(3)
+    expect(method(current)?.last4).toBe('9999')
+  })
+
+  it('stale at tap: an account already answered (kept) is not merged', () => {
+    confirmProvisional(prov)
+    expect(mergeIntoCandidate(prov, current)).toBeNull()
+    expect(method(prov)).toBeDefined()
+  })
+})

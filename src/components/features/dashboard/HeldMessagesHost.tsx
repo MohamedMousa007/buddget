@@ -1,10 +1,11 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useSmsConfirmations } from '@/hooks/useSmsConfirmations'
 import { HeldMessagesSheet } from '@/components/features/dashboard/HeldMessagesSheet'
 import { usePendingSmsStore } from '@/lib/store/usePendingSmsStore'
 import { subscribeSmsReviewRequests } from '@/lib/sms/reviewRequest'
+import { TOP_UP_SOURCE_HOLD } from '@/lib/sms/heldReview'
 
 /**
  * Owns the held-messages sheet for the whole app (mounted once in the shell): the fetch of messages awaiting review
@@ -13,8 +14,13 @@ import { subscribeSmsReviewRequests } from '@/lib/sms/reviewRequest'
  * Inbox open the sheet, and read the count it publishes.
  */
 export function HeldMessagesHost() {
-  const { pending, confirmItem, dismissItem, refetch } = useSmsConfirmations()
+  const { pending: all, confirmItem, dismissItem, refetch } = useSmsConfirmations()
   const setHeld = usePendingSmsStore((s) => s.setHeld)
+  const setTopUps = usePendingSmsStore((s) => s.setTopUps)
+  // A held top-up is answered on Accounts ("Where did the money come from?"); this sheet's Confirm would book income.
+  const pending = useMemo(() => all.filter((p) => p.failure_code !== TOP_UP_SOURCE_HOLD), [all])
+  const topUps = useMemo(() => all.filter((p) => p.failure_code === TOP_UP_SOURCE_HOLD), [all])
+  useEffect(() => setTopUps(topUps), [topUps, setTopUps])
   const [open, setOpen] = useState(false)
   // SMS credit log id → the payday it was confirmed into, until its income event exists.
   // ponytail: session-only; if the app restarts before the event syncs, Flow's match prompt asks instead.
@@ -49,7 +55,7 @@ export function HeldMessagesHost() {
   const oldest = pending.length ? Math.min(...pending.map((p) => Date.parse(p.received_at)).filter((n) => Number.isFinite(n))) : null
   const since = oldest != null && Number.isFinite(oldest) ? oldest : null
   useEffect(() => setHeld(pending.length, since), [pending.length, since, setHeld])
-  useEffect(() => () => setHeld(0), [setHeld])
+  useEffect(() => () => { setHeld(0); setTopUps([]) }, [setHeld, setTopUps])
 
   return (
     <HeldMessagesSheet

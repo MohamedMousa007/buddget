@@ -7,6 +7,9 @@ import { isOwedToUser } from '@/lib/debts/debtDirection'
 import { paidAsEntered } from '@/lib/debts/paymentAmounts'
 import { incomeEventIdForTx } from '@/lib/savings/accountLeg'
 import { cardHolds } from './cardHold'
+import { topUpFrom } from '@/lib/sms/smsFlags'
+
+const CASH_TOP_UP = topUpFrom('cash')
 
 export interface LedgerInput {
   paymentMethods: readonly PaymentMethod[]
@@ -191,7 +194,8 @@ function walkLegs(input: LedgerInput, apply: ApplyLeg): void {
     // An unplaced SMS still credits the account it names as destination (a wallet top-up from "my own money").
     const net = Math.max(0, e.amount - (e.refundedAmount ?? 0))
     const bookedOut = bookedPart(e.accountAmount, e.amount, net)
-    if (!(unfunded && e.smsLogId)) apply(resolveAccountId(e.paymentMethodId, pms), -net, e.currency, at, true, bookedOut == null ? undefined : -bookedOut)
+    // ...unless the user said the money came out of Cash ("Where did it come from?" on a held top-up).
+    if (!(unfunded && e.smsLogId) || e.smsFlags?.includes(CASH_TOP_UP)) apply(resolveAccountId(e.paymentMethodId, pms), -net, e.currency, at, true, bookedOut == null ? undefined : -bookedOut)
     if (e.toPaymentMethodId) apply(resolveAccountId(e.toPaymentMethodId, pms), e.amount, e.currency, at, true, e.toAccountAmount)
   }
 

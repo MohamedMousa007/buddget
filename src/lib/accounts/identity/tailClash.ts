@@ -13,15 +13,19 @@ export function tailClash(methods: readonly PaymentMethod[], tail: string, selfI
 }
 
 /**
- * The account an SMS-created provisional "{Bank} ••5521" most likely is: the one open, confirmed account at the same
- * bank that has no number yet. Exactly one, or none (two candidates are never guessed). Accepting teaches it the
- * digits and moves the history (planMerge).
+ * The accounts an SMS-created provisional "{Bank} ••5521" may be: the open, confirmed accounts at the same bank that
+ * have no number yet. Accepting one teaches it the digits and moves the history (planMerge).
  */
-export function mergeCandidateFor(methods: readonly PaymentMethod[], provisionalId: string): PaymentMethod | undefined {
+export function mergeCandidatesFor(methods: readonly PaymentMethod[], provisionalId: string): PaymentMethod[] {
   const p = methods.find((m) => m.id === provisionalId)
-  const bank = p?.provisional ? resolvePaymentBrandKey(p.name) : null
-  if (!bank) return undefined
-  const fits = methods.filter((m) => m.id !== provisionalId && holdsBalance(m.type) && !m.provisional && !m.closedAt
+  const bank = p?.provisional && !p.closedAt ? resolvePaymentBrandKey(p.name) : null
+  if (!bank) return []
+  return methods.filter((m) => m.id !== provisionalId && holdsBalance(m.type) && !m.provisional && !m.closedAt
     && !m.last4 && !(m.last4Aliases?.length) && resolvePaymentBrandKey(m.name) === bank)
+}
+
+/** The one account it most likely is, or none: two candidates are never guessed. */
+export function mergeCandidateFor(methods: readonly PaymentMethod[], provisionalId: string): PaymentMethod | undefined {
+  const fits = mergeCandidatesFor(methods, provisionalId)
   return fits.length === 1 ? fits[0] : undefined
 }

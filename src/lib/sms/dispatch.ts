@@ -36,6 +36,7 @@ import {
   type SmsRowData,
   type SmsExpenseKind,
 } from './createSmsExpense'
+import { fillTopUpSource } from './heldTopUp'
 import {
   hasOppositeLegOnSameAccount,
   findOwnTransferCandidate,
@@ -223,6 +224,7 @@ async function finalizeOwnTransferPair(
       await retagSiblingAsTransfer(service, sibling)
     }
     if (legDirection === 'credit') await fillSiblingDestination(service, row, sibling)
+    else if (sibling.siblingExpenseId) await fillTopUpSource(service, row, sibling.siblingExpenseId)
     return base('transfer_paired', 'own_transfer')
   }
   // Sibling was booked as income (now soft-deleted) — post one visible non-spend row. It is the debit leg, so the

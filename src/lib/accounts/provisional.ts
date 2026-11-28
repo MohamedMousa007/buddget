@@ -3,6 +3,7 @@ import { holdsSetAside } from './removePaymentMethod'
 import type { Expense, IncomeEvent, PaymentMethod, SavingsAccount } from '@/lib/store/types'
 import { PAYMENT_BRANDS, composePaymentMethodName, decomposePaymentMethodName, resolvePaymentBrandKey } from '@/lib/payment/paymentMethodDefaults'
 import { withAlias } from '@/lib/accounts/identity/accountRef'
+import { mergeCandidatesFor } from '@/lib/accounts/identity/tailClash'
 import type { DetectedAccount } from '@/hooks/usePaymentMethodDetector'
 
 /**
@@ -135,4 +136,13 @@ export function mergeProvisional(id: string, targetId: string): (() => void) | n
     if (Object.keys(plan.targetPatch).length > 0) store().updatePaymentMethod(targetId, plan.targetBefore)
     repoint(plan.rows, store().addPaymentMethod(rest))
   }
+}
+
+/**
+ * The merge prompt's Yes, re-checked at tap time: merges only while `targetId` is still one of the accounts the
+ * provisional one may be (mergeCandidatesFor). Returns Undo; null when the candidate went stale and nothing moved.
+ */
+export function mergeIntoCandidate(id: string, targetId: string): (() => void) | null {
+  if (!mergeCandidatesFor(store().paymentMethods, id).some((m) => m.id === targetId)) return null
+  return mergeProvisional(id, targetId)
 }

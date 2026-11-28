@@ -546,7 +546,7 @@ export async function resolveCreditAccount(service: ServiceClient, row: SmsRowDa
 }
 
 /** The user's Cash account (oldest cash method): the target of an ATM withdrawal. */
-async function cashAccountFor(service: ServiceClient, userId: string): Promise<string | null> {
+export async function cashAccountFor(service: ServiceClient, userId: string): Promise<string | null> {
   const { data } = await service.from('payment_methods').select('id')
     .eq('user_id', userId).eq('type', 'cash').is('deleted_at', null).is('closed_at', null)
     .order('created_at', { ascending: true }).limit(1).maybeSingle()

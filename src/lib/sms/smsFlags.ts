@@ -16,6 +16,11 @@ export type StampedFlag = SmsFlag
 /** Prefix of the data entry a repaired top-up carries beside `topup_repaired`: the category the row had before. Not a flag. */
 export const TOPUP_PREV_PREFIX = 'topup_prev:'
 
+/** Data entry on a held top-up's Top up row: where the user said the money came from. Not a flag. */
+export const TOP_UP_FROM_PREFIX = 'topup_from:'
+export type TopUpSource = 'account' | 'cash' | 'outside'
+export const topUpFrom = (source: TopUpSource): string => `${TOP_UP_FROM_PREFIX}${source}`
+
 /**
  * Data entry beside `possible_duplicate` when both copies came from this one phone, sender-less, seconds apart: the
  * shape of two automations firing for one message. Still booked and asked, never dropped (BUD-104). Not a flag.
