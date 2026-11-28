@@ -7,8 +7,13 @@ Extends the global master at `~/.claude/CLAUDE.md` (behaviour, token economy, co
 - DB-first: run `list_migrations` / `list_tables` on Supabase project `tzioppxwsljhlglyducm` (Frankfurt, eu-central-1; the old Singapore `ydihurtbcnoflhormgzi` is retired) and confirm the live schema matches `src/lib/supabase/database.types.ts`. The `supabase/migrations/` folder is the record of migrations; the ledger table behind `list_migrations` is informational only (files applied with `execute_sql` never write it), so never diff the folder against it.
 
 ## Workflow
-- Lifecycle: classify tier -> scope context -> execute -> type-check and diff audit -> open a pull request (never push straight to dev or main; the owner merges). Full tests wait for the owner's word. No plan-approval step, with one exception: a UI-only change waits for the owner's approval of its mockup (see "What to test").
-- Branching: work on a branch and open a PR to main; no direct pushes unless the owner says so.
+- Lifecycle: classify tier -> scope context -> execute -> type-check and diff audit -> open a pull request (never push straight to main; the owner merges). To test, push to `dev` (see "Test on dev"). Full tests wait for the owner's word. No plan-approval step, with one exception: a UI-only change waits for the owner's approval of its mockup (see "What to test").
+- Branching: work on a branch and open a PR to main; no direct pushes to main unless the owner says so.
+- Test on dev (owner rule, 2026-11-29): `dev` is the testing and staging branch, served at https://dev.buddget.app.
+  - To test, push the work to `dev`, verify it there, then it goes to main through the PRs.
+  - Several PRs: integrate them on one test branch, then fast-forward `dev` to it.
+  - Every browser run, local or cloud, targets dev.buddget.app. Sign-in works there and the build is already compiled. Never create or hunt per-branch `*.vercel.app` previews.
+  - Guardrails: the deployed SHA equals `dev` HEAD; sign in through the auth API (never type a password); seeded data is visible first; only `qa-e2e-*` users, deleted at the end, with a check that 0 are left.
 - Gate (runs only when the owner says to test, see "Tests run only when the owner asks"): `npm run verify` must pass before the owner-approved merge and before any native build (lint, types, tests in Cairo with coverage floor and New York, migration check, dependency audit, production build with dummy Supabase env). Lint errors in `src/` block commit; warnings are fine.
 - Plus a diff audit for correctness bugs before every push.
 - GitHub Actions is not relied on.
@@ -17,7 +22,8 @@ Extends the global master at `~/.claude/CLAUDE.md` (behaviour, token economy, co
 - After pushing, confirm it landed (`git log origin/main -1`). A denied push is the first line of the summary.
 
 ## Tests run only when the owner asks (owner rule, 2026-11-24; supersedes "tests run in the cloud on every change", 2026-11-19)
-- No session runs tests, `npm run verify` or a dev server on its own after a change. The owner says when to test all accumulated changes at once; until then a change is only written, type-checked and diff-audited. When the owner does ask: unit tests that need no browser (`npm test`, Vitest in Cairo and New York) run on the Mac. Anything that needs a browser or dev server (Playwright journeys, the API and UI suites in `e2e/`, the live sync and SMS suites) goes to the cloud QA runner, which the session hands the run to and waits on. Native builds stay local (see below).
+- No session runs tests, `npm run verify` or a dev server on its own after a change. The owner says when to test all accumulated changes at once; until then a change is only written, type-checked and diff-audited. When the owner does ask: unit tests that need no browser (`npm test`, Vitest in Cairo and New York) run on the Mac. Anything that needs a browser (Playwright journeys, the API and UI suites in `e2e/`, the live sync and SMS suites) runs against dev.buddget.app, heavy runs in the cloud QA runner. A cloud session cannot message back, so it reports through a draft PR titled "[QA report] ...", which is closed after it is read.
+- Laptop load (8 GB): local build sessions run in waves of at most 2. Worktrees symlink the main checkout's `node_modules` (no `npm install`). One heavy command at a time, tsc with `NODE_OPTIONS=--max-old-space-size=2048`. No local `next dev` or `next build` for testing. Native builds stay local (see below).
 - Reuse one cloud QA runner. Find it with `list_sessions` (tag `qa-runner`) and send it the job with `send_message`: what to run, which branch, and what to report. Its checkout, `node_modules`, `.env.local` and dev-server setup are already there. Start a new cloud session only when no runner exists or it is archived, and tag it `qa-runner`. The runner fetches the asked branch before each job.
 - Test cases come from the suites first. Before writing a test, search `e2e/README.md`, the suite folders (`e2e/journeys/specs/**`, `e2e/api/**`, `e2e/ui/**`, `e2e/sync/**`, `e2e/sms/**`) and the latest reports in `docs/qa/round2/` for a case that already covers the need, and run that one. If none fits, add the new case to the matching suite folder, in the same style (fresh synthetic `qa-e2e-*` users, `test.fail` for an open bug with its id), and list it in `e2e/README.md`, so the next similar check reuses it.
 - Cloud QA method (from QA round 2): `next dev -p 3100 --webpack` with `NEXT_PUBLIC_DEV_AUTH_BYPASS=0` and an empty `NEXT_PUBLIC_API_BASE_URL`, `Africa/Cairo`, workers 1, specs in groups of about 6, a sign-in per run, a terse line reporter, screenshots only for flagged items, and every synthetic user deleted at the end (check that 0 are left).
@@ -66,7 +72,7 @@ Extends the global master at `~/.claude/CLAUDE.md` (behaviour, token economy, co
 ## Cloud sessions
 - A cloud session clones the starting session's branch. Push it first (`git push origin HEAD`), or the start fails with "requested branch or commit was not found". Verify with `git ls-remote --heads origin <branch>`.
 - Keep the brief to one line of goal plus "follow `docs/QA_CLOUD.md`"; the recipe and the `__qa` seed helpers carry the setup, so the session spends no tokens on it.
-- Cloud sessions are for QA and read-only checks; they push nothing and never run native builds.
+- Cloud sessions are for heavy QA (Playwright, design checks against the mockup, full suites) and never run native builds. They push only their "[QA report]" branch, and test against dev.buddget.app.
 
 ## Native builds (Capacitor)
 - Do native edits (AndroidManifest, Gradle, Info.plist, Kotlin/Swift) yourself; never delegate them to the user.
