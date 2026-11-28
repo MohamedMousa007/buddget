@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createElement as h } from 'react'
+import { createElement as h, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { AccountsHero } from '@/components/features/accounts/AccountsHero'
+import { inOutNote } from '@/components/features/flow/useFlowBand'
+import { SavingsHero } from '@/components/features/savings-v3/SavingsHero'
 import type { AccountsModel } from '@/lib/accounts/useAccounts'
 import { BandNoteLine } from './BandNoteLine'
 import { autoRevert, EXACT_MS, ExactFigure } from './ExactFigure'
@@ -118,5 +120,31 @@ describe('HeroBand fixedHeight', () => {
     const html = renderToStaticMarkup(h(HeroBand, { ...base, bareBar: true }))
     expect(html).not.toContain('38.75px')
     expect(html).not.toContain('min-h-')
+  })
+})
+
+describe('Flow and Savings notes go through the one-line "+N" row', () => {
+  const ROW = /<span dir="auto" class="flex items-center whitespace-nowrap"/
+  const wealth = { total: '1', currency: 'EGP', split: [{ key: 'a', label: 'Cash', value: '1', pct: 60 }, { key: 'b', label: 'Gold', value: '1', pct: 40 }] }
+
+  it('Flow: money in and money out are two separate parts', () => {
+    const html = renderToStaticMarkup(h(Fragment, null, inOutNote('+35,500', '-16,253', 'in', 'out')))
+    expect(html).toMatch(ROW)
+    // Each part is drawn once on the line and once in the hidden measuring row.
+    expect(html.match(/\+35,500/g)).toHaveLength(2)
+    expect(html).not.toContain('gap-4')
+  })
+  it('Savings: the added-this-month note is a part, and the slot stays when there is none', () => {
+    const withNote = renderToStaticMarkup(h(SavingsHero, { ...wealth, note: h('span', null, '+5,000 added') }))
+    expect(withNote).toMatch(ROW)
+    expect(withNote).toContain('+5,000 added')
+    const none = renderToStaticMarkup(h(SavingsHero, { ...wealth, note: null }))
+    expect(none).not.toMatch(ROW)
+    expect(none).toContain('min-h-[1.21875rem]')
+  })
+  it('Savings legend without a note is split into parts too, never wrapping', () => {
+    const html = renderToStaticMarkup(h(SavingsHero, wealth))
+    expect(html).toMatch(ROW)
+    expect(html).not.toContain('flex-wrap')
   })
 })

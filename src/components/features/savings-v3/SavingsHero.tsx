@@ -1,6 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { BandNoteLine } from '@/components/features/hero/BandNoteLine'
 import { BAND_FG2, BAND_MIX, BandScale, HeroBand } from '@/components/features/hero/HeroBand'
 import { fitBigNumber } from '@/components/features/hero/fitText'
 import { MASK } from '@/lib/privacy/mask'
@@ -100,13 +101,13 @@ export function SavingsHero({
           ) : null}
         </>
       }
-      note={note !== undefined ? note || undefined : shown.length > 0 ? (
-        <span className="flex flex-wrap gap-x-3 gap-y-1">
-          {shown.map((s) => (
+      note={
+        <BandNoteLine
+          parts={note !== undefined ? [note] : shown.map((s) => (
             <span key={s.key} dir="auto">{s.label} <b className="font-mono-numbers font-semibold text-[var(--flow-band-fg)]">{Math.round(s.pct)}%</b></span>
           ))}
-        </span>
-      ) : undefined}
+        />
+      }
     />
   )
 }
