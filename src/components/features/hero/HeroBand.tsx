@@ -41,6 +41,11 @@ export interface HeroBandProps {
   fitCells?: boolean
   /** A bar with no scale row under it (light-touch Debts): the bar block keeps its 12px gap but not the scale's height. */
   bareBar?: boolean
+  /**
+   * Same height in every state (151px contained, with a bar and no cells): the bar block is always 38.75px and one
+   * note line is reserved even with no note. Minimums, so large text grows the band instead of being clipped.
+   */
+  fixedHeight?: boolean
 }
 
 function DirChip({ dir }: { dir: 'in' | 'out' }) {
@@ -57,19 +62,19 @@ function DirChip({ dir }: { dir: 'in' | 'out' }) {
 }
 
 /** Flow's band skeleton (190px fixed): Wealth and Debts fill the same slots so the three heroes are siblings. */
-export function HeroBand({ label, aside, numbers, afterNumbers, bar, note, extra, cells, fitCells = false, contained = false, bareBar = false }: HeroBandProps) {
+export function HeroBand({ label, aside, numbers, afterNumbers, bar, note, extra, cells, fitCells = false, contained = false, bareBar = false, fixedHeight = false }: HeroBandProps) {
   return (
     <section className={cn('text-[var(--flow-band-fg)]', contained ? 'overflow-hidden rounded-3xl' : 'border-b border-[var(--flow-band-line)]')} style={{ background: FLOW_BAND_BG }}>
       <PageContainer wide className="px-0 lg:px-0">
         <div className="px-[18px] pb-3 pt-2.5">
-          <div className="flex h-[22px] items-center justify-between gap-2">
+          <div className={cn('flex items-center justify-between gap-2', fixedHeight ? 'min-h-[22px]' : 'h-[22px]')}>
             <span className={`min-w-0 flex-1 truncate whitespace-nowrap text-[0.6875rem] font-bold uppercase tracking-[0.08em] ${BAND_FG2}`}>{label}</span>
             {aside}
           </div>
-          <div className="mt-1.5 flex h-[34.5px] items-end justify-between gap-3">{numbers}</div>
+          <div className={cn('mt-1.5 flex items-end justify-between gap-3', fixedHeight ? 'min-h-[34.5px]' : 'h-[34.5px]')}>{numbers}</div>
           {afterNumbers}
-          {bar ? <div className={bareBar ? 'pt-3' : 'h-[38.75px] pt-3'}>{bar}</div> : null}
-          {note ? <div className={`mt-2 text-xs leading-relaxed ${BAND_FG2}`}>{note}</div> : null}
+          {bar ? <div className={fixedHeight ? 'min-h-[38.75px] pt-3' : bareBar ? 'pt-3' : 'h-[38.75px] pt-3'}>{bar}</div> : null}
+          {note || fixedHeight ? <div className={cn('mt-2 text-xs leading-relaxed', BAND_FG2, fixedHeight && 'min-h-[1.21875rem]')}>{note}</div> : null}
           {extra}
         </div>
       </PageContainer>
@@ -92,10 +97,10 @@ export function HeroBand({ label, aside, numbers, afterNumbers, bar, note, extra
   )
 }
 
-/** Scale-row wrapper matching Flow's 15.75px mono caption line under the bar. */
+/** Scale-row wrapper matching Flow's 15.75px mono caption line under the bar (rem, so large text is not clipped). */
 export function BandScale({ children }: { children: ReactNode }) {
   return (
-    <div className={`mt-[5px] flex h-[15.75px] items-center justify-between gap-2 overflow-hidden font-mono-numbers text-[0.65625rem] font-semibold leading-[15.75px] ${BAND_FG2}`}>
+    <div className={`mt-[5px] flex h-[0.984375rem] items-center justify-between gap-2 overflow-hidden font-mono-numbers text-[0.65625rem] font-semibold leading-[0.984375rem] ${BAND_FG2}`}>
       {children}
     </div>
   )

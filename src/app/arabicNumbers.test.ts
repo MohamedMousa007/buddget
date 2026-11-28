@@ -24,6 +24,6 @@ describe('Arabic number and unit ordering (QA-27)', () => {
     expect(debts).toMatch(/note=\{note\}\s+contained/)
     expect(debts).toContain('lt.month(compact(month.paid), compact(month.total))')
     expect(debts).toMatch(/const note = [^\n]*<BandNoteLine parts=\{parts\} \/>/)
-    expect(read('components/features/hero/BandNoteLine.tsx')).toMatch(/<span dir="auto" className="flex flex-wrap gap-x-3 gap-y-1">/)
+    expect(read('components/features/hero/NoteOverflow.tsx')).toMatch(/<span dir="auto" className="flex items-center whitespace-nowrap"/)
   })
 })

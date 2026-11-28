@@ -1,19 +1,16 @@
 import { Fragment, type ReactNode } from 'react'
+import { NoteOverflow } from './NoteOverflow'
 
 const BOLD = 'font-mono-numbers font-semibold text-[var(--flow-band-fg)]'
 
 /**
- * The light-touch band's one note line (mockup `noteLine`): short facts side by side with a 12px gap, wrapping on a
- * narrow screen. Empty parts are skipped.
+ * The light-touch band's one note line (mockup `noteLine`): short facts side by side, 12px apart or joined by
+ * `separator`. It never wraps: see {@link NoteOverflow}. Empty parts are skipped.
  */
-export function BandNoteLine({ parts }: { parts: ReactNode[] }) {
+export function BandNoteLine({ parts, separator }: { parts: ReactNode[]; separator?: string }) {
   const shown = parts.filter((p) => p !== null && p !== undefined && p !== false && p !== '')
   if (!shown.length) return null
-  return (
-    <span dir="auto" className="flex flex-wrap gap-x-3 gap-y-1">
-      {shown.map((p, i) => <span key={i}>{p}</span>)}
-    </span>
-  )
+  return <NoteOverflow parts={shown} separator={separator} />
 }
 
 /**

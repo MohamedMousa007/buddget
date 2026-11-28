@@ -114,6 +114,7 @@ export function DebtPortfolioHero({
       }
       note={note}
       contained
+      fixedHeight
     />
   )
 }
