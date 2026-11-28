@@ -33,8 +33,8 @@ interface ResolveSheetProps {
   note?: { text: string; tone: 'error' | 'warning' }
   /** `success` is reserved for confirming money that came in. */
   primary: ResolveAction & { variant?: 'default' | 'success' }
-  /** Optional: the quiet other answer ("Not interested"), labelled by the consumer. */
-  secondary?: ResolveAction
+  /** Optional: the quiet other answer ("Not interested"), labelled by the consumer. `outline` for a real second answer. */
+  secondary?: ResolveAction & { variant?: 'ghost' | 'outline' }
   /** While true the sheet cannot be closed (a request is in flight). */
   busy?: boolean
   /** `ResolveRow`s and `ResolveGroupLabel`s. */
@@ -78,7 +78,7 @@ export function ResolveSheet({ open, onClose, title, subtitle, headerAction, fie
             {primary.label}
           </Button>
           {secondary ? (
-            <Button size="touch" variant="ghost" className="mt-1 w-full font-semibold text-[var(--color-brand-text-secondary)]" disabled={secondary.disabled || busy} onClick={secondary.onPress}>
+            <Button size="touch" variant={secondary.variant ?? 'ghost'} className={secondary.variant === 'outline' ? 'mt-2 w-full font-semibold' : 'mt-1 w-full font-semibold text-[var(--color-brand-text-secondary)]'} disabled={secondary.disabled || busy} onClick={secondary.onPress}>
               {secondary.label}
             </Button>
           ) : null}

@@ -21,6 +21,24 @@ beforeEach(() => {
   s().addExpense({ description: 'From NBE', amount: 100, currency: 'EGP', category: 'Transfer', date: '2026-11-22', paymentMethodId: 'other', toPaymentMethodId: prov, smsLogId: 'l3' } as never)
 })
 
+/**
+ * What the server enforces on the writes a sync sends (QA WS3-QA-1): a row it has is never re-created under another
+ * id (the provisional identity index, migration 0261: user + lower(name) + currency while not deleted), and every
+ * expense points at a row that exists (expenses_payment_method_id_fkey).
+ */
+function serverAccepts(idsBefore: ReadonlySet<string>) {
+  const methods = s().paymentMethods
+  const ids = new Set(methods.map((m) => m.id))
+  const identities = methods.filter((m) => m.provisional).map((m) => `${m.name.toLowerCase()}|${m.currency}`)
+  expect(new Set(identities).size).toBe(identities.length)
+  expect([...ids].filter((id) => !idsBefore.has(id))).toEqual([])
+  for (const e of s().expenses) {
+    if (e.paymentMethodId && e.paymentMethodId !== 'other') expect(ids.has(e.paymentMethodId)).toBe(true)
+    if (e.toPaymentMethodId) expect(ids.has(e.toPaymentMethodId)).toBe(true)
+  }
+}
+const idsNow = () => new Set(s().paymentMethods.map((m) => m.id))
+
 const rowsOnAccount = (id: string) => s().expenses.filter((e) => e.paymentMethodId === id || e.toPaymentMethodId === id).map((e) => e.description).sort()
 
 describe('merge prompt', () => {
@@ -31,18 +49,25 @@ describe('merge prompt', () => {
   it('Yes moves all history onto the real account and teaches it the digits', () => {
     const undo = mergeIntoCandidate(prov, current)
     expect(undo).toBeTypeOf('function')
-    expect(method(prov)).toBeUndefined()
+    // Closed, as the server's delete guard leaves a row with history: the same row Undo reopens.
+    expect(method(prov)?.closedAt).toBeTruthy()
     expect(rowsOnAccount(current)).toEqual(['Coffee', 'From NBE', 'Rent'])
     expect(method(current)?.last4).toBe('5521')
     // The merged account answers to the number now, so the prompt is gone.
-    expect(s().paymentMethods.some((m) => m.provisional)).toBe(false)
+    expect(s().paymentMethods.some((m) => m.provisional && !m.closedAt)).toBe(false)
   })
 
   it('Undo restores exactly: the provisional account with its digits and history, and the target without the number', () => {
     const before = rowsOnAccount(prov)
-    mergeIntoCandidate(prov, current)!()
+    const ids = idsNow()
+    const undo = mergeIntoCandidate(prov, current)!
+    serverAccepts(ids)
+    undo()
+    serverAccepts(ids)
     const back = onProvisional()
-    expect(back).toBeDefined()
+    // The same row, reopened: never a new id the server would refuse.
+    expect(back?.id).toBe(prov)
+    expect(back?.closedAt).toBeUndefined()
     expect(back?.name).toBe('CIB ••5521')
     expect(rowsOnAccount(back!.id)).toEqual(before)
     expect(rowsOnAccount(current)).toEqual([])
