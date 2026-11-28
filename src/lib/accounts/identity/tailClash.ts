@@ -29,3 +29,6 @@ export function mergeCandidateFor(methods: readonly PaymentMethod[], provisional
   const fits = mergeCandidatesFor(methods, provisionalId)
   return fits.length === 1 ? fits[0] : undefined
 }
+
+/** Whether the merge prompt asks about this provisional account: the one rule for its row and for leaving the "accounts found" list. */
+export const asksMerge = (methods: readonly PaymentMethod[], provisionalId: string): boolean => mergeCandidatesFor(methods, provisionalId).length > 0

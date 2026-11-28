@@ -88,24 +88,29 @@ export function TopUpSheet({ held, onClose }: { held: PendingConfirmation; onClo
       const fundingExpenseId = guess?.choice === 'account' && guess.accountId === source.id ? guess.fundingExpenseId : undefined
       return { source: 'account', paymentMethodId: source.id, ...(accountAmount != null ? { accountAmount } : {}), ...(fundingExpenseId ? { fundingExpenseId } : {}) }
     }
-    return { source: choice as 'cash' | 'outside' | 'income' }
+    if (choice === 'cash') return cashUntracked ? { source: 'cash', cashOnHand: cashValue, cashCurrency: String(cash?.currency ?? currency) } : { source: 'cash' }
+    return { source: choice as 'outside' | 'income' }
   }
 
   const save = async () => {
     if (!valid || busy) return
     setBusy(true)
-    // The cash on hand now already reflects this load: it becomes the opening balance, so the leg is not taken twice.
-    if (choice === 'cash' && cashUntracked) setOpeningBalance(ensureCashAccount(), cashValue)
     const ok = await answerTopUp(held.id, answer())
     setBusy(false)
     if (!ok) {
       toast(c.failed)
       return
     }
+    // The server already gave Cash this opening balance; written here too so the screen does not wait for the sync.
+    // The cash on hand now already reflects the load, and legs before the opening instant are not counted again.
+    if (choice === 'cash' && cashUntracked) setOpeningBalance(ensureCashAccount(), cashValue)
     dropTopUp(held.id)
     toast(c.saved)
     onClose()
   }
+
+  // A request in flight cannot be walked away from: its answer decides whether the row leaves.
+  const close = busy ? () => {} : onClose
 
   const options: { key: Choice; title: string; hint: string }[] = [
     { key: 'account', title: c.account, hint: sources.length === 0 ? c.noOtherAccounts : c.accountHint },
@@ -115,9 +120,9 @@ export function TopUpSheet({ held, onClose }: { held: PendingConfirmation; onClo
   ]
 
   return (
-    <ModalShell open onBackdropClick={onClose} scrollChild>
+    <ModalShell open onBackdropClick={close} scrollChild>
       <div className="flex min-h-0 flex-1 flex-col">
-        <V3SheetHeader onClose={onClose}>
+        <V3SheetHeader onClose={close}>
           <V3SheetHeader.Title>{c.title(moneyFlex(amount, currency), currency)}</V3SheetHeader.Title>
           {card ? (
             <V3SheetHeader.Subtitle>

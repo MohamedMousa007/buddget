@@ -29,8 +29,9 @@ export interface TopUpMergeCopy {
   }
   merge: {
     rowTitle: (provisional: string, target: string) => string
+    rowTitleMany: (provisional: string, bank: string) => string
     rowSub: (count: number) => string
-    title: (bank: string, last4: string) => string
+    title: (bank: string, last4?: string) => string
     subtitle: string
     moves: (count: number, target: string) => string
     learns: string
@@ -67,8 +68,9 @@ const COPY: Record<Locale, TopUpMergeCopy> = {
     },
     merge: {
       rowTitle: (p, t) => `Is ${p} your ${t}?`,
+      rowTitleMany: (p, bank) => `Is ${p} one of your ${bank} accounts?`,
       rowSub: (n) => (n === 1 ? '1 transaction waiting' : `${n} transactions waiting`),
-      title: (bank, last4) => `Is this your ${bank} account ••${last4}?`,
+      title: (bank, last4) => (last4 ? `Is this your ${bank} account ••${last4}?` : `Is this your ${bank} account?`),
       subtitle: 'A bank message used this number.',
       moves: (n, t) => (n === 1 ? `1 transaction moves to ${t}` : `${n} transactions move to ${t}`),
       learns: 'Learns the number',
@@ -103,8 +105,9 @@ const COPY: Record<Locale, TopUpMergeCopy> = {
     },
     merge: {
       rowTitle: (p, t) => `هل ${p} هو ${t}؟`,
+      rowTitleMany: (p, bank) => `هل ${p} أحد حساباتك في ${bank}؟`,
       rowSub: (n) => `${arPlural(n, AR_TX)} بانتظارك`,
-      title: (bank, last4) => `هل هذا حسابك في ${bank} ••${last4}؟`,
+      title: (bank, last4) => (last4 ? `هل هذا حسابك في ${bank} ••${last4}؟` : `هل هذا حسابك في ${bank}؟`),
       subtitle: 'استخدمت رسالة من البنك هذا الرقم.',
       moves: (n, t) => `تنتقل ${arPlural(n, AR_TX)} إلى ${t}`,
       learns: 'يتعلّم الرقم',

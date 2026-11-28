@@ -7,6 +7,7 @@ import { bookHeldTopUp } from './heldTopUp'
 import { createSmsTransaction } from './dispatch'
 import type { SmsRowData } from './createSmsExpense'
 import { topUpFrom } from './smsFlags'
+import { systemCashId } from '@/lib/accounts/systemCash'
 
 /**
  * Owner round 3e: a held "money loaded" message answered "Where did the money come from?". Each answer is checked by
@@ -110,7 +111,7 @@ const balances = (pms = methods) => {
   const b = computeBalances({
     paymentMethods: pms, expenses: live().map(toExpense), incomeEvents: [], debtPayments: [], debts: [], savingsTransactions: [], savingsAccounts: [], adjustments: [],
     convert: (a, from, to) => (from === to ? a : from === 'EGP' && to === 'USD' ? a / 50 : a * 50),
-  }, Date.parse('2026-11-28T00:00:00.000Z'))
+  }, Math.max(Date.parse('2026-11-28T00:00:00.000Z'), Date.now() + 3_600_000))
   return (id: string) => b.get(id)?.balance
 }
 const netWorthEgp = (bal: (id: string) => number | undefined) => ['cib', 'card', 'cash'].reduce((s, id) => s + (bal(id) ?? 0), 0) + (bal('usd') ?? 0) * 50
@@ -177,6 +178,38 @@ describe('held top-up answers: ledger effect', () => {
     expect(bal('cash')).toBe(500)
     expect(bal('card')).toBe(1_500)
     expect(netWorthEgp(bal)).toBe(before)
+  })
+
+  it('Cash not tracked and not synced yet: the server creates the system Cash with what is on hand, and the load is not taken again', async () => {
+    tables.payment_methods = tables.payment_methods.filter((m) => m.id !== 'cash')
+    db = fakeDb(tables)
+    const res = await bookHeldTopUp(db, held, { source: 'cash', cashOnHand: 700, cashCurrency: 'EGP' })
+    expect(res.error).toBeNull()
+    const cash = tables.payment_methods.find((m) => m.type === 'cash')!
+    expect(cash).toMatchObject({ id: systemCashId('u1'), user_id: 'u1', opening_balance: 700 })
+    expect(live()[0]).toMatchObject({ payment_method_id: cash.id, to_payment_method_id: 'card' })
+    // The opening instant is after the load, so the walk does not take the 1,500 out of the 700 a second time.
+    const withCash = [...methods.filter((m) => m.id !== 'cash'), method({ id: cash.id as string, type: 'cash', openingBalance: 700, openingAt: cash.opening_at as string })]
+    const bal = balances(withCash)
+    expect(bal(cash.id as string)).toBe(700)
+    expect(bal('card')).toBe(1_500)
+  })
+
+  it('Cash row synced but untracked: it takes the opening balance; a tracked Cash keeps its own', async () => {
+    tables.payment_methods.find((m) => m.id === 'cash')!.opening_balance = null
+    await bookHeldTopUp(db, held, { source: 'cash', cashOnHand: 700 })
+    expect(tables.payment_methods.find((m) => m.id === 'cash')?.opening_balance).toBe(700)
+    tables.payment_methods.find((m) => m.id === 'cash')!.opening_balance = 2_000
+    tables.sms_parse_log[0].id = 'held-2'
+    await bookHeldTopUp(db, { ...held, logId: 'held-2' }, { source: 'cash', cashOnHand: 5 })
+    expect(tables.payment_methods.find((m) => m.id === 'cash')?.opening_balance).toBe(2_000)
+  })
+
+  it('Cash with no Cash at all and no amount on hand: refused, nothing written', async () => {
+    tables.payment_methods = tables.payment_methods.filter((m) => m.id !== 'cash')
+    db = fakeDb(tables)
+    expect((await bookHeldTopUp(db, held, { source: 'cash' })).error).toBe('no_cash')
+    expect(tables.expenses).toHaveLength(0)
   })
 
   it('Cash on the legacy Cash id still moves Cash: the answer outranks "an unplaced SMS never drains Cash"', () => {

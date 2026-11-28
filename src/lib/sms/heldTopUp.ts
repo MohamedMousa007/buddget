@@ -2,13 +2,15 @@ import type { ServiceClient } from '@/lib/supabase/service'
 import type { Database } from '@/lib/supabase/database.types'
 import type { PaymentMethodType } from '@/lib/store/types'
 import { holdsBalance } from '@/lib/accounts/kinds'
+import { systemCashId } from '@/lib/accounts/systemCash'
 import { cashAccountFor, resolveCreditAccount, resolveExactPaymentMethod, smsOccurredAt, type SmsRowData } from './createSmsExpense'
 import { TOP_UP_FROM_PREFIX, topUpFrom } from './smsFlags'
 
 /** The user's answer to "Where did the money come from?" for a held wallet or prepaid-card credit. */
 export type TopUpAnswer =
   | { source: 'account'; paymentMethodId: string; accountAmount?: number; fundingExpenseId?: string }
-  | { source: 'cash' }
+  /** `cashOnHand`: what an untracked Cash holds now, asked once; it becomes Cash's opening balance on the server. */
+  | { source: 'cash'; cashOnHand?: number; cashCurrency?: string }
   | { source: 'outside' }
   | { source: 'income' }
 
@@ -48,7 +50,7 @@ export async function bookHeldTopUp(
       return { expenseId: null, linked: true, error: null }
     }
   } else if (answer.source === 'cash') {
-    source = await cashAccountFor(service, row.userId)
+    source = await cashCountedFrom(service, row, answer)
     if (!source) return fail('no_cash')
   }
 
@@ -71,6 +73,27 @@ export async function bookHeldTopUp(
   }).select('id').single()
   if (error || !data) return fail('insert_failed')
   return { expenseId: data.id, linked: false, error: null }
+}
+
+/**
+ * The Cash the load came out of. When the user said how much cash is on hand now, an untracked Cash takes it as its
+ * opening balance here, in the same request, and a Cash the phone has not synced yet is created under the system id
+ * every device uses. The opening instant is now, after the load, so the balance walk never takes the leg twice.
+ */
+async function cashCountedFrom(service: ServiceClient, row: SmsRowData, answer: Extract<TopUpAnswer, { source: 'cash' }>): Promise<string | null> {
+  const existing = await cashAccountFor(service, row.userId)
+  const onHand = answer.cashOnHand
+  if (onHand == null || !Number.isFinite(onHand) || onHand < 0) return existing
+  const opening = { opening_balance: onHand, opening_at: new Date().toISOString() }
+  if (existing) {
+    await service.from('payment_methods').update(opening).eq('id', existing).eq('user_id', row.userId).is('opening_balance', null)
+    return existing
+  }
+  const { data, error } = await service.from('payment_methods').insert({
+    id: systemCashId(row.userId), user_id: row.userId, name: 'Cash', type: 'cash', is_default: false, color: '#C9C9D4',
+    currency: (answer.cashCurrency ?? row.currency) as Database['public']['Enums']['currency_code'], ...opening,
+  }).select('id').single()
+  return error || !data ? null : data.id
 }
 
 /**

@@ -31,7 +31,7 @@ const idSchema = z.string().min(1).max(64)
 /** The answer to "Where did the money come from?" on a held top-up (failure_code top_up_source). */
 const topUpSchema = z.discriminatedUnion('source', [
   z.object({ source: z.literal('account'), paymentMethodId: idSchema, accountAmount: z.number().positive().finite().optional(), fundingExpenseId: idSchema.optional() }),
-  z.object({ source: z.literal('cash') }),
+  z.object({ source: z.literal('cash'), cashOnHand: z.number().nonnegative().finite().optional(), cashCurrency: z.enum(Constants.public.Enums.currency_code).optional() }),
   z.object({ source: z.literal('outside') }),
   z.object({ source: z.literal('income') }),
 ])
@@ -108,6 +108,13 @@ export async function POST(request: Request) {
     // A top-up that could not be booked goes back to waiting for its answer, never into the rescue list.
     await release(topUp ? { status: 'logged', failure_code: TOP_UP_SOURCE_HOLD } : { status: 'add_failed', failure_code: reason })
     return NextResponse.json({ ok: false, reason }, { status })
+  }
+
+  // A held top-up is never income by default: a confirm without an answer (an older build's held sheet, a push
+  // action) puts it back as it was and says the answer is needed.
+  if (!topUp && row.failure_code === TOP_UP_SOURCE_HOLD) {
+    await release({ status: 'logged', failure_code: TOP_UP_SOURCE_HOLD })
+    return NextResponse.json({ ok: false, reason: 'needs_source' }, { status: 409 })
   }
 
   /** The top-up answer as the classifier's result shape, so the booking below links and finalises it the same way. */

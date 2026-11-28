@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { confirmProvisional, mergeIntoCandidate } from '@/lib/accounts/provisional'
-import { mergeCandidateFor, mergeCandidatesFor } from '@/lib/accounts/identity/tailClash'
+import { asksMerge, mergeCandidateFor, mergeCandidatesFor } from '@/lib/accounts/identity/tailClash'
+import { provisionalAsDetected } from '@/lib/accounts/provisional'
 
 /** Owner round 3f: "Is CIB ••5521 your CIB Current?" (PendingRow + sheet; Yes merges with Undo, No stops asking). */
 const s = () => useFinanceStore.getState()
@@ -79,5 +80,25 @@ describe('merge prompt', () => {
     confirmProvisional(prov)
     expect(mergeIntoCandidate(prov, current)).toBeNull()
     expect(method(prov)).toBeDefined()
+  })
+
+  it('two candidates still ask (a row that opens "Which one?"), so the account never drops out of sight', () => {
+    s().addPaymentMethod({ name: 'CIB Savings', type: 'bank_account', currency: 'EGP', isDefault: false })
+    expect(asksMerge(s().paymentMethods, prov)).toBe(true)
+  })
+
+  it('a provisional account with no digits is asked about too, and merging it moves its history', () => {
+    const bare = s().addPaymentMethod({ name: 'CIB', type: 'bank_account', currency: 'EGP', isDefault: false, provisional: true })
+    s().addExpense({ description: 'Bare', amount: 5, currency: 'EGP', category: 'Food', date: '2026-11-23', paymentMethodId: bare, smsLogId: 'l4' } as never)
+    expect(provisionalAsDetected(s().paymentMethods, s())).not.toContainEqual(expect.objectContaining({ key: `prov:${bare}` }))
+    expect(asksMerge(s().paymentMethods, bare)).toBe(true)
+    expect(mergeIntoCandidate(bare, current)).toBeTypeOf('function')
+    expect(rowsOnAccount(current)).toEqual(['Bare'])
+    expect(method(current)?.last4).toBeUndefined()
+  })
+
+  it('a provisional account with no CIB match is not asked about by the merge prompt (it stays on "accounts found")', () => {
+    const nbe = s().addPaymentMethod({ name: 'QNB ••7777', type: 'bank_account', currency: 'EGP', isDefault: false, last4: '7777', provisional: true })
+    expect(asksMerge(s().paymentMethods, nbe)).toBe(false)
   })
 })

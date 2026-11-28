@@ -259,6 +259,22 @@ describe('POST /api/sms/confirm', () => {
       expect(logUpdates()).toContainEqual({ awaiting_confirmation: true, user_confirmed_at: null, status: 'logged', failure_code: 'top_up_source' })
     })
 
+    it('a confirm with no answer (older held sheet, push action) never books a held top-up as income', async () => {
+      h.claimRow = pending({ kind: 'instant_transfer_in', raw_body: 'EGP 1,500 loaded', failure_code: 'top_up_source' })
+      const res = await post({ logId: LOG_ID })
+      expect(res.status).toBe(409)
+      expect((await res.json()).reason).toBe('needs_source')
+      expect(h.create).not.toHaveBeenCalled()
+      expect(h.book).not.toHaveBeenCalled()
+      expect(logUpdates()).toContainEqual({ awaiting_confirmation: true, user_confirmed_at: null, status: 'logged', failure_code: 'top_up_source' })
+    })
+
+    it('passes what is on hand for an untracked Cash to the booking', async () => {
+      h.claimRow = topUpRow()
+      await post({ logId: LOG_ID, topUp: { source: 'cash', cashOnHand: 700, cashCurrency: 'EGP' } })
+      expect(h.book.mock.calls[0][2]).toEqual({ source: 'cash', cashOnHand: 700, cashCurrency: 'EGP' })
+    })
+
     it('rejects a malformed answer before claiming', async () => {
       const res = await post({ logId: LOG_ID, topUp: { source: 'account' } })
       expect(res.status).toBe(400)

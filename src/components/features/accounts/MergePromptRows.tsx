@@ -6,9 +6,8 @@ import { ArrowDown, Landmark } from 'lucide-react'
 import { ResolveRow, ResolveSheet } from '@/components/modals/ResolveSheet'
 import { PendingRow } from '@/components/ui/PendingRow'
 import { useActionToast } from '@/components/ui/ActionToast'
-import { mergeCandidateFor, mergeCandidatesFor } from '@/lib/accounts/identity/tailClash'
+import { mergeCandidatesFor } from '@/lib/accounts/identity/tailClash'
 import { confirmProvisional, mergeIntoCandidate, rowsOn } from '@/lib/accounts/provisional'
-import { useReattribute } from '@/lib/accounts/useReattribute'
 import { useT } from '@/lib/i18n'
 import { useTopUpMergeCopy } from '@/lib/i18n/topUpMergeCopy'
 import { decomposePaymentMethodName } from '@/lib/payment/paymentMethodDefaults'
@@ -18,26 +17,29 @@ import { BrandMark } from './BrandMark'
 import { accountColor, accountDisplayName, accountTitle } from './accountDisplay'
 
 const bankOf = (m: PaymentMethod) => decomposePaymentMethodName(m.name, m.last4).provider || accountTitle(m)
+/** "CIB ••5521", or the bank alone when the message gave no digits. */
+const labelOf = (m: PaymentMethod) => (m.last4 ? `${bankOf(m)} ••${m.last4}` : bankOf(m))
 const countOn = (rows: ReturnType<typeof rowsOn>) => rows.expenseIds.length + rows.toExpenseIds.length + rows.incomeIds.length
 
 /**
- * "Is CIB ••5521 your CIB Current?": one teal row on Accounts for each provisional account with exactly one likely
- * match (mergeCandidateFor). Never a dialog on open; the row opens the question.
+ * "Is CIB ••5521 your CIB Current?": one teal row on Accounts for each provisional account that has a likely match
+ * (mergeCandidatesFor, the same rule that keeps it off the "accounts found" list). Two or more matches ask "one of
+ * your CIB accounts?" and the sheet asks which. Never a dialog on open; the row opens the question.
  */
 export function MergePromptRows() {
   const c = useTopUpMergeCopy().merge
   const { methods, expenses, incomeEvents } = useFinanceStore(useShallow((s) => ({ methods: s.paymentMethods, expenses: s.expenses, incomeEvents: s.incomeEvents })))
   const [openId, setOpenId] = useState<string | null>(null)
   const prompts = useMemo(() => methods.flatMap((p) => {
-    const target = p.provisional && p.last4 ? mergeCandidateFor(methods, p.id) : undefined
-    return target ? [{ p, target, count: countOn(rowsOn({ expenses, incomeEvents }, p.id)) }] : []
+    const fits = mergeCandidatesFor(methods, p.id)
+    return fits.length > 0 ? [{ p, fits, count: countOn(rowsOn({ expenses, incomeEvents }, p.id)) }] : []
   }), [methods, expenses, incomeEvents])
   if (prompts.length === 0 && !openId) return null
   return (
     <>
-      {prompts.map(({ p, target, count }) => (
+      {prompts.map(({ p, fits, count }) => (
         <PendingRow key={p.id} tone="teal" icon={Landmark} onPress={() => setOpenId(p.id)}
-          title={c.rowTitle(`${bankOf(p)} ••${p.last4}`, accountDisplayName(target))} subtitle={c.rowSub(count)} />
+          title={fits.length === 1 ? c.rowTitle(labelOf(p), accountDisplayName(fits[0])) : c.rowTitleMany(labelOf(p), bankOf(p))} subtitle={c.rowSub(count)} />
       ))}
       {openId ? <MergeAccountSheet key={openId} provisionalId={openId} onClose={() => setOpenId(null)} /> : null}
     </>
@@ -47,13 +49,13 @@ export function MergePromptRows() {
 /**
  * The question: the provisional account, its history moving onto the real one, which learns the number. Yes merges
  * (toast with a real Undo: digits and history go back); No keeps it as its own account, which also stops the asking.
+ * No moves nothing, so its Undo (asking again) is the whole of it.
  * The candidate is read again at tap time; two candidates ask "Which one?".
  */
 export function MergeAccountSheet({ provisionalId, onClose }: { provisionalId: string; onClose: () => void }) {
   const all = useT()
   const c = useTopUpMergeCopy().merge
   const toast = useActionToast()
-  const reattribute = useReattribute()
   const { methods, expenses, incomeEvents } = useFinanceStore(useShallow((s) => ({ methods: s.paymentMethods, expenses: s.expenses, incomeEvents: s.incomeEvents })))
   const p = methods.find((m) => m.id === provisionalId)
   const candidates = mergeCandidatesFor(methods, provisionalId)
@@ -75,11 +77,10 @@ export function MergeAccountSheet({ provisionalId, onClose }: { provisionalId: s
     const live = useFinanceStore.getState().paymentMethods.find((m) => m.id === provisionalId)
     if (!live?.provisional) return changed()
     toast(c.kept, { undoLabel: all.common.undo, undo: confirmProvisional(provisionalId) })
-    void reattribute(provisionalId, live.last4)
     onClose()
   }
 
-  if (!p?.provisional || !p.last4) return null
+  if (!p?.provisional) return null
   const bank = bankOf(p)
   const mark = (m: PaymentMethod) => <BrandMark name={accountTitle(m)} color={accountColor(m)} size={36} />
   return (
@@ -90,15 +91,15 @@ export function MergeAccountSheet({ provisionalId, onClose }: { provisionalId: s
         ? { label: c.no, onPress: no }
         : { label: target ? c.yes(accountDisplayName(target)) : c.which, onPress: yes, disabled: !target }}
       secondary={candidates.length === 0 ? undefined : { label: c.no, onPress: no }}>
-      <ResolveRow state="plain" leading={mark(p)} title={`${bank} ••${p.last4}`} sub={target ? c.moves(count, accountDisplayName(target)) : undefined} />
+      <ResolveRow state="plain" leading={mark(p)} title={labelOf(p)} sub={target ? c.moves(count, accountDisplayName(target)) : undefined} />
       {candidates.length === 1 ? (
         <>
           <ArrowDown className="mx-auto size-4 text-[var(--color-brand-text-muted)]" aria-hidden />
-          <ResolveRow state="plain" leading={mark(candidates[0])} title={accountDisplayName(candidates[0])} sub={`${c.learns} ••${p.last4}`} />
+          <ResolveRow state="plain" leading={mark(candidates[0])} title={accountDisplayName(candidates[0])} sub={p.last4 ? `${c.learns} ••${p.last4}` : undefined} />
         </>
       ) : candidates.map((m) => (
         <ResolveRow key={m.id} state={m.id === picked ? 'selected' : 'idle'} onToggle={() => setPicked(m.id)}
-          leading={mark(m)} title={accountDisplayName(m)} sub={`${c.learns} ••${p.last4}`} />
+          leading={mark(m)} title={accountDisplayName(m)} sub={p.last4 ? `${c.learns} ••${p.last4}` : undefined} />
       ))}
     </ResolveSheet>
   )
