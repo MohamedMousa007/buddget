@@ -34,6 +34,20 @@ import { SmsFlagPrompts } from '@/components/features/flow/SmsFlagPrompts'
 import { PrincipalDuplicatePrompts } from '@/components/features/flow/PrincipalDuplicatePrompts'
 import { MerchantCategoryPrompt } from '@/components/features/flow/MerchantCategoryPrompt'
 import { FlowPendingRow } from '@/components/features/flow/FlowPendingRow'
+import { usePending } from '@/lib/alerts/usePending'
+import { useComingUp } from '@/components/features/flow/useComingUp'
+import { LineRow } from '@/components/features/budget/BudgetLinesList'
+import { usePlanView } from '@/hooks/usePlanView'
+import { Card } from '@/components/ui/card'
+import { FactsTable } from '@/components/ui/FactsTable'
+import { useLocale } from '@/lib/i18n'
+import { formatLocalized } from '@/lib/i18n/dateFormat'
+import { useDebtsV9Copy } from '@/lib/i18n/debtsV9Copy'
+import { useDebtsSubsLtCopy } from '@/lib/i18n/debtsSubsLtCopy'
+import { microClassName } from '@/lib/ui/microLabelStyle'
+import { useMask } from '@/lib/privacy/useMask'
+import { MASK } from '@/lib/privacy/mask'
+import { parseISO } from 'date-fns'
 import { methodLabel, useFlowLedger } from '@/components/features/flow/useFlowLedger'
 import { useFlowBand } from '@/components/features/flow/useFlowBand'
 import { PageGrid } from '@/components/layout/PageGrid'
@@ -79,6 +93,38 @@ export default function FlowPage() {
   const stats = useMonthlyStats()
   const { all, items, groups } = useFlowLedger()
   const [sheetOpen, setSheetOpen] = useState(false)
+  // Desktop rail (PageGrid `dashboard`, from 1280px): Needs you, Coming up (paydays, bills), the four most-used budget lines.
+  const hasPending = Boolean(usePending().copy)
+  const upcoming = useComingUp()
+  const plan = usePlanView('month')
+  const topLines = plan ? Object.values(plan.blocks).flatMap((b) => b?.lines ?? []).sort((a, b) => b.usedPercent - a.usedPercent).slice(0, 4) : []
+  const { locale } = useLocale()
+  const masked = useMask('lists')
+  const upcomingLabel = useDebtsV9Copy().detail.upcoming
+  const linesLabel = useDebtsSubsLtCopy().line.categories
+  const rail = hasPending || upcoming.length > 0 || topLines.length > 0 ? (
+    <div className="flex flex-col pb-6">
+      <FlowPendingRow />
+      {upcoming.length > 0 ? (
+        <div className="mx-4 mt-4 flex flex-col gap-4">
+          <FactsTable label={upcomingLabel} rows={upcoming.map((i) => ({
+            label: i.name,
+            value: <span className="font-mono-numbers">{masked ? MASK : `${i.income ? '+' : ''}${formatWhole(i.amount)} ${i.currency}`}</span>,
+            valueTone: i.income ? 'var(--color-brand-green)' : undefined,
+            sub: formatLocalized(parseISO(i.date), 'MMM d', locale),
+          }))} />
+        </div>
+      ) : null}
+      {plan && topLines.length > 0 ? (
+        <section className="mx-4 mt-4">
+          <h2 className={`${microClassName} mx-1 mb-2`}>{linesLabel}</h2>
+          <Card padding="none" divide className="overflow-hidden">
+            {topLines.map((lv) => <LineRow key={lv.line.id} lv={lv} month base={plan.base} onOpen={() => navigate('/budget')} />)}
+          </Card>
+        </section>
+      ) : null}
+    </div>
+  ) : undefined
   const [collapsed, setCollapsed] = useState(false)
 
   useEffect(() => {
@@ -177,7 +223,9 @@ export default function FlowPage() {
       {/* One centred column on desktop too (the mockup is a single phone column). The blocks carry their own 16px
           gutter, so the shell adds 8px to land on the 24px desktop gutter every other page uses. */}
       <PageGrid
-        className="lg:px-2"
+        className="lg:px-2 rail:gap-x-0"
+        dashboard
+        secondary={rail}
         primary={
           !dataReady ? (
             <FlowSkeleton />
@@ -243,7 +291,7 @@ export default function FlowPage() {
                 </div>
               ) : null}
 
-              <FlowPendingRow />
+              <div className={rail ? 'rail:hidden' : undefined}><FlowPendingRow /></div>
 
               {empty === 'setup' ? (
                 <FlowSetupState className="mx-4 mt-4" />

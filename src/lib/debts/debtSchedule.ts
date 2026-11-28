@@ -75,6 +75,8 @@ export function debtSchedule(active: Debt[], ctx: DebtScheduleCtx, now: Date): {
 export interface DebtOutlook {
   /** The next payment due today or later; never a past date. */
   next: ScheduledDebtPayment | null
+  /** Every payment due today or later, in schedule order (`next` is the first). */
+  ahead: ScheduledDebtPayment[]
   /** Scheduled payments whose date has passed unpaid: their total and the earliest date. */
   overdue: { amount: number; since: Date } | null
   /** Due from today to `cycleEnd`, overdue payments excluded. */
@@ -95,6 +97,7 @@ export function debtOutlook(scheduled: ScheduledDebtPayment[], ends: (Date | nul
   const { date, unplanned } = debtFreeBy(ends)
   return {
     next: ahead[0] ?? null,
+    ahead,
     overdue,
     dueAhead: ahead.filter((p) => p.date <= cycleEnd).reduce((s, p) => s + p.amount, 0),
     debtFreeDate: overdue || !date || date < today ? null : date,

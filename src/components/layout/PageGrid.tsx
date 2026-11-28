@@ -11,6 +11,12 @@ export interface PageGridProps {
   wide?: boolean
   /** Keep the phone order on desktop too: `secondary` stacks under `primary` in one centred `--page-max` column. */
   stack?: boolean
+  /**
+   * From the `rail` breakpoint (1280px): `primary` (hero included) and `secondary` side by side, top-aligned, capped at
+   * `--page-max-dash` and centred. Below it `secondary` is hidden and the page is the layout it has without this flag, so
+   * anything the rail moves must also sit in `primary` behind `rail:hidden`. From the breakpoint `primary` is a `@container` for its two-up grids.
+   */
+  dashboard?: boolean
   className?: string
 }
 
@@ -20,6 +26,8 @@ export const PAGE_HAIRLINE = 'border-[var(--color-hairline)]'
 /** Body shell from lg: capped column, 24px gutters. BODY_PT is the one shared gap under the hero band. */
 const SHELL = 'mx-auto w-full max-w-[var(--page-max)] lg:max-w-[var(--page-max-wide)] lg:px-6'
 const BODY_PT = 'lg:pt-[var(--page-body-pt)]'
+/** `dashboard` from 1280px: main column + 22rem rail, top-aligned, capped at 1440px. */
+const DASH = 'rail:grid rail:max-w-[var(--page-max-dash)] rail:grid-cols-[minmax(0,1fr)_22rem] rail:items-start rail:gap-x-6'
 
 /**
  * Page body below the hero band. Single column below lg (primary first, then secondary: the
@@ -27,14 +35,16 @@ const BODY_PT = 'lg:pt-[var(--page-body-pt)]'
  * 22rem sticky rail split off by a vertical hairline; both start at the same y. Without
  * `secondary` (or with `stack`), one column centred at `--page-max`. Phone spacing stays with the children.
  */
-export function PageGrid({ primary, secondary, railFirst, wide, stack, className }: PageGridProps) {
-  if (!secondary || stack) {
+export function PageGrid({ primary, secondary, railFirst, wide, stack, dashboard, className }: PageGridProps) {
+  const dash = dashboard && secondary
+  if (!secondary || stack || dash) {
     return (
       <div className={cn('w-full', !stack && 'lg:border-t', PAGE_HAIRLINE)}>
-        <div className={cn(SHELL, BODY_PT, wide && !stack ? 'max-w-[var(--page-max)] lg:max-w-[var(--page-max-wide)]' : 'max-w-[var(--page-max)] lg:max-w-[var(--page-max)]', stack && 'flex flex-col gap-y-4', className)}>
-          {railFirst && secondary ? <div className="min-w-0">{secondary}</div> : null}
-          <div className="min-w-0">{primary}</div>
-          {!railFirst && secondary ? <div className="min-w-0">{secondary}</div> : null}
+        <div className={cn(SHELL, BODY_PT, wide && !stack ? 'max-w-[var(--page-max)] lg:max-w-[var(--page-max-wide)]' : 'max-w-[var(--page-max)] lg:max-w-[var(--page-max)]', stack && 'flex flex-col gap-y-4', dash && DASH, className)}>
+          {railFirst && secondary && !dash ? <div className="min-w-0">{secondary}</div> : null}
+          <div className={cn('min-w-0', dash && 'rail:@container')}>{primary}</div>
+          {dash ? <aside className="hidden min-w-0 rail:block">{secondary}</aside> : null}
+          {!railFirst && secondary && !dash ? <div className="min-w-0">{secondary}</div> : null}
         </div>
       </div>
     )

@@ -24,7 +24,7 @@ interface Row {
 }
 
 /** One group of the list, built like the shared picker list: a heading with its count, then the rows. */
-function Group({ title, rows, money }: { title: string; rows: Row[]; money: (n: number) => string }) {
+export function SetAsideGroup({ title, rows, money }: { title: string; rows: Row[]; money: (n: number) => string }) {
   const c = useAccountsLtCopy().v9
   if (rows.length === 0) return null
   return (
@@ -52,18 +52,14 @@ function Group({ title, rows, money }: { title: string; rows: Row[]; money: (n: 
   )
 }
 
-/**
- * Set aside (final UI v9): everything kept in accounts for pockets and goals, grouped Pockets / Goals, each with its
- * amount (base currency), where it is kept and what is "not covered" while its account is short (§4.2 uncover order).
- */
-export function SetAsideListSheet({ open, onClose, onShort }: { open: boolean; onClose: () => void; onShort: (accountId: string) => void }) {
+/** The set-aside rows (Pockets, Goals), their total and the first shortfall: the sheet's list, and Accounts' desktop rail. */
+export function useSetAside() {
   const all = useT()
   const c = useAccountsLtCopy()
   const ledger = useLedgerInput()
   const goals = useFinanceStore((s) => s.goals)
   const base = useFinanceStore((s) => String(s.settings.baseCurrency))
   const money = (n: number) => moneyFlex(n, base)
-
   const { pockets, goalRows, total, short } = useMemo(() => {
     const methods = new Map(ledger.paymentMethods.map((m) => [m.id, m]))
     const cov = coveredParts(ledger, goals)
@@ -98,6 +94,16 @@ export function SetAsideListSheet({ open, onClose, onShort }: { open: boolean; o
       short: episode && shortAcct ? { id: episode.accountId, text: c.v9.shortWarn(accountDisplayName(shortAcct), moneyFlex(episode.short, episode.currency)) } : null,
     }
   }, [ledger, goals, base, c, all.savingsForms.systemNames])
+  return { pockets, goalRows, total, short, money }
+}
+
+/**
+ * Set aside (final UI v9): everything kept in accounts for pockets and goals, grouped Pockets / Goals, each with its
+ * amount (base currency), where it is kept and what is "not covered" while its account is short (§4.2 uncover order).
+ */
+export function SetAsideListSheet({ open, onClose, onShort }: { open: boolean; onClose: () => void; onShort: (accountId: string) => void }) {
+  const c = useAccountsLtCopy()
+  const { pockets, goalRows, total, short, money } = useSetAside()
 
   return (
     <SheetFrame open={open} onClose={onClose} title={c.v9.setAsideTitle} subtitle={c.v9.setAsideSub(money(total))}>
@@ -111,8 +117,8 @@ export function SetAsideListSheet({ open, onClose, onShort }: { open: boolean; o
           <ChevronRight aria-hidden className="size-4 shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180" />
         </button>
       ) : null}
-      <Group title={c.v9.pockets} rows={pockets} money={money} />
-      <Group title={c.v9.goals} rows={goalRows} money={money} />
+      <SetAsideGroup title={c.v9.pockets} rows={pockets} money={money} />
+      <SetAsideGroup title={c.v9.goals} rows={goalRows} money={money} />
       <p className="px-1 text-xs leading-relaxed text-[var(--color-brand-text-muted)]">{c.v9.setAsideFootnote}</p>
     </SheetFrame>
   )

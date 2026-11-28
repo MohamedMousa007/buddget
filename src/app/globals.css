@@ -5,6 +5,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* PageGrid `dashboard`: from 1280px the rail sits beside the main column; below, today's single column. */
+@theme {
+  --breakpoint-rail: 80rem;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -110,6 +115,8 @@
   --sidebar-w: 11rem;
   --page-max: 40rem;
   --page-max-wide: 72rem;
+  /* The dashboard cap (PageGrid `dashboard`, from the `rail` breakpoint). */
+  --page-max-dash: 90rem;
   /* Desktop structure lines (hero/body, primary/rail, section breaks): the border token, softened. */
   --color-hairline: color-mix(in srgb, var(--color-brand-border) 65%, transparent);
   /* Gap between the hero band and the first content row from lg, shared by every page body. */
