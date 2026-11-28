@@ -281,9 +281,9 @@ export default function AccountsPage() {
               {detected.length > 0 ? (
                 <PendingRow tone="teal" icon={Landmark} title={all.notifications.accountsLabel(detected.length)} subtitle={all.notifications.accountsHint} onPress={() => setSheet({ kind: 'found' })} />
               ) : null}
-              <PendingRow icon={Landmark} title={flow.choiceBank} subtitle={flow.choiceBankSub} onPress={() => setSheet({ kind: 'add' })} />
-              <PendingRow icon={CreditCard} title={flow.choiceCard} subtitle={flow.choiceCardSub} onPress={() => setSheet({ kind: 'addCard' })} />
-              <PendingRow icon={Wallet} title={flow.choiceWallet} subtitle={flow.choiceWalletSub} onPress={() => setSheet({ kind: 'add', initialKind: 'wallet' })} />
+              <PendingRow tone="teal" icon={Landmark} title={flow.choiceBank} subtitle={flow.choiceBankSub} onPress={() => setSheet({ kind: 'add' })} />
+              <PendingRow tone="teal" icon={CreditCard} title={flow.choiceCard} subtitle={flow.choiceCardSub} onPress={() => setSheet({ kind: 'addCard' })} />
+              <PendingRow tone="teal" icon={Wallet} title={flow.choiceWallet} subtitle={flow.choiceWalletSub} onPress={() => setSheet({ kind: 'add', initialKind: 'wallet' })} />
             </div>
           </EmptyState>
           {cashRow}
