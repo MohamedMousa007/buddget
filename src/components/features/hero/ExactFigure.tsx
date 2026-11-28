@@ -32,7 +32,7 @@ export function ExactFigure({ figure, exact, compact, swapped, onToggle, ariaLab
   // A figure that is already exact keeps its size: only a different string is restyled to fit.
   const differs = swapped && exact !== figure
   const common = { type: 'button' as const, onClick: onToggle, 'aria-pressed': swapped, 'aria-label': ariaLabel }
-  return caption === undefined ? (
+  const button = caption === undefined ? (
     <button {...common} data-raw-button-ok="the hero figure itself: a tap shows the exact amount"
       className={`-my-[5px] min-w-0 shrink whitespace-nowrap py-[5px] text-start font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${differs ? fitExactNumber(text) : fitBigNumber(text)} ${compact || differs ? DOTTED : ''}`}>
       {text}
@@ -43,5 +43,12 @@ export function ExactFigure({ figure, exact, compact, swapped, onToggle, ariaLab
       <b className={`block whitespace-nowrap font-mono-numbers text-[var(--flow-band-fg)] ${differs && text.length >= 12 ? 'text-[0.75rem]' : 'text-[0.9375rem]'} ${compact || differs ? 'underline decoration-dotted underline-offset-4' : ''}`}>{text}</b>
       {caption}
     </button>
+  )
+  return (
+    <>
+      {button}
+      {/* A changed button label is not announced; this region is, and it exists before the swap fills it. */}
+      <span aria-live="polite" className="sr-only">{swapped ? ariaLabel : ''}</span>
+    </>
   )
 }

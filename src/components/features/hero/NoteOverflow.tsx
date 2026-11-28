@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useT } from '@/lib/i18n'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
-import { visibleCount } from './noteFit'
+import { visibleCount, watchSizes } from './noteFit'
 
 const GAP = 12
 const CHIP_SPACE = 6
@@ -38,10 +38,10 @@ export function NoteOverflow({ parts, separator }: { parts: ReactNode[]; separat
 
   useEffect(() => {
     const run = () => measure.current()
-    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(run)
-    if (box.current) watch?.observe(box.current)
+    // The box changes with the screen; the ghost row also changes with the text size, which the box does not see.
+    const unwatch = watchSizes([box.current, ghost.current], run)
     void document.fonts?.ready.then(run)
-    return () => watch?.disconnect()
+    return unwatch
   }, [])
 
   // The line grew wide enough for everything: the chip is gone, so its card is closed too.

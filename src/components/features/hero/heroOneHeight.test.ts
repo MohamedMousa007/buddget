@@ -6,7 +6,7 @@ import type { AccountsModel } from '@/lib/accounts/useAccounts'
 import { BandNoteLine } from './BandNoteLine'
 import { autoRevert, EXACT_MS, ExactFigure } from './ExactFigure'
 import { HeroBand } from './HeroBand'
-import { visibleCount } from './noteFit'
+import { visibleCount, watchSizes } from './noteFit'
 
 describe('note overflow: how many parts stay before "+N"', () => {
   it('keeps every part when they fit exactly, with no room needed for a chip', () => {
@@ -22,6 +22,25 @@ describe('note overflow: how many parts stay before "+N"', () => {
   })
   it('has nothing to hide in an empty note', () => {
     expect(visibleCount([], 12, 30, 292)).toBe(0)
+  })
+  it('re-measures when either the line or the measuring row changes size (text size changes only the row)', () => {
+    const observed: unknown[] = []
+    let notify = () => {}
+    const disconnect = vi.fn()
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(run: () => void) { notify = run }
+      observe(el: unknown) { observed.push(el) }
+      disconnect = disconnect
+    })
+    const [box, ghost] = [{} as Element, {} as Element]
+    const run = vi.fn()
+    const stop = watchSizes([box, ghost, null], run)
+    expect(observed).toEqual([box, ghost])
+    notify()
+    expect(run).toHaveBeenCalledTimes(1)
+    stop()
+    expect(disconnect).toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
   it('server render shows every part on a line that does not wrap', () => {
     const html = renderToStaticMarkup(h(BandNoteLine, { parts: ['ONE', null, 'TWO'], separator: ' · ' }))
@@ -49,6 +68,11 @@ describe('exact amount swapped in place', () => {
     const tapped = renderToStaticMarkup(h(ExactFigure, { ...props, swapped: true }))
     expect(tapped).toContain('text-[32px]')
     expect(tapped).not.toContain('underline')
+  })
+  it('announces the exact amount in a polite live region, empty until the swap', () => {
+    const props = { figure: '118.4k', exact: '118,412.50', compact: true, onToggle: () => {}, ariaLabel: 'Net worth, 118,412.50 EGP' }
+    expect(renderToStaticMarkup(h(ExactFigure, { ...props, swapped: false }))).toContain('<span aria-live="polite" class="sr-only"></span>')
+    expect(renderToStaticMarkup(h(ExactFigure, { ...props, swapped: true }))).toContain('<span aria-live="polite" class="sr-only">Net worth, 118,412.50 EGP</span>')
   })
   it('a second tap cancels the pending revert', () => {
     vi.useFakeTimers()

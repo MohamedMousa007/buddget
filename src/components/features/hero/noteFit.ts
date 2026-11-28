@@ -11,3 +11,11 @@ export function visibleCount(widths: number[], gap: number, chip: number, availa
   while (n < widths.length - 1 && fits(ends[n] + chip)) n++
   return n
 }
+
+/** Calls `run` whenever any of the elements changes size; returns the stop. */
+export function watchSizes(elements: (Element | null)[], run: () => void): () => void {
+  if (typeof ResizeObserver === 'undefined') return () => {}
+  const watch = new ResizeObserver(run)
+  for (const el of elements) if (el) watch.observe(el)
+  return () => watch.disconnect()
+}

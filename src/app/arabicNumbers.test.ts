@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { BandNoteLine } from '@/components/features/hero/BandNoteLine'
 
 const SRC = join(__dirname, '..')
 const read = (rel: string) => readFileSync(join(SRC, rel), 'utf8')
@@ -24,6 +27,6 @@ describe('Arabic number and unit ordering (QA-27)', () => {
     expect(debts).toMatch(/note=\{note\}\s+contained/)
     expect(debts).toContain('lt.month(compact(month.paid), compact(month.total))')
     expect(debts).toMatch(/const note = [^\n]*<BandNoteLine parts=\{parts\} \/>/)
-    expect(read('components/features/hero/NoteOverflow.tsx')).toMatch(/<span dir="auto" className="flex items-center whitespace-nowrap"/)
+    expect(renderToStaticMarkup(createElement(BandNoteLine, { parts: ['دفعة 3,250'] }))).toMatch(/<span dir="auto"[^>]*><span>دفعة 3,250<\/span>/)
   })
 })
