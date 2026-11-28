@@ -35,6 +35,8 @@ export interface ProviderPickerItem {
   group?: string
   /** 0–1: a small progress bar after the subtitle (a goal's way to its target). */
   progress?: number
+  /** Listed but not pickable (greyed); the subtitle says why. */
+  disabled?: boolean
 }
 
 export interface ProviderPickerSheetProps {
@@ -122,7 +124,7 @@ export function ProviderPickerSheet({
   const itemRow = (it: ProviderPickerItem) => {
     const sel = selectedId === it.id
     return (
-      <SelectableCard key={it.id} selected={sel} onClick={() => onPick(it.id)} className="min-h-14 gap-3 rounded-[14px] px-3 py-2">
+      <SelectableCard key={it.id} selected={sel} disabled={it.disabled} onClick={() => onPick(it.id)} className="min-h-14 gap-3 rounded-[14px] px-3 py-2">
         <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px]">{it.glyph}</span>
         <span className="min-w-0 flex-1 text-start">
           <span dir="auto" className="block truncate text-[0.90625rem] font-semibold text-[var(--color-brand-text-primary)]">{it.name}</span>

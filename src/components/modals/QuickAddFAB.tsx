@@ -147,7 +147,7 @@ export function QuickAddFAB() {
 
       <VoiceRecordSheet open={voiceOpen} onClose={() => setActiveModal(null)} />
       <ReceiptScanSheet open={scanOpen} onClose={() => setActiveModal(null)} />
-      <PaymentMethodSetupSheet open={cardOpen} editing={null} baseCurrency={baseCurrency} extraChoices={['store']} excludeTypes={['wallet']} nested onClose={() => setActiveModal(null)} />
+      <PaymentMethodSetupSheet open={cardOpen} editing={null} baseCurrency={baseCurrency} excludeTypes={['wallet']} nested onClose={() => setActiveModal(null)} />
     </>
   )
 }

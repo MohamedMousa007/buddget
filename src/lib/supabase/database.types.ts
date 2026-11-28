@@ -3217,6 +3217,7 @@ export type Database = {
           id: string
           is_default: boolean
           is_savings: boolean
+          is_virtual: boolean
           label: string | null
           last4: string | null
           last4_aliases: string[]
@@ -3245,6 +3246,7 @@ export type Database = {
           id?: string
           is_default?: boolean
           is_savings?: boolean
+          is_virtual?: boolean
           label?: string | null
           last4?: string | null
           last4_aliases?: string[]
@@ -3273,6 +3275,7 @@ export type Database = {
           id?: string
           is_default?: boolean
           is_savings?: boolean
+          is_virtual?: boolean
           label?: string | null
           last4?: string | null
           last4_aliases?: string[]

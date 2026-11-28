@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest'
+import type { PaymentMethod } from '@/lib/store/types'
+import { accountsByBrand, currencyClash, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+
+const pm = (id: string, over: Partial<PaymentMethod> = {}): PaymentMethod =>
+  ({ id, name: id, type: 'bank_account', currency: 'EGP', isDefault: false, ...over }) as PaymentMethod
+
+function fakeStore() {
+  const rows: (NewPaymentMethod & { id: string })[] = []
+  const openings: [string, number][] = []
+  return {
+    rows, openings,
+    api: {
+      addPaymentMethod: (m: NewPaymentMethod) => { const id = `r${rows.length}`; rows.push({ ...m, id }); return id },
+      setOpeningBalance: (id: string, amount: number) => { openings.push([id, amount]) },
+    },
+  }
+}
+const account: NewPaymentMethod = { name: 'HSBC', type: 'bank_account', currency: 'EGP', isDefault: false }
+const card: NewPaymentMethod = { name: 'HSBC ••9032', type: 'debit_card', currency: 'EGP', isDefault: false, last4: '9032' }
+
+describe('one save: a new account and its debit card', () => {
+  it('writes the account, then the card under it, in one call', () => {
+    const s = fakeStore()
+    const { accountId, cardId } = writeAccountWithCard(s.api, account, 1500, card)
+    expect(s.rows.map((r) => r.type)).toEqual(['bank_account', 'debit_card'])
+    expect(s.rows.find((r) => r.id === cardId)?.parentId).toBe(accountId)
+    expect(s.openings).toEqual([[accountId, 1500]])
+  })
+
+  it('leaves the balance unset when none was typed, so the row shows Set balance', () => {
+    const s = fakeStore()
+    writeAccountWithCard(s.api, account, null, card)
+    expect(s.openings).toEqual([])
+    expect(s.rows).toHaveLength(2)
+  })
+
+  it('a debit card with no account is never saved alone: the plan asks for the account step', () => {
+    expect(planNewCard('debit_card', undefined, '')).toEqual({ parentId: undefined, needsAccount: true, opening: null })
+  })
+})
+
+describe('the account link', () => {
+  it('a debit card picked under an account saves under it and needs no next step', () => {
+    expect(planNewCard('debit_card', 'cib', '')).toMatchObject({ parentId: 'cib', needsAccount: false })
+  })
+
+  it('a type change drops the pick, except Debit and Credit opened from inside an account', () => {
+    expect(linkAfterTypeChange('credit_card', undefined)).toBeUndefined()
+    expect(linkAfterTypeChange('debit_card', undefined)).toBeUndefined()
+    expect(linkAfterTypeChange('debit_card', 'cib')).toBe('cib')
+    expect(linkAfterTypeChange('prepaid_card', 'cib')).toBeUndefined()
+  })
+
+  it('a prepaid card never gets an account parent, even with one picked, and its balance is an opening balance', () => {
+    expect(planNewCard('prepaid_card', 'cib', '500')).toEqual({ parentId: undefined, needsAccount: false, opening: 500 })
+    expect(planNewCard('prepaid_card', 'cib', '0').opening).toBe(0)
+  })
+
+  it('prepaid balance is required: empty or junk is not savable, 0 is', () => {
+    expect(prepaidOpening('')).toBeNull()
+    expect(prepaidOpening('abc')).toBeNull()
+    expect(prepaidOpening('-5')).toBeNull()
+    expect(prepaidOpening('0')).toBe(0)
+  })
+})
+
+describe('currency lock and greying', () => {
+  it('greys an other-currency account only once the card currency was chosen', () => {
+    expect(currencyClash({ currency: 'USD' } as PaymentMethod, 'EGP', false)).toBe(false)
+    expect(currencyClash({ currency: 'USD' } as PaymentMethod, 'EGP', true)).toBe(true)
+    expect(currencyClash({ currency: 'EGP' } as PaymentMethod, 'EGP', true)).toBe(false)
+  })
+})
+
+describe('accounts per bank', () => {
+  it('counts confirmed, open accounts only, by brand', () => {
+    const map = accountsByBrand([
+      pm('a', { name: 'CIB ••5521', last4: '5521' }),
+      pm('b', { name: 'CIB ••7740', last4: '7740', currency: 'USD' }),
+      pm('c', { name: 'CIB', provisional: true }),
+      pm('d', { name: 'CIB', closedAt: '2026-01-01' }),
+      pm('e', { name: 'CIB', type: 'debit_card' }),
+      pm('f', { name: 'My local bank' }),
+    ])
+    expect(map.get('cib')?.map((m) => m.id)).toEqual(['a', 'b'])
+    expect([...map.keys()]).toEqual(['cib'])
+  })
+})

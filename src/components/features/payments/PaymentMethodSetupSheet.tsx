@@ -13,6 +13,10 @@ import { DayOfMonthSheet } from '@/components/ui/DayOfMonthSheet'
 import { PickerRow } from '@/components/ui/PickerRow'
 import { Pill } from '@/components/ui/PillButton'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
+import { AddAccountSheet } from '@/components/features/accounts/AddAccountSheet'
+import { BankAccountsSheet, debitBankItems } from '@/components/features/payments/DebitAccountSteps'
+import { accountsByBrand, linkAfterTypeChange, planNewCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { setOpeningBalance } from '@/lib/accounts/actions'
 import { useLightTouchCopy } from '@/lib/i18n/lightTouchCopy'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -41,6 +45,7 @@ import { OptionChip } from '@/components/ui/OptionChip'
 import { isSavableTail } from '@/lib/accounts/identity/accountRef'
 import { useReattribute } from '@/lib/accounts/useReattribute'
 import { linkableAccounts, linksToAccount, matchLinkedAccount, relinkNeedsConfirm, savedParentId } from '@/lib/accounts/cardLink'
+import { accountDisplayName } from '@/lib/accounts/accountTitle'
 import { canHoldParts, hasAccountHistory } from '@/lib/accounts/kinds'
 import { AccountPicker } from '@/components/features/accounts/AccountPicker'
 import { asksPaysFrom } from '@/lib/accounts/cardHold'
@@ -54,6 +59,7 @@ function countryFromCurrency(cur: Currency): 'EG' | 'SA' | 'AE' | null {
   if (cur === 'AED') return 'AE'
   return null
 }
+const popularIdsOf = (cur: Currency): string[] => { const c = countryFromCurrency(cur); return c ? QUICK_ADD[c] : QUICK_ADD_BLEND }
 
 interface Props {
   open: boolean
@@ -79,14 +85,10 @@ interface Props {
   summary?: ReactNode
   /** The header's back control; defaults to `onClose`. */
   onBack?: () => void
-  /** Labelled card kinds offered beside the type chips: Virtual (a debit card labelled Virtual) or Store card (type other). */
-  extraChoices?: CardChoice[]
   /** Types this entry never offers, in the type chips and the provider list (the card-only form hides wallets). */
   excludeTypes?: PaymentMethodType[]
 }
 
-export type CardChoice = 'virtual' | 'store'
-const CHOICE_TYPE: Record<CardChoice, PaymentMethodType> = { virtual: 'debit_card', store: 'other' }
 
 /**
  * Add / edit a payment method — live card preview (fixed at the top of the sheet's column, above the scroll, so it
@@ -95,7 +97,7 @@ const CHOICE_TYPE: Record<CardChoice, PaymentMethodType> = { virtual: 'debit_car
  */
 export function PaymentMethodSetupSheet({
   open, editing, prefill, baseCurrency, onClose, onSaved, nested = false, lockType, titleOverride, parentAccountId, onDelete, deleteLabel,
-  embedded = false, summary, onBack, extraChoices, excludeTypes,
+  embedded = false, summary, onBack, excludeTypes,
 }: Props) {
   const t = useT()
   const addPaymentMethod = useFinanceStore((s) => s.addPaymentMethod)
@@ -110,6 +112,7 @@ export function PaymentMethodSetupSheet({
     return current ? [...list, current] : list
   }, [paymentMethods, editing])
 
+  const byBrand = useMemo(() => accountsByBrand(paymentMethods), [paymentMethods])
   const [brandId, setBrandId] = useState<string | null>(null)
   const [providerName, setProviderName] = useState('')
   const [type, setType] = useState<PaymentMethodType>('debit_card')
@@ -131,21 +134,31 @@ export function PaymentMethodSetupSheet({
   const [ccLimit, setCcLimit] = useState('')
   const [ccOutstanding, setCcOutstanding] = useState('')
   const [ccStatementDay, setCcStatementDay] = useState('')
-  const [choice, setChoice] = useState<CardChoice | null>(null)
+  // Prepaid (WS3 3d): its balance today (required, 0 allowed) and whether it is a virtual or internet card.
+  const [prepaidBalance, setPrepaidBalance] = useState('')
+  const [isVirtual, setIsVirtual] = useState(false)
+  // Debit (WS3 3a-3c): the bank whose accounts are listed, and the card waiting for its new account (nothing saved yet).
+  const [accountsOf, setAccountsOf] = useState<string | null>(null)
+  const [pendingCard, setPendingCard] = useState<NewPaymentMethod | null>(null)
   const [curSheetOpen, setCurSheetOpen] = useState(false)
   const [daySheetOpen, setDaySheetOpen] = useState(false)
   const ltAll = useAccountsLtCopy()
   const lt = ltAll.addCard
+  const flow = ltAll.cardFlow
   const v9 = ltAll.v9
   const ordinal = useLightTouchCopy().dayOfMonth.ordinal
 
   const prevOpen = useRef(false)
-  useEscapeClose(open && !providerSheetOpen && !curSheetOpen && !daySheetOpen && !embedded, onClose)
+  // The new-card debit flow: pick the bank, then its account or a new one. Edits, a card added inside an account and the
+  // Debts tab's locked credit card keep their own entries.
+  const debitFlow = !editing && !parentAccountId && !lockType
+  useEscapeClose(open && !providerSheetOpen && !curSheetOpen && !daySheetOpen && !accountsOf && !pendingCard && !embedded, onClose)
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- initialise form when the sheet opens */
     if (open && !prevOpen.current) {
-      setProviderSheetOpen(false); setCurSheetOpen(false); setDaySheetOpen(false); setThemePicked(false); setCurTouched(false); setChoice(null)
+      setProviderSheetOpen(false); setCurSheetOpen(false); setDaySheetOpen(false); setThemePicked(false); setCurTouched(false)
+      setPrepaidBalance(''); setIsVirtual(!!editing?.isVirtual); setAccountsOf(null); setPendingCard(null)
       if (editing) {
         const { provider, tag: decTag } = decomposePaymentMethodName(editing.name, editing.last4)
         // A label an older version folded into the name ("CIB · Salary") is shown as the label it always was.
@@ -185,6 +198,7 @@ export function PaymentMethodSetupSheet({
           // A type that takes no last4 (wallet, bnpl) never starts with digits: the tiles are not offered for it.
           setLast4(prefill?.last4 && allowsLast4(pfType) ? prefill.last4 : ''); setLabel('')
           const suggestedParent = prefill?.parentId ? useFinanceStore.getState().paymentMethods.find((m) => m.id === prefill.parentId) : undefined
+          setCurTouched(!!prefill?.currency)
           setCurCode((prefill?.currency as Currency | undefined) ?? suggestedParent?.currency ?? baseCurrency); setCardStyle('bank'); setCardTheme(null); setFace(null); setIsDefault(false)
           setLinkedId(pfType === 'debit_card' ? suggestedParent?.id : undefined)
         }
@@ -201,10 +215,15 @@ export function PaymentMethodSetupSheet({
       : b.country === 'SA' ? 'SAR' : b.country === 'AE' ? 'AED' : b.country === 'EG' ? 'EGP' : curCode
     // A locked context (Add credit card) wins over the brand's primary type: picking
     // a bank there means "the credit card this bank issues", not a bank account.
-    const t = typeLock ?? asCardType(b.type)
+    // A new card keeps the type already chosen when the brand issues it (Prepaid stays Prepaid at any bank).
+    const t = typeLock ?? (!editing && typesForBrand(b).includes(type) ? type : asCardType(b.type))
     setBrandId(id); setProviderName(b.name); setType(t)
     setCardTheme(null); setProviderSheetOpen(false)
-    relink(b.name, cur)
+    if (editing) { relink(b.name, cur); return }
+    // Add card never guesses the account: a debit card at a bank with accounts lists them, always for an explicit pick.
+    setLinkedId(linkAfterTypeChange(t, parentAccountId))
+    if (!curTouched) setCurCode(cur)
+    if (debitFlow && t === 'debit_card' && (byBrand.get(id)?.length ?? 0) > 0) setAccountsOf(id)
   }
   // A provider the user picks re-checks the link (never on open, so an SMS or account prefill stands). The card takes the account's currency until the user sets one.
   const relink = (provider: string, cur: Currency) => {
@@ -227,19 +246,19 @@ export function PaymentMethodSetupSheet({
     return CARD_SETUP_TYPES.filter((t) => (allowed.includes(t) && !excludeTypes?.includes(t)) || t === type)
   }, [brandId, type, excludeTypes])
 
+  // A type change on a new card drops the account pick (inside an account, Debit and Credit stay under it, Prepaid never).
   const pickType = (v: PaymentMethodType) => {
     setType(v)
-    setChoice(null)
-  }
-  const choiceLabel = (c: CardChoice) => (c === 'virtual' ? t.accountsPage.typeVirtual : t.accountsPage.typeStoreCard)
-  // The kind is stored as the card's label, visible and editable in the Name row, so nothing hidden rides on it.
-  const pickChoice = (c: CardChoice) => {
-    setType(CHOICE_TYPE[c]); setChoice(c)
-    setLabel((l) => (l.trim() ? l : choiceLabel(c)))
+    if (editing) return
+    const next = linkAfterTypeChange(v, parentAccountId)
+    setLinkedId(next)
+    const parent = next ? paymentMethods.find((m) => m.id === next) : undefined
+    if (parent) setCurCode(parent.currency)
   }
   const setCustomProvider = (term: string) => {
     setBrandId('__custom'); setProviderName(term.trim()); setProviderSheetOpen(false)
-    relink(term.trim(), curCode)
+    if (editing) relink(term.trim(), curCode)
+    else setLinkedId(linkAfterTypeChange(type, parentAccountId))
   }
 
   const brand = brandId && brandId !== '__custom' ? PAYMENT_BRANDS[brandId] : null
@@ -253,7 +272,10 @@ export function PaymentMethodSetupSheet({
   // The Debt tab locks the type; an existing bank account or wallet keeps its kind here (cards are the only thing this sheet can switch between).
   const typeLock: PaymentMethodType | undefined = lockType ?? (editing && !CARD_TYPES.includes(editing.type) ? editing.type : undefined)
   const dayInvalid = type === 'credit_card' && cardDayError(ccStatementDay)
-  const canSave = hasProvider && !dayInvalid && (last4 === '' || isSavableTail(last4))
+  const plan = planNewCard(type, linkedId, prepaidBalance)
+  const canSave = hasProvider && !dayInvalid && (last4 === '' || isSavableTail(last4)) && (editing || type !== 'prepaid_card' || plan.opening !== null)
+  // A new debit card with no account goes on to its account step; both are saved there together.
+  const needsAccount = !editing && plan.needsAccount
 
   const handleSave = async () => {
     if (!canSave) return
@@ -274,15 +296,24 @@ export function PaymentMethodSetupSheet({
     // picked; then the face colour's first stop.
     const color = themePicked ? CARD_COLOURS[effectiveFace.colour][0] : editing?.color ?? (brand ? brand.colors[0] : CARD_THEMES[effectiveTheme].a)
     const look = encodeFace(effectiveFace)
-    const payload = { name, type, currency: curCode, color, cardStyle: look.cardStyle, cardTheme: look.cardTheme, isDefault, paysFromPaymentMethodId, ...(use4 ? { last4 } : {}), ...(words ? { label: words } : {}) }
+    const virtual = type === 'prepaid_card' && isVirtual
+    const payload = { name, type, currency: curCode, color, cardStyle: look.cardStyle, cardTheme: look.cardTheme, isDefault, paysFromPaymentMethodId, isVirtual: virtual || undefined, ...(use4 ? { last4 } : {}), ...(words ? { label: words } : {}) }
+    if (needsAccount) { setPendingCard(payload); return }
     let pmId: string
     if (editing) {
       updatePaymentMethod(editing.id, { ...payload, last4: use4 ? last4 : undefined, last4Aliases: aliases.length > 0 ? aliases : undefined, label: words || undefined, ...(CARD_TYPES.includes(editing.type) ? { parentId } : {}) })
       pmId = editing.id
     } else {
-      // A credit_card PM auto-creates its linked credit-card debt in the store.
+      // A credit_card PM auto-creates its linked credit-card debt in the store. A prepaid card's balance is an opening
+      // balance, never a transfer from the account it was added from.
       pmId = addPaymentMethod(parentId ? { ...payload, parentId } : payload)
+      if (plan.opening !== null) setOpeningBalance(pmId, plan.opening)
     }
+    finish(pmId)
+  }
+
+  const finish = (pmId: string) => {
+    const use4 = last4.length > 0 && isSavableTail(last4)
     // Persist the credit-card terms onto the linked credit-card debt.
     if (type === 'credit_card') {
       const linked = useFinanceStore.getState().debts.find((d) => d.debtType === 'credit_card' && d.linkedPaymentMethodId === pmId)
@@ -300,8 +331,7 @@ export function PaymentMethodSetupSheet({
     if (!embedded) onClose()
   }
 
-  const country = countryFromCurrency(baseCurrency)
-  const popularIds = country ? QUICK_ADD[country] : QUICK_ADD_BLEND
+  const popularIds = popularIdsOf(baseCurrency)
 
   // The provider and currency pickers open over the sheet.
   const z = nested
@@ -319,17 +349,22 @@ export function PaymentMethodSetupSheet({
   }
   const family: CardFamily = familyOf(effectiveFace.design)
   const chipMethod = { id: 'preview', name: hasProvider ? providerName : t.paymentMethods.addTitle, type, currency: curCode, last4: last4 || undefined, isDefault: false } as PaymentMethod
-  // Debit | Credit | Prepaid (+ Store card) as one segmented control; an entry offering more kinds (the generic add,
-  // a custom provider) keeps the scrolling chip row so wallet, pay-later and other stay reachable.
-  const segValues: string[] = [...offeredTypes, ...(extraChoices ?? [])]
-  const segmented = segValues.length <= 4
-  const segValue = choice ?? type
-  const pickSeg = (v: string) => (v === 'store' || v === 'virtual' ? pickChoice(v) : pickType(v as PaymentMethodType))
+  // Debit | Credit | Prepaid as one segmented control; an entry offering more kinds (the generic add, a custom provider)
+  // keeps the scrolling chip row so wallet, pay-later and other stay reachable.
+  const segmented = offeredTypes.length <= 4
   const linked = linkedId ? linkable.find((a) => a.id === linkedId) : undefined
-  const showUses = linksToAccount(type) && type !== 'credit_card' && linkable.length > 0
+  // Only an edit keeps the Linked account picker; a new card picks its account through the bank (or is inside one).
+  const showUses = !!editing && linksToAccount(type) && type !== 'credit_card' && linkable.length > 0
+  const parentAccount = parentAccountId ? paymentMethods.find((m) => m.id === parentAccountId) : undefined
+  const debitItems = useMemo(
+    () => (debitFlow && type === 'debit_card'
+      ? debitBankItems(popularIdsOf(baseCurrency), excludeTypes, new Map([...byBrand].map(([k, v]) => [k, v.length])), { popular: t.paymentMethods.popularOptions, all: t.paymentMethods.allProviders, accounts: flow.accountsCount })
+      : undefined),
+    [debitFlow, type, baseCurrency, excludeTypes, byBrand, t, flow],
+  )
   const payers = asksPaysFrom({ type, parentId: linkedId }) ? paymentMethods.filter((m) => canHoldParts(m)) : []
-  // A card spending from an account takes that account's currency; one standing alone (or a credit card) picks its own.
-  const showCurrency = !(showUses && linked)
+  // A debit card spending from an account takes that account's currency (locked); one standing alone picks its own.
+  const currencyLocked = type === 'debit_card' && !!linked
   const defaultName = hasProvider ? `${providerName.trim()} ${kindLabel}${last4 ? ` \u2022\u2022${last4}` : ''}` : ''
   const sectionHead = 'px-1 pb-2 pt-3 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]'
   const dueDay = parseCardDay(ccStatementDay)
@@ -374,7 +409,7 @@ export function PaymentMethodSetupSheet({
                 <div className="native-scroll -my-1 flex gap-1.5 overflow-x-auto py-1">
                   {offeredTypes.map((tp) => {
                     const meta = PAYMENT_TYPE_META[tp]
-                    const activeChip = type === tp && choice === null
+                    const activeChip = type === tp
                     return (
                       <OptionChip key={tp} selected={activeChip} onClick={() => pickType(tp)} className="h-[38px]"
                         style={{
@@ -387,33 +422,50 @@ export function PaymentMethodSetupSheet({
                       </OptionChip>
                     )
                   })}
-                  {extraChoices?.map((c) => (
-                    <OptionChip key={c} selected={choice === c} onClick={() => pickChoice(c)} className="h-[38px]">
-                      <TypeGlyph type={CHOICE_TYPE[c]} className="h-[15px] w-[15px]" />
-                      {choiceLabel(c)}
-                    </OptionChip>
-                  ))}
                 </div>
-              ) : segValues.length > 1 ? (
+              ) : offeredTypes.length > 1 ? (
                 <SegmentedControl
                   ariaLabel={t.paymentMethods.type}
-                  value={segValue}
-                  onChange={pickSeg}
-                  options={segValues.map((v) => ({ value: v, label: v === 'store' || v === 'virtual' ? choiceLabel(v) : cardKindLabel(v as PaymentMethodType, t.accountsPage) }))}
+                  value={type}
+                  onChange={pickType}
+                  options={offeredTypes.map((v) => ({ value: v, label: cardKindLabel(v, t.accountsPage) }))}
                 />
               ) : null}
+              {type === 'prepaid_card' && !editing ? <p className="-mt-1 px-1 text-xs leading-[1.45] text-[var(--color-brand-text-muted)]">{flow.prepaidHint}</p> : null}
 
               <Card padding="none" divide className="overflow-hidden rounded-2xl">
+                {parentAccount && !editing ? (
+                  <PickerRow
+                    label={linkedId ? flow.account : flow.bank}
+                    chevron={false}
+                    value={
+                      <>
+                        <BrandMark name={providerName} color={brand ? brand.colors[0] : PAYMENT_TYPE_META[type].color} size={24} logo={bankLogoForName(providerName)} />
+                        <span className="min-w-0 text-end">
+                          <span dir="auto" className="block truncate">{linkedId ? accountDisplayName(parentAccount) : providerName}</span>
+                          {linkedId ? null : <span dir="auto" className="block truncate text-xs font-normal text-[var(--color-brand-text-muted)]">{flow.ownCardNote(accountDisplayName(parentAccount))}</span>}
+                        </span>
+                        <Lock aria-hidden className="size-3.5 shrink-0 opacity-60" />
+                      </>
+                    }
+                  />
+                ) : (
                 <PickerRow
                   label={lt.bankOrWallet}
                   onClick={() => setProviderSheetOpen(true)}
                   value={hasProvider ? (
                     <>
                       <BrandMark name={providerName} color={brand ? brand.colors[0] : PAYMENT_TYPE_META[type].color} size={24} logo={bankLogoForName(providerName)} />
-                      <span dir="auto" className="truncate">{providerName}</span>
+                      <span className="min-w-0 text-end">
+                        <span dir="auto" className="block truncate">{providerName}</span>
+                        {debitFlow && type === 'debit_card' ? (
+                          <span dir="auto" className="block truncate text-xs font-normal text-[var(--color-brand-text-muted)]">{linked ? accountDisplayName(linked) : flow.newAccount}</span>
+                        ) : null}
+                      </span>
                     </>
                   ) : <span className="text-[var(--color-brand-text-muted)]">{ltAll.addAccount.choose}</span>}
                 />
+                )}
                 {allowsLast4(type) || last4 ? <Last4Tiles value={last4} onChange={setLast4} optional /> : null}
                 <InputRow label={t.accountsPage.cardName} value={label} onChange={setLabel} placeholder={defaultName || ltAll.addAccount.optional} />
                 {showUses ? (
@@ -429,13 +481,26 @@ export function PaymentMethodSetupSheet({
                     look="row"
                     accounts={payers.map((m) => ({ method: m, cards: [], balance: null }))}
                     value={paysFromId ?? ''} onChange={(id) => setPaysFromId(id || undefined)}
-                    label={lt.paysFrom} noneLabel={lt.usesNone} showBalance={false} zIndexClassName={z.provider}
+                    label={lt.paysFrom} noneLabel={editing ? lt.usesNone : flow.decideLater} showBalance={false} zIndexClassName={z.provider}
                   />
                 ) : null}
-                {showCurrency ? (
+                {currencyLocked && linked ? (
+                  <PickerRow label={lt.currency} chevron={false}
+                    value={<><span dir="auto" className="truncate text-xs font-normal text-[var(--color-brand-text-muted)]">{flow.fromAccount(accountDisplayName(linked))}</span><span dir="ltr" className="font-mono-numbers">{curCode}</span><Lock aria-hidden className="size-3.5 shrink-0 opacity-60" /></>} />
+                ) : (
                   <PickerRow label={lt.currency} onClick={() => setCurSheetOpen(true)} value={<span dir="ltr" className="font-mono-numbers">{curCode}</span>} />
+                )}
+                {type === 'prepaid_card' && !editing ? (
+                  <InputRow label={flow.prepaidBalance} value={prepaidBalance} onChange={setPrepaidBalance} amountCurrency={curCode} placeholder="0.00" />
                 ) : null}
               </Card>
+              {type === 'prepaid_card' && !editing ? <p className="-mt-1 px-1 text-xs leading-[1.45] text-[var(--color-brand-text-muted)]">{flow.prepaidBalanceHint}</p> : null}
+              {type === 'prepaid_card' ? (
+                <Card padding="none" className="flex min-h-[52px] items-center gap-3 rounded-2xl px-4">
+                  <span className="min-w-0 flex-1 text-[0.9375rem] font-medium text-[var(--color-brand-text-primary)]">{flow.virtualCard}</span>
+                  <Switch size="touch" aria-label={flow.virtualCard} checked={isVirtual} onCheckedChange={setIsVirtual} />
+                </Card>
+              ) : null}
               {showUses ? <p className="-mt-1 px-1 text-xs leading-[1.45] text-[var(--color-brand-text-muted)]">{v9.linkedHint}</p> : null}
               {editing ? <AccountAliasChips aliases={aliases} onRemove={(d) => setAliases((a) => a.filter((x) => x !== d))} /> : null}
 
@@ -499,7 +564,7 @@ export function PaymentMethodSetupSheet({
               </Button>
             ) : null}
             <Button size="cta-block" onClick={handleSave} disabled={!canSave} className="flex-1 text-base font-semibold">
-              {editing ? lt.save : type === 'credit_card' ? lt.creditCta : lt.cta}
+              {editing ? lt.save : needsAccount ? flow.nextAccount : type === 'credit_card' ? lt.creditCta : type === 'prepaid_card' ? flow.prepaidCta : lt.cta}
             </Button>
           </div>
           <CurrencySheet open={open && curSheetOpen} value={curCode} base={baseCurrency} zIndexClassName={z.currency}
@@ -509,9 +574,12 @@ export function PaymentMethodSetupSheet({
         </div>
   )
 
+  const accountsBrand = accountsOf ? PAYMENT_BRANDS[accountsOf] : null
   const picker = (
+    <>
       <ProviderPickerSheet
         open={open && providerSheetOpen}
+        items={debitItems}
         selectedId={brandId}
         popularIds={popularIds}
         zIndexClassName={z.provider}
@@ -522,6 +590,17 @@ export function PaymentMethodSetupSheet({
         excludeTypes={excludeTypes}
         customLabel={ltAll.addAccount.notListed}
       />
+      {open && accountsBrand ? (
+        <BankAccountsSheet bank={accountsBrand.name} accounts={byBrand.get(accountsOf as string) ?? []} cardCurrency={String(curCode)} currencyChosen={curTouched}
+          selectedId={linkedId ?? null} zIndexClassName={z.currency}
+          onPick={(a) => { setLinkedId(a.id); setCurCode(a.currency); setAccountsOf(null) }}
+          onNew={() => { setLinkedId(undefined); setAccountsOf(null) }} onClose={() => setAccountsOf(null)} />
+      ) : null}
+      {open && pendingCard ? (
+        <AddAccountSheet open initialKind={brand?.type === 'wallet' ? 'wallet' : 'bank_account'} prefill={{ provider: providerName.trim(), last4: '', currency: String(curCode) }} onClose={onClose}
+          forCard={{ card: pendingCard, zIndexClassName: z.currency, onBack: () => setPendingCard(null), onSaved: (id) => { setPendingCard(null); finish(id) } }} />
+      ) : null}
+    </>
   )
 
   if (embedded) return <>{body}{picker}</>

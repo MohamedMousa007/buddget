@@ -257,7 +257,6 @@ export interface Dictionary {
     showBalances: string
     standaloneCards: string
     emptyTitle: string
-    emptySub: string
     findMyAccounts: string
     addOneMyself: string
     cashOut: string
@@ -394,8 +393,6 @@ export interface Dictionary {
     addAnotherCard: string
     onlyACard: string
     walletAsAccount: string
-    typeVirtual: string
-    typeStoreCard: string
     planInDebts: string
     defaultForNew: string
     keepCard: string
