@@ -114,11 +114,13 @@ export default function DebtsPage() {
 
   // Desktop rail only (PageGrid `dashboard`): the payments still due, soonest first. Phone keeps the hero's next payment.
   const schedule = empty || data.upcoming.length === 0 ? undefined : (
-    <FactsTable label={detailCopy.schedule} rows={data.upcoming.slice(0, 6).map((p) => ({
-      label: p.name,
-      value: <span className="font-mono-numbers">{masked ? MASK : `${formatWhole(p.amount)} ${data.base}`}</span>,
-      sub: formatLocalized(p.date, 'MMM d', locale),
-    }))} />
+    <div className="flex flex-col gap-4">
+      <FactsTable label={detailCopy.schedule} rows={data.upcoming.slice(0, 6).map((p) => ({
+        label: p.name,
+        value: <span className="font-mono-numbers">{masked ? MASK : `${formatWhole(p.amount)} ${data.base}`}</span>,
+        sub: formatLocalized(p.date, 'MMM d', locale),
+      }))} />
+    </div>
   )
 
   const sheets = (

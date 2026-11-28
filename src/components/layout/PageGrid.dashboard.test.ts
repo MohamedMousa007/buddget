@@ -15,7 +15,7 @@ describe('PageGrid dashboard', () => {
     expect(out).toContain('rail:grid')
     expect(out).toContain('rail:max-w-[var(--page-max-dash)]')
     expect(out).toMatch(/<aside class="hidden min-w-0 rail:block"><p>rail<\/p><\/aside>/)
-    expect(out).toContain('class="min-w-0 @container"')
+    expect(out).toContain('class="min-w-0 rail:@container"')
     // Below the breakpoint it is the stack it was: same 640px column, rail not in the flow.
     expect(out).toContain('max-w-[var(--page-max)] lg:max-w-[var(--page-max)]')
   })

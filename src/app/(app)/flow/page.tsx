@@ -34,6 +34,7 @@ import { SmsFlagPrompts } from '@/components/features/flow/SmsFlagPrompts'
 import { PrincipalDuplicatePrompts } from '@/components/features/flow/PrincipalDuplicatePrompts'
 import { MerchantCategoryPrompt } from '@/components/features/flow/MerchantCategoryPrompt'
 import { FlowPendingRow } from '@/components/features/flow/FlowPendingRow'
+import { usePending } from '@/lib/alerts/usePending'
 import { methodLabel, useFlowLedger } from '@/components/features/flow/useFlowLedger'
 import { useFlowBand } from '@/components/features/flow/useFlowBand'
 import { PageGrid } from '@/components/layout/PageGrid'
@@ -79,6 +80,8 @@ export default function FlowPage() {
   const stats = useMonthlyStats()
   const { all, items, groups } = useFlowLedger()
   const [sheetOpen, setSheetOpen] = useState(false)
+  // Desktop rail (PageGrid `dashboard`, from 1100px): Needs you moves beside the ledger while there is something in it.
+  const rail = usePending().copy ? <FlowPendingRow /> : undefined
   const [collapsed, setCollapsed] = useState(false)
 
   useEffect(() => {
@@ -177,7 +180,9 @@ export default function FlowPage() {
       {/* One centred column on desktop too (the mockup is a single phone column). The blocks carry their own 16px
           gutter, so the shell adds 8px to land on the 24px desktop gutter every other page uses. */}
       <PageGrid
-        className="lg:px-2"
+        className="lg:px-2 rail:gap-x-0"
+        dashboard
+        secondary={rail}
         primary={
           !dataReady ? (
             <FlowSkeleton />
@@ -243,7 +248,7 @@ export default function FlowPage() {
                 </div>
               ) : null}
 
-              <FlowPendingRow />
+              <div className={rail ? 'rail:hidden' : undefined}><FlowPendingRow /></div>
 
               {empty === 'setup' ? (
                 <FlowSetupState className="mx-4 mt-4" />

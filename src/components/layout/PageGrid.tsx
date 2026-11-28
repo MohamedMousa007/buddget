@@ -14,7 +14,7 @@ export interface PageGridProps {
   /**
    * From the `rail` breakpoint (1100px): `primary` (hero included) and `secondary` side by side, top-aligned, capped at
    * `--page-max-dash` and centred. Below it `secondary` is hidden and the page is the layout it has without this flag, so
-   * anything the rail moves must also sit in `primary` behind `rail:hidden`. `primary` is a `@container` for its two-up grids.
+   * anything the rail moves must also sit in `primary` behind `rail:hidden`. From the breakpoint `primary` is a `@container` for its two-up grids.
    */
   dashboard?: boolean
   className?: string
@@ -42,7 +42,7 @@ export function PageGrid({ primary, secondary, railFirst, wide, stack, dashboard
       <div className={cn('w-full', !stack && 'lg:border-t', PAGE_HAIRLINE)}>
         <div className={cn(SHELL, BODY_PT, wide && !stack ? 'max-w-[var(--page-max)] lg:max-w-[var(--page-max-wide)]' : 'max-w-[var(--page-max)] lg:max-w-[var(--page-max)]', stack && 'flex flex-col gap-y-4', dash && DASH, className)}>
           {railFirst && secondary && !dash ? <div className="min-w-0">{secondary}</div> : null}
-          <div className={cn('min-w-0', dash && '@container')}>{primary}</div>
+          <div className={cn('min-w-0', dash && 'rail:@container')}>{primary}</div>
           {dash ? <aside className="hidden min-w-0 rail:block">{secondary}</aside> : null}
           {!railFirst && secondary && !dash ? <div className="min-w-0">{secondary}</div> : null}
         </div>
