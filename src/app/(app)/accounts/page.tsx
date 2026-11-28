@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Archive, CreditCard, Landmark, MoreVertical, Plus, Star, TriangleAlert, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -106,7 +106,16 @@ function SectionHeader({ title, count, onAdd, addLabel, onAdd2, addLabel2 }: { t
   )
 }
 
+/** Matches PageGrid's `rail` breakpoint (globals.css `--breakpoint-rail`): from here credit cards live in the rail. */
+const RAIL_QUERY = '(min-width: 80rem)'
+const onRailChange = (cb: () => void) => {
+  const mq = window.matchMedia(RAIL_QUERY)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+
 export default function AccountsPage() {
+  const railWide = useSyncExternalStore(onRailChange, () => window.matchMedia(RAIL_QUERY).matches, () => false)
   const all = useT()
   const t = all.accountsPage
   const model = useAccounts()
@@ -231,8 +240,15 @@ export default function AccountsPage() {
       onShort={asking.some((e) => e.accountId === a.method.id) ? () => setSheet({ kind: 'short', id: a.method.id }) : undefined}
       onAddCard={() => setSheet({ kind: 'card', id: a.method.id })} onOpenCard={openCard} />
   )
+  // From the rail breakpoint a credit card is in the rail's Credit cards list, so its face leaves the tile (one place per width).
+  const tileGroup = (g: ProviderGroup): ProviderGroup => {
+    if (!railWide) return g
+    const cards = g.cards.filter((f) => f.method.type !== 'credit_card')
+    // The tile's "N cards" still counts the provider's cards; only the faces move.
+    return cards.length === g.cards.length ? g : { ...g, cards }
+  }
   const renderProviderCard = (g: ProviderGroup) => (
-    <ProviderCard key={g.key} group={approxGroup(g)} base={base} masked={listMasked} alert={g.accounts.some((a) => (gaps[a.method.id]?.amount ?? 0) !== 0)}
+    <ProviderCard key={g.key} group={approxGroup(tileGroup(g))} base={base} masked={listMasked} alert={g.accounts.some((a) => (gaps[a.method.id]?.amount ?? 0) !== 0)}
       onOpen={() => openProvider(g.key)} onFace={openFace} onAddCard={() => addCardAt(g)} />
   )
   // The dashed + slot on a provider card: the card form starts at that bank; its account is always an explicit pick (WS3 3b).
