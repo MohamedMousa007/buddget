@@ -12,7 +12,7 @@ export interface PageGridProps {
   /** Keep the phone order on desktop too: `secondary` stacks under `primary` in one centred `--page-max` column. */
   stack?: boolean
   /**
-   * From the `rail` breakpoint (1100px): `primary` (hero included) and `secondary` side by side, top-aligned, capped at
+   * From the `rail` breakpoint (1280px): `primary` (hero included) and `secondary` side by side, top-aligned, capped at
    * `--page-max-dash` and centred. Below it `secondary` is hidden and the page is the layout it has without this flag, so
    * anything the rail moves must also sit in `primary` behind `rail:hidden`. From the breakpoint `primary` is a `@container` for its two-up grids.
    */
@@ -26,7 +26,7 @@ export const PAGE_HAIRLINE = 'border-[var(--color-hairline)]'
 /** Body shell from lg: capped column, 24px gutters. BODY_PT is the one shared gap under the hero band. */
 const SHELL = 'mx-auto w-full max-w-[var(--page-max)] lg:max-w-[var(--page-max-wide)] lg:px-6'
 const BODY_PT = 'lg:pt-[var(--page-body-pt)]'
-/** `dashboard` from 1100px: main column + 22rem rail, top-aligned, capped at 1440px. */
+/** `dashboard` from 1280px: main column + 22rem rail, top-aligned, capped at 1440px. */
 const DASH = 'rail:grid rail:max-w-[var(--page-max-dash)] rail:grid-cols-[minmax(0,1fr)_22rem] rail:items-start rail:gap-x-6'
 
 /**

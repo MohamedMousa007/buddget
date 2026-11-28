@@ -23,8 +23,8 @@ function barColor(usedPercent: number): string {
   return 'var(--color-brand-primary)'
 }
 
-/** One budget line (Light touch `page-budget`): tile, name, "X left of Y" or "X over", the amount and a thin bar. */
-function LineRow({ lv, month, base, onOpen }: { lv: LineView; month: boolean; base: string; onOpen: () => void }) {
+/** One budget line (Light touch `page-budget`; also the top lines in Flow's desktop rail): tile, name, "X left of Y" or "X over", the amount and a thin bar. */
+export function LineRow({ lv, month, base, onOpen }: { lv: LineView; month: boolean; base: string; onOpen: () => void }) {
   const c = useDebtsSubsLtCopy().line
   const catLabel = useCategoryLabel()
   const left = lv.amount - lv.spent

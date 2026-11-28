@@ -30,9 +30,9 @@ describe('PageGrid dashboard', () => {
     expect(out).toContain('lg:grid-cols-[minmax(0,1fr)_calc(22rem+1.5rem+1px)]')
   })
 
-  it('defines the 1100px breakpoint and the 1440px cap once, in globals.css', () => {
+  it('defines the 1280px breakpoint and the 1440px cap once, in globals.css', () => {
     const css = readFileSync(join(__dirname, '../../app/globals.css'), 'utf8')
-    expect(css).toContain('--breakpoint-rail: 68.75rem;')
+    expect(css).toContain('--breakpoint-rail: 80rem;')
     expect(css).toContain('--page-max-dash: 90rem;')
   })
 })

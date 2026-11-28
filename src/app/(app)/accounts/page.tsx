@@ -33,7 +33,7 @@ import { CashOnHandMark, MoveMoneySheet, type MoveMode } from '@/components/feat
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { UnplacedSmsSheet } from '@/components/features/accounts/UnplacedSmsSheet'
 import { CardDetailSheet } from '@/components/features/accounts/CardDetailSheet'
-import { SetAsideListSheet } from '@/components/features/accounts/SetAsideListSheet'
+import { SetAsideGroup, SetAsideListSheet, useSetAside } from '@/components/features/accounts/SetAsideListSheet'
 import { PaymentMethodSetupSheet } from '@/components/features/payments/PaymentMethodSetupSheet'
 import { ensureCashAccount } from '@/lib/accounts/actions'
 import { cardDetails } from '@/lib/accounts/cardDetails'
@@ -132,6 +132,7 @@ export default function AccountsPage() {
   const ltShort = useAccountsLtCopy().short
   const ltV9 = useAccountsLtCopy().v9
   const ledger = useLedgerInput()
+  const setAside = useSetAside()
   // One notice per account per shortfall episode, until it is covered (auto-clears) or kept for now (settled).
   const episodes = useMemo(() => shortfallEpisodes(ledger), [ledger])
   const asking = useMemo(() => episodes.filter((e) => !settings.promptState?.[e.key]), [episodes, settings.promptState])
@@ -312,10 +313,20 @@ export default function AccountsPage() {
   ) : null
   // Desktop rail only: the provider tiles keep their card faces, so on phone credit cards stay inside their bank.
   const creditCards = [...groups.banks, ...groups.wallets].flatMap((g) => g.cards.filter((f) => f.method.type === 'credit_card').map((f) => f.method))
-  // ponytail: the rail exists only when it has something; Set aside stays the hero's link until it has an inline list.
-  const rail = hasNeeds || creditCards.length > 0 || otherCards ? (
+  const setAsideCount = setAside.pockets.length + setAside.goalRows.length
+  // ponytail: the rail exists only when it has something.
+  const rail = hasNeeds || setAsideCount > 0 || creditCards.length > 0 || otherCards ? (
     <div className="space-y-5">
       {needsYou}
+      {setAsideCount > 0 ? (
+        <section>
+          <SectionHeader title={ltV9.setAsideTitle} count={setAsideCount} />
+          <div className="space-y-2.5">
+            <SetAsideGroup title={ltV9.pockets} rows={setAside.pockets} money={setAside.money} />
+            <SetAsideGroup title={ltV9.goals} rows={setAside.goalRows} money={setAside.money} />
+          </div>
+        </section>
+      ) : null}
       {creditCards.length > 0 ? (
         <section>
           <SectionHeader title={t.creditCards} count={creditCards.length} />

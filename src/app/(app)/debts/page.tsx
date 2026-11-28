@@ -4,7 +4,7 @@ import { countedDebts } from '@/lib/spending/exclusion'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { PageHero } from '@/components/layout/PageHero'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ShieldCheck, Trophy } from 'lucide-react'
+import { ChevronRight, ShieldCheck, Trophy } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
@@ -33,6 +33,7 @@ import { formatCurrency, formatWhole } from '@/lib/utils/formatters'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { OptionChip } from '@/components/ui/OptionChip'
+import { SelectableCard } from '@/components/ui/SelectableCard'
 import { AddDebtOptionSheet } from '@/components/features/debts/redesign/AddDebtOptionSheet'
 
 type Detail = { id: string; readOnly: boolean }
@@ -48,6 +49,7 @@ export default function DebtsPage() {
   const c = useDebtsSubsLtCopy().debts
   const v9 = useDebtsV9Copy().list
   const detailCopy = useDebtsV9Copy().detail
+  const clearedCopy = useDebtsV9Copy().cleared
   const { locale } = useLocale()
   const masked = useMask('lists')
   const data = useDebtTabData()
@@ -113,13 +115,33 @@ export default function DebtsPage() {
   const parentOf = (pmId?: string | null) => (pmId ? paymentMethods.find((m) => m.id === pmId) : undefined)
 
   // Desktop rail only (PageGrid `dashboard`): the payments still due, soonest first. Phone keeps the hero's next payment.
-  const schedule = empty || data.upcoming.length === 0 ? undefined : (
+  // Cleared moves from the chip beside the tabs to a row in the rail.
+  const rail = empty || (data.upcoming.length === 0 && clearedCount === 0) ? undefined : (
     <div className="flex flex-col gap-4">
-      <FactsTable label={detailCopy.schedule} rows={data.upcoming.slice(0, 6).map((p) => ({
-        label: p.name,
-        value: <span className="font-mono-numbers">{masked ? MASK : `${formatWhole(p.amount)} ${data.base}`}</span>,
-        sub: formatLocalized(p.date, 'MMM d', locale),
-      }))} />
+      {data.upcoming.length > 0 ? (
+        <FactsTable label={detailCopy.schedule} rows={data.upcoming.slice(0, 6).map((p) => ({
+          label: p.name,
+          value: <span className="font-mono-numbers">{masked ? MASK : `${formatWhole(p.amount)} ${data.base}`}</span>,
+          sub: formatLocalized(p.date, 'MMM d', locale),
+        }))} />
+      ) : null}
+      {clearedCount > 0 ? (
+        <SelectableCard as="action" surface="card" layout="row" onClick={() => setClearedView(true)} aria-label={v9.clearedAria(clearedCount)}>
+          <span className="flex w-full items-center gap-3 text-start">
+            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]">
+              <Trophy className="size-5" />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]">{clearedCopy.title}</span>
+              <span className="truncate font-mono-numbers text-[0.78125rem] text-[var(--color-brand-text-secondary)]">
+                {masked ? MASK : formatWhole(data.cleared.reduce((n, x) => n + x.original, 0))} {clearedCopy.paidOff(data.base)}
+              </span>
+            </span>
+            <span className="font-mono-numbers text-[0.9375rem] font-semibold text-[var(--color-brand-text-primary)]">{clearedCount}</span>
+            <ChevronRight aria-hidden className="size-[18px] text-[var(--color-brand-text-muted)] rtl:rotate-180" strokeWidth={2} />
+          </span>
+        </SelectableCard>
+      ) : null}
     </div>
   )
 
@@ -151,7 +173,7 @@ export default function DebtsPage() {
           stack
           dashboard
           className={empty ? undefined : 'lg:pt-4'}
-          secondary={schedule}
+          secondary={rail}
           primary={<>
             {empty ? null : (
       <PageHero inset className="lg:px-0 lg:pt-0 rail:max-w-none">
@@ -192,7 +214,7 @@ export default function DebtsPage() {
                         <DebtFamilyTabs active={tab} onChange={setTab} />
                       </div>
                       {clearedCount > 0 ? (
-                        <OptionChip size="sm" surface="card" selected={false} onClick={() => setClearedView(true)} aria-label={v9.clearedAria(clearedCount)} className="h-[42px] flex-none">
+                        <OptionChip size="sm" surface="card" selected={false} onClick={() => setClearedView(true)} aria-label={v9.clearedAria(clearedCount)} className={`h-[42px] flex-none ${rail ? 'rail:hidden' : ''}`}>
                           <Trophy aria-hidden className="size-[18px]" />
                           <span className="font-mono-numbers">{clearedCount}</span>
                         </OptionChip>
