@@ -63,6 +63,8 @@ export interface PaymentMethod {
   paysFromPaymentMethodId?: string
   /** A savings account (payment_methods.is_savings). */
   isSavings?: boolean
+  /** A prepaid card that is a virtual or internet card (payment_methods.is_virtual). */
+  isVirtual?: boolean
   /** Account balance at `openingAt`; undefined = not set yet (excluded from totals). */
   openingBalance?: number
   openingAt?: string

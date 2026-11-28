@@ -9,6 +9,7 @@ interface ToastOptions {
   undo?: () => void
   undoLabel?: string
   tone?: ToastItem['tone']
+  action?: ToastItem['action']
 }
 
 type ShowToast = (msg: string, opts?: ToastOptions) => void
@@ -23,7 +24,8 @@ let nextId = 1
 
 function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => void }) {
   const t = useT()
-  const hasUndo = !!item.undo
+  // An action button reads like Undo's: the same pill, and the same longer time to reach it.
+  const hasUndo = !!item.undo || !!item.action
   const remaining = useRef(toastDuration(hasUndo))
   const startedAt = useRef(0)
   const timer = useRef<number | undefined>(undefined)
@@ -74,11 +76,12 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
           size="sm"
           className="rounded-full px-4"
           onClick={() => {
-            item.undo!()
+            if (item.undo) item.undo()
+            else item.action?.onPress()
             onDone(item.id)
           }}
         >
-          {item.undoLabel || t.common.undo}
+          {item.undo ? item.undoLabel || t.common.undo : item.action?.label}
         </Button>
       ) : null}
     </div>
@@ -91,7 +94,7 @@ export function ActionToastProvider({ children }: { children: React.ReactNode })
   const done = useCallback((id: number) => setToasts((list) => list.filter((x) => x.id !== id)), [])
 
   const show = useCallback<ShowToast>((message, opts) => {
-    setToasts((list) => pushToast(list, { id: nextId++, message, undo: opts?.undo, undoLabel: opts?.undoLabel, tone: opts?.tone }))
+    setToasts((list) => pushToast(list, { id: nextId++, message, undo: opts?.undo, undoLabel: opts?.undoLabel, tone: opts?.tone, action: opts?.action }))
   }, [])
 
   return (

@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Archive, Landmark, MoreVertical, Plus, Star, TriangleAlert } from 'lucide-react'
+import { Archive, CreditCard, Landmark, MoreVertical, Plus, Star, TriangleAlert, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { CardActionMenu } from '@/components/ui/CardActionMenu'
 import { IconButton } from '@/components/ui/IconButton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageContainer } from '@/components/layout/PageContainer'
+import { AppLink } from '@/components/ui/AppLink'
+import { useActionToast } from '@/components/ui/ActionToast'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { PageHero } from '@/components/layout/PageHero'
 import { AccountsHero } from '@/components/features/accounts/AccountsHero'
@@ -74,7 +76,7 @@ type Sheet =
   | { kind: 'cardSheet'; cardId: string }
   /** "+ Add card" in Other cards: the card form with no parent account. */
   | { kind: 'addCard'; prefill?: PmPrefill }
-  | { kind: 'add' }
+  | { kind: 'add'; initialKind?: 'bank_account' | 'wallet'; provider?: string }
   | { kind: 'found' }
   | { kind: 'unplaced' }
   /** "CIB is short X" (LOGIC_SPEC §4.2). */
@@ -85,15 +87,17 @@ type Sheet =
   | { kind: 'setAside' }
 
 /** The Wealth and Debts header row: title, count, and the page's add action at the end. */
-function SectionHeader({ title, count, onAdd, addLabel }: { title: string; count: number; onAdd?: () => void; addLabel?: string }) {
+function SectionHeader({ title, count, onAdd, addLabel, onAdd2, addLabel2 }: { title: string; count: number; onAdd?: () => void; addLabel?: string; onAdd2?: () => void; addLabel2?: string }) {
+  const action = "gap-1 px-1 text-[0.875rem] font-semibold text-[var(--color-brand-primary-ink)] hover:text-[var(--color-brand-primary-ink)] [&_svg:not([class*='size-'])]:size-4"
   return (
     <div className="mb-2 flex min-h-11 items-center gap-2 px-1">
       <h2 className="text-[17px] font-bold text-[var(--color-brand-text-primary)]">{title}</h2>
       <span className="font-mono-numbers text-[0.8125rem] font-semibold text-[var(--color-brand-text-muted)]">{count}</span>
-      {onAdd ? (
-        <Button variant="ghost" size="touch" className="ms-auto gap-1 px-1 text-[0.875rem] font-semibold text-[var(--color-brand-primary-ink)] hover:text-[var(--color-brand-primary-ink)] [&_svg:not([class*='size-'])]:size-4" onClick={onAdd}>
-          <Plus aria-hidden />{addLabel}
-        </Button>
+      {onAdd || onAdd2 ? (
+        <span className="ms-auto flex items-center gap-3">
+          {onAdd ? <Button variant="ghost" size="touch" className={action} onClick={onAdd}><Plus aria-hidden />{addLabel}</Button> : null}
+          {onAdd2 ? <Button variant="ghost" size="touch" className={action} onClick={onAdd2}><Plus aria-hidden />{addLabel2}</Button> : null}
+        </span>
       ) : null}
     </div>
   )
@@ -130,6 +134,8 @@ export default function AccountsPage() {
   const ltCash = useAccountsLtCopy().cash
   const ltShort = useAccountsLtCopy().short
   const ltV9 = useAccountsLtCopy().v9
+  const flow = useAccountsLtCopy().cardFlow
+  const toast = useActionToast()
   const ledger = useLedgerInput()
   // One notice per account per shortfall episode, until it is covered (auto-clears) or kept for now (settled).
   const episodes = useMemo(() => shortfallEpisodes(ledger), [ledger])
@@ -181,7 +187,8 @@ export default function AccountsPage() {
   const close = () => { setSheet(null); setOver(null); clearAccountPrefill(); setFoundOpen(false) }
   const foundSheetOpen = sheet?.kind === 'found' || foundOpen
   const addOpen = sheet?.kind === 'add' || accountPrefill !== null
-  const addKey = accountPrefill ? `p-${accountPrefill.last4}` : sheet?.kind === 'add' ? 'a' : 'x'
+  const addKey = accountPrefill ? `p-${accountPrefill.last4}` : sheet?.kind === 'add' ? `a-${sheet.initialKind ?? ''}-${sheet.provider ?? ''}` : 'x'
+  const addPrefill = accountPrefill ?? (sheet?.kind === 'add' && sheet.provider ? { provider: sheet.provider, last4: '' } : undefined)
 
   // Hardware back and the iOS edge swipe step out of the provider page before leaving Accounts. Keyed on "open" only,
   // so the guard is never re-registered above a sheet opened from the provider page.
@@ -224,10 +231,14 @@ export default function AccountsPage() {
     <ProviderCard key={g.key} group={approxGroup(g)} base={base} masked={listMasked} alert={g.accounts.some((a) => (gaps[a.method.id]?.amount ?? 0) !== 0)}
       onOpen={() => openProvider(g.key)} onFace={openFace} onAddCard={() => addCardAt(g)} />
   )
-  // The dashed + slot on a provider card: the card form starts at that bank, under its only account when it has one.
-  const addCardAt = (g: ProviderGroup) => {
-    const held = g.accounts.filter((a) => a.method.type !== 'prepaid_card')
-    setSheet({ kind: 'addCard', prefill: { name: g.name, last4: '', ...(held.length === 1 ? { parentId: held[0].method.id } : {}) } })
+  // The dashed + slot on a provider card: the card form starts at that bank; its account is always an explicit pick (WS3 3b).
+  const addCardAt = (g: ProviderGroup) => setSheet({ kind: 'addCard', prefill: { name: g.name, last4: '' } })
+  // A prepaid card added from inside an account is saved under the bank as its own card; the toast says where it went.
+  const cardSaved = (id: string) => {
+    const m = useFinanceStore.getState().paymentMethods.find((x) => x.id === id)
+    if (m?.type !== 'prepaid_card') return
+    const key = providerKeyOf(m)
+    toast(flow.savedOwn(accountTitle(m)), { action: { label: flow.view, onPress: () => { close(); openProvider(key) } } })
   }
   const parentOf = (m: PaymentMethod) => (m.parentId ? model.accounts.find((a) => a.method.id === m.parentId)?.method : undefined)
   const cardList = (cards: PaymentMethod[]) => (
@@ -260,14 +271,23 @@ export default function AccountsPage() {
 
   // Cards alone (a credit card, pay-later, a store card) still make a page: their groups and Other cards are where they live.
   const nothingYet = model.accounts.length === 0 && groups.banks.length === 0 && groups.wallets.length === 0 && groups.otherCards.length === 0
+  // WS3 2b: accounts found in messages first, then the three ways to start; Cash keeps its own row.
   const empty = nothingYet ? (
       <PageContainer>
-        <EmptyState className="min-h-[60vh]" title={t.emptyTitle} description={t.emptySub}
-          action={<div className="flex w-full max-w-xs flex-col gap-2">
-            <Button size="cta-block" onClick={() => setSheet({ kind: 'found' })} className="font-semibold">{t.findMyAccounts}</Button>
-            <Button variant="outline" size="cta-block" onClick={() => setSheet({ kind: 'add' })}>{t.addOneMyself}</Button>
-          </div>} />
-        {cashRow}
+        <div className="space-y-2.5 px-4 py-4">
+          <EmptyState variant="card" size="page" iconTone="brand" icon={<Landmark aria-hidden />} title={t.emptyTitle} description={flow.emptySub}
+            action={<AppLink href="/settings/sms" className="inline-flex min-h-11 items-center px-2 text-[0.8125rem] font-semibold text-[var(--color-brand-primary-ink)]">{flow.smsLink}</AppLink>}>
+            <div className="flex flex-col gap-2">
+              {detected.length > 0 ? (
+                <PendingRow tone="teal" icon={Landmark} title={all.notifications.accountsLabel(detected.length)} subtitle={all.notifications.accountsHint} onPress={() => setSheet({ kind: 'found' })} />
+              ) : null}
+              <PendingRow tone="teal" icon={Landmark} title={flow.choiceBank} subtitle={flow.choiceBankSub} onPress={() => setSheet({ kind: 'add' })} />
+              <PendingRow tone="teal" icon={CreditCard} title={flow.choiceCard} subtitle={flow.choiceCardSub} onPress={() => setSheet({ kind: 'addCard' })} />
+              <PendingRow tone="teal" icon={Wallet} title={flow.choiceWallet} subtitle={flow.choiceWalletSub} onPress={() => setSheet({ kind: 'add', initialKind: 'wallet' })} />
+            </div>
+          </EmptyState>
+          {cashRow}
+        </div>
       </PageContainer>
   ) : null
 
@@ -308,7 +328,7 @@ export default function AccountsPage() {
         ) : null}
         {groups.banks.length > 0 ? (
           <section>
-            <SectionHeader title={t.banks} count={groups.banks.length} onAdd={() => setSheet({ kind: 'add' })} addLabel={t.addAccount} />
+            <SectionHeader title={t.banks} count={groups.banks.length} onAdd={() => setSheet({ kind: 'add' })} addLabel={t.addAccount} onAdd2={() => setSheet({ kind: 'addCard' })} addLabel2={flow.addCard} />
             <div className="flex flex-col gap-2.5">{groups.banks.map(renderProviderCard)}</div>
           </section>
         ) : null}
@@ -348,8 +368,11 @@ export default function AccountsPage() {
         </PageHero>
         <PageGrid stack primary={<div className="space-y-5 px-4 py-4 lg:px-0 lg:pt-0">
           <section>
-            <SectionHeader title={t.title} count={group.accountCount} onAdd={() => setSheet({ kind: 'add' })} addLabel={t.addAccount} />
-            {held.length > 0 ? <Card padding="none" className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-2xl">{held.map(renderRow)}</Card> : null}
+            <SectionHeader title={t.title} count={group.accountCount} onAdd={held.length > 0 ? () => setSheet({ kind: 'add' }) : undefined} addLabel={t.addAccount} />
+            {held.length > 0 ? <Card padding="none" className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-2xl">{held.map(renderRow)}</Card> : (
+              <EmptyState variant="card" size="section" iconTone="neutral" icon={<Landmark aria-hidden />} title={flow.noBankAccount(group.name)} description={flow.noBankAccountSub(group.name)}
+                action={<Button variant="outline" size="touch" onClick={() => setSheet({ kind: 'add', provider: group.name })}>{flow.addBankAccount(group.name)}</Button>} />
+            )}
           </section>
           {credit.length > 0 ? (
             <section>
@@ -360,7 +383,7 @@ export default function AccountsPage() {
           ) : null}
           {orphans.length + prepaid.length > 0 ? (
             <section className="space-y-2.5">
-              <SectionHeader title={t.cardsHeading} count={orphans.length + prepaid.length} />
+              <SectionHeader title={orphans.length === 0 ? flow.prepaidCards : t.cardsHeading} count={orphans.length + prepaid.length} />
               {prepaid.length > 0 ? <Card padding="none" className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-2xl">{prepaid.map(renderRow)}</Card> : null}
               {orphans.length > 0 ? cardList(orphans) : null}
             </section>
@@ -404,9 +427,9 @@ export default function AccountsPage() {
             <FixGapSheet key={`f-${open.method.id}`} open={sheet?.kind === 'fix'} onClose={close} account={open} gap={gaps[open.method.id]}
               onSetAside={(amount) => setSheet({ kind: 'move', id: open.method.id, mode: 'set', amount: String(amount), fromGap: true })} onResolved={refresh} />
           ) : null}
-          <PaymentMethodSetupSheet open={sheet?.kind === 'card'} editing={null} baseCurrency={settings.baseCurrency} parentAccountId={open.method.id} excludeTypes={CARD_ONLY} nested onClose={close} />
+          <PaymentMethodSetupSheet open={sheet?.kind === 'card'} editing={null} baseCurrency={settings.baseCurrency} parentAccountId={open.method.id} excludeTypes={CARD_ONLY} nested onClose={close} onSaved={cardSaved} />
           <PaymentMethodSetupSheet open={sheet?.kind === 'detail' && over?.kind === 'addCard'} editing={null} baseCurrency={settings.baseCurrency} parentAccountId={open.method.id}
-            excludeTypes={CARD_ONLY} nested onClose={() => setOver(null)} />
+            excludeTypes={CARD_ONLY} nested onClose={() => setOver(null)} onSaved={cardSaved} />
           <PaymentMethodSetupSheet key={`e-${open.method.id}`} open={sheet?.kind === 'edit'} editing={open.method} baseCurrency={settings.baseCurrency} nested onClose={close} />
           {shownOverCard ? (
             <CardDetailSheet key={`oc-${shownOverCard.id}`} open={sheet?.kind === 'detail' && over?.kind === 'card' && !!overCard} card={shownOverCard} parent={open.method} masked={listMasked} zIndexClassName="z-[110]"
@@ -422,8 +445,8 @@ export default function AccountsPage() {
       {shownOverCard ? (
         <PaymentMethodSetupSheet key={`ec-${shownOverCard.id}`} open={over?.kind === 'editCard' && !!overCard} editing={shownOverCard} baseCurrency={settings.baseCurrency} nested onClose={() => setOver(null)} />
       ) : null}
-      <PaymentMethodSetupSheet open={sheet?.kind === 'addCard'} prefill={sheet?.kind === 'addCard' ? sheet.prefill ?? null : null} editing={null} baseCurrency={settings.baseCurrency} extraChoices={['store']} excludeTypes={['wallet']} nested onClose={close} />
-      <AddAccountSheet key={addKey} open={addOpen} prefill={accountPrefill ?? undefined} onClose={close} pushCardStep onOnlyCard={() => { clearAccountPrefill(); setSheet({ kind: 'addCard' }) }} />
+      <PaymentMethodSetupSheet open={sheet?.kind === 'addCard'} prefill={sheet?.kind === 'addCard' ? sheet.prefill ?? null : null} editing={null} baseCurrency={settings.baseCurrency} excludeTypes={['wallet']} nested onClose={close} />
+      <AddAccountSheet key={addKey} open={addOpen} initialKind={sheet?.kind === 'add' ? sheet.initialKind : undefined} prefill={addPrefill} onClose={close} pushCardStep onOnlyCard={() => { clearAccountPrefill(); setSheet({ kind: 'addCard' }) }} />
       {sheet?.kind === 'setAside' ? <SetAsideListSheet open onClose={close} onShort={(id) => setSheet({ kind: 'short', id })} /> : null}
       <DetectedAccountsSheet open={foundSheetOpen} onClose={close} onManual={() => setSheet({ kind: 'add' })} />
       <UnplacedSmsSheet key={unplaced.length} open={sheet?.kind === 'unplaced'} onClose={close} items={unplaced} accounts={model.accounts} />

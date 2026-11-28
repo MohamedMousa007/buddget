@@ -49,12 +49,12 @@ describe('L11/W22 sync round trip', () => {
   })
 
   it('P3 (0360): a card keeps the account that pays it and the savings flag', () => {
-    const pm = { id: 'c', name: 'Card', type: 'credit_card', currency: 'EGP', isDefault: false, paysFromPaymentMethodId: 'nbe', isSavings: true } as PaymentMethod
+    const pm = { id: 'c', name: 'Card', type: 'credit_card', currency: 'EGP', isDefault: false, paysFromPaymentMethodId: 'nbe', isSavings: true, isVirtual: true } as PaymentMethod
     const row = paymentMethodToRow(pm, 'u')
-    expect([row.pays_from_payment_method_id, row.is_savings]).toEqual(['nbe', true])
+    expect([row.pays_from_payment_method_id, row.is_savings, row.is_virtual]).toEqual(['nbe', true, true])
     const back = paymentMethodFromRow({ ...row, created_at: 'x', edited_at: 'x' } as never)
-    expect([back.paysFromPaymentMethodId, back.isSavings]).toEqual(['nbe', true])
-    const plain = paymentMethodToRow({ ...pm, paysFromPaymentMethodId: undefined, isSavings: undefined }, 'u')
-    expect([plain.pays_from_payment_method_id, plain.is_savings]).toEqual([null, false])
+    expect([back.paysFromPaymentMethodId, back.isSavings, back.isVirtual]).toEqual(['nbe', true, true])
+    const plain = paymentMethodToRow({ ...pm, paysFromPaymentMethodId: undefined, isSavings: undefined, isVirtual: undefined }, 'u')
+    expect([plain.pays_from_payment_method_id, plain.is_savings, plain.is_virtual]).toEqual([null, false, false])
   })
 })

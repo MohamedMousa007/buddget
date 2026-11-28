@@ -172,6 +172,44 @@ export interface AccountsLtCopy {
     shortWarn: (account: string, amount: string) => string
     setAsideFootnote: string
   }
+  /** Owner round WS3: Add card by bank account, Prepaid, the Accounts first-account guide and a bank with no account. */
+  cardFlow: {
+    accountsCount: (n: number) => string
+    whichAccount: string
+    otherCurrency: (account: string, card: string) => string
+    newAccountAt: (bank: string) => string
+    newAccount: string
+    nextAccount: string
+    fromAccount: (account: string) => string
+    accountTitle: (bank: string) => string
+    forCard: (last4: string) => string
+    saveBoth: string
+    decideLater: string
+    prepaidHint: string
+    prepaidBalance: string
+    prepaidBalanceHint: string
+    virtualCard: string
+    prepaidCta: string
+    account: string
+    bank: string
+    ownCardNote: (account: string) => string
+    savedOwn: (bank: string) => string
+    view: string
+    addCard: string
+    emptySub: string
+    choiceBank: string
+    choiceBankSub: string
+    choiceCard: string
+    choiceCardSub: string
+    choiceWallet: string
+    choiceWalletSub: string
+    smsLink: string
+    noBankAccount: (bank: string) => string
+    noBankAccountSub: (bank: string) => string
+    addBankAccount: (bank: string) => string
+    prepaidCards: string
+    tailClash: (method: string, tail: string) => string
+  }
 }
 
 export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
@@ -291,6 +329,43 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       closeCta: (acc) => `Close ${acc}`,
       closeLeft: (a, acc) => `${a} is still set aside: ${acc} doesn’t have that much free. Pick another account, or I spent it.`,
       closeRefused: (acc) => `${acc} couldn’t be closed. Check what is still set aside in it and try again.`,
+    },
+    cardFlow: {
+      accountsCount: (n) => (n === 1 ? '1 account' : `${n} accounts`),
+      whichAccount: 'Which account does this card spend from?',
+      otherCurrency: (a, c) => `${a}, the card is ${c}`,
+      newAccountAt: (b) => `New ${b} account`,
+      newAccount: 'new account',
+      nextAccount: 'Next: the account',
+      fromAccount: (a) => `From ${a}`,
+      accountTitle: (b) => `${b} account`,
+      forCard: (l) => (l ? `For your debit card \u2022\u2022${l}` : 'For your debit card'),
+      saveBoth: 'Save account and card',
+      decideLater: 'Decide later',
+      prepaidHint: 'Has its own balance you top up.',
+      prepaidBalance: 'Balance on card now',
+      prepaidBalanceHint: 'Required. 0 is fine',
+      virtualCard: 'Virtual or internet card',
+      prepaidCta: 'Add prepaid card',
+      account: 'Account',
+      bank: 'Bank',
+      ownCardNote: (a) => `Saved as its own card, not inside ${a}`,
+      savedOwn: (b) => `Saved under ${b} as its own card`,
+      view: 'View',
+      addCard: 'Add card',
+      emptySub: 'Start with the account your salary lands in. buddget keeps it up to date from your bank messages.',
+      choiceBank: 'Bank account',
+      choiceBankSub: 'Current or savings, with its cards',
+      choiceCard: 'Card',
+      choiceCardSub: 'Debit, credit or prepaid',
+      choiceWallet: 'Wallet',
+      choiceWalletSub: 'InstaPay, Vodafone Cash, Fawry',
+      smsLink: 'Turn on bank messages to fill this in',
+      noBankAccount: (b) => `No ${b} account yet`,
+      noBankAccountSub: (b) => `Only needed if your money is at ${b} too. A credit card works without one.`,
+      addBankAccount: (b) => `Add ${b} account`,
+      prepaidCards: 'Prepaid cards',
+      tailClash: (m, t) => `${m} already uses \u2022\u2022${t}. Bank messages with this number may land on either.`,
     },
     v9: {
       freeToSpend: 'Free to spend',
@@ -455,6 +530,43 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       closeCta: (acc) => `إغلاق ${acc}`,
       closeLeft: (a, acc) => `لا يزال ${a} مُخصَّصًا: لا يتوفر في ${acc} مبلغ متاح كافٍ. اختر حسابًا آخر، أو صرفته.`,
       closeRefused: (acc) => `تعذّر إغلاق ${acc}. راجع ما بقي مُخصَّصًا فيه وحاول مرة أخرى.`,
+    },
+    cardFlow: {
+      accountsCount: (n) => (n === 1 ? 'حساب واحد' : n === 2 ? 'حسابان' : n <= 10 ? `${n} حسابات` : `${n} حسابًا`),
+      whichAccount: 'من أي حساب تصرف هذه البطاقة؟',
+      otherCurrency: (a, c) => `${a}، والبطاقة ${c}`,
+      newAccountAt: (b) => `حساب جديد في ${b}`,
+      newAccount: 'حساب جديد',
+      nextAccount: 'التالي: الحساب',
+      fromAccount: (a) => `من ${a}`,
+      accountTitle: (b) => `حساب ${b}`,
+      forCard: (l) => (l ? `لبطاقة الخصم \u2022\u2022${l}` : 'لبطاقة الخصم'),
+      saveBoth: 'احفظ الحساب والبطاقة',
+      decideLater: 'أقرر لاحقًا',
+      prepaidHint: 'لها رصيد خاص تشحنه.',
+      prepaidBalance: 'الرصيد على البطاقة الآن',
+      prepaidBalanceHint: 'مطلوب. صفر مقبول',
+      virtualCard: 'بطاقة افتراضية أو للإنترنت',
+      prepaidCta: 'أضف البطاقة مسبقة الدفع',
+      account: 'الحساب',
+      bank: 'البنك',
+      ownCardNote: (a) => `تُحفظ كبطاقة مستقلة، لا داخل ${a}`,
+      savedOwn: (b) => `حُفظت ضمن ${b} كبطاقة مستقلة`,
+      view: 'عرض',
+      addCard: 'أضف بطاقة',
+      emptySub: 'ابدأ بالحساب الذي ينزل فيه راتبك. يحدّثه buddget من رسائل البنك.',
+      choiceBank: 'حساب بنكي',
+      choiceBankSub: 'جاري أو توفير، مع بطاقاته',
+      choiceCard: 'بطاقة',
+      choiceCardSub: 'خصم أو ائتمان أو مسبقة الدفع',
+      choiceWallet: 'محفظة',
+      choiceWalletSub: 'إنستاباي، فودافون كاش، فوري',
+      smsLink: 'فعّل رسائل البنك لتملأ هذا تلقائيًا',
+      noBankAccount: (b) => `لا يوجد حساب في ${b} بعد`,
+      noBankAccountSub: (b) => `تحتاجه فقط إن كان مالك في ${b} أيضًا. بطاقة الائتمان تعمل بدونه.`,
+      addBankAccount: (b) => `أضف حساب ${b}`,
+      prepaidCards: 'بطاقات مسبقة الدفع',
+      tailClash: (m, t) => `${m} يستخدم \u2022\u2022${t} بالفعل. قد تذهب رسائل البنك بهذا الرقم إلى أيٍّ منهما.`,
     },
     v9: {
       freeToSpend: 'متاح للصرف',

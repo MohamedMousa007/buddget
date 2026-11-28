@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Check, Plus } from 'lucide-react'
+import { ArrowLeft, Check, Lock, Plus } from 'lucide-react'
 import { ModalShell } from '@/components/modals/ModalShell'
 import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
 import { ProviderPickerSheet } from '@/components/features/payments/ProviderPickerSheet'
@@ -10,6 +10,7 @@ import { PaymentMethodSetupSheet } from '@/components/features/payments/PaymentM
 import { Last4Tiles, InputRow } from '@/components/features/payments/accountFormParts'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { IconButton } from '@/components/ui/IconButton'
 import { useConfirm } from '@/components/ui/dialog/DialogProvider'
 import { AmountHero } from '@/components/ui/AmountHero'
 import { PickerRow } from '@/components/ui/PickerRow'
@@ -20,9 +21,13 @@ import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useT } from '@/lib/i18n'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { PAYMENT_BRANDS, QUICK_ADD, QUICK_ADD_BLEND, PAYMENT_TYPE_META, brandIssuesType, composePaymentMethodName, resolvePaymentBrandKey } from '@/lib/payment/paymentMethodDefaults'
-import type { Currency } from '@/lib/store/types'
+import type { Currency, PaymentMethod } from '@/lib/store/types'
 import { isSavableTail } from '@/lib/accounts/identity/accountRef'
 import { useReattribute } from '@/lib/accounts/useReattribute'
+import { writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { tailClash } from '@/lib/accounts/identity/tailClash'
+import { accountDisplayName } from '@/lib/accounts/accountTitle'
+import { useActionToast } from '@/components/ui/ActionToast'
 import type { AccountPrefill } from '@/lib/store/useSettingsStore'
 import { BrandMark } from './BrandMark'
 import { bankLogoForName } from '@/lib/payment/bankLogos'
@@ -43,6 +48,11 @@ interface AddAccountSheetProps {
   pushCardStep?: boolean
   /** "Only a card, like a store card? Add a card": the card-only form instead of an account. */
   onOnlyCard?: () => void
+  /**
+   * WS3 3c, the account step of Add card: bank, currency and the card come in (`prefill`), only what is missing is asked, and
+   * one save writes the account and the card together. Nothing is written before it; Back returns to the card form.
+   */
+  forCard?: { card: NewPaymentMethod; onSaved: (cardId: string) => void; onBack: () => void; zIndexClassName?: string }
 }
 
 type Step = 'account' | 'card' | 'done'
@@ -61,7 +71,7 @@ const BRAND_CURRENCY = { EG: 'EGP', SA: 'SAR', AE: 'AED' } as const
  * Add an account by hand (Light touch): Bank | Wallet, what it holds today with its currency inline, who it is with,
  * its last 4 and an optional Name (the `label` column; empty shows "Provider ••1234"), then its first card.
  */
-export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', prefill, onAddCard, pushCardStep = false, onOnlyCard }: AddAccountSheetProps) {
+export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', prefill, onAddCard, pushCardStep = false, onOnlyCard, forCard }: AddAccountSheetProps) {
   const t = useT().accountsPage
   const tc = useT().common
   const lt = useAccountsLtCopy()
@@ -109,6 +119,25 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
     if (!currencyChosen && b.country && b.country in BRAND_CURRENCY) setCurrency(BRAND_CURRENCY[b.country as keyof typeof BRAND_CURRENCY])
   }
 
+  // The digits are kept whenever they were typed (SMS matching needs them), even when a label is what the user sees.
+  const digits = last4.length > 0 && isSavableTail(last4) ? last4 : undefined
+  const toast = useActionToast()
+  // Same number on two methods makes every SMS with it ambiguous: say so, never block.
+  const warnClash = () => {
+    const clash = digits ? tailClash(methods, digits) : undefined
+    if (clash && digits) toast(lt.cardFlow.tailClash(accountDisplayName(clash), digits), { tone: 'warning' })
+  }
+  const draft = (): NewPaymentMethod => {
+    const words = label.trim()
+    return {
+      name: composePaymentMethodName(provider, { last4: digits }),
+      type: kind, currency, isDefault: false,
+      color: brand?.colors[0] ?? PAYMENT_TYPE_META[kind].color,
+      ...(digits ? { last4: digits } : {}),
+      ...(words ? { label: words } : {}),
+    }
+  }
+
   /** Saves the account and returns its id; false when the form is not complete. */
   const save = (): string | false => {
     if (!canSave || opening === null) return false
@@ -118,19 +147,20 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
       setOpeningBalance(id, amount)
       return id
     }
-    // The digits are kept whenever they were typed (SMS matching needs them), even when a label is what the user sees.
-    const digits = last4.length > 0 && isSavableTail(last4) ? last4 : undefined
-    const words = label.trim()
-    const id = addPaymentMethod({
-      name: composePaymentMethodName(provider, { last4: digits }),
-      type: kind, currency, isDefault: false,
-      color: brand?.colors[0] ?? PAYMENT_TYPE_META[kind].color,
-      ...(digits ? { last4: digits } : {}),
-      ...(words ? { label: words } : {}),
-    })
+    warnClash()
+    const id = addPaymentMethod(draft())
     setOpeningBalance(id, amount)
     if (digits) void reattribute(id, digits)
     return id
+  }
+
+  // The card's account step: an empty balance stays unset (the row then shows "Set balance"), never a 0.
+  const saveForCard = () => {
+    if (!forCard || !canSave) return
+    warnClash()
+    const { accountId, cardId } = writeAccountWithCard({ addPaymentMethod, setOpeningBalance: (id, n) => setOpeningBalance(id, n) }, draft(), balance.trim() === '' ? null : opening, forCard.card)
+    if (digits) void reattribute(accountId, digits)
+    forCard.onSaved(cardId)
   }
 
   const canCard = pushCardStep ? kind !== 'cash' : kind === 'bank_account' && !!onAddCard
@@ -164,31 +194,40 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
   const defaultName = provider.trim() ? `${provider.trim()}${last4 ? ` \u2022\u2022${last4}` : ''}` : ''
   const accountStep = (
     <div className="flex min-h-0 flex-1 flex-col">
-        <V3SheetHeader onClose={onClose}><V3SheetHeader.Title>{isCash ? lt.addAccount.cashTitle : t.addAccountTitle}</V3SheetHeader.Title></V3SheetHeader>
+        <V3SheetHeader onClose={onClose} subtitle={forCard ? lt.cardFlow.forCard(forCard.card.last4 ?? '') : undefined}
+          leading={forCard ? <IconButton aria-label={tc.back} onClick={forCard.onBack} variant="sheetAction"><ArrowLeft className="rtl:rotate-180" /></IconButton> : undefined}>
+          <V3SheetHeader.Title>{forCard ? lt.cardFlow.accountTitle(provider) : isCash ? lt.addAccount.cashTitle : t.addAccountTitle}</V3SheetHeader.Title>
+        </V3SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto pb-3 pt-1">
-          {!isCash ? (
+          {!isCash && !forCard ? (
             <div className="px-4">
               <SegmentedControl ariaLabel={t.accountType} value={kind} onChange={pickKind}
                 options={[{ value: 'bank_account', label: t.typeBank }, { value: 'wallet', label: t.typeWallet }]} />
             </div>
           ) : null}
           <AmountHero value={balance} onChange={setBalance} currency={isCash ? String(cashCur) : String(currency)} label={t.balanceToday} aria-label={t.balanceToday}
-            onCurrencyChange={isCash ? undefined : (c) => { setCurrency(c as Currency); setCurrencyChosen(true) }} base={base}
+            onCurrencyChange={isCash || forCard ? undefined : (c) => { setCurrency(c as Currency); setCurrencyChosen(true) }} base={base}
             line={isCash ? '' : kind === 'wallet' ? lt.addAccount.walletLine : lt.addAccount.bankLine} />
           {!isCash ? (
             <>
               <Card padding="none" divide className="mx-4 overflow-hidden rounded-2xl">
-                <PickerRow label={kind === 'wallet' ? t.typeWallet : t.typeBank} onClick={() => setPickOpen(true)}
+                <PickerRow label={kind === 'wallet' ? t.typeWallet : t.typeBank} onClick={forCard ? undefined : () => setPickOpen(true)} chevron={!forCard}
                   value={provider ? (
                     <>
                       <BrandMark name={provider} color={brand?.colors[0] ?? PAYMENT_TYPE_META[kind].color} size={24} logo={bankLogoForName(provider)} />
                       <span dir="auto" className="truncate">{provider}</span>
+                      {forCard ? <Lock aria-hidden className="size-3.5 shrink-0 opacity-60" /> : null}
                     </>
                   ) : <span className="text-[var(--color-brand-text-muted)]">{lt.addAccount.choose}</span>} />
                 <Last4Tiles value={last4} onChange={setLast4} optional />
                 <InputRow label={t.accountName} value={label} onChange={setLabel} placeholder={defaultName || lt.addAccount.optional} />
               </Card>
-              {canCard ? (
+              {forCard ? (
+                <section>
+                  <h3 className="px-5 pb-2 pt-5 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]">{lt.addAccount.cardsHeading}</h3>
+                  <div dir="ltr" className="px-4"><CardFaceChip method={{ ...forCard.card, id: 'pending' } as PaymentMethod} /></div>
+                </section>
+              ) : canCard ? (
                 <section>
                   <h3 className="px-5 pb-2 pt-5 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]">{lt.addAccount.cardsHeading}</h3>
                   <Card padding="none" className="mx-4 overflow-hidden rounded-2xl">
@@ -205,14 +244,18 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
                   </Card>
                 </section>
               ) : null}
-              {onOnlyCard ? (
+              {onOnlyCard && !forCard ? (
                 <Button variant="link" className="mt-2 h-11 w-full whitespace-normal text-[0.8125rem]" onClick={onOnlyCard}>{t.onlyACard}</Button>
               ) : null}
             </>
           ) : null}
         </div>
         <div className="shrink-0 border-t border-[var(--color-brand-border)] px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
-          <Button size="cta-block" onClick={() => { if (save()) onClose() }} disabled={!canSave} className="font-semibold">{t.addAccountCta}</Button>
+          {forCard ? (
+            <Button size="cta-block" onClick={saveForCard} disabled={!canSave} className="font-semibold">{lt.cardFlow.saveBoth}</Button>
+          ) : (
+            <Button size="cta-block" onClick={() => { if (save()) onClose() }} disabled={!canSave} className="font-semibold">{t.addAccountCta}</Button>
+          )}
         </div>
     </div>
   )
@@ -250,7 +293,7 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
   const current = step.name === 'card' ? cardStep : step.name === 'done' ? doneStep : accountStep
   const slide = reduceMotion ? 0 : 36
   return (
-    <ModalShell open={open} onBackdropClick={onClose} scrollChild panelClassName={step.name === 'card' ? 'h-[min(88dvh,760px)]' : ''}>
+    <ModalShell open={open} onBackdropClick={forCard?.onBack ?? onClose} scrollChild zIndexClassName={forCard?.zIndexClassName} panelClassName={step.name === 'card' ? 'h-[min(88dvh,760px)]' : ''}>
       <AnimatePresence mode="wait" initial={false} custom={step.dir}>
         <motion.div key={step.name === 'card' ? `card-${cardRound}` : step.name} custom={step.dir} className="flex min-h-0 flex-1 flex-col"
           variants={{ enter: (d: number) => ({ x: d * slide, opacity: 0 }), center: { x: 0, opacity: 1 }, exit: (d: number) => ({ x: -d * slide, opacity: 0 }) }}
