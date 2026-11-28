@@ -5,6 +5,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Search, Check, Plus } from 'lucide-react'
 import { ModalShell } from '@/components/modals/ModalShell'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/input'
 import { useT } from '@/lib/i18n'
 import { PAYMENT_BRANDS, PAYMENT_TYPE_META, brandIssuesType } from '@/lib/payment/paymentMethodDefaults'
@@ -59,8 +60,10 @@ export interface ProviderPickerSheetProps {
   customLabel?: string
   /** One line under the title. */
   subtitle?: ReactNode
-  /** Shown when the search matches no item (items mode). */
+  /** Title of the no-match state; default "Nothing called …". */
   emptyLabel?: (query: string) => string
+  /** Items mode: the state shown when there is nothing to list at all. Its action replaces the pinned CTA. */
+  emptyList?: { title: string; description?: string; icon?: ReactNode; action?: { label: string; onClick: () => void } }
 }
 
 /** Items whose name or subtitle contains the query (case-insensitive); all of them for an empty query. */
@@ -83,7 +86,7 @@ export function groupPickerItems(items: readonly ProviderPickerItem[]): [string,
 
 export function ProviderPickerSheet({
   open, selectedId, popularIds = [], onPick, onCustom, onClose, issuesType, excludeTypes, zIndexClassName,
-  items, title, searchPlaceholder, customLabel: customLabelOverride, subtitle, emptyLabel,
+  items, title, searchPlaceholder, customLabel: customLabelOverride, subtitle, emptyLabel, emptyList,
 }: ProviderPickerSheetProps) {
   const t = useT()
   const [query, setQuery] = useState('')
@@ -118,6 +121,24 @@ export function ProviderPickerSheet({
     : t.paymentMethods.addCustom)
   const shownItems = useMemo(() => (items ? filterPickerItems(items, query) : null), [items, query])
   const sections = useMemo(() => (shownItems ? groupPickerItems(shownItems) : null), [shownItems])
+
+  const term = query.trim()
+  const noMatch = Boolean(term) && (shownItems ? shownItems.length === 0 : rows.length === 0)
+  const nothing = !term && items?.length === 0 ? emptyList : undefined
+  const outline = (label: string, onClick: () => void) => <Button variant="outline" size="touch" onClick={onClick}>{label}</Button>
+  const ghost = 'border-0 bg-transparent px-2'
+  const emptyNode = noMatch ? (
+    <EmptyState variant="card" size="section" className={ghost} iconTone="neutral" icon={<Search />}
+      title={emptyLabel?.(term) ?? t.paymentMethods.noMatchNamed.replace('{q}', term)}
+      description={t.paymentMethods.noMatchHint}
+      action={onCustom ? outline(customLabel, () => onCustom(query)) : undefined} />
+  ) : nothing ? (
+    <EmptyState variant="card" size="section" className={ghost} iconTone="neutral" icon={nothing.icon}
+      title={nothing.title} description={nothing.description}
+      action={nothing.action ? outline(nothing.action.label, nothing.action.onClick) : undefined} />
+  ) : null
+  // One primary action: when the empty state carries one, the pinned CTA steps aside.
+  const showPinned = onCustom && !(noMatch || nothing?.action)
 
   const itemRow = (it: ProviderPickerItem) => {
     const sel = selectedId === it.id
@@ -155,7 +176,9 @@ export function ProviderPickerSheet({
             className="h-12 rounded-xl border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] ps-10 pe-3 text-[0.9375rem] text-[var(--color-brand-text-primary)] text-start"
           />
         </div>
-        {shownItems ? (
+        {emptyNode ? (
+          <div className="min-h-0 flex-1 overflow-y-auto">{emptyNode}</div>
+        ) : shownItems ? (
           <div role="radiogroup" aria-label={title} className="native-scroll -mx-1 flex max-h-[52dvh] min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1">
             {sections ? sections.map(([group, list]) => (
               <div key={group} role="presentation" className="flex flex-col gap-0.5">
@@ -165,9 +188,6 @@ export function ProviderPickerSheet({
                 {list.map(itemRow)}
               </div>
             )) : shownItems.map(itemRow)}
-            {shownItems.length === 0 && query.trim() && emptyLabel ? (
-              <p className="py-10 text-center text-sm text-[var(--color-brand-text-muted)]">{emptyLabel(query.trim())}</p>
-            ) : null}
           </div>
         ) : (
         <div className="native-scroll -mx-1 flex max-h-[52dvh] min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1">
@@ -210,7 +230,7 @@ export function ProviderPickerSheet({
           })}
         </div>
         )}
-        {onCustom ? (
+        {showPinned ? (
         <Button
           variant="ghost" size="cta-block" onClick={() => onCustom(query)}
           className="sheet-cta mt-2.5 shrink-0 border-[var(--color-brand-primary)]/30 bg-[var(--color-brand-primary)]/10 text-sm font-semibold text-[var(--color-brand-primary-ink)]"

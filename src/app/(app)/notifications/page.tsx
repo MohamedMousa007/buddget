@@ -2,12 +2,13 @@
 
 import { PageBody } from '@/components/layout/PageContainer'
 import { useCallback, useMemo, useState } from 'react'
-import { Bell, MessageSquare, ShieldCheck, CheckCheck } from 'lucide-react'
+import { Bell, Check, MessageSquare, ShieldCheck, CheckCheck } from 'lucide-react'
 import { useLocalizedFormatters } from '@/hooks/useLocalizedFormatters'
 import { useNotifications } from '@/hooks/useNotifications'
 import { useSmsTracking } from '@/hooks/useSmsTracking'
 import { useT } from '@/lib/i18n'
 import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Button } from '@/components/ui/button'
 import { StatTile } from '@/components/ui/StatTile'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -155,10 +156,7 @@ export default function NotificationsPage() {
             ))}
           </Card>
         ) : (
-          <Card padding="none" className="py-14 text-center">
-            <Bell className="mx-auto h-7 w-7 text-[var(--color-brand-text-muted)]" />
-            <p className="mt-3 text-sm text-[var(--color-brand-text-secondary)]">{t.notifications.emptyState}</p>
-          </Card>
+          <EmptyState variant="card" size="section" iconTone="positive" icon={<Check />} title={t.notifications.emptyState} description={t.notifications.emptyStateBody} />
         )}
         </>
         )}

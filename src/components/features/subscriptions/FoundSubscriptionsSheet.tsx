@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
+import { Search } from 'lucide-react'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Badge } from '@/components/ui/badge'
 import { ResolveRow, ResolveSheet } from '@/components/modals/ResolveSheet'
 import { useSubscriptionDates } from '@/hooks/useSubscriptionDates'
@@ -129,7 +131,7 @@ export function FoundSubscriptionsSheet({ open, onClose }: { open: boolean; onCl
       primary={finds.length === 0 ? { label: t.common.close, onPress: close } : { label: sms.addN(n), onPress: addChosen, disabled: n === 0 }}
       secondary={finds.length > 0 ? { label: sms.notASub, onPress: notSubscriptions, disabled: n === 0 } : undefined}
     >
-      {finds.length === 0 ? <p className="py-6 text-center text-sm text-[var(--color-brand-text-secondary)]">{sms.none}</p> : null}
+      {finds.length === 0 ? <EmptyState variant="card" size="section" className="border-0 bg-transparent px-2" iconTone="neutral" icon={<Search />} title={sms.none} /> : null}
       {finds.map((f) => {
         const foreign = f.currency !== base
         const amount = foreign ? formatCurrency(f.amount, f.currency) : formatFixed2(f.amount)

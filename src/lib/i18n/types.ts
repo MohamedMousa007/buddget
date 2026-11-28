@@ -211,6 +211,8 @@ export interface Dictionary {
     reasonManual: string
   }
   accountsPage: {
+    noAccountsTitle: string
+    noAccountsBody: string
     title: string
     availableNow: string
     netWorth: string
@@ -465,7 +467,11 @@ export interface Dictionary {
     deleteSystemBody: string
     deleteOnlyTitle: string
     deleteOnlyBody: string
-    nothingHeld: string
+    investEmptyTitle: string
+    investEmptyBody: string
+    investEmptyCta: string
+    activityEmptyTitle: string
+    activityEmptyBody: string
     feeds: (goal: string, pct: number) => string
     deleteTitle: (name: string) => string
     deleteBody: string
@@ -2188,6 +2194,7 @@ export interface Dictionary {
     unreadLabel: string
     totalLabel: string
     emptyState: string
+    emptyStateBody: string
     needsYouTab: string
     updatesTab: string
     tabsLabel: string
@@ -2490,6 +2497,8 @@ export interface Dictionary {
     allProviders: string
     addCustom: string
     addCustomNamed: string
+    noMatchNamed: string
+    noMatchHint: string
     savedCount: string
     manageSubtitle: string
     selectCard: string
@@ -3220,7 +3229,6 @@ export interface Dictionary {
     emptyTitle: string
     emptyBody: string
     emptyCta: string
-    startWithOne: string
     starterSalary: string
     starterSalarySub: string
     starterRental: string

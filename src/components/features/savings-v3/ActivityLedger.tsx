@@ -21,6 +21,7 @@ import { formatClock, formatLocalized, type AppLocale } from '@/lib/i18n/dateFor
 import { useActionToast } from '@/components/ui/ActionToast'
 import { formatWhole } from '@/lib/utils/formatters'
 import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { accountTitle } from '@/lib/accounts/accountTitle'
 import { useWealthLtCopy } from '@/lib/i18n/wealthLtCopy'
 import { holdingFundedBy } from '@/lib/savings/assetPurchase'
@@ -103,7 +104,7 @@ export function ActivityLedger({ transactions, accounts, baseCurrency, exchangeR
     return (
       <div className="px-4 lg:px-0">
         {head}
-        <p className="py-10 text-center text-sm text-[var(--color-brand-text-muted)]">{t.nothingHeld}</p>
+        <EmptyState variant="card" size="section" iconTone="neutral" icon={<ArrowDownLeft />} title={t.activityEmptyTitle} description={t.activityEmptyBody} />
       </div>
     )
   }

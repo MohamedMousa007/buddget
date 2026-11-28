@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Banknote, Bitcoin, ChevronDown, FileText, Gem, House, Landmark, Plus, Target, TrendingUp, Vault, Wallet, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { TransactionRow } from '@/components/transactions/TransactionRow'
 import { pocketDisplayName, pocketIdentity } from '@/lib/savings/pocketIdentity'
 import type { CatKey, WealthRowVM } from '@/lib/savings/wealthModel'
@@ -133,13 +134,23 @@ export function WealthList({ rows, onRowPress, onAdd, goalLines, currency, goalP
         ) : (
           <h2 className="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]">{lt.holdings}</h2>
         )}
-        <Button variant="ghost" size="touch" onClick={onAdd} aria-label={t.addPocketOrAsset}
-          className="ms-auto gap-1 px-1 text-[0.875rem] font-semibold text-[var(--color-brand-primary-ink)] hover:text-[var(--color-brand-primary-ink)] [&_svg:not([class*='size-'])]:size-4">
-          <Plus aria-hidden />{heading?.addLabel ?? lt.add}
-        </Button>
+        {rows.length > 0 ? (
+          <Button variant="ghost" size="touch" onClick={onAdd} aria-label={t.addPocketOrAsset}
+            className="ms-auto gap-1 px-1 text-[0.875rem] font-semibold text-[var(--color-brand-primary-ink)] hover:text-[var(--color-brand-primary-ink)] [&_svg:not([class*='size-'])]:size-4">
+            <Plus aria-hidden />{heading?.addLabel ?? lt.add}
+          </Button>
+        ) : null}
       </div>
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-sm text-[var(--color-brand-text-muted)]">{t.nothingHeld}</p>
+        <EmptyState
+          variant="card"
+          size="section"
+          iconTone="neutral"
+          icon={<TrendingUp />}
+          title={t.investEmptyTitle}
+          description={t.investEmptyBody}
+          action={<Button variant="outline" size="touch" onClick={onAdd}>{t.investEmptyCta}</Button>}
+        />
       ) : (
         <Card padding="none" className="overflow-hidden rounded-2xl">
           {items.map((it, i) => {

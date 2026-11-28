@@ -128,7 +128,7 @@ export function DevicesSheet({ open, onClose }: { open: boolean; onClose: () => 
         {!data && failed ? (
           <EmptyState title={d.loadFailed} action={<Button variant="outline" size="touch" onClick={() => { void refresh() }}>{d.retry}</Button>} />
         ) : null}
-        {data && devices.length === 0 ? <p className="py-6 text-center text-sm text-[var(--color-brand-text-muted)]">{d.empty}</p> : null}
+        {data && devices.length === 0 ? <EmptyState variant="card" size="section" className="border-0 bg-transparent px-2" iconTone="neutral" icon={<Smartphone />} title={d.empty} /> : null}
         {data && failed ? <p className="text-xs text-[var(--color-brand-text-muted)]">{d.loadFailed}</p> : null}
         <ul className="flex max-h-[65vh] flex-col gap-3 overflow-y-auto">
           {devices.map((device) => {

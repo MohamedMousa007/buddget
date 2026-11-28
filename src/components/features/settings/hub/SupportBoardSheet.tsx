@@ -2,8 +2,9 @@
 
 import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
 import { useEffect, useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp, MessageSquare } from 'lucide-react'
 import { ModalShell } from '@/components/modals/ModalShell'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
 import { apiFetchAuth } from '@/lib/apiBase'
 import { useSettingsHubCopy } from '@/lib/i18n/settingsHubCopy'
@@ -43,7 +44,7 @@ export function SupportBoardSheet({ open, onClose }: { open: boolean; onClose: (
       <div className="flex flex-col gap-4">
         <V3SheetHeader title={h.board} onClose={onClose} />
         {items && items.length === 0 ? (
-          <p className="py-8 text-center text-sm text-[var(--color-brand-text-muted)]">{h.boardEmpty}</p>
+          <EmptyState variant="card" size="section" className="border-0 bg-transparent px-2" iconTone="neutral" icon={<MessageSquare />} title={h.boardEmpty} />
         ) : (
           <ul className="flex max-h-[65vh] flex-col gap-3 overflow-y-auto">
             {(items ?? []).map((item) => (

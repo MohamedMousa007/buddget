@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, ChevronDown, CreditCard } from 'lucide-react'
+import { Check, ChevronDown, CreditCard, Wallet } from 'lucide-react'
 import { PickerRow } from '@/components/ui/PickerRow'
 import { ProviderPickerSheet, type ProviderPickerItem } from '@/components/features/payments/ProviderPickerSheet'
 import type { AccountView } from '@/lib/accounts/useAccounts'
@@ -27,6 +27,8 @@ interface AccountPickerProps {
   title?: string
   /** Row look: stacked over another nested sheet. */
   zIndexClassName?: string
+  /** Row look: offers "Add account" in the sheet when there is no account to pick. */
+  onAddAccount?: () => void
 }
 
 /** The account's name and its digits, apart, as a row value shows them ("CIB Current ••1234"). */
@@ -48,7 +50,7 @@ export function AccountPicker(props: AccountPickerProps) {
 
 const NONE = '__none'
 
-function AccountPickerRow({ accounts, value, onChange, label, noneLabel, showBalance = true, title, zIndexClassName }: AccountPickerProps) {
+function AccountPickerRow({ accounts, value, onChange, label, noneLabel, showBalance = true, title, zIndexClassName, onAddAccount }: AccountPickerProps) {
   const t = useT().accountsPage
   const [open, setOpen] = useState(false)
   const current = accounts.find((a) => a.method.id === value) ?? (noneLabel !== undefined ? undefined : accounts[0])
@@ -66,8 +68,10 @@ function AccountPickerRow({ accounts, value, onChange, label, noneLabel, showBal
   return (
     <>
       <PickerRow label={label ?? t.from} onClick={() => setOpen(true)}
-        value={current ? <AccountNameValue method={current.method} /> : <span className="text-[var(--color-brand-text-muted)]">{noneLabel}</span>} />
+        value={current ? <AccountNameValue method={current.method} /> : <span className="text-[var(--color-brand-text-muted)]">{noneLabel ?? t.noAccountsTitle}</span>} />
       <ProviderPickerSheet open={open} selectedId={current?.method.id ?? NONE} items={items} title={title ?? label ?? t.from} zIndexClassName={zIndexClassName}
+        emptyList={{ title: t.noAccountsTitle, description: t.noAccountsBody, icon: <Wallet />,
+          action: onAddAccount ? { label: t.addAccount, onClick: () => { setOpen(false); onAddAccount() } } : undefined }}
         onPick={(id) => { onChange(id === NONE ? '' : id); setOpen(false) }} onClose={() => setOpen(false)} />
     </>
   )
