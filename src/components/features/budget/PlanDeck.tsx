@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback } from 'react'
 import { Copy, GitCompare, Hammer, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,10 +10,12 @@ import { Input } from '@/components/ui/input'
 import { SelectableCard } from '@/components/ui/SelectableCard'
 import type { PlanSummary } from '@/lib/budget/planSummary'
 import type { BudgetPlan, Currency } from '@/lib/store/types'
+import { formatWhole } from '@/lib/utils/formatters'
 import { blockColor, percentText, inlineMoney } from './chromeFormat'
 import { useBudgetDeckCopy } from './useDeckCopy'
 
 export interface PlanDeckProps {
+  look?: 'sheet'
   plans: BudgetPlan[]
   activeId: string | null
   selectedId: string
@@ -39,6 +41,27 @@ export interface PlanDeckProps {
   adjustLabel?: string
 }
 
+/** The page's compact look: tapping a card opens the sheet look on that plan. */
+export type PlanStripProps = Pick<PlanDeckProps, 'plans' | 'activeId' | 'summaries' | 'income' | 'onSelect' | 'onNew'> & { look: 'strip' }
+
+export function activeFirst(plans: BudgetPlan[], activeId: string | null): BudgetPlan[] {
+  return [...plans].sort((x, y) => Number(y.id === activeId) - Number(x.id === activeId))
+}
+
+function stateLabel(plan: BudgetPlan, activeId: string | null, c: ReturnType<typeof useBudgetDeckCopy>['deck']): string {
+  return plan.id === activeId ? c.active : plan.status === 'draft' ? c.draft : plan.status === 'archived' ? c.archived : c.ready
+}
+
+function BlockBar({ summary, className }: { summary: PlanSummary | undefined; className: string }) {
+  return (
+    <span className={`flex w-full gap-0.5 ${className}`}>
+      {summary?.flow.map((f) => (
+        <span key={f.block} className="block h-full rounded" style={{ width: `${f.percent}%`, background: blockColor(f.block) }} />
+      ))}
+    </span>
+  )
+}
+
 /** The selected budget's actions in one row; Delete stays last, the Buddgy action sits just before it. */
 function actionRow(items: CardMenuItem[], onAdjust?: () => void, label?: string): Array<CardMenuItem & { brand?: boolean }> {
   if (!onAdjust || !label) return items
@@ -59,8 +82,64 @@ export function planActionItems(id: string, p: PlanActions, copy: ReturnType<typ
   ]
 }
 
-/** Swipeable cards of every budget with the actions for the selected one. */
-export function PlanDeck(p: PlanDeckProps) {
+/** Swipeable cards of every budget: `look="strip"` on the page; the default, with the selected one's actions, in the sheet. */
+export function PlanDeck(p: PlanDeckProps | PlanStripProps) {
+  return p.look === 'strip' ? <PlanStrip {...p} /> : <SheetDeck {...p} />
+}
+
+function PlanStrip(p: PlanStripProps) {
+  const c = useBudgetDeckCopy().deck
+  return (
+    <div className="native-scroll hide-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 py-0.5">
+      {activeFirst(p.plans, p.activeId).map((plan) => {
+        const active = plan.id === p.activeId
+        const state = stateLabel(plan, p.activeId, c)
+        const figures = [
+          [c.income, formatWhole(p.income)],
+          [c.saves, percentText(p.summaries[plan.id]?.savingsRate ?? 0)],
+        ]
+        return (
+          <SelectableCard
+            key={plan.id}
+            as="action"
+            layout="stack"
+            surface="card"
+            aria-label={c.cardLabel(plan.name, state)}
+            aria-haspopup="dialog"
+            onClick={() => p.onSelect(plan.id)}
+            className={`w-[214px] shrink-0 snap-start rounded-[18px] ${active ? 'border-[var(--color-brand-primary)] ring-1 ring-[var(--color-brand-primary)]' : ''}`}
+          >
+            <span className="flex w-full items-center justify-between gap-2">
+              <span dir="auto" className="min-w-0 truncate text-[0.9375rem] font-semibold text-[var(--color-brand-text-primary)]">{plan.name}</span>
+              <Badge variant={active ? 'positive' : 'muted'}>{state}</Badge>
+            </span>
+            <BlockBar summary={p.summaries[plan.id]} className="h-2 overflow-hidden rounded-full" />
+            <span className="flex gap-3.5 text-xs text-[var(--color-brand-text-muted)]">
+              {figures.map(([label, value]) => (
+                <span key={label}>
+                  <span className="block">{label}</span>
+                  <span className="font-mono-numbers text-[0.84375rem] font-semibold text-[var(--color-brand-text-primary)]">{value}</span>
+                </span>
+              ))}
+            </span>
+          </SelectableCard>
+        )
+      })}
+      <SelectableCard
+        as="action"
+        layout="stack"
+        surface="card"
+        onClick={p.onNew}
+        className="min-h-11 w-[120px] shrink-0 snap-start items-center justify-center gap-1.5 rounded-[18px] border-dashed text-center"
+      >
+        <Plus className="size-5 text-[var(--color-brand-primary-ink)]" aria-hidden />
+        <span className="text-[0.84375rem] font-semibold text-[var(--color-brand-primary-ink)]">{c.newPlan}</span>
+      </SelectableCard>
+    </div>
+  )
+}
+
+function SheetDeck(p: PlanDeckProps) {
   const copy = useBudgetDeckCopy()
   const c = copy.deck
   const renaming = p.renamingId
@@ -68,8 +147,14 @@ export function PlanDeck(p: PlanDeckProps) {
   const selected = p.plans.find((x) => x.id === p.selectedId) ?? p.plans[0]
   const isActive = selected?.id === p.activeId
 
-  const stateLabel = (plan: BudgetPlan) =>
-    plan.id === p.activeId ? c.active : plan.status === 'draft' ? c.draft : plan.status === 'archived' ? c.archived : c.ready
+  // Opened on a given plan, its card must be the one in view: the actions below belong to it. Horizontal only, on mount.
+  const showSelected = useCallback((box: HTMLDivElement | null) => {
+    const card = box?.querySelector<HTMLElement>('[aria-checked="true"]')
+    if (!box || !card) return
+    const b = box.getBoundingClientRect()
+    const r = card.getBoundingClientRect()
+    box.scrollLeft += r.left - b.left - (b.width - r.width) / 2
+  }, [])
 
   const commitRename = (name: string) => {
     if (renaming && name.trim()) p.onRename(renaming, name.trim())
@@ -78,7 +163,7 @@ export function PlanDeck(p: PlanDeckProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="radiogroup" aria-label={c.title} className="native-scroll hide-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
+      <div ref={showSelected} role="radiogroup" aria-label={c.title} className="native-scroll hide-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
         {p.plans.map((plan) => {
           const sum = p.summaries[plan.id]
           const active = plan.id === p.activeId
@@ -89,7 +174,7 @@ export function PlanDeck(p: PlanDeckProps) {
               layout="stack"
               surface="card"
               selected={plan.id === selected?.id}
-              aria-label={c.cardLabel(plan.name, stateLabel(plan))}
+              aria-label={c.cardLabel(plan.name, stateLabel(plan, p.activeId, c))}
               onClick={() => p.onSelect(plan.id)}
               className="min-h-[188px] w-[250px] shrink-0 snap-center gap-3 p-3.5"
             >
@@ -98,13 +183,9 @@ export function PlanDeck(p: PlanDeckProps) {
                   <span className="block truncate text-[17px] font-semibold text-[var(--color-brand-text-primary)]">{plan.name}</span>
                   <Badge variant="muted" className="mt-1">{c.intent[plan.intent ?? 'custom']}</Badge>
                 </span>
-                <Badge variant={active ? 'positive' : 'muted'}>{stateLabel(plan)}</Badge>
+                <Badge variant={active ? 'positive' : 'muted'}>{stateLabel(plan, p.activeId, c)}</Badge>
               </span>
-              <span className="flex h-3.5 w-full gap-0.5">
-                {sum?.flow.map((f) => (
-                  <span key={f.block} className="block h-full rounded" style={{ width: `${f.percent}%`, background: blockColor(f.block) }} />
-                ))}
-              </span>
+              <BlockBar summary={sum} className="h-3.5" />
               <span className="grid w-full grid-cols-2 gap-2">
                 <span>
                   <span className="block text-xs text-[var(--color-brand-text-muted)]">{c.income}</span>

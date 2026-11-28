@@ -13,6 +13,9 @@ export interface BudgetDeckCopy {
     lines: (n: number) => string
     newPlan: string
     newPlanSub: string
+    plans: string
+    allPlans: string
+    saves: string
     setActive: string
     continueBuilding: string
     duplicate: string
@@ -102,6 +105,9 @@ export const budgetDeckCopyEn: BudgetDeckCopy = {
     lines: (n) => (n === 1 ? '1 line' : `${n} lines`),
     newPlan: 'New plan',
     newPlanSub: 'Start fresh, with a template, or copy one',
+    plans: 'Plans',
+    allPlans: 'All plans',
+    saves: 'Saves',
     setActive: 'Set active',
     continueBuilding: 'Continue building',
     duplicate: 'Duplicate',
@@ -191,6 +197,9 @@ export const budgetDeckCopyAr: BudgetDeckCopy = {
     lines: (n) => (n === 1 ? 'بند واحد' : n === 2 ? 'بندان' : n <= 10 ? `${n} بنود` : `${n} بندًا`),
     newPlan: 'خطة جديدة',
     newPlanSub: 'ابدأ من الصفر أو من قالب أو انسخ خطة',
+    plans: 'الخطط',
+    allPlans: 'كل الخطط',
+    saves: 'الادخار',
     setActive: 'تعيين كنشطة',
     continueBuilding: 'متابعة البناء',
     duplicate: 'نسخ',

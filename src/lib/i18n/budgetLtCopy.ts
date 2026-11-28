@@ -22,7 +22,6 @@ export interface BudgetLtCopy {
     high: string
     estimated: string
   }
-  planState: Record<'active' | 'ready' | 'draft', string>
 }
 
 const joinEn = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
@@ -49,7 +48,6 @@ export const BUDGET_LT_COPY: Record<Locale, BudgetLtCopy> = {
       high: 'High confidence.',
       estimated: 'Estimated.',
     },
-    planState: { active: 'Active', ready: 'Not active', draft: 'Draft' },
   },
   ar: {
     hero: {
@@ -71,7 +69,6 @@ export const BUDGET_LT_COPY: Record<Locale, BudgetLtCopy> = {
       high: 'ثقة عالية.',
       estimated: 'تقديري.',
     },
-    planState: { active: 'نشطة', ready: 'غير نشطة', draft: 'مسودة' },
   },
 }
 

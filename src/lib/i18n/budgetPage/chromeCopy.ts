@@ -9,7 +9,6 @@ export interface BudgetChromeCopy {
     activeSub: string
     readySub: string
     draftSub: string
-    switchPlan: string
     options: string
     modeLabel: string
     plan: string
@@ -52,7 +51,6 @@ export const budgetChromeCopyEn: BudgetChromeCopy = {
     activeSub: 'Active · applies to every month',
     readySub: 'Not active · pick Set active to apply',
     draftSub: 'Draft · not applied yet',
-    switchPlan: 'Switch plan',
     options: 'Plan options',
     modeLabel: 'Budget view',
     plan: 'Plan',
@@ -134,7 +132,6 @@ export const budgetChromeCopyAr: BudgetChromeCopy = {
     activeSub: 'نشطة · تُطبَّق على كل شهر',
     readySub: 'غير نشطة · اختر تفعيل لتطبيقها',
     draftSub: 'مسودة · لم تُطبَّق بعد',
-    switchPlan: 'تبديل الخطة',
     options: 'خيارات الخطة',
     modeLabel: 'عرض الميزانية',
     plan: 'الخطة',
