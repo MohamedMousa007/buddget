@@ -37,6 +37,7 @@ import { CardDetailSheet } from '@/components/features/accounts/CardDetailSheet'
 import { SetAsideListSheet } from '@/components/features/accounts/SetAsideListSheet'
 import { PaymentMethodSetupSheet } from '@/components/features/payments/PaymentMethodSetupSheet'
 import { ensureCashAccount } from '@/lib/accounts/actions'
+import { showsNetWorthHint } from '@/lib/accounts/cardFlow'
 import { cardDetails } from '@/lib/accounts/cardDetails'
 import { holdsBalance } from '@/lib/accounts/kinds'
 import { groupByProvider, providerKeyOf, type ProviderFace, type ProviderGroup } from '@/lib/accounts/providerGroups'
@@ -136,6 +137,8 @@ export default function AccountsPage() {
   const ltV9 = useAccountsLtCopy().v9
   const flow = useAccountsLtCopy().cardFlow
   const toast = useActionToast()
+  // Gold, certificates or funds are tracked holdings: net worth then exists, so the guide says nothing about it.
+  const noHoldings = useFinanceStore((s) => s.savingsAccounts.length === 0)
   const ledger = useLedgerInput()
   // One notice per account per shortfall episode, until it is covered (auto-clears) or kept for now (settled).
   const episodes = useMemo(() => shortfallEpisodes(ledger), [ledger])
@@ -277,6 +280,9 @@ export default function AccountsPage() {
         <div className="space-y-2.5 px-4 py-4">
           <EmptyState variant="card" size="page" iconTone="brand" icon={<Landmark aria-hidden />} title={t.emptyTitle} description={flow.emptySub}
             action={<AppLink href="/settings/sms" className="inline-flex min-h-11 items-center px-2 text-[0.8125rem] font-semibold text-[var(--color-brand-primary-ink)]">{flow.smsLink}</AppLink>}>
+            {showsNetWorthHint(noHoldings, debts) ? (
+              <p className="-mt-2 mb-4 text-center text-[0.8125rem] leading-[1.45] text-[var(--color-brand-text-muted)] [text-wrap:pretty]">{flow.netWorthHint}</p>
+            ) : null}
             <div className="flex flex-col gap-2">
               {detected.length > 0 ? (
                 <PendingRow tone="teal" icon={Landmark} title={all.notifications.accountsLabel(detected.length)} subtitle={all.notifications.accountsHint} onPress={() => setSheet({ kind: 'found' })} />

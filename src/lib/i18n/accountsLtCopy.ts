@@ -212,6 +212,7 @@ export interface AccountsLtCopy {
     /** The default Name of a new bank account: "{Bank} Current". */
     currentAccount: (bank: string) => string
     cardLast4: string
+    netWorthHint: string
   }
 }
 
@@ -371,6 +372,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       tailClash: (m, t) => `${m} already uses \u2022\u2022${t}. Bank messages with this number may land on either.`,
       currentAccount: (b) => `${b} Current`,
       cardLast4: 'Card last 4',
+      netWorthHint: 'Add your accounts to see your net worth. Your debts are already counted.',
     },
     v9: {
       freeToSpend: 'Free to spend',
@@ -574,6 +576,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       tailClash: (m, t) => `${m} يستخدم \u2022\u2022${t} بالفعل. قد تذهب رسائل البنك بهذا الرقم إلى أيٍّ منهما.`,
       currentAccount: (b) => `${b} جاري`,
       cardLast4: 'آخر 4 أرقام للبطاقة',
+      netWorthHint: 'أضف حساباتك لترى صافي ثروتك. ديونك محسوبة بالفعل.',
     },
     v9: {
       freeToSpend: 'متاح للصرف',

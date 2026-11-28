@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PaymentMethod } from '@/lib/store/types'
-import { LABEL_MAX, storableLabel, accountsByBrand, asksAccountTail, currencyClash, currencyOnBankPick, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { showsNetWorthHint, LABEL_MAX, storableLabel, accountsByBrand, asksAccountTail, currencyClash, currencyOnBankPick, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
 
 const pm = (id: string, over: Partial<PaymentMethod> = {}): PaymentMethod =>
   ({ id, name: id, type: 'bank_account', currency: 'EGP', isDefault: false, ...over }) as PaymentMethod
@@ -62,6 +62,17 @@ describe('the account link', () => {
     expect(prepaidOpening('abc')).toBeNull()
     expect(prepaidOpening('-5')).toBeNull()
     expect(prepaidOpening('0')).toBe(0)
+  })
+})
+
+describe('the first-account guide net-worth line', () => {
+  it('shows with no accounts and a debt owed; hidden with no debt, a cleared one, or money owed to you', () => {
+    expect(showsNetWorthHint(true, [{ direction: 'i_owe', status: 'active' }])).toBe(true)
+    expect(showsNetWorthHint(true, [{}])).toBe(true)
+    expect(showsNetWorthHint(true, [])).toBe(false)
+    expect(showsNetWorthHint(true, [{ direction: 'i_owe', status: 'cleared' }])).toBe(false)
+    expect(showsNetWorthHint(true, [{ direction: 'they_owe', status: 'active' }])).toBe(false)
+    expect(showsNetWorthHint(false, [{ direction: 'i_owe', status: 'active' }])).toBe(false)
   })
 })
 

@@ -41,6 +41,13 @@ export const currencyOnBankPick = (current: string, bankCurrency: string, kept: 
 const ACCOUNT_NUMBER_IN_SMS = ['hsbc']
 export const asksAccountTail = (brandId: string | null): boolean => !brandId || ACCOUNT_NUMBER_IN_SMS.some((b) => brandId.startsWith(b))
 
+/**
+ * The first-account guide's quiet net-worth line (council, owner round): with no account or holding tracked there is no
+ * net worth to show (it would be a false negative), so a user who already owes something is told why, with no number.
+ */
+export const showsNetWorthHint = (noAccounts: boolean, debts: readonly { direction?: 'i_owe' | 'they_owe'; status?: 'active' | 'cleared' }[]): boolean =>
+  noAccounts && debts.some((d) => (d.direction ?? 'i_owe') === 'i_owe' && d.status !== 'cleared')
+
 /** `payment_methods.label` holds 1-40 characters (migration 0373). */
 export const LABEL_MAX = 40
 /** A default Name worth storing: the words when they fit the label column, else none (the list then shows the bank). */
