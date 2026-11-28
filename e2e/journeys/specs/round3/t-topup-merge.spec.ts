@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Page } from '@playwright/test'
 import { env } from '../../lib/env'
-import { expect, goto, knownBug, netWorth, test } from '../../lib/fixtures'
+import { expect, goto, netWorth, test } from '../../lib/fixtures'
 import { serverNow, serverRows } from '../../lib/server'
 import { blur, dialog } from '../../lib/ui'
 import { bank, seed } from './seed'
@@ -120,21 +120,19 @@ test('T2 merge prompt: Yes merges the provisional account and its transaction; U
   await sheet.getByRole('button', { name: "Yes, it's CIB" }).click()
   await expect(page.getByText('Merged into CIB')).toBeVisible()
   await serverRows('expenses', user.id, `id=eq.${exp.id}`, (r) => r[0]?.payment_method_id === target.id)
-  // The store deletes the provisional row, or closes it when something still points at it (removePaymentMethod).
+  // Yes closes the provisional row (the same row Undo reopens; PR #64 fix for WS3-QA-1).
   const [gone] = await serverRows('payment_methods', user.id, `id=eq.${prov.id}`, (r) => r.length === 0 || !!r[0].deleted_at || !!r[0].closed_at, 60_000)
   test.info().annotations.push({ type: 'evidence', description: `provisional after Yes: ${gone ? JSON.stringify({ deleted_at: gone.deleted_at, closed_at: gone.closed_at }) : 'row removed'}` })
   const [t] = await serverRows('payment_methods', user.id, `id=eq.${target.id}`, (r) => r[0]?.last4 === '5521' || (r[0]?.last4_aliases ?? []).includes('5521'))
   expect(t.provisional).toBe(false)
   await expect(mergeRow(page)).toHaveCount(0)
 
-  // WS3-QA-1 (found on #69): Yes closes the provisional row on the server instead of deleting it (it is still referenced
-  // when the delete runs), so Undo's re-add of "CIB ••5521" is refused 409 payment_methods_provisional_identity and the
-  // expense's move back fails its foreign key: the device and the server disagree from then on.
-  knownBug('WS3-QA-1', 'merge Undo re-add refused 409 provisional_identity; the transaction stays on CIB on the server')
-  await test.step('Undo: a provisional CIB ••5521 comes back (a new row), its transaction moves back, CIB forgets the number', async () => {
+  // WS3-QA-1 (found on #69, fixed in PR #64): Undo reopens the SAME provisional row, so the server accepts every write.
+  await test.step('Undo: the same provisional CIB ••5521 reopens, its transaction moves back, CIB forgets the number', async () => {
     await page.getByRole('button', { name: 'Undo' }).click()
     const [e] = await serverRows('expenses', user.id, `id=eq.${exp.id}`, (r) => !!r[0] && r[0].payment_method_id !== target.id)
-    const [back] = await serverRows('payment_methods', user.id, `id=eq.${e.payment_method_id}`, (r) => r.length === 1)
+    expect(e.payment_method_id).toBe(prov.id)
+    const [back] = await serverRows('payment_methods', user.id, `id=eq.${e.payment_method_id}`, (r) => r.length === 1 && !r[0].closed_at)
     expect(back).toMatchObject({ provisional: true, last4: '5521', deleted_at: null, closed_at: null })
     await serverRows('payment_methods', user.id, `id=eq.${target.id}`, (r) => r[0]?.last4 !== '5521' && !(r[0]?.last4_aliases ?? []).includes('5521'))
     await expect(mergeRow(page)).toBeVisible()
