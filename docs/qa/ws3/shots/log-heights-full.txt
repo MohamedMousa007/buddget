@@ -1,0 +1,49 @@
+== phase heights
+hero px 320 /flow [154.5]
+hero px 320 /accounts [150.75]
+hero px 320 /debts [150.75]
+hero px 320 /goals [150.75]
+hero px 320 /savings [150.75]
+hero px 360 /flow [154.5]
+hero px 360 /accounts [150.75]
+hero px 360 /debts [150.75]
+hero px 360 /goals [150.75]
+hero px 360 /savings [150.75]
+hero px 390 /flow [154.5]
+hero px 390 /accounts [150.75]
+hero px 390 /debts [150.75]
+hero px 390 /goals [150.75]
+hero px 390 /savings [150.75]
+== phase full
+shot 1-hero-flow-L
+hero px 1-hero-flow [154.5]
+targets<44 1-hero-flow ["All 98x36","In 98x36","Out 98x36"]
+shot 1-hero-accounts-L
+hero px 1-hero-accounts [150.75]
+targets<44 1-hero-accounts ["Free to spend, 49,560 EGP 109x42","60,000 set aside 95x20"]
+shot 1-hero-debts-L
+hero px 1-hero-debts [150.75]
+targets<44 1-hero-debts ["Borrow 115x36","Installments 115x36","Cards 115x36"]
+shot 1-hero-goals-L
+hero px 1-hero-goals [150.75]
+targets<44 1-hero-goals ["All 93x36","Active 93x36","Paused 93x36","Achieved goals, 0 59x42"]
+shot 1-hero-savings-L
+hero px 1-hero-savings [150.75]
+targets<44 1-hero-savings []
+shot 1-hero-accounts-plusN-card-L
+hero px after exact swap [150.75]
+hero after 4.5s −20,440 Net worth
+shot 3g-accounts-banks-header-L
+shot 2c-qnb-bank-page-L
+shot 3d-cib-bank-page-L
+shot 1-hero-flow-D
+shot 1-hero-accounts-D
+shot 1-hero-debts-D
+shot 1-hero-goals-D
+shot 1-hero-savings-D
+shot 1-hero-accounts-plusN-card-D
+hero px after exact swap [150.75]
+hero after 4.5s −20,440 Net worth
+shot 3g-accounts-banks-header-D
+shot 2c-qnb-bank-page-D
+shot 3d-cib-bank-page-D

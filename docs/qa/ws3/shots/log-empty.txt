@@ -1,0 +1,26 @@
+== phase empty
+shot 2b-accounts-empty-L
+targets<44 2b-accounts-empty ["Start tracking 113x36"]
+shot 2d-debts-empty-L
+targets<44 2d-debts-empty []
+shot 2d-paydays-empty-L
+targets<44 2d-paydays-empty []
+shot 2e-savings-empty-L
+targets<44 2e-savings-empty []
+shot 2f-notifications-L
+targets<44 2f-notifications ["Mark all read 107x24","Needs you0 174x36","Updates 174x36"]
+shot 2f-budget-empty-L
+targets<44 2f-budget-empty []
+shot 2f-notifications-needs-you-L
+shot 2b-card-choice-opens-L
+shot 2a-picker-no-match-L
+shot 2b-accounts-empty-D
+shot 2d-debts-empty-D
+shot 2d-paydays-empty-D
+shot 2e-savings-empty-D
+shot 2f-notifications-D
+shot 2f-budget-empty-D
+shot 2f-notifications-needs-you-D
+shot 2b-card-choice-opens-D
+shot 2a-picker-no-match-D
+deleted empty user

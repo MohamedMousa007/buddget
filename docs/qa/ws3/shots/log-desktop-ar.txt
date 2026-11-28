@@ -1,0 +1,32 @@
+== phase desktop
+shot 5-desktop-flow-1279
+desktop /flow 1279 {"hero":{"x":432,"w":592,"top":89,"h":155},"contentLeft":176,"contentRight":1279,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":0,"Set aside":0,"Credit cards":0,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":1,"Is CIB":0,"loaded on Banque Misr":0}}
+shot 5-desktop-accounts-1279
+desktop /accounts 1279 {"hero":{"x":432,"w":592,"top":64,"h":151},"contentLeft":176,"contentRight":1279,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":0,"Set aside":0,"Credit cards":0,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":0,"Is CIB":1,"loaded on Banque Misr":0}}
+shot 5-desktop-debts-1279
+desktop /debts 1279 {"hero":{"x":432,"w":592,"top":64,"h":151},"contentLeft":176,"contentRight":1279,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":0,"Set aside":0,"Credit cards":0,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":0,"Is CIB":0,"loaded on Banque Misr":0}}
+shot 5-desktop-flow-1280
+desktop /flow 1280 {"hero":{"x":200,"w":704,"top":89,"h":155},"contentLeft":176,"contentRight":1280,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":1,"Set aside":0,"Credit cards":0,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":1,"Is CIB":0,"loaded on Banque Misr":0}}
+shot 5-desktop-accounts-1280
+desktop /accounts 1280 {"hero":{"x":200,"w":680,"top":64,"h":151},"contentLeft":176,"contentRight":1280,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":0,"Set aside":1,"Credit cards":1,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":0,"Is CIB":1,"loaded on Banque Misr":0}}
+shot 5-desktop-debts-1280
+desktop /debts 1280 {"hero":{"x":432,"w":592,"top":64,"h":151},"contentLeft":176,"contentRight":1280,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":0,"Set aside":0,"Credit cards":0,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":0,"Is CIB":0,"loaded on Banque Misr":0}}
+shot 5-desktop-flow-1440
+desktop /flow 1440 {"hero":{"x":200,"w":864,"top":89,"h":155},"contentLeft":176,"contentRight":1440,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":1,"Set aside":0,"Credit cards":0,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":1,"Is CIB":0,"loaded on Banque Misr":0}}
+shot 5-desktop-accounts-1440
+desktop /accounts 1440 {"hero":{"x":200,"w":840,"top":64,"h":151},"contentLeft":176,"contentRight":1440,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":0,"Set aside":1,"Credit cards":1,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":0,"Is CIB":1,"loaded on Banque Misr":0}}
+shot 5-desktop-debts-1440
+desktop /debts 1440 {"hero":{"x":512,"w":592,"top":64,"h":151},"contentLeft":176,"contentRight":1440,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":0,"Set aside":0,"Credit cards":0,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":0,"Is CIB":0,"loaded on Banque Misr":0}}
+shot 5-desktop-flow-1920
+desktop /flow 1920 {"hero":{"x":352,"w":1040,"top":89,"h":155},"contentLeft":176,"contentRight":1920,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":1,"Set aside":0,"Credit cards":0,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":1,"Is CIB":0,"loaded on Banque Misr":0}}
+shot 5-desktop-accounts-1920
+desktop /accounts 1920 {"hero":{"x":352,"w":1016,"top":64,"h":151},"contentLeft":176,"contentRight":1920,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":0,"Set aside":1,"Credit cards":1,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":0,"Is CIB":1,"loaded on Banque Misr":0}}
+shot 5-desktop-debts-1920
+desktop /debts 1920 {"hero":{"x":752,"w":592,"top":64,"h":151},"contentLeft":176,"contentRight":1920,"texts":{"Needs you":0,"Coming up":0,"Upcoming":0,"Categories":0,"Set aside":0,"Credit cards":0,"Other cards":0,"Schedule":0,"Cleared debts":0,"1 top up to explain":0,"Is CIB":0,"loaded on Banque Misr":0}}
+== phase ar
+shot AR-accounts-L
+shot AR-add-card-sheet-L
+shot AR-cib-accounts-L
+shot AR-back-in-form-L
+AR form text أضف بطاقة CIB خصم EGP •••• •••• •••• •••• خصم ائتمان مسبقة الدفع البنك أو المحفظة CIB CIB Current آخر 4 أرقام · اختياري الاسم العملة من CIB Current EGP شكل البطاقة عصري كلاسيكي CIB خصم •••• موجة CIB خصم •••• معدني CIB خصم •••• كروم CIB خصم •••• زجاج CIB خصم •••• كربون CIB خصم •••• خطوط CIB خصم •••• محبّب الافتراضية للمصروفات الجديدة أضف البطاقة
+PHASE FAIL ar locator.waitFor: Timeout 90000ms exceeded.

@@ -1,0 +1,50 @@
+== phase empty
+shot 2b-accounts-empty-D
+shot 2d-debts-empty-D
+shot 2d-paydays-empty-D
+shot 2e-savings-empty-D
+shot 2f-notifications-D
+shot 2f-budget-empty-D
+shot 2f-notifications-needs-you-D
+shot 2b-card-choice-opens-D
+shot 2a-picker-no-match-D
+deleted empty user
+== phase full
+shot 1-hero-flow-D
+shot 1-hero-accounts-D
+shot 1-hero-debts-D
+shot 1-hero-goals-D
+shot 1-hero-savings-D
+shot 1-hero-accounts-plusN-card-D
+hero px after exact swap [150.75]
+hero after 4.5s −20,440 Net worth
+shot 3g-accounts-banks-header-D
+shot 2c-qnb-bank-page-D
+shot 3d-cib-bank-page-D
+== phase card
+shot 3g-add-card-sheet-D
+shot 3a-bank-picker-debit-D
+shot 3b-cib-accounts-D
+shot 3b-back-in-form-D
+shot 3b-cib-accounts-currency-egp-D
+shot 3c-form-new-account-D
+shot 3c-account-step-D
+shot 3c-back-to-card-form-D
+shot 3c-hsbc-form-D
+shot 3d-credit-bank-picker-D
+shot 3d-credit-form-D
+shot 3d-credit-form-scrolled-D
+shot 3d-prepaid-form-D
+shot 3d-prepaid-form-scrolled-D
+== phase inside
+shot 3d-cib-current-sheet-D
+shot 3d-inside-debit-D
+shot 3d-inside-prepaid-D
+== phase topup
+shot 3e3f-pending-rows-D
+shot 3e-topup-sheet-D
+shot 3e-my-account-unfolded-D
+shot 3f-merge-sheet-D
+shot 3e-flow-row-D
+== phase plans
+shot 4-plans-strip-D

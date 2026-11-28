@@ -1,0 +1,66 @@
+== phase card
+shot 3g-add-card-sheet-L
+targets<44 add card sheet ["Close 32x32","Debit 85x38","Credit 90x38","Prepaid 100x38","BNPL 87x38","Other 88x38","INPUT 200x23","Modern 161x36","Classic 161x36"]
+shot 3a-bank-picker-debit-L
+shot 3b-cib-accounts-L
+shot 3b-back-in-form-L
+shot 3b-cib-accounts-currency-egp-L
+shot 3c-form-new-account-L
+shot 3c-account-step-L
+shot 3c-back-to-card-form-L
+shot 3c-hsbc-form-L
+shot 3d-credit-bank-picker-L
+shot 3d-credit-form-L
+shot 3d-credit-form-scrolled-L
+shot 3d-prepaid-form-L
+shot 3d-prepaid-form-scrolled-L
+shot 3g-add-card-sheet-D
+shot 3a-bank-picker-debit-D
+shot 3b-cib-accounts-D
+shot 3b-back-in-form-D
+shot 3b-cib-accounts-currency-egp-D
+shot 3c-form-new-account-D
+shot 3c-account-step-D
+shot 3c-back-to-card-form-D
+shot 3c-hsbc-form-D
+shot 3d-credit-bank-picker-D
+shot 3d-credit-form-D
+shot 3d-credit-form-scrolled-D
+shot 3d-prepaid-form-D
+shot 3d-prepaid-form-scrolled-D
+== phase inside
+shot 3d-cib-current-sheet-L
+shot 3d-inside-debit-L
+prepaid tab locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('
+shot 3d-inside-prepaid-L
+no Balance textbox by name
+shot 3d-inside-prepaid-filled-L
+shot toast
+shot 3d-cib-bank-page-after-prepaid-L
+shot 3d-cib-current-sheet-D
+shot 3d-inside-debit-D
+prepaid tab locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('
+shot 3d-inside-prepaid-D
+== phase topup
+shot 3e3f-pending-rows-L
+shot 3e-topup-sheet-L
+targets<44 topup ["Close 32x32"]
+shot 3e-my-account-unfolded-L
+shot 3f-merge-sheet-L
+targets<44 merge ["Close 32x32"]
+shot 3e-flow-row-L
+shot 3e3f-pending-rows-D
+shot 3e-topup-sheet-D
+shot 3e-my-account-unfolded-D
+shot 3f-merge-sheet-D
+shot 3e-flow-row-D
+== phase plans
+shot 4-plans-strip-L
+targets<44 budget ["Month 174x36","Plan 174x36"]
+plan card widths [214,214,120]
+shot 4-plans-tap-ramadan-L
+shot 4-plans-strip-D
