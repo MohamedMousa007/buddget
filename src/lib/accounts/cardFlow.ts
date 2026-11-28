@@ -41,6 +41,14 @@ export const currencyOnBankPick = (current: string, bankCurrency: string, kept: 
 const ACCOUNT_NUMBER_IN_SMS = ['hsbc']
 export const asksAccountTail = (brandId: string | null): boolean => !brandId || ACCOUNT_NUMBER_IN_SMS.some((b) => brandId.startsWith(b))
 
+/** `payment_methods.label` holds 1-40 characters (migration 0373). */
+export const LABEL_MAX = 40
+/** A default Name worth storing: the words when they fit the label column, else none (the list then shows the bank). */
+export const storableLabel = (words: string): string | undefined => {
+  const w = words.trim()
+  return w && w.length <= LABEL_MAX ? w : undefined
+}
+
 /** The Prepaid balance field: required, 0 allowed. Null while empty or not a number. */
 export function prepaidOpening(text: string): number | null {
   if (text.trim() === '') return null

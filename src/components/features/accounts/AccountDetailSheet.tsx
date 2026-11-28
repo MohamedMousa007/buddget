@@ -1,7 +1,7 @@
 'use client'
 
 import { createElement, useMemo, useState } from 'react'
-import { Banknote, Coins, Landmark, MoreVertical, Pencil, Plus, Trash2, WalletCards } from 'lucide-react'
+import { Banknote, Coins, Landmark, MoreVertical, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ModalShell, useDismissGuard } from '@/components/modals/ModalShell'
 import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
 import { Button } from '@/components/ui/button'
@@ -165,7 +165,6 @@ export function AccountDetailSheet({ open, onClose, account, masked, onMove, onA
   const actions = [
     ...(isCash || isPrepaid ? [] : [{ key: 'cash', icon: <Banknote aria-hidden />, label: t.cashOut, onClick: () => onMove('cash'), disabled: !balance }]),
     { key: 'set', icon: <Landmark aria-hidden />, label: t.setAsideAction, onClick: () => onMove('set'), disabled: !balance },
-    ...(parentKind ? [{ key: 'card', icon: <WalletCards aria-hidden />, label: lt.addCard, onClick: onAddCard, disabled: false }] : []),
   ]
   // The user's Name (the label) leads; the provider stands in for it, its digits in the line under it.
   const title = isCash ? t.typeCash : method.label?.trim() || accountTitle(method)

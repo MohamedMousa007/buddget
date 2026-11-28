@@ -7,7 +7,7 @@ import { accountDisplayName, accountIdentifier, moneyFlex } from '@/components/f
 import { useAccounts } from '@/lib/accounts/useAccounts'
 import { currencyClash } from '@/lib/accounts/cardFlow'
 import { bankLogoForName, bankLogoSrc } from '@/lib/payment/bankLogos'
-import { PAYMENT_BRANDS, PAYMENT_TYPE_META } from '@/lib/payment/paymentMethodDefaults'
+import { PAYMENT_BRANDS, PAYMENT_TYPE_META, brandIssuesType } from '@/lib/payment/paymentMethodDefaults'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { useT } from '@/lib/i18n'
 import type { PaymentMethod, PaymentMethodType } from '@/lib/store/types'
@@ -20,7 +20,8 @@ export function debitBankItems(
   popularIds: readonly string[], excludeTypes: readonly PaymentMethodType[] | undefined, counts: ReadonlyMap<string, number>,
   labels: { popular: string; all: string; accounts: (n: number) => string },
 ): ProviderPickerItem[] {
-  const ids = Object.keys(PAYMENT_BRANDS).filter((id) => !excludeTypes?.includes(PAYMENT_BRANDS[id].type) && !PAYMENT_BRANDS[id].retired)
+  const ids = Object.keys(PAYMENT_BRANDS).filter((id) => !excludeTypes?.includes(PAYMENT_BRANDS[id].type) && !PAYMENT_BRANDS[id].retired
+    && brandIssuesType(PAYMENT_BRANDS[id], 'debit_card'))
   const popular = popularIds.filter((id) => ids.includes(id))
   const ordered = [...popular.map((id) => [id, labels.popular] as const), ...ids.filter((id) => !popular.includes(id)).map((id) => [id, labels.all] as const)]
   return ordered.map(([id, group]) => {
@@ -60,7 +61,8 @@ export function BankAccountsSheet({ bank, accounts, cardCurrency, currencyChosen
   const lt = useAccountsLtCopy().cardFlow
   const t = useT().accountsPage
   const model = useAccounts()
-  const items: ProviderPickerItem[] = accounts.map((a) => {
+  const ordered = [...accounts].sort((a, b) => Number(String(b.currency) === cardCurrency) - Number(String(a.currency) === cardCurrency))
+  const items: ProviderPickerItem[] = ordered.map((a) => {
     const cur = String(a.currency)
     const view = model.accounts.find((v) => v.method.id === a.id)
     const clash = currencyClash(a, cardCurrency, currencyChosen)

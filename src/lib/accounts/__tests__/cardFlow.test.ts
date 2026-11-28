@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PaymentMethod } from '@/lib/store/types'
-import { accountsByBrand, asksAccountTail, currencyClash, currencyOnBankPick, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { LABEL_MAX, storableLabel, accountsByBrand, asksAccountTail, currencyClash, currencyOnBankPick, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
 
 const pm = (id: string, over: Partial<PaymentMethod> = {}): PaymentMethod =>
   ({ id, name: id, type: 'bank_account', currency: 'EGP', isDefault: false, ...over }) as PaymentMethod
@@ -62,6 +62,19 @@ describe('the account link', () => {
     expect(prepaidOpening('abc')).toBeNull()
     expect(prepaidOpening('-5')).toBeNull()
     expect(prepaidOpening('0')).toBe(0)
+  })
+})
+
+describe('a default Name fits the label column (0373: 1-40)', () => {
+  it('keeps the approved prepaid name for a long bank, and never stores one the server would refuse', () => {
+    expect(storableLabel('Banque Misr Prepaid ••1234')).toBe('Banque Misr Prepaid ••1234')
+    expect(storableLabel('Emirates Investment Bank Prepaid ••1234')).toBe('Emirates Investment Bank Prepaid ••1234')
+    expect(storableLabel('Emirates Investment Bank مسبقة الدفع ••1234')).toBeUndefined()
+    expect(storableLabel('   ')).toBeUndefined()
+    for (const w of ['Banque Misr Prepaid ••1234', 'x'.repeat(LABEL_MAX), 'x'.repeat(LABEL_MAX + 1)]) {
+      const s = storableLabel(w)
+      expect(s === undefined || (s.length >= 1 && s.length <= LABEL_MAX)).toBe(true)
+    }
   })
 })
 

@@ -209,6 +209,9 @@ export interface AccountsLtCopy {
     addBankAccount: (bank: string) => string
     prepaidCards: string
     tailClash: (method: string, tail: string) => string
+    /** The default Name of a new bank account: "{Bank} Current". */
+    currentAccount: (bank: string) => string
+    cardLast4: string
   }
 }
 
@@ -366,6 +369,8 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       addBankAccount: (b) => `Add ${b} account`,
       prepaidCards: 'Prepaid cards',
       tailClash: (m, t) => `${m} already uses \u2022\u2022${t}. Bank messages with this number may land on either.`,
+      currentAccount: (b) => `${b} Current`,
+      cardLast4: 'Card last 4',
     },
     v9: {
       freeToSpend: 'Free to spend',
@@ -567,6 +572,8 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       addBankAccount: (b) => `أضف حساب ${b}`,
       prepaidCards: 'بطاقات مسبقة الدفع',
       tailClash: (m, t) => `${m} يستخدم \u2022\u2022${t} بالفعل. قد تذهب رسائل البنك بهذا الرقم إلى أيٍّ منهما.`,
+      currentAccount: (b) => `${b} جاري`,
+      cardLast4: 'آخر 4 أرقام للبطاقة',
     },
     v9: {
       freeToSpend: 'متاح للصرف',
