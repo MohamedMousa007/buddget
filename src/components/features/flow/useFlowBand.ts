@@ -12,6 +12,7 @@ import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
 import { shortDate } from '@/lib/utils/shortDate'
 import { budgetHero } from '@/components/features/flow/budgetHero'
+import { BandNoteLine } from '@/components/features/hero/BandNoteLine'
 import { getMonthRange } from '@/lib/utils/calculations'
 import { totalDaysInMonth } from '@/lib/utils/spendingPace'
 import type { FlowSummaryBandProps } from '@/components/features/flow/FlowSummaryBand'
@@ -28,13 +29,13 @@ export interface FlowBandModel {
 }
 
 /** "↓ +35,500 in   ↑ −16,253 out" under the bar. */
-function inOutNote(inText: string, outText: string, inWord: string, outWord: string): ReactNode {
+export function inOutNote(inText: string, outText: string, inWord: string, outWord: string): ReactNode {
   const part = (Icon: typeof ArrowDown, value: string, word: string) =>
     h('span', { className: 'inline-flex items-center gap-1' },
       h(Icon, { className: 'size-3.5', 'aria-hidden': true }),
       h('b', { dir: 'ltr', className: 'font-mono-numbers font-semibold text-[var(--flow-band-fg)]' }, value),
       word)
-  return h('span', { className: 'flex gap-4' }, part(ArrowDown, inText, inWord), part(ArrowUp, outText, outWord))
+  return h(BandNoteLine, { parts: [part(ArrowDown, inText, inWord), part(ArrowUp, outText, outWord)] })
 }
 
 /**
