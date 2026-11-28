@@ -1,11 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Bell } from 'lucide-react'
+import { Bell, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useNotifications } from '@/hooks/useNotifications'
 import { useActionToast } from '@/components/ui/ActionToast'
 import { useT } from '@/lib/i18n'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
 import { Button } from '@/components/ui/button'
 import { openSupportThread } from '@/lib/support/openThread'
@@ -149,7 +150,7 @@ export function NotificationInbox({
               </ul>
             ) : null}
             {visible.length === 0 ? (
-              <p className="text-sm text-[var(--color-brand-text-secondary)] text-center py-8">{t.notifications.emptyState}</p>
+              <EmptyState variant="card" size="section" iconTone="positive" icon={<Check />} title={t.notifications.emptyState} description={t.notifications.emptyStateBody} className="border-0 bg-transparent px-2" />
             ) : null}
           </div>
         </div>

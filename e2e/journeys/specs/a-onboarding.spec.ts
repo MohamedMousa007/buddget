@@ -188,8 +188,8 @@ test('A4 account > income > create/apply budget > expense > Flow and budget cons
 
   await test.step('salary payday 5,000 on the 25th into QNB (the budget templates are sized on it)', async () => {
     await goto(page, '/paydays')
-    // Income (v9): "Add income" is the Sources link, or the empty state's CTA.
-    await page.getByRole('button', { name: 'Add income', exact: true }).first().click()
+    // Income (v9): "Add income" is the Sources link; the empty state's link is "Something else".
+    await page.getByRole('button', { name: /^(Add income|Something else)$/ }).first().click()
     const d = page.getByRole('dialog', { name: 'Add income source' })
     await d.getByRole('textbox', { name: 'Amount' }).fill('5000')
     await d.getByRole('textbox', { name: 'Name' }).fill('QA Payroll')

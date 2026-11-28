@@ -408,7 +408,7 @@ New for the Accounts tab; everything else on those screens reuses existing primi
 | `SheetActivity` | The account and card sheets' activity: three skeleton rows until the first pull, `TransactionRow`s, or a compact `EmptyState` with "Add an expense" prefilled with the method | Always rendered so the sheet keeps its shape |
 | `CardDetailSheet` | One card: large `CardFace`, credit 2×2 (Owed, Available, Limit, Due day) with a usage bar, pay-later link to Debts, Set as default, ⋮ Edit / Delete, its spending | Credit owed never appears beside an account total |
 
-Additive props for these screens: `ModalShell.behind` (a sheet stacked over it scales back and dims, inert), `NumberPad.allowNegative`, `ProviderPickerSheet.excludeTypes`, `PaymentMethodSetupSheet` `embedded` / `summary` / `onBack` / `extraChoices` / `excludeTypes`, `AddAccountSheet.pushCardStep` / `onOnlyCard`.
+Additive props for these screens: `ModalShell.behind` (a sheet stacked over it scales back and dims, inert), `NumberPad.allowNegative`, `ProviderPickerSheet.excludeTypes`, `PaymentMethodSetupSheet` `embedded` / `summary` / `onBack` / `extraChoices` / `excludeTypes`, `AddAccountSheet.pushCardStep` / `onOnlyCard`. Empty-state props: `ProviderPickerSheet.emptyList`, `AccountPicker.onAddAccount` (row look).
 
 Rounding on hero bands: figures that restate the hero amount on the same band (cells, scale lines, sticky strip) use `formatFlex` / `formatSignedFlex` / `formatSignedAuto` (whole when whole, else two decimals), never `formatWhole`, so 19.99 does not sit beside 20. Bands that can show cents pass `fitCells`.
 

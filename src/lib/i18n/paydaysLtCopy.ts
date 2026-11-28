@@ -51,6 +51,7 @@ export interface PaydaysLtCopy {
     cadenceNext: (cadence: string, date: string) => string
     emptyTitle: string
     emptyBody: string
+    somethingElse: string
   }
   source: {
     back: string
@@ -127,7 +128,8 @@ export const PAYDAYS_LT_COPY: Record<Locale, PaydaysLtCopy> = {
       assignRowSub: (d) => `Arrived ${d} · not assigned yet`,
       cadenceNext: (c, d) => `${c} · next ${d}`,
       emptyTitle: 'Tell buddget when you get paid',
-      emptyBody: 'Add your salary, rent or dividends. buddget expects each one, flags a late salary and matches bank SMS to them for you.',
+      emptyBody: 'buddget expects each payday, flags a late salary and matches bank messages to it.',
+      somethingElse: 'Something else',
     },
     source: {
       back: 'Income',
@@ -209,7 +211,8 @@ export const PAYDAYS_LT_COPY: Record<Locale, PaydaysLtCopy> = {
       assignRowSub: (d) => `وصل ${d} · غير مرتبط بعد`,
       cadenceNext: (c, d) => `${c} · القادم ${d}`,
       emptyTitle: 'أخبر بادجت متى تقبض',
-      emptyBody: 'أضف راتبك أو الإيجار أو الأرباح. يتوقع بادجت كل دخل وينبهك لتأخر الراتب ويطابق رسائل البنك معه.',
+      emptyBody: 'يتوقع بادجت كل يوم قبض، وينبهك لتأخر الراتب، ويطابق رسائل البنك معه.',
+      somethingElse: 'مصدر آخر',
     },
     source: {
       back: 'الدخل',

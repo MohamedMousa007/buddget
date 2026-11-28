@@ -4,8 +4,10 @@ import { countedDebtPayments, countedDebts } from '@/lib/spending/exclusion'
 import { selectActivePlan } from '@/lib/budget/activePlan'
 import { useEffect, useMemo, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { ArrowDownLeft, ArrowUpRight, Pencil, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, Coins, Layers, Pencil, RefreshCw, Target, Trash2, TrendingUp, TriangleAlert } from 'lucide-react'
 import { CardActionMenu } from '@/components/ui/CardActionMenu'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { SelectableCard } from '@/components/ui/SelectableCard'
 import { SkeletonList } from '@/components/ui/SkeletonList'
 import { StatusPill } from '@/components/ui/StatusPill'
 import { useAlert, useConfirm } from '@/components/ui/dialog/DialogProvider'
@@ -282,6 +284,16 @@ export default function WealthPage() {
     return { title: mc.rowTitle, subtitle, amount, progress: left > 0 ? (placed / left) * 100 : 0, onOpen: open }
   }
 
+  // Nothing saved anywhere: one first step instead of a zero hero. A month-end leftover waiting keeps the full page.
+  const nothingSaved =
+    pocketItems.length === 0 && savingGoals.length === 0 && investmentRows.length === 0 && savingsAccountsInfo.count === 0 &&
+    !(model.total > 0) && monthEnd.view?.status !== 'proposed'
+  const firstSteps = [
+    { key: 'pocket', icon: Layers, title: v9.choicePocket, sub: v9.choicePocketSub, onPress: () => openHolding() },
+    { key: 'goal', icon: Target, title: v9.choiceGoal, sub: v9.choiceGoalSub, onPress: () => navigate('/goals') },
+    { key: 'invest', icon: TrendingUp, title: v9.choiceInvest, sub: v9.choiceInvestSub, onPress: () => guard(() => setHoldingOpen({ preset: null, investment: true })) },
+  ]
+
   /** The warning follows what the delete does to net worth, not the kind of pocket. */
   const deleteBodyFor = (a: SavingsAccount) => {
     if (!(a.currentBalance > 0)) return t.deleteBody
@@ -321,9 +333,10 @@ export default function WealthPage() {
           onHide={hideFeed}
         />
       ) : null}
-      <FlowStickyStrip visible={collapsed} primary={totalText} secondary={base} right={[netWorthText]} />
+      <FlowStickyStrip visible={collapsed && !nothingSaved} primary={totalText} secondary={base} right={[netWorthText]} />
       {goldNisab > 0 ? <ZakatBasisPrompt {...prompt} /> : null}
 
+      {nothingSaved ? null : (
       <PageHero inset>
       <SavingsHero
         total={totalText}
@@ -334,11 +347,32 @@ export default function WealthPage() {
         note={addedNote}
       />
       </PageHero>
+      )}
 
       <PageGrid
           stack
           className="pt-4"
           primary={
+            nothingSaved ? (
+              <div className="px-4 lg:px-0">
+                <EmptyState variant="card" size="page" icon={<Coins strokeWidth={1.8} />} title={v9.emptyTitle} description={v9.emptyBody}>
+                  <div className="flex flex-col gap-2">
+                    {firstSteps.map((s) => (
+                      <SelectableCard key={s.key} as="action" onClick={s.onPress}>
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]">
+                          <s.icon className="size-5" strokeWidth={1.75} aria-hidden />
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]">{s.title}</span>
+                          <span className="text-[0.78125rem] text-[var(--color-brand-text-secondary)]">{s.sub}</span>
+                        </span>
+                        <ChevronRight className="size-[18px] shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180" strokeWidth={2} aria-hidden />
+                      </SelectableCard>
+                    ))}
+                  </div>
+                </EmptyState>
+              </div>
+            ) : (
             <div className="space-y-5">
               <MonthlySavingRow {...monthlyRow(monthEnd.view)} />
 
@@ -362,6 +396,7 @@ export default function WealthPage() {
                 heading={{ title: v9.investments, count: investmentRows.length, addLabel: v9.add }}
               />
             </div>
+            )
           }
           secondary={
             <div className="mt-1 lg:mt-0">

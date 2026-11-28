@@ -4,6 +4,7 @@ import { sortByLabel } from '@/lib/i18n/sortLocale'
 import { useMemo, useState } from 'react'
 import { Check, Search } from 'lucide-react'
 import { CurrencyMark, hasCurrencySign } from '@/components/ui/CurrencyMark'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/input'
 import { CURRENCY_META, COMMON_CURRENCIES } from '@/lib/constants/currencyMeta'
 import { FIAT_CURRENCIES } from '@/lib/constants/finance'
@@ -112,9 +113,8 @@ export function CurrencyList({ value, onSelect, base, includeGold = false, codes
           hits.length ? (
             hits.map(row)
           ) : (
-            <p className="px-3 py-8 text-center text-sm font-medium text-[var(--color-brand-text-muted)]">
-              {cp.noMatch(query.trim())}
-            </p>
+            <EmptyState variant="card" size="section" className="border-0 bg-transparent px-2" iconTone="neutral" icon={<Search />}
+              title={cp.noMatch(query.trim())} description={cp.noMatchHint} />
           )
         ) : (
           <>

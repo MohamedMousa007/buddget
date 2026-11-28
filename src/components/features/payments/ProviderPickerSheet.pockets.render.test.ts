@@ -84,3 +84,19 @@ describe('ProviderPickerSheet, provider logos (QA bug 3)', () => {
     expect(html).toContain(`src="/providers/${PROVIDER_LOGO_FILES.valu}"`)
   })
 })
+
+describe('ProviderPickerSheet, nothing to list', () => {
+  const emptyList = { title: 'No accounts yet', action: { label: 'Add account', onClick: noop } }
+  const render = (list: typeof emptyList | { title: string }) =>
+    renderToStaticMarkup(h(ProviderPickerSheet, { open: true, selectedId: null, items: [], emptyList: list, customLabel: 'Add custom', onPick: noop, onCustom: noop, onClose: noop }))
+  it('shows the empty state, and its action replaces the pinned CTA', () => {
+    const html = render(emptyList)
+    expect(html).toContain('No accounts yet')
+    expect(html).toContain('Add account')
+    expect(html).not.toContain('Add custom')
+    expect(html).not.toContain('role="radiogroup"')
+  })
+  it('keeps the pinned CTA when the state has no action', () => {
+    expect(render({ title: 'No accounts yet' })).toContain('Add custom')
+  })
+})

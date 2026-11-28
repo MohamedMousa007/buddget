@@ -8,6 +8,7 @@ import { SettingsChip } from '@/components/features/settings/SettingsRow'
 import { SETTING_ICONS } from '@/components/features/settings/settingIcons'
 import { GROUP_TONE } from '@/components/features/settings/groupMeta'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -206,14 +207,13 @@ export function SettingsSearch({ open, onClose }: { open: boolean; onClose: () =
                 })}
               </ul>
             ) : (
-              <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-                <SearchX className="size-8 text-[var(--color-brand-text-muted)]" aria-hidden />
-                <p className="text-sm font-semibold text-[var(--color-brand-text-primary)]">{copy.search.noResults(query.trim())}</p>
-                <p className="text-xs text-[var(--color-brand-text-muted)]">{copy.search.noResultsHint}</p>
-                <Button variant="outline" size="touch" className="mt-2" onClick={() => { onClose(); navigate('/settings'); useSettingsStore.getState().openSettingsSheet('feedback') }}>
-                  {copy.search.reportMissing}
-                </Button>
-              </div>
+              <EmptyState variant="card" size="section" className="border-0 bg-transparent px-2" iconTone="neutral" icon={<SearchX />}
+                title={copy.search.noResults(query.trim())} description={copy.search.noResultsHint}
+                action={
+                  <Button variant="outline" size="touch" onClick={() => { onClose(); navigate('/settings'); useSettingsStore.getState().openSettingsSheet('feedback') }}>
+                    {copy.search.reportMissing}
+                  </Button>
+                } />
             )
           ) : (
             <div className="space-y-4 p-2">

@@ -160,6 +160,7 @@ export default function DebtsPage() {
                 {empty ? (
                   <EmptyState
                     variant="card"
+                    size="page"
                     className="mt-5"
                     icon={<ShieldCheck strokeWidth={1.8} />}
                     iconTone="positive"

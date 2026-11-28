@@ -30,7 +30,7 @@ test('R01 money in dated today counts in the balance at once, with an exact inst
 test('R02 pocket funding is an internal move: Flow shows no income and no spending, net worth unchanged', async ({ page, user }) => {
   await withQnb(page, 2000)
   await goto(page, '/wealth')
-  await page.getByRole('button', { name: 'Add pocket', exact: true }).first().click()
+  await page.getByRole('button', { name: /^(Add pocket$|Pocket\s*Money for later)/ }).first().click()
   const add = dialog(page, 'Add pocket')
   await add.getByRole('radio', { name: /^Cash At home/ }).click()
   await add.getByRole('button', { name: 'Add pocket', exact: true }).click()
@@ -156,8 +156,8 @@ test('R05 Reports: Biggest purchase skips debt payments; money in shows expected
 test('R06 paydays: add salary on the 25th, listed, server row has the day and amount', async ({ page, user }) => {
   await withQnb(page, 100)
   await goto(page, '/paydays')
-  // Income (v9): "Add income" is the Sources link, or the empty state's CTA.
-  await page.getByRole('button', { name: 'Add income', exact: true }).first().click()
+  // Income (v9): "Add income" is the Sources link; the empty state's link is "Something else".
+  await page.getByRole('button', { name: /^(Add income|Something else)$/ }).first().click()
   const d = page.getByRole('dialog', { name: 'Add income source' })
   await d.getByRole('textbox', { name: 'Amount' }).fill('7000')
   await d.getByRole('textbox', { name: 'Name' }).fill('QA R06 Payroll')

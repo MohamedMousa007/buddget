@@ -29,6 +29,7 @@ export interface InlineCopy {
     searchPlaceholder: string
     searchAria: string
     noMatch: (query: string) => string
+    noMatchHint: string
     common: string
     all: string
   }
@@ -86,6 +87,7 @@ export const inlineCopyEn: InlineCopy = {
     searchPlaceholder: 'Search currency or country',
     searchAria: 'Search currency',
     noMatch: (query) => `No currency matches “${query}”`,
+    noMatchHint: 'Try the code, like USD, or its name.',
     common: 'Common',
     all: 'All currencies',
   },
@@ -143,6 +145,7 @@ export const inlineCopyAr: InlineCopy = {
     searchPlaceholder: 'ابحث عن عملة أو دولة',
     searchAria: 'بحث عن عملة',
     noMatch: (query) => `لا توجد عملة تطابق “${query}”`,
+    noMatchHint: 'جرّب رمز العملة مثل USD أو اسمها.',
     common: 'الأكثر استخداماً',
     all: 'كل العملات',
   },

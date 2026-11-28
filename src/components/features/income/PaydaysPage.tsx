@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { addMonths, differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { ArrowUpDown, Briefcase, Building2, Calendar, CalendarCheck, CalendarCog, Check, ChevronLeft, ChevronRight, Contrast, GripVertical, Minus, MoreVertical, Pencil, Plus, Trash2, TrendingUp, X, type LucideIcon } from 'lucide-react'
+import { ArrowUpDown, Briefcase, Building2, Calendar, CalendarCheck, CalendarCog, Check, ChevronLeft, ChevronRight, Contrast, GripVertical, HandCoins, Minus, MoreVertical, Pencil, Plus, Trash2, TrendingUp, X, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -201,29 +201,27 @@ export function PaydaysPage() {
         <div className="lg:mx-auto lg:mt-6 lg:max-w-md">
           <EmptyState
             variant="card"
+            size="page"
+            icon={<HandCoins strokeWidth={1.8} />}
             title={c.home.emptyTitle}
             description={c.home.emptyBody}
-            action={<Button size="cta" onClick={() => add()}>{c.home.add}</Button>}
-          />
-        </div>
-        <p className="mx-0.5 mb-2 mt-5 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)] lg:text-center">
-          {t.paydays.startWithOne}
-        </p>
-        <div className="flex flex-col gap-2 lg:grid lg:grid-cols-3 lg:gap-4">
-          {STARTERS.map((s) => (
-            <SelectableCard key={s.type} as="action" surface="card" layout="row" onClick={() => add({ sourceType: s.type, name: t.paydays[s.name] as string })}>
-              <span className="flex w-full items-center gap-3 text-start">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]">
-                  <s.icon className="h-5 w-5" strokeWidth={1.75} />
-                </span>
-                <span className="flex flex-1 flex-col gap-0.5">
-                  <span className="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]">{t.paydays[s.name] as string}</span>
-                  <span className="text-[0.78125rem] text-[var(--color-brand-text-secondary)]">{t.paydays[s.sub] as string}</span>
-                </span>
-                <ChevronRight className="size-[18px] text-[var(--color-brand-text-muted)] rtl:rotate-180" strokeWidth={2} aria-hidden />
-              </span>
-            </SelectableCard>
-          ))}
+            action={<Button variant="link" size="touch" className="font-semibold text-[var(--color-brand-primary-ink)]" onClick={() => add()}>{c.home.somethingElse}</Button>}
+          >
+            <div className="flex flex-col gap-2">
+              {STARTERS.map((s) => (
+                <SelectableCard key={s.type} as="action" onClick={() => add({ sourceType: s.type, name: t.paydays[s.name] as string })}>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]">
+                    <s.icon className="size-5" strokeWidth={1.75} aria-hidden />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]">{t.paydays[s.name] as string}</span>
+                    <span className="text-[0.78125rem] text-[var(--color-brand-text-secondary)]">{t.paydays[s.sub] as string}</span>
+                  </span>
+                  <ChevronRight className="size-[18px] shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180" strokeWidth={2} aria-hidden />
+                </SelectableCard>
+              ))}
+            </div>
+          </EmptyState>
         </div>
       </div>
     )
