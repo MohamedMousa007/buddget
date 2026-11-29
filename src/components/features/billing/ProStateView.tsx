@@ -142,7 +142,7 @@ export function ProStateView({ me }: { me: BillingMe }) {
     if (out !== 'purchased') return setStayNote(b.stay.failed)
     // Stamp now so the offer never shows again, even before the store's webhook lands.
     await apiFetchAuth('/api/billing/stay-offer', { method: 'POST' }).catch(() => undefined)
-    void useBillingStore.getState().refresh()
+    void useBillingStore.getState().refresh({ force: true })
     setStay(null)
     setSheet(null)
     setBarNote(b.stay.done)

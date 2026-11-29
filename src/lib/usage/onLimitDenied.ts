@@ -17,5 +17,5 @@ export function onLimitDenied(layer: string | undefined, resetAt: string | null 
   const store = useUsageStore.getState()
   if (resetAt) store.setSignal('lastLimit', { scope, resetAt })
   store.push({ type: 'limit', layer: scope })
-  void useBillingStore.getState().refresh()
+  void useBillingStore.getState().refresh({ force: true })
 }

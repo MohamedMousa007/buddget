@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const h = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('@/lib/apiBase', () => ({ apiFetchAuth: h.fetch }))
 
-import { billingOn, refreshUntilStore, storeConfirmed, useBillingStore, type BillingMe } from './billingStore'
+import { billingOn, FRESH_MS, refreshUntilStore, storeConfirmed, useBillingStore, type BillingMe } from './billingStore'
 import { buildPlanOptions } from './planOptions'
 
 const me = (over: Partial<BillingMe> = {}): BillingMe => ({ planKey: 'free', planName: 'Free', status: 'active', trialEndsAt: null, billingEnabled: false, sparks: null, ...over })
@@ -33,6 +33,77 @@ describe('the billing-off gate', () => {
     h.fetch.mockRejectedValue(new Error('offline'))
     await useBillingStore.getState().refresh()
     expect(billingOn(useBillingStore.getState().me)).toBe(false)
+  })
+})
+
+describe('refresh dedupe and freshness (DB load, 2026-11-29)', () => {
+  const deferred = () => {
+    let resolve!: (v: unknown) => void
+    const promise = new Promise((r) => { resolve = r })
+    return { promise, resolve }
+  }
+
+  it('concurrent reads share one request', async () => {
+    h.fetch.mockResolvedValue(reply(me()))
+    const s = useBillingStore.getState()
+    await Promise.all([s.refresh(), s.refresh(), s.refresh()])
+    expect(h.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('a fresh read is reused, and a stale one is fetched again', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000)
+    h.fetch.mockResolvedValue(reply(me()))
+    await useBillingStore.getState().refresh()
+    now.mockReturnValue(1_000_000 + FRESH_MS - 1)
+    await useBillingStore.getState().refresh()
+    expect(h.fetch).toHaveBeenCalledTimes(1)
+    now.mockReturnValue(1_000_000 + FRESH_MS)
+    await useBillingStore.getState().refresh()
+    expect(h.fetch).toHaveBeenCalledTimes(2)
+    now.mockRestore()
+  })
+
+  it('force skips the cache and an older in-flight read, and the newer answer wins', async () => {
+    const old = deferred()
+    h.fetch.mockReturnValueOnce(old.promise).mockResolvedValueOnce(reply(me({ planKey: 'plus' })))
+    const s = useBillingStore.getState()
+    const first = s.refresh()
+    const forced = await s.refresh({ force: true })
+    expect(forced?.planKey).toBe('plus')
+    old.resolve(reply(me({ planKey: 'free' })))
+    await first
+    expect(useBillingStore.getState().me?.planKey).toBe('plus')
+    expect(h.fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('reset drops an in-flight read, so the next user never sees the previous plan', async () => {
+    const old = deferred()
+    h.fetch.mockReturnValueOnce(old.promise).mockResolvedValueOnce(reply(me({ planName: 'Next user' })))
+    const s = useBillingStore.getState()
+    const first = s.refresh()
+    s.reset()
+    old.resolve(reply(me({ planName: 'Previous user' })))
+    await first
+    expect(useBillingStore.getState().me).toBeNull()
+    await useBillingStore.getState().refresh()
+    expect(useBillingStore.getState().me?.planName).toBe('Next user')
+  })
+
+  it('a failed read is not cached', async () => {
+    h.fetch.mockResolvedValueOnce({ ok: false, json: async () => ({}) }).mockResolvedValueOnce(reply(me()))
+    await useBillingStore.getState().refresh()
+    await useBillingStore.getState().refresh()
+    expect(h.fetch).toHaveBeenCalledTimes(2)
+    expect(useBillingStore.getState().error).toBe(false)
+  })
+
+  it('a synchronous throw from the fetch still frees the next read', async () => {
+    h.fetch.mockImplementationOnce(() => { throw new Error('boom') }).mockResolvedValueOnce(reply(me()))
+    await useBillingStore.getState().refresh()
+    expect(useBillingStore.getState().error).toBe(true)
+    await useBillingStore.getState().refresh()
+    expect(h.fetch).toHaveBeenCalledTimes(2)
+    expect(useBillingStore.getState().me?.planKey).toBe('free')
   })
 })
 

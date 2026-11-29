@@ -15,5 +15,5 @@ export async function startBillingSession(userId: string, enabled: boolean): Pro
   })
   if (claimedFor.has(userId)) return
   claimedFor.add(userId)
-  if ((await claimTrial()) === 'granted') await useBillingStore.getState().refresh()
+  if ((await claimTrial()) === 'granted') await useBillingStore.getState().refresh({ force: true })
 }

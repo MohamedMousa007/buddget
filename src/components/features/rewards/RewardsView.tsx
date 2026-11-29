@@ -66,7 +66,7 @@ export function RewardsView({ rewards }: { rewards: RewardsState }) {
       if (item.kind !== 'card_finish' && item.kind !== 'buddgy_look') return
       setBusy(true)
       const out = await applyCosmetic(item.kind, state === 'in_use' ? STANDARD_COSMETIC[item.kind] : item.item ?? STANDARD_COSMETIC[item.kind])
-      if (out === 'ok') await refresh()
+      if (out === 'ok') await refresh({ force: true })
       setBusy(false)
       return setNote(out === 'ok' ? c.apply.done : c.apply.fail)
     }
@@ -75,7 +75,7 @@ export function RewardsView({ rewards }: { rewards: RewardsState }) {
     if (!(await confirm({ title: c.confirm.title(shopLabel(item)), body: c.confirm.body(item.cost, left), confirmLabel: c.confirm.cta, cancelLabel: c.confirm.cancel }))) return
     setBusy(true)
     const out = await buyShopItem(item.key)
-    if (out.status === 'ok') await refresh()
+    if (out.status === 'ok') await refresh({ force: true })
     setBusy(false)
     setNote(
       out.status === 'ok' ? (item.kind === 'repair' ? c.result.repairOk : item.kind === 'freeze' ? c.result.freezeOk : c.result.ok)

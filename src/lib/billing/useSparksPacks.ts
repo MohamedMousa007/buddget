@@ -43,7 +43,7 @@ export function useSparksPacks(active: boolean) {
     if (outcome === 'purchased') {
       push({ type: 'purchase', outcome: 'pending' })
       for (let i = 0; i < 6; i++) {
-        const me = await useBillingStore.getState().refresh()
+        const me = await useBillingStore.getState().refresh({ force: true })
         if ((me?.usage?.sparksLeft ?? 0) > before) break
         await new Promise((r) => setTimeout(r, 2000))
       }
@@ -60,7 +60,7 @@ export function useSparksPacks(active: boolean) {
     setBusy(true)
     const before = useBillingStore.getState().me?.usage?.sparksLeft ?? 0
     const result = await restorePurchases()
-    const me = await useBillingStore.getState().refresh()
+    const me = await useBillingStore.getState().refresh({ force: true })
     if (result === 'restored' && ((me?.usage?.sparksLeft ?? 0) > before || (me && me.planKey !== 'free'))) useUsageStore.getState().push({ type: 'purchase', outcome: 'restored' })
     setBusy(false)
   }, [])

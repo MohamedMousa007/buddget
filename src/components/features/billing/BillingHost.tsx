@@ -46,7 +46,7 @@ export function BillingHost() {
     let live = true
     void (async () => {
       const deviceId = isNative() ? await import('@/lib/native/deviceId').then((m) => m.getOrCreateDeviceId()).catch(() => null) : null
-      if (live && (await redeemRememberedInvite(redeemInviteCode, deviceId)) === 'ok') await refresh()
+      if (live && (await redeemRememberedInvite(redeemInviteCode, deviceId)) === 'ok') await refresh({ force: true })
     })()
     return () => { live = false }
   }, [userId, enabled, refresh])
