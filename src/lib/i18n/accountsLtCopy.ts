@@ -213,6 +213,8 @@ export interface AccountsLtCopy {
     currentAccount: (bank: string) => string
     cardLast4: string
     netWorthHint: string
+    /** A new card's default Name: "CIB Debit ••4417"; Arabic leads with the kind, the bank isolated for bidi. */
+    cardName: (bank: string, kind: string, tail: string) => string
   }
 }
 
@@ -373,6 +375,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       currentAccount: (b) => `${b} Current`,
       cardLast4: 'Card last 4',
       netWorthHint: 'Add your accounts to see your net worth. Your debts are already counted.',
+      cardName: (b, k, t) => `${b} ${k}${t}`,
     },
     v9: {
       freeToSpend: 'Free to spend',
@@ -540,10 +543,10 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
     },
     cardFlow: {
       accountsCount: (n) => (n === 1 ? 'حساب واحد' : n === 2 ? 'حسابان' : n <= 10 ? `${n} حسابات` : `${n} حسابًا`),
-      whichAccount: 'من أي حساب تصرف هذه البطاقة؟',
+      whichAccount: 'من أي حساب تسحب هذه البطاقة؟',
       otherCurrency: (a, c) => `${a}، والبطاقة ${c}`,
       newAccountAt: (b) => `حساب جديد في ${b}`,
-      newAccount: 'حساب جديد',
+      newAccount: 'حساب جديد، سننشئه لك',
       nextAccount: 'التالي: الحساب',
       fromAccount: (a) => `من ${a}`,
       accountTitle: (b) => `حساب ${b}`,
@@ -574,9 +577,10 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       addBankAccount: (b) => `أضف حساب ${b}`,
       prepaidCards: 'بطاقات مسبقة الدفع',
       tailClash: (m, t) => `${m} يستخدم \u2022\u2022${t} بالفعل. قد تذهب رسائل البنك بهذا الرقم إلى أيٍّ منهما.`,
-      currentAccount: (b) => `${b} جاري`,
+      currentAccount: (b) => `الحساب الجاري \u2068${b}\u2069`,
       cardLast4: 'آخر 4 أرقام للبطاقة',
       netWorthHint: 'أضف حساباتك لترى صافي ثروتك. ديونك محسوبة بالفعل.',
+      cardName: (b, k, t) => `بطاقة ${k} \u2068${b}\u2069${t}`,
     },
     v9: {
       freeToSpend: 'متاح للصرف',
