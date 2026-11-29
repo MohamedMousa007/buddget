@@ -127,8 +127,8 @@ export function ProviderPickerSheet({
   const nothing = !term && items?.length === 0 ? emptyList : undefined
   const outline = (label: string, onClick: () => void) => <Button variant="outline" size="touch" onClick={onClick}>{label}</Button>
   const ghost = 'border-0 bg-transparent px-2'
-  // A picker of banks says so; every other picker keeps the generic wording.
-  const banks = !items && (issuesType === 'bank_account' || Boolean(excludeTypes?.includes('wallet')))
+  // A bank or wallet picker says "bank"; every other picker keeps the generic wording.
+  const banks = !items && (issuesType === 'bank_account' || issuesType === 'wallet' || Boolean(excludeTypes?.includes('wallet')))
   const named = (s: string) => s.replace('{q}', term)
   const emptyNode = noMatch ? (
     <EmptyState variant="card" size="section" className={ghost} iconTone="neutral" icon={<Search />}
