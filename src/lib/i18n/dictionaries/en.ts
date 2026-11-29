@@ -1361,7 +1361,7 @@ export const en: Dictionary = {
     payNextInstallment: 'Pay next installment',
     viewCharges: 'View charges',
     creditCardSetupHint: 'Set your credit limit and due date →',
-    heroLabel: 'Still owed',
+    heroLabel: 'You owe',
     heroBorrowedTotal: (x) => `of ${x} borrowed in total`,
     heroDebtFree: 'Debt-free. Keep it that way.',
     heroNext: 'Next payment',

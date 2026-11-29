@@ -1369,7 +1369,7 @@ export const ar: Dictionary = {
     viewCharges: 'عرض المصروفات',
     creditCardSetupHint: 'عيّن الحد الائتماني وتاريخ الاستحقاق ←',
     // TODO(ar-review)
-    heroLabel: 'المتبقي',
+    heroLabel: 'عليك',
     heroBorrowedTotal: (x) => `من ${x} إجمالي المقترض`,
     heroDebtFree: 'بلا ديون. حافظ على ذلك.',
     // TODO(ar-review)
