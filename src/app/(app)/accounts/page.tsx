@@ -26,13 +26,12 @@ import { CashCurrencySheet } from '@/components/features/accounts/CashCurrencySh
 import { FixGapSheet } from '@/components/features/accounts/FixGapSheet'
 import { DetectedAccountsSheet } from '@/components/features/accounts/DetectedAccountsSheet'
 import { PendingRow } from '@/components/ui/PendingRow'
-import { TopUpPendingRows } from '@/components/features/accounts/TopUpSheet'
-import { MergePromptRows } from '@/components/features/accounts/MergePromptRows'
+import { useDetectedAccounts } from '@/hooks/useDetectedAccounts'
+import { AccountsPendingRows } from '@/components/features/accounts/AccountsPendingRows'
 import { PromptBanner } from '@/components/ui/PromptBanner'
 import { CloseAccountMoneySheet, ShortfallSheet } from '@/components/features/accounts/SetAsideAnswerSheet'
 import { shortfallEpisodes } from '@/lib/savings/shortfall'
 import { settlePrompt } from '@/lib/prompts/settle'
-import { useDetectedAccounts } from '@/hooks/useDetectedAccounts'
 import { CashOnHandMark, MoveMoneySheet, type MoveMode } from '@/components/features/accounts/MoveMoneySheet'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { UnplacedSmsSheet } from '@/components/features/accounts/UnplacedSmsSheet'
@@ -335,11 +334,7 @@ export default function AccountsPage() {
               dismissLabel={ltShort.keep} onDismiss={() => settlePrompt(e.key)} />
           ) : null
         })}
-        <TopUpPendingRows />
-        <MergePromptRows />
-        {detected.length > 0 ? (
-          <PendingRow tone="teal" icon={Landmark} title={all.notifications.accountsLabel(detected.length)} subtitle={all.notifications.accountsHint} onPress={() => setSheet({ kind: 'found' })} />
-        ) : null}
+        <AccountsPendingRows slot="top" onFound={() => setSheet({ kind: 'found' })} />
         {unplaced.length > 0 ? (
           <Card className="flex items-center gap-3 rounded-2xl">
             <span className="min-w-0 flex-1">
@@ -364,6 +359,7 @@ export default function AccountsPage() {
   const rail = hasNeeds || setAsideCount > 0 || creditCards.length > 0 || otherCards ? (
     <div className="space-y-5">
       {needsYou}
+      <AccountsPendingRows slot="late" onFound={() => setSheet({ kind: 'found' })} />
       {setAsideCount > 0 ? (
         <section>
           <SectionHeader title={ltV9.setAsideTitle} count={setAsideCount} />
@@ -410,6 +406,8 @@ export default function AccountsPage() {
           </section>
         ) : null}
         {otherCards ? <div className={inRail}>{otherCards}</div> : null}
+        {/* Late pending rows sit below the lists on phone; from the rail breakpoint they are in the rail, under Needs you. */}
+        <div className={cn('space-y-2.5 empty:hidden', inRail)}><AccountsPendingRows slot="late" onFound={() => setSheet({ kind: 'found' })} /></div>
       </div>
     </>} />
   )
