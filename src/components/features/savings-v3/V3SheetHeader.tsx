@@ -81,6 +81,12 @@ interface TitledHeaderProps {
 
 export type SheetHeaderProps = V3HeaderProps | TitledHeaderProps
 
+/**
+ * A flush header can be the first thing in a scrolling sheet, which clips the part of an icon button's 44px hit area
+ * that reaches above it. So the area hangs from the button's top instead, and sits over whatever follows.
+ */
+const FLUSH_HIT = 'relative z-10 [&_[data-slot=icon-button]]:after:top-0 [&_[data-slot=icon-button]]:after:translate-y-0'
+
 function Header({ onClose, children, leading, actions, flush }: { onClose: () => void; children: ReactNode; leading?: ReactNode; actions?: ReactNode; flush?: boolean }) {
   const t = useT()
   const kids = Children.toArray(children)
@@ -89,7 +95,7 @@ function Header({ onClose, children, leading, actions, flush }: { onClose: () =>
   const rest = kids.filter((c) => c !== extra)
 
   return (
-    <div className={cn('flex justify-between gap-3 pb-2', hasSubtitle ? 'items-start' : 'items-center', !flush && 'px-5 pt-3', hasSubtitle && !flush && 'pb-1')}>
+    <div className={cn('flex justify-between gap-3 pb-2', hasSubtitle ? 'items-start' : 'items-center', flush ? FLUSH_HIT : 'px-5 pt-3', hasSubtitle && !flush && 'pb-1')}>
       {leading}
       <div className="min-w-0 flex-1">{rest}</div>
       <div className="flex shrink-0 items-center gap-3">
