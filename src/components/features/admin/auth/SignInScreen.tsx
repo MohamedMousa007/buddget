@@ -20,7 +20,7 @@ interface SignedIn { token: string; expiresAt: string }
  * The portal's own sign-in: staff email and admin password, then the code emailed to that address (or biometrics on
  * an enrolled phone). Being signed in to the buddget app does not open the portal.
  */
-export function SignInScreen({ biometricEnrolled, onSignedIn, onSetup }: { biometricEnrolled: boolean; onSignedIn: () => void; onSetup: () => void }) {
+export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSignedIn, onSetup, onForgot }: { biometricEnrolled: boolean; /** The portal was open in this tab and its session ran out. */ sessionEnded?: boolean; onSignedIn: () => void; onSetup: () => void; onForgot: () => void }) {
   const [step, setStep] = useState<'details' | 'code'>('details')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -59,6 +59,7 @@ export function SignInScreen({ biometricEnrolled, onSignedIn, onSetup }: { biome
   })
 
   const signIn = () => run(async () => {
+    if (code.replace(/\D/g, '').length < EMAIL_OTP_LENGTH) throw new Error(`Enter the ${EMAIL_OTP_LENGTH}-digit code from the email to finish signing in.`)
     try {
       finish(await adminPost<SignedIn>('/api/admin/auth/login', { email, password, code }))
     } catch (e) {
@@ -93,7 +94,7 @@ export function SignInScreen({ biometricEnrolled, onSignedIn, onSetup }: { biome
           <EmailCodeInput value={code} onChange={setCode} email={email} alreadySent disabled={busy} body={{ email, password }} />
           {error ? <Notice tone="negative">{error}</Notice> : null}
           <Button type="submit" size="cta-block" loading={busy} disabled={code.replace(/\D/g, '').length < EMAIL_OTP_LENGTH}><Lock />Sign in</Button>
-          <Button type="button" variant="ghost" size="touch" className="w-full" onClick={() => { setStep('details'); setError(null) }}>Use a different email or password</Button>
+          <Button type="button" variant="ghost" size="touch" className="w-full" disabled={busy} onClick={() => { setStep('details'); setError(null) }}>Use a different email or password</Button>
         </form>
       </AuthFrame>
     )
@@ -102,6 +103,7 @@ export function SignInScreen({ biometricEnrolled, onSignedIn, onSetup }: { biome
   return (
     <AuthFrame title="Sign in to the portal" subtitle="Use your staff email and your admin password. We then email you a code.">
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void sendCode() }}>
+        {sessionEnded && !error ? <Notice tone="info">Your session ended. Sign in again to continue.</Notice> : null}
         {canBiometric ? (
           <>
             <Button type="button" variant="outline" size="cta-block" onClick={() => void biometric()} disabled={busy}><Fingerprint />Sign in with biometrics</Button>
@@ -109,14 +111,15 @@ export function SignInScreen({ biometricEnrolled, onSignedIn, onSetup }: { biome
           </>
         ) : null}
         <Field label="Staff email">
-          <Input size="brand" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoFocus={!canBiometric} value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input size="brand" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoFocus={!canBiometric} disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label="Admin password">
-          <Input size="brand" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Input size="brand" type="password" autoComplete="current-password" disabled={busy} value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         {error ? <Notice tone="negative">{error}</Notice> : null}
         <Button type="submit" size="cta-block" loading={busy} disabled={!email.trim() || !password}>Continue</Button>
-        <Button type="button" variant="ghost" size="touch" className="w-full" onClick={onSetup}>First time here? Set up your access</Button>
+        <Button type="button" variant="ghost" size="touch" className="w-full" disabled={busy} onClick={onForgot}>Forgot your admin password?</Button>
+        <Button type="button" variant="ghost" size="touch" className="w-full" disabled={busy} onClick={onSetup}>First time here? Set up your access</Button>
         <AppLink href={`${appOrigin()}/`} className="flex min-h-11 items-center justify-center text-xs text-[var(--color-brand-text-muted)] hover:text-[var(--color-brand-text-secondary)]">← Back to buddget</AppLink>
       </form>
     </AuthFrame>

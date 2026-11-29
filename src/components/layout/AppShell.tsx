@@ -296,6 +296,8 @@ function AndroidBackHandler() {
 
 interface AppShellProps {
   children: React.ReactNode
+  /** Rendered on the admin host, where the portal is the whole page (set by the server, so the first paint is right). */
+  portalHost?: boolean
 }
 
 const BARE_ROUTES = ['/reset-password', '/legal', '/offline', '/install', '/admin', '/i']
@@ -310,13 +312,13 @@ function isAdminRoute(pathname: string | null) {
   return pathname === '/admin' || !!pathname?.startsWith('/admin/')
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, portalHost = false }: AppShellProps) {
   useThemeSync()
   useCycleAwareMonth()
   const pathname = usePathname()
   const navPath = useNavPath()
   // The admin host serves the portal at its root, which the browser still reports as "/".
-  const shellPath = navPath === '/admin' ? '/admin' : pathname
+  const shellPath = portalHost || navPath === '/admin' ? '/admin' : pathname
   const bare = isBareAuthRoute(shellPath)
 
   // Keep the in-memory shell in sync with browser back/forward + iOS swipe-back.

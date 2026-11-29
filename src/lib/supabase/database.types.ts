@@ -264,6 +264,7 @@ export type Database = {
           password_changed_at: string
           password_hash: string
           recovery_hashes: string[]
+          reset_requested_at: string | null
           setup_completed_at: string | null
           sso_enabled: boolean
           totp_confirmed_at: string | null
@@ -279,6 +280,7 @@ export type Database = {
           password_changed_at?: string
           password_hash: string
           recovery_hashes?: string[]
+          reset_requested_at?: string | null
           setup_completed_at?: string | null
           sso_enabled?: boolean
           totp_confirmed_at?: string | null
@@ -294,6 +296,7 @@ export type Database = {
           password_changed_at?: string
           password_hash?: string
           recovery_hashes?: string[]
+          reset_requested_at?: string | null
           setup_completed_at?: string | null
           sso_enabled?: boolean
           totp_confirmed_at?: string | null
