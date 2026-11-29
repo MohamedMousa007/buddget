@@ -9,6 +9,6 @@ describe('Buddgy figure clearance (QA-111)', () => {
   })
   it('main reserves bottom room beyond the nav so the last row scrolls above the figure', () => {
     const shell = readFileSync(join(__dirname, '../../components/layout/AppShell.tsx'), 'utf8')
-    expect(shell).toContain('pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))]')
+    expect(shell).toContain('pb-[calc(9rem+env(safe-area-inset-bottom,0px))]')
   })
 })
