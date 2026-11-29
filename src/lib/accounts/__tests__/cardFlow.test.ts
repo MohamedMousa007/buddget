@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PaymentMethod } from '@/lib/store/types'
+import { ACCOUNTS_LT_COPY } from '@/lib/i18n/accountsLtCopy'
 import { showsNetWorth, showsNetWorthHint, LABEL_MAX, storableLabel, accountsByBrand, asksAccountTail, currencyClash, currencyOnBankPick, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
 
 const pm = (id: string, over: Partial<PaymentMethod> = {}): PaymentMethod =>
@@ -62,6 +63,13 @@ describe('the account link', () => {
     expect(prepaidOpening('abc')).toBeNull()
     expect(prepaidOpening('-5')).toBeNull()
     expect(prepaidOpening('0')).toBe(0)
+  })
+})
+
+describe('default card names', () => {
+  it('Arabic leads with the kind, the bank isolated: "بطاقة خصم CIB ••4417"', () => {
+    expect(ACCOUNTS_LT_COPY.ar.cardFlow.cardName('CIB', 'خصم', ' ••4417')).toBe('بطاقة خصم \u2068CIB\u2069 ••4417')
+    expect(ACCOUNTS_LT_COPY.en.cardFlow.cardName('CIB', 'Debit', ' ••4417')).toBe('CIB Debit ••4417')
   })
 })
 

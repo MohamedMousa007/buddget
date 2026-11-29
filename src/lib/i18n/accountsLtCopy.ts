@@ -79,7 +79,6 @@ export interface AccountsLtCopy {
     title: string
     sub: string
     notTracked: string
-    startTracking: string
   }
   hero: {
     setAside: string
@@ -215,6 +214,9 @@ export interface AccountsLtCopy {
     netWorthHint: string
     /** A new card's default Name: "CIB Debit ••4417"; Arabic leads with the kind, the bank isolated for bidi. */
     cardName: (bank: string, kind: string, tail: string) => string
+    accountLast4: string
+    accountNumberHint: (bank: string) => string
+    track: string
   }
 }
 
@@ -291,7 +293,6 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       title: 'Cash on hand',
       sub: 'Roughly is fine. Cash keeps an estimate from what you log.',
       notTracked: 'Not tracked',
-      startTracking: 'Start tracking',
     },
     hero: {
       setAside: 'set aside',
@@ -376,6 +377,9 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       cardLast4: 'Card last 4',
       netWorthHint: 'Add your accounts to see your net worth. Your debts are already counted.',
       cardName: (b, k, t) => `${b} ${k}${t}`,
+      accountLast4: 'Account last 4',
+      accountNumberHint: (b) => `${b} messages show the account number`,
+      track: 'Track',
     },
     v9: {
       freeToSpend: 'Free to spend',
@@ -496,7 +500,6 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       title: 'الكاش اللي معك',
       sub: 'التقريب كافٍ. الكاش يبقى تقديرياً حسب ما تسجّله.',
       notTracked: 'غير متتبَّع',
-      startTracking: 'ابدأ التتبع',
     },
     hero: {
       setAside: 'مجنَّب',
@@ -581,6 +584,9 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       cardLast4: 'آخر 4 أرقام للبطاقة',
       netWorthHint: 'أضف حساباتك لترى صافي ثروتك. ديونك محسوبة بالفعل.',
       cardName: (b, k, t) => `بطاقة ${k} \u2068${b}\u2069${t}`,
+      accountLast4: 'آخر 4 أرقام للحساب',
+      accountNumberHint: (b) => `رسائل \u2068${b}\u2069 تُظهر رقم الحساب`,
+      track: 'تتبّع',
     },
     v9: {
       freeToSpend: 'متاح للصرف',

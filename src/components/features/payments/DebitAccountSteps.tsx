@@ -12,6 +12,9 @@ import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { useT } from '@/lib/i18n'
 import type { PaymentMethod, PaymentMethodType } from '@/lib/store/types'
 
+/** A debit card comes from a bank, or a brand whose own product is a debit card ("Meeza (debit)"); Meeza itself is prepaid. */
+const DEBIT_PRIMARY: ReadonlySet<PaymentMethodType> = new Set(['bank_account', 'debit_card'])
+
 /**
  * Debit card (WS3 3a): the bank catalogue as picker items, so banks holding your confirmed accounts carry "N accounts" and an
  * arrow in the picker's own subtitle and trailing slots. Same brands, order and Popular/All sections as the catalogue.
@@ -21,7 +24,7 @@ export function debitBankItems(
   labels: { popular: string; all: string; accounts: (n: number) => string },
 ): ProviderPickerItem[] {
   const ids = Object.keys(PAYMENT_BRANDS).filter((id) => !excludeTypes?.includes(PAYMENT_BRANDS[id].type) && !PAYMENT_BRANDS[id].retired
-    && brandIssuesType(PAYMENT_BRANDS[id], 'debit_card'))
+    && brandIssuesType(PAYMENT_BRANDS[id], 'debit_card') && DEBIT_PRIMARY.has(PAYMENT_BRANDS[id].type))
   const popular = popularIds.filter((id) => ids.includes(id))
   const ordered = [...popular.map((id) => [id, labels.popular] as const), ...ids.filter((id) => !popular.includes(id)).map((id) => [id, labels.all] as const)]
   return ordered.map(([id, group]) => {

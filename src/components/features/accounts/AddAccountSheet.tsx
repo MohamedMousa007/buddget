@@ -229,7 +229,10 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
                     <InputRow label={t.balanceToday} value={balance} onChange={setBalance} amountCurrency={String(currency)} placeholder={lt.addAccount.optional} />
                   </>
                 ) : null}
-                {forCard && !asksAccountTail(brandId) ? null : <Last4Tiles value={last4} onChange={setLast4} optional />}
+                {forCard && !asksAccountTail(brandId) ? null : forCard ? (
+                  <Last4Tiles value={last4} onChange={setLast4} optional
+                    label={<>{lt.cardFlow.accountLast4}<span dir="auto" className="block text-xs text-[var(--color-brand-text-muted)]">{lt.cardFlow.accountNumberHint(provider.trim() || t.typeBank)}</span></>} />
+                ) : <Last4Tiles value={last4} onChange={setLast4} optional />}
                 <InputRow label={t.accountName} value={label} onChange={setLabel} placeholder={defaultName || lt.addAccount.optional} />
               </Card>
               {forCard ? (
