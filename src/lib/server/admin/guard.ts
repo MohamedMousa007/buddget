@@ -113,7 +113,8 @@ export async function guardAdmin(req: Request, opts: GuardOptions = {}): Promise
   return { ok: true, ctx: contextFor(req, service, loaded.user, loaded.staffCtx, session) }
 }
 
-export const SIGN_IN_ERROR = 'Those details did not match. Check them and try again.'
+/** Never says which part was wrong, or whether the account is locked: after 5 misses sign-in pauses 15 minutes (credentials.ts). */
+export const SIGN_IN_ERROR = 'Those details did not match. Check them and try again. After 5 wrong tries, sign-in pauses for 15 minutes.'
 
 /**
  * The sign-in endpoints (password step, emailed code, first-time setup, biometric unlock) run before a session exists.

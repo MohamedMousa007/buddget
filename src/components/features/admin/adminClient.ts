@@ -60,7 +60,12 @@ export async function adminFetch<T = unknown>(path: string, init: RequestInit & 
 
 export const adminPost = <T = { ok: true }>(path: string, json: unknown) => adminFetch<T>(path, { method: 'POST', json })
 
+export const NETWORK_ERROR = 'Can’t reach the server. Check your connection and try again.'
+
+/** A server refusal keeps its own wording; anything else thrown by `fetch` means the request never got an answer. */
 export function errorMessage(e: unknown): string {
+  if (e instanceof AdminApiError) return e.message
+  if (e instanceof TypeError) return NETWORK_ERROR
   return e instanceof Error ? e.message : 'Something went wrong.'
 }
 

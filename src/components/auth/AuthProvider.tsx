@@ -166,7 +166,8 @@ function AuthNextQuerySync({ configured }: { configured: boolean }) {
   return null
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+/** `portalHost`: the page is the admin portal on its own host. The portal has its own sign-in, so the app session never gates or runs there. */
+export function AuthProvider({ children, portalHost = false }: { children: React.ReactNode; portalHost?: boolean }) {
   const pathname = usePathname()
   const pathnameRef = useRef(pathname)
   useEffect(() => { pathnameRef.current = pathname }, [pathname])
@@ -604,10 +605,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Public routes (see authGateRoutes): without the bypass the gate swallows the
   // route and renders LandingGate on top of it.
-  const isBypassRoute = isAuthGateBypassRoute(pathname)
+  const isBypassRoute = portalHost || isAuthGateBypassRoute(pathname)
 
   const skipAuthModal = pathname.startsWith('/reset-password')
-  const showAuthModal = configured && !loading && authModalOpen && !user && !skipAuthModal
+  const showAuthModal = configured && !loading && authModalOpen && !user && !skipAuthModal && !portalHost
 
   // For users who signed in without ticking "Remember me": sign them out on
   // tab close so they hit the landing gate again next session.
@@ -705,7 +706,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           children
         )}
         {devBypass ? <DevAuthBypassSeed /> : null}
-        {configured && !loading && user ? (
+        {configured && !loading && user && !portalHost ? (
           <>
             <SupabaseFinanceSync userId={user.id} />
             <AnalyticsHeartbeat userId={user.id} />

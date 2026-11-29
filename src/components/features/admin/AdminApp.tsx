@@ -1,12 +1,13 @@
 'use client'
 
-import { Suspense, lazy, useCallback, useEffect, useState, type ComponentType } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
 import { canAny, type Permission } from '@/lib/admin/permissions'
 import { ADMIN_NAV } from '@/lib/admin/nav'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { AdminShell } from './AdminShell'
-import { ADMIN_LOCKED_EVENT, adminFetch, adminPost, setAdminToken } from './adminClient'
+import { ADMIN_LOCKED_EVENT, adminFetch, adminPost, errorMessage, setAdminToken } from './adminClient'
 import { adminNavigate, syncAdminRoute, useAdminRoute } from './adminRouter'
 import { AuthFrame } from './auth/AuthFrame'
 import { SetupFlow } from './auth/SetupFlow'
@@ -71,17 +72,24 @@ type Phase = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 
 
 export function AdminApp() {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' })
-  const [settingUp, setSettingUp] = useState(false)
+  const [flow, setFlow] = useState<'setup' | 'reset' | null>(null)
+  // Whether this tab had the portal open, so a session that runs out says so instead of just showing sign-in.
+  const unlockedRef = useRef(false)
+  const [sessionEnded, setSessionEnded] = useState(false)
   const route = useAdminRoute()
 
   const refresh = useCallback(async () => {
     try {
       const status = await adminFetch<AdminStatus>('/api/admin/auth/status')
+      const unlocked = !!(status.isStaff && status.session)
+      setSessionEnded(unlockedRef.current && !unlocked)
+      unlockedRef.current = unlocked
+      if (unlocked) setFlow(null)
       writeCachedStatus(status)
       setPhase({ kind: 'ready', status })
     } catch (e) {
       writeCachedStatus(null)
-      setPhase({ kind: 'error', message: e instanceof Error ? e.message : 'Could not reach the server.' })
+      setPhase({ kind: 'error', message: errorMessage(e) })
     }
   }, [])
 
@@ -92,7 +100,10 @@ export function AdminApp() {
   useEffect(() => {
     // Paint the portal from the last known status and load the section's code while the server confirms.
     const cached = readCachedStatus()
-    if (cached) setPhase({ kind: 'ready', status: cached })
+    if (cached) {
+      unlockedRef.current = true
+      setPhase({ kind: 'ready', status: cached })
+    }
     void LOADERS[route.section]?.()
     void refresh()
     const onLocked = () => void refresh()
@@ -105,6 +116,7 @@ export function AdminApp() {
     await adminPost('/api/admin/auth/logout', {}).catch(() => undefined)
     writeCachedStatus(null)
     setAdminToken(null)
+    unlockedRef.current = false
     await refresh()
   }, [refresh])
 
@@ -112,14 +124,21 @@ export function AdminApp() {
     return <AuthFrame title="Opening the portal"><Loading rows={2} /></AuthFrame>
   }
   if (phase.kind === 'error') {
-    return <AuthFrame title="Can’t reach the server"><EmptyState title={phase.message} /></AuthFrame>
+    return (
+      <AuthFrame title="Can’t reach the server">
+        <div className="space-y-4">
+          <EmptyState title={phase.message} />
+          <Button type="button" size="cta-block" onClick={() => { setPhase({ kind: 'loading' }); void refresh() }}>Try again</Button>
+        </div>
+      </AuthFrame>
+    )
   }
 
   const { status } = phase
   if (!status.isStaff || !status.session) {
-    return settingUp
-      ? <SetupFlow onDone={() => void refresh()} onBack={() => setSettingUp(false)} />
-      : <SignInScreen biometricEnrolled={!!status.biometricEnrolled} onSignedIn={() => void refresh()} onSetup={() => setSettingUp(true)} />
+    return flow
+      ? <SetupFlow key={flow} mode={flow} onDone={() => void refresh()} onBack={() => setFlow(null)} />
+      : <SignInScreen biometricEnrolled={!!status.biometricEnrolled} sessionEnded={sessionEnded} onSignedIn={() => void refresh()} onSetup={() => setFlow('setup')} onForgot={() => setFlow('reset')} />
   }
 
   const perms = new Set(status.permissions ?? [])

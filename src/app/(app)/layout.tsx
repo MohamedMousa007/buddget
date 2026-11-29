@@ -16,6 +16,7 @@ import { THEME_INIT_SCRIPT } from '@/lib/theme/applyTheme'
 import { PlatformBodyClass } from '@/lib/native/PlatformBodyClass'
 import { NativeInviteLinks } from '@/lib/native/inviteLinks'
 import { CrashReporter } from '@/lib/crash/CrashReporter'
+import { configuredAdminHost, normalizeHost } from '@/lib/admin/host'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://buddget.app'),
@@ -106,8 +107,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const nonce =
-    process.env.CAPACITOR === 'true' ? undefined : ((await headers()).get('x-nonce') ?? undefined)
+  const native = process.env.CAPACITOR === 'true'
+  const requestHeaders = native ? null : await headers()
+  const nonce = requestHeaders?.get('x-nonce') ?? undefined
+  // The admin host serves the portal at `/` (a server rewrite the browser never sees), so only the server knows it on first paint.
+  const portalHost = !!requestHeaders && normalizeHost(requestHeaders.get('host')) === configuredAdminHost()
 
   const locale = process.env.CAPACITOR === 'true' ? 'en' : parseLocaleCookie((await cookies()).get(LOCALE_COOKIE)?.value)
 
@@ -135,10 +139,10 @@ export default async function RootLayout({
         <TooltipProvider>
           <LocaleProvider>
             <ActionToastProvider>
-              <AuthProvider>
+              <AuthProvider portalHost={portalHost}>
                 <CrashReporter />
                 <MotionConfigRoot>
-                  <AppShell>{children}</AppShell>
+                  <AppShell portalHost={portalHost}>{children}</AppShell>
                   <UpdatePrompt />
                   <OfflineBanner />
                   <UpdateGate />
