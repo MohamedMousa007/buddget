@@ -4,7 +4,8 @@ import { expect, goto, localWait, test, tile } from '../lib/fixtures'
 import { serverNow, serverRows } from '../lib/server'
 import { addAccount, addBorrow, payDebt, shown } from '../lib/ui'
 
-const stillOwed = (page: Page) => tile(page, 'Still owed')
+// The Debts hero label is "You owe" (c2796b7; was "Still owed").
+const stillOwed = (page: Page) => tile(page, 'You owe')
 
 async function setupDebt(page: Page, userId: string) {
   await addAccount(page, { kind: 'Bank', provider: /^QNB Alahli/, balance: 5000 })
