@@ -36,7 +36,8 @@ export function useInsights() {
   const src = useInsightSource()
   const stats = useMonthlyStats(budgetMonthKeyFor(new Date(), src.settings.monthStartDay))
   const nw = useNetWorth()
-  const netWorthPath = useNetWorthPath(nw.baseCurrency, netWorthBasisOf(nw), !nw.netWorthIncomplete)
+  const path = useNetWorthPath(nw.baseCurrency, netWorthBasisOf(nw), !nw.netWorthIncomplete && nw.hasAssets)
+  const netWorthPath = nw.hasAssets ? path : null
   return useMemo(() => {
     const input = { ...buildInsightInput(src, stats.leftToSpend, new Date(), !stats.incomeBlocked), netWorthPath }
     return { input, hero: heroAnswer(input), insights: computeInsights(input), stats }

@@ -69,6 +69,13 @@ const LT_SIZE = {
 } as const
 const LT_DESCRIPTION = 'mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]'
 
+/**
+ * An `outline` button in a section state sits on a card, where the variant's page-grey fill reads as a filled button.
+ * `.border-border` is the outline variant's own class, so a primary or link action is left alone.
+ */
+const SECTION_ACTION =
+  '[&_button.border-border]:border-[var(--color-brand-border-strong)]! [&_button.border-border]:bg-[var(--color-brand-card)]!'
+
 export function EmptyState({ icon, iconTone = 'brand', illustration, title, description, action, children, className, variant = 'default', size }: EmptyStateProps) {
   const c = emptyStateClasses(variant)
   const lt = size ? LT_SIZE[size] : null
@@ -83,7 +90,7 @@ export function EmptyState({ icon, iconTone = 'brand', illustration, title, desc
       <p className={lt?.title ?? c.title}>{title}</p>
       {description ? <p className={lt ? LT_DESCRIPTION : c.description}>{description}</p> : null}
       {children ? <div className={c.body}>{children}</div> : null}
-      {action ? <div className={c.action}>{action}</div> : null}
+      {action ? <div className={cn(c.action, size === 'section' && SECTION_ACTION)}>{action}</div> : null}
     </div>
   )
 }

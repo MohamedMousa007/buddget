@@ -153,6 +153,7 @@ describe('list_savings and get_net_worth', () => {
   it('income never reaches net worth without a tracked account (BUD-100)', () => {
     useSettingsStore.setState({ monthFilter: '2026-10' })
     useFinanceStore.setState({
+      savingsAccounts: [account(A1)],
       incomeSources: [{
         id: '11111111-0000-0000-0000-000000000001', name: 'Salary', amount: 10000, currency: 'EGP', isRecurring: true, recurringFrequency: 'monthly',
         dayOfMonth: 25, effectiveStart: '2026-01-01', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
@@ -161,6 +162,16 @@ describe('list_savings and get_net_worth', () => {
     const r = read('get_net_worth') as Record<string, unknown>
     expect(r.month_flow).toBeUndefined()
     expect(r).toMatchObject({ net_worth: Number(r.savings) + Number(r.investments) - Number(r.debt), no_tracked_accounts: true })
+  })
+
+  it('states no net worth with debts only, or with just the empty seeded pocket (no account or holding)', () => {
+    useFinanceStore.setState({
+      savingsAccounts: [account(A1, { currentBalance: 0 })],
+      debts: [{ id: 'd1', type: 'owe', name: 'Loan', originalAmount: 500, remainingBalance: 500, currency: 'EGP', createdAt: '2026-01-01T00:00:00Z' } as never],
+    })
+    const r = read('get_net_worth') as Record<string, unknown>
+    expect(r).toMatchObject({ currency: 'EGP', no_tracked_assets: true })
+    expect(r).not.toHaveProperty('net_worth')
   })
 
   it('caps long lists', () => {
