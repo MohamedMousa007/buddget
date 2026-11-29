@@ -7,7 +7,7 @@ export interface PlanSummary {
   /** Income minus every line. */
   free: number
   /** One entry per block in page order, as 0-100 shares of income, for a mini flow strip. */
-  flow: { block: BudgetBlock; percent: number }[]
+  flow: { block: BudgetBlock; percent: number; amount: number }[]
   /** Share of income that goes to savings movements, 0-100. */
   savingsRate: number
   everyday: number
@@ -29,7 +29,7 @@ export function summarizePlan(plan: BudgetPlan, income: number, base: Currency, 
   return {
     total,
     free: Math.round((income - total) * 100) / 100,
-    flow: BUDGET_BLOCKS.map((block) => ({ block, percent: percentOfIncome(totals[block], income) })),
+    flow: BUDGET_BLOCKS.map((block) => ({ block, percent: percentOfIncome(totals[block], income), amount: totals[block] })),
     savingsRate: percentOfIncome(savings, income),
     everyday: totals.everyday,
     extraPayoff,

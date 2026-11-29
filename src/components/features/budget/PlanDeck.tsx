@@ -52,16 +52,6 @@ function stateLabel(plan: BudgetPlan, activeId: string | null, c: ReturnType<typ
   return plan.id === activeId ? c.active : plan.status === 'draft' ? c.draft : plan.status === 'archived' ? c.archived : c.ready
 }
 
-function BlockBar({ summary, className }: { summary: PlanSummary | undefined; className: string }) {
-  return (
-    <span className={`flex w-full gap-0.5 ${className}`}>
-      {summary?.flow.map((f) => (
-        <span key={f.block} className="block h-full rounded" style={{ width: `${f.percent}%`, background: blockColor(f.block) }} />
-      ))}
-    </span>
-  )
-}
-
 /** The selected budget's actions in one row; Delete stays last, the Buddgy action sits just before it. */
 function actionRow(items: CardMenuItem[], onAdjust?: () => void, label?: string): Array<CardMenuItem & { brand?: boolean }> {
   if (!onAdjust || !label) return items
@@ -113,7 +103,12 @@ function PlanStrip(p: PlanStripProps) {
               <span dir="auto" className="min-w-0 truncate text-[0.9375rem] font-semibold text-[var(--color-brand-text-primary)]">{plan.name}</span>
               <Badge variant={active ? 'positive' : 'muted'}>{state}</Badge>
             </span>
-            <BlockBar summary={p.summaries[plan.id]} className="h-2 overflow-hidden rounded-full" />
+            {/* Fills the card: each block's share of the plan's own total (the sheet's bar is share of income). */}
+            <span className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full">
+              {p.summaries[plan.id]?.flow.filter((f) => f.amount > 0).map((f) => (
+                <span key={f.block} className="block h-full" style={{ flex: `${f.amount} 1 0%`, background: blockColor(f.block) }} />
+              ))}
+            </span>
             <span className="flex gap-3.5 text-xs text-[var(--color-brand-text-muted)]">
               {figures.map(([label, value]) => (
                 <span key={label}>
@@ -185,7 +180,11 @@ function SheetDeck(p: PlanDeckProps) {
                 </span>
                 <Badge variant={active ? 'positive' : 'muted'}>{stateLabel(plan, p.activeId, c)}</Badge>
               </span>
-              <BlockBar summary={sum} className="h-3.5" />
+              <span className="flex h-3.5 w-full gap-0.5">
+                {sum?.flow.map((f) => (
+                  <span key={f.block} className="block h-full rounded" style={{ width: `${f.percent}%`, background: blockColor(f.block) }} />
+                ))}
+              </span>
               <span className="grid w-full grid-cols-2 gap-2">
                 <span>
                   <span className="block text-xs text-[var(--color-brand-text-muted)]">{c.income}</span>
