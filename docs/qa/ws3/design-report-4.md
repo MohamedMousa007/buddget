@@ -2,6 +2,16 @@
 
 Attempted 2026-11-29 03:05 to 03:30 UTC on `https://dev.buddget.app`. `/api/health` reported `bc356d6`, which equals `origin/integration/ws3-open-prs` and `origin/dev` (bc356d68).
 
+## Second attempt, 2026-11-29 03:42 UTC (owner-approved cleanup and re-run): stopped again
+- Pre-checks: dev `/api/health` reported `bc356d6`.
+  - The first Supabase check took 8.3s (auth health) and 8.7s (one-row REST read), over the 5s limit. Other hosts from this container answered in under 0.5s, so the container's network was not the cause.
+  - The next four checks each answered under 5s (0.5s to 3.7s).
+- Step 1 (cleanup): `DELETE /auth/v1/admin/users/6ae3c05d-…` returned **504 "upstream request timeout"**. `--check-mine`: **1 still on the server**.
+- Following the agreed rule (a request over about 5s or a 504 means stop and report), I did not retry the delete and did not start the re-run. No synthetic user was created in this attempt.
+- **Still pending:** delete user `6ae3c05d-1a39-447e-b887-33798dc679c7` (`qa-e2e-ws3-r4-…`) once the auth admin API answers without timeouts, then run the round-4 order below.
+
+## First attempt, 03:05 to 03:30 UTC
+
 **Status: Blocked. No round-4 item could be verified.** The live Supabase project (`tzioppxwsljhlglyducm`, "buddget - eu") stopped serving requests during the run:
 - **Creating a user:** `POST /auth/v1/admin/users` returned 504 "upstream request timeout" twice; the third try succeeded.
 - **Signing in:** `signInWithPassword` failed once with "Gateway Timeout" and took 29s the next time.
