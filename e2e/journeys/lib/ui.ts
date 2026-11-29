@@ -77,6 +77,18 @@ export async function pickPocketHome(page: Page, add: Locator, kind: RegExp) {
   await expect(pick).toBeHidden()
 }
 
+/**
+ * Wealth > a pocket row opens its sheet (WS3 light touch): Add money, and Withdraw (a pocket outside your accounts) or
+ * Release (a pocket held in an account: the money stays there and goes back to Free to spend). Returns the sheet.
+ */
+export async function openPocketSheet(page: Page, name: RegExp) {
+  await page.goto('/wealth', { waitUntil: 'domcontentloaded' })
+  await page.locator('main').getByRole('button', { name }).first().click({ timeout: 60_000 })
+  const sheet = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: /^(Withdraw|Release)$/ }) }).last()
+  await sheet.waitFor()
+  return sheet
+}
+
 /** Opens the global + and one of its entries. */
 export async function quickAdd(page: Page, entry: RegExp) {
   await page.getByRole('button', { name: 'Quick add' }).click()
