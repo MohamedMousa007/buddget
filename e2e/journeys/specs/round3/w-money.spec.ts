@@ -111,7 +111,8 @@ test('W4 a cleared non-card debt owes nothing even with an amount left on it [BU
   ])
   await localWait(page, (s) => s.debts.filter((d: any) => d.name.startsWith('QA W4')).length === 2)
   await goto(page, '/debts')
-  await expect.poll(() => tile(page, 'Still owed')).toBe(1000)
+  // The Debts hero label is "You owe" (c2796b7; was "Still owed").
+  await expect.poll(() => tile(page, 'You owe')).toBe(1000)
   // WS3 (826dd7d): with no tracked account or holding no net worth is shown; the owed figure above is the check.
   await goto(page, '/accounts')
   await expect(page.locator('main').getByRole('button', { name: /^Net worth, / })).toHaveCount(0)
@@ -199,7 +200,7 @@ test('W7 default payment method: Cash until one is chosen, then the chosen accou
   await test.step('the Cash row menu sets Cash as default again', async () => {
     await goto(page, '/accounts')
     // Untracked Cash is the dimmed "Cash on hand · Not tracked" row: Start tracking, and its menu beside it.
-    const row = page.locator('div', { has: page.getByRole('button', { name: 'Start tracking' }) }).last()
+    const row = page.locator('div', { has: page.getByRole('button', { name: /^(Track|Start tracking)$/ }) }).last()
     await row.getByRole('button', { name: 'More actions' }).click()
     await page.getByRole('menuitem', { name: 'Set as default' }).click()
     const cash = await localWait(page, (s) => s.paymentMethods.find((m: any) => m.type === 'cash' && m.isDefault && m.id !== 'pm_default_cash'))

@@ -28,7 +28,7 @@ await L.insert('expenses', uid, [
   exp(3200, 'Rent share', 'Rent', ids.cib, 6), exp(890, 'Groceries', 'Food', ids.nbe, 5), exp(1200, 'Electricity', 'Utilities', ids.cib, 8),
 ]).catch((e) => console.log('expenses', e.message))
 await L.insert('debts', uid, [
-  { name: 'Car loan', amount: 127000, remaining_amount: 86400, starting_balance: 127000, currency: 'EGP', debt_type: 'loan', direction: 'i_owe', creditor: 'NBE', installment_amount: 3200, installment_count: 40, installment_frequency: 'monthly', installment_start_date: daysAgo(400).slice(0, 10), payment_due_day: 5, status: 'active' },
+  { name: 'Car loan', amount: 127000, remaining_amount: 86400, starting_balance: 127000, currency: 'EGP', debt_type: 'installment', direction: 'i_owe', creditor: 'NBE', installment_amount: 3200, installment_count: 40, installment_frequency: 'monthly', installment_start_date: daysAgo(400).slice(0, 10), payment_due_day: 5, status: 'active' },
   { name: 'QNB Credit', amount: 8420, remaining_amount: 8420, currency: 'EGP', debt_type: 'credit_card', direction: 'i_owe', linked_payment_method_id: ids.qnbCc, credit_limit: 30000, payment_due_day: 25, status: 'active' },
   { name: 'Ahmed', amount: 3000, remaining_amount: 3000, currency: 'EGP', debt_type: 'personal', direction: 'i_owe', person: 'Ahmed', status: 'active' },
 ]).catch((e) => console.log('debts', e.message))

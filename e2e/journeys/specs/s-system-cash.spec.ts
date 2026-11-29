@@ -17,7 +17,7 @@ test('S1 every user has one real, untracked Cash; tracking it shows it as an est
     // Light touch: the untracked Cash is the dimmed "Cash on hand · Not tracked" row with Start tracking.
     await expect(page.getByText('Cash on hand', { exact: true })).toBeVisible()
     await expect(page.getByText('Not tracked', { exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Start tracking' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^(Track|Start tracking)$/ })).toBeVisible()
   })
   await test.step('the first cash expense asks once how much cash there is; the answer starts an estimate', async () => {
     await goto(page, '/flow')

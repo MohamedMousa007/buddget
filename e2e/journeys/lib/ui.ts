@@ -175,7 +175,7 @@ export async function fillAccountSheet(page: Page, o: { kind: 'Bank' | 'Wallet' 
 /** Accounts > the untracked "Cash on hand" row > Start tracking, with the amount counted today. */
 export async function trackCash(page: Page, balance: number) {
   await page.goto('/accounts', { waitUntil: 'domcontentloaded' })
-  await page.getByRole('button', { name: 'Start tracking' }).click({ timeout: 60_000 })
+  await page.getByRole('button', { name: /^(Track|Start tracking)$/ }).click({ timeout: 60_000 })
   const d = dialog(page, 'Cash on hand')
   await d.getByRole('textbox', { name: 'Cash on hand' }).fill(String(balance))
   await blur(page)
