@@ -376,7 +376,7 @@ export function PaymentMethodSetupSheet({
   const payers = asksPaysFrom({ type, parentId: linkedId }) ? paymentMethods.filter((m) => canHoldParts(m)) : []
   // A debit card spending from an account takes that account's currency (locked); one standing alone picks its own.
   const currencyLocked = type === 'debit_card' && !!linked
-  const defaultName = hasProvider ? `${providerName.trim()} ${kindLabel}${last4 ? ` \u2022\u2022${last4}` : ''}` : ''
+  const defaultName = hasProvider ? flow.cardName(providerName.trim(), kindLabel, last4 ? ` \u2022\u2022${last4}` : '') : ''
   const sectionHead = 'px-1 pb-2 pt-3 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]'
   const dueDay = parseCardDay(ccStatementDay)
 
