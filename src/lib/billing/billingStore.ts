@@ -46,9 +46,18 @@ interface BillingStore {
   me: BillingMe | null
   /** True when the last read failed and there is still no plan to show; the pages offer Try again instead of a skeleton. */
   error: boolean
-  refresh: () => Promise<BillingMe | null>
+  /**
+   * Reads the plan. Concurrent calls share one request, and a good read younger than `FRESH_MS` is reused, because every read
+   * runs `entitlements_state` on the database. Pass `force` after anything that changes the plan, usage or rewards.
+   */
+  refresh: (opts?: { force?: boolean }) => Promise<BillingMe | null>
   reset: () => void
 }
+
+export const FRESH_MS = 30_000
+let inflight: Promise<BillingMe | null> | null = null
+let fetchedAt = 0
+let seq = 0
 
 /** The one switch every billing surface reads: false until the server says true, so nothing shows by default. */
 export const billingOn = (me: BillingMe | null | undefined): boolean => me?.billingEnabled === true
@@ -59,23 +68,42 @@ export const storeConfirmed = (me: BillingMe | null | undefined): boolean => !!m
 export const useBillingStore = create<BillingStore>((set, get) => ({
   me: null,
   error: false,
-  refresh: async () => {
-    if (get().error) set({ error: false })
-    try {
-      const res = await apiFetchAuth('/api/entitlements/me')
-      if (!res.ok) {
-        set({ error: true })
+  refresh: (opts) => {
+    const { me, error } = get()
+    if (!opts?.force) {
+      if (me && !error && Date.now() - fetchedAt < FRESH_MS) return Promise.resolve(me)
+      if (inflight) return inflight
+    }
+    if (error) set({ error: false })
+    const mine = ++seq
+    const run = (async () => {
+      try {
+        const res = await apiFetchAuth('/api/entitlements/me')
+        if (mine !== seq) return get().me
+        if (!res.ok) {
+          set({ error: true })
+          return get().me
+        }
+        const next = (await res.json()) as BillingMe
+        if (mine !== seq) return get().me
+        fetchedAt = Date.now()
+        set({ me: next, error: false })
+        return next
+      } catch {
+        if (mine === seq) set({ error: true })
         return get().me
       }
-      const me = (await res.json()) as BillingMe
-      set({ me, error: false })
-      return me
-    } catch {
-      set({ error: true })
-      return get().me
-    }
+    })()
+    inflight = run
+    void run.finally(() => { if (inflight === run) inflight = null })
+    return run
   },
-  reset: () => set({ me: null, error: false }),
+  reset: () => {
+    seq++
+    inflight = null
+    fetchedAt = 0
+    set({ me: null, error: false })
+  },
 }))
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -83,7 +111,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 /** After a purchase or restore the webhook grants access; the app only reflects it, so poll briefly until the store's Pro shows. */
 export async function refreshUntilStore(attempts = 6, delayMs = 2000): Promise<boolean> {
   for (let i = 0; i < attempts; i++) {
-    const me = await useBillingStore.getState().refresh()
+    const me = await useBillingStore.getState().refresh({ force: true })
     if (storeConfirmed(me)) return true
     if (i < attempts - 1) await sleep(delayMs)
   }
@@ -93,5 +121,5 @@ export async function refreshUntilStore(attempts = 6, delayMs = 2000): Promise<b
 /** Asks the server to read this account from RevenueCat (for a webhook that never came), then reads the plan. User-triggered only. */
 export async function confirmWithStore(): Promise<boolean> {
   await apiFetchAuth('/api/billing/sync', { method: 'POST' }).catch(() => undefined)
-  return storeConfirmed(await useBillingStore.getState().refresh())
+  return storeConfirmed(await useBillingStore.getState().refresh({ force: true }))
 }

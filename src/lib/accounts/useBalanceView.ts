@@ -38,7 +38,7 @@ export function useBalanceView(accountId: string, open: boolean, isCash: boolean
         setBlocked(true)
         if (on) {
           useUsageStore.getState().push({ type: 'views_open' })
-          void useBillingStore.getState().refresh()
+          void useBillingStore.getState().refresh({ force: true })
         }
         return
       }
@@ -46,7 +46,7 @@ export function useBalanceView(accountId: string, open: boolean, isCash: boolean
       if (r.status !== 'ok' || !latest) return
       setBlocked(false)
       setData({ balance: Number(latest.balance), currency: latest.currency, reportedAt: latest.reported_at, used: r.used ?? 0, limit: r.limit ?? null })
-      if (on) void useBillingStore.getState().refresh()
+      if (on) void useBillingStore.getState().refresh({ force: true })
     })
     return () => { live = false }
   }, [open, accountId, isCash, online, on])

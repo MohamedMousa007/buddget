@@ -93,7 +93,7 @@ export function PlansView() {
     setStarting(true)
     setNote(null)
     const status = await claimTrial()
-    if (status === 'granted' || status === 'already_entitled') await refresh()
+    if (status === 'granted' || status === 'already_entitled') await refresh({ force: true })
     else setNote(status === 'already_claimed' ? p.trialUsed : p.trialFailed)
     setStarting(false)
   }
