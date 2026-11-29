@@ -10,10 +10,16 @@ vi.mock('server-only', () => ({}))
 vi.mock('@/lib/supabase/service', async () => (await import('./harness/mocks')).serviceMock())
 vi.mock('@/lib/auth/resolveDeviceId', async () => (await import('./harness/mocks')).deviceMock())
 vi.mock('@supabase/supabase-js', async () => (await import('./harness/mocks')).supabaseJsMock())
+// The reset request mails after the response; run that work where the test can wait for it.
+const later = vi.hoisted(() => [] as Promise<unknown>[])
+vi.mock('next/server', async (orig) => ({ ...(await orig<typeof import('next/server')>()), after: (fn: () => unknown) => { later.push(Promise.resolve().then(fn)) } }))
+const settle = async () => { await Promise.all(later.splice(0)) }
 
 import { GET as status } from '@/app/api/admin/auth/status/route'
 import { POST as setup } from '@/app/api/admin/auth/setup/route'
 import { POST as confirm } from '@/app/api/admin/auth/setup/confirm/route'
+import { POST as resetRequest } from '@/app/api/admin/auth/reset/route'
+import { POST as resetConfirm } from '@/app/api/admin/auth/reset/confirm/route'
 import { POST as sendCode } from '@/app/api/admin/auth/code/route'
 import { POST as login } from '@/app/api/admin/auth/login/route'
 import { POST as logout } from '@/app/api/admin/auth/logout/route'
@@ -86,7 +92,8 @@ describe.skipIf(!pgEnabled)('admin auth (real Postgres)', () => {
       expect((await post(sendCode, { email: 'a@x.com', password: STAFF_PASSWORD }, { csrf: false })).body.code).toBe('csrf')
       expect((await post(sendCode, { email: 'a@x.com' })).status).toBe(400)
       for (let i = 0; i < 5; i++) await post(sendCode, { email: 'a@x.com', password: 'Wrong-Passw0rd-1' })
-      expect((await post(sendCode, { email: 'a@x.com', password: STAFF_PASSWORD })).status).toBe(429)
+      // Locked: the same 401 as a wrong password, so the reply never says the account exists (F-07).
+      expect((await post(sendCode, { email: 'a@x.com', password: STAFF_PASSWORD })).status).toBe(401)
       expect(sentCodes()).toHaveLength(0)
     })
 
@@ -123,7 +130,7 @@ describe.skipIf(!pgEnabled)('admin auth (real Postgres)', () => {
     it('locks after 5 failures, refusing even the right details, and recovers when the lock lapses', async () => {
       const s = await makeStaff('a@x.com', 'viewer')
       for (let i = 0; i < 5; i++) await signIn(s, 'Wrong-Passw0rd-1', '000000')
-      expect((await signIn(s, STAFF_PASSWORD, codeFor(s))).status).toBe(429)
+      expect((await signIn(s, STAFF_PASSWORD, codeFor(s))).status).toBe(401)
       await q(`update admin_credentials set locked_until = now() - interval '1 second'`)
       expect((await signIn(s, STAFF_PASSWORD, codeFor(s))).status).toBe(200)
     })
@@ -200,6 +207,51 @@ describe.skipIf(!pgEnabled)('admin auth (real Postgres)', () => {
       const done = await post(confirm, { email: OWNER_EMAIL, code: codeFor(owner), password: PW })
       expect(done.status).toBe(200)
       expect((await call(status, { token: done.body.token })).body).toMatchObject({ staff: { role: 'owner' }, permissions: ['*'] })
+    })
+  })
+
+  describe('forgotten password', () => {
+    const NEW_PW = 'Bb2-another-long-pw'
+
+    it('answers every address the same and mails only staff who finished setup', async () => {
+      await makeStaff('done@x.com', 'viewer')
+      await makeUser('plain@x.com')
+      for (const email of ['done@x.com', 'plain@x.com', 'nobody@x.com']) {
+        const r = await post(resetRequest, { email })
+        expect([r.status, r.body]).toEqual([200, { ok: true }])
+      }
+      await settle()
+      expect(sentCodes()).toEqual(['done@x.com'])
+    })
+
+    it('sets the new password once, clears the lockout and ends every session', async () => {
+      const s = await makeStaff('a@x.com', 'viewer')
+      const old = await unlock(login, s)
+      await q(`update admin_credentials set failed_attempts = 3, locked_until = now() + interval '10 minutes'`)
+      await post(resetRequest, { email: s.email })
+      await settle()
+      expect((await post(resetConfirm, { email: s.email, code: '000000', password: NEW_PW })).status).toBe(401)
+
+      const done = await post(resetConfirm, { email: s.email, code: codeFor(s), password: NEW_PW })
+      expect(done.status).toBe(200)
+      expect(await q(`select failed_attempts, locked_until, reset_requested_at from admin_credentials`)).toEqual([{ failed_attempts: 0, locked_until: null, reset_requested_at: null }])
+      expect((await call(overview, { token: old })).body.code).toBe('locked')
+      expect((await call(overview, { token: done.body.token })).status).toBe(200)
+
+      // Single-use: the same request cannot set a password again.
+      expect((await post(resetConfirm, { email: s.email, code: codeFor(s), password: 'Cc3-third-long-pw' })).status).toBe(401)
+      expect((await signIn(s, STAFF_PASSWORD, codeFor(s))).status).toBe(401)
+      expect((await signIn(s, NEW_PW, codeFor(s))).status).toBe(200)
+    })
+
+    it('expires 15 minutes after the request, and needs a request at all', async () => {
+      const s = await makeStaff('a@x.com', 'viewer')
+      expect((await post(resetConfirm, { email: s.email, code: codeFor(s), password: NEW_PW })).status).toBe(401)
+      await post(resetRequest, { email: s.email })
+      await settle()
+      await q(`update admin_credentials set reset_requested_at = now() - interval '16 minutes'`)
+      expect((await post(resetConfirm, { email: s.email, code: codeFor(s), password: NEW_PW })).status).toBe(401)
+      expect((await signIn(s, STAFF_PASSWORD, codeFor(s))).status).toBe(200)
     })
   })
 
@@ -325,7 +377,7 @@ describe.skipIf(!pgEnabled)('admin auth (real Postgres)', () => {
       const token = await unlock(login, a)
       await post(addDevice, { secretHash: hash }, { headers: phone, token })
       await q(`update admin_credentials set locked_until = now() + interval '10 minutes'`)
-      expect((await bio(phone, SECRET)).status).toBe(429)
+      expect((await bio(phone, SECRET)).status).toBe(401)
       await q(`update admin_credentials set locked_until = null`)
       expect((await call(delDevice, { method: 'DELETE', token, headers: phone })).status).toBe(200)
       expect((await bio(phone, SECRET)).status).toBe(401)
