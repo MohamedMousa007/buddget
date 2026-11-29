@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OWNER_EMAIL } from '@/lib/admin/permissions'
 import { closePools, pgEnabled } from './harness/pgSupabase'
-import { call, makeStaff, makeUser, q, resetRateLimits, resetWorld, unlock, type Staff, type TestUser } from './harness/world'
+import { call, codeFor, makeStaff, makeUser, q, resetRateLimits, resetWorld, unlock, type Staff, type TestUser } from './harness/world'
 
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/supabase/service', async () => (await import('./harness/mocks')).serviceMock())
@@ -148,20 +148,21 @@ describe.skipIf(!pgEnabled)('admin domain routes (real Postgres)', () => {
       const b = await create({ subject: 'Beta slow' })
       await post(ticketPost, agent, { op: 'update', status: 'resolved' }, { params: { id: b.id } })
       const list = (query: Record<string, string>, who = lead) => call(ticketsList, { ...as(who), query })
-      expect((await list({})).body.tickets.map((x: { id: string }) => x.id)).toEqual([a.id])
+      expect((await list({})).body.tickets).toHaveLength(0) // default view is "needs reply": the user spoke last
+      expect((await list({ view: 'active' })).body.tickets.map((x: { id: string }) => x.id)).toEqual([a.id])
       expect((await list({ view: 'resolved' })).body.tickets.map((x: { id: string }) => x.id)).toEqual([b.id])
       expect((await list({ view: 'unassigned' })).body.tickets).toHaveLength(0)
       expect((await list({ view: 'mine' }, agent)).body.tickets).toHaveLength(1)
-      expect((await list({ q: 'alpha' })).body.tickets).toHaveLength(1)
+      expect((await list({ q: 'alpha', view: 'active' })).body.tickets).toHaveLength(1)
       expect((await list({ q: "%'),status.eq.open,(" })).status).toBe(200)
       expect((await list({ priority: 'urgent', view: 'active' })).body.tickets).toHaveLength(1)
       expect((await list({})).body.counts).toMatchObject({ active: 1, mine: 0, urgent: 1, resolved: 1 })
-      expect((await list({}, agent)).body.tickets[0].requester_email).toContain('***')
-      expect((await list({}, lead)).body.tickets[0].requester_email).toBe('sara@example.com')
+      expect((await list({ view: 'active' }, agent)).body.tickets[0].requester_email).toContain('***')
+      expect((await list({ view: 'active' }, lead)).body.tickets[0].requester_email).toBe('sara@example.com')
     })
 
-    it('turns a failing SMS into a ticket carrying its raw text internally', async () => {
-      const [{ id }] = await q<{ id: string }>(`insert into sms_parse_log (user_id, source, raw_body, status, sender, failure_code) values ($1,'x','Your CIB card ending 1234 was charged EGP 55','failed','CIB','null_amount') returning id`, [u.id])
+    it('turns a failing SMS into a ticket that points at the log but never copies the message text', async () => {
+      const [{ id }] = await q<{ id: string }>(`insert into sms_parse_log (user_id, source, raw_body, status, sender, failure_code) values ($1,'sms','Your CIB card ending 1234 was charged EGP 55','failed','CIB','null_amount') returning id`, [u.id])
       const r = await post(smsLogsPost, lead, { op: 'create_ticket', id })
       expect(r.status).toBe(200)
       const [tk] = await q<{ source: string; category: string; subject: string; tags: string[]; user_id: string }>(`select * from support_tickets`)
@@ -169,7 +170,8 @@ describe.skipIf(!pgEnabled)('admin domain routes (real Postgres)', () => {
       expect(tk!.subject).toContain('CIB')
       const [m] = await q<{ internal: boolean; body: string }>(`select * from support_ticket_messages`)
       expect(m!.internal).toBe(true)
-      expect(m!.body).toContain('charged EGP 55')
+      expect(m!.body).toContain(id)
+      expect(m!.body).not.toContain('charged EGP 55')
       expect((await post(smsLogsPost, agent, { op: 'create_ticket', id: ZERO })).status).toBe(404)
       expect((await post(smsLogsPost, agent, { op: 'other', id })).status).toBe(400)
     })
@@ -236,7 +238,7 @@ describe.skipIf(!pgEnabled)('admin domain routes (real Postgres)', () => {
   })
 
   describe('loyalty', () => {
-    const tier = (k: string, min: number, status = 'active') => ({ key: k, name: k, minPoints: min, status, perks: ['x'] })
+    const tier = (k: string, min: number, status = 'active') => ({ key: k, name: k, minPoints: min, status, perks: ['x'], sortOrder: Math.floor(min / 100) })
 
     it('manages tiers and recomputes a member’s tier from lifetime points', async () => {
       for (const [k, m] of [['bronze', 0], ['silver', 500], ['gold', 2000]] as const) expect((await post(loyaltyPost, admin, { op: 'upsert_tier', tier: tier(k, m) })).status).toBe(200)
@@ -275,7 +277,7 @@ describe.skipIf(!pgEnabled)('admin domain routes (real Postgres)', () => {
       await post(loyaltyPost, admin, { op: 'adjust_points', userId: u.id, delta: 5, reason: 'r' })
       expect((await post(loyaltyPost, admin, { op: 'delete_tier', key: 'bronze' })).status).toBe(400)
       const r = await call(loyaltyGet, as(admin))
-      expect(r.body).toMatchObject({ members: 1, outstandingPoints: 5, programLive: false })
+      expect(r.body).toMatchObject({ members: 1, outstandingPoints: 5, programLive: true }) // live = an active tier exists
       expect(r.body.byTier.bronze).toBe(1)
       expect((await post(loyaltyPost, admin, { op: 'upsert_tier', tier: { key: 'BAD KEY', name: 'x' } })).status).toBe(400)
     })
@@ -323,14 +325,16 @@ describe.skipIf(!pgEnabled)('admin domain routes (real Postgres)', () => {
     })
 
     it('stores validated settings and rejects unknown keys and malformed versions', async () => {
-      const set = (key: string, value: Record<string, unknown>) => post(platformPost, admin, { op: 'set_setting', key, value })
-      expect((await set('maintenance', { enabled: true, message: ' Back soon '.padEnd(500, '!') })).status).toBe(200)
+      const set = (key: string, value: Record<string, unknown>, code?: string) => post(platformPost, admin, { op: 'set_setting', key, value, code })
+      expect((await set('maintenance', { enabled: true, message: 'x' })).status).toBe(401)
+      expect((await set('maintenance', { enabled: true, message: ' Back soon '.padEnd(500, '!') }, codeFor(admin))).status).toBe(200)
       const [m] = await q<{ value: { enabled: boolean; message: string } }>(`select value from platform_settings where key='maintenance'`)
       expect(m!.value.enabled).toBe(true)
       expect(m!.value.message.length).toBeLessThanOrEqual(300)
       expect((await set('announcement', { enabled: true, text: 'Hi', tone: 'evil' })).status).toBe(200)
       expect((await q<{ value: { tone: string } }>(`select value from platform_settings where key='announcement'`))[0]!.value.tone).toBe('info')
-      expect((await set('min_app_version', { ios: '1.2.3', android: '' })).status).toBe(200)
+      expect((await set('min_app_version', { ios: '1.0.0', android: '' })).status).toBe(401)
+      expect((await set('min_app_version', { ios: '1.0.0', android: '' }, codeFor(admin))).status).toBe(200)
       expect((await set('min_app_version', { ios: '1.2.x' })).status).toBe(400)
       expect((await set('secret_backdoor', { enabled: true })).status).toBe(400)
       expect((await post(platformPost, admin, { op: 'set_setting', key: 'maintenance' })).status).toBe(400)
@@ -349,18 +353,19 @@ describe.skipIf(!pgEnabled)('admin domain routes (real Postgres)', () => {
   describe('SMS pipeline', () => {
     beforeEach(async () => {
       await q(`insert into sms_parse_log (user_id, source, raw_body, status, sender, parsed_ok, failure_code, received_at) values
-        ($1,'x','ok 1','confirmed','CIB',true,null, now() - interval '1 hour'),
-        ($1,'x','bad','failed','CIB',false,'null_amount', now() - interval '2 hours'),
-        ($1,'x','addfail','add_failed','NBE',false,null, now() - interval '3 hours'),
-        ($1,'x','stuck','logged','NBE',true,null, now() - interval '10 minutes'),
-        ($1,'x','fresh','logged','NBE',true,null, now() - interval '10 seconds'),
-        ($1,'x','promo','rejected','AD',false,'not_transaction', now() - interval '4 hours')`, [u.id])
+        ($1,'sms','ok 1','confirmed','CIB',true,null, now() - interval '1 hour'),
+        ($1,'sms','bad','failed','CIB',false,'null_amount', now() - interval '2 hours'),
+        ($1,'sms','addfail','add_failed','NBE',false,null, now() - interval '3 hours'),
+        ($1,'sms','stuck','logged','NBE',true,null, now() - interval '10 minutes'),
+        ($1,'sms','fresh','logged','NBE',true,null, now() - interval '10 seconds'),
+        ($1,'sms','promo','rejected','AD',false,'not_transaction', now() - interval '4 hours')`, [u.id])
     })
 
     it('the error queue holds failures and logged-but-never-delivered messages, not fresh or rejected ones', async () => {
       const r = await call(smsLogs, { ...as(lead), query: { queue: 'errors' } })
       expect(r.status).toBe(200)
-      expect(r.body.rows.map((x: { raw_body: string }) => x.raw_body).sort()).toEqual(['addfail', 'bad', 'stuck'])
+      expect(r.body.rows.map((x: { status: string }) => x.status).sort()).toEqual(['add_failed', 'failed', 'logged'])
+      for (const row of r.body.rows) expect(row).toMatchObject({ raw_body: null, has_body: true })
     })
 
     it('hides raw message bodies from staff without users.pii', async () => {
@@ -395,18 +400,25 @@ describe.skipIf(!pgEnabled)('admin domain routes (real Postgres)', () => {
     })
 
     it('templates: list/update/promote/demote/delete with validation, bulk toggle and audit', async () => {
-      const [{ id }] = await q<{ id: string }>(`insert into sms_tracking_templates_ai (sender, regex_pattern, template_sample, mapping_rules) values ('CIB','(\\d+)','s','{}') returning id`)
+      // Clears the default gates (50 matches, 3 users, 7 days) on a sender with no failed imports in the window.
+      await q(`insert into sms_promotion_config (id) values (1)`)
+      const [{ id }] = await q<{ id: string }>(`insert into sms_tracking_templates_ai (sender, regex_pattern, template_sample, mapping_rules, match_count, unique_user_count, created_at)
+        values ('QNB','(\\d+)','s','{}', 60, 3, now() - interval '30 days') returning id`)
       const tp = (body: Record<string, unknown>, who = admin) => post(smsTemplates, who, body)
       expect((await tp({ op: 'list' }, agent)).body.templates).toHaveLength(1)
       expect((await tp({ op: 'update', id, patch: { regex_pattern: '([' } })).status).toBe(400)
       expect((await tp({ op: 'update', id, patch: {} })).status).toBe(400)
       expect((await tp({ op: 'update', id, patch: { regex_pattern: '(\\d+) EGP', ai_enabled: false } })).status).toBe(200)
       expect((await q(`select regex_pattern, ai_enabled from sms_tracking_templates_ai`))[0]).toMatchObject({ regex_pattern: '(\\d+) EGP', ai_enabled: false })
-      expect((await tp({ op: 'promote', id, sender: 'CIB' })).status).toBe(200)
+      expect((await tp({ op: 'promote', id, sender: 'QNB' })).status).toBe(400) // AI switched off: not eligible
+      expect((await tp({ op: 'update', id, patch: { ai_enabled: true } })).status).toBe(200)
+      const promoted = await tp({ op: 'promote', id, sender: 'QNB' })
+      expect(promoted.status, JSON.stringify(promoted.body)).toBe(200)
       expect((await q(`select tier, auto_promoted from sms_tracking_templates_ai`))[0]).toMatchObject({ tier: 'curated_db', auto_promoted: false })
-      expect((await tp({ op: 'demote', id, sender: 'CIB' })).status).toBe(200)
-      expect((await tp({ op: 'bulk_toggle', patch: { ai_enabled: true } })).status).toBe(200)
-      expect((await q(`select ai_enabled from sms_tracking_templates_ai`))[0]).toMatchObject({ ai_enabled: true })
+      expect((await tp({ op: 'demote', id, sender: 'QNB' })).status).toBe(200)
+      expect((await tp({ op: 'bulk_toggle', patch: { ai_enabled: false } })).status).toBe(401) // needs a step-up code
+      expect((await tp({ op: 'bulk_toggle', patch: { ai_enabled: false }, code: codeFor(admin) })).status).toBe(200)
+      expect((await q(`select ai_enabled from sms_tracking_templates_ai`))[0]).toMatchObject({ ai_enabled: false })
       expect((await tp({ op: 'update', id, patch: { ai_enabled: false } }, agent)).status).toBe(403)
       expect((await tp({ op: 'delete', id })).status).toBe(200)
       expect(await q(`select 1 from sms_tracking_templates_ai`)).toHaveLength(0)
@@ -421,7 +433,7 @@ describe.skipIf(!pgEnabled)('admin domain routes (real Postgres)', () => {
       expect((await pc({ op: 'get' }, agent)).body.config).toMatchObject({ min_match_count: 50 })
       const saved = await pc({ op: 'save', config: { min_match_count: -9, max_failure_rate: 7, min_avg_confidence: -1, min_unique_users: 2.9, evil: 1 } })
       expect(saved.status).toBe(200)
-      expect(saved.body.config).toMatchObject({ min_match_count: 1, max_failure_rate: 1, min_avg_confidence: 0, min_unique_users: 2 })
+      expect(saved.body.config).toMatchObject({ min_match_count: 3, max_failure_rate: 1, min_avg_confidence: 0, min_unique_users: 2 })
       expect((await pc({ op: 'reset_defaults' })).body.config).toMatchObject({ min_match_count: 50, min_unique_users: 3 })
       expect((await pc({ op: 'save', config: { min_match_count: 5 } }, agent)).status).toBe(403)
       expect((await pc({ op: 'run_auto_promote' })).body).toMatchObject({ ok: true, promoted: 0, eligible: 0 })
@@ -434,7 +446,7 @@ describe.skipIf(!pgEnabled)('admin domain routes (real Postgres)', () => {
       await q(`insert into app_analytics_events (user_id, event_type) values ($1,'session_start'), ($2,'session_start'), ($1,'heartbeat')`, [u.id, b.id])
       await q(`insert into expenses (user_id, amount) values ($1,1), ($1,2)`, [u.id])
       await q(`insert into push_tokens (user_id, token, platform) values ($1,'a','ios'), ($2,'b','android'), ($2,'c','android')`, [u.id, b.id])
-      await q(`insert into sms_parse_log (user_id, source, raw_body, status, parsed_ok) values ($1,'x','a','confirmed',true), ($1,'x','b','failed',false)`, [u.id])
+      await q(`insert into sms_parse_log (user_id, source, raw_body, status, parsed_ok) values ($1,'sms','a','confirmed',true), ($1,'sms','b','failed',false)`, [u.id])
       await q(`update user_settings set sms_tracking_enabled=true where user_id=$1`, [u.id])
       await post(ticketsPost, agent, { subject: 'Urgent thing', message: 'm', priority: 'urgent' })
       const r = await call(overview, as(admin))
@@ -479,7 +491,7 @@ describe.skipIf(!pgEnabled)('admin domain routes (real Postgres)', () => {
     })
 
     it('answers nonsense paging parameters with a normal page, never a 500', async () => {
-      await q(`insert into sms_parse_log (user_id, source, raw_body, status) values ($1,'x','b','failed')`, [u.id])
+      await q(`insert into sms_parse_log (user_id, source, raw_body, status) values ($1,'sms','b','failed')`, [u.id])
       for (const query of [{ limit: '-1' }, { limit: '0' }, { limit: 'abc' }, { limit: '1e9' }, { cursor: 'not-a-date' }, { cursor: "'; select 1;--" }] as Record<string, string>[]) {
         const r = await call(smsLogs, { ...as(agent), query })
         expect(r.status, JSON.stringify(query)).toBe(200)

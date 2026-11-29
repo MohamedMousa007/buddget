@@ -16,7 +16,9 @@ create table if not exists auth.users (
   last_sign_in_at timestamptz,
   email_confirmed_at timestamptz,
   banned_until timestamptz,
-  raw_app_meta_data jsonb not null default '{}'
+  raw_app_meta_data jsonb not null default '{}',
+  raw_user_meta_data jsonb not null default '{}',
+  is_anonymous boolean not null default false
 );
 create table if not exists auth.identities (
   id uuid primary key default gen_random_uuid(),
@@ -39,3 +41,20 @@ create or replace function public.check_sms_promotion_eligibility()
 returns table(template_id uuid, sender text, match_count integer, unique_user_count integer, age_days integer, failure_rate numeric, avg_ai_confidence numeric)
 language plpgsql stable as $f$
 begin return query select t.id, t.sender, t.match_count, t.unique_user_count, 0, 0::numeric, 1::numeric from sms_tracking_templates_ai t where t.tier = 'learned'; end $f$;
+create table if not exists auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete cascade,
+  created_at timestamptz default now(),
+  updated_at timestamptz
+);
+-- The JWT helpers RLS policies call; set request.jwt.claims (or .claim.sub / .claim.role) to act as a user.
+create or replace function auth.uid() returns uuid language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
+create or replace function auth.role() returns text language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role') $$;
+-- Supabase keeps extensions in their own schema; live function bodies call extensions.digest / hmac / uuid_generate_v4.
+create schema if not exists extensions;
+create extension if not exists pgcrypto schema extensions;
+create extension if not exists "uuid-ossp" schema extensions;
+create extension if not exists pg_trgm schema extensions;
+grant usage on schema extensions to anon, authenticated, service_role;

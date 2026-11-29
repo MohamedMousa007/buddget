@@ -117,9 +117,9 @@ jobs:
       - name: Production dependency audit (high and critical)
         run: node scripts/audit-gate.mjs
 
-  # The six *.pg.test.ts admin suites skip silently without QA_PG_URL. scripts/qa/setup.sh builds a stub auth schema,
-  # the public tables and the admin migrations on a plain Postgres (no Supabase roles/extensions needed beyond what
-  # base.sql creates), so an ephemeral service container is enough. continue-on-error until this job has proven
+  # The six *.pg.test.ts admin suites skip silently without QA_PG_URL. scripts/qa/setup.sh builds a stub auth schema
+  # (base.sql), the live public/private schema snapshot (schema.live.sql) and config seed rows on a plain Postgres,
+  # so an ephemeral service container is enough. The suites share one database, so they run one file at a time. continue-on-error until this job has proven
   # stable on a real runner (it could only be validated locally, not on GitHub Actions).
   pg-admin-tests:
     runs-on: ubuntu-latest
@@ -157,7 +157,7 @@ jobs:
 
       - name: Run pg suites (fail if any is skipped)
         run: |
-          npx vitest run .pg.test.ts --reporter=json --outputFile=pg-report.json
+          npx vitest run .pg.test.ts --no-file-parallelism --reporter=json --outputFile=pg-report.json
           node -e "const r=require('./pg-report.json'); if(r.numPendingTests>0||r.numTotalTests===0){console.error('pg suites skipped:',r.numPendingTests,'of',r.numTotalTests);process.exit(1)}"
 
   # Aggregate gate under the historical check name so branch protection that requires `lint-test-build` still reports.
