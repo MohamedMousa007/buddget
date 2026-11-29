@@ -3,14 +3,14 @@
 // Needs e2e/ui/ws3/.user.json (seed.mjs) for the seeded phases; the empty phase makes and deletes its own user.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import * as L from './lib.mjs'
-const OUT = new URL('../../../docs/qa/ws3/shots/app/', import.meta.url).pathname
+const OUT = new URL(`../../../docs/qa/ws3/shots/${process.env.QA_OUT ?? 'app'}/`, import.meta.url).pathname
 mkdirSync(OUT, { recursive: true })
 const phases = process.argv.slice(2)
 const schemes = (process.env.SCHEMES ?? 'light,dark').split(',')
 const log = []
 const note = (...a) => { const s = a.join(' '); log.push(s); console.log(s) }
 const b = await L.browser()
-const full = () => { const u = JSON.parse(readFileSync(new URL('./.user.json', import.meta.url))); ids[u.email] = u.id; return u }
+const full = () => { const u = JSON.parse(readFileSync(new URL('./.user.json', import.meta.url))); ids[u.email] = u.id; seeded.add(u.email); return u }
 
 async function ctxFor(email, scheme, width = 390, height = 844, state) {
   const ctx = await b.newContext({ viewport: { width, height }, deviceScaleFactor: 1, colorScheme: scheme, timezoneId: 'Africa/Cairo', locale: 'en-US', baseURL: L.BASE, ...(state ? { storageState: state } : {}) })
@@ -23,6 +23,7 @@ async function ctxFor(email, scheme, width = 390, height = 844, state) {
 const statePath = (email) => `/tmp/ws3-state-${email.split('@')[0]}.json`
 // The app follows the account's theme setting (user_settings.theme), not the system: set it per capture.
 const ids = {}
+const seeded = new Set()
 async function open(email, scheme, width, height) {
   if (ids[email]) await L.patch('user_settings', 'user_id', ids[email], { theme: scheme })
   let ctx, page
@@ -30,6 +31,10 @@ async function open(email, scheme, width, height) {
     if (!(await page.getByRole('button', { name: /^Profile menu/ }).first().isVisible().catch(() => false))) throw new Error('signed out') }
   catch { await ctx?.close(); ctx = await ctxFor(email, scheme, width, height); page = await L.signIn(ctx, email); await ctx.storageState({ path: statePath(email) }) }
   page.setDefaultTimeout(15000)
+  if (seeded.has(email)) {
+    await L.go(page, '/flow')
+    if (!(await page.getByText('Carrefour').first().isVisible({ timeout: 20000 }).catch(() => false))) throw new Error('seeded data not on screen; stopping before any capture')
+  }
   return { ctx, page }
 }
 const settle = async (page, ms = 900) => { await page.waitForTimeout(ms) }
@@ -129,6 +134,12 @@ async function card() {
     await page.keyboard.press('Escape'); await shot(page, `3c-back-to-card-form-${T}`)
     // HSBC: a bank with no accounts
     await fresh(); await top(page).getByText('Bank or wallet').click(); await settle(page); await page.getByPlaceholder(/Search banks/).fill('HSBC'); await settle(page); await page.getByText('HSBC Egypt', { exact: true }).last().click(); await shot(page, `3c-hsbc-form-${T}`)
+    if (s === 'light') {
+      await top(page).locator('input').first().click(); await page.keyboard.type('9032')
+      await top(page).getByRole('button', { name: /Next: the account/ }).click(); await shot(page, `3c-hsbc-account-step-${T}`)
+      await top(page).getByRole('button', { name: /Save account and card/ }).click(); await settle(page, 2500)
+      await L.go(page, '/accounts'); await page.locator('main').getByRole('button', { name: /^HSBC/ }).first().click(); await settle(page, 1500); await shot(page, `3c-saved-hsbc-bank-page-${T}`, { full: true })
+    }
     // Credit and Prepaid
     await fresh(); await top(page).getByRole('button', { name: 'Credit', exact: true }).click(); await top(page).getByText('Bank or wallet').click(); await settle(page); await page.getByPlaceholder(/Search banks/).fill('CIB'); await settle(page)
     await shot(page, `3d-credit-bank-picker-${T}`)
@@ -178,7 +189,9 @@ async function topupMerge() {
     await page.getByText(/loaded on Banque Misr/).first().click(); await shot(page, `3e-topup-sheet-${T}`)
     if (s === 'light') note('targets<44 topup', JSON.stringify(await smallTargets(page, '[role=dialog]')))
     await top(page).getByText('My account', { exact: true }).first().click().catch(() => {}); await settle(page)
-    const pick = top(page).getByText(/^From /).first(); if (await pick.isVisible().catch(() => false)) await pick.click(); await shot(page, `3e-my-account-unfolded-${T}`)
+    await shot(page, `3e-my-account-chosen-${T}`)
+    const pick = top(page).locator('button').filter({ hasText: /^From/ }).first()
+    if (await pick.isVisible().catch(() => false)) { await pick.click(); await shot(page, `3e-my-account-unfolded-${T}`) } else note('no From row to unfold')
     await page.keyboard.press('Escape'); await settle(page)
     await page.getByText(/^Is CIB/).first().click(); await shot(page, `3f-merge-sheet-${T}`)
     if (s === 'light') note('targets<44 merge', JSON.stringify(await smallTargets(page, '[role=dialog]')))
@@ -193,7 +206,8 @@ async function plans() {
   const u = full()
   for (const s of schemes) {
     const { ctx, page } = await open(u.email, s)
-    await L.go(page, '/budget'); await shot(page, `4-plans-strip-${tag(s)}`)
+    for (let i = 0; i < 4; i++) { await L.go(page, '/budget'); if (!page.url().includes('budget-setup')) break; note('budget redirected to budget-setup, retry', i); await settle(page, 3000) }
+    await shot(page, `4-plans-strip-${tag(s)}`)
     if (s === 'light') {
       note('targets<44 budget', JSON.stringify(await smallTargets(page, 'main')))
       const w = await page.evaluate(() => [...document.querySelectorAll('main [data-slot=selectable-card]')].map((e) => Math.round(e.getBoundingClientRect().width)))
@@ -207,11 +221,11 @@ async function plans() {
 // ---------- phase: desktop (5) ----------
 async function desktop() {
   const u = full()
-  for (const w of [1279, 1280, 1440, 1920]) {
-    const { ctx, page } = await open(u.email, 'light', w, 1000)
+  for (const [w, sc] of [[1279, 'light'], [1280, 'light'], [1440, 'light'], [1920, 'light'], [1280, 'dark'], [1440, 'dark']]) {
+    const { ctx, page } = await open(u.email, sc, w, 1000)
     for (const p of ['/flow', '/accounts', '/debts']) {
       await L.go(page, p); await dismissNoise(page); await settle(page, 1200)
-      await shot(page, `5-desktop-${p.slice(1)}-${w}`, { full: true })
+      await shot(page, `5-desktop-${p.slice(1)}-${w}${sc === 'dark' ? '-D' : ''}`, { full: true })
       const m = await page.evaluate(() => {
         const vis = (e) => e && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden'
         const main = document.querySelector('main'); const hero = main?.querySelector('section.rounded-3xl')
@@ -224,7 +238,7 @@ async function desktop() {
         const left = Math.min(...content.map((r) => r.left)), right = Math.max(...content.map((r) => r.right))
         return { hero: hr && { x: Math.round(hr.left), w: Math.round(hr.width), top: Math.round(hr.top), h: Math.round(hr.height) }, contentLeft: Math.round(left), contentRight: Math.round(right), texts }
       })
-      note('desktop', p, w, JSON.stringify(m))
+      note('desktop', p, w, sc, JSON.stringify(m))
     }
     await ctx.close()
   }
