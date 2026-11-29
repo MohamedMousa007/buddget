@@ -70,8 +70,11 @@ export function TopUpSheet({ held, onClose }: { held: PendingConfirmation; onClo
   )
   const [guess] = useState(() => guessTopUp(expenses, held, card?.id))
   const guessedAccount = guess?.choice === 'account' && sources.some((a) => a.method.id === guess.accountId) ? guess.accountId : null
-  const [choice, setChoice] = useState<Choice | null>(guess?.choice === 'income' ? 'income' : guessedAccount ? 'account' : null)
-  const [accountId, setAccountId] = useState(guessedAccount ?? sources[0]?.method.id ?? '')
+  // Nothing better known: My account, from an account in the card's currency (an EGP load rarely comes from dollars).
+  const [choice, setChoice] = useState<Choice | null>(guess?.choice === 'income' ? 'income' : sources.length > 0 ? 'account' : null)
+  const [accountId, setAccountId] = useState(
+    guessedAccount ?? sources.find((a) => String(a.method.currency) === currency)?.method.id ?? sources[0]?.method.id ?? '',
+  )
   const cash = methods.find((m) => m.id === cashAccountId(methods))
   const cashUntracked = !cash || !isTracked(cash)
   const [cashNow, setCashNow] = useState('')
@@ -137,6 +140,7 @@ export function TopUpSheet({ held, onClose }: { held: PendingConfirmation; onClo
             {options.map((o) => (
               <div key={o.key}>
                 <SelectableCard selected={choice === o.key} onClick={() => setChoice(o.key)} disabled={o.key === 'account' && sources.length === 0} className="h-auto w-full py-3">
+                  <RadioMark on={choice === o.key} />
                   <span className="min-w-0 flex-1 text-start">
                     <span className="block text-[0.9375rem] font-semibold text-[var(--color-brand-text-primary)]">{o.title}</span>
                     <span className="block text-xs text-[var(--color-brand-text-secondary)]">{o.hint}</span>
@@ -161,5 +165,16 @@ export function TopUpSheet({ held, onClose }: { held: PendingConfirmation; onClo
         </div>
       </div>
     </ModalShell>
+  )
+}
+
+/** The visible radio circle on each answer; the card's role carries the state for screen readers. */
+function RadioMark({ on }: { on: boolean }) {
+  return (
+    <span aria-hidden className={on
+      ? 'flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-brand-primary)]'
+      : 'size-5 shrink-0 rounded-full border-2 border-[var(--color-brand-border-strong)]'}>
+      {on ? <span className="size-2.5 rounded-full bg-[var(--color-brand-primary)]" /> : null}
+    </span>
   )
 }

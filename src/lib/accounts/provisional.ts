@@ -120,21 +120,23 @@ export function rejectProvisional(id: string): () => void {
 
 /**
  * Merge into `targetId`: history is re-pointed, the target learns the digits (so future messages land on it) and the
- * provisional account is removed. Returns Undo, which restores the account and moves the same rows back; null when
- * the pair cannot be merged.
+ * provisional account is closed, the same end state the server's delete guard gives a row with history. Undo reopens
+ * that SAME row (same id, digits and name) before moving the rows back, so every write it syncs is one the server
+ * accepts: a re-created row would collide with the closed one on the provisional identity index, and the expenses'
+ * move back would then fail its foreign key. Null when the pair cannot be merged.
  */
 export function mergeProvisional(id: string, targetId: string): (() => void) | null {
   const s = store()
   const plan = planMerge(s.paymentMethods, s, id, targetId)
   if (!plan) return null
+  const learns = Object.keys(plan.targetPatch).length > 0
   repoint(plan.rows, targetId)
-  if (Object.keys(plan.targetPatch).length > 0) s.updatePaymentMethod(targetId, plan.targetPatch)
-  s.deletePaymentMethod(id)
+  if (learns) s.updatePaymentMethod(targetId, plan.targetPatch)
+  s.updatePaymentMethod(id, { closedAt: new Date().toISOString(), isDefault: false })
   return () => {
-    const { id: _gone, ...rest } = plan.removed
-    void _gone
-    if (Object.keys(plan.targetPatch).length > 0) store().updatePaymentMethod(targetId, plan.targetBefore)
-    repoint(plan.rows, store().addPaymentMethod(rest))
+    store().updatePaymentMethod(id, { closedAt: plan.removed.closedAt, isDefault: plan.removed.isDefault })
+    if (learns) store().updatePaymentMethod(targetId, plan.targetBefore)
+    repoint(plan.rows, id)
   }
 }
 

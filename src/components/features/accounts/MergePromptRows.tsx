@@ -90,7 +90,7 @@ export function MergeAccountSheet({ provisionalId, onClose }: { provisionalId: s
       primary={candidates.length === 0
         ? { label: c.no, onPress: no }
         : { label: target ? c.yes(accountDisplayName(target)) : c.which, onPress: yes, disabled: !target }}
-      secondary={candidates.length === 0 ? undefined : { label: c.no, onPress: no }}>
+      secondary={candidates.length === 0 ? undefined : { label: c.no, onPress: no, variant: 'outline' }}>
       <ResolveRow state="plain" leading={mark(p)} title={labelOf(p)} sub={target ? c.moves(count, accountDisplayName(target)) : undefined} />
       {candidates.length === 1 ? (
         <>
