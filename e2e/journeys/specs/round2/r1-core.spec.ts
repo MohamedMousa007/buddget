@@ -4,7 +4,7 @@ import { appNav, expect, goto, localState, localWait, signIn, test, tile, moneyI
 import { rows } from '../../lib/admin'
 import { serverRows } from '../../lib/server'
 import { installApiShim, forceFlags } from '../../lib/apiShim'
-import { addAccount, addBorrow, addExpense, addMoneyIn, blur, dialog, payDebt, pickMethod, pickPocket, shown, pickCategory } from '../../lib/ui'
+import { addAccount, addBorrow, addExpense, addMoneyIn, blur, dialog, payDebt, pickMethod, pickPocket, shown, pickCategory, openAddMoney } from '../../lib/ui'
 
 const ERR = /Something went wrong|Application error|Unhandled Runtime Error/i
 const qnbTile = (p: Page) => p.getByRole('button', { name: /QNB Alahli/ }).first()
@@ -40,7 +40,7 @@ test('R02 pocket funding is an internal move: Flow shows no income and no spendi
   await blur(page)
   await form.getByRole('button', { name: 'Add pocket', exact: true }).click()
   await expect(form).toBeHidden()
-  await page.getByRole('button', { name: 'Add money' }).first().click()
+  await openAddMoney(page)
   const d = dialog(page, 'Add money')
   await pickPocket(page, d, 'Into', /QA R02 pocket/)
   await d.getByRole('textbox', { name: 'Amount' }).fill('600')

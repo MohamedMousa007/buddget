@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 import type { Page } from '@playwright/test'
 import { PASSWORD, deleteUser, qaEmail, signupOtp } from '../lib/admin'
-import { expect, goto, knownBug, localState, localWait, test, tile, moneyIn, netWorth, inAccounts } from '../lib/fixtures'
+import { HOSTED, expect, goto, knownBug, localState, localWait, test, tile, moneyIn, netWorth, inAccounts } from '../lib/fixtures'
 import { serverRows } from '../lib/server'
 import { addAccount, addBorrow, addExpense, addMoneyIn, blur, dialog, fillAccountSheet, pickMethod, shown } from '../lib/ui'
 
@@ -25,6 +25,8 @@ test.describe('A registration and onboarding', () => {
   test.use({ onboarding: true })
 
   test('A1 register through the app and confirm with the emailed code [E2E-001]', async ({ page }) => {
+    // Sign-up types a password into the form; on a hosted preview that is barred (CLAUDE.md preview rule 3). Local server only.
+    test.skip(HOSTED, 'A1 types a password into the hosted page (preview rule 3): local dev server only')
     const email = qaEmail('a1')
     test.info().annotations.push({ type: 'qa-user', description: email })
     try {

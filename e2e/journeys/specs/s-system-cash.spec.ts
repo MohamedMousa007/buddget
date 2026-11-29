@@ -12,7 +12,8 @@ test('S1 every user has one real, untracked Cash; tracking it shows it as an est
   })
   await test.step('Cash waits on the Accounts page, even before any account exists', async () => {
     await goto(page, '/accounts')
-    await expect(page.getByRole('button', { name: 'Add one myself' })).toBeVisible()
+    // WS3 (PR #63/#67): the empty Accounts page is the add guide (Bank account, Card, Wallet).
+    await expect(page.getByRole('button', { name: /^Bank account Current or savings/ })).toBeVisible()
     // Light touch: the untracked Cash is the dimmed "Cash on hand · Not tracked" row with Start tracking.
     await expect(page.getByText('Cash on hand', { exact: true })).toBeVisible()
     await expect(page.getByText('Not tracked', { exact: true })).toBeVisible()

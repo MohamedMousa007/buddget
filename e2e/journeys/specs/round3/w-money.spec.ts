@@ -13,9 +13,10 @@ import { serverRows } from '../../lib/server'
 import { addExpense, blur, chooseMethod, dialog, openAccount, shown } from '../../lib/ui'
 import { bank, localMethod, seed } from './seed'
 
-/** The hero's net worth: its value and the "Net worth" label share one paragraph. */
+/** The hero's net worth (WS3, PR #65): a button named "Net worth, 6,000 EGP" on the page in view. */
 async function netWorth(page: Page): Promise<number> {
-  return money(await page.locator('main p').filter({ hasText: /Net worth\s*$/ }).first().textContent())
+  const b = page.locator('main').getByRole('button', { name: /^Net worth, / }).first()
+  return money(((await b.getAttribute('aria-label', { timeout: 10_000 })) ?? '').replace(/^Net worth,/, ''))
 }
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })
 const EVIDENCE = resolve(__dirname, '../../../../docs/qa/round3/evidence')

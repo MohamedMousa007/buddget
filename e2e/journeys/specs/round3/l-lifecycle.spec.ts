@@ -10,7 +10,7 @@ import { computeBalances } from '../../../../src/lib/accounts/balance'
 import { forceFlags, installApiShim } from '../../lib/apiShim'
 import { expect, goto, localState, localWait, money, signIn, test, tile, inAccounts, setAside } from '../../lib/fixtures'
 import { serverRows } from '../../lib/server'
-import { blur, chooseMethod, dialog, openAccount, pickMethod, pickPocket, withdrawFor } from '../../lib/ui'
+import { blur, chooseMethod, dialog, openAccount, pickMethod, pickPocket, withdrawFor, pickPocketHome, openAddMoney as openAddMoneySheet } from '../../lib/ui'
 import { bank, localMethod, seed } from './seed'
 
 /** [balance, set aside in it] per account; free = balance - set aside. */
@@ -23,7 +23,8 @@ const TRIP = 'QA L1 Trip'
 const GOAL = 'QA L1 Car'
 
 async function netWorth(page: Page): Promise<number> {
-  return money(await page.locator('main p').filter({ hasText: /Net worth\s*$/ }).first().textContent())
+  // WS3 hero (PR #65): the figure is a button named "Net worth, 6,000 EGP".
+  return money(((await page.locator("main").getByRole("button", { name: /^Net worth, / }).first().getAttribute("aria-label", { timeout: 10_000 })) ?? "").replace(/^Net worth,/, ""))
 }
 
 /**
@@ -87,7 +88,7 @@ async function newPocket(page: Page, o: { kind: RegExp; name: string; amount: nu
   await goto(page, '/wealth')
   await page.getByRole('button', { name: /^(Add pocket$|Pocket\s*Money for later)/ }).first().click()
   const add = dialog(page, 'Add pocket')
-  await add.getByRole('radio', { name: o.kind }).click()
+  await pickPocketHome(page, add, o.kind)
   await add.getByRole('button', { name: 'Add pocket', exact: true }).click()
   const form = dialog(page, /^New /)
   await form.getByRole('textbox').first().fill(o.name)
@@ -125,7 +126,7 @@ async function pickInlineAccount(page: Page, sheet: Locator, name: string) {
 /** Wealth > Add money into a pocket; returns the sheet so a refusal can be read before submitting. */
 async function openAddMoney(page: Page, pocket: string, amount: number, fromAccount?: string) {
   await goto(page, '/wealth')
-  await page.getByRole('button', { name: 'Add money' }).first().click()
+  await openAddMoneySheet(page)
   const d = dialog(page, 'Add money')
   await pickPocket(page, d, 'Into', new RegExp(pocket))
   await d.getByRole('textbox', { name: 'Amount' }).fill(String(amount))
