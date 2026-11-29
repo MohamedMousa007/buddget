@@ -90,8 +90,8 @@ const en: UsageCopy = {
   },
   sheet: {
     sparksHead: 'Sparks', sparksTitle: 'Keep going now', sparksFrom: (price) => `From ${price}`, sparksLines: ['About 230 quick answers', 'Use them right away', 'Never expire'],
-    proHead: 'buddget Pro', proTitle: '10x more before a limit', proPrice: (price) => `${price} a year`, proPerMonth: (price) => `About ${price} a month`, proLines: ['10x the AI', 'The Advisor', 'Unlimited plans, +25% Sparks'],
-    plusBonus: 'Your +25% is already added',
+    proHead: 'buddget Pro', proTitle: '10x more before a limit', proPrice: (price) => `${price} a year`, proPerMonth: (price) => `About ${price} a month`, proLines: ['10x the AI', 'The Advisor', 'Unlimited plans, +15% Sparks'],
+    plusBonus: 'Your Pro bonus is already added',
     howTitle: 'How limits work', howBody: 'AI use is measured by what each request really costs. A session lasts 5 hours from your first request; the week resets on your week-start day. SMS tracking never counts.',
     pausedUntil: (when) => `Replies paused until ${when}`,
   },
@@ -105,7 +105,7 @@ const en: UsageCopy = {
     otherLimits: 'Other limits', plans: 'Budget plans', plansValue: (used, limit) => (limit === null ? 'Unlimited' : `${used} of ${limit}`),
     views: 'Live balance views', viewsValue: (used, limit, resets) => (limit === null ? 'Included' : `${used} of ${limit}, resets ${resets}`),
     advisor: 'Advisor', advisorValue: (left) => (left > 0 ? `${left} free answer this month` : 'Free answer used this month'), advisorIncluded: 'Included', included: 'Included', unlimited: 'Unlimited',
-    loading: 'Loading your usage…', errorTitle: 'Couldn’t load your usage', errorBody: 'Check your connection and try again. Your limits haven’t changed.', planErrorTitle: 'Couldn’t load your plan', planErrorBody: 'Check your connection and try again.', bonusAdded: 'Your +25% is already added',
+    loading: 'Loading your usage…', errorTitle: 'Couldn’t load your usage', errorBody: 'Check your connection and try again. Your limits haven’t changed.', planErrorTitle: 'Couldn’t load your plan', planErrorBody: 'Check your connection and try again.', bonusAdded: 'Your Pro bonus is already added',
   },
   balance: { title: 'Bank-confirmed balance', from: (time) => `From the bank’s SMS at ${time}`, matches: 'Matches your entries', differs: (amount) => `Differs by ${amount}`, left: (n) => `${n} live balance views left this month`, usedOf: (used, limit) => `${used} of ${limit} used this month`, blocked: 'Live balance views are used up for this month. Balances from your own entries stay free and visible.' },
   packs: {
@@ -157,8 +157,8 @@ const ar: UsageCopy = {
   },
   sheet: {
     sparksHead: 'سبارك', sparksTitle: 'تابع الآن', sparksFrom: (price) => `من ${price}`, sparksLines: ['حوالي 230 إجابة سريعة', 'استخدمها فوراً', 'لا تنتهي صلاحيتها'],
-    proHead: 'بادجت برو', proTitle: '10 أضعاف قبل أي حد', proPrice: (price) => `${price} سنوياً`, proPerMonth: (price) => `حوالي ${price} شهرياً`, proLines: ['10 أضعاف الذكاء الاصطناعي', 'المساعد', 'خطط بلا حد، و25% سبارك إضافية'],
-    plusBonus: 'الـ 25% الإضافية مضافة بالفعل',
+    proHead: 'بادجت برو', proTitle: '10 أضعاف قبل أي حد', proPrice: (price) => `${price} سنوياً`, proPerMonth: (price) => `حوالي ${price} شهرياً`, proLines: ['10 أضعاف الذكاء الاصطناعي', 'المساعد', 'خطط بلا حد، و15% سبارك إضافية'],
+    plusBonus: 'مكافأة برو مضافة بالفعل',
     howTitle: 'كيف تعمل الحدود', howBody: 'يُقاس استخدام الذكاء الاصطناعي بالتكلفة الفعلية لكل طلب. تستمر الجلسة 5 ساعات من أول طلب؛ ويتجدد الأسبوع في يوم بداية أسبوعك. تتبع SMS لا يُحتسب أبداً.',
     pausedUntil: (when) => `الردود متوقفة حتى ${when}`,
   },
@@ -172,7 +172,7 @@ const ar: UsageCopy = {
     otherLimits: 'حدود أخرى', plans: 'خطط الميزانية', plansValue: (used, limit) => (limit === null ? 'بلا حد' : `${used} من ${limit}`),
     views: 'عروض الرصيد المباشر', viewsValue: (used, limit, resets) => (limit === null ? 'مضمّن' : `${used} من ${limit}، تتجدد ${resets}`),
     advisor: 'المساعد', advisorValue: (left) => (left > 0 ? 'إجابة مجانية واحدة هذا الشهر' : 'استُخدمت الإجابة المجانية هذا الشهر'), advisorIncluded: 'مضمّن', included: 'مضمّن', unlimited: 'بلا حد',
-    loading: 'جارٍ تحميل استخدامك…', errorTitle: 'تعذّر تحميل استخدامك', errorBody: 'تحقق من الاتصال وحاول مجدداً. حدودك لم تتغير.', planErrorTitle: 'تعذّر تحميل خطتك', planErrorBody: 'تحقق من الاتصال وحاول مجدداً.', bonusAdded: 'الـ 25% الإضافية مضافة بالفعل',
+    loading: 'جارٍ تحميل استخدامك…', errorTitle: 'تعذّر تحميل استخدامك', errorBody: 'تحقق من الاتصال وحاول مجدداً. حدودك لم تتغير.', planErrorTitle: 'تعذّر تحميل خطتك', planErrorBody: 'تحقق من الاتصال وحاول مجدداً.', bonusAdded: 'مكافأة برو مضافة بالفعل',
   },
   balance: { title: 'الرصيد المؤكد من البنك', from: (time) => `من رسالة البنك الساعة ${time}`, matches: 'يطابق إدخالاتك', differs: (amount) => `يختلف بمقدار ${amount}`, left: (n) => `متبقٍّ ${n} عروض للرصيد المباشر هذا الشهر`, usedOf: (used, limit) => `استُخدمت ${used} من ${limit} هذا الشهر`, blocked: 'انتهت عروض الرصيد المباشر لهذا الشهر. الأرصدة من إدخالاتك تبقى مجانية ومرئية.' },
   packs: {
