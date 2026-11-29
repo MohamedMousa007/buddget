@@ -36,6 +36,16 @@ export type SendResult = { ok: true; providerId: string | null; locale: EmailLoc
 
 const TEST_BANNER = '<div style="background:#FFF4CC; color:#6B4E00; font:700 12px/1 Arial,sans-serif; letter-spacing:1px; text-align:center; padding:10px;">TEST EMAIL</div>'
 
+/**
+ * Reserved names (RFC 2606/6761) can never receive mail: the QA suites sign up `qa-e2e-*@buddget-qa.test` users by the
+ * hundred. Sending to them only bounced and spent Resend's daily quota, which then refused real sign-in and admin codes.
+ */
+const UNDELIVERABLE_TLD = /(^|\.)(test|example|invalid|localhost)$/i
+
+export function isUndeliverableAddress(email: string): boolean {
+  return UNDELIVERABLE_TLD.test(email.trim().split('@').pop() ?? '')
+}
+
 function truncate(s: string): string {
   return s.replace(/\s+/g, ' ').slice(0, 300)
 }
@@ -52,6 +62,9 @@ export async function sendTemplatedEmail(key: string, to: Recipient, vars: Email
   let status: 'sent' | 'failed' = 'failed'
   let providerId: string | null = null
   let error: string | null = null
+
+  // Reported as sent so a QA sign-up through the auth hook still completes; nothing is mailed or logged.
+  if (isUndeliverableAddress(to.email)) return { ok: true, providerId: null, locale }
 
   const apiKey = process.env.RESEND_API_KEY?.trim()
   // Dev and QA servers run without a key; logging their failures only flooded the live email_log (thousands of rows, QA-10 §7).
