@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { Fingerprint, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -28,6 +28,7 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [canBiometric, setCanBiometric] = useState(false)
+  const passwordId = useId()
 
   useEffect(() => {
     let live = true
@@ -87,13 +88,17 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
     if (canBiometric) void biometric()
   }, [canBiometric, biometric])
 
+  const backLink = (
+    <AppLink href={`${appOrigin()}/`} className="flex min-h-11 items-center justify-center text-xs text-[var(--color-brand-text-muted)] hover:text-[var(--color-brand-text-secondary)]">← Back to buddget</AppLink>
+  )
+
   if (step === 'code') {
     return (
-      <AuthFrame title="Check your inbox" subtitle="Enter the code we emailed you to finish signing in.">
+      <AuthFrame title="Check your inbox" subtitle="Enter the code we emailed you to finish signing in." footer={backLink}>
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void signIn() }}>
           <EmailCodeInput value={code} onChange={setCode} email={email} alreadySent disabled={busy} body={{ email, password }} />
           {error ? <Notice tone="negative">{error}</Notice> : null}
-          <Button type="submit" size="cta-block" loading={busy} disabled={code.replace(/\D/g, '').length < EMAIL_OTP_LENGTH}><Lock />Sign in</Button>
+          <Button type="submit" size="cta-block" loading={busy} loadingText="Signing in…" disabled={code.replace(/\D/g, '').length < EMAIL_OTP_LENGTH}><Lock />Sign in</Button>
           <Button type="button" variant="ghost" size="touch" className="w-full" disabled={busy} onClick={() => { setStep('details'); setError(null) }}>Use a different email or password</Button>
         </form>
       </AuthFrame>
@@ -101,7 +106,7 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
   }
 
   return (
-    <AuthFrame title="Sign in to the portal" subtitle="Use your staff email and your admin password. We then email you a code.">
+    <AuthFrame title="Sign in to the portal" quiet tagline="Staff only. Separate from your buddget app sign-in." footer={backLink}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void sendCode() }}>
         {sessionEnded && !error ? <Notice tone="info">Your session ended. Sign in again to continue.</Notice> : null}
         {canBiometric ? (
@@ -111,16 +116,20 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
           </>
         ) : null}
         <Field label="Staff email">
-          <Input size="brand" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoFocus={!canBiometric} disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input size="brand" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="you@buddget.app" autoFocus={!canBiometric} disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
-        <Field label="Admin password">
-          <Input size="brand" type="password" autoComplete="current-password" disabled={busy} value={password} onChange={(e) => setPassword(e.target.value)} />
-        </Field>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor={passwordId} className="text-xs font-medium text-[var(--color-brand-text-secondary)]">Admin password</label>
+            <Button type="button" variant="link" size="sm" className="min-h-11 px-0" disabled={busy} onClick={onForgot}>Forgot password?</Button>
+          </div>
+          <Input id={passwordId} size="brand" type="password" autoComplete="current-password" disabled={busy} value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
         {error ? <Notice tone="negative">{error}</Notice> : null}
-        <Button type="submit" size="cta-block" loading={busy} disabled={!email.trim() || !password}>Continue</Button>
-        <Button type="button" variant="ghost" size="touch" className="w-full" disabled={busy} onClick={onForgot}>Forgot your admin password?</Button>
-        <Button type="button" variant="ghost" size="touch" className="w-full" disabled={busy} onClick={onSetup}>First time here? Set up your access</Button>
-        <AppLink href={`${appOrigin()}/`} className="flex min-h-11 items-center justify-center text-xs text-[var(--color-brand-text-muted)] hover:text-[var(--color-brand-text-secondary)]">← Back to buddget</AppLink>
+        <Button type="submit" size="cta-block" loading={busy} loadingText="Sending code…" disabled={!email.trim() || !password}>Continue</Button>
+        <p className="text-center text-xs text-[var(--color-brand-text-muted)]">Next, we email you a {EMAIL_OTP_LENGTH}-digit code.</p>
+        <div className="h-px bg-[var(--color-brand-border)]" aria-hidden />
+        <Button type="button" variant="outline" size="touch" className="w-full" disabled={busy} onClick={onSetup}>First time here? Set up your access</Button>
       </form>
     </AuthFrame>
   )
