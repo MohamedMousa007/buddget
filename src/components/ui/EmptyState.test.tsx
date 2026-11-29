@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { EmptyState, emptyStateClasses } from './EmptyState'
+import { buttonVariants } from './buttonVariants'
 
 describe('emptyStateClasses', () => {
   it('every variant shares one title and description style', () => {
@@ -43,8 +44,12 @@ describe('EmptyState slots', () => {
 
 describe('EmptyState section action', () => {
   const html = (size: 'page' | 'section') => renderToStaticMarkup(h(EmptyState, { variant: 'card', size, title: 'T', action: h('button', null, 'Add') }))
-  it('draws the section button as outline on the card, and leaves a page button alone', () => {
-    expect(html('section')).toContain('brand-border-strong')
+  it('keys the restyle on the class only the outline variant has', () => {
+    expect(buttonVariants({ variant: 'outline' })).toContain('border-border')
+    expect(buttonVariants({ variant: 'default' }).split(' ')).not.toContain('border-border')
+  })
+  it('restyles only outline buttons in a section action, and leaves a page action alone', () => {
+    expect(html('section')).toContain('[&amp;_button.border-border]')
     expect(html('page')).not.toContain('brand-border-strong')
   })
 })
