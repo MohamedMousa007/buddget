@@ -6,7 +6,7 @@ vi.mock('./render', () => ({ renderEmail: async () => ({ subject: 's', html: '<b
 vi.mock('./store', () => ({ resolveUserLocale: async () => 'en', loadPublished: async () => null }))
 vi.mock('./suppression', () => ({ isSuppressed: async () => false }))
 
-import { sendTemplatedEmail } from './send'
+import { isUndeliverableAddress, sendTemplatedEmail } from './send'
 
 function fakeService(insertErrors: Array<{ code: string; message: string } | null> = []) {
   const rows: Array<Record<string, unknown>> = []
@@ -21,7 +21,7 @@ function fakeService(insertErrors: Array<{ code: string; message: string } | nul
   return { service: service as never, rows }
 }
 
-const to = { email: 'qa-e2e-x@buddget-qa.test', id: 'u1' }
+const to = { email: 'someone@buddget.app', id: 'u1' }
 
 describe('sendTemplatedEmail', () => {
   beforeEach(() => {
@@ -31,6 +31,18 @@ describe('sendTemplatedEmail', () => {
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()
     vi.restoreAllMocks()
+  })
+
+  it('never mails reserved test domains (QA sign-ups), so they cannot spend the daily quota', async () => {
+    vi.stubEnv('RESEND_API_KEY', 'k')
+    const { service, rows } = fakeService()
+    for (const key of ['welcome', 'confirm_signup']) {
+      expect((await sendTemplatedEmail(key, { email: 'qa-e2e-x@buddget-qa.test', id: 'u1' }, {}, { service, source: key === 'welcome' ? 'system' : 'auth_hook' })).ok).toBe(true)
+    }
+    expect(fetch).not.toHaveBeenCalled()
+    expect(rows).toHaveLength(0)
+    expect(['a@b.example', 'a@x.invalid', 'a@localhost', 'A@Q.TEST ', 'a@example.com', 'a@EXAMPLE.org'].every(isUndeliverableAddress)).toBe(true)
+    expect(['a@buddget.app', 'a@gmail.com', 'a@test.com', 'a@contest.io', 'a@myexample.com'].some(isUndeliverableAddress)).toBe(false)
   })
 
   it('a dev or QA server without a key sends nothing and writes no log row', async () => {
