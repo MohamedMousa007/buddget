@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { createElement as h, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { budgetDeckCopyEn } from '@/lib/i18n/budgetPage/deckCopy'
-import type { BudgetPlan } from '@/lib/store/types'
+import { summarizePlan } from '@/lib/budget/planSummary'
+import type { BudgetBlock, BudgetPlan } from '@/lib/store/types'
 import { PlanDeck, type PlanStripProps } from './PlanDeck'
 
 vi.mock('./useDeckCopy', () => ({ useBudgetDeckCopy: () => budgetDeckCopyEn }))
@@ -36,6 +37,15 @@ describe('PlanDeck look="strip"', () => {
     expect(html).toContain('aria-label="Balanced, Active"')
     expect(html).toContain('aria-label="Trip, Draft"')
     expect(html).toContain('30,000')
+  })
+
+  it('sizes the bar segments by block amount and leaves empty blocks out', () => {
+    const line = (id: string, amount: number, block: BudgetBlock) => ({ id, name: id, amount, block, icon: 'wallet', subcategories: [], currency: 'EGP' as const })
+    const balanced = { ...plans[2], categories: [line('rent', 9000, 'bills'), line('food', 4500, 'everyday'), line('car', 2000, 'everyday'), line('save', 5400, 'goals')] }
+    const html = renderToStaticMarkup(h(PlanDeck, props({ plans: [balanced], summaries: { b: summarizePlan(balanced, 30000, 'EGP', {}) } })))
+    expect([...html.matchAll(/flex:([\d.]+) 1 0%;background:var\((--[\w-]+)\)/g)].map((m) => [Number(m[1]), m[2]])).toEqual([
+      [9000, '--color-cat-4'], [6500, '--color-cat-5'], [5400, '--color-cat-2'],
+    ])
   })
 
   it('reports the tapped plan', () => {
