@@ -1,5 +1,7 @@
 # Store copy v4 (2026-11-28)
 
+Revision 3 (owner, 2026-11-29): value first, mechanism second. Promotional texts, the Arabic subtitle and the Play short descriptions no longer lead with bank texts; bank texts stay in the description body and caption 4 as the proof. On iPhone, never promise "automatic" without the one-time Shortcut setup. The app launches as 1.0.0: the App Store shows no What's New on a first version, and Play's first release takes a short launch note, so the "What's New 1.1.0" blocks below wait for the next update.
+
 Revision 2 (owner): "in Arabic or English" is no longer used as a selling point; promo text, the description opener and Play short descriptions lead with real differentiators (bank texts that log themselves, installments and debts in the budget, any currency plus gold). Arabic stays as a feature bullet.
 
 Replaces `STORE_COPY_V3.md`. Written with the `copywriting` skill. Diagnosis A for the lead (V3 opens on what buddget does not do, so the argument is rebuilt around outcomes) and B for the facts (V3's accurate wording, Arabic-only Arabic, "Your first 30 days are Pro, no card", no prices). Follows `ASO_RESEARCH_2026-11.md` except where noted under Owner notes. Every count below is Unicode characters of the exact text inside the block, produced by a script from the same source as the text.
@@ -29,10 +31,10 @@ buddget: Budget & Expenses
 Spending Tracker, Installments
 ```
 
-**Promotional text** (151 / 170)
+**Promotional text** (146 / 170)
 
 ```text
-Know what's free to spend today. Your bank texts log spending for you, and every installment, debt and goal, in any currency or gold, sits in one plan.
+Know what's free to spend today. Every card, installment, debt and goal sits in one plan, in any currency or gold, before a payment surprises you.
 ```
 
 **Keywords** (100 / 100)
@@ -124,10 +126,10 @@ buddget: Budget & Expenses
 Spending Tracker, Installments
 ```
 
-**Promotional text** (151 / 170)
+**Promotional text** (146 / 170)
 
 ```text
-Know what's free to spend today. Your bank texts log spending for you, and every installment, debt and goal, in any currency or gold, sits in one plan.
+Know what's free to spend today. Every card, installment, debt and goal sits in one plan, in any currency or gold, before a payment surprises you.
 ```
 
 **Keywords** (96 / 100)
@@ -218,13 +220,13 @@ Name, subtitle, promotional text, description and What's New match English (U.K.
 **Subtitle** (28 / 30)
 
 ```text
-مصاريف وأقساط من رسائل البنك
+مصاريفك وأقساطك في خطة واحدة
 ```
 
-**Promotional text** (122 / 170)
+**Promotional text** (119 / 170)
 
 ```text
-اعرف المتاح لك للإنفاق اليوم. رسائل البنك تسجّل مصروفاتك تلقائيًا، وأقساطك وديونك وأهدافك بأي عملة أو بالذهب في خطة واحدة.
+اعرف المتاح لك للإنفاق اليوم. كل بطاقاتك وأقساطك وديونك وأهدافك بأي عملة أو بالذهب في خطة واحدة، قبل أن تفاجئك أي دفعة.
 ```
 
 **Keywords** (100 / 100)
@@ -313,7 +315,7 @@ buddget: Budget & Expenses
 **Short description** (78 / 80)
 
 ```text
-Know what's free to spend today. Bank SMS logs itself. Installments and goals.
+Know what's free to spend today. Every installment, debt and goal in one plan.
 ```
 
 **Full description** (3440 / 4000)
@@ -393,10 +395,10 @@ Plus many fixes.
 بادجت: مصاريف وميزانية وأقساط
 ```
 
-**Short description** (79 / 80)
+**Short description** (61 / 80)
 
 ```text
-اعرف المتاح لك اليوم. رسائل البنك تُسجَّل تلقائيًا، وأقساطك وأهدافك بخطة واحدة.
+اعرف المتاح لك اليوم، وكل أقساطك وديونك وأهدافك في خطة واحدة.
 ```
 
 **Full description** (2971 / 4000)

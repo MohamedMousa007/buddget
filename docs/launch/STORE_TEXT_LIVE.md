@@ -1,5 +1,9 @@
 # Store text: live record and Play drafts (2026-11-28)
 
+## Update 2026-11-29 (value-first positioning)
+
+Play short descriptions, saved as draft in Play Console: EN "Know what's free to spend today. Every installment, debt and goal in one plan.", AR "اعرف المتاح لك اليوم، وكل أقساطك وديونك وأهدافك في خطة واحدة." App Store text unchanged (the owner's own promotional text and subtitle are live).
+
 ## Update 2026-11-28 (owner decisions applied, live in both consoles)
 
 The text sections below show the state before this update. The table here is the current state.

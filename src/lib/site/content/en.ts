@@ -6,7 +6,7 @@ export const en: SiteContent = {
   meta: {
     homeTitle: 'buddget: know what is free to spend today',
     homeDescription:
-      'Your bank texts log spending for you, and every installment, debt and goal, in any currency or gold, sits in one plan. Free forever. Join the waitlist.',
+      'Know what you can spend today, with rent, bills, installments and goals already set aside, in any currency or gold. Free forever. Join the waitlist.',
   },
   nav: {
     features: 'Features', how: 'How it works', afford: 'Can I afford it?', pricing: 'Pricing', security: 'Security', help: 'Help',
@@ -33,7 +33,7 @@ export const en: SiteContent = {
   landing: {
     hero: {
       h1: 'Know what’s free to spend today.',
-      lede: 'Your bank texts log spending for you, and every installment, debt and goal, in any currency or gold, sits in one plan. Coming to iPhone and Android.',
+      lede: 'Every card, installment, debt and goal sits in one plan, in any currency or gold, and the number updates as you spend. Coming to iPhone and Android.',
       assure: ['Free forever, no ads', 'Your first 30 days are Pro, no card', 'Your bank login stays with your bank'],
       hint: 'Tap something you bought', again: 'Start over', say0: 'Tap something you bought.', sayLow: 'That is most of today.',
       sayOver: 'Over by {n}. Tomorrow’s number shrinks.', sayOk: ['Logged.', 'Sorted.', 'Got it.'], sayReset: 'Fresh day.',
@@ -55,7 +55,7 @@ export const en: SiteContent = {
     statement: [
       { text: 'Your salary arrives on the 25th. By the 3rd you are guessing.' },
       { text: 'buddget stops the guessing.', hl: true },
-      { text: 'It reads every bank text, sets aside what is already spoken for, and tells you what is left for today.' },
+      { text: 'It sets aside what is already spoken for and tells you what is left for today, as you spend.' },
     ],
     story: {
       label: 'How it works',
@@ -412,7 +412,7 @@ export const en: SiteContent = {
     followH: 'Follow along', responseNote: 'We use your details only to reply.', formH: 'Send a message', name: 'Your name', email: 'Email', message: 'Message', send: 'Send message', sent: 'Message sent. We will reply soon.', error: 'That did not send. Try again or email us.',
   },
   about: {
-    intro: { eyebrow: 'About', h1: 'Month-end should not be a surprise', lede: 'buddget is a budgeting app. It reads the bank texts you already get, so you can see where your money goes and spend with confidence.' },
+    intro: { eyebrow: 'About', h1: 'Month-end should not be a surprise', lede: 'buddget is a budgeting app that shows where your money goes and what is free to spend today, so you can spend with confidence.' },
     pillars: [
       { h: 'Our mission', p: 'Help people see their money clearly, save on purpose and reach the goals they set.' },
       { h: 'What we believe', p: 'Tracking should take seconds, not hours. Your data is yours. A plan should match how people really pay, installments included.' },
