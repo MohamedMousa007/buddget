@@ -24,7 +24,7 @@ import { PAYMENT_BRANDS, QUICK_ADD, QUICK_ADD_BLEND, PAYMENT_TYPE_META, brandIss
 import type { Currency, PaymentMethod } from '@/lib/store/types'
 import { isSavableTail } from '@/lib/accounts/identity/accountRef'
 import { useReattribute } from '@/lib/accounts/useReattribute'
-import { writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { asksAccountTail, storableLabel, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
 import { tailClash } from '@/lib/accounts/identity/tailClash'
 import { accountDisplayName } from '@/lib/accounts/accountTitle'
 import { useActionToast } from '@/components/ui/ActionToast'
@@ -128,7 +128,7 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
     if (clash && digits) toast(lt.cardFlow.tailClash(accountDisplayName(clash), digits), { tone: 'warning' })
   }
   const draft = (): NewPaymentMethod => {
-    const words = label.trim()
+    const words = label.trim() || (forCard && kind === 'bank_account' ? storableLabel(lt.cardFlow.currentAccount(provider.trim())) ?? '' : '')
     return {
       name: composePaymentMethodName(provider, { last4: digits }),
       type: kind, currency, isDefault: false,
@@ -191,12 +191,13 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
     // The picker lists only what this kind issues: a provider that does not issue it is cleared.
     if (brand && k !== 'cash' && !brandIssuesType(brand, k)) { setBrandId(null); setCustom('') }
   }
-  const defaultName = provider.trim() ? `${provider.trim()}${last4 ? ` \u2022\u2022${last4}` : ''}` : ''
+  const defaultName = !provider.trim() ? '' : forCard && kind === 'bank_account' ? lt.cardFlow.currentAccount(provider.trim()) : `${provider.trim()}${last4 ? ` \u2022\u2022${last4}` : ''}`
   const accountStep = (
     <div className="flex min-h-0 flex-1 flex-col">
-        <V3SheetHeader onClose={onClose} subtitle={forCard ? lt.cardFlow.forCard(forCard.card.last4 ?? '') : undefined}
+        <V3SheetHeader onClose={onClose}
           leading={forCard ? <IconButton aria-label={tc.back} onClick={forCard.onBack} variant="sheetAction"><ArrowLeft className="rtl:rotate-180" /></IconButton> : undefined}>
           <V3SheetHeader.Title>{forCard ? lt.cardFlow.accountTitle(provider) : isCash ? lt.addAccount.cashTitle : t.addAccountTitle}</V3SheetHeader.Title>
+          {forCard ? <V3SheetHeader.Subtitle>{lt.cardFlow.forCard(forCard.card.last4 ?? '')}</V3SheetHeader.Subtitle> : null}
         </V3SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto pb-3 pt-1">
           {!isCash && !forCard ? (
@@ -205,9 +206,11 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
                 options={[{ value: 'bank_account', label: t.typeBank }, { value: 'wallet', label: t.typeWallet }]} />
             </div>
           ) : null}
-          <AmountHero value={balance} onChange={setBalance} currency={isCash ? String(cashCur) : String(currency)} label={t.balanceToday} aria-label={t.balanceToday}
-            onCurrencyChange={isCash || forCard ? undefined : (c) => { setCurrency(c as Currency); setCurrencyChosen(true) }} base={base}
-            line={isCash ? '' : kind === 'wallet' ? lt.addAccount.walletLine : lt.addAccount.bankLine} />
+          {forCard ? null : (
+            <AmountHero value={balance} onChange={setBalance} currency={isCash ? String(cashCur) : String(currency)} label={t.balanceToday} aria-label={t.balanceToday}
+              onCurrencyChange={isCash ? undefined : (c) => { setCurrency(c as Currency); setCurrencyChosen(true) }} base={base}
+              line={isCash ? '' : kind === 'wallet' ? lt.addAccount.walletLine : lt.addAccount.bankLine} />
+          )}
           {!isCash ? (
             <>
               <Card padding="none" divide className="mx-4 overflow-hidden rounded-2xl">
@@ -219,7 +222,14 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
                       {forCard ? <Lock aria-hidden className="size-3.5 shrink-0 opacity-60" /> : null}
                     </>
                   ) : <span className="text-[var(--color-brand-text-muted)]">{lt.addAccount.choose}</span>} />
-                <Last4Tiles value={last4} onChange={setLast4} optional />
+                {forCard ? (
+                  <>
+                    <PickerRow label={lt.addCard.currency} chevron={false}
+                      value={<><span dir="ltr" className="font-mono-numbers">{String(currency)}</span><Lock aria-hidden className="size-3.5 shrink-0 opacity-60" /></>} />
+                    <InputRow label={t.balanceToday} value={balance} onChange={setBalance} amountCurrency={String(currency)} placeholder={lt.addAccount.optional} />
+                  </>
+                ) : null}
+                {forCard && !asksAccountTail(brandId) ? null : <Last4Tiles value={last4} onChange={setLast4} optional />}
                 <InputRow label={t.accountName} value={label} onChange={setLabel} placeholder={defaultName || lt.addAccount.optional} />
               </Card>
               {forCard ? (

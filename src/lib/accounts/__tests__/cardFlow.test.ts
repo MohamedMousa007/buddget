@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PaymentMethod } from '@/lib/store/types'
-import { accountsByBrand, currencyClash, currencyOnBankPick, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { showsNetWorthHint, LABEL_MAX, storableLabel, accountsByBrand, asksAccountTail, currencyClash, currencyOnBankPick, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
 
 const pm = (id: string, over: Partial<PaymentMethod> = {}): PaymentMethod =>
   ({ id, name: id, type: 'bank_account', currency: 'EGP', isDefault: false, ...over }) as PaymentMethod
@@ -62,6 +62,38 @@ describe('the account link', () => {
     expect(prepaidOpening('abc')).toBeNull()
     expect(prepaidOpening('-5')).toBeNull()
     expect(prepaidOpening('0')).toBe(0)
+  })
+})
+
+describe('the first-account guide net-worth line', () => {
+  it('shows with no accounts and a debt owed; hidden with no debt, a cleared one, or money owed to you', () => {
+    expect(showsNetWorthHint(true, [{ direction: 'i_owe', status: 'active' }])).toBe(true)
+    expect(showsNetWorthHint(true, [{}])).toBe(true)
+    expect(showsNetWorthHint(true, [])).toBe(false)
+    expect(showsNetWorthHint(true, [{ direction: 'i_owe', status: 'cleared' }])).toBe(false)
+    expect(showsNetWorthHint(true, [{ direction: 'they_owe', status: 'active' }])).toBe(false)
+    expect(showsNetWorthHint(false, [{ direction: 'i_owe', status: 'active' }])).toBe(false)
+  })
+})
+
+describe('a default Name fits the label column (0373: 1-40)', () => {
+  it('keeps the approved prepaid name for a long bank, and never stores one the server would refuse', () => {
+    expect(storableLabel('Banque Misr Prepaid ••1234')).toBe('Banque Misr Prepaid ••1234')
+    expect(storableLabel('Emirates Investment Bank Prepaid ••1234')).toBe('Emirates Investment Bank Prepaid ••1234')
+    expect(storableLabel('Emirates Investment Bank مسبقة الدفع ••1234')).toBeUndefined()
+    expect(storableLabel('   ')).toBeUndefined()
+    for (const w of ['Banque Misr Prepaid ••1234', 'x'.repeat(LABEL_MAX), 'x'.repeat(LABEL_MAX + 1)]) {
+      const s = storableLabel(w)
+      expect(s === undefined || (s.length >= 1 && s.length <= LABEL_MAX)).toBe(true)
+    }
+  })
+})
+
+describe('account last 4 on the new-account step', () => {
+  it('is asked only where SMS carry the account number (HSBC) or for a bank typed by name', () => {
+    expect(asksAccountTail('hsbceg')).toBe(true)
+    expect(asksAccountTail(null)).toBe(true)
+    expect(asksAccountTail('cib')).toBe(false)
   })
 })
 

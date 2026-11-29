@@ -15,7 +15,7 @@ import { Pill } from '@/components/ui/PillButton'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { AddAccountSheet } from '@/components/features/accounts/AddAccountSheet'
 import { BankAccountsSheet, debitBankItems } from '@/components/features/payments/DebitAccountSteps'
-import { accountsByBrand, currencyOnBankPick, linkAfterTypeChange, planNewCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { accountsByBrand, currencyOnBankPick, linkAfterTypeChange, planNewCard, storableLabel, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
 import { tailClash } from '@/lib/accounts/identity/tailClash'
 import { useActionToast } from '@/components/ui/ActionToast'
 import { setOpeningBalance } from '@/lib/accounts/actions'
@@ -184,7 +184,7 @@ export function PaymentMethodSetupSheet({
         if (parent) {
           // A card added under an account starts as that account's debit card: same bank, currency and theme.
           const parentBrandId = resolvePaymentBrandKey(accountTitle(parent))
-          setBrandId(parentBrandId); setProviderName(accountTitle(parent))
+          setBrandId(parentBrandId); setProviderName(parentBrandId ? PAYMENT_BRANDS[parentBrandId].name : accountTitle(parent))
           setType('debit_card'); setLast4(''); setLabel('')
           setCurCode(parent.currency); setIsDefault(false); setLinkedId(parent.id)
           const look = cardLook(parent)
@@ -248,8 +248,10 @@ export function PaymentMethodSetupSheet({
   const offeredTypes = useMemo(() => {
     const brand = brandId && brandId !== '__custom' ? PAYMENT_BRANDS[brandId] : null
     const allowed = typesForBrand(brand)
-    return CARD_SETUP_TYPES.filter((t) => (allowed.includes(t) && !excludeTypes?.includes(t)) || t === type)
-  }, [brandId, type, excludeTypes])
+    // A new card is Debit | Credit | Prepaid only (pay-later lives in Debts, wallets are accounts); edits keep every kind.
+    const pool = editing ? CARD_SETUP_TYPES : CARD_TYPES
+    return pool.filter((t) => (allowed.includes(t) && !excludeTypes?.includes(t)) || t === type)
+  }, [brandId, type, excludeTypes, editing])
 
   // A type change on a new card drops the account pick (inside an account, Debit and Credit stay under it, Prepaid never).
   const pickType = (v: PaymentMethodType) => {
@@ -296,7 +298,7 @@ export function PaymentMethodSetupSheet({
     // Typed or stored digits are always kept, whatever the type or Name: SMS matching reads them.
     const use4 = last4.length > 0 && isSavableTail(last4)
     // A new prepaid card keeps its approved name, "{Bank} Prepaid ••1234", when the Name field was left empty.
-    const words = label.trim() || (type === 'prepaid_card' && !editing ? defaultName : '')
+    const words = label.trim() || (type === 'prepaid_card' && !editing ? storableLabel(defaultName) ?? '' : '')
     const name = composePaymentMethodName(provider, { last4: use4 ? last4 : undefined })
     // `color` stays a real hex (avatars and tints read it): an edited method's own colour, else the brand's, until a face is
     // picked; then the face colour's first stop.
@@ -392,6 +394,7 @@ export function PaymentMethodSetupSheet({
             }
           >
             <V3SheetHeader.Title>{editing ? t.paymentMethods.editTitle : (titleOverride ?? (type === 'credit_card' ? lt.creditTitle : lt.title))}</V3SheetHeader.Title>
+            {parentAccount && !editing && !summary ? <V3SheetHeader.Subtitle>{accountDisplayName(parentAccount)}</V3SheetHeader.Subtitle> : null}
           </V3SheetHeader>
 
           {/* The preview sits in the sheet's own column, outside the scroll, so it stays in view while the keyboard is up
@@ -475,7 +478,7 @@ export function PaymentMethodSetupSheet({
                   ) : <span className="text-[var(--color-brand-text-muted)]">{ltAll.addAccount.choose}</span>}
                 />
                 )}
-                {allowsLast4(type) || last4 ? <Last4Tiles value={last4} onChange={setLast4} optional /> : null}
+                {allowsLast4(type) || last4 ? <Last4Tiles value={last4} onChange={setLast4} optional label={flow.cardLast4} /> : null}
                 <InputRow label={t.accountsPage.cardName} value={label} onChange={setLabel} placeholder={defaultName || ltAll.addAccount.optional} />
                 {showUses ? (
                   <AccountPicker
@@ -598,13 +601,15 @@ export function PaymentMethodSetupSheet({
         issuesType={lockType}
         excludeTypes={excludeTypes}
         customLabel={ltAll.addAccount.notListed}
+        title={lt.bankOrWallet}
       />
       {open && accountsBrand ? (
-        <BankAccountsSheet bank={accountsBrand.name} accounts={byBrand.get(accountsOf as string) ?? []} cardCurrency={String(curCode)} currencyChosen={curTouched}
+        <BankAccountsSheet bank={accountsBrand.name} accounts={byBrand.get(accountsOf as string) ?? []} cardCurrency={String(curCode)} currencyChosen={curTouched || curFromAccount}
           selectedId={linkedId ?? null} zIndexClassName={z.currency}
           onPick={(a) => { setLinkedId(a.id); setCurCode(a.currency); setCurFromAccount(true); setAccountsOf(null) }}
           onNew={() => { setLinkedId(undefined); setAccountsOf(null) }}
-          onClose={() => { setBrandId(null); setProviderName(''); setLinkedId(undefined); setAccountsOf(null) }} />
+          onClose={() => { setBrandId(null); setProviderName(''); setLinkedId(undefined); setAccountsOf(null) }}
+          onBack={() => { setBrandId(null); setProviderName(''); setLinkedId(undefined); setAccountsOf(null); setProviderSheetOpen(true) }} />
       ) : null}
       {open && pendingCard ? (
         <AddAccountSheet open initialKind={brand?.type === 'wallet' ? 'wallet' : 'bank_account'} prefill={{ provider: providerName.trim(), last4: '', currency: String(curCode) }} onClose={onClose}

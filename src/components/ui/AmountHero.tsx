@@ -46,6 +46,8 @@ export interface AmountHeroProps {
   id?: string
   'aria-label'?: string
   className?: string
+  /** What an empty field shows (default "0"); an optional amount shows a dash so empty never reads as 0. */
+  placeholder?: string
 }
 
 /**
@@ -53,7 +55,7 @@ export interface AmountHeroProps {
  * karat) that opens a picker when tapped. Web types into an input; native opens the NumberPad, like AmountField.
  */
 export function AmountHero({
-  value, onChange, currency = '', onCurrencyChange, unit, onUnitClick, unitKind = 'currency', base, includeGold, codes,
+  value, onChange, placeholder = '0', currency = '', onCurrencyChange, unit, onUnitClick, unitKind = 'currency', base, includeGold, codes,
   sign, top, label, line, mode = 'decimal', readOnly = false, id, 'aria-label': ariaLabel, className,
 }: AmountHeroProps) {
   const t = useT()
@@ -88,7 +90,7 @@ export function AmountHero({
           >
             {sign}
             <span className={cn(!value && 'text-[var(--color-brand-text-muted)]', isOpen && 'underline decoration-[var(--color-brand-primary)] decoration-2 underline-offset-8')}>
-              {shown || '0'}
+              {shown || placeholder}
             </span>
           </button>
         ) : (
@@ -96,7 +98,7 @@ export function AmountHero({
             {sign}
             {/* An invisible copy of the digits sizes the box, so the unit sits right after the number. */}
             <span className="relative inline-block">
-              <span aria-hidden className="invisible whitespace-pre">{shown || '0'}</span>
+              <span aria-hidden className="invisible whitespace-pre">{shown || placeholder}</span>
               <AmountTextInput
                 id={id}
                 aria-label={name}
@@ -105,7 +107,7 @@ export function AmountHero({
                 mode={mode}
                 grouped
                 currency={currency || undefined}
-                placeholder="0"
+                placeholder={placeholder}
                 className={cn('absolute inset-0 w-full min-w-0 bg-transparent outline-none placeholder:text-[var(--color-brand-text-muted)]', sign ? 'text-left' : 'text-center')}
               />
             </span>
