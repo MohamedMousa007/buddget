@@ -41,6 +41,10 @@ export function NativeBootstrap({ session }: NativeBootstrapProps) {
   }, [session?.access_token])
 
   const userId = session?.user?.id ?? null
+  const createdAtRef = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    createdAtRef.current = session?.user?.created_at
+  }, [session?.user?.created_at])
   const flagOn = useFeatureFlag('onboarding_v1', !!userId)
   // The first sync decides whether this is a new account that should be asked inside the setup journey instead.
   const synced = useSettingsStore((s) => !!userId && s.serverSyncedFor === userId)
@@ -66,7 +70,7 @@ export function NativeBootstrap({ session }: NativeBootstrapProps) {
         const f = useFinanceStore.getState()
         const record = f.profile.financialProfile?.onboarding
         const journeyOpen = onboardingState({
-          flagOn, profileLoaded: true, record,
+          flagOn, profileLoaded: true, record, accountCreatedAt: createdAtRef.current,
           ...heldRecords(f),
         }) !== 'hidden'
         // The OS dialog never appears at boot: a phone that was never asked sees the app's own pre-prompt first.

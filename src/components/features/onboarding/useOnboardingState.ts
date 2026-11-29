@@ -23,5 +23,5 @@ export function useOnboardingState(): { state: OnboardingState; ready: boolean }
       ...heldRecords(s),
     })),
   )
-  return { state: onboardingState({ flagOn, ...snap }), ready: !!user && flagOn !== null && snap.profileLoaded }
+  return { state: onboardingState({ flagOn, ...snap, accountCreatedAt: user?.created_at }), ready: !!user && flagOn !== null && snap.profileLoaded }
 }

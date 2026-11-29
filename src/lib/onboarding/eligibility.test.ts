@@ -3,6 +3,7 @@ import { onboardingState, type EligibilityInput } from './eligibility'
 
 const empty: EligibilityInput = {
   flagOn: true, profileLoaded: true, record: undefined, openAccounts: 0, incomeSources: 0, incomeEvents: 0, expenses: 0, plans: 0, others: 0,
+  accountCreatedAt: '2026-12-01T10:00:00Z',
 }
 const record = { v: 1 as const, step: 2, startedAt: '2026-10-23T10:00:00Z' }
 
@@ -19,6 +20,13 @@ describe('onboardingState', () => {
     expect(onboardingState({ ...empty, flagOn: null })).toBe('hidden')
     expect(onboardingState({ ...empty, flagOn: false })).toBe('hidden')
     expect(onboardingState({ ...empty, profileLoaded: false })).toBe('hidden')
+  })
+  it('never pulls in an account that existed before the rollout, even an empty one', () => {
+    expect(onboardingState({ ...empty, accountCreatedAt: '2026-11-28T23:59:59Z' })).toBe('hidden')
+    expect(onboardingState({ ...empty, accountCreatedAt: undefined })).toBe('hidden')
+  })
+  it('still resumes an older account that had already started', () => {
+    expect(onboardingState({ ...empty, record, accountCreatedAt: '2026-10-23T09:00:00Z' })).toBe('resume')
   })
   it('resumes a started journey even though the earlier steps created data', () => {
     expect(onboardingState({ ...empty, record, openAccounts: 2, incomeSources: 1 })).toBe('resume')
