@@ -111,6 +111,27 @@ describe('Accounts hero', () => {
   })
 })
 
+describe('Accounts note with a shortfall', () => {
+  const model = { freeInBase: 42180, heldInBase: 60000, approx: false, accounts: [] } as unknown as AccountsModel
+  const html = renderToStaticMarkup(h(AccountsHero, {
+    model, currency: 'EGP', netWorth: 100000, creditOwed: 1500, segments: [], hidden: false, onToggleHidden: () => {},
+    short: { text: 'CIB is short 2,400', onPress: () => {} },
+  }))
+  const line = html.slice(html.indexOf('<span dir="auto" class="flex items-center whitespace-nowrap"'))
+
+  it('leads with the short part, bold, before set aside and owed on cards', () => {
+    expect(line).toMatch(/^<span dir="auto"[^>]*><span><button[^>]*font-bold[^>]*>CIB is short 2,400<\/button>/)
+    expect(line.indexOf('CIB is short')).toBeLessThan(line.indexOf('60,000'))
+    expect(line.indexOf('60,000')).toBeLessThan(line.indexOf('1,500'))
+  })
+  it('is one non-wrapping line, and whole parts past the width go behind "+N"', () => {
+    expect(line).not.toContain('flex-wrap')
+    // No layout engine, so widths are given: on a narrow line the short part stays and the other two become "+2".
+    expect(visibleCount([130, 120, 140], 0, 36, 252)).toBe(1)
+    expect(visibleCount([130, 120, 140], 0, 36, 292)).toBe(2)
+  })
+})
+
 describe('a figure that does not fit shrinks, the unit stays', () => {
   it('shrinks by exactly the overflow, never grows, never goes below the floor', () => {
     expect(shrunkSize(32, 130, 0)).toBe(32)
