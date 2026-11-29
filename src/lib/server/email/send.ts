@@ -39,11 +39,12 @@ const TEST_BANNER = '<div style="background:#FFF4CC; color:#6B4E00; font:700 12p
 /**
  * Reserved names (RFC 2606/6761) can never receive mail: the QA suites sign up `qa-e2e-*@buddget-qa.test` users by the
  * hundred. Sending to them only bounced and spent Resend's daily quota, which then refused real sign-in and admin codes.
+ * A test that really checks delivery uses a real inbox address on purpose (e2e/README.md, "Email quota").
  */
-const UNDELIVERABLE_TLD = /(^|\.)(test|example|invalid|localhost)$/i
+const UNDELIVERABLE_DOMAIN = /(^|\.)(test|example|invalid|localhost)$|^example\.(com|net|org)$/i
 
 export function isUndeliverableAddress(email: string): boolean {
-  return UNDELIVERABLE_TLD.test(email.trim().split('@').pop() ?? '')
+  return UNDELIVERABLE_DOMAIN.test(email.trim().split('@').pop() ?? '')
 }
 
 function truncate(s: string): string {

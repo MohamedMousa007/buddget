@@ -6,6 +6,8 @@ Where tests run: always in a cloud session (the `qa-runner`), never on the owner
 
 **Warning:** every suite except `sms` (offline mode) talks to the live Supabase project from `.env.local` (`buddget - eu`), which also holds beta users. Suites create and delete their own synthetic users (`qa-*@buddget-qa.test`) and must never touch other rows. None run in `npm test` or `npm run verify`.
 
+**Email quota:** tests must never spend the Resend daily quota (2026-11-29: about 430 welcome emails to synthetic users used it up and blocked every real sign-in and admin code). Synthetic users always use a reserved domain (`@buddget-qa.test`; also `.example`, `.invalid`, `localhost`, `example.com/net/org`); the mailer treats those as sent and never calls Resend (`isUndeliverableAddress` in `src/lib/server/email/send.ts`). Read codes from the auth API (`generateLink`), never from a mailbox. Only a test that checks real delivery of an email, code or sign-in message may use a real inbox address, one send per run.
+
 Needs `.env.local` in the repo root with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (plus `GEMINI_API_KEY` for SMS end to end). Values are never printed.
 
 | Suite | What it covers | Run |

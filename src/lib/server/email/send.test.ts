@@ -41,8 +41,8 @@ describe('sendTemplatedEmail', () => {
     }
     expect(fetch).not.toHaveBeenCalled()
     expect(rows).toHaveLength(0)
-    expect(['a@b.example', 'a@x.invalid', 'a@localhost', 'A@Q.TEST '].every(isUndeliverableAddress)).toBe(true)
-    expect(['a@buddget.app', 'a@gmail.com', 'a@test.com', 'a@contest.io'].some(isUndeliverableAddress)).toBe(false)
+    expect(['a@b.example', 'a@x.invalid', 'a@localhost', 'A@Q.TEST ', 'a@example.com', 'a@EXAMPLE.org'].every(isUndeliverableAddress)).toBe(true)
+    expect(['a@buddget.app', 'a@gmail.com', 'a@test.com', 'a@contest.io', 'a@myexample.com'].some(isUndeliverableAddress)).toBe(false)
   })
 
   it('a dev or QA server without a key sends nothing and writes no log row', async () => {
