@@ -1,6 +1,13 @@
-# WS3 design round 4 on dev bc356d6: BLOCKED
+# WS3 design round 4 (dev bc356d6, then 06b870d): BLOCKED
 
 Attempted 2026-11-29 03:05 to 03:30 UTC on `https://dev.buddget.app`. `/api/health` reported `bc356d6`, which equals `origin/integration/ws3-open-prs` and `origin/dev` (bc356d68).
+
+## Third attempt, 2026-11-29 04:37 UTC, dev 06b870d (with PR #78's plan-read cache): stopped at the pre-check
+- Dev `/api/health` reported `06b870d`.
+- **Pre-check failed (0 of 3).** The rule was auth health plus a one-row REST read, each under 2s, three times in a row. All six requests (04:37:02, 04:37:27, 04:37:52) got **no answer within 10s**.
+- Over the same minute from this container: dev's own `/api/health` answered in 1.3s, registry.npmjs.org in 0.1s and supabase.com in 0.4s. So the Supabase project itself was not answering.
+- I stopped before any cleanup or run: no request to the auth admin API and no synthetic user created.
+- **Still pending:** user `6ae3c05d-1a39-447e-b887-33798dc679c7` (`qa-e2e-ws3-r4-…`) is still on the server, and #13, #3, #6, #14 and #2 are still not verified.
 
 ## Second attempt, 2026-11-29 03:42 UTC (owner-approved cleanup and re-run): stopped again
 - Pre-checks: dev `/api/health` reported `bc356d6`.
