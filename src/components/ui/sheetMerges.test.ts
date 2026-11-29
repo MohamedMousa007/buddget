@@ -31,6 +31,24 @@ describe('merged sheet header', () => {
   })
 })
 
+describe('sheet header close hit area', () => {
+  const flush = () => renderToStaticMarkup(createElement(V3SheetHeader, { title: 'T', onClose: () => {} }))
+  const compound = () =>
+    renderToStaticMarkup(createElement(V3SheetHeader, { onClose: () => {} } as never, createElement(V3SheetHeader.Title, null, 'Hi')))
+  it('is a 32px circle with a 44px area in both forms', () => {
+    for (const html of [flush(), compound()]) {
+      expect(html).toContain('size-8')
+      expect(html).toContain('after:min-h-[44px]')
+      expect(html).toContain('after:min-w-[44px]')
+    }
+  })
+  it('hangs the area from the top only when flush, so a scrolling sheet cannot clip it', () => {
+    expect(flush()).toContain('after:top-0')
+    expect(compound()).not.toContain('after:top-0')
+    expect(compound()).toContain('after:-translate-y-1/2')
+  })
+})
+
 describe('SettingsSwitchRow tag', () => {
   it('renders the optional tag caption', () => {
     const html = renderToStaticMarkup(
