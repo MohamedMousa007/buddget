@@ -70,7 +70,8 @@ const LifestyleSheet = dynamic(offlineSafe(() => import('./LifestyleSheet').then
 const HouseholdRentSheet = dynamic(offlineSafe(() => import('./HouseholdRentSheet').then((m) => m.HouseholdRentSheet)), { ssr: false, loading: SheetFallback })
 const AIChat = dynamic(offlineSafe(() => import('@/components/features/ai-chat/AIChat').then((m) => m.AIChat)), { ssr: false, loading: SheetFallback })
 
-export function ModalProvider() {
+/** `sidebar`: rendered inside the app shell with the desktop sidebar, where Buddgy's orb docks from 1024px. */
+export function ModalProvider({ sidebar = false }: { sidebar?: boolean } = {}) {
   const { setActiveModal, openAiChatWithSeed } = useSettingsStore()
   const t = useT()
   const requireAuth = useRequireAuthAction()
@@ -94,11 +95,12 @@ export function ModalProvider() {
       <LifestyleSheet />
       <HouseholdRentSheet />
       <EditExpenseSheet />
-      <AIChat />
+      <AIChat sidebar={sidebar} />
       <QuickAddFAB />
       <CashOnHandSheet />
       <GoalCelebrationListener />
       <AIChatBubble
+        sidebar={sidebar}
         onOpen={(prompt) =>
           requireAuth(
             () => (prompt ? openAiChatWithSeed(prompt, true) : setActiveModal('aiChat')),

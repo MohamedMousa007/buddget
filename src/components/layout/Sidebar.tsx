@@ -91,6 +91,8 @@ export function Sidebar() {
         </p>
         {MORE.map(renderItem)}
       </nav>
+      {/* Buddgy's dock: the orb rests here (panelGeometry `orbRest`), so it never covers the nav or the page. */}
+      <div aria-hidden className="h-[72px] shrink-0" />
     </aside>
   )
 }

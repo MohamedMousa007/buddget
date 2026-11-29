@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ORB_INSET, ORB_SIZE, clampOrbTop, computePanel, dragLeft, keyboardOpen, orbEdgeInset, pressGate, snapSide } from './panelGeometry'
+import { DOCK_GAP, ORB_INSET, ORB_SIZE, clampOrbTop, computePanel, dragLeft, keyboardOpen, orbRest, pressGate, snapSide } from './panelGeometry'
 
 // BDG-014: the chat panel must sit inside what the user can see, above the keyboard, so the composer is never covered.
 const notch = { top: 47, bottom: 34, left: 0, right: 0 }
@@ -110,20 +110,26 @@ describe('clampOrbTop', () => {
   })
 })
 
-describe('orb off the desktop sidebar', () => {
-  it('stands past the 176px sidebar on the left from 1024px, at the plain inset otherwise', () => {
-    expect(orbEdgeInset('left', 1280)).toBe(176 + ORB_INSET)
-    expect(orbEdgeInset('right', 1280)).toBe(ORB_INSET)
-    expect(orbEdgeInset('left', 390)).toBe(ORB_INSET)
-    expect(dragLeft(-50, 1280)).toBe(176 + ORB_INSET)
+describe('orb rest (orbRest)', () => {
+  const stored = { side: 'right' as const, top: 300 }
+  it('docks in the desktop sidebar slot from 1024px, centred in the 176px column, 8px off the bottom', () => {
+    for (const [w, h] of [[1024, 768], [1280, 800], [1440, 900], [1920, 1080], [1280, 640]]) {
+      const r = orbRest(stored, w, h, true)
+      expect(r).toEqual({ side: 'left', top: h - ORB_SIZE - DOCK_GAP, inset: (176 - ORB_SIZE) / 2, docked: true })
+      expect(r.inset + ORB_SIZE).toBeLessThanOrEqual(176)
+    }
   })
-
-  it('opens the desktop panel beside the orb, not over the sidebar, growing from its centre', () => {
+  it('keeps the stored edge and height on phone and tablet, and on desktop pages without the sidebar', () => {
+    for (const w of [390, 768, 1023]) expect(orbRest(stored, w, 800, true)).toEqual({ ...stored, inset: ORB_INSET, docked: false })
+    expect(orbRest(stored, 1440, 900, false).docked).toBe(false)
+  })
+  it('opens a docked panel past the sidebar, growing from the orb centre', () => {
     const view = { width: 1280, height: 800, offsetTop: 0, keyboard: false }
     const safe = { top: 0, bottom: 0, left: 0, right: 0 }
-    const p = computePanel({ side: 'left', top: 300 }, view, safe)
-    expect(p.sideInset).toBeGreaterThanOrEqual(176)
-    expect(p.sideInset + p.originX).toBe(176 + ORB_INSET + ORB_SIZE / 2)
+    const p = computePanel(orbRest(stored, 1280, 800, true), view, safe)
+    expect(p.side).toBe('left')
+    expect(p.sideInset).toBe(176 + 12)
+    expect(p.sideInset + p.originX).toBe((176 - ORB_SIZE) / 2 + ORB_SIZE / 2)
     expect(computePanel({ side: 'left', top: 300 }, { ...view, width: 390 }, safe).sideInset).toBe(12)
   })
 })
