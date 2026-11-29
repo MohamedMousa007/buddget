@@ -361,7 +361,7 @@ export function AppShell({ children }: AppShellProps) {
       </TopNoticeRegion>
       <SyncFailureBanner />
       <BottomNav />
-      <ModalProvider />
+      <ModalProvider sidebar />
       <SmsStartupSync />
       <OnboardingGate />
       <SmsNudgeSync />

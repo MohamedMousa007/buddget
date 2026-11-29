@@ -4,8 +4,10 @@ export const ORB_SIZE = 56
 export const ORB_INSET = 8
 
 const DESKTOP_BP = 1024
-/** `--sidebar-w` (11rem): from DESKTOP_BP the left edge is the sidebar's, so the orb never covers its nav. */
+/** `--sidebar-w` (11rem). From DESKTOP_BP the orb rests in the sidebar's reserved bottom slot (Sidebar `ORB_DOCK_SLOT`). */
 const SIDEBAR_W = 176
+/** Gap under the docked orb; the sidebar reserves ORB_SIZE + 2 × this. */
+export const DOCK_GAP = 8
 const PANEL_W = 400
 const PANEL_H = 600
 const EDGE_GAP = 12 // gap from the viewport / safe-area edge
@@ -108,7 +110,7 @@ export function safeAreaInsets(): Insets {
  * The panel sits inside what the user can see. With the keyboard up there is no tab bar, header or home indicator to keep
  * clear, so the panel takes the visible height above the keyboard and the composer stays in view.
  */
-export function computePanel(orb: BuddgyOrbPosition, view: Viewport, safe: Insets): PanelGeometry {
+export function computePanel(orb: BuddgyOrbPosition | OrbRest, view: Viewport, safe: Insets): PanelGeometry {
   const desktop = view.width >= DESKTOP_BP
   const kb = view.keyboard && !desktop
   const ins = kb ? { ...safe, top: view.offsetTop > 0 ? 0 : safe.top, bottom: 0 } : safe
@@ -126,14 +128,29 @@ export function computePanel(orb: BuddgyOrbPosition, view: Viewport, safe: Inset
   const minTop = view.offsetTop + ins.top + topClear
   const maxTop = Math.max(minTop, view.offsetTop + vh - ins.bottom - height - bottomClear)
   const top = Math.max(minTop, Math.min(maxTop, orbCenter - height / 2))
-  const edge = orbEdgeInset(orb.side, view.width)
-  const sideInset = (orb.side === 'left' ? ins.left : ins.right) + EDGE_GAP + (edge - ORB_INSET)
-  return { side: orb.side, top, width, height, sideInset, originX: edge + ORB_SIZE / 2 - sideInset, originY: orbCenter - top }
+  const inset = 'inset' in orb ? orb.inset : ORB_INSET
+  // A docked orb's panel opens past the sidebar, still growing out of the orb.
+  const sideInset = (orb.side === 'left' ? ins.left : ins.right) + EDGE_GAP + ('docked' in orb && orb.docked ? SIDEBAR_W : 0)
+  return { side: orb.side, top, width, height, sideInset, originX: inset + ORB_SIZE / 2 - sideInset, originY: orbCenter - top }
 }
 
-/** The orb's gap from the edge it stands at: past the sidebar on the left on desktop, else ORB_INSET. */
-export function orbEdgeInset(side: 'left' | 'right', viewWidth: number): number {
-  return side === 'left' && viewWidth >= DESKTOP_BP ? SIDEBAR_W + ORB_INSET : ORB_INSET
+/** Where the orb rests, the one source for the orb, its tips and the chat panel. */
+export interface OrbRest {
+  side: 'left' | 'right'
+  top: number
+  /** Gap from that edge. */
+  inset: number
+  /** In the desktop sidebar's slot: tap only, no drag (there is no content-free edge to snap to). */
+  docked: boolean
+}
+
+/**
+ * Desktop with the sidebar: docked in its reserved bottom slot, centred, so it never sits over the page. Otherwise the
+ * stored edge and height (phone and tablet, and desktop pages without the sidebar).
+ */
+export function orbRest(orb: BuddgyOrbPosition, viewWidth: number, viewHeight: number, sidebar: boolean): OrbRest {
+  if (sidebar && viewWidth >= DESKTOP_BP) return { side: 'left', top: viewHeight - ORB_SIZE - DOCK_GAP, inset: (SIDEBAR_W - ORB_SIZE) / 2, docked: true }
+  return { side: orb.side, top: orb.top, inset: ORB_INSET, docked: false }
 }
 
 /** Releasing the orb this close to the middle keeps its side, so a small wobble never flips it (BDG-018). */
@@ -146,7 +163,7 @@ export function snapSide(orbCenterX: number, screenWidth: number, current: 'left
   return orbCenterX < mid ? 'left' : 'right'
 }
 
-/** The orb's left edge while it follows the finger, kept inside the screen (and off the desktop sidebar). */
+/** The orb's left edge while it follows the finger, kept inside the screen. */
 export function dragLeft(fingerX: number, screenWidth: number): number {
-  return Math.max(orbEdgeInset('left', screenWidth), Math.min(screenWidth - ORB_SIZE - ORB_INSET, fingerX - ORB_SIZE / 2))
+  return Math.max(ORB_INSET, Math.min(screenWidth - ORB_SIZE - ORB_INSET, fingerX - ORB_SIZE / 2))
 }

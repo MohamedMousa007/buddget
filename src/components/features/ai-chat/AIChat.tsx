@@ -22,7 +22,7 @@ import { useChatVoice } from '@/hooks/useChatVoice'
 import { NoticeBanners } from '@/components/features/usage/NoticeHost'
 import { useDismissable } from '@/hooks/useDismissable'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
-import { computePanel, pressGate, readViewport, safeAreaInsets, type PanelGeometry } from '@/components/features/ai-chat/panelGeometry'
+import { computePanel, orbRest, pressGate, readViewport, safeAreaInsets, type PanelGeometry } from '@/components/features/ai-chat/panelGeometry'
 
 /**
  * Buddgy assistant panel. Opens anchored to the draggable Buddgy orb's
@@ -30,7 +30,8 @@ import { computePanel, pressGate, readViewport, safeAreaInsets, type PanelGeomet
  * never lands on the QuickAdd FAB (desktop) or bottom tab bar (mobile). Stays
  * inside the safe area. Logic lives in `useAIChat`.
  */
-export function AIChat() {
+/** `sidebar`: the page has the desktop sidebar, where the orb docks from 1024px (see `orbRest`). */
+export function AIChat({ sidebar = false }: { sidebar?: boolean }) {
   const {
     isOpen, close, items, input, setInput, busy, step, beat, online, bottomRef, newChat, send, stop, retry, keepGoing,
     applyProposal, dismissProposal, retryProposal, reviseProposal, removeBatchRow, undoApplied, chats, activeId, openChat, deleteChat,
@@ -44,14 +45,14 @@ export function AIChat() {
   const orb = useSettingsStore((s) => s.buddgyOrb)
   const [panel, setPanel] = useState<PanelGeometry | null>(() => {
     const view = readViewport()
-    return view && computePanel(orb, view, safeAreaInsets())
+    return view && computePanel(orbRest(orb, view.width, window.innerHeight, sidebar), view, safeAreaInsets())
   })
 
   // BDG-014: iOS fires no window resize for the keyboard; the visual viewport and focus changes say when it comes and goes.
   useEffect(() => {
     const recompute = () => {
       const view = readViewport()
-      if (view) setPanel(computePanel(orb, view, safeAreaInsets()))
+      if (view) setPanel(computePanel(orbRest(orb, view.width, window.innerHeight, sidebar), view, safeAreaInsets()))
     }
     recompute()
     const gate = pressGate(recompute)
@@ -74,7 +75,7 @@ export function AIChat() {
       document.removeEventListener('focusin', gate.focusChanged)
       document.removeEventListener('focusout', gate.focusChanged)
     }
-  }, [orb])
+  }, [orb, sidebar])
 
   /** The chat list replaces the conversation inside the same pop-up (BDG-013). */
   const [showList, setShowList] = useState(false)
