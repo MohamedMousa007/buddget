@@ -84,8 +84,8 @@ describe.skipIf(!pgEnabled)('user management (real Postgres)', () => {
   describe('profile', () => {
     it('returns the user overview with counts, devices and an entitlement', async () => {
       await q(`insert into expenses (user_id, amount) values ($1, 9), ($1, 9)`, [u.id])
-      await q(`insert into sms_parse_log (user_id, source, raw_body, status) values ($1,'x','b','failed'), ($1,'x','b','logged')`, [u.id])
-      await q(`insert into sms_ingest_tokens (user_id) values ($1)`, [u.id])
+      await q(`insert into sms_parse_log (user_id, source, raw_body, status) values ($1,'sms','b','failed'), ($1,'sms','b','logged')`, [u.id])
+      await q(`insert into sms_ingest_tokens (user_id, token_hash) values ($1, 'h1')`, [u.id])
       const r = await call(userGet, { as: admin, token: tAdmin, params: { id: u.id } })
       expect(r.status).toBe(200)
       expect(r.body.counts).toMatchObject({ expenses: 2, sms_total: 2, sms_failed: 1 })
@@ -174,14 +174,17 @@ describe.skipIf(!pgEnabled)('user management (real Postgres)', () => {
 
     it('repair tools act only on the target user', async () => {
       const other = await makeUser('other@example.com')
-      await q(`insert into sms_ingest_tokens (user_id) values ($1), ($2)`, [u.id, other.id])
+      await q(`insert into sms_ingest_tokens (user_id, token_hash) values ($1, 'h1'), ($2, 'h2')`, [u.id, other.id])
       await q(`insert into push_tokens (user_id, token, platform) values ($1,'a','ios'), ($2,'b','ios')`, [u.id, other.id])
       await q(`insert into trusted_devices (user_id, device_id) values ($1, gen_random_uuid()), ($2, gen_random_uuid())`, [u.id, other.id])
       await q(`insert into biometric_devices (device_id, user_id, secret_hash) values ('d1',$1,'x'), ('d2',$2,'y')`, [u.id, other.id])
       expect((await act(agent, tAgent, u.id, { op: 'reset_sms_tokens' })).body).toMatchObject({ revoked: 1 })
       expect((await act(agent, tAgent, u.id, { op: 'clear_push_tokens' })).body).toMatchObject({ cleared: 1 })
-      expect((await act(agent, tAgent, u.id, { op: 'clear_trusted_devices' })).body).toMatchObject({ cleared: 1 })
-      expect((await act(agent, tAgent, u.id, { op: 'remove_biometric' })).body).toMatchObject({ cleared: 1 })
+      // Trusted devices and biometrics are security settings (users.security): the support lead, not the agent.
+      expect((await act(agent, tAgent, u.id, { op: 'clear_trusted_devices' })).status).toBe(403)
+      expect((await act(agent, tAgent, u.id, { op: 'remove_biometric' })).status).toBe(403)
+      expect((await act(lead, tLead, u.id, { op: 'clear_trusted_devices' })).body).toMatchObject({ cleared: 1 })
+      expect((await act(lead, tLead, u.id, { op: 'remove_biometric' })).body).toMatchObject({ cleared: 1 })
       expect((await q(`select count(*)::int n from sms_ingest_tokens where is_active`))[0]).toMatchObject({ n: 1 })
       expect((await q(`select user_id from push_tokens`))[0]).toMatchObject({ user_id: other.id })
       expect(await q(`select 1 from trusted_devices`)).toHaveLength(1)
@@ -190,13 +193,15 @@ describe.skipIf(!pgEnabled)('user management (real Postgres)', () => {
 
     it('refuses to strip biometrics from staff above you', async () => {
       await q(`insert into biometric_devices (device_id, user_id, secret_hash) values ('d9',$1,'x')`, [admin.id])
-      expect((await act(agent, tAgent, admin.id, { op: 'remove_biometric' })).status).toBe(403)
+      expect((await act(lead, tLead, admin.id, { op: 'remove_biometric' })).status).toBe(403)
       expect(await q(`select 1 from biometric_devices where user_id=$1`, [admin.id])).toHaveLength(1)
     })
 
     it('emails a password reset and verifies email on request', async () => {
       ;(globalThis as { __resetEmails?: string[] }).__resetEmails = []
-      expect((await act(agent, tAgent, u.id, { op: 'send_password_reset' })).status).toBe(200)
+      expect((await act(agent, tAgent, u.id, { op: 'send_password_reset' })).status).toBe(403)
+      expect((globalThis as { __resetEmails?: string[] }).__resetEmails).toEqual([])
+      expect((await act(lead, tLead, u.id, { op: 'send_password_reset' })).status).toBe(200)
       expect((globalThis as { __resetEmails?: string[] }).__resetEmails).toEqual(['sara@example.com'])
       const unverified = await makeUser('nov@example.com', { confirmed: false })
       expect((await act(lead, tLead, unverified.id, { op: 'verify_email' })).status).toBe(200)
@@ -230,23 +235,31 @@ describe.skipIf(!pgEnabled)('user management (real Postgres)', () => {
       expect((await q(`select action, target_id from admin_audit_log where action='user.delete'`))[0]).toMatchObject({ target_id: u.id })
     })
 
-    it('never deletes the owner or yourself, and leaves all data intact when refused', async () => {
+    // Owner rule (9313d5c6, 0bc3e710): deleting a staff member's app account erases the app data but keeps the sign-in,
+    // because removing the auth user would cascade into their portal account; the owner may do this to their own.
+    it('the owner deleting their own app account erases its data but keeps the sign-in and the owner seat', async () => {
       await q(`insert into expenses (user_id, amount) values ($1, 1)`, [owner.id])
-      expect((await act(owner, tOwner, owner.id, { op: 'delete', code: await fresh(owner) })).status).toBe(403)
-      expect(await q(`select 1 from expenses where user_id=$1`, [owner.id])).toHaveLength(1)
+      const r = await act(owner, tOwner, owner.id, { op: 'delete', code: await fresh(owner) })
+      expect(r.status, JSON.stringify(r.body)).toBe(200)
+      expect(await q(`select 1 from expenses where user_id=$1`, [owner.id])).toHaveLength(0)
       expect(await q(`select 1 from auth.users where id=$1`, [owner.id])).toHaveLength(1)
+      expect(await q(`select 1 from admin_staff where id=$1 and role_key='owner'`, [owner.staffId])).toHaveLength(1)
     })
 
-    it('deleting a staff member removes their staff record with them', async () => {
+    it('deleting a staff member’s app account keeps their staff record and sign-in', async () => {
+      await q(`insert into expenses (user_id, amount) values ($1, 1)`, [agent.id])
       expect((await act(owner, tOwner, agent.id, { op: 'delete', code: await fresh(owner) })).status).toBe(200)
-      expect(await q(`select 1 from admin_staff where id=$1`, [agent.staffId])).toHaveLength(0)
+      expect(await q(`select 1 from expenses where user_id=$1`, [agent.id])).toHaveLength(0)
+      expect(await q(`select 1 from admin_staff where id=$1`, [agent.staffId])).toHaveLength(1)
+      expect(await q(`select 1 from auth.users where id=$1`, [agent.id])).toHaveLength(1)
+      expect((await q<{ summary: string }>(`select summary from admin_audit_log where action='user.delete' and target_id=$1`, [agent.id]))[0]!.summary).toContain('portal access kept')
     })
   })
 
   describe('activity timeline', () => {
     it('merges app, SMS, notification, ticket and staff events newest first, without heartbeats', async () => {
       await q(`insert into app_analytics_events (user_id, event_type, created_at) values ($1,'session_start', now() - interval '5 minutes'), ($1,'heartbeat', now())`, [u.id])
-      await q(`insert into sms_parse_log (user_id, source, raw_body, status, sender, failure_code, received_at) values ($1,'x','b','failed','CIB','null_amount', now() - interval '1 minute')`, [u.id])
+      await q(`insert into sms_parse_log (user_id, source, raw_body, status, sender, failure_code, received_at) values ($1,'sms','b','failed','CIB','null_amount', now() - interval '1 minute')`, [u.id])
       await q(`insert into notifications (user_id, title, message, type, created_at) values ($1,'Hi','m','warning', now() - interval '10 minutes')`, [u.id])
       await act(lead, tLead, u.id, { op: 'note', body: 'n' })
       await act(lead, tLead, u.id, { op: 'suspend' })
@@ -254,7 +267,8 @@ describe.skipIf(!pgEnabled)('user management (real Postgres)', () => {
       expect(r.status).toBe(200)
       const titles = r.body.events.map((e: { title: string }) => e.title)
       expect(titles.some((t: string) => t.includes('Active in the app'))).toBe(false)
-      expect(titles).toEqual(expect.arrayContaining(['Opened the app', 'SMS failed to import (null_amount)', 'Notification: Hi']))
+      expect(titles).toEqual(expect.arrayContaining(['Opened the app', 'SMS failed to import (null_amount)', 'Notification']))
+      expect(r.body.events.find((e: { source: string }) => e.source === 'notification').detail).toBeUndefined()
       expect(r.body.events.some((e: { source: string }) => e.source === 'staff')).toBe(true)
       const times = r.body.events.map((e: { at: string }) => e.at)
       expect([...times].sort().reverse()).toEqual(times)

@@ -13,6 +13,7 @@ const DATA_TABLES = [
   'sms_parse_log', 'sms_ingest_tokens', 'push_tokens', 'trusted_devices', 'biometric_devices', 'notifications',
   'expenses', 'income_sources', 'budget_plans', 'debts', 'subscriptions', 'goals', 'savings_accounts', 'receipts',
   'user_settings', 'profiles', 'sms_tracking_templates_ai', 'sms_keyword_pool', 'sms_sender_pool', 'sms_promotion_config',
+  'admin_metrics_cache',
 ]
 
 /** Wipes everything the tests create, keeping seeded roles and the default plan. */

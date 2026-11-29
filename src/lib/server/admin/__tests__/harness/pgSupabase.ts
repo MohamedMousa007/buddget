@@ -146,6 +146,7 @@ class Builder implements PromiseLike<Result> {
   contains(c: string, v: unknown[]) { return this.add((p) => `${q(c)} @> ${p(v)}`) }
   not(c: string, op: string, v: unknown) {
     if (op === 'is') return this.add(() => `${q(c)} is not ${v === null ? 'null' : String(v)}`)
+    if (op === 'in') return this.add((p) => `not (${q(c)}::text = any(${p(splitList(String(v).slice(1, -1)))}))`)
     throw new Error(`unsupported not(${op})`)
   }
   or(expr: string) { this.conds.push(parseNested(expr, 'or')); return this }

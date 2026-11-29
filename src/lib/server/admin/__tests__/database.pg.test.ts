@@ -5,13 +5,29 @@ import { makeUser, q, resetWorld } from './harness/world'
 const ADMIN_TABLES = [
   'admin_roles', 'admin_staff', 'admin_credentials', 'admin_sessions', 'admin_biometric_devices', 'admin_audit_log',
   'admin_user_notes', 'support_tickets', 'support_ticket_messages', 'plans', 'user_entitlements', 'loyalty_tiers',
-  'loyalty_accounts', 'loyalty_ledger', 'feature_flags', 'platform_settings',
+  'feature_flags', 'platform_settings',
 ]
+/** Members read their own points (migration 0316 grants select to authenticated under an own-row policy); nothing else. */
+const OWN_ROW_TABLES = ['loyalty_accounts', 'loyalty_ledger']
 const ADMIN_FUNCTIONS = [
   'admin_overview()', 'admin_signup_series(integer)', 'admin_activity_series(integer)', 'admin_feature_adoption()',
   'admin_retention(integer)', 'admin_sms_health(integer)', 'admin_user_directory(text,integer,integer,text,text,text,boolean)',
   'admin_user_overview(uuid)', 'admin_rate_hit(text,integer,integer)',
 ]
+
+/** Runs `sql` as the signed-in user `uid` (role authenticated, JWT claims set) and returns its rows; always rolled back. */
+async function asUser(uid: string, sql: string): Promise<Array<Record<string, unknown>>> {
+  const c = await adminPool().connect()
+  try {
+    await c.query('begin')
+    await c.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: uid, role: 'authenticated' })])
+    await c.query('set local role authenticated')
+    return (await c.query(sql)).rows
+  } finally {
+    await c.query('rollback').catch(() => undefined)
+    c.release()
+  }
+}
 
 /** Runs `sql` as `role` inside a transaction that is always rolled back. */
 async function as(role: 'anon' | 'authenticated' | 'service_role', sql: string): Promise<{ ok: boolean; error?: string }> {
@@ -42,6 +58,25 @@ describe.skipIf(!pgEnabled)('admin database permissions (real Postgres)', () => 
         expect(r.error).toMatch(/permission denied/)
       }
     }
+  })
+
+  it.each(OWN_ROW_TABLES)('%s is hidden from anon, read-only for members, and shows a member only their own rows', async (table) => {
+    for (const sql of [`select * from public.${table} limit 1`, `delete from public.${table}`, `update public.${table} set user_id = user_id`]) {
+      const r = await as('anon', sql)
+      expect(r.ok, `anon: ${sql}`).toBe(false)
+      expect(r.error).toMatch(/permission denied/)
+    }
+    for (const sql of [`delete from public.${table}`, `update public.${table} set user_id = user_id`]) {
+      const r = await as('authenticated', sql)
+      expect(r.ok, `authenticated: ${sql}`).toBe(false)
+      expect(r.error).toMatch(/permission denied/)
+    }
+    const a = await makeUser('own-a@example.com')
+    const b = await makeUser('own-b@example.com')
+    await q(`insert into loyalty_accounts (user_id) values ($1), ($2)`, [a.id, b.id])
+    await q(`insert into loyalty_ledger (user_id, delta, reason) values ($1, 5, 'r'), ($2, 5, 'r')`, [a.id, b.id])
+    const seen = await asUser(b.id, `select user_id from public.${table}`)
+    expect(seen.map((r) => r.user_id)).toEqual([b.id])
   })
 
   it('has row level security enabled on every admin table', async () => {
