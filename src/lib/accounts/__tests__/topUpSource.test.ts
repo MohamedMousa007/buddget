@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Expense, PaymentMethod } from '@/lib/store/types'
-import { guessTopUp, topUpCard, type HeldTopUp } from '@/lib/accounts/topUpSource'
+import { defaultTopUpSource, guessTopUp, topUpCard, type HeldTopUp } from '@/lib/accounts/topUpSource'
 
 const pm = (over: Partial<PaymentMethod> & { id: string }): PaymentMethod => ({ name: over.id, type: 'bank_account', currency: 'EGP', isDefault: false, ...over }) as PaymentMethod
 const methods = [pm({ id: 'cib', name: 'CIB Current' }), pm({ id: 'card', name: 'Banque Misr Prepaid ••1234', type: 'prepaid_card', last4: '1234' }), pm({ id: 'vc', name: 'Vodafone Cash', type: 'wallet' })]
@@ -35,5 +35,30 @@ describe('top-up sheet: the card and the preselected answer', () => {
   it('else the account that topped this card up last time', () => {
     const last = exp({ id: 't', category: 'Top up', paymentMethodId: 'cib', toPaymentMethodId: 'card', date: '2026-10-01' })
     expect(guessTopUp([last], held(), 'card')).toEqual({ choice: 'account', accountId: 'cib' })
+  })
+})
+
+describe('top-up sheet: the default source account', () => {
+  const cib = { id: 'cib', currency: 'EGP', free: 18_100 }
+  const nbe = { id: 'nbe', currency: 'EGP', free: 31_400 }
+  const hsbcNew = { id: 'hsbc', currency: 'EGP', free: null }
+  const usd = { id: 'usd', currency: 'USD', free: 1_250 }
+
+  it('the account that just sent the money wins, in the card currency', () => {
+    expect(defaultTopUpSource([hsbcNew, cib, nbe, usd], 'EGP', 'cib')).toBe('cib')
+  })
+
+  it('else the card-currency account with a known balance and the most free money, never the newest unset one', () => {
+    expect(defaultTopUpSource([hsbcNew, cib, nbe, usd], 'EGP')).toBe('nbe')
+  })
+
+  it('a sender in another currency does not override the card currency', () => {
+    expect(defaultTopUpSource([cib, usd], 'EGP', 'usd')).toBe('cib')
+  })
+
+  it('an account with an unknown balance only when none has one; a known balance in another currency comes first', () => {
+    expect(defaultTopUpSource([hsbcNew, usd], 'EGP')).toBe('usd')
+    expect(defaultTopUpSource([hsbcNew, { id: 'x', currency: 'USD', free: null }], 'EGP')).toBe('hsbc')
+    expect(defaultTopUpSource([], 'EGP')).toBeUndefined()
   })
 })

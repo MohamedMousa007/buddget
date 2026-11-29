@@ -55,3 +55,21 @@ export function guessTopUp(expenses: readonly Expense[], held: HeldTopUp, cardId
     .sort((a, b) => instantOf(b.occurredAt, b.date) - instantOf(a.occurredAt, a.date))[0]
   return last?.paymentMethodId ? { choice: 'account', accountId: last.paymentMethodId } : null
 }
+
+/** What the default source pick reads of each account: its currency and its free money, null while untracked. */
+export interface SourceOption { id: string; currency: string; free: number | null }
+
+/**
+ * The account "My account" starts on: the one that just sent this money (from the message) when it is in the card's
+ * currency; else the account with a known balance and the most free money, the card's currency first; an account with
+ * an unknown balance only when none has one. Undefined with no accounts.
+ */
+export function defaultTopUpSource(options: readonly SourceOption[], currency: string, sentMoneyId?: string): string | undefined {
+  const sent = options.find((o) => o.id === sentMoneyId && o.currency === currency)
+  if (sent) return sent.id
+  const rank = (o: SourceOption) => [o.free === null ? 1 : 0, o.currency === currency ? 0 : 1, -(o.free ?? 0)]
+  return [...options].sort((a, b) => {
+    const [x, y] = [rank(a), rank(b)]
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]
+  })[0]?.id
+}

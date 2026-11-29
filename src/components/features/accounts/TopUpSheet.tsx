@@ -15,7 +15,7 @@ import type { PendingConfirmation } from '@/hooks/useSmsConfirmations'
 import { ensureCashAccount, setOpeningBalance } from '@/lib/accounts/actions'
 import { holdsBalance, isTracked } from '@/lib/accounts/kinds'
 import { cashAccountId } from '@/lib/accounts/resolve'
-import { guessTopUp, topUpCard } from '@/lib/accounts/topUpSource'
+import { defaultTopUpSource, guessTopUp, topUpCard } from '@/lib/accounts/topUpSource'
 import { useAccounts } from '@/lib/accounts/useAccounts'
 import { useTopUpMergeCopy } from '@/lib/i18n/topUpMergeCopy'
 import type { TopUpAnswer } from '@/lib/sms/heldTopUp'
@@ -73,12 +73,13 @@ export function TopUpSheet({ held, onClose }: { held: PendingConfirmation; onClo
     [accounts, card?.id],
   )
   const [guess] = useState(() => guessTopUp(expenses, held, card?.id))
-  const guessedAccount = guess?.choice === 'account' && sources.some((a) => a.method.id === guess.accountId) ? guess.accountId : null
-  // Nothing better known: My account, from an account in the card's currency (an EGP load rarely comes from dollars).
+  // Nothing better known: My account, from the best account (defaultTopUpSource; an EGP load rarely comes from dollars).
   const [choice, setChoice] = useState<Choice | null>(guess?.choice === 'income' ? 'income' : sources.length > 0 ? 'account' : null)
-  const [accountId, setAccountId] = useState(
-    guessedAccount ?? sources.find((a) => String(a.method.currency) === currency)?.method.id ?? sources[0]?.method.id ?? '',
-  )
+  const [accountId, setAccountId] = useState(() => defaultTopUpSource(
+    sources.map((a) => ({ id: a.method.id, currency: String(a.method.currency), free: a.balance ? a.balance.free : null })),
+    currency,
+    guess?.choice === 'account' && guess.fundingExpenseId ? guess.accountId : undefined,
+  ) ?? '')
   const cash = methods.find((m) => m.id === cashAccountId(methods))
   const cashUntracked = !cash || !isTracked(cash)
   const [cashNow, setCashNow] = useState('')
