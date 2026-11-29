@@ -26,7 +26,8 @@ export interface HeroSegment {
 interface AccountsHeroProps {
   model: AccountsModel
   currency: string
-  netWorth: number
+  /** Null until something the user owns is tracked (showsNetWorth): the slot then stays empty. */
+  netWorth: number | null
   creditOwed: number
   /** Per provider, so two accounts at one bank read as one "HSBC 100%", never "HSBC 99% · HSBC 1%". */
   segments: HeroSegment[]
@@ -59,7 +60,7 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
   const free = model.freeInBase
   const fmt = (n: number) => (hidden ? MASK : moneyFlex(n, currency))
   const big = heroFigure(free, currency, locale)
-  const nwFig = heroFigure(netWorth, currency, locale)
+  const nwFig = netWorth === null ? null : heroFigure(netWorth, currency, locale)
   const shownExact = hidden ? null : exact
   const toggle = (k: 'free' | 'nw') => setExact(exact === k ? null : k)
   const dotted = 'underline decoration-dotted decoration-2 underline-offset-[6px] decoration-[color-mix(in_oklab,var(--flow-band-fg)_45%,transparent)]'
@@ -92,7 +93,7 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
             )}
             <span className={`min-w-0 truncate whitespace-nowrap text-[0.8125rem] ${BAND_FG2}`}>{currency}</span>
           </p>
-          {hidden ? (
+          {netWorth === null || !nwFig ? null : hidden ? (
             <p className={`shrink-0 text-end text-[0.71875rem] leading-[1.3] ${BAND_FG2}`}>
               <b className="block font-mono-numbers text-[0.9375rem] text-[var(--flow-band-fg)]">{MASK}</b>
               {t.netWorth}
@@ -109,7 +110,7 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
       }
       afterNumbers={shownExact ? (
         <p role="status" className="mt-1.5 inline-flex min-h-7 items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--flow-band-fg)_16%,transparent)] px-3 font-mono-numbers text-[0.8125rem] font-semibold">
-          {shownExact === 'nw'
+          {shownExact === 'nw' && netWorth !== null
             ? v9.exactlyOf(t.netWorth, `${moneyFlex(netWorth, currency)} ${currency}`)
             : v9.exactly(`${moneyFlex(free, currency)} ${currency}`)}
         </p>

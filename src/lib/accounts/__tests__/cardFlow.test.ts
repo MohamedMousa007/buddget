@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PaymentMethod } from '@/lib/store/types'
-import { showsNetWorthHint, LABEL_MAX, storableLabel, accountsByBrand, asksAccountTail, currencyClash, currencyOnBankPick, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
+import { showsNetWorth, showsNetWorthHint, LABEL_MAX, storableLabel, accountsByBrand, asksAccountTail, currencyClash, currencyOnBankPick, linkAfterTypeChange, planNewCard, prepaidOpening, writeAccountWithCard, type NewPaymentMethod } from '@/lib/accounts/cardFlow'
 
 const pm = (id: string, over: Partial<PaymentMethod> = {}): PaymentMethod =>
   ({ id, name: id, type: 'bank_account', currency: 'EGP', isDefault: false, ...over }) as PaymentMethod
@@ -62,6 +62,16 @@ describe('the account link', () => {
     expect(prepaidOpening('abc')).toBeNull()
     expect(prepaidOpening('-5')).toBeNull()
     expect(prepaidOpening('0')).toBe(0)
+  })
+})
+
+describe('the Accounts hero net worth', () => {
+  it('is hidden with only cards or debts, shown once an account with a balance or a holding is tracked', () => {
+    // A credit card alone is no account: the hero's model has no accounts.
+    expect(showsNetWorth([], 0)).toBe(false)
+    expect(showsNetWorth([{ balance: null }], 0)).toBe(false)
+    expect(showsNetWorth([{ balance: { balance: 5000 } }], 0)).toBe(true)
+    expect(showsNetWorth([], 1)).toBe(true)
   })
 })
 

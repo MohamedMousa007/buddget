@@ -37,7 +37,7 @@ import { CardDetailSheet } from '@/components/features/accounts/CardDetailSheet'
 import { SetAsideListSheet } from '@/components/features/accounts/SetAsideListSheet'
 import { PaymentMethodSetupSheet } from '@/components/features/payments/PaymentMethodSetupSheet'
 import { ensureCashAccount } from '@/lib/accounts/actions'
-import { showsNetWorthHint } from '@/lib/accounts/cardFlow'
+import { showsNetWorth, showsNetWorthHint } from '@/lib/accounts/cardFlow'
 import { cardDetails } from '@/lib/accounts/cardDetails'
 import { holdsBalance } from '@/lib/accounts/kinds'
 import { groupByProvider, providerKeyOf, type ProviderFace, type ProviderGroup } from '@/lib/accounts/providerGroups'
@@ -306,7 +306,7 @@ export default function AccountsPage() {
   const home = (
     <>
       <PageHero inset>
-        <AccountsHero model={missingRates.length > 0 && !model.approx ? { ...model, approx: true } : model} currency={base} netWorth={nw.netWorth} creditOwed={owed}
+        <AccountsHero model={missingRates.length > 0 && !model.approx ? { ...model, approx: true } : model} currency={base} netWorth={showsNetWorth(model.accounts, noHoldings ? 0 : 1) ? nw.netWorth : null} creditOwed={owed}
           segments={heroSegments} hidden={heroMasked} onToggleHidden={toggle} onSetAside={() => setSheet({ kind: 'setAside' })}
           short={heroShort} />
       </PageHero>

@@ -45,6 +45,13 @@ export const asksAccountTail = (brandId: string | null): boolean => !brandId || 
  * The first-account guide's quiet net-worth line (council, owner round): with no account or holding tracked there is no
  * net worth to show (it would be a false negative), so a user who already owes something is told why, with no number.
  */
+/**
+ * Net worth is shown only once something the user owns is tracked: an account with a balance, or a holding (gold,
+ * certificates, funds). Cards or debts alone would show minus what is owed, a false negative (council, owner round).
+ */
+export const showsNetWorth = (accounts: readonly { balance: unknown }[], holdings: number): boolean =>
+  holdings > 0 || accounts.some((a) => a.balance != null)
+
 export const showsNetWorthHint = (noAccounts: boolean, debts: readonly { direction?: 'i_owe' | 'they_owe'; status?: 'active' | 'cleared' }[]): boolean =>
   noAccounts && debts.some((d) => (d.direction ?? 'i_owe') === 'i_owe' && d.status !== 'cleared')
 
