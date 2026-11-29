@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { createElement as h, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -98,5 +100,15 @@ describe('ProviderPickerSheet, nothing to list', () => {
   })
   it('keeps the pinned CTA when the state has no action', () => {
     expect(render({ title: 'No accounts yet' })).toContain('Add custom')
+  })
+})
+
+describe('ProviderPickerSheet, no match', () => {
+  // The search box starts empty in a static render, so the wording rule is asserted on the source.
+  const src = readFileSync(join(__dirname, 'ProviderPickerSheet.tsx'), 'utf8')
+  it('words bank and wallet pickers as "No bank called"', () => {
+    expect(src).toContain("issuesType === 'bank_account' || issuesType === 'wallet'")
+    expect(en.paymentMethods.noBankNamed).toBe('No bank called “{q}”')
+    expect(en.paymentMethods.addNamed).toBe('Add “{q}”')
   })
 })

@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/lib/i18n'
 import { useMemo, useState } from 'react'
 import { ChevronRight, Wallet } from 'lucide-react'
 import { ProviderPickerSheet, type ProviderPickerItem } from '@/components/features/payments/ProviderPickerSheet'
@@ -24,6 +25,7 @@ const free = (a: AccountView) => (a.balance ? moneyFlex(Math.max(0, a.balance.fr
  */
 export function BankAccountPicker({ value, onChange }: { value: PaymentMethod | null; onChange: (m: PaymentMethod) => void }) {
   const c = useSavingsV9Copy().picker
+  const noBank = useT().paymentMethods.noBankNamed
   const model = useAccounts()
   const base = useFinanceStore((s) => s.settings.baseCurrency)
   const rates = useFinanceStore((s) => s.exchangeRates)
@@ -80,6 +82,7 @@ export function BankAccountPicker({ value, onChange }: { value: PaymentMethod | 
         items={items}
         title={c.title}
         subtitle={c.sub}
+        emptyLabel={(q) => noBank.replace('{q}', q)}
         zIndexClassName="z-[120]"
         onPick={(key) => {
           const p = groups.find((x) => x.key === key)
