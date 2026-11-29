@@ -3,6 +3,7 @@ import { allowAttempt, clearFailures, isLocked, loadCredentials, recordFailure }
 import { hashPassword, verifyPassword } from '@/lib/server/admin/crypto'
 import { verifyEmailCode } from '@/lib/server/admin/emailCode'
 import { createAdminSession, sessionCookie } from '@/lib/server/admin/session'
+import { PASSWORD_ONLY_SESSION_MS, ownerPasswordOnly } from '@/lib/server/admin/passwordOnly'
 
 const MAX_PASSWORD_LENGTH = 200
 
@@ -34,7 +35,8 @@ export async function POST(req: Request) {
 
   // Both factors are always evaluated so a wrong password and a wrong code are indistinguishable.
   const passwordOk = await verifyPassword(body.password, cred.password_hash)
-  const codeOk = !!ctx.user.email && (await verifyEmailCode(ctx.user.email, body.code, ctx.user.id))
+  const passwordOnly = ownerPasswordOnly(ctx.user.email)
+  const codeOk = passwordOnly || (!!ctx.user.email && (await verifyEmailCode(ctx.user.email, body.code, ctx.user.id)))
   if (!passwordOk || !codeOk) {
     const { locked } = await recordFailure(ctx.service, cred)
     await ctx.audit('auth.login_failed', { metadata: { locked } })
@@ -43,7 +45,7 @@ export async function POST(req: Request) {
 
   await clearFailures(ctx.service, ctx.user.id)
   await ctx.service.from('admin_staff').update({ last_login_at: new Date().toISOString() }).eq('id', ctx.staff.id)
-  const session = await createAdminSession(ctx.service, { userId: ctx.user.id, method: 'password_email', ip: ctx.ip, userAgent: ctx.userAgent })
-  await ctx.audit('auth.login', { metadata: { via: 'password_email' } })
+  const session = await createAdminSession(ctx.service, { userId: ctx.user.id, method: 'password_email', ip: ctx.ip, userAgent: ctx.userAgent, lifetimeMs: passwordOnly ? PASSWORD_ONLY_SESSION_MS : undefined })
+  await ctx.audit('auth.login', { metadata: { via: passwordOnly ? 'password_only' : 'password_email' } })
   return json({ token: session.token, expiresAt: session.expiresAt }, { headers: { 'Set-Cookie': sessionCookie(session.token, session.expiresAt) } })
 }

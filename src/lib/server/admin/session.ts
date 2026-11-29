@@ -40,10 +40,10 @@ export function readSessionToken(req: Request): string | null {
 
 export async function createAdminSession(
   service: ServiceClient,
-  input: { userId: string; method: SessionMethod; ip: string; userAgent: string | null },
+  input: { userId: string; method: SessionMethod; ip: string; userAgent: string | null; lifetimeMs?: number },
 ): Promise<{ token: string; expiresAt: string; id: string }> {
   const token = randomToken()
-  const lifetime = input.method === 'biometric' ? BIOMETRIC_SESSION_MS : SESSION_ABSOLUTE_MS
+  const lifetime = input.lifetimeMs ?? (input.method === 'biometric' ? BIOMETRIC_SESSION_MS : SESSION_ABSOLUTE_MS)
   const expiresAt = new Date(Date.now() + lifetime).toISOString()
   const { data, error } = await service
     .from('admin_sessions')
