@@ -96,12 +96,16 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
 
   if (step === 'code') {
     return (
-      <AuthFrame title="Check your inbox" subtitle="Enter the code we emailed you to finish signing in." footer={backLink}>
+      <AuthFrame title="Check your inbox" subtitle={`Enter the ${EMAIL_OTP_LENGTH}-digit code we sent to ${email.trim()}.`} footer={backLink}>
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void signIn() }}>
-          <EmailCodeInput value={code} onChange={setCode} email={email} alreadySent disabled={busy} body={{ email, password }} />
-          {error ? <Notice tone="negative">{error}</Notice> : null}
-          <Button type="submit" size="cta-block" loading={busy} loadingText="Signing in…" disabled={code.replace(/\D/g, '').length < EMAIL_OTP_LENGTH}><Lock />Sign in</Button>
-          <Button type="button" variant="ghost" size="touch" className="w-full" disabled={busy} onClick={() => { setStep('details'); setError(null) }}>Use a different email or password</Button>
+          <EmailCodeInput
+            value={code} onChange={setCode} email={email} alreadySent disabled={busy} body={{ email, password }} hideIntro
+            between={<>
+              {error ? <Notice tone="negative">{error}</Notice> : null}
+              <Button type="submit" size="cta-block" loading={busy} loadingText="Signing in…" disabled={code.replace(/\D/g, '').length < EMAIL_OTP_LENGTH}><Lock />Sign in</Button>
+            </>}
+            resendStart={<Button type="button" variant="ghost" size="touch" disabled={busy} onClick={() => { setStep('details'); setError(null) }}>Change email</Button>}
+          />
         </form>
       </AuthFrame>
     )
