@@ -29,9 +29,13 @@ import { accountDisplayName, moneyFlex } from './accountDisplay'
 type Choice = TopUpAnswer['source']
 
 /** One amber row per held "money loaded" message on Accounts, each opening its "Where did the money come from?" sheet. */
-export function TopUpPendingRows() {
+export const topUpRowKey = (logId: string) => `topup:${logId}`
+
+/** `only`: the row keys this slot shows (AccountsPendingRows); absent = all. */
+export function TopUpPendingRows({ only }: { only?: ReadonlySet<string> }) {
   const c = useTopUpMergeCopy().topUp
-  const topUps = usePendingSmsStore((s) => s.topUps)
+  const all = usePendingSmsStore((s) => s.topUps)
+  const topUps = only ? all.filter((h) => only.has(topUpRowKey(h.id))) : all
   const methods = useFinanceStore((s) => s.paymentMethods)
   const [open, setOpen] = useState<PendingConfirmation | null>(null)
   if (topUps.length === 0 && !open) return null

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Archive, Landmark, MoreVertical, Plus, Star, TriangleAlert } from 'lucide-react'
+import { Archive, MoreVertical, Plus, Star, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { CardActionMenu } from '@/components/ui/CardActionMenu'
@@ -22,14 +22,11 @@ import { AddAccountSheet } from '@/components/features/accounts/AddAccountSheet'
 import { CashCurrencySheet } from '@/components/features/accounts/CashCurrencySheet'
 import { FixGapSheet } from '@/components/features/accounts/FixGapSheet'
 import { DetectedAccountsSheet } from '@/components/features/accounts/DetectedAccountsSheet'
-import { PendingRow } from '@/components/ui/PendingRow'
-import { TopUpPendingRows } from '@/components/features/accounts/TopUpSheet'
-import { MergePromptRows } from '@/components/features/accounts/MergePromptRows'
+import { AccountsPendingRows } from '@/components/features/accounts/AccountsPendingRows'
 import { PromptBanner } from '@/components/ui/PromptBanner'
 import { CloseAccountMoneySheet, ShortfallSheet } from '@/components/features/accounts/SetAsideAnswerSheet'
 import { shortfallEpisodes } from '@/lib/savings/shortfall'
 import { settlePrompt } from '@/lib/prompts/settle'
-import { useDetectedAccounts } from '@/hooks/useDetectedAccounts'
 import { CashOnHandMark, MoveMoneySheet, type MoveMode } from '@/components/features/accounts/MoveMoneySheet'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { UnplacedSmsSheet } from '@/components/features/accounts/UnplacedSmsSheet'
@@ -105,7 +102,6 @@ export default function AccountsPage() {
   const all = useT()
   const t = all.accountsPage
   const model = useAccounts()
-  const detected = useDetectedAccounts()
   const foundOpen = useSettingsStore((s) => s.accountsFoundOpen)
   const setFoundOpen = useSettingsStore((s) => s.setAccountsFoundOpen)
   const nw = useNetWorth()
@@ -296,11 +292,7 @@ export default function AccountsPage() {
               dismissLabel={ltShort.keep} onDismiss={() => settlePrompt(e.key)} />
           ) : null
         })}
-        <TopUpPendingRows />
-        <MergePromptRows />
-        {detected.length > 0 ? (
-          <PendingRow tone="teal" icon={Landmark} title={all.notifications.accountsLabel(detected.length)} subtitle={all.notifications.accountsHint} onPress={() => setSheet({ kind: 'found' })} />
-        ) : null}
+        <AccountsPendingRows slot="top" onFound={() => setSheet({ kind: 'found' })} />
         {unplaced.length > 0 ? (
           <Card className="flex items-center gap-3 rounded-2xl">
             <span className="min-w-0 flex-1">
@@ -333,6 +325,7 @@ export default function AccountsPage() {
             {cardList(groups.otherCards.map((f) => f.method))}
           </section>
         ) : null}
+        <AccountsPendingRows slot="late" onFound={() => setSheet({ kind: 'found' })} />
       </div>} />
     </>
   )

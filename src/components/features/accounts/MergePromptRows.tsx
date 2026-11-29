@@ -26,14 +26,22 @@ const countOn = (rows: ReturnType<typeof rowsOn>) => rows.expenseIds.length + ro
  * (mergeCandidatesFor, the same rule that keeps it off the "accounts found" list). Two or more matches ask "one of
  * your CIB accounts?" and the sheet asks which. Never a dialog on open; the row opens the question.
  */
-export function MergePromptRows() {
-  const c = useTopUpMergeCopy().merge
+export const mergeRowKey = (provisionalId: string) => `merge:${provisionalId}`
+
+/** The provisional accounts the merge prompt asks about, with their likely matches and how many rows wait. */
+export function useMergePrompts() {
   const { methods, expenses, incomeEvents } = useFinanceStore(useShallow((s) => ({ methods: s.paymentMethods, expenses: s.expenses, incomeEvents: s.incomeEvents })))
-  const [openId, setOpenId] = useState<string | null>(null)
-  const prompts = useMemo(() => methods.flatMap((p) => {
+  return useMemo(() => methods.flatMap((p) => {
     const fits = mergeCandidatesFor(methods, p.id)
     return fits.length > 0 ? [{ p, fits, count: countOn(rowsOn({ expenses, incomeEvents }, p.id)) }] : []
   }), [methods, expenses, incomeEvents])
+}
+
+/** `only`: the row keys this slot shows (AccountsPendingRows); absent = all. */
+export function MergePromptRows({ only }: { only?: ReadonlySet<string> }) {
+  const c = useTopUpMergeCopy().merge
+  const [openId, setOpenId] = useState<string | null>(null)
+  const prompts = useMergePrompts().filter(({ p }) => !only || only.has(mergeRowKey(p.id)))
   if (prompts.length === 0 && !openId) return null
   return (
     <>
