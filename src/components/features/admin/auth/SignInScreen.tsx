@@ -54,7 +54,9 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
   }
 
   const sendCode = () => run(async () => {
-    await adminPost('/api/admin/auth/code', { email, password })
+    const res = await adminPost<{ ok: true; codeRequired?: boolean }>('/api/admin/auth/code', { email, password })
+    // The server can waive the code for a while (owner password-only window): sign in straight away.
+    if (res.codeRequired === false) return finish(await adminPost<SignedIn>('/api/admin/auth/login', { email, password, code: '' }))
     setCode('')
     setStep('code')
   })
