@@ -1,7 +1,7 @@
 // Re-captures that need their own setup: 2a no-match picker, 2c QNB bank page, the hero "+N" note card at 320px.
 import { readFileSync } from 'node:fs'
 import * as L from './lib.mjs'
-const OUT = new URL('../../../docs/qa/ws3/shots/app/', import.meta.url).pathname
+const OUT = new URL(`../../../docs/qa/ws3/shots/${process.env.QA_OUT ?? 'app'}/`, import.meta.url).pathname
 const u = JSON.parse(readFileSync(new URL('./.user.json', import.meta.url)))
 const b = await L.browser()
 for (const s of ['light', 'dark']) {
