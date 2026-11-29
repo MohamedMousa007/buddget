@@ -1,5 +1,6 @@
 'use client'
 
+import type { Ref } from 'react'
 import { fitBigNumber, fitExactNumber } from './fitText'
 
 /** How long a tapped figure shows its exact amount before going back. */
@@ -24,17 +25,19 @@ export interface ExactFigureProps {
   ariaLabel: string
   /** With a caption: the number row's side figure. Without: the big figure. */
   caption?: string
+  /** The big figure's element, for shrinking it to its line. */
+  figureRef?: Ref<HTMLButtonElement>
 }
 
 /** A band figure that swaps to its exact amount in its own place, shrinking to fit; the band never grows. */
-export function ExactFigure({ figure, exact, compact, swapped, onToggle, ariaLabel, caption }: ExactFigureProps) {
+export function ExactFigure({ figure, exact, compact, swapped, onToggle, ariaLabel, caption, figureRef }: ExactFigureProps) {
   const text = swapped ? exact : figure
   // A figure that is already exact keeps its size: only a different string is restyled to fit.
   const differs = swapped && exact !== figure
   const common = { type: 'button' as const, onClick: onToggle, 'aria-pressed': swapped, 'aria-label': ariaLabel }
   const button = caption === undefined ? (
-    <button {...common} data-raw-button-ok="the hero figure itself: a tap shows the exact amount"
-      className={`relative -my-[5px] min-w-0 shrink whitespace-nowrap py-[5px] after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-['']text-start font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${differs ? fitExactNumber(text) : fitBigNumber(text)} ${compact || differs ? DOTTED : ''}`}>
+    <button {...common} ref={figureRef} data-raw-button-ok="the hero figure itself: a tap shows the exact amount"
+      className={`relative -my-[5px] shrink-0 whitespace-nowrap py-[5px] text-start after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${differs ? fitExactNumber(text) : fitBigNumber(text)} ${compact || differs ? DOTTED : ''}`}>
       {text}
     </button>
   ) : (

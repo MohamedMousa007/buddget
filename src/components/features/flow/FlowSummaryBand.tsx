@@ -5,6 +5,7 @@ import { AlertCircle, Check, Clock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { HeroBand, BandScale, BAND_FG2 as FG2, BAND_MIX as MIX } from '@/components/features/hero/HeroBand'
 import { fitBigNumber } from '@/components/features/hero/fitText'
+import { useShrinkToFit } from '@/components/features/hero/useShrinkToFit'
 
 export type FlowBandVariant = 'budget' | 'filtered' | 'noBudget' | 'loading'
 
@@ -55,6 +56,7 @@ const STATUS_TONE = { check: 'var(--flow-chip-ok)', clock: 'var(--flow-chip-warn
 export function FlowSummaryBand({ variant, label, status, setBudget, big, of, side, sideSub, bar, scale, stats, note, contained }: FlowSummaryBandProps) {
   const StatusIcon = status ? STATUS_ICON[status.icon] : null
   const loading = variant === 'loading'
+  const { line: lineRef, figure: figureRef } = useShrinkToFit()
   const aside = setBudget ? (
     // A real 44px-tall target; the negative margin keeps the 22px row, the inner span is the visible pill.
     <button
@@ -90,8 +92,8 @@ export function FlowSummaryBand({ variant, label, status, setBudget, big, of, si
         <div className="h-[30px] w-[180px] rounded-lg" style={{ background: MIX }} aria-hidden />
       ) : (
         <>
-          <p className="flex min-w-0 items-baseline gap-1.5">
-            <span className={cn('min-w-0 shrink font-mono-numbers font-semibold leading-none tracking-[-0.03em]', big ? fitBigNumber(big) : 'text-[32px]')}>{big}</span>
+          <p ref={lineRef} className="flex min-w-0 items-baseline gap-1.5">
+            <span ref={figureRef} className={cn('shrink-0 font-mono-numbers font-semibold leading-none tracking-[-0.03em]', big ? fitBigNumber(big) : 'text-[32px]')}>{big}</span>
             {of ? <span className={`min-w-0 truncate whitespace-nowrap text-[0.8125rem] ${FG2}`}>{of}</span> : null}
           </p>
           {side ? (

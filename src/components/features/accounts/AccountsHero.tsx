@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { BandNoteLine } from '@/components/features/hero/BandNoteLine'
 import { autoRevert, ExactFigure } from '@/components/features/hero/ExactFigure'
+import { useShrinkToFit } from '@/components/features/hero/useShrinkToFit'
 import { EyeOff } from 'lucide-react'
 import { BAND_FG2, BAND_MIX, BandScale, HeroBand } from '@/components/features/hero/HeroBand'
 import { IconButton } from '@/components/ui/IconButton'
@@ -57,6 +58,7 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
   const v9 = copy.v9
   const { locale } = useLocale()
   const [exact, setExact] = useState<'free' | 'nw' | null>(null)
+  const { line: lineRef, figure: figureRef, unit: unitRef } = useShrinkToFit<HTMLButtonElement>()
   const free = model.freeInBase
   const fmt = (n: number) => (hidden ? MASK : moneyFlex(n, currency))
   const big = heroFigure(free, currency, locale)
@@ -80,15 +82,15 @@ export function AccountsHero({ model, currency, netWorth, creditOwed, segments, 
       ) : undefined}
       numbers={
         <>
-          <p className="flex min-w-0 items-baseline gap-1.5">
+          <p ref={lineRef} className="flex min-w-0 items-baseline gap-1.5">
             {model.approx ? <span className={`shrink-0 text-[0.9375rem] ${BAND_FG2}`}>≈</span> : null}
             {hidden ? (
               <span className="shrink-0 font-mono-numbers text-[32px] font-semibold leading-none tracking-[-0.03em]">{MASK}</span>
             ) : (
-              <ExactFigure figure={big.text} exact={moneyFlex(free, currency)} compact={big.compact} swapped={shownExact === 'free'}
+              <ExactFigure figureRef={figureRef} figure={big.text} exact={moneyFlex(free, currency)} compact={big.compact} swapped={shownExact === 'free'}
                 onToggle={() => toggle('free')} ariaLabel={v9.showExact(v9.freeToSpend, `${moneyFlex(free, currency)} ${currency}`)} />
             )}
-            <span className={`min-w-0 truncate whitespace-nowrap text-[0.8125rem] ${BAND_FG2}`}>{currency}</span>
+            <span ref={unitRef} className={`shrink-0 whitespace-nowrap text-[0.8125rem] ${BAND_FG2}`}>{currency}</span>
           </p>
           {hidden ? (
             <p className={`shrink-0 text-end text-[0.71875rem] leading-[1.3] ${BAND_FG2}`}>

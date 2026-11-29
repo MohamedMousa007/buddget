@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { BandNoteLine } from '@/components/features/hero/BandNoteLine'
 import { BAND_FG2, BAND_MIX, HeroBand } from '@/components/features/hero/HeroBand'
 import { fitBigNumber } from '@/components/features/hero/fitText'
+import { useShrinkToFit } from '@/components/features/hero/useShrinkToFit'
 import type { GoalRow } from '@/hooks/useGoalRows'
 import { intlTag } from '@/lib/i18n/dateFormat'
 import { useLocale } from '@/lib/i18n'
@@ -36,6 +37,7 @@ export function GoalsHero({ rows }: { rows: GoalRow[] }) {
     [rows, s, base, gold],
   )
   const monthly = sum.monthly
+  const { line: lineRef, figure: figureRef, unit: unitRef } = useShrinkToFit()
 
   const pct = sum.want > 0 ? Math.min(100, Math.round((sum.saved / sum.want) * 100)) : 0
   const total = formatWhole(sum.saved)
@@ -50,9 +52,9 @@ export function GoalsHero({ rows }: { rows: GoalRow[] }) {
       label={c.savedLabel}
       numbers={
         <>
-          <p className="flex min-w-0 items-baseline gap-1.5">
-            <span className={`shrink-0 font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${hidden ? 'text-[32px]' : fitBigNumber(total)}`}>{hidden ? MASK : total}</span>
-            <span className={`min-w-0 truncate text-[0.8125rem] ${BAND_FG2}`}>{base}</span>
+          <p ref={lineRef} className="flex min-w-0 items-baseline gap-1.5">
+            <span ref={figureRef} className={`shrink-0 font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${hidden ? 'text-[32px]' : fitBigNumber(total)}`}>{hidden ? MASK : total}</span>
+            <span ref={unitRef} className={`shrink-0 whitespace-nowrap text-[0.8125rem] ${BAND_FG2}`}>{base}</span>
           </p>
           {sum.want > 0 ? (
             <p className={`shrink-0 text-end text-[0.71875rem] leading-[1.3] ${BAND_FG2}`}>

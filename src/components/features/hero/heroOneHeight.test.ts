@@ -3,7 +3,8 @@ import { createElement as h, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { AccountsHero } from '@/components/features/accounts/AccountsHero'
 import { DebtPortfolioHero } from '@/components/features/debts/redesign/DebtPortfolioHero'
-import { MIN_FIGURE, shrunkSize } from './useShrinkToFit'
+import { fitFigure, MIN_FIGURE, shrunkSize } from './useShrinkToFit'
+import { FlowSummaryBand } from '@/components/features/flow/FlowSummaryBand'
 import { inOutNote } from '@/components/features/flow/useFlowBand'
 import { SavingsHero } from '@/components/features/savings-v3/SavingsHero'
 import type { AccountsModel } from '@/lib/accounts/useAccounts'
@@ -147,6 +148,39 @@ describe('a figure that does not fit shrinks, the unit stays', () => {
     expect(html).toMatch(/<span class="shrink-0 whitespace-nowrap[^"]*">EGP<\/span>/)
     expect(html).not.toContain('—')
     expect(html).toContain('min-h-[1.21875rem]')
+  })
+})
+
+describe('long figures on a 320px screen', () => {
+  // No layout engine: a line whose figure scales with its font size. Geist digits are about 0.62em wide.
+  const fakeLine = (text: string, room: number, rest: number) => {
+    const figure = { style: { fontSize: '' }, get offsetWidth() { return text.length * 0.62 * (parseFloat(this.style.fontSize) || 32) } }
+    const line = { clientWidth: room, get scrollWidth() { return Math.max(room, figure.offsetWidth + rest) } }
+    return { figure: figure as unknown as HTMLElement, line: line as unknown as HTMLElement }
+  }
+  // 252px inside the band, minus the 12px gap and the side figure.
+  it.each([
+    ['51,712.91', 252 - 12 - 70, 32],
+    ['132,046.78', 252 - 12 - 78, 0],
+  ])('%s fits beside the side figure', (text, room, unit) => {
+    const { line, figure } = fakeLine(text, room, unit)
+    fitFigure(line, figure, () => 32)
+    expect(figure.offsetWidth + unit).toBeLessThanOrEqual(room)
+    expect(parseFloat(figure.style.fontSize)).toBeGreaterThanOrEqual(MIN_FIGURE)
+  })
+  it('keeps the class size when it already fits', () => {
+    const { line, figure } = fakeLine('0.00', 160, 32)
+    fitFigure(line, figure, () => 32)
+    expect(figure.style.fontSize).toBe('')
+  })
+  it('Flow: the figure cannot be squeezed and keeps its type classes', () => {
+    const html = renderToStaticMarkup(h(FlowSummaryBand, { variant: 'noBudget', label: 'L', big: '132,046.78', side: '0/day', bar: { pct: 0 }, scale: ['', '', ''], contained: true }))
+    expect(html).toContain('class="shrink-0 font-mono-numbers font-semibold ')
+  })
+  it('the big figure button keeps its start alignment and cannot be squeezed', () => {
+    const html = renderToStaticMarkup(h(ExactFigure, { figure: '1', exact: '1', compact: false, swapped: false, onToggle: () => {}, ariaLabel: 'x' }))
+    expect(html).toMatch(/class="relative [^"]*shrink-0 [^"]* text-start /)
+    expect(html).toContain('after:content-[&#x27;&#x27;] font-mono-numbers')
   })
 })
 

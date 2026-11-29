@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { BandNoteLine } from '@/components/features/hero/BandNoteLine'
 import { BAND_FG2, BAND_MIX, BandScale, HeroBand } from '@/components/features/hero/HeroBand'
 import { fitBigNumber } from '@/components/features/hero/fitText'
+import { useShrinkToFit } from '@/components/features/hero/useShrinkToFit'
 import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
 import { useT } from '@/lib/i18n'
@@ -57,6 +58,7 @@ export function SavingsHero({
 }: SavingsHeroProps) {
   const t = useT().wealthPage
   const hidden = useMask('hero')
+  const { line: lineRef, figure: figureRef, unit: unitRef } = useShrinkToFit()
   const prefix = (p?: '≈' | 'At least') => (p === 'At least' ? '≥ ' : p ? `${p} ` : '')
   const shown = split.filter((s) => s.pct > 0)
   return (
@@ -68,10 +70,10 @@ export function SavingsHero({
       aside={badges}
       numbers={
         <>
-          <p className="flex min-w-0 items-baseline gap-1.5">
+          <p ref={lineRef} className="flex min-w-0 items-baseline gap-1.5">
             {totalPrefix ? <span className={`shrink-0 text-[0.9375rem] ${BAND_FG2}`} title={totalPrefix === 'At least' ? t.atLeast : undefined}>{prefix(totalPrefix).trim()}</span> : null}
-            <span className={`shrink-0 font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${hidden ? 'text-[32px]' : fitBigNumber(total)}`}>{hidden ? MASK : total}</span>
-            <span className={`min-w-0 truncate whitespace-nowrap text-[0.8125rem] ${BAND_FG2}`}>{currency}</span>
+            <span ref={figureRef} className={`shrink-0 font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${hidden ? 'text-[32px]' : fitBigNumber(total)}`}>{hidden ? MASK : total}</span>
+            <span ref={unitRef} className={`shrink-0 whitespace-nowrap text-[0.8125rem] ${BAND_FG2}`}>{currency}</span>
           </p>
           {netWorth === undefined ? null : <p className={`shrink-0 text-end text-[0.71875rem] leading-[1.3] ${BAND_FG2}`}>
             <b className="block font-mono-numbers text-[0.9375rem] text-[var(--flow-band-fg)]">{hidden ? MASK : `${prefix(netWorthPrefix)}${netWorth}`}</b>
