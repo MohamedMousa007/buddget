@@ -59,7 +59,7 @@ export interface ProviderPickerSheetProps {
   title?: string
   searchPlaceholder?: string
   /** Replaces the CTA label. */
-  customLabel?: string
+  customLabel?: string | ((query: string) => string)
   /** One line under the title. */
   subtitle?: ReactNode
   /** Shown when the search matches no item (items mode). */
@@ -120,7 +120,7 @@ export function ProviderPickerSheet({
     ]
   }, [query, popularIds, t, issuesType, excludeTypes, selectedId])
 
-  const customLabel = customLabelOverride ?? (query.trim()
+  const customLabel = typeof customLabelOverride === 'function' ? customLabelOverride(query.trim()) : customLabelOverride ?? (query.trim()
     ? t.paymentMethods.addCustomNamed.replace('{q}', query.trim())
     : t.paymentMethods.addCustom)
   const shownItems = useMemo(() => (items ? filterPickerItems(items, query) : null), [items, query])
