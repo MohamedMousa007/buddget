@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
+import { useState, useEffect, useRef, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
@@ -15,7 +15,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { useBuddgyMood, buddgyStatusText } from '@/lib/ai/useBuddgyMood'
 import { useBuddgyLife } from '@/hooks/useBuddgyLife'
 import { NUDGE_RULES, type BuddgyNudge } from '@/lib/ai/buddgyIdeas'
-import { ORB_INSET as EDGE_INSET, ORB_SIZE, clampOrbTop, dragLeft, readViewport, safeAreaInsets, snapSide } from '@/components/features/ai-chat/panelGeometry'
+import { ORB_SIZE, clampOrbTop, dragLeft, orbEdgeInset, readViewport, safeAreaInsets, snapSide } from '@/components/features/ai-chat/panelGeometry'
 
 interface AIChatBubbleProps {
   /** Opens the chat; with a prompt, sends it straight away (a tapped tip). */
@@ -25,6 +25,10 @@ interface AIChatBubbleProps {
 const TALK_MS = 1600
 const SETTLE_MS = 240
 const clampTop = (top: number) => clampOrbTop(top, window.innerHeight, window.innerWidth, safeAreaInsets())
+const onResize = (cb: () => void) => {
+  window.addEventListener('resize', cb)
+  return () => window.removeEventListener('resize', cb)
+}
 
 /**
  * Buddgy himself, standing at the screen edge — the face is the button, not an
@@ -47,6 +51,8 @@ export function AIChatBubble({ onOpen }: AIChatBubbleProps) {
       nudgesOn: s.buddgyNudges,
     })),
   )
+  // Re-renders on resize so the edge gap follows the sidebar coming and going.
+  const viewWidth = useSyncExternalStore(onResize, () => window.innerWidth, () => 0)
   const surfaceMood = useBuddgyMood()
   const btnRef = useRef<HTMLButtonElement>(null)
   const reactRef = useRef<HTMLSpanElement>(null)
@@ -125,7 +131,7 @@ export function AIChatBubble({ onOpen }: AIChatBubbleProps) {
       setDragging(false)
       if (!last) return
       const side = snapSide(last.left + ORB_SIZE / 2, window.innerWidth, useSettingsStore.getState().buddgyOrb.side)
-      const edge = side === 'left' ? EDGE_INSET : window.innerWidth - ORB_SIZE - EDGE_INSET
+      const edge = side === 'left' ? orbEdgeInset('left', window.innerWidth) : window.innerWidth - ORB_SIZE - orbEdgeInset('right', window.innerWidth)
       setDrag({ left: edge, top: last.top, settling: true })
       setBuddgyOrb({ side, top: last.top })
       window.setTimeout(() => setDrag(null), SETTLE_MS)
@@ -181,7 +187,7 @@ export function AIChatBubble({ onOpen }: AIChatBubbleProps) {
         whileTap={{ scale: 0.9 }}
         style={{
           top: drag?.top ?? orb.top,
-          ...(drag ? { left: drag.left } : sideStyle(EDGE_INSET)),
+          ...(drag ? { left: drag.left } : sideStyle(orbEdgeInset(orb.side, viewWidth))),
           transition: drag?.settling ? `left ${SETTLE_MS}ms cubic-bezier(.2,.8,.2,1)` : undefined,
           width: ORB_SIZE,
           height: ORB_SIZE,
@@ -207,7 +213,7 @@ export function AIChatBubble({ onOpen }: AIChatBubbleProps) {
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
             style={{
               top: orb.top + ORB_SIZE / 2,
-              ...sideStyle(EDGE_INSET + ORB_SIZE + 4),
+              ...sideStyle(orbEdgeInset(orb.side, viewWidth) + ORB_SIZE + 4),
               transformOrigin: orb.side === 'right' ? 'right center' : 'left center',
             }}
             className="fixed z-50 flex max-w-[240px] items-start gap-1 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] py-1 ps-3 pe-1 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.45)]"

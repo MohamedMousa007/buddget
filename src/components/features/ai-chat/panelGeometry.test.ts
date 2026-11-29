@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ORB_INSET, ORB_SIZE, clampOrbTop, computePanel, dragLeft, keyboardOpen, pressGate, snapSide } from './panelGeometry'
+import { ORB_INSET, ORB_SIZE, clampOrbTop, computePanel, dragLeft, keyboardOpen, orbEdgeInset, pressGate, snapSide } from './panelGeometry'
 
 // BDG-014: the chat panel must sit inside what the user can see, above the keyboard, so the composer is never covered.
 const notch = { top: 47, bottom: 34, left: 0, right: 0 }
@@ -107,5 +107,23 @@ describe('clampOrbTop', () => {
   })
   it('leaves a position that is already clear alone', () => {
     expect(clampOrbTop(400, 852, 393, phone)).toBe(400)
+  })
+})
+
+describe('orb off the desktop sidebar', () => {
+  it('stands past the 176px sidebar on the left from 1024px, at the plain inset otherwise', () => {
+    expect(orbEdgeInset('left', 1280)).toBe(176 + ORB_INSET)
+    expect(orbEdgeInset('right', 1280)).toBe(ORB_INSET)
+    expect(orbEdgeInset('left', 390)).toBe(ORB_INSET)
+    expect(dragLeft(-50, 1280)).toBe(176 + ORB_INSET)
+  })
+
+  it('opens the desktop panel beside the orb, not over the sidebar, growing from its centre', () => {
+    const view = { width: 1280, height: 800, offsetTop: 0, keyboard: false }
+    const safe = { top: 0, bottom: 0, left: 0, right: 0 }
+    const p = computePanel({ side: 'left', top: 300 }, view, safe)
+    expect(p.sideInset).toBeGreaterThanOrEqual(176)
+    expect(p.sideInset + p.originX).toBe(176 + ORB_INSET + ORB_SIZE / 2)
+    expect(computePanel({ side: 'left', top: 300 }, { ...view, width: 390 }, safe).sideInset).toBe(12)
   })
 })

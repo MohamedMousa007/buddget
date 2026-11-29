@@ -339,10 +339,11 @@ export function AppShell({ children }: AppShellProps) {
       <RouteAnnouncer />
       <Sidebar />
       <DesktopHeaderBar />
+      {/* Phone bottom clearance 9rem = tab bar clear (76) + Buddgy orb at its lowest (56) + 12 gap, so the last card scrolls clear of both. */}
       <main
         id={MAIN_ID}
         tabIndex={-1}
-        className={`outline-none native-scroll ${ownsHeader(navPath) ? 'pt-[env(safe-area-inset-top,0px)]' : 'pt-[calc(var(--app-header-h)+env(safe-area-inset-top,0px))]'} lg:pt-[var(--app-header-h-lg)] lg:ms-[var(--sidebar-w)] pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] lg:pb-24 min-h-[100dvh] safe-area-x`}
+        className={`outline-none native-scroll ${ownsHeader(navPath) ? 'pt-[env(safe-area-inset-top,0px)]' : 'pt-[calc(var(--app-header-h)+env(safe-area-inset-top,0px))]'} lg:pt-[var(--app-header-h-lg)] lg:ms-[var(--sidebar-w)] pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-24 min-h-[100dvh] safe-area-x`}
       >
         <PullToRefresh>
           <PendingCapturesChip />
