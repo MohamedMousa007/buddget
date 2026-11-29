@@ -280,7 +280,7 @@ export default function AccountsPage() {
               <span className="mt-0.5 block text-[0.8125rem] text-[var(--color-brand-text-muted)] [text-wrap:pretty]">{ltCash.notTracked}</span>
             </span>
             {/* The mockup's quiet 36px option pill; its ::after keeps the 44px touch target. */}
-            <Button variant="outline" className="relative h-9 shrink-0 rounded-full px-3 text-[0.8125rem] font-semibold text-[var(--color-brand-primary-ink)] after:absolute after:left-1/2 after:top-1/2 after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']" onClick={() => setActiveModal('askCashOnHand')}>{flow.track}</Button>
+            <Button variant="outline" className="relative h-9 shrink-0 rounded-full px-3 max-[359px]:w-9 max-[359px]:px-0 text-[0.8125rem] font-semibold text-[var(--color-brand-primary-ink)] after:absolute after:left-1/2 after:top-1/2 after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']" onClick={() => setActiveModal('askCashOnHand')} aria-label={flow.track}><Plus aria-hidden className="hidden size-4 max-[359px]:block" /><span className="max-[359px]:sr-only">{flow.track}</span></Button>
             {cashIsDefault ? null : (
               <IconButton aria-label={all.common.moreActions} aria-haspopup="menu" aria-expanded={cashMenu !== null} onClick={(e) => setCashMenu(e.currentTarget.getBoundingClientRect())}>
                 <MoreVertical size={18} />

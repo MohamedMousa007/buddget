@@ -217,6 +217,8 @@ export interface AccountsLtCopy {
     accountLast4: string
     accountNumberHint: (bank: string) => string
     track: string
+    noBankCalled: (q: string) => string
+    addNamed: (q: string) => string
   }
 }
 
@@ -380,6 +382,8 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       accountLast4: 'Account last 4',
       accountNumberHint: (b) => `${b} messages show the account number`,
       track: 'Track',
+      noBankCalled: (q) => `No bank called “${q}”`,
+      addNamed: (q) => `Add “${q}”`,
     },
     v9: {
       freeToSpend: 'Free to spend',
@@ -587,6 +591,8 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       accountLast4: 'آخر 4 أرقام للحساب',
       accountNumberHint: (b) => `رسائل \u2068${b}\u2069 تُظهر رقم الحساب`,
       track: 'تتبّع',
+      noBankCalled: (q) => `لا يوجد بنك باسم «${q}»`,
+      addNamed: (q) => `أضِف «${q}»`,
     },
     v9: {
       freeToSpend: 'متاح للصرف',

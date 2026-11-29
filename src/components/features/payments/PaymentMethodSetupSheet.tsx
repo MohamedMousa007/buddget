@@ -600,7 +600,8 @@ export function PaymentMethodSetupSheet({
         onClose={() => setProviderSheetOpen(false)}
         issuesType={lockType}
         excludeTypes={excludeTypes}
-        customLabel={ltAll.addAccount.notListed}
+        customLabel={(q) => (q ? flow.addNamed(q) : ltAll.addAccount.notListed)}
+        emptyLabel={debitItems ? flow.noBankCalled : undefined}
         title={lt.bankOrWallet}
       />
       {open && accountsBrand ? (

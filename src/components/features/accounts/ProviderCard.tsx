@@ -60,11 +60,12 @@ export function ProviderCard({ group, base, masked, alert = false, onOpen, onFac
         className={`block w-full rounded-2xl px-4 pt-3.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-brand-focus)] ${group.cards.length ? 'pb-3' : 'pb-3.5'}`}>
         <span className="flex items-center gap-3">
           <BrandMark name={group.name} color={providerColor(group)} alert={alert} logo={bankLogoForName(group.name)} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-base font-bold text-[var(--color-brand-text-primary)]">{group.name}</span>
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="min-w-0 flex-1 basis-[7rem]">
+            <span className="line-clamp-2 break-words text-base font-bold text-[var(--color-brand-text-primary)]">{group.name}</span>
             <span className="mt-0.5 block text-[0.8125rem] text-[var(--color-brand-text-muted)] [text-wrap:pretty]">{meta}</span>
           </span>
-          <span className="shrink-0 text-end">
+          <span className="ms-auto shrink-0 text-end">
             <span className="block whitespace-nowrap font-mono-numbers text-base font-semibold tracking-[-0.02em] text-[var(--color-brand-text-primary)]">
               {unknown ? <span className="text-sm text-[var(--color-brand-primary-ink)]">{t.setBalance}</span> : (
                 <>
@@ -78,6 +79,7 @@ export function ProviderCard({ group, base, masked, alert = false, onOpen, onFac
             ) : group.holds ? (
               <span dir="auto" className="mt-0.5 block whitespace-nowrap font-mono-numbers text-[0.71875rem] font-semibold text-[var(--color-brand-primary-ink)]">{t.freeLabel(moneyFlex(group.freeInBase, base))}</span>
             ) : null}
+          </span>
           </span>
           <ChevronRight aria-hidden className="size-4 shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180" />
         </span>
