@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement as h, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { AccountsHero } from '@/components/features/accounts/AccountsHero'
+import { DebtPortfolioHero } from '@/components/features/debts/redesign/DebtPortfolioHero'
+import { MIN_FIGURE, shrunkSize } from './useShrinkToFit'
 import { inOutNote } from '@/components/features/flow/useFlowBand'
 import { SavingsHero } from '@/components/features/savings-v3/SavingsHero'
 import type { AccountsModel } from '@/lib/accounts/useAccounts'
@@ -109,6 +111,24 @@ describe('Accounts hero', () => {
   })
 })
 
+describe('a figure that does not fit shrinks, the unit stays', () => {
+  it('shrinks by exactly the overflow, never grows, never goes below the floor', () => {
+    expect(shrunkSize(32, 130, 0)).toBe(32)
+    expect(shrunkSize(32, 130, 26)).toBe(25)
+    expect(shrunkSize(26, 130, -4)).toBe(26)
+    expect(shrunkSize(32, 130, 100)).toBe(MIN_FIGURE)
+  })
+  it('Debts: the unit cannot shrink, and an empty note is a blank reserved line', () => {
+    const html = renderToStaticMarkup(h(DebtPortfolioHero, {
+      owed: 138420, base: 'EGP', clearedPct: 0, borrowedTotal: 0, activeCount: 1, nextPayment: null, overdue: null,
+      dueThisMonth: 0, paidThisMonth: 0, debtFreeDate: null, unplannedCount: 0, lastClearedAt: null, paidOff: 0, clearedCount: 0,
+    }))
+    expect(html).toMatch(/<span class="shrink-0 whitespace-nowrap[^"]*">EGP<\/span>/)
+    expect(html).not.toContain('—')
+    expect(html).toContain('min-h-[1.21875rem]')
+  })
+})
+
 describe('HeroBand fixedHeight', () => {
   const base = { label: 'L', numbers: h('b', null, '1'), bar: h('i'), contained: true }
   it('keeps the full bar block even for a bare bar, and the note line with no note', () => {
@@ -133,6 +153,9 @@ describe('Flow and Savings notes go through the one-line "+N" row', () => {
     // Each part is drawn once on the line and once in the hidden measuring row.
     expect(html.match(/\+35,500/g)).toHaveLength(2)
     expect(html).not.toContain('gap-4')
+    // No layout engine here: an inline-level box around the icon is what made Flow 154px instead of 151px.
+    expect(html).not.toContain('inline-flex items-center gap-1')
+    expect(html).toContain('<span class="flex items-center gap-1"><svg')
   })
   it('Savings: the added-this-month note is a part, and the slot stays when there is none', () => {
     const withNote = renderToStaticMarkup(h(SavingsHero, { ...wealth, note: h('span', null, '+5,000 added') }))

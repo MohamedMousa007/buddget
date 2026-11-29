@@ -31,7 +31,8 @@ export interface FlowBandModel {
 /** "↓ +35,500 in   ↑ −16,253 out" under the bar. */
 export function inOutNote(inText: string, outText: string, inWord: string, outWord: string): ReactNode {
   const part = (Icon: typeof ArrowDown, value: string, word: string) =>
-    h('span', { className: 'inline-flex items-center gap-1' },
+    // `flex`, not `inline-flex`: an icon-first inline box takes the icon's bottom as its baseline and grows the line by 3px.
+    h('span', { className: 'flex items-center gap-1' },
       h(Icon, { className: 'size-3.5', 'aria-hidden': true }),
       h('b', { dir: 'ltr', className: 'font-mono-numbers font-semibold text-[var(--flow-band-fg)]' }, value),
       word)

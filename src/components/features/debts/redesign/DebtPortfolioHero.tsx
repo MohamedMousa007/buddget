@@ -1,6 +1,7 @@
 'use client'
 
 import { fitBigNumber } from '@/components/features/hero/fitText'
+import { useShrinkToFit } from '@/components/features/hero/useShrinkToFit'
 import { BAND_FG2, BAND_MIX, HeroBand } from '@/components/features/hero/HeroBand'
 import { BandNoteLine, boldIn } from '@/components/features/hero/BandNoteLine'
 import { useDebtsSubsLtCopy } from '@/lib/i18n/debtsSubsLtCopy'
@@ -64,7 +65,7 @@ export function DebtPortfolioHero({
   const hidden = useMask('hero')
   const fmtWhole = (n: number) => (hidden ? MASK : whole(n))
   const money = (n: number) => (hidden ? MASK : `${whole(n)} ${base}`)
-  const dash = '—'
+  const { line: lineRef, figure: figureRef, unit: unitRef } = useShrinkToFit()
 
   const compact = (n: number) => (hidden ? MASK : formatCompact(n, locale))
   const month = monthProgress(paidThisMonth, dueThisMonth)
@@ -84,7 +85,7 @@ export function DebtPortfolioHero({
             ? boldIn(lt.month(compact(month.paid), compact(month.total)), `${compact(month.paid)} `, ` ${compact(month.total)}`)
             : paidThisMonth > 0 ? boldIn(`${t.heroMonth} ${money(paidThisMonth)}`, fmtWhole(paidThisMonth)) : '',
         ]
-  const note = parts.some(Boolean) ? <BandNoteLine parts={parts} /> : dash
+  const note = <BandNoteLine parts={parts} />
 
   const progressing = borrowedTotal > 0 && activeCount > 0
   return (
@@ -92,10 +93,11 @@ export function DebtPortfolioHero({
       label={t.heroLabel}
       numbers={
         <>
-          <p className="flex min-w-0 items-baseline gap-1.5">
-            <span className={`shrink-0 font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${fitBigNumber(fmtWhole(owed))}`}>{fmtWhole(owed)}</span>
-            {/* The second currency sits next to the unit (mockup: no scale row under the bar). */}
-            <span dir="auto" className={`min-w-0 truncate whitespace-nowrap text-[0.8125rem] ${BAND_FG2}`}>{base}{secondaryText ? ` · ≈ ${hidden ? MASK : secondaryText}` : ''}</span>
+          <p ref={lineRef} className="flex min-w-0 items-baseline gap-1.5">
+            <span ref={figureRef} className={`shrink-0 font-mono-numbers font-semibold leading-none tracking-[-0.03em] ${fitBigNumber(fmtWhole(owed))}`}>{fmtWhole(owed)}</span>
+            <span ref={unitRef} className={`shrink-0 whitespace-nowrap text-[0.8125rem] ${BAND_FG2}`}>{base}</span>
+            {/* The second currency sits next to the unit (mockup: no scale row under the bar); only it may truncate. */}
+            {secondaryText ? <span dir="auto" className={`-ms-1.5 min-w-0 truncate whitespace-pre text-[0.8125rem] ${BAND_FG2}`}>{` · ≈ ${hidden ? MASK : secondaryText}`}</span> : null}
           </p>
           {progressing ? (
             <p className={`shrink-0 text-end text-[0.71875rem] leading-[1.3] ${BAND_FG2}`}>
