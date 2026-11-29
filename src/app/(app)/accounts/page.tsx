@@ -276,11 +276,11 @@ export default function AccountsPage() {
           <div className={`flex min-h-[72px] w-full items-center rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] py-3 ps-4 ${cashIsDefault ? 'gap-3.5 pe-4' : 'gap-3 pe-0'}`}>
             <span className="opacity-50"><CashOnHandMark size={44} /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-base font-semibold tracking-[-0.01em] text-[var(--color-brand-text-secondary)] [text-wrap:balance]">{ltCash.title}</span>
+              <span className="block whitespace-nowrap text-base font-semibold tracking-[-0.01em] text-[var(--color-brand-text-secondary)]">{ltCash.title}</span>
               <span className="mt-0.5 block text-[0.8125rem] text-[var(--color-brand-text-muted)] [text-wrap:pretty]">{ltCash.notTracked}</span>
             </span>
             {/* The mockup's quiet 36px option pill; its ::after keeps the 44px touch target. */}
-            <Button variant="outline" className="relative h-9 shrink-0 rounded-full px-3 text-[0.8125rem] font-semibold text-[var(--color-brand-primary-ink)] after:absolute after:left-1/2 after:top-1/2 after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']" onClick={() => setActiveModal('askCashOnHand')}>{ltCash.startTracking}</Button>
+            <Button variant="outline" className="relative h-9 shrink-0 rounded-full px-3 text-[0.8125rem] font-semibold text-[var(--color-brand-primary-ink)] after:absolute after:left-1/2 after:top-1/2 after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']" onClick={() => setActiveModal('askCashOnHand')}>{flow.track}</Button>
             {cashIsDefault ? null : (
               <IconButton aria-label={all.common.moreActions} aria-haspopup="menu" aria-expanded={cashMenu !== null} onClick={(e) => setCashMenu(e.currentTarget.getBoundingClientRect())}>
                 <MoreVertical size={18} />
