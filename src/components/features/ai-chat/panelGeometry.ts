@@ -4,6 +4,8 @@ export const ORB_SIZE = 56
 export const ORB_INSET = 8
 
 const DESKTOP_BP = 1024
+/** `--sidebar-w` (11rem): from DESKTOP_BP the left edge is the sidebar's, so the orb never covers its nav. */
+const SIDEBAR_W = 176
 const PANEL_W = 400
 const PANEL_H = 600
 const EDGE_GAP = 12 // gap from the viewport / safe-area edge
@@ -124,8 +126,14 @@ export function computePanel(orb: BuddgyOrbPosition, view: Viewport, safe: Inset
   const minTop = view.offsetTop + ins.top + topClear
   const maxTop = Math.max(minTop, view.offsetTop + vh - ins.bottom - height - bottomClear)
   const top = Math.max(minTop, Math.min(maxTop, orbCenter - height / 2))
-  const sideInset = (orb.side === 'left' ? ins.left : ins.right) + EDGE_GAP
-  return { side: orb.side, top, width, height, sideInset, originX: ORB_INSET + ORB_SIZE / 2 - sideInset, originY: orbCenter - top }
+  const edge = orbEdgeInset(orb.side, view.width)
+  const sideInset = (orb.side === 'left' ? ins.left : ins.right) + EDGE_GAP + (edge - ORB_INSET)
+  return { side: orb.side, top, width, height, sideInset, originX: edge + ORB_SIZE / 2 - sideInset, originY: orbCenter - top }
+}
+
+/** The orb's gap from the edge it stands at: past the sidebar on the left on desktop, else ORB_INSET. */
+export function orbEdgeInset(side: 'left' | 'right', viewWidth: number): number {
+  return side === 'left' && viewWidth >= DESKTOP_BP ? SIDEBAR_W + ORB_INSET : ORB_INSET
 }
 
 /** Releasing the orb this close to the middle keeps its side, so a small wobble never flips it (BDG-018). */
@@ -138,7 +146,7 @@ export function snapSide(orbCenterX: number, screenWidth: number, current: 'left
   return orbCenterX < mid ? 'left' : 'right'
 }
 
-/** The orb's left edge while it follows the finger, kept inside the screen. */
+/** The orb's left edge while it follows the finger, kept inside the screen (and off the desktop sidebar). */
 export function dragLeft(fingerX: number, screenWidth: number): number {
-  return Math.max(ORB_INSET, Math.min(screenWidth - ORB_SIZE - ORB_INSET, fingerX - ORB_SIZE / 2))
+  return Math.max(orbEdgeInset('left', screenWidth), Math.min(screenWidth - ORB_SIZE - ORB_INSET, fingerX - ORB_SIZE / 2))
 }
