@@ -13,6 +13,8 @@ import { bank, seed } from './round3/seed'
 
 /** "Add a card"; it is titled "Add a credit card" while Credit is picked. */
 const cardSheet = (page: Page) => dialog(page, /^Add a (credit )?card$/)
+/** The provider picker, titled "Bank or wallet" since the WS3 design QA (was "Choose provider"). */
+const providerPicker = (page: Page) => dialog(page, /^(Bank or wallet|Choose provider)$/)
 const bankRow = (page: Page) => cardSheet(page).getByRole('button', { name: /^Bank or wallet/ })
 
 /** Accounts > Add card (the bank tiles header), or the empty guide's "Card" row. */
@@ -28,7 +30,7 @@ async function openAddCard(page: Page) {
 
 async function pickBank(page: Page, name: RegExp) {
   await bankRow(page).click()
-  await dialog(page, 'Choose provider').getByRole('radio', { name }).first().click()
+  await providerPicker(page).getByRole('radio', { name }).first().click()
 }
 
 /** User-made payment methods on the server (the system Cash is left out). */
@@ -42,8 +44,8 @@ test('H2a debit at a bank with accounts: "N accounts", the accounts sheet, other
   await test.step('the bank picker says "2 accounts"; the accounts sheet opens with nothing picked and both currencies open', async () => {
     await openAddCard(page)
     await bankRow(page).click()
-    await expect(dialog(page, 'Choose provider').getByRole('radio', { name: /^CIB 2 accounts/ })).toBeVisible()
-    await dialog(page, 'Choose provider').getByRole('radio', { name: /^CIB 2 accounts/ }).click()
+    await expect(providerPicker(page).getByRole('radio', { name: /^CIB 2 accounts/ })).toBeVisible()
+    await providerPicker(page).getByRole('radio', { name: /^CIB 2 accounts/ }).click()
     const accounts = dialog(page, 'CIB')
     await expect(accounts.getByText('Which account does this card spend from?')).toBeVisible()
     await expect(accounts.getByRole('radio')).toHaveCount(2)
@@ -72,7 +74,7 @@ test('H2a debit at a bank with accounts: "N accounts", the accounts sheet, other
   })
 
   await test.step('Add card saves one debit card under the USD account, in USD, and no new account', async () => {
-    await cardSheet(page).getByRole('textbox', { name: 'Last 4 digits' }).fill('9012')
+    await cardSheet(page).getByRole('textbox', { name: /^(Card last 4|Last 4 digits)$/ }).fill('9012')
     await blur(page)
     await cardSheet(page).getByRole('button', { name: 'Add card', exact: true }).click()
     await expect(cardSheet(page)).toBeHidden()
@@ -89,7 +91,7 @@ test('H2b debit at a bank with no account: "Next: the account", back keeps the c
   async function fillCard() {
     await openAddCard(page)
     await pickBank(page, /^NBE/)
-    await cardSheet(page).getByRole('textbox', { name: 'Last 4 digits' }).fill('4321')
+    await cardSheet(page).getByRole('textbox', { name: /^(Card last 4|Last 4 digits)$/ }).fill('4321')
     await blur(page)
     await expect(bankRow(page)).toContainText('new account')
     await expect(cardSheet(page).getByRole('button', { name: 'Next: the account' })).toBeEnabled()
@@ -118,12 +120,12 @@ test('H2b debit at a bank with no account: "Next: the account", back keeps the c
     await page.keyboard.press('Escape')
     await expect(accountStep()).toBeHidden()
     await expect(cardSheet(page)).toBeVisible()
-    await expect(cardSheet(page).getByRole('textbox', { name: 'Last 4 digits' })).toHaveValue('4321')
+    await expect(cardSheet(page).getByRole('textbox', { name: /^(Card last 4|Last 4 digits)$/ })).toHaveValue('4321')
     await expect(bankRow(page)).toContainText('NBE')
     await cardSheet(page).getByRole('button', { name: 'Next: the account' }).click()
     await accountStep().getByRole('button', { name: 'Back' }).click()
     await expect(accountStep()).toBeHidden()
-    await expect(cardSheet(page).getByRole('textbox', { name: 'Last 4 digits' })).toHaveValue('4321')
+    await expect(cardSheet(page).getByRole('textbox', { name: /^(Card last 4|Last 4 digits)$/ })).toHaveValue('4321')
     await nothingSaved('after back')
   })
 
@@ -203,7 +205,7 @@ test('H2e credit card with "Decide later": no payer, no account parent', async (
   await pickBank(page, /^CIB/)
   const payer = cardSheet(page).getByRole('button', { name: /^Pays this card from/ })
   await expect(payer).toContainText('Decide later')
-  await cardSheet(page).getByRole('textbox', { name: 'Last 4 digits' }).fill('7777')
+  await cardSheet(page).getByRole('textbox', { name: /^(Card last 4|Last 4 digits)$/ }).fill('7777')
   await blur(page)
   await cardSheet(page).getByRole('button', { name: 'Add credit card' }).click()
   await expect(cardSheet(page)).toBeHidden()

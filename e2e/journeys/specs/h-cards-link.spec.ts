@@ -8,16 +8,8 @@ import { serverRows } from '../lib/server'
 import { addAccount, addExpense, blur, dialog, openAccount } from '../lib/ui'
 
 /** Light touch card sheet: "Bank or wallet" provider row, "Uses <account>" link row (No account when standalone). */
-const cardSheet = (page: Page) => page.getByRole('dialog').filter({ has: page.getByRole('button', { name: /^Uses / }) }).last()
-const linkedField = (sheet: Locator) => sheet.getByRole('button', { name: /^Uses / })
-
-async function switchProvider(page: Page, sheet: Locator, search: string, next: RegExp) {
-  await sheet.getByRole('button', { name: /^Bank or wallet/ }).click()
-  const pick = dialog(page, 'Choose provider')
-  await pick.getByRole('textbox').first().fill(search)
-  await pick.getByRole('radio', { name: next }).first().click()
-  await expect(pick).toBeHidden()
-}
+const cardSheet = (page: Page) => page.getByRole('dialog').filter({ has: page.getByRole('button', { name: /^(Uses|Linked account) / }) }).last()
+const linkedField = (sheet: Locator) => sheet.getByRole('button', { name: /^(Uses|Linked account) / })
 
 const balanceOf = async (page: Page, name: RegExp) => {
   await goto(page, '/accounts')
@@ -31,28 +23,30 @@ test('H1 card added from an account: linked to it, provider switch re-links, lan
   const qnb = await localWait(page, (s) => s.paymentMethods.find((m: any) => m.name === 'QNB Alahli' && m.openingBalance === 5000))
   const cib = await localWait(page, (s) => s.paymentMethods.find((m: any) => m.name === 'CIB' && m.openingBalance === 3000))
 
-  await test.step('the bank page offers an "Add a card" tile while it has no card; it opens Add a card for that bank', async () => {
+  // Owner round WS3 (PR #63) replaced the add-time link and its provider-switch re-link: a card added from a bank page or an
+  // account is locked to that account ("Account QNB Alahli", no provider row); a new card from Accounts picks its account
+  // on the bank's accounts sheet (h2-add-card-account covers the flow in full).
+  const newCard = (page: Page) => dialog(page, /^Add a (credit )?card$/)
+  await test.step('the bank page offers an "Add a card" tile while it has no card; it opens Add a card locked to that account', async () => {
     await goto(page, '/accounts')
     await page.getByRole('button', { name: /^QNB Alahli/ }).first().click()
     await expect(page.locator('main')).toContainText('Total here')
     await page.locator('main').getByRole('button', { name: 'Add a card' }).click()
-    const sheet = cardSheet(page)
-    await expect(sheet.getByRole('button', { name: /^Bank or wallet/ })).toContainText('QNB Alahli')
-    await expect(linkedField(sheet)).toContainText('QNB Alahli')
+    const sheet = newCard(page)
+    await expect(sheet).toContainText(/Account\s*QNB Alahli/)
+    await expect(sheet.getByRole('button', { name: /^Bank or wallet/ })).toHaveCount(0)
     await sheet.getByRole('button', { name: 'Close' }).first().click()
     await expect(sheet).toBeHidden()
   })
 
-  const card = await test.step('Add a card from QNB: linked to QNB; CIB re-links to CIB; Banque Misr (no account) to None', async () => {
-    const detail = await openAccount(page, /QNB Alahli/)
-    await detail.getByRole('button', { name: 'Add a card' }).click()
-    const sheet = cardSheet(page)
-    await expect(linkedField(sheet)).toContainText('QNB Alahli')
-    await switchProvider(page, sheet, 'Banque Misr', /^Banque Misr/)
-    await expect(linkedField(sheet)).toContainText('No account')
-    await switchProvider(page, sheet, 'CIB', /^CIB/)
-    await expect(linkedField(sheet)).toContainText('CIB')
-    await sheet.getByRole('textbox', { name: 'Last 4 digits' }).fill('4321')
+  const card = await test.step('Accounts > Add card > CIB > its account: the debit card is saved under CIB', async () => {
+    await goto(page, '/accounts')
+    await page.locator('main').getByRole('button', { name: 'Add card', exact: true }).click()
+    const sheet = newCard(page)
+    await sheet.getByRole('button', { name: /^Bank or wallet/ }).click()
+    await dialog(page, /^(Bank or wallet|Choose provider)$/).getByRole('radio', { name: /^CIB 1 account/ }).click()
+    await dialog(page, 'CIB').getByRole('radio', { name: /^CIB/ }).first().click()
+    await sheet.getByRole('textbox', { name: /^(Card last 4|Last 4 digits)$/ }).fill('4321')
     await blur(page)
     await sheet.getByRole('button', { name: 'Add card', exact: true }).click()
     await expect(sheet).toBeHidden()
@@ -89,7 +83,7 @@ test('H1 card added from an account: linked to it, provider switch re-links, lan
     const sheet = cardSheet(page)
     await expect(linkedField(sheet)).toContainText('CIB')
     await linkedField(sheet).click()
-    await dialog(page, /^Uses$/).getByRole('radio', { name: /^QNB Alahli/ }).click()
+    await dialog(page, /^(Uses|Linked account)$/).getByRole('radio', { name: /^QNB Alahli/ }).click()
     await expect(linkedField(sheet)).toContainText('QNB Alahli')
     await blur(page)
     await sheet.getByRole('button', { name: /^Save( changes| method| card)?$/ }).click()

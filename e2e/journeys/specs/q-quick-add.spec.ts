@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads the untyped persisted store */
 import type { Page } from '@playwright/test'
 import { expect, goto as gotoTab, localWait, test } from '../lib/fixtures'
-import { addAccount, addBorrow, addExpense, addMoneyIn, blur, dialog, pickMethod } from '../lib/ui'
+import { addAccount, addBorrow, addExpense, addMoneyIn, blur, dialog } from '../lib/ui'
 
-/** The Add sheet's tiles, top-left to bottom-right, as the accessible name starts. */
-const TILES = [/^Expense/, /^Money in/, /^Receipt/, /^Pay debt/, /^Savings/, /^Subscription/, /^Add by voice/]
+/** The Add sheet's tiles, top-left to bottom-right, as the accessible name starts (v9, aa19ace: Card in; Subscription and voice out). */
+const TILES = [/^Expense/, /^Money in/, /^Receipt/, /^Pay debt/, /^Savings/, /^Card/]
 
 const fab = (page: Page) => page.getByRole('button', { name: 'Quick add' }).first()
-const addSheet = (page: Page) => dialog(page, 'Add')
+const addSheet = (page: Page) => dialog(page, /^Add$/)
 /** The sheet a tile opened: any dialog that is not the Add menu itself. */
 const childSheet = (page: Page) => page.getByRole('dialog').filter({ hasNot: page.getByRole('heading', { name: 'Add', exact: true }) }).last()
 
@@ -31,7 +31,7 @@ async function closeAll(page: Page) {
 test('Q1 the Add sheet: order, no duplicates of other screens, every way to close it @desktop', async ({ page, user }) => {
   void user
   await goto(page, '/flow')
-  await test.step('tiles in frequency order, voice is a tile, payment methods are not', async () => {
+  await test.step('tiles in frequency order, Card is a tile, payment methods are not', async () => {
     await fab(page).click()
     const buttons = addSheet(page).getByRole('button')
     await expect(buttons).toHaveCount(TILES.length)
@@ -127,32 +127,18 @@ test('Q4 Pay debt: empty state leads to adding one; with a debt it pays', async 
   })
 })
 
-test('Q5 Subscription, Receipt and voice work from a page with no add button', async ({ page, user, context }) => {
+test('Q5 Receipt and Card work from a page with no add button', async ({ page, user, context }) => {
   void user
-  await context.grantPermissions(['microphone', 'camera'])
-  await addAccount(page, { kind: 'Bank', provider: /^QNB Alahli/, balance: 3000 })
-  await test.step('Subscription lands on Subscriptions with the add sheet open, and saves', async () => {
-    await goto(page, '/budget-history')
-    await openTile(page, /^Subscription/)
-    await expect(page).toHaveURL(/\/subscriptions$/)
-    const picker = childSheet(page)
-    await expect(picker).toBeVisible()
-    await picker.getByRole('button', { name: /^Netflix/ }).first().click()
-    const d = dialog(page, 'Add a subscription')
-    await d.getByRole('button', { name: /^Paid with/ }).click()
-    await pickMethod(page, /^QNB Alahli/)
-    await d.getByRole('button', { name: 'Add Netflix' }).click()
-    await expect(d).toBeHidden()
-    await localWait(page, (s) => (s.subscriptions ?? []).find((x: any) => /Netflix/.test(x.name ?? '')))
-  })
-  for (const [tile, shot] of [[/^Receipt/, 'receipt'], [/^Add by voice/, 'voice']] as const) {
-    await test.step(`${shot} opens its sheet; Escape cancels before any AI call`, async () => {
+  await context.grantPermissions(['camera'])
+  // v9 (aa19ace): Subscription is added on Subscriptions (covered by E) and voice left the menu; Card opens Add a card.
+  for (const [tile, shot] of [[/^Receipt/, 'receipt'], [/^Card/, 'card']] as const) {
+    await test.step(`${shot} opens its sheet; Escape cancels`, async () => {
       await goto(page, '/reports')
       await openTile(page, tile)
-      await expect(addSheet(page)).toBeHidden()
+      // Receipt replaces the menu; Card opens over it (the menu stays behind, inert).
+      if (shot === 'receipt') await expect(addSheet(page)).toBeHidden()
       await expect(childSheet(page)).toBeVisible()
-      await page.waitForTimeout(700)
-      await page.screenshot({ path: test.info().outputPath(`${shot}-sheet.png`) })
+      if (shot === 'card') await expect(page.getByRole('dialog', { name: /^Add a (credit )?card$/ })).toBeVisible()
       await closeAll(page)
     })
   }

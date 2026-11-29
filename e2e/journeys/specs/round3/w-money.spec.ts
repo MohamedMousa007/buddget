@@ -50,8 +50,7 @@ test('W1 net worth = tracked accounts - debts; closing an account takes it out [
     await goto(page, '/accounts')
     await expect(page.getByRole('button', { name: /^CIB/ })).toHaveCount(0)
     await expect.poll(() => netWorth(page)).toBe(4000)
-    await goto(page, '/wealth')
-    await expect.poll(() => netWorth(page)).toBe(4000)
+    // WS3 (#67): Savings with nothing saved shows its empty state, not a hero, so net worth is read on Accounts only.
   })
 })
 
@@ -60,8 +59,9 @@ test('W2 with no tracked account the daily snapshot is stamped with the assets b
   await localWait(page, (s) => s.debts.find((d: any) => d.name === 'QA W2 loan'))
   // The snapshot is written once a day per device; forget today's mark so this page load writes it with the seeded debt.
   await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('bdg-nw-day:')) localStorage.removeItem(k) })
-  await goto(page, '/wealth')
-  await expect.poll(() => netWorth(page)).toBe(-300)
+  // WS3 (826dd7d): no net worth is shown until an account or holding is tracked; the guide says debts are counted.
+  await goto(page, '/accounts')
+  await expect(page.locator('main').getByRole('button', { name: /^Net worth, / })).toHaveCount(0)
   await serverRows('net_worth_snapshots', user.id, `day=eq.${today()}`, (r: any[]) => r[0]?.basis === 'assets' && Number(r[0]?.net_worth) === -300, 45_000)
 })
 
@@ -77,7 +77,7 @@ test('W3 a repayment someone makes you credits the account, Flow marks it Not in
     await goto(page, '/debts')
     // Light touch: the debt row opens its actions; "Record money back" is the receipt sheet.
     await page.getByRole('button', { name: /^QA W3 lend/ }).first().click()
-    await dialog(page, 'QA W3 lend').getByRole('radio', { name: 'Record money back' }).click()
+    await dialog(page, 'QA W3 lend').getByRole('button', { name: 'Add repayment' }).click()
     const d = dialog(page, /^Record money (received|back)$/)
     await expect(d).toContainText(/Omar/)
     await d.getByRole('textbox', { name: 'Amount' }).fill('200')
@@ -112,8 +112,9 @@ test('W4 a cleared non-card debt owes nothing even with an amount left on it [BU
   await localWait(page, (s) => s.debts.filter((d: any) => d.name.startsWith('QA W4')).length === 2)
   await goto(page, '/debts')
   await expect.poll(() => tile(page, 'Still owed')).toBe(1000)
-  await goto(page, '/wealth')
-  await expect.poll(() => netWorth(page)).toBe(-1000)
+  // WS3 (826dd7d): with no tracked account or holding no net worth is shown; the owed figure above is the check.
+  await goto(page, '/accounts')
+  await expect(page.locator('main').getByRole('button', { name: /^Net worth, / })).toHaveCount(0)
 })
 
 test('W5 add money to a goal says what is left or over the target and never caps it [BUD-87]', async ({ page, user }) => {
@@ -254,7 +255,7 @@ test('W8 lending from a tracked account takes the money out of it; the repayment
     await goto(page, '/debts')
     // Light touch: the debt row opens its actions; "Record money back" is the receipt sheet.
     await page.getByRole('button', { name: /^QA W8 lend/ }).first().click()
-    await dialog(page, 'QA W8 lend').getByRole('radio', { name: 'Record money back' }).click()
+    await dialog(page, 'QA W8 lend').getByRole('button', { name: 'Add repayment' }).click()
     const d = dialog(page, /^Record money (received|back)$/)
     await d.getByRole('textbox', { name: 'Amount' }).fill('5000')
     await chooseMethod(page, d, 'CIB')

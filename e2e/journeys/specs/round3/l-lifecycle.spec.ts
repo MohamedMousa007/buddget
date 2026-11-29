@@ -10,7 +10,7 @@ import { computeBalances } from '../../../../src/lib/accounts/balance'
 import { forceFlags, installApiShim } from '../../lib/apiShim'
 import { expect, goto, localState, localWait, money, signIn, test, tile, inAccounts, setAside } from '../../lib/fixtures'
 import { serverRows } from '../../lib/server'
-import { blur, chooseMethod, dialog, openAccount, pickMethod, pickPocket, withdrawFor, pickPocketHome, openAddMoney as openAddMoneySheet } from '../../lib/ui'
+import { blur, chooseMethod, dialog, openAccount, pickMethod, pickPocket, withdrawFor, pickPocketHome, openAddMoney as openAddMoneySheet, openPocketSheet } from '../../lib/ui'
 import { bank, localMethod, seed } from './seed'
 
 /** [balance, set aside in it] per account; free = balance - set aside. */
@@ -35,7 +35,10 @@ async function row(page: Page, name: RegExp): Promise<{ balance: number; free: n
   const t = ((await page.getByRole('button', { name }).first().textContent()) ?? '').replace(/\s+/g, ' ')
   const m = t.match(/([−-])?([\d,]+(?:\.\d+)?) ?EGP/)
   const balance = (m?.[1] ? -1 : 1) * Number(m?.[2].replace(/,/g, ''))
+  // WS3 row: "CIB 1 account · 0 cards 20,000 EGP 17,000 free" (older builds: "· 3,000 set aside").
+  const freeTxt = t.match(/([−-]?[\d,]+(?:\.\d+)?) free\b/)?.[1]
   const held = t.match(/([\d,]+(?:\.\d+)?) set aside/)?.[1]
+  if (freeTxt) return { balance, free: Number(freeTxt.replace(/[−]/, '-').replace(/,/g, '')) }
   return { balance, free: held ? balance - Number(held.replace(/,/g, '')) : null }
 }
 
@@ -143,8 +146,22 @@ async function addMoney(page: Page, pocket: string, amount: number, fromAccount?
 
 /** Wealth > Withdraw from a pocket for a purpose ("Back into this month" keeps a held pocket's money in its account). */
 async function withdraw(page: Page, o: { from: string; amount: number; purpose: RegExp; moveTo?: string; toAccount?: string }) {
-  await goto(page, '/wealth')
-  await page.getByRole('button', { name: 'Withdraw' }).first().click()
+  // WS3: Withdraw sits in the pocket's own sheet (a held pocket offers Release instead; see the report).
+  const sheet = await openPocketSheet(page, new RegExp(`^${o.from}`))
+  const release = sheet.getByRole('button', { name: 'Release', exact: true })
+  if (await release.count()) {
+    // A pocket held in an account: "Release" is "Back into this month" (stays in the account, back to Free to spend).
+    if (o.moveTo || o.toAccount) throw new Error(`${o.from} is held in an account: WS3 offers only Release (no move or transfer)`)
+    await release.click()
+    const r = dialog(page, 'Release')
+    await r.getByRole('textbox', { name: 'Amount' }).fill(String(o.amount))
+    await blur(page)
+    await expect(r.getByRole('alert')).toHaveCount(0)
+    await r.getByRole('button', { name: `Release ${o.amount.toLocaleString('en-US')}`, exact: true }).click()
+    await expect(r).toBeHidden()
+    return
+  }
+  await sheet.getByRole('button', { name: 'Withdraw', exact: true }).click()
   const d = page.getByRole('dialog').filter({ has: page.getByRole('textbox', { name: 'Amount' }) }).last()
   await pickPocket(page, d, 'From', new RegExp(o.from))
   await d.getByRole('textbox', { name: 'Amount' }).fill(String(o.amount))
@@ -178,7 +195,9 @@ async function openSetAside(page: Page, account: RegExp, pocket: string, amount:
 async function deletePocket(page: Page, name: string, id: string): Promise<{ stuck: boolean; copy: string }> {
   // A fresh load, as when the app is opened: its first server pull runs while the user acts.
   await goto(page, '/wealth')
-  await page.getByRole('button', { name: new RegExp(name) }).first().click()
+  // WS3: the pocket row opens its sheet; Delete sits in its More actions menu.
+  const sheet = await openPocketSheet(page, new RegExp(name))
+  await sheet.getByRole('button', { name: 'More actions' }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
   const ask = page.getByRole('alertdialog').filter({ hasText: `Delete ${name}?` })
   await expect(ask).toBeVisible()
@@ -336,7 +355,7 @@ test('L1 one user, the whole money lifecycle: pockets, goal, reserve cap, lendin
     await goto(page, '/debts')
     // Light touch: the debt row opens its actions; "Record money back" is the receipt sheet, its account behind "Into".
     await page.getByRole('button', { name: /^QA L1 lend/ }).first().click()
-    await dialog(page, 'QA L1 lend').getByRole('radio', { name: 'Record money back' }).click()
+    await dialog(page, 'QA L1 lend').getByRole('button', { name: 'Add repayment' }).click()
     const r = dialog(page, /^Record money (received|back)$/)
     await r.getByRole('textbox', { name: 'Amount' }).fill('5000')
     await chooseMethod(page, r, 'CIB')
