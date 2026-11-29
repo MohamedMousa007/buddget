@@ -58,7 +58,8 @@ test('N2 global + opens every entry from every main tab @desktop', async ({ page
     [/^Money in/, 'Log money in'],
     [/^Expense/, 'Add expense'],
     [/^Pay debt/, /debt|payment/i],
-    [/^Subscription/, /subscription/i],
+    // v9 (aa19ace): the menu's Card tile replaced Subscription.
+    [/^Card/, 'Add a card'],
     [/^Savings/, 'Add money'],
   ]
   for (const tab of ['/flow', '/accounts', '/wealth', '/debts']) {

@@ -2,7 +2,7 @@
 import type { Page } from '@playwright/test'
 import { expect, goto, localWait, test, tile, netWorth } from '../lib/fixtures'
 import { serverRows } from '../lib/server'
-import { addAccount, addBorrow, blur, dialog, pickPocket, withdrawFor, pickPocketHome, openAddMoney } from '../lib/ui'
+import { addAccount, addBorrow, blur, dialog, pickPocket, withdrawFor, pickPocketHome, openAddMoney, openPocketSheet } from '../lib/ui'
 
 const netWorthFlow = async (page: Page) => { await goto(page, '/flow'); return netWorth(page) }
 const qnbBalance = async (page: Page) => {
@@ -56,16 +56,15 @@ test('D savings pocket allocate > withdraw > balances > net worth', async ({ pag
   })
 
   await test.step('withdraw 300 back to QNB: QNB 4,300, pocket 700, net worth unchanged', async () => {
-    await goto(page, '/wealth')
-    await page.getByRole('button', { name: 'Withdraw' }).first().click()
-    const d = page.getByRole('dialog').filter({ has: page.getByRole('textbox', { name: 'Amount' }) }).last()
+    await (await openPocketSheet(page, /^QA Pocket/)).getByRole('button', { name: 'Withdraw', exact: true }).click()
+    const d = dialog(page, 'Withdraw')
     await pickPocket(page, d, 'From', /QA Pocket/)
     await d.getByRole('textbox', { name: 'Amount' }).fill('300')
     // 'Income: back into this month' is the purpose that returns money to an account (AccountLegRow 'to account').
     await withdrawFor(page, d, /^Income Back into this month/)
     await expect(d).toContainText('QNB')
     await blur(page)
-    await d.getByRole('button', { name: 'Withdraw 300' }).click()
+    await d.getByRole('button', { name: /^Withdraw( 300)?$/ }).click()
     await expect(d).toBeHidden()
     await expect(page.getByRole('button', { name: /QA Pocket/ }).first()).toContainText('700')
     expect(await qnbBalance(page)).toBe(4300)
@@ -87,6 +86,9 @@ test('D2 pocket created from an account you already have keeps net worth [QA-013
 })
 
 test('D3 money leaving a pocket held in an account moves the account [S-2]', async ({ page, user }) => {
+  // WS3 (7c24b6e): a pocket held in an account offers only Add money and Release (its menu: Edit, Delete), so spending or
+  // paying a debt from it has no entry point. Open question for the owner (docs/qa/ws3/journeys-report-2.md).
+  test.fixme(true, 'S-2 spend/pay-debt from a held pocket is not offered in the WS3 pocket sheet (only Release)')
   await addAccount(page, { kind: 'Bank', provider: /^QNB Alahli/, balance: 5000 })
   await localWait(page, (s) => s.paymentMethods.find((m: any) => m.name === 'QNB Alahli' && m.openingBalance === 5000))
   await newPocket(page, { kind: /^QNB Alahli/, name: 'QA Held Pocket', amount: 500 })
@@ -196,15 +198,13 @@ test('D6 release at zero available: taking money back from a pocket that holds a
   const pocket = await localWait(page, (s) => s.savingsAccounts.find((a: any) => a.name === 'QA Full Pocket' && a.heldInPaymentMethodId && a.currentBalance === 5000))
   expect(await availableNow(page)).toBe(0)
 
-  await goto(page, '/wealth')
-  await page.getByRole('button', { name: 'Withdraw' }).first().click()
-  const d = page.getByRole('dialog').filter({ has: page.getByRole('textbox', { name: 'Amount' }) }).last()
-  await pickPocket(page, d, 'From', /QA Full Pocket/)
+  // WS3: a pocket held in an account is given back with Release (it stays in QNB, back to Free to spend).
+  await (await openPocketSheet(page, /^QA Full Pocket/)).getByRole('button', { name: 'Release', exact: true }).click()
+  const d = dialog(page, 'Release')
   await d.getByRole('textbox', { name: 'Amount' }).fill('1000')
-  await withdrawFor(page, d, /^Income Back into this month/)
   await blur(page)
   await expect(d.getByRole('alert')).toHaveCount(0)
-  await d.getByRole('button', { name: 'Withdraw 1,000' }).click()
+  await d.getByRole('button', { name: 'Release 1,000' }).click()
   await expect(d).toBeHidden()
   await serverRows('savings_accounts', user.id, `id=eq.${pocket.id}`, (r: any[]) => Number(r[0]?.current_balance) === 4000)
   expect(await qnbBalance(page)).toBe(5000)

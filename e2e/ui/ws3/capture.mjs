@@ -129,12 +129,18 @@ async function card() {
     await page.keyboard.press('Escape'); await shot(page, `3c-back-to-card-form-${T}`)
     // HSBC: a bank with no accounts
     await fresh(); await top(page).getByText('Bank or wallet').click(); await settle(page); await page.getByPlaceholder(/Search banks/).fill('HSBC'); await settle(page); await page.getByText('HSBC Egypt', { exact: true }).last().click(); await shot(page, `3c-hsbc-form-${T}`)
+    if (s === 'light' && !process.env.NO_SAVE) {
+      await top(page).locator('input').first().click(); await page.keyboard.type('9032')
+      await top(page).getByRole('button', { name: /Next: the account/ }).click(); await shot(page, `3c-hsbc-account-step-${T}`)
+      await top(page).getByRole('button', { name: /Save account and card/ }).click(); await settle(page, 2500)
+      await L.go(page, '/accounts'); await page.locator('main').getByRole('button', { name: /^HSBC/ }).first().click(); await settle(page, 1500); await shot(page, `3c-saved-hsbc-bank-page-${T}`, { full: true })
+    }
     // Credit and Prepaid
-    await fresh(); await top(page).getByRole('button', { name: 'Credit', exact: true }).click(); await top(page).getByText('Bank or wallet').click(); await settle(page); await page.getByPlaceholder(/Search banks/).fill('CIB'); await settle(page)
+    await fresh(); await page.getByRole('radio', { name: 'Credit' }).last().click(); await top(page).getByText('Bank or wallet').click(); await settle(page); await page.getByPlaceholder(/Search banks/).fill('CIB'); await settle(page)
     await shot(page, `3d-credit-bank-picker-${T}`)
     await page.getByRole('button', { name: /^CIB/ }).filter({ visible: true }).last().click().catch(() => page.getByText('CIB', { exact: true }).last().click()); await shot(page, `3d-credit-form-${T}`)
     await top(page).evaluate((d) => d.querySelector('[class*=overflow-y]')?.scrollBy(0, 600)).catch(() => {}); await shot(page, `3d-credit-form-scrolled-${T}`)
-    await fresh(); await top(page).getByRole('button', { name: 'Prepaid', exact: true }).click(); await top(page).getByText('Bank or wallet').click(); await settle(page); await page.getByPlaceholder(/Search banks/).fill('Banque Misr'); await settle(page)
+    await fresh(); await page.getByRole('radio', { name: 'Prepaid' }).last().click(); await top(page).getByText('Bank or wallet').click(); await settle(page); await page.getByPlaceholder(/Search banks/).fill('Banque Misr'); await settle(page)
     await page.getByText('Banque Misr', { exact: true }).last().click(); await shot(page, `3d-prepaid-form-${T}`)
     await top(page).evaluate((d) => d.querySelector('[class*=overflow-y]')?.scrollBy(0, 600)).catch(() => {}); await shot(page, `3d-prepaid-form-scrolled-${T}`)
     await ctx.close()
@@ -193,8 +199,9 @@ async function plans() {
   const u = full()
   for (const s of schemes) {
     const { ctx, page } = await open(u.email, s)
-    await L.go(page, '/budget'); await shot(page, `4-plans-strip-${tag(s)}`)
-    if (s === 'light') {
+    for (let i = 0; i < 4; i++) { await L.go(page, '/budget'); if (!page.url().includes('budget-setup')) break; note('budget redirected to budget-setup, retry', i); await settle(page, 3000) }
+    await shot(page, `4-plans-strip-${tag(s)}`)
+    if (s === 'light' && !process.env.NO_SAVE) {
       note('targets<44 budget', JSON.stringify(await smallTargets(page, 'main')))
       const w = await page.evaluate(() => [...document.querySelectorAll('main [data-slot=selectable-card]')].map((e) => Math.round(e.getBoundingClientRect().width)))
       note('plan card widths', JSON.stringify(w))
