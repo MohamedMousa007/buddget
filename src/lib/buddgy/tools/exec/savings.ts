@@ -123,6 +123,7 @@ const get_net_worth: ReadImpl = () => {
     lookup: priceLookup(),
     debtRemaining: stats.debtRemainingTotal,
   })
+  if (!nw.hasAssets) return { currency: nw.baseCurrency, debt: r0(nw.totalDebt), no_tracked_assets: true }
   return {
     currency: nw.baseCurrency,
     net_worth: r0(nw.netWorth),

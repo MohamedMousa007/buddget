@@ -19,6 +19,8 @@ export function ReportsNetWorthPanel({ contained = false }: { contained?: boolea
   const hidden = useMask('hero')
   const secondary = useFinanceStore(useShallow((s) => s.settings.secondaryCurrency))
 
+  if (!nw.hasAssets) return null
+
   return (
     <HeroBand
       contained={contained}

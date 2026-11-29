@@ -17,6 +17,11 @@ vi.mock('@/components/auth/AuthProvider', async (orig) => ({
   useAuth: () => ({ session: null, user: null, loading: false }),
 }))
 
+// The band shows only with something tracked, and the static render sees the empty initial store.
+vi.mock('@/hooks/useNetWorth', () => ({
+  useNetWorth: () => ({ netWorth: 1000, netWorthSecondary: null, baseCurrency: 'EGP', accountsTotal: 1000, netWorthGoldIncomplete: false, hasAssets: true }),
+}))
+
 const setPrivacy = (privacy: { preset: 'off' | 'hero' | 'all' }) =>
   useFinanceStore.setState((s) => ({ settings: { ...s.settings, privacy } }))
 

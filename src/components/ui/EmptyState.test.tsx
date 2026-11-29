@@ -40,3 +40,11 @@ describe('EmptyState slots', () => {
     expect(html).not.toContain('mt-5')
   })
 })
+
+describe('EmptyState section action', () => {
+  const html = (size: 'page' | 'section') => renderToStaticMarkup(h(EmptyState, { variant: 'card', size, title: 'T', action: h('button', null, 'Add') }))
+  it('draws the section button as outline on the card, and leaves a page button alone', () => {
+    expect(html('section')).toContain('brand-border-strong')
+    expect(html('page')).not.toContain('brand-border-strong')
+  })
+})

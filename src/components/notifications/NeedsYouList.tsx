@@ -1,7 +1,7 @@
 'use client'
 
-import { Bell } from 'lucide-react'
-import { Card } from '@/components/ui/card'
+import { Check } from 'lucide-react'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { PendingRow } from '@/components/ui/PendingRow'
 import { useT } from '@/lib/i18n'
 import { PENDING_ICON, PENDING_TONE, openPending, usePending } from '@/lib/alerts/usePending'
@@ -11,12 +11,7 @@ export function NeedsYouList() {
   const t = useT()
   const { entries, labels } = usePending()
   if (entries.length === 0) {
-    return (
-      <Card padding="none" className="py-14 text-center">
-        <Bell className="mx-auto h-7 w-7 text-[var(--color-brand-text-muted)]" />
-        <p className="mt-3 text-sm text-[var(--color-brand-text-secondary)]">{t.notifications.needsYouEmpty}</p>
-      </Card>
-    )
+    return <EmptyState variant="card" size="section" iconTone="positive" icon={<Check />} title={t.notifications.emptyState} description={t.notifications.emptyStateBody} />
   }
   return (
     <div className="flex flex-col gap-2">

@@ -16,7 +16,7 @@ export const savingsSpecs: ToolSpec[] = [
     name: 'get_net_worth',
     domain: 'savings',
     kind: 'read',
-    description: "Net worth and its parts: savings, investments, accounts_total (absent with no_tracked_accounts when no account balance is tracked, so cash is not counted), minus debt. The parts add up to net_worth.",
+    description: "Net worth and its parts: savings, investments, accounts_total (absent with no_tracked_accounts when no account balance is tracked, so cash is not counted), minus debt. The parts add up to net_worth. With no_tracked_assets (no account or holding tracked) there is no net worth: never state or work one out, give the debt only.",
     params: obj({}),
   },
   {

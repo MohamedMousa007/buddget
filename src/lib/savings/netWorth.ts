@@ -36,6 +36,11 @@ export interface NetWorthResult {
   baseCurrency: Currency
   netWorthGoldIncomplete: boolean
   netWorthIncomplete: boolean
+  /**
+   * An account, a pocket with money or a holding is tracked. False (debts only, or nothing) means `netWorth` is just
+   * minus the debt: Buddgy and Insights must not state it as a net worth.
+   */
+  hasAssets: boolean
 }
 
 /**
@@ -91,6 +96,9 @@ export function computeNetWorth(i: NetWorthInput): NetWorthResult {
     baseCurrency: base,
     netWorthGoldIncomplete,
     netWorthIncomplete: netWorthGoldIncomplete || valuationIncomplete,
+    // The seeded Monthly savings pocket sits at 0, so a pocket counts only once it holds something.
+    hasAssets: i.accountsBasis !== undefined || i.investmentHoldings.length > 0
+      || i.savingsAccounts.some((a) => a.currentBalance > 0 && !i.goneHolderPocketIds?.has(a.id)),
   }
 }
 

@@ -2198,7 +2198,6 @@ export interface Dictionary {
     needsYouTab: string
     updatesTab: string
     tabsLabel: string
-    needsYouEmpty: string
     mixedTitle: (count: number) => string
     heldLabel: (count: number) => string
     unplacedLabel: (count: number) => string
@@ -2499,6 +2498,8 @@ export interface Dictionary {
     addCustomNamed: string
     noMatchNamed: string
     noMatchHint: string
+    noBankNamed: string
+    addNamed: string
     savedCount: string
     manageSubtitle: string
     selectCard: string
