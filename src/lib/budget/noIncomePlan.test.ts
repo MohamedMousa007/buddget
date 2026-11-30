@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { BudgetFacts } from '@/lib/budget/facts'
+import type { BudgetFacts, PlanDraft } from '@/lib/budget/facts'
 import type { BudgetPlan } from '@/lib/store/types'
 import { applyAnswers } from '@/lib/budget/flow/toFacts'
 import { engineDraft } from '@/lib/budget/studioPreview'
-import { draftIncomeOverride, draftToCategories } from '@/lib/budget/draftToPlan'
+import { templateDraft } from '@/lib/budget/templates'
+import { draftToCategories, spendBasisPatch } from '@/lib/budget/draftToPlan'
 import { BUDGET_BLOCKS, planIncome, planTotal } from '@/lib/budget/blocks'
 import { buildPlanView, type PlanViewInput } from '@/lib/budget/planView'
 import { canActivate, flaggedBlocks } from '@/lib/budget/reviewState'
@@ -14,17 +15,17 @@ const FACTS: BudgetFacts = {
   bills: [], subscriptionsMonthly: 0, subscriptionCount: 0, debts: [], goals: [], liquidSavings: 0, essentialsMonthly: null, emergencyTargetMonths: 3,
   zakatMonthly: 0, averages: {}, priorities: [], securityLean: 50, investInterest: false,
 }
+const NO_INCOME = { income: 0, housing: 'rent', rent: 3000, household: 'solo' }
 
 let n = 0
 const newId = () => `l${++n}`
+const studioDraft = (answers: Record<string, string | number | boolean | string[]>) => engineDraft(applyAnswers(FACTS, answers, 'mixed'))
 
-/** The plan the Studio saves from these answers, as the Review page sees it with no projected income. */
-function saved(answers: Record<string, string | number | boolean | string[]>, projectedIncome = 0, withOverride = true) {
-  const draft = engineDraft(applyAnswers(FACTS, answers, 'mixed'))
-  const override = withOverride ? draftIncomeOverride(draft) : undefined
+/** The plan a builder saves from this draft, as the Review page sees it at this projected income. */
+function saved(draft: PlanDraft, projectedIncome = 0, withPatch = true) {
   const plan: BudgetPlan = {
     id: 'p', name: 'Plan', createdAt: '', categories: draftToCategories(draft, newId, 'EGP'),
-    ...(override !== undefined ? { incomeOverride: override } : {}),
+    ...(withPatch ? spendBasisPatch(draft, { reasons: draft.reasons, risks: draft.risks }) : {}),
   }
   const input: PlanViewInput = {
     plan, mode: 'plan', base: 'EGP', rates: {}, now: new Date(2026, 10, 30), projectedIncome,
@@ -40,11 +41,12 @@ const allReviewed = { reviewed: new Set(BUDGET_BLOCKS), skipped: new Set<never>(
 
 // ENG-21 path B: a spend-based plan (no income) must be measured against what it was sized on, so it can be activated.
 describe('a plan built with no income', () => {
-  const { draft, plan, view } = saved({ income: 0, housing: 'rent', rent: 3000, household: 'solo' })
+  const { draft, plan, view } = saved(studioDraft(NO_INCOME))
 
   it('is sized on spending and carries that as its income', () => {
     expect(draft.basis).toBe('spend')
     expect(plan.incomeOverride).toBe(draft.income)
+    expect(plan.rationale?.basis).toBe('spend')
     expect(planIncome(plan, 0)).toBeGreaterThan(0)
     expect(Math.abs(planIncome(plan, 0) - planTotal(view.totals))).toBeLessThanOrEqual(1)
   })
@@ -54,16 +56,32 @@ describe('a plan built with no income', () => {
   })
 
   it('saved without that income it reads as over income and can never be activated (the bug)', () => {
-    const bare = saved({ income: 0, housing: 'rent', rent: 3000, household: 'solo' }, 0, false)
+    const bare = saved(studioDraft(NO_INCOME), 0, false)
     expect(canActivate(bare.view, flaggedBlocks(bare.plan, allReviewed))).toBe(false)
+  })
+
+  it('is measured against real income again once income is projected', () => {
+    expect(planIncome(plan, 12000)).toBe(12000)
+  })
+})
+
+describe('a template built with no income', () => {
+  it('is spend-based and can be activated', () => {
+    const { draft, plan, view } = saved(templateDraft({ ...FACTS, housing: 'rent', rent: 3000 }, 'mine'))
+    expect(draft.basis).toBe('spend')
+    expect(canActivate(view, flaggedBlocks(plan, allReviewed))).toBe(true)
   })
 })
 
 describe('a plan built on income', () => {
   it('keeps no override and follows the projected income', () => {
-    const { draft, plan } = saved({ income: 12000, incomeType: 'salary', housing: 'rent', rent: 3000, household: 'solo' }, 12000)
+    const draft = studioDraft({ income: 12000, incomeType: 'salary', housing: 'rent', rent: 3000, household: 'solo' })
     expect(draft.basis).toBe('income')
-    expect(draftIncomeOverride(draft)).toBeUndefined()
-    expect(plan.incomeOverride).toBeUndefined()
+    expect(spendBasisPatch(draft, null)).toEqual({})
+  })
+
+  it("a person's own override still wins over projected income", () => {
+    const plan: BudgetPlan = { id: 'p', name: 'Plan', createdAt: '', categories: [], incomeOverride: 9000 }
+    expect(planIncome(plan, 12000)).toBe(9000)
   })
 })

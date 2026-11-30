@@ -1,4 +1,4 @@
-import type { BudgetPlanCategory, Currency } from '@/lib/store/types'
+import type { BudgetPlan, BudgetPlanCategory, BudgetPlanRationale, Currency } from '@/lib/store/types'
 import type { PlanDraft } from '@/lib/budget/facts'
 
 /** Turns the engine's or the AI's draft lines into plan lines ready for the store. */
@@ -23,7 +23,10 @@ export function draftToCategories(draft: PlanDraft, newId: () => string, currenc
   }))
 }
 
-/** A plan sized on spending (no income) is measured against what it was sized on; an income plan follows projected income. */
-export function draftIncomeOverride(draft: PlanDraft): number | undefined {
-  return draft.basis === 'spend' ? draft.income : undefined
+/**
+ * A plan sized on spending (no income) is measured against what it was sized on, and marked so real income takes over
+ * once there is some. An income plan gets nothing and follows projected income.
+ */
+export function spendBasisPatch(draft: PlanDraft, rationale: BudgetPlanRationale | null | undefined): Partial<Pick<BudgetPlan, 'incomeOverride' | 'rationale'>> {
+  return draft.basis === 'spend' ? { incomeOverride: draft.income, rationale: { ...(rationale ?? { reasons: [] }), basis: 'spend' } } : {}
 }
