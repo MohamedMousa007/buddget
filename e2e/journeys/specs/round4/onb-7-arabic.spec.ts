@@ -43,19 +43,20 @@ const heading = (page: Page, name: string) => page.getByRole('heading', { name, 
 const cont = (page: Page) => page.getByRole('button', { name: AR.cont, exact: true })
 const stepBar = (page: Page) => page.getByRole('img', { name: /^الخطوة \d+ من \d+$/ })
 
-/** Step 1 in English, then the step's own language control switches the whole journey to Arabic, right to left. */
+/** Step 1 in English, then the step's own language control switches the whole journey to Arabic. The layout stays LTR by
+ * design (src/lib/i18n/index.tsx: Arabic is language + text alignment only), so `dir` stays `ltr`. */
 async function toArabic(page: Page, userId: string) {
   await startJourney(page, userId)
   await page.getByRole('radio', { name: 'العربية' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   await expect(heading(page, AR.aboutTitle)).toBeVisible()
   await expect(stepBar(page)).toHaveAttribute('aria-label', 'الخطوة 1 من 5')
   await expect(page.getByRole('button', { name: AR.skip, exact: true })).toBeVisible()
 }
 
 test.describe('ONB-7 Arabic journey', () => {
-  test('A1 the whole journey in Arabic: RTL, Arabic copy, an Arabic name, Arabic-digit amounts saved as numbers, reveal maths, then the Studio opener in Arabic', async ({ page, user }) => {
+  test('A1 the whole journey in Arabic: LTR layout, Arabic copy, an Arabic name, Arabic-digit amounts saved as numbers, reveal maths, then the Studio opener in Arabic', async ({ page, user }) => {
     ai.situation = { incomeType: 'salary' }
     await toArabic(page, user.id)
 
@@ -118,10 +119,10 @@ test.describe('ONB-7 Arabic journey', () => {
     await page.getByRole('button', { name: AR.build, exact: true }).click()
     await expect(page).toHaveURL(/\/budget-setup/, { timeout: 30_000 })
 
-    // The Studio opener in Arabic, still right to left; Arabic text is sent as typed.
+    // The Studio opener in Arabic, layout still LTR by design; Arabic text is sent as typed.
     const opener = page.getByRole('textbox', { name: AR.opener })
     await expect(opener).toBeVisible({ timeout: 30_000 })
-    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     const said = 'أعمل براتب ثابت ٥٠٠٠ جنيه في الشهر وأعيش وحدي'
     await opener.fill(said)
     await main(page).getByRole('button', { name: AR.cont, exact: true }).click()
@@ -132,7 +133,7 @@ test.describe('ONB-7 Arabic journey', () => {
     await expect.poll(async () => ((await main(page).locator('h2').first().textContent()) ?? '').trim(), { message: 'next Studio card in Arabic' }).toMatch(ARABIC)
   })
 
-  test('A2 in Arabic the Back chevron sits on the right and points right, walks back with values kept, and is absent on step 1', async ({ page, user }) => {
+  test('A2 in Arabic the Back chevron sits on the left and points left as in English (LTR by design), walks back with values kept, and is absent on step 1', async ({ page, user }) => {
     await toArabic(page, user.id)
     await page.getByRole('textbox', { name: AR.name }).fill('سارة')
     await cont(page).click()
@@ -145,10 +146,11 @@ test.describe('ONB-7 Arabic journey', () => {
     const box = await back.boundingBox()
     const width = page.viewportSize()?.width ?? 390
     expect(box, 'Back on screen').not.toBeNull()
-    expect(box!.x + box!.width / 2, 'RTL: Back is on the leading (right) side').toBeGreaterThan(width / 2)
-    // JourneyFrame: <ChevronLeft className="rtl:rotate-180" />, so in RTL it points right.
-    const transform = await back.locator('svg').first().evaluate((el) => getComputedStyle(el).transform)
-    expect(transform, 'chevron rotated in RTL').not.toBe('none')
+    expect(box!.x + box!.width / 2, 'LTR by design: Back is on the left, as in English').toBeLessThan(width / 2)
+    // JourneyFrame: <ChevronLeft className="rtl:rotate-180" />. Tailwind v4 emits the `rotate` property (not `transform`), and only
+    // under dir=rtl; the document stays dir=ltr, so the chevron is not rotated and points left. If the owner ever asks for RTL, flip this.
+    const rotate = await back.locator('svg').first().evaluate((el) => getComputedStyle(el).rotate)
+    expect(rotate, 'chevron not rotated (LTR)').toBe('none')
 
     await back.click()
     await expect(heading(page, AR.goalsTitle('سارة'))).toBeVisible()
@@ -158,6 +160,6 @@ test.describe('ONB-7 Arabic journey', () => {
     await expect(heading(page, AR.aboutTitle)).toBeVisible()
     await expect(page.getByRole('textbox', { name: AR.name })).toHaveValue('سارة')
     await expect(back).toHaveCount(0)
-    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   })
 })

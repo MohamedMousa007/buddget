@@ -68,7 +68,14 @@ test.describe('ONB-8 Automate in the simulated apps', () => {
     await expect(smsCard(page)).toContainText('Done', { timeout: 30_000 })
     const calls = await nativeCalls(page)
     expect(calls.some((c) => /SmsCapacitorPlugin\.(checkPermission|requestPermission)/.test(c)), calls.join(', ')).toBe(true)
-    expect(calls, 'token stored, then the native gate flipped').toEqual(expect.arrayContaining(['SmsCapacitorPlugin.saveToken', 'SmsCapacitorPlugin.setEnabled']))
+    // ONB-07 pinned to today's behaviour. On the web host apiUrl('') is relative, so saveSmsToken refuses the base URL before
+    // the plugin and only sets a native error; issueIngestToken still returns true, so the gate flips and Done shows with no
+    // token stored (smsTracker.ts issueIngestToken / saveSmsToken, useSmsTracking.ts toggle). Unit pin:
+    // src/lib/native/smsTracker.onb07.qa.test.ts. When ONB-07 is fixed: no Done, no setEnabled here (a real app has
+    // NEXT_PUBLIC_API_BASE_URL, so there saveToken lands: Native verification required).
+    knownBug('ONB-07', 'Done and the native gate flip although saveSmsToken refused to store the ingest token (issueIngestToken ignores the refusal)')
+    expect(calls, `today: no token stored on the web host; calls: ${calls.join(', ')}`).not.toContain('SmsCapacitorPlugin.saveToken')
+    expect(calls, `today: the native gate flipped anyway; calls: ${calls.join(', ')}`).toContain('SmsCapacitorPlugin.setEnabled')
     await localWait(page, (s) => s.settings?.smsTrackingEnabled === true)
     await expect.poll(() => events.find((e) => e.type === 'onboarding_permission' && e.meta?.kind === 'sms')?.meta?.granted ?? null, { timeout: 15_000 }).toBe(true)
     await expect(automateHeading(page), 'turning SMS on keeps the person on the step for the push card').toBeVisible()
@@ -91,6 +98,7 @@ test.describe('ONB-8 Automate in the simulated apps', () => {
     // ONB-04 pinned to today's behaviour: when it is fixed, the push card stays (or push is recorded); flip these assertions then.
     test(`N4-${platform} ONB-04: the SMS card's "Not now" leaves the whole step, so the push question is never answered (known bug) @native-sim`, async ({ page, user }) => {
       await toAutomate(page, user, platform)
+      const before = (await nativeCalls(page)).length
       await smsCard(page).getByRole('button', { name: 'Not now', exact: true }).click()
       knownBug('ONB-04', 'the SMS card\'s Not now is chrome.next (StepAutomate.tsx:101): it leaves the step, the push card is never answered and the 30-day push suppression is not stored')
       await expectStep(page, 'budget')
@@ -98,7 +106,10 @@ test.describe('ONB-8 Automate in the simulated apps', () => {
       const r = await record(user.id, (x) => x.step === 5)
       expect(r.push ?? null, 'today: push left unset').toBeNull()
       expect(r.pushLaterAt ?? null).toBeNull()
-      expect((await nativeCalls(page)).filter((c) => c.startsWith('PushNotifications.requestPermissions'))).toEqual([])
+      const calls = await nativeCalls(page)
+      // NativeBootstrap's async status read (checkPermissions) can land after the click; it asks nothing.
+      expect(calls.slice(before).filter((c) => c.startsWith('PushNotifications.') && c !== 'PushNotifications.checkPermissions'), 'nothing asked of push after Not now (status reads aside)').toEqual([])
+      expect(calls.filter((c) => /^PushNotifications\.(requestPermissions|register)$/.test(c)), 'push never asked or registered in the whole run').toEqual([])
     })
   }
 
@@ -116,10 +127,14 @@ test.describe('ONB-8 Automate in the simulated apps', () => {
 
   test('N6 Android push "Not now" records push later with a time, and asks nothing of the OS @native-sim', async ({ page, user }) => {
     await toAutomate(page, user, 'android')
+    const before = (await nativeCalls(page)).length
     await pushCard(page).getByRole('button', { name: 'Not now', exact: true }).click()
     const r = await record(user.id, (x) => x.push === 'later')
     expect(Date.parse(r.pushLaterAt), 'pushLaterAt is a time').toBeGreaterThan(Date.now() - 10 * 60_000)
-    expect((await nativeCalls(page)).filter((c) => c.startsWith('PushNotifications.'))).toEqual([])
+    // laterPush makes no native call. NativeBootstrap's async status read (checkPermissions) can land after the click; it asks nothing.
+    const calls = await nativeCalls(page)
+    expect(calls.slice(before).filter((c) => c.startsWith('PushNotifications.') && c !== 'PushNotifications.checkPermissions'), 'nothing asked of push after Not now (status reads aside)').toEqual([])
+    expect(calls.filter((c) => /^PushNotifications\.(requestPermissions|register)$/.test(c)), 'push never asked or registered in the whole run').toEqual([])
     await expect(automateHeading(page), 'the push card\'s Not now stays on the step').toBeVisible()
   })
 

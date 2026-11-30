@@ -246,8 +246,11 @@ export type NativePlatform = 'ios' | 'android'
 export interface NativeOpts {
   /** This phone's SMS bridge facts (getStatus) and the OS answer to the SMS permission. */
   sms?: { enabled?: boolean; setupCompleted?: boolean; permission?: boolean }
-  /** OS answer to the push permission, or a plugin that rejects. */
+  /** The OS dialog's answer when requestPermissions asks, or a plugin that rejects. */
   push?: 'granted' | 'denied' | 'reject'
+  /** OS push state at start-up, before anything asks: 'prompt' (fresh install, iOS / Android 13+; the default), or already
+   *  'granted' (Android 12 and lower, or allowed earlier) / 'denied'. When granted or denied, requestPermissions returns it without a dialog. */
+  pushInitial?: 'prompt' | 'granted' | 'denied'
   osVersion?: string
 }
 const SMS_METHODS = ['checkPermission', 'requestPermission', 'saveToken', 'setEnabled', 'setSetupCompleted', 'setForwardMode', 'clearCredentials', 'clearState', 'setDeviceSecret', 'getDeviceSecret', 'removeDeviceSecret', 'setSecureItem', 'getSecureItem', 'removeSecureItem', 'getStatus', 'healthCheck', 'peekPendingQueue', 'removePending', 'getOsVersion']
@@ -279,6 +282,8 @@ export async function asNative(page: Page, platform: NativePlatform, email: stri
       w.__native = {
         calls: [] as string[],
         push: o.push ?? 'granted',
+        pushInitial: o.pushInitial ?? 'prompt',
+        pushAsked: false, // resets on every page load (init script): no test reloads after answering the dialog
         sms: { tokenSaved: false, tokenUserId: '', enabled: !!o.sms?.enabled, setupCompleted: !!o.sms?.setupCompleted, wired: !!o.sms?.setupCompleted, permission: o.sms?.permission ?? true },
       }
       if (platform === 'ios') w.webkit = { messageHandlers: { bridge: { postMessage() {} } } }
@@ -296,6 +301,10 @@ export async function asNative(page: Page, platform: NativePlatform, email: stri
           if (plugin === 'PushNotifications') {
             if (method === 'requestPermissions' || method === 'checkPermissions') {
               if (n.push === 'reject') throw new Error('qa: push plugin rejected')
+              if (n.pushInitial !== 'prompt') return { receive: n.pushInitial } // settled before this run: no dialog
+              // A fresh install: the OS answers 'prompt' until the person has answered its dialog (requestPermissions).
+              if (method === 'checkPermissions' && !n.pushAsked) return { receive: 'prompt' }
+              n.pushAsked = true
               return { receive: n.push === 'granted' ? 'granted' : 'denied' }
             }
             return {}

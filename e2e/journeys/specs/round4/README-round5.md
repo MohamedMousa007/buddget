@@ -19,7 +19,7 @@ annotation (`knownBug()`), never `test.fail` (the four onb `test.fail` tests wer
 | Step inputs and edge cases | B1-B9, G1-G6, C1-C9, I1-I13 | C8 headline never checked (system Cash miscount); human-speed double tap | onb-3 **C8** (fixed), **C9a/C9b** |
 | Identifier modes (last4 / label), provider catalogue breadth | none | not covered | not covered (low risk, sheet-level) |
 | Automate (native step 5) | none (Native only) | SMS on / denied / Not now (ONB-04); push allow / Not now / denied / plugin rejects (UI-06); iOS "Not confirmed yet"; 6 steps | onb-8 **N1-N9** (`@native-sim`, web layer: **Native verification required** for the real OS) |
-| Back / Skip on every step | Skip 1, 4, 5 (R1-R3); Back 3>2>1 (R4), 5>4 (I13), reveal Back (C4, I11); browser back (R6, wrong premise) | Skip on 2 and 3; in-app back gesture; RTL Back | onb-6 **R8** (Skip 2, 3), **R6** (iOS edge swipe, replaces browser back); onb-7 **A2** (RTL) |
+| Back / Skip on every step | Skip 1, 4, 5 (R1-R3); Back 3>2>1 (R4), 5>4 (I13), reveal Back (C4, I11); browser back (R6, wrong premise) | Skip on 2 and 3; in-app back gesture; Arabic Back (layout stays LTR by design) | onb-6 **R8** (Skip 2, 3), **R6** (iOS edge swipe, replaces browser back); onb-7 **A2** (RTL) |
 | Language EN/AR | B9 (toggle only); R5 sweep measured English copy in `ar` | an Arabic journey | onb-7 **A1**, **A2** |
 | **Builder** | | | |
 | Entry points | I1-I6, E1-E9, H1-H4 | none open | - |
@@ -50,14 +50,14 @@ annotation (`knownBug()`), never `test.fail` (the four onb `test.fail` tests wer
 |---|---|---|---|
 | onb-3 | C9b | step inputs: human double tap | ONB-06 (red here = human taps also tap through) |
 | onb-6 | R8 | Skip on steps 2 and 3, resume | |
-| onb-7 | A1 | Arabic journey: RTL, Arabic copy and name, ٣٠٠٠ / ٥٠٠٠ saved as numbers, reveal maths, Studio opener in Arabic | |
-| onb-7 | A2 | Arabic Back chevron on the right, rotated, values kept, absent on step 1 | |
+| onb-7 | A1 | Arabic journey: LTR layout (owner-confirmed 2026-11-30), Arabic copy and name, ٣٠٠٠ / ٥٠٠٠ saved as numbers, reveal maths, Studio opener in Arabic | |
+| onb-7 | A2 | Arabic Back chevron on the left, not rotated (computed `rotate`, LTR by design), values kept, absent on step 1 | |
 | onb-8 | N1-ios, N1-android | 6 steps, both Automate cards | |
-| onb-8 | N2 | Android SMS Turn on, permission granted: Done, token saved, gate on | |
+| onb-8 | N2 | Android SMS Turn on, permission granted: Done, gate on; on the web host no token is stored | **ONB-07** (pinned; unit pin `src/lib/native/smsTracker.onb07.qa.test.ts`) |
 | onb-8 | N3 | Android SMS permission denied: stays off | |
 | onb-8 | N4-ios, N4-android | SMS "Not now" leaves the step, push never answered | **ONB-04** (pinned) |
 | onb-8 | N5 | iOS push allowed | |
-| onb-8 | N6 | push Not now: later + time | |
+| onb-8 | N6 | push Not now: later + time; no push request after the click (status reads aside) | |
 | onb-8 | N7 | iOS push denied by the OS | |
 | onb-8 | N8 | push plugin rejects: not stuck | UI-06 (annotation: not reachable from the plugin) |
 | onb-8 | N9 | iOS armed, no SMS: "Not confirmed yet" | finding: no action to reopen the guide |
@@ -103,3 +103,9 @@ annotation (`knownBug()`), never `test.fail` (the four onb `test.fail` tests wer
 - **Blocked**: pre-rollout and held-data eligibility (needs a backdated or pre-seeded account).
 - Not covered (low risk or unit level): identifier modes, provider catalogue, quarterly/yearly rent, couple "separate", leased car, debt kinds family/student/tax in the browser (enumerate.qa unit test walks them), savingsInTracked, anotherGoal/goalAdjust asserted, a full Arabic Studio walk.
 - Housekeeping outside this owner's files: `e2e/README.md` does not list the round 5 specs yet.
+
+## 5. R7a council changes (2026-11-30, owner-approved)
+
+- The fake push bridge has `pushInitial` (OS state at start-up: `prompt` by default, `granted`, `denied`), kept apart from `push` (the dialog's answer). ios-1 passes `pushInitial: 'granted'`, so it keeps its earlier behaviour.
+- N4 and N6 snapshot the call log before "Not now" and assert that no push request (status reads aside) follows it, and that `requestPermissions` / `register` never ran.
+- These are expected-value and fake-bridge changes, not selector or wait fixes. Report: `docs/qa/campaign-2026-11-30-onboarding-budget/runs/R7a-onboarding.md`.

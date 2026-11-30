@@ -521,7 +521,7 @@ test.describe('IOS-1 app path (simulated iOS bridge): NumberPad', () => {
     test('I-N1 owner route: onboarding (Cash, take-home via the pad) -> Build my budget -> Studio income via the pad; Continue reachable at every step @native-sim', async ({ page, user }) => {
       await startJourney(page, user.id)
       await shellCss(page)
-      await asNative(page, 'ios', user.email)
+      await asNative(page, 'ios', user.email, { pushInitial: 'granted' })
       await expectStep(page, 'about')
       await nameBox(page).fill('Ios')
       await reach(cont(page), 'app step 1 Continue')
@@ -582,7 +582,7 @@ test.describe('IOS-1 app path (simulated iOS bridge): NumberPad', () => {
 
   test('I-N2 a reopened Studio amount on the pad: Delete to empty, then type a new number; the new number is shown and saved @native-sim', async ({ page, user }) => {
     await shellCss(page)
-    await asNative(page, 'ios', user.email, {}, '/budget-setup')
+    await asNative(page, 'ios', user.email, { pushInitial: 'granted' }, '/budget-setup')
     await page.getByRole('button', { name: /^Save more/ }).click()
     await passOpener(page)
     const at = await currentScreen(page)
@@ -615,7 +615,7 @@ test.describe('IOS-1 app path (simulated iOS bridge): NumberPad', () => {
 
   test('I-N3 app Studio to review, then the LineSheet amount on the pad: Save reachable, digits accepted on a prefilled amount, saved @native-sim', async ({ page, user }) => {
     await shellCss(page)
-    await asNative(page, 'ios', user.email, {}, '/budget-setup')
+    await asNative(page, 'ios', user.email, { pushInitial: 'granted' }, '/budget-setup')
     await page.getByRole('button', { name: /^Save more/ }).click()
     await passOpener(page)
     const end = await answerWalk(page, { native: true, max: 40 })
