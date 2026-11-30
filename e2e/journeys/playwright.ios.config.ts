@@ -10,7 +10,7 @@ import base from './playwright.config'
  */
 export default defineConfig({
   ...base,
-  testMatch: /ios-.*\.spec\.ts$/,
+  testMatch: /round4[\\/]ios-.*\.spec\.ts$/, // R8: the bare pattern also caught round2/ios-sms-settings
   outputDir: './test-results-ios',
   reporter: [['list'], ['json', { outputFile: './test-results-ios/results.json' }]],
   workers: 1,
