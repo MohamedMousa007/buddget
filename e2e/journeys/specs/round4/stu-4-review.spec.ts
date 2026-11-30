@@ -83,7 +83,8 @@ test.describe('STU-4 review', () => {
     await expect(activateBtn(page)).toBeDisabled()
     const lines = await recordPersona(page, persona, 'rent above income')
     expect(lineNamed(lines, /^Rent$/)?.amount).toBe(13000)
-    expect(await serverPlans(user.id), 'nothing activated').toEqual([expect.objectContaining({ status: 'draft' })])
+    // R7b wait fix: poll until the draft reaches the server (a bare serverPlans() reads once and raced the sync).
+    expect(await serverPlans(user.id, (r) => r.length >= 1, 60_000).catch(() => serverPlans(user.id)), 'nothing activated').toEqual([expect.objectContaining({ status: 'draft' })])
   })
 
   test('R5 ENG-21: the no-income persona (reached via STU-02) gets a spend-basis plan that can never be activated', async ({ page, user }) => {
