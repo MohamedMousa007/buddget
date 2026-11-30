@@ -29,9 +29,9 @@ export interface ValidationResult {
   changes: string[]
 }
 
-/** Trimming order when the plan is over-assigned. Bills, subscriptions and debts are never trimmed. */
+/** Trimming order when the plan is over-assigned. Bills, subscriptions, debts and the tax reserve are never trimmed. */
 const TRIM_ORDER: { match: (l: DraftLine) => boolean; floor: number }[] = [
-  { match: (l) => l.block === 'grow' && l.isSavings, floor: 0 },
+  { match: (l) => l.block === 'grow' && l.isSavings && l.name !== 'Tax reserve', floor: 0 },
   { match: (l) => l.block === 'everyday', floor: 0.7 },
   { match: (l) => l.block === 'goals' && l.linkType === 'none', floor: 0 },
   { match: (l) => l.block === 'safety', floor: 0 },
