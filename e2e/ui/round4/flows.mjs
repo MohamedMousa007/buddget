@@ -240,7 +240,10 @@ async function runVariant(b, vp, theme, loc, scen = 'main') {
 
     // capture: metrics + axe; screenshot only when flagged. marker = selector that must be visible first.
     const capture = async (state, marker, group = state.split('-')[0]) => {
-      if (!want(group)) return false
+      if (!want(group)) { // R9b: a skipped capture still waits for its screen, or the walk races ahead (scenarios left onboarding before Income was saved)
+        if (group !== 'S12x') await p.locator(marker || 'h1, h2, [role=heading]').filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 15000 }).then(() => p.waitForTimeout(700)).catch(() => undefined)
+        return false
+      }
       try {
         await p.locator(marker || 'h1, h2, [role=heading]').filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 15000 }) // R5: first *visible* match (DOM-first can be hidden)
         await p.waitForTimeout(700)
@@ -265,6 +268,9 @@ async function runVariant(b, vp, theme, loc, scen = 'main') {
     }
     const step = async (state, fn) => { try { return await fn() } catch (e) { await rec(state, { reachFailed: String(e).slice(0, 200) }); console.log(`${key} ${state} REACH-FAILED ${String(e).slice(0, 80)}`); return false } }
     const cta = async () => {
+      // R9b: park the pointer first; a hovered ghost button ("I'll add balances later", "I don't have regular income") gets a
+      // background and was picked as the primary, so the walk skipped Income and onboarding saved no income
+      await p.mouse.move(1, 1); await p.waitForTimeout(300)
       const ok = (await p.evaluate(markCta)).enabled
       if (!ok) throw new Error('primary CTA missing or disabled')
       await p.locator('[data-qa-cta="1"]').click({ timeout: 8000 }); await p.waitForTimeout(900)
@@ -280,7 +286,8 @@ async function runVariant(b, vp, theme, loc, scen = 'main') {
     const switchArabic = async () => {
       try {
         await p.getByRole('radio', { name: 'العربية' }).or(p.locator('button').filter({ hasText: /^العربية$/ })).first().click({ timeout: 8000 })
-        await p.waitForFunction(() => document.documentElement.dir === 'rtl', null, { timeout: 8000 })
+        // R9b: onboarding keeps dir=ltr in Arabic by design (owner-confirmed, a6003db), so wait for Arabic copy, not rtl
+        await p.waitForFunction(() => [...document.querySelectorAll('h1, h2')].some((h) => /[؀-ۿ]/.test(h.textContent || '')), null, { timeout: 8000 })
         await p.waitForTimeout(500)
       } catch (e) { console.log(`${key} S01 ar switch failed ${String(e).slice(0, 60)}`) }
       const loc2 = await p.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir }))
@@ -435,12 +442,22 @@ async function runVariant(b, vp, theme, loc, scen = 'main') {
         const empty = byText(/Start empty|ابدأ فارغًا/)
         if (await empty.isVisible().catch(() => false)) { await empty.click(); await p.waitForTimeout(1200); await capture('S16-blank-empty', 'main') }
         await openBudget()
-        await byText(/Template|قالب/).click(); await p.waitForTimeout(1500)
+        // R9b: once Blank made a draft, /budget-setup shows the plan overview; the chooser is behind "New plan"
+        const tpl = byText(/Template|قالب/)
+        if (!(await tpl.isVisible({ timeout: 3000 }).catch(() => false))) { await byText(/^\s*(New plan|خطة جديدة)/).click({ timeout: 8000 }).catch(() => undefined); await p.waitForTimeout(1200) }
+        await tpl.click(); await p.waitForTimeout(1500)
         const alert = NEED.test(await p.locator('body').innerText().catch(() => ''))
         await capture('S16-template', 'main')
-        await rec('S16-needIncome', { needIncomeAlert: alert, flagged: false })
         const useData = byText(/Use my data|استخدم بياناتي/)
-        if (await useData.isVisible().catch(() => false)) await capture('S16-build-start', 'main')
+        let alertOnUse = null
+        if (await useData.isVisible().catch(() => false)) {
+          await capture('S16-build-start', 'main')
+          // R9b: the needIncome alert is raised by "Use my data" (PlanFlow.useMyData), not by opening Template
+          await useData.click({ timeout: 8000 }).catch(() => undefined); await p.waitForTimeout(1200)
+          alertOnUse = NEED.test(await p.locator('body').innerText().catch(() => ''))
+          if (alertOnUse) { await capture('S16-needIncome-alert', '[role=dialog], [role=alertdialog]'); await p.keyboard.press('Escape'); await lockCheck('S16-needIncome-closed') }
+        }
+        await rec('S16-needIncome', { needIncomeAlert: alert, needIncomeAlertOnUseMyData: alertOnUse, flagged: false })
       })
     }
 
