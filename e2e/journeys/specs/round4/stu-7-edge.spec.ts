@@ -269,7 +269,8 @@ test.describe('STU-7 taps, reloads, tabs and offline', () => {
     const w = await walk(page, PERSONAS.AE2.answers, { timeout: 90_000 })
     expect(w.end, 'offline: the build falls back to the engine and the review opens').toBe('review')
     note('offline', `build calls that reached the stub while offline: ${callsOf(ai, 'build').length}`)
-    expect((await localState(page)).budgetPlans).toHaveLength(1)
+    // R7b wait fix: poll the local store (a single read raced the offline save); the expected count is unchanged.
+    await expect.poll(async () => ((await localState(page))?.budgetPlans ?? []).length, { timeout: 30_000 }).toBe(1)
     await context.setOffline(false)
     await serverPlans(user.id, (r) => r.length === 1, 90_000)
     await serverRows('income_sources', user.id, 'select=id&deleted_at=is.null', (r) => r.length === 1, 60_000)
