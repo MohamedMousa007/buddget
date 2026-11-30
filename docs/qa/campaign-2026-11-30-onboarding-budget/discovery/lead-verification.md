@@ -1,0 +1,11 @@
+# Lead verification of discovery claims
+
+Live checks from the lead session against `tzioppxwsljhlglyducm`: catalog queries and counts only, one at a time.
+
+| Claim | Source | Live check (2026-11-30) | Verdict |
+|---|---|---|---|
+| L3: no index on `expenses.linked_subscription_id` | perf.md | `idx_expenses_subscription btree (linked_subscription_id)` exists | **Refuted** on live (the migrations folder has no baseline `CREATE TABLE`) |
+| L1: budget/payment/savings tables have only partial `deleted_at IS NULL` user indexes | perf.md | Every one also has a full `btree (user_id)` index (`idx_budget_plans_user`, `idx_budget_categories_user`, `idx_payment_methods_user`, `idx_savings_accounts_user`) | **Mostly refuted**: the probe uses the user_id index and filters `updated_at` per user. There is no `(user_id, updated_at)` composite as `expenses` has, so this is **P3 future risk**, not P2 |
+| D4: duplicate `budget_feedback` index (0036/0037) | perf.md | Live has `pkey`, `plan_id_idx`, `user_created (user_id, created_at DESC)`, with no duplicate | **Refuted** on live. The write-only, unbounded table and the per-insert `auth.getUser` remain (P3) |
+| Email proof via `email_log` | PLAN | `send.ts:68` returns before logging for reserved domains | Window count covers real recipients only; see PLAN §5 |
+| Baseline synthetic users | PLAN | 1 `qa-e2e-*` user at 07:14:52 UTC | Owner asked to delete it; the auto-mode classifier blocked `cleanup.ts --all`. Still present, owner to run |
