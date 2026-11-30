@@ -118,7 +118,9 @@ test.describe('STU-2 opener', () => {
     await expect.poll(() => callsOf(ai, 'situation').length).toBe(2)
     await expect(problem(page), 'a 200 without data is a failed read too').toHaveText('I could not read that just now. Your text is still here.')
     await page.getByRole('button', { name: 'Try again', exact: true }).click()
-    await expect(understoodHeading(page)).toHaveText('I picked up 4 things', { timeout: 30_000 })
+    // 4 facts read, 5 rows: a rent also lists its frequency, defaulted to Monthly (situationAi.ts:15, conflicts.ts:17,45; R4 O6).
+    await expect(understoodHeading(page)).toHaveText('I picked up 5 things', { timeout: 30_000 })
+    await expect(page.getByRole('button', { name: `Change: ${Q('rentFreq')}, Monthly` })).toBeVisible()
     expect(callsOf(ai, 'situation')).toHaveLength(3)
   })
 

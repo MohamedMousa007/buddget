@@ -6,9 +6,10 @@
 import type { Page } from '@playwright/test'
 import { localWait } from '../../lib/fixtures'
 import { serverRows } from '../../lib/server'
+import { blur } from '../../lib/ui'
 import { expect, test } from './guard'
 import {
-  PERSONAS, activateBtn, aiMode, callsOf, checkAllFlagged, draftLines, knownBug, latestPlan, lineNamed, looksRightContinue, main, note, openStudio, readOpener,
+  PERSONAS, activateBtn, aiMode, asked, callsOf, checkAllFlagged, draftLines, knownBug, latestPlan, lineNamed, looksRightContinue, main, note, openStudio, readOpener,
   recordPersona, resetAi, serverPlans, setMarket, skipOpener, stuAi, walk, type Persona,
 } from './stu-helpers'
 
@@ -111,7 +112,12 @@ test.describe('STU-4 review', () => {
     await main(page).getByRole('button', { name: /^Groceries/ }).first().click()
     const sheet = page.getByRole('dialog', { name: 'Groceries' })
     await sheet.getByRole('textbox', { name: 'Monthly amount' }).fill('1234')
-    await sheet.getByRole('button', { name: 'Save', exact: true }).click()
+    // Save sits in the sheet's .sheet-cta, hidden while the keyboard is up (globals.css:745, data-keyboard-open): R4 saw only
+    // "Delete line" and "Close". Drop focus as a user closing the keyboard would, then Save (enabled once the amount changed).
+    await blur(page)
+    const save = sheet.getByRole('button', { name: 'Save', exact: true })
+    await expect(save).toBeEnabled()
+    await save.click()
     await expect(sheet).toBeHidden()
     const edited = await localWait(page, (s) => s.budgetPlans.at(-1)?.categories.find((c: any) => c.name === 'Groceries' && c.amount === 1234))
     await serverRows('budget_categories', user.id, `select=id,amount&id=eq.${edited.id}`, (r: any[]) => Number(r[0]?.amount) === 1234)
@@ -138,19 +144,29 @@ test.describe('STU-4 review', () => {
   test('R8 ENG-02: when rent plus the tax reserve exceed a freelancer\'s slow-month income, the repair pass trims the tax reserve', async ({ page, user }) => {
     const persona = PERSONAS.EG4
     ai.build = 'echo'
-    await buildFor(page, user.id, persona)
-    const engineTax = draftLines(callsOf(ai, 'build')[0].body).find((l) => l.name === 'Tax reserve')?.amount ?? 0
-    expect(engineTax, 'the engine reserves tax (15% of the 6,000 slow month)').toBeGreaterThan(0)
+    const w = await buildFor(page, user.id, persona)
+    // R4: the answers did reach the plan; the reserve is already gone from the draft sent to the model, because
+    // engineDraft() runs repairDraft (studioPreview.ts:48), whose first trim is grow savings, Tax reserve included.
+    expect(asked(w), 'freelancer card: slow month, tax set-aside and its share').toEqual(expect.arrayContaining(['lowMonth', 'taxSetAside', 'taxPct']))
+    const facts = callsOf(ai, 'build')[0].body.facts as any
+    expect(facts.taxReservePct, 'taxSetAside not_yet + taxPct 15 reached the facts (toFacts.ts:52)').toBeCloseTo(0.15)
+    const engineTax = Math.round(Math.min(6000, 11000) * 0.15) // engine.ts:342 on the 6,000 slow month (incomeBasis)
+    const sentTax = draftLines(callsOf(ai, 'build')[0].body).find((l) => l.name === 'Tax reserve')?.amount ?? 0
+    note('ENG-02', `engine reserve ${engineTax}, in the draft sent to the model ${sentTax}`)
     knownBug('ENG-02', 'repairDraft trims grow savings first, Tax reserve included (validate.ts:34,119-128), although the engine reserves it first and never trims it (engine.ts:341-342)')
-    const lines = await recordPersona(page, persona, 'ENG-02 freelancer, tax reserve after repair')
+    const lines = await recordPersona(page, persona, 'ENG-02 freelancer, tax reserve after repair', ai)
     expect(lineNamed(lines, /^Tax reserve$/)?.amount ?? 0).toBeLessThan(engineTax)
   })
 
   test('R9 ENG-03: family support is planned as a bill and again inside everyday Family', async ({ page, user }) => {
     const persona = PERSONAS.EG9
-    await buildFor(page, user.id, persona)
+    // supportsOthers is a standard question (stake 0.42): the save intent's 4-question budget spends it on life questions
+    // (R4 EG9 never saw it). The goal intent ranks it first among standard questions (flow.ts:53-60), so it is asked.
+    const w = await buildFor(page, user.id, persona, 'goal')
+    expect(asked(w), 'the family-support card is asked').toEqual(expect.arrayContaining(['supportsOthers', 'supportAmount']))
+    expect((callsOf(ai, 'build')[0].body.facts as any).supportsOthers, 'supportsOthers reached the facts').toBe(true)
     knownBug('ENG-03', 'supportsOthers adds the benchmark supportingOthers inside everyday Family (benchmarks.ts:182) and supportAmount adds a "Family support" commitment (toFacts.ts:82)')
-    const lines = await recordPersona(page, persona, 'ENG-03 supports family')
+    const lines = await recordPersona(page, persona, 'ENG-03 supports family (goal intent)', ai)
     expect(lineNamed(lines, /^Family support$/)?.amount).toBe(2000)
     expect(lineNamed(lines, /^Family$/, 'everyday')?.amount ?? 0, 'solo, no dependants: everyday Family can only be the support benchmark').toBeGreaterThan(0)
   })

@@ -1,6 +1,6 @@
 # Round 4: Studio budget builder specs (stu-*)
 
-Campaign 2026-11-30, workstream W7. Inputs: `docs/qa/campaign-2026-11-30-onboarding-budget/discovery/{studio-graph,engine,ui,lead-verification}.md`. **Designed, not yet run**: nothing here has been executed, type-checked or compiled. The cloud `qa-runner` runs them against `https://dev.buddget.app` (the guard refuses any other `QA_BASE`) with `QA_WORKERS=1 --reporter=line`.
+Campaign 2026-11-30, workstream W7. Inputs: `docs/qa/campaign-2026-11-30-onboarding-budget/discovery/{studio-graph,engine,ui,lead-verification}.md`. **Designed, not yet run** (round 4 ran stu-1..5 as R4; the round 5 files and fixes have not run): nothing new has been executed, type-checked or compiled. The cloud `qa-runner` runs them against `https://dev.buddget.app` (the guard refuses any other `QA_BASE`) with `QA_WORKERS=1 --reporter=line`.
 
 ## Ground rules the files follow
 
@@ -35,7 +35,7 @@ Campaign 2026-11-30, workstream W7. Inputs: `docs/qa/campaign-2026-11-30-onboard
   - `stopBefore`;
   - `buildNow` (tap "Good enough, build now");
   - `untilBuilding` (return on the Building screen).
-- **Persona output**: every build logs `QA_STUDIO_PERSONA {json}` (persona, market, currency, income, intent, lines: block, name, amount, confidence, link) from the local store, for the market comparison. The runner must not pass `--silent`.
+- **Persona output**: every build logs `QA_STUDIO_PERSONA {json}` (persona, market, currency, `income` = the plan's incomeOverride else the live recurring income sources, `incomeEngine` = what the draft sent to the build was sized on when the spec passes its `ai`, `personaIncome` = the persona constant, intent, lines) from the local store, for the market comparison. The runner must not pass `--silent`.
 
 Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 - EG1, EG2, EG4, EG5, EG6 (stress variant: rent 13,000 on 12,000), EG8 (no income), EG9 (EG7 several debts is covered in spirit by AE7 / SA7)
@@ -59,7 +59,7 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | O3 | empty reading: message, text kept, "Continue without it" goes to income, opener done | opener | |
 | O4 | partial reading: 2 rows, next card incomeStability, cursor still at income | income, incomeType, incomeStability | |
 | O5 | not-applicable answer listed as "Not used for now"; unknown id ignored | income, household, schoolFees | |
-| O6 | 500, then a malformed 200 (no `data`): failure message both times, text kept, "Try again", the third call reads | income, incomeType, housing, rent | |
+| O6 | 500, then a malformed 200 (no `data`): failure message both times, text kept, "Try again", the third call reads (5 rows: the rent's defaulted frequency is listed) | income, incomeType, housing, rent, rentFreq | |
 | O7 | 429 quota message, skip | opener | |
 | O8 | hang: "Reading what you wrote", then failure after 20 s | opener | |
 | O9 | offline: opener hidden; after reload online with an empty trail the opener returns and its reading overwrites the earlier income | income | STU-OFFLINE (studio-graph section 5, no STU id) |
@@ -75,7 +75,7 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | B8 | Build now appears with a question still pending and builds | readiness | |
 | B9 | reload resumes at the next card, no opener, same answers, no Back and no Build now | resume | STU-09 |
 | B10 | leave mid-build (hang): no plan; return builds once, one income record reused, 2 build calls | build cancel / resume | |
-| B11 | opener reading in a later module skips income, household and life; housingChange fires first (no income); Rent planned, no income record | housingChange (check) | STU-02 |
+| B11 | opener reading in a later module (4 rows incl. rent frequency) skips income, household and life; housingChange fires first (no income); Rent planned, no income record | housingChange (check) | STU-02 |
 | B12 | save intent: financed car and personal loan both planned as debt minimums; carOverlap never asked | transportMode, carOwnership, carPayment, hasDebts, debtKinds, loanMin | STU-08 |
 | **stu-4-review** | | | |
 | R1 | the seven segments, headline, Check N flagged, Everyday "n estimated", Rent at face value | review | |
@@ -83,10 +83,10 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | R3 | double tap on Activate: one plan, one activation (local and server) | activation | UI-10 (guard) |
 | R4 | over income: headline "Over income by", Activate disabled after the flags are cleared, plan stays draft | deficitPlan, cutFirst, housingChange (checks) | |
 | R5 | no-income persona via STU-02: spend-basis plan, Rent 5,000, Over income, Activate disabled, no incomeOverride | housingChange | ENG-21 (depends on STU-02) |
-| R6 | edit Groceries in LineSheet (local and server), delete line (confirm), soft-deleted on the server | review edit | |
+| R6 | edit Groceries in LineSheet (blur, then Save: `.sheet-cta` hides while the keyboard is up), delete line (confirm), soft-deleted on the server | review edit | |
 | R7 | refinement lowers Rent 25%: kept in the plan | build echo | ENG-01 |
-| R8 | freelancer: rent plus tax over the slow month; repair trims Tax reserve below the engine's figure | lowMonth, taxSetAside, taxPct | ENG-02 |
-| R9 | supports family: "Family support" 2,000 bill plus everyday Family above 0 for a solo person | supportsOthers, supportAmount | ENG-03 |
+| R8 | freelancer: tax answers asked and in `facts.taxReservePct`; repair (already inside engineDraft) leaves Tax reserve below 15% of the slow month | lowMonth, taxSetAside, taxPct | ENG-02 |
+| R9 | goal intent (save never asks supportsOthers): "Family support" 2,000 bill plus everyday Family above 0 for a solo person | supportsOthers, supportAmount | ENG-03 |
 | R10 @real-ai | real build refinement: Rent stays within the 25% band | build | ENG-01 (observed) |
 | **stu-5-entry** | | | |
 | E1 | Template with no income: "Use my data" shows the need-income alert, then Start empty shows 7 empty rows with Finish disabled | template | |
@@ -98,6 +98,19 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | E7 | Copy a plan: two plans with the line, the copy opens as "New budget copy" | copy | |
 | E8 | chat: start_budget_setup, then "Open the budget builder", then the Studio opener with intent null (mixed) | chat, mixed | |
 | E9 | chat: "Build it here with me" puts the income card in the chat with progress, no opener | chat | |
+| **stu-6-seeded** (round 5) | | | |
+| S5 | bills confirm card "Not right": nothing re-asked, the bill stays a plan line | confirmBills | STU-05 (pinned) |
+| S6 | declined tracked card: knownHighApr kept, goalVsSafety fires with ample savings, investing gated | confirmDebts, hasDebts, goalVsSafety, investing | STU-06 (pinned) |
+| S7 | remembered couple (budgetProfile) then "Just me": known.partnerRole kept, Rent halved | household, partnerRole | STU-07 (pinned) |
+| **stu-7-edge** (round 5) | | | |
+| E1 | no income via onboarding: the income card cannot pass 0 | income | ENG-21 (pinned) |
+| L-* (9) | leave as the build starts / 12 s into a hang / after the fallback, by Flow tab / browser back / navigation: plans before and after, never two, nothing activated, the return | build cancel / resume | STU-11 |
+| T1-T6 | double tap Continue, Build now, Activate; reload with a half-filled card; two tabs; offline build | | |
+| C-* (8) | save, goal, debt, mixed x all four confirm cards Right / Not right | confirmIncome, confirmBills, confirmDebts, confirmGoals | |
+| N1, N2 | "Not sure" on every skippable question met (two runs) | 14 skippables | |
+| B1 | Build now exactly at readiness 85% | readiness | |
+| O1 | opener 1,000 sent exactly, 1,001 by fill | opener | |
+| P-* (10) | Other+USD, Other+EGP, income types and frequencies, own mortgage / paid off / family, debts 40% and 60%, zakat-retirement-investing (opener), ledger history rent check | see README-round5.md | STU-10 (P-zakat) |
 
 ## Coverage reached by these browser specs (designed)
 
@@ -111,7 +124,7 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | Checks (11) | housingChange (B11, R5, R4), deficitPlan and cutFirst (R4: fixed lines above income) | anotherGoal, goal2Target, goal2Months, extraIncome, goalAdjust, goalMonthsNew, goalTargetNew, goalVsSafety: may fire inside persona walks (fallback answers), not asserted |
 | Opener outcomes | full, empty, partial, not-applicable and unknown ids, 500 + malformed + retry, 429, 20 s hang, offline, 1000 cap, Arabic / emoji / newline, real model | Conflict screen (covered by round3 p-planner P1) |
 | Build outcomes | unchanged, 500, malformed, 30 s hang, echo (repair), rent-25, real, cancel mid-build | |
-| Defects pinned | STU-02, STU-03, STU-04, STU-08, STU-09 (x2), STU-OFFLINE, ENG-01, ENG-02, ENG-03, ENG-21 | STU-05, STU-06, STU-07 (need seeded bills, card debt or a remembered profile), ENG-04 onward (engine-unit level; see `engine.invariants.qa.test.ts`) |
+| Defects pinned | STU-02, STU-03, STU-04, STU-05, STU-06, STU-07, STU-08, STU-09 (x2), STU-OFFLINE, ENG-01, ENG-02, ENG-03, ENG-21 (x2), STU-11 (measured) | ENG-04 onward (engine-unit level; see `engine.invariants.qa.test.ts`) |
 | UI-05 browser back | not asserted (needs runtime) | |
 
 ## Findings made while writing (code reading, not runs)

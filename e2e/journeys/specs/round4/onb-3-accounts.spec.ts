@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 // Onboarding step 3 (accounts): kinds, balances, reveal screen, later path, mixed currency, duplicates.
+import { systemCashId } from '../../../../src/lib/accounts/systemCash'
 import { expect, test } from './guard'
-import { accountsReveal, addAcct, cont, expectStep, mainText, serverMethods, toStep, watchEvents } from './onb-helpers'
+import { accountsReveal, addAcct, cont, expectStep, knownBug, mainText, note, serverMethods, toStep, watchEvents } from './onb-helpers'
 
 test.use({ onboarding: true })
 
@@ -19,14 +20,14 @@ test.describe('ONB-3 accounts', () => {
     expect(m.filter((r) => r.opening_balance !== null && Number(r.opening_balance) !== 0), 'no opening balance written').toHaveLength(0)
   })
 
-  test('C2 ONB-05: "I\'ll add balances later" emits a step_skip event, not only step_complete', async ({ page, user }) => {
-    test.fail(true, 'ONB-05: onboarding_step_skip is declared but never emitted; every skip path calls chrome.next, which reports step_complete (events.ts:6,24)')
+  test('C2 ONB-05: "I\'ll add balances later" reports step_complete and no step_skip (known bug)', async ({ page, user }) => {
     const events = watchEvents(page)
     await toStep(page, user.id, 'accounts')
     await later(page).click()
     await expectStep(page, 'income')
     await expect.poll(() => events.some((e) => e.type === 'onboarding_step_complete' && e.meta?.step === 'accounts'), { timeout: 15_000 }).toBe(true)
-    expect(events.some((e) => e.type === 'onboarding_step_skip' && e.meta?.step === 'accounts'), JSON.stringify(events.map((e) => e.type))).toBe(true)
+    knownBug('ONB-05', 'onboarding_step_skip is declared but never emitted; every skip path calls chrome.next, which reports step_complete (events.ts:6,24)')
+    expect(events.some((e) => e.type === 'onboarding_step_skip'), `today: no step_skip; ${JSON.stringify(events.map((e) => e.type))}`).toBe(false)
   })
 
   test('C3 cash only: reveal shows the balance, "In 1 account", one cash row on the server', async ({ page, user }) => {
@@ -102,25 +103,58 @@ test.describe('ONB-3 accounts', () => {
   })
 
   test('C8 mixed currency: a USD account is converted into the EGP headline, not summed raw', async ({ page, user }) => {
-    // Selector for the sheet currency control is unverified (see onb-helpers addAcct).
     await toStep(page, user.id, 'accounts')
     await addAcct(page, { kind: 'bank', provider: /^QNB Alahli/, balance: 1000 })
     await addAcct(page, { kind: 'bank', provider: 'first', balance: 100, currency: 'USD' })
+    // Every account also has the untracked system Cash row (fixed id per user, base currency; systemCash.ts, R2b C8): not one of these two.
+    const cash = systemCashId(user.id)
     const m = await serverMethods(user.id, (x) => x.some((y) => y.currency === 'USD'))
-    expect(m.map((y) => y.currency).sort()).toEqual(['EGP', 'USD'])
+    const added = m.filter((y) => y.id !== cash)
+    expect(added.map((y) => y.currency).sort(), JSON.stringify(m)).toEqual(['EGP', 'USD'])
     await cont(page).click()
     const r = await accountsReveal(page)
-    expect(r.total, 'raw sum would be 1,100; a converted USD 100 is far larger').toBeGreaterThan(1100)
+    expect(r.total, 'raw sum would be 1,100').not.toBe(1100)
+    // The app converts with its live table (currency.ts convertVia: a direct USD_EGP pair first, then the reverse).
+    const rate = await page.evaluate(() => {
+      const t = (JSON.parse(localStorage.getItem('buddget-storage') ?? '{}').state?.exchangeRates ?? {}) as Record<string, number>
+      return t.USD_EGP > 0 ? t.USD_EGP : t.EGP_USD > 0 ? 1 / t.EGP_USD : null
+    })
+    note('fx', `headline ${r.total}, USD_EGP ${rate ?? 'not in the table (bridged rate)'}`)
+    if (rate) expect(Math.abs(r.total - Math.round(1000 + 100 * rate)), `1,000 EGP + 100 USD at ${rate}`).toBeLessThanOrEqual(1)
+    else {
+      expect(r.total, 'USD 100 converted at a plausible EGP rate (20-200)').toBeGreaterThanOrEqual(1000 + 100 * 20)
+      expect(r.total).toBeLessThanOrEqual(1000 + 100 * 200)
+    }
   })
 
-  test('C9 double-tapping Add account saves one account, not two', async ({ page, user }) => {
-    test.info().annotations.push({ type: 'known-bug', description: 'ONB-06 (needs device confirm): double tap on Add account taps through to "I\'ll add balances later"' })
+  // ONB-06 pinned to today's behaviour (R2, R2b): Playwright's dblclick lands both clicks within milliseconds.
+  test('C9a a dblclick on Add account taps through to "I\'ll add balances later" (known bug, harness-speed taps)', async ({ page, user }) => {
     await toStep(page, user.id, 'accounts')
     await addAcct(page, { kind: 'bank', provider: /^QNB Alahli/, balance: 700 }, { doubleClickSave: true })
-    await expect(page.locator('main')).toContainText('QNB Alahli')
-    const m = await serverMethods(user.id, (x) => x.length >= 1)
+    knownBug('ONB-06', 'the second click of a dblclick reaches "I\'ll add balances later" under the closing sheet, so the journey skips the accounts reveal (needs a device confirm; C9b is the human-speed check)')
+    await expectStep(page, 'income')
+    const m = await serverMethods(user.id, (x) => x.some((y) => y.type === 'bank_account'))
     expect(m.filter((y) => y.type === 'bank_account'), JSON.stringify(m)).toHaveLength(1)
-    const text = await mainText(page)
-    expect((text.match(/QNB Alahli/g) ?? []).length).toBe(1)
+  })
+
+  test('C9b two real taps 150 ms apart on Add account save one account and stay on the accounts step', async ({ page, user }) => {
+    await toStep(page, user.id, 'accounts')
+    await addAcct(page, { kind: 'bank', provider: /^QNB Alahli/, balance: 700 }, {
+      save: async (add) => {
+        const box = await add.boundingBox()
+        expect(box, 'Add account button on screen').not.toBeNull()
+        const x = box!.x + box!.width / 2
+        const y = box!.y + box!.height / 2
+        await page.touchscreen.tap(x, y)
+        await page.waitForTimeout(150)
+        await page.touchscreen.tap(x, y)
+      },
+    })
+    note('finding', 'a red step check here means a human-speed double tap also triggers ONB-06 (tap-through to "I\'ll add balances later")')
+    await expectStep(page, 'accounts')
+    await expect(page.locator('main')).toContainText('QNB Alahli')
+    const m = await serverMethods(user.id, (x) => x.some((y) => y.type === 'bank_account'))
+    expect(m.filter((y) => y.type === 'bank_account'), JSON.stringify(m)).toHaveLength(1)
+    expect(((await mainText(page)).match(/QNB Alahli/g) ?? []).length).toBe(1)
   })
 })

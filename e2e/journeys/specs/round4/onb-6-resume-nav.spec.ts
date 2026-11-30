@@ -2,7 +2,7 @@
 // Skip, Back, hardware back, reload resume, resume from Flow's card, cross-device resume, eligibility.
 import { localState, localWait, waitSynced } from '../../lib/fixtures'
 import { expect, test } from './guard'
-import { backBtn, cont, expectStep, nameBox, patchProfile, serverProfile, setGoals, skipBtn, startJourney, stepBar, toStep, watchEvents } from './onb-helpers'
+import { asNative, backBtn, cont, edgeSwipe, expectStep, nameBox, note, patchProfile, serverProfile, setGoals, skipBtn, startJourney, stepBar, toStep, watchEvents } from './onb-helpers'
 
 test.describe('ONB-6 resume and navigation', () => {
   test.use({ onboarding: true })
@@ -77,17 +77,45 @@ test.describe('ONB-6 resume and navigation', () => {
     await localWait(page, (s) => s.profile?.name === 'Reload' && s)
   })
 
-  test('R6 the browser back gesture on step 1 abandons the journey like Skip', async ({ page, user }) => {
-    // Android hardware back is registered through the back guard; on the web this relies on the same history hook (needs-runtime).
-    // Back must stay in-app: give /start an in-app history entry before it (/flow bounces a not-yet-onboarded user to /start).
+  // R2b R6: nothing listens to the web browser's popstate (lead-verification), so browser Back is not the journey's back.
+  // The in-app back is the back-guard registry, run by the iOS edge swipe (EdgeSwipeBack.tsx, iOS only) and Android
+  // hardware back. Here the iOS swipe is driven with real touch events inside the simulated iOS shell.
+  test('R6 @native-sim the iOS edge swipe goes back one step, and on step 1 abandons the journey like Skip', async ({ page, user }) => {
+    note('Native verification required', 'web layer only: a fake WKWebView bridge (onb-helpers asNative); the real gesture needs an iPhone')
     await startJourney(page, user.id)
-    await page.goto('/flow', { waitUntil: 'domcontentloaded' })
-    await page.goto('/start', { waitUntil: 'domcontentloaded' })
+    await asNative(page, 'ios', user.email)
     await expectStep(page, 'about')
-    await page.goBack().catch(() => undefined)
+    await expect(stepBar(page)).toHaveAttribute('aria-label', 'Step 1 of 6')
+    await nameBox(page).fill('Swiper')
+    await cont(page).click()
+    await expectStep(page, 'goals')
+    await edgeSwipe(page)
+    await expectStep(page, 'about')
+    await expect(stepBar(page)).toHaveAttribute('aria-label', 'Step 1 of 6')
+    await edgeSwipe(page)
     const p = await serverProfile(user.id, (x) => !!x.financial_profile?.onboarding?.skippedAt)
-    expect(p.financial_profile.onboarding.skippedAt).toBeTruthy()
+    expect(p.financial_profile.onboarding.doneAt ?? null).toBeNull()
     await expect(page).toHaveURL(/\/flow/, { timeout: 30_000 })
+  })
+
+  test('R8 Skip on step 2 and on step 3 each leave to Flow, and Continue setup resumes at that same step', async ({ page, user }) => {
+    await toStep(page, user.id, 'goals', { name: 'Skipper' })
+    for (const [step, label] of [['goals', 'Step 2 of 5'], ['accounts', 'Step 3 of 5']] as const) {
+      await expect(stepBar(page)).toHaveAttribute('aria-label', label)
+      await skipBtn(page).click()
+      await expect(page).toHaveURL(/\/flow/, { timeout: 30_000 })
+      await serverProfile(user.id, (x) => !!x.financial_profile?.onboarding?.skippedAt)
+      await page.getByRole('button', { name: 'Continue setup' }).click({ timeout: 30_000 })
+      await expect(page).toHaveURL(/\/start$/)
+      await expectStep(page, step)
+      await expect(stepBar(page)).toHaveAttribute('aria-label', label)
+      if (step === 'goals') {
+        await cont(page).click()
+        await expectStep(page, 'accounts')
+      }
+    }
+    const p = await serverProfile(user.id, (x) => !x.financial_profile?.onboarding?.skippedAt)
+    expect(p.name).toBe('Skipper')
   })
 
   test('R7 a native-saved record at the apps-only Automate step resumes on the web at the budget step', async ({ page, user }) => {

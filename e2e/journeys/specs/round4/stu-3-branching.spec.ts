@@ -223,7 +223,8 @@ test.describe('STU-3 branching', () => {
     ai.situation = { housing: 'rent', rent: 4000, hasDebts: false }
     await openStudio(page, 'save')
     await readOpener(page, 'I work for a company, rent a flat for 4000, no debts')
-    await expect(understoodRows(page)).toHaveCount(3)
+    // housing, rent, the rent's defaulted frequency (Monthly) and hasDebts (R4 B11).
+    await expect(understoodRows(page)).toHaveCount(4)
     await looksRightContinue(page).click()
     const w = await walk(page, PERSONAS.EG2.answers)
     expect(w.end).toBe('review')

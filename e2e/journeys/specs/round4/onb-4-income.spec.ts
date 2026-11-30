@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test'
 import { localWait } from '../../lib/fixtures'
 import { expect, test } from './guard'
-import { backBtn, cont, customDay, dayOfMonthToday, expectedDays, fillIncome, incomeReveal, onbRecord, serverIncome, serverProfile, toStep } from './onb-helpers'
+import { backBtn, cont, customDay, dayOfMonthToday, expectedDays, fillIncome, incomeReveal, knownBug, onbRecord, serverIncome, serverProfile, toStep } from './onb-helpers'
 
 test.use({ onboarding: true })
 
@@ -86,26 +86,28 @@ test.describe('ONB-4 income and payday', () => {
     }
   })
 
-  test('I5 ONB-03: a custom day of 32 shows 32 in the field but saves 31', async ({ page, user }) => {
-    test.fail(true, 'ONB-03: custom payday 32 clamps the saved day to 31 while the field keeps showing 32 (StepIncome.tsx:139-140)')
+  // ONB-03 pinned to today's behaviour (R2, R2b). When fixed, the saved day equals the field (I5) / is not 17 (I6): flip then.
+  test('I5 ONB-03: a custom day of 32 shows 32 in the field but saves 31 (known bug)', async ({ page, user }) => {
     await toStep(page, user.id, 'income')
     await fillIncome(page, { amount: 5000, custom: '32' })
     const shown = Number(await customDay(page).inputValue())
     await cont(page).click()
     await incomeReveal(page)
     const rows = await serverIncome(user.id, (r) => r.length === 1)
-    expect(rows[0].day_of_month, 'the day shown to the user is the day saved').toBe(shown)
+    knownBug('ONB-03', 'custom payday 32 clamps the saved day to 31 while the field keeps showing 32 (StepIncome.tsx:139-140)')
+    expect(shown, 'today: the field keeps 32').toBe(32)
+    expect(rows[0].day_of_month, 'today: 31 is saved').toBe(31)
   })
 
-  test('I6 ONB-03: clearing the custom day keeps the old custom day selected invisibly', async ({ page, user }) => {
-    test.fail(true, 'ONB-03: clearing the custom field does not reset day (StepIncome.tsx:140 needs >0), so the earlier 17 is saved with nothing highlighted')
+  test('I6 ONB-03: clearing the custom day keeps the old custom day selected invisibly (known bug)', async ({ page, user }) => {
     await toStep(page, user.id, 'income')
     await fillIncome(page, { amount: 5000, custom: '17' })
     await customDay(page).fill('')
     await cont(page).click()
     await incomeReveal(page)
     const rows = await serverIncome(user.id, (r) => r.length === 1)
-    expect(rows[0].day_of_month, 'with the field cleared the invisible 17 must not be saved').not.toBe(17)
+    knownBug('ONB-03', 'clearing the custom field does not reset day (StepIncome.tsx:140 needs >0), so the earlier 17 is saved with nothing highlighted')
+    expect(rows[0].day_of_month, 'today: the invisible 17 is saved').toBe(17)
   })
 
   test('I7 reveal maths: days to payday and per-day number follow the rule (balance 3,000, payday chip)', async ({ page, user }) => {

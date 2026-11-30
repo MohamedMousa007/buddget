@@ -4,7 +4,7 @@ import { rows } from '../../lib/admin'
 import { localState, localWait } from '../../lib/fixtures'
 import { serverRows } from '../../lib/server'
 import { expect, test } from './guard'
-import { backBtn, cont, expectStep, fillAbout, nameBox, serverProfile, skipBtn, stepBar, startJourney } from './onb-helpers'
+import { backBtn, cont, expectStep, fillAbout, knownBug, nameBox, serverProfile, skipBtn, stepBar, startJourney } from './onb-helpers'
 
 test.use({ onboarding: true })
 
@@ -106,8 +106,8 @@ test.describe('ONB-1 about you', () => {
     }
   })
 
-  test('B8 ONB-02: Other + EGP leaves the country chosen earlier in place', async ({ page, user }) => {
-    test.fail(true, 'ONB-02: Other never clears or sets profile.country (StepAbout.tsx:39), so a stale AE stays while the currency becomes EGP')
+  // ONB-02 pinned to today's behaviour (R2, R2b): when it is fixed the last assertion turns red; flip it to `.not.toBe('AE')` then.
+  test('B8 ONB-02: Other + EGP leaves the country chosen earlier in place (known bug)', async ({ page, user }) => {
     await startJourney(page, user.id)
     await fillAbout(page, { name: 'Qa', country: 'AE' })
     await cont(page).click()
@@ -119,7 +119,8 @@ test.describe('ONB-1 about you', () => {
     await cont(page).click()
     await expectStep(page, 'goals')
     const p = await serverProfile(user.id, (x) => x.base_currency === 'EGP')
-    expect(p.country, 'country must not stay on the earlier AE choice once the user picked Other').not.toBe('AE')
+    knownBug('ONB-02', 'Other never clears or sets profile.country (StepAbout.tsx:39), so a stale AE stays while the currency becomes EGP')
+    expect(p.country, 'today: the earlier AE choice stays').toBe('AE')
   })
 
   test('B9 language toggle applies at once, persists to user_settings', async ({ page, user }) => {

@@ -221,6 +221,27 @@ export async function seedRows(page: Page, userId: string, table: string, data: 
 export const SEED = {
   income: (amount: number, currency = 'EGP') => ({ name: 'QA Pay', amount, currency, is_recurring: true, recurring_frequency: 'monthly', day_of_month: 1, payday_days: [1], effective_start: '2026-01-01', source_type: 'salary' }),
   debt: (amount: number, currency = 'EGP') => ({ name: 'QA STU loan', person: 'Sara', amount, remaining_amount: amount, currency, debt_type: 'personal', direction: 'i_owe', status: 'active' }),
+  /** A revolving card with no linked account: its balance is the starting balance (cardOwed), so knownHighApr is set (known.ts:43). */
+  card: (amount: number, currency = 'EGP') => ({ name: 'QA STU card', person: 'Bank', amount, remaining_amount: amount, starting_balance: amount, currency, debt_type: 'credit_card', direction: 'i_owe', status: 'active' }),
+  /** A recurring bill (factsFromStore billsOf: active, not a subscription, not Rent/Debt/Savings). */
+  bill: (amount: number, description = 'QA gym bill', currency = 'EGP') => ({ amount, currency, description, category: 'Other', frequency: 'monthly', day_of_month: 10, is_active: true }),
+  /** An active saving goal (liveLinks savingGoals). */
+  goal: (target: number, currency = 'EGP') => ({ name: 'QA STU trip', target_amount: target, currency, category: 'vacation', status: 'active', monthly_contribution: 1000 }),
+  /** One ledger row on a given day (YYYY-MM-DD). */
+  expense: (amount: number, category: string, day: string, currency = 'EGP') => ({ amount, currency, category, description: `QA ${category}`, expense_date: day }),
+}
+
+/**
+ * Answers remembered from an earlier build, written the way recordBuild stores them (learnHooks.ts:39-43:
+ * profile.financialProfile.budgetProfile, merged), by the service role on the fixture's own profile, then a reload.
+ */
+export async function rememberAnswers(page: Page, userId: string, budgetProfile: Record<string, FlowValue>) {
+  const cur = await serverRows<any>('profiles', userId, 'select=financial_profile', (r) => r.length === 1)
+  const fp = cur[0]?.financial_profile ?? {}
+  await patchProfile(userId, { financial_profile: { ...fp, budgetProfile: { ...(fp.budgetProfile ?? {}), ...budgetProfile } }, updated_at: new Date(Date.now() + 5000).toISOString() })
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await waitSynced(page)
+  await localWait(page, (s) => s.profile?.financialProfile?.budgetProfile && Object.keys(budgetProfile).every((k) => JSON.stringify(s.profile.financialProfile.budgetProfile[k]) === JSON.stringify(budgetProfile[k])), 60_000)
 }
 
 // ---------------------------------------------------------------- Studio entry and opener
@@ -541,17 +562,34 @@ export async function planLines(page: Page): Promise<PlanLine[]> {
 }
 export const lineNamed = (lines: PlanLine[], re: RegExp, block?: string) => lines.find((l) => re.test(l.name) && (!block || l.block === block))
 
+/**
+ * The income the plan is measured against, as the app holds it: the plan's incomeOverride, else the live recurring income
+ * sources (blocks.ts planIncome), plus the income the engine sized the draft on when the build call is known. R4 logged the
+ * persona's constant here, which hid that EG2-mixed was planned on the onboarding income (lead-verification ENG-23 note).
+ */
+async function planIncomeOf(page: Page, plan: any, ai?: AiMode): Promise<{ income: number; tracked: number; override: number | null; engine: number | null; base: string | null }> {
+  const s = await localState(page)
+  const live = (s?.incomeSources ?? []).filter((i: any) => !i.deletedAt && i.isRecurring !== false)
+  const tracked = live.reduce((t: number, i: any) => t + (Number(i.amount) || 0), 0)
+  const override = typeof plan.incomeOverride === 'number' ? plan.incomeOverride : null
+  const sent = ai ? (callsOf(ai, 'build').at(-1)?.body.draft as any) : undefined
+  const engine = typeof sent?.income === 'number' ? sent.income : null
+  return { income: override ?? tracked, tracked, override, engine, base: s?.settings?.baseCurrency ?? null }
+}
+
 /** Logs the plan the Studio built for one persona (QA_STUDIO_PERSONA {json}) for the market comparison, and returns its lines. */
-export async function recordPersona(page: Page, persona: Persona | string, tag = ''): Promise<PlanLine[]> {
+export async function recordPersona(page: Page, persona: Persona | string, tag = '', ai?: AiMode): Promise<PlanLine[]> {
   const plan = await latestPlan(page)
   const lines = await planLines(page)
   const pr = typeof persona === 'string' ? null : persona
+  const inc = await planIncomeOf(page, plan, ai)
   const out = {
-    persona: pr?.key ?? persona, tag, who: pr?.who ?? null, market: pr?.market ?? null, currency: pr?.currency ?? null, income: pr?.income ?? null,
+    persona: pr?.key ?? persona, tag, who: pr?.who ?? null, market: pr?.market ?? null, currency: inc.base ?? pr?.currency ?? null,
+    income: inc.income, incomeTracked: inc.tracked, incomeOverride: inc.override, incomeEngine: inc.engine, personaIncome: pr?.income ?? null,
     intent: plan.intent ?? null, origin: plan.origin ?? null, status: plan.status ?? null, total: lines.reduce((t, l) => t + l.amount, 0), lines,
   }
   console.log('QA_STUDIO_PERSONA ' + JSON.stringify(out))
-  test.info().annotations.push({ type: 'persona', description: `${out.persona}${tag ? ` ${tag}` : ''}: ${lines.length} lines, total ${out.total}` })
+  test.info().annotations.push({ type: 'persona', description: `${out.persona}${tag ? ` ${tag}` : ''}: income ${out.income} (persona ${out.personaIncome ?? '-'}), ${lines.length} lines, total ${out.total}` })
   return lines
 }
 

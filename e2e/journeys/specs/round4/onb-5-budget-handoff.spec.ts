@@ -29,7 +29,7 @@ test.describe('ONB-5 budget hand-off', () => {
   test('H1 Build my budget opens the studio, marks the journey done and sums up what was entered', async ({ page, user }) => {
     const events = watchEvents(page)
     await toStep(page, user.id, 'budget', { goals: ['save'], accounts: [{ kind: 'bank', provider: /^QNB Alahli/, balance: 1000 }], income: { amount: 5000, day: 25 } })
-    await expect(page.locator('main')).toContainText(/Income\s*5,000/)
+    await expect(page.locator('main')).toContainText(/Income\s*(E£\s*)?5,000/i)
     await expect(page.locator('main')).toContainText('1 account')
     await expect(page.locator('main')).toContainText(GOAL_LABEL.save)
     await build(page).click()
@@ -77,7 +77,7 @@ test.describe('ONB-5 budget hand-off', () => {
   test('H5 with accounts "later" and no income the summary shows no income or account chip', async ({ page, user }) => {
     await toStep(page, user.id, 'budget', { accounts: 'later', income: 'none', goals: ['budget'] })
     await expect(page.locator('main')).toContainText(GOAL_LABEL.budget)
-    await expect(page.locator('main')).not.toContainText(/Income\s*[\d,]+/)
+    await expect(page.locator('main')).not.toContainText(/Income\s*(E£\s*)?[\d,]+/i)
     await expect(page.locator('main')).not.toContainText(/\d+ accounts?/)
     await maybeLater(page).click()
     await expect(page).toHaveURL(/\/flow/)

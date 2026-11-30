@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 // Shared steps for the onboarding campaign specs (onb-*.spec.ts). English selectors only (discovery section 7).
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
+import { PASSWORD } from '../../lib/admin'
 import { env } from '../../lib/env'
 import { localState, localWait } from '../../lib/fixtures'
 import { serverRows } from '../../lib/server'
 import { blur } from '../../lib/ui'
-import { expect } from './guard'
+import { expect, test } from './guard'
 
 export type Goal = 'see' | 'runout' | 'save' | 'debt' | 'budget'
 export type StepName = 'about' | 'goals' | 'accounts' | 'income' | 'budget'
@@ -69,7 +70,7 @@ export const serverProfile = (userId: string, ok: (p: any) => boolean = () => tr
 export const serverIncome = (userId: string, ok: (r: any[]) => boolean = () => true) =>
   serverRows('income_sources', userId, 'select=name,amount,currency,day_of_month,payday_days,is_recurring&deleted_at=is.null', ok)
 export const serverMethods = (userId: string, ok: (r: any[]) => boolean = () => true) =>
-  serverRows('payment_methods', userId, 'select=name,type,currency,opening_balance&deleted_at=is.null&parent_id=is.null&order=created_at.asc', ok)
+  serverRows('payment_methods', userId, 'select=id,name,type,currency,opening_balance&deleted_at=is.null&parent_id=is.null&order=created_at.asc', ok)
 
 /** Service-role write to the fixture user's own profile row (cross-device simulation). */
 export async function patchProfile(userId: string, data: Record<string, unknown>) {
@@ -119,7 +120,7 @@ const CURRENCY_NAME: Record<string, string> = { USD: 'US Dollar', EUR: 'Euro', G
 const CHIP = { cash: 'Cash', bank: 'Bank account', wallet: 'Wallet' } as const
 
 /** Opens the add-account sheet from the step-3 chip and saves one account. */
-export async function addAcct(page: Page, a: Acct, opts: { doubleClickSave?: boolean } = {}) {
+export async function addAcct(page: Page, a: Acct, opts: { doubleClickSave?: boolean; save?: (add: Locator) => Promise<void> } = {}) {
   await page.getByRole('button', { name: CHIP[a.kind], exact: true }).click()
   const d = page.getByRole('dialog', { name: /^(Add an account|Cash on hand)$/ })
   await d.waitFor()
@@ -143,7 +144,8 @@ export async function addAcct(page: Page, a: Acct, opts: { doubleClickSave?: boo
   await d.getByRole('textbox', { name: 'Balance today' }).fill(String(a.balance))
   await blur(page)
   const add = d.getByRole('button', { name: 'Add account', exact: true })
-  if (opts.doubleClickSave) await add.dblclick().catch(() => undefined)
+  if (opts.save) await opts.save(add)
+  else if (opts.doubleClickSave) await add.dblclick().catch(() => undefined)
   else await add.click()
   await expect(d).toBeHidden()
 }
@@ -232,3 +234,102 @@ export async function toStep(page: Page, userId: string, to: StepName, p: Path =
 }
 
 export const store = (page: Page) => localState(page)
+
+/** Pins today's behaviour of a defect: the caller asserts what happens now; this records why it is a known bug (never test.fail). */
+export const knownBug = (id: string, why: string) => test.info().annotations.push({ type: 'known-bug', description: `${id}: ${why}` })
+export const note = (type: string, description: string) => test.info().annotations.push({ type, description })
+
+// ---------- simulated native shell (web layer only: Native verification required) ----------
+// Same pattern as round2/ios-sms-settings.spec.ts: a fake WKWebView (iOS) or androidBridge (Android) makes
+// Capacitor.isNativePlatform() true, and window.Capacitor.nativePromise answers the plugins the onboarding calls.
+export type NativePlatform = 'ios' | 'android'
+export interface NativeOpts {
+  /** This phone's SMS bridge facts (getStatus) and the OS answer to the SMS permission. */
+  sms?: { enabled?: boolean; setupCompleted?: boolean; permission?: boolean }
+  /** OS answer to the push permission, or a plugin that rejects. */
+  push?: 'granted' | 'denied' | 'reject'
+  osVersion?: string
+}
+const SMS_METHODS = ['checkPermission', 'requestPermission', 'saveToken', 'setEnabled', 'setSetupCompleted', 'setForwardMode', 'clearCredentials', 'clearState', 'setDeviceSecret', 'getDeviceSecret', 'removeDeviceSecret', 'setSecureItem', 'getSecureItem', 'removeSecureItem', 'getStatus', 'healthCheck', 'peekPendingQueue', 'removePending', 'getOsVersion']
+const PUSH_METHODS = ['requestPermissions', 'checkPermissions', 'register', 'unregister', 'getDeliveredNotifications', 'removeAllDeliveredNotifications', 'createChannel', 'listChannels']
+
+/**
+ * The native app keeps its session in localStorage (src/lib/supabase/client.ts), not in cookies. The fixture's synthetic
+ * user gets one through the auth API (no email, nothing typed into a page), as round2's iPhone spec does.
+ */
+export async function nativeSession(email: string) {
+  const url = env('NEXT_PUBLIC_SUPABASE_URL')
+  const r = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: env('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'), 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password: PASSWORD }),
+  })
+  expect(r.status, 'auth API session for the simulated app').toBe(200)
+  const session = (await r.json()) as Record<string, any>
+  session.expires_at ??= Math.floor(Date.now() / 1000) + Number(session.expires_in ?? 3600)
+  return { session, storageKey: `sb-${new URL(url).hostname.split('.')[0]}-auth-token` }
+}
+
+/** Reopens `path` in this page as the iOS or Android app. The fake bridge stays for every later load of this page only. */
+export async function asNative(page: Page, platform: NativePlatform, email: string, o: NativeOpts = {}, path = '/start') {
+  const { session, storageKey } = await nativeSession(email)
+  await page.addInitScript(
+    ({ platform, o, smsMethods, pushMethods, session, storageKey }) => {
+      const w = window as any
+      w.__native = {
+        calls: [] as string[],
+        push: o.push ?? 'granted',
+        sms: { tokenSaved: false, tokenUserId: '', enabled: !!o.sms?.enabled, setupCompleted: !!o.sms?.setupCompleted, wired: !!o.sms?.setupCompleted, permission: o.sms?.permission ?? true },
+      }
+      if (platform === 'ios') w.webkit = { messageHandlers: { bridge: { postMessage() {} } } }
+      else w.androidBridge = { postMessage() {} }
+      const header = (name: string, methods: string[]) => ({
+        name,
+        methods: [...methods.map((m) => ({ name: m, rtype: 'promise' })), { name: 'addListener', rtype: 'callback' }, { name: 'removeListener', rtype: 'promise' }, { name: 'removeAllListeners', rtype: 'promise' }],
+      })
+      w.Capacitor = {
+        PluginHeaders: [header('SmsCapacitorPlugin', smsMethods), header('PushNotifications', pushMethods)],
+        nativeCallback: () => `qa-${Math.random().toString(36).slice(2)}`,
+        nativePromise: async (plugin: string, method: string, options: any) => {
+          const n = w.__native
+          n.calls.push(`${plugin}.${method}`)
+          if (plugin === 'PushNotifications') {
+            if (method === 'requestPermissions' || method === 'checkPermissions') {
+              if (n.push === 'reject') throw new Error('qa: push plugin rejected')
+              return { receive: n.push === 'granted' ? 'granted' : 'denied' }
+            }
+            return {}
+          }
+          if (plugin !== 'SmsCapacitorPlugin') return {}
+          if (method === 'getStatus') return { ...n.sms }
+          if (method === 'getOsVersion') return { version: o.osVersion ?? '18.2' }
+          if (method === 'checkPermission' || method === 'requestPermission') return { granted: n.sms.permission }
+          if (method === 'saveToken') { n.sms.tokenSaved = true; n.sms.tokenUserId = options?.userId ?? '' }
+          if (method === 'setEnabled') n.sms.enabled = !!options?.enabled
+          if (method === 'setSetupCompleted') n.sms.setupCompleted = !!options?.completed
+          if (method === 'peekPendingQueue') return { items: [] }
+          if (method === 'healthCheck') return { ok: true }
+          return { value: null, secret: null }
+        },
+      }
+      if (!localStorage.getItem(storageKey)) localStorage.setItem(storageKey, JSON.stringify(session))
+    },
+    { platform, o, smsMethods: SMS_METHODS, pushMethods: PUSH_METHODS, session, storageKey },
+  )
+  await page.goto(path, { waitUntil: 'domcontentloaded' })
+  await expect.poll(() => page.evaluate(() => (window as any).Capacitor?.isNativePlatform?.() ?? false), { timeout: 30_000, message: 'simulated native shell' }).toBe(true)
+}
+export const nativeCalls = (page: Page): Promise<string[]> => page.evaluate(() => (window as any).__native?.calls ?? [])
+
+/** A finger from the leading screen edge across the page (the iOS back swipe, EdgeSwipeBack.tsx), as real touch events. */
+export async function edgeSwipe(page: Page, rtl = false) {
+  const width = page.viewportSize()?.width ?? 390
+  const y = 300
+  const x0 = rtl ? width - 4 : 4
+  const pt = (dx: number) => [{ x: x0 + (rtl ? -dx : dx), y, id: 1 }]
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(0) })
+  for (const dx of [15, 40, 80, 120, 160]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(dx) })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await cdp.detach()
+}
