@@ -156,7 +156,7 @@ test.describe('ONB-4 income and payday', () => {
     expect(p.financial_profile.incomeStability).toBe('fixed')
   })
 
-  test('I12 Back from the budget step keeps the take-home amount', async ({ page, user }) => {
+  test('I13 Back from the budget step keeps the take-home amount', async ({ page, user }) => {
     await toStep(page, user.id, 'budget', { income: { amount: 5000, day: 25 } })
     await backBtn(page).click()
     // Back may land on the reveal first or on the form directly; walk to the form either way.
