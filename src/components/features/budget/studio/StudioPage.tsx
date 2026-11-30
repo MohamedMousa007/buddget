@@ -208,7 +208,7 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
     const resume = () => {
       if (cancelled) setAttempt((a) => a + 1)
     }
-    window.addEventListener('beforeunload', leave)
+    // pagehide, not beforeunload: beforeunload also fires when the unload is then cancelled, which would strand the build.
     window.addEventListener('pagehide', leave)
     window.addEventListener('pageshow', resume)
     void (async () => {
@@ -257,7 +257,6 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
       building.current = false
       controller.abort()
       clearTimeout(timer)
-      window.removeEventListener('beforeunload', leave)
       window.removeEventListener('pagehide', leave)
       window.removeEventListener('pageshow', resume)
     }
