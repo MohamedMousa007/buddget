@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { buildPlan, ENGINE_VERSION, EVERYDAY_KEYS, personalScale } from '@/lib/budget/engine'
-import { benchmarkEveryday, getBenchmark } from '@/lib/budget/benchmarks'
+import { benchmarkEveryday, benchmarkUtilities, getBenchmark } from '@/lib/budget/benchmarks'
 import type { BudgetFacts, DraftLine, PlanDraft } from '@/lib/budget/facts'
 
 const base: BudgetFacts = {
@@ -63,6 +63,41 @@ describe('benchmarks', () => {
     expect(getBenchmark('UAE', 'AED').absolute).not.toBeNull()
     expect(getBenchmark('UAE', 'USD').absolute).toBeNull()
     expect(getBenchmark('UAE', 'USD').id).toBe('AE')
+  })
+
+  it('Egypt utilities follow the 2026 tariff-derived tiers (market review 2026-11-30)', () => {
+    const eg = getBenchmark('Egypt', 'EGP')
+    expect(benchmarkUtilities(eg, { ...base, household: 'solo' }, 0)).toBe(700)
+    expect(benchmarkUtilities(eg, { ...base, household: 'couple' }, 0)).toBe(1000)
+    expect(benchmarkUtilities(eg, { ...base, household: 'family' }, 0)).toBe(1900)
+  })
+
+  it('Saudi per-dependant everyday cost is 700 (market review 2026-11-30)', () => {
+    const sa = getBenchmark('KSA', 'SAR')
+    expect(benchmarkEveryday(sa, { ...base, dependents: 1, supportsOthers: false }, 0).family).toBe(700)
+    expect(benchmarkEveryday(sa, { ...base, dependents: 2, supportsOthers: false }, 0).family).toBe(1400)
+  })
+})
+
+describe('housing warning levels', () => {
+  const housingRisks = (rent: number) => buildPlan({ ...base, rent }).risks.filter((r) => r.startsWith('Housing is'))
+
+  it('says nothing below the soft guide', () => {
+    expect(housingRisks(3750)).toEqual([])
+  })
+
+  it('gives a soft note between the guide and the hard share', () => {
+    const r = housingRisks(6000)
+    expect(r).toHaveLength(1)
+    expect(r[0]).toContain('40% of income, above the usual 35% guide')
+    expect(r[0]).not.toContain('past the 50% mark')
+  })
+
+  it('gives a strong warning above the hard share', () => {
+    const r = housingRisks(8250)
+    expect(r).toHaveLength(1)
+    expect(r[0]).toContain('55% of income, past the 50% mark')
+    expect(r[0]).not.toContain('above the usual')
   })
 })
 

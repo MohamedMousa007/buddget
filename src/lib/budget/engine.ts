@@ -588,8 +588,11 @@ export function buildPlan(f: BudgetFacts): PlanDraft {
     )
   }
   if (owns(f) && f.rent !== null && income > 0 && f.rent / income > bench.ratios.housingCap) {
+    const share = Math.round((f.rent / income) * 100)
     risks.push(
-      `Housing is ${Math.round((f.rent / income) * 100)}% of income, above the usual ${Math.round(bench.ratios.housingCap * 100)}% guide. That is common, but it leaves little room.`
+      f.rent / income > bench.ratios.housingHardCap
+        ? `Housing is ${share}% of income, past the ${Math.round(bench.ratios.housingHardCap * 100)}% mark. It leaves little for everything else, so look for a cheaper place or more income when you can.`
+        : `Housing is ${share}% of income, above the usual ${Math.round(bench.ratios.housingCap * 100)}% guide. That is common, but it leaves little room.`
     )
   }
   if (essentials > 0 && monthsHeld < 1) {
