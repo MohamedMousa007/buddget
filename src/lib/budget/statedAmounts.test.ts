@@ -152,3 +152,55 @@ describe('utilities are counted once (ENG-11)', () => {
     expect(utilityLines(p)).toEqual([['Utilities', 500]])
   })
 })
+
+describe('fixed costs at or above income keep an essentials floor (ENG-23)', () => {
+  /** Egypt, solo, public transport: rent plus typical utilities (1,500) against an income of 12,000. */
+  const deficit = (rent: number, a: Answers = {}) =>
+    applyAnswers(baseFacts({ country: 'EG', baseCurrency: 'EGP' }), { income: 12000, incomeType: 'salary', housing: 'rent', rent, rentIncludesUtilities: false, household: 'solo', transportMode: 'public', ...a })
+  const everyday = (d: PlanDraft) => d.lines.filter((l) => l.block === 'everyday').map((l) => [l.name, l.amount])
+  /** The Egypt minimum level for one person: groceries 3,500, public transport 1,200, health 800. */
+  const FLOOR = [['Groceries', 3500], ['Transport', 1200], ['Health', 800]]
+
+  it('ENG-23: fixed costs above income keep groceries, transport and health at the minimum, so the deficit is in full', () => {
+    const f = deficit(13000)
+    const p = buildPlan(f)
+    expect(everyday(p)).toEqual(FLOOR)
+    // 12,000 - (13,000 + 1,500) - (3,500 + 1,200 + 800)
+    expect(p.free).toBe(-8000)
+    expect(p.risks.some((r) => r.includes('EGP 8,000'))).toBe(true)
+    const final = repair(f, p)
+    expect(final.issues).toEqual([{ code: 'overAssigned', blocking: true, amount: 8000 }])
+    expect(everyday(final.draft)).toEqual(FLOOR)
+    expect(named(final.draft, 'Rent')!.amount).toBe(13000)
+  })
+
+  it('ENG-23: fixed costs exactly equal to income keep the same floor', () => {
+    const p = buildPlan(deficit(10500))
+    expect(everyday(p)).toEqual(FLOOR)
+    expect(p.free).toBe(-5500)
+  })
+
+  it('ENG-23: the model and repair cannot take an essential below the floor', () => {
+    const f = deficit(13000)
+    const p = buildPlan(f)
+    for (const pct of [0.2, -0.2]) {
+      const final = repair(f, applyRefinement(p, malicious(p, pct))!)
+      expect(everyday(final.draft)).toEqual(FLOOR)
+    }
+  })
+
+  it('ENG-23 with ENG-09: a stated health cost stands in for the Health floor', () => {
+    const p = buildPlan(deficit(13000, { healthCover: 'partial', healthCost: 300 }))
+    expect(everyday(p)).toEqual([['Groceries', 3500], ['Transport', 1200]])
+    expect(named(p, 'Health costs')!.amount).toBe(300)
+    expect(p.free).toBe(-7500)
+  })
+
+  it('control for ENG-23: fixed costs below income are sized as before, under the floor', () => {
+    const p = buildPlan(deficit(9500))
+    const groceries = named(p, 'Groceries')!.amount
+    expect(groceries).toBeGreaterThan(0)
+    expect(groceries).toBeLessThan(3500)
+    expect(named(p, 'Groceries')!.floor).toBeUndefined()
+  })
+})

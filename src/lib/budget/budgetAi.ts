@@ -132,7 +132,7 @@ export function applyRefinement(draft: PlanDraft, raw: unknown): PlanDraft | nul
     const rationale = clean(r.rationale) ?? l.rationale
     const confidence = r.confidence === 'estimated' ? 'estimated' : l.confidence
     const amount = typeof r.amount === 'number' && Number.isFinite(r.amount) ? Math.round(r.amount) : l.amount
-    const inBand = l.linkType === 'none' && l.amount > 0 && Math.abs(amount - l.amount) <= l.amount * AMOUNT_BAND && amount >= 0
+    const inBand = l.linkType === 'none' && l.amount > 0 && Math.abs(amount - l.amount) <= l.amount * AMOUNT_BAND && amount >= (l.floor ?? 0)
     return { ...l, rationale, confidence, amount: inBand ? amount : l.amount }
   })
   if (touched === 0) return null

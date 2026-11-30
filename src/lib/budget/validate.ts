@@ -32,7 +32,7 @@ export interface ValidationResult {
 /**
  * The only lines the AI refinement or the repair may resize: everyday spending and savings. Everything else is an obligation
  * the person stated (rent, bills, subscriptions, school, insurance, debt minimums, arrears, the tax reserve, zakat) and keeps
- * its amount.
+ * its amount. A line never goes below its `floor`.
  */
 export const isFlexible = (l: DraftLine): boolean =>
   l.block === 'everyday' || ((l.block === 'grow' || l.block === 'goals' || l.block === 'safety') && l.isSavings && l.name !== 'Tax reserve')
@@ -126,7 +126,7 @@ export function repairDraft(input: PlanDraft, ctx: ValidationContext): Validatio
     let needed = -free
     for (const { match, keep } of TRIM_ORDER) {
       const group = lines.filter((l) => isFlexible(l) && match(l))
-      const room = (l: DraftLine) => l.amount * (1 - keep)
+      const room = (l: DraftLine) => Math.max(0, l.amount - Math.max(l.amount * keep, l.floor ?? 0))
       const capacity = group.reduce((s, l) => s + room(l), 0)
       if (capacity <= 0) continue
       const take = Math.min(needed, capacity)
