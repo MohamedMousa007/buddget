@@ -51,14 +51,23 @@ describe('leaving the Studio mid-build (STU-11)', () => {
     expect(onBuilt).toHaveBeenCalledTimes(1)
   })
 
-  it.each(['beforeunload', 'pagehide'])('a document teardown (%s) before the refinement fails writes no plan', async (event) => {
+  it('a document teardown (pagehide) before the refinement fails writes no plan', async () => {
     const onBuilt = startBuild()
     // A reload or cross-document back runs no React cleanup; the torn-down fetch then fails like an outage.
-    page.dispatchEvent(new Event(event))
+    page.dispatchEvent(new Event('pagehide'))
     refine.resolve({ ok: false, reason: 'failed' })
     await settle()
     expect(plans()).toBe(0)
     expect(onBuilt).not.toHaveBeenCalled()
+  })
+
+  it('a beforeunload that is then cancelled does not drop the build', async () => {
+    const onBuilt = startBuild()
+    page.dispatchEvent(new Event('beforeunload'))
+    refine.resolve({ ok: false, reason: 'failed' })
+    await settle()
+    expect(plans()).toBe(1)
+    expect(onBuilt).toHaveBeenCalledTimes(1)
   })
 })
 
