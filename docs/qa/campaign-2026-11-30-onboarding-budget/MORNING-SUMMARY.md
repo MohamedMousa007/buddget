@@ -54,3 +54,28 @@ Not yet verified: `npm run verify`, lint, the dev browser suites against the fix
 ## Housekeeping for you
 - Run `npx tsx e2e/journeys/lib/cleanup.ts --all` from the main checkout once no runner is active (removes the one pre-campaign synthetic user).
 - Close the "[QA report]" draft PRs (#88–#98 and R9b's) after reading.
+
+## Update: owner decisions and council verdicts implemented (2026-11-30, later)
+
+Owner decided ENG-21 (no-income users can build and activate) and the NumberPad (behind a flag, phone keyboard by default); the council decided the rest ([COUNCIL-product-calls.md](COUNCIL-product-calls.md)).
+
+| PR | What | Status |
+|---|---|---|
+| [#103](https://github.com/MohamedMousa007/buddget/pull/103) | ENG-21 (P0): income 0 accepted in Studio and Buddgy chat; spend-based plans carry their sized income and can be activated; templates no longer blocked; plan follows real income once projected | unit-verified |
+| [#104](https://github.com/MohamedMousa007/buddget/pull/104) | IOS-01 + IOS-02 pad half (P1): custom NumberPad behind `custom_numpad` (default off); phone keyboard on iOS/Android | unit-verified; **device check needed** |
+| [#105](https://github.com/MohamedMousa007/buddget/pull/105) | ENG-01, ENG-09, ENG-11 (P1), ENG-23 (P2), STU-13 (P3); stacked on #99-#101 | unit-verified |
+| [#106](https://github.com/MohamedMousa007/buddget/pull/106) | Benchmarks: Egypt utilities 700/1,000/1,900, Saudi per-dependant 700, two-level housing warning (50 % strong) | unit-verified |
+
+Integration `claude/qa-fixes-integration-v2-1130` (main + #99-#101 + #103-#106): `tsc` 0 errors; budget, onboarding, Buddgy and shared-UI unit suites **1657/1657** in Cairo and New York.
+
+**Updated numbers**
+
+| | P0 | P1 | P2 | P3 | Total |
+|---|---|---|---|---|---|
+| Found | 1 | 14 | 33 | 36 | **84** |
+| Fixed on draft PRs (unit-verified) | 1 | 13 | 3 | 1 | **18** |
+| Open | 0 | 1 (STU-16, expected fixed by #100, verify) | 30 | 35 | **66** |
+
+**Still open for the owner:** STU-10 retirement (council split); a no-income plan built line by line with no template (nothing to measure against); the account-balance editor still uses the custom pad (± key); IOS-05 (sheet Save hidden while the keyboard is up); iOS has no keyboard plugin, so Continue on pages sits below the phone keyboard until it is closed or scrolled to (device check).
+
+**Merge order** (after `npm run verify` and the dev browser suites, per the release plan above): #99 → #100 → #101 → #105 → #103 → #104 → #106. #105 contains #99-#101's commits; #106 touches `engine.test.ts` imports also changed by #105 (trivial rebase).
