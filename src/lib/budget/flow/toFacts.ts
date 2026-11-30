@@ -92,7 +92,9 @@ export function applyAnswers(base: BudgetFacts, a: Answers, intent?: 'save' | 'g
     if (f.housing === 'rent' || f.housing === 'own') {
       f.utilitiesMonthly = Math.round(utilities * share)
       f.rentIncludesUtilities = false
-    } else addCommitment('Utilities', utilities * share)
+    }
+    // Elsewhere a tracked utilities bill is the real figure, as for renters: the typed one is not added on top.
+    else if (!base.bills.some((b) => b.expenseCategories?.includes('Utilities'))) addCommitment('Utilities', utilities * share)
   }
   if (extras.length > 0) f.extraCommitments = extras
 

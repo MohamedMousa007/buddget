@@ -137,3 +137,18 @@ describe('a stated amount replaces the benchmark (ENG-09)', () => {
     expect(named(buildPlan(health({ healthCover: 'none' })), 'Health')?.amount ?? 0).toBeGreaterThan(0)
   })
 })
+
+describe('utilities are counted once (ENG-11)', () => {
+  const dewa = { name: 'DEWA', amount: 600, dueDay: 5, icon: 'zap', essential: true, expenseCategories: ['Utilities'] }
+  const utilityLines = (p: PlanDraft) => p.lines.filter((l) => l.block === 'bills' && (l.expenseCategories.includes('Utilities') || l.name === 'Utilities')).map((l) => [l.name, l.amount])
+
+  it.each(['company', 'family'])('ENG-11: %s housing with a tracked utilities bill keeps only the tracked bill', (housing) => {
+    const p = buildPlan(applyAnswers(baseFacts({ bills: [dewa] }), { income: 15000, housing, utilities: 500, household: 'solo' }))
+    expect(utilityLines(p)).toEqual([['DEWA', 600]])
+  })
+
+  it('control for ENG-11: company housing with no tracked bill keeps the stated utilities', () => {
+    const p = buildPlan(applyAnswers(baseFacts(), { income: 15000, housing: 'company', utilities: 500, household: 'solo' }))
+    expect(utilityLines(p)).toEqual([['Utilities', 500]])
+  })
+})
