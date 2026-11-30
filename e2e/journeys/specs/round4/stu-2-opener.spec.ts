@@ -6,7 +6,7 @@
 import { expect, test } from './guard'
 import {
   Q, aiMode, callsOf, cta, draftState, looksRightContinue, note, knownBug, openStudio, openerBox, readOpener, resetAi, skipOpenerBtn, stuAi,
-  understoodHeading, understoodRows, heading, main,
+  understoodHeading, understoodRows, heading, main, walk, asked, lineNamed, planLines,
 } from './stu-helpers'
 
 const ai = aiMode()
@@ -173,6 +173,23 @@ test.describe('STU-2 opener', () => {
     await readOpener(page, 'Actually I earn 9999 a month')
     await looksRightContinue(page).click()
     await expect.poll(async () => (await draftState(page))?.a.income ?? null).toBe(9999)
+  })
+})
+
+test.describe('STU-2 opener: partner share after a reading (STU-16)', () => {
+  test('O11 STU-16: a reading of couple/shares still asks the partner share, and the plan uses the answer, not a silent 50%', async ({ page, user }) => {
+    void user
+    ai.situation = { income: 15000, incomeType: 'salary', housing: 'rent', rent: 6000, rentFreq: 'monthly', household: 'couple', partnerRole: 'shares' }
+    await openStudio(page, 'save')
+    await readOpener(page, 'I earn 15000 a month, salary. We rent for 6000 and I share costs with my partner')
+    await looksRightContinue(page).click()
+    const w = await walk(page, { partnerSharePct: 60, hasDebts: false })
+    note('finding', `STU-16 cards: ${w.screens.map((x) => `${x.head}[${x.ids.join(',')}]`).join(' > ')}`)
+    expect(asked(w), 'partnerSharePct is asked after the opener reading').toContain('partnerSharePct')
+    expect(w.end).toBe('review')
+    const rent = lineNamed(await planLines(page), /^Rent$/)
+    note('finding', `STU-16 Rent line ${rent?.amount ?? 'none'} (6000 at a 60% share is 3600; a silent 50% is 3000)`)
+    expect(rent?.amount, 'Rent follows the 60% share').toBe(3600)
   })
 })
 
