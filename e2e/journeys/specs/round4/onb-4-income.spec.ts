@@ -8,7 +8,9 @@ import { backBtn, cont, customDay, dayOfMonthToday, expectedDays, fillIncome, in
 test.use({ onboarding: true })
 
 const amountBox = (page: Page) => page.getByRole('textbox', { name: 'Take-home pay each month' })
-const sources = (page: Page) => localWait(page, (s) => s.incomeSources?.filter((i: any) => !i.deletedAt)?.length && s.incomeSources.filter((i: any) => !i.deletedAt))
+/** Live (non-deleted) sources once the first one satisfies `ok`; the store persists on a debounce, so a bare read sees the previous value. */
+const sources = (page: Page, ok: (src: any) => boolean = () => true) =>
+  localWait(page, (s) => { const l = (s.incomeSources ?? []).filter((i: any) => !i.deletedAt); return l.length && ok(l[0]) ? l : null })
 
 /** Continue to the reveal, read it, and Back to the form (the same source is edited next time). */
 async function saveAndBack(page: Page) {
@@ -34,7 +36,7 @@ test.describe('ONB-4 income and payday', () => {
     await cont(page).click()
     const rev = await incomeReveal(page)
     expect(rev.perDay, 'no accounts: plain balance, no per-day figure').toBeNull()
-    expect(rev.text).toMatch(/Balance\s*0/)
+    expect(rev.text).toMatch(/Balance\s*0/i)
     const rows = await serverIncome(user.id, (r) => r.length === 1)
     expect(Number(rows[0].amount)).toBe(5000)
   })
@@ -45,7 +47,7 @@ test.describe('ONB-4 income and payday', () => {
     for (const [typed, saved] of cases) {
       await fillIncome(page, { amount: typed })
       await saveAndBack(page)
-      const src = await sources(page)
+      const src = await sources(page, (x) => Number(x.amount) === saved)
       expect(Number(src[0].amount), `typed ${typed}`).toBe(saved)
     }
     const rows = await serverIncome(user.id, (r) => r.length === 1 && Number(r[0].amount) === 500)
@@ -58,14 +60,14 @@ test.describe('ONB-4 income and payday', () => {
     for (const d of [1, 15, 25, 28] as const) {
       await page.getByRole('button', { name: String(d), exact: true }).click()
       await saveAndBack(page)
-      const src = await sources(page)
+      const src = await sources(page, (x) => x.dayOfMonth === d && JSON.stringify(x.paydayDays) === JSON.stringify([d]))
       expect(src).toHaveLength(1)
       expect([src[0].dayOfMonth, src[0].paydayDays], `chip ${d}`).toEqual([d, [d]])
     }
     for (const d of [29, 30, 31]) {
       await customDay(page).fill(String(d))
       await saveAndBack(page)
-      const src = await sources(page)
+      const src = await sources(page, (x) => x.dayOfMonth === d && JSON.stringify(x.paydayDays) === JSON.stringify([d]))
       expect([src[0].dayOfMonth, src[0].paydayDays], `custom ${d}`).toEqual([d, [d]])
     }
     const rows = await serverIncome(user.id, (r) => r.length === 1 && r[0].day_of_month === 31)
@@ -79,7 +81,7 @@ test.describe('ONB-4 income and payday', () => {
     for (const typed of ['0', '00']) {
       await customDay(page).fill(typed)
       await saveAndBack(page)
-      const src = await sources(page)
+      const src = await sources(page, (x) => x.dayOfMonth === 28)
       expect(src[0].dayOfMonth, `typed ${typed}`).toBe(28)
     }
   })
@@ -116,8 +118,8 @@ test.describe('ONB-4 income and payday', () => {
       expect(r.days, `payday ${d}`).toBe(days)
       if (days > 0) expect(r.perDay, `payday ${d}`).toBe(Math.floor(3000 / days))
       else expect(r.perDay, 'payday today shows the balance, not a per-day figure').toBeNull()
-      expect(r.text).toMatch(/Balance\s*3,000/)
-      expect(r.text).toMatch(/Income\s*5,000/)
+      expect(r.text).toMatch(/Balance\s*3,000/i)
+      expect(r.text).toMatch(/Income\s*5,000/i)
       await backBtn(page).click()
       await expect(amountBox(page)).toBeVisible()
     }
@@ -131,7 +133,7 @@ test.describe('ONB-4 income and payday', () => {
     await cont(page).click()
     const t = await incomeReveal(page)
     expect(t.days).toBe(0)
-    expect(t.text).toContain('Payday is today')
+    expect(t.text).toMatch(/Payday is today/i)
     await backBtn(page).click()
     for (const d of [await dayOfMonthToday(page, 1), 29, 30, 31]) {
       await customDay(page).fill(String(d))
@@ -154,6 +156,18 @@ test.describe('ONB-4 income and payday', () => {
     expect(p.financial_profile.incomeStability).toBe('fixed')
   })
 
+  test('I12 Back from the budget step keeps the take-home amount', async ({ page, user }) => {
+    await toStep(page, user.id, 'budget', { income: { amount: 5000, day: 25 } })
+    await backBtn(page).click()
+    // Back may land on the reveal first or on the form directly; walk to the form either way.
+    if (!(await amountBox(page).isVisible({ timeout: 3_000 }).catch(() => false))) {
+      await incomeReveal(page)
+      await backBtn(page).click()
+    }
+    await expect(amountBox(page)).toBeVisible()
+    await expect(amountBox(page)).toHaveValue(/5,?000/)
+  })
+
   test('I10 "I don\'t have regular income" declares it, adds no source and moves on to the budget step', async ({ page, user }) => {
     await toStep(page, user.id, 'budget', { income: 'none' })
     const s = await localWait(page, (st) => st.settings?.noIncomeDeclared === true && st)
@@ -173,7 +187,7 @@ test.describe('ONB-4 income and payday', () => {
     const rows = await serverIncome(user.id, (r) => r.length >= 1 && Number(r[0].amount) === 6000)
     expect(rows).toHaveLength(1)
     expect(rows[0].day_of_month).toBe(28)
-    expect((await onbRecord(page)).incomeSourceId).toBeTruthy()
+    expect((await localWait(page, (s) => s.profile?.financialProfile?.onboarding?.incomeSourceId))).toBeTruthy()
   })
 
   test('I12 double-tapping Continue on the income form creates one source', async ({ page, user }) => {

@@ -2,7 +2,7 @@
 // Onboarding step 2 (goals): all 16 goal classes, third-pick replacement, priorities mapping, draft behaviour.
 import { localWait } from '../../lib/fixtures'
 import { expect, test } from './guard'
-import { GOAL_CLASSES, GOAL_LABEL, backBtn, cont, expectStep, onbRecord, pressedGoals, prioritiesOf, serverProfile, setGoals, toStep, type Goal } from './onb-helpers'
+import { GOAL_CLASSES, GOAL_LABEL, backBtn, cont, expectStep, pressedGoals, prioritiesOf, serverProfile, setGoals, toStep, type Goal } from './onb-helpers'
 
 test.use({ onboarding: true })
 
@@ -35,7 +35,7 @@ test.describe('ONB-2 goals', () => {
     expect(await pressedGoals(page)).toEqual(['runout', 'save'])
     await cont(page).click()
     await expectStep(page, 'accounts')
-    const rec = await onbRecord(page)
+    const rec = await localWait(page, (s) => { const r = s.profile?.financialProfile?.onboarding; return r?.goals?.length === 2 && r })
     expect(rec.goals).toEqual(['runout', 'save'])
     const p = await serverProfile(user.id, (x) => Array.isArray(x.financial_profile?.priorities) && x.financial_profile.priorities.length === 2)
     expect(p.financial_profile.priorities).toEqual(['safety', 'goals'])
@@ -44,7 +44,7 @@ test.describe('ONB-2 goals', () => {
   })
 
   test('G4 unselecting back to zero persists empty goals and empty priorities', async ({ page, user }) => {
-    await toStep(page, user.id, 'goals', { goals: ['debt', 'save'] })
+    await toStep(page, user.id, 'accounts', { goals: ['debt', 'save'] })
     await backBtn(page).click()
     await expectStep(page, 'goals')
     expect(await pressedGoals(page)).toEqual(['save', 'debt'])
@@ -56,7 +56,7 @@ test.describe('ONB-2 goals', () => {
   })
 
   test('G5 goals restored after Continue; an unsaved pick is dropped when going Back without Continue', async ({ page, user }) => {
-    await toStep(page, user.id, 'goals', { goals: ['see'] })
+    await toStep(page, user.id, 'accounts', { goals: ['see'] })
     await backBtn(page).click()
     await expectStep(page, 'goals')
     expect(await pressedGoals(page)).toEqual(['see'])

@@ -115,6 +115,7 @@ export const pressedGoals = async (page: Page): Promise<Goal[]> => {
 
 // ---------- step 3 ----------
 export interface Acct { kind: 'cash' | 'bank' | 'wallet'; balance: number | string; provider?: RegExp | 'first'; currency?: string }
+const CURRENCY_NAME: Record<string, string> = { USD: 'US Dollar', EUR: 'Euro', GBP: 'British Pound', SAR: 'Saudi Riyal', AED: 'UAE Dirham' }
 const CHIP = { cash: 'Cash', bank: 'Bank account', wallet: 'Wallet' } as const
 
 /** Opens the add-account sheet from the step-3 chip and saves one account. */
@@ -131,11 +132,12 @@ export async function addAcct(page: Page, a: Acct, opts: { doubleClickSave?: boo
     const want = a.provider ?? (a.kind === 'bank' ? /^QNB Alahli/ : 'first')
     await (want === 'first' ? picker.getByRole('radio').first() : picker.getByRole('radio', { name: want }).first()).click()
     await expect(picker).toBeHidden()
-    // Selector for the currency control is unverified (AmountHero onCurrencyChange); only the mixed-currency test uses it.
+    // AmountHero unit button is aria-label "Currency, EGP" and opens the shared CurrencySheet: a search box
+    // ("Search currency") over rows that are buttons named by currency name (aria-pressed), so search by code and take the first hit.
     if (a.currency) {
-      await d.getByRole('button', { name: /currency|^[A-Z]{3}$/i }).first().click()
-      const cur = new RegExp(`^${a.currency}\\b`)
-      await page.getByRole('radio', { name: cur }).or(page.getByRole('button', { name: cur })).first().click()
+      await d.getByRole('button', { name: /^Currency, [A-Z]{3}$/ }).click()
+      await page.getByRole('searchbox', { name: 'Search currency' }).fill(a.currency)
+      await page.getByRole('button', { name: new RegExp(`\\b${a.currency}\\b|${CURRENCY_NAME[a.currency] ?? a.currency}`) }).first().click()
     }
   }
   await d.getByRole('textbox', { name: 'Balance today' }).fill(String(a.balance))
@@ -201,7 +203,10 @@ export async function toStep(page: Page, userId: string, to: StepName, p: Path =
   await fillAbout(page, { name: p.name ?? 'Qa', country: p.country, other: p.other })
   await cont(page).click()
   await expectStep(page, 'goals')
-  if (to === 'goals') return
+  if (to === 'goals') {
+    if (p.goals) await setGoals(page, p.goals)
+    return
+  }
   await setGoals(page, p.goals ?? [])
   await cont(page).click()
   await expectStep(page, 'accounts')

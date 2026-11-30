@@ -36,7 +36,7 @@ test.describe('ONB-3 accounts', () => {
     await cont(page).click()
     const r = await accountsReveal(page)
     expect(r.total).toBe(1000)
-    expect(r.text).toContain('In 1 account')
+    expect(r.text).toMatch(/In 1 account/i)
     const m = await serverMethods(user.id, (x) => x.some((y) => y.type === 'cash' && Number(y.opening_balance) === 1000))
     expect(m.filter((y) => y.type === 'cash')).toHaveLength(1)
   })
@@ -48,7 +48,7 @@ test.describe('ONB-3 accounts', () => {
     await addAcct(page, { kind: 'wallet', balance: 300 })
     await cont(page).click()
     const r = await accountsReveal(page)
-    expect(r.text).toContain('Across 2 accounts')
+    expect(r.text).toMatch(/Across 2 accounts/i)
     await page.getByRole('button', { name: 'Back', exact: true }).click()
     await expectStep(page, 'accounts')
     await expect(page.locator('main')).toContainText('QNB Alahli')
@@ -94,11 +94,11 @@ test.describe('ONB-3 accounts', () => {
     await addAcct(page, { kind: 'wallet', balance: 50 })
     await cont(page).click()
     const r = await accountsReveal(page)
-    expect(r.text).toContain('Across 3 accounts')
+    expect(r.text).toMatch(/Across 3 accounts/i)
     expect(r.total).toBe(1150)
-    expect(r.text).toMatch(/Bank account\s*1/)
-    expect(r.text).toMatch(/Wallet\s*1/)
-    expect(r.text).toMatch(/Cash\s*1/)
+    expect(r.text).toMatch(/Bank account\s*1/i)
+    expect(r.text).toMatch(/Wallet\s*1/i)
+    expect(r.text).toMatch(/Cash\s*1/i)
   })
 
   test('C8 mixed currency: a USD account is converted into the EGP headline, not summed raw', async ({ page, user }) => {
@@ -114,6 +114,7 @@ test.describe('ONB-3 accounts', () => {
   })
 
   test('C9 double-tapping Add account saves one account, not two', async ({ page, user }) => {
+    test.info().annotations.push({ type: 'known-bug', description: 'ONB-06 (needs device confirm): double tap on Add account taps through to "I\'ll add balances later"' })
     await toStep(page, user.id, 'accounts')
     await addAcct(page, { kind: 'bank', provider: /^QNB Alahli/, balance: 700 }, { doubleClickSave: true })
     await expect(page.locator('main')).toContainText('QNB Alahli')

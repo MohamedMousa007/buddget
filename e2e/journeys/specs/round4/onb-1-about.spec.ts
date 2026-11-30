@@ -36,7 +36,7 @@ test.describe('ONB-1 about you', () => {
     await nameBox(page).fill('user')
     await cont(page).click()
     await expectStep(page, 'goals')
-    expect((await localState(page)).profile.name).toBe('user')
+    await localWait(page, (s) => s.profile?.name === 'user' && s)
     // Back to step 1: the stored 'user' is a default name, so the field starts empty again.
     await backBtn(page).click()
     await expectStep(page, 'about')
@@ -44,7 +44,7 @@ test.describe('ONB-1 about you', () => {
     await nameBox(page).fill('local')
     await cont(page).click()
     await expectStep(page, 'goals')
-    expect((await localState(page)).profile.name).toBe('local')
+    await localWait(page, (s) => s.profile?.name === 'local' && s)
     await serverProfile(user.id, (p) => p.name === 'local')
   })
 

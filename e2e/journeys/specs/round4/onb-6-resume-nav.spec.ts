@@ -2,7 +2,7 @@
 // Skip, Back, hardware back, reload resume, resume from Flow's card, cross-device resume, eligibility.
 import { localState, localWait, waitSynced } from '../../lib/fixtures'
 import { expect, test } from './guard'
-import { backBtn, cont, expectStep, nameBox, patchProfile, serverProfile, setGoals, skipBtn, stepBar, toStep, watchEvents } from './onb-helpers'
+import { backBtn, cont, expectStep, nameBox, patchProfile, serverProfile, setGoals, skipBtn, startJourney, stepBar, toStep, watchEvents } from './onb-helpers'
 
 test.describe('ONB-6 resume and navigation', () => {
   test.use({ onboarding: true })
@@ -74,15 +74,19 @@ test.describe('ONB-6 resume and navigation', () => {
     await expectStep(page, 'goals')
     await expect(page.getByRole('button', { name: 'Save for something' })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByRole('button', { name: 'Build a budget that fits my life' })).toHaveAttribute('aria-pressed', 'true')
-    expect((await localState(page)).profile.name).toBe('Reload')
+    await localWait(page, (s) => s.profile?.name === 'Reload' && s)
   })
 
   test('R6 the browser back gesture on step 1 abandons the journey like Skip', async ({ page, user }) => {
     // Android hardware back is registered through the back guard; on the web this relies on the same history hook (needs-runtime).
-    await toStep(page, user.id, 'about')
+    // Back must stay in-app: give /start an in-app history entry before it (/flow bounces a not-yet-onboarded user to /start).
+    await startJourney(page, user.id)
+    await page.goto('/flow', { waitUntil: 'domcontentloaded' })
+    await page.goto('/start', { waitUntil: 'domcontentloaded' })
+    await expectStep(page, 'about')
     await page.goBack().catch(() => undefined)
-    const s = await localWait(page, (st) => st.profile?.financialProfile?.onboarding?.skippedAt && st, 20_000)
-    expect(s.profile.financialProfile.onboarding.skippedAt).toBeTruthy()
+    const p = await serverProfile(user.id, (x) => !!x.financial_profile?.onboarding?.skippedAt)
+    expect(p.financial_profile.onboarding.skippedAt).toBeTruthy()
     await expect(page).toHaveURL(/\/flow/, { timeout: 30_000 })
   })
 
