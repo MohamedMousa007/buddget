@@ -214,13 +214,21 @@ export function screenNodes(s: FlowState, head: FlowNode, values: Record<string,
 /**
  * Drops answers to questions that no longer apply after an earlier answer was changed (an owner who becomes a renter
  * keeps no mortgage payment). Repeats until nothing more falls away, since a dropped answer can unlock nothing else.
+ * Given the state `before` the change, known values (remembered or tracked) are dropped the same way, but only those the
+ * change turned off: a partner share once the household is solo, not a value whose parent is simply not answered yet.
  */
-export function pruneInapplicable(s: FlowState): FlowState {
+export function pruneInapplicable(s: FlowState, before?: FlowState): FlowState {
   let cur = s
   for (let pass = 0; pass < 6; pass++) {
     const stale = NODES.filter((x) => (x.id in cur.a || cur.skipped.includes(x.id)) && x.control !== 'confirm' && x.when && !x.when(cur) && !isFact(x.id, cur.a[x.id])).map((x) => x.id)
-    if (stale.length === 0) return cur
-    cur = { ...cur, a: Object.fromEntries(Object.entries(cur.a).filter(([k]) => !stale.includes(k))), skipped: cur.skipped.filter((k) => !stale.includes(k)) }
+    const staleKnown = before ? NODES.filter((x) => x.id in cur.known && x.control !== 'confirm' && x.when && x.when(before) && !x.when(cur) && !isFact(x.id, cur.known[x.id])).map((x) => x.id) : []
+    if (stale.length === 0 && staleKnown.length === 0) return cur
+    cur = {
+      ...cur,
+      a: Object.fromEntries(Object.entries(cur.a).filter(([k]) => !stale.includes(k))),
+      skipped: cur.skipped.filter((k) => !stale.includes(k)),
+      known: Object.fromEntries(Object.entries(cur.known).filter(([k]) => !staleKnown.includes(k))),
+    }
   }
   return cur
 }
@@ -236,5 +244,5 @@ export function applyScreen(s: FlowState, answers: readonly ScreenAnswer[], reop
   let after: FlowState = reopened ? { ...s, a: Object.fromEntries(Object.entries(s.a).filter(([k]) => !ids.has(k))), skipped: s.skipped.filter((k) => !ids.has(k)) } : s
   for (const x of answers) after = 'skip' in x ? skip(after, x.id) : answer(after, x.id, x.value)
   // Changing an answer, even a later one, moves the run no further: what is still unasked before it stays asked.
-  return reopened ? pruneInapplicable({ ...after, cursor: s.cursor }) : after
+  return reopened ? pruneInapplicable({ ...after, cursor: s.cursor }, s) : after
 }

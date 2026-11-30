@@ -5,6 +5,8 @@ import { NODE_BY_ID, NODES } from './nodes'
 import { debtCount, debtMinimums, fixedObligations, get, goalMonthlyNeed, hasAnyGoal, highAprDebt, housingMonthly, is, monthsHeld, num, planIncome, slack, stability } from './derive'
 import { answeredDebts, applyAnswers } from './toFacts'
 import { buildPlan } from '@/lib/budget/engine'
+import type { FactsSlice } from '@/lib/budget/factsFromStore'
+import { rememberedFor, studioFacts } from '@/lib/budget/studioPreview'
 import type { BudgetFacts, PlanDraft } from '@/lib/budget/facts'
 import type { FlowIntent, FlowNode, FlowState, FlowValue } from './types'
 
@@ -420,5 +422,32 @@ describe('QA 2026-11-30 regressions', () => {
   it('STU-03: an owned car whose payment is a separate loan asks the payment after the debts', () => {
     const s = fill(createFlow('save'), [...FINANCED_CAR.filter(([id]) => id !== 'carOwnership' && id !== 'carPayment'), ['carOwnership', 'owned'], ['loanBalance', 60000], ['loanMin', 3000]])
     expect(askedFrom(s, { carOverlap: 'separate' }).ids).toEqual(expect.arrayContaining(['carOverlap', 'carPayment']))
+  })
+
+  const COUPLE = { income: 20000, housing: 'rent', rent: 10000, household: 'couple', partnerRole: 'shares', partnerSharePct: 50 }
+
+  it('STU-07: a remembered partner share is dropped when the household changes to solo', () => {
+    const solo = applyScreen(createFlow('mixed', COUPLE), [{ id: 'household', value: 'solo' }], true)
+    expect(solo.known.partnerRole).toBeUndefined()
+    expect(solo.known.partnerSharePct).toBeUndefined()
+    expect(housingMonthly(solo)).toBe(10000)
+  })
+
+  it('STU-07: a known value whose parent is simply not answered yet survives a reopen', () => {
+    const s = applyScreen(createFlow('mixed', { ...COUPLE, incomeStability: 'variable', lowMonth: 12000 }), [{ id: 'household', value: 'solo' }], true)
+    expect(s.known.incomeStability).toBe('variable')
+    expect(s.known.lowMonth).toBe(12000)
+  })
+
+  it('STU-07: the build and the remembered profile forget a partner share once the household is solo', () => {
+    const live = {
+      profile: { id: 'u', name: 'U', createdAt: '', financialProfile: { budgetProfile: { household: 'couple', partnerRole: 'shares', partnerSharePct: 50, rentFreq: 'monthly' } } },
+      settings: { baseCurrency: 'EGP', monthStartDay: 1, noIncomeDeclared: false },
+      incomeSources: [], incomeEvents: [], expenses: [], recurringExpenses: [], subscriptions: [], debts: [], debtPayments: [], goals: [], savingsAccounts: [], exchangeRates: {},
+      budgetCategories: [], budgetPlans: [], activeBudgetPlanId: null, goldPricePerGram: 0, goldPriceAvailable: false, paymentMethods: [],
+    } as unknown as FactsSlice
+    const answers = { income: 20000, housing: 'rent', rent: 10000, household: 'solo' }
+    expect(studioFacts(live, answers, 'mixed').rent).toBe(10000)
+    expect(rememberedFor(live, answers, 'mixed')).toEqual({ household: 'couple', rentFreq: 'monthly' })
   })
 })

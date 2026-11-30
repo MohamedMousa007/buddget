@@ -1,6 +1,8 @@
 import { buildPlan } from '@/lib/budget/engine'
 import type { BudgetFacts, PlanDraft } from '@/lib/budget/facts'
 import { buildFactsFromStore, type FactsSlice } from '@/lib/budget/factsFromStore'
+import { createFlow, pruneInapplicable } from '@/lib/budget/flow/flow'
+import { knownFromStore } from '@/lib/budget/flow/known'
 import { applyAnswers } from '@/lib/budget/flow/toFacts'
 import type { FlowIntent, FlowValue } from '@/lib/budget/flow/types'
 import { repairDraft } from '@/lib/budget/validate'
@@ -11,8 +13,16 @@ import { repairDraft } from '@/lib/budget/validate'
  */
 export function studioFacts(live: FactsSlice, answers: Record<string, FlowValue>, intent: FlowIntent, made: ReadonlySet<string> = new Set(), now = new Date()): BudgetFacts {
   const fresh = buildFactsFromStore(live, now, { remembered: false })
-  const all = { ...live.profile.financialProfile?.budgetProfile, ...answers }
+  const all = { ...rememberedFor(live, answers, intent, now), ...answers }
   return applyAnswers(planRecords(fresh, answers, made), all, intent)
+}
+
+/** The remembered answers that still apply once this run's answers are laid on: a partner share is forgotten once the household is solo. */
+export function rememberedFor(live: FactsSlice, answers: Record<string, FlowValue>, intent: FlowIntent, now = new Date()): Record<string, FlowValue> {
+  const fp = live.profile.financialProfile
+  const before = createFlow(intent, knownFromStore(buildFactsFromStore(live, now, { remembered: false }), fp))
+  const kept = pruneInapplicable({ ...before, a: answers }, before).known
+  return Object.fromEntries(Object.entries(fp?.budgetProfile ?? {}).filter(([k]) => !(k in before.known) || k in kept))
 }
 
 /**
