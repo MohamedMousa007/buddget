@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import { acceptDescribed, answer, applyScreen, createFlow, defaultFor, flowReadiness, MODULE_ORDER, nextQuestion, screenNodes, skip, worthAsking } from './flow'
 import { NODE_BY_ID, NODES } from './nodes'
-import { debtCount, fixedObligations, get, goalMonthlyNeed, hasAnyGoal, highAprDebt, housingMonthly, is, monthsHeld, num, planIncome, slack, stability } from './derive'
-import { applyAnswers } from './toFacts'
+import { debtCount, debtMinimums, fixedObligations, get, goalMonthlyNeed, hasAnyGoal, highAprDebt, housingMonthly, is, monthsHeld, num, planIncome, slack, stability } from './derive'
+import { answeredDebts, applyAnswers } from './toFacts'
 import { buildPlan } from '@/lib/budget/engine'
 import type { BudgetFacts, PlanDraft } from '@/lib/budget/facts'
 import type { FlowIntent, FlowNode, FlowState, FlowValue } from './types'
@@ -365,5 +365,24 @@ describe('QA 2026-11-30 regressions', () => {
     const edited = applyScreen(state, [{ id: 'priorities', value: ['debt'] }], true)
     expect(edited.cursor).toBe(0)
     expect(nextQuestion(edited)?.id).toBe('income')
+  })
+
+  const FINANCED_CAR: Array<[string, FlowValue]> = [
+    ['income', 15000], ['incomeType', 'salary'], ['housing', 'family'], ['familyContribution', false], ['household', 'solo'],
+    ['transportMode', 'car'], ['carOwnership', 'financed'], ['carPayment', 3000], ['hasDebts', true], ['debtKinds', ['loan']],
+  ]
+
+  it.each(['save', 'mixed', 'goal'] as const)('STU-08: a financed car and a listed loan are checked for overlap in the %s order too', (intent) => {
+    const s = fill(createFlow(intent), FINANCED_CAR)
+    expect(askedFrom(s).ids).toContain('carOverlap')
+  })
+
+  it('STU-08: a car payment that is the listed loan is planned once', () => {
+    const s = fill(createFlow('save'), [...FINANCED_CAR, ['loanBalance', 60000], ['loanMin', 3000], ['carOverlap', 'listed']])
+    expect(debtMinimums(s)).toBe(3000)
+    expect(answeredDebts(s.a).map((d) => d.id)).toEqual(['answered-loan'])
+    const separate = answer(s, 'carOverlap', 'separate')
+    expect(debtMinimums(separate)).toBe(6000)
+    expect(answeredDebts(separate.a).map((d) => d.id)).toEqual(['answered-loan', 'answered-car'])
   })
 })

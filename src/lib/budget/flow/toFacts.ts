@@ -178,7 +178,7 @@ export function answeredDebts(a: Answers): FactDebt[] {
     out.push({ id: 'answered-student', name: 'Student loan', kind: 'loan', balance: num(a, 'studentBalance') as number, minimum: num(a, 'studentMin') ?? 0, apr: 5 })
   if (kinds.includes('tax') && (num(a, 'taxOwed') ?? 0) > 0)
     out.push({ id: 'answered-tax', name: 'Back taxes', kind: 'personal', balance: num(a, 'taxOwed') as number, minimum: 0, apr: 20 })
-  const carSeparate = a.carOverlap === 'separate' || a.carOwnership === 'financed' || a.carOwnership === 'leased'
+  const carSeparate = a.carOverlap !== undefined ? a.carOverlap === 'separate' : a.carOwnership === 'financed' || a.carOwnership === 'leased'
   if (carSeparate && (num(a, 'carPayment') ?? 0) > 0)
     out.push({ id: 'answered-car', name: 'Car loan', kind: 'loan', balance: 0, minimum: num(a, 'carPayment') as number, apr: null })
   return out.map((d) => (d.balance > 0 ? { ...d, minimum: debtMonthlyPayment(d), ...(d.minimum > 0 ? {} : { estimated: true }) } : d))
