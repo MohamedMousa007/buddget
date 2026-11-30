@@ -1085,3 +1085,19 @@ The reviewer's 25 corrections were checked against the run reports, discovery fi
 | 23 | K.5 old-client effects | Yes | |
 | 24 | K.1 gate | Yes | |
 | 25 | C.6 R4 builds 19; A banner from final R8 | Yes | R4-studio.md: 19 `QA_STUDIO_PERSONA` lines |
+
+## Addendum: R9b round-5 UI sweep (landed 15:56 UTC, after the review)
+
+Run: `runs/R9b-ui.md` (799 records, 765 measured, 0 `reachFailed`, 0 `markerMissing`; 34 users in the final matrix, at most 1 alive, 0 left; 0 email hits; AI stubbed). New coverage: Arabic onboarding copy S01-S06 (layout LTR by owner decision, not a defect), S03/S04 reveals, S10 conflict, S16 no-income build mode, S18 probes, focus checks (`ctaKeyboardUnreachable` 0 of 765). Still holding from R5: UI-05, UI-01/17, UI-02, UI-14, UI-20 (F5), contrast (F9), sub-44 px targets.
+
+Register changes (they supersede the counts in section A):
+
+| Id | Change | Severity | Evidence | Status |
+|---|---|---|---|---|
+| STU-16 | **New**: partner-share slider (`partnerSharePct`) never asked after an opener reading gives `couple/shares`; the plan uses a silent 50% default (R9b N3) | P1 (wrong money) | R9b slider scenario trace | Runtime; same mechanism as STU-02/03, **expected fixed by #100, re-verify on dev** |
+| STU-17 | **New**: conflict-step title doubles punctuation ("…month?: which is right?", EN and AR; `studioCopy.ts:163, :278`) | P3 | R9b N1 | Runtime |
+| UI-22 | **New**: `/budget-setup/<uuid>` and `/budget/<uuid>` render "Page not found" with HTTP 200 (soft 404); the latter has no `h1` | P3 | R9b N4 | Runtime |
+| UI-23 | **New (unconfirmed)**: with the needIncome alert open, Tab reaches page controls behind it (may be harness; `DialogProvider.tsx:21-23` says the alert is focus-trapped) | P2 | R9b N2 | Code-only hypothesis until a manual keyboard check |
+| UI-08 | **Not reproduced**: no blank page on any probed missing-plan route | — | R9b N4 | Moved to refuted / not reproduced |
+
+Updated totals: P0 1 · P1 14 · P2 33 · P3 36 = **84**. Fixed on draft PRs 10, partly fixed 1 (IOS-02), open **73**.

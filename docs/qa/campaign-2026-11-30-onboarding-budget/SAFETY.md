@@ -28,3 +28,13 @@ Incident (handled): in R5 the first smoke run was killed by SIGTERM, which skips
 | Peak concurrent users | per runner ≤1, except R8 run 6 = 2 (an `email_exists` collision); project-wide up to 4 during R7a reruns, **above the stated ≤3 limit** (parallel runners) | runner reports |
 | Guard exceptions | one R8 test (`round2/ios-sms-settings`) ran outside the round4 guard; its "0 email hits" rests on the grep gate | R8 report |
 | Real Gemini calls | 2 (R4) + 0 in rounds R6-R9 | `qa-ai` annotations |
+
+## Window closed: 2026-11-30 15:57:31 UTC (all runners finished)
+
+| Requirement | Final result |
+|---|---|
+| `email_log` rows, 07:14:52 → 15:57:31 UTC | **0** |
+| Email-capable auth endpoints, whole project, same window | **0** of 8,195 `/auth/v1/*` requests (`/otp`, `/recover`, `/signup`, `/resend`, `/magiclink`, `admin/generate_link`) |
+| Campaign synthetic users left | **0** |
+| `qa-e2e-*` users in total | 1, the pre-campaign user (owner to delete with `cleanup.ts --all`) |
+| Real Gemini calls, whole campaign | **2** (R4 O10, R10) |

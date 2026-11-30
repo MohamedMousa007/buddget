@@ -6,12 +6,12 @@ Full report: [REPORT.md](REPORT.md) (independently reviewed and corrected). Safe
 
 | | P0 | P1 | P2 | P3 | Total |
 |---|---|---|---|---|---|
-| Found (register) | 1 | 13 | 32 | 35 | **81** |
+| Found (register) | 1 | 14 | 33 | 36 | **84** |
 | Fixed on draft PRs (unit-verified) | 0 | 8 | 2 | 0 | **10** |
 | Partly fixed | 0 | 1 (IOS-02) | 0 | 0 | **1** |
-| Open | 1 | 4 | 30 | 35 | **70** |
+| Open | 1 | 5 | 31 | 36 | **73** |
 
-Of the 70 open items, 15 need an owner decision, 16 need a mockup first (UI or copy) and 39 can simply be fixed later. Evidence level across all 81: 41 seen at runtime (dev.buddget.app or WebKit emulation), 13 by unit test, 27 from code reading only.
+Of the 73 open items (incl. 3 new from the R9b sweep, which landed last), 15 need an owner decision, 16 need a mockup first (UI or copy) and 39 can simply be fixed later. Evidence level across the 81 pre-R9b rows: 41 seen at runtime (dev.buddget.app or WebKit emulation), 13 by unit test, 27 from code reading only.
 
 Verdict: **Not ready** (as deployed, and also with the fixes merged): the no-income journey (P0) and the iOS number pad (IOS-01, IOS-02) still put users at a dead end or put wrong money in plans.
 
@@ -32,8 +32,9 @@ Not yet verified: `npm run verify`, lint, the dev browser suites against the fix
 1. **ENG-21 (P0):** what a no-income user should get. Options: allow 0 income and build a spend-based plan; or a guided block with a clear way out. Today the Studio income card needs ≥ 1, so a user who chose "I don't have regular income" can only continue by typing a fake income.
 2. **ENG-01 (P1):** may the AI refinement move fixed obligations (rent, school, tax)? Recommended: lock them.
 3. **IOS-01 + IOS-02 pad half (P1, mockup first):** the in-app NumberPad covers Continue (a tap aimed at Continue types a digit) and appends to a prefilled value (R8 saved an income of 80,006,500). Proposed: a Done key, lift the screen's CTA above the pad, and replace-on-first-key with a visible "selected" state.
-4. **ENG-09, ENG-11 (P1):** health costs and company/family-housing utilities counted twice (same fix pattern as ENG-03).
-5. Product calls: STU-10 retirement never asked of first-time users · ENG-23 food lines vanish when fixed costs reach income · per-country benchmarks (see the market comparison) · STU-13 "paid off" offered for leased cars.
+4. **STU-16 (P1, new from R9b):** the partner-share follow-up is never asked after the opener, so a silent 50% share is used; expected fixed by #100, re-verify on dev.
+5. **ENG-09, ENG-11 (P1):** health costs and company/family-housing utilities counted twice (same fix pattern as ENG-03).
+6. Product calls: STU-10 retirement never asked of first-time users · ENG-23 food lines vanish when fixed costs reach income · per-country benchmarks (see the market comparison) · STU-13 "paid off" offered for leased cars.
 
 ## Release plan
 
@@ -42,7 +43,7 @@ Not yet verified: `npm run verify`, lint, the dev browser suites against the fix
 **Native builds already submitted** (iOS 160 in App Store review, Play closed test): they embed the P0, IOS-01 and IOS-02. Recommendation: switch the iOS build to manual release and do not promote the Play build until a fixed build exists; decide now whether the fixed build needs a forced update.
 
 **After your approval, in order:**
-1. Your decisions on items 1–5 above → fixes and mockups (UI items wait for mockup approval).
+1. Your decisions on items 1–6 above → fixes and mockups (UI items wait for mockup approval).
 2. Merge gate for #99–#101 and the follow-ups: update the campaign pins to the corrected values; compare `enumerate` run lengths before/after #100; `answerFuzz` with the car-overlap allowance; `npm run verify`.
 3. Fast-forward `dev` to the integration branch (dev shares the live database, so only after step 2), then rerun the cloud suites on dev.buddget.app: `stu-*` (incl. STU-11 B10 and the L-* exits), `onb-*`, `ios-1`, the UI sweep.
 4. You merge the PRs to `main` → web live on Vercel.
