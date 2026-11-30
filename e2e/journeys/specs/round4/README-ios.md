@@ -41,6 +41,7 @@ The spec also matches the main config's Chromium `mobile` project (390x844). Use
 | I-N1 | **The owner's route in the app:** onboarding with Cash (balance on the pad), take-home on the pad, Automate, Build my budget, then the Studio "Not right" income card and the income amount on the pad. At every pad: is Continue / "Add account" reachable while the pad is up, or does the pad offer Done? After the pad closes: Continue is reachable. Values are saved (server income 5000; draft income 8000) | **S1**, S6, S7 |
 | I-N2 | A reopened Studio amount on the pad (Known sheet): 4 × Delete must empty it, and typing 6500 must show 6500. The number shown must be the number saved | **P1** (the app form: the first digit cannot change), S1 |
 | I-N3 | The app Studio walked to review (money on the pad, with an S1 check at every amount). In the LineSheet: Save with the pad up; one digit typed on the prefill must be taken; deleting everything and typing 1234 is saved | **S2**, **P2**, S1, S7 |
+| I-N4 | (G4, 2026-11-30) The app path with `custom_numpad` off (ce4153c): the Studio income amount is a real input with `inputMode` decimal, no NumberPad opens on tap, and a reopened prefill clears, retypes and saves. Records the user's `custom_numpad` flag. I-N1 to I-N3 assume the pad and apply only with the flag on | IOS-01/02/05 |
 
 ## Not covered here
 
