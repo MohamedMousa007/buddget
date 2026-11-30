@@ -32,7 +32,7 @@ export interface ScreenStepProps {
 
 
 const isValid = (x: FlowNode, v: FlowValue | undefined): boolean =>
-  x.control === 'amount' ? typeof v === 'number' && v >= (x.id === 'income' ? 1 : 0)
+  x.control === 'amount' ? typeof v === 'number' && v >= 0
     : x.control === 'chips' || x.control === 'toggle' ? v !== undefined
       // Owing money with no kind chosen leaves nothing to ask about.
       : x.id === 'debtKinds' ? Array.isArray(v) && v.length > 0
@@ -45,8 +45,10 @@ export function ScreenStep({ state, head, reopen, base, saved, fill, onSubmit, c
     reopen ? Object.fromEntries(Object.entries(state.a).filter(([k]) => state.a[k] !== undefined)) : {},
   )
   const [skips, setSkips] = useState<string[]>([])
+  // Fields the person emptied: they stay empty rather than falling back to the saved answer (IOS-02).
+  const [cleared, setCleared] = useState<string[]>([])
   const nodes = useMemo(() => screenNodes(state, head, values, skips, reopen), [state, head, values, skips, reopen])
-  const valueOf = (x: FlowNode) => values[x.id] ?? defaultFor(x, state)
+  const valueOf = (x: FlowNode) => (cleared.includes(x.id) ? undefined : values[x.id] ?? defaultFor(x, state))
   const ready = nodes.every((x) => skips.includes(x.id) || isValid(x, valueOf(x)))
   const found = head.control === 'confirm'
   const first = nodes[0]
@@ -98,7 +100,10 @@ export function ScreenStep({ state, head, reopen, base, saved, fill, onSubmit, c
                   ui={ui}
                   base={base}
                   value={valueOf(x)}
-                  onChange={(v) => setValues((prev) => (v === undefined ? Object.fromEntries(Object.entries(prev).filter(([k]) => k !== x.id)) : { ...prev, [x.id]: v }))}
+                  onChange={(v) => {
+                    setCleared((c) => (v === undefined ? [...c.filter((k) => k !== x.id), x.id] : c.filter((k) => k !== x.id)))
+                    setValues((prev) => (v === undefined ? Object.fromEntries(Object.entries(prev).filter(([k]) => k !== x.id)) : { ...prev, [x.id]: v }))
+                  }}
                 />
               )}
               {x.skippable ? (

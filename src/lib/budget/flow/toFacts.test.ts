@@ -47,6 +47,14 @@ describe('applyAnswers', () => {
     expect(f.debts.map((d) => d.id)).toEqual(['answered-loan'])
     expect(f.debts[0].apr).toBe(30)
   })
+  it('F-R6-1: keeps a stated payment when the balance is answered as 0', () => {
+    const f = applyAnswers(base, { debtKinds: ['card', 'loan', 'family', 'student'], cardBalance: 0, cardMin: 300, loanBalance: 0, loanMin: 2000, familyOwed: 0, familyMonthly: 500, studentBalance: 0, studentMin: 700 })
+    expect(f.debts.map((d) => [d.id, d.minimum, d.balance])).toEqual([['answered-card', 300, 0], ['answered-loan', 2000, 0], ['answered-family', 500, 0], ['answered-student', 700, 0]])
+  })
+  it('F-R6-1 control: no balance and no payment, or a card paid in full, is still no debt', () => {
+    expect(applyAnswers(base, { debtKinds: ['loan', 'student'], loanBalance: 0, loanMin: 0, studentBalance: 0 }).debts).toEqual([])
+    expect(applyAnswers(base, { debtKinds: ['card'], cardPayFull: true, cardBalance: 0, cardMin: 300 }).debts).toEqual([])
+  })
   it('plans a goal from a date or from a monthly amount, and a big expense coming soon', () => {
     const f = applyAnswers(base, { goalTarget: 120000, goalSaved: 0, goalTiming: 'by_date', goalMonths: 24, bigSoon: ['baby'], bigSoonAmount: 30000, bigSoonMonths: 10 })
     expect(f.goals.find((g) => g.id === 'answered-goal-1')?.monthly).toBe(5000)

@@ -60,6 +60,26 @@ describe('repairDraft', () => {
     expect(sum(r.draft)).toBeCloseTo(10000, 1)
     expect(r.draft.lines.find((l) => l.name === 'Invest')!.amount).toBeLessThan(2000)
   })
+  it('ENG-02: never trims the tax reserve; other savings absorb the cut', () => {
+    const r = repairDraft(draft([
+      L({ name: 'Rent', amount: 6000, block: 'bills' }),
+      L({ name: 'Tax reserve', amount: 2000, block: 'grow', isSavings: true, essential: true }),
+      L({ name: 'Invest', amount: 3000, block: 'grow', isSavings: true }),
+    ]), ctx)
+    expect(r.ok).toBe(true)
+    expect(r.draft.lines.find((l) => l.name === 'Tax reserve')?.amount).toBe(2000)
+    expect(r.draft.lines.find((l) => l.name === 'Invest')?.amount).toBe(2000)
+  })
+  it('ENG-02: rent plus tax over income stays over-assigned instead of cutting the tax', () => {
+    const r = repairDraft(draft([
+      L({ name: 'Rent', amount: 9000, block: 'bills' }),
+      L({ name: 'Tax reserve', amount: 2000, block: 'grow', isSavings: true, essential: true }),
+      L({ name: 'Groceries', amount: 200 }),
+    ]), ctx)
+    expect(r.draft.lines.find((l) => l.name === 'Tax reserve')?.amount).toBe(2000)
+    expect(r.ok).toBe(false)
+    expect(r.issues.some((i) => i.code === 'overAssigned')).toBe(true)
+  })
   it('reports a blocking overAssigned when fixed costs alone exceed income', () => {
     const r = repairDraft(draft([L({ name: 'Rent', amount: 12000, block: 'bills' })]), ctx)
     expect(r.ok).toBe(false)

@@ -33,7 +33,7 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 /** The builder's own starting point: what the app knows, so those questions are not asked. The free-text opener is an AI call, so the chat skips it. */
 export function initialFlow(live: FactsSlice & { paymentMethods: PaymentMethod[] }, now = new Date()): FlowState {
   const facts = buildFactsFromStore(live, now)
-  return { ...createFlow('mixed', knownFromStore(facts, live.profile.financialProfile, live.paymentMethods.some(isTracked))), opener: 'done' }
+  return { ...createFlow('mixed', knownFromStore(facts, live.profile.financialProfile, live.paymentMethods.some(isTracked), live.settings.noIncomeDeclared)), opener: 'done' }
 }
 
 export const startPlan = (base: FlowState, now: number): ChatPlan => ({ v: 3, base, screens: [], status: 'asking', savedAt: now })

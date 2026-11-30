@@ -485,6 +485,8 @@ export type BudgetPlanOrigin = 'ai' | 'manual' | 'template' | 'clone'
 export interface BudgetPlanRationale {
   reasons: string[]
   risks?: string[]
+  /** 'spend': sized on expected spending (no income); its incomeOverride gives way once income is projected. */
+  basis?: 'spend'
 }
 
 /** Which plan was active from which cycle; each month resolves to the latest row at or before it. */

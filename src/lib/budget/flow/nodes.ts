@@ -1,4 +1,4 @@
-import { debtCount, essentialsEstimate, get, goalMonthlyNeed, has, hasAnyGoal, highAprDebt, housingMonthly, is, monthsHeld, num, planIncome, slack, stability } from './derive'
+import { carPaymentIsOwnDebt, debtCount, essentialsEstimate, get, goalMonthlyNeed, has, hasAnyGoal, highAprDebt, housingMonthly, is, monthsHeld, num, planIncome, slack, stability } from './derive'
 import type { FlowControl, FlowModule, FlowNode, FlowState } from './types'
 
 type Rest = Partial<Omit<FlowNode, 'id' | 'mod' | 'control' | 'q' | 'why'>>
@@ -20,7 +20,7 @@ const ALL: readonly FlowNode[] = [
   // ---- income
   n('confirmIncome', 'found', 'confirm', 'Your income is about {income} a month. Right?', 'Every line is sized against this number.', { tier: 'core', stake: 1, when: (s) => s.known.income !== undefined }),
   n('income', 'income', 'amount', 'What do you take home in a normal month?', 'Every line is sized against this number.', { tier: 'core', stake: 1 }),
-  n('incomeType', 'income', 'chips', 'How do you earn it?', 'Decides how steady the plan can be.', { tier: 'core', stake: 0.6, opts: ['salary', 'freelance', 'business', 'seasonal', 'mixed', 'benefits', 'allowance'] }),
+  n('incomeType', 'income', 'chips', 'How do you earn it?', 'Decides how steady the plan can be.', { tier: 'core', stake: 0.6, when: (s) => get(s, 'income') === undefined || num(s, 'income') > 0, opts: ['salary', 'freelance', 'business', 'seasonal', 'mixed', 'benefits', 'allowance'] }),
   follow('incomeStability', 'income', 'chips', 'Does your pay change month to month?', 'A fixed salary and a changing one are planned differently.', (s) => is(s, 'incomeType', 'salary'), { opts: ['fixed', 'variable', 'mixed'], stake: 0.5 }),
   follow('jobSecurity', 'income', 'chips', 'How secure does your job feel?', 'An uncertain job needs a bigger safety net.', (s) => is(s, 'incomeType', 'salary'), { opts: ['secure', 'uncertain', 'expecting_change'], stake: 0.3, tier: 'std' }),
   follow('lowMonth', 'income', 'amount', 'What do you earn in a slow month?', 'The plan is sized on your slow month so it never breaks.', (s) => stability(s) !== 'fixed', { stake: 0.4, skippable: true }),
@@ -57,8 +57,8 @@ const ALL: readonly FlowNode[] = [
   n('confirmBills', 'found', 'confirm', 'We found {n} regular bills and subscriptions. Are they right?', 'They are linked into your plan.', { tier: 'core', stake: 0.5, when: (s) => num(s, 'knownBillCount') > 0 }),
   n('transportMode', 'life', 'chips', 'How do you mostly get around?', 'Transport is the next biggest everyday line.', { stake: 0.3, opts: ['public', 'car', 'taxi', 'walk'] }),
   follow('carOwnership', 'life', 'chips', 'Is the car paid off?', 'A car payment is a fixed commitment.', (s) => car(s) && !has(s, 'debtKinds', 'loan'), { opts: ['owned', 'financed', 'leased'], stake: 0.4 }),
-  follow('carOverlap', 'life', 'chips', 'Is the car payment one of the loans you listed?', 'So it is not counted twice.', (s) => car(s) && has(s, 'debtKinds', 'loan'), { opts: ['listed', 'separate', 'paid_off'], stake: 0.4 }),
-  follow('carPayment', 'life', 'amount', 'What is the monthly payment?', 'Counted with your debts.', (s) => is(s, 'carOwnership', 'financed') || is(s, 'carOwnership', 'leased') || is(s, 'carOverlap', 'separate'), { stake: 0.6 }),
+  follow('carOverlap', 'life', 'chips', 'Is the car payment one of the loans you listed?', 'So it is not counted twice.', (s) => car(s) && has(s, 'debtKinds', 'loan'), { opts: ['listed', 'separate', 'paid_off'], stake: 0.4, needs: ['life', 'debts'], hiddenOpts: (s) => (is(s, 'carOwnership', 'financed') || is(s, 'carOwnership', 'leased') ? ['paid_off'] : []) }),
+  follow('carPayment', 'life', 'amount', 'What is the monthly payment?', 'Counted with your debts.', carPaymentIsOwnDebt, { stake: 0.6 }),
   n('foodFrequency', 'life', 'chips', 'How often do you eat out or order in?', 'Sets your dining and groceries split.', { stake: 0.25, opts: ['everyday', 'mostdays', 'sometimes', 'rarely'] }),
   n('lifestyle', 'life', 'chips', 'How would you describe your spending style?', 'Moves every everyday cap up or down.', { stake: 0.35, opts: ['minimal', 'balanced', 'comfortable'] }),
   n('healthCover', 'life', 'chips', 'Is your health covered by insurance?', 'Uncovered health costs need a line.', { stake: 0.3, opts: ['full', 'partial', 'none'] }),
