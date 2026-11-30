@@ -165,7 +165,7 @@ async function runVariant(b, vp, theme, loc) {
     const capture = async (state, marker, group = state.split('-')[0]) => {
       if (!want(group)) return false
       try {
-        await p.locator(marker || 'h1, h2, [role=heading]').first().waitFor({ state: 'visible', timeout: 15000 })
+        await p.locator(marker || 'h1, h2, [role=heading]').filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 15000 }) // R5: first *visible* match (DOM-first can be hidden)
         await p.waitForTimeout(700)
       } catch { await rec(state, { markerMissing: marker || 'heading' }); return false }
       const violations = await p.evaluate(metrics, loc)
@@ -193,7 +193,10 @@ async function runVariant(b, vp, theme, loc) {
         const dlg = [...document.querySelectorAll('[role=dialog]')].pop(); const scope = dlg || document
         const bs = [...scope.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width >= 200 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[aria-hidden=true]') })
         bs.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)
-        if (!bs[0]) return false; bs[0].setAttribute('data-qa-cta', '1'); return !bs[0].disabled
+        // R5: skip ghost secondaries ("Maybe later", "I'll add balances later") that sit below the filled primary
+        const filled = (e) => { const m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(e).backgroundColor); const c = m ? m[1].split(',').map(Number) : [0, 0, 0, 0]; return c.length < 4 || c[3] > 0 }
+        const pick = bs.find(filled) || bs[0]
+        if (!pick) return false; pick.setAttribute('data-qa-cta', '1'); return !pick.disabled
       })
       if (!ok) throw new Error('primary CTA missing or disabled')
       await p.locator('[data-qa-cta="1"]').click({ timeout: 8000 }); await p.waitForTimeout(900)
@@ -247,10 +250,12 @@ async function runVariant(b, vp, theme, loc) {
       await capture('S04-filled', 'input[inputmode=decimal]')
       await cta(); await capture('S04-reveal')
       const todayDay = String(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', day: 'numeric' }).format(new Date()))
-      const back = p.locator('button').first()
+      const back = p.locator('button:visible').first() // R5: DOM-first button can be hidden; Back is the first visible
       await back.click().catch(() => undefined); await p.waitForTimeout(700)
-      if (await day.isVisible().catch(() => false)) { await day.fill(todayDay); await cta(); await capture('S04-reveal-today') }
-      await cta().catch(() => undefined)
+      // R5: Back from Step 6 returns to Income with the amount empty (Continue disabled), so fill it again
+      if (await day.isVisible().catch(() => false)) { await p.locator('input[inputmode=decimal]').first().fill('9000'); await day.fill(todayDay); await cta(); await capture('S04-reveal-today') }
+      // R5: advance only if Step 6 is not already on screen (otherwise the filled CTA is "Build my budget" and leaves onboarding)
+      if (!(await byText(/^(Maybe later|ربما لاحقا|ربما لاحقًا)$/).isVisible().catch(() => false))) await cta().catch(() => undefined)
     })
     await rec('S05', { skipped: 'native only (isNative); Native verification required' })
     // S06 hand-off
@@ -283,42 +288,60 @@ async function runVariant(b, vp, theme, loc) {
       ai.mode = 'ok'
       await box.fill('I earn 9000 a month on the 25th, no debts'); await cta()
     })
-    // S10-S12: walk cards after the opener answers
+    // S10-S12: walk cards after the opener answers.
+    // R5: card kinds from the live DOM (role=radio in a radiogroup, role=checkbox multi, decimal amount, input[type=range]);
+    // the walk stops when the studio sends op "build" (the app's fixed tab bar made the old sticky-bar stop fire on card 2).
     await step('S10', async () => {
+      const ops = []
+      p.on('request', (r) => { if (r.url().includes('/api/budget/ai')) { try { ops.push(String(JSON.parse(r.postData() || '{}').op ?? '')) } catch {} } })
       await p.waitForTimeout(1500)
-      const seen = new Set()
-      for (let i = 0; i < 30; i++) {
+      const seen = new Set(); let knownDone = false
+      for (let i = 0; i < 30 && !ops.includes('build'); i++) {
         const kind = await p.evaluate(() => {
-          const q = (s) => document.querySelector(s)
-          if (q('input[type=range]')) return 'slider'
-          if (q('[role=radiogroup]')) return 'toggle'
-          if (q('input[inputmode=decimal]')) return 'amount'
-          if (document.querySelectorAll('button[aria-pressed]').length >= 2) return 'chips'
-          if (document.querySelectorAll('main button').length && !document.querySelector('button[data-qa-sticky]')) return 'other'
-          return 'none'
+          const m = document.querySelector('main') || document
+          const rg = [...m.querySelectorAll('[role=radiogroup]')]
+          if (m.querySelector('input[type=range]')) return 'slider'
+          if (m.querySelector('[role=checkbox]')) return 'multi'
+          if (m.querySelector('input[inputmode=decimal]')) return rg.length ? 'amounttoggle' : 'amount'
+          if (rg.some((g) => g.querySelectorAll('[role=radio]').length > 2)) return 'chips'
+          if (rg.length) return 'toggle'
+          if (m.querySelectorAll('button[aria-pressed]').length >= 2) return 'pressed'
+          return 'other'
         })
-        const bar = await p.evaluate(() => [...document.querySelectorAll('body *')].some((e) => { const s = getComputedStyle(e); return (s.position === 'fixed' || s.position === 'sticky') && e.querySelector('button') && e.getBoundingClientRect().bottom > innerHeight * 0.6 && !e.closest('[role=dialog]') && !!e.closest('[class*=sticky],[class*=fixed]') }))
-        if (bar && i > 0 && ['none', 'other'].includes(kind)) break
-        const st = `S12-${kind}-${i}`
+        const st = kind === 'other' ? (i === 0 ? 'S11-understood' : `S10-other-${i}`) : `S12-${kind}-${i}`
         if (!seen.has(kind)) { seen.add(kind); await capture(st) } else await capture(st, undefined, 'S12x') // S12x never wanted by want(): cheap skip
-        if (kind === 'chips') await p.locator('button[aria-pressed]').first().click()
-        else if (kind === 'toggle') await p.locator('[role=radio]').first().click()
-        else if (kind === 'amount') await p.locator('input[inputmode=decimal]').first().fill('100')
+        if (!knownDone && kind !== 'other') { // S13: the "What I know" icon button, top right of the card header
+          knownDone = true
+          const has = await p.evaluate(() => { const m = document.querySelector('main'); if (!m) return false; const bs = [...m.querySelectorAll('button[aria-label]')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.top < 220 && b.querySelector('svg') && r.left > (m.getBoundingClientRect().left + m.getBoundingClientRect().width / 2) }); bs.sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right); if (!bs[0]) return false; bs[0].setAttribute('data-qa-known', '1'); return true })
+          if (has) { await p.locator('[data-qa-known="1"]').click().catch(() => undefined); await capture('S13-known', '[role=dialog]'); await p.keyboard.press('Escape'); await lockCheck('S13-known-closed') }
+        }
+        const main = p.locator('main')
+        const groups = main.getByRole('radiogroup')
+        for (let g = 0; g < (await groups.count()); g++) { const grp = groups.nth(g); if (await grp.getByRole('radio', { checked: true }).count()) continue; await grp.getByRole('radio').first().click({ timeout: 3000 }).catch(() => undefined) }
+        if ((await main.getByRole('checkbox').count()) && !(await main.getByRole('checkbox', { checked: true }).count())) await main.getByRole('checkbox').first().click({ timeout: 3000 }).catch(() => undefined)
+        if ((await main.locator('button[aria-pressed]').count()) && !(await main.locator('button[aria-pressed=true]').count())) await main.locator('button[aria-pressed]').first().click({ timeout: 3000 }).catch(() => undefined)
+        const boxes = main.locator('input[inputmode=decimal]:visible')
+        for (let k = 0; k < (await boxes.count()); k++) if (!(await boxes.nth(k).inputValue().catch(() => 'x'))) await boxes.nth(k).fill('100')
         await cta().catch(async () => { await p.waitForTimeout(800) })
         await p.waitForTimeout(600)
       }
-      const known = p.locator('button[aria-label]').filter({ has: p.locator('svg') }).first()
-      if (await known.isVisible().catch(() => false)) { await known.click().catch(() => undefined); await capture('S13-known', '[role=dialog]'); await p.keyboard.press('Escape'); await lockCheck('S13-known-closed') }
     })
     await step('S14', async () => { await capture('S14-building') })
     await step('S15', async () => {
-      await p.waitForFunction(() => [...document.querySelectorAll('body *')].some((e) => getComputedStyle(e).position === 'fixed' && e.querySelector('button') && e.getBoundingClientRect().bottom > innerHeight * 0.6), null, { timeout: 40000 }).catch(() => undefined)
+      // R5: review is ready when a wide button sits in a fixed/sticky bar outside a dialog ("Check N flagged" / activate)
+      await p.waitForFunction(() => [...document.querySelectorAll('button')].some((b) => { const r = b.getBoundingClientRect(); if (r.width < 200 || !r.height || b.closest('[role=dialog]')) return false; for (let n = b; n; n = n.parentElement) { const ps = getComputedStyle(n).position; if (ps === 'fixed' || ps === 'sticky') return true } return false }), null, { timeout: 40000 }).catch(() => undefined)
       await capture('S15-review')
-      const row = p.locator('main button').filter({ hasText: /\d/ }).first()
-      if (await row.isVisible().catch(() => false)) { await row.click(); await capture('S17-line', '[role=dialog], main'); await p.keyboard.press('Escape'); await lockCheck('S17-line-closed') }
-      for (const [re, n] of [[/add/i, 'S17-addline'], [/adjust|tweak|change/i, 'S17-adjust']]) {
-        const bt = p.locator('main button').filter({ hasText: re }).first()
-        if (await bt.isVisible().catch(() => false)) { await bt.click().catch(() => undefined); await capture(n, '[role=dialog]'); await p.keyboard.press('Escape'); await lockCheck(n + '-closed') }
+      const adj = p.locator('main button:visible').filter({ hasText: /Ask Buddgy to change|اطلب من بادجي التعديل|adjust/i }).first()
+      if (await adj.isVisible().catch(() => false)) { await adj.click().catch(() => undefined); await capture('S17-adjust', '[role=dialog]'); await p.keyboard.press('Escape'); await lockCheck('S17-adjust-closed') }
+      // R5: segment rows ("Open <segment>") open a segment page, not a sheet; pick one with a non-zero amount so it has lines
+      const seg = p.locator('main button[aria-label]:visible').filter({ hasText: /[1-9]/ }).first()
+      if (await seg.isVisible().catch(() => false)) {
+        await seg.click(); await p.waitForTimeout(1000); await capture('S17-segment', 'main')
+        const line = p.locator('main button:visible').filter({ hasText: /[1-9]/ }).first()
+        if (await line.isVisible().catch(() => false)) { await line.click().catch(() => undefined); await capture('S17-line', '[role=dialog]'); await p.keyboard.press('Escape'); await lockCheck('S17-line-closed') }
+        const add = p.locator('main button:visible').filter({ hasText: /^\s*(\+\s*)?(Add to|أضف إلى)/ }).first()
+        if (await add.isVisible().catch(() => false)) { await add.click().catch(() => undefined); await capture('S17-addline', '[role=dialog]'); await p.keyboard.press('Escape'); await lockCheck('S17-addline-closed') }
+        await p.locator('main button:visible').first().click().catch(() => undefined); await p.waitForTimeout(1000) // "< Budget" back to the overview
       }
     })
     await rec('S16', { skipped: 'build mode needs an account with no income (second seed); not covered by this script' })
