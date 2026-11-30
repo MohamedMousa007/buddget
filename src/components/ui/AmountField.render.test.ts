@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 const native = vi.hoisted(() => ({ on: false }))
 vi.mock('@/lib/native/useIsNativeClient', () => ({ useIsNativeClient: () => native.on }))
+vi.mock('@/lib/flags/useFeatureFlag', () => ({ useFeatureFlag: (_key: string, enabled = true) => (enabled ? native.on : null) }))
 
 import { AmountField } from './AmountField'
 import { Input, DEFAULT_MAX_LENGTH } from './input'
