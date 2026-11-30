@@ -465,6 +465,11 @@ describe('review fixes', () => {
     expect(p.income).toBe(Math.round(0.8 * 6000))
     expect(p.risks.some((r) => r.includes('No income'))).toBe(false)
   })
+  it('F-R6-2: a worst month under 0.5 does not round a known income to no income', () => {
+    const p = buildPlan({ ...base, monthlyIncome: 1, incomeStability: 'variable', incomeFloor: 0.37 })
+    expect(p.basis).toBe('income')
+    expect(p.income).toBe(1)
+  })
   it('ENG-03: a stated family support amount is counted once, as the bill, not again in everyday Family', () => {
     const f = applyAnswers({ ...base, country: 'EG', baseCurrency: 'EGP' }, { income: 30000, incomeType: 'salary', housing: 'rent', rent: 8000, rentIncludesUtilities: false, household: 'solo', transportMode: 'public', supportsOthers: true, supportAmount: 2000 })
     const p = buildPlan(f)
