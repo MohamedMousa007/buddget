@@ -173,6 +173,9 @@ test.describe('STU-7 leaving mid-build (STU-11)', () => {
 test.describe('STU-7 taps, reloads, tabs and offline', () => {
   test('T1 a double tap on the last card\'s Continue builds once: one build call, one plan', async ({ page, user }) => {
     const persona = PERSONAS.AE2
+    // R7b fix: the stub answers in under the 120 ms between taps, so the second tap hit the review. A 2 s delay keeps the
+    // second tap on the Building screen (no button there); fallback() still reaches the guard stub, so builds are counted.
+    await page.route('**/api/budget/ai', async (r) => { await new Promise((res) => setTimeout(res, 2_000)); await r.fallback() })
     await openStudio(page, 'save')
     await skipOpener(page)
     await walk(page, persona.answers, { stopBefore: (h) => h.id === 'priorities' })
@@ -183,11 +186,14 @@ test.describe('STU-7 taps, reloads, tabs and offline', () => {
     expect(w.end).toBe('review')
     await page.waitForTimeout(5_000)
     expect(callsOf(ai, 'build'), 'one build').toHaveLength(1)
-    expect((await localState(page)).budgetPlans).toHaveLength(1)
+    await expect.poll(async () => ((await localState(page))?.budgetPlans ?? []).length, { timeout: 30_000 }).toBe(1)
     await serverPlans(user.id, (r) => r.length === 1)
   })
 
   test('T2 a double tap on "Good enough, build now" builds once', async ({ page, user }) => {
+    // R7b fix: the stub answers in under the 120 ms between taps, so the second tap hit the review. A 2 s delay keeps the
+    // second tap on the Building screen (no button there); fallback() still reaches the guard stub, so builds are counted.
+    await page.route('**/api/budget/ai', async (r) => { await new Promise((res) => setTimeout(res, 2_000)); await r.fallback() })
     await openStudio(page, 'save')
     await skipOpener(page)
     const w = await walk(page, PERSONAS.AE2.answers, { stopBefore: (_h, s) => flowReadiness(s).enough })
@@ -197,7 +203,7 @@ test.describe('STU-7 taps, reloads, tabs and offline', () => {
     await waitReview(page)
     await page.waitForTimeout(5_000)
     expect(callsOf(ai, 'build')).toHaveLength(1)
-    expect((await localState(page)).budgetPlans).toHaveLength(1)
+    await expect.poll(async () => ((await localState(page))?.budgetPlans ?? []).length, { timeout: 30_000 }).toBe(1)
     await serverPlans(user.id, (r) => r.length === 1)
   })
 
@@ -264,13 +270,18 @@ test.describe('STU-7 taps, reloads, tabs and offline', () => {
   test('T6 offline for the last cards and the build: the engine plan is kept locally and reaches the server once back online', async ({ page, context, user }) => {
     await openStudio(page, 'save')
     await skipOpener(page)
+    // R7b fix: page routes answer inside the browser, so setOffline never blocked the stub; abort the AI call while offline.
+    let offline = false
+    await page.route('**/api/budget/ai', (r) => (offline ? r.abort('internetdisconnected') : r.fallback()))
     await walk(page, PERSONAS.AE2.answers, { stopBefore: (h) => h.id === 'priorities' })
+    offline = true
     await context.setOffline(true)
     const w = await walk(page, PERSONAS.AE2.answers, { timeout: 90_000 })
     expect(w.end, 'offline: the build falls back to the engine and the review opens').toBe('review')
-    note('offline', `build calls that reached the stub while offline: ${callsOf(ai, 'build').length}`)
+    expect(callsOf(ai, 'build'), 'offline: no build reached the stub, engine-only plan').toHaveLength(0)
     // R7b wait fix: poll the local store (a single read raced the offline save); the expected count is unchanged.
     await expect.poll(async () => ((await localState(page))?.budgetPlans ?? []).length, { timeout: 30_000 }).toBe(1)
+    offline = false
     await context.setOffline(false)
     await serverPlans(user.id, (r) => r.length === 1, 90_000)
     await serverRows('income_sources', user.id, 'select=id&deleted_at=is.null', (r) => r.length === 1, 60_000)
