@@ -7,7 +7,9 @@ import {
   type Acct, type Country, type Goal, type Income, type Path,
 } from './onb-helpers'
 
-test.use({ onboarding: true, ai: (op) => (op === 'situation' ? { json: { data: { income: 5000, incomeType: 'salary', hasDebts: false } } } : undefined) })
+// A function option must be given as a fixture, or Playwright calls it as one.
+// eslint-disable-next-line no-empty-pattern
+test.use({ onboarding: true, ai: async ({}, use) => use((op: string) => (op === 'situation' ? { json: { data: { income: 5000, incomeType: 'salary', hasDebts: false } } } : undefined)) })
 
 const build = (page: Page) => page.getByRole('button', { name: 'Build my budget' })
 const maybeLater = (page: Page) => page.getByRole('button', { name: 'Maybe later' })
