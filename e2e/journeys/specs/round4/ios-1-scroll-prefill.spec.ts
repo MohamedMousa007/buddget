@@ -345,8 +345,10 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
     await reach(reviewCta(page), 'review sticky CTA', { soft: true })
     // S3 / R5 F5: at the end of the page the sticky bar and the Buddgy orb must not sit over the last segment row or the CTA.
     const overlap = await page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = 'auto' // R8: settled positions (globals.css:500 scroll-smooth)
       window.scrollTo(0, (document.scrollingElement ?? document.documentElement).scrollHeight)
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      document.documentElement.style.scrollBehavior = ''
       const rows = [...document.querySelectorAll('main button[aria-label^="Open "]')]
       const last = rows.at(-1)?.getBoundingClientRect()
       const bar = [...document.querySelectorAll('main .sticky')].at(-1)?.getBoundingClientRect()
@@ -370,6 +372,7 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
     // Segment page.
     await main(page).getByRole('button', { name: 'Open Everyday', exact: true }).click()
     const addTo = main(page).getByRole('button', { name: /^add to everyday$/i })
+    await addTo.click({ trial: true }) // R8: wait until the segment page has finished animating in
     await reach(addTo, 'segment page "Add to everyday"')
     await scrollsToBottom(page, 'segment page')
 
