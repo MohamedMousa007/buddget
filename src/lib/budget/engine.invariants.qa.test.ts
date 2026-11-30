@@ -355,19 +355,18 @@ describe('QA W3 defects pinned at today\'s value', () => {
   it('ENG-23 (P2) fixed: fixed costs above income keep groceries, transport and health at their floors (true deficit shown)', () => {
     const p = buildPlan(deficit(13000))
     expect(p.basis).toBe('income')
-    const utilities = named(p, 'bills', 'Utilities')!.amount
-    expect(fixedOf(p)).toBe(13000 + utilities)
-    expect(fixedOf(p)).toBeGreaterThan(p.income)
+    // Rent 13000 + EG solo utilities 700 (was 1500 before the 2026-11-30 market-reviewed benchmarks, 0bfd6f4f).
+    expect(fixedOf(p)).toBe(13700)
     expect(everydayOf(p)).toEqual(EG_FLOOR)
-    // The shown deficit includes the essentials: 12000 - fixed - 5500.
-    expect(p.free).toBe(p.income - fixedOf(p) - 5500)
+    // The shown deficit includes the essentials: 12000 - 13700 - (3500 + 1200 + 800).
+    expect(p.free).toBe(-7200)
   })
 
   it('ENG-23 (P2) fixed: fixed costs exactly equal to income keep the same floors', () => {
-    // Rent sized so rent + the EG utilities benchmark equals income exactly (the benchmark moved with the market review).
-    const utilities = named(buildPlan(deficit(10500)), 'bills', 'Utilities')!.amount
-    const p = buildPlan(deficit(12000 - utilities))
-    expect(fixedOf(p)).toBe(p.income)
+    // Rent 11300 (was 10500) so rent + EG solo utilities (700 since 0bfd6f4f, was 1500) still equals income exactly.
+    const p = buildPlan(deficit(11300))
+    expect(fixedOf(p)).toBe(12000)
+    expect(p.income).toBe(12000)
     expect(everydayOf(p)).toEqual(EG_FLOOR)
     expect(p.free).toBe(-5500)
   })
