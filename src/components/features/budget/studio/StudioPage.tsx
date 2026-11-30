@@ -16,7 +16,7 @@ import { applyRefinement } from '@/lib/budget/budgetAi'
 import { commitFlowEntities, createdIds, relinkDraft } from '@/lib/budget/studioEntities'
 import { recordBuild } from '@/lib/budget/learnHooks'
 import { isOnline } from '@/hooks/useNetworkStatus'
-import { draftToCategories } from '@/lib/budget/draftToPlan'
+import { draftIncomeOverride, draftToCategories } from '@/lib/budget/draftToPlan'
 import { repairDraft } from '@/lib/budget/validate'
 import { draftContext, engineDraft, studioFacts } from '@/lib/budget/studioPreview'
 import { applyScreen, createFlow, flowReadiness, nextQuestion, STAGES, stageOf, type ScreenAnswer } from '@/lib/budget/flow/flow'
@@ -234,7 +234,8 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
           rationale: { reasons: final.reasons, risks: final.risks },
           engineVersion: ENGINE_VERSION,
         })
-        s.updateBudgetPlan(id, { categories: draftToCategories(final, newId, s.settings.baseCurrency) })
+        const incomeOverride = draftIncomeOverride(final)
+        s.updateBudgetPlan(id, { categories: draftToCategories(final, newId, s.settings.baseCurrency), ...(incomeOverride !== undefined ? { incomeOverride } : {}) })
         recordBuild(committed.a)
         useSettingsStore.getState().clearBudgetStudioDraft()
         onBuilt(id, !folded)

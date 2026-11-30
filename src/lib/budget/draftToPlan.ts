@@ -22,3 +22,8 @@ export function draftToCategories(draft: PlanDraft, newId: () => string, currenc
     expenseCategories: l.expenseCategories,
   }))
 }
+
+/** A plan sized on spending (no income) is measured against what it was sized on; an income plan follows projected income. */
+export function draftIncomeOverride(draft: PlanDraft): number | undefined {
+  return draft.basis === 'spend' ? draft.income : undefined
+}
