@@ -1,0 +1,76 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('react', async (orig) => {
+  const o = await orig<typeof import('react')>()
+  const { hooks } = await import('@/hooks/__tests__/liteReact')
+  return { ...o, ...hooks, default: { ...o, ...hooks } }
+})
+vi.mock('zustand/react/shallow', () => ({ useShallow: (f: unknown) => f }))
+vi.mock('@/lib/i18n', () => ({ useLocale: () => ({ locale: 'en' }), useT: () => new Proxy({}, { get: () => new Proxy({}, { get: () => 'x' }) }) }))
+const refine = vi.hoisted(() => ({ resolve: (_: unknown) => {} }))
+vi.mock('@/lib/budget/budgetAiClient', () => ({
+  refineDraft: () => new Promise((res) => { refine.resolve = res }),
+}))
+
+import { cleanupLite, renderLite } from '@/hooks/__tests__/liteReact'
+import { useFinanceStore } from '@/lib/store/useFinanceStore'
+import { useSettingsStore } from '@/lib/store/useSettingsStore'
+import { answer, createFlow } from '@/lib/budget/flow/flow'
+import { StudioPage } from './StudioPage'
+
+const page = new EventTarget()
+const plans = () => useFinanceStore.getState().budgetPlans.length
+const settle = () => new Promise((r) => setTimeout(r, 0))
+
+function startBuild() {
+  const onBuilt = vi.fn()
+  // A handed-over run builds at once, as the last answered card does.
+  const handover = answer(createFlow('save', {}), 'income', 15000)
+  renderLite(() => StudioPage({ intent: 'save', handover, onClose: vi.fn(), onBuilt }))
+  return onBuilt
+}
+
+beforeEach(() => {
+  vi.stubGlobal('window', page)
+  useFinanceStore.setState({ budgetPlans: [], incomeSources: [], incomeEvents: [], debts: [], goals: [] } as never)
+  useSettingsStore.setState({ budgetStudioDraft: null } as never)
+})
+afterEach(() => {
+  cleanupLite()
+  vi.unstubAllGlobals()
+})
+
+describe('leaving the Studio mid-build (STU-11)', () => {
+  it('control: a failed refinement with the page still open writes the engine plan', async () => {
+    const onBuilt = startBuild()
+    refine.resolve({ ok: false, reason: 'failed' })
+    await settle()
+    expect(plans()).toBe(1)
+    expect(onBuilt).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['beforeunload', 'pagehide'])('a document teardown (%s) before the refinement fails writes no plan', async (event) => {
+    const onBuilt = startBuild()
+    // A reload or cross-document back runs no React cleanup; the torn-down fetch then fails like an outage.
+    page.dispatchEvent(new Event(event))
+    refine.resolve({ ok: false, reason: 'failed' })
+    await settle()
+    expect(plans()).toBe(0)
+    expect(onBuilt).not.toHaveBeenCalled()
+  })
+})
+
+describe('coming back to a page that was hidden mid-build (STU-11)', () => {
+  it('the dropped build starts again and writes one plan', async () => {
+    const onBuilt = startBuild()
+    page.dispatchEvent(new Event('pagehide'))
+    const dropped = refine.resolve
+    page.dispatchEvent(new Event('pageshow'))
+    expect(refine.resolve).not.toBe(dropped)
+    dropped({ ok: false, reason: 'failed' })
+    refine.resolve({ ok: false, reason: 'failed' })
+    await settle()
+    expect(plans()).toBe(1)
+    expect(onBuilt).toHaveBeenCalledTimes(1)
+  })
+})
