@@ -119,3 +119,21 @@ describe('stated fixed amounts come out exactly as typed (ENG-01)', () => {
     expect(out.draft.lines.map((l) => l.amount)).toEqual([900, 300, 300])
   })
 })
+
+describe('a stated amount replaces the benchmark (ENG-09)', () => {
+  const health = (a: Answers) => applyAnswers(baseFacts(), { income: 15000, incomeType: 'salary', housing: 'rent', rent: 4000, household: 'solo', transportMode: 'public', ...a })
+
+  it('ENG-09: stated health costs replace the everyday Health benchmark, labelled as the stated amount', () => {
+    const p = buildPlan(health({ healthCover: 'partial', healthCost: 400 }))
+    expect(named(p, 'Health costs')).toMatchObject({ block: 'bills', amount: 400 })
+    expect(named(p, 'Health costs')!.rationale).toContain('Your stated amount')
+    expect(named(p, 'Health')).toBeUndefined()
+    // The rationale survives the model.
+    const final = applyRefinement(p, malicious(p, 0.2))!
+    expect(named(final, 'Health costs')!.rationale).toBe(named(p, 'Health costs')!.rationale)
+  })
+
+  it('control for ENG-09: with no stated health cost the everyday Health benchmark stays', () => {
+    expect(named(buildPlan(health({ healthCover: 'none' })), 'Health')?.amount ?? 0).toBeGreaterThan(0)
+  })
+})

@@ -151,7 +151,7 @@ function fixedLines(f: BudgetFacts, bench: Benchmark, income: number): DraftLine
   stated('Home upkeep', 'wrench', f.propertyMonthly, 'Building fees, maintenance and property tax you told Buddgy about')
   stated('School', 'graduation-cap', f.schoolMonthly, 'School costs you told Buddgy about, your share', ['Education'])
   stated('Childcare', 'baby', f.childcareMonthly, 'Childcare you told Buddgy about, your share')
-  stated('Health costs', 'heart-pulse', f.healthMonthly, 'Health costs your insurance does not cover', ['Health'])
+  stated('Health costs', 'heart-pulse', f.healthMonthly, 'Your stated amount for health costs insurance does not cover. Edit it to add anything missing', ['Health'])
   stated('Insurance', 'shield', f.insuranceMonthly, 'Premiums you told Buddgy about')
   if (f.subscriptionsMonthly > 0 || f.subscriptionCount > 0) {
     lines.push(
@@ -232,6 +232,8 @@ function sizeEveryday(
   // A stated amount is already the "Family support" bill, so the typical support is not added again in everyday Family.
   const statedSupport = (f.extraCommitments ?? []).some((c) => c.name === 'Family support')
   const typical = benchmarkEveryday(bench, statedSupport ? { ...f, supportsOthers: false } : f, income)
+  // Likewise a stated health cost is the "Health costs" bill and replaces the typical everyday Health.
+  if (f.healthMonthly && f.healthMonthly > 0) typical.health = 0
   const cycles = f.averageCycles ?? FULL_EVIDENCE_CYCLES
   const evidence = Math.min(1, cycles / FULL_EVIDENCE_CYCLES)
   const weight = evidence * (f.cashHeavy ? CASH_HEAVY_TRUST : 1)
