@@ -192,6 +192,12 @@ const isGroupMember = (head: FlowNode) => (x: FlowNode) => x.group === head.grou
  * parent gets a value. `values` and `skips` are what the person has entered on this screen so far. When `reopen` is set the
  * person is changing an earlier answer, so the group is rebuilt from its own answers rather than from what is still unasked.
  */
+/** The question with only the options that apply given the answers so far. */
+export function withOptions(x: FlowNode, s: FlowState): FlowNode {
+  const hidden = x.hiddenOpts?.(s) ?? []
+  return hidden.length > 0 && x.opts ? { ...x, opts: x.opts.filter((o) => !hidden.includes(o)) } : x
+}
+
 export function screenNodes(s: FlowState, head: FlowNode, values: Record<string, FlowValue>, skips: readonly string[], reopen = false): FlowNode[] {
   const members = NODES.filter(isGroupMember(head))
   let sim = reopen ? { ...s, a: Object.fromEntries(Object.entries(s.a).filter(([k]) => !members.some((m) => m.id === k))), skipped: s.skipped.filter((k) => !members.some((m) => m.id === k)) } : s
@@ -199,7 +205,7 @@ export function screenNodes(s: FlowState, head: FlowNode, values: Record<string,
   for (const x of members) {
     const open = x.id === head.id || (reopen ? !isInterrupt(x) && (x.when ? x.when(sim) : true) : pending(sim, x))
     if (!open) continue
-    out.push(x)
+    out.push(withOptions(x, sim))
     if (skips.includes(x.id)) sim = skip(sim, x.id)
     else {
       const v = values[x.id] ?? defaultFor(x, sim)

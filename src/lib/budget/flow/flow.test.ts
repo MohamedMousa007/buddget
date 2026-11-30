@@ -396,6 +396,17 @@ describe('QA 2026-11-30 regressions', () => {
     expect(answeredDebts(separate.a).map((d) => d.id)).toEqual(['answered-loan', 'answered-car'])
   })
 
+  const overlapOpts = (s: FlowState) => screenNodes(s, NODE_BY_ID.get('carOverlap')!, {}, [])[0].opts
+  it.each(['financed', 'leased'])('STU-13: a %s car is not offered "paid off" in the overlap check', (ownership) => {
+    const s = fill(createFlow('save'), [...FINANCED_CAR.filter(([id]) => id !== 'carOwnership'), ['carOwnership', ownership], ['loanBalance', 60000], ['loanMin', 3000]])
+    expect(overlapOpts(s)).toEqual(['listed', 'separate'])
+  })
+
+  it('control for STU-13: an owned car is still offered "paid off"', () => {
+    const s = fill(createFlow('save'), [...FINANCED_CAR.filter(([id]) => id !== 'carOwnership' && id !== 'carPayment'), ['carOwnership', 'owned'], ['loanBalance', 60000], ['loanMin', 3000]])
+    expect(overlapOpts(s)).toEqual(['listed', 'separate', 'paid_off'])
+  })
+
   const FINISHED: Array<[string, FlowValue]> = [
     ['income', 20000], ['incomeType', 'benefits'], ['housing', 'rent'], ['rent', 5000], ['household', 'solo'], ['hasDebts', false], ['priorities', ['safety']],
   ]

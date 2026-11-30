@@ -57,7 +57,7 @@ const ALL: readonly FlowNode[] = [
   n('confirmBills', 'found', 'confirm', 'We found {n} regular bills and subscriptions. Are they right?', 'They are linked into your plan.', { tier: 'core', stake: 0.5, when: (s) => num(s, 'knownBillCount') > 0 }),
   n('transportMode', 'life', 'chips', 'How do you mostly get around?', 'Transport is the next biggest everyday line.', { stake: 0.3, opts: ['public', 'car', 'taxi', 'walk'] }),
   follow('carOwnership', 'life', 'chips', 'Is the car paid off?', 'A car payment is a fixed commitment.', (s) => car(s) && !has(s, 'debtKinds', 'loan'), { opts: ['owned', 'financed', 'leased'], stake: 0.4 }),
-  follow('carOverlap', 'life', 'chips', 'Is the car payment one of the loans you listed?', 'So it is not counted twice.', (s) => car(s) && has(s, 'debtKinds', 'loan'), { opts: ['listed', 'separate', 'paid_off'], stake: 0.4, needs: ['life', 'debts'] }),
+  follow('carOverlap', 'life', 'chips', 'Is the car payment one of the loans you listed?', 'So it is not counted twice.', (s) => car(s) && has(s, 'debtKinds', 'loan'), { opts: ['listed', 'separate', 'paid_off'], stake: 0.4, needs: ['life', 'debts'], hiddenOpts: (s) => (is(s, 'carOwnership', 'financed') || is(s, 'carOwnership', 'leased') ? ['paid_off'] : []) }),
   follow('carPayment', 'life', 'amount', 'What is the monthly payment?', 'Counted with your debts.', carPaymentIsOwnDebt, { stake: 0.6 }),
   n('foodFrequency', 'life', 'chips', 'How often do you eat out or order in?', 'Sets your dining and groceries split.', { stake: 0.25, opts: ['everyday', 'mostdays', 'sometimes', 'rarely'] }),
   n('lifestyle', 'life', 'chips', 'How would you describe your spending style?', 'Moves every everyday cap up or down.', { stake: 0.35, opts: ['minimal', 'balanced', 'comfortable'] }),
