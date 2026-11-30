@@ -20,7 +20,7 @@ const ALL: readonly FlowNode[] = [
   // ---- income
   n('confirmIncome', 'found', 'confirm', 'Your income is about {income} a month. Right?', 'Every line is sized against this number.', { tier: 'core', stake: 1, when: (s) => s.known.income !== undefined }),
   n('income', 'income', 'amount', 'What do you take home in a normal month?', 'Every line is sized against this number.', { tier: 'core', stake: 1 }),
-  n('incomeType', 'income', 'chips', 'How do you earn it?', 'Decides how steady the plan can be.', { tier: 'core', stake: 0.6, opts: ['salary', 'freelance', 'business', 'seasonal', 'mixed', 'benefits', 'allowance'] }),
+  n('incomeType', 'income', 'chips', 'How do you earn it?', 'Decides how steady the plan can be.', { tier: 'core', stake: 0.6, when: (s) => get(s, 'income') === undefined || num(s, 'income') > 0, opts: ['salary', 'freelance', 'business', 'seasonal', 'mixed', 'benefits', 'allowance'] }),
   follow('incomeStability', 'income', 'chips', 'Does your pay change month to month?', 'A fixed salary and a changing one are planned differently.', (s) => is(s, 'incomeType', 'salary'), { opts: ['fixed', 'variable', 'mixed'], stake: 0.5 }),
   follow('jobSecurity', 'income', 'chips', 'How secure does your job feel?', 'An uncertain job needs a bigger safety net.', (s) => is(s, 'incomeType', 'salary'), { opts: ['secure', 'uncertain', 'expecting_change'], stake: 0.3, tier: 'std' }),
   follow('lowMonth', 'income', 'amount', 'What do you earn in a slow month?', 'The plan is sized on your slow month so it never breaks.', (s) => stability(s) !== 'fixed', { stake: 0.4, skippable: true }),

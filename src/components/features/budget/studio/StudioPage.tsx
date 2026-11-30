@@ -74,8 +74,14 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
   const page = useBudgetPageCopy()
   const store = useFinanceStore
   const facts = useMemo(() => buildFactsFromStore(store.getState(), new Date()), [store])
+  /** What the app holds, plus onboarding's "no regular income", which starts the income question at 0. */
+  const startKnown = () => {
+    const s = store.getState()
+    const known = knownFromStore(facts, s.profile.financialProfile, s.paymentMethods.some(isTracked))
+    return s.settings.noIncomeDeclared && known.income === undefined ? { ...known, noIncomeDeclared: true } : known
+  }
   const [state, setState] = useState<FlowState>(
-    () => handover ?? resumeStudioDraft(useSettingsStore.getState().budgetStudioDraft, intent, Date.now()) ?? createFlow((intent ?? 'mixed') as FlowIntent, knownFromStore(facts, store.getState().profile.financialProfile, store.getState().paymentMethods.some(isTracked))),
+    () => handover ?? resumeStudioDraft(useSettingsStore.getState().budgetStudioDraft, intent, Date.now()) ?? createFlow((intent ?? 'mixed') as FlowIntent, startKnown()),
   )
   const [saved, setSaved] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)

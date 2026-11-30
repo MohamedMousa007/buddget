@@ -59,6 +59,15 @@ describe('describe-yourself step', () => {
     const s = answer(answer(createFlow('debt'), 'hasDebts', true), 'x', true)
     expect(screen(s, 'debtKinds')).toMatch(/disabled[^>]*>[^<]*Continue|Continue[^<]*<\/button>/)
   })
+
+  // ENG-21: "I don't have regular income" in onboarding must not leave the income question stuck.
+  const continueTag = (html: string) => html.match(/<button[^>]*>Continue<\/button>/)?.[0] ?? ''
+  it('the income question continues at 0 for someone who said they have no regular income', () => {
+    expect(continueTag(screen(createFlow('mixed', { noIncomeDeclared: true }), 'income'))).not.toContain('disabled=""')
+  })
+  it('a blank income question still cannot continue', () => {
+    expect(continueTag(screen(createFlow('mixed'), 'income'))).toContain('disabled=""')
+  })
 })
 
 describe('choices announce which one is chosen', () => {

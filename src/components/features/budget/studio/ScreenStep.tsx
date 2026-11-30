@@ -32,7 +32,7 @@ export interface ScreenStepProps {
 
 
 const isValid = (x: FlowNode, v: FlowValue | undefined): boolean =>
-  x.control === 'amount' ? typeof v === 'number' && v >= (x.id === 'income' ? 1 : 0)
+  x.control === 'amount' ? typeof v === 'number' && v >= 0
     : x.control === 'chips' || x.control === 'toggle' ? v !== undefined
       // Owing money with no kind chosen leaves nothing to ask about.
       : x.id === 'debtKinds' ? Array.isArray(v) && v.length > 0

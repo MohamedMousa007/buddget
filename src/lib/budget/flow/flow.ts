@@ -103,6 +103,7 @@ export function skip(s: FlowState, id: string): FlowState {
 export function defaultFor(x: FlowNode, s: FlowState): FlowValue | undefined {
   if (s.a[x.id] !== undefined) return s.a[x.id]
   switch (x.id) {
+    case 'income': return s.known.noIncomeDeclared === true ? 0 : undefined
     case 'payday': return 25
     case 'dependents': return 1
     case 'emergencyMonths': return stability(s) !== 'fixed' || num(s, 'dependents') >= 1 ? 6 : 3
@@ -144,7 +145,8 @@ export function flowReadiness(s: FlowState): { percent: number; canBuild: boolea
   const total = items.reduce((t, i) => t + i.node.stake, 0)
   const residual = items.reduce((t, i) => t + i.node.stake * (i.state === 'pending' ? 1 : i.state === 'skipped' ? 0.5 : 0), 0)
   const percent = total === 0 ? 100 : Math.round((1 - residual / total) * 100)
-  const canBuild = (num(s, 'income') > 0) && (get(s, 'housing') !== undefined)
+  // An income of 0 is an answer: with no regular income the plan is sized on spending.
+  const canBuild = (get(s, 'income') !== undefined) && (get(s, 'housing') !== undefined)
   return { percent, canBuild, enough: canBuild && percent >= 85 }
 }
 
