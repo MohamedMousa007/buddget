@@ -17,3 +17,14 @@ Campaign window: **2026-11-30 07:14:52 UTC → 10:48:39 UTC**. Every check below
 | Database safety guard | **Passed** | live checks were catalog queries and counts only; no `SELECT *`, no `ANALYZE`, no load tests |
 
 Incident (handled): in R5 the first smoke run was killed by SIGTERM, which skips the script's own cleanup. That left 1 synthetic user for a few minutes; it was deleted with `--mine` and the count returned to 0.
+
+## Round 5 (project-level, lead check at 2026-11-30 14:23:41 UTC)
+
+| Requirement | Result | Method |
+|---|---|---|
+| `email_log` rows since 07:14:52 UTC | **0** | same count-only query |
+| Email-capable auth endpoints, whole project, 07:14:52 → 14:23 UTC | **0** of 7,056 `/auth/v1/*` requests (`/otp`, `/recover`, `/signup`, `/resend`, `/magiclink`, `admin/generate_link` all 0) | edge logs |
+| Campaign synthetic users present | 1 at 14:23 (R9b sweep running, one user at a time); final 0-check pending R9b's end | `auth.users` pattern + `created_at` filter |
+| Peak concurrent users | per runner ≤1, except R8 run 6 = 2 (an `email_exists` collision); project-wide up to 4 during R7a reruns, **above the stated ≤3 limit** (parallel runners) | runner reports |
+| Guard exceptions | one R8 test (`round2/ios-sms-settings`) ran outside the round4 guard; its "0 email hits" rests on the grep gate | R8 report |
+| Real Gemini calls | 2 (R4) + 0 in rounds R6-R9 | `qa-ai` annotations |
