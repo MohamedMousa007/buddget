@@ -10,13 +10,15 @@ import base from './playwright.config'
  */
 export default defineConfig({
   ...base,
-  testMatch: /ios-.*\.spec\.ts$/,
+  testMatch: /round4[\\/]ios-.*\.spec\.ts$/, // R8: the bare pattern also caught round2/ios-sms-settings
   outputDir: './test-results-ios',
   reporter: [['list'], ['json', { outputFile: './test-results-ios/results.json' }]],
   workers: 1,
   retries: 0,
   // The base config may point launchOptions at a Chromium binary; WebKit must use its own.
-  use: { ...base.use, launchOptions: {} },
+  // R8: in WebKit Playwright's routes do not see requests a service worker makes, so the site's /sw.js answered /api/flags and
+  // /api/budget/ai itself and the flag and AI stubs never applied. Blocked here; the app itself never registers it (usePwaUpdate.ts:47).
+  use: { ...base.use, launchOptions: {}, serviceWorkers: 'block' },
   projects: [
     { name: 'iphone-se-webkit', use: { ...devices['iPhone SE'], viewport: { width: 375, height: 667 } } },
     { name: 'iphone-15-webkit', use: { ...devices['iPhone 15'], viewport: { width: 393, height: 852 } } },

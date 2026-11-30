@@ -68,23 +68,53 @@ async function keyboardUp(page: Page, mode: KbMode): Promise<() => Promise<void>
   }
 }
 
-interface Reach { top: number; bottom: number; visTop: number; visBottom: number; hit: string; hitOk: boolean; hidden: boolean; inert: boolean }
+interface Reach { top: number; bottom: number; visTop: number; visBottom: number; hit: string; hitOk: boolean; hidden: boolean; inert: boolean; disabled: boolean; scrollY: number; maxY: number; bar: string }
 /** Scrolls the CTA into view as a user would (into the scroller, then on past the keyboard / home inset) and hit-tests its centre. */
 const measure = (target: Locator, safe: number): Promise<Reach> =>
   target.evaluate(async (el, safe) => {
+    // R8: html is scroll-smooth (globals.css:500); read settled positions, not mid-animation ones.
+    const root = document.documentElement
+    const prev = root.style.scrollBehavior
+    root.style.scrollBehavior = 'auto'
     const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     el.scrollIntoView({ block: 'end', inline: 'nearest' })
     await frame()
     const vv = window.visualViewport
     const visTop = vv ? vv.offsetTop : 0
-    const visBottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - safe
+    // R8: env(safe-area-inset-bottom) is 0 here, so a sheet never lifts its footer above the home indicator as it would on a
+    // device; reserving the inset inside a dialog only produces false failures. Device check (README-ios.md).
+    const visBottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - (el.closest('[role="dialog"]') ? 0 : safe)
     let b = el.getBoundingClientRect()
     if (b.bottom > visBottom) {
       window.scrollBy(0, b.bottom - visBottom + 8)
       await frame()
       b = el.getBoundingClientRect()
     }
-    const hit = b.width > 0 && b.height > 0 ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null
+    const at = () => (b.width > 0 && b.height > 0 ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null)
+    let hit = at()
+    // R8: block 'end' parks the CTA under a fixed or sticky bar (tab bar, Quick add, a sticky CTA); a user scrolls on, as main reserves 9rem for it
+    // (AppShell.tsx:348). Scroll past the covering fixed element once; still covered after that = a finding.
+    const fixedOf = (n: Element | null) => { for (let p = n; p; p = p.parentElement) if (['fixed', 'sticky'].includes(getComputedStyle(p).position)) return p; return null }
+    const bar = hit && !(hit === el || el.contains(hit)) ? fixedOf(hit) : null
+    let barLabel = ''
+    if (bar && !el.closest('[role="dialog"]')) {
+      barLabel = `${bar.tagName.toLowerCase()}.${getComputedStyle(bar).position}`
+      // The covering element can overhang its bar (Quick add: -mt-[26px], BottomNav.tsx:81): clear the higher of the two.
+      const top = Math.min(bar.getBoundingClientRect().top, hit!.getBoundingClientRect().top)
+      window.scrollBy(0, Math.max(0, b.bottom - top + 8))
+      await frame()
+      b = el.getBoundingClientRect()
+      hit = at()
+    }
+    // Still covered by a bar and the page can scroll further: a user scrolls to the end (bars settle below the content there).
+    const se = document.scrollingElement ?? document.documentElement
+    if (hit && !(hit === el || el.contains(hit)) && fixedOf(hit) && !el.closest('[role="dialog"]') && window.scrollY < se.scrollHeight - window.innerHeight - 1) {
+      window.scrollTo(0, se.scrollHeight)
+      await frame()
+      b = el.getBoundingClientRect()
+      hit = at()
+    }
+    root.style.scrollBehavior = prev
     const label = (n: Element | null) =>
       n ? `${n.tagName.toLowerCase()}${n.getAttribute('aria-label') ? `[aria-label="${n.getAttribute('aria-label')}"]` : ''}${n.id ? `#${n.id}` : ''}` : 'nothing'
     const cs = getComputedStyle(el)
@@ -92,19 +122,26 @@ const measure = (target: Locator, safe: number): Promise<Reach> =>
       top: Math.round(b.top), bottom: Math.round(b.bottom), visTop: Math.round(visTop), visBottom: Math.round(visBottom),
       hit: label(hit), hitOk: !!hit && (hit === el || el.contains(hit)),
       hidden: cs.display === 'none' || cs.visibility === 'hidden' || b.height === 0, inert: !!el.closest('[inert]'),
+      disabled: (el as HTMLButtonElement).disabled === true,
+      scrollY: Math.round(window.scrollY), maxY: Math.round((document.scrollingElement ?? document.documentElement).scrollHeight - window.innerHeight), bar: barLabel,
     }
   }, safe)
 
 /** The primary CTA can be brought into the visible area and nothing covers its centre. */
 async function reach(target: Locator, what: string, o: { soft?: boolean } = {}): Promise<Reach> {
   await expect(target, `${what}: rendered`).toBeAttached({ timeout: 30_000 })
+  // R8: wait until the target stops moving (sheets slide in, pages animate) so the geometry is the settled one.
+  let last = ''
+  await expect.poll(async () => { const bb = JSON.stringify(await target.boundingBox()); const same = bb === last; last = bb; return same }, { timeout: 5000, intervals: [150] }).toBe(true).catch(() => undefined)
   const r = await measure(target, SAFE_BOTTOM())
   const e = expect.configure({ soft: !!o.soft })
   const msg = `${what}: ${JSON.stringify(r)}`
   e(r.hidden, `${msg} -> hidden`).toBe(false)
   e(r.inert, `${msg} -> inert`).toBe(false)
   e(r.top >= r.visTop - 1 && r.bottom <= r.visBottom + 1, `${msg} -> outside the visible area even after scrolling`).toBe(true)
-  e(r.hitOk, `${msg} -> centre covered by ${r.hit}`).toBe(true)
+  // R8: a disabled button has pointer-events:none (buttonVariants.ts:6), so elementFromPoint skips it: no hit test then.
+  if (r.disabled) note('reach', `${what}: disabled, hit test skipped`)
+  else e(r.hitOk, `${msg} -> centre covered by ${r.hit}`).toBe(true)
   return r
 }
 
@@ -127,11 +164,13 @@ async function scrollsToBottom(page: Page, what: string) {
   const r = await page.evaluate(async () => {
     const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)))
     await frame()
+    document.documentElement.style.scrollBehavior = 'auto' // R8: settled positions (globals.css:500 scroll-smooth)
     const se = document.scrollingElement ?? document.documentElement
     const max = se.scrollHeight - window.innerHeight
     const byWheel = window.scrollY
     window.scrollTo(0, se.scrollHeight)
     await frame()
+    document.documentElement.style.scrollBehavior = ''
     return { max: Math.round(max), byWheel: Math.round(byWheel), y: Math.round(window.scrollY), body: document.body.style.overflow, locked: document.body.style.overflow === 'hidden' }
   })
   note('scroll', `${what}: ${JSON.stringify(r)}`)
@@ -161,6 +200,14 @@ const attr = (s: string) => s.replace(/["\\]/g, '\\$&')
 const padButton = (scope: Page | Locator, label: string) => scope.locator(`button[aria-label^="${attr(label)}"]`).first()
 /** A button by its exact text, found even while the page is inert. */
 const textButton = (scope: Page | Locator, text: string) => scope.locator('button', { hasText: new RegExp(`^\\s*${esc(text)}\\s*$`) }).first()
+/** R8: the income card also asks how it is earned (nodes.ts:22-25, group incomeKind); Continue waits for every chip. Fills only unset ones. */
+async function finishIncomeCard(page: Page) {
+  for (const [id, v] of [['incomeType', 'salary'], ['incomeStability', 'fixed'], ['jobSecurity', 'secure']] as const) {
+    const g = main(page).getByRole('group', { name: Q(id), exact: true }).or(main(page).getByRole('radiogroup', { name: Q(id), exact: true })).first()
+    if (!(await g.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false))) continue
+    if ((await g.locator('[aria-pressed="true"],[aria-checked="true"]').count()) === 0) await setControl(page, NODE.get(id)!, v)
+  }
+}
 const padDialog = (page: Page) => page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Delete', exact: true }) }).last()
 async function padType(page: Page, digits: string) {
   const pad = padDialog(page)
@@ -231,9 +278,10 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
 
     test('I-W1 onboarding steps, AddAccountSheet and the Studio opener: Continue reachable with and without the keyboard', async ({ page, user }) => {
       await startJourney(page, user.id)
+      // R8: a disabled CTA has pointer-events:none (buttonVariants.ts:6), so a hit test on it means nothing; fill first.
+      await nameBox(page).fill('Ios')
       await reach(cont(page), 'step 1 Continue')
       await reachWithKeyboard(page, nameBox(page), cont(page), 'step 1 Continue (name field)')
-      await nameBox(page).fill('Ios')
       await cont(page).click()
       await expectStep(page, 'goals')
       await reach(cont(page), 'step 2 Continue')
@@ -246,6 +294,7 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
       await sheet.waitFor()
       const balance = sheet.getByRole('textbox', { name: 'Balance today' })
       const add = sheet.getByRole('button', { name: 'Add account', exact: true })
+      await add.click({ trial: true }) // R8: wait until the sheet has finished sliding in
       await reach(add, 'AddAccountSheet "Add account"')
       await reachWithKeyboard(page, balance, add, 'AddAccountSheet "Add account" (balance field)')
       await balance.fill('1200')
@@ -290,6 +339,7 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
   test('I-W2 Studio: every question screen, all fields filled, keeps Continue reachable; amount screens also with the keyboard up', async ({ page, user }) => {
     void user
     await openStudio(page, 'save')
+    await openerBox(page).fill('QA: carry on with the questions please') // R8: enabled CTA for the hit test
     await reach(cta(page), 'opener Continue')
     await reachWithKeyboard(page, openerBox(page), cta(page), 'opener Continue (S5, textarea)')
     await passOpener(page)
@@ -311,8 +361,10 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
     await reach(reviewCta(page), 'review sticky CTA', { soft: true })
     // S3 / R5 F5: at the end of the page the sticky bar and the Buddgy orb must not sit over the last segment row or the CTA.
     const overlap = await page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = 'auto' // R8: settled positions (globals.css:500 scroll-smooth)
       window.scrollTo(0, (document.scrollingElement ?? document.documentElement).scrollHeight)
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      document.documentElement.style.scrollBehavior = ''
       const rows = [...document.querySelectorAll('main button[aria-label^="Open "]')]
       const last = rows.at(-1)?.getBoundingClientRect()
       const bar = [...document.querySelectorAll('main .sticky')].at(-1)?.getBoundingClientRect()
@@ -336,6 +388,7 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
     // Segment page.
     await main(page).getByRole('button', { name: 'Open Everyday', exact: true }).click()
     const addTo = main(page).getByRole('button', { name: /^add to everyday$/i })
+    await addTo.click({ trial: true }) // R8: wait until the segment page has finished animating in
     await reach(addTo, 'segment page "Add to everyday"')
     await scrollsToBottom(page, 'segment page')
 
@@ -349,7 +402,9 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
       await reach(save, 'LineSheet Save')
       await amount.focus()
       const down = await keyboardUp(page, 'overlay')
-      note('S2', `LineSheet Save while the amount is focused: ${JSON.stringify(await measure(save, SAFE_BOTTOM()))} (hidden by design while typing)`)
+      // R8: hidden (display:none) while typing, so role queries cannot see it; measure it by CSS.
+      const saveCss = page.locator('[role="dialog"] button', { hasText: /^\s*Save\s*$/ }).last()
+      note('S2', `LineSheet Save while the amount is focused: ${(await saveCss.count()) ? JSON.stringify(await measure(saveCss, SAFE_BOTTOM())) : 'not rendered'} (hidden by design while typing)`)
       await down()
       await blur(page)
       await reach(save, 'LineSheet Save after the keyboard closes')
@@ -388,6 +443,7 @@ async function clearAndRetype(page: Page, id: string, old: number, next: number)
   await box.fill(String(next))
   await expect(box).toHaveValue(String(next))
   await blur(page)
+  await finishIncomeCard(page)
   await cta(page).click()
   await expect.poll(async () => (await draftState(page))?.a?.[id], { timeout: 30_000, message: `${id} saved in the draft` }).toBe(next)
 }
@@ -418,13 +474,13 @@ test.describe('IOS-1 web path: prefilled numbers can be changed', () => {
     void user
     await openStudio(page, 'save')
     await passOpener(page)
-    const w = await walk(page, { household: 'family' }, { stopBefore: (h) => h.control === 'stepper' || h.id === 'household' })
-    test.skip(w.end !== 'stopped', 'no stepper screen reached on this path')
+    // R8: dependents heads its own card (group kids, nodes.ts:156), after the household card (household + partnerRole).
+    const w = await walk(page, { household: 'family', partnerRole: 'no_income' }, { stopBefore: (h) => h.control === 'stepper' })
+    expect(w.end, 'reached a stepper card').toBe('stopped')
     const at = await currentScreen(page)
-    expect(at).not.toBeNull()
-    if (at!.head.id === 'household') await setControl(page, NODE.get('household')!, 'family')
+    expect(at?.head.id, 'first stepper card is dependents').toBe('dependents')
     await expect(stepper(page)).toBeVisible()
-    const x = screenNodes(at!.s, at!.head, at!.head.id === 'household' ? { household: 'family' } : {}, []).find((n) => n.control === 'stepper')!
+    const x = at!.head
     const start = await stepperValue(page)
     expect(start, `${x.id} shows its default`).toBe(Number(defaultFor(x, at!.s)))
     note('P3', `${x.id} starts at ${start}; the number is a plain span with no text entry (QuestionControl.tsx:93)`)
@@ -432,6 +488,7 @@ test.describe('IOS-1 web path: prefilled numbers can be changed', () => {
     await stepper(page).getByRole('button', { name: dir, exact: true }).click()
     const want = dir === 'More' ? start + 1 : start - 1
     await expect.poll(() => stepperValue(page)).toBe(want)
+    await setControl(page, NODE.get('youngestChild')!, 'adult') // R8: a chip with no default on the same card
     await reach(cta(page), 'stepper screen Continue')
     await cta(page).click()
     await expect.poll(async () => (await draftState(page))?.a?.[x.id], { timeout: 30_000 }).toBe(want)
@@ -442,10 +499,12 @@ test.describe('IOS-1 web path: prefilled numbers can be changed', () => {
     await shellCss(page)
     await openStudio(page, 'save')
     await passOpener(page)
-    const w = await walk(page, {}, { stopBefore: (h) => h.control === 'slider' })
-    test.skip(w.end !== 'stopped', 'no slider screen reached on this path')
-    const at = await currentScreen(page)
-    const x = at!.head
+    // R8: no slider ever heads a card; partnerSharePct sits on the household card once partnerRole = shares (nodes.ts:52,157).
+    const w = await walk(page, {}, { stopBefore: (h) => h.id === 'household' })
+    expect(w.end, 'reached the household card').toBe('stopped')
+    await setControl(page, NODE.get('household')!, 'couple')
+    await setControl(page, NODE.get('partnerRole')!, 'shares')
+    const x = NODE.get('partnerSharePct')!
     const slider = main(page).getByRole('slider', { name: x.q, exact: true })
     const start = Number(await slider.inputValue())
     note('P4', `${x.id} starts at ${start}; computed touch-action ${await slider.evaluate((el) => getComputedStyle(el).touchAction)}`)
@@ -499,7 +558,7 @@ async function answerWalk(page: Page, o: { native?: boolean; answers?: Record<st
     }
     const before = JSON.stringify(await draftState(page))
     const what = `Studio ${at.head.id} [${done.map((id) => NODE.get(id)?.control).join('+')}] Continue`
-    await reach(cta(page), o.native ? `${what} after the pad closed` : what, { soft: !o.native })
+    await reach(cta(page), o.native ? `${what} after the pad closed` : what, { soft: true }) // R8: record, keep walking
     const amountId = done.find((id) => NODE.get(id)?.control === 'amount')
     if (amountId && !o.native) await reachWithKeyboard(page, main(page).getByRole('textbox', { name: Q(amountId), exact: true }), cta(page), what)
     await scrollsToBottom(page, `Studio ${at.head.id}`)
@@ -591,6 +650,7 @@ test.describe('IOS-1 app path (simulated iOS bridge): NumberPad', () => {
     await padField(page, income).click()
     await padType(page, '8000')
     await padClose(page)
+    await finishIncomeCard(page)
     await cta(page).click()
     await expect.poll(async () => (await draftState(page))?.a?.income, { timeout: 30_000 }).toBe(8000)
 
