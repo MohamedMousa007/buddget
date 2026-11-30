@@ -42,7 +42,7 @@ function stakeFloor(s: FlowState): number {
   const asked = new Set([...Object.keys(s.a), ...s.skipped].map((id) => NODES.find((x) => x.id === id)?.group ?? id)).size
   return asked < 10 ? 0 : asked < 14 ? 0.3 : asked < 18 ? 0.4 : 0.55
 }
-export const worthAsking = (s: FlowState, x: FlowNode) => x.tier === 'core' || isInterrupt(x) || x.stake >= stakeFloor(s)
+export const worthAsking = (s: FlowState, x: FlowNode) => x.tier !== 'std' || isInterrupt(x) || x.stake >= stakeFloor(s)
 const pending = (s: FlowState, x: FlowNode) => !done(s, x) && !isKnown(s, x) && !passed(s, x) && worthAsking(s, x) && (x.when ? x.when(s) : true)
 
 const advance = (s: FlowState, id: string): number => {

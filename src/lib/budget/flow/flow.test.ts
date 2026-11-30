@@ -317,3 +317,21 @@ describe('budget flow graph', () => {
     for (const v of Object.values(stats)) expect(v.max).toBeLessThanOrEqual(24)
   }, 900_000)
 })
+
+describe('QA 2026-11-30 regressions', () => {
+  const fill = (s: FlowState, pairs: Array<[string, FlowValue]>) => pairs.reduce((acc, [id, v]) => answer(acc, id, v), s)
+  /** 18 answers in 18 different screens, which lifts the stake floor to its highest step. */
+  const EIGHTEEN: Array<[string, FlowValue]> = [
+    ['income', 12000], ['payFrequency', 'monthly'], ['housing', 'own'], ['mortgagePayment', 3000], ['household', 'family'], ['dependents', 2], ['supportsOthers', true],
+    ['transportMode', 'car'], ['lifestyle', 'balanced'], ['healthCover', 'none'], ['saveTarget', 'p10'], ['saveObstacle', ['dining']], ['savingsOnHand', 1000],
+    ['lifeInsurance', false], ['retirement', 'none'], ['zakatMode', 'no'], ['annualKinds', []], ['bigSoon', []],
+  ]
+
+  it('STU-01: a follow-up its parent unlocked is never cut by the stake floor, however long the run', () => {
+    const s = { ...fill(createFlow('save'), [...EIGHTEEN, ['hasDebts', true], ['debtKinds', ['card', 'student']]]), cursor: MODULE_ORDER.save.indexOf('debts') }
+    const unlocked = NODES.filter((x) => x.tier === 'follow' && !x.needs && x.when?.(s))
+    expect(unlocked.map((x) => x.id)).toEqual(expect.arrayContaining(['cardPayFull', 'studentBalance', 'studentMin']))
+    expect(unlocked.filter((x) => !worthAsking(s, x)).map((x) => x.id)).toEqual([])
+    expect(nextQuestion(s)?.id).toBe('cardPayFull')
+  })
+})
