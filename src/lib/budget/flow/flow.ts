@@ -33,7 +33,7 @@ const done = (s: FlowState, x: FlowNode) => x.id in s.a || s.skipped.includes(x.
 /** A value the app already holds answers the question, unless the question is a confirmation card. */
 const isKnown = (s: FlowState, x: FlowNode) => x.control !== 'confirm' && s.known[x.id] !== undefined
 
-const passed = (s: FlowState, x: FlowNode) => !isInterrupt(x) && MODULE_ORDER[s.intent].indexOf(x.mod) < s.cursor
+const passed = (s: FlowState, x: FlowNode) => x.tier !== 'core' && !isInterrupt(x) && MODULE_ORDER[s.intent].indexOf(x.mod) < s.cursor
 /**
  * The longer a run gets, the more a question has to matter to be asked. Keeps long scenarios (many debts, kids, goals)
  * from turning into a form: late in a run only questions that move the plan a lot, and the checks, still appear.
@@ -180,7 +180,8 @@ export function acceptDescribed(s: FlowState, found: Record<string, FlowValue>):
   }
   // With debts already tracked, "more debts" carries the typed ones; the plain question does not apply.
   const noise = new Set(kept.includes('moreDebts') ? ['hasDebts'] : [])
-  return { state: acc, kept, dropped: dropped.filter((id) => !noise.has(id)) }
+  // A description reaches no module: the questions it did not answer are still asked in order.
+  return { state: { ...acc, cursor: s.cursor }, kept, dropped: dropped.filter((id) => !noise.has(id)) }
 }
 
 const isGroupMember = (head: FlowNode) => (x: FlowNode) => x.group === head.group
@@ -233,5 +234,6 @@ export function applyScreen(s: FlowState, answers: readonly ScreenAnswer[], reop
   const ids = new Set(answers.map((x) => x.id))
   let after: FlowState = reopened ? { ...s, a: Object.fromEntries(Object.entries(s.a).filter(([k]) => !ids.has(k))), skipped: s.skipped.filter((k) => !ids.has(k)) } : s
   for (const x of answers) after = 'skip' in x ? skip(after, x.id) : answer(after, x.id, x.value)
-  return reopened ? pruneInapplicable(after) : after
+  // Changing an answer, even a later one, moves the run no further: what is still unasked before it stays asked.
+  return reopened ? pruneInapplicable({ ...after, cursor: s.cursor }) : after
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { writeFileSync } from 'node:fs'
-import { answer, createFlow, MODULE_ORDER, nextQuestion, screenNodes, skip, worthAsking } from './flow'
+import { acceptDescribed, answer, applyScreen, createFlow, defaultFor, flowReadiness, MODULE_ORDER, nextQuestion, screenNodes, skip, worthAsking } from './flow'
 import { NODE_BY_ID, NODES } from './nodes'
 import { debtCount, fixedObligations, get, goalMonthlyNeed, hasAnyGoal, highAprDebt, housingMonthly, is, monthsHeld, num, planIncome, slack, stability } from './derive'
 import { applyAnswers } from './toFacts'
@@ -326,12 +326,44 @@ describe('QA 2026-11-30 regressions', () => {
     ['transportMode', 'car'], ['lifestyle', 'balanced'], ['healthCover', 'none'], ['saveTarget', 'p10'], ['saveObstacle', ['dining']], ['savingsOnHand', 1000],
     ['lifeInsurance', false], ['retirement', 'none'], ['zakatMode', 'no'], ['annualKinds', []], ['bigSoon', []],
   ]
+  /** Answers every question the flow asks (the script's value, else the default or first option) and lists them in order. */
+  const askedFrom = (start: FlowState, script: Record<string, FlowValue> = {}) => {
+    let s = start
+    const ids: string[] = []
+    for (let i = 0; i < MAX_STEPS && nextQuestion(s); i++) {
+      const q = nextQuestion(s)!
+      ids.push(q.id)
+      s = answer(s, q.id, script[q.id] ?? defaultFor(q, s) ?? q.opts?.[0] ?? (q.control === 'toggle' ? false : 1000))
+    }
+    return { ids, s }
+  }
 
   it('STU-01: a follow-up its parent unlocked is never cut by the stake floor, however long the run', () => {
     const s = { ...fill(createFlow('save'), [...EIGHTEEN, ['hasDebts', true], ['debtKinds', ['card', 'student']]]), cursor: MODULE_ORDER.save.indexOf('debts') }
     const unlocked = NODES.filter((x) => x.tier === 'follow' && !x.needs && x.when?.(s))
     expect(unlocked.map((x) => x.id)).toEqual(expect.arrayContaining(['cardPayFull', 'studentBalance', 'studentMin']))
     expect(unlocked.filter((x) => !worthAsking(s, x)).map((x) => x.id)).toEqual([])
-    expect(nextQuestion(s)?.id).toBe('cardPayFull')
+    expect(askedFrom(s, { cardPayFull: false }).ids).toEqual(expect.arrayContaining(['cardPayFull', 'cardBalance', 'studentBalance', 'studentMin']))
+  })
+
+  it('STU-02: a description that answers a later module still leaves the earlier questions to ask', () => {
+    const { state } = acceptDescribed(createFlow('save'), { housing: 'rent', hasDebts: false })
+    expect(state.cursor).toBe(0)
+    const { ids, s } = askedFrom(state, { income: 9000 })
+    expect(ids).toEqual(expect.arrayContaining(['income', 'rent', 'household']))
+    expect(flowReadiness(s).canBuild).toBe(true)
+  })
+
+  it('STU-02: the flow never finishes while income or housing is unknown, wherever the cursor stands', () => {
+    const { ids, s } = askedFrom({ ...createFlow('save'), cursor: MODULE_ORDER.save.length }, { income: 9000 })
+    expect(ids).toEqual(expect.arrayContaining(['income', 'housing']))
+    expect(flowReadiness(s).canBuild).toBe(true)
+  })
+
+  it('STU-02: changing a later described answer does not pass the questions before it', () => {
+    const { state } = acceptDescribed(createFlow('save'), { housing: 'rent', priorities: ['safety'] })
+    const edited = applyScreen(state, [{ id: 'priorities', value: ['debt'] }], true)
+    expect(edited.cursor).toBe(0)
+    expect(nextQuestion(edited)?.id).toBe('income')
   })
 })
