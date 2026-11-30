@@ -341,7 +341,7 @@ async function runVariant(b, vp, theme, loc, scen = 'main') {
       await cta(); await capture('S04-reveal')
       if (scen === 'main') {
         const todayDay = String(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', day: 'numeric' }).format(new Date()))
-        const back = p.locator('button:visible').first() // R5: DOM-first button can be hidden; Back is the first visible
+        const back = p.getByRole('button', { name: /^(Back|رجوع)$/ }).filter({ visible: true }).first() // R9b: by name; at 1440 the first visible button is the header's profile menu
         await back.click().catch(() => undefined); await p.waitForTimeout(700)
         // R5: Back from Step 6 returns to Income with the amount empty (Continue disabled), so fill it again
         if (await day.isVisible().catch(() => false)) { await p.locator('input[inputmode=decimal]').first().fill(String(OB_INC)); await day.fill(todayDay); await cta(); await capture('S04-reveal-today') }
