@@ -101,6 +101,15 @@ describe('stated fixed amounts come out exactly as typed (ENG-01)', () => {
     expect(named(repair(f, folded).draft, 'Rent')!.amount).toBe(5000)
   })
 
+  it('ENG-01: repair does not cap a stated line above 10x a slow-month income', () => {
+    const f = applyAnswers(baseFacts(), { income: 8000, incomeType: 'freelance', lowMonth: 400, taxSetAside: 'already', housing: 'rent', rent: 6000, rentIncludesUtilities: true, household: 'solo' })
+    const engine = buildPlan(f)
+    expect(engine.income).toBe(400)
+    const final = repair(f, engine)
+    expect(named(final.draft, 'Rent')!.amount).toBe(6000)
+    expect(final.issues.map((i) => i.code)).toContain('overAssigned')
+  })
+
   it('ENG-01: a flexible line still moves within the band', () => {
     const engine = buildPlan(PERSONAS[0].facts)
     const dining = named(engine, 'Dining out')!

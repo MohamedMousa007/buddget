@@ -77,7 +77,7 @@ export function repairDraft(input: PlanDraft, ctx: ValidationContext): Validatio
     if (!Number.isFinite(line.amount) || line.amount < 0) {
       line.amount = 0
       changes.push(`clamped ${line.name}`)
-    } else if (line.amount > cap) {
+    } else if (line.amount > cap && isFlexible(line)) {
       line.amount = cap
       changes.push(`capped ${line.name}`)
     }
