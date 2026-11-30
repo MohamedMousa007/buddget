@@ -4,8 +4,9 @@
  *
  * Every income, rent and price below is a PLACEHOLDER PENDING MARKET RESEARCH (W5). Each persona prints one
  * `QA_PERSONA` JSON line with every line of its plan so researchers can compare; run without `--silent`.
- * `it.fails('ENG-NN ...')` marks a defect proved by reading the code (see discovery/engine.md); such a test passes
- * while the defect exists and turns red once it is fixed, so flip it to `it` then.
+ * Defects (ENG-NN, see discovery/engine.md and lead-verification.md) are pinned with plain assertions on TODAY's wrong
+ * value, after precondition asserts, so a setup error fails loudly instead of passing as a reproduced defect. Each pin says
+ * the value it should have; when one turns red, check whether the defect was fixed and rewrite it to the correct value.
  */
 import { describe, it, expect } from 'vitest'
 import { buildPlan } from '@/lib/budget/engine'
@@ -237,60 +238,74 @@ describe('QA W3 country benchmarks: Other vs a known country', () => {
   })
 })
 
-describe('QA W3 proven defects (it.fails until fixed)', () => {
+describe('QA W3 defects pinned at today\'s value', () => {
   const egMedian = applyAnswers(baseFacts('EG', 'EGP'), { income: 18000, incomeType: 'salary', housing: 'rent', rent: 6000, rentIncludesUtilities: false, household: 'solo', transportMode: 'public' })
   /** Freelancer whose rent plus a 20% tax reserve exceeds income (engine.ts:341-342, validate.ts:34). */
   const taxSqueezed = baseFacts('AE', 'AED', { monthlyIncome: 10000, incomeType: 'freelance', taxReservePct: 0.2, housing: 'rent', rent: 9000, rentIncludesUtilities: true })
 
-  it.fails('ENG-01 AI refinement may move a fixed bill (Rent) by up to 25%', () => {
+  it('ENG-01 (P1) pinned: an in-band AI refinement lowers Rent by 20% and repair keeps it', () => {
     const engine = buildPlan(egMedian)
     const rent = named(engine, 'bills', 'Rent')!
+    expect(rent.amount).toBe(6000)
+    expect(rent.linkType).toBe('none')
     const folded = applyRefinement(engine, { reasons: [], risks: [], lines: [{ key: lineKey(rent), amount: Math.round(rent.amount * 0.8), rationale: 'x', confidence: 'high' }] })!
-    const final = repair(egMedian, folded).draft
-    expect(named(final, 'bills', 'Rent')!.amount).toBe(6000)
+    const final = repair(egMedian, folded)
+    expect(final.ok).toBe(true)
+    // Should stay 6000: a fixed bill is never moved by the model.
+    expect(named(final.draft, 'bills', 'Rent')!.amount).toBe(4800)
   })
 
-  it.fails('ENG-02 repairDraft trims the tax reserve the engine says is never trimmed', () => {
+  it('ENG-02 (P1) pinned: repairDraft trims the tax reserve the engine says is never trimmed (2000 -> 807)', () => {
     const engine = buildPlan(taxSqueezed)
     expect(named(engine, 'grow', 'Tax reserve')!.amount).toBe(2000)
-    expect(engine.free).toBeLessThan(0)
+    expect(engine.income).toBe(10000)
+    // Rent 9000 + tax 2000 + essential floors 120 + 40 + 33 (AE benchmark x 600/3150 x 0.7).
+    expect(engine.free).toBe(-1193)
     const final = repair(taxSqueezed, engine)
-    expect(named(final.draft, 'grow', 'Tax reserve')!.amount).toBe(2000)
+    expect(final.ok).toBe(true)
+    // Should stay 2000 (and the plan be blocked as over-assigned instead).
+    expect(named(final.draft, 'grow', 'Tax reserve')!.amount).toBe(807)
   })
 
-  it.fails('ENG-03 family support is counted twice: a "Family support" bill and the benchmark inside everyday Family', () => {
+  it('ENG-03 (P1) pinned: family support is counted twice, a Family support bill plus the benchmark inside everyday Family', () => {
     const f = applyAnswers(baseFacts('EG', 'EGP'), { income: 30000, incomeType: 'salary', housing: 'rent', rent: 8000, rentIncludesUtilities: false, household: 'solo', transportMode: 'public', supportsOthers: true, supportAmount: 2000 })
     const p = buildPlan(f)
     expect(named(p, 'bills', 'Family support')!.amount).toBe(2000)
     expect(f.dependents).toBe(0)
-    expect(named(p, 'everyday', 'Family')).toBeUndefined()
+    // Should be undefined. 1172 = EG supportingOthers 1500 x scale 0.6 x (30000 - 11500) / 13500 x trim 0.95.
+    expect(named(p, 'everyday', 'Family')?.amount).toBe(1172)
   })
 
-  it.fails('ENG-04 an AI refinement replaces the engine risks, so an empty risks array drops the over-income warning', () => {
+  it('ENG-04 pinned: an AI refinement replaces the engine risks, so an empty risks array drops the over-income warning', () => {
     const engine = buildPlan(taxSqueezed)
-    expect(engine.risks.length).toBeGreaterThan(0)
+    expect(engine.risks.some((r) => r.includes('exceed your income'))).toBe(true)
     const folded = applyRefinement(engine, { reasons: [], risks: [], lines: [{ key: lineKey(engine.lines[0]), amount: engine.lines[0].amount, rationale: 'x', confidence: 'high' }] })!
-    for (const r of engine.risks) expect(folded.risks).toContain(r)
+    // Should keep every engine risk.
+    expect(folded.risks).toEqual([])
   })
 
-  it.fails('ENG-05 no income with country Other and no history: the plan has no everyday lines at all', () => {
+  it('ENG-05 pinned: no income with country Other and no history: the plan has no everyday lines at all', () => {
     const p = buildPlan(baseFacts(null, 'EGP', { housing: 'rent', rent: 3000 }))
     expect(p.basis).toBe('spend')
-    expect(named(p, 'everyday', 'Groceries')?.amount ?? 0).toBeGreaterThan(0)
+    expect(named(p, 'bills', 'Rent')!.amount).toBe(3000)
+    // Should plan groceries (see the EG control above).
+    expect(p.lines.filter((l) => l.block === 'everyday')).toEqual([])
   })
 
-  it.fails('ENG-06 no income: the 10% spending cushion is planned as extra debt payoff', () => {
+  it('ENG-06 pinned: no income: the 10% spending cushion is planned as extra debt payoff', () => {
     const p = buildPlan(baseFacts('EG', 'EGP', { housing: 'rent', rent: 3000, debts: [{ id: 'c', name: 'Card', minimum: 500, balance: 10000, kind: 'credit_card' }] }))
     expect(p.basis).toBe('spend')
-    expect(p.lines.some((l) => l.name.startsWith('Extra payoff'))).toBe(false)
+    // Should be false.
+    expect(p.lines.some((l) => l.name === 'Extra payoff: Card')).toBe(true)
   })
 
-  it.fails('ENG-07 automatic zakat is charged on savings far below the nisab', () => {
+  it('ENG-07 pinned: automatic zakat is charged on savings far below the nisab', () => {
     const f = applyAnswers(baseFacts('EG', 'EGP'), { income: 18000, savingsOnHand: 10000, zakatMode: 'yes_auto' })
-    expect(f.zakatMonthly).toBe(0)
+    // Should be 0. 21 = round(10000 x 2.5% / 12).
+    expect(f.zakatMonthly).toBe(21)
   })
 
-  it.fails('ENG-08 reasons say "smallest balance" when the avalanche picked the highest rate', () => {
+  it('ENG-08 pinned: reasons say "smallest balance" when the avalanche picked the highest rate', () => {
     const p = buildPlan(baseFacts('AE', 'AED', {
       monthlyIncome: 30000, housing: 'rent', rent: 6000,
       debts: [
@@ -299,31 +314,63 @@ describe('QA W3 proven defects (it.fails until fixed)', () => {
       ],
     }))
     expect(p.lines.some((l) => l.name === 'Extra payoff: Card')).toBe(true)
-    expect(p.reasons[2]).not.toContain('smallest balance')
+    // Should name the highest rate.
+    expect(p.reasons[2]).toContain('the smallest balance to clear first')
   })
 
-  it.fails('ENG-09 stated out-of-pocket health costs are added on top of the everyday Health benchmark', () => {
+  it('ENG-09 pinned: stated out-of-pocket health costs are added on top of the everyday Health benchmark', () => {
     const p = buildPlan(applyAnswers(baseFacts('AE', 'AED'), { income: 15000, incomeType: 'salary', housing: 'rent', rent: 4000, household: 'solo', transportMode: 'public', healthCover: 'partial', healthCost: 400 }))
     expect(named(p, 'bills', 'Health costs')!.amount).toBe(400)
-    expect(named(p, 'everyday', 'Health')).toBeUndefined()
+    // Should be undefined.
+    expect(named(p, 'everyday', 'Health')?.amount ?? 0).toBeGreaterThan(0)
   })
 
-  it.fails('ENG-10 a self-employed person who already sets tax aside is still warned there is no tax reserve', () => {
+  it('ENG-10 pinned: a self-employed person who already sets tax aside is still warned there is no tax reserve', () => {
     const p = buildPlan(applyAnswers(baseFacts('AE', 'AED'), { income: 20000, incomeType: 'freelance', lowMonth: 15000, taxSetAside: 'already', housing: 'rent', rent: 5000 }))
-    expect(p.risks.some((r) => r.includes('no tax reserve'))).toBe(false)
+    expect(named(p, 'grow', 'Tax reserve')).toBeUndefined()
+    // Should be false.
+    expect(p.risks.some((r) => r.includes('no tax reserve'))).toBe(true)
   })
 
-  it.fails('ENG-11 company housing: a described utilities figure is added on top of a tracked utilities bill', () => {
+  it('ENG-11 pinned: company housing: a described utilities figure is added on top of a tracked utilities bill', () => {
     const dewa = { name: 'DEWA', amount: 600, dueDay: 5, icon: 'zap', essential: true, expenseCategories: ['Utilities'] }
     const p = buildPlan(applyAnswers(baseFacts('AE', 'AED', { bills: [dewa] }), { income: 15000, housing: 'company', utilities: 600, household: 'solo' }))
     const utilityLines = p.lines.filter((l) => l.block === 'bills' && (l.expenseCategories.includes('Utilities') || l.name === 'Utilities'))
-    expect(utilityLines).toHaveLength(1)
+    // Should be one line (DEWA).
+    expect(utilityLines.map((l) => [l.name, l.amount])).toEqual([['DEWA', 600], ['Utilities', 600]])
   })
 
   it('control for ENG-11: a renter with a tracked utilities bill keeps one utilities line', () => {
     const dewa = { name: 'DEWA', amount: 600, dueDay: 5, icon: 'zap', essential: true, expenseCategories: ['Utilities'] }
     const p = buildPlan(applyAnswers(baseFacts('AE', 'AED', { bills: [dewa] }), { income: 15000, housing: 'rent', rent: 4000, utilities: 600, household: 'solo' }))
     expect(p.lines.filter((l) => l.block === 'bills' && (l.expenseCategories.includes('Utilities') || l.name === 'Utilities'))).toHaveLength(1)
+  })
+
+  /** EG6-like (lead-verification.md): rent 13,000 + typical EG solo utilities 1,500 against income 12,000. */
+  const deficit = (rent: number) => applyAnswers(baseFacts('EG', 'EGP'), { income: 12000, incomeType: 'salary', housing: 'rent', rent, rentIncludesUtilities: false, household: 'solo', transportMode: 'public' })
+  const fixedOf = (d: PlanDraft) => total(d.lines.filter((l) => l.block === 'bills' || l.block === 'subscriptions' || l.block === 'debts'))
+
+  it('ENG-23 (P2) pinned: fixed costs above income drop groceries, transport and health entirely (engine.ts:240, 249)', () => {
+    const p = buildPlan(deficit(13000))
+    expect(p.basis).toBe('income')
+    expect(fixedOf(p)).toBe(14500)
+    expect(fixedOf(p)).toBeGreaterThanOrEqual(p.income)
+    // Should keep at least the essential floors for groceries, transport and health.
+    expect(p.lines.filter((l) => l.block === 'everyday')).toEqual([])
+    // So the shown deficit is only the fixed costs: 12000 - 14500.
+    expect(p.free).toBe(-2500)
+  })
+
+  it('ENG-23 (P2) pinned: fixed costs exactly equal to income also leave no everyday lines', () => {
+    const p = buildPlan(deficit(10500))
+    expect(fixedOf(p)).toBe(p.income)
+    expect(p.lines.filter((l) => l.block === 'everyday')).toEqual([])
+  })
+
+  it('control for ENG-23: fixed costs just below income still plan groceries', () => {
+    const p = buildPlan(deficit(9500))
+    expect(fixedOf(p)).toBeLessThan(p.income)
+    expect(named(p, 'everyday', 'Groceries')?.amount ?? 0).toBeGreaterThan(0)
   })
 
   it('AI refinement inside the band moves a non-linked line and never a linked one (current contract)', () => {

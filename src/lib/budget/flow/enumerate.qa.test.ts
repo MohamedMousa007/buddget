@@ -1,8 +1,10 @@
 /**
  * QA campaign 2026-11-30, workstream W2: walks the Studio question graph through the real reducer (nextQuestion, screenNodes,
  * applyScreen) and checks reachability, options, follow-up triggers, checks firing both ways and every "Not sure".
- * Pure: no store, no network. Prints one `QA_COVERAGE {json}` line. `it.fails` marks a defect proved by code reading
- * (ids STU-xx, see docs/qa/campaign-2026-11-30-onboarding-budget/discovery/studio-graph.md); it passes while the defect exists.
+ * Pure: no store, no network. Prints one `QA_COVERAGE {json}` line. Defects (ids STU-xx, see
+ * docs/qa/campaign-2026-11-30-onboarding-budget/discovery/studio-graph.md and lead-verification.md) are pinned with plain
+ * assertions on TODAY's wrong value, after precondition asserts, so a setup error fails loudly instead of passing as a
+ * reproduced defect. A pin turning red means the behaviour changed: check whether the defect was fixed, then flip it.
  * QA_N (default 20) sets the random walks per intent and profile.
  */
 import { describe, expect, it } from 'vitest'
@@ -42,7 +44,13 @@ const PROFILES: Record<string, Known> = {
   goalsKnown: { income: 15000, knownGoalCount: 2, knownBillCount: 4, knownSubCount: 3, hasHistory: true, savingsOnHand: 30000 },
   carOwner: { income: 15000, transportMode: 'car' },
   lowStd: { income: 15000, hasHistory: true, housing: 'rent', rent: 3000, savingsOnHand: 60000, jobSecurity: 'secure', supportsOthers: false, transportMode: 'public', foodFrequency: 'sometimes', lifestyle: 'balanced', healthCover: 'full', emergencyMonths: 3, retirement: 'employer', bigSoon: [], hasGoal: false },
+  /** Round 5: a returning user whose earlier answers are remembered (known.ts copies budgetProfile), retirement not among them. */
+  returning: { income: 15000, hasHistory: true, housing: 'rent', rent: 3000, savingsOnHand: 60000, jobSecurity: 'secure', supportsOthers: false, transportMode: 'public', foodFrequency: 'sometimes', lifestyle: 'balanced', healthCover: 'full', emergencyMonths: 3, bigSoon: [], hasGoal: false },
+  /** Round 5: remembered dependants, so the life cover question and its premium are reached before the stake floor rises. */
+  family: { income: 20000, hasHistory: true, housing: 'family', household: 'family', dependents: 2, youngestChild: 'adult', jobSecurity: 'secure', supportsOthers: false, transportMode: 'public', foodFrequency: 'sometimes', lifestyle: 'balanced', healthCover: 'full', savingsOnHand: 60000, emergencyMonths: 6, retirement: 'employer' },
 }
+/** Profiles with no remembered standard answers beyond what records give (what R3 walked, minus the two that preset retirement). */
+const FRESH_PROFILES = ['blank', 'history', 'debtsKnown', 'goalsKnown', 'carOwner']
 
 function rng(seed: number) {
   let t = seed >>> 0
@@ -159,6 +167,7 @@ const groupsAnswered = (s: FlowState) => new Set([...Object.keys(s.a), ...s.skip
 interface Pool {
   walks: number
   byIntent: Record<FlowIntent, Set<string>>
+  byProfile: Map<string, Set<string>>
   classes: Map<string, Set<string>>
   witness: Map<string, Witness>
   checks: Record<string, { fired: number; notFired: number }>
@@ -174,7 +183,7 @@ let cached: Pool | null = null
 function pool(): Pool {
   if (cached) return cached
   const p: Pool = {
-    walks: 0, byIntent: { save: new Set(), goal: new Set(), debt: new Set(), mixed: new Set() }, classes: new Map(), witness: new Map(),
+    walks: 0, byIntent: { save: new Set(), goal: new Set(), debt: new Set(), mixed: new Set() }, byProfile: new Map(), classes: new Map(), witness: new Map(),
     checks: Object.fromEntries(CHECKS.map((id) => [id, { fired: 0, notFired: 0 }])), skipsUsed: new Map(), problems: new Map(), cutAtEnd: new Map(),
     notBuildable: 0, screens: [], groupsAtEnd: [],
   }
@@ -182,7 +191,9 @@ function pool(): Pool {
     if (!p.witness.has(x.id)) p.witness.set(x.id, w)
   }
   INTENTS.forEach((intent, ii) => {
-    Object.entries(PROFILES).forEach(([, known], pi) => {
+    Object.entries(PROFILES).forEach(([name, known], pi) => {
+      const seen = p.byProfile.get(name) ?? new Set<string>()
+      p.byProfile.set(name, seen)
       for (let i = 0; i < N; i++) {
         const start = createFlow(intent, known)
         const w = walk(start, seeded(ii * 10007 + pi * 101 + i), onOpen)
@@ -192,6 +203,7 @@ function pool(): Pool {
         p.groupsAtEnd.push(groupsAnswered(w.s))
         for (const a of w.log) {
           p.byIntent[intent].add(a.id)
+          seen.add(a.id)
           const cls = 'skip' in a ? 'skip' : classify(node(a.id), a.value, start)
           const set = p.classes.get(a.id) ?? new Set()
           set.add(cls)
@@ -356,7 +368,7 @@ describe('W2 studio graph enumeration', () => {
     expect(goals.a).toEqual({ hasGoal: false })
   })
 
-  // ---- defects proved by reading the code (passing while the defect exists)
+  // ---- defects pinned at TODAY's value (plain assertions; each names the value it should have once fixed)
 
   /** 18 answers in 18 different screens, which lifts the stake floor to 0.55. */
   const EIGHTEEN: Array<[string, FlowValue]> = [
@@ -365,50 +377,106 @@ describe('W2 studio graph enumeration', () => {
     ['lifeInsurance', false], ['retirement', 'none'], ['zakatMode', 'no'], ['annualKinds', []], ['bigSoon', []],
   ]
   const cutFollowUps = (s: FlowState) => NODES.filter((x) => x.tier === 'follow' && !x.needs && !worthAsking(s, x)).map((x) => x.id)
+  const DEBTS_AT = MODULE_ORDER.save.indexOf('debts')
 
-  it.fails('STU-01 a follow-up its parent unlocked is never cut by the stake floor (types.ts:58, flow.ts:21 say so; flow.ts:45 cuts it)', () => {
+  it('STU-01 (P1) pinned: card and student follow-ups the parent unlocked are cut by the stake floor (types.ts:58 says never; flow.ts:45 cuts)', () => {
     const s = fill(createFlow('save'), [...EIGHTEEN, ['hasDebts', true], ['debtKinds', ['card', 'student']]])
-    expect(cutFollowUps(s)).toEqual([])
+    expect(groupsAnswered(s)).toBe(20)
+    expect(node('cardPayFull').when?.(s)).toBe(true)
+    // Should be []: an unlocked follow-up is never cut.
+    expect(cutFollowUps(s)).toEqual(expect.arrayContaining(['cardPayFull', 'cardBalance', 'cardMin', 'cardApr', 'studentBalance', 'studentMin', 'behind', 'debtStrategy']))
+    // Even with the cursor put back at the debts module, the walk never asks for the card or student details.
+    const asked = reachedIds(walk({ ...s, cursor: DEBTS_AT }, seeded(14)))
+    expect(asked).not.toContain('cardPayFull')
+    expect(asked).not.toContain('studentBalance')
   })
 
-  it.fails('STU-02 a description that answers a later module still lets the core income and rent questions be asked (flow.ts:36 + 80)', () => {
-    const { state } = acceptDescribed(createFlow('save'), { housing: 'rent', hasDebts: false })
-    expect(reachedIds(walk(state, seeded(11)))).toContain('income')
+  it('STU-02 (P1) pinned: a description answering a later module skips income for good and the finished flow cannot build (flow.ts:36 + 80)', () => {
+    const { state, kept } = acceptDescribed(createFlow('save'), { housing: 'rent', hasDebts: false })
+    expect(kept).toEqual(['housing', 'hasDebts'])
+    expect(state.cursor).toBe(DEBTS_AT)
+    const w = walk(state, seeded(11))
+    // Observed in R3 (QA_N=20 and 200), openerCursor. Should contain income, rent and household.
+    expect(reachedIds(w)).toEqual(['saveTarget', 'saveObstacle', 'savingsOnHand', 'emergencyMonths', 'retirement', 'zakatMode', 'zakatAmount', 'bigSoon', 'bigSoonAmount', 'bigSoonMonths', 'priorities'])
+    expect(w.done).toBe(true)
+    // Should be true before a build is offered: the flow ends with no income.
+    expect(flowReadiness(w.s).canBuild).toBe(false)
   })
 
-  it.fails('STU-03 reopening housing as owned-with-mortgage then asks the mortgage payment (flow.ts:36 passes its module)', () => {
+  it('STU-03 (P1) pinned: reopening housing as owned-with-mortgage never asks the payment, so the plan has no Mortgage line (flow.ts:36)', () => {
     const done = fill(createFlow('save'), [['income', 20000], ['housing', 'rent'], ['rent', 5000], ['priorities', ['safety']]])
+    expect(done.cursor).toBe(MODULE_ORDER.save.indexOf('priorities'))
     const after = applyScreen(done, [{ id: 'housing', value: 'own' }, { id: 'ownType', value: 'mortgage' }], true)
-    expect(reachedIds(walk(after, seeded(12)))).toContain('mortgagePayment')
+    expect(after.a.rent).toBeUndefined()
+    expect(node('mortgagePayment').when?.(after)).toBe(true)
+    // Should contain mortgagePayment.
+    expect(reachedIds(walk(after, seeded(12)))).not.toContain('mortgagePayment')
+    const plan = buildPlan(applyAnswers(BLANK, after.a, 'save'))
+    expect(plan.lines.map((l) => l.name)).toContain('Utilities')
+    // Should contain Mortgage.
+    expect(plan.lines.map((l) => l.name)).not.toContain('Mortgage')
   })
 
-  it.fails('STU-04 company housing that excludes utilities gets a utilities line (nodes.ts:38 promises it; engine.ts:95 never adds it)', () => {
+  it('STU-04 pinned: company housing that excludes utilities gets no utilities line (nodes.ts:38 promises one; engine.ts:95)', () => {
     const f = applyAnswers(BLANK, { income: 10000, housing: 'company', rentIncludesUtilities: false }, 'mixed')
-    expect(buildPlan(f).lines.map((l) => l.name)).toContain('Utilities')
+    expect(f.housing).toBe('company')
+    expect(f.rentIncludesUtilities).toBe(false)
+    // Should contain Utilities.
+    expect(buildPlan(f).lines.map((l) => l.name)).not.toContain('Utilities')
   })
 
-  it.fails('STU-05 saying the found bills are not right keeps them out of the plan (flow.ts:91 only zeroes a count; studioPreview.ts:22)', () => {
+  it('STU-05 pinned: bills the person said are not right stay in the plan (flow.ts:91 zeroes a count only; studioPreview.ts:22)', () => {
     const f: BudgetFacts = { ...BLANK, monthlyIncome: 10000, bills: [{ name: 'Internet', amount: 400, dueDay: 5, icon: 'wifi', essential: true }] }
     const a = { confirmBills: false }
-    expect(buildPlan(applyAnswers(planRecords(f, a), a, 'mixed')).lines.map((l) => l.name)).not.toContain('Internet')
+    expect(answer(createFlow('mixed', { knownBillCount: 1 }), 'confirmBills', false).known.knownBillCount).toBe(0)
+    // Should not contain Internet.
+    expect(buildPlan(applyAnswers(planRecords(f, a), a, 'mixed')).lines.map((l) => l.name)).toContain('Internet')
   })
 
-  it.fails('STU-06 declining the tracked debts clears their high-interest flag (flow.ts:85-89 keeps knownHighApr)', () => {
+  it('STU-06 pinned: declining the tracked debts keeps their high-interest flag (flow.ts:85-89)', () => {
     const s = fill(createFlow('mixed', { income: 15000, knownDebtCount: 2, knownDebtMinimum: 1500, knownHighApr: true }), [['confirmDebts', false], ['hasDebts', false]])
-    expect(highAprDebt(s)).toBe(false)
+    expect(s.known.knownDebtCount).toBe(0)
+    // Should be false.
+    expect(highAprDebt(s)).toBe(true)
   })
 
-  it.fails('STU-07 changing a remembered couple to solo stops halving the rent (pruneInapplicable never clears known, flow.ts:216)', () => {
+  it('STU-07 (P1) pinned: a remembered couple changed to solo still halves the rent (pruneInapplicable never clears known, flow.ts:216)', () => {
     const s = createFlow('mixed', { income: 20000, housing: 'rent', rent: 10000, household: 'couple', partnerRole: 'shares', partnerSharePct: 50 })
-    expect(housingMonthly(applyScreen(s, [{ id: 'household', value: 'solo' }], true))).toBe(10000)
+    const solo = applyScreen(s, [{ id: 'household', value: 'solo' }], true)
+    expect(solo.a).toEqual({ household: 'solo' })
+    // Should be 10000.
+    expect(housingMonthly(solo)).toBe(5000)
   })
 
-  it.fails('STU-08 a financed car plus a loan asks whether the car is that loan outside the debt intent (life precedes debts, flow.ts:7)', () => {
+  it('STU-08 (P1) pinned: a financed car plus a loan is never checked for overlap outside the debt intent, so both are planned (flow.ts:7)', () => {
     const s = fill(createFlow('save'), [
       ['income', 15000], ['incomeType', 'salary'], ['housing', 'family'], ['familyContribution', false], ['household', 'solo'],
       ['transportMode', 'car'], ['carOwnership', 'financed'], ['carPayment', 3000], ['hasDebts', true], ['debtKinds', ['loan']],
     ])
-    expect(reachedIds(walk(s, seeded(13)))).toContain('carOverlap')
+    expect(node('carOverlap').when?.(s)).toBe(true)
+    // Should contain carOverlap.
+    expect(reachedIds(walk(s, seeded(13)))).not.toContain('carOverlap')
+    const f = applyAnswers(BLANK, { ...s.a, loanBalance: 60000, loanMin: 3000 }, 'save')
+    // Should be one loan when the car payment is that loan; today both are planned.
+    expect(f.debts.map((d) => d.id)).toEqual(['answered-loan', 'answered-car'])
+  })
+
+  it('STU-10 (P2) pinned: retirement is never asked from a profile with no remembered standard answers, for any intent (flow.ts:53-60)', () => {
+    const p = pool()
+    for (const name of FRESH_PROFILES) {
+      expect(PROFILES[name].retirement, name).toBeUndefined()
+      // Should be reachable: today the stake floor and the 4-question standard budget cut it every time.
+      expect(p.byProfile.get(name)?.has('retirement'), name).toBe(false)
+      expect(p.byProfile.get(name)?.has('retirementAmount'), name).toBe(false)
+    }
+  }, 300_000)
+
+  it('STU-10 scope: a returning user with remembered standard answers IS asked about retirement (so the defect is narrower than "never")', () => {
+    const w = walk(createFlow('mixed', PROFILES.returning), scripted({
+      confirmIncome: true, incomeType: 'salary', incomeStability: 'fixed', payFrequency: 'monthly', payday: 25, rentFreq: 'monthly', rentIncludesUtilities: false,
+      household: 'solo', cashHeavy: false, hasDebts: false, retirement: 'self', retirementAmount: 500,
+    }, 15))
+    expect(reachedIds(w)).toEqual(expect.arrayContaining(['retirement', 'retirementAmount']))
   })
 
   it('prints the coverage line', () => {
