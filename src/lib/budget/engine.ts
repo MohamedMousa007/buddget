@@ -227,7 +227,9 @@ function sizeEveryday(
 ): EverydaySlot[] {
   const trim = 0.85 + (f.securityLean / 100) * 0.2
   const trimPct = Math.round(trim * 100)
-  const typical = benchmarkEveryday(bench, f, income)
+  // A stated amount is already the "Family support" bill, so the typical support is not added again in everyday Family.
+  const statedSupport = (f.extraCommitments ?? []).some((c) => c.name === 'Family support')
+  const typical = benchmarkEveryday(bench, statedSupport ? { ...f, supportsOthers: false } : f, income)
   const cycles = f.averageCycles ?? FULL_EVIDENCE_CYCLES
   const evidence = Math.min(1, cycles / FULL_EVIDENCE_CYCLES)
   const weight = evidence * (f.cashHeavy ? CASH_HEAVY_TRUST : 1)
