@@ -16,6 +16,42 @@
 - **Personas:** 35 `QA_STUDIO_PERSONA` lines are in `R7b-personas.jsonl`. Each line carries a `run` field: smoke, full-N or rerun-X.
 - **Screenshots:** in `R7b-evidence/`.
 
+## Update: R7b-2, fixes after an independent review, then a re-run (13:21–13:27 UTC)
+
+At the owner's request, two independent reviewer agents re-checked every harness call. They were given the raw failures and the code, not my diagnoses.
+
+- Both reviewers agreed that S6, T1, T2, N1 and N2 are harness problems, and so are the races behind R4 and T6.
+- One correction to this report: the double-tap **tap-through is not a real UX defect**. It needs a build that finishes inside the 120 ms between the two taps, which only the instant stub does. Real builds sit on the Building screen, which has no button. The stray tap only opened a segment and changed no data.
+
+Fixes (spec and helper only; no expected value changed, nothing in `src/`):
+
+| Test | Fix |
+|---|---|
+| stu-6 S6 | `stopBefore` ends only on the main annual/priorities questions (`&& !h.needs`). Follow-up checks such as `housingChange` are answered, so the walk reaches `hasDebts` |
+| stu-7 N1, N2 | `ai.build = 'hang'` before the walk, as the L-* tests do. The instant stub had cleared the draft before the walker saw the Building screen. The 30 s fallback then opens the review |
+| `stu-helpers.ts` `walk` | `untilBuilding` now throws a clear error when the build has already finished, instead of silently returning `review` |
+| stu-7 T1, T2 | a page route delays the stubbed AI by 2 s (`route.fallback()`, so builds are still counted), keeping the second tap on the Building screen. The local plan count is polled |
+| stu-7 T6 | the AI call is aborted (`internetdisconnected`) while offline, because Playwright routes ignore `setOffline`. A new assertion requires 0 build calls, so the engine-only fallback is now proven |
+
+Re-run (workers 1, cleanup and `--check-mine` = 0 after each file; at most 1 user at once; 7 users, 0 left):
+
+| Test | Result |
+|---|---|
+| stu-6 S6 | **passed**: STU-06 holds (`knownHighApr` survives the decline; goalVsSafety fires; investing is gated off) |
+| stu-7 T1 | **passed**: one build call, one plan |
+| stu-7 T2 | **passed**: one build call, one plan |
+| stu-7 T6 | **passed**: no build reached the stub offline; the engine plan is kept locally and reaches the server once back online |
+| stu-7 N1 | **passed**: 8 of 14 skippable questions met and recorded as skipped |
+| stu-7 N2 | **passed**: 3 met (lowMonth, schoolFees, goalSaved) |
+| stu-3 B10 (control) | **failed as before**: STU-11, a product defect |
+
+"Not sure" coverage over N1 and N2 together: **10 of 14** met and correctly skipped.
+- Met: lowMonth, taxPct, propertyCosts, childcare, cardApr, loanApr, bnplLeft, debtExtra, schoolFees, goalSaved.
+- Never met in either run, although N1's persona answers "skip" for all four: **mortgageYears, healthCost, bigSoonAmount, annualTotal**. These are likely cut by the stake floor, or their parent questions were not reached. Possible STU-01-style candidates for the spec author to check.
+- Both skip runs planned below income: N1 at 9,600 of 12,000, N2 at 12,000 of 15,000. `incomeEngine` is 80% of the stated income, consistent with the conservative "slow month" estimate when lowMonth is skipped.
+
+**Final for R7b, after R7b-2: 85 passed, 1 failed of 86.** The one failure is stu-3 B10, the product defect STU-11. Synthetic users over the whole job: 103 created, 0 left.
+
 ## Smoke (1 test per file, first title)
 
 7 of 7 passed: stu-1 I1, stu-2 O1, stu-3 B1, stu-4 R1, stu-5 E1, stu-6 S5, stu-7 E1. No selector or wait change was needed for the smoke pass.
@@ -41,7 +77,7 @@
 | stu-7 E1 | none (setup flake) | **passed** |
 | stu-7 T6 | wait fix (below) | **passed** |
 
-**Net:** 80 passed, 6 failed.
+**Net after the first re-runs:** 80 passed, 6 failed (see R7b-2 above for the final 85 / 1).
 - 1 product defect (B10, STU-11).
 - 5 harness failures (S6, T1, T2, N1, N2).
 
@@ -149,7 +185,7 @@ Call Log:
 - The second tap of the double tap then landed on "Check 4 flagged", which sits where Continue was. The page moved into the flag checker ("Everyday, current, 4 of 7, needs a check").
 - The walker looks for the review CTA, so it timed out.
 - The build-count assertions were not reached. "One build, one plan" is unverified here, but R3 and T3 show no double activation.
-- **Finding (owner call):** a quick double tap on the last Continue taps through into the first flagged segment. This is the same class as ONB-06.
+- ~~Finding: a quick double tap taps through into the first flagged segment.~~ Withdrawn in R7b-2: this only happens with the instant stub; see above.
 
 ### stu-7 T2: double tap on "Good enough, build now" (`R7b-evidence/stu-7-T2.png`)
 ```
@@ -219,7 +255,7 @@ Every one below was recorded by a passing test, so the pinned behaviour is still
 | ENG-02 | stu-4 R8 | **yes, now reproduced** (see below) |
 | ENG-03 | stu-4 R9 | **yes, now reproduced** (see below) |
 | STU-05 | stu-6 S5 | yes ("QA gym bill" 450 still a plan line after "Not right") |
-| STU-06 | stu-6 S6 | **not checked**: the test failed before the assertion (harness) |
+| STU-06 | stu-6 S6 | **yes**, after the R7b-2 fix (first pass: not reached) |
 | STU-07 | stu-6 S7 | yes |
 | STU-11 | stu-7 L-started-back, L-started-goto, L-hang-back, L-hang-goto | yes, for those four exits (see the table) |
 
