@@ -9,7 +9,7 @@ import { dayOfMonthToday, expectedDays, serverIncome, serverMethods, serverProfi
 import { aiMode, callsOf, draftState, resetAi, stuAi } from './stu-helpers'
 
 const ai = aiMode()
-test.use({ onboarding: true, ai: async ({}, use) => { await use(stuAi(ai)) } })
+test.use({ onboarding: true, ai: async ({}, provide) => { await provide(stuAi(ai)) } })
 test.describe.configure({ timeout: 300_000 })
 test.beforeEach(() => resetAi(ai))
 

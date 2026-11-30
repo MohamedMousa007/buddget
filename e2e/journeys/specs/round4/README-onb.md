@@ -1,6 +1,6 @@
 # Onboarding campaign specs (round4, onb-*)
 
-Import `test, expect` from `./guard` only. Flag on (`test.use({ onboarding: true })`), web (5 steps) unless `@native-sim`, English selectors except onb-7, one `qa-e2e-*` user per test (fixture deletes it). `onb-helpers.ts` holds the step helpers and the simulated native shell (`asNative`, `edgeSwipe`). Known defects are pinned as today's behaviour with a `known-bug` annotation (`knownBug()`), never `test.fail`. 76 tests (round 5 added 16; see README-round5.md). Round 5 changes are not compiled or run yet.
+Import `test, expect` from `./guard` only. Flag on (`test.use({ onboarding: true })`), web (5 steps) unless `@native-sim`, English selectors except onb-7, one `qa-e2e-*` user per test (fixture deletes it). `onb-helpers.ts` holds the step helpers and the simulated native shell (`asNative`, `edgeSwipe`). Known defects are pinned as today's behaviour with a `known-bug` annotation (`knownBug()`), never `test.fail`. 77 tests (gate G3 added H6; round 5 added 16; see README-round5.md). Round 5 changes are not compiled or run yet.
 
 Run: `QA_BASE=https://dev.buddget.app QA_WORKERS=1 npx playwright test e2e/journeys/specs/round4/onb-1-about.spec.ts --reporter=line` (one file per group, then `cleanup.ts --mine` and `--check-mine`).
 
@@ -48,6 +48,7 @@ Run: `QA_BASE=https://dev.buddget.app QA_WORKERS=1 npx playwright test e2e/journ
 | | H3 | ONB-01 (expected fail): debt goal studio intent stays mixed (draft in `buddget-ui-settings`) |
 | | H4 | studio confirm card shows onboarding income (decline re-ask NOT covered: label unverified) |
 | | H5 | summary without income/accounts |
+| | H6 | ENG-21 (#103): "I don't have regular income" > Build > Studio income 0 accepted, follow-ups skipped > review "Ready to activate" > Activate sets `active_budget_plan_id`; spend basis + `incomeOverride` (stubbed AI) |
 | | M1-M9, M11 | matrix rows 1-9 and 11 as full journeys (persisted profile, goals, priorities, income day/stability, accounts, exit route) |
 | onb-6-resume-nav | R1 | Skip step 1, skippedAt, skipped event, Flow card, Continue setup |
 | | R2 | Skip at step 4 resumes at step 4 |

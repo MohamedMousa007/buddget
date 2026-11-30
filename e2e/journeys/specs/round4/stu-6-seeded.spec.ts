@@ -12,7 +12,7 @@ import {
 } from './stu-helpers'
 
 const ai = aiMode()
-test.use({ ai: async ({}, use) => { await use(stuAi(ai)) } })
+test.use({ ai: async ({}, provide) => { await provide(stuAi(ai)) } })
 test.describe.configure({ timeout: 360_000 })
 test.beforeEach(() => resetAi(ai))
 

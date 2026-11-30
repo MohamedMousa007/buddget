@@ -6,10 +6,16 @@ import {
   GOAL_LABEL, prioritiesOf, serverIncome, serverMethods, serverProfile, toStep, watchEvents,
   type Acct, type Country, type Goal, type Income, type Path,
 } from './onb-helpers'
+import { localWait } from '../../lib/fixtures'
+import { serverRows } from '../../lib/server'
+import { blur } from '../../lib/ui'
+import {
+  PERSONAS, Q as QQ, activateBtn, aiMode, checkAllFlagged, cta, heading, latestPlan, main, recordPersona, resetAi, serverPlans, skipOpener, stuAi, walk,
+} from './stu-helpers'
 
 // A function option must be given as a fixture, or Playwright calls it as one.
 // eslint-disable-next-line no-empty-pattern
-test.use({ onboarding: true, ai: async ({}, use) => use((op: string) => (op === 'situation' ? { json: { data: { income: 5000, incomeType: 'salary', hasDebts: false } } } : undefined)) })
+test.use({ onboarding: true, ai: async ({}, provide) => provide((op: string) => (op === 'situation' ? { json: { data: { income: 5000, incomeType: 'salary', hasDebts: false } } } : undefined)) })
 
 const build = (page: Page) => page.getByRole('button', { name: 'Build my budget' })
 const maybeLater = (page: Page) => page.getByRole('button', { name: 'Maybe later' })
@@ -135,4 +141,51 @@ test.describe('ONB-5 pairwise matrix (web rows)', () => {
       }
     })
   }
+})
+
+// ---- ENG-21 fix (#103, gate 2026-11-30): "I don't have regular income" -> Build my budget -> Studio income 0 -> review -> Activate.
+// AI stubbed (opener read fails so "Continue without it" shows; build refinement returns no change). Plan figures are logged
+// (QA_STUDIO_PERSONA) for the report; only ids, status and amounts are read from the server.
+const stu = aiMode()
+test.describe('ONB-5 ENG-21 no-income budget', () => {
+  // eslint-disable-next-line no-empty-pattern
+  test.use({ ai: async ({}, provide) => { await provide(stuAi(stu)) } })
+  test.describe.configure({ timeout: 420_000 })
+  test.beforeEach(() => resetAi(stu))
+
+  test('H6 ENG-21: no regular income, Build my budget, income 0 accepted, spend-basis plan activates', async ({ page, user }) => {
+    await toStep(page, user.id, 'budget', { accounts: 'later', income: 'none', goals: ['budget'] })
+    await localWait(page, (s) => s.settings?.noIncomeDeclared === true)
+    await build(page).click()
+    await expect(page).toHaveURL(/\/budget-setup/, { timeout: 30_000 })
+    await skipOpener(page)
+    await expect.poll(() => heading(page), { message: 'no income known: the income question' }).toBe(QQ('income'))
+    const box = main(page).getByRole('textbox', { name: QQ('income'), exact: true })
+    const shown = (await box.inputValue()).trim()
+    test.info().annotations.push({ type: 'eng21-prefill', description: `income box shows "${shown}"` })
+    if (shown !== '0') { await box.fill('0'); await blur(page) }
+    await expect(cta(page), 'ENG-21: income 0 must be accepted').toBeEnabled()
+    const w = await walk(page, { ...PERSONAS.EG8.answers, income: 0, housing: 'rent', rent: 5000, rentFreq: 'monthly', rentIncludesUtilities: false })
+    test.info().annotations.push({ type: 'eng21-walk', description: `end ${w.end}; screens ${w.heads.join(' > ')}` })
+    expect(w.end).toBe('review')
+    expect(w.heads.filter((h) => ['incomeType', 'incomeStability', 'jobSecurity', 'payFrequency', 'payday'].includes(h)), 'income follow-ups skipped at 0').toEqual([])
+    await checkAllFlagged(page)
+    const head = main(page).locator('p').filter({ hasText: /^(\d+ to check before you activate|Ready to activate|Over income by .+ · fix before activating)$/ }).first()
+    test.info().annotations.push({ type: 'eng21-headline', description: (await head.textContent().catch(() => null)) ?? '(none)' })
+    await expect(activateBtn(page)).toBeEnabled({ timeout: 20_000 })
+    const lines = await recordPersona(page, PERSONAS.EG8, 'ENG-21 onboarding no-income', stu)
+    const plan = await latestPlan(page)
+    test.info().annotations.push({ type: 'eng21-plan', description: `incomeOverride ${plan.incomeOverride ?? null}; basis ${plan.rationale?.basis ?? null}; ${lines.length} lines; total ${lines.reduce((t, l) => t + l.amount, 0)}; rent ${lines.find((l) => /^Rent$/.test(l.name))?.amount ?? '-'}` })
+    expect(plan.rationale?.basis ?? null).toBe('spend')
+    expect(typeof plan.incomeOverride).toBe('number')
+    await page.screenshot({ path: test.info().outputPath('eng21-review.png'), fullPage: true })
+    await activateBtn(page).click()
+    // Activation is the profile pointer (plan status stays draft | ready | archived).
+    const prof = (await serverRows<any>('profiles', user.id, 'select=active_budget_plan_id', (r) => !!r[0]?.active_budget_plan_id, 60_000))[0]
+    const rows = await serverPlans(user.id, (r) => r.some((x) => x.id === prof.active_budget_plan_id))
+    expect(rows.find((x) => x.id === prof.active_budget_plan_id)?.id).toBe(plan.id)
+    test.info().annotations.push({ type: 'eng21-activated', description: `server plans ${rows.map((r) => r.status).join(',')}; profiles.active_budget_plan_id = this plan` })
+    await page.screenshot({ path: test.info().outputPath('eng21-after-activate.png'), fullPage: true })
+    expect(await serverIncome(user.id)).toHaveLength(0)
+  })
 })

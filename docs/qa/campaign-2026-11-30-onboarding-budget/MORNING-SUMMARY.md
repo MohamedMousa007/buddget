@@ -79,3 +79,41 @@ Integration `claude/qa-fixes-integration-v2-1130` (main + #99-#101 + #103-#106):
 **Still open for the owner:** STU-10 retirement (council split); a no-income plan built line by line with no template (nothing to measure against); the account-balance editor still uses the custom pad (± key); IOS-05 (sheet Save hidden while the keyboard is up); iOS has no keyboard plugin, so Continue on pages sits below the phone keyboard until it is closed or scrolled to (device check).
 
 **Merge order** (after `npm run verify` and the dev browser suites, per the release plan above): #99 → #100 → #101 → #105 → #103 → #104 → #106. #105 contains #99-#101's commits; #106 touches `engine.test.ts` imports also changed by #105 (trivial rebase).
+
+## Gate result (2026-11-30, evening)
+
+**Unit gate:** `npm run verify` passed on `claude/qa-gate-1130` (main + #99-#101 + #103-#106 + campaign suites, 17 campaign pins flipped to the fixed behaviour): lint 0 errors, types clean, 8,831 tests in Cairo and New York, migrations, audit, production build. `dev` fast-forwarded to `46b6b20c`; Vercel deployment for that SHA succeeded.
+
+**Browser gate on dev.buddget.app** (4 cloud runners, reports [G1](runs/G1-stu-a.md), [G2](runs/G2-stu-b-ios.md), [G3](runs/G3-onb.md), [G4](runs/G4-ui.md); draft PRs #107-#110):
+
+| Fix | Browser result |
+|---|---|
+| ENG-21 no income (P0) | **confirmed**: income 0 accepted, spend-basis plan "Ready to activate", activates, no fake income record (G3 H6, G2 E1) |
+| ENG-01, ENG-02, ENG-03 | **confirmed** (G1 R7, R8, R9) |
+| STU-02, STU-03, STU-07, STU-08, STU-16 | **confirmed** (G1 O4, B11, B2, B12, new O11; G2 S7; G4 partner-share slider now asked) |
+| IOS-01, IOS-02 (web layer) | **confirmed**: plain input with `inputMode` decimal, no pad, prefilled amount clears and retypes (G2 I-N1..3, I-P1/2; G4 I-N4). Real phone keyboard: native check still needed |
+| **STU-11 (P1)** | **not fixed for document exits.** Leaving mid-build by in-app tab writes no plan; browser back or a full navigation still leaves a "New budget" draft (G1 B10 red twice; G2 L-*-back/goto). Nothing is activated. Reopened |
+| ENG-09, ENG-11, ENG-23, STU-01, STU-13 | not reached by the browser suites; unit-verified only |
+
+No regression from the fixes. Safety: synthetic users left 0 on all four runners; email-endpoint hits 0; real AI calls 0. One rule slip: G4 had 2 users alive for 35 min after an admin delete returned 500 under load (cleaned, 0 left).
+
+**New findings**
+
+| ID | Sev | Finding |
+|---|---|---|
+| ENG-24 | P2 | Essentials floor applies only when fixed costs reach income. Just below income everyday lines still collapse (rent 11,299: none; rent 10,500: groceries 140 while the safety net gets 604) |
+| PERF-05 | P2 | `GET /api/flags` took 6-30 s on dev under load; `/budget-setup` stays on its skeleton until it answers (6 intermittent test failures across G1/G2) |
+| ONB-09 | P2 (unconfirmed) | Onboarding profile writes sometimes not on the server within 30 s (5 tests, all green on re-run; dev was loaded) |
+| ENG-25 | P3 | A no-income plan's card reads "Income 18,392": that is the spend basis, not income; also no savings-runway warning (ENG-06) |
+
+Harness fixes noted by the runners (not app defects): `flows.mjs` S09 must restore online in a `finally` and stop on a failed delete; onb-6 R2 must poll; stale pins in the browser specs (O4, B2, B11, B12, R7-R9, stu-5/7 E1, I-N1..3) to flip with the fixes.
+
+**Updated numbers**
+
+| | P0 | P1 | P2 | P3 | Total |
+|---|---|---|---|---|---|
+| Found | 1 | 14 | 36 | 37 | **88** |
+| Fixed (unit-verified; browser-confirmed where the table says so) | 1 | 13 | 3 | 1 | **18** |
+| Open | 0 | 1 (STU-11) | 33 | 36 | **70** |
+
+**Before main:** fix STU-11 for back and full navigation on #101 (one more dev run of B10 and L-*), then the merge order above. Native build waits for your word.

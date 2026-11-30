@@ -27,7 +27,7 @@ import {
 
 const ai = aiMode()
 // eslint-disable-next-line no-empty-pattern
-test.use({ ai: async ({}, use) => { await use(stuAi(ai)) } })
+test.use({ ai: async ({}, provide) => { await provide(stuAi(ai)) } })
 test.describe.configure({ timeout: 360_000 })
 test.beforeEach(() => {
   resetAi(ai)
@@ -713,5 +713,43 @@ test.describe('IOS-1 app path (simulated iOS bridge): NumberPad', () => {
     await expect(sheet).toBeHidden()
     await localWait(page, (s) => s.budgetPlans?.at(-1)?.categories?.find((c: any) => /^groceries$/i.test(c.name) && c.amount === 1234), 30_000)
     await scrollsToBottom(page, 'app segment page after the LineSheet closed')
+  })
+})
+
+// ================================================================ G4 (gate 2026-11-30): custom_numpad flag off (ce4153c)
+// With the flag off (no row = off) the app renders money fields as a real input, so the phone's own keyboard shows. Web layer
+// only: the fake iOS bridge proves which element renders and what inputMode it carries, not that iOS raises its keyboard.
+test.describe('IOS-1 app path (simulated iOS bridge): custom_numpad off', () => {
+  test('I-N4 Studio amount on native with custom_numpad off: a real input with inputMode decimal, no NumberPad; a prefill clears and retypes @native-sim', async ({ page, user }) => {
+    note('Native verification required', 'the real iOS / Android keyboard showing for inputMode decimal')
+    const flags: Record<string, unknown>[] = []
+    page.on('response', async (r) => { if (/\/api\/flags(\?|$)/.test(r.url())) flags.push(await r.json().catch(() => ({}))) })
+    await shellCss(page)
+    await asNative(page, 'ios', user.email, { pushInitial: 'granted' }, '/budget-setup')
+    expect(await page.evaluate(() => (window as any).Capacitor?.isNativePlatform?.() ?? false), 'fake bridge active').toBe(true)
+    await page.getByRole('button', { name: /^Save more/ }).click()
+    await passOpener(page)
+    const at = await currentScreen(page)
+    expect(at?.head.id, 'first Studio question is the income amount').toBe('income')
+    const box = main(page).getByRole('textbox', { name: Q('income'), exact: true })
+    await expect(box, 'the income amount is a real text input on native').toBeVisible()
+    const info = await box.evaluate((el) => ({ tag: el.tagName, inputMode: (el as HTMLInputElement).inputMode, type: (el as HTMLInputElement).type, readOnly: (el as HTMLInputElement).readOnly }))
+    note('numpad', `flags seen: ${JSON.stringify(flags.map((f: any) => ({ custom_numpad: f?.flags?.custom_numpad ?? '(absent)' })))}; field: ${JSON.stringify(info)}`)
+    expect(info).toEqual({ tag: 'INPUT', inputMode: 'decimal', type: 'text', readOnly: false })
+    await box.click()
+    await page.waitForTimeout(500)
+    expect(await padDialog(page).count(), 'no NumberPad dialog opens on tap').toBe(0)
+    expect(await page.locator('[aria-label="Close number pad"]').count(), 'no NumberPad scrim').toBe(0)
+    await box.fill('8000')
+    await finishIncomeCard(page)
+    await cta(page).click()
+    await expect.poll(async () => (await draftState(page))?.a?.income, { timeout: 30_000 }).toBe(8000)
+    // Reopen the prefilled answer (Known sheet) and change it with the keyboard.
+    await knownBtn(page).click()
+    await knownSheet(page).getByRole('button', { name: /^change: /i }).filter({ hasText: /8,?000/ }).first().click()
+    await expect(knownSheet(page)).toBeHidden()
+    const again = main(page).getByRole('textbox', { name: Q('income'), exact: true })
+    expect(await again.evaluate((el) => (el as HTMLInputElement).inputMode), 'reopened field keeps inputMode decimal').toBe('decimal')
+    await clearAndRetype(page, 'income', 8000, 6500)
   })
 })
