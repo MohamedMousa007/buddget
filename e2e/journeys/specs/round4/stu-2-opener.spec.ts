@@ -10,7 +10,7 @@ import {
 } from './stu-helpers'
 
 const ai = aiMode()
-test.use({ ai: async ({}, use) => { await use(stuAi(ai)) } })
+test.use({ ai: async ({}, provide) => { await provide(stuAi(ai)) } })
 test.describe.configure({ timeout: 240_000 })
 test.beforeEach(() => resetAi(ai))
 
@@ -177,7 +177,7 @@ test.describe('STU-2 opener', () => {
 })
 
 test.describe('STU-2 opener with the real model', () => {
-  test.use({ realAi: true, ai: async ({}, use) => { await use(stuAi(ai)) } })
+  test.use({ realAi: true, ai: async ({}, provide) => { await provide(stuAi(ai)) } })
   test.describe.configure({ retries: 0 })
 
   test('O10 @real-ai a realistic Cairo description is read into at least income and housing', async ({ page, user }) => {

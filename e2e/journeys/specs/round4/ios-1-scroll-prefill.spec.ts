@@ -27,7 +27,7 @@ import {
 
 const ai = aiMode()
 // eslint-disable-next-line no-empty-pattern
-test.use({ ai: async ({}, use) => { await use(stuAi(ai)) } })
+test.use({ ai: async ({}, provide) => { await provide(stuAi(ai)) } })
 test.describe.configure({ timeout: 360_000 })
 test.beforeEach(() => {
   resetAi(ai)

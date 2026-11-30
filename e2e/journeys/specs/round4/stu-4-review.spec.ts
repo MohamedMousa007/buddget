@@ -14,7 +14,7 @@ import {
 } from './stu-helpers'
 
 const ai = aiMode()
-test.use({ ai: async ({}, use) => { await use(stuAi(ai)) } })
+test.use({ ai: async ({}, provide) => { await provide(stuAi(ai)) } })
 test.describe.configure({ timeout: 360_000 })
 test.beforeEach(() => resetAi(ai))
 
@@ -174,7 +174,7 @@ test.describe('STU-4 review', () => {
 })
 
 test.describe('STU-4 review with the real model', () => {
-  test.use({ realAi: true, ai: async ({}, use) => { await use(stuAi(ai)) } })
+  test.use({ realAi: true, ai: async ({}, provide) => { await provide(stuAi(ai)) } })
   test.describe.configure({ retries: 0 })
 
   test('R10 @real-ai the real build refinement keeps fixed obligations and the plan balances to the review', async ({ page, user }) => {
