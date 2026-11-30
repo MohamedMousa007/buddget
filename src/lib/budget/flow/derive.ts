@@ -43,6 +43,10 @@ export function housingMonthly(s: FlowState): number {
   }
 }
 
+/** Whether the car payment is a debt of its own. Once a loan is listed, the overlap answer decides, whatever was said about the car before. */
+export const carPaymentIsOwnDebt = (s: FlowState): boolean =>
+  get(s, 'carOverlap') !== undefined ? is(s, 'carOverlap', 'separate') : is(s, 'carOwnership', 'financed') || is(s, 'carOwnership', 'leased')
+
 export function debtMinimums(s: FlowState): number {
   const kinds = (get(s, 'debtKinds') as string[] | undefined) ?? []
   let t = num(s, 'knownDebtMinimum')
@@ -51,7 +55,7 @@ export function debtMinimums(s: FlowState): number {
   if (kinds.includes('bnpl')) t += num(s, 'bnplMonthly')
   if (kinds.includes('family')) t += num(s, 'familyMonthly')
   if (kinds.includes('student')) t += num(s, 'studentMin')
-  if (is(s, 'carOwnership', 'financed') || is(s, 'carOwnership', 'leased') || is(s, 'carOverlap', 'separate')) t += num(s, 'carPayment')
+  if (carPaymentIsOwnDebt(s)) t += num(s, 'carPayment')
   return t
 }
 
