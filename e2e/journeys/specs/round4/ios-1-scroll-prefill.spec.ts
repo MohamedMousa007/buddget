@@ -92,9 +92,9 @@ const measure = (target: Locator, safe: number): Promise<Reach> =>
     }
     const at = () => (b.width > 0 && b.height > 0 ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null)
     let hit = at()
-    // R8: block 'end' parks the CTA under a fixed bar (tab bar, Quick add); a user scrolls on, as main reserves 9rem for it
+    // R8: block 'end' parks the CTA under a fixed or sticky bar (tab bar, Quick add, a sticky CTA); a user scrolls on, as main reserves 9rem for it
     // (AppShell.tsx:348). Scroll past the covering fixed element once; still covered after that = a finding.
-    const fixedOf = (n: Element | null) => { for (let p = n; p; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') return p; return null }
+    const fixedOf = (n: Element | null) => { for (let p = n; p; p = p.parentElement) if (['fixed', 'sticky'].includes(getComputedStyle(p).position)) return p; return null }
     const bar = hit && !(hit === el || el.contains(hit)) ? fixedOf(hit) : null
     if (bar && !el.closest('[role="dialog"]')) {
       window.scrollBy(0, b.bottom - bar.getBoundingClientRect().top + 8)
@@ -278,6 +278,7 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
       await sheet.waitFor()
       const balance = sheet.getByRole('textbox', { name: 'Balance today' })
       const add = sheet.getByRole('button', { name: 'Add account', exact: true })
+      await add.click({ trial: true }) // R8: wait until the sheet has finished sliding in
       await reach(add, 'AddAccountSheet "Add account"')
       await reachWithKeyboard(page, balance, add, 'AddAccountSheet "Add account" (balance field)')
       await balance.fill('1200')
