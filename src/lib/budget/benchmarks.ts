@@ -21,8 +21,10 @@ interface AbsoluteTable {
 
 /** Share-of-income ratios; the fallback everywhere an absolute table does not apply. */
 interface RatioTable {
-  /** Housing above this share of income gets flagged, never forced. */
+  /** Housing above this share of income gets a soft note, never forced. */
   housingCap: number
+  /** Housing above this share gets the strong warning. */
+  housingHardCap: number
   /** Essentials above this share are common on lower incomes and are not treated as a fault. */
   essentialsShare: number
   utilities: number
@@ -38,8 +40,15 @@ export interface Benchmark {
   ratios: RatioTable
 }
 
+/**
+ * Market review 2026-11-30 (council-approved; docs/qa/campaign-2026-11-30-onboarding-budget/discovery/market-comparison.md §5):
+ * EG utilities 1,500/2,000/3,000 -> 700/1,000/1,900, SA per dependant 500 -> 700, housing warning in two levels.
+ * Hard housing share 50% everywhere: EG (§5.1) and AE (§5.2) recommend red at 50%; SA (§5.3) gives no red level, so it
+ * keeps parity. At 45% most UAE 1-bed renters on the median wage (46-67%) would still get the strong warning.
+ */
 const RATIOS: RatioTable = {
   housingCap: 0.33,
+  housingHardCap: 0.5,
   essentialsShare: 0.55,
   utilities: 0.06,
   everyday: {
@@ -90,7 +99,9 @@ const EGYPT: Benchmark = {
     phonePerAdult: 300,
     perDependent: 3000,
     supportingOthers: 1500,
-    utilitiesByHousehold: { solo: 1500, couple: 2000, family: 3000 },
+    // market-eg §3 Utilities working totals and §5 verdict (Ahram Online 2026-08-01, Enterprise Egypt 2026-08-02 tariffs):
+    // solo 500-900, couple 700-1,300, family with summer AC 1,500-2,300. Medium confidence: water and piped gas unsourced.
+    utilitiesByHousehold: { solo: 700, couple: 1000, family: 1900 },
   },
 }
 
@@ -107,7 +118,8 @@ const SAUDI: Benchmark = {
     shoppingPerPerson: { minimal: 300, balanced: 700, comfortable: 1500 },
     funPerPerson: { minimal: 150, balanced: 400, comfortable: 1000 },
     phonePerAdult: 130,
-    perDependent: 500,
+    // market-sa §6 "Per dependant 500" row and market-comparison §5.3: non-school food alone is ~720 per person (derived from S3). School is separate.
+    perDependent: 700,
     supportingOthers: 400,
     utilitiesByHousehold: { solo: 350, couple: 500, family: 800 },
   },
