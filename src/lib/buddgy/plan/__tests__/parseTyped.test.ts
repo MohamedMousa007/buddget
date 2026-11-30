@@ -12,7 +12,8 @@ describe('a typed answer is read with no model call, per control', () => {
     expect(en('income', 'about 18.5k a month')).toBe(18500)
     expect(ar('income', '١٨٥٠٠ جنيه')).toBe(18500)
     expect(en('rent', '0')).toBe(0)
-    expect(en('income', '0')).toBeUndefined()
+    // ENG-21: no regular income is a real answer.
+    expect(en('income', '0')).toBe(0)
     expect(en('income', 'between 10 and 20 thousand')).toBeUndefined()
     expect(en('income', 'no idea')).toBeUndefined()
   })

@@ -133,6 +133,19 @@ describe('the chat runs the builder flow', () => {
   })
 })
 
+// ENG-21: onboarding's "I don't have regular income" carries into the chat's builder as in the Studio.
+describe('no regular income', () => {
+  const income = (s: FlowState) => defaultFor(nextQuestion(s)!, s)
+  it('starts the income question at 0 when no income was declared', () => {
+    const s = initialFlow(slice({ settings: { baseCurrency: 'EGP', monthStartDay: 1, noIncomeDeclared: true } }), NOW)
+    expect(nextQuestion(s)?.id).toBe('income')
+    expect(income(s)).toBe(0)
+  })
+  it('leaves it blank otherwise', () => {
+    expect(income(initialFlow(live, NOW))).toBeUndefined()
+  })
+})
+
 describe('typed answers', () => {
   it('a readable reply answers the question asked now and shows as typed', () => {
     const p = startPlan(initialFlow(live, NOW), NOW.getTime())

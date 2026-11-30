@@ -16,7 +16,7 @@ import { applyRefinement } from '@/lib/budget/budgetAi'
 import { commitFlowEntities, createdIds, relinkDraft } from '@/lib/budget/studioEntities'
 import { recordBuild } from '@/lib/budget/learnHooks'
 import { isOnline } from '@/hooks/useNetworkStatus'
-import { draftToCategories } from '@/lib/budget/draftToPlan'
+import { draftToCategories, spendBasisPatch } from '@/lib/budget/draftToPlan'
 import { repairDraft } from '@/lib/budget/validate'
 import { draftContext, engineDraft, studioFacts } from '@/lib/budget/studioPreview'
 import { applyScreen, createFlow, flowReadiness, nextQuestion, STAGES, stageOf, type ScreenAnswer } from '@/lib/budget/flow/flow'
@@ -75,7 +75,7 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
   const store = useFinanceStore
   const facts = useMemo(() => buildFactsFromStore(store.getState(), new Date()), [store])
   const [state, setState] = useState<FlowState>(
-    () => handover ?? resumeStudioDraft(useSettingsStore.getState().budgetStudioDraft, intent, Date.now()) ?? createFlow((intent ?? 'mixed') as FlowIntent, knownFromStore(facts, store.getState().profile.financialProfile, store.getState().paymentMethods.some(isTracked))),
+    () => handover ?? resumeStudioDraft(useSettingsStore.getState().budgetStudioDraft, intent, Date.now()) ?? createFlow((intent ?? 'mixed') as FlowIntent, knownFromStore(facts, store.getState().profile.financialProfile, store.getState().paymentMethods.some(isTracked), store.getState().settings.noIncomeDeclared)),
   )
   const [saved, setSaved] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)
@@ -241,7 +241,10 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
           rationale: { reasons: final.reasons, risks: final.risks },
           engineVersion: ENGINE_VERSION,
         })
-        s.updateBudgetPlan(id, { categories: draftToCategories(final, newId, s.settings.baseCurrency) })
+        s.updateBudgetPlan(id, {
+          categories: draftToCategories(final, newId, s.settings.baseCurrency),
+          ...spendBasisPatch(final, { reasons: final.reasons, risks: final.risks }),
+        })
         recordBuild(committed.a)
         useSettingsStore.getState().clearBudgetStudioDraft()
         onBuilt(id, !folded)

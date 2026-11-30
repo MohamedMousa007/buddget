@@ -91,8 +91,9 @@ export function planTotal(totals: Record<BudgetBlock, number>): number {
   return BUDGET_BLOCKS.reduce((s, b) => s + totals[b], 0)
 }
 
-/** Income the plan is sized against: the user's override, else what the income sources project. */
+/** Income the plan is sized against: the user's override, else what the income sources project. A no-income plan's override lasts only until income is projected. */
 export function planIncome(plan: BudgetPlan, projectedIncome: number): number {
+  if (plan.rationale?.basis === 'spend' && projectedIncome > 0) return projectedIncome
   return plan.incomeOverride ?? projectedIncome
 }
 
