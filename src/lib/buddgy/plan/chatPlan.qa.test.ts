@@ -276,12 +276,13 @@ describe('QA parseTyped: amounts', () => {
     expect(ar('income', '٥ آلاف')).toBe(5)
   })
 
-  it('zero: refused for income only; "0.0" is refused everywhere', () => {
-    expect(en('income', '0')).toBeUndefined()
-    expect(en('income', '٠')).toBeUndefined()
-    expect(en('income', '000')).toBeUndefined()
+  it('ENG-21 fixed: zero is read as 0 for income too (no regular income is a valid answer); "0.0" is refused everywhere', () => {
+    expect(en('income', '0')).toBe(0)
+    expect(en('income', '٠')).toBe(0)
+    expect(en('income', '000')).toBe(0)
     expect(en('rent', '0')).toBe(0)
     expect(en('rent', '٠٠')).toBe(0)
+    // pinned: "0.0" is not read as zero for income either (only all-zero digits are; extractAmount needs > 0).
     expect(en('income', '0.0')).toBeUndefined()
     // pinned: "0.0" rent is not read as zero (extractAmount needs > 0), unlike "0".
     expect(en('rent', '0.0')).toBeUndefined()

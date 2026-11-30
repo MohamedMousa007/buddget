@@ -324,6 +324,8 @@ describe('W2 studio graph enumeration', () => {
       { id: 'anotherGoal', fire: st('goal', { ...fits, goalTarget: 12000 }), quiet: st('goal', { ...fits, goalTarget: 120000 }) },
       { id: 'goal2Target', fire: st('goal', { anotherGoal: true }), quiet: st('goal', { anotherGoal: false }) },
       { id: 'goal2Months', fire: st('goal', { anotherGoal: true }), quiet: st('goal', { anotherGoal: false }) },
+      // STU-08 fix: the car/loan overlap became a check (needs life + debts), so it is asked in every intent.
+      { id: 'carOverlap', fire: st('save', { transportMode: 'car', hasDebts: true, debtKinds: ['loan'] }), quiet: st('save', { transportMode: 'car', hasDebts: true, debtKinds: ['card'] }) },
     ]
     expect(sorted(cases.map((c) => c.id))).toEqual(sorted(CHECKS))
     for (const c of cases) {
@@ -379,42 +381,39 @@ describe('W2 studio graph enumeration', () => {
   const cutFollowUps = (s: FlowState) => NODES.filter((x) => x.tier === 'follow' && !x.needs && !worthAsking(s, x)).map((x) => x.id)
   const DEBTS_AT = MODULE_ORDER.save.indexOf('debts')
 
-  it('STU-01 (P1) pinned: card and student follow-ups the parent unlocked are cut by the stake floor (types.ts:58 says never; flow.ts:45 cuts)', () => {
+  it('STU-01 (P1) fixed: card and student follow-ups the parent unlocked are never cut by the stake floor', () => {
     const s = fill(createFlow('save'), [...EIGHTEEN, ['hasDebts', true], ['debtKinds', ['card', 'student']]])
     expect(groupsAnswered(s)).toBe(20)
     expect(node('cardPayFull').when?.(s)).toBe(true)
-    // Should be []: an unlocked follow-up is never cut.
-    expect(cutFollowUps(s)).toEqual(expect.arrayContaining(['cardPayFull', 'cardBalance', 'cardMin', 'cardApr', 'studentBalance', 'studentMin', 'behind', 'debtStrategy']))
-    // Even with the cursor put back at the debts module, the walk never asks for the card or student details.
-    const asked = reachedIds(walk({ ...s, cursor: DEBTS_AT }, seeded(14)))
-    expect(asked).not.toContain('cardPayFull')
-    expect(asked).not.toContain('studentBalance')
+    expect(cutFollowUps(s)).toEqual([])
+    // Asked from where the run stands, and with the cursor put back at the debts module.
+    for (const start of [s, { ...s, cursor: DEBTS_AT }]) {
+      const asked = reachedIds(walk(start, seeded(14)))
+      expect(asked).toEqual(expect.arrayContaining(['cardPayFull', 'cardBalance', 'cardMin', 'cardApr', 'studentBalance', 'studentMin', 'behind', 'debtStrategy']))
+    }
   })
 
-  it('STU-02 (P1) pinned: a description answering a later module skips income for good and the finished flow cannot build (flow.ts:36 + 80)', () => {
+  it('STU-02 (P1) fixed: a description answering a later module keeps the cursor, so income, rent and household are still asked and the flow can build', () => {
     const { state, kept } = acceptDescribed(createFlow('save'), { housing: 'rent', hasDebts: false })
     expect(kept).toEqual(['housing', 'hasDebts'])
-    expect(state.cursor).toBe(DEBTS_AT)
+    expect(state.cursor).toBe(0)
     const w = walk(state, seeded(11))
-    // Observed in R3 (QA_N=20 and 200), openerCursor. Should contain income, rent and household.
-    expect(reachedIds(w)).toEqual(['saveTarget', 'saveObstacle', 'savingsOnHand', 'emergencyMonths', 'retirement', 'zakatMode', 'zakatAmount', 'bigSoon', 'bigSoonAmount', 'bigSoonMonths', 'priorities'])
+    expect(reachedIds(w)).toEqual(expect.arrayContaining(['income', 'rent', 'household']))
     expect(w.done).toBe(true)
-    // Should be true before a build is offered: the flow ends with no income.
-    expect(flowReadiness(w.s).canBuild).toBe(false)
+    expect(flowReadiness(w.s).canBuild).toBe(true)
   })
 
-  it('STU-03 (P1) pinned: reopening housing as owned-with-mortgage never asks the payment, so the plan has no Mortgage line (flow.ts:36)', () => {
+  it('STU-03 (P1) fixed: reopening housing as owned-with-mortgage asks the payment, and the plan has a Mortgage line', () => {
     const done = fill(createFlow('save'), [['income', 20000], ['housing', 'rent'], ['rent', 5000], ['priorities', ['safety']]])
     expect(done.cursor).toBe(MODULE_ORDER.save.indexOf('priorities'))
     const after = applyScreen(done, [{ id: 'housing', value: 'own' }, { id: 'ownType', value: 'mortgage' }], true)
     expect(after.a.rent).toBeUndefined()
     expect(node('mortgagePayment').when?.(after)).toBe(true)
-    // Should contain mortgagePayment.
-    expect(reachedIds(walk(after, seeded(12)))).not.toContain('mortgagePayment')
-    const plan = buildPlan(applyAnswers(BLANK, after.a, 'save'))
+    const w = walk(after, scripted({ mortgagePayment: 4000 }, 12))
+    expect(reachedIds(w)).toContain('mortgagePayment')
+    const plan = buildPlan(applyAnswers(BLANK, w.s.a, 'save'))
     expect(plan.lines.map((l) => l.name)).toContain('Utilities')
-    // Should contain Mortgage.
-    expect(plan.lines.map((l) => l.name)).not.toContain('Mortgage')
+    expect(plan.lines.find((l) => l.name === 'Mortgage')?.amount).toBe(4000)
   })
 
   it('STU-04 pinned: company housing that excludes utilities gets no utilities line (nodes.ts:38 promises one; engine.ts:95)', () => {
@@ -440,25 +439,29 @@ describe('W2 studio graph enumeration', () => {
     expect(highAprDebt(s)).toBe(true)
   })
 
-  it('STU-07 (P1) pinned: a remembered couple changed to solo still halves the rent (pruneInapplicable never clears known, flow.ts:216)', () => {
+  it('STU-07 (P1) fixed: a remembered couple changed to solo drops the stale partner share, so the full rent counts', () => {
     const s = createFlow('mixed', { income: 20000, housing: 'rent', rent: 10000, household: 'couple', partnerRole: 'shares', partnerSharePct: 50 })
     const solo = applyScreen(s, [{ id: 'household', value: 'solo' }], true)
     expect(solo.a).toEqual({ household: 'solo' })
-    // Should be 10000.
-    expect(housingMonthly(solo)).toBe(5000)
+    expect(solo.known.partnerRole).toBeUndefined()
+    expect(solo.known.partnerSharePct).toBeUndefined()
+    expect(housingMonthly(solo)).toBe(10000)
   })
 
-  it('STU-08 (P1) pinned: a financed car plus a loan is never checked for overlap outside the debt intent, so both are planned (flow.ts:7)', () => {
+  it('STU-08 (P1) fixed: a financed car plus a loan is checked for overlap in the save intent, and a listed car loan is planned once', () => {
     const s = fill(createFlow('save'), [
       ['income', 15000], ['incomeType', 'salary'], ['housing', 'family'], ['familyContribution', false], ['household', 'solo'],
       ['transportMode', 'car'], ['carOwnership', 'financed'], ['carPayment', 3000], ['hasDebts', true], ['debtKinds', ['loan']],
     ])
     expect(node('carOverlap').when?.(s)).toBe(true)
-    // Should contain carOverlap.
-    expect(reachedIds(walk(s, seeded(13)))).not.toContain('carOverlap')
-    const f = applyAnswers(BLANK, { ...s.a, loanBalance: 60000, loanMin: 3000 }, 'save')
-    // Should be one loan when the car payment is that loan; today both are planned.
-    expect(f.debts.map((d) => d.id)).toEqual(['answered-loan', 'answered-car'])
+    // STU-13: a financed car cannot be "paid off", so that option is not offered.
+    expect(screenNodes(s, node('carOverlap'), {}, []).find((x) => x.id === 'carOverlap')?.opts).toEqual(['listed', 'separate'])
+    const w = walk(s, scripted({ carOverlap: 'listed', loanBalance: 60000, loanMin: 3000 }, 13))
+    expect(reachedIds(w)).toContain('carOverlap')
+    expect(applyAnswers(BLANK, w.s.a, 'save').debts.map((d) => d.id)).toEqual(['answered-loan'])
+    // Control: a separate car payment is still its own debt.
+    const separate = walk(s, scripted({ carOverlap: 'separate', loanBalance: 60000, loanMin: 3000 }, 13))
+    expect(applyAnswers(BLANK, separate.s.a, 'save').debts.map((d) => d.id)).toEqual(['answered-loan', 'answered-car'])
   })
 
   it('STU-10 (P2) pinned: retirement is never asked from a profile with no remembered standard answers, for any intent (flow.ts:53-60)', () => {

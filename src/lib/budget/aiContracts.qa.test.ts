@@ -275,18 +275,18 @@ describe('build refinement: applyRefinement', () => {
     expect(amountOf(refine([r(G, 1100.4)]), G)).toBe(1100)
   })
 
-  it('ENG-01: a fixed, unlinked bill (Rent) moves by the full 25% band', () => {
-    // ENG-01: should stay 6000 (rent is a stated obligation); today the model may set it to 4500 or 7500.
-    expect(amountOf(refine([r(RENT, 4500)]), RENT)).toBe(4500)
-    expect(amountOf(refine([r(RENT, 7500)]), RENT)).toBe(7500)
+  it('ENG-01 fixed: a stated obligation (Rent) never moves, even inside the 25% band', () => {
+    expect(amountOf(refine([r(RENT, 4500)]), RENT)).toBe(6000)
+    expect(amountOf(refine([r(RENT, 7500)]), RENT)).toBe(6000)
   })
 
-  it('linked lines keep their amount but take the wording', () => {
+  it('ENG-01 fixed: linked lines (stated obligations) keep both their amount and the engine wording', () => {
     const out = refine([r('debts:card', 700, { rationale: 'pay more', confidence: 'estimated' })])!
     const card = out.lines.find((l) => l.linkType === 'debts')!
+    const before = DRAFT.lines.find((l) => l.linkType === 'debts')!
     expect(card.amount).toBe(800)
-    expect(card.rationale).toBe('pay more')
-    expect(card.confidence).toBe('estimated')
+    expect(card.rationale).toBe(before.rationale)
+    expect(card.confidence).toBe(before.confidence)
   })
 
   it('a zero line never moves; negative, non-number and non-finite amounts are refused', () => {

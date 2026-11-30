@@ -234,7 +234,9 @@ const AMOUNTS: Record<string, AmountRule> = {
   healthCost: { shows: bills('Health costs'), when: (a) => a.healthCover === 'partial' || a.healthCover === 'none' },
   chronicAmount: { shows: bills('Health costs'), when: (a) => (a.healthCover === 'partial' || a.healthCover === 'none') && a.chronicMeds === true },
   insurancePremium: { shows: bills('Insurance'), when: (a) => a.lifeInsurance === true },
-  carPayment: debt('answered-car'),
+  // STU-08 fix: when the overlap check says the car payment is one of the listed loans, it is counted once, as that loan
+  // (toFacts.ts carSeparate), so a car payment answered earlier in the life module rightly has no line of its own.
+  carPayment: { ...debt('answered-car'), when: (a) => a.carOverlap !== 'listed' },
   cardBalance: debt('answered-card'),
   cardMin: debt('answered-card'),
   loanBalance: debt('answered-loan'),
