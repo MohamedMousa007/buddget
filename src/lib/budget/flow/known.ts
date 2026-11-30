@@ -10,7 +10,7 @@ const RENT_CONFLICT = 0.2
  * What the app already holds, keyed by the question it answers, so those questions are never asked. Answers remembered
  * from an earlier build come first and are overridden by live data: tracked income, debts and goals beat anything typed once.
  */
-export function knownFromStore(f: BudgetFacts, fp: FinancialProfile | null | undefined, tracksAccounts = false): Record<string, FlowValue> {
+export function knownFromStore(f: BudgetFacts, fp: FinancialProfile | null | undefined, tracksAccounts = false, noIncomeDeclared = false): Record<string, FlowValue> {
   const k: Record<string, FlowValue> = {}
   for (const [id, v] of Object.entries(fp?.budgetProfile ?? {})) if (!NOT_CARRIED.has(id)) k[id] = v
   const real = <T extends { id: string }>(xs: T[]) => xs.filter((x) => !x.id.startsWith('answered-'))
@@ -44,6 +44,8 @@ export function knownFromStore(f: BudgetFacts, fp: FinancialProfile | null | und
   if (debts.some((d) => d.kind === 'credit_card' && d.balance > 0)) k.knownHighApr = true
   k.knownGoalCount = real(f.goals).length
   if ((f.averageCycles ?? 0) > 0 && f.monthlyIncome > 0) k.hasHistory = true
+  // Onboarding's "no regular income": not a known income (nothing to confirm), but the income question starts at 0.
+  if (noIncomeDeclared && k.income === undefined) k.noIncomeDeclared = true
   return k
 }
 
