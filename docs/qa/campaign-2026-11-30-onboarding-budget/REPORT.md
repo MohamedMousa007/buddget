@@ -1,7 +1,6 @@
-
+# QA campaign 2026-11-30: onboarding and budget builder — final report
 
 > **Status: DRAFT (rounds 1-4).** Round 5 (coverage gaps, answer fuzzing, Arabic onboarding, native simulation) is running; this report will be updated with it and then independently reviewed (W9) before it is final.
-# QA campaign 2026-11-30: onboarding and budget builder — final report
 
 Lead: `claude/buddgy-qa-campaign-plan-833337` (Opus 5.5). Product under test: `dev` = `7e3fb65b` (all browser runs on https://dev.buddget.app). Every commit on the campaign branch after `7e3fb65b` changes tests or docs only, so the unit runs exercised the same product code. Campaign window: 2026-11-30 07:14:52 to 10:48:39 UTC.
 
