@@ -68,7 +68,7 @@ async function keyboardUp(page: Page, mode: KbMode): Promise<() => Promise<void>
   }
 }
 
-interface Reach { top: number; bottom: number; visTop: number; visBottom: number; hit: string; hitOk: boolean; hidden: boolean; inert: boolean }
+interface Reach { top: number; bottom: number; visTop: number; visBottom: number; hit: string; hitOk: boolean; hidden: boolean; inert: boolean; disabled: boolean }
 /** Scrolls the CTA into view as a user would (into the scroller, then on past the keyboard / home inset) and hit-tests its centre. */
 const measure = (target: Locator, safe: number): Promise<Reach> =>
   target.evaluate(async (el, safe) => {
@@ -81,7 +81,9 @@ const measure = (target: Locator, safe: number): Promise<Reach> =>
     await frame()
     const vv = window.visualViewport
     const visTop = vv ? vv.offsetTop : 0
-    const visBottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - safe
+    // R8: env(safe-area-inset-bottom) is 0 here, so a sheet never lifts its footer above the home indicator as it would on a
+    // device; reserving the inset inside a dialog only produces false failures. Device check (README-ios.md).
+    const visBottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - (el.closest('[role="dialog"]') ? 0 : safe)
     let b = el.getBoundingClientRect()
     if (b.bottom > visBottom) {
       window.scrollBy(0, b.bottom - visBottom + 8)
@@ -108,6 +110,7 @@ const measure = (target: Locator, safe: number): Promise<Reach> =>
       top: Math.round(b.top), bottom: Math.round(b.bottom), visTop: Math.round(visTop), visBottom: Math.round(visBottom),
       hit: label(hit), hitOk: !!hit && (hit === el || el.contains(hit)),
       hidden: cs.display === 'none' || cs.visibility === 'hidden' || b.height === 0, inert: !!el.closest('[inert]'),
+      disabled: (el as HTMLButtonElement).disabled === true,
     }
   }, safe)
 
@@ -120,7 +123,9 @@ async function reach(target: Locator, what: string, o: { soft?: boolean } = {}):
   e(r.hidden, `${msg} -> hidden`).toBe(false)
   e(r.inert, `${msg} -> inert`).toBe(false)
   e(r.top >= r.visTop - 1 && r.bottom <= r.visBottom + 1, `${msg} -> outside the visible area even after scrolling`).toBe(true)
-  e(r.hitOk, `${msg} -> centre covered by ${r.hit}`).toBe(true)
+  // R8: a disabled button has pointer-events:none (buttonVariants.ts:6), so elementFromPoint skips it: no hit test then.
+  if (r.disabled) note('reach', `${what}: disabled, hit test skipped`)
+  else e(r.hitOk, `${msg} -> centre covered by ${r.hit}`).toBe(true)
   return r
 }
 
