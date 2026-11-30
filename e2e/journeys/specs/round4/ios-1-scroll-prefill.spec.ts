@@ -68,7 +68,7 @@ async function keyboardUp(page: Page, mode: KbMode): Promise<() => Promise<void>
   }
 }
 
-interface Reach { top: number; bottom: number; visTop: number; visBottom: number; hit: string; hitOk: boolean; hidden: boolean; inert: boolean; disabled: boolean }
+interface Reach { top: number; bottom: number; visTop: number; visBottom: number; hit: string; hitOk: boolean; hidden: boolean; inert: boolean; disabled: boolean; scrollY: number; maxY: number; bar: string }
 /** Scrolls the CTA into view as a user would (into the scroller, then on past the keyboard / home inset) and hit-tests its centre. */
 const measure = (target: Locator, safe: number): Promise<Reach> =>
   target.evaluate(async (el, safe) => {
@@ -96,8 +96,20 @@ const measure = (target: Locator, safe: number): Promise<Reach> =>
     // (AppShell.tsx:348). Scroll past the covering fixed element once; still covered after that = a finding.
     const fixedOf = (n: Element | null) => { for (let p = n; p; p = p.parentElement) if (['fixed', 'sticky'].includes(getComputedStyle(p).position)) return p; return null }
     const bar = hit && !(hit === el || el.contains(hit)) ? fixedOf(hit) : null
+    let barLabel = ''
     if (bar && !el.closest('[role="dialog"]')) {
-      window.scrollBy(0, b.bottom - bar.getBoundingClientRect().top + 8)
+      barLabel = `${bar.tagName.toLowerCase()}.${getComputedStyle(bar).position}`
+      // The covering element can overhang its bar (Quick add: -mt-[26px], BottomNav.tsx:81): clear the higher of the two.
+      const top = Math.min(bar.getBoundingClientRect().top, hit!.getBoundingClientRect().top)
+      window.scrollBy(0, Math.max(0, b.bottom - top + 8))
+      await frame()
+      b = el.getBoundingClientRect()
+      hit = at()
+    }
+    // Still covered by a bar and the page can scroll further: a user scrolls to the end (bars settle below the content there).
+    const se = document.scrollingElement ?? document.documentElement
+    if (hit && !(hit === el || el.contains(hit)) && fixedOf(hit) && !el.closest('[role="dialog"]') && window.scrollY < se.scrollHeight - window.innerHeight - 1) {
+      window.scrollTo(0, se.scrollHeight)
       await frame()
       b = el.getBoundingClientRect()
       hit = at()
@@ -111,12 +123,16 @@ const measure = (target: Locator, safe: number): Promise<Reach> =>
       hit: label(hit), hitOk: !!hit && (hit === el || el.contains(hit)),
       hidden: cs.display === 'none' || cs.visibility === 'hidden' || b.height === 0, inert: !!el.closest('[inert]'),
       disabled: (el as HTMLButtonElement).disabled === true,
+      scrollY: Math.round(window.scrollY), maxY: Math.round((document.scrollingElement ?? document.documentElement).scrollHeight - window.innerHeight), bar: barLabel,
     }
   }, safe)
 
 /** The primary CTA can be brought into the visible area and nothing covers its centre. */
 async function reach(target: Locator, what: string, o: { soft?: boolean } = {}): Promise<Reach> {
   await expect(target, `${what}: rendered`).toBeAttached({ timeout: 30_000 })
+  // R8: wait until the target stops moving (sheets slide in, pages animate) so the geometry is the settled one.
+  let last = ''
+  await expect.poll(async () => { const bb = JSON.stringify(await target.boundingBox()); const same = bb === last; last = bb; return same }, { timeout: 5000, intervals: [150] }).toBe(true).catch(() => undefined)
   const r = await measure(target, SAFE_BOTTOM())
   const e = expect.configure({ soft: !!o.soft })
   const msg = `${what}: ${JSON.stringify(r)}`
@@ -386,7 +402,9 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
       await reach(save, 'LineSheet Save')
       await amount.focus()
       const down = await keyboardUp(page, 'overlay')
-      note('S2', `LineSheet Save while the amount is focused: ${JSON.stringify(await measure(save, SAFE_BOTTOM()))} (hidden by design while typing)`)
+      // R8: hidden (display:none) while typing, so role queries cannot see it; measure it by CSS.
+      const saveCss = page.locator('[role="dialog"] button', { hasText: /^\s*Save\s*$/ }).last()
+      note('S2', `LineSheet Save while the amount is focused: ${(await saveCss.count()) ? JSON.stringify(await measure(saveCss, SAFE_BOTTOM())) : 'not rendered'} (hidden by design while typing)`)
       await down()
       await blur(page)
       await reach(save, 'LineSheet Save after the keyboard closes')
