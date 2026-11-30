@@ -396,15 +396,25 @@ describe('QA 2026-11-30 regressions', () => {
     expect(answeredDebts(separate.a).map((d) => d.id)).toEqual(['answered-loan', 'answered-car'])
   })
 
-  const overlapOpts = (s: FlowState) => screenNodes(s, NODE_BY_ID.get('carOverlap')!, {}, [])[0].opts
-  it.each(['financed', 'leased'])('STU-13: a %s car is not offered "paid off" in the overlap check', (ownership) => {
-    const s = fill(createFlow('save'), [...FINANCED_CAR.filter(([id]) => id !== 'carOwnership'), ['carOwnership', ownership], ['loanBalance', 60000], ['loanMin', 3000]])
-    expect(overlapOpts(s)).toEqual(['listed', 'separate'])
+  /** The overlap check as the builder shows it, reached by answering each question through the builder's own reducer. */
+  const overlapOpts = (script: Record<string, FlowValue>) => {
+    let s = createFlow('save')
+    for (let i = 0; i < MAX_STEPS; i++) {
+      const q = nextQuestion(s)
+      if (!q) break
+      if (q.id === 'carOverlap') return screenNodes(s, q, {}, []).find((x) => x.id === 'carOverlap')!.opts
+      s = applyScreen(s, [{ id: q.id, value: script[q.id] ?? defaultFor(q, s) ?? q.opts?.[0] ?? (q.control === 'toggle' ? false : 1000) }])
+    }
+    throw new Error('carOverlap was never asked')
+  }
+  const CAR_AND_LOAN = { ...Object.fromEntries(FINANCED_CAR), loanBalance: 60000, loanMin: 3000 }
+
+  it.each(['financed', 'leased'])('STU-13: a %s car is not offered "paid off" in the overlap check', (carOwnership) => {
+    expect(overlapOpts({ ...CAR_AND_LOAN, carOwnership })).toEqual(['listed', 'separate'])
   })
 
   it('control for STU-13: an owned car is still offered "paid off"', () => {
-    const s = fill(createFlow('save'), [...FINANCED_CAR.filter(([id]) => id !== 'carOwnership' && id !== 'carPayment'), ['carOwnership', 'owned'], ['loanBalance', 60000], ['loanMin', 3000]])
-    expect(overlapOpts(s)).toEqual(['listed', 'separate', 'paid_off'])
+    expect(overlapOpts({ ...CAR_AND_LOAN, carOwnership: 'owned' })).toEqual(['listed', 'separate', 'paid_off'])
   })
 
   const FINISHED: Array<[string, FlowValue]> = [
