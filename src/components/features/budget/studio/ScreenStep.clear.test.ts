@@ -29,6 +29,15 @@ const find = (n: unknown, hit: (e: El) => boolean): El | undefined => {
   return hit(e) ? e : find(e.props.children, hit)
 }
 
+const controls = (h: { result: { current: unknown } }): string[] => {
+  const out: string[] = []
+  find(h.result.current, (e) => {
+    if (e.type === QuestionControl) out.push((e.props.node as { id: string }).id)
+    return false
+  })
+  return out
+}
+
 afterEach(cleanupLite)
 
 describe('a reopened Studio amount (IOS-02)', () => {
@@ -52,6 +61,10 @@ describe('a reopened Studio amount (IOS-02)', () => {
     h.act(() => (control().props.onChange as (v: undefined) => void)(undefined))
     expect(control().props.value).toBeUndefined()
     expect(cta().props.disabled).toBe(true)
+    // As before the fix, the card's follow-up fields wait while the amount is empty (screenNodes stops at it).
+    expect(controls(h)).toEqual(['income'])
+    h.act(() => (control().props.onChange as (v: number) => void)(4))
+    expect(controls(h).length).toBeGreaterThan(1)
   })
 
   it('takes the new number after clearing, and submits it', () => {

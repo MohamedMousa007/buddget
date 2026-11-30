@@ -18,7 +18,8 @@ import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import { answer, createFlow } from '@/lib/budget/flow/flow'
 import { StudioPage } from './StudioPage'
 
-const page = new EventTarget()
+// A fresh page per test: the lite runner never runs effect cleanups, so a shared one would keep earlier builds listening.
+let page = new EventTarget()
 const plans = () => useFinanceStore.getState().budgetPlans.length
 const settle = () => new Promise((r) => setTimeout(r, 0))
 
@@ -31,6 +32,7 @@ function startBuild() {
 }
 
 beforeEach(() => {
+  page = new EventTarget()
   vi.stubGlobal('window', page)
   useFinanceStore.setState({ budgetPlans: [], incomeSources: [], incomeEvents: [], debts: [], goals: [] } as never)
   useSettingsStore.setState({ budgetStudioDraft: null } as never)
