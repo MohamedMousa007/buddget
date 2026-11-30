@@ -516,6 +516,7 @@ export async function walk(page: Page, answers: Answers, o: WalkOpts = {}): Prom
     await expect.poll(async () => stateKey(await draftState(page)) !== before, { timeout, message: `screen ${head.id} saved` }).toBe(true)
     const after = await draftState(page)
     const done = (end: Walk['end']): Walk => ({ screens, heads: screens.map((x) => x.head), end, last: after })
+    if (o.untilBuilding && !after) throw new Error('walk untilBuilding: the build already finished and cleared the draft; hold it with ai.build = "hang"')
     if (o.untilBuilding && after && !nextQuestion(after)) {
       await expect(buildingHeading(page)).toBeVisible()
       return done('building')

@@ -354,6 +354,8 @@ test.describe('STU-7 skips, readiness and the opener cap', () => {
   async function skipRun(page: Page, intent: Intent, answers: Answers, tag: string) {
     await openStudio(page, intent)
     await skipOpener(page)
+    // R7b fix: hold the build as L-* does; the instant stub cleared the draft before the walker could see the Building screen.
+    ai.build = 'hang'
     const w = await walk(page, answers, { untilBuilding: true, timeout: 90_000 })
     expect(w.end).toBe('building')
     const met = SKIPPABLE.filter((id) => asked(w).includes(id) && answers[id] === 'skip')

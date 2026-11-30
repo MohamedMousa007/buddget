@@ -41,7 +41,9 @@ test.describe('STU-6 seeded records', () => {
     await expect(main(page).getByRole('radiogroup', { name: 'We found 1 debt or instalment. Is it right?' })).toBeVisible({ timeout: 30_000 })
     // Ample savings: monthsHeld is far above 1, so only a high-interest debt can make goalVsSafety fire or gate investing.
     const answers = { ...PERSONAS.SA10.answers, confirmIncome: true, confirmDebts: false, hasDebts: false, savingsOnHand: 200000, goalSaved: 0 }
-    const w = await walk(page, answers, { stopBefore: (h) => h.id === 'goalVsSafety' || h.mod === 'annual' || h.mod === 'priorities' })
+    const w = await walk(page, answers, { stopBefore: (h) => h.id === 'goalVsSafety' || ((h.mod === 'annual' || h.mod === 'priorities') && !h.needs) })
+    // R7b fix: follow-up checks such as housingChange (priorities, needs income+housing) fire right after housing; only the main
+    // annual/priorities questions end the walk, so the debts module (hasDebts) is reached.
     const s = w.last ?? (await draftState(page))
     expect(s?.a.confirmDebts).toBe(false)
     expect(s?.known.knownDebtCount, 'the decline zeroed the count').toBe(0)
