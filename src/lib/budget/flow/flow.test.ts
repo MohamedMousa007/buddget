@@ -196,8 +196,16 @@ function orderProblems(intent: FlowIntent, steps: Step[]): string[] {
   const order = MODULE_ORDER[intent]
   let last = -1
   const seen = new Set<string>()
+  let checkGroup: string | undefined
   for (const st of steps) {
-    if (NODES.find((x) => x.id === st.id)?.needs) continue
+    const node = NODE_BY_ID.get(st.id)
+    if (node?.needs) {
+      checkGroup = node.group
+      continue
+    }
+    // A field the check's answer reveals on the check's own screen belongs to the check.
+    if (node?.group === checkGroup) continue
+    checkGroup = undefined
     const idx = order.indexOf(st.mod as never)
     if (idx < last) out.push(`${st.id} (${st.mod}) came after a later module`)
     if (idx !== last && seen.has(st.mod)) out.push(`module ${st.mod} re-entered at ${st.id}`)
@@ -384,5 +392,33 @@ describe('QA 2026-11-30 regressions', () => {
     const separate = answer(s, 'carOverlap', 'separate')
     expect(debtMinimums(separate)).toBe(6000)
     expect(answeredDebts(separate.a).map((d) => d.id)).toEqual(['answered-loan', 'answered-car'])
+  })
+
+  const FINISHED: Array<[string, FlowValue]> = [
+    ['income', 20000], ['incomeType', 'benefits'], ['housing', 'rent'], ['rent', 5000], ['household', 'solo'], ['hasDebts', false], ['priorities', ['safety']],
+  ]
+
+  it('STU-03: rent changed to an owned home with a mortgage asks the payment, so the plan has a Mortgage line', () => {
+    const done = fill(createFlow('save'), FINISHED)
+    expect(done.cursor).toBe(MODULE_ORDER.save.indexOf('priorities'))
+    const after = applyScreen(done, [{ id: 'housing', value: 'own' }, { id: 'ownType', value: 'mortgage' }], true)
+    const { ids, s } = askedFrom(after, { mortgagePayment: 4000 })
+    expect(ids).toContain('mortgagePayment')
+    expect(buildPlan(applyAnswers(BLANK_FACTS, s.a, 'save')).lines.map((l) => l.name)).toContain('Mortgage')
+  })
+
+  it('STU-03: solo changed to family asks about the children', () => {
+    const after = applyScreen(fill(createFlow('save'), FINISHED), [{ id: 'household', value: 'family' }], true)
+    expect(askedFrom(after).ids).toEqual(expect.arrayContaining(['dependents', 'youngestChild']))
+  })
+
+  it('STU-03: no debts changed to some debts asks which kinds', () => {
+    const after = applyScreen(fill(createFlow('save'), FINISHED), [{ id: 'hasDebts', value: true }], true)
+    expect(askedFrom(after, { debtKinds: ['loan'] }).ids).toEqual(expect.arrayContaining(['debtKinds', 'loanBalance', 'loanMin']))
+  })
+
+  it('STU-03: an owned car whose payment is a separate loan asks the payment after the debts', () => {
+    const s = fill(createFlow('save'), [...FINANCED_CAR.filter(([id]) => id !== 'carOwnership' && id !== 'carPayment'), ['carOwnership', 'owned'], ['loanBalance', 60000], ['loanMin', 3000]])
+    expect(askedFrom(s, { carOverlap: 'separate' }).ids).toEqual(expect.arrayContaining(['carOverlap', 'carPayment']))
   })
 })

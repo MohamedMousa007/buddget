@@ -16,7 +16,7 @@ export interface FlowState {
   opener?: 'done'
   /** Records created from the answers, so a retried build never creates them twice. */
   entities?: Record<string, string>
-  /** Index of the furthest module reached. Questions in earlier modules are never asked again. */
+  /** Index of the furthest module reached. Standard questions in earlier modules are never asked again. */
   cursor: number
   /** A description that disagrees with what the app holds, waiting for the person to choose. Kept in the draft so a restart asks again. */
   pending?: PendingDescription

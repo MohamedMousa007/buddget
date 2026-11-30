@@ -33,7 +33,8 @@ const done = (s: FlowState, x: FlowNode) => x.id in s.a || s.skipped.includes(x.
 /** A value the app already holds answers the question, unless the question is a confirmation card. */
 const isKnown = (s: FlowState, x: FlowNode) => x.control !== 'confirm' && s.known[x.id] !== undefined
 
-const passed = (s: FlowState, x: FlowNode) => x.tier !== 'core' && !isInterrupt(x) && MODULE_ORDER[s.intent].indexOf(x.mod) < s.cursor
+/** Only standard questions are left behind. Core ones, and follow-ups a changed or later answer unlocks, are still asked. */
+const passed = (s: FlowState, x: FlowNode) => x.tier === 'std' && !isInterrupt(x) && MODULE_ORDER[s.intent].indexOf(x.mod) < s.cursor
 /**
  * The longer a run gets, the more a question has to matter to be asked. Keeps long scenarios (many debts, kids, goals)
  * from turning into a form: late in a run only questions that move the plan a lot, and the checks, still appear.
