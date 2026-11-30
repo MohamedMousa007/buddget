@@ -64,6 +64,7 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | O8 | hang: "Reading what you wrote", then failure after 20 s | opener | |
 | O9 | offline: opener hidden; after reload online with an empty trail the opener returns and its reading overwrites the earlier income | income | STU-OFFLINE (studio-graph section 5, no STU id) |
 | O10 @real-ai | real situation read of a Cairo sentence: income and housing rows | income, housing | |
+| O11 | reading couple/shares: partnerSharePct still asked after the opener; Rent follows the 60% answer (added by gate G1-stu-a) | partnerRole, partnerSharePct | STU-16 |
 | **stu-3-branching** | | | |
 | B1 | housing card reveal and hide: rent amount, family contribution and its amount, company utilities, ownType; only visible fields saved | housing, rent, rentFreq, rentIncludesUtilities, familyContribution, familyContributionAmount, ownType | |
 | B2 | What I know, then reopen housing rent to own (mortgage): rent pruned, mortgagePayment never asked, no housing line | housing, ownType | STU-03 |
