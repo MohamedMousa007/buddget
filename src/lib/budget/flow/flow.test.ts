@@ -440,14 +440,16 @@ describe('QA 2026-11-30 regressions', () => {
   })
 
   it('STU-07: the build and the remembered profile forget a partner share once the household is solo', () => {
+    // As the build sees it: this run's answers were already written to the profile, the remembered answers are last build's.
+    const remembered = { household: 'couple', partnerRole: 'shares', partnerSharePct: 50, housing: 'own', ownType: 'mortgage', rentFreq: 'monthly' }
     const live = {
-      profile: { id: 'u', name: 'U', createdAt: '', financialProfile: { budgetProfile: { household: 'couple', partnerRole: 'shares', partnerSharePct: 50, rentFreq: 'monthly' } } },
+      profile: { id: 'u', name: 'U', createdAt: '', household: 'solo', monthlyRent: 10000, financialProfile: { housing: 'rent', budgetProfile: remembered } },
       settings: { baseCurrency: 'EGP', monthStartDay: 1, noIncomeDeclared: false },
       incomeSources: [], incomeEvents: [], expenses: [], recurringExpenses: [], subscriptions: [], debts: [], debtPayments: [], goals: [], savingsAccounts: [], exchangeRates: {},
       budgetCategories: [], budgetPlans: [], activeBudgetPlanId: null, goldPricePerGram: 0, goldPriceAvailable: false, paymentMethods: [],
     } as unknown as FactsSlice
     const answers = { income: 20000, housing: 'rent', rent: 10000, household: 'solo' }
     expect(studioFacts(live, answers, 'mixed').rent).toBe(10000)
-    expect(rememberedFor(live, answers, 'mixed')).toEqual({ household: 'couple', rentFreq: 'monthly' })
+    expect(rememberedFor(live, answers, 'mixed')).toEqual({ household: 'couple', housing: 'own', rentFreq: 'monthly' })
   })
 })

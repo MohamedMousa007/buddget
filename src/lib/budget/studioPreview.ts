@@ -20,9 +20,12 @@ export function studioFacts(live: FactsSlice, answers: Record<string, FlowValue>
 /** The remembered answers that still apply once this run's answers are laid on: a partner share is forgotten once the household is solo. */
 export function rememberedFor(live: FactsSlice, answers: Record<string, FlowValue>, intent: FlowIntent, now = new Date()): Record<string, FlowValue> {
   const fp = live.profile.financialProfile
-  const before = createFlow(intent, knownFromStore(buildFactsFromStore(live, now, { remembered: false }), fp))
+  const remembered = fp?.budgetProfile ?? {}
+  // The answers were written to the profile as they landed, so the remembered ones, not the live profile, are the state they changed.
+  const known = knownFromStore(buildFactsFromStore(live, now, { remembered: false }), fp)
+  const before = createFlow(intent, { ...known, ...Object.fromEntries(Object.entries(remembered).filter(([k]) => k in known)) })
   const kept = pruneInapplicable({ ...before, a: answers }, before).known
-  return Object.fromEntries(Object.entries(fp?.budgetProfile ?? {}).filter(([k]) => !(k in before.known) || k in kept))
+  return Object.fromEntries(Object.entries(remembered).filter(([k]) => !(k in known) || k in kept))
 }
 
 /**
