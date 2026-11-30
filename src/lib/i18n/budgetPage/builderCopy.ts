@@ -7,7 +7,6 @@ export interface BudgetBuilderCopy {
   title: string
   subtitle: (name: string) => string
   saveDraft: string
-  back: string
   close: string
   blockOf: (n: number, total: number) => string
   linkedNote: string
@@ -29,7 +28,6 @@ export interface BudgetBuilderCopy {
   finish: string
   empty: string
   start: { title: string; sub: string; blank: string; templates: Record<BuildTemplate, { name: string; sub: string }> }
-  needIncome: string
   readyToast: string
   create: {
     title: string
@@ -62,7 +60,6 @@ export const budgetBuilderCopyEn: BudgetBuilderCopy = {
   title: 'Build your plan',
   subtitle: (name) => `${name} · manual`,
   saveDraft: 'Save draft',
-  back: 'Back',
   close: 'Close builder',
   blockOf: (n, total) => `Block ${n} of ${total}`,
   linkedNote: 'Subscriptions, Debts and Goals are filled from your linked pages',
@@ -101,7 +98,6 @@ export const budgetBuilderCopyEn: BudgetBuilderCopy = {
       saver: { name: 'Saver', sub: 'Save hard, spend what is left' },
     },
   },
-  needIncome: 'Add your income under Flow first. Templates are sized on it.',
   readyToast: 'Plan ready',
   create: {
     title: 'Build your budget',
@@ -128,7 +124,6 @@ export const budgetBuilderCopyAr: BudgetBuilderCopy = {
   title: 'ابنِ خطتك',
   subtitle: (name) => `${name} · يدوي`,
   saveDraft: 'حفظ كمسودة',
-  back: 'رجوع',
   close: 'إغلاق المنشئ',
   blockOf: (n, total) => `القسم ${n} من ${total}`,
   linkedNote: 'الاشتراكات والديون والأهداف تُملأ من صفحاتها',
@@ -175,7 +170,6 @@ export const budgetBuilderCopyAr: BudgetBuilderCopy = {
       saver: { name: 'مدّخر', sub: 'ادخر بقوة وأنفق ما تبقى' },
     },
   },
-  needIncome: 'أضف دخلك من صفحة التدفق أولًا. القوالب تعتمد عليه.',
   readyToast: 'الخطة جاهزة',
   create: {
     title: 'ابنِ ميزانيتك',

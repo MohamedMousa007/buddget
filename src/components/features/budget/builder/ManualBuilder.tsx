@@ -5,12 +5,11 @@ import { ChevronLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/IconButton'
 import { PageBody } from '@/components/layout/PageContainer'
-import { useAlert } from '@/components/ui/dialog/DialogProvider'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { usePlanView } from '@/hooks/usePlanView'
 import { useBudgetPageActions } from '@/hooks/useBudgetPageActions'
 import { buildFactsFromStore } from '@/lib/budget/factsFromStore'
-import { draftToCategories } from '@/lib/budget/draftToPlan'
+import { draftToCategories, spendBasisPatch } from '@/lib/budget/draftToPlan'
 import { BUDGET_BLOCKS } from '@/lib/budget/blocks'
 import { findLineView } from '@/lib/budget/planView'
 import { BUILD_TEMPLATES, suggestionToCategory, suggestionsByBlock, templateDraft, type BuildTemplate } from '@/lib/budget/templates'
@@ -38,7 +37,6 @@ export interface ManualBuilderProps {
 /** Block-by-block plan builder over a draft plan. Every edit lands in the store immediately. */
 export function ManualBuilder({ planId, startEmpty = false, onExit, onFinish }: ManualBuilderProps) {
   const c = useBudgetBuilderCopy()
-  const alert = useAlert()
   const view = usePlanView('plan', planId)
   const act = useBudgetPageActions(view)
   const store = useFinanceStore
@@ -56,13 +54,11 @@ export function ManualBuilder({ planId, startEmpty = false, onExit, onFinish }: 
   const block = BUDGET_BLOCKS[step]
   const selectedLine = lineId ? findLineView(view, lineId) : null
 
-  const apply = async (t: BuildTemplate | null) => {
+  const apply = (t: BuildTemplate | null) => {
     if (t) {
-      if (!(facts.monthlyIncome > 0)) {
-        await alert({ title: c.start.title, body: c.needIncome, okLabel: c.back })
-        return
-      }
-      store.getState().replaceBudgetPlanCategories(planId, draftToCategories(templateDraft(facts, t), newId, base))
+      // With no income the template is sized on expected spending, and the plan carries that as its income.
+      const draft = templateDraft(facts, t)
+      store.getState().updateBudgetPlan(planId, { categories: draftToCategories(draft, newId, base), ...spendBasisPatch(draft, view.plan.rationale) })
     }
     setStarted(true)
   }
