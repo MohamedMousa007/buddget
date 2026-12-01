@@ -83,8 +83,8 @@ Status meanings:
 | Status | Meaning | Counts toward |
 |---|---|---|
 | `estimate` | The app's figure from a calculator or table, accepted "for now" | Estimated money |
-| `stated` | The user said it once, or it was carried from before this design (`legacy`) | Stated money |
-| `confirmed` | The user saw it written back and accepted it | Confirmed money |
+| `stated` | The user gave an approximate or implied figure ("about 40,000"), or it was carried from before this design (`legacy`) | Stated money |
+| `confirmed` | The user saw an explicit figure written back and accepted it. It means "the user said so", not "true" | Confirmed money |
 | `observed` | Matched to real transactions for at least three cycles | Observed money |
 | `rejected` | The user said this is wrong; kept so it is not proposed again | Nothing |
 
@@ -111,7 +111,7 @@ All three tables: RLS on, nothing for `anon`, grants to `authenticated` through 
 | Record | New field | Why |
 |---|---|---|
 | `income_sources` | `is_net` (bool null), `stability` (`fixed`, `variable`), `low_month_amount`, `pay_anchor_date`, frequency value `every_2_weeks` distinct from twice a month | Weekly and two-weekly pay need a real date, not days of the month (B02); "it varies" lives on the source, not in a jsonb the Studio overwrites |
-| `debts` | `apr`, `rate_type` (`reducing`, `flat`, `none`), `standing` (`priority`, `standard`, `relational`), `repayment_agreed` (bool null), `expected_by` (date null), `early_repayment_allowed` (bool null) | No rate exists today, so every tracked debt gets an assumed 25% or 12% |
+| `debts` | `apr`, `rate_type` (`reducing`, `flat`, `none`), `standing` (`legal`, `priority`, `standard`, `relational`), `repayment_agreed` (bool null), `expected_by` (date null), `early_repayment_allowed` (bool null) | No rate exists today, so every tracked debt gets an assumed 25% or 12% |
 | `recurring_expenses` | `cadence` (`monthly`, `quarterly`, `annual`), `next_due`, `category_key` (two-level library), `treatment` (`fixed`, `flexneed`, `want`), `set_aside_pocket_id` | Yearly bills need a due date and a place for the set-aside |
 | `goals` | `indexed` (bool) | Whether the target grows with inflation |
 | `budget_plans` | `engine_version`, `policy_version`, `snapshot_id`, `input_hash`, `scenario`, `trace` (jsonb), `readiness` (jsonb) | A plan must be reproducible and explain itself |
@@ -139,7 +139,7 @@ A question is generated from the registry: it exists while its fact is missing o
 `confirmFacts(proposals, decisions, meta)`:
 
 1. Takes proposals from any source: an onboarding tap, a builder answer, a card from free text or voice, a Buddgy tool call, a suggestion from transactions.
-2. Matches each to an existing record by a natural key (creditor and kind for a debt, label for an account, category for a bill, name for a subscription or goal). A match updates; no match creates; an identical fact does nothing. Running it twice changes nothing.
+2. Matches each to an existing record only on a clear match: the same label, or the user's own "same one". An identical fact does nothing, so running it twice changes nothing. The same kind of thing with a different label is a new record; with no label it is a "same as this one?" card. A guided answer to a question about a known record writes to that record. (The first prototype matched on a coarse natural key and overwrote unrelated records; review R-05, decision D19.)
 3. Writes the record and its provenance row together, sets `status`, `source`, `quote`, `utterance_id`, `confirmed_at`, `review_after`.
 4. Supersedes the old fact row instead of overwriting it.
 5. Returns the new profile; the engine re-runs.

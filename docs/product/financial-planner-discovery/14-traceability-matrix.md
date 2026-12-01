@@ -1,5 +1,8 @@
 # 14. Finding-to-solution traceability matrix
 
+> Reviewed by the lead. The open points at the end of this document are ruled on in `18-review-and-rulings.md`, part 3. Where this draft and `DECISIONS.md` (D16 to D21, added after independent review) differ, the decisions govern.
+
+
 Status: draft for the product lead's review and signature. Research and design only (DECISIONS S5): nothing here changes `src/`, a migration or the live onboarding or builder.
 
 Decisions referred to: S1-S9 (settled by the owner) and D1-D11 (proposed by the lead), both in `DECISIONS.md`. Engine sections are sections of `08-planning-engine.md` (written "08 §n").

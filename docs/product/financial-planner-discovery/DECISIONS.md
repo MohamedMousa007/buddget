@@ -52,6 +52,17 @@ These are the lead's positions after the code audits and research. Every documen
 | D14 | **Manual building uses the same engine, library and warnings as guided building.** The user picks lines from the category library and types amounts; the plan headline, pay-date check and reserve outlook are the same. | Owner brief 25; finding B26. |
 | D15 | **Launch prerequisites that are not code are tracked as part of the project:** Apple's rule on money-management apps, Egypt's data-protection licence and transfer permit, the AI providers' data terms, Play declarations, a web deletion page, a named reviewer for market tables, a native Arabic financial writer. | Research 04; document 13 section 11. |
 
+### Added or amended after independent review (documents 17 and 18)
+
+| # | Decision | Why |
+|---|---|---|
+| D16 | **Approve in stages.** A: honest fixes on today's builder (delete the AI amount nudge, show the engine's warnings, allow a shortfall plan, add rate and standing to debts, create records on confirmation). B: engine v3 behind a flag through an adapter over today's records, with the new review, measured on the testers' real profiles. C: one profile store, new onboarding, description and voice, decided on stage B's evidence. | Council: Skeptic and Pragmatist against approving the whole programme at once; no usage data shows the builder is the bottleneck. Amends D1 and D7 in sequence, not in substance. |
+| D17 | **Four evidence classes: observed, confirmed, stated, estimated.** "Confirmed" means the user accepted an explicit figure; approximate and implied figures are "stated". The top readiness level needs observed data from transactions, which the app already has for many users. | Council: Skeptic and Critic against "confirmed" as the top class; engine review section G. Amends D8. |
+| D18 | **Debt order is by consequence, asked not assumed:** legal exposure (signed cheques, a trust receipt), then loss of home, transport or a service, then known essential costs, then commitments to people in the user's order, then other lenders by balance. Needs are funded in full before any of it. | Engine review R-07; Critic. Amends D6. |
+| D19 | **A record is updated only on a clear match** (same label, or the user says "same one"); otherwise a new record is proposed. Guided answers to a question about a known record still write to that record. | Engine review R-05. Amends D2. |
+| D20 | **Dates come from a month-by-month roll-forward of the plan**, not from one month's figures; goals are funded by deadline with priority protected; a late goal gets computed options. | Engine review section A. Amends D4 and D5. |
+| D21 | **A plan has a status** (needs information, shortfall, cash gap on a date, covered) and only "covered" may be described as such. | Engine review section B. |
+
 ## Reopened from the 2026-11-15 v5 round
 
 The v5 council verdict ("keep the existing question graph and engine v2, add provenance") was never approved and is not binding. Its findings are leads to re-verify: `applyAnswers` drops rent answered without housing; the Utilities estimate double-counts tracked utility bills; a low income floor and deficits crush everyday lines; engine reasons are English only. The eleven open v5 decisions are listed in `audit/` once extracted.
@@ -60,4 +71,9 @@ The v5 council verdict ("keep the existing question graph and engine v2, add pro
 
 | # | Item |
 |---|---|
-| O1 | The testing report and screenshots named in the brief were not attached and are not in the repo or the earlier session. The traceability matrix is built from the findings embedded in the brief and from the 2026-12-01 QA campaign (`docs/qa/campaign-2026-12-01-45min/REPORT.md` on branch `claude/qa-test-suite-45min-2cd48d`); each row is labelled with its source. |
+| O1 | The testing report and screenshots named in the brief were not attached and are not in the repo or the earlier session. The traceability matrix is built from the findings embedded in the brief and from the 2026-12-01 QA campaign (`docs/qa/campaign-2026-12-01-45min/REPORT.md` on branch `claude/qa-test-suite-45min-2cd48d`); each row is labelled with its source. Please confirm or strike rows B01 to B30, especially B12 and B22, which the code does not reproduce. |
+| O2 | Two default shares remain in the engine: half of each lifestyle line is protected in the "recommended" version, and varying income with no slow month given is planned at 80% of a typical month. Both are visible and changeable, and neither is a share of income. The council's Critic holds they still breach the spirit of S4. Keep them as defaults, or make "recommended" protect all lifestyle until the user chooses what to trim? |
+| O3 | Approve in stages (D16), or the whole programme at once? |
+| O4 | Who reviews market tables on a schedule, and who writes the Arabic financial copy? |
+| O5 | The data-protection, Apple and AI-provider questions (D15) may already apply to the live app, which sends chat and the current "describe your situation" text to a model today. They need a lawyer now, whatever is decided about this project. |
+| O6 | The shortfall mode's wording and debt order need review by someone who knows Egyptian debt practice before it ships. Who? |

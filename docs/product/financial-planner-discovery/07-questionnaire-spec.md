@@ -47,7 +47,11 @@ Reading: a rule fires only if every fact in "Needs" is known with the stated val
 | `car.instalment` | car owned; financing unknown | Paid off, or instalments left | no | a debt record |
 | `debts.any` | not answered; no debt | Do you owe money to anyone: a bank, a card, a shop, family or friends | no | per-debt questions |
 | `debt.payment:<id>` | a bank, card or shop debt with no payment | Monthly payment and due day | yes | |
-| `debt.apr:<id>` | a bank or card debt with no rate | The rate, or "I don't know" | no | costly-debt step |
+| `debt.apr:<id>` | a bank or card debt with no rate | The rate, whether it is flat or on the reducing balance, or "I don't know" | no | costly-debt step; an unknown rate caps the level |
+| `debt.standing:<id>` | a bank, shop or instalment debt whose consequence is unknown | If this is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it | no | its place in the ladder |
+| `debt.balance:<id>` | a debt with no amount | How much is still owed | yes | |
+| `debt.payment_low:<id>` | a payment that does not cover the interest | At this payment the debt never clears. Is the payment right | yes | |
+| `due:<id>` (debts, circles) | a required payment with no due day | Which day it is due | no | the dated ledger; an assumed day caps the level |
 | `debt.expectation:<id>` | a family or friend debt with nothing agreed | When they expect it back | no | flexible-debt pace |
 | `debt.more` | the user hinted at more debts | Who else | no | repeats per debt |
 | `subs.any` | not answered; no subscription | Which subscriptions | no | one record each |
@@ -59,6 +63,10 @@ Reading: a rule fires only if every fact in "Needs" is known with the stated val
 | `goals.any` | not answered; no goal | Something you are saving toward | no | `goal.details:<id>` |
 | `goal.details:<id>` | a goal missing amount or date | Roughly how much; by when | no | goal pace |
 | `estimate.confirm:<line>` | a line that is an estimate | What you actually pay | no | replaces the estimate |
+| `double:<what>` | two records that may be the same money (an allowance that covers groceries and a groceries line; saved money with no account named) | Are these the same money | yes | removes a double count |
+| `data:<what>` | a record the engine had to leave out (no exchange rate, an impossible amount or date, a schedule missing a field) | The missing piece, in plain words | yes | the record re-enters the plan |
+| `past:<id>` | a goal or cost whose date has passed | Has it happened, or is there a new date | no | |
+| `unexplained` | planned outgoings well below income | Most of your income has no purpose in this picture. What is missing | no | caps the level until answered |
 
 The brief's examples, as they now behave:
 
@@ -78,7 +86,7 @@ The brief's examples, as they now behave:
 Sort open questions by:
 
 1. `critical` first.
-2. `stake`, largest first: the amount in the plan that could change.
+2. `stake`, largest first: the amount in the plan that could change. A question that unlocks others ("do you have a car?") carries the weight of what it unlocks, so it is asked before them.
    - Known amount, uncertain detail: a share of it (an estimate is worth 30% of its amount; an unknown rate about 2% of the balance a month; an unknown net/gross about 15% of the income).
    - Unknown amount: a prior share of income for that part of life. Used for ordering only, never shown, never a plan amount.
 3. `id`, so the order is stable.

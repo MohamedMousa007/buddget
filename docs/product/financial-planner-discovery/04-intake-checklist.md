@@ -1,5 +1,8 @@
 # 04. The financial intake checklist
 
+> Reviewed by the lead. The open points at the end of this document are ruled on in `18-review-and-rulings.md`, part 3. Where this draft and `DECISIONS.md` (D16 to D21, added after independent review) differ, the decisions govern.
+
+
 Status: proposal for the lead's signature. It follows decisions S1 to S9 and D1 to D11 in `DECISIONS.md`. Nothing here changes `src/`, a migration or the live onboarding (S5).
 
 This is the definitive list of what the system may hold about a user's financial life. It is a ceiling, not a questionnaire. Most users will never be asked most items: the engine asks only what is missing, in order of value (D7, document 08 step 6).

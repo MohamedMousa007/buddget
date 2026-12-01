@@ -1,5 +1,8 @@
 # 11. Education and motivation
 
+> Reviewed by the lead. The open points at the end of this document are ruled on in `18-review-and-rulings.md`, part 3. Where this draft and `DECISIONS.md` (D16 to D21, added after independent review) differ, the decisions govern.
+
+
 Status: draft for the product lead to review and sign. Nothing here changes `src/`, a migration or the live onboarding (settled S5). It follows `DECISIONS.md` (S1 to S9, D1 to D11), `08-planning-engine.md`, `research/02-behaviour-education.md` (called R2 below) and `research/01-financial-planning.md` (R1). Source ids (S06, S24 and so on) are the ids in those files. Where R2 says `search-confirmed` or `recalled`, the figure must be checked at its source before anyone quotes it outside the team. Anything the research did not verify is said to be unverified here.
 
 The aim: Buddgy teaches while it builds the plan, the way a counsellor would. A person with no financial background should understand why each question is asked and what each number means, without a lesson, a quiz or a badge.

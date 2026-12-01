@@ -1,5 +1,8 @@
 # 09. Currency and market data specification
 
+> Reviewed by the lead. The open points at the end of this document are ruled on in `18-review-and-rulings.md`, part 3. Where this draft and `DECISIONS.md` (D16 to D21, added after independent review) differ, the decisions govern.
+
+
 Status: draft for the lead's review and signature. Date: 2026-12-01. Follows `DECISIONS.md` (S7, S8, D9), `08-planning-engine.md` sections 3 and 8, and `research/03-egypt-market.md`. Research only; nothing under `src/`, no migration (S5).
 
 ## 1. Principles

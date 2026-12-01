@@ -93,11 +93,22 @@ The schema covers every domain in document 04, so nothing is dropped for lack of
 | Unit present for gold | Card asks grams and karat |
 | A date in the past for something upcoming | Card asks |
 
-The independent review (document 17) lists ways the amount check can be fooled; production adds unit-of-thousands confirmation and a read-back in digits for every voice amount.
+The independent review (document 17, section H) broke the first version of the amount check twelve ways. The production guard, most of which the prototype now has:
+
+1. The quote must be a word-for-word part of what the user said or typed. A quote that is not there is rejected.
+2. The model returns the span for each value, and the check parses that span only.
+3. A real number parser: Latin, Arabic-Indic and Persian digits; both separators; scale words tied to the number they follow; Egyptian spoken forms (ألفين, تلت تلاف, نص). Until that parser is proven on the test set, an amount given in words gets a neutral "read back in digits" card that needs its own tap.
+4. Every numeric field is checked, not only amounts: payments left, rates, grams, karat against purity, dates.
+5. The currency must be in the words, or the card says it was assumed, whatever the model reports.
+6. Cross-checks: payment no larger than balance, a rate between 0 and 200, a deadline in the future.
+7. A card whose quote holds more numbers than the card uses asks which is which.
+8. Only the guided path may write without a quote, and that is set by the app, never by the model.
+
+A group "looks right" is allowed only for cards with no flag and no spoken amount. Every other card is confirmed on its own.
 
 ### Resolution (code)
 
-Natural keys per domain decide create, update or duplicate. A near match (same creditor, different kind) is shown as "is this the same as…?", never merged silently. Nothing is written until the user decides.
+A candidate updates an existing record only when it clearly is that record: the same label, or the user says so. "I give my sister 1,000" must never replace "I give my mother 3,000" because both are family support (the first prototype did exactly that; review R-05). Same kind of thing with a different or missing label is proposed as a new record or as a "same as this one?" card. Nothing is written until the user decides.
 
 ### The cards
 
@@ -125,7 +136,7 @@ Every plan line carries a trace: the step that funded it, the facts it read (by 
 
 Number guard: before a chat reply is shown, every figure in it is matched against the tool results and trace it was given. A figure that is not there is removed and the reply is regenerated once; if it fails again the templated explanation is shown instead.
 
-Typed changes the model may propose: set the amount of one of the user's own lines to a number the user said; protect or unprotect a lifestyle line; change a pace or a horizon; reorder goals; pick a scenario; choose a debt order. Nothing else. Each is applied to facts or preferences, never to the plan's output.
+Typed changes the model may propose, each number in them checked against the user's words by the same guard: set the amount of one of the user's own lines to a number the user said; protect or unprotect a lifestyle line; change a pace or a horizon; reorder goals; pick a scenario; choose a debt order. Nothing else. Each is applied to facts or preferences, never to the plan's output.
 
 ## 5. Buddgy after the plan
 

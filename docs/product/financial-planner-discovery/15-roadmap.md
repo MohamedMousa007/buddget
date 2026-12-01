@@ -2,7 +2,21 @@
 
 Status: proposal for owner approval. No work below starts before that approval (DECISIONS S5).
 
-## 1. Shape
+## 0. Staged approval (revised after the council, decision D16)
+
+The council's Skeptic and Pragmatist both held that the whole programme below is more than one owner and 60 testers should commit to at once, and that nothing yet shows the builder's architecture is what holds users back. The recommendation is therefore three stages, each with its own go-ahead. The workstreams in section 2 are unchanged; what changes is how many are approved now.
+
+| Stage | Scope | Workstreams | New tables | Ends with |
+|---|---|---|---|---|
+| **A. Honest fixes on today's builder** | Delete the AI amount nudge (`build` refinement) and the `adjust` ability to set a stated bill. Show the engine's own reasons and risks, which are generated and never displayed. Let a plan over income be accepted, labelled as a shortfall plan. Add rate, rate type, standing and expected-by to debts. Create records when the user confirms an answer, not at build | Small, on existing files | None (columns on `debts`) | Shipped to testers |
+| **B. Engine v3 and the new review** | Engine v3 in `src/lib/planner`, behind a flag, fed by an adapter over today's records. Shadow run beside v2 on tester profiles, differences logged. Then the new review: status headline, sources per line, three versions, pay dates, shortfall mode, the evidence classes with observed data from existing transactions, the checklist | W0 (contracts), W2 (engine), the review half of W7, an adapter instead of W1 and W3 | None | **A two-week read with testers:** do they accept a plan, keep it, and correct it? Go or no-go on stage C |
+| **C. One profile, new journey, description and voice** | `profile_facts` and the single write path; open questions replacing the Studio graph; the new onboarding; the category library; market tables and calculators; description and voice; Buddgy on the same profile | W1, W3, W4, W5, W6, the rest of W7, W8, W9, W10 | All | Per feature, each behind the flag |
+
+Start in week one whatever is approved, because they are slow, cost no engineering time, and one of them may already apply to the live app (open items O5, O6): the Apple organisation and positioning question; the Egyptian data-protection questions; the AI providers' data terms; someone who knows Egyptian debt practice to review the shortfall order; a named reviewer for market tables; a native Arabic financial writer.
+
+Risk of staging, stated by the Skeptic against their own recommendation: the adapter in stage B keeps the old answer bag and five disagreeing stores alive, and may become permanent. Stage C exists to remove them; the two-week read is a decision point, not a place to stop by default.
+
+## 1. Shape of the full programme
 
 Contracts first, then parallel build behind a flag, then the journey on top. The order is set by what blocks what, not by what is visible first.
 
@@ -67,8 +81,8 @@ Gross-to-net pay; flat-rate loan arithmetic beyond asking which it is; district-
 
 ## 6. First week after approval
 
-1. W0: freeze the contracts; the lead writes the ownership map.
-2. Port `simulation/check.mjs` into the repository's test runner as failing tests.
-3. Open the legal and store prerequisites (document 13, section 11) in parallel; they have the longest lead time.
-4. Name the market-table reviewer and the Arabic writer.
-5. Start wave A.
+1. Open the legal, store and local-expertise prerequisites; they have the longest lead time.
+2. Stage A as one small pull request per fix.
+3. W0: freeze the engine's contracts; port `simulation/check.mjs`, including the review's regression cases, into the repository's test runner as failing tests.
+4. Start W2 (engine v3) and the adapter.
+5. Name the market-table reviewer and the Arabic writer.

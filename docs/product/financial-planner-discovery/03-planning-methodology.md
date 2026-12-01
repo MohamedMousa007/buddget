@@ -22,15 +22,17 @@ The order below is the default. "Changes when" lists the conditions that move a 
 
 | Step | Purpose | Evidence | Changes when |
 |---|---|---|---|
-| 1. Essential living costs | Home, utilities, food, medication, children's essentials, transport to work | Practice (UK money advice, S05, S08) | Never moves. A user's own bill is never lowered by an estimate |
-| 2. Required payments, by consequence | Payments whose non-payment costs the home, transport or a service first; then other contracted minimums; then agreed family repayments; savings-circle contributions | Moderate: the UK "priority and non-priority debt" standard (S05 fetched). No outcome trial | A family debt ranks by what was agreed, not by interest. A creditor arrangement changes the minimum |
+| 1. Needs, in full | Home, utilities, food, medication, children and school, transport to work, basic communications | Practice (UK money advice, S05, S08) | Never moves and is never trimmed by the engine. A user's own bill is never lowered by an estimate |
+| 2. Payments with the heaviest consequences | Debts with legal exposure (signed cheques, a trust receipt); then debts whose non-payment loses the home, transport or a service | Moderate: the UK "priority debt" standard (S05, re-verified). The Egyptian mapping is **not researched** and is asked of the user, not assumed | The user's answer to "what happens if this is not paid" |
 | 3. Known costs with a date | School fees, car licence, insurance, Eid | Moderate: spending spikes are a main source of shock (S09) | Savings already set aside, or a payout on its way, reduce it |
-| 4. A protected part of ordinary life | The plan must be liveable | Practice; budgets that are too tight are not kept (S19 recalled) | The user chooses what to protect |
-| 5. A starter reserve | A first cushion of a few weeks | Moderate: a small buffer is associated with fewer missed housing payments (S12 fetched, association only); about 2.6 to 2.8 weeks of income covers one shock in US bank data (S09 fetched) | Larger with varying income or dependants; a user may run "as you live now" and see the cost |
-| 6. Debt that costs more than saving earns | Stop the most expensive leak | Contested: finance logic says debt first; the buffer evidence says a small cushion first for vulnerable households (S12) | A user who objects to interest ranks differently; a user with no cushion and varying income keeps step 5 first |
-| 7. A fuller reserve | Months, not weeks | Contested on size. No primary source was found for "3 to 6 months" (S28) | The user's own target; family backstop; insurance |
-| 8. Goals with dates, and family debts with no schedule | What the user is working toward | Practice (goals-based planning, S22 recalled) | The user's priority order; a goal may go before step 7 by explicit choice |
-| 9. Long term | Retirement and investing the user already does | Practice | Shown as "reached" or not; no amount or product is suggested |
+| 4. Commitments to people | A savings-circle contribution, committed support to family, zakat | Practice and local custom; no outcome evidence | The user ranks these. After a circle's payout is collected, the contribution is a debt to the members and moves to step 2 |
+| 5. Other required payments | Standard debts; family and friend debts with a schedule or an expected date | Practice: non-priority creditors share what is left (S05; detail recalled, S06) | A creditor arrangement changes the minimum |
+| 6. A protected part of ordinary life | The plan must be liveable | Practice; budgets that are too tight are not kept (S19 recalled) | The user chooses what to protect |
+| 7. A starter reserve | One week of needs while a costly debt exists; three weeks otherwise | Moderate: a small buffer is associated with fewer missed housing payments (S12, re-verified; association only); the US figures are weeks of income (S09, re-verified) | Larger with varying income or dependants; a user may run "as you live now" and see the cost |
+| 8. Debt that costs more than saving earns | Stop the most expensive leak; includes any debt whose payment does not cover its interest and a card whose rate is unknown | Contested: finance logic says debt first; the buffer evidence says a small cushion first for vulnerable households (S12) | A user who objects to interest ranks differently |
+| 9. A fuller reserve | Months, not weeks | Contested on size. No primary source was found for "3 to 6 months" (S28) | The user's own target; family backstop; insurance |
+| 10. Goals with dates, and family debts with nothing agreed | What the user is working toward | Practice (goals-based planning, S22 recalled) | Funded by deadline, protecting priority; a goal may go before step 9 by explicit choice |
+| 11. Long term | Retirement and investing the user already does | Practice | Shown as "reached" or not; no amount or product is suggested |
 
 Two things follow from the evidence being thinner than popular advice suggests:
 
@@ -45,7 +47,7 @@ Buddget therefore never asks "what share do you want to save". It works out what
 
 ## 4. The reserve
 
-- **Starter:** 3 weeks of essentials and required payments (the top of the 1 to 3 week range in S09 and S12, which are US data). Built over six months by default.
+- **Starter:** one week of needs and required payments while a costly debt exists, three weeks otherwise. This is a product choice informed by S09 and S12 (US data, and S09 measures weeks of income, not of spending); the independent review corrected an earlier label that called it evidence. Built over six months by default.
 - **Fuller:** shown as a number of months with its reasons spelled out: a steady single income 3; varying income +2; dependants +1; one income for more than one adult +1; capped at 9; or the user's own figure. The review says this is a convention.
 - **What counts:** savings the user can reach, less anything already set aside for a goal or a known cost. Gold and other stores of value are listed beside it, not inside it, because of price swings and the cost of selling.
 - **Family as a backstop:** the Findex Egypt microdata the research saw (sample counts only, S27) suggests family is the most common source of emergency money. The profile records it as a fact the user states; it lowers urgency, it does not replace a cushion.
@@ -59,17 +61,19 @@ Buddget therefore never asks "what share do you want to save". It works out what
 4. **Family and friends.** No interest does not mean no priority. The plan asks what was agreed. With a schedule it is a required payment; without one it is planned over a horizon the user sets, after the starter reserve.
 5. **Gold.** A debt in gold stays in grams and karat. Its pound value is an estimate at a dated price; the plan shows what a 10% rise in gold does to it.
 6. **A payment that does not cover the interest** is said plainly: at this payment the debt never clears.
-7. **Rates.** A rate the user does not know is asked for, not assumed. Without it, the debt is not treated as costly and the plan says the rate is missing.
+7. **Rates.** A rate the user does not know is asked for, never invented. A flat rate is converted to its effective yearly rate before any comparison (18% flat over three years is about 31% effective). A card whose rate is unknown is treated as costly, and its projection says interest is not included.
+8. **Legal exposure.** Whether a debt is backed by signed cheques or a trust receipt is asked, because that can outrank everything but the household's needs. This is an unverified point about Egyptian practice raised in review; it needs local expertise.
 
 ## 6. When the money does not cover everything
 
 This is a mode of the plan, not an error.
 
-1. Essentials are funded first, in order of survival.
-2. Required payments next: those with the heaviest consequences in full; the rest share what is left in proportion to what each is owed this month. This is the pro-rata practice of UK money advice (S05; token-payment detail recalled, S06).
-3. The plan names the gap, the first payment that cannot be met, and the date the cash runs out.
-4. It lists the levers, each computed by the same engine: lines that could be trimmed and what that frees; a due date that could move; a creditor to contact before the due date; money that frees up on a known date (an instalment ending); income that could be added.
-5. It does not show goals or savings as funded, and it does not look balanced.
+1. Needs are funded first and in full; if income cannot cover even those, by order of survival.
+2. Then payments with the heaviest consequences, then known essential costs, then commitments to people in the user's order.
+3. Other lenders share what is left in proportion to the balance each is owed. This follows the pro-rata practice of UK money advice (S05; token-payment detail recalled, S06). It describes how the plan divides the money; it is not an instruction, and its wording must be reviewed locally before it ships.
+4. The plan names the gap, the first payment that cannot be met, and the date the cash runs out.
+5. It lists the levers, each computed by the same engine: lines that could be trimmed and what that frees; a due date that could move; a creditor to contact before the due date; money that frees up on a known date (an instalment ending); income that could be added.
+6. It does not show goals or savings as funded, and it does not look balanced.
 
 The research could not find the detail of how Egyptian lenders handle hardship; that is a question for local expertise before the wording ships.
 
@@ -92,7 +96,7 @@ From `research/03-egypt-market.md`, part 4; several items there rest on press or
 | Instalment and pay-later plans | One debt record each, with payments left and an end date that frees money |
 | Private tutoring, school fees | A monthly need and a dated yearly cost |
 | Ramadan, Eid, school start | Dated known costs, offered as suggestions in the yearly-costs question |
-| Zakat | A line the user sets; the app does not compute a religious obligation |
+| Zakat | A commitment the user sets and ranks; the app does not compute a religious obligation, and it is not placed ahead of debts by default |
 | Objection to interest | A preference that changes how debts are ranked and what is mentioned |
 
 ## 9. What the method deliberately does not do
