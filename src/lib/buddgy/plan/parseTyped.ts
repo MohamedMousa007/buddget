@@ -53,7 +53,7 @@ export function parseTyped(node: FlowNode, text: string, copy: FlowQuestionCopy)
     case 'toggle':
       return yesNo(raw)
     case 'amount': {
-      if (/^0+$/.test(normalizeText(raw))) return node.id === 'income' ? undefined : 0
+      if (/^0+$/.test(normalizeText(raw))) return 0
       return extractAmount(normalizeText(raw))?.amount
     }
     case 'stepper':

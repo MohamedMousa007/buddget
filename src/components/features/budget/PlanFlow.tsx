@@ -6,11 +6,10 @@ import { PageBody } from '@/components/layout/PageContainer'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { IconButton } from '@/components/ui/IconButton'
-import { useAlert } from '@/components/ui/dialog/DialogProvider'
 import { useBudgetPageActions } from '@/hooks/useBudgetPageActions'
 import { usePlanView } from '@/hooks/usePlanView'
 import { BUDGET_BLOCKS } from '@/lib/budget/blocks'
-import { draftToCategories } from '@/lib/budget/draftToPlan'
+import { draftToCategories, spendBasisPatch } from '@/lib/budget/draftToPlan'
 import { buildFactsFromStore } from '@/lib/budget/factsFromStore'
 import { learnFromLineEdit } from '@/lib/budget/learnHooks'
 import { findLineView } from '@/lib/budget/planView'
@@ -54,7 +53,6 @@ export function PlanFlow({ planId, mode, flagEmpty = false, initialSkipped = [],
   const b = useBudgetBuilderCopy()
   const names = useBudgetBlocksCopy().blockName
   const { locale } = useLocale()
-  const alert = useAlert()
   const view = usePlanView('plan', planId)
   const act = useBudgetPageActions(view)
   const [segment, setSegment] = useState<BudgetBlock | null>(null)
@@ -86,13 +84,11 @@ export function PlanFlow({ planId, mode, flagEmpty = false, initialSkipped = [],
     return flagged.includes(blk) ? 'flag' : reviewed.has(blk) ? 'checked' : undefined
   }
 
-  const useMyData = async () => {
-    const facts = buildFactsFromStore(useFinanceStore.getState(), new Date())
-    if (!(facts.monthlyIncome > 0)) {
-      await alert({ title: b.start.title, body: b.needIncome, okLabel: b.back })
-      return
-    }
-    useFinanceStore.getState().replaceBudgetPlanCategories(planId, draftToCategories(templateDraft(facts, 'mine'), newId, view.base))
+  const useMyData = () => {
+    const s = useFinanceStore.getState()
+    // With no income the template is sized on expected spending, and the plan carries that as its income.
+    const draft = templateDraft(buildFactsFromStore(s, new Date()), 'mine')
+    s.updateBudgetPlan(planId, { categories: draftToCategories(draft, newId, view.base), ...spendBasisPatch(draft, view.plan.rationale) })
     setStarted(true)
   }
 

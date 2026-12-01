@@ -117,6 +117,18 @@ describe('get_budget', () => {
     useFinanceStore.setState({ budgetPlans: [], activeBudgetPlanId: null })
     expect(read('get_budget').plan).toBeNull()
   })
+
+  // ENG-21: a declared no-income user's spend-based plan is read, adjusted and activated like any other.
+  it('measures a no-income plan against the spending it was sized on', () => {
+    const spend = { incomeOverride: 7500, rationale: { reasons: [], basis: 'spend' as const } }
+    useFinanceStore.setState({
+      budgetPlans: [plan(P1, 'October plan', spend), plan(P2, 'Saver plan', spend)],
+      settings: { ...state().settings, noIncomeDeclared: true },
+    })
+    expect(read('get_budget')).toMatchObject({ planned: 7500, free: 0 })
+    expect(write('adjust_budget').propose({ ops: [{ op: 'set', line: refOf(L_FUN), amount: 400 }] }, ctx).ok).toBe(true)
+    expect(write('activate_budget_plan').propose({ plan: 'Saver plan' }, ctx).ok).toBe(true)
+  })
 })
 
 describe('list_budget_plans', () => {
