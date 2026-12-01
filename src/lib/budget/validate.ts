@@ -29,12 +29,20 @@ export interface ValidationResult {
   changes: string[]
 }
 
-/** Trimming order when the plan is over-assigned. Bills, subscriptions, debts and the tax reserve are never trimmed. */
-const TRIM_ORDER: { match: (l: DraftLine) => boolean; floor: number }[] = [
-  { match: (l) => l.block === 'grow' && l.isSavings && l.name !== 'Tax reserve', floor: 0 },
-  { match: (l) => l.block === 'everyday', floor: 0.7 },
-  { match: (l) => l.block === 'goals' && l.linkType === 'none', floor: 0 },
-  { match: (l) => l.block === 'safety', floor: 0 },
+/**
+ * The only lines the AI refinement or the repair may resize: everyday spending and savings. Everything else is an obligation
+ * the person stated (rent, bills, subscriptions, school, insurance, debt minimums, arrears, the tax reserve, zakat) and keeps
+ * its amount. A line never goes below its `floor`.
+ */
+export const isFlexible = (l: DraftLine): boolean =>
+  l.block === 'everyday' || ((l.block === 'grow' || l.block === 'goals' || l.block === 'safety') && l.isSavings && l.name !== 'Tax reserve')
+
+/** Trimming order when the plan is over-assigned, with the share of each line that is kept. Only flexible lines are trimmed. */
+const TRIM_ORDER: { match: (l: DraftLine) => boolean; keep: number }[] = [
+  { match: (l) => l.block === 'grow', keep: 0 },
+  { match: (l) => l.block === 'everyday', keep: 0.7 },
+  { match: (l) => l.block === 'goals' && l.linkType === 'none', keep: 0 },
+  { match: (l) => l.block === 'safety', keep: 0 },
 ]
 
 const cents = (n: number) => Math.round(n * 100) / 100
@@ -69,7 +77,7 @@ export function repairDraft(input: PlanDraft, ctx: ValidationContext): Validatio
     if (!Number.isFinite(line.amount) || line.amount < 0) {
       line.amount = 0
       changes.push(`clamped ${line.name}`)
-    } else if (line.amount > cap) {
+    } else if (line.amount > cap && isFlexible(line)) {
       line.amount = cap
       changes.push(`capped ${line.name}`)
     }
@@ -116,12 +124,13 @@ export function repairDraft(input: PlanDraft, ctx: ValidationContext): Validatio
     free = 0
   } else if (free < -tol) {
     let needed = -free
-    for (const { match, floor } of TRIM_ORDER) {
-      const group = lines.filter(match)
-      const capacity = group.reduce((s, l) => s + l.amount * (1 - floor), 0)
+    for (const { match, keep } of TRIM_ORDER) {
+      const group = lines.filter((l) => isFlexible(l) && match(l))
+      const room = (l: DraftLine) => Math.max(0, l.amount - Math.max(l.amount * keep, l.floor ?? 0))
+      const capacity = group.reduce((s, l) => s + room(l), 0)
       if (capacity <= 0) continue
       const take = Math.min(needed, capacity)
-      for (const l of group) l.amount = cents(l.amount - (take * (l.amount * (1 - floor))) / capacity)
+      for (const l of group) l.amount = cents(l.amount - (take * room(l)) / capacity)
       needed = cents(needed - take)
       changes.push('trimmed to fit income')
       if (needed <= tol) break

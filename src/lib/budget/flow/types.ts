@@ -65,4 +65,6 @@ export interface FlowNode {
   group?: string
   /** A wording variant chosen from earlier answers, so nobody is asked what they already told us. Undefined means the plain question. */
   variant?: (s: FlowState) => string | undefined
+  /** Options that do not apply given earlier answers, so they are not offered. */
+  hiddenOpts?: (s: FlowState) => readonly string[]
 }

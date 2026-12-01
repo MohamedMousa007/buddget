@@ -2,6 +2,7 @@ import type { BudgetBlock, BudgetPlanCategory } from '@/lib/store/types'
 import { BUDGET_BLOCKS } from '@/lib/budget/blocks'
 import type { BudgetFacts, DraftLine, PlanDraft } from '@/lib/budget/facts'
 import type { PlanOp } from '@/lib/budget/ops'
+import { isFlexible } from '@/lib/budget/validate'
 
 /** What the model may change on the engine's draft: wording freely, amounts within this band. */
 const AMOUNT_BAND = 0.25
@@ -113,7 +114,7 @@ const clean = (s: unknown, max = MAX_TEXT): string | null => {
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /**
- * Folds the model's refinement into the engine draft. Unknown keys, linked lines and out-of-band
+ * Folds the model's refinement into the engine draft. Unknown keys, linked lines, stated obligations and out-of-band
  * amounts are ignored, so a bad response degrades to the engine's own plan. Null when unusable.
  */
 export function applyRefinement(draft: PlanDraft, raw: unknown): PlanDraft | null {
@@ -126,10 +127,12 @@ export function applyRefinement(draft: PlanDraft, raw: unknown): PlanDraft | nul
     const r = byKey.get(lineKey(l))
     if (!r) return l
     touched++
+    // A stated obligation is the person's own figure: the model changes neither its amount nor its wording.
+    if (!isFlexible(l)) return l
     const rationale = clean(r.rationale) ?? l.rationale
     const confidence = r.confidence === 'estimated' ? 'estimated' : l.confidence
     const amount = typeof r.amount === 'number' && Number.isFinite(r.amount) ? Math.round(r.amount) : l.amount
-    const inBand = l.linkType === 'none' && l.amount > 0 && Math.abs(amount - l.amount) <= l.amount * AMOUNT_BAND && amount >= 0
+    const inBand = l.linkType === 'none' && l.amount > 0 && Math.abs(amount - l.amount) <= l.amount * AMOUNT_BAND && amount >= (l.floor ?? 0)
     return { ...l, rationale, confidence, amount: inBand ? amount : l.amount }
   })
   if (touched === 0) return null

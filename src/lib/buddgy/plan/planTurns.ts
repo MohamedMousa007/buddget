@@ -1,5 +1,5 @@
 import type { BuddgyItem, ChatItem, UserItem } from '@/lib/buddgy/client/chatTypes'
-import { nextQuestion, type ScreenAnswer } from '@/lib/budget/flow/flow'
+import { nextQuestion, withOptions, type ScreenAnswer } from '@/lib/budget/flow/flow'
 import { questionText } from '@/lib/budget/flow/questionText'
 import type { BudgetStudioCopy } from '@/lib/i18n/budgetPage/studioCopy'
 import { answerScreen, backScreen, planPhase, planState, type ChatPlan } from './chatPlan'
@@ -42,7 +42,7 @@ export function submitScreen(p: ChatPlan, items: readonly ChatItem[], answers: S
 export function typedAnswer(p: ChatPlan, items: readonly ChatItem[], text: string, ctx: PlanCtx): PlanStep | null {
   const head = nextQuestion(planState(p))
   if (!head || planPhase(p) !== 'asking') return null
-  const value = parseTyped(head, text, ctx.ui.q[head.id] ?? { label: head.id, why: '' })
+  const value = parseTyped(withOptions(head, planState(p)), text, ctx.ui.q[head.id] ?? { label: head.id, why: '' })
   return value === undefined ? null : submitScreen(p, items, [{ id: head.id, value }], ctx, text.trim())
 }
 

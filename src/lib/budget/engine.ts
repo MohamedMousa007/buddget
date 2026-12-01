@@ -151,7 +151,7 @@ function fixedLines(f: BudgetFacts, bench: Benchmark, income: number): DraftLine
   stated('Home upkeep', 'wrench', f.propertyMonthly, 'Building fees, maintenance and property tax you told Buddgy about')
   stated('School', 'graduation-cap', f.schoolMonthly, 'School costs you told Buddgy about, your share', ['Education'])
   stated('Childcare', 'baby', f.childcareMonthly, 'Childcare you told Buddgy about, your share')
-  stated('Health costs', 'heart-pulse', f.healthMonthly, 'Health costs your insurance does not cover', ['Health'])
+  stated('Health costs', 'heart-pulse', f.healthMonthly, 'Your stated amount for health costs insurance does not cover. Edit it to add anything missing', ['Health'])
   stated('Insurance', 'shield', f.insuranceMonthly, 'Premiums you told Buddgy about')
   if (f.subscriptionsMonthly > 0 || f.subscriptionCount > 0) {
     lines.push(
@@ -202,6 +202,8 @@ interface EverydaySlot {
   key: EverydayKey
   target: number
   floor: number
+  /** The essentials floor kept when fixed costs reach income; the AI refinement and the repair never go below it. */
+  minimum?: number
   rationale: string
   confidence: DraftLine['confidence']
 }
@@ -231,7 +233,15 @@ function sizeEveryday(
   const trimPct = Math.round(trim * 100)
   // A stated amount is already the "Family support" bill, so the typical support is not added again in everyday Family.
   const statedSupport = (f.extraCommitments ?? []).some((c) => c.name === 'Family support')
-  const typical = benchmarkEveryday(bench, statedSupport ? { ...f, supportsOthers: false } : f, income)
+  const basics = statedSupport ? { ...f, supportsOthers: false } : f
+  const typical = benchmarkEveryday(bench, basics, income)
+  // Fixed costs at or above income leave nothing to scale, so the essentials keep the typical minimum and the plan shows the whole deficit.
+  const minimum = capacity <= fixedTotal ? benchmarkEveryday(bench, { ...basics, lifestyle: 'minimal' }, income) : null
+  // Likewise a stated health cost is the "Health costs" bill and replaces the typical everyday Health.
+  if (f.healthMonthly && f.healthMonthly > 0) {
+    typical.health = 0
+    if (minimum) minimum.health = 0
+  }
   const cycles = f.averageCycles ?? FULL_EVIDENCE_CYCLES
   const evidence = Math.min(1, cycles / FULL_EVIDENCE_CYCLES)
   const weight = evidence * (f.cashHeavy ? CASH_HEAVY_TRUST : 1)
@@ -248,18 +258,23 @@ function sizeEveryday(
     const avg = f.averages[key]
     const typicalHere = benchFor(key) * scale
     const blended = avg === undefined ? typicalHere : typicalHere > 0 ? weight * avg + (1 - weight) * typicalHere : avg
-    const target = Math.round(blended * learnedMultiplier(f.learned?.everyday?.[key]) * trim)
-    const floor = ESSENTIAL_KEYS.includes(key) ? Math.round(blended * ESSENTIAL_FLOOR) : 0
+    // Where the person's own spending is known, it is the figure; the minimum stands in only for the benchmark.
+    const kept = minimum && avg === undefined && ESSENTIAL_KEYS.includes(key) ? Math.round(minimum[key]) : 0
+    const target = Math.max(kept, Math.round(blended * learnedMultiplier(f.learned?.everyday?.[key]) * trim))
+    const floor = Math.max(kept, ESSENTIAL_KEYS.includes(key) ? Math.round(blended * ESSENTIAL_FLOOR) : 0)
     if (target === 0) continue
     const name = EVERYDAY_META[key].name.toLowerCase()
     slots.push({
       key,
       target,
       floor,
+      ...(kept > 0 ? { minimum: kept } : {}),
       // Cash habits lower how much the history counts, not how sure we are of the figures we do have.
       confidence: avg === undefined || evidence < 1 ? 'estimated' : 'high',
       rationale:
-        avg === undefined
+        kept > 0 && target === kept
+          ? `The lowest typical ${bench.label} ${name}, kept so the plan shows your full shortfall`
+          : avg === undefined
           ? Math.abs(personal - 1) >= PERSONAL_SCALE_VISIBLE
             ? `Typical ${bench.label} ${name}, adjusted to your usual spending (${Math.round(personal * 100)}% of typical)`
             : `Typical ${bench.label} ${name} for your household, no spending history yet`
@@ -552,6 +567,7 @@ export function buildPlan(f: BudgetFacts): PlanDraft {
         expenseCategories: meta.categories,
         rationale: trimmed < s.target ? `Cut to the lowest safe level to fit your income (was ${money(s.target)})` : s.rationale,
         confidence: s.confidence,
+        ...(s.minimum ? { floor: s.minimum } : {}),
       })
     )
   }
