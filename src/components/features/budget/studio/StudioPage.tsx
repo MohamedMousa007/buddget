@@ -43,6 +43,8 @@ import { UnderstoodStep } from './UnderstoodStep'
 
 const newId = () => crypto.randomUUID()
 const BUILD_TIMEOUT_MS = 30_000
+// A navigation cancels the in-flight request before the page's pagehide fires, so a failed refinement waits this long for a leave.
+const LEAVE_GRACE_MS = 1_000
 const PERCENT_ANSWERS = new Set(['partnerSharePct', 'taxPct'])
 
 interface Understood {
@@ -230,6 +232,7 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
         const merged = studioFacts(store.getState(), committed.a, committed.intent, createdIds(created.current))
         const base0 = engineDraft(merged)
         const refined = await refineDraft(merged, base0, controller.signal)
+        if (!refined.ok && refined.reason === 'failed' && !controller.signal.aborted) await new Promise((r) => setTimeout(r, LEAVE_GRACE_MS))
         if (cancelled) return
         const folded = refined.ok ? applyRefinement(base0, refined.data) : null
         const final = relinkDraft(folded ? repairDraft(folded, draftContext(merged, folded)).draft : base0, created.current)
