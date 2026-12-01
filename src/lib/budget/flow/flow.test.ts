@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { writeFileSync } from 'node:fs'
-import { answer, createFlow, MODULE_ORDER, nextQuestion, screenNodes, skip, worthAsking } from './flow'
+import { acceptDescribed, answer, applyScreen, createFlow, defaultFor, flowReadiness, MODULE_ORDER, nextQuestion, screenNodes, skip, worthAsking } from './flow'
 import { NODE_BY_ID, NODES } from './nodes'
-import { debtCount, fixedObligations, get, goalMonthlyNeed, hasAnyGoal, highAprDebt, housingMonthly, is, monthsHeld, num, planIncome, slack, stability } from './derive'
-import { applyAnswers } from './toFacts'
+import { debtCount, debtMinimums, fixedObligations, get, goalMonthlyNeed, hasAnyGoal, highAprDebt, housingMonthly, is, monthsHeld, num, planIncome, slack, stability } from './derive'
+import { answeredDebts, applyAnswers } from './toFacts'
 import { buildPlan } from '@/lib/budget/engine'
+import type { FactsSlice } from '@/lib/budget/factsFromStore'
+import { rememberedFor, studioFacts } from '@/lib/budget/studioPreview'
 import type { BudgetFacts, PlanDraft } from '@/lib/budget/facts'
 import type { FlowIntent, FlowNode, FlowState, FlowValue } from './types'
 
@@ -196,8 +198,16 @@ function orderProblems(intent: FlowIntent, steps: Step[]): string[] {
   const order = MODULE_ORDER[intent]
   let last = -1
   const seen = new Set<string>()
+  let checkGroup: string | undefined
   for (const st of steps) {
-    if (NODES.find((x) => x.id === st.id)?.needs) continue
+    const node = NODE_BY_ID.get(st.id)
+    if (node?.needs) {
+      checkGroup = node.group
+      continue
+    }
+    // A field the check's answer reveals on the check's own screen belongs to the check.
+    if (node?.group === checkGroup) continue
+    checkGroup = undefined
     const idx = order.indexOf(st.mod as never)
     if (idx < last) out.push(`${st.id} (${st.mod}) came after a later module`)
     if (idx !== last && seen.has(st.mod)) out.push(`module ${st.mod} re-entered at ${st.id}`)
@@ -316,4 +326,130 @@ describe('budget flow graph', () => {
     expect(noIncome).toEqual([])
     for (const v of Object.values(stats)) expect(v.max).toBeLessThanOrEqual(24)
   }, 900_000)
+})
+
+describe('QA 2026-11-30 regressions', () => {
+  const fill = (s: FlowState, pairs: Array<[string, FlowValue]>) => pairs.reduce((acc, [id, v]) => answer(acc, id, v), s)
+  /** 18 answers in 18 different screens, which lifts the stake floor to its highest step. */
+  const EIGHTEEN: Array<[string, FlowValue]> = [
+    ['income', 12000], ['payFrequency', 'monthly'], ['housing', 'own'], ['mortgagePayment', 3000], ['household', 'family'], ['dependents', 2], ['supportsOthers', true],
+    ['transportMode', 'car'], ['lifestyle', 'balanced'], ['healthCover', 'none'], ['saveTarget', 'p10'], ['saveObstacle', ['dining']], ['savingsOnHand', 1000],
+    ['lifeInsurance', false], ['retirement', 'none'], ['zakatMode', 'no'], ['annualKinds', []], ['bigSoon', []],
+  ]
+  /** Answers every question the flow asks (the script's value, else the default or first option) and lists them in order. */
+  const askedFrom = (start: FlowState, script: Record<string, FlowValue> = {}) => {
+    let s = start
+    const ids: string[] = []
+    for (let i = 0; i < MAX_STEPS && nextQuestion(s); i++) {
+      const q = nextQuestion(s)!
+      ids.push(q.id)
+      s = answer(s, q.id, script[q.id] ?? defaultFor(q, s) ?? q.opts?.[0] ?? (q.control === 'toggle' ? false : 1000))
+    }
+    return { ids, s }
+  }
+
+  it('STU-01: a follow-up its parent unlocked is never cut by the stake floor, however long the run', () => {
+    const s = { ...fill(createFlow('save'), [...EIGHTEEN, ['hasDebts', true], ['debtKinds', ['card', 'student']]]), cursor: MODULE_ORDER.save.indexOf('debts') }
+    const unlocked = NODES.filter((x) => x.tier === 'follow' && !x.needs && x.when?.(s))
+    expect(unlocked.map((x) => x.id)).toEqual(expect.arrayContaining(['cardPayFull', 'studentBalance', 'studentMin']))
+    expect(unlocked.filter((x) => !worthAsking(s, x)).map((x) => x.id)).toEqual([])
+    expect(askedFrom(s, { cardPayFull: false }).ids).toEqual(expect.arrayContaining(['cardPayFull', 'cardBalance', 'studentBalance', 'studentMin']))
+  })
+
+  it('STU-02: a description that answers a later module still leaves the earlier questions to ask', () => {
+    const { state } = acceptDescribed(createFlow('save'), { housing: 'rent', hasDebts: false })
+    expect(state.cursor).toBe(0)
+    const { ids, s } = askedFrom(state, { income: 9000 })
+    expect(ids).toEqual(expect.arrayContaining(['income', 'rent', 'household']))
+    expect(flowReadiness(s).canBuild).toBe(true)
+  })
+
+  it('STU-02: the flow never finishes while income or housing is unknown, wherever the cursor stands', () => {
+    const { ids, s } = askedFrom({ ...createFlow('save'), cursor: MODULE_ORDER.save.length }, { income: 9000 })
+    expect(ids).toEqual(expect.arrayContaining(['income', 'housing']))
+    expect(flowReadiness(s).canBuild).toBe(true)
+  })
+
+  it('STU-02: changing a later described answer does not pass the questions before it', () => {
+    const { state } = acceptDescribed(createFlow('save'), { housing: 'rent', priorities: ['safety'] })
+    const edited = applyScreen(state, [{ id: 'priorities', value: ['debt'] }], true)
+    expect(edited.cursor).toBe(0)
+    expect(nextQuestion(edited)?.id).toBe('income')
+  })
+
+  const FINANCED_CAR: Array<[string, FlowValue]> = [
+    ['income', 15000], ['incomeType', 'salary'], ['housing', 'family'], ['familyContribution', false], ['household', 'solo'],
+    ['transportMode', 'car'], ['carOwnership', 'financed'], ['carPayment', 3000], ['hasDebts', true], ['debtKinds', ['loan']],
+  ]
+
+  it.each(['save', 'mixed', 'goal'] as const)('STU-08: a financed car and a listed loan are checked for overlap in the %s order too', (intent) => {
+    const s = fill(createFlow(intent), FINANCED_CAR)
+    expect(askedFrom(s).ids).toContain('carOverlap')
+  })
+
+  it('STU-08: a car payment that is the listed loan is planned once', () => {
+    const s = fill(createFlow('save'), [...FINANCED_CAR, ['loanBalance', 60000], ['loanMin', 3000], ['carOverlap', 'listed']])
+    expect(debtMinimums(s)).toBe(3000)
+    expect(answeredDebts(s.a).map((d) => d.id)).toEqual(['answered-loan'])
+    const separate = answer(s, 'carOverlap', 'separate')
+    expect(debtMinimums(separate)).toBe(6000)
+    expect(answeredDebts(separate.a).map((d) => d.id)).toEqual(['answered-loan', 'answered-car'])
+  })
+
+  const FINISHED: Array<[string, FlowValue]> = [
+    ['income', 20000], ['incomeType', 'benefits'], ['housing', 'rent'], ['rent', 5000], ['household', 'solo'], ['hasDebts', false], ['priorities', ['safety']],
+  ]
+
+  it('STU-03: rent changed to an owned home with a mortgage asks the payment, so the plan has a Mortgage line', () => {
+    const done = fill(createFlow('save'), FINISHED)
+    expect(done.cursor).toBe(MODULE_ORDER.save.indexOf('priorities'))
+    const after = applyScreen(done, [{ id: 'housing', value: 'own' }, { id: 'ownType', value: 'mortgage' }], true)
+    const { ids, s } = askedFrom(after, { mortgagePayment: 4000 })
+    expect(ids).toContain('mortgagePayment')
+    expect(buildPlan(applyAnswers(BLANK_FACTS, s.a, 'save')).lines.map((l) => l.name)).toContain('Mortgage')
+  })
+
+  it('STU-03: solo changed to family asks about the children', () => {
+    const after = applyScreen(fill(createFlow('save'), FINISHED), [{ id: 'household', value: 'family' }], true)
+    expect(askedFrom(after).ids).toEqual(expect.arrayContaining(['dependents', 'youngestChild']))
+  })
+
+  it('STU-03: no debts changed to some debts asks which kinds', () => {
+    const after = applyScreen(fill(createFlow('save'), FINISHED), [{ id: 'hasDebts', value: true }], true)
+    expect(askedFrom(after, { debtKinds: ['loan'] }).ids).toEqual(expect.arrayContaining(['debtKinds', 'loanBalance', 'loanMin']))
+  })
+
+  it('STU-03: an owned car whose payment is a separate loan asks the payment after the debts', () => {
+    const s = fill(createFlow('save'), [...FINANCED_CAR.filter(([id]) => id !== 'carOwnership' && id !== 'carPayment'), ['carOwnership', 'owned'], ['loanBalance', 60000], ['loanMin', 3000]])
+    expect(askedFrom(s, { carOverlap: 'separate' }).ids).toEqual(expect.arrayContaining(['carOverlap', 'carPayment']))
+  })
+
+  const COUPLE = { income: 20000, housing: 'rent', rent: 10000, household: 'couple', partnerRole: 'shares', partnerSharePct: 50 }
+
+  it('STU-07: a remembered partner share is dropped when the household changes to solo', () => {
+    const solo = applyScreen(createFlow('mixed', COUPLE), [{ id: 'household', value: 'solo' }], true)
+    expect(solo.known.partnerRole).toBeUndefined()
+    expect(solo.known.partnerSharePct).toBeUndefined()
+    expect(housingMonthly(solo)).toBe(10000)
+  })
+
+  it('STU-07: a known value whose parent is simply not answered yet survives a reopen', () => {
+    const s = applyScreen(createFlow('mixed', { ...COUPLE, incomeStability: 'variable', lowMonth: 12000 }), [{ id: 'household', value: 'solo' }], true)
+    expect(s.known.incomeStability).toBe('variable')
+    expect(s.known.lowMonth).toBe(12000)
+  })
+
+  it('STU-07: the build and the remembered profile forget a partner share once the household is solo', () => {
+    // As the build sees it: this run's answers were already written to the profile, the remembered answers are last build's.
+    const remembered = { household: 'couple', partnerRole: 'shares', partnerSharePct: 50, housing: 'own', ownType: 'mortgage', rentFreq: 'monthly' }
+    const live = {
+      profile: { id: 'u', name: 'U', createdAt: '', household: 'solo', monthlyRent: 10000, financialProfile: { housing: 'rent', budgetProfile: remembered } },
+      settings: { baseCurrency: 'EGP', monthStartDay: 1, noIncomeDeclared: false },
+      incomeSources: [], incomeEvents: [], expenses: [], recurringExpenses: [], subscriptions: [], debts: [], debtPayments: [], goals: [], savingsAccounts: [], exchangeRates: {},
+      budgetCategories: [], budgetPlans: [], activeBudgetPlanId: null, goldPricePerGram: 0, goldPriceAvailable: false, paymentMethods: [],
+    } as unknown as FactsSlice
+    const answers = { income: 20000, housing: 'rent', rent: 10000, household: 'solo' }
+    expect(studioFacts(live, answers, 'mixed').rent).toBe(10000)
+    expect(rememberedFor(live, answers, 'mixed')).toEqual({ household: 'couple', housing: 'own', rentFreq: 'monthly' })
+  })
 })

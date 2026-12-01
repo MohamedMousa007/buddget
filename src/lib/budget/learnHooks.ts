@@ -1,6 +1,8 @@
 import { everydayKeyOfName } from '@/lib/budget/engine'
 import { learnActual, learnBuild, learnEdit, type Learned } from '@/lib/budget/learned'
 import { stableSnapshot } from '@/lib/budget/flow/toFacts'
+import type { FlowValue } from '@/lib/budget/flow/types'
+import { rememberedFor } from '@/lib/budget/studioPreview'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { FinancialProfile } from '@/lib/store/types'
 
@@ -38,7 +40,7 @@ export function learnFromClose(proposals: ReadonlyArray<{ key?: string; from: nu
 /** The builder finished a plan: remember the stable answers and whether this build came soon after the last. */
 export function recordBuild(answers: Record<string, unknown>, now = new Date()): void {
   const stable = stableSnapshot(answers as Parameters<typeof stableSnapshot>[0])
-  const { profile } = useFinanceStore.getState()
-  const prior = profile.financialProfile?.budgetProfile ?? {}
+  // Remembered answers this build no longer applies (a partner share after a move to solo) are forgotten, not carried on.
+  const prior = rememberedFor(useFinanceStore.getState(), answers as Record<string, FlowValue>, 'mixed', now)
   saveLearned((prev) => learnBuild(prev, now), { budgetProfile: { ...prior, ...stable } })
 }

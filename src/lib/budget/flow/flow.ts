@@ -33,7 +33,8 @@ const done = (s: FlowState, x: FlowNode) => x.id in s.a || s.skipped.includes(x.
 /** A value the app already holds answers the question, unless the question is a confirmation card. */
 const isKnown = (s: FlowState, x: FlowNode) => x.control !== 'confirm' && s.known[x.id] !== undefined
 
-const passed = (s: FlowState, x: FlowNode) => !isInterrupt(x) && MODULE_ORDER[s.intent].indexOf(x.mod) < s.cursor
+/** Only standard questions are left behind. Core ones, and follow-ups a changed or later answer unlocks, are still asked. */
+const passed = (s: FlowState, x: FlowNode) => x.tier === 'std' && !isInterrupt(x) && MODULE_ORDER[s.intent].indexOf(x.mod) < s.cursor
 /**
  * The longer a run gets, the more a question has to matter to be asked. Keeps long scenarios (many debts, kids, goals)
  * from turning into a form: late in a run only questions that move the plan a lot, and the checks, still appear.
@@ -42,7 +43,7 @@ function stakeFloor(s: FlowState): number {
   const asked = new Set([...Object.keys(s.a), ...s.skipped].map((id) => NODES.find((x) => x.id === id)?.group ?? id)).size
   return asked < 10 ? 0 : asked < 14 ? 0.3 : asked < 18 ? 0.4 : 0.55
 }
-export const worthAsking = (s: FlowState, x: FlowNode) => x.tier === 'core' || isInterrupt(x) || x.stake >= stakeFloor(s)
+export const worthAsking = (s: FlowState, x: FlowNode) => x.tier !== 'std' || isInterrupt(x) || x.stake >= stakeFloor(s)
 const pending = (s: FlowState, x: FlowNode) => !done(s, x) && !isKnown(s, x) && !passed(s, x) && worthAsking(s, x) && (x.when ? x.when(s) : true)
 
 const advance = (s: FlowState, id: string): number => {
@@ -180,7 +181,8 @@ export function acceptDescribed(s: FlowState, found: Record<string, FlowValue>):
   }
   // With debts already tracked, "more debts" carries the typed ones; the plain question does not apply.
   const noise = new Set(kept.includes('moreDebts') ? ['hasDebts'] : [])
-  return { state: acc, kept, dropped: dropped.filter((id) => !noise.has(id)) }
+  // A description reaches no module: the questions it did not answer are still asked in order.
+  return { state: { ...acc, cursor: s.cursor }, kept, dropped: dropped.filter((id) => !noise.has(id)) }
 }
 
 const isGroupMember = (head: FlowNode) => (x: FlowNode) => x.group === head.group
@@ -212,13 +214,21 @@ export function screenNodes(s: FlowState, head: FlowNode, values: Record<string,
 /**
  * Drops answers to questions that no longer apply after an earlier answer was changed (an owner who becomes a renter
  * keeps no mortgage payment). Repeats until nothing more falls away, since a dropped answer can unlock nothing else.
+ * Given the state `before` the change, known values (remembered or tracked) are dropped the same way, but only those the
+ * change turned off: a partner share once the household is solo, not a value whose parent is simply not answered yet.
  */
-export function pruneInapplicable(s: FlowState): FlowState {
+export function pruneInapplicable(s: FlowState, before?: FlowState): FlowState {
   let cur = s
   for (let pass = 0; pass < 6; pass++) {
     const stale = NODES.filter((x) => (x.id in cur.a || cur.skipped.includes(x.id)) && x.control !== 'confirm' && x.when && !x.when(cur) && !isFact(x.id, cur.a[x.id])).map((x) => x.id)
-    if (stale.length === 0) return cur
-    cur = { ...cur, a: Object.fromEntries(Object.entries(cur.a).filter(([k]) => !stale.includes(k))), skipped: cur.skipped.filter((k) => !stale.includes(k)) }
+    const staleKnown = before ? NODES.filter((x) => x.id in cur.known && x.control !== 'confirm' && x.when && x.when(before) && !x.when(cur) && !isFact(x.id, cur.known[x.id])).map((x) => x.id) : []
+    if (stale.length === 0 && staleKnown.length === 0) return cur
+    cur = {
+      ...cur,
+      a: Object.fromEntries(Object.entries(cur.a).filter(([k]) => !stale.includes(k))),
+      skipped: cur.skipped.filter((k) => !stale.includes(k)),
+      known: Object.fromEntries(Object.entries(cur.known).filter(([k]) => !staleKnown.includes(k))),
+    }
   }
   return cur
 }
@@ -233,5 +243,6 @@ export function applyScreen(s: FlowState, answers: readonly ScreenAnswer[], reop
   const ids = new Set(answers.map((x) => x.id))
   let after: FlowState = reopened ? { ...s, a: Object.fromEntries(Object.entries(s.a).filter(([k]) => !ids.has(k))), skipped: s.skipped.filter((k) => !ids.has(k)) } : s
   for (const x of answers) after = 'skip' in x ? skip(after, x.id) : answer(after, x.id, x.value)
-  return reopened ? pruneInapplicable(after) : after
+  // Changing an answer, even a later one, moves the run no further: what is still unasked before it stays asked.
+  return reopened ? pruneInapplicable({ ...after, cursor: s.cursor }, s) : after
 }
