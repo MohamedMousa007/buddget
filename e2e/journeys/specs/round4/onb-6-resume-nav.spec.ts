@@ -30,9 +30,11 @@ test.describe('ONB-6 resume and navigation', () => {
     await expect(page).toHaveURL(/\/start$/)
     await expectStep(page, 'income')
     await expect(stepBar(page)).toHaveAttribute('aria-label', 'Step 4 of 5')
-    const p = await serverProfile(user.id)
-    expect(p.name).toBe('Resume')
-    expect(p.financial_profile.onboarding.goals).toEqual(['save'])
+    // G3: the goals reach the server about 4 s after the step, so a single read right after "Continue setup" races the sync.
+    await expect.poll(async () => {
+      const p = await serverProfile(user.id)
+      return { name: p.name, goals: p.financial_profile?.onboarding?.goals ?? null }
+    }, { timeout: 30_000, message: 'name and goals on the server profile' }).toEqual({ name: 'Resume', goals: ['save'] })
   })
 
   test('R3 Skip on the last step leaves the journey unfinished (no doneAt)', async ({ page, user }) => {

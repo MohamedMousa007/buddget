@@ -27,10 +27,10 @@ annotation (`knownBug()`), never `test.fail` (the four onb `test.fail` tests wer
 | Opener 0 / 11 / 12 / max / max+1, error modes | O1-O9 | exactly 1,000 sent; 1,001 by fill | stu-7 **O1**; stu-2 **O6** count fixed |
 | Question bank branching | B1-B12 | income types other than salary/freelance, pay frequencies, own (direct), paid off, family contribution | stu-7 **P-types, P-own, P-paid, P-family** |
 | Confirm cards yes / no / conflict / partial | B5, B6 (income + debt, save only) | bills and goals cards; every intent; STU-05 / STU-06 | stu-7 **C-{save,goal,debt,mixed}-{right,notright}**; stu-6 **S5, S6**. Conflict screen: round3 `p-planner-conflicts` P1. Partial reading: O4. A card answered half Right / half Not right: not covered |
-| Studio navigation, resume, build timeout, leave mid-build | B3, B9, B10 (failed: STU-11), I4 (30 s hang) | refresh with a half-filled card; leave at 3 points by 3 exits; two tabs; offline build; double tap Continue / Build now | stu-7 **T1, T2, T4, T5, T6, L-{started,hang,fallback}-{tab,back,goto}** |
+| Studio navigation, resume, build timeout, leave mid-build | B3, B9, B10 (STU-11, fixed), I4 (30 s hang) | refresh with a half-filled card; leave at 3 points by 3 exits; two tabs; offline build; double tap Continue / Build now | stu-7 **T1, T2, T4, T5, T6, L-{started,hang,fallback}-{tab,back,goto}** |
 | "Not sure" on the 14 skippable questions | EG1, EG6 only | all 14 | stu-7 **N1, N2** (one run cannot meet all 14: schoolFees/childcare and rent/mortgage exclude each other, and later follow-ups fall under the stake floor; each run records what it met) |
 | Build now at readiness 85% | B8 (appears) | exact threshold, percent in the label | stu-7 **B1** |
-| No-income journey (ENG-21) | R5 via STU-02 | the natural onboarding path | stu-7 **E1** (blocked at the income card: pinned) |
+| No-income journey (ENG-21) | R5 (income answered 0) | the natural onboarding path | stu-7 **E1**, onb-5 **H6** (ENG-21 fixed: income 0 accepted) |
 | **Persona axes** | | | |
 | Country / currency incl. Other+USD, Other+EGP | onboarding B6, B7, M4-M9; Studio EG/AE/SA via `setMarket` | a Studio plan in Other+USD / Other+EGP | stu-7 **P-USD, P-EGP** |
 | EN / AR | see above | a full Arabic Studio walk | not covered: the walker selects by English copy; screens are in the R5 sweep |
@@ -64,9 +64,9 @@ annotation (`knownBug()`), never `test.fail` (the four onb `test.fail` tests wer
 | onb-8 | N10 | app record at Automate resumes on web at budget (5 of 5) | |
 | stu-6 | S5 | bills card "Not right" | **STU-05** (pinned) |
 | stu-6 | S6 | declined card debt keeps knownHighApr | **STU-06** (pinned) |
-| stu-6 | S7 | remembered couple answers survive "Just me"; rent halved | **STU-07** (pinned) |
-| stu-7 | E1 | no-income natural path | **ENG-21** (pinned: blocked at the income card) |
-| stu-7 | L-{started,hang,fallback}-{tab,back,goto} (9) | leave mid-build: plans before/after, never two, nothing activated, return | **STU-11** (counts in annotations; `known-bug` added when a plan is written after leaving) |
+| stu-6 | S7 | "Just me" forgets the remembered couple answers; full rent | **STU-07** (fixed, asserted) |
+| stu-7 | E1 | no-income natural path | **ENG-21** (fixed, asserted: income card starts at 0 and accepts it) |
+| stu-7 | L-{started,hang,fallback}-{tab,back,goto} (9) | leave mid-build: 0 plans after started / hang, 1 draft after fallback, nothing activated, return | **STU-11** (fixed, asserted; counts in `STU-11:` annotations) |
 | stu-7 | T1, T2, T3 | double tap Continue (last card), Build now, Activate | |
 | stu-7 | T4 | reload with a half-filled card | |
 | stu-7 | T5 | two tabs answering the same card | |

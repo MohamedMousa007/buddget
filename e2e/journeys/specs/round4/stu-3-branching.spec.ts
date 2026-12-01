@@ -1,14 +1,15 @@
 /* eslint-disable no-empty-pattern -- Playwright fixture functions take an empty first argument */
-// Studio branching: follow-ups unlocking and locking on one card, reopening answers from "What I know" (STU-03, STU-09),
+// Studio branching: follow-ups unlocking and locking on one card, reopening answers from "What I know" (STU-03 fixed, STU-09),
 // company housing utilities (STU-04), confirm cards with seeded records, Build now at readiness, resume after reload,
-// leaving mid-build, an opener answer that skips modules (STU-02) and the car loan counted twice outside the debt intent (STU-08).
+// leaving mid-build (STU-11 fixed), an opener reading in a later module (STU-02 fixed) and the car payment outside the debt
+// intent (STU-08 fixed). Fixed defects are asserted as the corrected behaviour (gate 2026-11-30, runs/G1-stu-a.md, G5-stu11.md).
 import type { Page } from '@playwright/test'
 import { nextQuestion } from '../../../../src/lib/budget/flow/flow'
 import { goto } from '../../lib/fixtures'
 import { serverRows } from '../../lib/server'
 import { expect, test } from './guard'
 import {
-  NODE, PERSONAS, Q, SEED, aiMode, asked, backBtn, buildingHeading, buildNowBtn, callsOf, cta, draftState, heading, knownBtn, knownBug, knownSheet, lineNamed,
+  PERSONAS, Q, SEED, aiMode, asked, backBtn, buildingHeading, buildNowBtn, callsOf, cta, draftState, heading, knownBtn, knownBug, knownSheet, lineNamed,
   looksRightContinue, main, note, openStudio, openerBox, readOpener, recordPersona, resetAi, seedRows, serverPlans, setMarket, skipOpener, stuAi, understoodRows,
   walk, waitReview,
 } from './stu-helpers'
@@ -62,7 +63,7 @@ test.describe('STU-3 branching', () => {
     for (const id of ['familyContribution', 'familyContributionAmount', 'ownType']) expect(a, `${id} was shown then hidden`).not.toHaveProperty(id)
   })
 
-  test('B2 STU-03: reopening housing rent -> own (mortgage) prunes rent but never asks the mortgage payment', async ({ page, user }) => {
+  test('B2 STU-03: reopening housing rent -> own (mortgage) prunes rent and asks the mortgage payment, which the plan carries', async ({ page, user }) => {
     await setMarket(page, user.id, PERSONAS.EG1)
     await openStudio(page, 'save')
     await skipOpener(page)
@@ -76,12 +77,12 @@ test.describe('STU-3 branching', () => {
     await expect.poll(async () => (await draftState(page))?.a.ownType ?? null).toBe('mortgage')
     const a = (await draftState(page))!.a
     for (const id of ['rent', 'rentFreq', 'rentIncludesUtilities']) expect(a, `${id} is pruned`).not.toHaveProperty(id)
-    const w = await walk(page, PERSONAS.EG1.answers)
+    const w = await walk(page, { ...PERSONAS.EG1.answers, mortgagePayment: 4000 })
     expect(w.end).toBe('review')
-    knownBug('STU-03', 'a reopened screen reveals follow-ups only inside its own group (flow.ts:36,198); mortgagePayment (group mortgageCard) in the passed housing module is never asked, so the plan has no Mortgage line (toFacts.ts:69)')
-    expect(asked(w)).not.toContain('mortgagePayment')
+    expect(asked(w), 'the mortgage follow-up is asked after the reopen (STU-03 fixed)').toContain('mortgagePayment')
     const lines = await recordPersona(page, PERSONAS.EG1, 'STU-03 rent->own')
-    expect(lineNamed(lines, /^(Rent|Mortgage)$/), 'no housing line at all').toBeUndefined()
+    expect(lineNamed(lines, /^Mortgage$/)?.amount, 'solo owner: the mortgage payment is a bill').toBe(4000)
+    expect(lineNamed(lines, /^Rent$/), 'the pruned rent is not planned').toBeUndefined()
   })
 
   test('B3 STU-09: Back after a reopen restores the state before the last forward card and silently undoes the reopen', async ({ page, user }) => {
@@ -208,6 +209,8 @@ test.describe('STU-3 branching', () => {
     await serverRows('income_sources', user.id, 'select=id&deleted_at=is.null', (r) => r.length === 1)
     await goto(page, '/flow')
     await expect(buildingHeading(page)).toHaveCount(0)
+    // R4 / G1 saw the late write land 1.5-7 s after leaving; read only once it would have synced (STU-11 fixed, G5).
+    await page.waitForTimeout(10_000)
     expect(await serverPlans(user.id), 'no plan from the abandoned build').toHaveLength(0)
     await openStudio(page, 'save')
     await waitReview(page)
@@ -218,7 +221,7 @@ test.describe('STU-3 branching', () => {
     await recordPersona(page, PERSONAS.EG1, 'resumed build')
   })
 
-  test('B11 STU-02: an opener reading in a later module skips income, household and life, and the plan is built without income', async ({ page, user }) => {
+  test('B11 STU-02: an opener reading in a later module still asks income, household and life, and the plan is built on the income', async ({ page, user }) => {
     await setMarket(page, user.id, PERSONAS.EG2)
     ai.situation = { housing: 'rent', rent: 4000, hasDebts: false }
     await openStudio(page, 'save')
@@ -228,29 +231,28 @@ test.describe('STU-3 branching', () => {
     await looksRightContinue(page).click()
     const w = await walk(page, PERSONAS.EG2.answers)
     expect(w.end).toBe('review')
-    knownBug('STU-02', 'acceptDescribed advances the cursor to the debts module (flow.ts:80,173) and passed() drops every earlier unasked question (flow.ts:36); the build runs without canBuild (StudioPage.tsx:194)')
-    for (const id of ['income', 'incomeType', 'household', 'transportMode', 'lifestyle']) expect(asked(w), `${id} is never asked`).not.toContain(id)
-    // With no income, housingMonthly / (planIncome || 1) is the whole rent, so the housing check fires first (nodes.ts:138).
-    expect(w.heads[0], 'first card after the opener: the housing-share check').toBe('housingChange')
-    expect(w.heads.slice(1).every((id) => ['security', 'goals', 'annual', 'priorities'].includes(NODE.get(id)?.mod ?? '')), `cards after it: ${w.heads.join(' > ')}`).toBe(true)
-    const lines = await recordPersona(page, PERSONAS.EG2, 'STU-02 opener skipped income')
+    // STU-02 fixed: a description moves no cursor, so the earlier modules are still asked; what it read is not asked again.
+    for (const id of ['income', 'incomeType', 'household', 'transportMode']) expect(asked(w), `${id} is asked`).toContain(id)
+    for (const id of ['housing', 'hasDebts']) expect(asked(w), `${id} came from the reading`).not.toContain(id)
+    expect(w.heads[0], 'first card after the opener: income').toBe('income')
+    const lines = await recordPersona(page, PERSONAS.EG2, 'STU-02 opener in a later module')
     expect(lineNamed(lines, /^Rent$/)?.amount).toBe(4000)
-    expect(await serverRows('income_sources', user.id, 'select=id&deleted_at=is.null', () => true), 'no income record').toHaveLength(0)
+    await serverRows('income_sources', user.id, 'select=id&deleted_at=is.null', (r) => r.length === 1)
   })
 
-  test('B12 STU-08: outside the debt intent a financed car and a personal loan are both planned as debt payments', async ({ page, user }) => {
+  test('B12 STU-08: outside the debt intent a financed car listed among the loans is asked about and counted once', async ({ page, user }) => {
     const persona = PERSONAS.SA7
     await setMarket(page, user.id, persona)
     await openStudio(page, 'save')
     await skipOpener(page)
-    const w = await walk(page, persona.answers)
+    const w = await walk(page, { ...persona.answers, carOverlap: 'listed' })
     expect(w.end).toBe('review')
     expect(asked(w), 'the car card is in the 4-question standard budget for the save intent').toContain('carPayment')
     expect(asked(w)).toContain('loanMin')
-    expect(asked(w), 'carOverlap never runs: life comes before debts').not.toContain('carOverlap')
-    knownBug('STU-08', 'carOverlap needs debtKinds, answered only after the life module (flow.ts:7-10, nodes.ts:60); debtMinimums adds both carPayment and loanMin (derive.ts:50,54)')
+    expect(asked(w), 'carOverlap is asked once the loan is known (STU-08 fixed)').toContain('carOverlap')
     const lines = await recordPersona(page, persona, 'STU-08 car + loan')
     const debtAmounts = lines.filter((l) => l.block === 'debts').map((l) => l.amount)
-    expect(debtAmounts).toEqual(expect.arrayContaining([1431, 1200]))
+    expect(debtAmounts, 'the loan is planned').toContain(1200)
+    expect(debtAmounts, '"Yes, it is listed": the car payment is inside the loan, not a second debt').not.toContain(1431)
   })
 })

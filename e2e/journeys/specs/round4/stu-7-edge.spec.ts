@@ -12,7 +12,7 @@ import { blur } from '../../lib/ui'
 import { expect, test } from './guard'
 import { patchProfile, toStep } from './onb-helpers'
 import {
-  PERSONAS, Q, SEED, activateBtn, aiMode, asked, backBtn, buildNowBtn, buildingHeading, callsOf, checkAllFlagged, cta, draftState, heading, headingFor, knownBug,
+  PERSONAS, Q, SEED, activateBtn, aiMode, asked, backBtn, buildNowBtn, buildingHeading, callsOf, checkAllFlagged, cta, draftState, heading, headingFor,
   latestPlan, lineNamed, looksRightContinue, main, note, openStudio, openerBox, readOpener, recordPersona, resetAi, reviewCta, seedRows, serverPlans, skipOpener,
   stuAi, understoodHeading, walk, waitReview, type Answers, type Intent,
 } from './stu-helpers'
@@ -69,26 +69,18 @@ async function settled(page: Page): Promise<FlowState | null> {
 test.describe('STU-7 no income, natural path', () => {
   test.use({ onboarding: true })
 
-  test('E1 ENG-21: "I don\'t have regular income" then Build my budget: the Studio income card cannot be passed without at least 1', async ({ page, user }) => {
+  // ENG-21 fixed (#103): the income card starts at 0 for a declared no-income user and accepts it. The walk on to an activated
+  // spend-basis plan is onb-5 H6; this stays on the income card.
+  test('E1 ENG-21: "I don\'t have regular income" then Build my budget: the Studio income card starts at 0 and accepts it', async ({ page, user }) => {
     await toStep(page, user.id, 'budget', { accounts: 'later', income: 'none', goals: ['budget'] })
     await localWait(page, (s) => s.settings?.noIncomeDeclared === true)
     await page.getByRole('button', { name: 'Build my budget' }).click()
     await expect(page).toHaveURL(/\/budget-setup/, { timeout: 30_000 })
     await skipOpener(page)
     await expect.poll(() => heading(page), { message: 'no income known: no confirm card, the income question' }).toBe(Q('income'))
-    const box = main(page).getByRole('textbox', { name: Q('income'), exact: true })
-    await expect(cta(page), 'blank income').toBeDisabled()
-    await box.fill('0')
-    await blur(page)
-    const type = main(page).getByRole('group', { name: Q('incomeType'), exact: true })
-    if (await type.isVisible().catch(() => false)) await type.getByRole('button', { name: 'Allowance', exact: true }).click()
-    await expect(cta(page), 'income 0 (ScreenStep.tsx:35 needs at least 1)').toBeDisabled()
-    knownBug('ENG-21', 'a person with no income cannot finish the Studio without inventing an income: the income question needs at least 1 and has no skip, so the no-income plan (never activatable, stu-4 R5) is reached only through STU-02')
-    note('finding', 'natural path blocked at the income card; nothing was built')
-    await box.fill('1')
-    await blur(page)
-    if (await type.isVisible().catch(() => false)) await type.getByRole('button', { name: 'Allowance', exact: true }).click()
-    await expect(cta(page), 'the smallest accepted income').toBeEnabled()
+    await expect(main(page).getByRole('textbox', { name: Q('income'), exact: true }), 'prefilled from onboarding\'s no-income declaration').toHaveValue('0')
+    await expect(main(page).getByRole('group', { name: Q('incomeType'), exact: true }), 'nothing asked about how a 0 income is earned').toHaveCount(0)
+    await expect(cta(page), 'income 0 is an answer').toBeEnabled()
     expect(await plansNow(user.id)).toHaveLength(0)
   })
 })
@@ -120,7 +112,7 @@ async function leave(page: Page, exit: Exit) {
 test.describe('STU-7 leaving mid-build (STU-11)', () => {
   for (const point of ['started', 'hang', 'fallback'] as Point[]) {
     for (const exit of ['tab', 'back', 'goto'] as Exit[]) {
-      test(`L-${point}-${exit} STU-11: leaving ${POINT[point]} by ${EXIT[exit]}: plans counted before and after, never two, nothing activated`, async ({ page, user }) => {
+      test(`L-${point}-${exit} STU-11: leaving ${POINT[point]} by ${EXIT[exit]}: ${point === 'fallback' ? 'the saved draft stays' : 'no plan is written'}, never two, nothing activated`, async ({ page, user }) => {
         ai.build = 'hang'
         await openStudio(page, 'save')
         await skipOpener(page)
@@ -139,13 +131,13 @@ test.describe('STU-7 leaving mid-build (STU-11)', () => {
         await page.waitForTimeout(10_000)
         const after = await plansNow(user.id)
         note('STU-11', `${point}/${exit}: before 0, after ${after.length} [${after.map((p) => p.status).join(', ')}]; design (StudioPage.tsx:243): no plan after leaving mid-build`)
-        if (point !== 'fallback' && after.length === 1) knownBug('STU-11', `a build left ${POINT[point]} by ${EXIT[exit]} still wrote a draft plan (R4 B10)`)
-        expect(after.length, 'never more than one plan').toBeLessThanOrEqual(1)
+        // STU-11 fixed (2db72471, G5): a build left before its plan is saved writes none, whatever the exit.
         if (point === 'fallback') expect(after, 'the fallback plan was saved before leaving').toHaveLength(1)
+        else expect(after, 'no plan from the abandoned build').toHaveLength(0)
         expect(after.every((p) => p.status === 'draft'), 'leaving activates nothing').toBe(true)
         expect(await activeId(user.id)).toBeNull()
 
-        // Coming back: the chooser (draft kept, build resumes), or the Budget page showing a plan written after leaving.
+        // Coming back: the chooser (draft kept, build resumes) after started / hang; the Budget page with the draft after fallback.
         ai.build = 'unchanged'
         await goto(page, '/budget-setup')
         const seen: { at: string | null } = { at: null }
@@ -156,7 +148,8 @@ test.describe('STU-7 leaving mid-build (STU-11)', () => {
           return seen.at
         }, { timeout: 60_000, message: 'what /budget-setup shows after coming back' }).not.toBeNull()
         note('STU-11 return', `${point}/${exit}: /budget-setup shows ${seen.at}`)
-        if (seen.at === 'chooser' && after.length === 0) {
+        if (point !== 'fallback') {
+          expect(seen.at, 'nothing was written, so the chooser shows').toBe('chooser')
           await chooserSave(page).click()
           await waitReview(page, 90_000)
         }

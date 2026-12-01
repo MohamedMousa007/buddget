@@ -2,7 +2,7 @@
 // Studio intents: which module follows income for save / goal / debt (chooser) and mixed (onboarding hand-off),
 // the save, goal and debt presets, and the build refinement failure modes (500, malformed, 30 s hang) falling back to the engine.
 // Intent questions are proved by the headings shown; the opener is skipped (a failed read), so no described answer moves
-// the cursor (STU-02 is pinned in stu-3).
+// the cursor (STU-02, fixed: stu-3 B11).
 import { expect, test } from './guard'
 import { toStep } from './onb-helpers'
 import {

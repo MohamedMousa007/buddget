@@ -132,8 +132,8 @@ export const PERSONAS = {
     lifestyle: 'minimal', healthCover: 'none', healthCost: 'skip', chronicMeds: false, hasDebts: false, saveTarget: 'unsure', saveObstacle: ['bills'],
     savingsOnHand: 0, lifeInsurance: false, hasGoal: false, annualKinds: [], bigSoon: [], priorities: ['safety'],
   }),
-  // No income (market-eg #8): rent covered by family or savings. The Studio's income question needs at least 1, so this persona
-  // only reaches a build through an opener reading that skips the income module (STU-02).
+  // No income (market-eg #8): rent covered by family or savings. Since ENG-21 (#103) the Studio takes an income of 0; the persona
+  // leaves income and housing out, so callers pass income: 0 and the rent (stu-4 R5, onb-5 H6), or the walker types 5,000.
   EG8: p('EG8', 'EG', 'No income, rent 5,000 covered by savings (market-eg #8)', 0, {
     savingsOnHand: 30000, savingsInTracked: false, emergencyMonths: 3, retirement: 'none', zakatMode: 'no', hasGoal: false, annualKinds: [], bigSoon: [], priorities: ['safety'],
   }),
@@ -595,8 +595,8 @@ export async function recordPersona(page: Page, persona: Persona | string, tag =
 }
 
 /** Server plans for the synthetic user: ids and status only. */
-export const serverPlans = (userId: string, ok: (r: { id: string; status: string }[]) => boolean = () => true) =>
-  serverRows<{ id: string; status: string }>('budget_plans', userId, 'select=id,status&deleted_at=is.null', ok)
+export const serverPlans = (userId: string, ok: (r: { id: string; status: string }[]) => boolean = () => true, timeout?: number) =>
+  serverRows<{ id: string; status: string }>('budget_plans', userId, 'select=id,status&deleted_at=is.null', ok, timeout)
 export const serverCount = async (table: string, userId: string, extra = 'deleted_at=is.null') => (await rows(table, userId, `select=id${extra ? `&${extra}` : ''}`)).length
 
 /** Pins today's behaviour of a defect proved by code: the caller asserts it normally; this records why it is a known bug. */

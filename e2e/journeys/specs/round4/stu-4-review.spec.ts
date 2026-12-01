@@ -1,16 +1,17 @@
 /* eslint-disable no-empty-pattern -- Playwright fixture functions take an empty first argument */
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store JSON */
 // Studio review (PlanFlow mode "review"): the seven segments, flagged estimated lines and "Looks right", Activate gated by
-// flags and over-income (ENG-21 no-income persona), editing and deleting a line, a double tap on Activate, and three engine
-// defects visible in the saved plan (ENG-01 AI-moved rent, ENG-02 tax reserve trimmed, ENG-03 family support twice).
+// flags and over-income, a no-income spend-basis plan that activates (ENG-21 fixed), editing and deleting a line, a double tap
+// on Activate, and three engine fixes visible in the saved plan (ENG-01 stated rent kept, ENG-02 tax reserve kept, ENG-03
+// family support once). Fixed defects are asserted as the corrected behaviour (gate 2026-11-30, runs/G1-stu-a.md, G3-onb.md H6).
 import type { Page } from '@playwright/test'
 import { localWait } from '../../lib/fixtures'
 import { serverRows } from '../../lib/server'
 import { blur } from '../../lib/ui'
 import { expect, test } from './guard'
 import {
-  PERSONAS, activateBtn, aiMode, asked, callsOf, checkAllFlagged, draftLines, knownBug, latestPlan, lineNamed, looksRightContinue, main, note, openStudio, readOpener,
-  recordPersona, resetAi, serverPlans, setMarket, skipOpener, stuAi, walk, type Persona,
+  PERSONAS, activateBtn, aiMode, asked, callsOf, checkAllFlagged, draftLines, latestPlan, lineNamed, main, note, openStudio, recordPersona, resetAi, serverPlans,
+  setMarket, skipOpener, stuAi, walk, type Persona,
 } from './stu-helpers'
 
 const ai = aiMode()
@@ -87,22 +88,19 @@ test.describe('STU-4 review', () => {
     expect(await serverPlans(user.id, (r) => r.length >= 1, 60_000).catch(() => serverPlans(user.id)), 'nothing activated').toEqual([expect.objectContaining({ status: 'draft' })])
   })
 
-  test('R5 ENG-21: the no-income persona (reached via STU-02) gets a spend-basis plan that can never be activated', async ({ page, user }) => {
+  test('R5 ENG-21: income answered 0 gets a spend-basis plan that is ready to activate, with no income record made up', async ({ page, user }) => {
     const persona = PERSONAS.EG8
-    await setMarket(page, user.id, persona)
-    ai.situation = { housing: 'rent', rent: 5000, hasDebts: false }
-    await openStudio(page, 'save')
-    await readOpener(page, 'I have no income right now, my family covers my rent of 5000, no debts')
-    await looksRightContinue(page).click()
-    const w = await walk(page, persona.answers)
-    expect(w.end).toBe('review')
+    const w = await buildFor(page, user.id, { ...persona, answers: { ...persona.answers, income: 0, housing: 'rent', rent: 5000, rentFreq: 'monthly', rentIncludesUtilities: false } })
+    expect(asked(w).filter((id) => ['incomeType', 'incomeStability', 'jobSecurity', 'payFrequency', 'payday'].includes(id)), 'income follow-ups skipped at 0').toEqual([])
     await checkAllFlagged(page)
-    const lines = await recordPersona(page, persona, 'no income (STU-02 path)')
+    const lines = await recordPersona(page, persona, 'no income (income 0)')
     expect(lineNamed(lines, /^Rent$/)?.amount).toBe(5000)
-    knownBug('ENG-21', 'the plan is saved without incomeOverride (StudioPage.tsx:223-229), so review measures it against projected income 0 (blocks.ts:95) and canActivate is false (reviewState.ts:57). The Studio only reaches a no-income build through STU-02: its income question needs at least 1 (ScreenStep.tsx:35)')
-    await expect(headline(page)).toHaveText(/^Over income by .+ · fix before activating$/)
-    await expect(activateBtn(page)).toBeDisabled()
-    expect((await latestPlan(page)).incomeOverride ?? null).toBeNull()
+    await expect(headline(page)).toHaveText('Ready to activate')
+    await expect(activateBtn(page)).toBeEnabled()
+    const plan = await latestPlan(page)
+    expect(plan.rationale?.basis ?? null, 'sized on spending').toBe('spend')
+    expect(typeof plan.incomeOverride, 'the plan carries its spend basis as income').toBe('number')
+    expect(await serverRows('income_sources', user.id, 'select=id&deleted_at=is.null', () => true), 'no income record').toHaveLength(0)
   })
 
   test('R6 a line can be edited from its segment and deleted, locally and on the server', async ({ page, user }) => {
@@ -131,45 +129,41 @@ test.describe('STU-4 review', () => {
     await serverRows('budget_categories', user.id, `select=id,deleted_at&id=eq.${edited.id}`, (r: any[]) => r.length === 0 || !!r[0].deleted_at)
   })
 
-  test('R7 ENG-01: a refinement that lowers Rent by 25% is kept, so the plan budgets less than the rent owed', async ({ page, user }) => {
+  test('R7 ENG-01: a refinement that lowers Rent by 25% is not applied; the plan keeps the stated rent', async ({ page, user }) => {
     const persona = PERSONAS.EG2
     ai.build = 'rent-25'
     await buildFor(page, user.id, persona)
     const sent = draftLines(callsOf(ai, 'build')[0].body)
     expect(sent.find((l) => l.name === 'Rent')?.amount, 'the engine draft carries the stated rent').toBe(7500)
-    knownBug('ENG-01', 'budgetAi.ts:132 lets the model move any unlinked line, fixed obligations included, by up to 25%; validate.ts:111-116 then pads the Buffer')
-    const lines = await recordPersona(page, persona, 'ENG-01 rent lowered by the refinement')
-    expect(lineNamed(lines, /^Rent$/)?.amount).toBe(Math.round(7500 * 0.75))
+    const lines = await recordPersona(page, persona, 'ENG-01 refinement tried to lower rent')
+    expect(lineNamed(lines, /^Rent$/)?.amount, 'a stated amount is never moved by the model (ENG-01 fixed)').toBe(7500)
   })
 
-  test('R8 ENG-02: when rent plus the tax reserve exceed a freelancer\'s slow-month income, the repair pass trims the tax reserve', async ({ page, user }) => {
+  test('R8 ENG-02: when rent plus the tax reserve exceed a freelancer\'s slow-month income, the repair pass keeps the tax reserve', async ({ page, user }) => {
     const persona = PERSONAS.EG4
     ai.build = 'echo'
     const w = await buildFor(page, user.id, persona)
-    // R4: the answers did reach the plan; the reserve is already gone from the draft sent to the model, because
-    // engineDraft() runs repairDraft (studioPreview.ts:48), whose first trim is grow savings, Tax reserve included.
+    // R4 saw repairDraft (studioPreview.ts engineDraft) trim the reserve with grow savings; since ENG-02 it is never trimmed.
     expect(asked(w), 'freelancer card: slow month, tax set-aside and its share').toEqual(expect.arrayContaining(['lowMonth', 'taxSetAside', 'taxPct']))
     const facts = callsOf(ai, 'build')[0].body.facts as any
     expect(facts.taxReservePct, 'taxSetAside not_yet + taxPct 15 reached the facts (toFacts.ts:52)').toBeCloseTo(0.15)
     const engineTax = Math.round(Math.min(6000, 11000) * 0.15) // engine.ts:342 on the 6,000 slow month (incomeBasis)
     const sentTax = draftLines(callsOf(ai, 'build')[0].body).find((l) => l.name === 'Tax reserve')?.amount ?? 0
     note('ENG-02', `engine reserve ${engineTax}, in the draft sent to the model ${sentTax}`)
-    knownBug('ENG-02', 'repairDraft trims grow savings first, Tax reserve included (validate.ts:34,119-128), although the engine reserves it first and never trims it (engine.ts:341-342)')
     const lines = await recordPersona(page, persona, 'ENG-02 freelancer, tax reserve after repair', ai)
-    expect(lineNamed(lines, /^Tax reserve$/)?.amount ?? 0).toBeLessThan(engineTax)
+    expect(lineNamed(lines, /^Tax reserve$/)?.amount ?? 0, 'the engine reserve survives the repair pass (ENG-02 fixed)').toBe(engineTax)
   })
 
-  test('R9 ENG-03: family support is planned as a bill and again inside everyday Family', async ({ page, user }) => {
+  test('R9 ENG-03: family support is planned once, as the bill, not again inside everyday Family', async ({ page, user }) => {
     const persona = PERSONAS.EG9
     // supportsOthers is a standard question (stake 0.42): the save intent's 4-question budget spends it on life questions
     // (R4 EG9 never saw it). The goal intent ranks it first among standard questions (flow.ts:53-60), so it is asked.
     const w = await buildFor(page, user.id, persona, 'goal')
     expect(asked(w), 'the family-support card is asked').toEqual(expect.arrayContaining(['supportsOthers', 'supportAmount']))
     expect((callsOf(ai, 'build')[0].body.facts as any).supportsOthers, 'supportsOthers reached the facts').toBe(true)
-    knownBug('ENG-03', 'supportsOthers adds the benchmark supportingOthers inside everyday Family (benchmarks.ts:182) and supportAmount adds a "Family support" commitment (toFacts.ts:82)')
     const lines = await recordPersona(page, persona, 'ENG-03 supports family (goal intent)', ai)
     expect(lineNamed(lines, /^Family support$/)?.amount).toBe(2000)
-    expect(lineNamed(lines, /^Family$/, 'everyday')?.amount ?? 0, 'solo, no dependants: everyday Family can only be the support benchmark').toBeGreaterThan(0)
+    expect(lineNamed(lines, /^Family$/, 'everyday')?.amount ?? 0, 'solo, no dependants: no support benchmark on top of the bill (ENG-03 fixed)').toBe(0)
   })
 })
 

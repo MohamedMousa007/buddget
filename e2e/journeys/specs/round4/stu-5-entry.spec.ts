@@ -41,15 +41,24 @@ async function newPlan(page: Page) {
 }
 
 test.describe('STU-5 builder entry points', () => {
-  test('E1 Template with no income: "Use my data" explains that income is needed; "Start empty" opens the seven empty segments', async ({ page, user }) => {
+  // ENG-21 fixed (329298a): with no income "Use my data" no longer stops at "Add your income under Flow first"; the template is
+  // sized on expected spending and the builder opens (G2 saw it open with seven empty segments for a bare account).
+  test('E1 Template with no income: "Use my data" opens the builder, with no "add your income first" alert', async ({ page, user }) => {
     void user
     await goto(page, '/budget-setup')
     await chooserBtn(page, 'Template').click()
     await expect(main(page).getByRole('heading', { name: 'Build your plan' })).toBeVisible()
     await main(page).getByRole('button', { name: 'Use my data', exact: true }).click()
-    const alert = page.getByRole('alertdialog', { name: 'Start from' })
-    await expect(alert).toContainText('Add your income under Flow first. Templates are sized on it.')
-    await alert.getByRole('button', { name: 'Back', exact: true }).click()
+    await expect(finishBtn(page), 'the builder is open').toBeVisible()
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+    await expect(page.getByText('Add your income under Flow first', { exact: false })).toHaveCount(0)
+    note('template', `no income, mine: ${await main(page).getByText('Empty · tap to add').count()} empty segments`)
+  })
+
+  test('E1b Template with no income: "Start empty" opens the seven empty segments', async ({ page, user }) => {
+    void user
+    await goto(page, '/budget-setup')
+    await chooserBtn(page, 'Template').click()
     await main(page).getByRole('button', { name: 'Start empty', exact: true }).click()
     await expect(main(page).getByText('Empty · tap to add')).toHaveCount(7)
     await expect(finishBtn(page)).toBeDisabled()

@@ -88,12 +88,12 @@ test.describe('STU-2 opener', () => {
     await expect.poll(() => heading(page), { message: 'next card is the salary follow-up, not income again' }).toBe(Q('incomeStability'))
     const s = await draftState(page)
     expect(s?.a).toMatchObject({ income: 8000, incomeType: 'salary' })
-    expect(s?.cursor, 'still in the income module').toBe(1)
+    expect(s?.cursor, 'a description moves no cursor (STU-02 fixed): still on the first module').toBe(0)
   })
 
   test('O5 answers that do not apply are listed as "Not used for now"; unknown ids are ignored', async ({ page, user }) => {
     void user
-    // schoolFees needs a school-age child; "favouriteColour" is not a question. household moves the cursor (see STU-02 in stu-3).
+    // schoolFees needs a school-age child; "favouriteColour" is not a question. household no longer moves the cursor (STU-02 fixed, stu-3 B11).
     ai.situation = { income: 6000, household: 'solo', schoolFees: 1500, favouriteColour: 'teal' }
     await openStudio(page, 'save')
     await readOpener(page, 'I earn 6000, I live alone, school is 1500')
