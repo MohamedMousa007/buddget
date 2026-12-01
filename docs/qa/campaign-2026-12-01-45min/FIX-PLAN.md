@@ -1,5 +1,8 @@
 # Overnight plan: verify, fix, release (owner asleep)
 
+## PAUSED (owner, 2026-12-01)
+Everything below is on hold. The owner is rebuilding onboarding and the budget builder in another session because of major critical issues there. Do not fix onboarding, budget builder or Studio findings from this campaign (including P1s 2, 5, 7, 8, 9, 10, 12 and the matching P2s and P3s): re-check them against the rebuild before doing anything. Audit group E has not run, no fixes have started, and no native build has been made. PRs #124 and #125 stay open as they are. Resume only on the owner's word, after the rebuild is final.
+
 Owner instruction, 2026-12-01 ~06:55 UTC: check all QA runs, keep running the plan, then move to fixes. Council for every decision. Double-check every error before fixing. Keep running without the owner; if the usage limit hits, wait for the reset and continue. Finish with a new build: Android to the Play closed test, iOS to TestFlight only (no App Store submission: 160 is in review).
 
 ## State at 07:00 UTC
