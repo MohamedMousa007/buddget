@@ -260,6 +260,33 @@ export function ModalShell({
     }
   }, [open])
 
+  // Android resizes the WebView for the keyboard (adjustResize), so a shrunken window is the only reliable
+  // "keyboard is really up" signal there. A focused field alone is not: back closes the keyboard but leaves
+  // the focus, which used to strand the sheet with no CTA.
+  const [viewportShrunk, setViewportShrunk] = useState(false)
+  useEffect(() => {
+    if (!open || typeof window === 'undefined') return
+    let baseH = window.innerHeight
+    let baseW = window.innerWidth
+    const update = () => {
+      if (window.innerWidth !== baseW) { baseW = window.innerWidth; baseH = window.innerHeight }
+      baseH = Math.max(baseH, window.innerHeight)
+      setViewportShrunk(baseH - window.innerHeight > 120)
+    }
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('resize', update)
+      setViewportShrunk(false)
+    }
+  }, [open])
+
+  // Closing the sheet closes the keyboard with it, so the keyboard's resize never races the exit animation.
+  useEffect(() => {
+    if (open) return
+    const el = document.activeElement
+    if (el instanceof HTMLElement && panelRef.current?.contains(el) && isTextEntry(el)) el.blur()
+  }, [open])
+
   const desktopFadePanel = lgMotion
   const reduceMotion = useReducedMotion()
   const settled = desktopFadePanel ? { opacity: 1, scale: 1 } : { y: 0 }
@@ -277,7 +304,7 @@ export function ModalShell({
   // keyboard is up: a submit button is pressed once the fields are done, so floating it above
   // the keyboard only steals rows of screen from the fields still being filled in.
   // Desktop keeps the footer — there is no keyboard eating the viewport there.
-  const keyboardUp = !desktopFadePanel && (bottomInset > 0 || (textEntryFocused && touchPrimary))
+  const keyboardUp = !desktopFadePanel && (bottomInset > 0 || (textEntryFocused && touchPrimary && viewportShrunk))
 
   // Portal to <body> so the sheet's `position: fixed` always resolves against
   // the viewport — a CSS transform on any ancestor (a parent framer-drag panel,

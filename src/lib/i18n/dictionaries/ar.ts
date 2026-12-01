@@ -214,6 +214,7 @@ export const ar: Dictionary = {
   },
 
   common: {
+    typeNameHere: 'اكتب الاسم هنا',
     save: 'حفظ',
     logoAlt: (name) => `شعار ${name}`,
     saveAndSync: 'حفظ ومزامنة',

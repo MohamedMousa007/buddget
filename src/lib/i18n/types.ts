@@ -190,6 +190,7 @@ export interface Dictionary {
     ariaSwapCurrencies: string
     pressBackAgainToExit: string
     storageFull: string
+    typeNameHere: string
   }
 
   exclusion: {
