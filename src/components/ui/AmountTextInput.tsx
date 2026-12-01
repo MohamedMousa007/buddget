@@ -16,7 +16,7 @@ interface AmountTextInputProps
   grouped?: boolean
 }
 
-/** Web-only amount entry: a real input with a sanitised value. Native uses the NumberPad instead. */
+/** Amount entry as a real input with a sanitised value (web, and native unless the custom_numpad flag opens the NumberPad). */
 export function AmountTextInput({ value, onChange, mode = 'decimal', currency, grouped = false, onFocus, onKeyDown, ...props }: AmountTextInputProps) {
   const ref = useRef<HTMLInputElement>(null)
   const caret = useRef<number | null>(null)
