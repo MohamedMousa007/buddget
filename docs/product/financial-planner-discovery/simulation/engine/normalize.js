@@ -16,6 +16,10 @@ export function normalize(profile, snap, policy, asOf) {
   const cur = profile.planCur
   const warnings = []
   const conv = (value, what) => {
+    if (!value) {
+      warnings.push({ code: 'missing_value', what, detail: 'no amount given' })
+      return null
+    }
     const r = convert(value, snap, cur)
     if (r.error) warnings.push({ code: 'no_conversion', what, detail: r.error })
     return r.error ? null : r
@@ -82,7 +86,7 @@ export function normalize(profile, snap, policy, asOf) {
     const consequence = d.consequence ?? 'standard'
     const aprEstimated = d.apr == null && d.kind === 'credit_card' && snap.typicalCardApr != null
     debts.push({
-      id: d.id, label: d.label, creditor: d.creditor, kind: d.kind, consequence, balance: c.minor, orig: value, conv: c, remaining: d.remaining ?? null,
+      id: d.id, label: d.label ?? d.creditor, creditor: d.creditor, kind: d.kind, consequence, balance: c.minor, orig: value, conv: c, remaining: d.remaining ?? null,
       apr: d.apr ?? (aprEstimated ? snap.typicalCardApr.apr : null), aprEstimated,
       minMonthly: pay ? perMonth(pay.minor, cadence) : 0, perOcc: pay?.minor ?? 0, cadence,
       // A family or friend debt is a scheduled obligation only when a repayment was agreed.
