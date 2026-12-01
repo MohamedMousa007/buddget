@@ -10,7 +10,7 @@ You are one of five cloud runners working in parallel (a sixth lane, L1, runs on
 
 ## Target
 - App: `https://dev.buddget.app`, already built. Never run `next dev`, `next build` or `next start`.
-- It serves `dev` HEAD `30ffc71c` (lead checked 04:04 UTC: deployment `success`; only native version bumps since `main` `cae27065`, web product code identical). Once at start: `git ls-remote origin dev` must still begin with `30ffc71c`; if not, write `STOPPED` and stop.
+- Web build check, once at start: `git fetch origin dev` then `git diff --stat 30ffc71c origin/dev -- src public supabase package.json package-lock.json 'next.config*' ':!**/*.test.*' ':!**/__tests__/**'` must print nothing (lead checked 04:43 UTC: dev `8b5476fd`; since `30ffc71c` only release scripts, docs and one test file changed). Commits that touch only scripts, docs or native files do not matter: go on. If that diff is not empty, write `STOPPED: web code changed on dev` and stop.
 - Live DB `tzioppxwsljhlglyducm` is shared with testers. `NEXT_PUBLIC_SUPABASE_URL` must contain that ref, else stop.
 
 ## Setup (keep it under 4 minutes)
