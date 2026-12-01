@@ -5,8 +5,8 @@ You are one of five cloud runners working in parallel (a sixth lane, L1, runs on
 ## Clock (UTC, check with `date -u` before every spec file)
 - **Within your first 3 minutes:** push branch `qa-report/1201-<lane>` with an empty report file and open the draft PR `[QA report] 1201 <lane>` against `main`. That PR is your heartbeat.
 - After every spec file: commit and push the report, so a killed session still leaves results.
-- **03:52** stop starting new tests. Finish or kill the current one, then clean up.
-- **03:57** final report pushed. A partial report on time beats a full one late.
+- **STOP** (a UTC time in your brief; if none, 25 minutes after you start): start no new test. Finish or kill the current one, then clean up.
+- **FINAL** (in your brief; if none, 30 minutes after you start): the report is pushed. A partial report on time beats a full one late.
 
 ## Target
 - App: `https://dev.buddget.app`, already built. Never run `next dev`, `next build` or `next start`.
