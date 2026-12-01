@@ -152,3 +152,18 @@ Today: device back exits the Studio to the chooser, the trail is lost on resume,
 - The same questions, in the same order, for the same profile, on any device.
 
 The prototype checks the last three for six invented people at three stages each.
+
+## 9. Additions after the prototype rounds of 2026-12-01
+
+These came from the validation people and from walking the rebuilt page in a browser. They are implemented in the prototype (`simulation/engine/questions.js`, `engine/fields.js`, `intake/answers.js`) and tested in `simulation/check.mjs`.
+
+| Addition | Rule |
+|---|---|
+| **What is coming up** (`events.coming`) | Asked once, of everyone: "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?" Several can be chosen; None is an answer. Each event chosen gets one follow-up for a rough amount and a date, and becomes a dated cost, a goal, or a future income (intake item A15). A big event is planned for by its date, not discovered on it |
+| **What money sent to family already pays** (`support.covers`) | When the person sends or gives money to family, ask what it covers (medicine, a loan or instalment, school, rent, bills, food, none). If a cost of that kind is also on file, ask "extra, on top of what I send" or "already paid out of what I send"; a cost already paid from it is not planned twice, and a debt paid from it stays listed |
+| **Savings already put aside for a goal** (`goal.earmark`) | When a goal and a savings balance both exist and nothing links them, ask "is any of this already put aside for [goal]?" What the person names is counted toward the goal and no longer toward the safety net |
+| **One question about what a debt carries** | "If [debt] is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?" takes more than one answer, so the separate cheque question is asked only where the first was not |
+| **Every question names its subject** | A question never says "it" for a record: it names the record, or its category when the record has no name |
+| **Every question describes its own answer** (`fields`) | Each question carries the ordered list of what the person fills in: amount, day of the month, date, rate, count, name, choice (one or several), or a list of rows with suggested names. A field can depend on another (`when`): the date of a one-off payment appears only after "Just once" is chosen. The page draws the form from this list alone and sends it back through one function (`answerFromFields`), which refuses a bad value with a message under its field and never loses what was typed. So any question can be answered by typing, by tapping, or with None, Not sure, Later |
+| **Needed and optional** (`questionSummary`) | The plan reports how many open questions it needs before it can say whether the month is covered, and how many would only sharpen it. The page says "Answer 1 quick question" and "24 more would make it sharper: answer them any time", never "25 open" |
+

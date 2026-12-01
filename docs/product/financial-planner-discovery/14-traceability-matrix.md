@@ -396,6 +396,11 @@ Added by the validation (document 19) and the owner's adoption; each is a releas
 31. [ ] Given a dated payment with legal risk that the month cannot fund, when the plan builds, then lifestyle is not funded ahead of it and the status is shortfall (K6).
 32. [ ] Given the table of shared ranges is empty, when any plan is built, then no "looks low" card and no range is shown (K7).
 33. [ ] Given a seasonal income, when the plan builds, then it is planned on the year's average month, the ledger shows the months that run short, and the review names the low months (K8).
+34. [ ] Given any person, when the questions begin, then "is anything big coming up in the next year" is asked once, and each event chosen becomes a dated cost, a goal or a future income after one follow-up (07, section 9; test EVENTS in `check.mjs`).
+35. [ ] Given money sent to family that already pays a cost on file, when the person says so, then that cost is planned once, not twice (07, section 9; test SUPPORT).
+36. [ ] Given a goal and savings the person says are already put aside for it, when the plan builds, then that money counts toward the goal and not toward the safety net (07, section 9; test EARMARK).
+37. [ ] Given any open question for any person, when the person types their own answer in the fields the question describes, then it is accepted and the question closes or opens its follow-up; a bad value is refused with a message under its field and nothing typed is lost (tests FIELDS, FIELDS-BAD, FIELDS-WHEN; `smoke.mjs` answers 199 questions this way).
+38. [ ] Given a person who built part of a plan with guidance, when they switch to "Build it yourself", then every saved record is already there as a line: one profile, two ways to edit it.
 
 ## Open points, and how each was ruled
 

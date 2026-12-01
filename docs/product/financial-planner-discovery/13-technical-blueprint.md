@@ -100,7 +100,7 @@ Engine errors are caught at the boundary: the page shows the last good plan and 
 | Snapshot guards | Unit | A disagreeing, jumping, frozen or old value is held and labelled stale; an immutable snapshot is never edited; a plan keeps its id (D30, D31) |
 | UI-only screens | Mockup approval, then a screenshot | No automated test |
 
-The simulation's `check.mjs` assertions (100 named tests and 29,356 checks at the last run, `simulation/CHANGES.md`) are ported first, so the production engine starts with a failing suite to turn green.
+The simulation's `check.mjs` assertions (101 named tests and 29,360 checks at the last run, `simulation/CHANGES.md`) are ported first, so the production engine starts with a failing suite to turn green.
 
 ## 10. Rollout
 

@@ -204,8 +204,8 @@ export function specOf(q, profile) {
   if (family === 'event.details') {
     const e = EVENTS[qid.slice(14)]
     if (e?.domain === 'incomes') return S([amount('amount', 'Pay each month', cur), date('from', 'When it starts', { future: true })], (v) => [{ domain: 'incomes', data: { label: 'New job', value: v.amount, cadence: MONTHLY(Number(v.from.slice(8, 10))), net: true, stability: 'fixed' } }])
-    if (e?.domain === 'goals') return S([amount('amount', 'Roughly what it will cost', cur), date('when', 'When it is', { future: true })], (v) => [{ domain: 'goals', data: { label: e.label.replace(/^A /, ''), target: v.amount, deadline: v.when } }])
-    return S([amount('amount', 'Roughly what it will cost', cur), date('when', 'When it is due', { future: true })], (v) => [{ domain: 'irregular', data: { cat: e?.cat ?? 'household.supplies', label: e ? e.label.replace(/^A /, '') : 'Upcoming event', value: v.amount, due: v.when } }])
+    if (e?.domain === 'goals') return S([amount('amount', 'Roughly what it will cost', cur), date('when', 'When it is', { future: true })], (v) => [{ domain: 'goals', data: { label: e.label.replace(/^A (.)/, (_, c) => c.toUpperCase()), target: v.amount, deadline: v.when } }])
+    return S([amount('amount', 'Roughly what it will cost', cur), date('when', 'When it is due', { future: true })], (v) => [{ domain: 'irregular', data: { cat: e?.cat ?? 'household.supplies', label: e ? e.label.replace(/^A (.)/, (_, c) => c.toUpperCase()) : 'Upcoming event', value: v.amount, due: v.when } }])
   }
 
   // Questions about one record.
@@ -291,7 +291,10 @@ export function factsFromFields(q, profile, values, asOf) {
   const v = values && typeof values === 'object' && !Array.isArray(values) ? values : {}
   if (spec.fields.every((f) => empty(v[f.key]))) return { errors: [{ key: null, message: 'Fill in at least one, or choose None' }] }
   const out = {}
+  // A field whose `when` is not met is not on screen: whatever was typed in it earlier is dropped, never judged.
+  const off = (fl, vals) => fl.when && !fl.when.is.includes(vals?.[fl.when.key])
   for (const f of spec.fields) {
+    if (off(f, v)) continue
     const raw = v[f.key]
     if (empty(raw)) { if (!f.optional) errors.push({ key: f.key, message: f.kind === 'list' ? 'Add at least one row' : `Fill in "${f.label}"` }); continue }
     if (f.kind === 'list') {
@@ -299,6 +302,7 @@ export function factsFromFields(q, profile, values, asOf) {
       out[f.key] = raw.map((row, i) => {
         const r = {}
         for (const sf of f.rows) {
+          if (off(sf, row)) continue
           const x = row?.[sf.key]
           if (empty(x)) { if (!sf.optional) errors.push({ key: `${f.key}.${i}.${sf.key}`, message: `Fill in "${sf.label}"` }); continue }
           const got = read(sf, x, asOf)

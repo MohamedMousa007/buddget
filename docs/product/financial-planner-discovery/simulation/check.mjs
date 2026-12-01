@@ -1049,6 +1049,21 @@ test('FIELDS-BAD', 'bad typed values are refused with a message per field; a bla
   ok(answerFromFields(p, q.id, {}, { question: q }).errors[0].message === 'Fill in at least one, or choose None', 'a blank form is refused')
 })
 
+test('FIELDS-WHEN', 'a field that is not on screen (its `when` is not met) is dropped, so something typed before a change of mind cannot block the answer', () => {
+  let seen = 0
+  for (const persona of PERSONAS) for (const st of Object.values(stages(persona))) for (const q of quick(st).questions) {
+    const dep = q.fields.filter((x) => x.when)
+    const lead = dep.length && q.fields.find((x) => x.key === dep[0].when.key && x.kind === 'choice')
+    const pick = lead && lead.options.map((o) => o.label ?? o).find((o) => dep.some((x) => !x.when.is.includes(o)))
+    if (!pick) continue
+    const hidden = dep.filter((x) => !x.when.is.includes(pick))
+    seen++
+    const r = answerFromFields(st, q.id, { [lead.key]: pick, ...Object.fromEntries(hidden.map((x) => [x.key, 'zzz'])) }, { question: q, at: '2026-12-01' })
+    ok(!(r.errors ?? []).some((e) => hidden.some((x) => x.key === e.key)), `${q.id}: a hidden field's old value is not judged`)
+  }
+  ok(seen > 0, 'at least one question with a dependent field was exercised')
+})
+
 test('ASK-WORDS', 'every question names what it asks about; no "undefined", no subjectless "is it due"', () => {
   for (const persona of PERSONAS) for (const st of Object.values(stages(persona)).filter((x) => x && x.id)) {
     for (const q of quick(st).questions) {

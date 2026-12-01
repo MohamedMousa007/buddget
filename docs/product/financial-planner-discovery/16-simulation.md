@@ -1,6 +1,6 @@
 # 16. Proof of concept and simulation
 
-Live page (private to the owner until shared): https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv
+Live page: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv. The link is shared and shows the interface as it stood before the rebuild of 2026-12-01 until the owner says to update it; to see the current one, serve `simulation/` locally (`python3 -m http.server 4176` in that folder).
 
 Everything is under `simulation/`. Plain JavaScript modules, no dependencies, nothing imported from `src/`. All people and amounts are invented.
 
@@ -16,7 +16,7 @@ node docs/product/financial-planner-discovery/simulation/smoke.mjs
 
 The first runs the engine's own checks (the invariants on every person, stage and scenario, named regression tests built from the independent review's probes and the validation findings, and a seeded property test over random profiles) and prints each person's plan. The second renders every screen of the page for every person at every step and fails on a crash or a broken value.
 
-**Current totals** (from `simulation/CHANGES.md`): `check.mjs` passes 29,356 checks in 100 named tests, including a 300-profile seeded property test run in all three versions of the month; `smoke.mjs` runs 50,204 renders (every screen for every person, an 18,000-step random walk that types into fields, and 199 questions answered through their own fields, 66 bad values refused) with no crash, no broken value and no dead control; `node validation/harness.mjs plan v1 r1` runs clean and writes its plan to `validation/replans/`, never over a frozen run. `simulation/CHANGES.md` lists every row of document 21 with its status, the test that covers it and the decisions taken on points the specification left open; document 08 section 4.2 carries those decisions.
+**Current totals** (from `simulation/CHANGES.md`): `check.mjs` passes 29,360 checks in 101 named tests, including a 300-profile seeded property test run in all three versions of the month; `smoke.mjs` runs 50,204 renders (every screen for every person, an 18,000-step random walk that types into fields, and 199 questions answered through their own fields, 66 bad values refused) with no crash, no broken value and no dead control; `node validation/harness.mjs plan v1 r1` runs clean and writes its plan to `validation/replans/`, never over a frozen run. `simulation/CHANGES.md` lists every row of document 21 with its status, the test that covers it and the decisions taken on points the specification left open; document 08 section 4.2 carries those decisions.
 
 **The page was rebuilt for beginners** after the rulings of document 21. The screen list and the notes on what each screen shows are in `simulation/UI_NOTES.md`; this document does not repeat them.
 
