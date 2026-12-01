@@ -1,0 +1,406 @@
+{
+  "id": "v6",
+  "name": "Dina",
+  "country": "EG",
+  "region": "greater_cairo",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.salary",
+      "label": "Salary",
+      "value": {
+        "amt": 13000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "semimonthly",
+        "days": [
+          15,
+          30
+        ]
+      },
+      "net": true,
+      "accountId": "acc.main",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.main",
+      "label": "My account",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 14000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "I have 14,000 in my account right now",
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.main",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.prepaid",
+      "label": "Prepaid virtual card",
+      "type": "prepaid",
+      "accountId": "acc.main",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "rejected": [],
+  "provenance": {
+    "household.children": {
+      "source": "typed",
+      "status": "confirmed",
+      "certainty": "explicit",
+      "at": "2026-12-01",
+      "quote": "our son",
+      "utterance": "v6.u1",
+      "edited": false
+    },
+    "household.adults": {
+      "source": "typed",
+      "status": "stated",
+      "certainty": "implied",
+      "at": "2026-12-01",
+      "quote": "my husband and our son",
+      "utterance": "v6.u1",
+      "edited": false
+    },
+    "housing": {
+      "source": "typed",
+      "status": "stated",
+      "certainty": "implied",
+      "at": "2026-12-01",
+      "quote": "he pays the apartment instalments",
+      "utterance": "v6.u1",
+      "edited": false
+    },
+    "car": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "household.partner": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "household": {
+    "children": [
+      {}
+    ],
+    "adults": 2,
+    "partner": {
+      "earns": true
+    }
+  },
+  "housing": {
+    "status": "own_paying"
+  },
+  "spend": [
+    {
+      "id": "spend.c5",
+      "cat": "family.childcare",
+      "label": "Nanny",
+      "value": {
+        "amt": 5000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "The nanny is 5,000 a month",
+        "utterance": "v6.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.c8",
+      "cat": "food.groceries",
+      "value": {
+        "amt": 6500,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "Groceries are around 6,500"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.c9",
+      "cat": "transport.fuel",
+      "value": {
+        "amt": 2200,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "Fuel about 2,200"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.c11",
+      "cat": "subscriptions.item",
+      "label": "Subscriptions",
+      "value": {
+        "amt": 900,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "Subscriptions around 900"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.utilities.bills.0",
+      "cat": "utilities.electricity",
+      "value": {
+        "amt": 1500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.1",
+      "cat": "utilities.mobile",
+      "value": {
+        "amt": 350,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.personal.any.0",
+      "cat": "household.personal_care",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.car.car_insurance.0",
+      "cat": "transport.car_insurance",
+      "value": {
+        "amt": 7800,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 2,
+        "day": 20
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.car.car_service.0",
+      "cat": "transport.car_service",
+      "value": {
+        "amt": 6000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 9
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "debts": [
+    {
+      "id": "debts.c10",
+      "label": "Phone instalments",
+      "creditor": "Phone instalment plan",
+      "kind": "installment",
+      "payment": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "remaining": 5,
+      "cadence": {
+        "type": "monthly",
+        "day": 5
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "paying off a phone in instalments, 2,000 a month for 5 more months"
+      },
+      "consequence": "priority"
+    }
+  ],
+  "car": {
+    "owned": true,
+    "financed": false
+  },
+  "answered": [
+    "card:c12",
+    "card:c7",
+    "housing.cost",
+    "schedule.check:spend.c8",
+    "debt.standing:debts.c10",
+    "debts.more:1",
+    "owed.to.you",
+    "savings.any",
+    "schedule.check:spend.c9",
+    "due:debts.c10",
+    "utilities.bills",
+    "events.coming",
+    "gameya.any",
+    "personal.any",
+    "support.family",
+    "schedule.check:spend.c11",
+    "car.car_insurance",
+    "car.car_licence",
+    "car.car_service",
+    "health.any",
+    "car.instalment",
+    "goals.any",
+    "bills.other",
+    "household.partner"
+  ],
+  "irregular": [
+    {
+      "id": "irregular.c7",
+      "cat": "education.school",
+      "label": "School second term",
+      "value": {
+        "amt": 24000,
+        "cur": "EGP"
+      },
+      "due": "2027-01-15",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "the second term is 24,000 due on January 15th",
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ]
+}

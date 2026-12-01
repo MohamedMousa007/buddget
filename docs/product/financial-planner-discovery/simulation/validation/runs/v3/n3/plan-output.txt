@@ -1,0 +1,37 @@
+PLAN v3/n3 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: shortfall   level: indicative   caps: indicative (cash runs short before a pay day)
+income basis: EGP 7,800 a month (typical EGP 7,800)
+steps (asked / funded):
+  needs     EGP 10,435 / EGP 7,800
+  known     EGP 917 / EGP 0
+  owed      EGP 2,500 / EGP 0
+  catchup   EGP 1,833 / EGP 0
+  starter   EGP 1,493 / EGP 0
+  reserve   EGP 1,244 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Rent: EGP 2,200 / EGP 2,200
+  [needs] Food: EGP 5,174 / EGP 6,500
+  [needs] Prenatal checks: EGP 0 / EGP 400
+  [needs] Public transport: EGP 0 / EGP 650
+  [needs] Electricity: EGP 199 / EGP 250
+  [needs] Water: EGP 48 / EGP 60
+  [needs] Gas: EGP 179 / EGP 225
+  [needs] Mobile: EGP 0 / EGP 150
+  [known] Baby: birth and first things (due 2027-04-01): EGP 0 / EGP 2,750
+  [owed] Cheques to the trader payment: EGP 0 / EGP 2,500
+  [starter] Starter reserve: EGP 0 / EGP 1,493
+  [reserve] Full reserve: EGP 0 / EGP 1,244
+shortfall: EGP 6,052 (shortfall); first missed: Food
+cash gap: EGP 17,105 on 2026-12-01
+reserve: now EGP 0; starter target EGP 8,955 (not reached in projection); full target EGP 38,805 (not reached in projection)
+debts:
+  Cheques to the trader: owed EGP 35,000; pays EGP 0/month; clears never; interest EGP 0
+goals:
+  none
+known costs:
+  Baby: birth and first things EGP 11,000 due 2027-04-01: set aside EGP 0/month; short on the day EGP 11,000
+warnings: none
+stale data: none
+open questions (0): none   (* critical)
+input hash: 973166dd

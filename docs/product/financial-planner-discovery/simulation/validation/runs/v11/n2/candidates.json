@@ -1,0 +1,18 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Warehouse salary", "value": { "amt": 1720, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 28 } }, "certainty": "explicit", "assumed": ["currency"], "quote": "1,720 comes into my bank account on the 28th" },
+  { "id": "c2", "domain": "incomes", "data": { "label": "Office cleaning (cash)", "value": { "amt": 75, "cur": "EUR" }, "cadence": { "type": "weekly", "anchor": "2026-12-05" } }, "certainty": "explicit", "assumed": ["currency", "date"], "quote": "clean offices on Saturdays for 75 in cash every week" },
+  { "id": "c3", "domain": "spend", "data": { "cat": "housing.rent", "value": { "amt": 920, "cur": "EUR" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "Rent is 920 warm" },
+  { "id": "c4", "domain": "set", "path": "housing", "data": { "status": "rent" }, "certainty": "implied", "assumed": [], "quote": "Rent is" },
+  { "id": "c5", "domain": "spend", "data": { "cat": "transport.public", "label": "Deutschlandticket" }, "certainty": "explicit", "assumed": [], "quote": "I pay for the Deutschlandticket", "missing": ["value"] },
+  { "id": "c6", "domain": "spend", "data": { "cat": "family.children", "label": "Child support", "value": { "amt": 360, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 3 } }, "certainty": "explicit", "assumed": ["currency"], "quote": "360 child support on the 3rd" },
+  { "id": "c7", "domain": "set", "path": "household.children", "data": [{}], "certainty": "implied", "assumed": [], "quote": "for my daughter" },
+  { "id": "c8", "domain": "spend", "data": { "cat": "family.support", "label": "Money to mum", "value": { "amt": 340, "cur": "TND" }, "cadence": { "type": "monthly" } }, "certainty": "explicit", "assumed": [], "quote": "I send my mum in Tunisia 340 dinars every month" },
+  { "id": "c9", "domain": "irregular", "data": { "cat": "health.insurance", "label": "Insurance bill", "value": { "amt": 420, "cur": "EUR" }, "due": "2027-02-01" }, "certainty": "approximate", "assumed": ["currency", "date"], "quote": "insurance bill comes in February, 420 I think",
+    "options": [
+      { "key": "health", "label": "Health insurance", "data": { "cat": "health.insurance", "label": "Insurance bill", "value": { "amt": 420, "cur": "EUR" }, "due": "2027-02-01" } },
+      { "key": "car", "label": "Car insurance", "data": { "cat": "transport.car_insurance", "label": "Insurance bill", "value": { "amt": 420, "cur": "EUR" }, "due": "2027-02-01" } },
+      { "key": "other", "label": "Another insurance (home, liability, ...)", "data": { "cat": "household.supplies", "label": "Insurance bill", "value": { "amt": 420, "cur": "EUR" }, "due": "2027-02-01" } }
+    ] },
+  { "id": "c10", "domain": "accounts", "data": { "label": "Bank account (overdraft)", "type": "bank", "role": "spending" }, "certainty": "implied", "assumed": [], "quote": "I'm in the overdraft", "missing": ["balance", "overdraftLimit", "overdraftApr"] },
+  { "id": "c11", "domain": "cards", "data": { "label": "Credit card", "type": "credit" }, "certainty": "explicit", "assumed": [], "quote": "a credit card I haven't paid off", "missing": ["balance", "limit", "apr"] }
+]

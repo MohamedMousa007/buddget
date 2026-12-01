@@ -50,10 +50,67 @@ export async function runWorld(t) {
     ok(money.decimalsOf('KWD') === 3 && money.decimalsOf('JPY') === 0 && money.decimalsOf('CLP') === 0, 'decimals from the ISO table in the research file')
   })
 
+  await test('DISPLAY', 'amounts display with the currency\'s own decimals when a unit is worth half a dollar or more; EGP keeps whole units', async () => {
+    ok(money.fmt(2345, 'KWD') === 'KWD 2.345' && money.fmt(820, 'USD') === 'USD 8.20' && money.fmt(123456, 'EGP') === 'EGP 1,235' && money.fmt(1500, 'JPY') === 'JPY 1,500', `${money.fmt(2345, 'KWD')} ${money.fmt(820, 'USD')} ${money.fmt(123456, 'EGP')}`)
+    const { explain, topicsFor } = await imp('./engine/explain.js')
+    const p = person('KWD', 'KW', { spend: [{ id: 'r', cat: 'housing.rent', value: E(2600.345, 'KWD'), cadence: monthly(1), prov: conf }], incomes: [{ id: 'inc', label: 'Salary', value: E(2400.5, 'KWD'), cadence: monthly(27), net: true, stability: 'fixed', prov: conf }] })
+    const plan = buildPlan(p, SNAPSHOT, { sensitivity: false })
+    const get = (o, path) => path.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o)
+    for (const t of topicsFor(plan)) for (const nm of explain(plan, p, t.id).numbers) {
+      const m = /^KWD (-?[\d,]+(\.\d+)?)$/.exec(nm.text)
+      if (m) ok(Math.abs(Number(m[1].replace(/,/g, '')) * 1000 - get(plan, nm.from)) <= 0.5, `${t.id}: ${nm.text} against ${get(plan, nm.from)}`)
+    }
+    ok(plan.alloc.shortfall === 199845, 'the plan itself keeps every fils')
+  })
+
+  await test('LIST-CUR', 'each row of a list answer may carry its own currency', async () => {
+    const { answerFromFields } = await imp('./intake/resolve.js')
+    const p = person('EGP', 'EG')
+    const q = quick(p).questions.find((x) => x.id === 'bills.other') ?? { id: 'utilities.bills' }
+    const qq = q.id === 'bills.other' ? q : { id: 'utilities.bills' }
+    const out = answerFromFields(p, qq.id, { bills: [{ name: 'Electricity', amount: '600' }, { name: 'Internet', amount: '20', cur: 'USD' }] }, { question: qq })
+    ok(out.result === 'applied', out.reason)
+    const s = out.profile.spend
+    ok(s.some((x) => x.value.cur === 'EGP' && x.value.amt === 600) && s.some((x) => x.value.cur === 'USD' && x.value.amt === 20), 'one EGP row and one USD row')
+    ok(answerFromFields(p, qq.id, { bills: [{ name: 'Internet', amount: '20', cur: 'usd dollars' }] }, { question: qq }).errors?.[0]?.message.includes('currency'), 'a currency that is not a code is refused')
+  })
+
+  await test('OVERDRAFT', 'an overdraft: a balance below zero down to a stated limit; past it cash runs short; the overdrawn amount is shown as owed', async () => {
+    const p = person('EUR', 'DE', { accounts: [{ id: 'giro', label: 'Girokonto', type: 'bank', role: 'spending', balance: E(-480, 'EUR'), overdraftLimit: E(2500, 'EUR'), prov: conf }] })
+    const plan = quick(p)
+    ok(!plan.warnings.some((w) => w.id === 'giro' && w.drops), 'a negative balance with a limit is accepted')
+    const od = plan.debts.perDebt.find((d) => d.id === 'giro.overdraft')
+    ok(od && od.balance === 48000 && od.kind === 'overdraft', 'the 480 overdrawn is shown as owed')
+    ok(plan.cashflow.opening === -48000 && plan.cashflow.overdraftLimit === 250000 && plan.cashflow.firstGapDate === null && plan.cashflow.minBalance < 0, 'within the limit (480 overdrawn, rent and food before pay), cash does not run short')
+    const tight = quick({ ...p, accounts: [{ ...p.accounts[0], overdraftLimit: E(500, 'EUR') }] })
+    ok(tight.cashflow.firstGapDate !== null, 'past the limit, cash runs short')
+    const nolimit = quick({ ...p, accounts: [{ ...p.accounts[0], overdraftLimit: undefined }] })
+    ok(nolimit.questions.some((q) => q.id === 'account.overdraft:giro' && q.critical), 'without a limit, the limit is asked')
+  })
+
+  await test('CARD-FIELDS', 'a card holds its balance, limit and rate, and the plan uses them', async () => {
+    const p = person('EUR', 'DE', { cards: [{ id: 'cc', label: 'Credit card', type: 'credit', balance: E(2700, 'EUR'), limit: E(3000, 'EUR'), apr: 17.9, prov: conf }] })
+    const plan = quick(p)
+    const d = plan.n.debts.find((x) => x.id === 'cc')
+    ok(d && d.balance === 270000 && d.limit.amt === 3000 && d.apr === 17.9 && d.fromCard, 'balance, limit and rate')
+    const bare = quick({ ...p, cards: [{ id: 'cc', label: 'Credit card', type: 'credit', prov: conf }] })
+    ok(bare.questions.some((q) => q.id === 'card.balance:cc'), 'a credit card with nothing known about it is asked about')
+  })
+
+  await test('V9-11', 'the three new validation people build from their base files with the held rates', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { SNAPSHOT_VALIDATION } = await imp('./validation/snapshot.js')
+    for (const id of ['v9', 'v10', 'v11']) {
+      const b = JSON.parse(readFileSync(new URL(`./validation/people/${id}/base.json`, import.meta.url), 'utf8'))
+      const plan = buildPlan(b, SNAPSHOT_VALIDATION, { sensitivity: false })
+      ok(plan.cur === b.planCur && plan.alloc.income > 0 && !plan.warnings.some((w) => w.drops), `${id}: ${plan.status}, ${plan.warnings.filter((w) => w.drops).map((w) => `${w.code} ${w.id}`).join(',')}`)
+    }
+  })
+
   await test('CUR-DEC', 'minor units by currency: three-decimal and zero-decimal currencies round-trip exactly', async () => {
     ok(money.decimalsOf('KWD') === 3 && money.decimalsOf('JPY') === 0 && money.decimalsOf('EGP') === 2, 'the table')
     ok(money.toMinor('12.345', 'KWD') === 12345 && money.toMinor('1500', 'JPY') === 1500 && money.toMinor('10.005', 'EGP') === 1001, 'toMinor')
-    ok(money.fmt(12345, 'KWD') === 'KWD 12' && money.fmt(1500, 'JPY') === 'JPY 1,500', 'fmt uses the decimals')
+    ok(money.fmt(12345, 'KWD') === 'KWD 12.345' && money.fmt(1500, 'JPY') === 'JPY 1,500', 'fmt uses the display digits')
     const parts = money.splitExact(12345, [1, 1, 1])
     ok(parts.reduce((a, b) => a + b, 0) === 12345, 'splitExact adds up exactly')
     const k = person('KWD', 'KW')

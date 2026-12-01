@@ -194,3 +194,7 @@ export function rankOrder(c, state) {
 
 /** The library groups with their categories, for manual building and custom lines. */
 export const LIBRARY = Object.entries(GROUPS).map(([g, label]) => ({ g, label, cats: Object.entries(CATS).filter(([k]) => k.startsWith(`${g}.`)).map(([k, v]) => ({ cat: k, label: v.label, need: v.need })) }))
+
+/** What is left after what must be paid this month (FreeCapsule): income less needs, dated bills and what is owed. */
+export function mustOf(plan) { return plan.alloc.parts.filter((p) => ['needs', 'known', 'owed'].includes(p.tier)).reduce((t, p) => t + p.want, 0) }
+export const leftOf = (plan) => plan.alloc.income - mustOf(plan)

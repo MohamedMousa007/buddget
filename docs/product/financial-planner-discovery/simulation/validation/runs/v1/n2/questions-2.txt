@@ -1,0 +1,165 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 6,
+  "unanswered": 5,
+  "questions": [
+    {
+      "id": "card:bills.other.1",
+      "domain": "household",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Already in \"Utilities, internet and mobile\": keep what I have",
+        "A separate bill: add it"
+      ]
+    },
+    {
+      "id": "card:bills.other.2",
+      "domain": "household",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Already in \"Utilities, internet and mobile\": keep what I have",
+        "A separate bill: add it"
+      ]
+    },
+    {
+      "id": "card:car.car_insurance.0",
+      "domain": "household",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Car servicing, licence and insurance\": update it",
+        "Same as \"Car servicing, licence and insurance\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "saved.where:goals.c20",
+      "domain": "goals",
+      "ask": "Where is the money already saved for Umrah kept?",
+      "why": "It is taken out of your reserve until you say, so it is not counted twice.",
+      "critical": false,
+      "options": [
+        "Cash wallet",
+        "Bank certificate",
+        "Current account",
+        "Umrah account",
+        "Gold (5 pounds)"
+      ]
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ],
+      "skipped": "declined"
+    },
+    {
+      "id": "goal.indexed:goals.c20",
+      "domain": "goals",
+      "ask": "Will the price of \"Umrah\" rise with prices in Egypt, or is it fixed?",
+      "why": "A price that rises is planned at its expected price on the day.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Bonus"
+      },
+      {
+        "label": "Certificate interest"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Current account",
+        "role": "spending"
+      },
+      {
+        "label": "Umrah account",
+        "role": "savings"
+      },
+      {
+        "label": "Bank certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash wallet",
+        "role": "spending"
+      },
+      {
+        "label": "Gold (5 pounds)",
+        "role": "store"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "food.eating_out"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Electricity, water, gas"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions (gym and streaming)"
+      },
+      {
+        "cat": "giving.charity",
+        "label": "Mosque and charity"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Personal, clothes, gifts, outings"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_service",
+        "label": "Car servicing, licence and insurance"
+      },
+      {
+        "cat": "giving.zakat",
+        "label": "Zakat"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Umrah"
+      },
+      {
+        "label": "House deposit"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

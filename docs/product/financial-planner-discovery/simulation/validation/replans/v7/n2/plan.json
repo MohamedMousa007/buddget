@@ -1,0 +1,2616 @@
+{
+  "meta": {
+    "engine": "sim-0.4",
+    "policy": "p0.4",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "chosen",
+    "inputHash": "34e8313a"
+  },
+  "status": "shortfall",
+  "verdict": {
+    "covered": false,
+    "shortBy": 2544997,
+    "undistributed": 0,
+    "rankNeeded": false,
+    "cashShortOn": "2026-12-23",
+    "runsOutOn": "2026-12-23",
+    "heldOut": [],
+    "missing": []
+  },
+  "cur": "EGP",
+  "n": {
+    "planCur": "EGP",
+    "asOf": "2026-12-01",
+    "market": {
+      "country": "EG",
+      "pack": "approved",
+      "noLocalPrices": false,
+      "legalRisk": true,
+      "yearlyCategories": [
+        "education.school",
+        "education.courses",
+        "transport.car_insurance",
+        "transport.car_licence",
+        "health.insurance",
+        "leisure.travel",
+        "housing.property_fees",
+        "giving.zakat"
+      ],
+      "weekend": null,
+      "examples": {
+        "transport": [
+          "Bus",
+          "Metro",
+          "Microbus",
+          "Tuk-tuk",
+          "Taxi"
+        ],
+        "transportAsk": "bus, metro, microbus, tuk-tuk, taxi",
+        "irregular": [
+          "School fees",
+          "Car licence",
+          "Eid"
+        ],
+        "irregularAsk": "School fees, car licence, Eid, insurance",
+        "savingsAsk": "a savings account, certificates, cash at home, gold",
+        "rateAsk": "a savings account, a certificate",
+        "billsAsk": "mobile credit, a gas cylinder, internet, water",
+        "savingsKinds": [
+          "Savings account",
+          "Certificate",
+          "Cash at home",
+          "Gold (grams of 21 karat)"
+        ],
+        "goldPurity": 875,
+        "place": "in Egypt"
+      },
+      "features": {
+        "savingsCircle": true
+      },
+      "currency": "EGP",
+      "values": {
+        "currency": "EGP",
+        "inflation": {
+          "low": 0.12,
+          "base": 0.127,
+          "high": 0.139
+        },
+        "liquidRate": null,
+        "termRate": 18.75,
+        "gold21k": 5810,
+        "weekend": null,
+        "yearlyCategories": [
+          "education.school",
+          "education.courses",
+          "transport.car_insurance",
+          "transport.car_licence",
+          "health.insurance",
+          "leisure.travel",
+          "housing.property_fees",
+          "giving.zakat"
+        ],
+        "legalRisk": {
+          "cheques": true,
+          "trustReceipt": true
+        },
+        "examples": {
+          "transport": [
+            "Bus",
+            "Metro",
+            "Microbus",
+            "Tuk-tuk",
+            "Taxi"
+          ],
+          "transportAsk": "bus, metro, microbus, tuk-tuk, taxi",
+          "irregular": [
+            "School fees",
+            "Car licence",
+            "Eid"
+          ],
+          "irregularAsk": "School fees, car licence, Eid, insurance",
+          "savingsAsk": "a savings account, certificates, cash at home, gold",
+          "rateAsk": "a savings account, a certificate",
+          "billsAsk": "mobile credit, a gas cylinder, internet, water",
+          "savingsKinds": [
+            "Savings account",
+            "Certificate",
+            "Cash at home",
+            "Gold (grams of 21 karat)"
+          ],
+          "goldPurity": 875,
+          "place": "in Egypt"
+        },
+        "features": {
+          "savingsCircle": true
+        }
+      }
+    },
+    "warnings": [],
+    "heldOut": [],
+    "clean": {
+      "incomes": [
+        {
+          "id": "inc.seasonal.01",
+          "label": "Shop income Jan",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 1
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 30000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.02",
+          "label": "Shop income Feb",
+          "value": {
+            "amt": 30000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 2
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 80000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.03",
+          "label": "Shop income Mar",
+          "value": {
+            "amt": 80000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 3
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 40000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.04",
+          "label": "Shop income Apr",
+          "value": {
+            "amt": 40000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 4
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.05",
+          "label": "Shop income May",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 5
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.06",
+          "label": "Shop income Jun",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 6
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.07",
+          "label": "Shop income Jul",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 7
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.08",
+          "label": "Shop income Aug",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 8
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.09",
+          "label": "Shop income Sep",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 9
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.10",
+          "label": "Shop income Oct",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 10
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.11",
+          "label": "Shop income Nov",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 11
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.seasonal.12",
+          "label": "Shop income Dec",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 12
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc.till",
+          "label": "Cash in the shop till",
+          "type": "cash",
+          "role": "spending",
+          "balance": {
+            "amt": 9000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          }
+        },
+        {
+          "id": "accounts.savings.any.1",
+          "label": "Wife's gold",
+          "type": "gold",
+          "role": "store",
+          "balance": {
+            "mg": 16000,
+            "purity": 875
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "accounts.stock.any.0",
+          "label": "Unsold stock",
+          "type": "stock",
+          "role": "store",
+          "balance": {
+            "amt": 85000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "gameya": [],
+      "spend": [
+        {
+          "id": "spend.c3",
+          "cat": "housing.rent",
+          "label": "House rent",
+          "value": {
+            "amt": 3000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "إيجار البيت 3000"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 1
+          }
+        },
+        {
+          "id": "spend.c4",
+          "cat": "housing.rent",
+          "label": "Shop rent",
+          "value": {
+            "amt": 2500,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "إيجار المحل 2500"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 5
+          }
+        },
+        {
+          "id": "spend.c5",
+          "cat": "food.groceries",
+          "value": {
+            "amt": 5000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "الأكل بتاع البيت حوالي 5000"
+          },
+          "cadence": {
+            "type": "monthly"
+          }
+        },
+        {
+          "id": "spend.c6",
+          "cat": "education.tutoring",
+          "label": "Children's lessons",
+          "value": {
+            "amt": 1000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "الدروس للعيال 1000"
+          },
+          "cadence": {
+            "type": "monthly"
+          }
+        },
+        {
+          "id": "spend.transport.any.0",
+          "cat": "transport.public",
+          "value": {
+            "amt": 500,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.0",
+          "cat": "utilities.electricity",
+          "value": {
+            "amt": 700,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.1",
+          "cat": "utilities.mobile",
+          "value": {
+            "amt": 250,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "debts": [
+        {
+          "id": "debts.c7",
+          "label": "Goods from wholesaler",
+          "creditor": "Wholesaler",
+          "kind": "other",
+          "consequence": "legal",
+          "expectedBy": "2027-03-20",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "إيصال أمانة لحد 20 مارس"
+          },
+          "value": {
+            "amt": 60000,
+            "cur": "EGP"
+          },
+          "payment": {
+            "amt": 60000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "once",
+            "date": "2027-03-20"
+          }
+        }
+      ],
+      "irregular": [],
+      "goals": [],
+      "longterm": []
+    },
+    "incomes": [
+      {
+        "id": "inc.seasonal.01",
+        "label": "Shop income Jan",
+        "typical": 16667,
+        "basis": 16667,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 200000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 1
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.02",
+        "label": "Shop income Feb",
+        "typical": 250000,
+        "basis": 250000,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 3000000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 2
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 3000000,
+          "orig": {
+            "amt": 30000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.03",
+        "label": "Shop income Mar",
+        "typical": 666667,
+        "basis": 333333,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 8000000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 3
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 8000000,
+          "orig": {
+            "amt": 80000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.04",
+        "label": "Shop income Apr",
+        "typical": 333333,
+        "basis": 16667,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 4000000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 4
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 4000000,
+          "orig": {
+            "amt": 40000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.05",
+        "label": "Shop income May",
+        "typical": 16667,
+        "basis": 16667,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 200000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 5
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.06",
+        "label": "Shop income Jun",
+        "typical": 16667,
+        "basis": 16667,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 200000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 6
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.07",
+        "label": "Shop income Jul",
+        "typical": 16667,
+        "basis": 16667,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 200000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 7
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.08",
+        "label": "Shop income Aug",
+        "typical": 16667,
+        "basis": 16667,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 200000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 8
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.09",
+        "label": "Shop income Sep",
+        "typical": 16667,
+        "basis": 16667,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 200000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 9
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.10",
+        "label": "Shop income Oct",
+        "typical": 16667,
+        "basis": 16667,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 200000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 10
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.11",
+        "label": "Shop income Nov",
+        "typical": 16667,
+        "basis": 16667,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 200000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 11
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.12",
+        "label": "Shop income Dec",
+        "typical": 16667,
+        "basis": 16667,
+        "basisNote": "planned on the slow month you gave",
+        "basisFallback": false,
+        "perOcc": 200000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "annual",
+          "month": 12
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "lines": [
+      {
+        "id": "spend.c3",
+        "cat": "housing.rent",
+        "group": "housing",
+        "label": "House rent",
+        "key": "housing.rent|house rent",
+        "monthly": 300000,
+        "perOcc": 300000,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "dated": true,
+        "need": "fixed",
+        "social": null,
+        "base": 300000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 1,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "إيجار البيت 3000"
+        },
+        "conv": {
+          "minor": 300000,
+          "orig": {
+            "amt": 3000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c4",
+        "cat": "housing.rent",
+        "group": "housing",
+        "label": "Shop rent",
+        "key": "housing.rent|shop rent",
+        "monthly": 250000,
+        "perOcc": 250000,
+        "cadence": {
+          "type": "monthly",
+          "day": 5
+        },
+        "dated": true,
+        "need": "fixed",
+        "social": null,
+        "base": 250000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 1,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "إيجار المحل 2500"
+        },
+        "conv": {
+          "minor": 250000,
+          "orig": {
+            "amt": 2500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c5",
+        "cat": "food.groceries",
+        "group": "food",
+        "label": "Groceries",
+        "key": "food.groceries|",
+        "monthly": 500000,
+        "perOcc": 500000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 500000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "الأكل بتاع البيت حوالي 5000"
+        },
+        "conv": {
+          "minor": 500000,
+          "orig": {
+            "amt": 5000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c6",
+        "cat": "education.tutoring",
+        "group": "education",
+        "label": "Children's lessons",
+        "key": "education.tutoring|children's lessons",
+        "monthly": 100000,
+        "perOcc": 100000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 100000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "الدروس للعيال 1000"
+        },
+        "conv": {
+          "minor": 100000,
+          "orig": {
+            "amt": 1000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.transport.any.0",
+        "cat": "transport.public",
+        "group": "transport",
+        "label": "Public transport",
+        "key": "transport.public|",
+        "monthly": 50000,
+        "perOcc": 50000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 50000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 4,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 50000,
+          "orig": {
+            "amt": 500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "cat": "utilities.electricity",
+        "group": "utilities",
+        "label": "Electricity",
+        "key": "utilities.electricity|",
+        "monthly": 70000,
+        "perOcc": 70000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 70000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 70000,
+          "orig": {
+            "amt": 700,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.1",
+        "cat": "utilities.mobile",
+        "group": "utilities",
+        "label": "Mobile",
+        "key": "utilities.mobile|",
+        "monthly": 25000,
+        "perOcc": 25000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 25000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 25000,
+          "orig": {
+            "amt": 250,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "debts": [
+      {
+        "id": "debts.c7",
+        "label": "Goods from wholesaler",
+        "creditor": "Wholesaler",
+        "kind": "other",
+        "standing": "legal",
+        "legalRisk": true,
+        "standingAsked": false,
+        "limit": null,
+        "fromCard": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "إيصال أمانة لحد 20 مارس"
+        },
+        "balance": 6000000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 60000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 6000000,
+          "orig": {
+            "amt": 60000,
+            "cur": "EGP"
+          }
+        },
+        "remaining": null,
+        "apr": null,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "flatMismatch": false,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 500000,
+        "catchUp": 1500000,
+        "perOcc": 6000000,
+        "cadence": {
+          "type": "once",
+          "date": "2027-03-20"
+        },
+        "once": {
+          "date": "2027-03-20",
+          "amount": 6000000,
+          "months": 3,
+          "past": false
+        },
+        "dueAssumed": false,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1
+      }
+    ],
+    "commitments": [],
+    "payouts": [],
+    "pastPayouts": [],
+    "irregular": [],
+    "goals": [],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.till",
+        "label": "Cash in the shop till",
+        "type": "cash",
+        "role": "spending",
+        "minor": 900000,
+        "conv": {
+          "minor": 900000,
+          "orig": {
+            "amt": 9000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      },
+      {
+        "id": "accounts.savings.any.1",
+        "label": "Wife's gold",
+        "type": "gold",
+        "role": "store",
+        "minor": 9296000,
+        "conv": {
+          "minor": 9296000,
+          "orig": {
+            "mg": 16000,
+            "purity": 875
+          },
+          "via": {
+            "kind": "gold",
+            "price": 5810,
+            "karat": "21k",
+            "side": "in",
+            "sideKnown": false,
+            "asOf": "2026-12-01",
+            "src": "validation/market-isolated.md A2 S4 (Youm7, 1 Dec 2026); one source, indicative"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      },
+      {
+        "id": "accounts.stock.any.0",
+        "label": "Unsold stock",
+        "type": "stock",
+        "role": "store",
+        "minor": 8500000,
+        "conv": {
+          "minor": 8500000,
+          "orig": {
+            "amt": 85000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      }
+    ],
+    "locked": [],
+    "stores": [
+      {
+        "id": "accounts.savings.any.1",
+        "label": "Wife's gold",
+        "minor": 9296000,
+        "conv": {
+          "minor": 9296000,
+          "orig": {
+            "mg": 16000,
+            "purity": 875
+          },
+          "via": {
+            "kind": "gold",
+            "price": 5810,
+            "karat": "21k",
+            "side": "in",
+            "sideKnown": false,
+            "asOf": "2026-12-01",
+            "src": "validation/market-isolated.md A2 S4 (Youm7, 1 Dec 2026); one source, indicative"
+          }
+        }
+      },
+      {
+        "id": "accounts.stock.any.0",
+        "label": "Unsold stock",
+        "minor": 8500000,
+        "conv": {
+          "minor": 8500000,
+          "orig": {
+            "amt": 85000,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "opening": 900000,
+    "overdraftLimit": 0,
+    "savings": 0,
+    "earmarked": 0,
+    "incomeTypical": 1400003,
+    "incomeBasis": 750003,
+    "essentialMonthly": 1295000,
+    "knownOngoing": 0,
+    "threshold": {
+      "apr": 18.75,
+      "basis": "term",
+      "src": "validation/market-isolated.md A4 S9 (NBE Platinum and Banque Misr Al-Qimma 3-year, effective 8 Nov 2026)"
+    },
+    "anyCostly": false,
+    "inflation": 0.127,
+    "inflationRange": {
+      "low": 0.12,
+      "base": 0.127,
+      "high": 0.139
+    },
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "supportOverlap": [],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": [],
+      "unknownMaturity": []
+    },
+    "reserve": {
+      "now": 0,
+      "starterTarget": 896538,
+      "fullTarget": 7770000,
+      "starterWeeks": 3,
+      "months": 6,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        },
+        {
+          "months": 2,
+          "why": "income varies from month to month"
+        },
+        {
+          "months": 1,
+          "why": "other people depend on this income"
+        }
+      ],
+      "locked": 0,
+      "starterPace": 149423,
+      "fullPace": 286395,
+      "horizon": 24
+    }
+  },
+  "alloc": {
+    "scenario": "chosen",
+    "income": 750003,
+    "lines": [
+      {
+        "id": "spend.c3",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "housing",
+        "cat": "housing.rent",
+        "label": "House rent",
+        "want": 300000,
+        "funded": 300000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": true,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "إيجار البيت 3000"
+        },
+        "conv": {
+          "minor": 300000,
+          "orig": {
+            "amt": 3000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c4",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "housing",
+        "cat": "housing.rent",
+        "label": "Shop rent",
+        "want": 250000,
+        "funded": 250000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": true,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "إيجار المحل 2500"
+        },
+        "conv": {
+          "minor": 250000,
+          "orig": {
+            "amt": 2500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c5",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "food",
+        "cat": "food.groceries",
+        "label": "Groceries",
+        "want": 500000,
+        "funded": 175441,
+        "trim": 0,
+        "unfunded": 324559,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "الأكل بتاع البيت حوالي 5000"
+        },
+        "conv": {
+          "minor": 500000,
+          "orig": {
+            "amt": 5000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c6",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "education",
+        "cat": "education.tutoring",
+        "label": "Children's lessons",
+        "want": 100000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 100000,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "الدروس للعيال 1000"
+        },
+        "conv": {
+          "minor": 100000,
+          "orig": {
+            "amt": 1000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.transport.any.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "transport",
+        "cat": "transport.public",
+        "label": "Public transport",
+        "want": 50000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 50000,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 50000,
+          "orig": {
+            "amt": 500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.electricity",
+        "label": "Electricity",
+        "want": 70000,
+        "funded": 24562,
+        "trim": 0,
+        "unfunded": 45438,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 70000,
+          "orig": {
+            "amt": 700,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.1",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.mobile",
+        "label": "Mobile",
+        "want": 25000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 25000,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 25000,
+          "orig": {
+            "amt": 250,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "debts.c7#min",
+        "kind": "debt_min",
+        "tier": "owed",
+        "group": "debts",
+        "label": "Goods from wholesaler payment",
+        "ref": "debts.c7",
+        "want": 2000000,
+        "funded": 0,
+        "steady": 500000,
+        "trim": 0,
+        "legalRisk": true,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "إيصال أمانة لحد 20 مارس"
+        },
+        "conv": {
+          "minor": 6000000,
+          "orig": {
+            "amt": 60000,
+            "cur": "EGP"
+          }
+        },
+        "dated": true
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 149423,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 286395,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      }
+    ],
+    "parts": [
+      {
+        "id": "spend.c3#base",
+        "ref": "spend.c3",
+        "kind": "spend",
+        "want": 300000,
+        "tier": "needs",
+        "funded": 300000
+      },
+      {
+        "id": "spend.c4#base",
+        "ref": "spend.c4",
+        "kind": "spend",
+        "want": 250000,
+        "tier": "needs",
+        "funded": 250000
+      },
+      {
+        "id": "spend.c5#base",
+        "ref": "spend.c5",
+        "kind": "spend",
+        "want": 500000,
+        "tier": "needs",
+        "funded": 175441
+      },
+      {
+        "id": "spend.utilities.bills.0#base",
+        "ref": "spend.utilities.bills.0",
+        "kind": "spend",
+        "want": 70000,
+        "tier": "needs",
+        "funded": 24562
+      },
+      {
+        "id": "spend.transport.any.0#base",
+        "ref": "spend.transport.any.0",
+        "kind": "spend",
+        "want": 50000,
+        "tier": "needs",
+        "funded": 0
+      },
+      {
+        "id": "spend.c6#base",
+        "ref": "spend.c6",
+        "kind": "spend",
+        "want": 100000,
+        "tier": "needs",
+        "funded": 0
+      },
+      {
+        "id": "spend.utilities.bills.1#base",
+        "ref": "spend.utilities.bills.1",
+        "kind": "spend",
+        "want": 25000,
+        "tier": "needs",
+        "funded": 0
+      },
+      {
+        "id": "debts.c7#min",
+        "ref": "debts.c7",
+        "kind": "debt_min",
+        "want": 2000000,
+        "legalRisk": true,
+        "tier": "owed",
+        "funded": 0
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 149423,
+        "tier": "starter",
+        "funded": 0
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 286395,
+        "tier": "reserve",
+        "funded": 0
+      }
+    ],
+    "free": 0,
+    "undistributed": 0,
+    "shortfall": 2544997,
+    "mode": "shortfall",
+    "owed": [
+      {
+        "id": "debts.c7",
+        "part": "debts.c7#min",
+        "label": "Goods from wholesaler payment",
+        "want": 2000000,
+        "legalRisk": true
+      }
+    ],
+    "rankNeeded": false,
+    "ranked": null,
+    "firstMissed": "Groceries",
+    "costlyTarget": null,
+    "costlyThreshold": 18.75,
+    "costlyBasis": "term",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": 900000,
+    "overdraftLimit": 0,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2027-01-01",
+        "days": 31,
+        "income": 200000,
+        "incomeLabels": [
+          "Shop income Dec"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2026-12-01",
+            "amount": 300000,
+            "label": "House rent"
+          },
+          {
+            "date": "2026-12-05",
+            "amount": 250000,
+            "label": "Shop rent"
+          }
+        ],
+        "dueTotal": 550000,
+        "spread": 759288,
+        "perDay": 24493,
+        "planned": 0,
+        "holdForNext": 3912659,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -209288
+      },
+      {
+        "start": "2027-01-01",
+        "end": "2027-02-01",
+        "days": 31,
+        "income": 200000,
+        "incomeLabels": [
+          "Shop income Jan"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-01-01",
+            "amount": 300000,
+            "label": "House rent"
+          },
+          {
+            "date": "2027-01-05",
+            "amount": 250000,
+            "label": "Shop rent"
+          }
+        ],
+        "dueTotal": 550000,
+        "spread": 759287,
+        "perDay": 24493,
+        "planned": 0,
+        "holdForNext": 2803372,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -1318575
+      },
+      {
+        "start": "2027-02-01",
+        "end": "2027-03-01",
+        "days": 28,
+        "income": 3000000,
+        "incomeLabels": [
+          "Shop income Feb"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-02-01",
+            "amount": 300000,
+            "label": "House rent"
+          },
+          {
+            "date": "2027-02-05",
+            "amount": 250000,
+            "label": "Shop rent"
+          }
+        ],
+        "dueTotal": 550000,
+        "spread": 685809,
+        "perDay": 24493,
+        "planned": 0,
+        "holdForNext": 4567563,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 445616
+      },
+      {
+        "start": "2027-03-01",
+        "end": "2027-04-01",
+        "days": 31,
+        "income": 3999994,
+        "incomeLabels": [
+          "Shop income Mar"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-03-01",
+            "amount": 300000,
+            "label": "House rent"
+          },
+          {
+            "date": "2027-03-05",
+            "amount": 250000,
+            "label": "Shop rent"
+          },
+          {
+            "date": "2027-03-20",
+            "amount": 6000000,
+            "label": "Goods from wholesaler payment",
+            "known": true
+          }
+        ],
+        "dueTotal": 6550000,
+        "spread": 759287,
+        "perDay": 24493,
+        "planned": 0,
+        "holdForNext": 1258270,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -2863677
+      }
+    ],
+    "minBalance": -2863677,
+    "timingGap": 2863677,
+    "firstGapDate": "2026-12-23",
+    "runsOutOn": "2026-12-23",
+    "runOutHorizon": "2027-12-01",
+    "transfersPlanned": 0,
+    "transfersMade": 0,
+    "backlog": 0,
+    "undatedIncome": false,
+    "dueAssumed": false,
+    "payouts": []
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [],
+    "debts": [
+      {
+        "id": "debts.c7",
+        "date": null
+      }
+    ],
+    "known": [],
+    "reserve": {
+      "starterDate": null,
+      "fullDate": null
+    },
+    "freed": []
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c7",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c7",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c7",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [
+        {
+          "id": "debts.c7",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "perDebt": [
+      {
+        "id": "debts.c7",
+        "label": "Goods from wholesaler",
+        "creditor": "Wholesaler",
+        "kind": "other",
+        "standing": "legal",
+        "balance": 6000000,
+        "orig": {
+          "amt": 60000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 6000000,
+          "orig": {
+            "amt": 60000,
+            "cur": "EGP"
+          }
+        },
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 0,
+        "date": null,
+        "months": null,
+        "beyondProjection": false,
+        "interest": 0,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": true,
+        "paymentUnknown": false,
+        "legalRisk": true,
+        "once": {
+          "date": "2027-03-20",
+          "amount": 6000000,
+          "months": 3,
+          "past": false
+        },
+        "flatMismatch": false,
+        "limit": null,
+        "fromCard": false,
+        "expectedBy": null,
+        "late": false
+      }
+    ]
+  },
+  "goals": [],
+  "reserve": {
+    "now": 0,
+    "starterTarget": 896538,
+    "fullTarget": 7770000,
+    "starterWeeks": 3,
+    "months": 6,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      },
+      {
+        "months": 2,
+        "why": "income varies from month to month"
+      },
+      {
+        "months": 1,
+        "why": "other people depend on this income"
+      }
+    ],
+    "locked": 0,
+    "starterPace": 149423,
+    "fullPace": 286395,
+    "horizon": 24,
+    "starterFunded": 0,
+    "fullFunded": 0,
+    "starterDate": null,
+    "fullDate": null,
+    "starterMonths": null,
+    "fullMonths": null
+  },
+  "sinking": [],
+  "questions": [],
+  "quality": {
+    "level": "indicative",
+    "caps": [
+      {
+        "level": "indicative",
+        "why": "cash runs short before a pay day"
+      }
+    ],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "children",
+        "label": "Children",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "nothing",
+        "open": []
+      }
+    ],
+    "outgo": {
+      "confirmed": 3295000,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 3295000,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 1400003,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 1400003,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 1,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Gold price",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 1,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": "2026-11-08",
+        "ageDays": 23,
+        "maxAgeDays": 92,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation range",
+        "asOf": "2026-11-10",
+        "ageDays": 21,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 0
+    },
+    "improve": [],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": false,
+        "shortfall": 2544997,
+        "timingGap": 2863677,
+        "firstGapDate": "2026-12-23"
+      },
+      "shock": {
+        "reserveNow": 0,
+        "weeksCovered": 0,
+        "starterTarget": 896538
+      },
+      "goals": {
+        "funded": 0,
+        "total": 0
+      },
+      "room": {
+        "free": 0,
+        "lifestyleKept": 0,
+        "lifestyleWanted": 0
+      }
+    }
+  },
+  "freeing": [],
+  "suggestions": [],
+  "questionSummary": {
+    "needed": 0,
+    "sharpen": 0
+  },
+  "scenarios": [
+    {
+      "scenario": "current",
+      "label": "As you live now",
+      "mode": "shortfall",
+      "shortfall": 2544997,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "chosen",
+      "label": "With the trims you chose",
+      "mode": "shortfall",
+      "shortfall": 2544997,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "all_trims",
+      "label": "If you accepted every suggested trim",
+      "mode": "shortfall",
+      "shortfall": 2544997,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "shortfall",
+      "shortfall": 2619997,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "needs"
+      ],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "shortfall",
+      "shortfall": 2694998,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "needs"
+      ],
+      "debtChange": 0
+    }
+  ],
+  "warnings": []
+}

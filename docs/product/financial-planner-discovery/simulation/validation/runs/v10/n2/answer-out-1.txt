@@ -1,0 +1,82 @@
+applied  card.balance:card.credit
+applied  card:c1
+applied  card:c8
+applied  debt.balance:debts.c7
+applied  housing.status
+skipped  goal.earmark:goals.c9 [unknown]
+applied  car.owned
+applied  schedule.check:spend.c2
+applied  debt.standing:debts.c7
+applied  debts.more:1 [none]
+applied  owed.to.you [none]
+applied  schedule.check:spend.c3
+applied  events.coming
+applied  gameya.any [none]
+applied  irregular.any
+applied  personal.any
+applied  support.family [none]
+applied  schedule.check:spend.c4
+applied  due:debts.c7
+applied  health.any [none]
+applied  subs.any
+
+status needs_info / indicative; remaining open questions: 6, set aside (unknown or declined): 1
+[
+  {
+    "id": "card:irregular.any.0",
+    "domain": "irregular",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Adam school fees\": update it",
+      "Same as \"Adam school fees\": keep what I have",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "card:irregular.any.1",
+    "domain": "irregular",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Adam school fees\": update it",
+      "Same as \"Adam school fees\": keep what I have",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "debt.payment:card.credit",
+    "domain": "debts",
+    "ask": "What is the monthly payment on USD credit card, laptop instalment plan, and when is it due?",
+    "why": "Without it the plan cannot reserve the payment.",
+    "critical": true
+  },
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false
+  },
+  {
+    "id": "debt.standing:card.credit",
+    "domain": "debts",
+    "ask": "If USD credit card, laptop instalment plan is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I signed cheques or a trust receipt for it",
+      "I could lose the car, the home or a service",
+      "Neither"
+    ]
+  },
+  {
+    "id": "savings.rate",
+    "domain": "savings",
+    "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
+    "why": "A debt is costly when it charges more than your savings earn. Until you say, the term certificate rate of 18.75% is used.",
+    "critical": false
+  }
+]

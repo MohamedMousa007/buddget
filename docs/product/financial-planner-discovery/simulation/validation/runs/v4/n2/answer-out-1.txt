@@ -1,0 +1,90 @@
+applied  card.balance:card.credit
+applied  debt.balance:debts.c5
+applied  debt.balance:debts.c6
+applied  debt.payment:debts.c5
+applied  fix:accounts.c8:invalid
+rejected fix:debts.c5:debt_no_balance (not an open question at this point (answers are applied in order, after the ones above it))
+applied  food.groceries
+applied  goal.earmark:goals.c7
+applied  car.owned
+applied  debts.more:2 [none]
+applied  owed.to.you [none]
+applied  support.covers:spend.c4
+applied  lifestyle
+applied  transport.any
+applied  utilities.bills
+applied  events.coming
+applied  irregular.any
+applied  personal.any [none]
+applied  health.any
+applied  subs.any
+applied  debt.expectation:debts.c6
+
+status needs_info / indicative; remaining open questions: 7, set aside (unknown or declined): 0
+[
+  {
+    "id": "event.details:wedding",
+    "domain": "goals",
+    "ask": "For the wedding: roughly what will it cost, and when is it?",
+    "why": "It becomes a dated line in the plan.",
+    "critical": true
+  },
+  {
+    "id": "support.overlap:card.credit",
+    "domain": "debts",
+    "ask": "Credit card is listed, and Money to family in Tanta pays for that kind of cost. Are these the same money?",
+    "why": "Otherwise the same money is planned twice.",
+    "critical": true,
+    "options": [
+      "Extra, on top of what I send",
+      "Already paid out of what I send"
+    ]
+  },
+  {
+    "id": "support.overlap:debts.c5",
+    "domain": "debts",
+    "ask": "Loan from Egyptian bank is listed, and Money to family in Tanta pays for that kind of cost. Are these the same money?",
+    "why": "Otherwise the same money is planned twice.",
+    "critical": true,
+    "options": [
+      "Extra, on top of what I send",
+      "Already paid out of what I send"
+    ]
+  },
+  {
+    "id": "support.overlap:spend.health.any.0",
+    "domain": "household",
+    "ask": "Father's medicine is listed, and Money to family in Tanta pays for that kind of cost. Are these the same money?",
+    "why": "Otherwise the same money is planned twice.",
+    "critical": true,
+    "options": [
+      "Extra, on top of what I send",
+      "Already paid out of what I send"
+    ]
+  },
+  {
+    "id": "debt.standing:debts.c5",
+    "domain": "debts",
+    "ask": "If Loan from Egyptian bank is not paid, could you lose the car, the home or something you own?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I could lose the car, the home or a service",
+      "Neither"
+    ]
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile, internet, water, heating?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  },
+  {
+    "id": "savings.rate",
+    "domain": "savings",
+    "ask": "If you put money aside, what rate does it earn (a savings account, a fixed deposit)?",
+    "why": "A debt is costly when it charges more than your savings earn. Until you say, no debt is called costly by its rate.",
+    "critical": false
+  }
+]

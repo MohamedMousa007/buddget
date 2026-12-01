@@ -104,3 +104,10 @@ Every engine string has a key: `question.strings = { ask, why }`, `field.strings
 
 - `readNumber(text)` (`intake/typed.js`): Arabic-Indic and Persian digits, `٫` and `٬`, Western commas and spaces; null when not a number. Every field answer uses it.
 - `reread({ oldText, newText, cards, profile })` (`intake/reread.js`), nothing written: `{ cards: [{ id, status: 'unchanged' | 'amountChanged' | 'quoteGone', quote, newQuote?, from?, to?, options? }], found: [{ quote, amount, cat: null, suggest }], unread: [{ quote, message }] }`. Applying any of them goes through `resolve`/`apply` with the person's choice.
+
+## Display, list currencies, overdrafts and cards
+
+- `fmt(minor, cur)` and `fmtAmount(minor, cur)` show `displayDigitsOf(cur)` digits: the currency's own decimals when one unit is worth at least half a US dollar at the held rate (USD 8.20, EUR 12.50, KWD 2.345), otherwise whole units (EGP, SAR, AED, JPY). Fixed at ingest (`data/held-rates.js` `DISPLAY_DIGITS`). The plan's own figures are never rounded.
+- A `list` field's rows that contain an amount also have an optional sub-field `{ key: 'cur', kind: 'currency', label: 'Currency, if different', optional: true }`; a row's `cur` applies to its amounts. `currency` is a field kind: a three-letter code.
+- **Overdraft:** an account may have `balance.amt < 0` with `overdraftLimit: { amt, cur }` and `overdraftApr`. The dated ledger starts from the negative balance; `cashflow.overdraftLimit` is the limit in minor units and cash runs short only below minus the limit. The overdrawn amount appears in `debts.perDebt` as `{ id: '<account id>.overdraft', kind: 'overdraft', balance }` (owed, not a required payment). Question `account.overdraft:<id>` (blocking) asks the limit when it is missing.
+- **Cards:** `cards[]` may carry `balance`, `limit`, `apr`; a credit card with a balance becomes a debt (`fromCard`, `limit`, `apr`). Question `card.balance:<id>` (blocking) asks a credit card's balance, limit and rate when nothing is known; later questions about the card's payment write a debt record with `cardId`.

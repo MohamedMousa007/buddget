@@ -1,0 +1,13 @@
+[
+  { "q": "debt.balance:debts.debt.payment:card.credit.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "value": { "amt": 31000, "cur": "EGP" } } } ] },
+  { "q": "debt.payment:debts.debt.standing:card.credit.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "payment": { "amt": 1550, "cur": "EGP" }, "cadence": { "type": "monthly", "day": 20 } } } ] },
+  { "q": "debt.payment:debts.debts.more:1.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "payment": { "amt": 1550, "cur": "EGP" }, "cadence": { "type": "monthly", "day": 20 } } } ] },
+  { "q": "debts.rank", "facts": [ { "choice": [ "Credit card payment", "Laptop instalment payment", "Gam'eya", "Support to parents" ] } ] },
+  { "q": "debt.standing:debts.debt.payment:card.credit.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "consequence": "standard" } } ] },
+  { "q": "debt.apr:debts.debt.standing:card.credit.0", "response": "unknown", "facts": [] },
+  { "q": "debt.apr:debts.debts.more:1.0", "response": "unknown", "facts": [] },
+  { "q": "debt.security:debts.debt.standing:card.credit.0", "facts": [ { "choice": "No" } ] },
+  { "q": "debt.standing:debts.debts.more:1.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "consequence": "standard" } } ] },
+  { "q": "debt.apr:debts.debt.payment:card.credit.0", "response": "unknown", "facts": [] },
+  { "q": "debts.more:4", "facts": [] }
+]

@@ -1,0 +1,13 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Pension", "value": { "amt": 4800, "cur": "EGP" }, "cadence": { "type": "monthly", "day": 1 }, "stability": "fixed" }, "certainty": "explicit", "assumed": ["currency"], "quote": "المعاش 4800 بياخدوه من البوسطة اول الشهر" },
+  { "id": "c2", "domain": "set", "path": "housing", "data": { "status": "own_paid" }, "certainty": "explicit", "assumed": [], "quote": "عندي بيت ملك ومفيش ايجار" },
+  { "id": "c3", "domain": "spend", "data": { "cat": "food.groceries", "label": "Food, electricity and medicine", "value": { "amt": 4000, "cur": "EGP" }, "cadence": { "type": "monthly" } }, "certainty": "approximate", "assumed": ["currency"], "quote": "الاكل والكهربا والدوا حوالي 4000" },
+  { "id": "c4", "domain": "accounts", "data": { "label": "Gold", "type": "gold", "role": "store", "balance": { "mg": 15000 } }, "certainty": "explicit", "assumed": [], "quote": "واخد من خالي جمال دهب 15 جرام", "missing": ["karat"],
+    "options": [
+      { "key": "own", "label": "Gold I now hold (15 grams)", "data": { "label": "Gold", "type": "gold", "role": "store", "balance": { "mg": 15000 } } },
+      { "key": "owed", "label": "Gold borrowed from my uncle Gamal that I must give back", "domain": "debts", "data": { "label": "Gold from uncle Gamal", "creditor": "Uncle Gamal", "kind": "family" } }
+    ] },
+  { "id": "c5", "domain": "goals", "data": { "label": "Umrah with my wife" }, "certainty": "explicit", "assumed": [], "quote": "عايز اعمل عمرة انا والحاجة", "missing": ["target", "deadline"] },
+  { "id": "c6", "domain": "accounts", "data": { "label": "Cash at home", "type": "cash", "role": "spending", "balance": { "amt": 25000, "cur": "EGP" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "فلوسي في البيت 25 الف" },
+  { "id": "c7", "domain": "spend", "data": { "cat": "giving.charity", "label": "Mosque", "value": { "amt": 200, "cur": "EGP" }, "cadence": { "type": "monthly" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "بدفع للجامع 200 كل شهر" }
+]

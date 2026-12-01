@@ -10,12 +10,14 @@ import { sYou, sHow, sIncome, sAccounts, sFixed } from './screens/onboard.js'
 import { sWords, sUnderstood } from './screens/words.js'
 import { sPicture, sQuestions, sRank, sTrims, sManual } from './screens/build.js'
 import { sPlan, sDates, sPrices, lineSheet, stepSheet, whatIfSheet, askSheet } from './screens/plan.js'
-import { sKeep, sStates, leaveSheet } from './screens/after.js'
+import { sKeep, sStates, leaveSheet, sReveal, cheerSheet } from './screens/after.js'
+import { pickerSheet } from './screens/pickers.js'
+import { journeyFrame, buddgyHead, toast } from './screens/kit.js'
 
 export { initialState, compute }
 export const SCREENS = [...JOURNEY, ...EXTRA_SCREENS]
 
-const RENDER = { you: sYou, how: sHow, income: sIncome, accounts: sAccounts, fixed: sFixed, words: sWords, understood: sUnderstood, picture: sPicture, questions: sQuestions, rank: sRank, trims: sTrims, plan: sPlan, dates: sDates, prices: sPrices, keep: sKeep, manual: sManual, states: sStates }
+const RENDER = { reveal: sReveal, you: sYou, how: sHow, income: sIncome, accounts: sAccounts, fixed: sFixed, words: sWords, understood: sUnderstood, picture: sPicture, questions: sQuestions, rank: sRank, trims: sTrims, plan: sPlan, dates: sDates, prices: sPrices, keep: sKeep, manual: sManual, states: sStates }
 
 function sheetOf(c, sheet) {
   if (!sheet) return ''
@@ -24,17 +26,32 @@ function sheetOf(c, sheet) {
   if (sheet.startsWith('line:')) return lineSheet(c, sheet.slice(5))
   if (sheet.startsWith('step:')) return stepSheet(c, sheet.slice(5))
   if (sheet.startsWith('whatif:')) return whatIfSheet(c, sheet.slice(7))
+  if (sheet === 'pick') return pickerSheet(c)
   return ''
+}
+
+/** The chapter each screen belongs to (JourneyFrame with four named parts). */
+const CHAPTER = { you: 'about', how: 'about', income: 'money', accounts: 'money', fixed: 'money', words: 'money', understood: 'money', reveal: 'money', picture: 'questions', questions: 'questions', rank: 'questions', trims: 'questions', plan: 'plan', dates: 'plan', prices: 'plan', keep: 'plan', manual: 'plan', states: 'plan' }
+/** Buddgy's mood: it follows the screen, and on the plan the status; never happy when money is short. */
+export function moodOf(c) {
+  const { s, plan } = c
+  const byStatus = plan.status === 'ok' ? 'happy' : plan.status === 'needs_info' ? 'thinking' : 'worried'
+  if (s.screen === 'plan') return byStatus
+  if (s.screen === 'picture') return plan.status === 'ok' ? 'happy' : plan.status === 'needs_info' ? 'curious' : 'worried'
+  if (s.screen === 'states') return { loading: 'thinking', offline: 'offline', error: 'worried', empty: 'sleepy' }[s.view] ?? 'thinking'
+  return { you: 'awake', how: 'awake', income: 'curious', accounts: 'curious', fixed: 'curious', words: s.wedit ? 'thinking' : 'listening', understood: 'thinking', reveal: 'done', questions: 'curious', rank: 'worried', trims: plan.status === 'shortfall' ? 'worried' : 'wink', dates: 'thinking', prices: 'thinking', keep: 'awake', manual: 'curious' }[s.screen] ?? 'awake'
 }
 
 export function renderPhone(state) {
   const dir = state.lang === 'ar' ? 'rtl' : 'ltr'
   setDir(dir)
   const c = { s: state, ...compute(state) }
-  const i = JOURNEY.findIndex(([id]) => id === state.screen)
-  const title = i >= 0 ? `Step ${i + 1} of ${JOURNEY.length}: ${JOURNEY[i][1]}` : t('view.for_the_reviewer')
-  const bar = `<div class="appbar">${btn(t('view.back'), 'back', {}, { cls: 'ghost tiny', label: t('view.back_one_screen') })}<span class="where" aria-live="polite">${esc(title)}</span>${btn(t('view.close'), 'close', {}, { cls: 'ghost tiny', label: t('view.close_and_leave_for_now'), controls: state.sheet === 'leave' ? 'open' : 'shut' })}</div>`
-  const html = `<div class="frame" dir="${dir}" lang="${state.lang}">${bar}<div class="screen" data-screen="${state.screen}">${RENDER[state.screen](c)}</div>${sheetOf(c, state.sheet)}</div>`
+  const bar = journeyFrame(CHAPTER[state.screen] ?? 'about', [t('chapter.about'), t('chapter.money'), t('chapter.questions'), t('chapter.plan')], state.sheet === 'leave')
+  const mood = moodOf(c)
+  // Buddgy beside every screen's title (BuddgyHead), in the mood that fits.
+  const body = RENDER[state.screen](c).replace(/<h2 tabindex="-1">([\s\S]*?)<\/h2>/, (m, h) => `<div class="title-row">${buddgyHead(mood)}<h2 tabindex="-1">${h}</h2></div>`)
+  const cheer = state.screen === 'plan' && !state.cheered && !state.sheet && c.plan.status === 'ok' ? cheerSheet(c) : ''
+  const html = `<div class="frame" dir="${dir}" lang="${state.lang}">${bar}<div class="screen" data-screen="${state.screen}">${body}</div>${state.toast ? toast(t('toast.part_done', { part: state.toast.part })) : ''}${sheetOf(c, state.sheet)}${cheer}</div>`
   // Engine text can carry dates as YYYY-MM-DD; a person reads "1 Aug 2027". Only text between tags is changed.
   return html.replace(/>([^<]*)</g, (m, tx) => `>${tx.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (d) => dayY(d))}<`)
 }

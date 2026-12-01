@@ -1,0 +1,144 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 7,
+  "unanswered": 6,
+  "questions": [
+    {
+      "id": "card:irregular.any.0",
+      "domain": "irregular",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Adam school fees\": update it",
+        "Same as \"Adam school fees\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "card:irregular.any.1",
+      "domain": "irregular",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Adam school fees\": update it",
+        "Same as \"Adam school fees\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "debt.payment:card.credit",
+      "domain": "debts",
+      "ask": "What is the monthly payment on USD credit card, laptop instalment plan, and when is it due?",
+      "why": "Without it the plan cannot reserve the payment.",
+      "critical": true
+    },
+    {
+      "id": "goal.earmark:goals.c9",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"Buy a car\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "USD savings"
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "utilities.bills",
+      "domain": "utilities",
+      "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+      "why": "Real bills are better than a typical figure; a rough amount is fine.",
+      "critical": false
+    },
+    {
+      "id": "debt.standing:card.credit",
+      "domain": "debts",
+      "ask": "If USD credit card, laptop instalment plan is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I signed cheques or a trust receipt for it",
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "savings.rate",
+      "domain": "savings",
+      "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
+      "why": "A debt is costly when it charges more than your savings earn. Until you say, the term certificate rate of 18.75% is used.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "USD current",
+        "role": "spending"
+      },
+      {
+        "label": "USD savings",
+        "role": "savings"
+      },
+      {
+        "label": "Cairo current",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Laptop seller",
+        "kind": "installment",
+        "label": "Laptop"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.ride_hailing",
+        "label": "Uber"
+      },
+      {
+        "cat": "education.school",
+        "label": "Adam school fees"
+      },
+      {
+        "cat": "education.school",
+        "label": "School bus"
+      },
+      {
+        "cat": "food.eating_out"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Software and streaming"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "leisure.hobbies",
+        "label": "Club membership"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Buy a car"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

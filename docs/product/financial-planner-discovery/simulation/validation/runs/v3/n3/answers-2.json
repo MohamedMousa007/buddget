@@ -1,0 +1,10 @@
+[
+  { "q": "event.details:baby", "facts": [ { "domain": "irregular", "data": { "cat": "family.children", "label": "Baby: birth and first things", "value": { "amt": 11000, "cur": "EGP" }, "due": "2027-04-01" } } ] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "value": { "amt": 250, "cur": "EGP" }, "cadence": { "type": "monthly" } } },
+    { "domain": "spend", "data": { "cat": "utilities.water", "value": { "amt": 60, "cur": "EGP" }, "cadence": { "type": "monthly" } } },
+    { "domain": "spend", "data": { "cat": "utilities.gas", "value": { "amt": 225, "cur": "EGP" }, "cadence": { "type": "monthly" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 150, "cur": "EGP" }, "cadence": { "type": "monthly" } } }
+  ] }
+]

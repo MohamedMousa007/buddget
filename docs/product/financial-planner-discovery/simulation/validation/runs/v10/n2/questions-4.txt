@@ -1,0 +1,109 @@
+{
+  "status": "ok",
+  "level": "usable",
+  "open": 2,
+  "unanswered": 0,
+  "questions": [
+    {
+      "id": "goal.earmark:goals.c9",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"Buy a car\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "USD savings"
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "savings.rate",
+      "domain": "savings",
+      "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
+      "why": "A debt is costly when it charges more than your savings earn. Until you say, the term certificate rate of 18.75% is used.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "USD current",
+        "role": "spending"
+      },
+      {
+        "label": "USD savings",
+        "role": "savings"
+      },
+      {
+        "label": "Cairo current",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "USD credit card, laptop instalment plan",
+        "kind": "credit_card",
+        "label": "USD credit card, laptop instalment plan"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.ride_hailing",
+        "label": "Uber"
+      },
+      {
+        "cat": "education.school",
+        "label": "School bus"
+      },
+      {
+        "cat": "food.eating_out"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Software and streaming"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Electricity, water, gas"
+      },
+      {
+        "cat": "utilities.internet"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "leisure.hobbies",
+        "label": "Club membership"
+      },
+      {
+        "cat": "education.school",
+        "label": "School fees February"
+      },
+      {
+        "cat": "education.school",
+        "label": "School fees September"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Buy a car"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

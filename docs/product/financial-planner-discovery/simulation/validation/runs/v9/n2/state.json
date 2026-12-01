@@ -1,0 +1,390 @@
+{
+  "id": "v9",
+  "name": "Heba",
+  "country": "SA",
+  "region": "riyadh",
+  "planCur": "SAR",
+  "incomes": [
+    {
+      "id": "inc.salary",
+      "label": "Salary",
+      "value": {
+        "amt": 5400,
+        "cur": "SAR"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 27
+      },
+      "net": true,
+      "accountId": "acc.riyadh",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.housing",
+      "label": "Housing allowance",
+      "value": {
+        "amt": 1500,
+        "cur": "SAR"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 27
+      },
+      "net": true,
+      "accountId": "acc.riyadh",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.riyadh",
+      "label": "Riyadh current",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 6400,
+        "cur": "SAR"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.egypt",
+      "label": "Egypt account (flat fund)",
+      "type": "bank",
+      "role": "savings",
+      "balance": {
+        "amt": 180000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.riyadh",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.egdebit",
+      "label": "Egyptian debit card",
+      "type": "debit",
+      "accountId": "acc.egypt",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "id": "c7",
+      "quote": "بمليون ونص جنيه وأدفع نصها كاش سنة ٢٠٢٩",
+      "at": "2026-12-01"
+    }
+  ],
+  "provenance": {
+    "car": {
+      "source": "typed",
+      "status": "stated",
+      "certainty": "implied",
+      "at": "2026-12-01",
+      "quote": "قسط العربية",
+      "utterance": "v9.u1",
+      "edited": false
+    },
+    "housing": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "spend": [
+    {
+      "id": "spend.c3",
+      "cat": "housing.rent",
+      "label": "Room rent",
+      "value": {
+        "amt": 1500,
+        "cur": "SAR"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "بدفع إيجار الأوضة ألف وخمسميت"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      }
+    },
+    {
+      "id": "spend.c4",
+      "cat": "family.support",
+      "label": "Money to family in Mansoura",
+      "value": {
+        "amt": 14500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "بحوّل لأهلي في المنصورة ١٤٥٠٠ جنيه كل شهر"
+      },
+      "covers": [
+        "school",
+        "food"
+      ]
+    },
+    {
+      "id": "spend.c6",
+      "cat": "food.groceries",
+      "label": "Food",
+      "value": {
+        "amt": 1100,
+        "cur": "SAR"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "stated",
+        "certainty": "approximate",
+        "at": "2026-12-01",
+        "quote": "الأكل تقريبا ١١٠٠ في الشهر",
+        "utterance": "v9.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.car.fuel.0",
+      "cat": "transport.fuel",
+      "value": {
+        "amt": 250,
+        "cur": "SAR"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.lifestyle.0",
+      "cat": "household.clothing",
+      "value": {
+        "amt": 600,
+        "cur": "SAR"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.car.car_insurance.0",
+      "cat": "transport.car_insurance",
+      "value": {
+        "amt": 2100,
+        "cur": "SAR"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 3,
+        "day": 10
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.0",
+      "cat": "utilities.mobile",
+      "value": {
+        "amt": 130,
+        "cur": "SAR"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      }
+    }
+  ],
+  "debts": [
+    {
+      "id": "debts.c5",
+      "label": "Car instalment",
+      "creditor": "Car finance",
+      "kind": "installment",
+      "payment": {
+        "amt": 1350,
+        "cur": "SAR"
+      },
+      "remaining": 20,
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "عليا قسط العربية ١٣٥٠ ريال وفاضل حوالي عشرين قسط"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 14
+      }
+    }
+  ],
+  "car": {
+    "owned": true,
+    "financed": true
+  },
+  "housing": {
+    "status": "rent"
+  },
+  "answered": [
+    "housing.status",
+    "schedule.check:spend.c3",
+    "due:debts.c5",
+    "debts.more:1",
+    "owed.to.you",
+    "support.covers:spend.c4",
+    "car.fuel",
+    "lifestyle",
+    "events.coming",
+    "irregular.any",
+    "car.car_insurance",
+    "car.car_licence",
+    "health.any",
+    "subs.any",
+    "goals.any",
+    "support.overlap:spend.c6",
+    "utilities.bills",
+    "bills.other"
+  ],
+  "irregular": [
+    {
+      "id": "irregular.irregular.any.0",
+      "cat": "leisure.travel",
+      "label": "Flight home",
+      "value": {
+        "amt": 2400,
+        "cur": "SAR"
+      },
+      "due": "2027-07-15",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "goals": [
+    {
+      "id": "goals.goals.any.0",
+      "label": "Flat in Egypt",
+      "target": {
+        "amt": 750000,
+        "cur": "EGP"
+      },
+      "saved": {
+        "amt": 180000,
+        "cur": "EGP"
+      },
+      "deadline": "2029-06-30",
+      "monthly": {
+        "amt": 500,
+        "cur": "SAR"
+      },
+      "heldIn": "acc.egypt",
+      "priority": 1,
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ]
+}

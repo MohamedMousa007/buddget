@@ -1,0 +1,43 @@
+PLAN v10/n2 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: ok   level: usable
+income basis: USD 2,600 a month (typical USD 2,600)
+steps (asked / funded):
+  needs     USD 759 / USD 759
+  known     USD 147 / USD 147
+  owed      USD 95 / USD 95
+  living    USD 411 / USD 411
+  catchup   USD 392 / USD 392
+  starter   USD 0 / USD 0
+  reserve   USD 0 / USD 0
+  goals     USD 1,307 / USD 796
+  free     USD 0
+funded lines (funded / asked):
+  [needs] Rent: USD 404 / USD 404
+  [needs] Groceries: USD 257 / USD 257
+  [living] Uber: USD 110 / USD 110
+  [needs] School bus: USD 46 / USD 46
+  [living] Eating out: USD 276 / USD 276
+  [living] Software and streaming: USD 25 / USD 25
+  [needs] Electricity, water, gas: USD 33 / USD 33
+  [needs] Home internet: USD 11 / USD 11
+  [needs] Mobile: USD 7 / USD 7
+  [known] School fees February (due 2027-02-01): USD 441 / USD 441
+  [known] School fees September (due 2027-09-01): USD 98 / USD 98
+  [goals] Club membership (due 2027-01-20): USD 0 / USD 221
+  [owed] USD credit card, laptop instalment plan payment: USD 95 / USD 95
+  [goals] Buy a car: USD 796 / USD 1,086
+shortfall: USD 0 (ok); first missed: none
+cash gap: USD 0
+reserve: now USD 9,500; starter target USD 591 (reached 2026-12-01); full target USD 3,416 (reached 2026-12-01)
+debts:
+  USD credit card, laptop instalment plan: owed USD 760; pays USD 95/month; clears 2027-08-01; interest USD 0
+goals:
+  Buy a car: needs USD 1,086/month, funded USD 796; reached 2027-11-01; deadline 2027-11-01; on time
+known costs:
+  School fees February USD 882 due 2027-02-01: set aside USD 441/month; short on the day USD 0
+  School fees September USD 882 due 2027-09-01: set aside USD 98/month; short on the day USD 0
+  Club membership USD 221 due 2027-01-20: set aside USD 0/month; short on the day USD 221
+warnings: none
+stale data: none
+open questions (2): goal.earmark:goals.c9, savings.rate   (* critical)
+input hash: f48ceb67

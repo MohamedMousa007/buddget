@@ -1,0 +1,8 @@
+[
+  { "q": "card:debt.payment:card.credit.0", "facts": [ { "choice": "1" } ] },
+  { "q": "card:debt.payment:cards.c11.0", "facts": [ { "choice": "1" } ] },
+  { "q": "card:debt.standing:card.credit.0", "facts": [ { "choice": "1" } ] },
+  { "q": "card:debt.standing:cards.c11.0", "facts": [ { "choice": "1" } ] },
+  { "q": "card:debts.any.0", "facts": [ { "choice": "1" } ] },
+  { "q": "savings.rate", "response": "none", "facts": [] }
+]

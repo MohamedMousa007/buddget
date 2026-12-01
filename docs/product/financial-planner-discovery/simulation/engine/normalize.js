@@ -56,7 +56,7 @@ export function normalize(profile, snap, policy, asOf) {
 
   // A credit card whose balance was entered at setup is a debt until a debt record names it (B11).
   const cardDebts = (profile.cards ?? []).filter((k) => k && k.type === 'credit' && k.balance && !(profile.debts ?? []).some((d) => d?.cardId === k.id))
-    .map((k) => ({ id: k.id, label: k.label, creditor: k.label, kind: 'credit_card', value: k.balance, limit: k.limit ?? null, prov: k.prov, fromCard: true }))
+    .map((k) => ({ id: k.id, label: k.label, creditor: k.label, kind: 'credit_card', value: k.balance, limit: k.limit ?? null, ...(k.apr != null ? { apr: k.apr } : {}), prov: k.prov, fromCard: true }))
   const input = { ...profile, debts: [...(profile.debts ?? []), ...cardDebts] }
 
   // Duplicate ids make every downstream lookup ambiguous and order-dependent, so all copies are left out.
@@ -125,7 +125,9 @@ export function normalize(profile, snap, policy, asOf) {
   // ---- accounts: needed first, so money already set aside can be taken from the right place ----
   const accounts = []
   const locked = []
-  for (const a of sorted('accounts', (a) => amountError(a.balance) ?? amountIf(a.maturityValue) ?? dateIf(a.maturesOn, 'the maturity date'))) {
+  // A spending account may be overdrawn: a balance below zero, down to its overdraft limit.
+  const overdrawn = (a) => a.role === 'spending' && a.balance && typeof a.balance.amt === 'number' && Number.isFinite(a.balance.amt) && a.balance.amt < 0 && typeof a.balance.cur === 'string'
+  for (const a of sorted('accounts', (a) => (overdrawn(a) ? null : amountError(a.balance)) ?? amountIf(a.overdraftLimit) ?? amountIf(a.maturityValue) ?? dateIf(a.maturesOn, 'the maturity date'))) {
     const c = conv(a.balance, a.id, `balance of "${a.label}"`, 'in')
     if (!c) continue
     // A saving that cannot be reached before a date is not reserve until then (B8). A certificate with no known date is
@@ -135,7 +137,8 @@ export function normalize(profile, snap, policy, asOf) {
       const at = a.maturityValue ? conv(a.maturityValue, a.id, `maturity value of "${a.label}"`, 'in') : null
       locked.push({ id: a.id, label: a.label, minor: c.minor, atMaturity: at?.minor ?? c.minor, maturesOn: a.maturesOn ?? null })
     }
-    accounts.push({ id: a.id, label: a.label, type: a.type, role: a.role, minor: c.minor, conv: c, prov: a.prov, locked: isLocked, maturesOn: a.maturesOn ?? null })
+    const limit = a.overdraftLimit ? conv(a.overdraftLimit, a.id, `overdraft limit of "${a.label}"`, 'out') : null
+    accounts.push({ id: a.id, label: a.label, type: a.type, role: a.role, minor: c.minor, conv: c, prov: a.prov, locked: isLocked, maturesOn: a.maturesOn ?? null, overdraftLimit: a.overdraftLimit ?? null, overdraftLimitMinor: limit?.minor ?? 0, overdraftApr: a.overdraftApr ?? null })
   }
   const accountOf = (id) => accounts.find((a) => a.id === id) ?? null
 
@@ -327,6 +330,16 @@ export function normalize(profile, snap, policy, asOf) {
     })
   }
   for (const d of debts) if (d.expected) d.minMonthly = Math.ceil(d.balance / d.expectMonths)
+  // An overdrawn account: the overdrawn amount is owed and shown, repaid as pay lands in the account. It is not a
+  // required payment and takes no extra; the dated ledger already starts from the negative balance.
+  for (const a of accounts.filter((x) => x.role === 'spending' && x.minor < 0)) {
+    debts.push({
+      id: `${a.id}.overdraft`, label: `${a.label} overdraft`, creditor: a.label, kind: 'overdraft', standing: 'standard', legalRisk: false, standingAsked: false, limit: a.overdraftLimit ?? null, fromCard: false, prov: a.prov,
+      balance: -a.minor, balanceUnknown: false, orig: a.conv.orig, conv: a.conv, remaining: null, apr: a.overdraftApr ?? null, aprUnknown: false, rateType: 'reducing', effApr: a.overdraftApr ?? null, r: 0,
+      flat: null, flatMismatch: false, negAm: false, costly: false, extraOk: false, minMonthly: 0, catchUp: 0, perOcc: 0, cadence: { type: 'monthly', day: 1 }, once: null, dueAssumed: false,
+      scheduled: false, expectMonths: null, expected: false, paymentUnknown: false, priority: policy.defaultPriority.flexDebt, overdraft: true,
+    })
+  }
   // A payment made out of money already sent to family is inside that money: tracked, not planned again.
   for (const d of debts) { const r = clean.debts.find((x) => x.id === d.id); if (r?.paidFrom) { d.paidFrom = r.paidFrom; d.scheduled = false; d.minMonthly = 0; d.dueAssumed = false } }
 
@@ -397,11 +410,12 @@ export function normalize(profile, snap, policy, asOf) {
   }
 
   // ---- cash and reserve ----
+  const overdraftLimit = accounts.filter((x) => x.role === 'spending').reduce((t, x) => t + (x.overdraftLimitMinor ?? 0), 0)
   let opening = 0
   let savings = 0
   const stores = []
   for (const a of accounts) {
-    if (a.role === 'spending') opening += Math.max(0, a.minor - (setAside.spending.get(a.id) ?? 0))
+    if (a.role === 'spending') opening += a.minor < 0 ? a.minor : Math.max(0, a.minor - (setAside.spending.get(a.id) ?? 0))
     else if (a.role === 'savings' && !a.locked) savings += a.minor
     else if (a.role !== 'savings') stores.push({ id: a.id, label: a.label, minor: a.minor, conv: a.conv })
   }
@@ -431,7 +445,7 @@ export function normalize(profile, snap, policy, asOf) {
 
   return {
     planCur: cur, asOf, market, warnings, heldOut, clean, incomes, lines, debts, commitments, payouts, pastPayouts, irregular, goals, longterm, accounts, locked, stores,
-    opening, savings, earmarked, incomeTypical, incomeBasis, essentialMonthly, knownOngoing, threshold, anyCostly, inflation: infl?.base ?? 0, inflationRange: infl ? { low: infl.low, base: infl.base, high: infl.high } : null,
+    opening, overdraftLimit, savings, earmarked, incomeTypical, incomeBasis, essentialMonthly, knownOngoing, threshold, anyCostly, inflation: infl?.base ?? 0, inflationRange: infl ? { low: infl.low, base: infl.base, high: infl.high } : null,
     flags: { twice, overlap, supportOverlap, unplaced: setAside.unplaced, pastDue, pastGoals, unknownMaturity: locked.filter((x) => !x.maturesOn).map((x) => x.id) },
     reserve: {
       now: reserveNow, starterTarget, fullTarget, starterWeeks, months: rm.months, reasons: rm.reasons, locked: locked.reduce((s, x) => s + x.minor, 0),

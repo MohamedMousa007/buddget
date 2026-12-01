@@ -1,0 +1,115 @@
+{
+  "status": "shortfall",
+  "level": "needs_clarification",
+  "open": 4,
+  "unanswered": 3,
+  "questions": [
+    {
+      "id": "card:debt.payment:card.credit.0",
+      "domain": "debts",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Credit card\": update it",
+        "Same as \"Credit card\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "card:debt.standing:card.credit.0",
+      "domain": "debts",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Credit card\": update it",
+        "Same as \"Credit card\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "card:debts.more:1.0",
+      "domain": "debts",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Credit card\": update it",
+        "Same as \"Credit card\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "debt.apr:card.credit",
+      "domain": "debts",
+      "ask": "Do you know the interest rate on Credit card, and is it quoted as flat or on the reducing balance?",
+      "why": "Until then the card is treated as costly and its interest is not included in the projection.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [],
+    "accounts": [
+      {
+        "label": "Current account",
+        "role": "spending"
+      },
+      {
+        "label": "Certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Laptop instalment",
+        "kind": "installment",
+        "label": "Laptop instalment"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "health.medication",
+        "label": "Asthma inhaler"
+      },
+      {
+        "cat": "household.personal_care"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Netflix"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Spotify"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Canva"
+      },
+      {
+        "cat": "family.support",
+        "label": "Support to parents"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [
+      {
+        "label": "Gam'eya"
+      }
+    ],
+    "longterm": []
+  }
+}

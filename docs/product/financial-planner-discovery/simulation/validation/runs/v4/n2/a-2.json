@@ -1,0 +1,9 @@
+[
+  { "q": "event.details:wedding", "facts": [ { "domain": "goals", "data": { "label": "Wedding", "target": { "amt": 450000, "cur": "EGP" }, "deadline": "2027-09-10" } } ] },
+  { "q": "support.overlap:card.credit", "facts": [ { "choice": "Extra, on top of what I send" } ] },
+  { "q": "support.overlap:debts.c5", "facts": [ { "choice": "Already paid out of what I send" } ] },
+  { "q": "support.overlap:spend.health.any.0", "facts": [ { "choice": "Already paid out of what I send" } ] },
+  { "q": "debt.standing:debts.c5", "facts": [ { "choice": "Neither" } ] },
+  { "q": "bills.other", "facts": [] },
+  { "q": "savings.rate", "response": "unknown", "facts": [] }
+]

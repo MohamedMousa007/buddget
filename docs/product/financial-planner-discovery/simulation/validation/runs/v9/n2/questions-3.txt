@@ -1,0 +1,101 @@
+{
+  "status": "ok",
+  "level": "indicative",
+  "open": 3,
+  "unanswered": 1,
+  "questions": [
+    {
+      "id": "debt.standing:debts.c5",
+      "domain": "debts",
+      "ask": "If Car instalment is not paid, could you lose the car, the home or something you own?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I could lose the car, the home or a service",
+        "Neither"
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile, internet, water, heating?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    },
+    {
+      "id": "car.car_service",
+      "domain": "transport",
+      "ask": "What does the car cost you for servicing and repairs in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Housing allowance"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Riyadh current",
+        "role": "spending"
+      },
+      {
+        "label": "Egypt account (flat fund)",
+        "role": "savings"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Car finance",
+        "kind": "installment",
+        "label": "Car instalment"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent",
+        "label": "Room rent"
+      },
+      {
+        "cat": "family.support",
+        "label": "Money to family in Mansoura"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "household.clothing"
+      },
+      {
+        "cat": "transport.car_insurance"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "leisure.travel",
+        "label": "Flight home"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Flat in Egypt"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

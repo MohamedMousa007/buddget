@@ -1,0 +1,130 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 7,
+  "unanswered": 7,
+  "questions": [
+    {
+      "id": "card:debts.any.0",
+      "domain": "debts",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Credit card\": update it",
+        "Same as \"Credit card\": update it",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "debt.payment:card.credit",
+      "domain": "debts",
+      "ask": "What is the monthly payment on Credit card, and when is it due?",
+      "why": "Without it the plan cannot reserve the payment.",
+      "critical": true
+    },
+    {
+      "id": "debt.payment:cards.c11",
+      "domain": "debts",
+      "ask": "What is the monthly payment on Credit card, and when is it due?",
+      "why": "Without it the plan cannot reserve the payment.",
+      "critical": true
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile, internet, water, heating?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    },
+    {
+      "id": "debt.standing:card.credit",
+      "domain": "debts",
+      "ask": "If Credit card is not paid, could you lose the car, the home or something you own?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "debt.standing:cards.c11",
+      "domain": "debts",
+      "ask": "If Credit card is not paid, could you lose the car, the home or something you own?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "savings.rate",
+      "domain": "savings",
+      "ask": "If you put money aside, what rate does it earn (a savings account, a fixed deposit)?",
+      "why": "A debt is costly when it charges more than your savings earn. Until you say, no debt is called costly by its rate.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Warehouse pay"
+      },
+      {
+        "label": "Saturday cleaning"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Girokonto",
+        "role": "spending"
+      },
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Deutschlandticket"
+      },
+      {
+        "cat": "family.children",
+        "label": "Child support"
+      },
+      {
+        "cat": "family.support",
+        "label": "Money to mum"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Personal and clothes"
+      },
+      {
+        "cat": "utilities.electricity"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "household.supplies",
+        "label": "Insurance bill"
+      }
+    ],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

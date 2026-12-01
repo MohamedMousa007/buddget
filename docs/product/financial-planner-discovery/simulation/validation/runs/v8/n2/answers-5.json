@@ -1,0 +1,9 @@
+[
+  { "q": "card:merge.debts.debt.payment:card.credit.0", "facts": [ { "choice": "merge" } ] },
+  { "q": "card:merge.debts.debt.standing:card.credit.0", "facts": [ { "choice": "merge" } ] },
+  { "q": "card:merge.debts.debts.more:1.0", "facts": [ { "choice": "merge" } ] },
+  { "q": "debts.rank", "facts": [ { "choice": ["Credit card payment", "Laptop instalment payment", "Gam'eya", "Support to parents"] } ] },
+  { "q": "debt.apr:debts.debt.payment:card.credit.0", "response": "unknown", "facts": [] },
+  { "q": "debt.apr:debts.debt.standing:card.credit.0", "response": "unknown", "facts": [] },
+  { "q": "debt.apr:debts.debts.more:1.0", "response": "unknown", "facts": [] }
+]

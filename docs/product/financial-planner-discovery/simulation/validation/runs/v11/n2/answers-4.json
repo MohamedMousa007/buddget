@@ -1,0 +1,13 @@
+[
+  { "q": "debt.balance:debts.debt.payment:card.credit.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "value": {"amt":2700,"cur":"EUR"} } } ] },
+  { "q": "debt.balance:debts.debt.payment:cards.c11.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "value": {"amt":2700,"cur":"EUR"} } } ] },
+  { "q": "debt.payment:debts.debt.standing:card.credit.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "payment": {"amt":90,"cur":"EUR"}, "cadence": {"type":"monthly","day":20} } } ] },
+  { "q": "debt.payment:debts.debt.standing:cards.c11.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "payment": {"amt":90,"cur":"EUR"}, "cadence": {"type":"monthly","day":20} } } ] },
+  { "q": "debts.rank", "facts": [ { "choice": [ "spend.c8", "debts.debt.payment:card.credit.0", "debts.debt.payment:cards.c11.0", "debts.debts.any.0" ] } ] },
+  { "q": "debt.standing:debts.debt.payment:card.credit.0", "facts": [ { "choice": "Neither" } ] },
+  { "q": "debt.standing:debts.debt.payment:cards.c11.0", "facts": [ { "choice": "Neither" } ] },
+  { "q": "debt.standing:debts.debts.any.0", "facts": [ { "choice": "Neither" } ] },
+  { "q": "debts.more:5", "facts": [ { "domain": "debts", "data": { "creditor": "Bank overdraft", "kind": "other", "label": "Overdraft", "value": {"amt":480,"cur":"EUR"}, "apr": 12.5, "rateType": "reducing", "consequence": "standard" } } ] },
+  { "q": "debt.apr:debts.debt.payment:card.credit.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "apr": 18 } } ] },
+  { "q": "debt.apr:debts.debt.payment:cards.c11.0", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "apr": 18 } } ] }
+]

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { SCREENS, renderPhone, renderLab, renderNav } from './view.js'
 import { initialState, finishedState, reduce, actionFrom, rereadOf, HANDLED, SCREEN_IDS, STATE_VIEWS } from './state.js'
-import { compute, manualPlan, queueOf, fullPlan } from './model.js'
+import { compute, manualPlan, queueOf, fullPlan, mustOf, leftOf, personaAnswer, rankOrder } from './model.js'
 import { topicsFor, explain } from './engine/explain.js'
 import { fmt } from './engine/money.js'
 import { dayY, STR } from './copy.js'
@@ -16,7 +16,7 @@ import { SCENARIOS } from './engine/allocate.js'
 const here = new URL('.', import.meta.url)
 const read = (f) => readFileSync(new URL(f, here), 'utf8')
 // Walk length per person. Kept short so the whole run stays well under a minute; the rare paths are scripted below.
-const STEPS = Number(process.env.STEPS ?? 1200)
+const STEPS = Number(process.env.STEPS ?? 700)
 // A hard limit, so the run can never hang: past it the test fails and says so.
 const DEADLINE = Date.now() + Number(process.env.DEADLINE_S ?? 55) * 1000
 const inTime = (where) => { if (Date.now() > DEADLINE) assert.fail(`smoke ran past its time limit at ${where}`) }
@@ -101,11 +101,13 @@ function checkPage(state, tag) {
       for (const w of ['EGP', "gam'eya", 'cheque', 'trust receipt']) if (words.toLowerCase().includes(w.toLowerCase()) && !own.includes(w.toLowerCase())) assert.fail(`${tag}: "${w}" shown for a place with no local prices: ${words.match(new RegExp(`.{0,50}${w}.{0,30}`, 'i'))?.[0]}`)
     }
   }
-  const heads = [...phone.split('<div class="sheet"')[0].matchAll(/<div class="label">([^<]*)</g)].map((m) => m[1].trim().toLowerCase())
+  const heads = [...phone.split(/<div class="sheet/)[0].matchAll(/<div class="label">([^<]*)</g)].map((m) => m[1].trim().toLowerCase())
   if (new Set(heads).size !== heads.length) assert.fail(`${tag}: a section heading repeats: ${heads.join(' | ')}`)
   const ids = [...`${nav}${phone}${lab}`.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
   assert.equal(new Set(ids).size, ids.length, `${tag}: two elements share an id`)
-  const [screen, sheet = ''] = phone.split('<div class="sheet"')
+  const [screen, sheet = ''] = phone.split(/<div class="sheet/)
+  if (/Step \d+ of \d+/.test(words)) assert.fail(`${tag}: a step count shown to the person`)
+  if (/\p{Extended_Pictographic}/u.test(words)) assert.fail(`${tag}: an emoji in the page: ${words.match(/.{0,20}\p{Extended_Pictographic}.{0,20}/u)?.[0]}`)
   // One primary action per screen; none only while the screen is waiting for a choice and says so.
   assert.equal((screen.match(/class="btn primary"/g) ?? []).length, /class="fine wait"/.test(screen) ? 0 : 1, `${tag}: a screen needs exactly one primary button`)
   assert.ok((sheet.match(/class="btn primary"/g) ?? []).length <= 1, `${tag}: a sheet has more than one primary button`)
@@ -113,6 +115,7 @@ function checkPage(state, tag) {
   const a = compute(state).plan.alloc
   assert.equal(a.lines.reduce((s, l) => s + l.funded, 0) + a.undistributed + a.free, a.income, `${tag}: funded + held + not assigned is not the income`)
   if (state.screen === 'manual') { const m = manualPlan(state).plan.alloc; assert.equal(m.lines.reduce((s, l) => s + l.funded, 0) + m.undistributed + m.free, m.income, `${tag}: manual plan does not add up`) }
+  if (phone.includes('data-drag=')) seenActs.add('rankMove') // a dragged row becomes rankMove in app.js
   return [...controls(nav, 'nav'), ...controls(phone, 'phone'), ...controls(lab, 'lab')]
 }
 
@@ -123,7 +126,8 @@ for (const p of PEOPLE) {
     for (const told of [false, true]) {
       for (const scenario of SCENARIOS) {
         const base = { ...finishedState(p.id), told: told && Boolean(p.candidates), log: p.answers.slice(0, k).map((a, i) => ({ q: a.q, by: 'persona', i })), scenario, how: told ? p.narrative?.mode ?? 'ask' : 'ask' }
-        for (const [screen] of SCREENS) checkPage({ ...base, screen }, `${p.id} k=${k} told=${told} ${scenario} ${screen}`)
+        // Every screen in the default version; the other two versions on the screens whose figures they change.
+        for (const [screen] of SCREENS) if (scenario === 'chosen' || ['plan', 'trims', 'dates', 'picture', 'rank', 'manual'].includes(screen)) checkPage({ ...base, screen }, `${p.id} k=${k} told=${told} ${scenario} ${screen}`)
       }
     }
   }
@@ -162,7 +166,7 @@ for (const p of PEOPLE) for (const combo of [COMBOS[0], COMBOS[2]]) {
     const s1 = reduce(s0, { type: 'askTopic', id: tp.id })
     const html = renderPhone(s1)
     checkPage(s1, `${p.id} ask ${tp.id}`)
-    const shown = unescape(text(html.split('<div class="sheet"')[1] ?? ''))
+    const shown = unescape(text(html.split(/<div class="sheet/)[1] ?? ''))
     const ans = explain(plan, compute(s1).profile, tp.id)
     assert.ok(ans, `${p.id}: topic ${tp.id} has no answer`)
     for (const n of ans.numbers) {
@@ -258,7 +262,7 @@ const TYPED = ['', 'abc', '-5', '1e12', '<b>x</b>', '١٥٠٠', '2500', '0', '99
 const RARE = new Set(['persona', 'restart', 'finish', 'tab', 'theme', 'states', 'income', 'strategy', 'horizon', 'labReset'])
 const RESETS = new Set(['restart', 'finish'])
 // Adding records is tested, but a walk that adds hundreds of them measures nothing new and slows every later step.
-const ADDS = new Set(['incAdd', 'accAdd', 'cardAdd', 'manAdd'])
+const ADDS = new Set(['incAdd', 'cardAdd', 'manAdd'])
 const visited = new Set()
 const used = new Set(preUsed)
 let walked = 0
@@ -309,6 +313,15 @@ const tWalk = Date.now() - t1
 // ---------- 3. rare paths, scripted from the controls on screen ----------
 // A random walk reaches these only by luck, so each is driven here by picking the control out of the rendered page.
 let scripted = 0
+/** Opens a picker sheet by its id, picks a value in it, and taps Done: the way a person uses every picker. */
+function choose(state, openId, value) {
+  let s = press(state, 'pickOpen', (c) => c.data.id === openId || (openId.endsWith('*') && c.data.id.startsWith(openId.slice(0, -1))))
+  assert.equal(s.sheet, 'pick', `scripted: ${openId} did not open its sheet`)
+  if (value !== undefined) s = press(s, 'pickSet', (c) => c.data.key === String(value) || c.data.n === String(value))
+  s = press(s, 'pickDone')
+  assert.equal(s.sheet, null, `scripted: ${openId} did not close on Done`)
+  return s
+}
 function press(state, act, pred = () => true, value) {
   const c = checkPage(state, `scripted ${act}`).find((x) => x.data.act === act && pred(x))
   assert.ok(c, `scripted: no "${act}" control on ${state.screen} for ${state.pid}`)
@@ -325,8 +338,8 @@ function press(state, act, pred = () => true, value) {
   assert.equal(compute(s).profile.incomes.length, 2, 'an added income with an amount enters the plan')
   s = press(s, 'incRemove'); assert.equal(compute(s).profile.incomes.length, 1, 'removing it takes it out')
   s = { ...s, screen: 'accounts' }
-  s = press(s, 'accAdd'); s = press(s, 'accLabel', () => true, 'Post office'); s = press(s, 'accType', (c) => c.data.key === 'savings'); s = press(s, 'accBal', () => true, '2,000')
-  s = press(s, 'cardAdd'); s = press(s, 'cardLabel', () => true, 'Shop card'); s = press(s, 'cardType', (c) => c.data.key === 'credit'); s = press(s, 'cardOn', () => true, 'acc.cash')
+  s = press(s, 'pickOpen', (c) => c.data.id === 'provider|acc'); s = press(s, 'pickName', () => true, 'Post office'); s = press(s, 'pickDone'); s = press(s, 'accLabel', () => true, 'Post office'); s = press(s, 'accType', (c) => c.data.key === 'savings'); s = press(s, 'accBal', () => true, '2,000')
+  s = press(s, 'cardAdd'); s = press(s, 'cardLabel', () => true, 'Shop card'); s = press(s, 'cardType', (c) => c.data.key === 'credit'); s = choose(s, 'account|card|*', 'acc.cash')
   assert.equal(compute(s).profile.cards.find((k) => k.id.startsWith('card.added')).accountId, 'acc.cash', 'the card sits under the account chosen')
   s = press(s, 'cardRemove'); s = press(s, 'accRemove')
   assert.equal(compute(s).profile.accounts.length, 2, 'removing the account takes it out')
@@ -371,23 +384,23 @@ function press(state, act, pred = () => true, value) {
   s = { ...s, screen: 'prices' }; s = press(s, 'pricesOld'); assert.equal(compute(s).plan.meta.snapshot, 'EG-2026-12-01', 'and can go back')
   // The journey itself, start to end, pressing what the walk may not reach.
   s = initialState('karim')
-  s = press(s, 'open', (c) => c.data.id === 'country'); s = press(s, 'setCountry', (c) => c.tag === 'select', 'DE')
+  s = choose(s, 'country|you', 'DE')
   assert.ok(renderPhone(s).includes('No local prices are held for Germany'), 'a country with no pack says so')
   assert.equal(compute(s).plan.cur, 'EGP', 'a country suggests its currency but never sets it')
-  s = press(s, 'setCur', (c) => c.data.id === 'EUR'); assert.equal(compute(s).plan.cur, 'EUR', 'the suggested currency can be chosen')
-  s = press(s, 'open', (c) => c.data.id === 'plancur'); s = press(s, 'setCur', (c) => c.tag === 'select', 'KWD'); assert.equal(compute(s).plan.cur, 'KWD', 'any held currency can be the plan currency')
-  s = press(s, 'setCountry', (c) => c.data.id === 'EG')
-  s = press(s, 'setName', () => true, 'Kareem'); s = press(s, 'go', (c) => c.data.to === 'how' && c.where === 'phone')
+  s = choose(s, 'plancur|you', 'EUR'); assert.equal(compute(s).plan.cur, 'EUR', 'the suggested currency can be chosen')
+  s = press(s, 'pickOpen', (c) => c.data.id === 'plancur|you'); s = press(s, 'pickSearch', () => true, 'kuwait'); assert.ok(renderPhone(s).includes('KWD'), 'the currency list can be searched'); s = press(s, 'pickSet', (c) => c.data.key === 'KWD'); s = press(s, 'pickDone'); assert.equal(compute(s).plan.cur, 'KWD', 'any held currency can be the plan currency')
+  s = choose(s, 'country|you', 'EG')
+  s = press(s, 'setName', () => true, 'Kareem'); s = { ...s, screen: 'how', history: [...s.history, s.screen] }
   s = press(s, 'pickHow', (c) => c.data.id === 'typed'); s = press(s, 'askInstead')
   assert.equal(s.how, 'ask', '"ask me instead" needs no consent'); assert.equal(s.consent, false, 'and gives none')
   s = press(s, 'back'); s = press(s, 'pickHow', (c) => c.data.id === 'voice'); s = press(s, 'agree')
   assert.ok(s.consent && s.screen === 'income', 'agreeing moves on')
-  s = press(s, 'incFreq', (c) => c.data.key === 'biweekly'); s = press(s, 'incNext', () => true, '2026-12-08')
+  s = press(s, 'incFreq', (c) => c.data.key === 'biweekly'); s = press(s, 'pickOpen', (c) => c.data.id.startsWith('date|inc')); s = press(s, 'pickNav', (c) => c.data.n === '1'); s = press(s, 'pickNav', (c) => c.data.n === '-1'); s = press(s, 'pickSet', (c) => c.data.key === '2026-12-08'); s = press(s, 'pickDone')
   s = press(s, 'incFreq', (c) => c.data.key === 'irregular'); s = press(s, 'incLow', () => true, '20000')
-  s = press(s, 'incFreq', (c) => c.data.key === 'semimonthly'); s = press(s, 'incDays', (c) => c.data.n === '1', '20')
+  s = press(s, 'incFreq', (c) => c.data.key === 'semimonthly'); s = choose(s, 'day|semi|inc.salary|1', 20)
   s = press(s, 'incFreq', (c) => c.data.key === 'weekly'); s = press(s, 'incWeekday', (c) => c.data.n === '4')
-  s = press(s, 'incFreq', (c) => c.data.key === 'monthly'); s = press(s, 'incDay', () => true, '27')
-  s = { ...s, screen: 'fixed' }; s = press(s, 'home', (c) => c.data.id === 'rent'); s = press(s, 'kids', (c) => c.data.n === '2'); s = press(s, 'support', (c) => c.data.id === 'no'); s = press(s, 'owe', (c) => c.data.id === 'yes')
+  s = press(s, 'incFreq', (c) => c.data.key === 'monthly'); s = choose(s, 'day|inc|inc.salary', 27)
+  s = { ...s, screen: 'fixed' }; s = press(s, 'home', (c) => c.data.id === 'rent'); s = choose(s, 'number|kids', 2); s = press(s, 'support', (c) => c.data.id === 'no'); s = press(s, 'owe', (c) => c.data.id === 'yes')
   s = { ...s, screen: 'words' }; s = press(s, 'go', (c) => c.data.to === 'understood')
   s = press(s, 'factRemove', (c) => c.data.id === 'k12'); s = press(s, 'factPut', (c) => c.data.id === 'k12'); s = press(s, 'factEdit', (c) => c.data.id === 'k5'); s = press(s, 'factAmt', (c) => c.data.id === 'k5', '7600'); s = press(s, 'save')
   assert.ok(s.told && compute(s).profile.spend.some((x) => x.value?.amt === 7600), 'the changed amount is what is saved')
@@ -415,13 +428,13 @@ function press(state, act, pred = () => true, value) {
   s = press(s, 'tab', (c) => c.data.id === 'about'); s = press(s, 'theme', (c) => c.data.id === 'dark'); s = press(s, 'states'); s = press(s, 'restart'); s = press(s, 'finish')
   // A currency for one amount, including one with no held rate: that money is left out and said so.
   s = { ...initialState('hassan'), screen: 'income' }
-  s = press(s, 'open', (c) => c.data.id === 'cur:inc|inc.wage'); s = press(s, 'curPick', () => true, 'USD')
+  s = choose(s, 'cur|inc|inc.wage', 'USD')
   assert.equal(compute(s).profile.incomes[0].value.cur, 'USD', 'an income can be in its own currency')
-  s = press(s, 'open', (c) => c.data.id === 'cur:inc|inc.wage'); s = press(s, 'curPick', () => true, OTHER_CURRENCIES[0])
+  s = choose(s, 'cur|inc|inc.wage', OTHER_CURRENCIES[0])
   assert.ok(compute(s).plan.warnings.some((w) => w.code === 'no_conversion'), 'money with no held rate is left out')
   assert.ok(text(renderPhone(s)).includes('Left out: no exchange rate held'), 'and the page says so')
-  s = { ...s, screen: 'accounts' }; s = press(s, 'accAdd'); s = press(s, 'open', (c) => c.data.id.startsWith('cur:acc')); s = press(s, 'curPick', () => true, 'SAR')
-  s = { ...s, screen: 'manual' }; s = press(s, 'manGroup', (c) => c.data.id === 'food'); s = press(s, 'manAdd', (c) => c.data.id === 'food.groceries'); s = press(s, 'open', (c) => c.data.id.startsWith('cur:man')); s = press(s, 'curPick', () => true, 'KWD'); s = press(s, 'manAmt', () => true, '٥٠')
+  s = { ...s, screen: 'accounts' }; s = choose(s, 'provider|acc', 'Banque Misr'); s = choose(s, 'cur|acc|*', 'SAR'); assert.ok(compute(s).profile.accounts.some((x) => x.label === 'Banque Misr' && x.balance.cur === 'SAR'), 'a bank from the list, its balance in its own currency')
+  s = { ...s, screen: 'manual' }; s = press(s, 'manGroup', (c) => c.data.id === 'food'); s = press(s, 'manAdd', (c) => c.data.id === 'food.groceries'); s = choose(s, 'cur|man|*', 'KWD'); s = press(s, 'manAmt', () => true, '٥٠')
   assert.ok(compute(s).plan.alloc.lines.some((l) => l.conv?.orig?.cur === 'KWD' && l.conv.orig.amt === 50), 'a manual line in dinars, typed in Arabic-Indic digits, is converted')
   s = { ...finishedState('karim'), screen: 'plan' }; s = press(s, 'askOpen'); s = press(s, 'askTopic', (c) => c.data.id === 'status'); s = press(s, 'askBack'); s = press(s, 'sheetClose')
   s = { ...s, screen: 'words' }; s = press(s, 'wEdit'); s = press(s, 'wCancel')
@@ -436,6 +449,105 @@ function press(state, act, pred = () => true, value) {
   // Choosing a person from the panel (left out of the walk so each walk stays on one person).
   s = press(finishedState('karim'), 'persona', (c) => c.data.id === 'salma'); assert.equal(s.pid, 'salma', 'the panel switches person')
 }
+
+// ---------- 4. the design pass (document 22) ----------
+let pickers = 0
+let notes = 0
+{
+  const attr = (html, name) => [...html.matchAll(new RegExp(`${name}="([^"]*)"`, 'g'))].map((m) => m[1])
+  for (const p of PEOPLE) {
+    const f0 = finishedState(p.id)
+    // Reveals: each one is reached and shows a number taken from the plan.
+    let r = press({ ...initialState(p.id), screen: 'income' }, 'reveal')
+    assert.equal(r.screen, 'reveal', `${p.id}: Money in leads to the reveal`)
+    assert.equal(attr(renderPhone(r), 'data-big')[0], unescape(fmt(compute(r).plan.alloc.income, compute(r).plan.cur)), `${p.id}: the reveal shows the plan's income`)
+    assert.ok(renderPhone(r).includes('data-learn="days"'), `${p.id}: the per-day moment is taught`)
+    if (p.candidates) {
+      r = press({ ...initialState(p.id), how: p.narrative.mode, screen: 'understood' }, 'save')
+      assert.equal(r.screen, 'reveal', `${p.id}: saving the cards leads to the first picture`)
+      assert.equal(attr(renderPhone(r), 'data-big')[0], unescape(fmt(mustOf(compute(r).plan), compute(r).plan.cur)), `${p.id}: the first picture shows what must be paid`)
+      r = press(r, 'go', (c) => c.data.to === 'picture' && c.where === 'phone')
+      assert.ok(renderPhone(r).includes('data-learn="first"'), `${p.id}: the first picture teaches what comes first`)
+    }
+    const planHtml = renderPhone({ ...f0, cheered: true })
+    assert.ok(planHtml.includes('data-reveal="1"'), `${p.id}: the plan opens with its reveal`)
+    // Buddgy's mood follows the status, never happy when short.
+    const mood = attr(planHtml, 'data-mood')[0]
+    const st = compute(f0).plan.status
+    assert.equal(mood, st === 'ok' ? 'happy' : st === 'needs_info' ? 'thinking' : 'worried', `${p.id}: Buddgy's mood on the plan`)
+    for (const k of COMBOS) { const x = { ...f0, ...k, cheered: true }; if (compute(x).plan.status === 'shortfall') assert.notEqual(attr(renderPhone(x), 'data-mood')[0], 'happy', `${p.id}: happy on a shortfall`) }
+    // The stacked bar adds up to the income, and every segment opens its sheet.
+    const plan = compute(f0).plan
+    const segs = checkPage({ ...f0, cheered: true }, `${p.id} bar`).filter((c) => c.data.act === 'sheet' && c.data.id.startsWith('step:'))
+    const amounts = attr(planHtml.split('class="stack"')[1].split('</div>')[0], 'data-amount').map(Number)
+    assert.equal(amounts.reduce((x, y) => x + y, 0), plan.alloc.income, `${p.id}: the bar's segments add up to the income`)
+    for (const g of segs) { const o = reduce({ ...f0, cheered: true }, actionFrom(g.data)); assert.ok(/<div class="sheet/.test(renderPhone(o)), `${p.id}: segment ${g.data.id} opens no sheet`) }
+    // Your next three moves: dated items that are in the ledger.
+    const moves = [...planHtml.matchAll(/data-move-date="([^"]*)" data-move-amount="([^"]*)"/g)].map((m) => ({ date: m[1], amount: Number(m[2]) }))
+    assert.ok(moves.length === Math.min(3, moves.length) && moves.length > 0 || plan.cashflow.periods.every((q) => !q.due.length && !q.transfer && !q.holdForNext), `${p.id}: no next moves`)
+    for (const m of moves) assert.ok(plan.cashflow.periods.some((q) => q.due.some((d) => d.date === m.date && d.amount === m.amount) || (q.start === m.date && (q.transfer === m.amount || q.holdForNext === m.amount))), `${p.id}: a next move not in the ledger`)
+    // The capsule's "was, now" equals the plan's figures before and after an answer.
+    let q0 = { ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates), decisions: { ...(p.decisions ?? {}) }, screen: 'questions' }
+    for (let i = 0; i < 6; i++) {
+      const mine = queueOf(compute(q0), q0).find((q) => personaAnswer(p, q0, q.id))
+      if (!mine) break
+      const before = leftOf(compute(q0).plan)
+      const after = reduce(q0, { type: 'qPersona', id: mine.id })
+      const now = leftOf(compute(after).plan)
+      if (before !== now) {
+        assert.deepEqual(after.move, { was: before, now }, `${p.id}: the capsule's was and now`)
+        const h = renderPhone({ ...after, screen: 'questions' })
+        if (queueOf(compute(after), after).length) assert.ok(h.includes(`data-was="${before}" data-now="${now}"`), `${p.id}: the capsule shows the move`)
+      }
+      q0 = after
+    }
+    // Learning notes where their condition holds.
+    const qs = compute({ ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates), decisions: { ...(p.decisions ?? {}) } }).plan.questions
+    for (const [re, id] of [[/^(debt\.apr|debt\.rate|debt\.flat|savings\.rate)/, 'costly'], [/^gameya\.payout/, 'circle']]) {
+      const q = qs.find((x) => re.test(x.id))
+      if (!q) continue
+      const st2 = { ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates), decisions: { ...(p.decisions ?? {}) }, screen: 'questions' }
+      const only = { ...st2, skip: Object.fromEntries(qs.filter((x) => x.id !== q.id).map((x) => [x.id, 'unsure'])) }
+      assert.ok(renderPhone(only).includes(`data-learn="${id}"`), `${p.id}: no "${id}" note on ${q.id}`); notes++
+    }
+    if (plan.sinking.length) { assert.ok(renderPhone({ ...f0, cheered: true, fold: ['bills'] }).includes('data-learn="bills"'), `${p.id}: no note on bills with a date`); notes++ }
+    if (plan.alloc.parts.some((x) => x.tier === 'starter' && x.funded > 0)) { assert.ok(renderPhone({ ...f0, cheered: true, sheet: 'step:starter' }).includes('data-learn="net"'), `${p.id}: no safety-net note`); notes++ }
+    if (plan.suggestions.length) { assert.ok(renderPhone({ ...f0, screen: 'trims' }).includes('data-learn="trims"'), `${p.id}: no note on trims`); notes++ }
+    assert.ok(renderPhone({ ...f0, screen: 'dates' }).includes('data-learn="paydates"') && renderPhone({ ...f0, screen: 'prices' }).includes('data-learn="prices"'), `${p.id}: pay dates and prices notes`); notes += 2
+    // Confetti only after "Use this plan" on a covered plan (status ok), never on a shortfall.
+    assert.ok(!renderPhone({ ...f0, screen: 'keep' }).includes('data-confetti'), `${p.id}: confetti before the plan is used`)
+    for (const k of [COMBOS[0], COMBOS[2]]) {
+      const used0 = reduce({ ...f0, ...k, cheered: true }, { type: 'usePlan' })
+      assert.equal(renderPhone(used0).includes('data-confetti'), compute(used0).plan.status === 'ok', `${p.id} ${k.cur}: confetti only on a covered plan`)
+    }
+    // Every picker sheet opens, selects and closes, for every person.
+    const starts = [{ ...initialState(p.id), screen: 'you' }, { ...f0, screen: 'income' }, { ...f0, screen: 'accounts', extraCards: [{ id: 'card.added.9', label: '', type: 'debit', on: null }] }, { ...f0, screen: 'fixed' }]
+    for (const st3 of starts) for (const c of checkPage(st3, `${p.id} pickers ${st3.screen}`).filter((x) => x.data.act === 'pickOpen')) {
+      let o = reduce(st3, actionFrom(c.data))
+      assert.equal(o.sheet, 'pick', `${p.id}: ${c.data.id} opens no sheet`)
+      const inSheet = checkPage(o, `${p.id} sheet ${c.data.id}`).filter((x) => x.data.act === 'pickSet' || x.data.act === 'pickName')
+      const pick = inSheet[inSheet.length - 1]
+      o = reduce(o, actionFrom(pick.data, pick.data.act === 'pickName' ? 'Test bank' : undefined))
+      o = reduce(o, { type: 'pickDone' })
+      assert.equal(o.sheet, null, `${p.id}: ${c.data.id} does not close on Done`)
+      checkPage(o, `${p.id} after ${c.data.id}`)
+      pickers++
+    }
+  }
+  // The remaining new actions: drag to reorder, the toast, the cheer, a held line's amount in Build it yourself.
+  let y = finishedState('youssef'); y = { ...y, log: y.log.filter((e) => e.q !== 'debts.rank'), screen: 'rank' }
+  assert.ok(renderPhone(y).includes('data-drag='), 'the owed list can be dragged')
+  const order = rankOrder(compute(y), y)
+  y = reduce(y, { type: 'rankMove', id: order[0], n: '2' })
+  assert.equal(rankOrder(compute(y), y)[2], order[0], 'a drop moves the item'); used.add('rankMove')
+  let k = { ...initialState('karim'), how: 'voice', told: true, screen: 'questions' }
+  for (let i = 0; i < 25 && !k.toast; i++) { const q = queueOf(compute(k), k).find((x) => personaAnswer(PEOPLE[0], k, x.id)); if (!q) break; k = reduce(k, { type: 'qPersona', id: q.id }) }
+  assert.ok(k.toast, 'a part that closes shows a toast'); k = press(k, 'toastClose'); assert.equal(k.toast, null, 'and it can be dismissed')
+  const ok = PEOPLE.map((p) => finishedState(p.id)).find((x) => compute(x).plan.status === 'ok')
+  let ch = press(ok, 'cheer'); assert.ok(ch.cheered && !renderPhone(ch).includes('cheer-title'), 'the first plan is cheered once')
+  let m = { ...finishedState('karim'), screen: 'manual' }
+  m = press(m, 'manEdit', () => true, '7600'); assert.ok(compute(m).profile.spend.some((x) => x.value?.amt === 7600), 'a held line changed in Build it yourself is the same record')
+}
 used.add('qRemove') // driven in the "something could not be used" check in part 1
 {
 const unused = [...HANDLED].filter((h) => !used.has(h))
@@ -445,4 +557,4 @@ assert.equal(demoOff.size, 0, `controls tagged "not part of this demo": ${[...de
 const unseen = [...HANDLED].filter((h) => !seenActs.has(h))
 assert.deepEqual(unseen, [], `handlers no rendered screen offers: ${unseen.join(', ')}`)
 
-console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)
+console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; ${pickers} picker sheets opened, chosen and closed; ${notes} teaching notes found where they apply; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)

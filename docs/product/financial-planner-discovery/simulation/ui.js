@@ -43,3 +43,6 @@ export function select({ id, label, type, params = {}, options, value }) {
 
 
 export const chip = (text, tone = '') => `<span class="chip ${tone}">${esc(text)}</span>`
+
+/** A row that can be dragged to a new place (the Reorder pattern of SplitSavingsSheet). app.js turns a drop into rankMove. */
+export const dragRow = (html, id, index) => `<div class="card rank" draggable="true" data-drag="${esc(id)}" data-index="${index}">${html}</div>`

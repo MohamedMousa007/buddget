@@ -1,0 +1,7 @@
+[
+  { "q": "card:debt.standing:card.credit.0", "facts": [ { "choice": "Same as \"Laptop\": update it" } ] },
+  { "q": "debt.payment:card.credit", "facts": [ { "domain": "debts", "data": { "creditor": "Laptop seller", "kind": "installment", "payment": {"amt":95,"cur":"USD"}, "cadence": {"type":"monthly","day":15} } } ] },
+  { "q": "goal.earmark:goals.c9", "response": "unknown", "facts": [] },
+  { "q": "bills.other", "facts": [] },
+  { "q": "savings.rate", "response": "unknown", "facts": [] }
+]

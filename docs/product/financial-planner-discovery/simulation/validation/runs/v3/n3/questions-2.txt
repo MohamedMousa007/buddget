@@ -1,0 +1,69 @@
+{
+  "status": "shortfall",
+  "level": "indicative",
+  "open": 3,
+  "unanswered": 3,
+  "questions": [
+    {
+      "id": "event.details:baby",
+      "domain": "irregular",
+      "ask": "For the baby: roughly what will the birth and the first things cost, and when is it due?",
+      "why": "It becomes a dated line in the plan.",
+      "critical": true
+    },
+    {
+      "id": "debts.more:1",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "utilities.bills",
+      "domain": "utilities",
+      "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+      "why": "Real bills are better than a typical figure; a rough amount is fine.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Weekly pay"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Trader",
+        "kind": "installment",
+        "label": "Cheques to the trader"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "health.medical",
+        "label": "Prenatal checks"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

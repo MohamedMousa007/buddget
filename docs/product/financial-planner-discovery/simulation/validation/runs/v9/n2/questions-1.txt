@@ -1,0 +1,213 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 19,
+  "unanswered": 19,
+  "questions": [
+    {
+      "id": "housing.status",
+      "domain": "housing",
+      "ask": "Where do you live: rented, your own home, with family, or provided by work?",
+      "why": "Housing is usually the largest fixed cost.",
+      "critical": true
+    },
+    {
+      "id": "debt.standing:debts.c5",
+      "domain": "debts",
+      "ask": "If Car instalment is not paid, could you lose the car, the home or something you own?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "schedule.check:spend.c3",
+      "domain": "housing",
+      "ask": "I took Room rent (1,500) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "due:debts.c5",
+      "domain": "debts",
+      "ask": "Which day of the month is the payment on Car instalment due?",
+      "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+      "critical": false
+    },
+    {
+      "id": "debts.more:1",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "owed.to.you",
+      "domain": "savings",
+      "ask": "Does anyone owe you money? Who, how much, and when do you expect it?",
+      "why": "Money owed to you is counted only when it arrives, but it is part of the picture.",
+      "critical": false
+    },
+    {
+      "id": "support.covers:spend.c4",
+      "domain": "household",
+      "ask": "Does the money for Money to family in Mansoura also pay for anything on this list?",
+      "why": "If it already pays a bill or an instalment, that bill is not planned a second time.",
+      "critical": false,
+      "options": [
+        "Medicine or doctors",
+        "A loan or instalment",
+        "School",
+        "Rent",
+        "Bills",
+        "Food",
+        "None of these"
+      ]
+    },
+    {
+      "id": "car.fuel",
+      "domain": "transport",
+      "ask": "What does the car cost you for fuel in a month?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false
+    },
+    {
+      "id": "lifestyle",
+      "domain": "lifestyle",
+      "ask": "What do you usually spend in a month on going out, clothes and the things you enjoy?",
+      "why": "A plan with nothing for living is a plan nobody keeps.",
+      "critical": false
+    },
+    {
+      "id": "transport.any",
+      "domain": "transport",
+      "ask": "How do you get around, and what does it cost in a month: bus, train, taxi?",
+      "why": "Fares are a cost almost everyone has and few mention.",
+      "critical": false
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ]
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car tax, insurance, holidays.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false
+    },
+    {
+      "id": "car.car_insurance",
+      "domain": "transport",
+      "ask": "What does the car cost you for insurance in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false
+    },
+    {
+      "id": "car.car_licence",
+      "domain": "transport",
+      "ask": "What does the car cost you for the licence renewal?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false
+    },
+    {
+      "id": "car.car_service",
+      "domain": "transport",
+      "ask": "What does the car cost you for servicing and repairs in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for each month?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false
+    },
+    {
+      "id": "goals.any",
+      "domain": "goals",
+      "ask": "Is there something you are saving toward, or would like to?",
+      "why": "A goal gets its own line and its own date.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Housing allowance"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Riyadh current",
+        "role": "spending"
+      },
+      {
+        "label": "Egypt account (flat fund)",
+        "role": "savings"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Car finance",
+        "kind": "installment",
+        "label": "Car instalment"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent",
+        "label": "Room rent"
+      },
+      {
+        "cat": "family.support",
+        "label": "Money to family in Mansoura"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

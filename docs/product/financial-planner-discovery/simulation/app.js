@@ -3,6 +3,7 @@ import { renderPhone, renderLab, renderNav } from './view.js'
 import { initialState, reduce, actionFrom } from './state.js'
 
 let state = initialState()
+let opener = null // the control that opened the sheet now open, to return focus to it
 const $ = (id) => document.getElementById(id)
 
 /** A stable description of an element, so focus can return to the same control after a re-render. */
@@ -21,8 +22,12 @@ function render(prev) {
   if (state.theme === 'auto') delete document.documentElement.dataset.theme
   else document.documentElement.dataset.theme = state.theme
   const opened = state.sheet && (!prev || prev.sheet !== state.sheet)
+  const closed = prev?.sheet && !state.sheet
+  if (opened) opener = focusKey
   const target = opened ? phone.querySelector('.sheet [data-act]') : moved && prev ? phone.querySelector('h2') : focusKey && focusIn ? [...$(focusIn).querySelectorAll('[data-act]')].find((el) => keyOf(el.dataset) === focusKey) : null
-  target?.focus({ preventScroll: !moved && !opened })
+  const back = closed && opener ? [...document.querySelectorAll('[data-act]')].find((el) => keyOf(el.dataset) === opener) : null
+  if (closed) opener = null
+  ;(back ?? target)?.focus({ preventScroll: !moved && !opened })
   // Keep the current step in view in the step list, without scrolling the page itself.
   if (moved) {
     const nav = $('nav')
@@ -66,6 +71,17 @@ document.addEventListener('click', (e) => {
 })
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && state.sheet) dispatch({ type: 'sheetClose' })
+})
+// Drag to reorder what is owed: a drop becomes rankMove; Move up and Move down do the same from the keyboard.
+let dragging = null
+document.addEventListener('dragstart', (e) => { const r = e.target.closest?.('[data-drag]'); dragging = r ? r.dataset.drag : null; if (r) e.dataTransfer.effectAllowed = 'move' })
+document.addEventListener('dragover', (e) => { if (dragging && e.target.closest?.('[data-drag]')) e.preventDefault() })
+document.addEventListener('drop', (e) => {
+  const r = e.target.closest?.('[data-drag]')
+  if (!dragging || !r) return
+  e.preventDefault()
+  dispatch({ type: 'rankMove', id: dragging, n: r.dataset.index })
+  dragging = null
 })
 
 render(null)

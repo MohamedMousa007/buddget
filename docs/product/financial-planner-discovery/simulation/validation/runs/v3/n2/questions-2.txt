@@ -1,0 +1,182 @@
+{
+  "status": "shortfall",
+  "level": "indicative",
+  "open": 14,
+  "unanswered": 8,
+  "questions": [
+    {
+      "id": "event.details:baby",
+      "domain": "irregular",
+      "ask": "For the baby: roughly what will the birth and the first things cost, and when is it due?",
+      "why": "It becomes a dated line in the plan.",
+      "critical": true
+    },
+    {
+      "id": "card:merge.debts.c5",
+      "domain": "debts",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Instalment\": they are one, keep \"Cheques to the trader\"",
+        "Different: keep both"
+      ]
+    },
+    {
+      "id": "debt.balance:debts.c3",
+      "domain": "debts",
+      "ask": "How much is still owed to Instalment?",
+      "why": "A debt with no amount cannot be projected; its payment is kept in the plan meanwhile.",
+      "critical": true
+    },
+    {
+      "id": "debts.rank",
+      "domain": "debts",
+      "ask": "There is not enough to pay everything you owe this month. In what order do you want to pay them?",
+      "why": "The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.",
+      "critical": true,
+      "options": [
+        "Cheques to the trader payment (cheques or a trust receipt: legal risk)",
+        "Instalment payment"
+      ],
+      "owed": [
+        {
+          "id": "debts.c5",
+          "label": "Cheques to the trader payment",
+          "legalRisk": true
+        },
+        {
+          "id": "debts.c3",
+          "label": "Instalment payment",
+          "legalRisk": false
+        }
+      ]
+    },
+    {
+      "id": "debt.standing:debts.c3",
+      "domain": "debts",
+      "ask": "If Instalment is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I signed cheques or a trust receipt for it",
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "due:debts.c3",
+      "domain": "debts",
+      "ask": "Which day of the month is the payment on Instalment due?",
+      "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+      "critical": false
+    },
+    {
+      "id": "debts.more:2",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "lifestyle",
+      "domain": "lifestyle",
+      "ask": "What do you usually spend in a month on going out, clothes and the things you enjoy?",
+      "why": "A plan with nothing for living is a plan nobody keeps.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "utilities.bills",
+      "domain": "utilities",
+      "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+      "why": "Real bills are better than a typical figure; a rough amount is fine.",
+      "critical": false
+    },
+    {
+      "id": "gameya.any",
+      "domain": "savings",
+      "ask": "Are you in a gam'eya (savings circle)?",
+      "why": "The contribution is a commitment and the payout is money already on its way.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car licence, Eid, insurance.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives, and how much a month?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for each month?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Weekly pay"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Trader",
+        "kind": "other",
+        "label": "Cheques to the trader"
+      },
+      {
+        "creditor": "Instalment",
+        "kind": "installment",
+        "label": "Instalment"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "health.medical",
+        "label": "Prenatal checks"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

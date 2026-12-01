@@ -1,0 +1,14 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Salary", "value": { "amt": 5400, "cur": "SAR" }, "cadence": { "type": "monthly", "day": 27 } }, "certainty": "explicit", "assumed": [], "quote": "مرتبي ٥٤٠٠ ريال وبدل السكن ألف وخمسميت بيتحولوا يوم ٢٧" },
+  { "id": "c2", "domain": "incomes", "data": { "label": "Housing allowance", "value": { "amt": 1500, "cur": "SAR" }, "cadence": { "type": "monthly", "day": 27 } }, "certainty": "explicit", "assumed": ["currency"], "quote": "بدل السكن ألف وخمسميت بيتحولوا يوم ٢٧" },
+  { "id": "c3", "domain": "spend", "data": { "cat": "housing.rent", "label": "Room rent", "value": { "amt": 1500, "cur": "SAR" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "بدفع إيجار الأوضة ألف وخمسميت" },
+  { "id": "c4", "domain": "spend", "data": { "cat": "family.support", "label": "Money to family in Mansoura", "value": { "amt": 14500, "cur": "EGP" }, "cadence": { "type": "monthly" } }, "certainty": "explicit", "assumed": [], "quote": "بحوّل لأهلي في المنصورة ١٤٥٠٠ جنيه كل شهر" },
+  { "id": "c5", "domain": "debts", "data": { "label": "Car instalment", "creditor": "Car finance", "kind": "installment", "payment": { "amt": 1350, "cur": "SAR" }, "remaining": 20 }, "certainty": "approximate", "assumed": [], "quote": "عليا قسط العربية ١٣٥٠ ريال وفاضل حوالي عشرين قسط" },
+  { "id": "c6", "domain": "spend", "data": { "cat": "food.groceries", "label": "Food", "value": { "amt": 1100, "cur": "SAR" }, "cadence": { "type": "monthly" } }, "certainty": "approximate", "assumed": ["currency"], "quote": "الأكل تقريبا ١١٠٠ في الشهر" },
+  { "id": "c7", "domain": "goals", "data": { "label": "Flat in Egypt", "target": { "amt": 1500000, "cur": "EGP" }, "deadline": "2029-01-01" }, "certainty": "explicit", "assumed": ["date"], "quote": "بمليون ونص جنيه وأدفع نصها كاش سنة ٢٠٢٩",
+    "options": [
+      { "key": "price", "label": "Save the full price of the flat", "data": { "label": "Flat in Egypt", "target": { "amt": 1500000, "cur": "EGP" }, "deadline": "2029-01-01" } },
+      { "key": "cash_half", "label": "Save only the half paid in cash", "data": { "label": "Flat in Egypt (cash half)", "target": { "amt": 750000, "cur": "EGP" }, "deadline": "2029-01-01" } }
+    ] },
+  { "id": "c8", "domain": "set", "path": "car", "data": { "owned": true, "financed": true }, "certainty": "implied", "assumed": [], "quote": "قسط العربية" }
+]

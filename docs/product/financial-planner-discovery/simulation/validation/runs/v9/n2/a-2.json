@@ -1,0 +1,6 @@
+[
+  { "q": "support.overlap:spend.c6", "facts": [ { "choice": "Extra, on top of what I send" } ] },
+  { "q": "debt.standing:debts.c5", "response": "unknown", "facts": [] },
+  { "q": "utilities.bills", "facts": [ { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 130, "cur": "SAR" } } } ] },
+  { "q": "car.car_service", "response": "unknown", "facts": [] }
+]

@@ -5,7 +5,7 @@
     "snapshot": "EG-2026-12-01",
     "asOf": "2026-12-01",
     "scenario": "chosen",
-    "inputHash": "97f9f459"
+    "inputHash": "7f345a67"
   },
   "status": "ok",
   "verdict": {
@@ -1253,7 +1253,10 @@
           "at": "2026-12-01"
         },
         "locked": false,
-        "maturesOn": null
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
       },
       {
         "id": "acc.certificate",
@@ -1274,7 +1277,10 @@
           "at": "2026-12-01"
         },
         "locked": true,
-        "maturesOn": null
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
       },
       {
         "id": "acc.salary",
@@ -1295,7 +1301,10 @@
           "at": "2026-12-01"
         },
         "locked": false,
-        "maturesOn": null
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
       },
       {
         "id": "acc.umrah",
@@ -1316,7 +1325,10 @@
           "at": "2026-12-01"
         },
         "locked": false,
-        "maturesOn": null
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
       },
       {
         "id": "accounts.c17",
@@ -1350,7 +1362,10 @@
           "edited": false
         },
         "locked": false,
-        "maturesOn": null
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
       },
       {
         "id": "accounts.c18",
@@ -1375,7 +1390,10 @@
           "edited": false
         },
         "locked": false,
-        "maturesOn": null
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
       },
       {
         "id": "accounts.c19",
@@ -1400,7 +1418,10 @@
           "edited": false
         },
         "locked": false,
-        "maturesOn": null
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
       }
     ],
     "locked": [
@@ -1436,6 +1457,7 @@
       }
     ],
     "opening": 17300000,
+    "overdraftLimit": 0,
     "savings": 12000000,
     "earmarked": 6000000,
     "incomeTypical": 5616666,
@@ -2076,6 +2098,7 @@
   },
   "cashflow": {
     "opening": 17300000,
+    "overdraftLimit": 0,
     "from": "2026-12-01",
     "to": "2027-03-03",
     "runTo": "2027-05-04",
@@ -2805,6 +2828,13 @@
               "label": "When you expect it",
               "optional": true,
               "future": true
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true,
+              "help": "A three-letter code such as USD"
             }
           ],
           "suggest": [],
@@ -2859,6 +2889,13 @@
               "label": "Amount each month",
               "cur": "EGP",
               "optional": false
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true,
+              "help": "A three-letter code such as USD"
             }
           ],
           "suggest": [
@@ -3133,6 +3170,13 @@
                   "Each year"
                 ]
               }
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true,
+              "help": "A three-letter code such as USD"
             }
           ],
           "suggest": [
@@ -3603,8 +3647,8 @@
     "freshness": [
       {
         "what": "Exchange rates",
-        "asOf": "2026-11-12",
-        "ageDays": 19,
+        "asOf": "2026-12-01",
+        "ageDays": 0,
         "maxAgeDays": 1,
         "inUse": false,
         "state": "not used"

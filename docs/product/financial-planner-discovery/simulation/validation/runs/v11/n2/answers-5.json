@@ -1,0 +1,9 @@
+[
+  { "q": "card:merge.debts.debt.payment:card.credit.0", "facts": [ { "choice": "merge" } ] },
+  { "q": "card:merge.debts.debt.payment:cards.c11.0", "facts": [ { "choice": "merge" } ] },
+  { "q": "card:merge.debts.debt.standing:card.credit.0", "facts": [ { "choice": "merge" } ] },
+  { "q": "card:merge.debts.debt.standing:cards.c11.0", "facts": [ { "choice": "merge" } ] },
+  { "q": "debt.payment:debts.debts.more:5.0", "response": "none", "facts": [] },
+  { "q": "debts.rank", "facts": [ { "choice": [ "spend.c8", "debts.debts.any.0" ] } ] },
+  { "q": "debts.more:6", "facts": [] }
+]

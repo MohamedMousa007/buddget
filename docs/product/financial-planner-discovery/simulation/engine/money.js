@@ -3,7 +3,7 @@
 // gets the same result. `**` and Math.pow are not required to be, so powers are loops.
 
 // Minor units per currency (ISO 4217 exponents): most currencies have 2 decimals; these have 0 or 3.
-import { DECIMALS as ISO_DECIMALS } from '../data/held-rates.js'
+import { DECIMALS as ISO_DECIMALS, DISPLAY_DIGITS } from '../data/held-rates.js'
 // The ISO 4217 table from the research file wins; this short list covers codes it does not hold.
 const KNOWN = { JPY: 0, KRW: 0, VND: 0, CLP: 0, ISK: 0, UGX: 0, XAF: 0, XOF: 0, PYG: 0, RWF: 0, KWD: 3, BHD: 3, OMR: 3, JOD: 3, TND: 3, LYD: 3, IQD: 3 }
 /** How many decimals a currency's minor unit has. */
@@ -22,8 +22,12 @@ export function toMinor(major, cur) {
   return m[1] === '-' && minor !== 0 ? -minor : minor
 }
 
-/** Whole major units, with the currency code. */
-export const fmt = (minor, cur) => `${cur} ${Math.round(minor / unitOf(cur)).toLocaleString('en-US')}`
+/** Digits shown for a currency: its decimals when a unit is worth half a dollar or more (fixed at ingest), else 0. */
+export const displayDigitsOf = (cur) => DISPLAY_DIGITS[cur] ?? 0
+/** An amount for display only, with the currency's display digits. The plan itself is never rounded. */
+export const fmtAmount = (minor, cur) => { const d = displayDigitsOf(cur); return (minor / unitOf(cur)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) }
+/** The amount with its currency code. */
+export const fmt = (minor, cur) => `${cur} ${fmtAmount(minor, cur)}`
 
 /** x to a whole power n >= 0, by repeated multiplication. */
 export function powInt(x, n) {

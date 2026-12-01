@@ -1,0 +1,71 @@
+rejected card:debts.any.0 ("update" is not one of this card's answers: 1 "update:card.credit" (Same as "Credit card": update it), 2 "update:cards.c11" (Same as "Credit card": update it), 3 "add" (A different one: add it))
+applied  debt.payment:card.credit
+applied  debt.payment:cards.c11
+applied  bills.other [none]
+applied  debt.standing:card.credit
+applied  debt.standing:cards.c11
+skipped  savings.rate [unknown]
+
+status needs_info / indicative; remaining open questions: 5, set aside (unknown or declined): 1
+[
+  {
+    "id": "card:debt.payment:card.credit.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Credit card\": update it",
+      "Same as \"Credit card\": update it",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "card:debt.payment:cards.c11.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Credit card\": update it",
+      "Same as \"Credit card\": update it",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "card:debt.standing:card.credit.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Credit card\": update it",
+      "Same as \"Credit card\": update it",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "card:debt.standing:cards.c11.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Credit card\": update it",
+      "Same as \"Credit card\": update it",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "card:debts.any.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Credit card\": update it",
+      "Same as \"Credit card\": update it",
+      "A different one: add it"
+    ]
+  }
+]

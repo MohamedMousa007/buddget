@@ -1,0 +1,124 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 5,
+  "unanswered": 5,
+  "questions": [
+    {
+      "id": "card:c4",
+      "domain": "savings",
+      "ask": "Which did you mean by \"واخد من خالي جمال دهب 15 جرام\"?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Gold I now hold (15 grams)",
+        "Gold borrowed from my uncle Gamal that I must give back"
+      ]
+    },
+    {
+      "id": "card:utilities.bills.0",
+      "domain": "household",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Already in \"Food, electricity and medicine\": keep what I have",
+        "A separate bill: add it"
+      ]
+    },
+    {
+      "id": "debt.expectation:debts.debts.any.0",
+      "domain": "debts",
+      "ask": "When does Gamal expect the money back?",
+      "why": "Money owed to people close to you is planned around what was agreed, not around interest.",
+      "critical": false
+    },
+    {
+      "id": "debts.more:1",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Pension"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Post office account",
+        "role": "spending"
+      },
+      {
+        "label": "Cash at home",
+        "role": "spending"
+      },
+      {
+        "label": "Wife's gold",
+        "role": "store"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Gamal",
+        "kind": "family",
+        "label": "Gold owed to uncle Gamal"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "food.groceries",
+        "label": "Food, electricity and medicine"
+      },
+      {
+        "cat": "giving.charity",
+        "label": "Mosque"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "utilities.gas",
+        "label": "Gas cylinder"
+      },
+      {
+        "cat": "utilities.mobile"
+      },
+      {
+        "cat": "family.children",
+        "label": "Son's pocket money"
+      },
+      {
+        "cat": "family.gifts",
+        "label": "Weddings and condolences"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Miscellaneous"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "health.medical",
+        "label": "ECG"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Umrah with my wife"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

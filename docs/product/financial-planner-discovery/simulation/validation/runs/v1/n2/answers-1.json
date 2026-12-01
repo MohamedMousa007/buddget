@@ -1,0 +1,28 @@
+[
+  { "q": "card:c18", "facts": [ { "choice": "Same as \"Salary account\": update it" } ] },
+  { "q": "card:c19", "facts": [ { "choice": "Same as \"Umrah savings account\": update it" } ] },
+  { "q": "fix:accounts.c17:invalid", "facts": [ { "domain": "accounts", "data": { "label": "Gold (5 pounds)", "type": "gold", "role": "store", "balance": { "mg": 40000, "purity": 875 } } } ] },
+  { "q": "fix:irregular.c14:invalid", "facts": [ { "domain": "irregular", "data": { "cat": "giving.zakat", "label": "Zakat", "value": { "amt": 14000, "cur": "EGP" }, "due": "2027-02-08" } } ] },
+  { "q": "account.matures:acc.certificate", "facts": [ { "domain": "accounts", "data": { "label": "Bank certificate", "maturesOn": "2028-03-10" } } ] },
+  { "q": "saved.where:goals.c20", "facts": [ { "domain": "goals", "data": { "label": "Umrah", "saved": { "amt": 60000, "cur": "EGP" }, "heldIn": "Umrah savings account" } } ] },
+  { "q": "goal.earmark:goals.c21", "facts": [ { "domain": "goals", "data": { "label": "House deposit", "saved": { "amt": 300000, "cur": "EGP" }, "heldIn": "Bank certificate" } } ] },
+  { "q": "goals.order", "facts": [ { "domain": "goals", "data": { "label": "Umrah", "priority": 1 } }, { "domain": "goals", "data": { "label": "House deposit", "priority": 2 } } ] },
+  { "q": "schedule.check:spend.c9", "facts": [ { "choice": "Every month" } ] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "schedule.check:spend.c7", "facts": [ { "choice": "Every month" } ] },
+  { "q": "bills.other", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "label": "Electricity, water, gas", "value": { "amt": 1100, "cur": "EGP" }, "cadence": { "type": "monthly" } } },
+    { "domain": "spend", "data": { "cat": "utilities.internet", "value": { "amt": 450, "cur": "EGP" }, "cadence": { "type": "monthly" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 400, "cur": "EGP" }, "cadence": { "type": "monthly" } } }
+  ] },
+  { "q": "events.coming", "response": "declined", "facts": [] },
+  { "q": "gameya.any", "facts": [] },
+  { "q": "personal.any", "facts": [ { "domain": "spend", "data": { "cat": "household.clothing", "label": "Personal, clothes, gifts, outings", "value": { "amt": 4000, "cur": "EGP" }, "cadence": { "type": "monthly" } } } ] },
+  { "q": "support.family", "facts": [] },
+  { "q": "schedule.check:spend.c11", "facts": [ { "choice": "Every month" } ] },
+  { "q": "schedule.check:spend.c12", "facts": [ { "choice": "Every month" } ] },
+  { "q": "car.car_insurance", "facts": [ { "domain": "spend", "data": { "cat": "transport.car_insurance", "label": "Licence and insurance", "value": { "amt": 9500, "cur": "EGP" }, "cadence": { "type": "annual", "month": 1, "day": 10 } } } ] },
+  { "q": "car.car_licence", "facts": [] },
+  { "q": "health.any", "facts": [] },
+  { "q": "goal.details:goals.c20", "facts": [ { "domain": "goals", "data": { "label": "Umrah", "deadline": "2027-01-15" } } ] }
+]

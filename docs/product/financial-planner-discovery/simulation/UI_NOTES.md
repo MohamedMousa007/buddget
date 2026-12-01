@@ -2,7 +2,7 @@
 
 The simulation page is the reference for the interface (document 21, D). Files: `index.html` (layout and the one stylesheet), `app.js` (wiring only), `state.js` (every state change, through `reduce(state, action)`), `model.js` (everything computed from the state, memoised), `ui.js` (the only place controls are written), `copy.js` (the words), `screens/*.js` (one function per screen), `view.js` (phone frame, step list, reviewer panel), `demo-people.js` (Dina, display-only) and `demo-market.js` (invented later prices). Nothing in `engine/`, `intake/`, `market/`, `validation/`, `review/`, `check.mjs` or `data/personas.js` was changed by this work (another session changed `engine/`, `intake/` and `check.mjs` during it; the page was re-checked against their final state). `check.mjs` line 473 asserts the income card's wording ("15,000 each pay, about EGP 30,000 a month"), so that sentence must not change without it.
 
-`index.html` loads one module, `app.js`, which imports: `view.js`, `lab.js` (the reviewer panel), `state.js`, `model.js`, `ui.js`, `copy.js` (the catalogue), `places.js` (countries and currencies), `demo-people.js`, `demo-market.js`, `screens/onboard.js`, `screens/words.js`, `screens/build.js`, `screens/plan.js`, `screens/after.js`, `screens/fields.js`, and from the engine `engine/plan.js`, `engine/allocate.js`, `engine/catalog.js`, `engine/policy.js`, `engine/money.js`, `engine/keys.js`, `engine/explain.js`, `engine/reference.js`, `intake/resolve.js`, `intake/reread.js`, `intake/typed.js`, `data/personas.js`, `data/snapshot.js`, `data/countries.js`, `data/held-rates.js` and everything those import (all of `engine/`, `intake/`, `market/packs.js`). Republish the whole `simulation/` folder except `validation/`, `review/` and the `.mjs` test files. Google Fonts is the only external request; no model is called from the page.
+`index.html` loads one module, `app.js`, which imports: `view.js`, `lab.js` (the reviewer panel), `state.js`, `model.js`, `ui.js`, `copy.js` (the catalogue), `places.js` (countries and currencies), `demo-people.js`, `demo-market.js`, `screens/onboard.js`, `screens/words.js`, `screens/build.js`, `screens/plan.js`, `screens/after.js`, `screens/fields.js`, `screens/kit.js` (the app's pieces reproduced), `screens/pickers.js` (the picker sheets), and from the engine `engine/plan.js`, `engine/allocate.js`, `engine/catalog.js`, `engine/policy.js`, `engine/money.js`, `engine/keys.js`, `engine/explain.js`, `engine/reference.js`, `intake/resolve.js`, `intake/reread.js`, `intake/typed.js`, `data/personas.js`, `data/snapshot.js`, `data/countries.js`, `data/held-rates.js` and everything those import (all of `engine/`, `intake/`, `market/packs.js`). Republish the whole `simulation/` folder except `validation/`, `review/` and the `.mjs` test files. Google Fonts is the only external request; no model is called from the page.
 
 ## Screens
 
@@ -82,11 +82,51 @@ The designer could not open a browser. The lead then walked the page in Chromium
 - Safe-area insets on a notched phone (top bar, bottom of the sheet).
 - Screen reader: the step label is announced on change; switches announce on and off; pressed chips announce pressed.
 
+
+## Design pass (document 22): the app's components, reproduced
+
+The page is plain HTML, so each piece reproduces an existing component closely enough that production is a swap. Read-only sources under `src/`; nothing there changed.
+
+| Prototype piece | Reproduces | What differs |
+|---|---|---|
+| `journeyFrame` (top bar) | `onboarding/JourneyFrame` | Four named chapters under the segments (About you, Your money, A few questions, Your plan) instead of unnamed steps; Skip opens the leaving sheet. The step count lives only in the reviewer's step list |
+| `buddgyHead`, `buddgyFace` | `ai/BuddgyIcon` + `onboarding/BuddgyHead` | SVG paths and keyframes ported for ten moods only (awake, listening, thinking, curious, done, happy, wink, worried, sleepy, offline); no `look`, no whole-orb reactions. Mood follows the screen and, on the plan, the status: happy only when everything is covered, worried when short, never alarmed |
+| `heroBand` + the reveal screen | `onboarding/RevealScreen`, `hero/HeroBand`, `BandBar` | Band colours mapped to `--flow-band-*` tokens copied from the app; three reveals: per-day after Money in, the first picture after the cards are saved, the status at the top of the plan |
+| `capsule` | `budget/builder/FreeCapsule` | Shows "left after what you must pay" (income less needs, dated bills and what is owed) and a one-line "was, now" after an answer that moved it; pinned on the first picture, Questions and Build it yourself; no "to buffer" chip |
+| `learningNote` | `budget/LearningNote` and the "why" of `goals/detail/CoachCard` | One sentence plus a "Why" that opens; wording from document 11 (E01, E03, E05, E07, E11, E12, E18, E20, E23) |
+| `pickerRow`, `.rows` | `ui/PickerRow` in a divided `Card` | 52 px rows; open the picker sheets below |
+| `segmented` | `ui/SegmentedControl` | Used for how often (five options, as the review asks), weekday, yes/no, debit/credit and single choices of up to four |
+| `tiles` | `ui/SelectableCard` | Lucide outline icon and the tick; used for how to tell me, housing, life events, what support covers and any several-choice answer |
+| `fillBar` | `ui/progress` with two labels | A bill's money set aside and its monthly pace |
+| `toast` | `ui/ActionToast` | Stays until dismissed or replaced (no timer, so tests are deterministic) |
+| `emptyState` | `ui/EmptyState` | Buddgy in the illustration slot: thinking while loading, offline when offline, sleepy when empty |
+| `confetti` + `.goal-confetti` | `goals/celebrate` confetti in `globals.css` | Only after "Use this plan" when the plan's status is `ok` (stricter than "covered": a covered month with a short week gets no confetti) |
+| `cheerSheet` | `goals/celebrate/MilestoneCheerSheet` | Once, when the first plan is shown with status `ok` |
+| Picker sheets (`screens/pickers.js`) inside the sheet frame | `modals/ModalShell` + `V3SheetHeader` + `ui/PickerSheet` | A choice is held in the sheet; Done applies it, Close, Escape or Back discards it; focus moves in and returns to the opener |
+| Day sheet | `ui/DayOfMonthSheet` | The 1 to 31 grid and the big ordinal |
+| Date sheet | `ui/DatePickerField` + `UnifiedDatePicker` | A month grid with previous and next; no month-only mode yet |
+| Currency sheet | `ui/CurrencySheet` / `CurrencyField` | Search, popular, all held, then currencies with no held rate (said so); no gold or second currency |
+| Country sheet | `ui/CountrySelect` | Search, popular (Egypt, Saudi Arabia), every country the browser can name |
+| Category sheet | `expenses/CategoryPickerSheet` | Text tiles by group; used for a number found in edited words |
+| Provider sheet | `payments/ProviderPickerSheet` | Egyptian banks and wallets as text tiles with an initial, no logos (public link); elsewhere "Type your bank's name" |
+| Number sheet | `ui/NumberPickerSheet` + the studio stepper | Presets 0 to 12 and one more / one less; children and count answers |
+| Option sheet | `ui/OptionSheet` | A single choice of more than four |
+| Account sheet | `accounts/AccountPicker` | Which account an income lands in, which account a card is on |
+| AmountHero / AmountField | `ui/AmountHero`, `ui/AmountField` | The large amount with its currency as a tappable unit for a one-amount answer and each income; rows elsewhere |
+| `dragRow` on "When money is short" | The `Reorder` pattern of `goals/SplitSavingsSheet` | HTML drag and drop (mouse); Move up and Move down kept for keyboards, screen readers and touch |
+| Stacked bar, next three moves | New (section 6) | Segments in `--color-cat-1..6`, each opens its step's sheet; moves read from the dated ledger |
+| Month grid | New (section 6) | Twelve amount fields in a four-column grid |
+| Motion tokens | New (section 6) | `--ease-pop` `cubic-bezier(.22,1,.36,1)`, `--dur-pop` .22 s, `--dur-sheet` .18 s; transforms and opacity only; all off under reduced motion |
+
+Tokens: the page now defines the app's own names (`--color-brand-*`, `--color-cat-1..6`, `--flow-band-*`) for light and dark, and every new rule uses them.
+
+Not done from document 22, and why: the language row (`ui/LanguageToggle`) stays hidden, as ruled last round, until the Arabic text exists; the date sheet has no month-only mode; the currency sheet has no gold or second currency; touch dragging needs a pointer-event drag (HTML drag and drop does not fire on touch), so on a phone the Move buttons do the reordering; Buddgy's line is the screen's existing lead sentence, not a new line per screen.
+
 ## Smoke test totals
 
-From the final run, `node smoke.mjs` then `node check.mjs` back to back:
+From the final run, `node smoke.mjs` then `node check.mjs` back to back, against the engine's state at the end of this round:
 
-- `node smoke.mjs`, about 38 seconds on this laptop, with a hard 55-second limit that fails the run rather than hanging: 15,618 renders in the sweep (every screen for all nine people after each recorded answer, with and without the words saved, in all three versions of the month, plus every sheet, state, tab and price version; and every screen at the start and end of each person in five more currency and place pairs: USD in Saudi Arabia, KWD in Germany (no local prices), EGP in Germany, USD in Egypt, KWD in Saudi Arabia); every open question of every person answered through its fields (199), each after one bad value refused and shown (66); every Ask Buddgy topic opened for every person in EGP and in KWD (351 answers), each figure in the answer found on screen and equal to the plan's own value; word edits (a changed number, a deleted sentence, a new sentence with Arabic-Indic digits, one with no number) with each outcome checked and nothing saved without a tap; a seeded random walk of 1,200 actions per person (10,800), restarting every 300 steps from set points and rotating through the currency and place pairs, typing adversarial values into every field, with Back checked from every step; 129 scripted presses for rare paths; 37,741 renders in all; all 17 screens; all 108 actions offered and used; no control tagged "not part of this demo".
-- After every render: no exception; no `undefined`, `NaN`, `null` or `[object Object]`; no HTML comment; no banned word, no exclamation mark and no YYYY-MM-DD date in the phone's text; no repeated section heading; no duplicate id; exactly one primary button per screen; every `data-act` handled; no disabled stand-in control; funded + held for ranking + not assigned = income; where no local prices are held and the plan is not in pounds, no "EGP", "gam'eya", "cheque" or "trust receipt" unless the person's own records or words contain it.
-- Static: no raw `<button`, `<input`, `<select>`, `<textarea>` or `data-act=` outside `ui.js`; no colour literal outside the `:root` tokens; no physical left or right in a rule; no inline English sentence in the screens, the frame or the helpers.
-- `node check.mjs`: 33,263 checks passed (112 named tests). It asserts the Money in sentence "15,000 each pay, about EGP 30,000 a month"; keep it.
+- `node smoke.mjs`, about 36 seconds on this laptop (hard limit 55 seconds): 10,266 renders in the sweep (every screen including the reveal, for all nine people, after each recorded answer, with and without the words saved, in the default version of the month, and the other two versions on the screens whose figures they change (plan, trims, pay dates, first picture, ranking, build it yourself), plus every sheet, state, tab and price version, and five more currency and place pairs); 209 questions answered through their fields, 70 bad values refused and shown; 351 Ask Buddgy answers checked figure by figure; word edits; a seeded random walk of 700 actions per person (6,300); 181 scripted presses; 80 picker sheets opened, chosen and closed (every picker on You, Money in, Where it lives and The big things, for every person); 32 teaching notes found where their condition holds; 23,712 renders in all; all 18 screens; all 109 actions offered and used; nothing tagged "not part of this demo".
+- Design checks: each reveal is reached and shows the plan's own figure (income; what must be paid); the capsule's "was, now" equals the plan before and after an answer; the stacked bar's segments add up to the income and each opens its sheet; the next three moves are dated items of the ledger; Buddgy's mood on the plan matches the status and is never happy on a shortfall; confetti only after "Use this plan" with status `ok`; no "Step N of 16" and no emoji in the person's screens.
+- Every render also: no `undefined`, `NaN`, `null` or `[object Object]`; no banned word, exclamation mark or YYYY-MM-DD date; no repeated heading; no duplicate id; one primary button per screen; no physical left or right in a rule; no inline English in the screens.
+- `node check.mjs`: 33,461 checks passed (117 named tests).

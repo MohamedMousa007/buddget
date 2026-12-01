@@ -1,0 +1,296 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 22,
+  "unanswered": 22,
+  "questions": [
+    {
+      "id": "card:c18",
+      "domain": "savings",
+      "ask": "You told me about \"about 85,000 in my current account\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Salary account\": update it",
+        "Same as \"Salary account\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "card:c19",
+      "domain": "savings",
+      "ask": "You told me about \"60,000 in a separate account for Umrah\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Umrah savings account\": update it",
+        "Same as \"Umrah savings account\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "fix:accounts.c17:invalid",
+      "domain": "savings",
+      "ask": "Something in \"Gold (5 pounds)\" could not be used: no amount given. Can you check it?",
+      "why": "Until it is fixed, that money is left out of the plan.",
+      "critical": true
+    },
+    {
+      "id": "fix:irregular.c14:invalid",
+      "domain": "irregular",
+      "ask": "Something in \"Zakat\" could not be used: no amount given. Can you check it?",
+      "why": "Until it is fixed, that money is left out of the plan.",
+      "critical": true
+    },
+    {
+      "id": "account.matures:acc.certificate",
+      "domain": "savings",
+      "ask": "When does Bank certificate mature, and what will it pay then?",
+      "why": "Money that cannot be reached before a date is not counted as a safety net until then.",
+      "critical": false
+    },
+    {
+      "id": "saved.where:goals.c20",
+      "domain": "goals",
+      "ask": "Where is the money already saved for Umrah kept?",
+      "why": "It is taken out of your reserve until you say, so it is not counted twice.",
+      "critical": false,
+      "options": [
+        "Cash wallet",
+        "Bank certificate",
+        "Salary account",
+        "Umrah savings account"
+      ]
+    },
+    {
+      "id": "goal.earmark:goals.c21",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"House deposit\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "Bank certificate",
+        "Umrah savings account"
+      ]
+    },
+    {
+      "id": "goals.order",
+      "domain": "goals",
+      "ask": "Which of your goals matters most? Put them in order.",
+      "why": "When there is not enough for all of them, the first gets its share first.",
+      "critical": false
+    },
+    {
+      "id": "schedule.check:spend.c9",
+      "domain": "food",
+      "ask": "I took Groceries (6,000) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "owed.to.you",
+      "domain": "savings",
+      "ask": "Does anyone owe you money? Who, how much, and when do you expect it?",
+      "why": "Money owed to you is counted only when it arrives, but it is part of the picture.",
+      "critical": false
+    },
+    {
+      "id": "schedule.check:spend.c7",
+      "domain": "transport",
+      "ask": "I took Fuel (3,200) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ]
+    },
+    {
+      "id": "gameya.any",
+      "domain": "savings",
+      "ask": "Are you in a gam'eya (savings circle)?",
+      "why": "The contribution is a commitment and the payout is money already on its way.",
+      "critical": false
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives, and how much a month?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false
+    },
+    {
+      "id": "schedule.check:spend.c11",
+      "domain": "utilities",
+      "ask": "I took Utilities, internet and mobile (2,000) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "schedule.check:spend.c12",
+      "domain": "subscriptions",
+      "ask": "I took Subscriptions (gym and streaming) (1,600) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "car.car_insurance",
+      "domain": "transport",
+      "ask": "What does the car cost you for insurance in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false
+    },
+    {
+      "id": "car.car_licence",
+      "domain": "transport",
+      "ask": "What does the car cost you for the licence renewal?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false
+    },
+    {
+      "id": "goal.details:goals.c20",
+      "domain": "goals",
+      "ask": "When would you like to reach \"Umrah\"?",
+      "why": "An amount and a date turn a wish into a monthly figure.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Bonus"
+      },
+      {
+        "label": "Certificate interest"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Salary account",
+        "role": "spending"
+      },
+      {
+        "label": "Umrah savings account",
+        "role": "savings"
+      },
+      {
+        "label": "Bank certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash wallet",
+        "role": "spending"
+      },
+      {
+        "label": "Gold (5 pounds)",
+        "role": "store"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "food.eating_out"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Utilities, internet and mobile"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions (gym and streaming)"
+      },
+      {
+        "cat": "giving.charity",
+        "label": "Mosque and charity"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_service",
+        "label": "Car servicing, licence and insurance"
+      },
+      {
+        "cat": "giving.zakat",
+        "label": "Zakat"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Umrah"
+      },
+      {
+        "label": "House deposit"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

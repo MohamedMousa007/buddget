@@ -1,0 +1,15 @@
+applied  support.overlap:spend.c6
+skipped  debt.standing:debts.c5 [unknown]
+applied  utilities.bills
+skipped  car.car_service [unknown]
+
+status ok / indicative; remaining open questions: 1, set aside (unknown or declined): 2
+[
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile, internet, water, heating?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

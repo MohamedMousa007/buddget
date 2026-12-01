@@ -1,0 +1,224 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 22,
+  "unanswered": 22,
+  "questions": [
+    {
+      "id": "card:c1",
+      "domain": "income",
+      "ask": "You told me about \"بقبض 1800\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Weekly pay\": update it",
+        "Same as \"Weekly pay\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "card:c3",
+      "domain": "debts",
+      "ask": "Which did you mean by \"والقسط 2500\"?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "An instalment plan I pay (shop, car or phone)",
+        "My home instalment"
+      ]
+    },
+    {
+      "id": "debt.balance:debts.c5",
+      "domain": "debts",
+      "ask": "How much is still owed to Trader?",
+      "why": "A debt with no amount cannot be projected; its payment is kept in the plan meanwhile.",
+      "critical": true
+    },
+    {
+      "id": "debt.payment:debts.c5",
+      "domain": "debts",
+      "ask": "What is the monthly payment on Cheques to the trader, and when is it due?",
+      "why": "Without it the plan cannot reserve the payment.",
+      "critical": true
+    },
+    {
+      "id": "fix:debts.c5:debt_no_balance",
+      "domain": "debts",
+      "ask": "Something in debt \"Cheques to the trader\" could not be used: no balance and no payment given. Can you check it?",
+      "why": "Until it is fixed, that money is left out of the plan.",
+      "critical": true
+    },
+    {
+      "id": "housing.status",
+      "domain": "housing",
+      "ask": "Where do you live: rented, your own home, with family, or provided by work?",
+      "why": "Housing is usually the largest fixed cost.",
+      "critical": true
+    },
+    {
+      "id": "schedule:spend.c2",
+      "domain": "household",
+      "ask": "How often is \"Rent\" (EGP 2,200) paid?",
+      "why": "It is left out of the plan until the schedule is known, so a yearly cost is never planned as monthly.",
+      "critical": true,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "schedule.check:spend.c4",
+      "domain": "food",
+      "ask": "I took Food (1,500) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "car.owned",
+      "domain": "transport",
+      "ask": "Do you have a car?",
+      "why": "A car brings fuel, servicing, licence and insurance costs.",
+      "critical": false
+    },
+    {
+      "id": "debts.more:1",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "owed.to.you",
+      "domain": "savings",
+      "ask": "Does anyone owe you money? Who, how much, and when do you expect it?",
+      "why": "Money owed to you is counted only when it arrives, but it is part of the picture.",
+      "critical": false
+    },
+    {
+      "id": "savings.any",
+      "domain": "savings",
+      "ask": "Do you have any money put aside: a savings account, certificates, cash at home, gold?",
+      "why": "It decides how fast a safety net needs building.",
+      "critical": false
+    },
+    {
+      "id": "lifestyle",
+      "domain": "lifestyle",
+      "ask": "What do you usually spend in a month on going out, clothes and the things you enjoy?",
+      "why": "A plan with nothing for living is a plan nobody keeps.",
+      "critical": false
+    },
+    {
+      "id": "transport.any",
+      "domain": "transport",
+      "ask": "How do you get around, and what does it cost in a month: bus, metro, microbus, tuk-tuk, taxi?",
+      "why": "Fares are a cost almost everyone has and few mention.",
+      "critical": false
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ]
+    },
+    {
+      "id": "gameya.any",
+      "domain": "savings",
+      "ask": "Are you in a gam'eya (savings circle)?",
+      "why": "The contribution is a commitment and the payout is money already on its way.",
+      "critical": false
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car licence, Eid, insurance.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives, and how much a month?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for each month?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false
+    },
+    {
+      "id": "goals.any",
+      "domain": "goals",
+      "ask": "Is there something you are saving toward, or would like to?",
+      "why": "A goal gets its own line and its own date.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Weekly pay"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Trader",
+        "kind": "other",
+        "label": "Cheques to the trader"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

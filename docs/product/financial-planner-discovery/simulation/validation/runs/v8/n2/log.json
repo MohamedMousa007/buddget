@@ -1,0 +1,298 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v8/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 38,
+    "cards": [],
+    "dropWarnings": []
+  },
+  {
+    "n": 3,
+    "cmd": "answer",
+    "file": "answers-1.json",
+    "answers": [
+      {
+        "q": "card.balance:card.credit",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "housing.status",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "income.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "account.matures:acc.certificate",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "goals.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "car.owned",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "events.coming",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "food.groceries",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "gameya.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "health.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "irregular.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "lifestyle",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "owed.to.you",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "personal.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "subs.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "support.family",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "transport.any",
+        "response": "answered",
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "cmd": "answer",
+    "file": "answers-2.json",
+    "answers": [
+      {
+        "q": "debt.payment:card.credit",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.rank",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "gameya.payout:gameya.gameya.any.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.security:debts.debts.any.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.apr:card.credit",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "debt.standing:card.credit",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "bills.other",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.more:1",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "support.covers:spend.support.family.0",
+        "response": "answered",
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "cmd": "answer",
+    "file": "answers-3.json",
+    "answers": [
+      {
+        "q": "card:debt.payment:card.credit.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "card:debt.standing:card.credit.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "card:debts.more:1.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.apr:card.credit",
+        "response": "unknown",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      }
+    ]
+  },
+  {
+    "n": 6,
+    "cmd": "answer",
+    "file": "answers-4.json",
+    "answers": [
+      {
+        "q": "debt.balance:debts.debt.payment:card.credit.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.payment:debts.debt.standing:card.credit.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.payment:debts.debts.more:1.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.rank",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.standing:debts.debt.payment:card.credit.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.apr:debts.debt.standing:card.credit.0",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "debt.apr:debts.debts.more:1.0",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "debt.security:debts.debt.standing:card.credit.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.standing:debts.debts.more:1.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.apr:debts.debt.payment:card.credit.0",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "debts.more:4",
+        "response": "none",
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 7,
+    "cmd": "answer",
+    "file": "answers-5.json",
+    "answers": [
+      {
+        "q": "card:merge.debts.debt.payment:card.credit.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "card:merge.debts.debt.standing:card.credit.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "card:merge.debts.debts.more:1.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.rank",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.apr:debts.debt.payment:card.credit.0",
+        "response": "unknown",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      },
+      {
+        "q": "debt.apr:debts.debt.standing:card.credit.0",
+        "response": "unknown",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      },
+      {
+        "q": "debt.apr:debts.debts.more:1.0",
+        "response": "unknown",
+        "result": "skipped"
+      }
+    ]
+  }
+]

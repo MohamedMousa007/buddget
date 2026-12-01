@@ -1,0 +1,47 @@
+applied  card:c1
+applied  debt.balance:debts.c3
+applied  debt.balance:debts.c5
+applied  debt.payment:debts.c5
+rejected fix:debts.c5:debt_no_balance (not an open question at this point (answers are applied in order, after the ones above it))
+applied  housing.status
+applied  schedule:spend.c2
+applied  schedule.check:spend.c4
+applied  car.owned
+rejected debts.more:2 [none] (not an open question at this point (answers are applied in order, after the ones above it))
+applied  owed.to.you [none]
+applied  savings.any [none]
+applied  lifestyle [none]
+applied  transport.any
+applied  events.coming
+applied  gameya.any [none]
+applied  irregular.any [none]
+applied  personal.any [none]
+applied  support.family [none]
+applied  health.any
+applied  subs.any [none]
+applied  goals.any [none]
+
+status shortfall / indicative; remaining open questions: 3, set aside (unknown or declined): 0
+[
+  {
+    "id": "event.details:baby",
+    "domain": "irregular",
+    "ask": "For the baby: roughly what will the birth and the first things cost, and when is it due?",
+    "why": "It becomes a dated line in the plan.",
+    "critical": true
+  },
+  {
+    "id": "debts.more:1",
+    "domain": "debts",
+    "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+    "why": "Debts are often remembered one at a time.",
+    "critical": false
+  },
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false
+  }
+]

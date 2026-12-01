@@ -1,0 +1,5 @@
+[
+  { "q": "debt.standing:debts.c5", "response": "unknown", "facts": [] },
+  { "q": "bills.other", "facts": [ { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 130, "cur": "SAR" }, "cadence": { "type": "monthly" } } } ] },
+  { "q": "car.car_service", "response": "unknown", "facts": [] }
+]

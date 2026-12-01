@@ -1,0 +1,3 @@
+[
+  { "q": "household.partner", "facts": [ { "domain": "set", "path": "household.partner", "data": { "earns": true } } ] }
+]

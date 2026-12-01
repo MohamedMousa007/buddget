@@ -1,0 +1,33 @@
+PLAN v7/n2 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: shortfall   level: indicative   caps: indicative (cash runs short before a pay day)
+income basis: EGP 7,500 a month (typical EGP 14,000)
+steps (asked / funded):
+  needs     EGP 12,950 / EGP 7,500
+  owed      EGP 20,000 / EGP 0
+  starter   EGP 1,494 / EGP 0
+  reserve   EGP 2,864 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] House rent: EGP 3,000 / EGP 3,000
+  [needs] Shop rent: EGP 2,500 / EGP 2,500
+  [needs] Groceries: EGP 1,754 / EGP 5,000
+  [needs] Children's lessons: EGP 0 / EGP 1,000
+  [needs] Public transport: EGP 0 / EGP 500
+  [needs] Electricity: EGP 246 / EGP 700
+  [needs] Mobile: EGP 0 / EGP 250
+  [owed] Goods from wholesaler payment: EGP 0 / EGP 20,000
+  [starter] Starter reserve: EGP 0 / EGP 1,494
+  [reserve] Full reserve: EGP 0 / EGP 2,864
+shortfall: EGP 25,450 (shortfall); first missed: Groceries
+cash gap: EGP 28,637 on 2026-12-23
+reserve: now EGP 0; starter target EGP 8,965 (not reached in projection); full target EGP 77,700 (not reached in projection)
+debts:
+  Goods from wholesaler: owed EGP 60,000; pays EGP 0/month; clears never; interest EGP 0
+goals:
+  none
+known costs:
+  none
+warnings: none
+stale data: none
+open questions (0): none   (* critical)
+input hash: 34e8313a

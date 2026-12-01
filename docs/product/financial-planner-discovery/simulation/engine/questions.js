@@ -2,7 +2,7 @@
 // twice and nothing irrelevant is asked at all. Order is by value of information: critical gaps first, then the money
 // the answer could move in the plan (policy.questionPrior and questionStake), then id.
 import { plausibility } from './reference.js'
-import { unitOf } from './money.js'
+import { fmtAmount } from './money.js'
 import { fieldsFor } from './fields.js'
 import { keyed, namesOf } from './keys.js'
 
@@ -14,7 +14,7 @@ const domainOf = (p, id) => Object.entries(RECORD_DOMAIN).find(([k]) => (p[k] ??
 import { STANDING_OPTIONS, SECURED_OPTIONS, SCHEDULE_OPTIONS, SUPPORT_OPTIONS, EVENTS, EVENT_OPTIONS } from './options.js'
 export { STANDING_OPTIONS, SECURED_OPTIONS, SCHEDULE_OPTIONS, SUPPORT_OPTIONS, EVENTS, EVENT_OPTIONS }
 const SCHEDULE_CODES = new Set(['no_schedule', 'schedule_unconfirmed'])
-const money = (minor, cur) => Math.round(minor / unitOf(cur)).toLocaleString('en-US')
+const money = (minor, cur) => fmtAmount(minor, cur)
 const valueText = (v) => (!v ? '' : v.mg !== undefined ? `${v.mg / 1000} g of gold` : `${v.cur} ${Number(v.amt).toLocaleString('en-US')}`)
 /** Questions whose own words give the schedule ("in a month", "a bill"): an answer to them carries it (B5). */
 export const QUESTION_CADENCE = {
@@ -92,7 +92,7 @@ const RULES = [
   // Once any debt is known, "do you owe anyone else?" is asked again after each new one, until the answer is no.
   (p, n, a, P) => (p.debts ?? []).length > 0 && !answered(p, `debts.more:${(p.debts ?? []).length}`) && q(`debts.more:${(p.debts ?? []).length}`, 'debts', 'Do you owe anyone else: a bank, a card, a shop, family or friends?', 'Debts are often remembered one at a time.', { stake: Math.round(n.incomeBasis * P.questionPrior.debts) }),
   // Every debt that is not to family or friends: is it backed by signed cheques or a trust receipt?
-  (p, n) => n.debts.filter((d) => n.market.legalRisk && d.standing !== 'relational' && d.standing !== 'legal' && !d.standingAsked && !answered(p, `debt.standing:${d.id}`)).map((d) => q(`debt.security:${d.id}`, 'debts', `Did you sign cheques or a trust receipt for ${d.label}?`, 'A debt backed by cheques or a trust receipt carries legal risk and is flagged when you choose what to pay first.', { stake: (d.minMonthly || 1) * 3, options: ['Yes, cheques or a trust receipt', 'No'] })),
+  (p, n) => n.debts.filter((d) => n.market.legalRisk && !d.overdraft && d.standing !== 'relational' && d.standing !== 'legal' && !d.standingAsked && !answered(p, `debt.standing:${d.id}`)).map((d) => q(`debt.security:${d.id}`, 'debts', `Did you sign cheques or a trust receipt for ${d.label}?`, 'A debt backed by cheques or a trust receipt carries legal risk and is flagged when you choose what to pay first.', { stake: (d.minMonthly || 1) * 3, options: ['Yes, cheques or a trust receipt', 'No'] })),
   // Income from trade: goods or stock held for sale are money on its way.
   (p, n, a, P) => !answered(p, 'stock.any') && (p.incomes ?? []).some((i) => /shop|trade|trading|business|store|stall|sales|محل|تجار|بيع|بضاع/i.test(i?.label ?? '') || i?.stability === 'seasonal') && !(p.accounts ?? []).some((x) => x?.type === 'stock') && q('stock.any', 'savings', 'Do you hold goods or stock for sale? Roughly what would they sell for?', 'Stock is money on its way, and a debt for goods is often tied to it.', { stake: Math.round(n.incomeBasis * P.questionPrior.savings) }),
   // Money owed to the person.
@@ -100,6 +100,10 @@ const RULES = [
   (p, n, a, P) => p.hints?.moreDebts && q('debt.more', 'debts', 'You mentioned other debts. Who else do you owe?', 'Each debt is recorded on its own, with its own payment.', { stake: Math.round(n.incomeBasis * P.questionPrior.debts) }),
   (p, n, a, P) => !answered(p, 'subs.any') && !spendHas(p, (s) => s.cat === 'subscriptions.item') && q('subs.any', 'subscriptions', 'Which subscriptions do you pay for each month?', 'Small monthly charges add up and are easy to forget.', { stake: Math.round(n.incomeBasis * P.questionPrior.subscriptions) }),
   (p, n, a, P) => !answered(p, 'savings.any') && !(p.accounts ?? []).some((x) => x.role === 'savings' || x.role === 'store') && q('savings.any', 'savings', `Do you have any money put aside: ${n.market.examples.savingsAsk}?`, 'It decides how fast a safety net needs building.', { stake: Math.round(n.incomeBasis * P.questionPrior.savings) }),
+  // An overdrawn account with no stated limit: the limit decides when cash runs short.
+  (p, n) => n.accounts.filter((a) => a.role === 'spending' && a.minor < 0 && !a.overdraftLimit).map((a) => q(`account.overdraft:${a.id}`, 'savings', `${a.label} is below zero. What is its overdraft limit, and what interest does it charge?`, 'Cash runs short only when the overdraft limit is passed.', { critical: true, stake: -a.minor })),
+  // A credit card with nothing known about it: what is owed on it now, its limit and its rate.
+  (p) => (p.cards ?? []).filter((k) => k?.type === 'credit' && !k.balance && !(p.debts ?? []).some((d) => d?.cardId === k.id || d?.kind === 'credit_card') && !answered(p, `card.balance:${k.id}`)).map((k) => q(`card.balance:${k.id}`, 'debts', `How much is owed on ${k.label} now, what is its limit, and what rate does it charge?`, 'Money owed on a card is planned like any debt.', { critical: true, stake: 1 })),
   // A certificate with no known maturity is kept out of the reserve until it can be reached (B8).
   (p, n) => n.flags.unknownMaturity.map((id) => { const x = n.locked.find((l) => l.id === id); return q(`account.matures:${id}`, 'savings', `When does ${x.label} mature, and what will it pay then?`, 'Money that cannot be reached before a date is not counted as a safety net until then.', { stake: x.minor }) }),
   (p, n, a, P) => !answered(p, 'gameya.any') && n.market.features.savingsCircle && (p.gameya ?? []).length === 0 && q('gameya.any', 'savings', "Are you in a gam'eya (savings circle)?", 'The contribution is a commitment and the payout is money already on its way.', { stake: Math.round(n.incomeBasis * P.questionPrior.gameya) }),

@@ -1,0 +1,41 @@
+PLAN v9/n2 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: ok   level: indicative
+income basis: SAR 6,900 a month (typical SAR 6,900)
+steps (asked / funded):
+  needs     SAR 2,980 / SAR 2,980
+  known     SAR 175 / SAR 175
+  owed      SAR 2,347 / SAR 2,347
+  living    SAR 600 / SAR 600
+  catchup   SAR 525 / SAR 525
+  starter   SAR 615 / SAR 273
+  reserve   SAR 763 / SAR 0
+  goals     SAR 1,650 / SAR 0
+  free     SAR 0
+funded lines (funded / asked):
+  [needs] Room rent: SAR 1,500 / SAR 1,500
+  [owed] Money to family in Mansoura: SAR 997 / SAR 997
+  [needs] Food: SAR 1,100 / SAR 1,100
+  [needs] Fuel: SAR 250 / SAR 250
+  [living] Clothing: SAR 600 / SAR 600
+  [needs] Mobile: SAR 130 / SAR 130
+  [goals] Flight home (due 2027-07-15): SAR 0 / SAR 343
+  [known] Car insurance (due 2027-03-10): SAR 700 / SAR 700
+  [owed] Car instalment payment: SAR 1,350 / SAR 1,350
+  [starter] Starter reserve: SAR 273 / SAR 615
+  [reserve] Full reserve: SAR 0 / SAR 763
+  [goals] Flat in Egypt: SAR 0 / SAR 1,307
+shortfall: SAR 0 (ok); first missed: none
+cash gap: SAR 0
+reserve: now SAR 0; starter target SAR 3,688 (reached 2027-07-01); full target SAR 22,009 (reached 2028-12-01)
+debts:
+  Car instalment: owed SAR 27,000; pays SAR 1,350/month; clears 2028-08-01; interest SAR 0
+goals:
+  Flat in Egypt: needs SAR 1,307/month, funded SAR 0; reached not in projection; deadline 2029-06-30; LATE
+known costs:
+  Flight home SAR 2,400 due 2027-07-15: set aside SAR 0/month; short on the day SAR 2,400
+  Car insurance SAR 2,100 due 2027-03-10: set aside SAR 700/month; short on the day SAR 0
+warnings: 
+  no_local_prices: local prices: no local prices held for where you live; the plan uses only your own numbers and the exchange rates held
+stale data: none
+open questions (2): debt.standing:debts.c5, car.car_service   (* critical)
+input hash: 8840f054

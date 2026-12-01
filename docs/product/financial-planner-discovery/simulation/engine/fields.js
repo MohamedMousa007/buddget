@@ -35,7 +35,8 @@ const rate = (key, label, extra = {}) => ({ key, kind: 'rate', label, optional: 
 const count = (key, label, extra = {}) => ({ key, kind: 'count', label, optional: false, ...extra })
 const text = (key, label, extra = {}) => ({ key, kind: 'text', label, optional: false, ...extra })
 const choice = (key, label, options, extra = {}) => ({ key, kind: 'choice', label, options, multi: false, optional: false, ...extra })
-const list = (key, label, rows, suggest = [], extra = {}) => ({ key, kind: 'list', label, rows, suggest, optional: false, ...extra })
+// A row with an amount may carry its own currency (a three-letter code); by default the question's.
+const list = (key, label, rows, suggest = [], extra = {}) => ({ key, kind: 'list', label, rows: rows.some((r) => r.kind === 'amount') ? [...rows, { key: 'cur', kind: 'currency', label: 'Currency, if different', optional: true, help: 'A three-letter code such as USD' }] : rows, suggest, optional: false, ...extra })
 const opt = (f) => ({ ...f, optional: true })
 
 const MONTHLY = (d) => (d ? { type: 'monthly', day: d } : { type: 'monthly' })
@@ -91,7 +92,8 @@ export function specOf(q, profile) {
   const SAVINGS_KINDS = ex.savingsKinds
   const t = targetOf(profile, qid)
   const family = qid.split(':')[0]
-  const tgt = (data) => [{ domain: t.domain, data }]
+  // A question about a card's debt writes a debt record linked to the card; the card itself keeps only its own fields.
+  const tgt = (data) => (t.domain === 'cards' && !['card.balance'].includes(family) ? [{ domain: 'debts', data: { label: t.rec.label, creditor: t.rec.label, kind: 'credit_card', cardId: t.rec.id, ...(t.rec.balance ? { value: t.rec.balance } : {}), ...(t.rec.limit ? { limit: t.rec.limit } : {}), ...(t.rec.apr != null ? { apr: t.rec.apr } : {}), ...data } }] : [{ domain: t.domain, data }])
   const options = (labels) => q.options ?? labels
   const S = (fields, build) => ({ fields, build })
 
@@ -233,6 +235,8 @@ export function specOf(q, profile) {
     const accs = byId(profile.accounts).filter((a) => a.role === 'savings')
     return S([amount('amount', 'Already put aside', rcur), choice('account', 'In which account', accs.map((a) => a.label))], (v) => tgt({ saved: v.amount, heldIn: accs[v.account.index]?.id }))
   }
+  if (family === 'account.overdraft') return S([amount('limit', 'Overdraft limit', rcur), opt(rate('rate', 'Interest on the overdraft'))], (v) => tgt({ overdraftLimit: v.limit, ...(v.rate !== undefined ? { overdraftApr: v.rate } : {}) }))
+  if (family === 'card.balance') return S([amount('balance', 'Owed on it now', rcur, { help: '0 if it is paid in full each month' }), opt(amount('limit', 'Its limit', rcur)), opt(rate('rate', 'Its interest rate'))], (v) => tgt({ balance: v.balance, ...(v.limit ? { limit: v.limit } : {}), ...(v.rate !== undefined ? { apr: v.rate } : {}) }))
   if (family === 'account.matures') return S([date('when', 'When it matures', { future: true }), opt(amount('amount', 'What it pays then', rcur))], (v) => tgt({ maturesOn: v.when, ...(v.amount ? { maturityValue: v.amount } : {}) }))
   if (family === 'known.past') return S([choice('choice', 'Where it stands', ['It has been paid', 'It has a new date']), opt(date('due', 'New date', { future: true, when: { key: 'choice', is: ['It has a new date'] } }))], (v, errors) => {
     if (v.choice.index === 0) return [{ domain: t.domain, remove: true }]
@@ -269,6 +273,7 @@ function read(f, raw, asOf) {
     return { value: raw }
   }
   if (f.kind === 'text') return typeof raw === 'string' && raw.trim() ? { value: raw.trim() } : { message: 'Type a name' }
+  if (f.kind === 'currency') { const c = String(raw).trim().toUpperCase(); return /^[A-Z]{3}$/.test(c) ? { value: c } : { message: 'Type the currency as a three-letter code, for example USD' } }
   if (f.kind === 'choice') {
     const one = (x) => {
       const i = typeof x === 'number' ? x - 1 : /^\d+$/.test(String(x).trim()) ? Number(x) - 1 : f.options.findIndex((o) => norm(o) === norm(x))
@@ -312,6 +317,7 @@ export function factsFromFields(q, profile, values, asOf) {
           if (got.message) errors.push({ key: `${f.key}.${i}.${sf.key}`, message: got.message })
           else r[sf.key] = got.value
         }
+        if (r.cur) for (const sf of f.rows) if (sf.kind === 'amount' && r[sf.key]) r[sf.key] = { ...r[sf.key], cur: r.cur }
         return r
       })
       continue

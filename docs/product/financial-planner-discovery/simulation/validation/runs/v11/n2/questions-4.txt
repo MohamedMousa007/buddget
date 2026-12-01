@@ -1,0 +1,209 @@
+{
+  "status": "shortfall",
+  "level": "indicative",
+  "open": 11,
+  "unanswered": 11,
+  "questions": [
+    {
+      "id": "debt.balance:debts.debt.payment:card.credit.0",
+      "domain": "debts",
+      "ask": "How much is still owed to Credit card?",
+      "why": "A debt with no amount cannot be projected; its payment is kept in the plan meanwhile.",
+      "critical": true
+    },
+    {
+      "id": "debt.balance:debts.debt.payment:cards.c11.0",
+      "domain": "debts",
+      "ask": "How much is still owed to Credit card?",
+      "why": "A debt with no amount cannot be projected; its payment is kept in the plan meanwhile.",
+      "critical": true
+    },
+    {
+      "id": "debt.payment:debts.debt.standing:card.credit.0",
+      "domain": "debts",
+      "ask": "What is the monthly payment on Credit card, and when is it due?",
+      "why": "Without it the plan cannot reserve the payment.",
+      "critical": true
+    },
+    {
+      "id": "debt.payment:debts.debt.standing:cards.c11.0",
+      "domain": "debts",
+      "ask": "What is the monthly payment on Credit card, and when is it due?",
+      "why": "Without it the plan cannot reserve the payment.",
+      "critical": true
+    },
+    {
+      "id": "debts.rank",
+      "domain": "debts",
+      "ask": "There is not enough to pay everything you owe this month. In what order do you want to pay them?",
+      "why": "The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.",
+      "critical": true,
+      "options": [
+        "Credit card payment",
+        "Credit card payment",
+        "Credit card payment",
+        "Money to mum"
+      ],
+      "owed": [
+        {
+          "id": "debts.debt.payment:card.credit.0",
+          "label": "Credit card payment",
+          "legalRisk": false
+        },
+        {
+          "id": "debts.debt.payment:cards.c11.0",
+          "label": "Credit card payment",
+          "legalRisk": false
+        },
+        {
+          "id": "debts.debts.any.0",
+          "label": "Credit card payment",
+          "legalRisk": false
+        },
+        {
+          "id": "spend.c8",
+          "label": "Money to mum",
+          "legalRisk": false
+        }
+      ]
+    },
+    {
+      "id": "debt.standing:debts.debt.payment:card.credit.0",
+      "domain": "debts",
+      "ask": "If Credit card is not paid, could you lose the car, the home or something you own?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "debt.standing:debts.debt.payment:cards.c11.0",
+      "domain": "debts",
+      "ask": "If Credit card is not paid, could you lose the car, the home or something you own?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "debt.standing:debts.debts.any.0",
+      "domain": "debts",
+      "ask": "If Credit card is not paid, could you lose the car, the home or something you own?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "debts.more:5",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "debt.apr:debts.debt.payment:card.credit.0",
+      "domain": "debts",
+      "ask": "Do you know the interest rate on Credit card, and is it quoted as flat or on the reducing balance?",
+      "why": "Until then the card is treated as costly and its interest is not included in the projection.",
+      "critical": false
+    },
+    {
+      "id": "debt.apr:debts.debt.payment:cards.c11.0",
+      "domain": "debts",
+      "ask": "Do you know the interest rate on Credit card, and is it quoted as flat or on the reducing balance?",
+      "why": "Until then the card is treated as costly and its interest is not included in the projection.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Warehouse pay"
+      },
+      {
+        "label": "Saturday cleaning"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Girokonto",
+        "role": "spending"
+      },
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Credit card",
+        "kind": "credit_card"
+      },
+      {
+        "creditor": "Credit card",
+        "kind": "credit_card"
+      },
+      {
+        "creditor": "Credit card",
+        "kind": "credit_card",
+        "label": "Credit card"
+      },
+      {
+        "creditor": "Credit card",
+        "kind": "credit_card",
+        "label": "Credit card"
+      },
+      {
+        "creditor": "Credit card",
+        "kind": "credit_card",
+        "label": "Credit card"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Deutschlandticket"
+      },
+      {
+        "cat": "family.children",
+        "label": "Child support"
+      },
+      {
+        "cat": "family.support",
+        "label": "Money to mum"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Personal and clothes"
+      },
+      {
+        "cat": "utilities.electricity"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "household.supplies",
+        "label": "Insurance bill"
+      }
+    ],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

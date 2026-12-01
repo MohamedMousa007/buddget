@@ -1,0 +1,106 @@
+{
+  "status": "shortfall",
+  "level": "indicative",
+  "open": 1,
+  "unanswered": 1,
+  "questions": [
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Shop income Jan"
+      },
+      {
+        "label": "Shop income Feb"
+      },
+      {
+        "label": "Shop income Mar"
+      },
+      {
+        "label": "Shop income Apr"
+      },
+      {
+        "label": "Shop income May"
+      },
+      {
+        "label": "Shop income Jun"
+      },
+      {
+        "label": "Shop income Jul"
+      },
+      {
+        "label": "Shop income Aug"
+      },
+      {
+        "label": "Shop income Sep"
+      },
+      {
+        "label": "Shop income Oct"
+      },
+      {
+        "label": "Shop income Nov"
+      },
+      {
+        "label": "Shop income Dec"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash in the shop till",
+        "role": "spending"
+      },
+      {
+        "label": "Wife's gold",
+        "role": "store"
+      },
+      {
+        "label": "Unsold stock",
+        "role": "store"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Wholesaler",
+        "kind": "other",
+        "label": "Goods from wholesaler"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent",
+        "label": "House rent"
+      },
+      {
+        "cat": "housing.rent",
+        "label": "Shop rent"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "education.tutoring",
+        "label": "Children's lessons"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "utilities.electricity"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

@@ -1,0 +1,4 @@
+applied  bills.other [none]
+
+status shortfall / indicative; remaining open questions: 0, set aside (unknown or declined): 0
+[]

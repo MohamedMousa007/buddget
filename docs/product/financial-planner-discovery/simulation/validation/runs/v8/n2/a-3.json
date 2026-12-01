@@ -1,0 +1,6 @@
+[
+  { "q": "card:debt.payment:card.credit.0", "facts": [ { "choice": "Same as \"Credit card\": update it" } ] },
+  { "q": "card:debt.standing:card.credit.0", "facts": [ { "choice": "Same as \"Credit card\": update it" } ] },
+  { "q": "card:debts.more:1.0", "facts": [ { "choice": "Same as \"Credit card\": update it" } ] },
+  { "q": "debt.apr:card.credit", "response": "unknown", "facts": [] }
+]

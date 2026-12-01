@@ -18,8 +18,8 @@ export const FIELDS = {
   gameya: ['label', 'contribution', 'cadence', 'payout', 'payoutDate', 'payoutTo', 'endsOn'],
   goals: ['label', 'target', 'deadline', 'saved', 'heldIn', 'priority', 'indexed', 'monthly'],
   longterm: ['label', 'value'],
-  accounts: ['label', 'type', 'role', 'balance', 'maturesOn', 'maturityValue', 'owedBy', 'expectedBy'],
-  cards: ['label', 'type', 'accountId', 'balance', 'limit'],
+  accounts: ['label', 'type', 'role', 'balance', 'maturesOn', 'maturityValue', 'owedBy', 'expectedBy', 'overdraftLimit', 'overdraftApr'],
+  cards: ['label', 'type', 'accountId', 'balance', 'limit', 'apr'],
 }
 const SET_ROOTS = ['household', 'housing', 'car', 'prefs', 'hints', 'upcoming']
 const CHOICE_QUESTIONS = /^(card:|schedule:|schedule\.check:|debts\.rank$|debt\.standing:|debt\.security:|saved\.where:|events\.coming$|support\.covers:|support\.overlap:)/
@@ -134,7 +134,9 @@ function expandChoices(profile, qid, facts, target) {
     if (picked.some((x) => !x)) return { error: `"${choices[0].choice}" is not one of: ${listOf(opts)}` }
     const o = picked.find((x) => x.key === 'legal' || x.key === 'yes') ?? picked.find((x) => x.key === 'priority') ?? picked[0]
     const consequence = o.key === 'yes' ? 'legal' : o.key === 'no' ? null : o.key
-    return { facts: consequence ? [{ domain: 'debts', data: { consequence } }] : [] }
+    const card = target.domain === 'cards' ? profile.cards.find((k) => k.id === target.id) : null
+    const linked = card ? { label: card.label, creditor: card.label, kind: 'credit_card', cardId: card.id, ...(card.balance ? { value: card.balance } : {}), ...(card.apr != null ? { apr: card.apr } : {}) } : {}
+    return { facts: consequence ? [{ domain: 'debts', data: { ...linked, consequence } }] : [] }
   }
   if (qid.startsWith('support.covers:')) { const m = many(SUPPORT_OPTIONS); return m.error ? m : { facts: [{ domain: 'spend', data: { covers: m.keys } }] } }
   if (qid.startsWith('support.overlap:')) {

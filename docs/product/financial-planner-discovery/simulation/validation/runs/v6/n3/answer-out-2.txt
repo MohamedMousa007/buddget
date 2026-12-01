@@ -1,0 +1,18 @@
+rejected household.partner (this question is answered with facts, not a choice)
+applied  bills.other [none]
+
+status needs_info / indicative; remaining open questions: 1, set aside (unknown or declined): 0
+[
+  {
+    "id": "household.partner",
+    "domain": "household",
+    "ask": "Does your partner have an income of their own?",
+    "why": "It decides whether the plan rests on one income or two.",
+    "critical": true,
+    "options": [
+      "Yes, and we share costs",
+      "Yes, kept separate",
+      "No, not working at the moment"
+    ]
+  }
+]

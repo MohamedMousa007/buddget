@@ -1,0 +1,68 @@
+{
+  "status": "shortfall",
+  "level": "indicative",
+  "open": 0,
+  "unanswered": 0,
+  "questions": [],
+  "known": {
+    "incomes": [
+      {
+        "label": "Weekly pay"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Trader",
+        "kind": "other",
+        "label": "Cheques to the trader"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "health.medical",
+        "label": "Prenatal checks"
+      },
+      {
+        "cat": "utilities.electricity"
+      },
+      {
+        "cat": "utilities.water"
+      },
+      {
+        "cat": "utilities.gas"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "family.children",
+        "label": "Baby: birth and first things"
+      },
+      {
+        "cat": "family.children",
+        "label": "Baby items"
+      }
+    ],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

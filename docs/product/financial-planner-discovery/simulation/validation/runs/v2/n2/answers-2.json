@@ -1,0 +1,5 @@
+[
+  { "q": "income.low:inc.support", "facts": [ { "domain": "incomes", "data": { "label": "Child support from ex", "low": { "amt": 0, "cur": "EGP" } } } ] },
+  { "q": "debts.rank", "response": "unknown", "facts": [] },
+  { "q": "debts.more:2", "facts": [] }
+]

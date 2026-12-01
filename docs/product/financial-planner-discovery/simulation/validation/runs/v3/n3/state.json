@@ -1,0 +1,342 @@
+{
+  "id": "v3",
+  "name": "Mostafa",
+  "country": "EG",
+  "region": "alexandria",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.weekly",
+      "label": "Weekly pay",
+      "value": {
+        "amt": 1800,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "weekly",
+        "anchor": "2026-12-03"
+      },
+      "net": true,
+      "accountId": "acc.cash",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.cash",
+      "label": "Cash in hand",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 600,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [],
+  "rejected": [
+    {
+      "id": "debts.c3",
+      "quote": "والقسط 2500",
+      "at": "2026-12-01",
+      "removedBy": "debt.balance:debts.c3"
+    }
+  ],
+  "provenance": {
+    "housing": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "car": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "upcoming": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "spend": [
+    {
+      "id": "spend.c2",
+      "cat": "housing.rent",
+      "value": {
+        "amt": 2200,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "والايجار 2200"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      }
+    },
+    {
+      "id": "spend.c4",
+      "cat": "food.groceries",
+      "label": "Food",
+      "value": {
+        "amt": 1500,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "والاكل 1500 تقريبا"
+      },
+      "cadence": {
+        "type": "weekly",
+        "anchor": "2026-12-03"
+      }
+    },
+    {
+      "id": "spend.transport.any.0",
+      "cat": "transport.public",
+      "value": {
+        "amt": 650,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.health.any.0",
+      "cat": "health.medical",
+      "label": "Prenatal checks",
+      "value": {
+        "amt": 400,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.0",
+      "cat": "utilities.electricity",
+      "value": {
+        "amt": 250,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.1",
+      "cat": "utilities.water",
+      "value": {
+        "amt": 60,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      }
+    },
+    {
+      "id": "spend.utilities.bills.2",
+      "cat": "utilities.gas",
+      "value": {
+        "amt": 225,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      }
+    },
+    {
+      "id": "spend.utilities.bills.3",
+      "cat": "utilities.mobile",
+      "value": {
+        "amt": 150,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      }
+    }
+  ],
+  "debts": [
+    {
+      "id": "debts.c5",
+      "label": "Cheques to the trader",
+      "creditor": "Trader",
+      "kind": "installment",
+      "consequence": "legal",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "عليا شيكات للتاجر"
+      },
+      "value": {
+        "amt": 35000,
+        "cur": "EGP"
+      },
+      "payment": {
+        "amt": 2500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 10
+      },
+      "remaining": 14
+    }
+  ],
+  "answered": [
+    "card:c1",
+    "debt.balance:debts.c3",
+    "debt.balance:debts.c5",
+    "debt.payment:debts.c5",
+    "housing.status",
+    "schedule:spend.c2",
+    "schedule.check:spend.c4",
+    "car.owned",
+    "owed.to.you",
+    "savings.any",
+    "lifestyle",
+    "transport.any",
+    "events.coming",
+    "gameya.any",
+    "irregular.any",
+    "personal.any",
+    "support.family",
+    "health.any",
+    "subs.any",
+    "goals.any",
+    "event.details:baby",
+    "debts.more:1",
+    "utilities.bills",
+    "bills.other"
+  ],
+  "housing": {
+    "status": "rent"
+  },
+  "car": {
+    "owned": false
+  },
+  "upcoming": [
+    "baby"
+  ],
+  "irregular": [
+    {
+      "id": "irregular.event.details:baby.0",
+      "cat": "family.children",
+      "label": "Baby: birth and first things",
+      "value": {
+        "amt": 11000,
+        "cur": "EGP"
+      },
+      "due": "2027-04-01",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ]
+}

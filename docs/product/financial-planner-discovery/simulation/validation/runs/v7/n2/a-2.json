@@ -1,0 +1,9 @@
+[
+  { "q": "income.low:inc.seasonal.03", "facts": [ { "domain": "incomes", "data": { "label": "Shop income Mar", "low": { "amt": 40000, "cur": "EGP" } } } ] },
+  { "q": "income.low:inc.seasonal.02", "facts": [ { "domain": "incomes", "data": { "label": "Shop income Feb", "low": { "amt": 80000, "cur": "EGP" } } } ] },
+  { "q": "income.low:inc.seasonal.01", "facts": [ { "domain": "incomes", "data": { "label": "Shop income Jan", "low": { "amt": 30000, "cur": "EGP" } } } ] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "value": { "amt": 700, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 250, "cur": "EGP" } } }
+  ] }
+]

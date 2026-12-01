@@ -3,8 +3,8 @@
 import { answerFromFields } from './intake/resolve.js'
 import { reread } from './intake/reread.js'
 import { matchTopic } from './engine/explain.js'
-import { canPlanIn, usualCurrency, ALL_COUNTRIES, PLAN_CURRENCIES, OTHER_CURRENCIES } from './places.js'
-import { fullPlan, wordsOf, candidatesOf } from './model.js'
+import { canPlanIn, usualCurrency, ALL_COUNTRIES, PLAN_CURRENCIES, OTHER_CURRENCIES, WALLETS } from './places.js'
+import { fullPlan, wordsOf, candidatesOf, leftOf } from './model.js'
 import { compute, personOf, parseAmount, cadenceFor, nextWeekday, personaAnswer, rankOrder, AT, LIBRARY } from './model.js'
 import { t } from './copy.js'
 
@@ -16,7 +16,7 @@ export const JOURNEY = [
   ['prices', t('state.prices_updated')], ['keep', t('state.keeping_it_true')], ['manual', t('state.build_it_yourself')],
 ]
 /** Screens outside the journey: reached from the reviewer panel. */
-export const EXTRA_SCREENS = [['states', t('state.screen_states')]]
+export const EXTRA_SCREENS = [['states', t('state.screen_states')], ['reveal', t('state.reveal_screen')]]
 export const SCREEN_IDS = new Set([...JOURNEY, ...EXTRA_SCREENS].map(([id]) => id))
 export const STATE_VIEWS = ['loading', 'offline', 'error', 'empty']
 export const DEBT_ORDERS = ['avalanche', 'snowball']
@@ -36,7 +36,7 @@ export function initialState(pid = 'karim') {
     view: 'loading', saved: false, seq: 0,
     edits: { income: 0, strategy: null, horizon: null },
     tab: 'engine', theme: 'auto',
-    cur: null, country: null, suggestCur: null, open: null,
+    cur: null, country: null, suggestCur: null, open: null, pick: null, learn: [], toast: null, move: null, cheered: false, confetti: false, revealKind: null, revealNext: null,
     words: { text: null, edits: {}, extra: [] }, wedit: null,
     ask: { topic: null, text: '', miss: false },
   }
@@ -67,9 +67,16 @@ const amountOr = (s, key, raw, ok) => {
   return n === null ? { ...s, err: { key, text: t('state.please_type_the_amount_in') } } : ok(n)
 }
 // Each logged answer remembers whether its question was needed, so the questions screen can count "Needed: 2 of 3".
+// It also records how the capsule moved ("was, now") and, when a part of the checklist closes, one toast line.
 const logAnswer = (s, entry) => {
-  const crit = Boolean(compute(s).plan.questions.find((x) => x.id === entry.q)?.critical)
-  return { ...s, log: [...s.log.filter((e) => e.q !== entry.q), { ...entry, crit }], skip: omit(s.skip, entry.q), form: omit(s.form, entry.q), formErr: omit(s.formErr, entry.q) }
+  const before = compute(s).plan
+  const crit = Boolean(before.questions.find((x) => x.id === entry.q)?.critical)
+  const next = { ...s, log: [...s.log.filter((e) => e.q !== entry.q), { ...entry, crit }], skip: omit(s.skip, entry.q), form: omit(s.form, entry.q), formErr: omit(s.formErr, entry.q) }
+  const after = compute(next).plan
+  const was = leftOf(before)
+  const now = leftOf(after)
+  const closed = after.quality.checklist.find((r) => ['confirmed', 'nothing'].includes(r.status) && !['confirmed', 'nothing'].includes(before.quality.checklist.find((x) => x.id === r.id)?.status))
+  return { ...next, move: was !== now ? { was, now } : null, toast: closed ? { part: closed.label } : next.toast }
 }
 const questionOf = (s, id) => compute(s).plan.questions.find((x) => x.id === id) ?? null
 /** A field by key; a field inside a list row is "list.row.sub". */
@@ -110,6 +117,43 @@ const move = (list, id, d) => {
 }
 const mainField = (data) => ['value', 'payment', 'contribution', 'target', 'balance'].find((k) => data?.[k]?.amt !== undefined)
 
+// Changes reached only through a picker sheet (pickDone applies them), so the sheet is the one way in.
+const OPS = {
+  setCountry: (s, a) => {
+    const c = a.id ?? a.value
+    if (!ALL_COUNTRIES.some(([k]) => k === c) || c === (s.country ?? personOf(s.pid).base.country)) return s
+    const sug = usualCurrency(c)
+    return { ...s, country: c, suggestCur: sug && canPlanIn(sug) ? sug : null, open: null }
+  },
+  setCur: (s, a) => { const c = a.id ?? a.value; return canPlanIn(c) && c !== (s.cur ?? personOf(s.pid).base.planCur) ? { ...s, cur: c, open: null } : s },
+  curPick: (s, a) => {
+    const c = a.value
+    if (![...PLAN_CURRENCIES, ...OTHER_CURRENCIES].includes(c)) return s
+    const [kind, id, key] = String(a.id).split('|')
+    const done = (x) => ({ ...x, open: null })
+    if (kind === 'inc') return done(s.extraInc.some((x) => x.id === id) ? { ...s, extraInc: s.extraInc.map((x) => (x.id === id ? { ...x, cur: c } : x)) } : { ...s, inc: { ...s.inc, [id]: { ...(s.inc[id] ?? {}), cur: c } } })
+    if (kind === 'acc') return done({ ...s, extraAcc: s.extraAcc.map((x) => (x.id === id ? { ...x, cur: c } : x)) })
+    if (kind === 'man') return done({ ...s, man: { ...s.man, lines: s.man.lines.map((l) => (l.id === id ? { ...l, cur: c } : l)) } })
+    if (kind === 'q') return done({ ...s, form: { ...s.form, [id]: { ...(s.form[id] ?? {}), [`${key}@cur`]: c } } })
+    return s
+  },
+
+  incNext: (s, a) => (/^\d{4}-\d{2}-\d{2}$/.test(a.value ?? '') ? setInc(s, a.id, { cadence: { type: 'biweekly', anchor: a.value } }) : s),
+  incDay: (s, a) => { const d = Number(a.value); return d >= 1 && d <= 31 ? setInc(s, a.id, { cadence: { type: 'monthly', day: d } }) : s },
+  incDays: (s, a) => {
+    const i = incomeOf(s, a.id)
+    const d = Number(a.value)
+    if (!i || i.cadence?.type !== 'semimonthly' || !(d >= 1 && d <= 31)) return s
+    const days = [...i.cadence.days]
+    days[Number(a.n) === 1 ? 1 : 0] = d
+    if (days[0] === days[1]) return { ...s, err: { key: `days:${a.id}`, text: t('state.pick_two_different_days') } }
+    return setInc(s, a.id, { cadence: { type: 'semimonthly', days: days.sort((x, y) => x - y) } })
+  },
+  kids: (s, a) => { const n = Number(a.n); return n >= 0 && n <= 3 ? logAnswer({ ...s, fixed: { ...s.fixed, kids: n } }, { q: 'fixed.children', by: 'fixed', facts: [{ domain: 'set', path: 'household.children', data: Array.from({ length: n }, () => ({})) }] }) : s },
+  accAdd: (s) => ({ ...s, seq: s.seq + 1, extraAcc: [...s.extraAcc, { id: `acc.added.${s.seq + 1}`, label: '', type: 'bank', bal: 0 }] }),
+  cardOn: (s, a) => ({ ...s, extraCards: s.extraCards.map((x) => (x.id === a.id ? { ...x, on: a.value || null } : x)) }),
+}
+
 /** One handler per action name. The element helper refuses any name that is not a key here. */
 export const HANDLERS = {
   // Moving around
@@ -130,27 +174,7 @@ export const HANDLERS = {
   setName: (s, a) => ({ ...s, name: String(a.value ?? '').trim().slice(0, 40) || personOf(s.pid).name }),
 
   // Where you live and the plan's currency. A country suggests its currency; it never sets it.
-  setCountry: (s, a) => {
-    const c = a.id ?? a.value
-    if (!ALL_COUNTRIES.some(([k]) => k === c) || c === (s.country ?? personOf(s.pid).base.country)) return s
-    const sug = usualCurrency(c)
-    return { ...s, country: c, suggestCur: sug && canPlanIn(sug) ? sug : null, open: null }
-  },
-  setCur: (s, a) => { const c = a.id ?? a.value; return canPlanIn(c) && c !== (s.cur ?? personOf(s.pid).base.planCur) ? { ...s, cur: c, open: null } : s },
-  open: (s, a) => (a.id ? { ...s, open: s.open === a.id ? null : a.id } : s),
   // The currency of one amount: an income, an added account, a manual line, or an answer's field.
-  curPick: (s, a) => {
-    const c = a.value
-    if (![...PLAN_CURRENCIES, ...OTHER_CURRENCIES].includes(c)) return s
-    const [kind, id, key] = String(a.id).split('|')
-    const done = (x) => ({ ...x, open: null })
-    if (kind === 'inc') return done(s.extraInc.some((x) => x.id === id) ? { ...s, extraInc: s.extraInc.map((x) => (x.id === id ? { ...x, cur: c } : x)) } : { ...s, inc: { ...s.inc, [id]: { ...(s.inc[id] ?? {}), cur: c } } })
-    if (kind === 'acc') return done({ ...s, extraAcc: s.extraAcc.map((x) => (x.id === id ? { ...x, cur: c } : x)) })
-    if (kind === 'man') return done({ ...s, man: { ...s.man, lines: s.man.lines.map((l) => (l.id === id ? { ...l, cur: c } : l)) } })
-    if (kind === 'q') return done({ ...s, form: { ...s.form, [id]: { ...(s.form[id] ?? {}), [`${key}@cur`]: c } } })
-    return s
-  },
-
   // Screen 6: editing the words. Nothing is saved until "Use my changes"; each offer needs its own tap.
   wEdit: (s) => ({ ...s, wedit: { text: wordsOf(s, personOf(s.pid)), checked: false, pick: {} } }),
   wText: (s, a) => (s.wedit ? { ...s, wedit: { ...s.wedit, text: String(a.value ?? ''), checked: false, pick: {} } } : s),
@@ -197,6 +221,51 @@ export const HANDLERS = {
   askText: (s, a) => { const text = String(a.value ?? '').slice(0, 200); const topic = matchTopic(fullPlan(s), text); return { ...s, ask: { text, topic, miss: !topic } } },
   askBack: (s) => ({ ...s, ask: { topic: null, text: '', miss: false } }),
 
+  // Picker sheets (DayOfMonthSheet, UnifiedDatePicker, CurrencySheet, CountrySelect, CategoryPickerSheet,
+  // ProviderPickerSheet, NumberPickerSheet, OptionSheet, AccountPicker): open, choose, Done applies, Close discards.
+  pickOpen: (s, a) => {
+    const [kind, ...rest] = String(a.id ?? '').split('|')
+    if (!PICK_KINDS.has(kind)) return s
+    const target = rest.join('|')
+    // Tapping the row of the picker already open closes it, like any toggle.
+    if (s.sheet === 'pick' && s.pick?.kind === kind && s.pick?.target === target) return { ...s, sheet: null, pick: null }
+    return { ...s, sheet: 'pick', pick: { kind, target, value: a.value ?? currentPick(s, kind, target), view: null, search: '', name: '' } }
+  },
+  pickSet: (s, a) => (s.pick ? { ...s, pick: { ...s.pick, value: a.key ?? a.value ?? (a.n !== undefined ? Number(a.n) : null) } } : s),
+  pickNav: (s, a) => (s.pick ? { ...s, pick: { ...s.pick, view: shiftMonth(s.pick.view ?? String(s.pick.value ?? AT).slice(0, 7), Number(a.n) || 0) } } : s),
+  pickSearch: (s, a) => (s.pick ? { ...s, pick: { ...s.pick, search: String(a.value ?? '').slice(0, 40) } } : s),
+  pickName: (s, a) => (s.pick ? { ...s, pick: { ...s.pick, name: String(a.value ?? '').trim().slice(0, 40), value: String(a.value ?? '').trim() ? `custom:${String(a.value).trim().slice(0, 40)}` : s.pick.value } } : s),
+  pickDone: (s) => {
+    const p = s.pick
+    if (!p || p.value === null || p.value === undefined || p.value === '') return s
+    const closed = { ...s, sheet: null, pick: null }
+    const [a, b, c2] = p.target.split('|')
+    const v = p.value
+    if (p.kind === 'country') return OPS.setCountry(closed, { value: v })
+    if (p.kind === 'plancur') return OPS.setCur(closed, { value: v })
+    if (p.kind === 'cur') return OPS.curPick(closed, { id: p.target, value: v })
+    if (p.kind === 'day' && a === 'inc') return OPS.incDay(closed, { id: b, value: v })
+    if (p.kind === 'day' && a === 'semi') return OPS.incDays(closed, { id: b, n: c2, value: v })
+    if (p.kind === 'date' && a === 'inc') return OPS.incNext(closed, { id: b, value: v })
+    if (['day', 'date', 'number'].includes(p.kind) && a === 'q') return HANDLERS.fSet(closed, { id: b, key: c2, value: String(v) })
+    if (p.kind === 'opt' && a === 'q') return HANDLERS.fPick(closed, { id: b, key: c2, n: v })
+    if (p.kind === 'number' && a === 'kids') return OPS.kids(closed, { n: v })
+    if (p.kind === 'category' && a === 'found') return HANDLERS.wPick(closed, { id: `found:${b}`, value: v })
+    if (p.kind === 'provider') {
+      const name = String(v).startsWith('custom:') ? String(v).slice(7) : v
+      const added = OPS.accAdd(closed)
+      const id = added.extraAcc[added.extraAcc.length - 1].id
+      return { ...added, extraAcc: added.extraAcc.map((x) => (x.id === id ? { ...x, label: name, type: WALLETS.includes(name) ? 'wallet' : 'bank' } : x)) }
+    }
+    if (p.kind === 'account' && a === 'card') return OPS.cardOn(closed, { id: b, value: v === 'none' ? '' : v })
+    if (p.kind === 'account' && a === 'inc') return { ...closed, inc: { ...closed.inc, [b]: { ...(closed.inc[b] ?? {}), accountId: v } } }
+    return closed
+  },
+  learn: (s, a) => (a.id ? { ...s, learn: s.learn.includes(a.id) ? s.learn.filter((x) => x !== a.id) : [...s.learn, a.id] } : s),
+  toastClose: (s) => ({ ...s, toast: null }),
+  // A reveal (RevealScreen): a real number and Buddgy's line between two steps.
+  reveal: (s, a) => (['day', 'picture'].includes(a.key) && SCREEN_IDS.has(a.to) ? go({ ...s, revealKind: a.key, revealNext: a.to }, 'reveal') : s),
+
   // Screen 2
   pickHow: (s, a) => (['voice', 'typed', 'ask'].includes(a.id) ? { ...s, how: a.id, consent: a.id === 'ask' ? false : s.consent } : s),
   agree: (s) => go({ ...s, consent: true }, 'income'),
@@ -205,17 +274,6 @@ export const HANDLERS = {
   // Screen 3
   incFreq: (s, a) => { const i = incomeOf(s, a.id); return i ? setInc(s, a.id, { cadence: cadenceFor(a.key, i.cadence) }) : s },
   incWeekday: (s, a) => setInc(s, a.id, { cadence: { type: 'weekly', anchor: nextWeekday(Number(a.n) % 7) } }),
-  incNext: (s, a) => (/^\d{4}-\d{2}-\d{2}$/.test(a.value ?? '') ? setInc(s, a.id, { cadence: { type: 'biweekly', anchor: a.value } }) : s),
-  incDay: (s, a) => { const d = Number(a.value); return d >= 1 && d <= 31 ? setInc(s, a.id, { cadence: { type: 'monthly', day: d } }) : s },
-  incDays: (s, a) => {
-    const i = incomeOf(s, a.id)
-    const d = Number(a.value)
-    if (!i || i.cadence?.type !== 'semimonthly' || !(d >= 1 && d <= 31)) return s
-    const days = [...i.cadence.days]
-    days[Number(a.n) === 1 ? 1 : 0] = d
-    if (days[0] === days[1]) return { ...s, err: { key: `days:${a.id}`, text: t('state.pick_two_different_days') } }
-    return setInc(s, a.id, { cadence: { type: 'semimonthly', days: days.sort((x, y) => x - y) } })
-  },
   incAmt: (s, a) => amountOr(s, `amt:${a.id}`, a.value, (n) => setInc(s, a.id, { amt: n })),
   incLow: (s, a) => amountOr(s, `low:${a.id}`, a.value, (n) => setInc(s, a.id, { low: n || undefined })),
   incMonth: (s, a) => {
@@ -228,7 +286,6 @@ export const HANDLERS = {
   incRemove: (s, a) => ({ ...s, extraInc: s.extraInc.filter((x) => x.id !== a.id) }),
 
   // Screen 4
-  accAdd: (s) => ({ ...s, seq: s.seq + 1, extraAcc: [...s.extraAcc, { id: `acc.added.${s.seq + 1}`, label: '', type: 'bank', bal: 0 }] }),
   accLabel: (s, a) => ({ ...s, extraAcc: s.extraAcc.map((x) => (x.id === a.id ? { ...x, label: String(a.value ?? '').slice(0, 40) } : x)) }),
   accType: (s, a) => (['bank', 'cash', 'wallet', 'savings'].includes(a.key) ? { ...s, extraAcc: s.extraAcc.map((x) => (x.id === a.id ? { ...x, type: a.key } : x)) } : s),
   accBal: (s, a) => amountOr(s, `bal:${a.id}`, a.value, (n) => ({ ...s, err: null, extraAcc: s.extraAcc.map((x) => (x.id === a.id ? { ...x, bal: n } : x)) })),
@@ -236,12 +293,10 @@ export const HANDLERS = {
   cardAdd: (s) => ({ ...s, seq: s.seq + 1, extraCards: [...s.extraCards, { id: `card.added.${s.seq + 1}`, label: '', type: 'debit', on: null }] }),
   cardLabel: (s, a) => ({ ...s, extraCards: s.extraCards.map((x) => (x.id === a.id ? { ...x, label: String(a.value ?? '').slice(0, 40) } : x)) }),
   cardType: (s, a) => (['debit', 'credit'].includes(a.key) ? { ...s, extraCards: s.extraCards.map((x) => (x.id === a.id ? { ...x, type: a.key } : x)) } : s),
-  cardOn: (s, a) => ({ ...s, extraCards: s.extraCards.map((x) => (x.id === a.id ? { ...x, on: a.value || null } : x)) }),
   cardRemove: (s, a) => ({ ...s, extraCards: s.extraCards.filter((x) => x.id !== a.id) }),
 
   // Screen 5: each tap is an answer, saved at once, and replaces an earlier one to the same question.
   home: (s, a) => (['rent', 'own', 'family', 'work'].includes(a.id) ? logAnswer({ ...s, fixed: { ...s.fixed, home: a.id } }, { q: 'housing.status', by: 'fixed', facts: [{ domain: 'set', path: 'housing', data: { status: a.id } }] }) : s),
-  kids: (s, a) => { const n = Number(a.n); return n >= 0 && n <= 3 ? logAnswer({ ...s, fixed: { ...s.fixed, kids: n } }, { q: 'fixed.children', by: 'fixed', facts: [{ domain: 'set', path: 'household.children', data: Array.from({ length: n }, () => ({})) }] }) : s },
   support: (s, a) => (a.id === 'no' ? logAnswer({ ...s, fixed: { ...s.fixed, support: 'no' } }, { q: 'support.family', by: 'fixed', facts: [] }) : a.id === 'yes' ? { ...s, fixed: { ...s.fixed, support: 'yes' }, log: s.log.filter((e) => !(e.q === 'support.family' && e.by === 'fixed')) } : s),
   owe: (s, a) => (a.id === 'no' ? logAnswer({ ...s, fixed: { ...s.fixed, owe: 'no' } }, { q: 'debts.any', by: 'fixed', facts: [] }) : ['yes', 'later'].includes(a.id) ? { ...s, fixed: { ...s.fixed, owe: a.id }, log: s.log.filter((e) => !(e.q === 'debts.any' && e.by === 'fixed')) } : s),
 
@@ -259,7 +314,7 @@ export const HANDLERS = {
     if (n === null || n === 0) return { ...s, err: { key: `fact:${a.id}`, text: t('state.please_type_the_amount_in') } }
     return { ...s, err: null, draft: { ...s.draft, [a.id]: { edit: { ...p.data, [f]: { ...p.data[f], amt: n } } } } }
   },
-  save: (s) => go({ ...s, told: true, decisions: { ...s.draft }, editing: null }, 'picture'),
+  save: (s) => go({ ...s, told: true, decisions: { ...s.draft }, editing: null, revealKind: 'picture', revealNext: 'picture' }, 'reveal'),
 
   // Screen 9: one question at a time.
   qPersona: (s, a) => { const pa = personaAnswer(personOf(s.pid), s, a.id); return pa ? logAnswer(s, { q: a.id, by: 'persona', i: pa.i }) : s },
@@ -312,6 +367,8 @@ export const HANDLERS = {
   qUndo: (s) => (s.log.length ? { ...s, log: s.log.slice(0, -1) } : s),
 
   // Screen 10
+  // Drag to reorder (the Reorder pattern of SplitSavingsSheet); Move up and Move down stay for keyboards and screen readers.
+  rankMove: (s, a) => { const order = rankOrder(compute(s), s); const from = order.indexOf(a.id); const to = Math.max(0, Math.min(order.length - 1, Number(a.n))); if (from < 0 || !Number.isInteger(to) || from === to) return s; const next = [...order]; next.splice(from, 1); next.splice(to, 0, a.id); return { ...s, debtOrder: next } },
   rankUse: (s) => ({ ...s, debtOrder: rankOrder(compute(s), s) }),
   rankUp: (s, a) => { const order = rankOrder(compute(s), s); const next = move(order, a.id, -1); return next === order ? s : { ...s, debtOrder: next } },
   rankDown: (s, a) => { const order = rankOrder(compute(s), s); const next = move(order, a.id, 1); return next === order ? s : { ...s, debtOrder: next } },
@@ -323,7 +380,9 @@ export const HANDLERS = {
   scenario: (s, a) => (['current', 'chosen', 'all_trims'].includes(a.id) ? { ...s, scenario: a.id } : s),
 
   // Screens 12 to 14
-  usePlan: (s) => go(s, 'keep'),
+  // Confetti only when the plan accepted is covered; the first plan built is cheered once, never a shortfall.
+  usePlan: (s) => go({ ...s, confetti: compute(s).plan.status === 'ok' }, 'keep'),
+  cheer: (s) => ({ ...s, cheered: true, sheet: null }),
   pricesNew: (s) => go({ ...s, snap: 'later' }, 'plan'),
   pricesOld: (s) => ({ ...s, snap: 'now' }),
 
@@ -373,6 +432,26 @@ export const HANDLERS = {
 }
 
 export const HANDLED = new Set(Object.keys(HANDLERS))
+
+export const PICK_KINDS = new Set(['country', 'plancur', 'cur', 'day', 'date', 'number', 'opt', 'category', 'provider', 'account'])
+const shiftMonth = (ym, d) => { const [y, m] = ym.split('-').map(Number); const k = y * 12 + (m - 1) + d; return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}` }
+/** What a picker shows as chosen when it opens: the value already held. */
+function currentPick(s, kind, target) {
+  const c = compute(s)
+  const [a, b, k] = target.split('|')
+  if (kind === 'country') return c.start.country
+  if (kind === 'plancur') return c.start.planCur
+  if (kind === 'cur') return a === 'q' ? s.form[b]?.[`${k}@cur`] ?? null : a === 'inc' ? (c.start.incomes.find((i) => i.id === b)?.value?.cur ?? s.extraInc.find((x) => x.id === b)?.cur ?? c.start.planCur) : a === 'acc' ? s.extraAcc.find((x) => x.id === b)?.cur ?? c.start.planCur : a === 'man' ? s.man.lines.find((l) => l.id === b)?.cur ?? c.start.planCur : c.start.planCur
+  const inc = a === 'inc' || a === 'semi' ? (c.start.incomes.find((i) => i.id === b) ?? s.extraInc.find((x) => x.id === b)) : null
+  if (kind === 'day' && a === 'inc') return inc?.cadence?.day ?? 1
+  if (kind === 'day' && a === 'semi') return inc?.cadence?.days?.[Number(k)] ?? 1
+  if (kind === 'date' && a === 'inc') return inc?.cadence?.anchor ?? AT
+  if (a === 'q') { const v = s.form[b]?.[k]; return kind === 'opt' ? null : v ?? null }
+  if (kind === 'number' && a === 'kids') return c.profile.household?.children?.length ?? 0
+  if (kind === 'account' && a === 'inc') return inc?.accountId ?? null
+  if (kind === 'account' && a === 'card') return s.extraCards.find((x) => x.id === b)?.on ?? 'none'
+  return null
+}
 
 /** The re-reading of the edited words against the cards as they stand: computed, never stored. */
 export function rereadOf(s) {

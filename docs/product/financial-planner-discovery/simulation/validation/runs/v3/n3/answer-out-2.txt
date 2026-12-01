@@ -1,0 +1,14 @@
+applied  event.details:baby
+applied  debts.more:1 [none]
+applied  utilities.bills
+
+status shortfall / indicative; remaining open questions: 1, set aside (unknown or declined): 0
+[
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

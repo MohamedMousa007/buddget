@@ -1,0 +1,87 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 2,
+  "unanswered": 2,
+  "questions": [
+    {
+      "id": "household.partner",
+      "domain": "household",
+      "ask": "Does your partner have an income of their own?",
+      "why": "It decides whether the plan rests on one income or two.",
+      "critical": true,
+      "options": [
+        "Yes, and we share costs",
+        "Yes, kept separate",
+        "No, not working at the moment"
+      ]
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "My account",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Phone instalment plan",
+        "kind": "installment",
+        "label": "Phone instalments"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "family.childcare",
+        "label": "Nanny"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions"
+      },
+      {
+        "cat": "utilities.electricity"
+      },
+      {
+        "cat": "utilities.mobile"
+      },
+      {
+        "cat": "household.personal_care"
+      },
+      {
+        "cat": "transport.car_insurance"
+      },
+      {
+        "cat": "transport.car_service"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "education.school",
+        "label": "School second term"
+      }
+    ],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

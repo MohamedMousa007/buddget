@@ -173,3 +173,10 @@ Message: `I have 20 grams of 18 karat gold and about 15,000 in a savings account
 ## Output
 
 Write one JSON array of candidates, valid JSON, to the file you were told to write (`candidates.json`), and put nothing else in it: no explanation, no markdown fence, no comments. If the message holds no money facts, write `[]`.
+
+## Country, currencies, overdrafts and cards
+
+- **Country and planning currency** are two separate facts and are already in the profile (`country`, an ISO code such as `EG`, `SA`, `DE`; `planCur`, the currency the person wants the plan in). Do not write candidates for them; a change of country or planning currency is made by the person in the app, not from a description.
+- **Every amount carries its own currency.** Write the currency the person used for that amount, not the planning currency: rent in Riyadh is `SAR`, money sent home to Egypt is `EGP`, money sent to Tunisia is `TND` (three decimals: `{ "amt": 250.5, "cur": "TND" }`). If no currency is said, use the planning currency and add `"currency"` to `assumed`. Any ISO code is accepted; one the snapshot holds no rate for is left out of the plan and reported, never guessed.
+- **An overdraft** is an account with a negative balance and its limit: `{ "domain": "accounts", "data": { "label": "Girokonto", "type": "bank", "role": "spending", "balance": { "amt": -480, "cur": "EUR" }, "overdraftLimit": { "amt": 1500, "cur": "EUR" }, "overdraftApr": 11.5 } }`. Leave out the limit or the rate if not said.
+- **A credit card's debt**: a `cards` record may carry `balance` (owed now), `limit` and `apr`: `{ "domain": "cards", "data": { "label": "Credit card", "type": "credit", "balance": { "amt": 2700, "cur": "EUR" }, "limit": { "amt": 3000, "cur": "EUR" }, "apr": 17.9 } }`. A card that is paid in full has `"balance": { "amt": 0, "cur": "..." }`.

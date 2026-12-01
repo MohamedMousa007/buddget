@@ -1,0 +1,450 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v1/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 1226,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "set",
+        "path": "household.adults",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "single, living alone",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "domain": "set",
+        "path": "housing",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "living alone in a rented flat",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "incomes",
+        "action": "update",
+        "targetId": "inc.salary",
+        "changes": [
+          "stability"
+        ],
+        "checks": [],
+        "quote": "My salary is 38,000 EGP net, it hits my account on the 27th of every month",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "domain": "incomes",
+        "action": "update",
+        "targetId": "inc.bonus",
+        "changes": [
+          "cadence"
+        ],
+        "checks": [],
+        "quote": "I normally get a bonus of two months' salary in March",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c5",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "Rent is 11,000 on the 1st",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c6",
+        "domain": "set",
+        "path": "car",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "I have a car that's fully paid off",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c7",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "I spend about 3,200 on fuel",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c8",
+        "domain": "irregular",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "date_assumed",
+          "currency_assumed"
+        ],
+        "quote": "which I think is around 9,500 and falls due in January",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c9",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "Groceries are about 6,000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c10",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "I eat out maybe 3,500 a month",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c11",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "Utilities, internet and mobile come to around 2,000 in total",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c12",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "I pay about 1,600 across subscriptions",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c13",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "I give 1,000 a month to my local mosque and a charity",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c14",
+        "domain": "irregular",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "I pay zakat once a year at Ramadan",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c15",
+        "domain": "answered",
+        "action": "answered",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "I have no debts at all",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c16",
+        "domain": "accounts",
+        "action": "duplicate",
+        "targetId": "acc.certificate",
+        "changes": [],
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "I have a bank certificate of 300,000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c17",
+        "domain": "accounts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "5 gold pounds",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c18",
+        "domain": "accounts",
+        "action": "clarify",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "about 85,000 in my current account",
+        "decision": "open",
+        "reason": "3 options, left open"
+      },
+      {
+        "id": "c19",
+        "domain": "accounts",
+        "action": "clarify",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "60,000 in a separate account for Umrah",
+        "decision": "open",
+        "reason": "3 options, left open"
+      },
+      {
+        "id": "c20",
+        "domain": "goals",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "60,000 in a separate account for Umrah in Ramadan, which will cost around 95,000 in total",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c21",
+        "domain": "goals",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "date_assumed"
+        ],
+        "quote": "a house deposit of about 12,000 dollars by mid-2028",
+        "decision": "accept",
+        "reason": null
+      }
+    ],
+    "dropWarnings": [
+      {
+        "code": "invalid",
+        "id": "accounts.c17",
+        "what": "\"Gold (5 pounds)\"",
+        "detail": "no amount given"
+      },
+      {
+        "code": "invalid",
+        "id": "irregular.c14",
+        "what": "\"Zakat\"",
+        "detail": "no amount given"
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "cmd": "answer",
+    "file": "answers-1.json",
+    "answers": [
+      {
+        "q": "card:c18",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "card:c19",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "fix:accounts.c17:invalid",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "fix:irregular.c14:invalid",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "account.matures:acc.certificate",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "saved.where:goals.c20",
+        "response": "answered",
+        "result": "rejected",
+        "reason": "heldIn \"Umrah savings account\" matches no accounts record by id or label"
+      },
+      {
+        "q": "goal.earmark:goals.c21",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "goals.order",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "schedule.check:spend.c9",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "owed.to.you",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "schedule.check:spend.c7",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "bills.other",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "events.coming",
+        "response": "declined",
+        "result": "skipped"
+      },
+      {
+        "q": "gameya.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "personal.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "support.family",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "schedule.check:spend.c11",
+        "response": "answered",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      },
+      {
+        "q": "schedule.check:spend.c12",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "car.car_insurance",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "car.car_licence",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "health.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "goal.details:goals.c20",
+        "response": "answered",
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "cmd": "answer",
+    "file": "answers-2.json",
+    "answers": [
+      {
+        "q": "card:bills.other.1",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "card:bills.other.2",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "card:car.car_insurance.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "saved.where:goals.c20",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "events.coming",
+        "response": "declined",
+        "result": "skipped"
+      },
+      {
+        "q": "goal.indexed:goals.c20",
+        "response": "answered",
+        "result": "applied"
+      }
+    ]
+  }
+]

@@ -129,7 +129,8 @@ export const TRUTH_ANSWERS = {
     { q: 'debts.rank', facts: rank(['debts.c5', 'debts.c4']) },
   ],
   // The savings account in the message is the Dubai savings already entered (truth.md).
-  v4: [{ q: 'fix:accounts.c8:invalid', facts: [{ domain: 'accounts', remove: true }] }],
+  // ... and the credit card is paid in full, limit 10,000 AED.
+  v4: [{ q: 'fix:accounts.c8:invalid', facts: [{ domain: 'accounts', remove: true }] }, { q: 'card.balance:card.credit', facts: [{ domain: 'cards', data: { balance: { amt: 0, cur: 'AED' }, limit: { amt: 10000, cur: 'AED' } } }] }],
   // The gold is borrowed from his uncle, the debt already entered; food, electricity and medicine are monthly.
   v5: [
     { q: 'card:c4', facts: choose('borrowed') }, { q: 'card:c4.same', facts: choose('update') },

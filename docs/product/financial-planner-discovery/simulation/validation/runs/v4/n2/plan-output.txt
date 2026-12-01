@@ -1,0 +1,44 @@
+PLAN v4/n2 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: timing_gap   level: indicative   caps: indicative (cash runs short before a pay day)
+income basis: AED 11,000 a month (typical AED 11,000)
+steps (asked / funded):
+  needs     AED 4,750 / AED 4,750
+  owed      AED 2,000 / AED 2,000
+  living    AED 1,220 / AED 1,220
+  starter   AED 195 / AED 195
+  reserve   AED 930 / AED 930
+  goals     AED 1,376 / AED 1,376
+  free     AED 529
+funded lines (funded / asked):
+  [needs] Rent: AED 2,800 / AED 2,800
+  [owed] Money to family in Tanta: AED 1,500 / AED 1,500
+  [needs] Groceries: AED 1,200 / AED 1,200
+  [living] Going out and personal: AED 900 / AED 900
+  [living] Gym: AED 200 / AED 200
+  [living] Subscriptions: AED 120 / AED 120
+  [needs] Public transport: AED 450 / AED 450
+  [needs] Phone and internet: AED 300 / AED 300
+  [goals] Flight home for Eid (due 2027-04-10): AED 450 / AED 450
+  [goals] Flight home for wedding trip (due 2027-08-15): AED 225 / AED 225
+  [owed] Loan from Wael payment: AED 500 / AED 500
+  [starter] Starter reserve: AED 195 / AED 195
+  [reserve] Full reserve: AED 930 / AED 930
+  [goals] Wedding: AED 701 / AED 701
+shortfall: AED 0 (ok); first missed: none
+cash gap: AED 1,645 on 2026-12-17
+reserve: now AED 3,502; starter target AED 4,673 (reached 2027-02-01); full target AED 27,000 (reached 2028-12-01)
+debts:
+  Loan from Egyptian bank: owed AED 10,777; pays AED 0/month; clears never; interest AED 8,402
+  Loan from Wael: owed AED 3,000; pays AED 500/month; clears 2027-06-01; interest AED 0
+goals:
+  Wedding: needs AED 701/month, funded AED 701; reached 2027-09-01; deadline 2027-09-10; on time
+known costs:
+  Flight home for Eid AED 1,800 due 2027-04-10: set aside AED 450/month; short on the day AED 0
+  Flight home for wedding trip AED 1,800 due 2027-08-15: set aside AED 225/month; short on the day AED 0
+warnings: 
+  paid_from: "Father's medicine": paid out of Money to family in Tanta
+  debt_cleared: debt "Credit card": nothing is owed
+  no_local_prices: local prices: no local prices held for where you live; the plan uses only your own numbers and the exchange rates held
+stale data: none
+open questions (1): savings.rate   (* critical)
+input hash: e7a003d3

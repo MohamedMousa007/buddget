@@ -1,0 +1,42 @@
+PLAN v2/n3 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: shortfall   level: indicative   caps: indicative (cash runs short before a pay day)
+income basis: EGP 2,000 a month (typical EGP 5,500)
+steps (asked / funded):
+  needs     EGP 4,850 / EGP 2,000
+  known     EGP 150 / EGP 0
+  owed      EGP 850 / EGP 0
+  living    EGP 300 / EGP 0
+  catchup   EGP 1,650 / EGP 0
+  starter   EGP 658 / EGP 0
+  reserve   EGP 1,261 / EGP 0
+  goals     EGP 500 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Gas cylinder: EGP 119 / EGP 200
+  [needs] Mobile credit and internet: EGP 0 / EGP 150
+  [needs] Youssef's lesson: EGP 0 / EGP 500
+  [needs] Salma's nursery: EGP 0 / EGP 450
+  [needs] Food: EGP 1,791 / EGP 3,000
+  [needs] Children's pharmacy: EGP 90 / EGP 150
+  [living] Children's clothes: EGP 0 / EGP 300
+  [needs] Tuk-tuk to school: EGP 0 / EGP 400
+  [known] Youssef's school fees (due 2027-01-25): EGP 0 / EGP 1,800
+  [owed] Washing machine instalment payment: EGP 0 / EGP 450
+  [owed] Gam'eya: EGP 0 / EGP 400
+  [starter] Starter reserve: EGP 0 / EGP 658
+  [reserve] Full reserve: EGP 0 / EGP 1,261
+  [goals] Repay Uncle Fathy: EGP 0 / EGP 500
+shortfall: EGP 3,850 (shortfall); first missed: Gas cylinder
+cash gap: EGP 15,886 on 2026-12-09
+reserve: now EGP 0; starter target EGP 3,946 (not reached in projection); full target EGP 34,200 (not reached in projection)
+debts:
+  Washing machine instalment: owed EGP 3,600; pays EGP 0/month; clears never; interest EGP 0
+  Uncle Fathy: owed EGP 6,000; pays EGP 0/month; clears never; interest EGP 0
+goals:
+  none
+known costs:
+  Youssef's school fees EGP 1,800 due 2027-01-25: set aside EGP 0/month; short on the day EGP 1,800
+warnings: none
+stale data: none
+open questions (0): none   (* critical)
+input hash: c2a7af6b

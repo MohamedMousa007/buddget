@@ -1,0 +1,63 @@
+rejected card:c4 (the engine could not use it: debt "Gold from uncle Gamal": no balance and no payment given)
+applied  schedule:spend.c3
+applied  car.owned
+applied  debts.any
+applied  owed.to.you [none]
+applied  savings.any
+applied  transport.any
+applied  utilities.bills
+applied  events.coming
+applied  gameya.any [none]
+applied  irregular.any
+applied  personal.any
+applied  support.family [none]
+rejected health.any (not an open question at this point (answers are applied in order, after the ones above it))
+applied  subs.any [none]
+applied  goal.details:goals.c5
+
+status needs_info / indicative; remaining open questions: 5, set aside (unknown or declined): 0
+[
+  {
+    "id": "card:c4",
+    "domain": "savings",
+    "ask": "Which did you mean by \"واخد من خالي جمال دهب 15 جرام\"?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Gold I now hold (15 grams)",
+      "Gold borrowed from my uncle Gamal that I must give back"
+    ]
+  },
+  {
+    "id": "card:utilities.bills.0",
+    "domain": "household",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Already in \"Food, electricity and medicine\": keep what I have",
+      "A separate bill: add it"
+    ]
+  },
+  {
+    "id": "debt.expectation:debts.debts.any.0",
+    "domain": "debts",
+    "ask": "When does Gamal expect the money back?",
+    "why": "Money owed to people close to you is planned around what was agreed, not around interest.",
+    "critical": false
+  },
+  {
+    "id": "debts.more:1",
+    "domain": "debts",
+    "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+    "why": "Debts are often remembered one at a time.",
+    "critical": false
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

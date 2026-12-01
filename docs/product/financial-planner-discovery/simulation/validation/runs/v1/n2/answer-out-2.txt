@@ -1,0 +1,9 @@
+applied  card:bills.other.1
+applied  card:bills.other.2
+applied  card:car.car_insurance.0
+applied  saved.where:goals.c20
+skipped  events.coming [declined]
+applied  goal.indexed:goals.c20
+
+status ok / usable; remaining open questions: 0, set aside (unknown or declined): 1
+[]

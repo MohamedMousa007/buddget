@@ -1,0 +1,46 @@
+PLAN v11/n2 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: shortfall   level: indicative   caps: indicative (a question that changes the plan is open); indicative (cash runs short before a pay day)
+income basis: EUR 2,045 a month (typical EUR 2,045)
+steps (asked / funded):
+  needs     EUR 1,778 / EUR 1,778
+  known     EUR 35 / EUR 35
+  owed      EUR 372 / EUR 192
+  living    EUR 120 / EUR 0
+  catchup   EUR 175 / EUR 0
+  starter   EUR 248 / EUR 0
+  reserve   EUR 296 / EUR 0
+  free     EUR 0
+funded lines (funded / asked):
+  [needs] Rent: EUR 920 / EUR 920
+  [needs] Deutschlandticket: EUR 63 / EUR 63
+  [needs] Child support: EUR 360 / EUR 360
+  [owed] Money to mum: EUR 102 / EUR 102
+  [needs] Groceries: EUR 360 / EUR 360
+  [living] Personal and clothes: EUR 0 / EUR 120
+  [needs] Electricity: EUR 60 / EUR 60
+  [needs] Mobile: EUR 15 / EUR 15
+  [known] Insurance bill (due 2027-02-01): EUR 35 / EUR 210
+  [owed] Credit card payment: EUR 0 / EUR 90
+  [owed] Credit card payment: EUR 0 / EUR 90
+  [owed] Credit card payment: EUR 90 / EUR 90
+  [starter] Starter reserve: EUR 0 / EUR 248
+  [reserve] Full reserve: EUR 0 / EUR 296
+shortfall: EUR 140 (shortfall); first missed: none
+cash gap: EUR 1,415 on 2026-12-03
+reserve: now EUR 0; starter target EUR 1,488 (not reached in projection); full target EUR 8,599 (not reached in projection)
+debts:
+  Credit card: owed EUR 2,700; pays EUR 0/month; clears after the projection (about 160 months); interest EUR 7,960
+  Credit card: owed EUR 2,700; pays EUR 0/month; clears never; interest EUR 476,812
+  Credit card: owed EUR 2,700; pays EUR 0/month; clears never; interest EUR 571,600
+  Credit card: owed EUR 2,700; pays EUR 90/month; clears after the projection (about 41 months); interest EUR 914
+  Overdraft: owed EUR 480; pays EUR 0/month; clears never; interest EUR 19,539
+  Girokonto overdraft: owed EUR 480; pays EUR 0/month; clears never; interest EUR 0
+goals:
+  none
+known costs:
+  Insurance bill EUR 420 due 2027-02-01: set aside EUR 35/month; short on the day EUR 324
+warnings: 
+  no_local_prices: local prices: no local prices held for where you live; the plan uses only your own numbers and the exchange rates held
+stale data: none
+open questions (2): debts.rank*, debts.more:4   (* critical)
+input hash: c6c00c77

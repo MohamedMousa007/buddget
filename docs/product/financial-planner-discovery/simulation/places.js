@@ -51,3 +51,7 @@ export function packOf(code) {
   return c.inflation?.status === 'approved' && c.inflation?.value ? 'held' : 'proposed'
 }
 export const packDate = (code) => COUNTRIES[code]?.inflation?.date ?? null
+
+/** Banks and wallets for the provider picker, as plain names (no logos: the page is on a public link). Egypt only. */
+export const EG_BANKS = ['National Bank of Egypt', 'Banque Misr', 'CIB', 'QNB Alahli', 'Banque du Caire', 'Alex Bank', 'HSBC Egypt', 'Arab African International Bank']
+export const WALLETS = ['Vodafone Cash', 'InstaPay', 'Orange Cash', 'Etisalat Cash', 'Fawry']

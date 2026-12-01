@@ -1,0 +1,83 @@
+{
+  "status": "shortfall",
+  "level": "indicative",
+  "open": 2,
+  "unanswered": 2,
+  "questions": [
+    {
+      "id": "debts.more:1",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Weekly pay"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Trader",
+        "kind": "other",
+        "label": "Cheques to the trader"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "health.medical",
+        "label": "Prenatal checks"
+      },
+      {
+        "cat": "utilities.electricity"
+      },
+      {
+        "cat": "utilities.water"
+      },
+      {
+        "cat": "utilities.gas"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "family.children",
+        "label": "Baby: birth and first things"
+      },
+      {
+        "cat": "family.children",
+        "label": "Baby items"
+      }
+    ],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

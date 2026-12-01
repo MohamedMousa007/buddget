@@ -1,0 +1,5 @@
+[
+  { "q": "income.low:inc.support", "facts": [ { "domain": "incomes", "data": { "label": "Alimony from ex", "low": { "amt": 0, "cur": "EGP" } } } ] },
+  { "q": "debts.rank", "facts": [ { "choice": [ "Gam'eya", "Washing machine instalment payment" ] } ] },
+  { "q": "debts.more:2", "facts": [] }
+]

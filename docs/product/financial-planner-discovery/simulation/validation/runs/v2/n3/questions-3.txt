@@ -1,0 +1,89 @@
+{
+  "status": "shortfall",
+  "level": "indicative",
+  "open": 0,
+  "unanswered": 0,
+  "questions": [],
+  "known": {
+    "incomes": [
+      {
+        "label": "Day work (sewing and cleaning)"
+      },
+      {
+        "label": "Alimony from ex"
+      },
+      {
+        "label": "Money from brother"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash at home",
+        "role": "spending"
+      },
+      {
+        "label": "Mobile wallet",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Washing machine shop",
+        "kind": "installment",
+        "label": "Washing machine instalment"
+      },
+      {
+        "creditor": "Uncle Fathy",
+        "kind": "family",
+        "label": "Uncle Fathy"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "education.tutoring",
+        "label": "Youssef's lesson"
+      },
+      {
+        "cat": "family.childcare",
+        "label": "Salma's nursery"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Children's clothes"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Tuk-tuk to school"
+      },
+      {
+        "cat": "utilities.gas",
+        "label": "Gas cylinder"
+      },
+      {
+        "cat": "utilities.mobile",
+        "label": "Mobile credit and internet"
+      },
+      {
+        "cat": "health.medication",
+        "label": "Children's pharmacy"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "education.school",
+        "label": "Youssef's school fees"
+      }
+    ],
+    "goals": [],
+    "gameya": [
+      {
+        "label": "Gam'eya"
+      }
+    ],
+    "longterm": []
+  }
+}

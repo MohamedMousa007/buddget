@@ -1,0 +1,39 @@
+PLAN v8/n2 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: shortfall   level: needs_clarification   caps: usable (an interest rate is unknown)
+income basis: EGP 0 a month (typical EGP 0)
+steps (asked / funded):
+  needs     EGP 1,430 / EGP 0
+  owed      EGP 7,450 / EGP 0
+  living    EGP 1,400 / EGP 0
+  starter   EGP 342 / EGP 0
+  costly    EGP 0 / EGP 0
+  reserve   EGP 1,395 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Mobile: EGP 0 / EGP 250
+  [needs] Asthma inhaler: EGP 0 / EGP 280
+  [living] Personal care: EGP 0 / EGP 1,000
+  [living] Netflix: EGP 0 / EGP 150
+  [living] Spotify: EGP 0 / EGP 90
+  [living] Canva: EGP 0 / EGP 160
+  [owed] Support to parents: EGP 0 / EGP 2,500
+  [needs] Public transport: EGP 0 / EGP 900
+  [owed] Laptop instalment payment: EGP 0 / EGP 1,900
+  [owed] Credit card payment: EGP 0 / EGP 1,550
+  [owed] Gam'eya: EGP 0 / EGP 1,500
+  [starter] Starter reserve: EGP 0 / EGP 342
+  [reserve] Full reserve: EGP 0 / EGP 1,395
+shortfall: EGP 8,880 (shortfall); first missed: Asthma inhaler
+cash gap: EGP 0
+reserve: now EGP 0; starter target EGP 2,049 (reached 2027-03-01); full target EGP 35,520 (reached 2027-03-01)
+debts:
+  Laptop instalment: owed EGP 13,300; pays EGP 0/month; clears never; interest EGP 0
+  Credit card: owed EGP 31,000; pays EGP 0/month; clears never; interest EGP 0
+goals:
+  none
+known costs:
+  none
+warnings: none
+stale data: none
+open questions (2): debt.apr:debts.debts.more:1.0, debts.more:2   (* critical)
+input hash: 4c3f73db

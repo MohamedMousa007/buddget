@@ -1,0 +1,8 @@
+[
+  { "q": "card:bills.other.1", "facts": [ { "choice": "A separate bill: add it" } ] },
+  { "q": "card:bills.other.2", "facts": [ { "choice": "A separate bill: add it" } ] },
+  { "q": "card:car.car_insurance.0", "facts": [ { "choice": "A different one: add it" } ] },
+  { "q": "saved.where:goals.c20", "facts": [ { "domain": "goals", "data": { "label": "Umrah", "heldIn": "Umrah account" } } ] },
+  { "q": "events.coming", "response": "declined", "facts": [] },
+  { "q": "goal.indexed:goals.c20", "facts": [ { "domain": "goals", "data": { "label": "Umrah", "indexed": false } } ] }
+]

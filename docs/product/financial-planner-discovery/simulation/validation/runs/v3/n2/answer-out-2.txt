@@ -1,0 +1,32 @@
+applied  event.details:baby
+applied  card:merge.debts.c5
+rejected debt.balance:debts.c3 (not an open question at this point (answers are applied in order, after the ones above it))
+rejected debts.rank (not an open question at this point (answers are applied in order, after the ones above it))
+rejected debt.standing:debts.c3 (not an open question at this point (answers are applied in order, after the ones above it))
+rejected due:debts.c3 (not an open question at this point (answers are applied in order, after the ones above it))
+rejected debts.more:2 [none] (not an open question at this point (answers are applied in order, after the ones above it))
+applied  lifestyle [none]
+applied  utilities.bills
+applied  gameya.any [none]
+rejected irregular.any [none] (not an open question at this point (answers are applied in order, after the ones above it))
+applied  personal.any [none]
+applied  support.family [none]
+applied  subs.any [none]
+
+status shortfall / indicative; remaining open questions: 2, set aside (unknown or declined): 0
+[
+  {
+    "id": "debts.more:1",
+    "domain": "debts",
+    "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+    "why": "Debts are often remembered one at a time.",
+    "critical": false
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

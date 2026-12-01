@@ -1,0 +1,135 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 5,
+  "unanswered": 3,
+  "questions": [
+    {
+      "id": "card:debt.standing:card.credit.0",
+      "domain": "debts",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Laptop\": update it",
+        "Same as \"USD credit card, laptop instalment plan\": update it",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "debt.payment:card.credit",
+      "domain": "debts",
+      "ask": "What is the monthly payment on USD credit card, laptop instalment plan, and when is it due?",
+      "why": "Without it the plan cannot reserve the payment.",
+      "critical": true
+    },
+    {
+      "id": "goal.earmark:goals.c9",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"Buy a car\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "USD savings"
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    },
+    {
+      "id": "savings.rate",
+      "domain": "savings",
+      "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
+      "why": "A debt is costly when it charges more than your savings earn. Until you say, the term certificate rate of 18.75% is used.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "USD current",
+        "role": "spending"
+      },
+      {
+        "label": "USD savings",
+        "role": "savings"
+      },
+      {
+        "label": "Cairo current",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Laptop seller",
+        "kind": "installment",
+        "label": "Laptop"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.ride_hailing",
+        "label": "Uber"
+      },
+      {
+        "cat": "education.school",
+        "label": "School bus"
+      },
+      {
+        "cat": "food.eating_out"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Software and streaming"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Electricity, water, gas"
+      },
+      {
+        "cat": "utilities.internet"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "leisure.hobbies",
+        "label": "Club membership"
+      },
+      {
+        "cat": "education.school",
+        "label": "School fees February"
+      },
+      {
+        "cat": "education.school",
+        "label": "School fees September"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Buy a car"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

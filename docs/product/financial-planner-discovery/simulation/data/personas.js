@@ -223,6 +223,8 @@ const nour = {
     { q: 'subs.any', facts: [] },
     { q: 'irregular.any', facts: [] },
     { q: 'health.any', facts: [] },
+    // Her credit card is paid in full every month: nothing is owed on it.
+    { q: 'card.balance:card.cc', facts: [{ domain: 'cards', data: { balance: E(0) } }] },
   ],
 }
 

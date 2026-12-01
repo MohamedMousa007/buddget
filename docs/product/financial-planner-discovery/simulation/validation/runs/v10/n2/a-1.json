@@ -1,0 +1,27 @@
+[
+  { "q": "card.balance:card.credit", "facts": [ { "domain": "cards", "data": { "balance": { "amt": 760, "cur": "USD" }, "apr": 0 } } ] },
+  { "q": "card:c1", "facts": [ { "choice": "Same as \"Salary\": keep what I have" } ] },
+  { "q": "card:c8", "facts": [ { "choice": "Same as \"USD savings\": keep what I have" } ] },
+  { "q": "debt.balance:debts.c7", "facts": [ { "domain": "debts", "data": { "creditor": "Laptop seller", "kind": "installment", "value": { "amt": 760, "cur": "USD" } } } ] },
+  { "q": "housing.status", "facts": [ { "domain": "set", "path": "housing", "data": { "status": "rent" } } ] },
+  { "q": "goal.earmark:goals.c9", "response": "unknown", "facts": [] },
+  { "q": "car.owned", "facts": [ { "domain": "set", "path": "car", "data": { "owned": false } } ] },
+  { "q": "schedule.check:spend.c2", "facts": [ { "choice": "Every month", "day": 1 } ] },
+  { "q": "debt.standing:debts.c7", "facts": [ { "choice": "Neither" } ] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "schedule.check:spend.c3", "facts": [ { "choice": "Every month" } ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "gameya.any", "facts": [] },
+  { "q": "irregular.any", "facts": [
+    { "domain": "irregular", "data": { "cat": "education.school", "label": "School fees February", "value": { "amt": 48000, "cur": "EGP" }, "due": "2027-02-01" } },
+    { "domain": "irregular", "data": { "cat": "education.school", "label": "School fees September", "value": { "amt": 48000, "cur": "EGP" }, "due": "2027-09-01" } },
+    { "domain": "irregular", "data": { "cat": "leisure.hobbies", "label": "Club membership", "value": { "amt": 12000, "cur": "EGP" }, "due": "2027-01-20" } }
+  ] },
+  { "q": "personal.any", "facts": [ { "domain": "spend", "data": { "cat": "food.eating_out", "value": { "amt": 15000, "cur": "EGP" } } } ] },
+  { "q": "support.family", "facts": [] },
+  { "q": "schedule.check:spend.c4", "facts": [ { "choice": "Every month" } ] },
+  { "q": "due:debts.c7", "facts": [ { "domain": "debts", "data": { "creditor": "Laptop seller", "kind": "installment", "cadence": { "type": "monthly", "day": 15 } } } ] },
+  { "q": "health.any", "facts": [] },
+  { "q": "subs.any", "facts": [ { "domain": "spend", "data": { "cat": "subscriptions.item", "label": "Software and streaming", "value": { "amt": 25, "cur": "USD" }, "cadence": { "type": "monthly" } } } ] }
+]

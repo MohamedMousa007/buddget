@@ -1,0 +1,21 @@
+[
+  { "q": "housing.status", "facts": [ { "domain": "set", "path": "housing", "data": { "status": "rent" } } ] },
+  { "q": "debt.standing:debts.c5", "response": "unknown", "facts": [] },
+  { "q": "schedule.check:spend.c3", "facts": [ { "choice": "Every month", "day": 1 } ] },
+  { "q": "due:debts.c5", "facts": [ { "domain": "debts", "data": { "creditor": "Car finance", "kind": "installment", "cadence": { "type": "monthly", "day": 14 } } } ] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "support.covers:spend.c4", "facts": [ { "choice": ["School", "Food"] } ] },
+  { "q": "car.fuel", "facts": [ { "domain": "spend", "data": { "cat": "transport.fuel", "value": { "amt": 250, "cur": "SAR" }, "cadence": { "type": "monthly" } } } ] },
+  { "q": "lifestyle", "facts": [ { "domain": "spend", "data": { "cat": "household.clothing", "value": { "amt": 600, "cur": "SAR" } } } ] },
+  { "q": "transport.any", "facts": [] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "irregular.any", "facts": [ { "domain": "irregular", "data": { "cat": "leisure.travel", "label": "Flight home", "value": { "amt": 2400, "cur": "SAR" }, "due": "2027-07-15" } } ] },
+  { "q": "personal.any", "response": "unknown", "facts": [] },
+  { "q": "car.car_insurance", "facts": [ { "domain": "spend", "data": { "cat": "transport.car_insurance", "value": { "amt": 2100, "cur": "SAR" }, "cadence": { "type": "annual", "month": 3, "day": 10 } } } ] },
+  { "q": "car.car_licence", "facts": [] },
+  { "q": "car.car_service", "response": "unknown", "facts": [] },
+  { "q": "health.any", "facts": [] },
+  { "q": "subs.any", "facts": [] },
+  { "q": "goals.any", "facts": [ { "domain": "goals", "data": { "label": "Flat in Egypt", "target": { "amt": 750000, "cur": "EGP" }, "saved": { "amt": 180000, "cur": "EGP" }, "deadline": "2029-06-30", "monthly": { "amt": 500, "cur": "SAR" }, "heldIn": "Egypt account (flat fund)", "priority": 1 } } ] }
+]

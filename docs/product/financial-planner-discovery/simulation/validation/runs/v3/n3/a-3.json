@@ -1,0 +1,7 @@
+[
+  { "q": "bills.other", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 150, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.gas", "value": { "amt": 225, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.water", "value": { "amt": 60, "cur": "EGP" } } }
+  ] }
+]

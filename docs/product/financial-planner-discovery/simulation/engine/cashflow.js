@@ -91,6 +91,8 @@ export function cashflow(n, alloc, policy) {
   }
 
   const shown = periods.filter((p) => p.start < end)
+  // An overdraft lets the balance go below zero down to its limit; cash runs short only past it.
+  const floor = -(n.overdraftLimit ?? 0)
   let bal = n.opening
   let backlog = 0
   let shownBacklog = 0
@@ -102,14 +104,14 @@ export function cashflow(n, alloc, policy) {
     backlog = wanted - p.transfer
     p.deferred = Math.max(0, p.planned - p.transfer)
     bal -= p.transfer
-    if (i < shown.length && bal - p.dueTotal - p.spread < 0 && firstGapDate === null) {
+    if (i < shown.length && bal - p.dueTotal - p.spread < floor && firstGapDate === null) {
       // Walk the days to name the date the cash runs out.
       let run = bal
       for (let k = 0; k < p.days && firstGapDate === null; k++) {
         const day = addDays(p.start, k)
         const off = daysBetween(asOf, day)
         run -= p.due.filter((e) => e.date === day).reduce((s, e) => s + e.amount, 0) + (spreadTo(off + 1) - spreadTo(off))
-        if (run < 0) firstGapDate = day
+        if (run < floor) firstGapDate = day
       }
     }
     bal -= p.dueTotal + p.spread
@@ -129,12 +131,12 @@ export function cashflow(n, alloc, policy) {
   let runsOutOn = null
   for (let k = 0, day = asOf; day < outEnd; k++, day = addDays(day, 1)) {
     cash += (inBy.get(day) ?? 0) - (outBy.get(day) ?? 0) - (spreadLong(k + 1) - spreadLong(k))
-    if (cash < 0) { runsOutOn = day; break }
+    if (cash < floor) { runsOutOn = day; break }
   }
 
   const minBalance = shown.length ? Math.min(...shown.map((p) => p.endBalance)) : n.opening
   return {
-    opening: n.opening, from: asOf, to: end, runTo: runEnd, periods: shown, minBalance, timingGap: Math.max(0, -minBalance), firstGapDate,
+    opening: n.opening, overdraftLimit: n.overdraftLimit ?? 0, from: asOf, to: end, runTo: runEnd, periods: shown, minBalance, timingGap: Math.max(0, floor - minBalance), firstGapDate,
     runsOutOn, runOutHorizon: outEnd,
     transfersPlanned: shown.reduce((s, p) => s + p.planned, 0), transfersMade: shown.reduce((s, p) => s + p.transfer, 0), backlog: shownBacklog,
     undatedIncome: shown.some((p) => p.undatedIncome), dueAssumed: shown.some((p) => p.due.some((e) => e.dueAssumed)),

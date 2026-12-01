@@ -1,0 +1,254 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 23,
+  "unanswered": 23,
+  "questions": [
+    {
+      "id": "card:c12",
+      "domain": "savings",
+      "ask": "You told me about \"I have 14,000 in my account right now\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Main account\": update it",
+        "Same as \"Main account\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "card:c6",
+      "domain": "irregular",
+      "ask": "You told me about \"the second term is 24,000 due on January 15th\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"School fees\": update it",
+        "Same as \"School fees\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "housing.cost",
+      "domain": "housing",
+      "ask": "How much is the home instalment, and when is it due?",
+      "why": "It is paid before anything else.",
+      "critical": true
+    },
+    {
+      "id": "schedule.check:spend.c8",
+      "domain": "food",
+      "ask": "I took Groceries (6,500) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "debt.standing:debts.c10",
+      "domain": "debts",
+      "ask": "If Phone instalments is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I signed cheques or a trust receipt for it",
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "debts.more:1",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "owed.to.you",
+      "domain": "savings",
+      "ask": "Does anyone owe you money? Who, how much, and when do you expect it?",
+      "why": "Money owed to you is counted only when it arrives, but it is part of the picture.",
+      "critical": false
+    },
+    {
+      "id": "savings.any",
+      "domain": "savings",
+      "ask": "Do you have any money put aside: a savings account, certificates, cash at home, gold?",
+      "why": "It decides how fast a safety net needs building.",
+      "critical": false
+    },
+    {
+      "id": "schedule.check:spend.c9",
+      "domain": "transport",
+      "ask": "I took Fuel (2,200) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "due:debts.c10",
+      "domain": "debts",
+      "ask": "Which day of the month is the payment on Phone instalments due?",
+      "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+      "critical": false
+    },
+    {
+      "id": "utilities.bills",
+      "domain": "utilities",
+      "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+      "why": "Real bills are better than a typical figure; a rough amount is fine.",
+      "critical": false
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ]
+    },
+    {
+      "id": "gameya.any",
+      "domain": "savings",
+      "ask": "Are you in a gam'eya (savings circle)?",
+      "why": "The contribution is a commitment and the payout is money already on its way.",
+      "critical": false
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car licence, Eid, insurance.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives, and how much a month?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false
+    },
+    {
+      "id": "schedule.check:spend.c11",
+      "domain": "subscriptions",
+      "ask": "I took Subscriptions (900) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "car.car_insurance",
+      "domain": "transport",
+      "ask": "What does the car cost you for insurance in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false
+    },
+    {
+      "id": "car.car_licence",
+      "domain": "transport",
+      "ask": "What does the car cost you for the licence renewal?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false
+    },
+    {
+      "id": "car.car_service",
+      "domain": "transport",
+      "ask": "What does the car cost you for servicing and repairs in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false
+    },
+    {
+      "id": "car.instalment",
+      "domain": "debts",
+      "ask": "Is the car paid off, or are there instalments left?",
+      "why": "An instalment is a required payment with an end date.",
+      "critical": false
+    },
+    {
+      "id": "goals.any",
+      "domain": "goals",
+      "ask": "Is there something you are saving toward, or would like to?",
+      "why": "A goal gets its own line and its own date.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Main account",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Phone instalment plan",
+        "kind": "installment",
+        "label": "Phone instalments"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "education.school",
+        "label": "School fees"
+      },
+      {
+        "cat": "household.help",
+        "label": "Nanny"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

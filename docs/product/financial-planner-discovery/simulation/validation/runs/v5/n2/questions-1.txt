@@ -1,0 +1,174 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 16,
+  "unanswered": 16,
+  "questions": [
+    {
+      "id": "card:c4",
+      "domain": "savings",
+      "ask": "Which did you mean by \"واخد من خالي جمال دهب 15 جرام\"?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Gold I now hold (15 grams)",
+        "Gold borrowed from my uncle Gamal that I must give back"
+      ]
+    },
+    {
+      "id": "schedule:spend.c3",
+      "domain": "household",
+      "ask": "How often is \"Food, electricity and medicine\" (EGP 4,000) paid?",
+      "why": "It is left out of the plan until the schedule is known, so a yearly cost is never planned as monthly.",
+      "critical": true,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "car.owned",
+      "domain": "transport",
+      "ask": "Do you have a car?",
+      "why": "A car brings fuel, servicing, licence and insurance costs.",
+      "critical": false
+    },
+    {
+      "id": "debts.any",
+      "domain": "debts",
+      "ask": "Do you owe money to anyone: a bank, a card, a shop, family or friends?",
+      "why": "Required payments come out before anything else.",
+      "critical": false
+    },
+    {
+      "id": "owed.to.you",
+      "domain": "savings",
+      "ask": "Does anyone owe you money? Who, how much, and when do you expect it?",
+      "why": "Money owed to you is counted only when it arrives, but it is part of the picture.",
+      "critical": false
+    },
+    {
+      "id": "savings.any",
+      "domain": "savings",
+      "ask": "Do you have any money put aside: a savings account, certificates, cash at home, gold?",
+      "why": "It decides how fast a safety net needs building.",
+      "critical": false
+    },
+    {
+      "id": "transport.any",
+      "domain": "transport",
+      "ask": "How do you get around, and what does it cost in a month: bus, metro, microbus, tuk-tuk, taxi?",
+      "why": "Fares are a cost almost everyone has and few mention.",
+      "critical": false
+    },
+    {
+      "id": "utilities.bills",
+      "domain": "utilities",
+      "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+      "why": "Real bills are better than a typical figure; a rough amount is fine.",
+      "critical": false
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ]
+    },
+    {
+      "id": "gameya.any",
+      "domain": "savings",
+      "ask": "Are you in a gam'eya (savings circle)?",
+      "why": "The contribution is a commitment and the payout is money already on its way.",
+      "critical": false
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car licence, Eid, insurance.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives, and how much a month?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for each month?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false
+    },
+    {
+      "id": "goal.details:goals.c5",
+      "domain": "goals",
+      "ask": "Roughly how much does \"Umrah with my wife\" need?",
+      "why": "An amount and a date turn a wish into a monthly figure.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Pension"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Post office account",
+        "role": "spending"
+      },
+      {
+        "label": "Cash at home",
+        "role": "spending"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "food.groceries",
+        "label": "Food, electricity and medicine"
+      },
+      {
+        "cat": "giving.charity",
+        "label": "Mosque"
+      }
+    ],
+    "irregular": [],
+    "goals": [
+      {
+        "label": "Umrah with my wife"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

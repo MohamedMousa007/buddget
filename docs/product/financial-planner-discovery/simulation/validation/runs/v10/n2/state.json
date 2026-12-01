@@ -1,0 +1,491 @@
+{
+  "id": "v10",
+  "name": "Nadine",
+  "country": "EG",
+  "region": "cairo",
+  "planCur": "USD",
+  "incomes": [
+    {
+      "id": "inc.salary",
+      "label": "Salary",
+      "value": {
+        "amt": 2600,
+        "cur": "USD"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 28
+      },
+      "net": true,
+      "accountId": "acc.usd",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.usd",
+      "label": "USD current",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 1800,
+        "cur": "USD"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.usdsave",
+      "label": "USD savings",
+      "type": "savings",
+      "role": "savings",
+      "balance": {
+        "amt": 9500,
+        "cur": "USD"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.cairo",
+      "label": "Cairo current",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 120000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.usddebit",
+      "label": "USD debit card",
+      "type": "debit",
+      "accountId": "acc.usd",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.credit",
+      "label": "USD credit card, laptop instalment plan",
+      "type": "credit",
+      "accountId": "acc.usd",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "balance": {
+        "amt": 760,
+        "cur": "USD"
+      },
+      "apr": 0
+    },
+    {
+      "id": "card.egdebit",
+      "label": "Egyptian debit card",
+      "type": "debit",
+      "accountId": "acc.cairo",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "rejected": [],
+  "provenance": {
+    "household.children": {
+      "source": "typed",
+      "status": "confirmed",
+      "certainty": "explicit",
+      "at": "2026-12-01",
+      "quote": "My son Adam",
+      "utterance": "v10.u1",
+      "edited": false
+    },
+    "housing": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "car": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "spend": [
+    {
+      "id": "spend.c2",
+      "cat": "housing.rent",
+      "value": {
+        "amt": 22000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "Rent is 22 thousand pounds"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      }
+    },
+    {
+      "id": "spend.c3",
+      "cat": "food.groceries",
+      "value": {
+        "amt": 14000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "groceries about 14 thousand"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.c4",
+      "cat": "transport.ride_hailing",
+      "label": "Uber",
+      "value": {
+        "amt": 6000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "Uber around 6 thousand"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.c6",
+      "cat": "education.school",
+      "label": "School bus",
+      "value": {
+        "amt": 2500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "stated",
+        "certainty": "implied",
+        "at": "2026-12-01",
+        "quote": "the bus at 2,500 a month",
+        "utterance": "v10.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.personal.any.0",
+      "cat": "food.eating_out",
+      "value": {
+        "amt": 15000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.subs.any.0",
+      "cat": "subscriptions.item",
+      "label": "Software and streaming",
+      "value": {
+        "amt": 25,
+        "cur": "USD"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.0",
+      "cat": "utilities.electricity",
+      "label": "Electricity, water, gas",
+      "value": {
+        "amt": 1800,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.1",
+      "cat": "utilities.internet",
+      "value": {
+        "amt": 600,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.2",
+      "cat": "utilities.mobile",
+      "value": {
+        "amt": 400,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "debts": [
+    {
+      "id": "debts.c7",
+      "label": "USD credit card, laptop instalment plan",
+      "creditor": "USD credit card, laptop instalment plan",
+      "kind": "credit_card",
+      "payment": {
+        "amt": 95,
+        "cur": "USD"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 15
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "paying off a laptop, 95 dollars a month"
+      },
+      "value": {
+        "amt": 760,
+        "cur": "USD"
+      },
+      "consequence": "standard",
+      "cardId": "card.credit",
+      "apr": 0
+    }
+  ],
+  "goals": [
+    {
+      "id": "goals.c9",
+      "label": "Buy a car",
+      "target": {
+        "amt": 650000,
+        "cur": "EGP"
+      },
+      "deadline": "2027-11-01",
+      "prov": {
+        "source": "typed",
+        "status": "stated",
+        "certainty": "approximate",
+        "at": "2026-12-01",
+        "quote": "buy a car for about 650 thousand pounds by next November",
+        "utterance": "v10.u1",
+        "edited": false
+      }
+    }
+  ],
+  "household": {
+    "children": [
+      {}
+    ]
+  },
+  "answered": [
+    "card.balance:card.credit",
+    "card:c1",
+    "card:c8",
+    "debt.balance:debts.c7",
+    "housing.status",
+    "car.owned",
+    "schedule.check:spend.c2",
+    "debt.standing:debts.c7",
+    "debts.more:1",
+    "owed.to.you",
+    "schedule.check:spend.c3",
+    "events.coming",
+    "gameya.any",
+    "irregular.any",
+    "personal.any",
+    "support.family",
+    "schedule.check:spend.c4",
+    "due:debts.c7",
+    "health.any",
+    "subs.any",
+    "card:irregular.any.0",
+    "card:irregular.any.1",
+    "utilities.bills",
+    "debt.standing:card.credit",
+    "card:debt.standing:card.credit.0",
+    "bills.other"
+  ],
+  "housing": {
+    "status": "rent"
+  },
+  "car": {
+    "owned": false
+  },
+  "irregular": [
+    {
+      "id": "irregular.irregular.any.2",
+      "cat": "leisure.hobbies",
+      "label": "Club membership",
+      "value": {
+        "amt": 12000,
+        "cur": "EGP"
+      },
+      "due": "2027-01-20",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "irregular.irregular.any.0",
+      "cat": "education.school",
+      "label": "School fees February",
+      "value": {
+        "amt": 48000,
+        "cur": "EGP"
+      },
+      "due": "2027-02-01",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "irregular.irregular.any.1",
+      "cat": "education.school",
+      "label": "School fees September",
+      "value": {
+        "amt": 48000,
+        "cur": "EGP"
+      },
+      "due": "2027-09-01",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ]
+}

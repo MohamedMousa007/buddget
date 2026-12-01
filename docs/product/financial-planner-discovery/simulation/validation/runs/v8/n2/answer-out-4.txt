@@ -1,0 +1,95 @@
+applied  debt.balance:debts.debt.payment:card.credit.0
+applied  debt.payment:debts.debt.standing:card.credit.0
+applied  debt.payment:debts.debts.more:1.0
+applied  debts.rank
+applied  debt.standing:debts.debt.payment:card.credit.0
+skipped  debt.apr:debts.debt.standing:card.credit.0 [unknown]
+skipped  debt.apr:debts.debts.more:1.0 [unknown]
+applied  debt.security:debts.debt.standing:card.credit.0
+applied  debt.standing:debts.debts.more:1.0
+skipped  debt.apr:debts.debt.payment:card.credit.0 [unknown]
+applied  debts.more:4 [none]
+
+status shortfall / needs_clarification; remaining open questions: 4, set aside (unknown or declined): 3
+[
+  {
+    "id": "card:merge.debts.debt.payment:card.credit.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Credit card\": they are one, keep \"Credit card\"",
+      "Different: keep both"
+    ]
+  },
+  {
+    "id": "card:merge.debts.debt.standing:card.credit.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Credit card\": they are one, keep \"Credit card\"",
+      "Different: keep both"
+    ]
+  },
+  {
+    "id": "card:merge.debts.debts.more:1.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Credit card\": they are one, keep \"Credit card\"",
+      "Different: keep both"
+    ]
+  },
+  {
+    "id": "debts.rank",
+    "domain": "debts",
+    "ask": "There is not enough to pay everything you owe this month. In what order do you want to pay them?",
+    "why": "The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.",
+    "critical": true,
+    "options": [
+      "Credit card payment",
+      "Credit card payment",
+      "Laptop instalment payment",
+      "Credit card payment",
+      "Gam'eya",
+      "Support to parents"
+    ],
+    "owed": [
+      {
+        "id": "debts.debt.payment:card.credit.0",
+        "label": "Credit card payment",
+        "legalRisk": false
+      },
+      {
+        "id": "debts.debt.standing:card.credit.0",
+        "label": "Credit card payment",
+        "legalRisk": false
+      },
+      {
+        "id": "debts.debts.any.0",
+        "label": "Laptop instalment payment",
+        "legalRisk": false
+      },
+      {
+        "id": "debts.debts.more:1.0",
+        "label": "Credit card payment",
+        "legalRisk": false
+      },
+      {
+        "id": "gameya.gameya.any.0",
+        "label": "Gam'eya",
+        "legalRisk": false
+      },
+      {
+        "id": "spend.support.family.0",
+        "label": "Support to parents",
+        "legalRisk": false
+      }
+    ]
+  }
+]

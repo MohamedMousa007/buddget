@@ -1,0 +1,282 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 25,
+  "unanswered": 25,
+  "questions": [
+    {
+      "id": "income.low:inc.irregular",
+      "domain": "income",
+      "ask": "In a slow month, what does Irregular income bring in?",
+      "why": "The plan is built on a month you can count on; until then it uses a guess and says so.",
+      "critical": true
+    },
+    {
+      "id": "card:c1",
+      "domain": "income",
+      "ask": "You told me about \"في أحسن شهر باخد تلات تلاف وفي أوحش شهر ألف\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Irregular income\": update it",
+        "Same as \"Ex-husband support\": update it",
+        "Same as \"Brother\": update it",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "card:c2",
+      "domain": "income",
+      "ask": "You told me about \"ألف وخمسميت جنيه نفقة بس بيتأخر وساعات مبيبعتش\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Ex-husband support\": update it",
+        "Same as \"Day work (sewing and cleaning)\": update it",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "card:c3",
+      "domain": "income",
+      "ask": "You told me about \"ألف جنيه كل شهر\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Brother\": update it",
+        "Same as \"Day work (sewing and cleaning)\": update it",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "schedule:spend.c8",
+      "domain": "household",
+      "ask": "How often is \"Food\" (EGP 3,000) paid?",
+      "why": "It is left out of the plan until the schedule is known, so a yearly cost is never planned as monthly.",
+      "critical": true,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "gameya.payout:gameya.c7",
+      "domain": "savings",
+      "ask": "How much will you collect from Gam'eya, when, and what is it for?",
+      "why": "A payout still to come counts toward the thing it is meant for; one already collected means the rest is owed.",
+      "critical": false
+    },
+    {
+      "id": "debt.standing:debts.c6",
+      "domain": "debts",
+      "ask": "If Washing machine instalment is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I signed cheques or a trust receipt for it",
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "car.owned",
+      "domain": "transport",
+      "ask": "Do you have a car?",
+      "why": "A car brings fuel, servicing, licence and insurance costs.",
+      "critical": false
+    },
+    {
+      "id": "schedule.check:spend.c4",
+      "domain": "education",
+      "ask": "I took Youssef's lesson (500) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "due:debts.c6",
+      "domain": "debts",
+      "ask": "Which day of the month is the payment on Washing machine instalment due?",
+      "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+      "critical": false
+    },
+    {
+      "id": "schedule.check:spend.c5",
+      "domain": "family",
+      "ask": "I took Salma's nursery (450) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "debts.more:1",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "owed.to.you",
+      "domain": "savings",
+      "ask": "Does anyone owe you money? Who, how much, and when do you expect it?",
+      "why": "Money owed to you is counted only when it arrives, but it is part of the picture.",
+      "critical": false
+    },
+    {
+      "id": "savings.any",
+      "domain": "savings",
+      "ask": "Do you have any money put aside: a savings account, certificates, cash at home, gold?",
+      "why": "It decides how fast a safety net needs building.",
+      "critical": false
+    },
+    {
+      "id": "due:gameya.c7",
+      "domain": "savings",
+      "ask": "Which day of the month is the payment on Gam'eya due?",
+      "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+      "critical": false
+    },
+    {
+      "id": "lifestyle",
+      "domain": "lifestyle",
+      "ask": "What do you usually spend in a month on going out, clothes and the things you enjoy?",
+      "why": "A plan with nothing for living is a plan nobody keeps.",
+      "critical": false
+    },
+    {
+      "id": "transport.any",
+      "domain": "transport",
+      "ask": "How do you get around, and what does it cost in a month: bus, metro, microbus, tuk-tuk, taxi?",
+      "why": "Fares are a cost almost everyone has and few mention.",
+      "critical": false
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ]
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car licence, Eid, insurance.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives, and how much a month?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for each month?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false
+    },
+    {
+      "id": "goals.any",
+      "domain": "goals",
+      "ask": "Is there something you are saving toward, or would like to?",
+      "why": "A goal gets its own line and its own date.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Irregular income"
+      },
+      {
+        "label": "Ex-husband support"
+      },
+      {
+        "label": "Brother"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash at home",
+        "role": "spending"
+      },
+      {
+        "label": "Mobile wallet",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Washing machine shop",
+        "kind": "installment",
+        "label": "Washing machine instalment"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "education.tutoring",
+        "label": "Youssef's lesson"
+      },
+      {
+        "cat": "family.childcare",
+        "label": "Salma's nursery"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [
+      {
+        "label": "Gam'eya"
+      }
+    ],
+    "longterm": []
+  }
+}

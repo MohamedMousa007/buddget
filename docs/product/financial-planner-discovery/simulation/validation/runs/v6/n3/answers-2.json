@@ -1,0 +1,4 @@
+[
+  { "q": "household.partner", "facts": [ { "choice": "Yes, kept separate" } ] },
+  { "q": "bills.other", "facts": [] }
+]

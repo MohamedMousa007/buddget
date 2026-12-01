@@ -1,0 +1,81 @@
+applied  card:c18
+applied  card:c19
+applied  fix:accounts.c17:invalid
+applied  fix:irregular.c14:invalid
+applied  account.matures:acc.certificate
+rejected saved.where:goals.c20 (heldIn "Umrah savings account" matches no accounts record by id or label)
+applied  goal.earmark:goals.c21
+applied  goals.order
+applied  schedule.check:spend.c9
+applied  owed.to.you [none]
+applied  schedule.check:spend.c7
+applied  bills.other
+skipped  events.coming [declined]
+applied  gameya.any [none]
+applied  personal.any
+applied  support.family [none]
+rejected schedule.check:spend.c11 (not an open question at this point (answers are applied in order, after the ones above it))
+applied  schedule.check:spend.c12
+applied  car.car_insurance
+applied  car.car_licence [none]
+applied  health.any [none]
+applied  goal.details:goals.c20
+
+status needs_info / indicative; remaining open questions: 5, set aside (unknown or declined): 1
+[
+  {
+    "id": "card:bills.other.1",
+    "domain": "household",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Already in \"Utilities, internet and mobile\": keep what I have",
+      "A separate bill: add it"
+    ]
+  },
+  {
+    "id": "card:bills.other.2",
+    "domain": "household",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Already in \"Utilities, internet and mobile\": keep what I have",
+      "A separate bill: add it"
+    ]
+  },
+  {
+    "id": "card:car.car_insurance.0",
+    "domain": "household",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Car servicing, licence and insurance\": update it",
+      "Same as \"Car servicing, licence and insurance\": keep what I have",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "saved.where:goals.c20",
+    "domain": "goals",
+    "ask": "Where is the money already saved for Umrah kept?",
+    "why": "It is taken out of your reserve until you say, so it is not counted twice.",
+    "critical": false,
+    "options": [
+      "Cash wallet",
+      "Bank certificate",
+      "Current account",
+      "Umrah account",
+      "Gold (5 pounds)"
+    ]
+  },
+  {
+    "id": "goal.indexed:goals.c20",
+    "domain": "goals",
+    "ask": "Will the price of \"Umrah\" rise with prices in Egypt, or is it fixed?",
+    "why": "A price that rises is planned at its expected price on the day.",
+    "critical": false
+  }
+]

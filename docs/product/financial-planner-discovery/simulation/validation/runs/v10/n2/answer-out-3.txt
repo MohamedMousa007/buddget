@@ -1,0 +1,8 @@
+applied  card:debt.standing:card.credit.0
+rejected debt.payment:card.credit (not an open question at this point (answers are applied in order, after the ones above it))
+skipped  goal.earmark:goals.c9 [unknown]
+applied  bills.other [none]
+skipped  savings.rate [unknown]
+
+status ok / usable; remaining open questions: 0, set aside (unknown or declined): 2
+[]

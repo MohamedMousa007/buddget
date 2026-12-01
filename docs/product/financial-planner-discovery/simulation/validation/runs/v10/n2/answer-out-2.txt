@@ -1,0 +1,37 @@
+applied  card:irregular.any.0
+applied  card:irregular.any.1
+no_effect debt.payment:card.credit (nothing on file changed; the question stays open)
+skipped  goal.earmark:goals.c9 [unknown]
+applied  utilities.bills
+applied  debt.standing:card.credit
+skipped  savings.rate [unknown]
+
+status needs_info / indicative; remaining open questions: 3, set aside (unknown or declined): 2
+[
+  {
+    "id": "card:debt.standing:card.credit.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Laptop\": update it",
+      "Same as \"USD credit card, laptop instalment plan\": update it",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "debt.payment:card.credit",
+    "domain": "debts",
+    "ask": "What is the monthly payment on USD credit card, laptop instalment plan, and when is it due?",
+    "why": "Without it the plan cannot reserve the payment.",
+    "critical": true
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

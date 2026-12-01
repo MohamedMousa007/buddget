@@ -1,8 +1,25 @@
 # Changes for the adopted rulings (document 21)
 
-**Final totals: `node check.mjs` 33,263 checks passed (112 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` 50,204 renders, no crash, no broken value, no dead control (the page was rebuilt after this file's rounds; see `UI_NOTES.md`); `node validation/harness.mjs plan v1 r1` runs clean and now writes its plan to `validation/replans/`, never over a frozen run.**
+**Final totals: `node check.mjs` 33,460 checks passed (117 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` 50,204 renders, no crash, no broken value, no dead control (the page was rebuilt after this file's rounds; see `UI_NOTES.md`); `node validation/harness.mjs plan v1 r1` runs clean and now writes its plan to `validation/replans/`, never over a frozen run.**
 
 Scope: everything in `simulation/` except `review/`. Nothing under `validation/runs/`, `people/`, `personas/` or `results/` was changed. `validation/harness.mjs` changed in two places only: `plan` writes to `validation/replans/` instead of over the frozen `runs/*/plan.json`, and `answer` accepts a card choice (`{ choice }`) and a removal (`{ domain, remove: true }`). The whole harness flow (`init`, `apply`, `questions`, `answer`, `determinism`, `plan`) was run on a copy of this folder in a scratch directory, never in `runs/`. New files: `engine/reference.js`, `intake/numbers.js`, `market/guard.js`, `replay.mjs` (replays a saved validation run in memory, with the harness's card rule), `PLAN_SHAPE.md` (for the designer).
+
+## Round 7: display digits, list currencies, overdrafts, cards, three new validation people (engine frozen after this)
+
+Tests written first in `check-world.mjs`. Before any fix: **DISPLAY** failed ("KWD 2", "USD 8"), **LIST-CUR** failed (both rows in EGP), **OVERDRAFT** failed (a negative balance was refused as invalid), **CARD-FIELDS** failed (a card's rate was dropped). **V9-11** passed at first with a weak check (no `no_conversion` warning); it was strengthened to "no money left out" before the overdraft fix, and then held.
+
+| # | Item | Where | Test |
+|---|---|---|---|
+| 1 | Display digits per currency, fixed at ingest: the currency's decimals when a unit is worth half a dollar or more, else whole units; `fmt` and question amounts use them; EGP output unchanged | `market/ingest.mjs` → `data/held-rates.js` `DISPLAY_DIGITS`, `engine/money.js` (`displayDigitsOf`, `fmtAmount`, `fmt`), `engine/questions.js` | DISPLAY, CUR-DEC |
+| 2 | Each row of a list answer may carry its own currency | `engine/fields.js` (`list` rows gain a `currency` sub-field) | LIST-CUR |
+| 3 | v9, v10, v11 run through `harness init/apply/questions/plan` with the held rates; the validation snapshot is now the package snapshot (141 currencies held; the old 12 November AED and SAR override is gone) | `validation/snapshot.js` | V9-11; harness run on a scratch copy (their truth files and personas were not read) |
+| 3a | Overdraft: a negative balance down to a stated limit; cash runs short past the limit; the overdrawn amount is shown as owed; the limit is asked when missing | `engine/normalize.js`, `engine/cashflow.js`, `engine/questions.js` (`account.overdraft:`), `engine/fields.js` | OVERDRAFT |
+| 3b | Card balance, limit and rate: held on the card and carried to its debt; a credit card with nothing known is asked about (`card.balance:`); answers about a card's payment write a debt linked to the card | `engine/normalize.js`, `engine/questions.js`, `engine/fields.js`, `intake/answers.js` | CARD-FIELDS |
+| 3c | Tester instructions for country, planning currency, a per-amount currency, an overdraft and a card | `validation/EXTRACTOR.md`, `validation/ANSWERER.md` | run on v10 and v11 scratch copies |
+
+Knock-on: Nour (demonstration) now answers the card question (her card is paid in full); my v4 truth answers add the same for v4 (truth: paid in full, limit 10,000 AED). Since AED and SAR now come from the research file, the SUPPORT test asserts the fall in must-pay as the sum of the two lines, not fixed AED figures. Nothing was tuned toward v9, v10 or v11.
+
+The page check R-39 renders the designer's page; while the page is mid-change it is reported as "not run" with the reason instead of failing the engine suite (during this round the reason changed with the designer's edits, for example `ui: no handler for action "open"` and `copy: no string "chapter.about"`). The page is also loaded lazily, so a page that fails to load no longer stops the engine checks.
 
 ## Round 6: any currency, any country, keys, explanations, transcript edits
 
