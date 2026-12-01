@@ -2,7 +2,7 @@
 // seeded through the service-role REST like the journeys, signed in for real, then the 7-shot story captured per device class.
 // Plain screenshots, light theme, no captions. The user is deleted at the end and the qa-e2e-* count is printed (count only).
 // Run (dev server: TZ=Africa/Cairo NEXT_PUBLIC_DEV_AUTH_BYPASS=0 NEXT_PUBLIC_API_BASE_URL= npx next dev -p 3100 --webpack):
-//   TZ=Africa/Cairo node e2e/ui/store-shots.mjs      env: DEVICES=iphone-6.9,ipad-13,... SHOTS=1,3  OUT=docs/launch/store-shots  KEEP_USER=1
+//   TZ=Africa/Cairo node e2e/ui/store-shots.mjs      env: DEVICES=iphone-6.9,ipad-13,... SHOTS=1,3  OUT=docs/launch/store-shots  KEEP_USER=1  SHOTS_DATE=2026-11-21
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import { chromium } from '@playwright/test'
@@ -28,7 +28,8 @@ const patch = (table, q, body) => rest(`/rest/v1/${table}?${q}`, { method: 'PATC
 
 // ---- dates (Cairo) ----
 const cairoDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(d)
-const TODAY = cairoDay()
+// SHOTS_DATE=YYYY-MM-DD seeds the month as of that day and pins the browser clock to it, so the shots look mid-month on any day.
+const TODAY = env.SHOTS_DATE || cairoDay()
 const [Y, M, D] = TODAY.split('-').map(Number)
 const day = (n) => `${Y}-${String(M).padStart(2, '0')}-${String(n).padStart(2, '0')}`
 const at = (n, hh, mm = 0) => new Date(Date.UTC(Y, M - 1, n, hh - 2, mm)).toISOString() // Cairo is UTC+2 in November
@@ -228,6 +229,7 @@ try {
     await ctx.route(/\/api\/flags(\?|$)/, async (r) => { let flags = {}; try { const res = await r.fetch({ url: r.request().url().replace(/^https:\/\/(www\.)?buddget\.app/, BASE) }); flags = (await res.json()).flags ?? {} } catch {} await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ flags: { ...flags, onboarding_v1: false } }) }) })
     await ctx.addInitScript((css) => { const add = () => { if (!document.getElementById('qa-hide')) { const s = document.createElement('style'); s.id = 'qa-hide'; s.textContent = css; document.head.appendChild(s) } }; document.addEventListener('DOMContentLoaded', add) }, HIDE)
     const p = await ctx.newPage(); p.setDefaultTimeout(45000)
+    if (env.SHOTS_DATE) await p.clock.setFixedTime(new Date(`${env.SHOTS_DATE}T12:00:00+02:00`))
     await ctx.addCookies([{ name: 'bdg-lang', value: 'en', url: BASE }])
     if (env.BASE) await ctx.addCookies(await sessionCookies())
     else await uiSignIn(p)

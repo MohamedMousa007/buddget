@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -10,7 +9,6 @@ import { applyAppleProviderCancel, applyGoogleCancelReason, applyNoFacebookPacka
 
 const ROOT = path.resolve(__dirname, '../../../..')
 const read = (rel: string) => readFileSync(path.join(ROOT, rel), 'utf8')
-const require = createRequire(import.meta.url)
 
 const adv = (id: string, name: string) => ({ source: 1, name, title: 't', url: `https://github.com/advisories/${id}`, severity: 'high' })
 const report = (extraAdvisories: ReturnType<typeof adv>[] = []) => ({
@@ -107,7 +105,7 @@ describe('SUP-12 / SST-6 WebView debugging is opt-in', () => {
 })
 
 describe('SUP-7 / SUP-8 workflows', () => {
-  const workflows = ['ci', 'ios-release', 'android-release'].map((n) => [n, read(`.github/workflows/${n}.yml`)] as const)
+  const workflows = ['ci', 'ios-release'].map((n) => [n, read(`.github/workflows/${n}.yml`)] as const)
   it('ci.yml declares read-only token permissions at the top level', () => {
     expect(read('.github/workflows/ci.yml')).toMatch(/^permissions:\n {2}contents: read$/m)
   })
@@ -157,43 +155,9 @@ describe('SUP-5 / SUP-6 / shell hardening', () => {
     expect(s).toContain('DEVELOPMENT_TEAM="$TEAM"')
   })
   it('every tracked script uses strict mode', () => {
-    for (const f of ['native-release', 'upload-apk', 'ci-secrets', 'verify', 'download-subscription-icons', 'qa/setup']) {
+    for (const f of ['native-release', 'ci-secrets', 'verify', 'download-subscription-icons', 'qa/setup']) {
       expect(read(`scripts/${f}.sh`), f).toMatch(/^set -euo pipefail$/m)
     }
-  })
-
-  describe('upload-apk.sh', () => {
-    const setup = () => {
-      const dir = mkdtempSync(path.join(tmpdir(), 'upl-'))
-      const bin = path.join(dir, 'bin')
-      require('node:fs').mkdirSync(bin)
-      const log = path.join(dir, 'rclone.log')
-      writeFileSync(
-        path.join(bin, 'rclone'),
-        `#!/bin/bash\necho "$@" >> "${log}"\ncase "$1" in lsjson) echo '{"ID":"FILEID_123","Name":"x"}';; link) echo "https://drive.google.com/open?id=PUBLIC";; esac\n`,
-      )
-      chmodSync(path.join(bin, 'rclone'), 0o755)
-      const apk = path.join(dir, 'buddget-android-vc1-test.apk')
-      writeFileSync(apk, 'x')
-      const run = (args: string[], env: Record<string, string> = {}) =>
-        spawnSync('bash', ['scripts/upload-apk.sh', ...args], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, ...env } })
-      return { run, apk, log, dir }
-    }
-    it('shares every upload with anyone with the link and prints the file URL', () => {
-      const { run, apk, log } = setup()
-      const r = run([apk])
-      expect(r.status).toBe(0)
-      expect(r.stdout.trim()).toBe('https://drive.google.com/file/d/FILEID_123/view')
-      expect(readFileSync(log, 'utf8')).toMatch(/^link buddget-drive:buddget\/APKs\/buddget-android-vc1-test\.apk$/m)
-    })
-    it('rejects a missing file and an unexpected file name before touching Drive', () => {
-      const { run, dir, log } = setup()
-      expect(run([path.join(dir, 'missing.apk')]).status).toBe(1)
-      const odd = path.join(dir, 'a b;c.apk')
-      writeFileSync(odd, 'x')
-      expect(run([odd]).status).toBe(1)
-      expect(existsSync(log)).toBe(false)
-    })
   })
 
   describe('ci-secrets.sh validates its arguments before reading any credential', () => {

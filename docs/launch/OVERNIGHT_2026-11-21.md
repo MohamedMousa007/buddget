@@ -17,7 +17,7 @@
 - **Real bug found by the Playwright test:** the SMS plugin loader let a second caller during the first import get `null`, so on a cold start Settings could show "Set up" on a phone that is set up. Fixed with one shared load; unit test fails on the old code, passes now.
 - **New Playwright spec** `e2e/journeys/specs/round2/ios-sms-settings.spec.ts`: a fake iOS bridge makes the browser act as the iPhone app. 4/4 green against a production build (never set up, claimed, run seen, Skip-guide confirm).
 - **App Store shot 02** replaced with the iPhone view ("Set up" button) instead of the web switch. Play keeps the Android switch shot, which is correct there.
-- **Builds:** main/dev `1f449dce`. **iOS 1.0.0 (149)** on TestFlight and attached to App Store version 1.0.0; **Android vc2** APK on Drive (https://drive.google.com/file/d/1meCEU_3IYLQmMWi-lOlxcZb5IKHsDMxX/view) and signed Play bundle `~/Desktop/buddget-vc2.aab` (version 1.0.0). iOS 148 / Android vc1 went out before the SMS fix and are superseded.
+- **Builds:** main/dev `1f449dce`. **iOS 1.0.0 (149)** on TestFlight and attached to App Store version 1.0.0; **Android vc2** APK on Drive and signed Play bundle `~/Desktop/buddget-vc2.aab` (version 1.0.0). iOS 148 / Android vc1 went out before the SMS fix and are superseded.
 - **TestFlight cleaned:** every older build expired (1.1.0 130 to 147, the old 1.1.0 7 to 9, 1.0.0 148). Only 1.0.0 (149) is active, in the Alpha testers group. Old AABs moved to `~/Desktop/old-aab/`. Old Drive APKs (debug-signed) were left in place.
 
 ## Afternoon, 2026-11-21
@@ -27,7 +27,7 @@
 - **Pro page:** the "Nothing is charged until you choose a plan" line under the CTA is removed.
 - **RevenueCat Play products:** plan `ef58f135` (v3 names: بادجت برو، شهري / سنوي, N شرارة) is drafted but cannot apply: Play still answers "Manage store presence" missing and "No application found". Play only allows in-app products once a bundle with the billing permission is uploaded, so this waits on the AAB. Before applying, add Sparks availability (and `equalize_missing_product_prices`).
 
-- **Builds with the billing fix (main `145e47c8`):** iOS 1.0.0 (150) on TestFlight (Alpha testers) and attached to App Store version 1.0.0 in place of 149; Android vc3 APK on Drive (https://drive.google.com/file/d/1fwel4hhtloJBMsULWD-r_7J642LF3CXX/view); signed Play bundle `~/Desktop/buddget-vc3.aab` (jar verified). vc2 moved to `~/Desktop/old-aab/`. Upload vc3, not vc2.
+- **Builds with the billing fix (main `145e47c8`):** iOS 1.0.0 (150) on TestFlight (Alpha testers) and attached to App Store version 1.0.0 in place of 149; Android vc3 APK on Drive; signed Play bundle `~/Desktop/buddget-vc3.aab` (jar verified). vc2 moved to `~/Desktop/old-aab/`. Upload vc3, not vc2.
 
 - **Evening:** Play release review raised two errors. SMS declaration filled and saved ("SMS based money management", opt-in, never sends SMS or reads inbox history, business senders only). The foreground-service error is removed at the source: `FOREGROUND_SERVICE_DATA_SYNC` dropped (only API 24-30 ever ran that service, untyped there), so no declaration or video is needed. Signed bundle **vc4** at `~/Desktop/buddget-vc4.aab` (main `e2d67e43`); vc3 moved to `old-aab`. The "no debug symbols" warning stays: the native libraries ship stripped from Sentry and CameraX; it does not block.
 - **Play products are blocked by a missing Google Payments merchant account** (Monetize > Subscriptions says so). RevenueCat cannot create them either until it exists.
