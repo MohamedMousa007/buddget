@@ -47,6 +47,19 @@ const uuid = () => crypto.randomUUID()
       const r = spawnSync('node', args, { env: childEnv, stdio: 'inherit', timeout: 240_000 })
       console.log(`=== ${j} exit ${r.status} ===`)
     }
+    if (mode === 'two') {
+      // Server-side checks (service role, B only): did any A call change B's rows? And what does balance_view give A for B's account?
+      const { rows } = await import('../../lib/admin')
+      const n = (await rows('notifications', B.id, 'id=eq.bbbb0606-0000-4000-8000-0000000000a1&select=is_read'))[0]
+      const d = await rows('user_devices', B.id, 'select=name,revoked_at,is_main')
+      console.log('B notif is_read', n?.is_read, '| B devices', JSON.stringify(d))
+      const aDev = await rows('user_devices', A.id, 'select=name,device_id')
+      console.log('A device rows', aDev.length, 'A has B device_id', aDev.some((x: any) => x.device_id === 'bbbb0606-0000-4000-8000-0000000000d1'))
+      const tok = await fetch(`${env('NEXT_PUBLIC_SUPABASE_URL')}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: env('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'), 'Content-Type': 'application/json' }, body: JSON.stringify({ email: A.email, password: PASSWORD }) }).then((x) => x.json())
+      const bv = await fetch(`${env('NEXT_PUBLIC_SUPABASE_URL')}/rest/v1/rpc/balance_view`, { method: 'POST', headers: { apikey: env('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'), Authorization: `Bearer ${tok.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_payment_method: rowIds['1'] }) })
+      const bj: any = await bv.json().catch(() => null)
+      console.log('A balance_view(B pm)', bv.status, 'keys', bj && typeof bj === 'object' ? Object.keys(bj).join(',') : typeof bj, 'status', bj?.status)
+    }
   } finally {
     for (const e of made) await deleteUser(e).catch((x) => console.log('delete failed', String(x).slice(0, 80)))
     console.log(`deleted ${made.length}`)
