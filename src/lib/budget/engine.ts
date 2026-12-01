@@ -87,7 +87,9 @@ function incomeBasis(f: BudgetFacts): number {
   if (f.incomeStability === 'fixed') return Math.round(f.monthlyIncome)
   // A worst month of 0 is a real answer but not a plan: it must not turn a known income into "no income".
   const floor = f.incomeFloor != null && f.incomeFloor > 0 ? f.incomeFloor : VARIABLE_INCOME_FALLBACK * f.monthlyIncome
-  return Math.round(Math.min(floor, f.monthlyIncome))
+  const basis = Math.min(floor, f.monthlyIncome)
+  // Nor may rounding: a positive basis under 0.5 stays an income of 1.
+  return basis > 0 ? Math.max(1, Math.round(basis)) : Math.round(basis)
 }
 
 function fixedLines(f: BudgetFacts, bench: Benchmark, income: number): DraftLine[] {
@@ -227,7 +229,9 @@ function sizeEveryday(
 ): EverydaySlot[] {
   const trim = 0.85 + (f.securityLean / 100) * 0.2
   const trimPct = Math.round(trim * 100)
-  const typical = benchmarkEveryday(bench, f, income)
+  // A stated amount is already the "Family support" bill, so the typical support is not added again in everyday Family.
+  const statedSupport = (f.extraCommitments ?? []).some((c) => c.name === 'Family support')
+  const typical = benchmarkEveryday(bench, statedSupport ? { ...f, supportsOthers: false } : f, income)
   const cycles = f.averageCycles ?? FULL_EVIDENCE_CYCLES
   const evidence = Math.min(1, cycles / FULL_EVIDENCE_CYCLES)
   const weight = evidence * (f.cashHeavy ? CASH_HEAVY_TRUST : 1)

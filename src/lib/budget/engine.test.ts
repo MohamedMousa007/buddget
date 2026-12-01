@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { buildPlan, ENGINE_VERSION, EVERYDAY_KEYS, personalScale } from '@/lib/budget/engine'
 import { benchmarkEveryday, getBenchmark } from '@/lib/budget/benchmarks'
+import { applyAnswers } from '@/lib/budget/flow/toFacts'
 import type { BudgetFacts, DraftLine, PlanDraft } from '@/lib/budget/facts'
 
 const base: BudgetFacts = {
@@ -463,6 +464,23 @@ describe('review fixes', () => {
     expect(p.basis).toBe('income')
     expect(p.income).toBe(Math.round(0.8 * 6000))
     expect(p.risks.some((r) => r.includes('No income'))).toBe(false)
+  })
+  it('F-R6-2: a worst month under 0.5 does not round a known income to no income', () => {
+    const p = buildPlan({ ...base, monthlyIncome: 1, incomeStability: 'variable', incomeFloor: 0.37 })
+    expect(p.basis).toBe('income')
+    expect(p.income).toBe(1)
+  })
+  it('ENG-03: a stated family support amount is counted once, as the bill, not again in everyday Family', () => {
+    const f = applyAnswers({ ...base, country: 'EG', baseCurrency: 'EGP' }, { income: 30000, incomeType: 'salary', housing: 'rent', rent: 8000, rentIncludesUtilities: false, household: 'solo', transportMode: 'public', supportsOthers: true, supportAmount: 2000 })
+    const p = buildPlan(f)
+    expect(find(p, (l) => l.block === 'bills' && l.name === 'Family support')?.amount).toBe(2000)
+    expect(find(p, (l) => l.block === 'everyday' && l.name === 'Family')).toBeUndefined()
+  })
+  it('ENG-03 control: supporting others with no stated amount keeps the typical Family line', () => {
+    const f = applyAnswers({ ...base, country: 'EG', baseCurrency: 'EGP' }, { income: 30000, incomeType: 'salary', housing: 'rent', rent: 8000, rentIncludesUtilities: false, household: 'solo', transportMode: 'public', supportsOthers: true })
+    const p = buildPlan(f)
+    expect(find(p, (l) => l.block === 'bills' && l.name === 'Family support')).toBeUndefined()
+    expect(find(p, (l) => l.block === 'everyday' && l.name === 'Family')?.amount).toBeGreaterThan(0)
   })
   it('paying in cash lowers the weight of history but keeps its figures confident', () => {
     const line = (cash: boolean) => find(buildPlan({ ...base, averages: { groceries: 1500 }, averageCycles: 3, cashHeavy: cash }), (l) => l.name === 'Groceries')!
