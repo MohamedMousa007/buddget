@@ -69,6 +69,21 @@ export async function signupOtp(email: string, password = PASSWORD): Promise<str
   return String(otp)
 }
 
+/** Sign-in code (email 2-step) for a synthetic user: a fresh code from GoTrue, no email sent. */
+export async function signInOtp(email: string): Promise<string> {
+  guard(email)
+  const r = await call('/auth/v1/admin/generate_link', { method: 'POST', body: JSON.stringify({ type: 'magiclink', email }) })
+  const otp = r.email_otp ?? r.properties?.email_otp
+  if (!otp) throw new Error('generate_link returned no email_otp')
+  return String(otp)
+}
+
+/** Turns on email 2-step for a synthetic user (service role; the in-app switch needs a recent sign-in). */
+export async function enableTwoStep(email: string, userId: string): Promise<void> {
+  guard(email)
+  await call(`/rest/v1/user_settings?user_id=eq.${userId}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ two_factor_email_enabled: true }) })
+}
+
 /** PostgREST read as service role, always filtered to one synthetic user id. */
 export async function rows<T = any>(table: string, userId: string, query = ''): Promise<T[]> {
   const col = table === 'profiles' ? 'id' : 'user_id'

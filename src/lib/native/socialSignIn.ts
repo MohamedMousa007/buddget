@@ -115,6 +115,9 @@ function withTimeout<T>(p: Promise<T>, signal?: AbortSignal): Promise<T> {
  */
 function isCancellation(e: unknown): boolean {
   const m = (e instanceof Error ? e.message : String(e ?? '')).toLowerCase()
+  // Android reports a rejected app signature as a cancel ("[16] Account reauth failed", reason kept by
+  // scripts/patch-android-plugins.mjs). The user did not back out: show it.
+  if (m.includes('[16]') || m.includes('reauth failed')) return false
   return (
     m.includes('cancel') || // cancel / canceled / cancelled / CancellationException / CanceledLogin
     m.includes('1001') ||

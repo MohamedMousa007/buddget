@@ -1,0 +1,60 @@
+import type { Page } from '@playwright/test'
+import { PASSWORD, createConfirmedUser, deleteUser, enableTwoStep, qaEmail, signInOtp } from '../lib/admin'
+import { expect, test, waitSynced } from '../lib/fixtures'
+
+/**
+ * AUTH-2STEP-1 (2026-12-01, Play closed test): a 2-step account signing in on a new device was thrown back to the login
+ * page with no code screen, because the login page ran the second step after SIGNED_IN had unmounted it and signed out.
+ * The second step now belongs to SecondFactorGate alone (docs/fixes/2026-12-01-signin-second-factor.md).
+ */
+const codeScreen = (page: Page) => page.getByRole('dialog').filter({ hasText: /confirm it is you/i })
+const signedIn = (page: Page) =>
+  page.getByRole('button', { name: /^Profile menu/ }).or(page.getByRole('heading', { name: /What should I call you/ }))
+
+async function passwordSignIn(page: Page, email: string) {
+  await page.goto('/flow', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('textbox', { name: 'Email' }).fill(email, { timeout: 60_000 })
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD)
+  await page.getByRole('button', { name: 'Sign me in' }).click()
+}
+
+test('T1 2-step account on a new device: code screen stays up, code signs in, device is remembered @desktop', async ({ page }) => {
+  test.setTimeout(180_000)
+  const email = qaEmail('twostep')
+  try {
+    const id = await createConfirmedUser(email)
+    await enableTwoStep(email, id)
+
+    await test.step('password sign-in on a new device opens the code screen and keeps it', async () => {
+      await passwordSignIn(page, email)
+      await expect(codeScreen(page)).toBeVisible({ timeout: 30_000 })
+      // The old bug: the screen flashed, the session was signed out and the login page came back.
+      await page.waitForTimeout(4_000)
+      await expect(codeScreen(page)).toBeVisible()
+      await expect(page.getByRole('textbox', { name: 'Password' })).toHaveCount(0)
+    })
+
+    await test.step('the emailed code signs in and the app loads', async () => {
+      const code = await signInOtp(email)
+      const boxes = codeScreen(page).getByRole('group', { name: 'Verification code' }).getByRole('textbox')
+      await expect(boxes).toHaveCount(code.length)
+      await boxes.first().click()
+      await page.keyboard.type(code)
+      await codeScreen(page).getByRole('button', { name: 'Confirm & get started' }).click()
+      await expect(codeScreen(page)).toHaveCount(0, { timeout: 20_000 })
+      await expect(signedIn(page)).toBeVisible({ timeout: 60_000 })
+      await waitSynced(page)
+    })
+
+    await test.step('the same device signs in again with no code', async () => {
+      await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('sb-')).forEach((k) => localStorage.removeItem(k)))
+      await passwordSignIn(page, email)
+      await expect(signedIn(page)).toBeVisible({ timeout: 60_000 })
+      await page.waitForTimeout(3_000)
+      await expect(codeScreen(page)).toHaveCount(0)
+    })
+  } finally {
+    await deleteUser(email).catch(() => undefined)
+  }
+})

@@ -37,6 +37,23 @@ export function applyAppleProviderCancel(content) {
   return { status: 'patched', content: content.replace(ANCHOR, INJECTION) }
 }
 
+const GOOGLE_PROVIDER_JAVA =
+  'node_modules/@capgo/capacitor-social-login/android/src/main/java/ee/forgr/capacitor/social/login/GoogleProvider.java'
+const GOOGLE_CANCEL = 'call.reject("Google Sign-In cancelled by user", USER_CANCELLED_CODE, e);'
+const GOOGLE_CANCEL_WITH_REASON = 'call.reject("Google Sign-In cancelled by user: " + e.getMessage(), USER_CANCELLED_CODE, e);'
+
+/**
+ * Credential Manager also throws GetCredentialCancellationException when Google rejects the app's signature
+ * ("[16] Account reauth failed": the signing SHA-1 is not registered), and capgo reports every one as a plain user
+ * cancel, so the app stayed silent. Keep the native reason; socialSignIn.isCancellation tells the two apart.
+ * @returns {{ status: 'patched' | 'already-patched' | 'anchor-missing', content: string }}
+ */
+export function applyGoogleCancelReason(content) {
+  if (content.includes(GOOGLE_CANCEL_WITH_REASON)) return { status: 'already-patched', content }
+  if (!content.includes(GOOGLE_CANCEL)) return { status: 'anchor-missing', content }
+  return { status: 'patched', content: content.replace(GOOGLE_CANCEL, GOOGLE_CANCEL_WITH_REASON) }
+}
+
 const SOCIAL_LOGIN_PACKAGE_SWIFT = 'node_modules/@capgo/capacitor-social-login/Package.swift'
 const FACEBOOK_LINE = /^.*(facebook-ios-sdk|FBSDKCoreKit and FBSDKLoginKit).*\n/gm
 
@@ -70,6 +87,7 @@ function patchFile(path, apply, label) {
 
 function main() {
   patchFile(APPLE_PROVIDER_JAVA, applyAppleProviderCancel, 'AppleProvider.java')
+  patchFile(GOOGLE_PROVIDER_JAVA, applyGoogleCancelReason, 'GoogleProvider.java (cancel reason)')
   patchFile(SOCIAL_LOGIN_PACKAGE_SWIFT, applyNoFacebookPackage, 'Package.swift (no Facebook)')
 }
 

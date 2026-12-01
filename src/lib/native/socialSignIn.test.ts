@@ -278,6 +278,20 @@ describe('nativeSocialSignIn — Apple — iOS', () => {
     expect(result).toEqual({ error: null, cancelled: true, user: null })
   })
 
+  it('a rejected app signature reported as a cancel ("[16] Account reauth failed") is an error, not a silent cancel', async () => {
+    const { nativeSocialSignIn } = await freshModule({ android: true, googleWebClientId: 'web.id' })
+    mocks.login.mockRejectedValueOnce(new Error('Google Sign-In cancelled by user: [16] Account reauth failed.'))
+    const result = await nativeSocialSignIn('google')
+    expect(result.cancelled).toBe(false)
+    expect(result.error?.message).toContain('[16]')
+  })
+
+  it('a real Credential Manager cancel stays silent', async () => {
+    const { nativeSocialSignIn } = await freshModule({ android: true, googleWebClientId: 'web.id' })
+    mocks.login.mockRejectedValueOnce(new Error('Google Sign-In cancelled by user: activity is cancelled by the user.'))
+    expect(await nativeSocialSignIn('google')).toEqual({ error: null, cancelled: true, user: null })
+  })
+
   it('returns error when login throws a non-cancel error', async () => {
     const { nativeSocialSignIn } = await freshModule({ android: false })
     mocks.login.mockRejectedValueOnce(new Error('Network unavailable'))
