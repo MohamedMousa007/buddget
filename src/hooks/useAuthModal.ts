@@ -7,15 +7,15 @@ import { isSupabaseConfigured } from '@/lib/supabase/env'
 import { isUnknownAccountOtpError, mapAuthError, mapOAuthCallbackReason, mapOAuthError, isValidEmailFormat } from '@/components/auth/authErrors'
 import { useAuth } from '@/components/auth/auth-context'
 import { useT } from '@/lib/i18n'
-import { apiFetch, apiFetchAuth } from '@/lib/apiBase'
-import { useSecondFactorGate } from '@/lib/auth/secondFactorGate'
+import { apiFetch } from '@/lib/apiBase'
+import { applyDeviceTrust, checkThisDevice, trustThisDevice } from '@/lib/auth/deviceTrust'
 import { navigateAfterAuth, safeInternalPath } from '@/lib/auth/postAuthRedirect'
 import { lockScroll, unlockScroll } from '@/lib/ui/scrollLock'
 import { isNative } from '@/lib/native/isNative'
 import { MIN_PASSWORD_LEN } from '@/components/features/auth-modal/authModalTokens'
 import { markSessionEphemeral } from '@/hooks/useEphemeralSessionGuard'
 import { expectSignOut } from '@/lib/auth/intentionalSignOut'
-import { SIGNIN_TIMEOUT_MS, fetchWithRetry, withTimeout } from '@/lib/auth/signInTimeout'
+import { SIGNIN_TIMEOUT_MS, withTimeout } from '@/lib/auth/signInTimeout'
 import { AUTH_EVENTS, track } from '@/lib/analytics/events'
 import { changePassword } from '@/lib/auth/changePassword'
 import { useAuthSecurityCopy } from '@/lib/i18n/authSecurityCopy'
@@ -343,56 +343,15 @@ export function useAuthModal() {
     }
     markSessionEphemeral(!rememberMe)
 
-    // 2FA device-trust check. Fails closed: a failed check must not skip the second step. Only this device's
-    // session is ended (local scope), so the account's other devices stay signed in.
-    let required: boolean | null = null
-    try {
-      // No timeout here: the session already exists, and an aborted check fails closed (sign-out), which on a slow first
-      // load threw users back to the sign-in screen right after signing in (runner jobs 7, 9, 13). A transient failure (cold
-      // server, 5xx, 401 before the cookie lands) is retried before failing closed (job 24); the server gate guards data meanwhile.
-      const deviceRes = await fetchWithRetry(() => apiFetchAuth('/api/auth/device/check', { method: 'POST' }))
-      if (deviceRes.ok) {
-        const body = (await deviceRes.json()) as { required?: boolean; deviceSecret?: string }
-        required = body.required === true
-        // A legacy trusted device is upgraded here: keep the secret the server just issued.
-        if (!required) {
-          await (await import('@/lib/native/deviceSecret')).rememberDeviceSecret(body)
-          // The server has now marked this trusted session. A sync call that raced ahead of the mark and was refused
-          // must not leave the challenge open: close it and resume the interrupted sync.
-          useSecondFactorGate.getState().resolve()
-        }
-      }
-    } catch {
-      /* required stays null */
-    }
-    if (required === null) {
-      expectSignOut()
-      await supabase.auth.signOut({ scope: 'local' })
-      setLoading(false)
-      setError(sec.secondStepUnavailable)
-      return
-    }
-    if (required) {
-      expectSignOut()
-      await supabase.auth.signOut({ scope: 'local' })
-      const { error: otpErr } = await supabase.auth.signInWithOtp({
-        email: email.trim(),
-        options: { shouldCreateUser: false },
-      })
-      setLoading(false)
-      if (otpErr) {
-        setError(mapAuthError(otpErr, 'resend', t))
-        return
-      }
-      setVerifyPurpose('2fa')
-      setStep('verify')
-      setOtp('')
-      startResendCooldown()
-      return
-    }
-
+    // From here this screen is already gone: SIGNED_IN unmounted it. Nothing below may sign out or change a step.
+    // The second step belongs to SecondFactorGate (lib/auth/deviceTrust); the server refuses this session's data until then.
+    const trust = await checkThisDevice()
     checkedAttemptRef.current = attemptId
+    applyDeviceTrust(trust)
     setLoading(false)
+    // A hard load would drop the open gate; it stays on screen and the app resumes once the code passes.
+    if (trust === 'required') return
+
     // Skip router.refresh on native: there's no server to revalidate and it
     // desyncs the static-export App Router (navigateAfterAuth hard-loads anyway).
     if (!isNative()) router.refresh()
@@ -403,8 +362,6 @@ export function useAuthModal() {
     rememberMe,
     router,
     safeNext,
-    sec.secondStepUnavailable,
-    startResendCooldown,
     supabase,
     t,
     validateEmailField,
@@ -550,12 +507,7 @@ export function useAuthModal() {
     // A 2FA sign-in keeps the remember-me choice made on the password step; signup starts a normal session.
     if (verifyPurpose === 'signup') markSessionEphemeral(false)
     // Device-trust is a signup/2FA concept only.
-    try {
-      const trusted = await apiFetchAuth('/api/auth/device/trust', { method: 'POST' })
-      if (trusted.ok) await (await import('@/lib/native/deviceSecret')).rememberDeviceSecret((await trusted.json().catch(() => null)) as { deviceSecret?: string } | null)
-    } catch {
-      /* non-fatal */
-    }
+    await trustThisDevice()
     setLoading(false)
     // Skip router.refresh on native: there's no server to revalidate and it
     // desyncs the static-export App Router (navigateAfterAuth hard-loads anyway).

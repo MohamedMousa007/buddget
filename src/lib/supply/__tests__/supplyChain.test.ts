@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { blockingVulnerabilities } from '../../../../scripts/audit-gate-lib.mjs'
-import { applyAppleProviderCancel, applyNoFacebookPackage } from '../../../../scripts/patch-android-plugins.mjs'
+import { applyAppleProviderCancel, applyGoogleCancelReason, applyNoFacebookPackage } from '../../../../scripts/patch-android-plugins.mjs'
 
 const ROOT = path.resolve(__dirname, '../../../..')
 const read = (rel: string) => readFileSync(path.join(ROOT, rel), 'utf8')
@@ -54,6 +54,14 @@ describe('SUP-17 plugin patch script fails loudly', () => {
     expect(patched.content).toContain('setOnCancelListener')
     expect(applyAppleProviderCancel(patched.content).status).toBe('already-patched')
     expect(applyAppleProviderCancel('class B {}').status).toBe('anchor-missing')
+  })
+  it('keeps the native reason in a Google cancel, so a rejected app signature is not read as the user backing out', () => {
+    const src = 'if (e instanceof GetCredentialCancellationException) {\n    call.reject("Google Sign-In cancelled by user", USER_CANCELLED_CODE, e);\n}'
+    const patched = applyGoogleCancelReason(src)
+    expect(patched.status).toBe('patched')
+    expect(patched.content).toContain('"Google Sign-In cancelled by user: " + e.getMessage()')
+    expect(applyGoogleCancelReason(patched.content).status).toBe('already-patched')
+    expect(applyGoogleCancelReason('class G {}').status).toBe('anchor-missing')
   })
   it('drops the Facebook SDK from the social-login Package.swift (iOS, no Facebook sign-in)', () => {
     const pkg = [
