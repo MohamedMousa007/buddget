@@ -2,17 +2,28 @@
 // Only + - * / are used on money: they are correctly rounded IEEE operations, so every JavaScript engine (and a port)
 // gets the same result. `**` and Math.pow are not required to be, so powers are loops.
 
-/** Major units to minor units, rounding half away from zero on the decimal digits as written, not on major * 100. */
-export function toMinor(major) {
+// Minor units per currency (ISO 4217 exponents): most currencies have 2 decimals; these have 0 or 3.
+import { DECIMALS as ISO_DECIMALS } from '../data/held-rates.js'
+// The ISO 4217 table from the research file wins; this short list covers codes it does not hold.
+const KNOWN = { JPY: 0, KRW: 0, VND: 0, CLP: 0, ISK: 0, UGX: 0, XAF: 0, XOF: 0, PYG: 0, RWF: 0, KWD: 3, BHD: 3, OMR: 3, JOD: 3, TND: 3, LYD: 3, IQD: 3 }
+/** How many decimals a currency's minor unit has. */
+export const decimalsOf = (cur) => ISO_DECIMALS[cur] ?? KNOWN[cur] ?? 2
+/** Minor units in one major unit (100 for EGP, 1,000 for KWD, 1 for JPY). */
+export const unitOf = (cur) => { let u = 1; for (let i = 0; i < decimalsOf(cur); i++) u *= 10; return u }
+
+/** Major units to minor units of `cur`, rounding half away from zero on the decimal digits as written, not on a float. */
+export function toMinor(major, cur) {
+  const d = decimalsOf(cur)
   const s = typeof major === 'string' ? major.trim() : String(major)
   const m = /^(-?)(\d+)(?:\.(\d*))?$/.exec(s)
-  if (!m) return Math.round(Number(major) * 100)
-  const frac = (m[3] ?? '').padEnd(3, '0')
-  const minor = Number(m[2]) * 100 + Number(frac.slice(0, 2)) + (Number(frac[2]) >= 5 ? 1 : 0)
+  if (!m) return Math.round(Number(major) * unitOf(cur))
+  const frac = (m[3] ?? '').padEnd(d + 1, '0')
+  const minor = Number(m[2]) * unitOf(cur) + (d ? Number(frac.slice(0, d)) : 0) + (Number(frac[d]) >= 5 ? 1 : 0)
   return m[1] === '-' && minor !== 0 ? -minor : minor
 }
 
-export const fmt = (minor, cur) => `${cur} ${Math.round(minor / 100).toLocaleString('en-US')}`
+/** Whole major units, with the currency code. */
+export const fmt = (minor, cur) => `${cur} ${Math.round(minor / unitOf(cur)).toLocaleString('en-US')}`
 
 /** x to a whole power n >= 0, by repeated multiplication. */
 export function powInt(x, n) {
@@ -110,26 +121,27 @@ export function goldPerGram(snap, purity, side) {
  * snapshot holds them and one side of the conversion is the snapshot's base currency; otherwise the mid rate.
  */
 export function convert(value, snap, planCur, side) {
-  const fxOf = (cur) => (cur === snap.base ? { perUnit: 1, asOf: snap.asOf, src: 'base' } : snap.fx[cur])
+  // A value already in the planning currency needs no rate at all.
+  if (value.mg === undefined && value.cur === planCur) return { minor: toMinor(value.amt, planCur), orig: value }
+  const fxOf = (cur) => (cur === snap.base ? { perUnit: 1, asOf: snap.asOf, src: 'base' } : snap.fx?.[cur])
   const out = fxOf(planCur)
   if (!out) return { error: `no rate for ${planCur}` }
   if (value.mg !== undefined) {
-    if (!snap.gold) return { error: 'no gold price' }
+    if (!snap.gold || !snap.gold.perGram24k && !(value.purity === 875 && snap.gold.local21k)) return { error: 'no gold price' }
     const g = goldPerGram(snap, value.purity, side)
     const base = (value.mg / 1000) * g.price
     return {
-      minor: Math.round((base / out.perUnit) * 100),
+      minor: Math.round((base / out.perUnit) * unitOf(planCur)),
       orig: value,
       via: { kind: 'gold', price: g.price, karat: g.karat, side: side ?? null, sideKnown: g.sideKnown, asOf: g.asOf, src: g.src },
     }
   }
-  if (value.cur === planCur) return { minor: toMinor(value.amt), orig: value }
   const inn = fxOf(value.cur)
   if (!inn) return { error: `no rate for ${value.cur}` }
   const sided = planCur === snap.base && side ? (side === 'in' ? inn.buy : inn.sell) : null
   const rate = sided ?? inn.perUnit
   return {
-    minor: Math.round(((value.amt * rate) / out.perUnit) * 100),
+    minor: Math.round(((value.amt * rate) / out.perUnit) * unitOf(planCur)),
     orig: value,
     via: { kind: 'fx', rate: rate / out.perUnit, side: sided != null ? side : 'mid', asOf: inn.asOf, src: inn.src },
   }

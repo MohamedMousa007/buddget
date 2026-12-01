@@ -83,3 +83,24 @@ A suggested trim, `plan.suggestions[]`: `{ id, lineId, label, by, buys: [{ tier,
 ## State the page needs
 
 `pid` (person), `told` (description sent), `k` (answers given), `decisions` (per card: `accept`, `reject`, `{ answer }`, `{ edit }`), `scenario`, `edits` (`income`, `protect[]`, `strategy`, `horizon`; accepted trims belong here too, as `prefs.trims`, but `view.js` does not offer them yet), `screen`, `sheet` (line opened), `tab`. Everything shown is computed from these through `compute()` in `view.js`; nothing is stored in the page.
+
+## Currencies and countries
+
+- **Plan currency** (`profile.planCur`) and **country of residence** (`profile.country`) are separate inputs. The plan currency is any code the snapshot holds a rate for (141 held from `research/05-country-values.json`, `data/held-rates.js`); a value already in the plan currency needs no rate. Money in a currency that is not held is left out and reported (`warnings[].code === 'no_conversion'`), never converted. Minor units follow ISO 4217 (`decimalsOf(cur)`, `unitOf(cur)`, `toMinor(major, cur)`, `fmt(minor, cur)` in `engine/money.js`): 2 for most, 0 for JPY-like, 3 for KWD, BHD, OMR, JOD, TND.
+- **Country pack** (`data/countries.js`): `{ name, currency, inflation: {low, base, high}, liquidRate, termRate, gold21k, weekend, yearlyCategories, legalRisk: {cheques, trustReceipt}, examples, features: {savingsCircle} }`, each field `{ value, source, date, status: 'approved' | 'proposed' }`. Only approved values are used. Egypt is approved; Saudi Arabia is proposed (empty in use). Any other country, or a null value, means "no local prices held": `warnings` gains `no_local_prices`, and the plan has no inflation range, no saving-rate comparison (`n.threshold.basis === 'none'` unless the person gives their own rate), no gold price and no cheque wording.
+- **`plan.n.market`**: `{ country, pack: 'approved' | 'proposed' | 'none', noLocalPrices, legalRisk, yearlyCategories, weekend, examples, features, currency, values }`, as read by the engine.
+
+## Keys for translation
+
+Every engine string has a key: `question.strings = { ask, why }`, `field.strings = { label }`, `warning.strings`, `explanation.paragraphKeys[]`, each `{ key, template, params, text }`. `template` is the English with names, quotes, dates, amounts and percentages replaced by `{pa}`, `{pb}`, ...; `render(template, params)` from `engine/keys.js` gives `text` back. One key always has one English template. The engine takes no locale.
+
+## Explanations ("Ask Buddgy", `engine/explain.js`)
+
+- `topicsFor(plan)` → `[{ id, ask }]`: `status`, `missing`, `reserve`, `debts.when`, `debt:<id>`, `income.drop`, `line:<lineId>`, `fx:<cur>`.
+- `explain(plan, profile, topicId)` → `{ title, paragraphs: string[], paragraphKeys: [{ key, template, params, text }], numbers: [{ from, value, text }] }` or null. Every figure in a paragraph is listed in `numbers` with the plan path it was read from.
+- `matchTopic(plan, text)` → a topic id or null (fixed English keywords).
+
+## Typed numbers and transcript edits
+
+- `readNumber(text)` (`intake/typed.js`): Arabic-Indic and Persian digits, `٫` and `٬`, Western commas and spaces; null when not a number. Every field answer uses it.
+- `reread({ oldText, newText, cards, profile })` (`intake/reread.js`), nothing written: `{ cards: [{ id, status: 'unchanged' | 'amountChanged' | 'quoteGone', quote, newQuote?, from?, to?, options? }], found: [{ quote, amount, cat: null, suggest }], unread: [{ quote, message }] }`. Applying any of them goes through `resolve`/`apply` with the person's choice.

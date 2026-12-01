@@ -7,7 +7,9 @@ import { project } from './project.js'
 import { readiness } from './readiness.js'
 import { REFERENCE } from './reference.js'
 import { nextQuestions } from './questions.js'
-import { hash } from './money.js'
+import { hash, unitOf, convert } from './money.js'
+import { marketFor } from '../market/packs.js'
+import { keyed, namesOf } from './keys.js'
 import { addMonths, monthsUntil } from './schedule.js'
 
 export const ENGINE_VERSION = 'sim-0.4'
@@ -121,7 +123,7 @@ function suggestTrims(n, policy, snap, prefs, base, baseProj, withDates) {
     const by = Math.min(Math.round(l.funded * policy.suggestedTrimShare), unmet)
     if (by <= 0) continue
     const had = prefs.trims?.[l.id]
-    const trims = { ...(prefs.trims ?? {}), [l.id]: (had && typeof had === 'object' ? Math.round((had.amt ?? 0) * 100) : had ?? 0) + by }
+    const trims = { ...(prefs.trims ?? {}), [l.id]: (had && typeof had === 'object' ? Math.round((had.amt ?? 0) * unitOf(n.planCur)) : had ?? 0) + by }
     const a = allocate(n, policy, snap, 'chosen', { ...prefs, trims })
     const buys = a.parts.filter((p) => UNMET_TIERS.includes(p.tier)).map((p) => ({ p, gain: p.funded - (base.parts.find((x) => x.id === p.id)?.funded ?? 0) })).filter((x) => x.gain > 0)
       .map(({ p, gain }) => ({ id: p.id, tier: p.tier, kind: p.kind, ref: p.ref ?? null, label: a.lines.find((x) => x.id === p.id || x.id === p.ref || x.id === `${p.ref}#min`)?.label ?? p.id, amount: gain }))
@@ -132,7 +134,7 @@ function suggestTrims(n, policy, snap, prefs, base, baseProj, withDates) {
     for (const t of out) {
       if (!t.part) continue
       const had = prefs.trims?.[t.lineId]
-      const proj = project(n, policy, snap, 'chosen', { ...prefs, trims: { ...(prefs.trims ?? {}), [t.lineId]: (had && typeof had === 'object' ? Math.round((had.amt ?? 0) * 100) : had ?? 0) + t.by } })
+      const proj = project(n, policy, snap, 'chosen', { ...prefs, trims: { ...(prefs.trims ?? {}), [t.lineId]: (had && typeof had === 'object' ? Math.round((had.amt ?? 0) * unitOf(n.planCur)) : had ?? 0) + t.by } })
       const before = dateOf(baseProj, t.part)
       if (before !== undefined) t.reaches = { what: t.part.label, before, after: dateOf(proj, t.part) }
       else {
@@ -149,7 +151,7 @@ function prefsFor(scenario, prefs, suggestions) {
   if (scenario === 'current') return { ...prefs, trims: {} }
   if (scenario === 'chosen') return prefs
   const trims = { ...(prefs.trims ?? {}) }
-  const minor = (x) => (x && typeof x === 'object' ? Math.round((x.amt ?? 0) * 100) : x ?? 0)
+  const minor = (x) => (x && typeof x === 'object' ? Math.round((x.amt ?? 0) * unitOf(x.cur)) : x ?? 0)
   for (const t of suggestions) trims[t.lineId] = minor(trims[t.lineId]) + t.by
   return { ...prefs, trims }
 }
@@ -164,7 +166,12 @@ function sensitivity(profile, snap, policy, asOf, scenario, prefs, base) {
   if (snap.gold && base.n.debts.some((d) => d.conv?.via?.kind === 'gold')) variants.push({ id: `gold+${pct(S.goldUp)}`, label: `Gold ${pct(S.goldUp)}% dearer`, snap: { ...snap, gold: { ...snap.gold, perGram24k: snap.gold.perGram24k * S.goldUp, ...(local ? { local21k: { ...local, price: dearer(local.price), buy: dearer(local.buy), sell: dearer(local.sell) } } : {}) } } })
   const foreign = [...new Set(base.n.incomes.filter((i) => i.conv.via?.kind === 'fx').map((i) => i.conv.orig.cur))].sort()
   const weaker = (x) => (x == null ? x : x * S.fxDown)
-  for (const c of foreign) variants.push({ id: `fx-${pct(S.fxDown)}:${c}`, label: `${c} ${pct(S.fxDown)}% weaker against ${profile.planCur}`, snap: { ...snap, fx: { ...snap.fx, [c]: { ...snap.fx[c], perUnit: snap.fx[c].perUnit * S.fxDown, buy: weaker(snap.fx[c].buy), sell: weaker(snap.fx[c].sell) } } } })
+  for (const c of foreign) {
+    // The snapshot's base currency has no row of its own: it weakens when every other rate rises.
+    const fx = c === snap.base ? Object.fromEntries(Object.entries(snap.fx ?? {}).map(([k, r]) => [k, { ...r, perUnit: r.perUnit / S.fxDown, buy: r.buy == null ? r.buy : r.buy / S.fxDown, sell: r.sell == null ? r.sell : r.sell / S.fxDown }]))
+      : { ...snap.fx, [c]: { ...snap.fx[c], perUnit: snap.fx[c].perUnit * S.fxDown, buy: weaker(snap.fx[c].buy), sell: weaker(snap.fx[c].sell) } }
+    variants.push({ id: `fx-${pct(S.fxDown)}:${c}`, label: `${c} ${pct(S.fxDown)}% weaker against ${profile.planCur}`, snap: { ...snap, fx } })
+  }
   const tierTotals = (a) => a.parts.reduce((m, p) => ({ ...m, [p.tier]: (m[p.tier] ?? 0) + p.funded }), {})
   const before = tierTotals(base.alloc)
   return variants.map((v) => {
@@ -192,10 +199,10 @@ export function statusOf(questions, alloc, cf, upside = 0) {
 
 /** The most the open answers could add to this month's money: a held-out income, a fallback slow month, a line an
  * answer could remove as already counted (an allowance overlap). */
-function incomeUpside(profile, n, policy) {
+function incomeUpside(profile, n, policy, snap) {
   const removable = n.flags.overlap.reduce((s, id) => s + (n.lines.find((l) => l.id === id)?.monthly ?? 0), 0)
   const fallback = n.incomes.filter((i) => i.basisFallback).reduce((s, i) => s + i.typical - i.basis, 0)
-  const bound = (v) => (v?.amt ? Math.round(v.amt * 100 * policy.heldIncomeMonthlyFactor) : 0)
+  const bound = (v) => { const c = v?.amt ? convert(v, snap, n.planCur, 'in') : null; return c && !c.error ? Math.round(c.minor * policy.heldIncomeMonthlyFactor) : 0 }
   const held = n.heldOut.filter((h) => (profile.incomes ?? []).some((i) => i.id === h.id)).reduce((s, h) => s + bound(h.value), 0)
   // An income on a "same as this one?" card could still be a second income if the user says it is a different one.
   const pending = (profile.pending ?? []).filter((c) => c.domain === 'incomes').reduce((s, c) => s + Math.max(0, ...c.options.map((o) => bound(o.data?.value))), 0)
@@ -209,6 +216,9 @@ function incomeUpside(profile, n, policy) {
  */
 export function buildPlan(profile, snap, opts = {}) {
   const policy = { ...POLICY, ...(opts.policy ?? {}) }
+  // Only what the person's country of residence allows: another country's local prices are never used (data/countries.js).
+  const mkt = marketFor(profile, snap)
+  snap = mkt.snap
   const asOf = opts.asOf ?? snap.asOf
   const scenario = opts.scenario ?? profile.prefs?.scenario ?? 'chosen'
   if (!SCENARIOS.includes(scenario)) throw new Error(`buildPlan: unknown version of the month "${scenario}"`)
@@ -220,7 +230,10 @@ export function buildPlan(profile, snap, opts = {}) {
     profile = { ...profile, ...Object.fromEntries(broken.map((d) => [d, []])), ...(profile.prefs && typeof profile.prefs === 'object' && !Array.isArray(profile.prefs) ? {} : { prefs: {} }) }
   }
   const n = normalize(profile, snap, policy, asOf)
+  const keyWarnings = () => { const names = namesOf(profile); for (const w of n.warnings) w.strings = keyed(`warning.${w.code}`, `${w.what}: ${w.detail}`, names) }
+  if (mkt.facts.noLocalPrices) n.warnings.push({ code: 'no_local_prices', id: null, what: 'local prices', detail: 'no local prices held for where you live; the plan uses only your own numbers and the exchange rates held', drops: false })
   for (const d of broken) n.warnings.push({ code: 'not_a_list', id: null, what: `the ${d} on file`, detail: 'it is not a list, so it was set aside', drops: true })
+  keyWarnings()
   // Suggestions are worked out against the trims the user already chose.
   const chosenAlloc = allocate(n, policy, snap, 'chosen', userPrefs)
   const chosenProj = withDates ? project(n, policy, snap, 'chosen', userPrefs) : null
@@ -231,7 +244,7 @@ export function buildPlan(profile, snap, opts = {}) {
   const questions = nextQuestions(profile, n, alloc, policy, opts.reference ?? REFERENCE)
   const proj = scenario === 'chosen' && chosenProj ? chosenProj : project(n, policy, snap, scenario, prefs)
   const options = withDates ? goalOptions(n, alloc, proj, policy, snap, scenario, prefs) : {}
-  const status = statusOf(questions, alloc, cf, incomeUpside(profile, n, policy))
+  const status = statusOf(questions, alloc, cf, incomeUpside(profile, n, policy, snap))
   const critical = questions.filter((q) => q.critical)
   // B12: the answered-question list is a set; its order never changes the stamp.
   const stamped = { ...profile, ...n.clean, ...(profile.answered ? { answered: [...profile.answered].sort() } : {}) }
@@ -282,7 +295,9 @@ export function pricesUpdated(profile, oldSnap, newSnap, opts = {}) {
   for (const d of a.n.debts) cmp(`${d.label}: owed`, d.balance ?? 0, b.n.debts.find((x) => x.id === d.id)?.balance ?? 0)
   for (const g of a.n.goals) cmp(`${g.label}: target`, g.target ?? 0, b.n.goals.find((x) => x.id === g.id)?.target ?? 0)
   for (const x of a.n.irregular) cmp(`${x.label}: amount`, x.amount, b.n.irregular.find((y) => y.id === x.id)?.amount ?? 0)
-  const bar = policy.materialChange * Math.max(a.n.incomeBasis, b.n.incomeBasis, 100)
+  // Relative to the person's own month: income, or what must be paid when there is no income. No absolute floor.
+  const must = (x) => x.alloc.parts.filter((p) => ['needs', 'known', 'owed'].includes(p.tier)).reduce((s, p) => s + p.want, 0)
+  const bar = policy.materialChange * Math.max(a.n.incomeBasis, b.n.incomeBasis, must(a), must(b), 1)
   const range = oldSnap.inflation
   const latest = newSnap.inflation?.latest
   return {

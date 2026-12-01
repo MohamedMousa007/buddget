@@ -1,8 +1,50 @@
 # Changes for the adopted rulings (document 21)
 
-**Final totals: `node check.mjs` 29,360 checks passed (101 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` 50,204 renders, no crash, no broken value, no dead control (the page was rebuilt after this file's rounds; see `UI_NOTES.md`); `node validation/harness.mjs plan v1 r1` runs clean and now writes its plan to `validation/replans/`, never over a frozen run.**
+**Final totals: `node check.mjs` 33,263 checks passed (112 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` 50,204 renders, no crash, no broken value, no dead control (the page was rebuilt after this file's rounds; see `UI_NOTES.md`); `node validation/harness.mjs plan v1 r1` runs clean and now writes its plan to `validation/replans/`, never over a frozen run.**
 
 Scope: everything in `simulation/` except `review/`. Nothing under `validation/runs/`, `people/`, `personas/` or `results/` was changed. `validation/harness.mjs` changed in two places only: `plan` writes to `validation/replans/` instead of over the frozen `runs/*/plan.json`, and `answer` accepts a card choice (`{ choice }`) and a removal (`{ domain, remove: true }`). The whole harness flow (`init`, `apply`, `questions`, `answer`, `determinism`, `plan`) was run on a copy of this folder in a scratch directory, never in `runs/`. New files: `engine/reference.js`, `intake/numbers.js`, `market/guard.js`, `replay.mjs` (replays a saved validation run in memory, with the harness's card rule), `PLAN_SHAPE.md` (for the designer).
+
+## Round 6: any currency, any country, keys, explanations, transcript edits
+
+Tests were written first, in `check-world.mjs` (run by `check.mjs`; `node check-world.mjs` runs them all and lists failures). Before any fix: **CUR-1** failed (`Cannot read properties of undefined (reading 'perUnit')`), **CUR-DEC** failed (no `decimalsOf`), **CUR-NORATE** failed (a dollar profile planned in dollars needed a dollar rate), **CUR-RESIDENTS** failed (a Saudi resident was planned on Egyptian prices), **CTRY-LEAK** failed (round 0: "Eid" in a French person's questions), **NUM-TYPED**, **KEYS**, **EXPLAIN** and **REREAD** failed (modules did not exist). **CUR-SAME** passed before any fix: two plan currencies already gave the same status and lines within 2 minor units of the coarser currency when the snapshot held the rate. **RATES-HELD** was written when the research file arrived, with the ingest, so it has no before-run.
+
+| # | Item | Where | Test |
+|---|---|---|---|
+| 1 | Any plan currency the snapshot holds a rate for; same-currency values need no rate; a missing rate excludes and reports | `engine/money.js` (`convert`), `engine/plan.js` (sensitivity for the base currency) | CUR-1, CUR-NORATE, CUR-SAME |
+| 2 | Minor units by currency (ISO table from the research file); no absolute money constant left | `engine/money.js` (`decimalsOf`, `unitOf`, `toMinor`, `fmt`), `engine/questions.js`, `engine/reference.js`, `engine/allocate.js`, `engine/plan.js`, `market/guard.js` | CUR-DEC |
+| 3 | Residence country separate from plan currency; country packs with source, date, status; only the residence country's approved values are used | `data/countries.js`, `market/packs.js` (`packFor`, `marketFor`, `ingestCountryValues`), `engine/normalize.js`, `engine/questions.js`, `engine/fields.js` | CTRY-LEAK, CUR-RESIDENTS |
+| 3b | Research file ingested as data: 141 rates held after the guards; 24 refused (10 failed the two-source check, 1 single-source, 13 without active ISO decimals); Saudi pack proposed (inflation September 2026 1.9% and 1.87% agree; saver rates and local gold null; weekend and peg as given); UAE, Kuwait, US no pack | `market/ingest.mjs` → `data/held-rates.js`, `data/snapshot.js` | RATES-HELD |
+| 3c | Egypt O8: inflation source now names the IMF monthly series (October 2026, 12.70%). The local 21 karat price has one named source per reading (Youm7 here, Banky in the research file), and one source does not pass the guard, so it is labelled "one source, indicative" | `data/snapshot.js`, `data/countries.js` | |
+| 4 | Discriminating tests: two currencies, one currency with no rates, no-pack country through every question, 0- and 3-decimal round trips, Egyptian resident in USD and Saudi resident in SAR; the property test draws the plan currency and country | `check-world.mjs`, `check.mjs` PROP | CUR-*, CTRY-LEAK, PROP |
+| 5 | Explanations from the trace, with a number guard | `engine/explain.js` | EXPLAIN |
+| 6 | Keys and params for questions, field labels, warnings and paragraphs; no locale in the engine | `engine/keys.js` | KEYS |
+| B | One reader for typed numbers in any script | `intake/typed.js` | NUM-TYPED |
+| D | Transcript edits re-read deterministically, nothing written | `intake/reread.js` | REREAD |
+
+**Egyptian defaults found, and where each now comes from**
+
+| Default | Was | Now |
+|---|---|---|
+| Transport examples (microbus, tuk-tuk) | question text and suggested rows | pack `examples.transport`; elsewhere bus, train, taxi |
+| Yearly-cost examples (Eid) | `irregular.any` text and rows | pack `examples.irregular` |
+| Savings examples (certificates, 21 karat gold) | `savings.any` text, savings kinds | pack `examples.savingsAsk`, `savingsKinds`, `goldPurity` |
+| Small bills (gas cylinder) | `bills.other` text | pack `examples.billsAsk` |
+| "a certificate", "term certificate rate" | `savings.rate` question | pack `examples.rateAsk`; with no rate held, "no debt is called costly by its rate" |
+| "prices in Egypt" | `goal.indexed` question | pack `examples.place`; elsewhere "where you live" |
+| Savings-circle question | `p.country === 'EG'` | pack `features.savingsCircle` |
+| Cheques and trust receipts (standing question, `debt.security`, legal-risk flag, K6) | always | pack `legalRisk`; elsewhere "could you lose the car, the home or something you own?" and no legal-risk ordering |
+| Zakat as commonly yearly (K5) | `policy.yearlyCategories` | Egypt pack's list; the policy default no longer has it |
+| Inflation range, term and liquid rates, local 21 karat gold | the snapshot, for anyone | only for residents of the snapshot's country, or from their own approved pack |
+| 20% costly-debt fallback | whenever no rate was held | only where local prices are held; otherwise basis `none` |
+| Two-decimal minor units (`* 100`, `/ 100`) | `money.js`, `questions.js`, `reference.js`, `allocate.js`, `plan.js` | ISO decimals per currency |
+| 100-minor floor in `pricesUpdated` | absolute | the person's own month: income, or what must be paid |
+| `planCur ?? 'EGP'` | `engine/fields.js` | `profile.planCur` |
+| Rates rounded to 2 decimals in the guard | `market/guard.js` | 6 decimals (a yen is 0.37 pounds) |
+| Weekend and pay-day convention | none used by the engine (undated pay is placed on the last day of the month everywhere) | the pack holds the weekend for later; the engine still uses none |
+
+Kept on purpose: the Egyptian Arabic number words and schedule words, and the currency words, are language, not country; the `giving.zakat` category and the savings-circle record appear only when the person has one.
+
+Not done: question asks and whys are keyed by a generic extractor (names, quotes, dates, amounts become params), not by a hand-written template per question, so a translator sees one key per English sentence shape; a warning's `detail` is one parameter, not separately keyed. The weekend is held but no date is moved by it.
 
 ## Round 5: answering from typed fields (found by walking the rebuilt page)
 

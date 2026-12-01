@@ -3,7 +3,9 @@
 // A field may carry `when: { key, is: [...] }`: show it only once the sibling field `key` holds one of those values.
 // Each field: { key, kind, label, optional, help?, cur? (amount), options? and multi? (choice), future? (date),
 // rows? and suggest? (list: the sub-fields of one row, and suggested row names) }.
-import { STANDING_OPTIONS, SCHEDULE_OPTIONS, SUPPORT_OPTIONS, EVENTS, EVENT_OPTIONS } from './options.js'
+import { STANDING_OPTIONS as STANDING_OPTIONS_ALL, SECURED_OPTIONS as SECURED, SCHEDULE_OPTIONS, SUPPORT_OPTIONS, EVENTS, EVENT_OPTIONS } from './options.js'
+import { packFor } from '../market/packs.js'
+import { readNumber } from '../intake/typed.js'
 
 const RELATIONAL = new Set(['family', 'friend'])
 const norm = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
@@ -50,7 +52,6 @@ const PERSONAL = [[['eating', 'restaurant', 'coffee', 'cafe'], 'food.eating_out'
 const CHILDREN = [[['school', 'fees'], 'education.school'], [['tutor', 'lesson'], 'education.tutoring'], [['nursery', 'childcare', 'nanny'], 'family.childcare']]
 const KNOWN = [[['school'], 'education.school'], [['car', 'licence', 'license'], 'transport.car_licence'], [['eid', 'gift', 'ramadan'], 'family.gifts'], [['insurance'], 'health.insurance']]
 const DEBT_KINDS = [['A bank', 'bank_loan'], ['A card', 'credit_card'], ['A shop or instalment plan', 'installment'], ['Family or a friend', 'family'], ['Someone else', 'other']]
-const SAVINGS_KINDS = ['Savings account', 'Certificate', 'Cash at home', 'Gold (grams of 21 karat)']
 const OFTEN = ['Each month', 'Each year']
 
 /** The record a question is about, from its id. */
@@ -84,7 +85,10 @@ function spendFromRows(rows, table, fallback, errors, key) {
  */
 export function specOf(q, profile) {
   const qid = q.id
-  const cur = profile.planCur ?? 'EGP'
+  const cur = profile.planCur
+  // Example words come from the country of residence; elsewhere they name no country's things.
+  const ex = packFor(profile.country).examples
+  const SAVINGS_KINDS = ex.savingsKinds
   const t = targetOf(profile, qid)
   const family = qid.split(':')[0]
   const tgt = (data) => [{ domain: t.domain, data }]
@@ -112,9 +116,10 @@ export function specOf(q, profile) {
     return S([choice('order', 'Put them in the order you want them paid, first to last', labels, { multi: true, ordered: true })], (v) => [{ choice: v.order.map((o) => (owed[o.index] ? owed[o.index].id : o.label)) }])
   }
   if (family === 'debt.standing') {
+    const STANDING_OPTIONS = q.options ?? (packFor(profile.country).legalRisk ? STANDING_OPTIONS_ALL : SECURED)
     return S([choice('choice', 'What could happen if it is not paid?', STANDING_OPTIONS, { multi: true, help: 'Choose every one that is true' })], (v) => {
       const keys = v.choice.map((o) => o.label)
-      const pick = keys.includes(STANDING_OPTIONS[0]) ? STANDING_OPTIONS[0] : keys.includes(STANDING_OPTIONS[1]) ? STANDING_OPTIONS[1] : STANDING_OPTIONS[2]
+      const pick = keys.includes(STANDING_OPTIONS_ALL[0]) ? STANDING_OPTIONS_ALL[0] : keys.includes(STANDING_OPTIONS_ALL[1]) ? STANDING_OPTIONS_ALL[1] : STANDING_OPTIONS_ALL[2]
       return [{ choice: pick }]
     })
   }
@@ -159,7 +164,7 @@ export function specOf(q, profile) {
     return S([list('bills', 'Your bills', [text('name', 'Bill'), amount('amount', 'Amount each month', cur)], ['Electricity', 'Water', 'Gas', 'Internet', 'Mobile'])], (v) => v.bills.map((r) => ({ domain: 'spend', data: { cat: keyed(BILLS, r.name, 'household.supplies'), label: r.name, value: r.amount, cadence: MONTHLY() } })))
   }
   if (qid === 'subs.any') return S([list('subs', 'Your subscriptions', [text('name', 'Subscription'), amount('amount', 'Amount each month', cur)], ['Video streaming', 'Music', 'Gym', 'Cloud storage'])], (v) => v.subs.map((r) => ({ domain: 'spend', data: { cat: 'subscriptions.item', label: r.name, value: r.amount, cadence: MONTHLY() } })))
-  if (qid === 'transport.any') return S([list('rides', 'How you get around', [text('name', 'Way of getting around'), amount('amount', 'Amount each month', cur)], ['Bus', 'Metro', 'Microbus', 'Tuk-tuk', 'Taxi'])], (v) => v.rides.map((r) => ({ domain: 'spend', data: { cat: keyed(TRANSPORT, r.name, 'transport.public'), label: r.name, value: r.amount, cadence: MONTHLY() } })))
+  if (qid === 'transport.any') return S([list('rides', 'How you get around', [text('name', 'Way of getting around'), amount('amount', 'Amount each month', cur)], ex.transport)], (v) => v.rides.map((r) => ({ domain: 'spend', data: { cat: keyed(TRANSPORT, r.name, 'transport.public'), label: r.name, value: r.amount, cadence: MONTHLY() } })))
   if (qid === 'personal.any' || qid === 'lifestyle') return S([list('items', 'What you spend on', spendRows(cur), ['Eating out', 'Clothes', 'Going out', 'Personal care', 'Pocket money'])], (v, errors) => spendFromRows(v.items, PERSONAL, 'leisure.entertainment', errors, 'items'))
   if (qid === 'children.costs') return S([list('items', 'Costs for the children', spendRows(cur), ['School fees', 'Tutoring', 'Childcare', 'Clothes and things'])], (v, errors) => spendFromRows(v.items, CHILDREN, 'family.children', errors, 'items'))
   if (qid === 'support.family') return S([list('people', 'Who you support', [text('name', 'Who'), amount('amount', 'Amount each month', cur), opt(day('day', 'Day you send it'))], ['Parents'])], (v) => v.people.map((r) => ({ domain: 'spend', data: { cat: 'family.support', label: `Support to ${r.name}`, value: r.amount, cadence: MONTHLY(r.day) } })))
@@ -174,7 +179,7 @@ export function specOf(q, profile) {
       (v) => v.savings.map((r, i) => {
         const k = r.kind.index
         const label = r.name || SAVINGS_KINDS[k]
-        if (k === 3) return { domain: 'accounts', data: { label, type: 'gold', role: 'store', balance: { mg: Math.round(r.amount.amt * 1000), purity: 875 } } }
+        if (k === 3) return { domain: 'accounts', data: { label, type: 'gold', role: 'store', balance: { mg: Math.round(r.amount.amt * 1000), purity: ex.goldPurity } } }
         return { domain: 'accounts', data: { label, type: ['savings', 'certificate', 'cash'][k], role: k === 2 ? 'spending' : 'savings', balance: r.amount } }
       }))
   }
@@ -192,7 +197,7 @@ export function specOf(q, profile) {
   }
   if (qid === 'irregular.any') {
     const kinds = ['School', 'Car', 'Eid and gifts', 'Insurance', 'Other']
-    return S([list('costs', 'Big costs once or twice a year', [text('name', 'What it is'), amount('amount', 'Amount', cur), date('due', 'When it is next due', { future: true })], ['School fees', 'Car licence', 'Eid'])],
+    return S([list('costs', 'Big costs once or twice a year', [text('name', 'What it is'), amount('amount', 'Amount', cur), date('due', 'When it is next due', { future: true })], ex.irregular)],
       (v) => v.costs.map((r) => ({ domain: 'irregular', data: { cat: keyed(KNOWN, r.name, 'household.supplies'), label: r.name, value: r.amount, due: r.due } })))
   }
   if (qid === 'goals.any') return S([list('goals', 'What you are saving toward', [text('name', 'Goal'), amount('amount', 'Roughly how much it needs', cur), opt(date('by', 'By when', { future: true }))], [])], (v) => v.goals.map((r, i) => ({ domain: 'goals', data: { label: r.name, target: r.amount, ...(r.by ? { deadline: r.by } : {}), priority: i + 1 } })))
@@ -245,21 +250,19 @@ export function specOf(q, profile) {
 export const fieldsFor = (q, profile) => specOf(q, profile).fields
 
 // ---- reading what was typed ----
-const EASTERN = '٠١٢٣٤٥٦٧٨٩'
-const digits = (s) => String(s).replace(/[٠-٩]/g, (d) => EASTERN.indexOf(d)).replace(/[,،\s]/g, '').replace('٫', '.')
 const empty = (x) => x === undefined || x === null || (typeof x === 'string' && x.trim() === '') || (Array.isArray(x) && x.length === 0)
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s
 
 /** One field's value, read and checked. Returns { value } or { message }. */
 function read(f, raw, asOf) {
   if (f.kind === 'amount') {
-    const n = typeof raw === 'number' ? raw : Number(digits(raw))
-    if (!Number.isFinite(n) || n < 0 || (typeof raw === 'string' && !/^[\d.]+$/.test(digits(raw)))) return { message: 'Type the amount as a number' }
+    const n = readNumber(raw)
+    if (n === null || n < 0) return { message: 'Type the amount as a number' }
     return { value: money(n, f.cur) }
   }
-  if (f.kind === 'day') { const n = Number(digits(raw)); return Number.isInteger(n) && n >= 1 && n <= 31 ? { value: n } : { message: 'Type a day of the month from 1 to 31' } }
-  if (f.kind === 'count') { const n = Number(digits(raw)); return Number.isInteger(n) && n >= 0 ? { value: n } : { message: 'Type a whole number' } }
-  if (f.kind === 'rate') { const n = Number(digits(String(raw).replace('%', ''))); return Number.isFinite(n) && n >= 0 && n <= 200 ? { value: n } : { message: 'Type the rate as a percent a year, for example 18' } }
+  if (f.kind === 'day') { const n = readNumber(typeof raw === 'number' ? raw : String(raw)); return Number.isInteger(n) && n >= 1 && n <= 31 ? { value: n } : { message: 'Type a day of the month from 1 to 31' } }
+  if (f.kind === 'count') { const n = readNumber(typeof raw === 'number' ? raw : String(raw)); return Number.isInteger(n) && n >= 0 ? { value: n } : { message: 'Type a whole number' } }
+  if (f.kind === 'rate') { const n = readNumber(String(raw).replace(/[%٪]/g, '')); return n !== null && n >= 0 && n <= 200 ? { value: n } : { message: 'Type the rate as a percent a year, for example 18' } }
   if (f.kind === 'date') {
     if (!isDate(raw)) return { message: 'Choose a date' }
     if (f.future && raw <= asOf) return { message: 'Choose a date after today' }

@@ -1,3 +1,5 @@
+import { toMinor } from './money.js'
+
 // Shared information (document 21, A1): what a cost typically is for households in similar conditions. Used only to
 // raise a neutral "this looks low or high for a household like yours, is it right?" question and to show context with
 // its source and date. Never a plan amount, and shown only when the range is verified (`verified`).
@@ -25,7 +27,7 @@ export function plausibility(profile, lines, planCur, table = REFERENCE) {
     if (!ref.verified || ref.low.cur !== planCur || ref.per !== 'month') continue
     if (!ref.regions.includes(profile.region) || householdSize(profile) !== ref.householdSize) continue
     for (const l of lines.filter((x) => x.cat === ref.cat)) {
-      const side = l.monthly < ref.low.amt * 100 ? 'low' : l.monthly > ref.high.amt * 100 ? 'high' : null
+      const side = l.monthly < toMinor(ref.low.amt, ref.low.cur) ? 'low' : l.monthly > toMinor(ref.high.amt, ref.high.cur) ? 'high' : null
       if (side) out.push({ line: l, ref, side })
     }
   }

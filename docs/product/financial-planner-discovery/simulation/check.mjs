@@ -153,7 +153,7 @@ test('R-01', 'a known cost due before pay leaves cash on its date (P4a)', () => 
 test('R-02', 'a dropped value caps the level and asks (P4)', () => {
   const noRate = buildPlan(S2('salma'), { ...SNAPSHOT, fx: {} }, { sensitivity: false, options: false })
   ok(noRate.quality.level === 'indicative' && noRate.status === 'needs_info', 'missing USD rate caps the level and needs info')
-  const n = S2('nour'); n.goals.push({ id: 'g.sar', label: 'Hajj', target: { amt: 200000, cur: 'SAR' }, deadline: '2027-06-01', priority: 1, prov: conf })
+  const n = S2('nour'); n.goals.push({ id: 'g.sar', label: 'Hajj', target: { amt: 200000, cur: 'AFN' }, deadline: '2027-06-01', priority: 1, prov: conf })
   const c = quick(n)
   ok(c.questions.some((q) => q.critical && q.id.includes('g.sar')) && c.quality.level === 'indicative', 'a goal priced in an unconvertible currency is asked about')
 })
@@ -1123,9 +1123,16 @@ test('PROP', 'a few hundred random profiles keep the invariants', () => {
       ...(rnd() < 0.3 ? { trims: Object.fromEntries(p.spend.map((s) => [s.id, amt(3000)])) } : {}),
       ...(rnd() < 0.3 ? { savingsRate: Math.round(rnd() * 25) } : {}),
     }
+    // Any plan currency the snapshot holds (or none), any country (with a pack, a proposed one, or none).
+    p.planCur = pick(['EGP', 'EGP', 'USD', 'KWD', 'JPY', 'SAR', 'EUR', 'AFN'])
+    p.country = pick(['EG', 'EG', 'SA', 'FR', 'US'])
     for (const scenario of SCENARIOS) invariants(buildPlan(p, SNAPSHOT, { sensitivity: false, options: k % 10 === 0, scenario }), `random #${k} ${scenario}`)
   }
 })
+
+// ---------------------------------------------------------------- Part 6: currencies, countries, keys, explanations, edits
+const { runWorld } = await import('./check-world.mjs')
+await runWorld({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) } })
 
 console.log(`engine self-check: ${checks} checks passed (${PERSONAS.length} personas x 3 stages x ${SCENARIOS.length} versions of the month, ${tests.length} named tests)`)
 if (verbose) {

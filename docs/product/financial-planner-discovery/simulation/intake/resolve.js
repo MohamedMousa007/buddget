@@ -54,7 +54,7 @@ function readDigits(raw) {
 }
 
 /** Every number in a normalised text, written in digits or said in words, with its scale and kind. */
-function numbersIn(text) {
+export function numbersIn(text) {
   const out = []
   for (const m of text.matchAll(/\d+(?:[.,]\d+)*/g)) {
     const after = text.slice(m.index + m[0].length)
@@ -226,7 +226,7 @@ function sameKind(domain, c, e) {
   return true
 }
 // Words that show a bundle already covers a category ("Utilities, internet and mobile", "food, electricity and medicine").
-const CAT_WORDS = {
+export const CAT_WORDS = {
   'utilities.electricity': ['electric', 'كهربا'], 'utilities.internet': ['internet', 'انترنت', 'نت'], 'utilities.mobile': ['mobile', 'phone', 'موبايل', 'تليفون'],
   'utilities.water': ['water', 'مياه', 'ميه'], 'utilities.gas': ['gas', 'غاز', 'انبوب'], 'health.medication': ['medicine', 'medication', 'دوا', 'علاج'],
 }

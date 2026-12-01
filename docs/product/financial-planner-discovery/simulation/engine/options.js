@@ -1,5 +1,7 @@
 // Option lists shared by the questions, the answer boundary and the answer fields. No imports: safe from any module.
 export const STANDING_OPTIONS = ['I signed cheques or a trust receipt for it', 'I could lose the car, the home or a service', 'Neither']
+/** Where cheques and trust receipts carry no special legal risk: is it secured on something you own? */
+export const SECURED_OPTIONS = ['I could lose the car, the home or a service', 'Neither']
 export const SCHEDULE_OPTIONS = ['Every month', 'Every week', 'Once a year', 'Just once']
 /** What money sent to family can cover (normalize.js SUPPORT_COVERS), with the label shown. */
 export const SUPPORT_OPTIONS = [{ key: 'medicine', label: 'Medicine or doctors' }, { key: 'loan', label: 'A loan or instalment' }, { key: 'school', label: 'School' }, { key: 'rent', label: 'Rent' }, { key: 'bills', label: 'Bills' }, { key: 'food', label: 'Food' }, { key: 'none', label: 'None of these' }]

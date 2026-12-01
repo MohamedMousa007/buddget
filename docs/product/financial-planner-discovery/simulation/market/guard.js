@@ -27,7 +27,7 @@ export function guardReading(kind, readings, last, now, policy = POLICY) {
   const values = latest.map((r) => r.value).sort((a, b) => a - b)
   const mid = (values[0] + values[values.length - 1]) / 2
   if ((values[values.length - 1] - values[0]) / mid > F.agreeBand[kind]) return keep('the sources disagree beyond the band')
-  const value = Math.round(mid * 100) / 100
+  const value = Math.round(mid * 1e6) / 1e6
   if (last?.value && Math.abs(value - last.value) / last.value > F.jumpBand[kind]) return keep('a move beyond the band from the last snapshot: held for approval', { value, from: latest })
   const repeats = last?.value === value ? (last.repeats ?? 1) + 1 : 1
   if (repeats >= F.frozenRepeats) return { ...keep('identical to the last digit over repeated fetches: the feed looks frozen'), repeats }

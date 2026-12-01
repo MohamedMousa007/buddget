@@ -60,7 +60,7 @@ export function allocate(n, policy, snap, scenario = 'chosen', prefs = {}) {
   const sched = n.debts.filter((d) => d.scheduled && d.minMonthly > 0)
   const trims = prefs.trims ?? {}
   // A trim is minor units (as a suggestion gives it) or { amt, cur } in the planning currency (as a person says it).
-  const trimMinor = (t) => (t && typeof t === 'object' ? (t.cur === n.planCur && Number.isFinite(t.amt) ? toMinor(t.amt) : 0) : Number.isFinite(t) ? t : 0)
+  const trimMinor = (t) => (t && typeof t === 'object' ? (t.cur === n.planCur && Number.isFinite(t.amt) ? toMinor(t.amt, n.planCur) : 0) : Number.isFinite(t) ? t : 0)
   const trimOf = (l) => (l.protect ? 0 : Math.max(0, Math.min(l.monthly, Math.round(trimMinor(trims[l.id])))))
 
   // The owed list: every debt payment, circle contribution and commitment to people, each with what it is.

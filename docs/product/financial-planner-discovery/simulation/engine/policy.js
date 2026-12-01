@@ -30,7 +30,7 @@ export const POLICY = {
   /** A suggested trim takes at most this share of a lifestyle line. A suggestion only; nothing is trimmed unless accepted. */
   suggestedTrimShare: 0.25,
   /** K5: a cost with no schedule in the words is taken as monthly, except a category that is commonly yearly or termly... */
-  yearlyCategories: ['education.school', 'education.courses', 'transport.car_insurance', 'transport.car_licence', 'health.insurance', 'leisure.travel', 'housing.property_fees', 'giving.zakat'],
+  yearlyCategories: ['education.school', 'education.courses', 'transport.car_insurance', 'transport.car_licence', 'health.insurance', 'leisure.travel', 'housing.property_fees'],
   /** ...or an amount above this share of the typical monthly income: only then is the schedule asked before it is planned. */
   scheduleAskShare: 0.25,
   /** A one-off cost is judged against at least this many months of income; its date is judged in the dated ledger. */

@@ -2,6 +2,7 @@ import { convert, powInt, monthlyOfYearly, impliedMonthlyRate } from './money.js
 import { addMonths, isDate, monthlyFactor, monthsUntil, occurrences, cadenceError } from './schedule.js'
 import { CATS, groupOf, DEFAULT_CUT_ORDER, SOCIAL_KIND, ALLOWANCE_COVERS } from './catalog.js'
 import { reserveMonths } from './policy.js'
+import { packFor } from '../market/packs.js'
 
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 const perMonth = (minor, cadence) => Math.round(minor * monthlyFactor(cadence))
@@ -38,6 +39,8 @@ const byMonthError = (i) => (i.byMonth === undefined ? null : !(Array.isArray(i.
 export function normalize(profile, snap, policy, asOf) {
   if (!isDate(asOf)) throw new Error(`normalize: "${asOf}" is not a valid planning date`)
   const cur = profile.planCur
+  // What the country of residence lets the plan assume (data/countries.js); a raw snapshot falls back to the pack.
+  const market = snap.market ?? packFor(profile.country)
   const warnings = []
   // `drops` marks a warning that left money out of the plan; it caps the readiness level and raises a question.
   const warn = (code, id, what, detail, drops = true) => warnings.push({ code, id: id ?? null, what, detail, drops })
@@ -112,7 +115,7 @@ export function normalize(profile, snap, policy, asOf) {
   const typicalSoFar = incomes.reduce((s, i) => s + i.typical, 0)
   const unsaidSchedule = (s) => s.cadence === undefined || (s.prov?.schedule?.said === false && !s.prov.schedule.heard)
   input.spend = (input.spend ?? []).map((s) => {
-    if (!s || typeof s !== 'object' || !CATS[s.cat] || amountError(s.value) || !unsaidSchedule(s) || policy.yearlyCategories.includes(s.cat)) return s
+    if (!s || typeof s !== 'object' || !CATS[s.cat] || amountError(s.value) || !unsaidSchedule(s) || market.yearlyCategories.includes(s.cat)) return s
     const c = convert(s.value, snap, cur, 'out')
     if (c.error || c.minor > policy.scheduleAskShare * typicalSoFar) return s
     const { schedule, ...prov } = s.prov ?? {}
@@ -234,6 +237,7 @@ export function normalize(profile, snap, policy, asOf) {
   const threshold = typeof own === 'number' && own >= 0 ? { apr: own, basis: 'own', src: 'what you said your savings earn' }
     : snap.liquidRate?.apr != null ? { apr: snap.liquidRate.apr, basis: 'liquid', src: snap.liquidRate.src }
     : snap.safeReturn?.apr != null ? { apr: snap.safeReturn.apr, basis: 'term', src: snap.safeReturn.src }
+    : market.noLocalPrices ? { apr: null, basis: 'none', src: 'no local saving rate is held for where you live' }
     : { apr: policy.costlyAprFallback, basis: 'fallback', src: 'policy' }
   const debts = []
   const debtCheck = (d) =>
@@ -263,7 +267,7 @@ export function normalize(profile, snap, policy, asOf) {
     }
     if (bal && bal.minor === 0) { warn('debt_cleared', d.id, `debt "${label}"`, 'nothing is owed', false); continue }
     const balance = bal?.minor ?? null
-    const base = { id: d.id, label, creditor: d.creditor, kind: d.kind, standing, legalRisk: policy.legalStandings.includes(standing), standingAsked: !relational && d.consequence == null, limit: d.limit ?? null, fromCard: Boolean(d.fromCard), prov: d.prov }
+    const base = { id: d.id, label, creditor: d.creditor, kind: d.kind, standing, legalRisk: market.legalRisk && policy.legalStandings.includes(standing), standingAsked: !relational && d.consequence == null, limit: d.limit ?? null, fromCard: Boolean(d.fromCard), prov: d.prov }
 
     // A debt paid in one sum keeps its standing and stays a debt (B3). The month carries its steady pace; the date is
     // judged in the dated ledger (B6).
@@ -306,7 +310,7 @@ export function normalize(profile, snap, policy, asOf) {
     const aprUnknown = d.apr == null && (d.kind === 'credit_card' || d.kind === 'bank_loan')
     const negAm = !flat && r !== null && r > 0 && balance !== null && pay !== null && payMonthly < Math.round(balance * r)
     // An unknown card rate is treated as costly rather than as free money; no rate is invented.
-    const costly = !relational && balance !== null && (negAm || (aprUnknown && d.kind === 'credit_card') || (effApr !== null && effApr > threshold.apr))
+    const costly = !relational && balance !== null && (negAm || (aprUnknown && d.kind === 'credit_card') || (effApr !== null && threshold.apr !== null && effApr > threshold.apr))
     const expectMonths = relational ? (d.horizonMonths ?? (d.expectedBy && d.expectedBy > asOf ? monthsUntil(asOf, d.expectedBy) : d.cadence?.type === 'once' && d.cadence.date > asOf ? monthsUntil(asOf, d.cadence.date) : null)) : null
     const agreed = relational && d.agreed === true && Boolean(pay) && d.cadence?.type !== 'once'
     debts.push({
@@ -426,7 +430,7 @@ export function normalize(profile, snap, policy, asOf) {
   const heldOut = warnings.filter((w) => w.drops).map((w) => ({ id: w.id, code: w.code, what: w.what, detail: w.detail, value: (() => { const r = w.id && recordOf(w.id); const v = r ? r.value ?? r.balance ?? r.payment ?? r.target ?? r.contribution ?? null : null; return v && !amountError(v) ? v : null })() }))
 
   return {
-    planCur: cur, asOf, warnings, heldOut, clean, incomes, lines, debts, commitments, payouts, pastPayouts, irregular, goals, longterm, accounts, locked, stores,
+    planCur: cur, asOf, market, warnings, heldOut, clean, incomes, lines, debts, commitments, payouts, pastPayouts, irregular, goals, longterm, accounts, locked, stores,
     opening, savings, earmarked, incomeTypical, incomeBasis, essentialMonthly, knownOngoing, threshold, anyCostly, inflation: infl?.base ?? 0, inflationRange: infl ? { low: infl.low, base: infl.base, high: infl.high } : null,
     flags: { twice, overlap, supportOverlap, unplaced: setAside.unplaced, pastDue, pastGoals, unknownMaturity: locked.filter((x) => !x.maturesOn).map((x) => x.id) },
     reserve: {
