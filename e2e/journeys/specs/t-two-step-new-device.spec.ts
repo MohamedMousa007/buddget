@@ -48,7 +48,8 @@ test('T1 2-step account on a new device: code screen stays up, code signs in, de
     })
 
     await test.step('the same device signs in again with no code', async () => {
-      await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('sb-')).forEach((k) => localStorage.removeItem(k)))
+      // Web keeps the Supabase session in sb-* cookies. Clear only those: the HttpOnly trusted-device cookie must survive.
+      await page.context().clearCookies({ name: /^sb-/ })
       await passwordSignIn(page, email)
       await expect(signedIn(page)).toBeVisible({ timeout: 60_000 })
       await page.waitForTimeout(3_000)
