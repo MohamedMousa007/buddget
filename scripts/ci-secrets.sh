@@ -24,7 +24,6 @@ set_b64 GOOGLE_SERVICES_JSON_B64 android/app/google-services.json
 set_b64 ASC_KEY_P8_B64 "$P8"
 printf %s "$KEY_ID" | gh secret set ASC_KEY_ID
 printf %s "$ISSUER" | gh secret set ASC_ISSUER_ID
-set_b64 RCLONE_CONF_B64 "$HOME/.config/rclone/rclone.conf"
 
 # Android signing: the app's ORIGINAL debug key. Its SHA-1 is registered with Google sign-in
 # (Firebase / Cloud OAuth), so a different key breaks login. Standard debug password is "android".
