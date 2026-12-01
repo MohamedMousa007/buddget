@@ -1,0 +1,3361 @@
+{
+ "asOf": "2026-12-01",
+ "method": "Fetched 2026-12-01. Rates: open.er-api.com (primary, 2026-12-01 00:02 UTC), fawazahmed0 currency-api (2026-11-30), ECB daily reference rates crossed via USD (2026-12-01; frankfurter.dev republishes the same ECB data, max diff 0.004%, so it is not counted as independent). A currency passes only if every available pair is within 1.5%. Decimals from ISO 4217 list-one (published 2026-09-17). Caveat: fawazahmed0 may itself derive from public feeds; independence from er-api is likely but not proven. Dates differ by up to one day.",
+ "rates": {
+  "AED": {
+   "perUsd": 3.6725,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3.6725
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3.6725
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "AFN": {
+   "perUsd": 66.570587,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 66.570587
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 65.12970543
+    }
+   ],
+   "maxDiffPct": 2.212,
+   "agree": false
+  },
+  "ALL": {
+   "perUsd": 82.223837,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 82.223837
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 82.19498015
+    }
+   ],
+   "maxDiffPct": 0.035,
+   "agree": true
+  },
+  "AMD": {
+   "perUsd": 360.176988,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 360.176988
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 361.48564312
+    }
+   ],
+   "maxDiffPct": 0.362,
+   "agree": true
+  },
+  "AOA": {
+   "perUsd": 930.591196,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 930.591196
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 912.93338054
+    }
+   ],
+   "maxDiffPct": 1.934,
+   "agree": false
+  },
+  "ARS": {
+   "perUsd": 1608.4695,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1608.4695
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1605.33471545
+    }
+   ],
+   "maxDiffPct": 0.195,
+   "agree": true
+  },
+  "AUD": {
+   "perUsd": 1.511942,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1.511942
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1.50797706
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 1.503897
+    }
+   ],
+   "maxDiffPct": 0.535,
+   "agree": true
+  },
+  "AWG": {
+   "perUsd": 1.79,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1.79
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1.79
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "AZN": {
+   "perUsd": 1.701041,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1.701041
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1.69999978
+    }
+   ],
+   "maxDiffPct": 0.061,
+   "agree": true
+  },
+  "BAM": {
+   "perUsd": 1.795966,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1.795966
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1.79164256
+    }
+   ],
+   "maxDiffPct": 0.241,
+   "agree": true
+  },
+  "BBD": {
+   "perUsd": 2,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 2
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 2
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "BDT": {
+   "perUsd": 125.590468,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 125.590468
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 125.78592753
+    }
+   ],
+   "maxDiffPct": 0.155,
+   "agree": true
+  },
+  "BHD": {
+   "perUsd": 0.376,
+   "decimals": 3,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.376
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.376
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "BIF": {
+   "perUsd": 3008.752974,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3008.752974
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3018.56164587
+    }
+   ],
+   "maxDiffPct": 0.325,
+   "agree": true
+  },
+  "BMD": {
+   "perUsd": 1,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "BND": {
+   "perUsd": 1.291088,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1.291088
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1.29022353
+    }
+   ],
+   "maxDiffPct": 0.067,
+   "agree": true
+  },
+  "BOB": {
+   "perUsd": 11.87785,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 11.87785
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 11.87213705
+    }
+   ],
+   "maxDiffPct": 0.048,
+   "agree": true
+  },
+  "BRL": {
+   "perUsd": 5.55799,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 5.55799
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 5.56647144
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 5.556615
+    }
+   ],
+   "maxDiffPct": 0.177,
+   "agree": true
+  },
+  "BSD": {
+   "perUsd": 1,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "BTN": {
+   "perUsd": 92.381039,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 92.381039
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 92.57222491
+    }
+   ],
+   "maxDiffPct": 0.207,
+   "agree": true
+  },
+  "BWP": {
+   "perUsd": 14.634446,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 14.634446
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 14.31727026
+    }
+   ],
+   "maxDiffPct": 2.215,
+   "agree": false
+  },
+  "BYN": {
+   "perUsd": 3.005392,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3.005392
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3.02504834
+    }
+   ],
+   "maxDiffPct": 0.65,
+   "agree": true
+  },
+  "BZD": {
+   "perUsd": 2,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 2
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 2.02207111
+    }
+   ],
+   "maxDiffPct": 1.092,
+   "agree": true
+  },
+  "CAD": {
+   "perUsd": 1.427587,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1.427587
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1.4262542
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 1.42569
+    }
+   ],
+   "maxDiffPct": 0.133,
+   "agree": true
+  },
+  "CDF": {
+   "perUsd": 2314.449187,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 2314.449187
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 2319.27186935
+    }
+   ],
+   "maxDiffPct": 0.208,
+   "agree": true
+  },
+  "CHF": {
+   "perUsd": 0.841278,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.841278
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.83919998
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 0.842853
+    }
+   ],
+   "maxDiffPct": 0.433,
+   "agree": true
+  },
+  "CLP": {
+   "perUsd": 1031.269886,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1031.269886
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1032.76967372
+    }
+   ],
+   "maxDiffPct": 0.145,
+   "agree": true
+  },
+  "CNY": {
+   "perUsd": 6.667649,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 6.667649
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 6.6545122
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 6.664619
+    }
+   ],
+   "maxDiffPct": 0.197,
+   "agree": true
+  },
+  "COP": {
+   "perUsd": 3490.52627,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3490.52627
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3497.96874683
+    }
+   ],
+   "maxDiffPct": 0.213,
+   "agree": true
+  },
+  "CRC": {
+   "perUsd": 444.785221,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 444.785221
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 445.05516395
+    }
+   ],
+   "maxDiffPct": 0.061,
+   "agree": true
+  },
+  "CUP": {
+   "perUsd": 24,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 24
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 24.12862962
+    }
+   ],
+   "maxDiffPct": 0.533,
+   "agree": true
+  },
+  "CVE": {
+   "perUsd": 101.252272,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 101.252272
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 101.0130864
+    }
+   ],
+   "maxDiffPct": 0.237,
+   "agree": true
+  },
+  "CZK": {
+   "perUsd": 22.398551,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 22.398551
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 22.3682302
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 22.33153
+    }
+   ],
+   "maxDiffPct": 0.3,
+   "agree": true
+  },
+  "DJF": {
+   "perUsd": 177.721,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 177.721
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 178.35018502
+    }
+   ],
+   "maxDiffPct": 0.353,
+   "agree": true
+  },
+  "DKK": {
+   "perUsd": 6.862151,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 6.862151
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 6.8463887
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 6.852205
+    }
+   ],
+   "maxDiffPct": 0.23,
+   "agree": true
+  },
+  "DOP": {
+   "perUsd": 60.325903,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 60.325903
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 60.13893273
+    }
+   ],
+   "maxDiffPct": 0.311,
+   "agree": true
+  },
+  "DZD": {
+   "perUsd": 137.430783,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 137.430783
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 137.32812798
+    }
+   ],
+   "maxDiffPct": 0.075,
+   "agree": true
+  },
+  "EGP": {
+   "perUsd": 54.407195,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 54.407195
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 54.64477758
+    }
+   ],
+   "maxDiffPct": 0.435,
+   "agree": true
+  },
+  "ERN": {
+   "perUsd": 15,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 15
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 15
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "ETB": {
+   "perUsd": 161.661952,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 161.661952
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 164.01759792
+    }
+   ],
+   "maxDiffPct": 1.436,
+   "agree": true
+  },
+  "EUR": {
+   "perUsd": 0.918265,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.918265
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.91605229
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 0.916842
+    }
+   ],
+   "maxDiffPct": 0.242,
+   "agree": true
+  },
+  "FJD": {
+   "perUsd": 2.301914,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 2.301914
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 2.29718399
+    }
+   ],
+   "maxDiffPct": 0.206,
+   "agree": true
+  },
+  "FKP": {
+   "perUsd": 0.766692,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.766692
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.76462747
+    }
+   ],
+   "maxDiffPct": 0.27,
+   "agree": true
+  },
+  "GBP": {
+   "perUsd": 0.766688,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.766688
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.76462747
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 0.765958
+    }
+   ],
+   "maxDiffPct": 0.269,
+   "agree": true
+  },
+  "GEL": {
+   "perUsd": 2.590337,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 2.590337
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 2.58941536
+    }
+   ],
+   "maxDiffPct": 0.036,
+   "agree": true
+  },
+  "GHS": {
+   "perUsd": 11.880874,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 11.880874
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 11.83607957
+    }
+   ],
+   "maxDiffPct": 0.378,
+   "agree": true
+  },
+  "GIP": {
+   "perUsd": 0.766692,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.766692
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.76462747
+    }
+   ],
+   "maxDiffPct": 0.27,
+   "agree": true
+  },
+  "GMD": {
+   "perUsd": 74.80604,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 74.80604
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 74.4071621
+    }
+   ],
+   "maxDiffPct": 0.536,
+   "agree": true
+  },
+  "GNF": {
+   "perUsd": 8853.343025,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 8853.343025
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 8893.41340171
+    }
+   ],
+   "maxDiffPct": 0.451,
+   "agree": true
+  },
+  "GTQ": {
+   "perUsd": 7.658883,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 7.658883
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 7.65963947
+    }
+   ],
+   "maxDiffPct": 0.01,
+   "agree": true
+  },
+  "GYD": {
+   "perUsd": 209.190474,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 209.190474
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 210.18432318
+    }
+   ],
+   "maxDiffPct": 0.473,
+   "agree": true
+  },
+  "HKD": {
+   "perUsd": 7.831642,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 7.831642
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 7.83106921
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 7.837719
+    }
+   ],
+   "maxDiffPct": 0.085,
+   "agree": true
+  },
+  "HNL": {
+   "perUsd": 26.950713,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 26.950713
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 26.94723978
+    }
+   ],
+   "maxDiffPct": 0.013,
+   "agree": true
+  },
+  "HTG": {
+   "perUsd": 131.134559,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 131.134559
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 131.7064773
+    }
+   ],
+   "maxDiffPct": 0.434,
+   "agree": true
+  },
+  "HUF": {
+   "perUsd": 339.288832,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 339.288832
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 338.81925016
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 337.902265
+    }
+   ],
+   "maxDiffPct": 0.41,
+   "agree": true
+  },
+  "IDR": {
+   "perUsd": 18373.161126,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 18373.161126
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 18395.24682343
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 18360.749977
+    }
+   ],
+   "maxDiffPct": 0.188,
+   "agree": true
+  },
+  "ILS": {
+   "perUsd": 3.294422,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3.294422
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3.3002619
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 3.243513
+    }
+   ],
+   "maxDiffPct": 1.75,
+   "agree": false
+  },
+  "INR": {
+   "perUsd": 92.384846,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 92.384846
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 92.57222491
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 92.503255
+    }
+   ],
+   "maxDiffPct": 0.202,
+   "agree": true
+  },
+  "IQD": {
+   "perUsd": 1514.650231,
+   "decimals": 3,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1514.650231
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1523.76975401
+    }
+   ],
+   "maxDiffPct": 0.598,
+   "agree": true
+  },
+  "IRR": {
+   "perUsd": 1854357.97955,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1854357.97955
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1959956.11095431
+    }
+   ],
+   "maxDiffPct": 5.388,
+   "agree": false
+  },
+  "ISK": {
+   "perUsd": 125.902036,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 125.902036
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 125.68480521
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 125.790777
+    }
+   ],
+   "maxDiffPct": 0.173,
+   "agree": true
+  },
+  "JMD": {
+   "perUsd": 158.181393,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 158.181393
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 158.59347199
+    }
+   ],
+   "maxDiffPct": 0.26,
+   "agree": true
+  },
+  "JOD": {
+   "perUsd": 0.709,
+   "decimals": 3,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.709
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.709
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "JPY": {
+   "perUsd": 159.631828,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 159.631828
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 159.67150868
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 159.869808
+    }
+   ],
+   "maxDiffPct": 0.149,
+   "agree": true
+  },
+  "KES": {
+   "perUsd": 130.177879,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 130.177879
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 130.11920972
+    }
+   ],
+   "maxDiffPct": 0.045,
+   "agree": true
+  },
+  "KGS": {
+   "perUsd": 87.464728,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 87.464728
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 87.45772569
+    }
+   ],
+   "maxDiffPct": 0.008,
+   "agree": true
+  },
+  "KHR": {
+   "perUsd": 4066.070766,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 4066.070766
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 4087.23526692
+    }
+   ],
+   "maxDiffPct": 0.518,
+   "agree": true
+  },
+  "KMF": {
+   "perUsd": 451.755791,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 451.755791
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 450.66818569
+    }
+   ],
+   "maxDiffPct": 0.241,
+   "agree": true
+  },
+  "KRW": {
+   "perUsd": 1327.602215,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1327.602215
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1329.21075933
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 1327.450261
+    }
+   ],
+   "maxDiffPct": 0.133,
+   "agree": true
+  },
+  "KWD": {
+   "perUsd": 0.312476,
+   "decimals": 3,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.312476
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.31223691
+    }
+   ],
+   "maxDiffPct": 0.077,
+   "agree": true
+  },
+  "KYD": {
+   "perUsd": 0.833333,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.833333
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.83251005
+    }
+   ],
+   "maxDiffPct": 0.099,
+   "agree": true
+  },
+  "KZT": {
+   "perUsd": 456.345468,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 456.345468
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 458.57250575
+    }
+   ],
+   "maxDiffPct": 0.486,
+   "agree": true
+  },
+  "LAK": {
+   "perUsd": 22466.849632,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 22466.849632
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 22673.21779412
+    }
+   ],
+   "maxDiffPct": 0.91,
+   "agree": true
+  },
+  "LBP": {
+   "perUsd": 89500,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 89500
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 90985.12522311
+    }
+   ],
+   "maxDiffPct": 1.632,
+   "agree": false
+  },
+  "LKR": {
+   "perUsd": 332.881154,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 332.881154
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 333.75147968
+    }
+   ],
+   "maxDiffPct": 0.261,
+   "agree": true
+  },
+  "LRD": {
+   "perUsd": 164.514241,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 164.514241
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 164.59891179
+    }
+   ],
+   "maxDiffPct": 0.051,
+   "agree": true
+  },
+  "LSL": {
+   "perUsd": 17.38622,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 17.38622
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 17.37689389
+    }
+   ],
+   "maxDiffPct": 0.054,
+   "agree": true
+  },
+  "LYD": {
+   "perUsd": 6.481776,
+   "decimals": 3,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 6.481776
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 6.51639826
+    }
+   ],
+   "maxDiffPct": 0.531,
+   "agree": true
+  },
+  "MAD": {
+   "perUsd": 10.077372,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 10.077372
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 10.03694555
+    }
+   ],
+   "maxDiffPct": 0.403,
+   "agree": true
+  },
+  "MDL": {
+   "perUsd": 18.419087,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 18.419087
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 18.45629107
+    }
+   ],
+   "maxDiffPct": 0.202,
+   "agree": true
+  },
+  "MGA": {
+   "perUsd": 4595.491247,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 4595.491247
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 4554.61925268
+    }
+   ],
+   "maxDiffPct": 0.897,
+   "agree": true
+  },
+  "MKD": {
+   "perUsd": 56.02582,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 56.02582
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 56.37869283
+    }
+   ],
+   "maxDiffPct": 0.626,
+   "agree": true
+  },
+  "MMK": {
+   "perUsd": 2101.742618,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 2101.742618
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 2099.30406457
+    }
+   ],
+   "maxDiffPct": 0.116,
+   "agree": true
+  },
+  "MNT": {
+   "perUsd": 3586.943094,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3586.943094
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3611.15895081
+    }
+   ],
+   "maxDiffPct": 0.671,
+   "agree": true
+  },
+  "MOP": {
+   "perUsd": 8.066836,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 8.066836
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 8.06600129
+    }
+   ],
+   "maxDiffPct": 0.01,
+   "agree": true
+  },
+  "MRU": {
+   "perUsd": 40.760419,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 40.760419
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 40.80274775
+    }
+   ],
+   "maxDiffPct": 0.104,
+   "agree": true
+  },
+  "MUR": {
+   "perUsd": 47.063281,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 47.063281
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 47.07299099
+    }
+   ],
+   "maxDiffPct": 0.021,
+   "agree": true
+  },
+  "MVR": {
+   "perUsd": 15.441416,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 15.441416
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 15.43789086
+    }
+   ],
+   "maxDiffPct": 0.023,
+   "agree": true
+  },
+  "MWK": {
+   "perUsd": 1744.214023,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1744.214023
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1740.54440945
+    }
+   ],
+   "maxDiffPct": 0.211,
+   "agree": true
+  },
+  "MXN": {
+   "perUsd": 19.691669,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 19.691669
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 19.69495726
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 19.58192
+    }
+   ],
+   "maxDiffPct": 0.577,
+   "agree": true
+  },
+  "MYR": {
+   "perUsd": 4.124543,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 4.124543
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 4.12163852
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 4.133034
+    }
+   ],
+   "maxDiffPct": 0.276,
+   "agree": true
+  },
+  "MZN": {
+   "perUsd": 63.703811,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 63.703811
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 63.86328093
+    }
+   ],
+   "maxDiffPct": 0.25,
+   "agree": true
+  },
+  "NAD": {
+   "perUsd": 17.38622,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 17.38622
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 17.37689389
+    }
+   ],
+   "maxDiffPct": 0.054,
+   "agree": true
+  },
+  "NGN": {
+   "perUsd": 1370.891532,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1370.891532
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1365.88588046
+    }
+   ],
+   "maxDiffPct": 0.366,
+   "agree": true
+  },
+  "NIO": {
+   "perUsd": 36.887986,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 36.887986
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 36.81235127
+    }
+   ],
+   "maxDiffPct": 0.205,
+   "agree": true
+  },
+  "NOK": {
+   "perUsd": 9.836139,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 9.836139
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 9.82538406
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 9.797653
+    }
+   ],
+   "maxDiffPct": 0.393,
+   "agree": true
+  },
+  "NPR": {
+   "perUsd": 147.809663,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 147.809663
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 148.18498902
+    }
+   ],
+   "maxDiffPct": 0.253,
+   "agree": true
+  },
+  "NZD": {
+   "perUsd": 1.842232,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1.842232
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1.83506685
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 1.837077
+    }
+   ],
+   "maxDiffPct": 0.39,
+   "agree": true
+  },
+  "OMR": {
+   "perUsd": 0.384497,
+   "decimals": 3,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.384497
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.38490865
+    }
+   ],
+   "maxDiffPct": 0.107,
+   "agree": true
+  },
+  "PAB": {
+   "perUsd": 1,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "PEN": {
+   "perUsd": 3.47789,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3.47789
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3.48537057
+    }
+   ],
+   "maxDiffPct": 0.215,
+   "agree": true
+  },
+  "PGK": {
+   "perUsd": 4.59055,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 4.59055
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 4.57577152
+    }
+   ],
+   "maxDiffPct": 0.323,
+   "agree": true
+  },
+  "PHP": {
+   "perUsd": 63.770964,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 63.770964
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 63.81154847
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 63.763638
+    }
+   ],
+   "maxDiffPct": 0.075,
+   "agree": true
+  },
+  "PKR": {
+   "perUsd": 276.761271,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 276.761271
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 277.21972388
+    }
+   ],
+   "maxDiffPct": 0.165,
+   "agree": true
+  },
+  "PLN": {
+   "perUsd": 4.103956,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 4.103956
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 4.09202978
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 4.073072
+    }
+   ],
+   "maxDiffPct": 0.758,
+   "agree": true
+  },
+  "PYG": {
+   "perUsd": 6456.521513,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 6456.521513
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 6459.4231939
+    }
+   ],
+   "maxDiffPct": 0.045,
+   "agree": true
+  },
+  "QAR": {
+   "perUsd": 3.64,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3.64
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3.64
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "RON": {
+   "perUsd": 4.902466,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 4.902466
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 4.89431692
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 4.898689
+    }
+   ],
+   "maxDiffPct": 0.167,
+   "agree": true
+  },
+  "RSD": {
+   "perUsd": 107.878395,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 107.878395
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 107.76582906
+    }
+   ],
+   "maxDiffPct": 0.104,
+   "agree": true
+  },
+  "RUB": {
+   "perUsd": 82.363514,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 82.363514
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 82.14088301
+    }
+   ],
+   "maxDiffPct": 0.271,
+   "agree": true
+  },
+  "RWF": {
+   "perUsd": 1481.856192,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1481.856192
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1481.9746654
+    }
+   ],
+   "maxDiffPct": 0.008,
+   "agree": true
+  },
+  "SAR": {
+   "perUsd": 3.75,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3.75
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3.75
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "SBD": {
+   "perUsd": 8.05046,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 8.05046
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 8.14906407
+    }
+   ],
+   "maxDiffPct": 1.21,
+   "agree": true
+  },
+  "SCR": {
+   "perUsd": 14.219853,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 14.219853
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 14.38916007
+    }
+   ],
+   "maxDiffPct": 1.177,
+   "agree": true
+  },
+  "SDG": {
+   "perUsd": 454.355565,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 454.355565
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 600.14869695
+    }
+   ],
+   "maxDiffPct": 24.293,
+   "agree": false
+  },
+  "SEK": {
+   "perUsd": 10.300202,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 10.300202
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 10.28371784
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 10.264967
+    }
+   ],
+   "maxDiffPct": 0.343,
+   "agree": true
+  },
+  "SGD": {
+   "perUsd": 1.291075,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1.291075
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1.29022353
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 1.291373
+    }
+   ],
+   "maxDiffPct": 0.089,
+   "agree": true
+  },
+  "SHP": {
+   "perUsd": 0.766692,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 0.766692
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 0.76462747
+    }
+   ],
+   "maxDiffPct": 0.27,
+   "agree": true
+  },
+  "SLE": {
+   "perUsd": 22.966494,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 22.966494
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 23.02012986
+    }
+   ],
+   "maxDiffPct": 0.233,
+   "agree": true
+  },
+  "SOS": {
+   "perUsd": 571.135803,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 571.135803
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 573.26843832
+    }
+   ],
+   "maxDiffPct": 0.372,
+   "agree": true
+  },
+  "SRD": {
+   "perUsd": 37.358232,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 37.358232
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 37.27919815
+    }
+   ],
+   "maxDiffPct": 0.212,
+   "agree": true
+  },
+  "SSP": {
+   "perUsd": 6092.685978,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 6092.685978
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 5775.40001911
+    }
+   ],
+   "maxDiffPct": 5.494,
+   "agree": false
+  },
+  "STN": {
+   "perUsd": 22.497444,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 22.497444
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 22.60043382
+    }
+   ],
+   "maxDiffPct": 0.456,
+   "agree": true
+  },
+  "SYP": {
+   "perUsd": 121.80099,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 121.80099
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 13000.60811939
+    }
+   ],
+   "maxDiffPct": 99.063,
+   "agree": false
+  },
+  "SZL": {
+   "perUsd": 17.38622,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 17.38622
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 17.37689389
+    }
+   ],
+   "maxDiffPct": 0.054,
+   "agree": true
+  },
+  "THB": {
+   "perUsd": 33.90609,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 33.90609
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 33.82247086
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 33.835152
+    }
+   ],
+   "maxDiffPct": 0.247,
+   "agree": true
+  },
+  "TJS": {
+   "perUsd": 9.278083,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 9.278083
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 9.28305955
+    }
+   ],
+   "maxDiffPct": 0.054,
+   "agree": true
+  },
+  "TMT": {
+   "perUsd": 3.499876,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3.499876
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3.49991836
+    }
+   ],
+   "maxDiffPct": 0.001,
+   "agree": true
+  },
+  "TND": {
+   "perUsd": 3.073237,
+   "decimals": 3,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 3.073237
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 3.06039699
+    }
+   ],
+   "maxDiffPct": 0.42,
+   "agree": true
+  },
+  "TOP": {
+   "perUsd": 2.426204,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 2.426204
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 2.411919
+    }
+   ],
+   "maxDiffPct": 0.592,
+   "agree": true
+  },
+  "TRY": {
+   "perUsd": 50.837285,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 50.837285
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 50.80899262
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 50.833226
+    }
+   ],
+   "maxDiffPct": 0.056,
+   "agree": true
+  },
+  "TTD": {
+   "perUsd": 6.769132,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 6.769132
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 6.7940644
+    }
+   ],
+   "maxDiffPct": 0.367,
+   "agree": true
+  },
+  "TWD": {
+   "perUsd": 32.895564,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 32.895564
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 32.95226891
+    }
+   ],
+   "maxDiffPct": 0.172,
+   "agree": true
+  },
+  "TZS": {
+   "perUsd": 2683.539046,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 2683.539046
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 2683.079624
+    }
+   ],
+   "maxDiffPct": 0.017,
+   "agree": true
+  },
+  "UAH": {
+   "perUsd": 45.097904,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 45.097904
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 45.15032995
+    }
+   ],
+   "maxDiffPct": 0.116,
+   "agree": true
+  },
+  "UGX": {
+   "perUsd": 4125.247655,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 4125.247655
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 4314.50322521
+    }
+   ],
+   "maxDiffPct": 4.386,
+   "agree": false
+  },
+  "USD": {
+   "perUsd": 1,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1
+    }
+   ],
+   "maxDiffPct": 0.0,
+   "agree": true
+  },
+  "UYU": {
+   "perUsd": 40.807507,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 40.807507
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 40.92470367
+    }
+   ],
+   "maxDiffPct": 0.286,
+   "agree": true
+  },
+  "UZS": {
+   "perUsd": 11972.407777,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 11972.407777
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 12032.55708893
+    }
+   ],
+   "maxDiffPct": 0.5,
+   "agree": true
+  },
+  "VES": {
+   "perUsd": 930.0032,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 930.0032
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 925.67328733
+    }
+   ],
+   "maxDiffPct": 0.468,
+   "agree": true
+  },
+  "VND": {
+   "perUsd": 25849.605129,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 25849.605129
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 25847.56317172
+    }
+   ],
+   "maxDiffPct": 0.008,
+   "agree": true
+  },
+  "VUV": {
+   "perUsd": 121.965665,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 121.965665
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 122.30365019
+    }
+   ],
+   "maxDiffPct": 0.276,
+   "agree": true
+  },
+  "WST": {
+   "perUsd": 2.799197,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 2.799197
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 2.83849501
+    }
+   ],
+   "maxDiffPct": 1.384,
+   "agree": true
+  },
+  "XAF": {
+   "perUsd": 602.341054,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 602.341054
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 600.89091425
+    }
+   ],
+   "maxDiffPct": 0.241,
+   "agree": true
+  },
+  "XCD": {
+   "perUsd": 2.7,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 2.7
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 2.70744445
+    }
+   ],
+   "maxDiffPct": 0.275,
+   "agree": true
+  },
+  "XCG": {
+   "perUsd": 1.79,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 1.79
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 1.80681468
+    }
+   ],
+   "maxDiffPct": 0.931,
+   "agree": true
+  },
+  "XOF": {
+   "perUsd": 602.341054,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 602.341054
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 600.89091425
+    }
+   ],
+   "maxDiffPct": 0.241,
+   "agree": true
+  },
+  "XPF": {
+   "perUsd": 109.578162,
+   "decimals": 0,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 109.578162
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 109.31411616
+    }
+   ],
+   "maxDiffPct": 0.242,
+   "agree": true
+  },
+  "YER": {
+   "perUsd": 236.653535,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 236.653535
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 236.59104541
+    }
+   ],
+   "maxDiffPct": 0.026,
+   "agree": true
+  },
+  "ZAR": {
+   "perUsd": 17.386415,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 17.386415
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 17.37689389
+    },
+    {
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml (cross via USD)",
+     "date": "2026-12-01",
+     "value": 17.340882
+    }
+   ],
+   "maxDiffPct": 0.263,
+   "agree": true
+  },
+  "ZMW": {
+   "perUsd": 20.937384,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 20.937384
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 20.97560721
+    }
+   ],
+   "maxDiffPct": 0.182,
+   "agree": true
+  },
+  "ZWG": {
+   "perUsd": 26.3897,
+   "decimals": 2,
+   "sources": [
+    {
+     "url": "https://open.er-api.com/v6/latest/USD",
+     "date": "2026-12-01",
+     "value": 26.3897
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     "date": "2026-11-30",
+     "value": 26.52633323
+    }
+   ],
+   "maxDiffPct": 0.515,
+   "agree": true
+  }
+ },
+ "ratesFailedTwoSourceCheck": [
+  {
+   "cur": "AFN",
+   "maxDiffPct": 2.212
+  },
+  {
+   "cur": "AOA",
+   "maxDiffPct": 1.934
+  },
+  {
+   "cur": "BWP",
+   "maxDiffPct": 2.215
+  },
+  {
+   "cur": "ILS",
+   "maxDiffPct": 1.75
+  },
+  {
+   "cur": "IRR",
+   "maxDiffPct": 5.388
+  },
+  {
+   "cur": "LBP",
+   "maxDiffPct": 1.632
+  },
+  {
+   "cur": "SDG",
+   "maxDiffPct": 24.293
+  },
+  {
+   "cur": "SSP",
+   "maxDiffPct": 5.494
+  },
+  {
+   "cur": "SYP",
+   "maxDiffPct": 99.063
+  },
+  {
+   "cur": "UGX",
+   "maxDiffPct": 4.386
+  }
+ ],
+ "ratesSingleSource": [
+  "CLF"
+ ],
+ "ratesNoActiveIsoDecimals": [
+  "ANG",
+  "BGN",
+  "CNH",
+  "FOK",
+  "GGP",
+  "HRK",
+  "IMP",
+  "JEP",
+  "KID",
+  "SLL",
+  "TVD",
+  "XDR",
+  "ZWL"
+ ],
+ "countries": {
+  "SA": {
+   "currency": "SAR",
+   "inflation": {
+    "latest": 1.7,
+    "month": "2026-10",
+    "sources": [
+     {
+      "url": "https://www.argaam.com/en/reports/inflation-report/63478",
+      "date": "2026-11-15",
+      "value": 1.7,
+      "note": "GASTAT release as reported by Argaam; GASTAT PDF https://www.stats.gov.sa/documents/20117/2435267/CPI-Oct+2026-EN.pdf could not be text-extracted"
+     },
+     {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/SAU.CPI._T.YOY_PCH_PA_PT.M",
+      "date": "2026-12-01 fetched",
+      "value": 1.87,
+      "note": "IMF series ends 2026-M09 (GASTAT Sept 1.9 agrees)"
+     }
+    ],
+    "agree": "September: GASTAT 1.9 vs IMF 1.87, agree. October 1.7 is single-secondary (Argaam citing GASTAT)"
+   },
+   "policyRate": {
+    "repo": 4.5,
+    "reverseRepo": 4.0,
+    "unit": "percent",
+    "effective": "2026-09-17",
+    "sources": [
+     {
+      "url": "https://www.arabnews.com/finance/saudi-arabia-gulf-peers-raise-interest-rates-after-us-fed-hike-3002050",
+      "date": "2026-09-17"
+     },
+     {
+      "url": "https://www.gdnonline.com/Details/1406768",
+      "date": "2026-09-17"
+     }
+    ],
+    "note": "No SAMA primary page for the Sept 2026 move was readable; sama.gov.sa pages fetched only show the Dec 2025 cut to 4.25/3.75. No later change found."
+   },
+   "liquidRate": null,
+   "termRate": null,
+   "depositNote": "Trading Economics (secondary, source SAMA) lists a Saudi cash 1-year deposit rate of 5.43 percent for 2026-10 (https://tradingeconomics.com/saudi-arabia/deposit-interest-rate); its definition is not clear enough to call it an ordinary saver rate, so not used.",
+   "gold": {
+    "kind": "converted_international_spot_NOT_local_retail",
+    "unit": "SAR per gram",
+    "perGram24k": 435.01,
+    "perGram21k": 380.64,
+    "method": "Kitco spot USD 3608.1/oz (2026-12-01 14:09 New York) / 31.1034768 g/oz = USD 116.00/g, times the peg or rate, 21k = 0.875 x 24k",
+    "sources": [
+     {
+      "url": "https://www.kitco.com/charts/gold",
+      "date": "2026-12-01",
+      "value": 3608.1,
+      "unit": "USD per troy oz bid"
+     },
+     {
+      "url": "https://goldpricez.com/sa/gram",
+      "date": "2026-12-01",
+      "value": 435.62,
+      "unit": "SAR per gram 24k spot, reference only"
+     }
+    ],
+    "agreement": "Kitco-derived and goldpricez 24k within 0.1% (KWD 0.5%)"
+   },
+   "weekend": [
+    "Friday",
+    "Saturday"
+   ],
+   "peg": {
+    "to": "USD",
+    "rate": 3.75,
+    "evidence": "both rate sources show exactly 3.75"
+   },
+   "notes": "No local retail gold price from a named source was verified; converted spot only."
+  },
+  "AE": {
+   "currency": "AED",
+   "inflation": {
+    "latest": 2.04,
+    "month": "2025-12",
+    "sources": [
+     {
+      "url": "https://tradingeconomics.com/united-arab-emirates/inflation-cpi",
+      "date": "undated page",
+      "value": 2.04,
+      "note": "cites FCSC"
+     },
+     {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/ARE.CPI._T.YOY_PCH_PA_PT.M",
+      "date": "2026-12-01 fetched",
+      "value": 2.05
+     }
+    ],
+    "agree": "December 2025 agrees (2.04 vs 2.05). No national 2026 monthly figure found; fcsc.gov.ae returned 403."
+   },
+   "inflationDubaiOnly": {
+    "latest": 5.5,
+    "month": "2026-10",
+    "publisher": "Dubai Data and Statistics Establishment",
+    "sources": [
+     {
+      "url": "https://enterpriseam.com/uae/2026/11/11/dubai-inflation-jumps-to-5-5-in-october-as-petrol-hike-feeds-through/",
+      "date": "2026-11-11",
+      "value": 5.5
+     },
+     {
+      "url": "https://www.thenationalnews.com/business/economy/2026/10/13/dubai-inflation-eases-even-as-fuel-costs-rise/",
+      "date": "2026-10-13",
+      "value": 5.03,
+      "note": "September"
+     }
+    ],
+    "note": "Emirate level, not national. Not to be used as the UAE figure."
+   },
+   "inflationProjection": {
+    "value": 4.5,
+    "year": 2026,
+    "source": "https://www.imf.org/external/datamapper/api/v1/PCPIPCH",
+    "note": "IMF DataMapper annual average projection, vintage not stated; Kamco (via Khaleej Times 2026-08-30) cites 2.5 percent, so the two projections conflict"
+   },
+   "policyRate": {
+    "baseRate": 3.9,
+    "unit": "percent",
+    "effective": "2026-09-17",
+    "confirmedUnchanged": "2026-10-28",
+    "sources": [
+     {
+      "url": "https://www.khaleejtimes.com/uae/uae-central-bank-interest-benchmark-rate-unchanged-fed-decision-october-28",
+      "date": "2026-10-28"
+     },
+     {
+      "url": "https://www.arabnews.com/finance/saudi-arabia-gulf-peers-raise-interest-rates-after-us-fed-hike-3002050",
+      "date": "2026-09-17"
+     }
+    ],
+    "note": "CBUAE PDF fetched but its text could not be extracted"
+   },
+   "liquidRate": null,
+   "termRate": null,
+   "depositNote": "Emirates 24|7 headline \"Deposit returns rise to 5.5%\" (2026-09-25) names no bank, product or tenor; not used. CBUAE statistical bulletins not opened.",
+   "gold": {
+    "kind": "converted_international_spot_NOT_local_retail",
+    "unit": "AED per gram",
+    "perGram24k": 426.02,
+    "perGram21k": 372.77,
+    "method": "Kitco spot USD 3608.1/oz (2026-12-01 14:09 New York) / 31.1034768 g/oz = USD 116.00/g, times the peg or rate, 21k = 0.875 x 24k",
+    "sources": [
+     {
+      "url": "https://www.kitco.com/charts/gold",
+      "date": "2026-12-01",
+      "value": 3608.1,
+      "unit": "USD per troy oz bid"
+     },
+     {
+      "url": "https://goldpricez.com/ae/gram",
+      "date": "2026-12-01",
+      "value": 426.28,
+      "unit": "AED per gram 24k spot, reference only"
+     }
+    ],
+    "agreement": "Kitco-derived and goldpricez 24k within 0.1% (KWD 0.5%)"
+   },
+   "weekend": [
+    "Saturday",
+    "Sunday"
+   ],
+   "weekendNote": "Federal government works Monday to Thursday plus a half day Friday (u.ae search summary; page not fetched; Wikipedia workweek page fetched agrees); private firms set their own",
+   "peg": {
+    "to": "USD",
+    "rate": 3.6725,
+    "evidence": "both rate sources show exactly 3.6725"
+   },
+   "notes": ""
+  },
+  "KW": {
+   "currency": "KWD",
+   "inflation": {
+    "latest": 2.19,
+    "month": "2026-06",
+    "sources": [
+     {
+      "url": "https://www.khaleejtimes.com/business/uae-gcc-inflation-stays-subdued-in-july-despite-middle-east-conflict",
+      "date": "2026-08-30",
+      "value": 2.2,
+      "note": "Kamco Invest (secondary) for June 2026"
+     },
+     {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/KWT.CPI._T.YOY_PCH_PA_PT.M",
+      "date": "2026-12-01 fetched",
+      "value": 2.19,
+      "note": "IMF labels 2.19 as 2026-M07 and shows 0 for 2026-M06, a month label conflict"
+     }
+    ],
+    "agree": "value 2.2 agrees; month is June (Kamco) versus July (IMF label). Trading Economics (not usable as confirmation) shows 2.40 for 2026-08, single secondary, unverified"
+   },
+   "policyRate": {
+    "discountRate": 3.5,
+    "unit": "percent",
+    "sources": [
+     {
+      "url": "https://www.arabnews.com/finance/saudi-arabia-gulf-peers-raise-interest-rates-after-us-fed-hike-3002050",
+      "date": "2026-09-17",
+      "note": "Kuwait kept discount rate at 3.5"
+     },
+     {
+      "url": "https://tradingeconomics.com/kuwait/interest-rate",
+      "date": "2026-09 (search summary, not fetched)"
+     }
+    ],
+    "note": "CBK primary page not read"
+   },
+   "liquidRate": null,
+   "termRate": null,
+   "depositNote": "Trading Economics (World Bank) shows an average deposit rate of 2.60 percent for 2025; not a saver product rate, not used. A 3.6 percent 12-month household term rate seen in a search summary from theglobaleconomy.com could not be fetched (HTTP 429), so null.",
+   "gold": {
+    "kind": "converted_international_spot_NOT_local_retail",
+    "unit": "KWD per gram",
+    "perGram24k": 36.248,
+    "perGram21k": 31.717,
+    "method": "Kitco spot USD 3608.1/oz (2026-12-01 14:09 New York) / 31.1034768 g/oz = USD 116.00/g, times the peg or rate, 21k = 0.875 x 24k",
+    "sources": [
+     {
+      "url": "https://www.kitco.com/charts/gold",
+      "date": "2026-12-01",
+      "value": 3608.1,
+      "unit": "USD per troy oz bid"
+     },
+     {
+      "url": "https://goldpricez.com/kw/gram",
+      "date": "2026-12-01",
+      "value": 36.09,
+      "unit": "KWD per gram 24k spot, reference only"
+     }
+    ],
+    "agreement": "Kitco-derived 36.25 vs goldpricez 36.09 (0.45%) vs goldpricedata 36.061"
+   },
+   "goldNamed": {
+    "url": "https://www.goldpricedata.com/en/gold-rates/kuwait/gram/",
+    "date": "2026-12-01 18:44",
+    "value24k": 36.061,
+    "value21k": 31.554,
+    "note": "reference prices from international spot, not dealer prices"
+   },
+   "weekend": [
+    "Friday",
+    "Saturday"
+   ],
+   "peg": {
+    "to": "undisclosed basket",
+    "rate": null,
+    "evidence": "Arab News 2026-09-17 says the dinar is pegged to a basket, not solely the dollar; KWD per USD floats slightly (0.3125)"
+   },
+   "notes": "Latest CPI is five months old at the time of research."
+  },
+  "US": {
+   "currency": "USD",
+   "inflation": {
+    "latest": 3.7,
+    "month": "2026-09",
+    "sources": [
+     {
+      "url": "https://www.bls.gov/news.release/archives/cpi_10142026.htm",
+      "date": "2026-10-14",
+      "value": 3.7
+     },
+     {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/USA.CPI._T.YOY_PCH_PA_PT.M",
+      "date": "2026-12-01 fetched",
+      "value": 3.74
+     }
+    ],
+    "agree": "yes",
+    "note": "BLS release 2026-11-10 for October gives no 12-month change (October 2025 data was not collected). November CPI due 2026-12-10."
+   },
+   "policyRate": {
+    "targetLow": 3.75,
+    "targetHigh": 4.0,
+    "unit": "percent",
+    "effective": "2026-09-17",
+    "confirmedHeld": "2026-10-28",
+    "sources": [
+     {
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+      "date": "2026-10-28"
+     },
+     {
+      "url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+      "date": "2026-09-17 table entry"
+     }
+    ],
+    "note": "Next FOMC 2026-12-08/09"
+   },
+   "liquidRate": {
+    "value": 0.39,
+    "unit": "percent APY, national average savings",
+    "date": "2026-11-16",
+    "sources": [
+     {
+      "url": "https://www.fdic.gov/national-rates-and-rate-caps",
+      "date": "2026-11-16"
+     }
+    ],
+    "agreement": "single primary source"
+   },
+   "termRate": {
+    "value": 1.81,
+    "unit": "percent, 12-month CD national average ($10k and $100k tiers averaged, not strictly non-jumbo)",
+    "date": "2026-11-16",
+    "sources": [
+     {
+      "url": "https://www.fdic.gov/national-rates-and-rate-caps",
+      "date": "2026-11-16"
+     }
+    ],
+    "agreement": "single primary source"
+   },
+   "gold": {
+    "kind": "converted_international_spot_NOT_local_retail",
+    "unit": "USD per gram",
+    "perGram24k": 116.0,
+    "perGram21k": 101.5,
+    "method": "Kitco spot USD 3608.1/oz (2026-12-01 14:09 New York) / 31.1034768 g/oz = USD 116.00/g, times the peg or rate, 21k = 0.875 x 24k",
+    "sources": [
+     {
+      "url": "https://www.kitco.com/charts/gold",
+      "date": "2026-12-01",
+      "value": 3608.1,
+      "unit": "USD per troy oz bid"
+     },
+     {
+      "url": "https://goldpricez.com/us/gram",
+      "date": "2026-12-01",
+      "value": 116.05,
+      "unit": "USD per gram 24k spot, reference only"
+     }
+    ],
+    "agreement": "Kitco-derived and goldpricez 24k within 0.1% (KWD 0.5%)"
+   },
+   "weekend": [
+    "Saturday",
+    "Sunday"
+   ],
+   "peg": null,
+   "notes": "Savings figures are national averages; high-yield accounts pay far more, which is why a user figure should win."
+  }
+ },
+ "egyptO8": {
+  "monthlyInflationSeries": {
+   "verdict": "verified",
+   "publisher": "IMF (STA, CPI dataflow, SDMX 2.1)",
+   "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/EGY.CPI._T.*.M?startPeriod=2024-10",
+   "readable_by_job": "yes, plain GET with a normal User-Agent, no key, returned XML on 2026-12-01",
+   "latestMonth": "2026-10",
+   "yoyPercent": 12.70398,
+   "momPercent": 0.71307,
+   "index": 296.6,
+   "previous": {
+    "month": "2026-09",
+    "yoyPercent": 13.97059,
+    "index": 294.5
+   },
+   "dimensions": "COUNTRY=EGY, INDEX_TYPE=CPI, COICOP_1999=_T, TYPE_OF_TRANSFORMATION=YOY_PCH_PA_PT (year on year) or POP_PCH_PA_PT (month on month) or IX (index), FREQUENCY=M",
+   "agreement": "matches the 12.7 percent urban headline for October and 13.9 for September already held from CAPMAS via EnterpriseAM; latency about 3 weeks after the month",
+   "caveat": "Series is urban CPI as published by CAPMAS (matches urban, not the nationwide 12.0 figure). The vintage date of the observation is not stated in the response. CBE and CAPMAS pages themselves still not read."
+  },
+  "localGold21k": {
+   "verdict": "verified (single named source, indicative)",
+   "publisher": "Banky (bankygate.com), aggregated from banks and market sources; page does not name a gold dealer",
+   "url": "https://www.bankygate.com/en/gold",
+   "date": "2026-12-01",
+   "karat21": {
+    "buy": 5740,
+    "sell": 5790
+   },
+   "karat24": {
+    "buy": 6560,
+    "sell": 6615
+   },
+   "karat18": {
+    "buy": 4920,
+    "sell": 4965
+   },
+   "unit": "EGP per gram, jewellers prices",
+   "crossCheck": [
+    {
+     "url": "https://goldpricez.com/eg/gram",
+     "value21k": 5476.87,
+     "kind": "converted spot reference, 2026-12-01 21:11 Cairo"
+    },
+    {
+     "url": "https://www.goldpricedata.com/en/gold-rates/egypt/21K/",
+     "value21k": 5463.78,
+     "kind": "converted spot reference, 2026-12-01 18:31"
+    }
+   ],
+   "agreement": "Banky 24k sell 6,615 matches the Youm7 24k 6,613 already in the snapshot (not re-fetched by me). Local 21k is about 5.7 percent above the converted-spot 21k, which is the local premium. A second independent local source was not fetched.",
+   "note": "The snapshot holds 5,810 (Youm7); Banky sell is 5,790, a 0.3 percent difference."
+  }
+ },
+ "notVerified": [
+  "SA: any ordinary saver rate on easy-access savings or 12-month term (no primary figure fetched)",
+  "SA: SAMA primary page for the September 2026 rate move and any later decision",
+  "SA: GASTAT October figure read only via Argaam (the GASTAT PDF could not be text-extracted)",
+  "AE: any national CPI after December 2025 (FCSC returned 403); Dubai-only series exists",
+  "AE: savings and term deposit rates; CBUAE statistical bulletin not opened",
+  "AE: CBUAE primary statement text (PDF not extractable)",
+  "KW: CPI after June 2026 (Trading Economics August 2.40 single secondary); month label conflict June versus July",
+  "KW: CBK primary page for the discount rate; savings and term deposit rates (3.6 percent 12-month figure unfetched)",
+  "KW: a stated peg composition",
+  "SA, AE, KW: local retail 24k and 21k gold from a named local dealer; only converted international spot",
+  "US: second source for FDIC national savings and CD averages",
+  "Rates: currencies failing or with one source or no active ISO decimals are listed in the files and not held",
+  "Egypt: a second independent local 21k source fetched by me; CBE and CAPMAS pages themselves"
+ ]
+}
