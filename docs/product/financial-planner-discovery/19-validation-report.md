@@ -2,7 +2,7 @@
 
 Requested by the owner on 2026-12-01, after the package was complete: run new people through the whole flow, compare the results with an isolated live market search, audit how much of the engine is deterministic and how the language model is used, repeat the same case to measure drift, and check the package against the original brief. **Report only. Nothing in the package was changed after these tests.**
 
-The package was frozen first: commit `334261c0`, tag `planner-discovery-frozen`. Everything below was run against that state. All test material and raw results are under `simulation/validation/`.
+The package was frozen first: commit `334261c0`, tag `planner-discovery-frozen`. The flow runs, the recalculation, the determinism audit and the accuracy analysis were all run against that state. One exception: the coverage audit (section 7) was started earlier to save time and read the package about an hour before the freeze, while the engine fixes were still uncommitted; its score describes that slightly earlier state. All test material and raw results are under `simulation/validation/`.
 
 ## 1. The short answer
 
@@ -67,8 +67,8 @@ One reproducibility defect in the engine's stamp, not its results: shuffling the
 |---|---|---|---|
 | v1 comfortable professional | Covered by 8,351 | Covered; 7,533 like for like | Yes (1.9% of income apart) |
 | v2 village mother, daily cash | Short 1,950 | Short; cash gap on 23 December | Yes (0.0% apart in the first run; 41% spread across five) |
-| v3 weekly wage, cheques held | Short 1,668 | **Shows 2,372 left over** | **No.** His wage was recorded twice |
-| v4 Dubai accountant | Surplus 2,730 AED | Covered; 3,388 like for like | Yes (6.0% apart) |
+| v3 weekly wage, cheques held | Short 1,668 | **Shows 2,372 left over**, while flagging that information is still needed | **No.** His wage was recorded twice |
+| v4 Dubai accountant | Surplus 2,730 AED | No shortfall, 3,388 like for like; status "information needed" (one record was invalid) | Yes (6.0% apart) |
 | v5 pensioner, owes gold | Covered by 70 | Covered by 20 | Yes (1.0% apart) |
 | v6 paid twice a month | Covered by 400 a month; short 4,958 on 15 January | **Short 65,117** | **No** (255% of income apart) |
 | v7 seasonal trader | Short 3,950 a month; cash runs out about 26 December | Short 21,483; gap on 10 January | Short yes, date no. Partly the test's fault: his onboarding record put the season a month late |
@@ -89,7 +89,7 @@ One reproducibility defect in the engine's stamp, not its results: shuffling the
 | 9 | **The reserve target is understated** by leaving out the ongoing pace of yearly costs, which the specification includes (up to 120,000 for one person, part of it a genuine ambiguity) | Engine against its own specification |
 | 10 | **Things the profile cannot hold:** seasonal income, a pay day that falls in a window, a certificate's maturity date, a card balance entered at setup, a card limit | The profile shape |
 
-Seven of the 22 recalculation differences are the engine departing from its own written specification (items 6 to 9 above among them). They were found by the independent calculator, not by the 10,148 checks in the prototype's own suite, which were all passing. Passing its own tests did not make it right.
+Seven of the 22 recalculation differences are the engine departing from its own written specification: items 7, 8 and 9 above and their knock-on effects. Item 6 is a place where the specification is silent, and the engine's choice gives a wrong plan. They were found by the independent calculator, not by the 10,148 checks in the prototype's own suite, which were all passing. Passing its own tests did not make it right.
 
 ## 6. Market accuracy
 
@@ -104,13 +104,13 @@ Seven of the 22 recalculation differences are the engine departing from its own 
 
 The gold difference moved one person's debt from 83,541 to 87,150 pounds and changed no verdict. The dirham rate used for the Dubai resident came from the blind search itself, so it proves nothing about the product.
 
-Against real-life costs the comparison is thin, and that is itself a finding: the blind search could not find defensible current figures for Cairo, Alexandria or provincial rents, groceries for one or two people, car running costs or medication. Where it did (a family of four's food, a household's utilities), one test person's food spending was 29% below the lowest figure found, exactly as she was written to be, and the product did not notice. It has no plausibility check. The one calculator the product has, the metro fare, matched the blind search.
+Against real-life costs the comparison is thin, and that is itself a finding: the blind search could not find defensible current figures for Cairo, Alexandria or provincial rents, groceries for one or two people, car running costs or medication. Where it did (a family of four's food, a household's utilities), one test person's stated food spending was about a third of the lowest family figure found, as he was written to be, and another's was 29% below it. The product flagged neither. It has no plausibility check. The one calculator the product has, the metro fare, matched the blind search.
 
 This supports decision D9 (ask the user; do not plan on averages) and also shows its cost: with no reference range, an implausibly low figure passes unchallenged.
 
 ## 7. Coverage against the brief
 
-An Opus audit broke the brief into 276 checkable requirements. 183 met, 64 partly, 10 not met, 13 belong to the phase after approval, 6 could not be checked. **71.2% met; 96.1% met or partly.** Its own reading: the high figures come from the parts that ask for design content on paper; where the brief asks for proof (research read at source, legal certainty, process records) the verdicts are mostly "partly".
+An Opus audit broke the brief into 276 checkable requirements. 183 met, 64 partly, 10 not met, 13 belong to the phase after approval, 6 could not be checked. **71.2% met; 96.1% met or partly.** The audit read the package shortly before the freeze (see the note at the top). Two of the things it marks down were closed by the freeze itself: the fixed prototype is now committed, and document 16 quotes the current test counts. Everything else in its list stands. Its own reading: the high figures come from the parts that ask for design content on paper; where the brief asks for proof (research read at source, legal certainty, process records) the verdicts are mostly "partly".
 
 The gaps it ranks highest:
 
@@ -134,7 +134,7 @@ The audit's one unresolved caveat, a changed test file under `src/`, was checked
 Nothing here was fixed; these are judgements for the owner.
 
 1. **The owner's second watched decision holds.** The calculation is a documented engine with reproducible results and tests, and the model does not produce plan amounts. This test confirms it by measurement.
-2. **The third holds in design and failed in one respect in practice.** Plans do report confirmed, stated and estimated money apart, and no plan in the test reached the top level. But several plans that were badly wrong read "most of your money is in the picture".
+2. **The third largely held.** Plans report confirmed, stated and estimated money apart, no plan reached the top level, and the three plans that were furthest from the truth in the first runs were all labelled "a first sketch". The label was right; the numbers under it were not, and a first sketch that shows money left over to a household that is short can still mislead. In two repeat runs of one person a plan with a 25,450 shortfall, against a true surplus of 400, read "most of your money is in the picture".
 3. **The first is where the package is weakest**, on two counts: it is staged late, and the write path that is supposed to make one profile trustworthy (matching what was said to what is known) is what produced the worst error in the test.
 4. **The evidence supports the council's staging more strongly than the lead's original plan did.** Stage B, engine v3 over records users have already entered and can see, involves no model in the loop and is the part this test shows to be sound, once the seven deviations from the specification are corrected. The description and voice path is not ready and should not be scheduled until matching, schedule checking and number-word parsing pass a test like this one.
 5. **This test design should become the acceptance test.** Independent people with a truth table and a counsellor's hand answer, fresh runs, an independent recalculation. The prototype's own suite passed while the plan was wrong for two of eight people.
@@ -147,6 +147,7 @@ Nothing here was fixed; these are judgements for the owner.
 - The card rule (reject every red flag) is stricter than a real user, who would probably read back and accept a correct amount. Under a lenient rule finding 5 shrinks and finding 1 does not.
 - One person's onboarding record was built wrongly by the harness (the seasonal trader), which distorts his figures; this is the test's error, and it also shows the profile has no way to hold seasonal income.
 - Real-life cost comparison was limited by what a live search could find in one session.
+- The harness's own self-test and scratch runs (`runs/*/selftest`, `runs/*/scratch`) are in the folder; they are not results and no figure here uses them.
 
 ## 10. Where everything is
 
