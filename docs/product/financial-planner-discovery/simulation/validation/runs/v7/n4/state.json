@@ -1,0 +1,267 @@
+{
+  "id": "v7",
+  "name": "Sayed",
+  "country": "EG",
+  "region": "greater_cairo",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.seasonal.01",
+      "label": "Shop income Jan",
+      "value": {
+        "amt": 30000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 1
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.02",
+      "label": "Shop income Feb",
+      "value": {
+        "amt": 80000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 2
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.03",
+      "label": "Shop income Mar",
+      "value": {
+        "amt": 40000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 3
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.04",
+      "label": "Shop income Apr",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 4
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.05",
+      "label": "Shop income May",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 5
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.06",
+      "label": "Shop income Jun",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 6
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.07",
+      "label": "Shop income Jul",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 7
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.08",
+      "label": "Shop income Aug",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 8
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.09",
+      "label": "Shop income Sep",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 9
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.10",
+      "label": "Shop income Oct",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 10
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.11",
+      "label": "Shop income Nov",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 11
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.seasonal.12",
+      "label": "Shop income Dec",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 12
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.till",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.till",
+      "label": "Cash in the shop till",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 9000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": []
+}

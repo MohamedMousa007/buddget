@@ -1,0 +1,7 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v6/base.json"
+  }
+]

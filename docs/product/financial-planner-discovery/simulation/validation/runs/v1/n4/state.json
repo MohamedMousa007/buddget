@@ -1,0 +1,142 @@
+{
+  "id": "v1",
+  "name": "Karim",
+  "country": "EG",
+  "region": "greater_cairo",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.salary",
+      "label": "Salary",
+      "value": {
+        "amt": 38000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 27
+      },
+      "net": true,
+      "accountId": "acc.salary",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.bonus",
+      "label": "Bonus",
+      "value": {
+        "amt": 76000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 3,
+        "day": 15
+      },
+      "net": true,
+      "accountId": "acc.salary",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.interest",
+      "label": "Certificate interest",
+      "value": {
+        "amt": 5500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 10
+      },
+      "net": true,
+      "accountId": "acc.salary",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.salary",
+      "label": "Salary account",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 85000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.umrah",
+      "label": "Umrah savings account",
+      "type": "savings",
+      "role": "savings",
+      "balance": {
+        "amt": 60000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.certificate",
+      "label": "Bank certificate",
+      "type": "certificate",
+      "role": "savings",
+      "balance": {
+        "amt": 300000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.cash",
+      "label": "Cash wallet",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 3000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.salary",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ]
+}

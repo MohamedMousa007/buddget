@@ -136,3 +136,10 @@ Status: covered in a usual month but short on needs in the lean month is `timing
 - Proposal card options: `another` (a second payment of the same thing, with `partOf` the record id); a goal said with yearly words gets `yearly` (a known cost, category `household.yearly`) or `goal`.
 - The card question's fields gain an optional `amount` when an option needs one.
 - `answered` may hold `debts.more:no` ("anyone else you owe?" closed); the question is asked at most twice.
+
+## Country items held, and gold (Round 9)
+
+- `n.market.pack` is `approved` for Saudi Arabia. `n.market.items[]` says which local items are held: `item` (`inflation`, `liquidRate`, `termRate`, `gold`, `weekend`), `held`, `source`, `date`. Use it to say "inflation held; saving rates and gold not held". `n.market.noLocalRates` and `noLocalGold` are the two summaries; a `not_held` warning carries the same in words.
+- Gold: every record valued in gold carries `goldNote` (`text`, `strings`, key `gold.onePrice`): "Valued at one market price; a dealer's buying price is lower." `n.goldNote` is set when the plan holds any gold. `conv.via.karat` is `24k`, `21k`, `18k` or `<purity>/1000`, and `conv.via.derived` is true when the price was derived from the 21 karat base by purity.
+- The `savings.any` list rows have an optional `karat` choice ("24 karat", "21 karat", "18 karat") shown for gold only where a local gold price is held.
+- No engine string contains null, undefined or NaN; a `timing_gap` with no cash date explains itself with `verdict.lean.text`.

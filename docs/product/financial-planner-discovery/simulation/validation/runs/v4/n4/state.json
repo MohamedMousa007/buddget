@@ -1,0 +1,125 @@
+{
+  "id": "v4",
+  "name": "Tamer",
+  "country": "AE",
+  "region": "dubai",
+  "planCur": "AED",
+  "incomes": [
+    {
+      "id": "inc.salary",
+      "label": "Salary",
+      "value": {
+        "amt": 11000,
+        "cur": "AED"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 28
+      },
+      "net": true,
+      "accountId": "acc.dubai",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.dubai",
+      "label": "Dubai current",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 5400,
+        "cur": "AED"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.dubaisave",
+      "label": "Dubai savings",
+      "type": "savings",
+      "role": "savings",
+      "balance": {
+        "amt": 24000,
+        "cur": "AED"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.egypt",
+      "label": "Egypt account (wedding fund)",
+      "type": "bank",
+      "role": "savings",
+      "balance": {
+        "amt": 52000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.cash",
+      "label": "Cash",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 400,
+        "cur": "AED"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.dubai",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.credit",
+      "label": "Credit card, paid in full",
+      "type": "credit",
+      "accountId": "acc.dubai",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.egdebit",
+      "label": "Egyptian debit card",
+      "type": "debit",
+      "accountId": "acc.egypt",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ]
+}

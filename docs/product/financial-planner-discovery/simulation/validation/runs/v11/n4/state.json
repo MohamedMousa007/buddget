@@ -1,0 +1,103 @@
+{
+  "id": "v11",
+  "name": "Marek",
+  "country": "DE",
+  "region": "dortmund",
+  "planCur": "EUR",
+  "incomes": [
+    {
+      "id": "inc.warehouse",
+      "label": "Warehouse pay",
+      "value": {
+        "amt": 1720,
+        "cur": "EUR"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 28
+      },
+      "net": true,
+      "accountId": "acc.giro",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.cleaning",
+      "label": "Saturday cleaning",
+      "value": {
+        "amt": 75,
+        "cur": "EUR"
+      },
+      "cadence": {
+        "type": "weekly",
+        "anchor": "2026-12-05"
+      },
+      "net": true,
+      "accountId": "acc.cash",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.giro",
+      "label": "Girokonto",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": -480,
+        "cur": "EUR"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.cash",
+      "label": "Cash in hand",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 45,
+        "cur": "EUR"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.giro",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.credit",
+      "label": "Credit card, in debt",
+      "type": "credit",
+      "accountId": "acc.giro",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ]
+}

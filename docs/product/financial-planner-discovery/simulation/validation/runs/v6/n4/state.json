@@ -1,0 +1,72 @@
+{
+  "id": "v6",
+  "name": "Dina",
+  "country": "EG",
+  "region": "greater_cairo",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.salary",
+      "label": "Salary",
+      "value": {
+        "amt": 13000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "semimonthly",
+        "days": [
+          15,
+          30
+        ]
+      },
+      "net": true,
+      "accountId": "acc.main",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.main",
+      "label": "Main account",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 14000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.main",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.prepaid",
+      "label": "Prepaid virtual card",
+      "type": "prepaid",
+      "accountId": "acc.main",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ]
+}
