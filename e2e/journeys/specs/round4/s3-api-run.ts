@@ -43,7 +43,7 @@ const uuid = () => crypto.randomUUID()
       console.log(`\n=== ${j} ===`)
       const args = j.startsWith('probe-') || mode === 'probe'
         ? ['e2e/journeys/specs/round4/s3-api-probe.mjs', j.replace('probe-', '')]
-        : ['--import', pre, `e2e/api/${j}.mjs`]
+        : ['--import', pre, j.includes('/') ? j : `e2e/api/${j}.mjs`]
       const r = spawnSync('node', args, { env: childEnv, stdio: 'inherit', timeout: 240_000 })
       console.log(`=== ${j} exit ${r.status} ===`)
     }
