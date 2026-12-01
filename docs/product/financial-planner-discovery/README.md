@@ -13,7 +13,7 @@ Read in this order. Each step says what to take from it; when two documents diff
 3. `21-adopted-changes.md`: the single list of rulings (A1-A13), engine and intake fixes (B1-B13) and document changes (C) that every document now follows.
 4. `20-council-verdicts.md` and `19-validation-report.md`: the evidence behind those rulings. Read 19 section 1 and section 5.
 5. `18-review-and-rulings.md` (part 4 is the status after validation) and `17-adversarial-review-engine.md`: what the earlier reviews found and what was done.
-6. The simulation: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv (shared by link; it shows the older interface until the owner says to update it, see `16-simulation.md`), and `16-simulation.md` for what to try. The prototype now implements the adopted rulings; `simulation/CHANGES.md` lists every row with its status and test, and `simulation/UI_NOTES.md` lists the screens of the page, which was rebuilt for beginners. The link is to the page as last published and may not show the rebuilt version.
+6. The simulation: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv (shared by link; version 3, the rebuilt interface), and `16-simulation.md` for what to try. The prototype now implements the adopted rulings; `simulation/CHANGES.md` lists every row with its status and test, and `simulation/UI_NOTES.md` lists the screens of the page, which was rebuilt for beginners. The link is to the page as last published and may not show the rebuilt version.
 7. `CONSISTENCY.md`: every edit made to bring the package into agreement, and the contradictions that could not be resolved.
 
 ## The package

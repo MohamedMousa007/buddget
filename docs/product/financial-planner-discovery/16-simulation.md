@@ -1,6 +1,6 @@
 # 16. Proof of concept and simulation
 
-Live page: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv. The link is shared and shows the interface as it stood before the rebuild of 2026-12-01 until the owner says to update it; to see the current one, serve `simulation/` locally (`python3 -m http.server 4176` in that folder).
+Live page: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv. Shared by link; updated on 2026-12-01 to the rebuilt interface (version 3) on the owner's word. To run it locally, serve `simulation/` (`python3 -m http.server 4176` in that folder).
 
 Everything is under `simulation/`. Plain JavaScript modules, no dependencies, nothing imported from `src/`. All people and amounts are invented.
 
