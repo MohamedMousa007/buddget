@@ -131,3 +131,14 @@ Browser rerun on dev ([G5](runs/G5-stu11.md), draft PR #111): **fixed.** B10 3/3
 | Open | 0 | **0** | 33 | 36 | **69** |
 
 **Ready for main:** merge #99 → #100 → #101 → #105 → #103 → #104 → #106. #105 is stacked on #99-#101 and needs the new #101 commit merged in. Native build waits for your word; IOS-01/02 still need a real phone check.
+
+## Released to web (2026-12-01)
+
+Owner authorised the merges; council verdict in [COUNCIL-release.md](COUNCIL-release.md). #99, #100, #101, #105, #103, #104 and #106 are merged to main (`bb4ceb5f`). The production deploy succeeded; `buddget.app/api/health` reports commit `bb4ceb5`. Main's app code is identical to the code that passed `npm run verify` and the dev browser gate. No native build was made: iOS 160 and the Android closed test still carry the old code.
+
+**Owner actions**
+1. App Store Connect: set version 160 to **manual release**. When approved, do not release it; release the fixed build instead.
+2. Check that the review demo account has income set up (otherwise the reviewer can hit ENG-21 in 160).
+3. Play Console: keep 160 in the closed test; do not promote it.
+4. When ready, say "build and upload apps". The fixed build then goes to TestFlight and Drive. Check IOS-01/02 on a real phone before submitting it.
+5. Forced update: only if build 160 has a minimum-version check; set the minimum to the fixed build after it is live in both stores. Otherwise use a soft update prompt.
