@@ -4,27 +4,45 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { SCREENS, renderPhone, renderLab, renderNav } from './view.js'
-import { initialState, finishedState, reduce, actionFrom, HANDLED, SCREEN_IDS, STATE_VIEWS } from './state.js'
-import { compute, manualPlan, queueOf } from './model.js'
+import { initialState, finishedState, reduce, actionFrom, rereadOf, HANDLED, SCREEN_IDS, STATE_VIEWS } from './state.js'
+import { compute, manualPlan, queueOf, fullPlan } from './model.js'
+import { topicsFor, explain } from './engine/explain.js'
+import { fmt } from './engine/money.js'
+import { dayY, STR } from './copy.js'
+import { OTHER_CURRENCIES } from './places.js'
 import { PEOPLE } from './demo-people.js'
 import { SCENARIOS } from './engine/allocate.js'
 
 const here = new URL('.', import.meta.url)
 const read = (f) => readFileSync(new URL(f, here), 'utf8')
 // Walk length per person. Kept short so the whole run stays well under a minute; the rare paths are scripted below.
-const STEPS = Number(process.env.STEPS ?? 2000)
+const STEPS = Number(process.env.STEPS ?? 1200)
 // A hard limit, so the run can never hang: past it the test fails and says so.
 const DEADLINE = Date.now() + Number(process.env.DEADLINE_S ?? 55) * 1000
 const inTime = (where) => { if (Date.now() > DEADLINE) assert.fail(`smoke ran past its time limit at ${where}`) }
 
 // ---------- static checks on the source ----------
 // One helper writes every control: no raw button, input, select or data-act outside ui.js.
-const sources = ['view.js', 'state.js', 'model.js', 'copy.js', 'app.js', ...readdirSync(new URL('screens/', here)).map((f) => `screens/${f}`)]
-for (const f of sources) assert.ok(!/<button|<input|<select|data-act=/.test(read(f)), `${f}: writes a control without the ui.js helpers`)
+const sources = ['view.js', 'lab.js', 'places.js', 'state.js', 'model.js', 'copy.js', 'app.js', ...readdirSync(new URL('screens/', here)).map((f) => `screens/${f}`)]
+for (const f of sources) assert.ok(!/<button|<input|<select|<textarea|data-act=/.test(read(f)), `${f}: writes a control without the ui.js helpers`)
 // Tokens only: no colour literal in any rule outside the :root token blocks.
 const css = read('index.html').match(/<style>([\s\S]*)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '')
 const outside = css.replace(/:root[^{]*\{[^{}]*\}/g, '')
 assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(outside), 'index.html: a colour literal outside the :root tokens')
+// Right to left ready: logical properties only, no left or right in a rule.
+assert.ok(!/(^|[;{\s])(left|right|margin-left|margin-right|padding-left|padding-right|border-left|border-right)\s*:|text-align:\s*(left|right)|float:\s*(left|right)/.test(css), 'index.html: a physical left or right in a rule')
+// One catalogue: no English sentence written inline in the screens, the phone frame or the helpers.
+for (const f of ['view.js', 'ui.js', ...readdirSync(new URL('screens/', here)).map((x) => `screens/${x}`)]) {
+  const code = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/^import .*$/gm, '')
+  const hit = code.match(/'[A-Z][a-z]+ [a-z][^']*'|>[A-Z][a-z]+ [a-z][^<$]*</)
+  assert.ok(!hit, `${f}: English written inline instead of in copy.js: ${hit?.[0]}`)
+}
+for (const [k, v] of Object.entries(STR)) assert.ok(!/[<&]/.test(v), `copy.js ${k}: markup in a catalogue string`)
+
+const preUsed = [] // actions driven directly in the checks before the walk
+
+// Each person is run in these currencies and places: the sweep (in part), the walk (in turn) and the checks below.
+const COMBOS = [{ cur: null, country: null }, { cur: 'USD', country: 'SA' }, { cur: 'KWD', country: 'DE' }, { cur: 'EGP', country: 'DE' }, { cur: 'USD', country: 'EG' }, { cur: 'KWD', country: 'SA' }]
 
 // ---------- what every render must satisfy ----------
 const BANNED = /obligation|\btier|sinking|allocat|waterfall|amortis|liquidity|provenance|snapshot/i
@@ -42,6 +60,7 @@ function controls(html, where) {
     ...[...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map((m) => ({ tag: 'button', raw: m[1], inner: m[2], at: m.index })),
     ...[...html.matchAll(/<select\b([^>]*)>([\s\S]*?)<\/select>/g)].map((m) => ({ tag: 'select', raw: m[1], inner: m[2], at: m.index })),
     ...[...html.matchAll(/<input\b([^>]*)>/g)].map((m) => ({ tag: 'input', raw: m[1], inner: '', at: m.index })),
+    ...[...html.matchAll(/<textarea\b([^>]*)>/g)].map((m) => ({ tag: 'textarea', raw: m[1], inner: '', at: m.index })),
   ].sort((x, y) => x.at - y.at)
   for (const { tag, raw, inner } of found) {
     const a = attrsOf(raw)
@@ -75,6 +94,13 @@ function checkPage(state, tag) {
   const words = text(phone)
   if (words.includes('!')) assert.fail(`${tag}: an exclamation mark: ${words.match(/.{0,40}!.{0,20}/)?.[0]}`)
   if (/\d{4}-\d{2}-\d{2}/.test(words)) assert.fail(`${tag}: a YYYY-MM-DD date a person would read: ${words.match(/.{0,40}\d{4}-\d{2}-\d{2}.{0,20}/)?.[0]}`)
+  // Where no local prices are held and the plan is not in pounds, Egyptian things appear only from the person's records.
+  if (compute(state).plan.n.market.pack !== 'approved' || compute(state).plan.n.market.noLocalPrices) {
+    if (compute(state).plan.cur !== 'EGP') {
+      const own = JSON.stringify([compute(state).profile, compute(state).proposals]).toLowerCase() // the records and the cards from the person's own words
+      for (const w of ['EGP', "gam'eya", 'cheque', 'trust receipt']) if (words.toLowerCase().includes(w.toLowerCase()) && !own.includes(w.toLowerCase())) assert.fail(`${tag}: "${w}" shown for a place with no local prices: ${words.match(new RegExp(`.{0,50}${w}.{0,30}`, 'i'))?.[0]}`)
+    }
+  }
   const heads = [...phone.split('<div class="sheet"')[0].matchAll(/<div class="label">([^<]*)</g)].map((m) => m[1].trim().toLowerCase())
   if (new Set(heads).size !== heads.length) assert.fail(`${tag}: a section heading repeats: ${heads.join(' | ')}`)
   const ids = [...`${nav}${phone}${lab}`.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
@@ -121,6 +147,67 @@ for (const p of PEOPLE) {
   const after = reduce(broken, { type: 'qRemove', id: fix.id })
   assert.ok(!compute(after).plan.questions.some((q) => q.id === fix.id), '"Leave it out" closes the fix: question')
   checkPage(after, 'fix: removed')
+}
+// The other currencies and places: every screen at the start and at the end of each person's answers.
+for (const p of PEOPLE) for (const combo of COMBOS.slice(1)) for (const base of [{ ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates) }, finishedState(p.id)]) {
+  for (const [screen] of SCREENS) checkPage({ ...base, ...combo, screen }, `${p.id} ${combo.cur} ${combo.country} ${screen}`)
+}
+
+// Ask Buddgy: every topic for every person, in two currencies; every figure in the answer is the plan's own.
+let topics = 0
+for (const p of PEOPLE) for (const combo of [COMBOS[0], COMBOS[2]]) {
+  const s0 = { ...finishedState(p.id), ...combo, sheet: 'ask' }
+  const plan = fullPlan(s0)
+  for (const tp of topicsFor(plan)) {
+    const s1 = reduce(s0, { type: 'askTopic', id: tp.id })
+    const html = renderPhone(s1)
+    checkPage(s1, `${p.id} ask ${tp.id}`)
+    const shown = unescape(text(html.split('<div class="sheet"')[1] ?? ''))
+    const ans = explain(plan, compute(s1).profile, tp.id)
+    assert.ok(ans, `${p.id}: topic ${tp.id} has no answer`)
+    for (const n of ans.numbers) {
+      // The page writes dates as "1 Aug 2027", inside a sentence too; the same figure must still be there.
+      const want = String(n.text).replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => dayY(d))
+      assert.ok(shown.includes(want), `${p.id} ${tp.id}: "${want}" (from ${n.from}) is not in the answer shown`)
+      if (typeof n.value === 'number' && /^[A-Z]{3} /.test(n.text)) assert.equal(n.text, fmt(n.value, plan.cur), `${p.id} ${tp.id}: ${n.from} printed differently from the plan`)
+    }
+    topics++
+  }
+  const miss = reduce(s0, { type: 'askText', value: 'zzz qqq' })
+  assert.ok(miss.ask.miss && renderPhone(miss).includes('I can answer these about your plan'), `${p.id}: an unmatched question lists what can be answered`)
+}
+
+// Editing the words (Karim, Arabic): a changed number, a deleted sentence, a new one with an Arabic-Indic number, and one
+// with no number. Nothing is saved until a tap; each tapped offer goes through the cards.
+{
+  // Before any question is answered, so a later answer does not replace the card's amount.
+  let s = { ...initialState('karim'), how: 'voice', told: true, screen: 'words' }
+  const before = JSON.stringify(compute(s).profile)
+  s = reduce(s, { type: 'wEdit' })
+  const text = s.wedit.text.replace('٧٥٠٠', '٨٥٠٠').replace('مفيش تحويشة خالص.', '') + ' دفعت ٢٥٠ للدكتور. وكمان حاجات تانية.'
+  s = reduce(reduce(s, { type: 'wText', value: text }), { type: 'wCheck' })
+  checkPage(s, 'words checked')
+  const r = rereadOf(s)
+  const rent = r.cards.find((x) => x.status === 'amountChanged')
+  assert.ok(rent && rent.from === 7500 && rent.to === 8500, 'a changed number is offered as an update')
+  const gone = r.cards.find((x) => x.status === 'quoteGone')
+  assert.ok(gone, 'a deleted sentence is offered as gone')
+  assert.ok(r.found.some((x) => x.amount === 250), 'a new number in Arabic-Indic digits is found')
+  assert.ok(r.unread.length >= 1, 'a sentence with no number is listed as not read')
+  assert.equal(JSON.stringify(compute(s).profile), before, 'nothing is saved by checking')
+  const untouched = reduce(s, { type: 'wUse' })
+  assert.equal(JSON.stringify(compute({ ...untouched, words: s.words }).profile), before, 'using the new text with no offer tapped changes no card')
+  s = reduce(s, { type: 'wPick', id: `card:${rent.id}`, key: 'update' })
+  s = reduce(s, { type: 'wPick', id: `card:${gone.id}`, key: 'remove' })
+  const fi = r.found.findIndex((x) => x.amount === 250)
+  s = reduce(s, { type: 'wPick', id: `found:${fi}`, value: 'health.medical' })
+  s = reduce(s, { type: 'wUse' })
+  checkPage(s, 'words used')
+  const prof = compute(s).profile
+  assert.ok(prof.spend.some((x) => x.cat === 'housing.rent' && x.value.amt === 8500), 'the updated amount is saved')
+  assert.ok(prof.spend.some((x) => x.cat === 'health.medical' && x.value.amt === 250), 'the new number becomes a card')
+  assert.ok(prof.rejected.some((x) => x.id === gone.id), 'the removed card is left out')
+  preUsed.push('wEdit', 'wText', 'wCheck', 'wPick', 'wUse', 'askTopic', 'askText')
 }
 const sweep = renders
 const tSweep = Date.now() - t0
@@ -173,7 +260,7 @@ const RESETS = new Set(['restart', 'finish'])
 // Adding records is tested, but a walk that adds hundreds of them measures nothing new and slows every later step.
 const ADDS = new Set(['incAdd', 'accAdd', 'cardAdd', 'manAdd'])
 const visited = new Set()
-const used = new Set()
+const used = new Set(preUsed)
 let walked = 0
 const t1 = Date.now()
 for (const [n, p] of PEOPLE.entries()) {
@@ -190,7 +277,8 @@ for (const [n, p] of PEOPLE.entries()) {
       () => ({ ...f, screen: 'questions' }),
       () => ({ ...f, decisions: {}, draft: {}, log: f.log.slice(0, k), screen: SCREENS[Math.floor(rand() * SCREENS.length)][0] }),
     ]
-    return starts[round++ % starts.length]()
+    const combo = COMBOS[round % COMBOS.length]
+    return { ...starts[round++ % starts.length](), ...combo }
   }
   let state = restart()
   for (let step = 0; step < STEPS; step++) {
@@ -205,7 +293,7 @@ for (const [n, p] of PEOPLE.entries()) {
     const total = pool.reduce((s, c) => s + weight(c), 0)
     let r = rand() * total
     const pick = pool.find((c) => (r -= weight(c)) <= 0) ?? pool[pool.length - 1]
-    const value = pick.tag === 'input' ? TYPED[Math.floor(rand() * TYPED.length)] : pick.tag === 'select' ? pick.options[Math.floor(rand() * pick.options.length)] : undefined
+    const value = pick.tag === 'input' || pick.tag === 'textarea' ? TYPED[Math.floor(rand() * TYPED.length)] : pick.tag === 'select' ? pick.options[Math.floor(rand() * pick.options.length)] : undefined
     const action = actionFrom(pick.data, value)
     const next = reduce(state, action)
     used.add(action.type)
@@ -283,7 +371,13 @@ function press(state, act, pred = () => true, value) {
   s = { ...s, screen: 'prices' }; s = press(s, 'pricesOld'); assert.equal(compute(s).plan.meta.snapshot, 'EG-2026-12-01', 'and can go back')
   // The journey itself, start to end, pressing what the walk may not reach.
   s = initialState('karim')
-  s = press(s, 'setLang', (c) => c.data.id === 'ar'); s = press(s, 'setName', () => true, 'Kareem'); s = press(s, 'go', (c) => c.data.to === 'how' && c.where === 'phone')
+  s = press(s, 'open', (c) => c.data.id === 'country'); s = press(s, 'setCountry', (c) => c.tag === 'select', 'DE')
+  assert.ok(renderPhone(s).includes('No local prices are held for Germany'), 'a country with no pack says so')
+  assert.equal(compute(s).plan.cur, 'EGP', 'a country suggests its currency but never sets it')
+  s = press(s, 'setCur', (c) => c.data.id === 'EUR'); assert.equal(compute(s).plan.cur, 'EUR', 'the suggested currency can be chosen')
+  s = press(s, 'open', (c) => c.data.id === 'plancur'); s = press(s, 'setCur', (c) => c.tag === 'select', 'KWD'); assert.equal(compute(s).plan.cur, 'KWD', 'any held currency can be the plan currency')
+  s = press(s, 'setCountry', (c) => c.data.id === 'EG')
+  s = press(s, 'setName', () => true, 'Kareem'); s = press(s, 'go', (c) => c.data.to === 'how' && c.where === 'phone')
   s = press(s, 'pickHow', (c) => c.data.id === 'typed'); s = press(s, 'askInstead')
   assert.equal(s.how, 'ask', '"ask me instead" needs no consent'); assert.equal(s.consent, false, 'and gives none')
   s = press(s, 'back'); s = press(s, 'pickHow', (c) => c.data.id === 'voice'); s = press(s, 'agree')
@@ -319,6 +413,24 @@ function press(state, act, pred = () => true, value) {
   s = { ...s, screen: 'plan' }; s = press(s, 'usePlan'); s = press(s, 'smsOff'); s = press(s, 'smsAgain'); s = press(s, 'smsOn'); s = press(s, 'remind', (c) => c.data.id === 'over'); s = press(s, 'remindDone')
   s = press(s, 'income', (c) => c.data.n === '-2000'); s = press(s, 'strategy', (c) => c.data.id === 'snowball'); s = press(s, 'horizon', (c) => c.data.n === '12'); s = press(s, 'labReset')
   s = press(s, 'tab', (c) => c.data.id === 'about'); s = press(s, 'theme', (c) => c.data.id === 'dark'); s = press(s, 'states'); s = press(s, 'restart'); s = press(s, 'finish')
+  // A currency for one amount, including one with no held rate: that money is left out and said so.
+  s = { ...initialState('hassan'), screen: 'income' }
+  s = press(s, 'open', (c) => c.data.id === 'cur:inc|inc.wage'); s = press(s, 'curPick', () => true, 'USD')
+  assert.equal(compute(s).profile.incomes[0].value.cur, 'USD', 'an income can be in its own currency')
+  s = press(s, 'open', (c) => c.data.id === 'cur:inc|inc.wage'); s = press(s, 'curPick', () => true, OTHER_CURRENCIES[0])
+  assert.ok(compute(s).plan.warnings.some((w) => w.code === 'no_conversion'), 'money with no held rate is left out')
+  assert.ok(text(renderPhone(s)).includes('Left out: no exchange rate held'), 'and the page says so')
+  s = { ...s, screen: 'accounts' }; s = press(s, 'accAdd'); s = press(s, 'open', (c) => c.data.id.startsWith('cur:acc')); s = press(s, 'curPick', () => true, 'SAR')
+  s = { ...s, screen: 'manual' }; s = press(s, 'manGroup', (c) => c.data.id === 'food'); s = press(s, 'manAdd', (c) => c.data.id === 'food.groceries'); s = press(s, 'open', (c) => c.data.id.startsWith('cur:man')); s = press(s, 'curPick', () => true, 'KWD'); s = press(s, 'manAmt', () => true, '٥٠')
+  assert.ok(compute(s).plan.alloc.lines.some((l) => l.conv?.orig?.cur === 'KWD' && l.conv.orig.amt === 50), 'a manual line in dinars, typed in Arabic-Indic digits, is converted')
+  s = { ...finishedState('karim'), screen: 'plan' }; s = press(s, 'askOpen'); s = press(s, 'askTopic', (c) => c.data.id === 'status'); s = press(s, 'askBack'); s = press(s, 'sheetClose')
+  s = { ...s, screen: 'words' }; s = press(s, 'wEdit'); s = press(s, 'wCancel')
+  s = { ...initialState('layla'), screen: 'questions' }
+  const listQ = queueOf(compute(s), s).find((q) => q.fields.some((f) => f.kind === 'list'))
+  s = { ...s, skip: Object.fromEntries(compute(s).plan.questions.filter((q) => q.id !== listQ.id).map((q) => [q.id, 'unsure'])) }
+  s = press(s, 'fRowAdd', (c) => c.data.n === undefined); s = press(s, 'fRowDel'); assert.ok(!(s.form[listQ.id]?.[listQ.fields.find((f) => f.kind === 'list').key] ?? []).length, 'a row can be removed')
+  s = press(finishedState('karim'), 'labCur', (c) => c.data.id === 'KWD'); s = press(s, 'labCountry', (c) => c.data.id === 'DE')
+  assert.equal(compute(s).plan.cur, 'KWD', 'the panel switches the plan currency')
   s = { ...finishedState('mona'), screen: 'income' }; s = press(s, 'incMonth', (c) => c.data.n === '5', '7000')
   s = { ...s, screen: 'picture' }; s = press(s, 'go', (c) => c.data.to === 'questions' && c.where === 'phone')
   // Choosing a person from the panel (left out of the walk so each walk stays on one person).
@@ -329,7 +441,8 @@ used.add('qRemove') // driven in the "something could not be used" check in part
 const unused = [...HANDLED].filter((h) => !used.has(h))
 assert.deepEqual(unused, [], `actions neither the walk nor the scripted paths used: ${unused.join(', ')}`)
 }
+assert.equal(demoOff.size, 0, `controls tagged "not part of this demo": ${[...demoOff.keys()].join('; ')}`)
 const unseen = [...HANDLED].filter((h) => !seenActs.has(h))
 assert.deepEqual(unseen, [], `handlers no rendered screen offers: ${unseen.join(', ')}`)
 
-console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${demoOff.size} distinct controls tagged "not part of this demo" (${[...demoOff.keys()].join('; ')}); no crash, no broken value, no dead control`)
+console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)

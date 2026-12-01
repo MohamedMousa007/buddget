@@ -47,7 +47,7 @@ document.addEventListener('pointerdown', (e) => {
   pressed = t && !t.disabled ? { data: { ...t.dataset }, at: Date.now() } : null
 })
 document.addEventListener('change', (e) => {
-  const t = e.target.closest('input[data-act], select[data-act]')
+  const t = e.target.closest('input[data-act], select[data-act], textarea[data-act]')
   if (!t) return
   dispatch(actionFrom(t.dataset, t.value))
   if (pressed && Date.now() - pressed.at < 1000) {

@@ -1,17 +1,22 @@
 // Every change to the page's state goes through reduce(state, action). Pure: no DOM, no clock, no randomness, so the
 // smoke test can drive the page in Node with the same actions the browser sends.
 import { answerFromFields } from './intake/resolve.js'
+import { reread } from './intake/reread.js'
+import { matchTopic } from './engine/explain.js'
+import { canPlanIn, usualCurrency, ALL_COUNTRIES, PLAN_CURRENCIES, OTHER_CURRENCIES } from './places.js'
+import { fullPlan, wordsOf, candidatesOf } from './model.js'
 import { compute, personOf, parseAmount, cadenceFor, nextWeekday, personaAnswer, rankOrder, AT, LIBRARY } from './model.js'
+import { t } from './copy.js'
 
 /** The journey, in order. The step list, Back and Continue all read this. */
 export const JOURNEY = [
-  ['you', 'You'], ['how', 'How to tell me'], ['income', 'Money in'], ['accounts', 'Where it lives'], ['fixed', 'The big things'],
-  ['words', 'Your words'], ['understood', 'What I understood'], ['picture', 'What Buddgy knows'], ['questions', 'Questions'],
-  ['rank', 'When money is short'], ['trims', 'Suggested trims'], ['plan', 'Your plan'], ['dates', 'Pay dates'],
-  ['prices', 'Prices updated'], ['keep', 'Keeping it true'], ['manual', 'Build it yourself'],
+  ['you', t('state.you')], ['how', t('state.how_to_tell_me')], ['income', t('state.money_in')], ['accounts', t('state.where_it_lives')], ['fixed', t('state.the_big_things')],
+  ['words', t('state.your_words')], ['understood', t('state.what_i_understood')], ['picture', t('state.what_buddgy_knows')], ['questions', t('state.questions')],
+  ['rank', t('state.when_money_is_short')], ['trims', t('state.suggested_trims')], ['plan', t('state.your_plan')], ['dates', t('state.pay_dates')],
+  ['prices', t('state.prices_updated')], ['keep', t('state.keeping_it_true')], ['manual', t('state.build_it_yourself')],
 ]
 /** Screens outside the journey: reached from the reviewer panel. */
-export const EXTRA_SCREENS = [['states', 'Screen states']]
+export const EXTRA_SCREENS = [['states', t('state.screen_states')]]
 export const SCREEN_IDS = new Set([...JOURNEY, ...EXTRA_SCREENS].map(([id]) => id))
 export const STATE_VIEWS = ['loading', 'offline', 'error', 'empty']
 export const DEBT_ORDERS = ['avalanche', 'snowball']
@@ -20,7 +25,7 @@ export const HORIZONS = [12, 24, 36]
 export function initialState(pid = 'karim') {
   return {
     pid, screen: 'you', history: [], sheet: null, welcome: false,
-    name: personOf(pid).name, lang: personOf(pid).narrative?.lang?.startsWith('ar') ? 'ar' : 'en',
+    name: personOf(pid).name, lang: 'en',
     how: null, consent: false,
     inc: {}, extraInc: [], extraAcc: [], extraCards: [], fixed: {},
     told: false, decisions: {}, draft: {}, editing: null, err: null,
@@ -31,6 +36,9 @@ export function initialState(pid = 'karim') {
     view: 'loading', saved: false, seq: 0,
     edits: { income: 0, strategy: null, horizon: null },
     tab: 'engine', theme: 'auto',
+    cur: null, country: null, suggestCur: null, open: null,
+    words: { text: null, edits: {}, extra: [] }, wedit: null,
+    ask: { topic: null, text: '', miss: false },
   }
 }
 
@@ -56,7 +64,7 @@ const incomeOf = (s, id) => compute(s).start.incomes.find((i) => i.id === id) ??
 const amountOr = (s, key, raw, ok) => {
   if (String(raw ?? '').trim() === '') return ok(0)
   const n = parseAmount(raw)
-  return n === null ? { ...s, err: { key, text: 'Please type the amount in numbers, for example 1500.' } } : ok(n)
+  return n === null ? { ...s, err: { key, text: t('state.please_type_the_amount_in') } } : ok(n)
 }
 // Each logged answer remembers whether its question was needed, so the questions screen can count "Needed: 2 of 3".
 const logAnswer = (s, entry) => {
@@ -120,7 +128,74 @@ export const HANDLERS = {
 
   // Screen 1
   setName: (s, a) => ({ ...s, name: String(a.value ?? '').trim().slice(0, 40) || personOf(s.pid).name }),
-  setLang: (s, a) => (['en', 'ar'].includes(a.id) ? { ...s, lang: a.id } : s),
+
+  // Where you live and the plan's currency. A country suggests its currency; it never sets it.
+  setCountry: (s, a) => {
+    const c = a.id ?? a.value
+    if (!ALL_COUNTRIES.some(([k]) => k === c) || c === (s.country ?? personOf(s.pid).base.country)) return s
+    const sug = usualCurrency(c)
+    return { ...s, country: c, suggestCur: sug && canPlanIn(sug) ? sug : null, open: null }
+  },
+  setCur: (s, a) => { const c = a.id ?? a.value; return canPlanIn(c) && c !== (s.cur ?? personOf(s.pid).base.planCur) ? { ...s, cur: c, open: null } : s },
+  open: (s, a) => (a.id ? { ...s, open: s.open === a.id ? null : a.id } : s),
+  // The currency of one amount: an income, an added account, a manual line, or an answer's field.
+  curPick: (s, a) => {
+    const c = a.value
+    if (![...PLAN_CURRENCIES, ...OTHER_CURRENCIES].includes(c)) return s
+    const [kind, id, key] = String(a.id).split('|')
+    const done = (x) => ({ ...x, open: null })
+    if (kind === 'inc') return done(s.extraInc.some((x) => x.id === id) ? { ...s, extraInc: s.extraInc.map((x) => (x.id === id ? { ...x, cur: c } : x)) } : { ...s, inc: { ...s.inc, [id]: { ...(s.inc[id] ?? {}), cur: c } } })
+    if (kind === 'acc') return done({ ...s, extraAcc: s.extraAcc.map((x) => (x.id === id ? { ...x, cur: c } : x)) })
+    if (kind === 'man') return done({ ...s, man: { ...s.man, lines: s.man.lines.map((l) => (l.id === id ? { ...l, cur: c } : l)) } })
+    if (kind === 'q') return done({ ...s, form: { ...s.form, [id]: { ...(s.form[id] ?? {}), [`${key}@cur`]: c } } })
+    return s
+  },
+
+  // Screen 6: editing the words. Nothing is saved until "Use my changes"; each offer needs its own tap.
+  wEdit: (s) => ({ ...s, wedit: { text: wordsOf(s, personOf(s.pid)), checked: false, pick: {} } }),
+  wText: (s, a) => (s.wedit ? { ...s, wedit: { ...s.wedit, text: String(a.value ?? ''), checked: false, pick: {} } } : s),
+  wCheck: (s) => (s.wedit ? { ...s, wedit: { ...s.wedit, checked: true } } : s),
+  wCancel: (s) => ({ ...s, wedit: null }),
+  wPick: (s, a) => (s.wedit?.checked ? { ...s, wedit: { ...s.wedit, pick: { ...s.wedit.pick, [a.id]: a.key ?? a.value } } } : s),
+  wUse: (s) => {
+    const w = s.wedit
+    if (!w?.checked) return s
+    const persona = personOf(s.pid)
+    const r = rereadOf(s)
+    const edits = { ...s.words.edits }
+    const extra = [...s.words.extra]
+    const decisions = { ...s.decisions }
+    let editing = null
+    for (const card of r.cards) {
+      const choice = w.pick[`card:${card.id}`]
+      const cand = candidatesOf(s, persona).find((x) => x.id === card.id)
+      if (!cand || !choice) continue
+      if (card.status === 'amountChanged' && choice === 'update') {
+        const f = ['value', 'payment', 'contribution', 'target', 'balance'].find((k) => cand.data?.[k]?.amt !== undefined)
+        if (f && card.to !== null) { edits[card.id] = { quote: card.newQuote, data: { ...cand.data, [f]: { ...cand.data[f], amt: card.to } } }; decisions[card.id] = 'accept' }
+      }
+      if (card.status === 'quoteGone') {
+        if (choice === 'remove') decisions[card.id] = 'reject'
+        if (choice === 'keep' || choice === 'change') decisions[card.id] = 'accept'
+        if (choice === 'change') editing = card.id
+      }
+    }
+    r.found.forEach((x, i) => {
+      const cat = w.pick[`found:${i}`]
+      if (!cat || cat === 'dismiss') return
+      const id = `w${extra.length + 1}`
+      extra.push({ id, domain: 'spend', data: { cat, value: { amt: x.amount, cur: compute(s).start.planCur }, cadence: { type: 'monthly' } }, quote: x.quote, certainty: 'explicit' })
+      decisions[id] = 'accept'
+    })
+    const next = { ...s, words: { text: w.text, edits, extra }, decisions, draft: { ...decisions }, wedit: null }
+    return editing ? { ...next, screen: 'understood', history: [...s.history, s.screen], editing } : next
+  },
+
+  // Ask Buddgy: a fixed list of questions answered from the plan's own numbers. No model is called.
+  askOpen: (s) => ({ ...s, sheet: 'ask', ask: { topic: null, text: '', miss: false } }),
+  askTopic: (s, a) => ({ ...s, ask: { ...s.ask, topic: a.id, miss: false } }),
+  askText: (s, a) => { const text = String(a.value ?? '').slice(0, 200); const topic = matchTopic(fullPlan(s), text); return { ...s, ask: { text, topic, miss: !topic } } },
+  askBack: (s) => ({ ...s, ask: { topic: null, text: '', miss: false } }),
 
   // Screen 2
   pickHow: (s, a) => (['voice', 'typed', 'ask'].includes(a.id) ? { ...s, how: a.id, consent: a.id === 'ask' ? false : s.consent } : s),
@@ -138,7 +213,7 @@ export const HANDLERS = {
     if (!i || i.cadence?.type !== 'semimonthly' || !(d >= 1 && d <= 31)) return s
     const days = [...i.cadence.days]
     days[Number(a.n) === 1 ? 1 : 0] = d
-    if (days[0] === days[1]) return { ...s, err: { key: `days:${a.id}`, text: 'Pick two different days.' } }
+    if (days[0] === days[1]) return { ...s, err: { key: `days:${a.id}`, text: t('state.pick_two_different_days') } }
     return setInc(s, a.id, { cadence: { type: 'semimonthly', days: days.sort((x, y) => x - y) } })
   },
   incAmt: (s, a) => amountOr(s, `amt:${a.id}`, a.value, (n) => setInc(s, a.id, { amt: n })),
@@ -181,7 +256,7 @@ export const HANDLERS = {
     const f = mainField(p?.data)
     if (!f) return s
     const n = parseAmount(a.value)
-    if (n === null || n === 0) return { ...s, err: { key: `fact:${a.id}`, text: 'Please type the amount in numbers, for example 1500.' } }
+    if (n === null || n === 0) return { ...s, err: { key: `fact:${a.id}`, text: t('state.please_type_the_amount_in') } }
     return { ...s, err: null, draft: { ...s.draft, [a.id]: { edit: { ...p.data, [f]: { ...p.data[f], amt: n } } } } }
   },
   save: (s) => go({ ...s, told: true, decisions: { ...s.draft }, editing: null }, 'picture'),
@@ -222,10 +297,14 @@ export const HANDLERS = {
   fSave: (s, a) => {
     const q = questionOf(s, a.id)
     if (!q) return s
-    const values = valuesFor(q, s.form[a.id] ?? {})
-    const r = answerFromFields(compute(s).profile, q.id, values, { question: q, at: AT, asOf: AT })
-    if (r.result === 'applied') return logAnswer(s, { q: q.id, by: 'fields', values, question: q })
-    return { ...s, formErr: { ...s.formErr, [q.id]: { errors: r.errors ?? [], reason: r.result === 'no_effect' ? 'That changes nothing on file, so the question stays open.' : r.errors?.length ? null : 'That answer could not be used.' } } }
+    const form = s.form[a.id] ?? {}
+    // An amount typed in another currency: the field (or every amount in a list's rows) carries the currency picked.
+    const pick = (f) => form[`${f.key}@cur`]
+    const asked = { ...q, fields: q.fields.map((f) => (!pick(f) ? f : f.kind === 'amount' ? { ...f, cur: pick(f) } : f.kind === 'list' ? { ...f, rows: f.rows.map((r) => (r.kind === 'amount' ? { ...r, cur: pick(f) } : r)) } : f)) }
+    const values = valuesFor(asked, form)
+    const r = answerFromFields(compute(s).profile, q.id, values, { question: asked, at: AT, asOf: AT })
+    if (r.result === 'applied') return logAnswer(s, { q: q.id, by: 'fields', values, question: asked })
+    return { ...s, formErr: { ...s.formErr, [q.id]: { errors: r.errors ?? [], reason: r.result === 'no_effect' ? t('state.that_changes_nothing_on_file') : r.errors?.length ? null : t('state.that_answer_could_not_be') } } }
   },
   qUnsure: (s, a) => ({ ...s, skip: { ...s.skip, [a.id]: 'unsure' } }),
   qLater: (s, a) => ({ ...s, seq: s.seq + 1, skip: { ...omit(s.skip, a.id), [a.id]: `later:${s.seq + 1}` } }),
@@ -238,7 +317,7 @@ export const HANDLERS = {
   rankDown: (s, a) => { const order = rankOrder(compute(s), s); const next = move(order, a.id, 1); return next === order ? s : { ...s, debtOrder: next } },
 
   // Screen 11
-  trimYes: (s, a) => { const t = compute(s).plan.suggestions.find((x) => x.lineId === a.id); return t ? { ...s, trims: { ...s.trims, [t.lineId]: t.by } } : s },
+  trimYes: (s, a) => { const tx = compute(s).plan.suggestions.find((x) => x.lineId === a.id); return tx ? { ...s, trims: { ...s.trims, [tx.lineId]: tx.by } } : s },
   trimNo: (s, a) => ({ ...s, declined: [...new Set([...s.declined, a.id])] }),
   trimUndo: (s, a) => ({ ...s, trims: omit(s.trims, a.id), declined: s.declined.filter((x) => x !== a.id) }),
   scenario: (s, a) => (['current', 'chosen', 'all_trims'].includes(a.id) ? { ...s, scenario: a.id } : s),
@@ -270,7 +349,7 @@ export const HANDLERS = {
   customAdd: (s) => {
     const g = LIBRARY.find((x) => x.g === s.man.cgroup)
     const name = s.man.cname.trim()
-    if (!g || !name) return { ...s, err: { key: 'custom', text: 'Give it a name and pick the group it belongs to.' } }
+    if (!g || !name) return { ...s, err: { key: 'custom', text: t('state.give_it_a_name_and') } }
     return { ...s, err: null, man: { ...s.man, n: s.man.n + 1, cname: '', cgroup: null, lines: [...s.man.lines, { id: `m${s.man.n + 1}`, cat: g.cats[0].cat, label: name, amt: 0, custom: g.label }] } }
   },
 
@@ -287,11 +366,21 @@ export const HANDLERS = {
   income: (s, a) => { const d = Number(a.n); return Number.isFinite(d) && d !== 0 ? { ...s, edits: { ...s.edits, income: s.edits.income + d } } : s },
   strategy: (s, a) => (DEBT_ORDERS.includes(a.id) ? { ...s, edits: { ...s.edits, strategy: a.id } } : s),
   horizon: (s, a) => (HORIZONS.includes(Number(a.n)) ? { ...s, edits: { ...s.edits, horizon: Number(a.n) } } : s),
+  labCur: (s, a) => (canPlanIn(a.id) ? { ...s, cur: a.id } : s),
+  labCountry: (s, a) => (ALL_COUNTRIES.some(([k]) => k === a.id) ? { ...s, country: a.id } : s),
   labReset: (s) => ({ ...s, edits: { income: 0, strategy: null, horizon: null } }),
   states: (s) => go(s, 'states'),
 }
 
 export const HANDLED = new Set(Object.keys(HANDLERS))
+
+/** The re-reading of the edited words against the cards as they stand: computed, never stored. */
+export function rereadOf(s) {
+  const persona = personOf(s.pid)
+  const c = compute(s)
+  const cards = c.proposals.filter((p) => p.quote).map((p) => ({ id: p.id, quote: p.quote, data: p.data }))
+  return reread({ oldText: wordsOf(s, persona), newText: s.wedit?.text ?? '', cards, profile: c.profile })
+}
 
 export function reduce(state, action) {
   const h = HANDLERS[action?.type]

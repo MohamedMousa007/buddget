@@ -6,6 +6,7 @@ import { CATS, GROUPS } from './engine/catalog.js'
 import { SNAPSHOT } from './data/snapshot.js'
 import { LATER_PRICES } from './demo-market.js'
 import { PEOPLE } from './demo-people.js'
+import { readNumber } from './intake/typed.js'
 
 export const AT = '2026-12-01'
 export const personOf = (pid) => PEOPLE.find((p) => p.id === pid) ?? PEOPLE[0]
@@ -23,10 +24,9 @@ export const nextWeekday = (w) => addDays(AT, (w - weekdayOf(AT) + 7) % 7)
 
 /** A typed amount: digits (Western or Arabic-Indic), commas allowed. Returns a number, or null when it is not one. */
 export function parseAmount(raw) {
-  const s = String(raw ?? '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[,،\s]/g, '')
-  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null
-  const n = Number(s)
-  return Number.isFinite(n) && n <= 100000000 ? n : null
+  // One reader for typed numbers (intake/typed.js): ٥٠٠٠, ٥٬٠٠٠٫٥٠ and 5,000 are the same amount.
+  const n = readNumber(String(raw ?? ''))
+  return n !== null && n >= 0 && n <= 100000000 ? n : null
 }
 
 /** The cadence an income gets when the user taps a frequency chip. */
@@ -41,18 +41,20 @@ export function cadenceFor(type, old = {}) {
 /** The onboarding records as edited on screens 3 and 4, laid over the person's own. */
 function onboarding(state, persona) {
   const p = structuredClone(persona.base)
+  if (state.cur) p.planCur = state.cur
+  if (state.country) p.country = state.country
   const cur = p.planCur
   p.incomes = (p.incomes ?? []).map((i) => {
     const e = state.inc[i.id]
     if (!e) return i
-    const next = { ...i, value: e.amt !== undefined ? { amt: e.amt, cur: i.value.cur } : i.value }
+    const next = { ...i, value: { amt: e.amt ?? i.value.amt, cur: e.cur ?? i.value.cur } }
     if (e.cadence) next.cadence = e.cadence
-    if (e.low !== undefined) next.low = { amt: e.low, cur: i.value.cur }
+    if (e.low !== undefined) next.low = { amt: e.low, cur: next.value.cur }
     if (e.byMonth) next.byMonth = e.byMonth
     return shapeIncome(next)
   })
-  for (const x of state.extraInc) if (x.amt) p.incomes.push(shapeIncome({ id: x.id, label: x.label || 'Another income', value: { amt: x.amt, cur }, cadence: x.cadence, low: x.low ? { amt: x.low, cur } : undefined, net: true, stability: 'fixed', accountId: null, prov: tapped }))
-  p.accounts = [...(p.accounts ?? []), ...state.extraAcc.map((a) => ({ id: a.id, label: a.label || 'Account', type: a.type, role: a.type === 'savings' ? 'savings' : 'spending', balance: { amt: a.bal ?? 0, cur }, prov: tapped }))]
+  for (const x of state.extraInc) if (x.amt) p.incomes.push(shapeIncome({ id: x.id, label: x.label || 'Another income', value: { amt: x.amt, cur: x.cur ?? cur }, cadence: x.cadence, low: x.low ? { amt: x.low, cur: x.cur ?? cur } : undefined, net: true, stability: 'fixed', accountId: null, prov: tapped }))
+  p.accounts = [...(p.accounts ?? []), ...state.extraAcc.map((a) => ({ id: a.id, label: a.label || 'Account', type: a.type, role: a.type === 'savings' ? 'savings' : 'spending', balance: { amt: a.bal ?? 0, cur: a.cur ?? cur }, prov: tapped }))]
   const ids = new Set(p.accounts.map((a) => a.id))
   p.cards = [...(p.cards ?? []), ...state.extraCards.map((k) => ({ id: k.id, label: k.label || 'Card', type: k.type, accountId: ids.has(k.on) ? k.on : null, prov: tapped }))]
   return p
@@ -67,6 +69,13 @@ function shapeIncome(i) {
   else { delete out.byMonth; if (out.stability !== 'fixed') out.stability = 'fixed' }
   if (out.cadence.type !== 'irregular') delete out.low
   return out
+}
+
+/** The words as they stand now: the person's own edits replace the recorded transcript. */
+export const wordsOf = (state, persona) => state.words.text ?? persona.narrative?.text ?? ''
+/** The cards' sources: the recorded ones, changed where the person's edit was taken, plus cards for new numbers. */
+export function candidatesOf(state, persona) {
+  return [...(persona.candidates ?? []).map((c) => (state.words.edits[c.id] ? { ...c, ...state.words.edits[c.id] } : c)), ...state.words.extra]
 }
 
 /** The facts a logged answer stands for, read against the profile at the moment it is applied. */
@@ -106,19 +115,19 @@ const remember = (key, make) => {
 }
 
 /** The inputs that change the plan; screen, sheet and panel choices do not. */
-const planKey = (s) => JSON.stringify([s.pid, s.told, s.decisions, s.log, s.inc, s.extraInc, s.extraAcc, s.extraCards, s.man.lines, s.man.edits, s.edits, s.debtOrder, s.trims, s.scenario, s.snap])
+const planKey = (s) => JSON.stringify([s.cur, s.country, s.words, s.pid, s.told, s.decisions, s.log, s.inc, s.extraInc, s.extraAcc, s.extraCards, s.man.lines, s.man.edits, s.edits, s.debtOrder, s.trims, s.scenario, s.snap])
 
 export function compute(state) {
   return remember(`plan:${planKey(state)}`, () => {
     const persona = personOf(state.pid)
     const start = onboarding(state, persona)
-    const proposals = persona.candidates ? resolve(start, persona.candidates, { utterance: persona.narrative.text, planCur: start.planCur }) : []
+    const proposals = persona.candidates ? resolve(start, candidatesOf(state, persona), { utterance: wordsOf(state, persona), planCur: start.planCur }) : []
     let profile = state.told && persona.candidates ? apply(start, proposals, state.decisions, { source: persona.narrative.mode, at: AT, utterance: `${persona.id}.u1` }) : start
     const logged = applyLog(profile, state.log, persona)
     profile = structuredClone(logged.profile)
     // Building it yourself writes into the same profile: changed amounts on lines already held, and lines from the library.
     for (const list of [profile.spend ?? [], profile.irregular ?? []]) for (const r of list) if (state.man.edits[r.id] !== undefined && r.value?.amt !== undefined) r.value = { ...r.value, amt: state.man.edits[r.id] }
-    const added = state.man.lines.filter((l) => l.amt > 0).map((l) => ({ id: `sp.man.${l.id}`, cat: l.cat, label: l.label, value: { amt: l.amt, cur: profile.planCur }, cadence: { type: 'monthly' }, prov: tapped }))
+    const added = state.man.lines.filter((l) => l.amt > 0).map((l) => ({ id: `sp.man.${l.id}`, cat: l.cat, label: l.label, value: { amt: l.amt, cur: l.cur ?? profile.planCur }, cadence: { type: 'monthly' }, prov: tapped }))
     if (added.length) profile.spend = [...(profile.spend ?? []), ...added]
     const e = state.edits
     if (e.income && profile.incomes[0]) profile.incomes[0].value.amt = Math.max(0, profile.incomes[0].value.amt + e.income)
@@ -135,13 +144,14 @@ export function compute(state) {
   })
 }
 
-/** The what-ifs ("if income or prices move"), worked out only when the plan screen asks for them. */
-export function sensitivityOf(state) {
-  return remember(`sens:${planKey(state)}`, () => {
+/** The full plan with its what-ifs, worked out only where a screen needs them (the plan, Ask Buddgy). */
+export function fullPlan(state) {
+  return remember(`full:${planKey(state)}`, () => {
     const c = compute(state)
-    return buildPlan(c.profile, c.snap, { scenario: state.scenario, reference: c.persona.reference, options: false }).sensitivity
+    return buildPlan(c.profile, c.snap, { scenario: state.scenario, reference: c.persona.reference, options: false })
   })
 }
+export const sensitivityOf = (state) => fullPlan(state).sensitivity
 
 /** "Prices updated": the person's own plan on the day's prices against the later, invented ones. */
 export function pricesFor(state) {
