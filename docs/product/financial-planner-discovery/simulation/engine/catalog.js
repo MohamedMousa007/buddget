@@ -1,8 +1,10 @@
-// Default category library. `need` decides how the engine treats a line when money is short:
-//   fixed    = a bill or commitment: funded in full with the essentials, never trimmed by the engine
-//   flexneed = needed, but the amount can flex a little: most of it is essential, the top slice is trimmable
-//   want     = lifestyle: kept where possible, the first place a trim is proposed
-// `rank` orders the essentials when even they cannot all be covered (lower is funded first).
+// Default category library. `need` decides where a line sits on the ladder:
+//   fixed      = a bill: a need, funded in full with the other needs
+//   flexneed   = a need whose amount can flex (groceries, fuel): still funded in full; the engine never trims a need
+//   commitment = a social commitment (family support, zakat): funded after priority debts and known costs, in the
+//                order the user chooses
+//   want       = lifestyle: part protected, the rest the first place a trim is proposed
+// How needs are ordered when even they cannot all be paid is a judgement, so it lives in policy.js (survivalRank).
 
 export const GROUPS = {
   housing: 'Housing',
@@ -18,41 +20,41 @@ export const GROUPS = {
   giving: 'Giving',
 }
 
-const c = (label, need, rank = 9) => ({ label, need, rank })
+const c = (label, need) => ({ label, need })
 
 export const CATS = {
-  'housing.rent': c('Rent', 'fixed', 1),
-  'housing.mortgage': c('Home instalment', 'fixed', 1),
-  'housing.maintenance': c('Building fees and upkeep', 'fixed', 3),
-  'housing.property_fees': c('Property fees and tax', 'fixed', 3),
-  'utilities.electricity': c('Electricity', 'fixed', 2),
-  'utilities.water': c('Water', 'fixed', 2),
-  'utilities.gas': c('Gas', 'fixed', 2),
-  'utilities.internet': c('Home internet', 'fixed', 5),
-  'utilities.mobile': c('Mobile', 'fixed', 5),
-  'food.groceries': c('Groceries', 'flexneed', 2),
-  'food.work_meals': c('Meals at work', 'flexneed', 4),
+  'housing.rent': c('Rent', 'fixed'),
+  'housing.mortgage': c('Home instalment', 'fixed'),
+  'housing.maintenance': c('Building fees and upkeep', 'fixed'),
+  'housing.property_fees': c('Property fees and tax', 'fixed'),
+  'utilities.electricity': c('Electricity', 'fixed'),
+  'utilities.water': c('Water', 'fixed'),
+  'utilities.gas': c('Gas', 'fixed'),
+  'utilities.internet': c('Home internet', 'fixed'),
+  'utilities.mobile': c('Mobile', 'fixed'),
+  'food.groceries': c('Groceries', 'flexneed'),
+  'food.work_meals': c('Meals at work', 'flexneed'),
   'food.eating_out': c('Eating out', 'want'),
   'food.delivery': c('Food delivery', 'want'),
-  'transport.fuel': c('Fuel', 'flexneed', 4),
-  'transport.public': c('Public transport', 'flexneed', 4),
+  'transport.fuel': c('Fuel', 'flexneed'),
+  'transport.public': c('Public transport', 'flexneed'),
   'transport.ride_hailing': c('Ride-hailing', 'want'),
-  'transport.parking_tolls': c('Parking and tolls', 'flexneed', 6),
-  'transport.car_service': c('Car servicing and repairs', 'flexneed', 6),
-  'transport.car_insurance': c('Car insurance', 'fixed', 6),
-  'transport.car_licence': c('Car licence', 'fixed', 6),
-  'family.allowance': c('Household allowance', 'fixed', 2),
-  'family.support': c('Family support', 'fixed', 4),
-  'family.childcare': c('Childcare', 'fixed', 3),
-  'family.children': c('Children', 'flexneed', 4),
+  'transport.parking_tolls': c('Parking and tolls', 'flexneed'),
+  'transport.car_service': c('Car servicing and repairs', 'flexneed'),
+  'transport.car_insurance': c('Car insurance', 'fixed'),
+  'transport.car_licence': c('Car licence', 'fixed'),
+  'family.allowance': c('Household allowance', 'fixed'),
+  'family.support': c('Family support', 'commitment'),
+  'family.childcare': c('Childcare', 'fixed'),
+  'family.children': c('Children', 'flexneed'),
   'family.gifts': c('Gifts and occasions', 'want'),
-  'health.medication': c('Regular medication', 'fixed', 2),
-  'health.insurance': c('Health insurance', 'fixed', 5),
-  'health.medical': c('Doctors and medical', 'flexneed', 3),
-  'education.school': c('School fees', 'fixed', 3),
-  'education.tutoring': c('Private tutoring', 'flexneed', 5),
+  'health.medication': c('Regular medication', 'fixed'),
+  'health.insurance': c('Health insurance', 'fixed'),
+  'health.medical': c('Doctors and medical', 'flexneed'),
+  'education.school': c('School fees', 'fixed'),
+  'education.tutoring': c('Private tutoring', 'flexneed'),
   'education.courses': c('Courses', 'want'),
-  'household.supplies': c('Household supplies', 'flexneed', 4),
+  'household.supplies': c('Household supplies', 'flexneed'),
   'household.help': c('Domestic help', 'want'),
   'household.clothing': c('Clothing', 'want'),
   'household.personal_care': c('Personal care', 'want'),
@@ -60,15 +62,21 @@ export const CATS = {
   'leisure.travel': c('Travel', 'want'),
   'leisure.hobbies': c('Hobbies', 'want'),
   'subscriptions.item': c('Subscription', 'want'),
-  'giving.zakat': c('Zakat', 'fixed', 7),
+  'giving.zakat': c('Zakat', 'commitment'),
   'giving.charity': c('Charity', 'want'),
 }
 
 export const groupOf = (cat) => cat.split('.')[0]
 
-// Wants are trimmed before needs; within each, the order below. The user's own "cut first" list goes ahead of it.
+// What each social commitment is, for the user's own order of them (prefs.socialOrder).
+export const SOCIAL_KIND = { 'family.support': 'support', 'giving.zakat': 'zakat' }
+
+// Wants are trimmed in this order. The user's own "cut first" list goes ahead of it.
 export const DEFAULT_CUT_ORDER = [
   'leisure.hobbies', 'leisure.entertainment', 'food.delivery', 'food.eating_out', 'household.clothing', 'household.help',
   'subscriptions.item', 'transport.ride_hailing', 'leisure.travel', 'household.personal_care', 'family.gifts',
   'education.courses', 'giving.charity',
 ]
+
+// What a household allowance can cover, and the line it would duplicate.
+export const ALLOWANCE_COVERS = { groceries: 'food.groceries', supplies: 'household.supplies', children: 'family.children' }

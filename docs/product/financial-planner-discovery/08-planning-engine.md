@@ -1,6 +1,6 @@
 # 08. Planning engine specification
 
-Status: proposal for owner approval, **revised after independent review**. The first version of this document and prototype was challenged by an Opus review (`17-adversarial-review-engine.md`), which returned "build after the listed changes" with seven blockers. This version incorporates the lead's ruling on each finding; `simulation/CHANGES.md` records what the prototype now does for every finding, and `18-review-and-rulings.md` part 2 the disposition.
+Status: proposal for owner approval, **revised after independent review**. The prototype passes 10,148 checks, including a regression test for each review finding it fixes. The first version of this document and prototype was challenged by an Opus review (`17-adversarial-review-engine.md`), which returned "build after the listed changes" with seven blockers. This version incorporates the lead's ruling on each finding; `simulation/CHANGES.md` records what the prototype now does for every finding, and `18-review-and-rulings.md` part 2 the disposition.
 
 ```bash
 node docs/product/financial-planner-discovery/simulation/check.mjs -v
@@ -59,7 +59,7 @@ The claims, stated as narrowly as the review showed they must be:
 | Income source | `typical` and `basis` per month, pay dates | Fixed: basis = typical. Varying: basis = the slow month the user gave, else typical x `variableIncomeBasis` and a question. Undated income is placed on the last day of the month and flagged |
 | Spending line | A need, a commitment, or lifestyle | A need is funded in full and never trimmed by the engine. Lifestyle has a protected part (`wantKeep`) and a part a scenario may offer as a trim. Family support and zakat are commitments, ranked by the user |
 | Yearly, quarterly or one-off bill | A known cost with a due date | Pace = (amount - saved - payout on its way) / months to the due date. The plan shows the catch-up pace and the pace afterwards |
-| Debt | balance, required payment, standing, effective rate | "X a month, N left" gives a balance of X x N, computed here. A flat rate is converted to an effective yearly rate before any comparison. Standing: `legal` (signed cheques or a trust receipt), `priority` (loss of home, transport or a service), `standard`, `relational` (family and friends). A relational debt with an agreed schedule or a stated expectation is a required payment. A payment with no balance is still reserved. A required payment is capped at the balance |
+| Debt | balance, required payment, standing, effective rate | "X a month, N left" gives a balance of X x N, computed here. A flat rate is converted to an effective yearly rate before any comparison. Standing: `legal` (signed cheques or a trust receipt), `priority` (loss of home, transport or a service), `standard`, `relational` (family and friends). A relational debt with an agreed schedule is a required payment; one with only an expected date is funded ahead of goals and flagged if late. A payment with no balance is still reserved. A required payment is capped at the balance |
 | Savings circle | A commitment and a dated payout | Before the payout is collected it is a commitment; after, it is a debt to the members. Only payouts on or after today count. An ended circle is not funded |
 | Goal | target, saved, months | Indexed by the snapshot's inflation rate only when the user asks and the goal is priced in the planning currency. A deadline in the past raises a question |
 | Accounts | opening cash, reserve | Spending and cash accounts open the ledger. Savings accounts are the reserve. Money already set aside for a goal or a cost is taken out of whichever account holds it; with no account named it comes out of the reserve and a question is raised |
@@ -76,7 +76,7 @@ Fixed order. Every sharing rule is by amount or balance, never by record name.
 | 2 Priority payments | Debts with legal exposure, then debts whose non-payment loses the home, transport or a service; a savings circle already collected | Shared in proportion to the payment due, within each standing |
 | 3 Known costs | The pace of each essential dated cost | Earliest due first |
 | 4 Commitments to people | Savings-circle contribution not yet collected; committed family support; zakat | In the user's order |
-| 5 Other required payments | Standard debts; family and friend debts with a schedule or an expected date | Shared in proportion to **balance owed** |
+| 5 Other required payments | Contract debts (bank, card, shop), then family and friend debts with an agreed schedule | Contract debts first, shared in proportion to **balance owed**; agreed family debts share what is then left |
 | 6 Protected lifestyle | The kept part of lifestyle lines | Most valued first |
 
 Then, in the order the scenario sets:
@@ -87,7 +87,7 @@ Then, in the order the scenario sets:
 | Costly debt | Extra on debts whose effective rate is above the snapshot's saving rate, on any debt whose payment does not cover its interest, and on a card whose rate is unknown | An amortising payment that clears it in `costlyDebtMonths`, less the minimum; one debt at a time |
 | Rest of lifestyle | The trimmable part | In full |
 | Fuller reserve | Gap to the fuller target | Over the user's horizon |
-| Goals and flexible debts | See section 2, claim 2 | By deadline, protecting priority |
+| Goals and flexible debts | Family and friend debts with no agreed schedule come first here, at the pace of the date the user said they are expected, and are flagged late if the plan cannot keep it. Then goals: see section 2, claim 2 | By deadline, protecting priority |
 | Long term | What the user already puts into investing or retirement | As stated |
 
 Scenarios (as you live now, recommended, ambitious) differ only in where "rest of lifestyle" sits. The engine recommends no investing amount.
@@ -177,7 +177,7 @@ The share of a need treated as essential (85% in the first version) is gone: nee
 6. The ledger never moves more to savings than planned, and never from cash that is needed.
 7. A second run, and a run with records in another order, give an identical plan and an identical hash.
 8. Adding confirmed information never lowers the readiness level, unless it reveals a problem (a shortfall, a gap, a double count).
-9. More of the same income never lowers a funded line by more than rounding.
+9. More of the same income never lowers a funded line by more than rounding, except among goals with competing dates, where money is given by deadline and one goal's share can fall as another becomes reachable.
 10. A gold debt keeps its grams and purity; its value follows the price exactly.
 11. A value that cannot be converted is left out, reported, and caps the level.
 12. A payout on its way is counted toward its purpose once, and only if it is still to come.

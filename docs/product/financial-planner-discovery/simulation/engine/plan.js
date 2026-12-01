@@ -3,64 +3,92 @@ import { normalize } from './normalize.js'
 import { allocate, SCENARIOS } from './allocate.js'
 import { cashflow } from './cashflow.js'
 import { payoffPlan } from './debts.js'
+import { project } from './project.js'
 import { readiness } from './readiness.js'
 import { nextQuestions } from './questions.js'
 import { hash } from './money.js'
-import { addMonths } from './schedule.js'
+import { addMonths, monthsUntil } from './schedule.js'
 
-export const ENGINE_VERSION = 'sim-0.2'
+export const ENGINE_VERSION = 'sim-0.3'
 
 const fundedOf = (alloc, id) => alloc.lines.find((l) => l.id === id)?.funded ?? 0
+const monthsTo = (asOf, date) => (date === null ? null : date <= asOf ? 0 : monthsUntil(asOf, date))
 
-function debtOutlook(n, alloc) {
+function debtOutlook(n, alloc, proj, policy) {
   const monthlyOf = (d) => (d.scheduled ? fundedOf(alloc, `${d.id}#min`) : fundedOf(alloc, `${d.id}#flex`))
-  const items = n.debts.filter((d) => d.balance > 0).map((d) => ({ id: d.id, kind: d.kind, apr: d.apr, balance: d.balance, monthly: monthlyOf(d) }))
+  const items = n.debts.filter((d) => d.balance > 0).map((d) => ({ ...d, monthly: monthlyOf(d) }))
   const extra = alloc.lines.filter((l) => l.kind === 'debt_extra').reduce((s, l) => s + l.funded, 0)
-  const chosen = payoffPlan(items, extra, alloc.strategy)
+  const run = (x, strategy) => payoffPlan(items, x, strategy, policy.payoffMaxMonths)
+  const chosen = run(extra, alloc.strategy)
   const of = (id) => chosen.debts.find((x) => x.id === id)
   return {
-    extra, chosen,
-    minimumOnly: payoffPlan(items, 0, alloc.strategy),
-    avalanche: payoffPlan(items, extra, 'avalanche'),
-    snowball: payoffPlan(items, extra, 'snowball'),
-    perDebt: n.debts.map((d) => ({
-      id: d.id, label: d.label, creditor: d.creditor, kind: d.kind, consequence: d.consequence, balance: d.balance, orig: d.orig, conv: d.conv,
-      apr: d.apr, aprEstimated: d.aprEstimated, monthly: monthlyOf(d), months: of(d.id)?.months ?? null, interest: of(d.id)?.interest ?? 0,
-      never: of(d.id)?.never ?? false, paymentUnknown: !d.scheduled && d.consequence !== 'relational',
-    })),
+    extra, chosen, minimumOnly: run(0, alloc.strategy), avalanche: run(extra, 'avalanche'), snowball: run(extra, 'snowball'),
+    perDebt: n.debts.map((d) => {
+      // Inside the projection the date comes from the roll-forward; beyond it, from the payoff run at today's funding.
+      const date = proj.debts.find((x) => x.id === d.id)?.date ?? null
+      const o = of(d.id)
+      return {
+        id: d.id, label: d.label, creditor: d.creditor, kind: d.kind, standing: d.standing, balance: d.balance, orig: d.orig, conv: d.conv,
+        apr: d.apr, effApr: d.effApr, rateType: d.rateType, aprUnknown: d.aprUnknown, balanceUnknown: d.balanceUnknown, negAm: d.negAm, costly: d.costly,
+        monthly: monthlyOf(d), date, months: date ? monthsTo(n.asOf, date) : o?.months ?? null, beyondProjection: !date && Boolean(o?.months),
+        interest: o?.interest ?? 0, interestIncluded: !d.aprUnknown, contractual: Boolean(d.flat), never: d.balanceUnknown ? false : o?.never ?? false,
+        paymentUnknown: d.paymentUnknown,
+        // A family debt the lender expects back by a date: late when the plan clears it after that date, or not at all.
+        expectedBy: d.expected ? addMonths(n.asOf, d.expectMonths) : null,
+        late: d.expected && (date === null || date > addMonths(n.asOf, d.expectMonths)),
+      }
+    }),
   }
 }
 
-function goalOutlook(n, alloc, asOf) {
+function goalOutlook(n, alloc, proj, options) {
   return n.goals.map((g) => {
     const funded = fundedOf(alloc, g.id)
-    const months = g.remaining === 0 ? 0 : g.remaining !== null && funded > 0 ? Math.ceil(g.remaining / funded) : null
+    const date = proj.goals.find((x) => x.id === g.id)?.date ?? null
     return {
-      id: g.id, label: g.label, targetToday: g.targetToday, target: g.target, saved: g.saved, inflow: g.inflow, remaining: g.remaining,
-      deadline: g.deadline, needed: g.pace, funded, shortBy: Math.max(0, g.pace - funded), months,
-      date: months !== null ? addMonths(asOf, months) : null, onTime: g.deadline ? months !== null && months <= g.months : null,
+      id: g.id, label: g.label, targetToday: g.targetToday, target: g.target, indexed: g.indexed, saved: g.saved, inflow: g.inflow, remaining: g.remaining,
+      deadline: g.deadline, past: g.past, needed: g.pace, funded, shortBy: Math.max(0, g.pace - funded),
+      date, months: monthsTo(n.asOf, date), onTime: g.deadline && !g.past ? date !== null && date <= g.deadline : null,
+      options: options[g.id] ?? null,
     }
   })
 }
 
-/** Known lumpy costs: will the set-aside be there on the due date, and how much of the pace is first-year catch-up. */
-function sinkingOutlook(n, alloc) {
+/** For a goal that is late or unfunded: the earliest date on this plan, and the date if it were put first. */
+function goalOptions(n, alloc, proj, policy, snap, scenario, prefs) {
+  const out = {}
+  const top = Math.min(0, ...n.goals.map((g) => g.priority)) - 1
+  for (const g of n.goals) {
+    if (g.past || !g.remaining) continue
+    const date = proj.goals.find((x) => x.id === g.id).date
+    const late = date === null || (g.deadline && date > g.deadline) || fundedOf(alloc, g.id) === 0
+    if (!late) continue
+    const first = project({ ...n, goals: n.goals.map((x) => (x.id === g.id ? { ...x, priority: top } : x)) }, policy, snap, scenario, prefs)
+    const firstDate = first.goals.find((x) => x.id === g.id).date
+    const slips = n.goals.filter((x) => x.id !== g.id).map((x) => ({ id: x.id, label: x.label, from: proj.goals.find((y) => y.id === x.id).date, to: first.goals.find((y) => y.id === x.id).date }))
+      .filter((x) => x.from !== x.to && (x.to === null || (x.from !== null && x.to > x.from)))
+    out[g.id] = { earliest: date, first: firstDate, slips, until: proj.until }
+  }
+  return out
+}
+
+/** Known costs: will the money be there on the due date (from the roll-forward), and how much is first-year catch-up. */
+function sinkingOutlook(n, alloc, proj) {
   return n.irregular.map((x) => {
     const funded = fundedOf(alloc, x.id)
-    const ready = x.saved + x.inflow + funded * x.months
-    return { id: x.id, label: x.label, amount: x.amount, due: x.due, saved: x.saved, inflow: x.inflow, pace: x.pace, paceAfter: x.paceAfter, funded, shortAtDue: Math.max(0, x.amount - ready), catchUp: x.paceAfter !== null ? Math.max(0, x.pace - x.paceAfter) * x.months : 0 }
+    const p = proj.known.find((k) => k.id === x.id)
+    return {
+      id: x.id, label: x.label, amount: x.amount, due: x.due, past: x.past, saved: x.saved, inflow: x.inflow, fromCash: x.fromCash, pace: x.pace, paceAfter: x.paceAfter, funded,
+      shortAtDue: x.past ? x.amount : p?.short ?? 0, catchUp: x.paceAfter !== null && !x.past ? Math.max(0, x.pace - x.paceAfter) * x.months : 0,
+    }
   })
 }
 
-function reserveOutlook(n, alloc) {
-  const s = fundedOf(alloc, 'reserve.starter')
-  const f = fundedOf(alloc, 'reserve.full')
-  const starterGap = Math.max(0, n.reserve.starterTarget - n.reserve.now)
-  const fullGap = Math.max(0, n.reserve.fullTarget - Math.max(n.reserve.now, n.reserve.starterTarget))
+function reserveOutlook(n, alloc, proj) {
   return {
-    ...n.reserve, starterFunded: s, fullFunded: f,
-    starterMonths: starterGap === 0 ? 0 : s > 0 ? Math.ceil(starterGap / s) : null,
-    fullMonths: fullGap === 0 ? 0 : f > 0 ? Math.ceil(fullGap / f) : null,
+    ...n.reserve, starterFunded: fundedOf(alloc, 'reserve.starter'), fullFunded: fundedOf(alloc, 'reserve.full'),
+    starterDate: proj.reserve.starterDate, fullDate: proj.reserve.fullDate,
+    starterMonths: monthsTo(n.asOf, proj.reserve.starterDate), fullMonths: monthsTo(n.asOf, proj.reserve.fullDate),
   }
 }
 
@@ -69,24 +97,15 @@ function summarise(n, alloc) {
   return { mode: alloc.mode, shortfall: alloc.shortfall, free: alloc.free, trims: lifestyle.reduce((s, l) => s + l.trim, 0), trimmed: lifestyle.map((l) => ({ id: l.id, label: l.label, by: l.trim })) }
 }
 
-/** Dated events that free money later: an instalment plan ending, a savings circle finishing. */
-function freeing(n, alloc, asOf) {
-  const out = []
-  for (const d of n.debts) if (d.scheduled && d.remaining) out.push({ date: addMonths(asOf, d.remaining), label: `${d.label} ends`, amount: fundedOf(alloc, `${d.id}#min`) })
-  for (const c of n.commitments) if (c.endsOn) out.push({ date: c.endsOn, label: `${c.label} ends`, amount: fundedOf(alloc, c.id) })
-  return out.sort((a, b) => (a.date < b.date ? -1 : 1))
-}
-
-/** What breaks first if a named input moves. Each variant is a full re-run of the same engine, not an approximation. */
+/** What breaks first if a named input moves. Each variant is a full re-run of the same allocation, not an approximation. */
 function sensitivity(profile, snap, policy, asOf, scenario, base) {
   const prefs = profile.prefs ?? {}
-  const variants = [
-    { id: 'income-10', label: 'Income 10% lower', income: 0.9 },
-    { id: 'income-20', label: 'Income 20% lower', income: 0.8 },
-  ]
-  if (snap.gold && base.n.debts.some((d) => d.conv.via?.kind === 'gold')) variants.push({ id: 'gold+10', label: 'Gold 10% dearer', snap: { ...snap, gold: { ...snap.gold, perGram24k: snap.gold.perGram24k * 1.1 } } })
-  const foreign = [...new Set(base.n.incomes.filter((i) => i.conv.via?.kind === 'fx').map((i) => i.conv.orig.cur))]
-  for (const c of foreign) variants.push({ id: `fx-10:${c}`, label: `${c} 10% weaker against ${profile.planCur}`, snap: { ...snap, fx: { ...snap.fx, [c]: { ...snap.fx[c], perUnit: snap.fx[c].perUnit * 0.9 } } } })
+  const S = policy.sensitivity
+  const pct = (x) => Math.round(Math.abs(1 - x) * 100)
+  const variants = S.income.map((x) => ({ id: `income-${pct(x)}`, label: `Income ${pct(x)}% lower`, income: x }))
+  if (snap.gold && base.n.debts.some((d) => d.conv?.via?.kind === 'gold')) variants.push({ id: `gold+${pct(S.goldUp)}`, label: `Gold ${pct(S.goldUp)}% dearer`, snap: { ...snap, gold: { ...snap.gold, perGram24k: snap.gold.perGram24k * S.goldUp } } })
+  const foreign = [...new Set(base.n.incomes.filter((i) => i.conv.via?.kind === 'fx').map((i) => i.conv.orig.cur))].sort()
+  for (const c of foreign) variants.push({ id: `fx-${pct(S.fxDown)}:${c}`, label: `${c} ${pct(S.fxDown)}% weaker against ${profile.planCur}`, snap: { ...snap, fx: { ...snap.fx, [c]: { ...snap.fx[c], perUnit: snap.fx[c].perUnit * S.fxDown } } } })
   const tierTotals = (a) => a.parts.reduce((m, p) => ({ ...m, [p.tier]: (m[p.tier] ?? 0) + p.funded }), {})
   const before = tierTotals(base.alloc)
   return variants.map((v) => {
@@ -94,13 +113,23 @@ function sensitivity(profile, snap, policy, asOf, scenario, base) {
     if (v.income) n.incomeBasis = Math.round(n.incomeBasis * v.income)
     const a = allocate(n, policy, v.snap ?? snap, scenario, prefs)
     const after = tierTotals(a)
-    return { id: v.id, label: v.label, ...summarise(n, a), reduced: Object.keys(before).filter((t) => (after[t] ?? 0) < before[t]), debtChange: n.debts.reduce((s, d) => s + d.balance, 0) - base.n.debts.reduce((s, d) => s + d.balance, 0) }
+    const owed = (x) => x.debts.reduce((s, d) => s + (d.balance ?? 0), 0)
+    return { id: v.id, label: v.label, ...summarise(n, a), reduced: Object.keys(before).filter((t) => (after[t] ?? 0) < before[t]), debtChange: owed(n) - owed(base.n) }
   })
+}
+
+/** needs_info while a critical question is open, then shortfall, then a timing gap, else ok. */
+export function statusOf(questions, alloc, cf) {
+  if (questions.some((q) => q.critical)) return 'needs_info'
+  if (alloc.mode === 'shortfall') return 'shortfall'
+  if (cf.timingGap > 0) return 'timing_gap'
+  return 'ok'
 }
 
 /**
  * profile + snapshot + policy + date -> plan. No clock, no randomness, no network: the same inputs always give the same
- * plan, and the plan carries a hash of those inputs so any figure can be reproduced later.
+ * plan. The monthly waterfall is exact for the monthly model; dates come from the month-by-month roll-forward; no solver.
+ * The plan carries a hash of the accepted inputs in canonical form, so any figure can be reproduced later.
  */
 export function buildPlan(profile, snap, opts = {}) {
   const policy = { ...POLICY, ...(opts.policy ?? {}) }
@@ -110,12 +139,20 @@ export function buildPlan(profile, snap, opts = {}) {
   const n = normalize(profile, snap, policy, asOf)
   const alloc = allocate(n, policy, snap, scenario, prefs)
   const cf = cashflow(n, alloc, policy)
-  const questions = nextQuestions(profile, n, alloc)
+  const questions = nextQuestions(profile, n, alloc, policy)
+  const proj = project(n, policy, snap, scenario, prefs)
+  const options = opts.options === false ? {} : goalOptions(n, alloc, proj, policy, snap, scenario, prefs)
   return {
-    meta: { engine: ENGINE_VERSION, policy: policy.version, snapshot: snap.id, asOf, scenario, inputHash: hash({ profile, snap, policy, asOf, scenario }) },
-    cur: n.planCur, n, alloc, cashflow: cf,
-    debts: debtOutlook(n, alloc), goals: goalOutlook(n, alloc, asOf), reserve: reserveOutlook(n, alloc), sinking: sinkingOutlook(n, alloc),
-    questions, quality: readiness(profile, n, alloc, cf, snap, questions), freeing: freeing(n, alloc, asOf),
+    meta: {
+      engine: ENGINE_VERSION, policy: policy.version, snapshot: snap.id, asOf, scenario,
+      // Only accepted records are hashed (with the warnings about the rest), so a value that could not be read never
+      // reaches the hash and the same inputs in another order hash the same.
+      inputHash: hash({ profile: { ...profile, ...n.clean }, warnings: n.warnings, snap, policy, asOf, scenario }),
+    },
+    status: statusOf(questions, alloc, cf),
+    cur: n.planCur, n, alloc, cashflow: cf, projection: proj,
+    debts: debtOutlook(n, alloc, proj, policy), goals: goalOutlook(n, alloc, proj, options), reserve: reserveOutlook(n, alloc, proj), sinking: sinkingOutlook(n, alloc, proj),
+    questions, quality: readiness(profile, n, alloc, cf, snap, questions, policy), freeing: proj.freed,
     scenarios: SCENARIOS.map((s) => ({ scenario: s, ...summarise(n, s === scenario ? alloc : allocate(n, policy, snap, s, prefs)) })),
     sensitivity: opts.sensitivity === false ? [] : sensitivity(profile, snap, policy, asOf, scenario, { n, alloc }),
     warnings: n.warnings,

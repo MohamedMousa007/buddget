@@ -75,7 +75,9 @@ Disposition of the blockers:
 
 Majors: all accepted. Implemented in the prototype: amortising debt pace, flat-rate conversion, debts that never clear, unknown card rates, double counts (allowance and groceries, saved money without an account, a payout already collected), deadline-ordered goals with a roll-forward, time-proportional transfers, look-ahead past the window, certainty kept on records, a canonical input hash, no floating-point powers, standing asked rather than assumed. Specified but not built here: a verified liquid saving rate, inflation of recurring bills, a return on reserves, lunar-calendar costs, a partner's share of a cost, early settlement, a cash cushion. These are listed as limits in document 08, section 12.
 
-Per-finding status after the fixes, with the test that covers each: `simulation/CHANGES.md`.
+Per-finding status after the fixes, with the test that covers each: `simulation/CHANGES.md`. Of the 40 findings, 33 are fixed in the prototype, 5 partly (the amount guard still lacks a full Arabic number-word parser; goals priced in a foreign currency are not indexed at all; zakat is a commitment but not on a lunar year; two minor items), and 2 are not addressed (inflating the reserve target over its own horizon; the reserve target rising when a small varying income is added).
+
+**A ruling the lead got wrong, corrected by the implementer.** The first ruling shared a shortage between all remaining lenders by balance. On Youssef that gave an interest-free family gold debt most of the money while a 28% bank loan grew. Amended: contract debts are paid before family debts when money is short; a family debt with only an expected date is not a required payment at all, it is funded ahead of goals and flagged if it will be late.
 
 Two things the review found that are bigger than the engine:
 

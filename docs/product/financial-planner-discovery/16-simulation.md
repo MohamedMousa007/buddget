@@ -14,7 +14,7 @@ node docs/product/financial-planner-discovery/simulation/check.mjs -v
 node docs/product/financial-planner-discovery/simulation/smoke.mjs
 ```
 
-The first runs the engine's own checks (1,362 assertions) and prints each person's plan. The second renders every screen of the page for every person at every step (4,401 renders) and fails on a crash or a broken value.
+The first runs the engine's own checks (10,148 assertions: the invariants on every person, stage and scenario, 44 named regression tests built from the independent review's probes, and a seeded property test over 300 random profiles) and prints each person's plan. The second renders every screen of the page for every person at every step (5,625 renders) and fails on a crash or a broken value. `simulation/CHANGES.md` lists what changed after the review, finding by finding.
 
 ## What is in it
 
@@ -29,7 +29,8 @@ The first runs the engine's own checks (1,362 assertions) and prints each person
 | `engine/debts.js` | Month-by-month payoff, both orders |
 | `engine/readiness.js` | Checklist, money by evidence, freshness, level, the four parts of well-being |
 | `engine/questions.js` | Open questions and their order |
-| `engine/plan.js` | Puts it together; outlooks; sensitivity; input hash |
+| `engine/project.js` | The month-by-month roll-forward that dates goals, debts, the reserve and freed money |
+| `engine/plan.js` | Puts it together; status; sensitivity; input hash |
 | `intake/resolve.js` | Candidates to proposals to confirmed records; the amount-in-quote check |
 | `data/snapshot.js` | The market snapshot with source ids from research 03 |
 | `data/personas.js` | Six invented people, each in three stages |
@@ -45,7 +46,7 @@ The first runs the engine's own checks (1,362 assertions) and prints each person
 | Salma | Freelancer paid in dollars into a dollar account, steady side income in pounds, lives with family, saves in gold | Two incomes; income planned on a slow month; three currencies kept apart; subscriptions in dollars; a restated income updating the existing record; an unchanged fact not duplicated; an ambiguous balance asked rather than guessed; exchange-rate sensitivity |
 | Hassan | Weekly cash wage, rent on the first, owes a friend with an agreed schedule | Weekly periods; cash held back for a bill due after a later pay; guided questions only |
 | Nour | Two incomes on different schedules, home on instalments, private school, paid-off car, three goals | Accounts and cards for a household; money already set aside not counted as reserve; goals that cannot all be met; investing the plan has no room for |
-| Youssef | One salary for four, bank loan, card, shop instalment, 50 g of gold owed to a relative | Income does not cover required payments: shortfall mode, shared payments, first payment missed, the date cash runs out; gold kept in grams with a dated value |
+| Youssef | One salary for four, bank loan, card, shop instalment backed by a trust receipt, 50 g of gold owed to a relative | Income does not cover required payments: needs in full, the debt with legal exposure first, lenders sharing what is left, the bank loan growing and said so; gold kept in grams with a dated value |
 | Layla | First budget; two-weekly part-time pay and family help; types nothing | The path without a description; one labelled estimate from a published fare; a first-sketch plan that says what would sharpen it |
 
 ## How the brief's list is covered

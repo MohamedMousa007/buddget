@@ -1,8 +1,58 @@
 // All engine arithmetic is in integer minor units of the planning currency. Original values are never overwritten.
+// Only + - * / are used on money: they are correctly rounded IEEE operations, so every JavaScript engine (and a port)
+// gets the same result. `**` and Math.pow are not required to be, so powers are loops.
 
-export const toMinor = (major) => Math.round(major * 100)
+/** Major units to minor units, rounding half away from zero on the decimal digits as written, not on major * 100. */
+export function toMinor(major) {
+  const s = typeof major === 'string' ? major.trim() : String(major)
+  const m = /^(-?)(\d+)(?:\.(\d*))?$/.exec(s)
+  if (!m) return Math.round(Number(major) * 100)
+  const frac = (m[3] ?? '').padEnd(3, '0')
+  const minor = Number(m[2]) * 100 + Number(frac.slice(0, 2)) + (Number(frac[2]) >= 5 ? 1 : 0)
+  return m[1] === '-' && minor !== 0 ? -minor : minor
+}
 
 export const fmt = (minor, cur) => `${cur} ${Math.round(minor / 100).toLocaleString('en-US')}`
+
+/** x to a whole power n >= 0, by repeated multiplication. */
+export function powInt(x, n) {
+  let r = 1
+  for (let i = 0; i < n; i++) r *= x
+  return r
+}
+
+/** Monthly rate m with (1 + m)^12 = 1 + yearly, by bisection with a fixed number of steps. */
+export function monthlyOfYearly(yearly, steps = 60) {
+  let lo = 0
+  let hi = yearly
+  for (let i = 0; i < steps; i++) {
+    const mid = (lo + hi) / 2
+    if (powInt(1 + mid, 12) < 1 + yearly) lo = mid
+    else hi = mid
+  }
+  return (lo + hi) / 2
+}
+
+/** Level payment that clears `balance` in `months` at monthly rate `r` (B r / (1 - (1 + r)^-n)), rounded up. */
+export function amortising(balance, r, months) {
+  if (months <= 0) return balance
+  if (r <= 0) return Math.ceil(balance / months)
+  return Math.ceil((balance * r) / (1 - 1 / powInt(1 + r, months)))
+}
+
+/** Monthly rate implied by a level payment over `months` on `principal` (bisection, fixed steps). */
+export function impliedMonthlyRate(principal, payment, months, steps = 80) {
+  if (payment * months <= principal) return 0
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < steps; i++) {
+    const r = (lo + hi) / 2
+    const pv = (payment * (1 - 1 / powInt(1 + r, months))) / r
+    if (pv > principal) lo = r
+    else hi = r
+  }
+  return (lo + hi) / 2
+}
 
 /** Splits `total` across `weights` so the parts add up to exactly `total` (largest remainder, ties by index). */
 export function splitExact(total, weights) {
@@ -13,6 +63,30 @@ export function splitExact(total, weights) {
   let left = total - out.reduce((a, b) => a + b, 0)
   const order = raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
   for (let k = 0; left > 0; k++, left--) out[order[k % order.length][1]]++
+  return out
+}
+
+/**
+ * Shares `total` in proportion to `weights` without giving any part more than its cap; what a capped part cannot take
+ * is shared again among the rest. The parts add up to min(total, sum of caps) exactly.
+ */
+export function shareCapped(total, caps, weights) {
+  const out = caps.map(() => 0)
+  let left = Math.min(total, caps.reduce((a, b) => a + b, 0))
+  let open = caps.map((c, i) => i).filter((i) => caps[i] > 0)
+  while (left > 0 && open.length) {
+    const parts = splitExact(left, open.map((i) => (weights[i] > 0 ? weights[i] : 1)))
+    const over = open.filter((i, k) => out[i] + parts[k] >= caps[i])
+    if (over.length === 0) {
+      open.forEach((i, k) => (out[i] += parts[k]))
+      break
+    }
+    for (const i of over) {
+      left -= caps[i] - out[i]
+      out[i] = caps[i]
+    }
+    open = open.filter((i) => !over.includes(i))
+  }
   return out
 }
 
@@ -44,15 +118,38 @@ export function convert(value, snap, planCur) {
   }
 }
 
-/** Stable JSON (sorted keys) and a short FNV-1a hash of it, to stamp a plan with the inputs that produced it. */
+const isRecord = (x) => x && typeof x === 'object' && !Array.isArray(x) && typeof x.id === 'string'
+const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+
+/**
+ * Canonical JSON: keys sorted, undefined dropped, -0 written as 0, arrays of records sorted by id, NaN and Infinity
+ * rejected. Two inputs that mean the same thing give the same string, whatever order the store returned them in.
+ */
+export function canonical(v) {
+  if (typeof v === 'number') {
+    if (!Number.isFinite(v)) throw new Error('canonical: a number that is not finite cannot be hashed')
+    return JSON.stringify(Object.is(v, -0) ? 0 : v)
+  }
+  if (Array.isArray(v)) {
+    const xs = v.length > 0 && v.every(isRecord) ? [...v].sort(byId) : v
+    return `[${xs.map((x) => (x === undefined ? 'null' : canonical(x))).join(',')}]`
+  }
+  if (v && typeof v === 'object') {
+    return `{${Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`
+  }
+  return JSON.stringify(v) ?? 'null'
+}
+
+/** Order-preserving JSON with sorted keys, for comparing two plans exactly (arrays keep their order). */
 export function stable(v) {
   if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`
   if (v && typeof v === 'object') return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(',')}}`
   return JSON.stringify(v) ?? 'null'
 }
 
+/** A short FNV-1a hash of the canonical form, to stamp a plan with the inputs that produced it. */
 export function hash(v) {
   let h = 0x811c9dc5
-  for (const ch of stable(v)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193)
+  for (const ch of canonical(v)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193)
   return (h >>> 0).toString(16).padStart(8, '0')
 }

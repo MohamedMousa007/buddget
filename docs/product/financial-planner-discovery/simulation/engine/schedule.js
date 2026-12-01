@@ -7,6 +7,9 @@ const T = (s) => {
 const iso = (t) => new Date(t).toISOString().slice(0, 10)
 const DAY = 864e5
 
+/** A real calendar date written YYYY-MM-DD (2026-02-30 and 2026-13-45 are not). */
+export const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(T(s)) === s
+
 export const addDays = (s, n) => iso(T(s) + n * DAY)
 export const daysBetween = (a, b) => Math.round((T(b) - T(a)) / DAY)
 const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate()
@@ -31,6 +34,21 @@ const PER_MONTH = { weekly: 52 / 12, biweekly: 26 / 12, semimonthly: 2, monthly:
 
 /** Multiplier from one occurrence to a monthly equivalent. 0 for one-off and undated cadences. */
 export const monthlyFactor = (c) => PER_MONTH[c.type] ?? 0
+
+const dayOk = (d) => Number.isInteger(d) && d >= 1 && d <= 31
+
+/** Why a cadence cannot be scheduled, or null. `allowed` lists the cadence types this kind of record may use. */
+export function cadenceError(c, allowed) {
+  if (!c || typeof c !== 'object') return 'no schedule given'
+  if (!allowed.includes(c.type)) return `a "${c.type}" schedule is not supported here`
+  if ((c.type === 'weekly' || c.type === 'biweekly' || c.type === 'quarterly') && !isDate(c.anchor)) return `a ${c.type} schedule needs a valid start date`
+  if (c.type === 'monthly' && c.day !== undefined && !dayOk(c.day)) return 'the day of the month is not between 1 and 31'
+  if (c.type === 'semimonthly' && !(Array.isArray(c.days) && c.days.length > 0 && c.days.every(dayOk))) return 'a twice-monthly schedule needs its two days'
+  if (c.type === 'annual' && !(Number.isInteger(c.month) && c.month >= 1 && c.month <= 12)) return 'a yearly schedule needs its month'
+  if (c.type === 'annual' && c.day !== undefined && !dayOk(c.day)) return 'the day of the month is not between 1 and 31'
+  if (c.type === 'once' && !isDate(c.date)) return 'a one-off needs a valid date'
+  return null
+}
 
 /** Occurrence dates d with from <= d < to. */
 export function occurrences(c, from, to) {
