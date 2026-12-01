@@ -39,8 +39,10 @@ Read in this order. Each step says what to take from it; when two documents diff
 | 17 | `17-adversarial-review-engine.md` | Independent challenge of the engine |
 | 18 | `18-review-and-rulings.md` | Council verdict, what changed after review, the lead's rulings on every open point, and (part 4) the status after validation and the second council |
 | 19 | `19-validation-report.md` | Independent validation of the frozen package: determinism, accuracy against people, market values, coverage of the brief. Report only |
-| 20 | `20-council-verdicts.md` | The second council: the eight pending decisions and the question of keeping market values current. Recommendations |
+| 20 | `20-council-verdicts.md` | Three councils: the eight pending decisions; keeping market values current; and transcript edits, Arabic and countries (D36 to D38) |
 | 21 | `21-adopted-changes.md` | What the owner adopted on 2026-12-01: rulings A1 to A13, fixes B1 to B13, document and interface instructions |
+| 22 | `22-design-review.md` | Design review of the journey: making it fun, clear and educational inside the design system; where existing pickers apply; new components for approval |
+| | `research/05-country-values.md` | Live two-source exchange rates for 142 currencies, values for Saudi Arabia, UAE, Kuwait and the United States, and the two Egypt sources of open item O8 |
 | | `CONSISTENCY.md` | Every edit made to reconcile the package, and the contradictions left |
 | | `DECISIONS.md` | The decision log: S1-S9, D1-D35, clarifications and rulings K1-K8, open items O1-O8 |
 | | `audit/00` to `02` | Findings from the brief; code audits of onboarding and of the builder, engine and AI |
