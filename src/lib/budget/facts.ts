@@ -147,6 +147,8 @@ export interface DraftLine {
   expenseCategories: string[]
   rationale: string
   confidence: 'high' | 'estimated'
+  /** Lowest amount the AI refinement or the repair may set: the essentials floor kept when fixed costs reach income. */
+  floor?: number
 }
 
 export interface PlanDraft {

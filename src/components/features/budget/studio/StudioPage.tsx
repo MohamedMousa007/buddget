@@ -16,7 +16,7 @@ import { applyRefinement } from '@/lib/budget/budgetAi'
 import { commitFlowEntities, createdIds, relinkDraft } from '@/lib/budget/studioEntities'
 import { recordBuild } from '@/lib/budget/learnHooks'
 import { isOnline } from '@/hooks/useNetworkStatus'
-import { draftToCategories } from '@/lib/budget/draftToPlan'
+import { draftToCategories, spendBasisPatch } from '@/lib/budget/draftToPlan'
 import { repairDraft } from '@/lib/budget/validate'
 import { draftContext, engineDraft, studioFacts } from '@/lib/budget/studioPreview'
 import { applyScreen, createFlow, flowReadiness, nextQuestion, STAGES, stageOf, type ScreenAnswer } from '@/lib/budget/flow/flow'
@@ -43,6 +43,8 @@ import { UnderstoodStep } from './UnderstoodStep'
 
 const newId = () => crypto.randomUUID()
 const BUILD_TIMEOUT_MS = 30_000
+// A navigation cancels the in-flight request before the page's pagehide fires, so a failed refinement waits this long for a leave.
+const LEAVE_GRACE_MS = 1_000
 const PERCENT_ANSWERS = new Set(['partnerSharePct', 'taxPct'])
 
 interface Understood {
@@ -75,7 +77,7 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
   const store = useFinanceStore
   const facts = useMemo(() => buildFactsFromStore(store.getState(), new Date()), [store])
   const [state, setState] = useState<FlowState>(
-    () => handover ?? resumeStudioDraft(useSettingsStore.getState().budgetStudioDraft, intent, Date.now()) ?? createFlow((intent ?? 'mixed') as FlowIntent, knownFromStore(facts, store.getState().profile.financialProfile, store.getState().paymentMethods.some(isTracked))),
+    () => handover ?? resumeStudioDraft(useSettingsStore.getState().budgetStudioDraft, intent, Date.now()) ?? createFlow((intent ?? 'mixed') as FlowIntent, knownFromStore(facts, store.getState().profile.financialProfile, store.getState().paymentMethods.some(isTracked), store.getState().settings.noIncomeDeclared)),
   )
   const [saved, setSaved] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)
@@ -198,6 +200,19 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
     const controller = new AbortController()
     // A model that never answers must not hold the build forever.
     const timer = setTimeout(() => controller.abort(), BUILD_TIMEOUT_MS)
+    // A reload or cross-document back runs no React cleanup, and the torn-down fetch fails like an outage: without this
+    // the abandoned build would still write its engine plan on the way out (STU-11).
+    const leave = () => {
+      cancelled = true
+      controller.abort()
+    }
+    // The page came back (back-forward cache, or a WebView that hid it): the dropped build starts again instead of spinning.
+    const resume = () => {
+      if (cancelled) setAttempt((a) => a + 1)
+    }
+    // pagehide, not beforeunload: beforeunload also fires when the unload is then cancelled, which would strand the build.
+    window.addEventListener('pagehide', leave)
+    window.addEventListener('pageshow', resume)
     void (async () => {
       try {
         // What the user told us becomes real income, debt, goal and savings records first, so the plan links to them.
@@ -217,6 +232,7 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
         const merged = studioFacts(store.getState(), committed.a, committed.intent, createdIds(created.current))
         const base0 = engineDraft(merged)
         const refined = await refineDraft(merged, base0, controller.signal)
+        if (!refined.ok && refined.reason === 'failed' && !controller.signal.aborted) await new Promise((r) => setTimeout(r, LEAVE_GRACE_MS))
         if (cancelled) return
         const folded = refined.ok ? applyRefinement(base0, refined.data) : null
         const final = relinkDraft(folded ? repairDraft(folded, draftContext(merged, folded)).draft : base0, created.current)
@@ -228,7 +244,10 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
           rationale: { reasons: final.reasons, risks: final.risks },
           engineVersion: ENGINE_VERSION,
         })
-        s.updateBudgetPlan(id, { categories: draftToCategories(final, newId, s.settings.baseCurrency) })
+        s.updateBudgetPlan(id, {
+          categories: draftToCategories(final, newId, s.settings.baseCurrency),
+          ...spendBasisPatch(final, { reasons: final.reasons, risks: final.risks }),
+        })
         recordBuild(committed.a)
         useSettingsStore.getState().clearBudgetStudioDraft()
         onBuilt(id, !folded)
@@ -244,6 +263,8 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
       building.current = false
       controller.abort()
       clearTimeout(timer)
+      window.removeEventListener('pagehide', leave)
+      window.removeEventListener('pageshow', resume)
     }
     // The build runs when the last question is answered, and again on retry.
   }, [next, focusId, attempt, buildNow, understood, state.pending]) // eslint-disable-line react-hooks/exhaustive-deps

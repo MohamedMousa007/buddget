@@ -14,7 +14,7 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { CurrencyMark } from '@/components/ui/CurrencyMark'
-import { useIsNativeClient } from '@/lib/native/useIsNativeClient'
+import { useCustomNumpad } from '@/components/ui/useCustomNumpad'
 import { AmountTextInput } from '@/components/ui/AmountTextInput'
 import { groupAmountText } from '@/lib/ui/amountSanitize'
 import { useNumberPad } from '@/components/ui/useNumberPad'
@@ -70,7 +70,7 @@ export function AmountField({
   grouped = false,
 }: AmountFieldProps) {
   const row = look === 'row'
-  const native = useIsNativeClient()
+  const padOn = useCustomNumpad()
   const t = useT()
   const [focused, setFocused] = useState(false)
   const { isOpen, openPad, pad } = useNumberPad({ value, onChange, mode, currency: currency ?? decimalsFor, label, dir })
@@ -110,7 +110,7 @@ export function AmountField({
     />
   ) : null
 
-  if (!native) {
+  if (!padOn) {
     const active = focused
     return (
       <div

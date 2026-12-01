@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react'
 import { AmountTextInput } from '@/components/ui/AmountTextInput'
 import { CurrencySheet } from '@/components/ui/CurrencySheet'
 import { useNumberPad } from '@/components/ui/useNumberPad'
-import { useIsNativeClient } from '@/lib/native/useIsNativeClient'
+import { useCustomNumpad } from '@/components/ui/useCustomNumpad'
 import { useT } from '@/lib/i18n'
 import { useLightTouchCopy } from '@/lib/i18n/lightTouchCopy'
 import { cn } from '@/lib/utils'
@@ -60,7 +60,7 @@ export function AmountHero({
 }: AmountHeroProps) {
   const t = useT()
   const c = useLightTouchCopy().amountHero
-  const native = useIsNativeClient()
+  const padOn = useCustomNumpad()
   const [sheetOpen, setSheetOpen] = useState(false)
   const name = ariaLabel ?? t.common.amountLabel
   const { isOpen, openPad, pad } = useNumberPad({ value, onChange, mode, currency: currency || undefined, label: name, dir: 'ltr' })
@@ -80,7 +80,7 @@ export function AmountHero({
             {sign}
             <span>{shown || '0'}</span>
           </span>
-        ) : native ? (
+        ) : padOn ? (
           <button
             id={id}
             type="button"
@@ -128,7 +128,7 @@ export function AmountHero({
         ) : null}
       </div>
       {line !== undefined ? <p className="mt-2 min-h-5 text-[0.8125rem] text-[var(--color-brand-text-secondary)]">{line}</p> : null}
-      {native && !readOnly ? pad : null}
+      {padOn && !readOnly ? pad : null}
       {onCurrencyChange && !onUnitClick && !readOnly ? (
         <CurrencySheet
           open={sheetOpen}
