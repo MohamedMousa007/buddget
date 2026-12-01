@@ -86,7 +86,7 @@ R2 comes before the new onboarding on purpose: it proves the engine on real prof
 
 ## 5. What is deliberately later
 
-Gross-to-net pay; official tariff tables and calculators as plan inputs (held, D29); district-level rent data; investment planning of any kind; shared household plans across two accounts; countries beyond Egypt (the registry and engine are ready, the tables are not); automatic matching of transactions to plan lines beyond what exists; consented Egyptian case studies.
+Gross-to-net pay; official tariff tables and calculators as plan inputs (held, D29); district-level rent data; investment planning of any kind; shared household plans across two accounts; local price tables for countries beyond Egypt (changed on 2026-12-01 by D38: any country now plans as "no local prices held" and any held currency can be the plan currency; what stays later is the approved local tables for each country); automatic matching of transactions to plan lines beyond what exists; consented Egyptian case studies.
 
 ## 6. First week after approval
 

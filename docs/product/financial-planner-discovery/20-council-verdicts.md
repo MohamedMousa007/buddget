@@ -64,3 +64,25 @@ Listed for reference; not applied.
 | `08-planning-engine.md` | No protected share of lifestyle in "recommended"; costly-debt comparison against the user's own saving rate; inflation as a range; snapshot guards and daily cut |
 | `09-currency-and-market-data.md` | Tariff registry and calculators move to a later version; feed guards added |
 | `15-roadmap.md` | A read-only run of engine v3 over real tester records before stage B; the validation harness as a gate for every stage |
+
+## Council 3: the open items the owner called critical (2026-12-01)
+
+The owner's instruction: "make sure the engine for plan accepts all currencies and all six controls. That was the end goal, is to have a deterministic plan for different currencies, countries, and many other variables." Three decisions went to three fresh voices, each given the question and constraints only. The lead's position was written first: deterministic transcript edits with a small keyword reader; a full Arabic draft now; four researched country packs (Saudi Arabia, UAE, Kuwait, United States).
+
+| Decision | Lead (before) | Skeptic | Pragmatist | Critic |
+|---|---|---|---|---|
+| **1. Editing the transcript** | Deterministic re-validation, plus a keyword reader for new sentences | Deterministic re-validation only; drop the keyword reader, "add a card by hand" | Deterministic only; the reader may stay if it says "could not read" plainly | Deterministic only; a reader must say "could not read" loudly, never guess |
+| **2. Arabic interface** | Full AI draft now, labelled draft | Wait for the native writer; do right-to-left safety, one string catalogue and digit parsing now | Draft now in simple Modern Standard Arabic; native writer first on question and explanation texts | Machine draft for buttons and labels only; question and explanation texts wait |
+| **3. Countries** | Four researched packs | Egypt only plus a generic "no local prices held" path; no packs | Egypt, generic path, at most one pack (Saudi Arabia) | Egypt, generic path, zero or one pack; the United States is a bad pick (tax-advantaged accounts, credit scores are outside the model) |
+
+### Verdict
+
+- **Consensus.** No live model on the public link: all three, for the same reasons (strangers get different behaviour, results cannot be repeated or tested, cost and prompt injection). The generic "no local prices held" path, not a list of packs, is what proves the engine works anywhere. The leak to hunt is Egyptian defaults (currency symbol, pay-day and weekend conventions, 21-karat gold, thresholds, question wording), not price tables. "Language never changes the plan" is broken by number parsing (Arabic-Indic digits, the Arabic decimal separator) long before it is broken by copy.
+- **The lead was overruled on two of three.** Four packs became one at most; the keyword reader was dropped.
+- **Strongest dissent.** The Skeptic on Arabic: a machine-drafted financial interface on a public link gets screenshotted, and the "draft" label does not travel with the screenshot; choosing between Modern Standard Arabic and Egyptian colloquial is a product decision being made by default. Not adopted in full, because Egypt is the first market and an English-only planner tests the wrong product; answered in part by a draft mark on every Arabic screen and by holding the risk, legal and consent texts.
+- **Premise check.** The Skeptic challenged "every control really works" in a prototype with no model: a control should show a real deterministic behaviour or be removed; a working fake is the worst choice. Adopted as the test for each of the six controls.
+- **Recommendation (decisions D36 to D38 in `DECISIONS.md`).**
+  1. Transcript edits are deterministic. After an edit every card is checked against the new words: unchanged, "you changed 7,500 to 8,500: update this card?", or "these words are gone: keep, change or remove". A number in a new sentence becomes a card with no category: the person says what it is (a category is suggested only when its name is in the sentence). A new sentence with no number is listed as not read. Nothing saved changes without a tap.
+  2. Arabic: one string catalogue, right-to-left layout, digit parsing and a same-plan-in-both-languages test now. A draft in simple Modern Standard Arabic for the interface and the question texts, with a draft mark on every Arabic screen. Legal-risk wording, consent and disclosure texts and the advice disclaimer are not machine-drafted: they wait for the lawyer and the native writer (O5, O7) and show in English with a note.
+  3. Countries: Egypt full; every other country "no local prices held"; Saudi Arabia as the one proposed pack if its values pass the two-source check, awaiting the owner's approval. Any currency the snapshot holds a two-source rate for is accepted as the plan currency. Egyptian legal-risk questions and wording appear only for Egypt.
+
