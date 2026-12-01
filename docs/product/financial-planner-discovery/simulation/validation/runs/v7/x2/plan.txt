@@ -1,0 +1,30 @@
+PLAN v7/x2 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: needs_info   level: indicative   caps: indicative (some money was left out); indicative (a question that changes the plan is open); indicative (cash runs short before a pay day)
+income basis: EGP 11,200 a month (typical EGP 14,000)
+steps (asked / funded):
+  needs     EGP 11,500 / EGP 11,200
+  starter   EGP 1,327 / EGP 0
+  reserve   EGP 2,543 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] House rent: EGP 3,000 / EGP 3,000
+  [needs] Shop rent: EGP 2,500 / EGP 2,500
+  [needs] Groceries: EGP 5,000 / EGP 5,000
+  [needs] Children's lessons: EGP 700 / EGP 1,000
+  [starter] Starter reserve: EGP 0 / EGP 1,327
+  [reserve] Full reserve: EGP 0 / EGP 2,543
+shortfall: EGP 300 (shortfall); first missed: Children's lessons
+cash gap: EGP 10,630 on 2026-12-29
+reserve: now EGP 0; starter target EGP 7,962 (not reached in projection); full target EGP 69,000 (not reached in projection)
+debts:
+  none
+goals:
+  none
+known costs:
+  none
+warnings: 
+  invalid (left out): "Seasonal trade income": no schedule given
+  debt_no_balance (left out): debt "Goods from wholesaler": no balance and no payment given
+stale data: none
+open questions (25): debt.balance:debts.c8*, debt.payment:debts.c8*, fix:debts.c8:debt_no_balance*, fix:incomes.c1:invalid*, car.owned, income.low:inc.seasonal.03, savings.any, lifestyle, utilities.bills, income.low:inc.seasonal.04, gameya.any, irregular.any, support.family, income.low:inc.seasonal.02, subs.any, income.low:inc.seasonal.01, income.low:inc.seasonal.05, income.low:inc.seasonal.06, income.low:inc.seasonal.07, income.low:inc.seasonal.08, income.low:inc.seasonal.09, income.low:inc.seasonal.10, income.low:inc.seasonal.11, income.low:inc.seasonal.12, goals.any   (* critical)
+input hash: 880ed32d

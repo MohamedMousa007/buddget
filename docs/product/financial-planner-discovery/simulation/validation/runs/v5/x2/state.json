@@ -1,0 +1,137 @@
+{
+  "id": "v5",
+  "name": "Abdelrahman",
+  "country": "EG",
+  "region": "upper_egypt",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.pension",
+      "label": "Pension",
+      "value": {
+        "amt": 4800,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "net": true,
+      "accountId": "acc.post",
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "المعاش 4800 بياخدوه من البوسطة اول الشهر",
+        "utterance": "v5.u1",
+        "edited": false
+      },
+      "stability": "fixed"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.post",
+      "label": "Post office account",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 4800,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.cash",
+      "label": "Cash at home",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 25000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [],
+  "rejected": [],
+  "provenance": {
+    "housing": {
+      "source": "typed",
+      "status": "confirmed",
+      "certainty": "explicit",
+      "at": "2026-12-01",
+      "quote": "عندي بيت ملك ومفيش ايجار",
+      "utterance": "v5.u1",
+      "edited": false
+    }
+  },
+  "housing": {
+    "status": "own"
+  },
+  "spend": [
+    {
+      "id": "spend.c3",
+      "cat": "food.groceries",
+      "label": "Food, electricity and medicine",
+      "value": {
+        "amt": 4000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "stated",
+        "certainty": "approximate",
+        "at": "2026-12-01",
+        "quote": "الاكل والكهربا والدوا حوالي 4000",
+        "utterance": "v5.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.c7",
+      "cat": "giving.charity",
+      "label": "Mosque",
+      "value": {
+        "amt": 200,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "بدفع للجامع 200 كل شهر",
+        "utterance": "v5.u1",
+        "edited": false
+      }
+    }
+  ],
+  "goals": [
+    {
+      "id": "goals.c5",
+      "label": "Umrah with my wife",
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "عايز اعمل عمرة انا والحاجة",
+        "utterance": "v5.u1",
+        "edited": false
+      }
+    }
+  ]
+}

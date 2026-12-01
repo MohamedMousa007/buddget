@@ -1,0 +1,104 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v5/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 488,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "incomes",
+        "action": "update",
+        "targetId": "inc.pension",
+        "changes": [
+          "stability"
+        ],
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "المعاش 4800 بياخدوه من البوسطة اول الشهر",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "domain": "set",
+        "path": "housing",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "عندي بيت ملك ومفيش ايجار",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "الاكل والكهربا والدوا حوالي 4000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "domain": "accounts",
+        "action": "clarify",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "واخد من خالي جمال دهب 15 جرام",
+        "decision": "open",
+        "reason": "2 options, left open"
+      },
+      {
+        "id": "c5",
+        "domain": "goals",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "عايز اعمل عمرة انا والحاجة",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c6",
+        "domain": "accounts",
+        "action": "duplicate",
+        "targetId": "acc.cash",
+        "changes": [],
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "فلوسي في البيت 25 الف",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c7",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "بدفع للجامع 200 كل شهر",
+        "decision": "accept",
+        "reason": null
+      }
+    ],
+    "dropWarnings": []
+  }
+]

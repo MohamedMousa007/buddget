@@ -1,0 +1,353 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v6/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 708,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "incomes",
+        "action": "duplicate",
+        "targetId": "inc.salary",
+        "changes": [],
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "13,000 on the 15th and 13,000 on the 30th",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "domain": "set",
+        "path": "household.children",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "our son",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "set",
+        "path": "household.adults",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "with my husband",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "domain": "set",
+        "path": "car",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "my car",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c5",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "School is 45,000 a year",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c6",
+        "domain": "irregular",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "date_assumed",
+          "currency_assumed"
+        ],
+        "quote": "the second term is 24,000 due on January 15th",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c7",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "The nanny is 5,000 a month",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c8",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "Groceries are around 6,500",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c9",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "Fuel about 2,200",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c10",
+        "domain": "debts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "a phone in instalments, 2,000 a month for 5 more months",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c11",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "Subscriptions around 900",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c12",
+        "domain": "accounts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "I have 14,000 in my account",
+        "decision": "accept",
+        "reason": null
+      }
+    ],
+    "dropWarnings": []
+  },
+  {
+    "n": 3,
+    "cmd": "answer",
+    "file": "answers-1.json",
+    "answers": [
+      {
+        "q": "household.partner",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "set",
+            "action": "set",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "housing.status",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "set",
+            "action": "set",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "debt.standing:debts.c10",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "debts",
+            "action": "update",
+            "targetId": "debts.c10",
+            "changes": [
+              "consequence"
+            ]
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "savings.any",
+        "response": "none",
+        "facts": [],
+        "result": "applied"
+      },
+      {
+        "q": "due:debts.c10",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "debts",
+            "action": "update",
+            "targetId": "debts.c10",
+            "changes": [
+              "cadence"
+            ]
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "gameya.any",
+        "response": "none",
+        "facts": [],
+        "result": "applied"
+      },
+      {
+        "q": "support.family",
+        "response": "none",
+        "facts": [],
+        "result": "applied"
+      },
+      {
+        "q": "car.car_insurance",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "spend",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "car.car_licence",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "car.car_service",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "spend",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "car.instalment",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "set",
+            "action": "set",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "goals.any",
+        "response": "none",
+        "facts": [],
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "cmd": "answer",
+    "file": "answers-2.json",
+    "answers": [
+      {
+        "q": "housing.paid",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "set",
+            "action": "set",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "utilities.bills",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "spend",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          },
+          {
+            "domain": "spend",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "cmd": "answer",
+    "file": "answers-3.json",
+    "answers": [
+      {
+        "q": "housing.cost",
+        "response": "none",
+        "facts": [],
+        "result": "applied"
+      }
+    ]
+  }
+]

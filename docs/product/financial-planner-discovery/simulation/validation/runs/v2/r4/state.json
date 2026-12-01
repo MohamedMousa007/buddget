@@ -1,0 +1,464 @@
+{
+  "id": "v2",
+  "name": "Nadia",
+  "country": "EG",
+  "region": "delta",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.irregular",
+      "label": "Irregular income",
+      "value": {
+        "amt": 2100,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "irregular"
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.cash",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      },
+      "low": {
+        "amt": 1000,
+        "cur": "EGP"
+      }
+    },
+    {
+      "id": "inc.support",
+      "label": "Ex-husband support",
+      "value": {
+        "amt": 1500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "net": true,
+      "accountId": "acc.wallet",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.brother",
+      "label": "Brother",
+      "value": {
+        "amt": 1000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 25
+      },
+      "net": true,
+      "accountId": "acc.wallet",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "incomes.c3",
+      "label": "Day work (sewing and cleaning)",
+      "value": {
+        "amt": 3000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "irregular"
+      },
+      "stability": "variable",
+      "low": {
+        "amt": 1000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      },
+      "net": true
+    },
+    {
+      "id": "incomes.c4",
+      "label": "Alimony from ex-husband",
+      "value": {
+        "amt": 1500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "irregular"
+      },
+      "stability": "variable",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      },
+      "low": {
+        "amt": 0,
+        "cur": "EGP"
+      },
+      "net": true
+    },
+    {
+      "id": "incomes.c5",
+      "label": "Money from brother",
+      "value": {
+        "amt": 1000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      },
+      "net": true
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.cash",
+      "label": "Cash at home",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 1200,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.wallet",
+      "label": "Mobile wallet",
+      "type": "wallet",
+      "role": "spending",
+      "balance": {
+        "amt": 300,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [],
+  "rejected": [
+    {
+      "id": "c6",
+      "quote": "درس يوسف خمسميت",
+      "at": "2026-12-01"
+    },
+    {
+      "id": "c7",
+      "quote": "حضانة سلمى أربعميت وخمسين",
+      "at": "2026-12-01"
+    },
+    {
+      "id": "c8",
+      "quote": "قسط الغسالة أربعميت وخمسين وفاضل عليه تمن شهور",
+      "at": "2026-12-01"
+    },
+    {
+      "id": "c9",
+      "quote": "جمعية أربعميت في الشهر",
+      "at": "2026-12-01"
+    },
+    {
+      "id": "c10",
+      "quote": "الأكل حوالي تلات تلاف",
+      "at": "2026-12-01"
+    }
+  ],
+  "provenance": {
+    "housing": {
+      "source": "voice",
+      "status": "confirmed",
+      "certainty": "explicit",
+      "at": "2026-12-01",
+      "quote": "قاعدة في بيت أبويا",
+      "utterance": "v2.u1",
+      "edited": false
+    },
+    "household.children": {
+      "source": "voice",
+      "status": "confirmed",
+      "certainty": "explicit",
+      "at": "2026-12-01",
+      "quote": "عندي ولدين",
+      "utterance": "v2.u1",
+      "edited": false
+    },
+    "car": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "housing": {
+    "status": "family"
+  },
+  "household": {
+    "children": [
+      {},
+      {}
+    ]
+  },
+  "spend": [
+    {
+      "id": "spend.food.groceries.0",
+      "cat": "food.groceries",
+      "value": {
+        "amt": 3000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.children.costs.0",
+      "cat": "education.tutoring",
+      "value": {
+        "amt": 500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.children.costs.1",
+      "cat": "family.childcare",
+      "label": "Nursery",
+      "value": {
+        "amt": 450,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.children.costs.2",
+      "cat": "transport.public",
+      "label": "Tuk-tuk to school",
+      "value": {
+        "amt": 400,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.lifestyle.0",
+      "cat": "household.clothing",
+      "value": {
+        "amt": 300,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "answered": [
+    "food.groceries",
+    "car.owned",
+    "children.costs",
+    "debts.any",
+    "savings.any",
+    "lifestyle",
+    "income.net:incomes.c3",
+    "income.low:inc.irregular",
+    "gameya.any",
+    "irregular.any",
+    "support.family",
+    "income.low:incomes.c4",
+    "income.net:incomes.c4",
+    "income.net:incomes.c5",
+    "subs.any",
+    "goals.any"
+  ],
+  "car": {
+    "owned": false
+  },
+  "debts": [
+    {
+      "id": "debts.debts.any.0",
+      "label": "Washing machine",
+      "creditor": "Shop",
+      "kind": "installment",
+      "value": {
+        "amt": 3600,
+        "cur": "EGP"
+      },
+      "payment": {
+        "amt": 450,
+        "cur": "EGP"
+      },
+      "remaining": 8,
+      "cadence": {
+        "type": "monthly",
+        "day": 10
+      },
+      "consequence": "priority",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "debts.debts.any.1",
+      "label": "Uncle Fathy",
+      "creditor": "Uncle Fathy",
+      "kind": "family",
+      "value": {
+        "amt": 6000,
+        "cur": "EGP"
+      },
+      "consequence": "standard",
+      "agreed": false,
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "gameya": [
+    {
+      "id": "gameya.gameya.any.0",
+      "label": "Gam'eya",
+      "contribution": {
+        "amt": 400,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "payout": {
+        "amt": 4800,
+        "cur": "EGP"
+      },
+      "payoutDate": "2027-03-01",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "irregular": [
+    {
+      "id": "irregular.irregular.any.0",
+      "cat": "education.school",
+      "label": "School fees term 2",
+      "value": {
+        "amt": 1800,
+        "cur": "EGP"
+      },
+      "due": "2027-01-25",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ]
+}

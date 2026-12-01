@@ -1,0 +1,179 @@
+{
+ "id": "v4",
+ "planCur": "AED",
+ "snapshot": "validation",
+ "scenario": "recommended",
+ "dropped": [],
+ "lines": {
+  "needs": {
+   "ask": 430000,
+   "funded": 430000,
+   "items": {
+    "spend.c3": 280000,
+    "spend.food.groceries.0": 120000,
+    "spend.utilities.bills.0": 30000
+   }
+  },
+  "priority": {
+   "ask": 0,
+   "funded": 0,
+   "items": {}
+  },
+  "known": {
+   "ask": 0,
+   "funded": 0,
+   "items": {}
+  },
+  "social": {
+   "ask": 150000,
+   "funded": 150000,
+   "items": {
+    "spend.c4": 150000
+   }
+  },
+  "standard": {
+   "ask": 79170,
+   "funded": 79170,
+   "items": {
+    "debts.c5": 29170,
+    "debts.c6": 50000
+   }
+  },
+  "living": {
+   "ask": 51000,
+   "funded": 51000,
+   "items": {
+    "spend.lifestyle.0": 45000,
+    "spend.subs.any.0": 6000
+   }
+  },
+  "starter": {
+   "ask": 0,
+   "funded": 0,
+   "items": {
+    "starter": 0
+   }
+  },
+  "costly": {
+   "ask": 29058,
+   "funded": 29058,
+   "items": {
+    "debts.c5": 29058
+   }
+  },
+  "lifestyleRest": {
+   "ask": 51000,
+   "funded": 51000,
+   "items": {
+    "spend.lifestyle.0": 45000,
+    "spend.subs.any.0": 6000
+   }
+  },
+  "fuller": {
+   "ask": 0,
+   "funded": 0,
+   "items": {
+    "fuller": 0
+   }
+  },
+  "flexDebts": {
+   "ask": 0,
+   "funded": 0,
+   "items": {}
+  },
+  "goals": {
+   "irregular.irregular.any.0": {
+    "ask": 45000,
+    "funded": 45000
+   },
+   "irregular.irregular.any.1": {
+    "ask": 22500,
+    "funded": 22500
+   },
+   "goals.c7": {
+    "ask": 343171,
+    "funded": 242272
+   }
+  }
+ },
+ "incomes": [
+  {
+   "id": "inc.salary",
+   "typical": 1100000,
+   "basis": 1100000
+  }
+ ],
+ "incomeTypical": 1100000,
+ "incomeBasis": 1100000,
+ "debts": [
+  {
+   "id": "debts.c5",
+   "balance": 1098147,
+   "ask": 29170,
+   "monthlyRate": 0.02025442125599361,
+   "aprNominal": 24.305305507192333,
+   "effective": 27.204309691118645,
+   "step": "standard/contract",
+   "costly": true,
+   "amortPayment": 58228,
+   "extraAsk": 29058,
+   "monthsToClearReducing": 72,
+   "interestReducing": 993281,
+   "contractRemaining": 38
+  },
+  {
+   "id": "debts.c6",
+   "balance": 300000,
+   "ask": 50000,
+   "monthlyRate": null,
+   "aprNominal": null,
+   "effective": null,
+   "step": "standard/family",
+   "costly": false,
+   "monthsToClearAt0": 6
+  }
+ ],
+ "reserveNow": 2756898,
+ "requiredTotal": 659170,
+ "shortfall": 0,
+ "firstStepShort": null,
+ "protectedLifestyle": 51000,
+ "starter": {
+  "weeks": 1,
+  "target": 152116,
+  "ask": 0
+ },
+ "fuller": {
+  "months": 4,
+  "target": 2636680,
+  "ask": 0,
+  "ongoingKnown": 0
+ },
+ "free": 0,
+ "status_guess": "ok-or-timing",
+ "assumptions": {
+  "A1": "Records are taken exactly as in state.json; records that look like duplicates are NOT merged (the spec gives the engine no dedupe rule).",
+  "A2": "Scenario = recommended: after step 6 the order is starter reserve, costly debt, rest of lifestyle, fuller reserve, goals (flex debts first), long term.",
+  "A3": "A spending line with no cadence is monthly. An income or spend amount with cadence \"irregular\" is a monthly figure.",
+  "A4": "Income with no stability field is fixed (basis = typical). Annual income counts amount/12 every month.",
+  "A5": "\"low\" on a variable income is in the same cadence as the income (an annual income with low 2000 has a monthly basis of 2000/12).",
+  "A6": "Months to a due date = (due year - 2026)*12 + (due month - 12), at least 1: a bill due any day of January 2027 has 1 month.",
+  "A7": "An annual spend line is a dated cost: essential (catalog need fixed or flexneed) -> step 3 known costs; a want -> goals step; a commitment category (zakat) -> step 4 at the pace to its next due date. Missing day = 1st.",
+  "A8": "An \"irregular\" record with a due date is a one-off dated cost, placed by its category as in A7. Its ongoing pace after the due date is 0.",
+  "A9": "Debt placement: consequence legal/priority -> step 2; kind family/friend (or consequence relational) with agreed=true -> step 5 after contract debts; family/friend not agreed -> flexible (goals step) at balance/months to expectedBy, else balance/12; anything else -> step 5 contract.",
+  "A10": "A debt payment with cadence \"once\" on a date is asked at payment/months to that date (A6), capped at balance.",
+  "A11": "A savings circle whose payoutDate is before asOf is collected -> its contribution is a step-2 priority payment; otherwise a step-4 commitment. Ended circles (endsOn < asOf) unfunded.",
+  "A12": "Reserve = balances of accounts with role \"savings\", converted, minus goal \"saved\" amounts held in them. Gold accounts (role store) and spending accounts are not reserve.",
+  "A13": "\"Needs and required payments\" for the reserve targets = step 1 needs + steps 2, 4 and 5 asks (all must-pays except the known-cost catch-up pace). A week = monthly x 12/52.",
+  "A14": "Fuller target = (A13 monthly + ongoing pace of essential known costs, i.e. annual amount/12) x reserveMonths(policy.js). Fuller gap = target - max(reserve, starter target); monthly = gap/24.",
+  "A15": "Starter monthly = max(0, target - reserve)/6.",
+  "A16": "Costly = effective rate > 18.75 (term rate), or a credit card with no rate. A card with no rate is amortised at 0% (extra = max(0, balance/24 - minimum)).",
+  "A17": "Flat rate -> effective: remaining term N = \"remaining\" payments; flat total interest = P*f*N/12; payment factor (1+f*N/12)/N; monthly rate r solves the annuity equation (bisection); APR = 12r, effective = (1+r)^12-1. Amortisation uses the monthly rate r (nominal APR/12 for a quoted reducing rate).",
+  "A18": "Costly extra = amortising payment over 24 months at the monthly rate on the current balance, minus the required payment; one debt at a time, highest rate first.",
+  "A19": "Goals and dated wants: pace = (target converted - saved)/months to deadline (A6), funded earliest deadline first; flexible family debts are funded before goals; a goal with no deadline takes what is left.",
+  "A20": "Sharing in shortfall: needs by survival rank, equal ranks pro rata to amount; priority debts pro rata to payment within legal then priority; known costs earliest due first; commitments in order gameya, support, zakat; contract debts pro rata to balance (a debt with no balance shares by payment).",
+  "A21": "Rounding: each line converted and made monthly, then rounded once to integer minor units (half away from zero); pro-rata shares use largest remainder.",
+  "A22": "Gold value = mg/1000 x purity/1000 x price per gram 24k (EGP), then into the planning currency.",
+  "A23": "Long-term step: nothing in any state, so 0."
+ }
+}

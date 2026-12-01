@@ -1,0 +1,980 @@
+{
+  "meta": {
+    "engine": "sim-0.3",
+    "policy": "p0.3",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "recommended",
+    "inputHash": "05ec3cfe"
+  },
+  "status": "needs_info",
+  "cur": "EGP",
+  "n": {
+    "planCur": "EGP",
+    "asOf": "2026-12-01",
+    "warnings": [],
+    "clean": {
+      "incomes": [
+        {
+          "id": "inc.bonus",
+          "label": "Bonus",
+          "value": {
+            "amt": 76000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 3,
+            "day": 15
+          },
+          "net": true,
+          "accountId": "acc.salary",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.interest",
+          "label": "Certificate interest",
+          "value": {
+            "amt": 5500,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 10
+          },
+          "net": true,
+          "accountId": "acc.salary",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.salary",
+          "label": "Salary",
+          "value": {
+            "amt": 38000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 27
+          },
+          "net": true,
+          "accountId": "acc.salary",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc.cash",
+          "label": "Cash wallet",
+          "type": "cash",
+          "role": "spending",
+          "balance": {
+            "amt": 3000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "acc.certificate",
+          "label": "Bank certificate",
+          "type": "certificate",
+          "role": "savings",
+          "balance": {
+            "amt": 300000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "acc.salary",
+          "label": "Salary account",
+          "type": "bank",
+          "role": "spending",
+          "balance": {
+            "amt": 85000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "acc.umrah",
+          "label": "Umrah savings account",
+          "type": "savings",
+          "role": "savings",
+          "balance": {
+            "amt": 60000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "gameya": [],
+      "spend": [],
+      "debts": [],
+      "irregular": [],
+      "goals": [],
+      "longterm": []
+    },
+    "incomes": [
+      {
+        "id": "inc.bonus",
+        "label": "Bonus",
+        "typical": 633333,
+        "basis": 633333,
+        "basisNote": null,
+        "perOcc": 7600000,
+        "cadence": {
+          "type": "annual",
+          "month": 3,
+          "day": 15
+        },
+        "undated": false,
+        "accountId": "acc.salary",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 7600000,
+          "orig": {
+            "amt": 76000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.interest",
+        "label": "Certificate interest",
+        "typical": 550000,
+        "basis": 550000,
+        "basisNote": null,
+        "perOcc": 550000,
+        "cadence": {
+          "type": "monthly",
+          "day": 10
+        },
+        "undated": false,
+        "accountId": "acc.salary",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 550000,
+          "orig": {
+            "amt": 5500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.salary",
+        "label": "Salary",
+        "typical": 3800000,
+        "basis": 3800000,
+        "basisNote": null,
+        "perOcc": 3800000,
+        "cadence": {
+          "type": "monthly",
+          "day": 27
+        },
+        "undated": false,
+        "accountId": "acc.salary",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 3800000,
+          "orig": {
+            "amt": 38000,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "lines": [],
+    "debts": [],
+    "commitments": [],
+    "payouts": [],
+    "pastPayouts": [],
+    "irregular": [],
+    "goals": [],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.cash",
+        "label": "Cash wallet",
+        "type": "cash",
+        "role": "spending",
+        "minor": 300000,
+        "conv": {
+          "minor": 300000,
+          "orig": {
+            "amt": 3000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      },
+      {
+        "id": "acc.certificate",
+        "label": "Bank certificate",
+        "type": "certificate",
+        "role": "savings",
+        "minor": 30000000,
+        "conv": {
+          "minor": 30000000,
+          "orig": {
+            "amt": 300000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      },
+      {
+        "id": "acc.salary",
+        "label": "Salary account",
+        "type": "bank",
+        "role": "spending",
+        "minor": 8500000,
+        "conv": {
+          "minor": 8500000,
+          "orig": {
+            "amt": 85000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      },
+      {
+        "id": "acc.umrah",
+        "label": "Umrah savings account",
+        "type": "savings",
+        "role": "savings",
+        "minor": 6000000,
+        "conv": {
+          "minor": 6000000,
+          "orig": {
+            "amt": 60000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      }
+    ],
+    "stores": [],
+    "opening": 8800000,
+    "savings": 36000000,
+    "earmarked": 0,
+    "incomeTypical": 4983333,
+    "incomeBasis": 4983333,
+    "essentialMonthly": 0,
+    "threshold": {
+      "apr": 18.75,
+      "basis": "term",
+      "src": "R3 S19 NBE 3-year fixed certificate via Banky"
+    },
+    "anyCostly": false,
+    "inflation": 0.127,
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": []
+    },
+    "reserve": {
+      "now": 36000000,
+      "starterTarget": 0,
+      "fullTarget": 0,
+      "starterWeeks": 3,
+      "months": 3,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        }
+      ],
+      "starterPace": 0,
+      "fullPace": 0,
+      "horizon": 24
+    }
+  },
+  "alloc": {
+    "scenario": "recommended",
+    "income": 4983333,
+    "lines": [
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 0,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 0,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      }
+    ],
+    "parts": [
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 0,
+        "tier": "starter",
+        "funded": 0
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 0,
+        "tier": "reserve",
+        "funded": 0
+      }
+    ],
+    "free": 4983333,
+    "shortfall": 0,
+    "mode": "ok",
+    "firstMissed": null,
+    "costlyTarget": null,
+    "costlyThreshold": 18.75,
+    "costlyBasis": "term",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": 8800000,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2026-12-10",
+        "days": 9,
+        "income": 0,
+        "incomeLabels": [],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 8800000
+      },
+      {
+        "start": "2026-12-10",
+        "end": "2026-12-27",
+        "days": 17,
+        "income": 550000,
+        "incomeLabels": [
+          "Certificate interest"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 9350000
+      },
+      {
+        "start": "2026-12-27",
+        "end": "2027-01-10",
+        "days": 14,
+        "income": 3800000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 13150000
+      },
+      {
+        "start": "2027-01-10",
+        "end": "2027-01-27",
+        "days": 17,
+        "income": 550000,
+        "incomeLabels": [
+          "Certificate interest"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 13700000
+      },
+      {
+        "start": "2027-01-27",
+        "end": "2027-02-10",
+        "days": 14,
+        "income": 3800000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 17500000
+      },
+      {
+        "start": "2027-02-10",
+        "end": "2027-02-27",
+        "days": 17,
+        "income": 550000,
+        "incomeLabels": [
+          "Certificate interest"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 18050000
+      },
+      {
+        "start": "2027-02-27",
+        "end": "2027-03-10",
+        "days": 11,
+        "income": 3800000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 21850000
+      }
+    ],
+    "minBalance": 8800000,
+    "timingGap": 0,
+    "firstGapDate": null,
+    "transfersPlanned": 0,
+    "transfersMade": 0,
+    "backlog": 0,
+    "undatedIncome": false,
+    "dueAssumed": false,
+    "payouts": []
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [],
+    "debts": [],
+    "known": [],
+    "reserve": {
+      "starterDate": "2026-12-01",
+      "fullDate": "2026-12-01"
+    },
+    "freed": []
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [],
+      "debtFreeMonths": 0,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [],
+      "debtFreeMonths": 0,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [],
+      "debtFreeMonths": 0,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [],
+      "debtFreeMonths": 0,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "perDebt": []
+  },
+  "goals": [],
+  "reserve": {
+    "now": 36000000,
+    "starterTarget": 0,
+    "fullTarget": 0,
+    "starterWeeks": 3,
+    "months": 3,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      }
+    ],
+    "starterPace": 0,
+    "fullPace": 0,
+    "horizon": 24,
+    "starterFunded": 0,
+    "fullFunded": 0,
+    "starterDate": "2026-12-01",
+    "fullDate": "2026-12-01",
+    "starterMonths": 0,
+    "fullMonths": 0
+  },
+  "sinking": [],
+  "questions": [
+    {
+      "id": "housing.status",
+      "domain": "housing",
+      "ask": "Where do you live: rented, your own home, with family, or provided by work?",
+      "why": "Housing is usually the largest fixed cost.",
+      "critical": true,
+      "stake": 0
+    },
+    {
+      "id": "food.groceries",
+      "domain": "food",
+      "ask": "Roughly how much goes on food and groceries in a month?",
+      "why": "Food is the largest flexible cost for most households.",
+      "critical": false,
+      "stake": 1495000
+    },
+    {
+      "id": "car.owned",
+      "domain": "transport",
+      "ask": "Do you have a car?",
+      "why": "A car brings fuel, servicing, licence and insurance costs.",
+      "critical": false,
+      "stake": 877067
+    },
+    {
+      "id": "debts.any",
+      "domain": "debts",
+      "ask": "Do you owe money to anyone: a bank, a card, a shop, family or friends?",
+      "why": "Required payments come out before anything else.",
+      "critical": false,
+      "stake": 498333
+    },
+    {
+      "id": "lifestyle",
+      "domain": "lifestyle",
+      "ask": "What do you usually spend on going out, clothes and the things you enjoy?",
+      "why": "A plan with nothing for living is a plan nobody keeps.",
+      "critical": false,
+      "stake": 398667
+    },
+    {
+      "id": "gameya.any",
+      "domain": "savings",
+      "ask": "Are you in a gam'eya (savings circle)?",
+      "why": "The contribution is a commitment and the payout is money already on its way.",
+      "critical": false,
+      "stake": 249167
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car licence, Eid, insurance.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false,
+      "stake": 249167
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false,
+      "stake": 249167
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false,
+      "stake": 99667
+    },
+    {
+      "id": "goals.any",
+      "domain": "goals",
+      "ask": "Is there something you are saving toward, or would like to?",
+      "why": "A goal gets its own line and its own date.",
+      "critical": false,
+      "stake": 1
+    }
+  ],
+  "quality": {
+    "level": "indicative",
+    "caps": [
+      {
+        "level": "indicative",
+        "why": "a question that changes the plan is open"
+      },
+      {
+        "level": "indicative",
+        "why": "the plan explains too little of the income"
+      }
+    ],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "needed",
+        "open": [
+          "housing.status"
+        ]
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "question",
+        "open": [
+          "support.family"
+        ]
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "question",
+        "open": [
+          "food.groceries"
+        ]
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "question",
+        "open": [
+          "car.owned"
+        ]
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "question",
+        "open": [
+          "debts.any"
+        ]
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "question",
+        "open": [
+          "subs.any"
+        ]
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "question",
+        "open": [
+          "gameya.any"
+        ]
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "question",
+        "open": [
+          "irregular.any"
+        ]
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "question",
+        "open": [
+          "lifestyle"
+        ]
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "question",
+        "open": [
+          "goals.any"
+        ]
+      }
+    ],
+    "outgo": {
+      "confirmed": 0,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 0,
+      "confirmedShare": 0,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 4983333,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 4983333,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 3,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Gold price",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 3,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Cost estimates",
+        "asOf": "2026-03-27",
+        "ageDays": 249,
+        "maxAgeDays": 365,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": "2026-11-19",
+        "ageDays": 12,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation",
+        "asOf": "2026-11-09",
+        "ageDays": 22,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [
+      "housing.status"
+    ],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 0
+    },
+    "improve": [
+      {
+        "id": "housing.status",
+        "ask": "Where do you live: rented, your own home, with family, or provided by work?",
+        "stake": 0
+      },
+      {
+        "id": "food.groceries",
+        "ask": "Roughly how much goes on food and groceries in a month?",
+        "stake": 1495000
+      },
+      {
+        "id": "car.owned",
+        "ask": "Do you have a car?",
+        "stake": 877067
+      }
+    ],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": true,
+        "shortfall": 0,
+        "timingGap": 0,
+        "firstGapDate": null
+      },
+      "shock": {
+        "reserveNow": 36000000,
+        "weeksCovered": null,
+        "starterTarget": 0
+      },
+      "goals": {
+        "funded": 0,
+        "total": 0
+      },
+      "room": {
+        "free": 4983333,
+        "lifestyleKept": 0,
+        "lifestyleWanted": 0
+      }
+    }
+  },
+  "freeing": [],
+  "scenarios": [
+    {
+      "scenario": "current",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 4983333,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "recommended",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 4983333,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "ambitious",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 4983333,
+      "trims": 0,
+      "trimmed": []
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 4485000,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 3986666,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [],
+      "debtChange": 0
+    }
+  ],
+  "warnings": []
+}

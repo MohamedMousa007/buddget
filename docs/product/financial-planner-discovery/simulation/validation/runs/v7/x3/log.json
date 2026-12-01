@@ -1,0 +1,125 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v7/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 409,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "incomes",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "حوالي 150 ألف صافي",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "إيجار البيت 3000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "إيجار المحل 2500",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "الأكل بتاع البيت حوالي 5000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c5",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "الدروس للعيال 1000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c6",
+        "domain": "debts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "date_assumed"
+        ],
+        "quote": "والباقي عليا إيصال أمانة لحد 20 مارس",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c7",
+        "domain": "set",
+        "path": "household.children",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "عندي 3 عيال",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c8",
+        "domain": "set",
+        "path": "housing",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "بدفع إيجار البيت",
+        "decision": "accept",
+        "reason": null
+      }
+    ],
+    "dropWarnings": [
+      {
+        "code": "debt_no_balance",
+        "id": "debts.c6",
+        "what": "debt \"بضاعة من تاجر الجملة\"",
+        "detail": "no balance and no payment given"
+      }
+    ]
+  }
+]

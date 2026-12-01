@@ -1,0 +1,6 @@
+card rejected: c4: red check: amount_not_in_quote
+card rejected: c5: red check: amount_not_in_quote
+card rejected: c6: red check: amount_not_in_quote
+card rejected: c7: red check: amount_not_in_quote
+card rejected: c8: red check: amount_not_in_quote
+answer not applied: round 1 income.net:incomes.c1: answered -> rejected

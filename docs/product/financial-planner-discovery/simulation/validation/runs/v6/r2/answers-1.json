@@ -1,0 +1,15 @@
+[
+ {"q":"household.partner","facts":[{"domain":"set","path":"household.partner","data":{"earns":true}}]},
+ {"q":"housing.cost","facts":[]},
+ {"q":"debt.standing:debts.c11","facts":[{"domain":"debts","data":{"creditor":"Phone","kind":"installment","consequence":"priority"}}]},
+ {"q":"savings.any","facts":[]},
+ {"q":"due:debts.c11","facts":[{"domain":"debts","data":{"creditor":"Phone","kind":"installment","cadence":{"type":"monthly","day":5}}}]},
+ {"q":"utilities.bills","facts":[{"domain":"spend","data":{"cat":"utilities.electricity","label":"My share of utilities and internet","value":{"amt":1500,"cur":"EGP"}}},{"domain":"spend","data":{"cat":"utilities.mobile","value":{"amt":350,"cur":"EGP"}}}]},
+ {"q":"gameya.any","facts":[]},
+ {"q":"support.family","facts":[]},
+ {"q":"car.car_insurance","facts":[{"domain":"spend","data":{"cat":"transport.car_insurance","label":"Car licence and insurance","value":{"amt":7800,"cur":"EGP"},"cadence":{"type":"annual","month":2,"day":20}}}]},
+ {"q":"car.car_licence","response":"unknown","facts":[]},
+ {"q":"car.car_service","facts":[{"domain":"spend","data":{"cat":"transport.car_service","value":{"amt":6000,"cur":"EGP"},"cadence":{"type":"annual","month":9}}}]},
+ {"q":"car.instalment","facts":[{"domain":"set","path":"car","data":{"owned":true,"financed":false}}]},
+ {"q":"goals.any","facts":[]}
+]

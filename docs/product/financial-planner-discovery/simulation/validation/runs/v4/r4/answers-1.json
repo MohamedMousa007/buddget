@@ -1,0 +1,14 @@
+[
+{"q":"debt.balance:debts.c5","facts":[{"domain":"debts","data":{"creditor":"Egyptian bank","kind":"bank_loan","value":{"amt":160000,"cur":"EGP"}}}]},
+{"q":"debt.balance:debts.c6","facts":[{"domain":"debts","data":{"creditor":"Wael","kind":"friend","value":{"amt":3000,"cur":"AED"}}}]},
+{"q":"debt.payment:debts.c5","facts":[{"domain":"debts","data":{"creditor":"Egyptian bank","kind":"bank_loan","payment":{"amt":4250,"cur":"EGP"},"cadence":{"type":"monthly","day":5}}}]},
+{"q":"fix:accounts.c8:invalid","response":"unknown","facts":[]},
+{"q":"fix:debts.c5:debt_no_balance","facts":[{"domain":"debts","data":{"creditor":"Egyptian bank","kind":"bank_loan","value":{"amt":160000,"cur":"EGP"},"payment":{"amt":4250,"cur":"EGP"}}}]},
+{"q":"food.groceries","facts":[{"domain":"spend","data":{"cat":"food.groceries","value":{"amt":1200,"cur":"AED"}}}]},
+{"q":"car.owned","facts":[{"domain":"set","path":"car","data":{"owned":false}}]},
+{"q":"lifestyle","facts":[{"domain":"spend","data":{"cat":"leisure.entertainment","value":{"amt":900,"cur":"AED"}}}]},
+{"q":"utilities.bills","facts":[{"domain":"spend","data":{"cat":"utilities.mobile","value":{"amt":300,"cur":"AED"}}}]},
+{"q":"irregular.any","facts":[{"domain":"irregular","data":{"cat":"leisure.travel","label":"Flight home Eid","value":{"amt":1800,"cur":"AED"},"due":"2027-04-10"}},{"domain":"irregular","data":{"cat":"leisure.travel","label":"Flight home wedding trip","value":{"amt":1800,"cur":"AED"},"due":"2027-08-15"}}]},
+{"q":"subs.any","facts":[{"domain":"spend","data":{"cat":"subscriptions.item","label":"Subscriptions","value":{"amt":120,"cur":"AED"},"cadence":{"type":"monthly"}}}]},
+{"q":"debt.expectation:debts.c6","facts":[{"domain":"debts","data":{"creditor":"Wael","kind":"friend","agreed":true,"payment":{"amt":500,"cur":"AED"},"cadence":{"type":"monthly","day":5}}}]}
+]

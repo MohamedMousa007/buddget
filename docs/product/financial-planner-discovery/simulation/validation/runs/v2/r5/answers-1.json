@@ -1,0 +1,22 @@
+[
+{"q":"food.groceries","facts":[{"domain":"spend","data":{"cat":"food.groceries","value":{"amt":3000,"cur":"EGP"}}}]},
+{"q":"car.owned","facts":[{"domain":"set","path":"car","data":{"owned":false}}]},
+{"q":"children.costs","facts":[
+{"domain":"spend","data":{"cat":"education.tutoring","value":{"amt":500,"cur":"EGP"},"cadence":{"type":"monthly","day":1}}},
+{"domain":"spend","data":{"cat":"family.childcare","label":"Salma's nursery","value":{"amt":450,"cur":"EGP"},"cadence":{"type":"monthly","day":1}}},
+{"domain":"spend","data":{"cat":"transport.public","label":"Tuk-tuk to school","value":{"amt":400,"cur":"EGP"}}}]},
+{"q":"debts.any","facts":[
+{"domain":"debts","data":{"label":"Washing machine","creditor":"Shop","kind":"installment","value":{"amt":3600,"cur":"EGP"},"payment":{"amt":450,"cur":"EGP"},"cadence":{"type":"monthly","day":10},"remaining":8,"consequence":"priority"}},
+{"domain":"debts","data":{"label":"Uncle Fathy","creditor":"Uncle Fathy","kind":"family","value":{"amt":6000,"cur":"EGP"},"consequence":"standard"}}]},
+{"q":"savings.any","facts":[]},
+{"q":"lifestyle","facts":[{"domain":"spend","data":{"cat":"household.clothing","value":{"amt":300,"cur":"EGP"}}}]},
+{"q":"income.net:incomes.c1","facts":[{"domain":"incomes","data":{"label":"Day work (sewing and cleaning)","net":true}}]},
+{"q":"income.low:inc.irregular","facts":[{"domain":"incomes","data":{"label":"Irregular income","low":{"amt":1000,"cur":"EGP"}}}]},
+{"q":"income.low:inc.support","facts":[{"domain":"incomes","data":{"label":"Ex-husband support","low":{"amt":0,"cur":"EGP"}}}]},
+{"q":"gameya.any","facts":[{"domain":"gameya","data":{"label":"Gam'eya","contribution":{"amt":400,"cur":"EGP"},"cadence":{"type":"monthly","day":1},"payout":{"amt":4800,"cur":"EGP"},"payoutDate":"2027-03-01"}}]},
+{"q":"irregular.any","facts":[{"domain":"irregular","data":{"cat":"education.school","label":"School fees","value":{"amt":1800,"cur":"EGP"},"due":"2027-01-25"}}]},
+{"q":"support.family","facts":[]},
+{"q":"income.net:incomes.c3","facts":[{"domain":"incomes","data":{"label":"Money from brother","net":true}}]},
+{"q":"subs.any","facts":[]},
+{"q":"goals.any","facts":[]}
+]

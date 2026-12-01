@@ -1,0 +1,29 @@
+PLAN v7/x3 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: needs_info   level: indicative   caps: indicative (some money was left out); indicative (a question that changes the plan is open); indicative (cash runs short before a pay day); indicative (the plan explains too little of the income)
+income basis: EGP 131,200 a month (typical EGP 164,000)
+steps (asked / funded):
+  needs     EGP 11,500 / EGP 11,500
+  starter   EGP 1,327 / EGP 1,327
+  reserve   EGP 2,543 / EGP 2,543
+  free     EGP 115,830
+funded lines (funded / asked):
+  [needs] إيجار البيت: EGP 3,000 / EGP 3,000
+  [needs] إيجار المحل: EGP 2,500 / EGP 2,500
+  [needs] الأكل بتاع البيت: EGP 5,000 / EGP 5,000
+  [needs] الدروس للعيال: EGP 1,000 / EGP 1,000
+  [starter] Starter reserve: EGP 1,327 / EGP 1,327
+  [reserve] Full reserve: EGP 2,543 / EGP 2,543
+shortfall: EGP 0 (ok); first missed: none
+cash gap: EGP 742 on 2026-12-29
+reserve: now EGP 0; starter target EGP 7,962 (reached 2027-03-01); full target EGP 69,000 (reached 2028-12-01)
+debts:
+  none
+goals:
+  none
+known costs:
+  none
+warnings: 
+  debt_no_balance (left out): debt "بضاعة من تاجر الجملة": no balance and no payment given
+stale data: none
+open questions (25): debt.balance:debts.c6*, debt.payment:debts.c6*, fix:debts.c6:debt_no_balance*, income.low:incomes.c1, car.owned, savings.any, lifestyle, utilities.bills, gameya.any, irregular.any, support.family, subs.any, income.low:inc.seasonal.03, income.low:inc.seasonal.04, income.low:inc.seasonal.02, income.low:inc.seasonal.01, income.low:inc.seasonal.05, income.low:inc.seasonal.06, income.low:inc.seasonal.07, income.low:inc.seasonal.08, income.low:inc.seasonal.09, income.low:inc.seasonal.10, income.low:inc.seasonal.11, income.low:inc.seasonal.12, goals.any   (* critical)
+input hash: 5803abc9

@@ -1,0 +1,3 @@
+determinism v1/x2 [validation]
+  same input, 200 builds: whole plan identical 200/200, hash identical 200/200
+  every record array shuffled (seeded), 50 builds (50 actually reordered something): whole plan identical 50/50, hash identical 50/50

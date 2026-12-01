@@ -1,0 +1,5 @@
+[
+{"q":"debt.standing:debts.debts.any.0","facts":[{"domain":"debts","data":{"creditor":"Shop","kind":"installment","consequence":"priority"}}]},
+{"q":"debt.expectation:debts.debts.any.1","facts":[{"domain":"debts","data":{"creditor":"Uncle Fathy","kind":"family","agreed":false}}]},
+{"q":"income.low:incomes.c4","facts":[{"domain":"incomes","data":{"label":"Child support from ex-husband","low":{"amt":0,"cur":"EGP"}}}]}
+]

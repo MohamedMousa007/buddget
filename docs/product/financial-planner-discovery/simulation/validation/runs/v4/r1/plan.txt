@@ -1,0 +1,40 @@
+PLAN v4/r1 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: needs_info   level: indicative   caps: indicative (some money was left out); indicative (a question that changes the plan is open); indicative (cash runs short before a pay day); usable (some market data is out of date)
+income basis: AED 11,000 a month (typical AED 11,000)
+steps (asked / funded):
+  needs     AED 4,300 / AED 4,300
+  social    AED 1,500 / AED 1,500
+  standard  AED 792 / AED 792
+  living    AED 1,020 / AED 1,020
+  starter   AED 0 / AED 0
+  reserve   AED 0 / AED 0
+  goals     AED 4,107 / AED 3,388
+  free     AED 0
+funded lines (funded / asked):
+  [needs] Rent: AED 2,800 / AED 2,800
+  [social] Money to family in Tanta: AED 1,500 / AED 1,500
+  [needs] Groceries: AED 1,200 / AED 1,200
+  [living] Entertainment: AED 900 / AED 900
+  [living] Subscriptions: AED 120 / AED 120
+  [needs] Mobile: AED 300 / AED 300
+  [standard] Loan from Egyptian bank payment: AED 292 / AED 292
+  [standard] Money owed to Wael payment: AED 500 / AED 500
+  [goals] Wedding: AED 3,388 / AED 3,432
+  [goals] Eid flight home (due 2027-04-10): AED 0 / AED 450
+  [goals] August flight home (due 2027-08-15): AED 0 / AED 225
+shortfall: AED 0 (ok); first missed: none
+cash gap: AED 1,360 on 2026-12-17
+reserve: now AED 27,569; starter target AED 3,525 (reached 2026-12-01); full target AED 20,367 (reached 2026-12-01)
+debts:
+  Loan from Egyptian bank: owed AED 10,981; pays AED 292/month; clears after the projection (about 38 months); interest AED 103
+  Money owed to Wael: owed AED 3,000; pays AED 500/month; clears 2027-06-01; interest AED 0
+goals:
+  Wedding: needs AED 3,432/month, funded AED 3,388; reached 2027-09-01; deadline 2027-09-01; on time
+known costs:
+  Eid flight home AED 1,800 due 2027-04-10: set aside AED 0/month; short on the day AED 1,800
+  August flight home AED 1,800 due 2027-08-15: set aside AED 0/month; short on the day AED 691
+warnings: 
+  invalid (left out): "Savings account": no amount given
+stale data: Exchange rates stale (2026-11-12)
+open questions (1): fix:accounts.c8:invalid*   (* critical)
+input hash: cb266af5

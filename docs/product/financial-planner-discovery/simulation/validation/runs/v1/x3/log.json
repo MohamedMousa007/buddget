@@ -1,0 +1,296 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v1/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 1226,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "incomes",
+        "action": "update",
+        "targetId": "inc.salary",
+        "changes": [
+          "stability"
+        ],
+        "checks": [],
+        "quote": "My salary is 38,000 EGP net, it hits my account on the 27th of every month",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "domain": "incomes",
+        "action": "update",
+        "targetId": "inc.bonus",
+        "changes": [
+          "cadence"
+        ],
+        "checks": [],
+        "quote": "a bonus of two months' salary in March",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "Rent is 11,000 on the 1st",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "domain": "set",
+        "path": "car",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "I have a car that's fully paid off",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c5",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "I spend about 3,200 on fuel",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c6",
+        "domain": "irregular",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "date_assumed",
+          "currency_assumed"
+        ],
+        "quote": "which I think is around 9,500 and falls due in January",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c7",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "Groceries are about 6,000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c8",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "I eat out maybe 3,500 a month",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c9",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "Utilities, internet and mobile come to around 2,000 in total",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c10",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "I pay about 1,600 across subscriptions",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c11",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "I give 1,000 a month to my local mosque and a charity",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c12",
+        "domain": "irregular",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "I pay zakat once a year at Ramadan",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c13",
+        "domain": "answered",
+        "action": "answered",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "I have no debts at all",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c14",
+        "domain": "accounts",
+        "action": "duplicate",
+        "targetId": "acc.certificate",
+        "changes": [],
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "a bank certificate of 300,000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c15",
+        "domain": "accounts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "5 gold pounds",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c16",
+        "domain": "accounts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "about 85,000 in my current account",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c17",
+        "domain": "accounts",
+        "action": "update",
+        "targetId": "acc.umrah",
+        "changes": [
+          "type"
+        ],
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "60,000 in a separate account for Umrah in Ramadan",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c18",
+        "domain": "goals",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "60,000 in a separate account for Umrah in Ramadan, which will cost around 95,000 in total",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c19",
+        "domain": "goals",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "date_assumed"
+        ],
+        "quote": "a house deposit of about 12,000 dollars by mid-2028",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c20",
+        "domain": "set",
+        "path": "housing",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "living alone in a rented flat",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c21",
+        "domain": "set",
+        "path": "household.adults",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "single, living alone",
+        "decision": "accept",
+        "reason": null
+      }
+    ],
+    "dropWarnings": [
+      {
+        "code": "invalid",
+        "id": "accounts.c15",
+        "what": "\"Gold pounds\"",
+        "detail": "no amount given"
+      },
+      {
+        "code": "invalid",
+        "id": "irregular.c12",
+        "what": "\"Zakat\"",
+        "detail": "no amount given"
+      }
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+[
+  { "q": "goal.indexed:goals.goals.any.0", "facts": [ { "domain": "goals", "data": { "label": "Umrah", "deadline": "2027-13-45" } } ] },
+  { "q": "saved.where:goals.goals.any.0", "facts": [ { "domain": "goals", "data": { "label": "Umrah", "heldIn": "Umrah savings account" } } ] },
+  { "q": "goal.indexed:goals.goals.any.0", "facts": [ { "domain": "goals", "data": { "label": "Umrah", "indexed": false } } ] }
+]

@@ -1,0 +1,15 @@
+[
+ {"q":"housing.paid","facts":[{"domain":"set","path":"housing","data":{"status":"own_paid"}}]},
+ {"q":"car.owned","facts":[{"domain":"set","path":"car","data":{"owned":false}}]},
+ {"q":"debts.any","facts":[{"domain":"debts","data":{"label":"Gamal","creditor":"Gamal","kind":"family","value":{"mg":15000,"purity":875}}}]},
+ {"q":"savings.any","facts":[{"domain":"accounts","data":{"label":"Wife's gold","type":"gold","role":"store","balance":{"mg":40000,"purity":875}}}]},
+ {"q":"utilities.bills","facts":[
+  {"domain":"spend","data":{"cat":"utilities.electricity","value":{"amt":300,"cur":"EGP"}}},
+  {"domain":"spend","data":{"cat":"utilities.gas","value":{"amt":200,"cur":"EGP"}}},
+  {"domain":"spend","data":{"cat":"utilities.mobile","value":{"amt":80,"cur":"EGP"}}}]},
+ {"q":"gameya.any","facts":[]},
+ {"q":"irregular.any","facts":[]},
+ {"q":"support.family","facts":[]},
+ {"q":"subs.any","facts":[]},
+ {"q":"goal.details:goals.c5","facts":[{"domain":"goals","data":{"label":"Umrah with my wife","target":{"amt":140000,"cur":"EGP"}}}]}
+]

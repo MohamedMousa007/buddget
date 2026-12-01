@@ -1,0 +1,35 @@
+PLAN v8/r1 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: shortfall   level: needs_clarification   caps: usable (an interest rate is unknown)
+income basis: EGP 0 a month (typical EGP 0)
+steps (asked / funded):
+  priority  EGP 1,500 / EGP 0
+  social    EGP 2,500 / EGP 0
+  standard  EGP 3,450 / EGP 0
+  living    EGP 1,400 / EGP 0
+  starter   EGP 0 / EGP 0
+  costly    EGP 0 / EGP 0
+  reserve   EGP 0 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [living] Personal care: EGP 0 / EGP 1,000
+  [living] Netflix: EGP 0 / EGP 150
+  [living] Spotify: EGP 0 / EGP 90
+  [living] Canva: EGP 0 / EGP 160
+  [social] Support to parents: EGP 0 / EGP 2,500
+  [priority] Gam'eya: EGP 0 / EGP 1,500
+  [standard] Credit card payment: EGP 0 / EGP 1,550
+  [standard] Laptop payment: EGP 0 / EGP 1,900
+shortfall: EGP 7,450 (shortfall); first missed: Gam'eya
+cash gap: EGP 0
+reserve: now EGP 50,000; starter target EGP 1,142 (reached 2026-12-01); full target EGP 19,800 (reached 2026-12-01)
+debts:
+  Credit card: owed EGP 31,000; pays EGP 0/month; clears never; interest EGP 0
+  Laptop: owed EGP 13,300; pays EGP 0/month; clears never; interest EGP 0
+goals:
+  none
+known costs:
+  none
+warnings: none
+stale data: none
+open questions (2): debt.apr:debts.debts.any.0, food.groceries   (* critical)
+input hash: 8c213de0

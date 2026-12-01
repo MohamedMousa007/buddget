@@ -1,0 +1,41 @@
+PLAN v6/r4 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: shortfall   level: usable
+income basis: EGP 26,000 a month (typical EGP 26,000)
+steps (asked / funded):
+  needs     EGP 15,550 / EGP 15,550
+  priority  EGP 2,000 / EGP 2,000
+  known     EGP 33,900 / EGP 8,450
+  living    EGP 900 / EGP 0
+  starter   EGP 2,025 / EGP 0
+  reserve   EGP 2,419 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [living] Subscriptions: EGP 0 / EGP 900
+  [needs] Nanny: EGP 5,000 / EGP 5,000
+  [needs] Groceries: EGP 6,500 / EGP 6,500
+  [needs] Fuel: EGP 2,200 / EGP 2,200
+  [needs] Electricity: EGP 1,500 / EGP 1,500
+  [needs] Mobile: EGP 350 / EGP 350
+  [priority] Phone instalments payment: EGP 2,000 / EGP 2,000
+  [known] School second term (due 2027-01-15): EGP 8,450 / EGP 24,000
+  [known] Car insurance (due 2027-02-20): EGP 0 / EGP 3,900
+  [known] School fees (due 2027-09-01): EGP 0 / EGP 5,333
+  [known] Car servicing and repairs (due 2027-09-01): EGP 0 / EGP 667
+  [starter] Starter reserve: EGP 0 / EGP 2,025
+  [reserve] Full reserve: EGP 0 / EGP 2,419
+shortfall: EGP 25,450 (shortfall); first missed: School second term (due 2027-01-15)
+cash gap: EGP 0
+reserve: now EGP 0; starter target EGP 12,150 (reached 2027-11-01); full target EGP 70,200 (reached 2029-02-01)
+debts:
+  Phone instalments: owed EGP 10,000; pays EGP 2,000/month; clears 2027-05-01; interest EGP 0
+goals:
+  none
+known costs:
+  School second term EGP 24,000 due 2027-01-15: set aside EGP 8,450/month; short on the day EGP 7,100
+  School fees EGP 48,000 due 2027-09-01: set aside EGP 0/month; short on the day EGP 0
+  Car insurance EGP 7,800 due 2027-02-20: set aside EGP 0/month; short on the day EGP 0
+  Car servicing and repairs EGP 6,000 due 2027-09-01: set aside EGP 0/month; short on the day EGP 0
+warnings: none
+stale data: none
+open questions (0): none   (* critical)
+input hash: 42bb4c4f

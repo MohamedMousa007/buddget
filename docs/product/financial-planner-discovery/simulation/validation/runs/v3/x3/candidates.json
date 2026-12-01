@@ -1,0 +1,12 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Salary", "value": { "amt": 1800, "cur": "EGP" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "بقبض 1800" },
+  { "id": "c2", "domain": "spend", "data": { "cat": "housing.rent", "value": { "amt": 2200, "cur": "EGP" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "الايجار 2200" },
+  { "id": "c3", "domain": "debts", "data": { "label": "Instalment", "creditor": "Instalment plan", "kind": "installment", "payment": { "amt": 2500, "cur": "EGP" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "القسط 2500",
+    "options": [
+      { "key": "debt", "label": "An instalment plan I pay (shop, car, phone)", "data": { "label": "Instalment", "creditor": "Instalment plan", "kind": "installment", "payment": { "amt": 2500, "cur": "EGP" } } },
+      { "key": "home", "label": "A home instalment", "domain": "spend", "data": { "cat": "housing.mortgage", "value": { "amt": 2500, "cur": "EGP" } } }
+    ],
+    "missing": ["creditor", "remaining"] },
+  { "id": "c4", "domain": "spend", "data": { "cat": "food.groceries", "value": { "amt": 1500, "cur": "EGP" } }, "certainty": "approximate", "assumed": ["currency"], "quote": "الاكل 1500 تقريبا" },
+  { "id": "c5", "domain": "debts", "data": { "label": "Cheques to the trader", "creditor": "Trader", "kind": "other", "consequence": "legal" }, "certainty": "explicit", "assumed": [], "quote": "عليا شيكات للتاجر", "missing": ["value", "payment"] }
+]

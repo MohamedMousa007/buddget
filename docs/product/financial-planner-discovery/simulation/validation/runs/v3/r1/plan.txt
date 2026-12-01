@@ -1,0 +1,35 @@
+PLAN v3/r1 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: needs_info   level: indicative   caps: indicative (a question that changes the plan is open); indicative (cash runs short before a pay day); usable (a due day is assumed)
+income basis: EGP 15,600 a month (typical EGP 15,600)
+steps (asked / funded):
+  needs     EGP 5,918 / EGP 5,918
+  priority  EGP 2,500 / EGP 2,500
+  standard  EGP 2,500 / EGP 2,500
+  starter   EGP 1,260 / EGP 1,260
+  reserve   EGP 1,050 / EGP 1,050
+  free     EGP 2,372
+funded lines (funded / asked):
+  [needs] Rent: EGP 2,200 / EGP 2,200
+  [needs] Groceries: EGP 3,033 / EGP 3,033
+  [needs] Electricity: EGP 250 / EGP 250
+  [needs] Water: EGP 60 / EGP 60
+  [needs] Gas: EGP 225 / EGP 225
+  [needs] Mobile: EGP 150 / EGP 150
+  [priority] Cheques to trader payment: EGP 2,500 / EGP 2,500
+  [standard] Instalment payment: EGP 2,500 / EGP 2,500
+  [starter] Starter reserve: EGP 1,260 / EGP 1,260
+  [reserve] Full reserve: EGP 1,050 / EGP 1,050
+shortfall: EGP 0 (ok); first missed: none
+cash gap: EGP 2,090 on 2026-12-01
+reserve: now EGP 0; starter target EGP 7,559 (reached 2027-04-01); full target EGP 32,755 (reached 2028-12-01)
+debts:
+  Instalment: owed unknown; pays EGP 2,500/month; clears not known; interest EGP 0
+  Cheques to trader: owed EGP 35,000; pays EGP 2,500/month; clears 2028-02-01; interest EGP 0
+goals:
+  none
+known costs:
+  none
+warnings: none
+stale data: none
+open questions (3): debt.balance:debts.c4*, debt.standing:debts.c4, due:debts.c4   (* critical)
+input hash: 7c57acf8

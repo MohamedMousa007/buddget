@@ -1,0 +1,17 @@
+[
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "value": { "amt": 1100, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.internet", "value": { "amt": 450, "cur": "EGP" }, "cadence": { "type": "monthly", "day": 10 } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 400, "cur": "EGP" } } } ] },
+  { "q": "gameya.any", "facts": [] },
+  { "q": "irregular.any", "facts": [
+    { "domain": "irregular", "data": { "cat": "giving.zakat", "label": "Zakat", "value": { "amt": 16800, "cur": "EGP" }, "due": "2027-02-08" } } ] },
+  { "q": "support.family", "response": "declined", "facts": [] },
+  { "q": "car.car_insurance", "facts": [ { "domain": "spend", "data": { "cat": "transport.car_insurance", "value": { "amt": 9500, "cur": "EGP" }, "cadence": { "type": "annual", "month": 1, "day": 10 } } } ] },
+  { "q": "car.car_licence", "facts": [] },
+  { "q": "car.car_service", "facts": [ { "domain": "spend", "data": { "cat": "transport.car_service", "value": { "amt": 8000, "cur": "EGP" }, "cadence": { "type": "annual", "month": 6 } } } ] },
+  { "q": "goals.any", "facts": [
+    { "domain": "goals", "data": { "label": "Umrah", "target": { "amt": 95000, "cur": "EGP" }, "saved": { "amt": 60000, "cur": "EGP" }, "deadline": "2027-02-22", "priority": 1 } },
+    { "domain": "goals", "data": { "label": "House deposit", "target": { "amt": 12000, "cur": "USD" }, "deadline": "2028-06-30", "priority": 2 } } ] },
+  { "q": "debts.any", "facts": [] }
+]

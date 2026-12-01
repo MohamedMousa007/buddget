@@ -1,0 +1,1925 @@
+{
+  "meta": {
+    "engine": "sim-0.3",
+    "policy": "p0.3",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "recommended",
+    "inputHash": "7c57acf8"
+  },
+  "status": "needs_info",
+  "cur": "EGP",
+  "n": {
+    "planCur": "EGP",
+    "asOf": "2026-12-01",
+    "warnings": [],
+    "clean": {
+      "incomes": [
+        {
+          "id": "inc.weekly",
+          "label": "Weekly pay",
+          "value": {
+            "amt": 1800,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "weekly",
+            "anchor": "2026-12-03"
+          },
+          "net": true,
+          "accountId": "acc.cash",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "incomes.c1",
+          "label": "Salary",
+          "value": {
+            "amt": 1800,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          },
+          "cadence": {
+            "type": "weekly",
+            "anchor": "2026-12-03"
+          },
+          "net": true
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc.cash",
+          "label": "Cash in hand",
+          "type": "cash",
+          "role": "spending",
+          "balance": {
+            "amt": 600,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "gameya": [],
+      "spend": [
+        {
+          "id": "spend.c2",
+          "cat": "housing.rent",
+          "value": {
+            "amt": 2200,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "confirmed",
+            "certainty": "explicit",
+            "at": "2026-12-01",
+            "quote": "والايجار 2200",
+            "utterance": "v3.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.food.groceries.0",
+          "cat": "food.groceries",
+          "value": {
+            "amt": 700,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "weekly",
+            "anchor": "2026-12-03"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.0",
+          "cat": "utilities.electricity",
+          "value": {
+            "amt": 250,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.1",
+          "cat": "utilities.water",
+          "value": {
+            "amt": 60,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.2",
+          "cat": "utilities.gas",
+          "value": {
+            "amt": 225,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.3",
+          "cat": "utilities.mobile",
+          "value": {
+            "amt": 150,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "debts": [
+        {
+          "id": "debts.c4",
+          "label": "Instalment",
+          "creditor": "Instalment creditor",
+          "kind": "installment",
+          "payment": {
+            "amt": 2500,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "confirmed",
+            "certainty": "explicit",
+            "at": "2026-12-01",
+            "quote": "والقسط 2500",
+            "utterance": "v3.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "debts.c5",
+          "label": "Cheques to trader",
+          "creditor": "Trader",
+          "kind": "other",
+          "consequence": "legal",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          },
+          "value": {
+            "amt": 35000,
+            "cur": "EGP"
+          },
+          "payment": {
+            "amt": 2500,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 10
+          }
+        }
+      ],
+      "irregular": [],
+      "goals": [],
+      "longterm": []
+    },
+    "incomes": [
+      {
+        "id": "inc.weekly",
+        "label": "Weekly pay",
+        "typical": 780000,
+        "basis": 780000,
+        "basisNote": null,
+        "perOcc": 180000,
+        "cadence": {
+          "type": "weekly",
+          "anchor": "2026-12-03"
+        },
+        "undated": false,
+        "accountId": "acc.cash",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 180000,
+          "orig": {
+            "amt": 1800,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "incomes.c1",
+        "label": "Salary",
+        "typical": 780000,
+        "basis": 780000,
+        "basisNote": null,
+        "perOcc": 180000,
+        "cadence": {
+          "type": "weekly",
+          "anchor": "2026-12-03"
+        },
+        "undated": false,
+        "accountId": null,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 180000,
+          "orig": {
+            "amt": 1800,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "lines": [
+      {
+        "id": "spend.c2",
+        "cat": "housing.rent",
+        "group": "housing",
+        "label": "Rent",
+        "key": "housing.rent|",
+        "monthly": 220000,
+        "perOcc": 220000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 220000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 1,
+        "cutIdx": 999,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "والايجار 2200",
+          "utterance": "v3.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 220000,
+          "orig": {
+            "amt": 2200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.food.groceries.0",
+        "cat": "food.groceries",
+        "group": "food",
+        "label": "Groceries",
+        "key": "food.groceries|",
+        "monthly": 303333,
+        "perOcc": 70000,
+        "cadence": {
+          "type": "weekly",
+          "anchor": "2026-12-03"
+        },
+        "dated": true,
+        "need": "flexneed",
+        "social": null,
+        "base": 303333,
+        "keep": 0,
+        "rest": 0,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 70000,
+          "orig": {
+            "amt": 700,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "cat": "utilities.electricity",
+        "group": "utilities",
+        "label": "Electricity",
+        "key": "utilities.electricity|",
+        "monthly": 25000,
+        "perOcc": 25000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 25000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 25000,
+          "orig": {
+            "amt": 250,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.1",
+        "cat": "utilities.water",
+        "group": "utilities",
+        "label": "Water",
+        "key": "utilities.water|",
+        "monthly": 6000,
+        "perOcc": 6000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 6000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 6000,
+          "orig": {
+            "amt": 60,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.2",
+        "cat": "utilities.gas",
+        "group": "utilities",
+        "label": "Gas",
+        "key": "utilities.gas|",
+        "monthly": 22500,
+        "perOcc": 22500,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 22500,
+        "keep": 0,
+        "rest": 0,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 22500,
+          "orig": {
+            "amt": 225,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.3",
+        "cat": "utilities.mobile",
+        "group": "utilities",
+        "label": "Mobile",
+        "key": "utilities.mobile|",
+        "monthly": 15000,
+        "perOcc": 15000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 15000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "debts": [
+      {
+        "id": "debts.c4",
+        "label": "Instalment",
+        "creditor": "Instalment creditor",
+        "kind": "installment",
+        "standing": "standard",
+        "standingAsked": true,
+        "balance": null,
+        "balanceUnknown": true,
+        "orig": null,
+        "conv": null,
+        "remaining": null,
+        "apr": null,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 250000,
+        "perOcc": 250000,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "dueAssumed": true,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "والقسط 2500",
+          "utterance": "v3.u1",
+          "edited": false
+        }
+      },
+      {
+        "id": "debts.c5",
+        "label": "Cheques to trader",
+        "creditor": "Trader",
+        "kind": "other",
+        "standing": "legal",
+        "standingAsked": false,
+        "balance": 3500000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 35000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 3500000,
+          "orig": {
+            "amt": 35000,
+            "cur": "EGP"
+          }
+        },
+        "remaining": null,
+        "apr": null,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 250000,
+        "perOcc": 250000,
+        "cadence": {
+          "type": "monthly",
+          "day": 10
+        },
+        "dueAssumed": false,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        }
+      }
+    ],
+    "commitments": [],
+    "payouts": [],
+    "pastPayouts": [],
+    "irregular": [],
+    "goals": [],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.cash",
+        "label": "Cash in hand",
+        "type": "cash",
+        "role": "spending",
+        "minor": 60000,
+        "conv": {
+          "minor": 60000,
+          "orig": {
+            "amt": 600,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      }
+    ],
+    "stores": [],
+    "opening": 60000,
+    "savings": 0,
+    "earmarked": 0,
+    "incomeTypical": 1560000,
+    "incomeBasis": 1560000,
+    "essentialMonthly": 1091833,
+    "threshold": {
+      "apr": 18.75,
+      "basis": "term",
+      "src": "R3 S19 NBE 3-year fixed certificate via Banky"
+    },
+    "anyCostly": false,
+    "inflation": 0.127,
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": []
+    },
+    "reserve": {
+      "now": 0,
+      "starterTarget": 755884,
+      "fullTarget": 3275499,
+      "starterWeeks": 3,
+      "months": 3,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        }
+      ],
+      "starterPace": 125981,
+      "fullPace": 104984,
+      "horizon": 24
+    }
+  },
+  "alloc": {
+    "scenario": "recommended",
+    "income": 1560000,
+    "lines": [
+      {
+        "id": "spend.c2",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "housing",
+        "cat": "housing.rent",
+        "label": "Rent",
+        "want": 220000,
+        "funded": 220000,
+        "trim": 0,
+        "need": "fixed",
+        "dated": false,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "والايجار 2200",
+          "utterance": "v3.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 220000,
+          "orig": {
+            "amt": 2200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.food.groceries.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "food",
+        "cat": "food.groceries",
+        "label": "Groceries",
+        "want": 303333,
+        "funded": 303333,
+        "trim": 0,
+        "need": "flexneed",
+        "dated": true,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 70000,
+          "orig": {
+            "amt": 700,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.electricity",
+        "label": "Electricity",
+        "want": 25000,
+        "funded": 25000,
+        "trim": 0,
+        "need": "fixed",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 25000,
+          "orig": {
+            "amt": 250,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.1",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.water",
+        "label": "Water",
+        "want": 6000,
+        "funded": 6000,
+        "trim": 0,
+        "need": "fixed",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 6000,
+          "orig": {
+            "amt": 60,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.2",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.gas",
+        "label": "Gas",
+        "want": 22500,
+        "funded": 22500,
+        "trim": 0,
+        "need": "fixed",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 22500,
+          "orig": {
+            "amt": 225,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.3",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.mobile",
+        "label": "Mobile",
+        "want": 15000,
+        "funded": 15000,
+        "trim": 0,
+        "need": "fixed",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "debts.c5#min",
+        "kind": "debt_min",
+        "tier": "priority",
+        "want": 250000,
+        "funded": 250000,
+        "trim": 0,
+        "group": "debts",
+        "label": "Cheques to trader payment",
+        "ref": "debts.c5",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 3500000,
+          "orig": {
+            "amt": 35000,
+            "cur": "EGP"
+          }
+        },
+        "dated": true
+      },
+      {
+        "id": "debts.c4#min",
+        "kind": "debt_min",
+        "tier": "standard",
+        "want": 250000,
+        "funded": 250000,
+        "trim": 0,
+        "group": "debts",
+        "label": "Instalment payment",
+        "ref": "debts.c4",
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "والقسط 2500",
+          "utterance": "v3.u1",
+          "edited": false
+        },
+        "conv": null,
+        "dated": true
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 125981,
+        "funded": 125981,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 104984,
+        "funded": 104984,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      }
+    ],
+    "parts": [
+      {
+        "id": "spend.c2#base",
+        "ref": "spend.c2",
+        "kind": "spend",
+        "want": 220000,
+        "tier": "needs",
+        "funded": 220000
+      },
+      {
+        "id": "spend.food.groceries.0#base",
+        "ref": "spend.food.groceries.0",
+        "kind": "spend",
+        "want": 303333,
+        "tier": "needs",
+        "funded": 303333
+      },
+      {
+        "id": "spend.utilities.bills.0#base",
+        "ref": "spend.utilities.bills.0",
+        "kind": "spend",
+        "want": 25000,
+        "tier": "needs",
+        "funded": 25000
+      },
+      {
+        "id": "spend.utilities.bills.1#base",
+        "ref": "spend.utilities.bills.1",
+        "kind": "spend",
+        "want": 6000,
+        "tier": "needs",
+        "funded": 6000
+      },
+      {
+        "id": "spend.utilities.bills.2#base",
+        "ref": "spend.utilities.bills.2",
+        "kind": "spend",
+        "want": 22500,
+        "tier": "needs",
+        "funded": 22500
+      },
+      {
+        "id": "spend.utilities.bills.3#base",
+        "ref": "spend.utilities.bills.3",
+        "kind": "spend",
+        "want": 15000,
+        "tier": "needs",
+        "funded": 15000
+      },
+      {
+        "id": "debts.c5#min",
+        "ref": "debts.c5",
+        "kind": "debt_min",
+        "want": 250000,
+        "weight": 3500000,
+        "tier": "priority",
+        "funded": 250000
+      },
+      {
+        "id": "debts.c4#min",
+        "ref": "debts.c4",
+        "kind": "debt_min",
+        "want": 250000,
+        "weight": 250000,
+        "tier": "standard",
+        "funded": 250000
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 125981,
+        "tier": "starter",
+        "funded": 125981
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 104984,
+        "tier": "reserve",
+        "funded": 104984
+      }
+    ],
+    "free": 237202,
+    "shortfall": 0,
+    "mode": "ok",
+    "firstMissed": null,
+    "costlyTarget": null,
+    "costlyThreshold": 18.75,
+    "costlyBasis": "term",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": 60000,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2026-12-03",
+        "days": 2,
+        "income": 0,
+        "incomeLabels": [],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2026-12-01",
+            "amount": 250000,
+            "label": "Instalment payment",
+            "dueAssumed": true
+          }
+        ],
+        "dueTotal": 250000,
+        "spread": 18970,
+        "perDay": 9485,
+        "planned": 15187,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 15187,
+        "endBalance": -208970
+      },
+      {
+        "start": "2026-12-03",
+        "end": "2026-12-10",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2026-12-03",
+            "amount": 70000,
+            "label": "Groceries"
+          }
+        ],
+        "dueTotal": 70000,
+        "spread": 66394,
+        "perDay": 9485,
+        "planned": 53153,
+        "holdForNext": 26395,
+        "transfer": 0,
+        "deferred": 53153,
+        "endBalance": 14636
+      },
+      {
+        "start": "2026-12-10",
+        "end": "2026-12-17",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2026-12-10",
+            "amount": 250000,
+            "label": "Cheques to trader payment"
+          },
+          {
+            "date": "2026-12-10",
+            "amount": 70000,
+            "label": "Groceries"
+          }
+        ],
+        "dueTotal": 320000,
+        "spread": 66395,
+        "perDay": 9485,
+        "planned": 53154,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 53154,
+        "endBalance": -11759
+      },
+      {
+        "start": "2026-12-17",
+        "end": "2026-12-24",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2026-12-17",
+            "amount": 70000,
+            "label": "Groceries"
+          }
+        ],
+        "dueTotal": 70000,
+        "spread": 66394,
+        "perDay": 9485,
+        "planned": 53154,
+        "holdForNext": 0,
+        "transfer": 174648,
+        "deferred": 0,
+        "endBalance": 37199
+      },
+      {
+        "start": "2026-12-24",
+        "end": "2026-12-31",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2026-12-24",
+            "amount": 70000,
+            "label": "Groceries"
+          }
+        ],
+        "dueTotal": 70000,
+        "spread": 66395,
+        "perDay": 9485,
+        "planned": 53153,
+        "holdForNext": 52789,
+        "transfer": 53153,
+        "deferred": 0,
+        "endBalance": 207651
+      },
+      {
+        "start": "2026-12-31",
+        "end": "2027-01-07",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2026-12-31",
+            "amount": 70000,
+            "label": "Groceries"
+          },
+          {
+            "date": "2027-01-01",
+            "amount": 250000,
+            "label": "Instalment payment",
+            "dueAssumed": true
+          }
+        ],
+        "dueTotal": 320000,
+        "spread": 66394,
+        "perDay": 9485,
+        "planned": 53154,
+        "holdForNext": 26395,
+        "transfer": 53154,
+        "deferred": 0,
+        "endBalance": 128103
+      },
+      {
+        "start": "2027-01-07",
+        "end": "2027-01-14",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-01-07",
+            "amount": 70000,
+            "label": "Groceries"
+          },
+          {
+            "date": "2027-01-10",
+            "amount": 250000,
+            "label": "Cheques to trader payment"
+          }
+        ],
+        "dueTotal": 320000,
+        "spread": 66395,
+        "perDay": 9485,
+        "planned": 53153,
+        "holdForNext": 0,
+        "transfer": 53153,
+        "deferred": 0,
+        "endBalance": 48555
+      },
+      {
+        "start": "2027-01-14",
+        "end": "2027-01-21",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-01-14",
+            "amount": 70000,
+            "label": "Groceries"
+          }
+        ],
+        "dueTotal": 70000,
+        "spread": 66395,
+        "perDay": 9485,
+        "planned": 53154,
+        "holdForNext": 0,
+        "transfer": 53154,
+        "deferred": 0,
+        "endBalance": 219006
+      },
+      {
+        "start": "2027-01-21",
+        "end": "2027-01-28",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-01-21",
+            "amount": 70000,
+            "label": "Groceries"
+          }
+        ],
+        "dueTotal": 70000,
+        "spread": 66394,
+        "perDay": 9485,
+        "planned": 53153,
+        "holdForNext": 52789,
+        "transfer": 53153,
+        "deferred": 0,
+        "endBalance": 389459
+      },
+      {
+        "start": "2027-01-28",
+        "end": "2027-02-04",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-01-28",
+            "amount": 70000,
+            "label": "Groceries"
+          },
+          {
+            "date": "2027-02-01",
+            "amount": 250000,
+            "label": "Instalment payment",
+            "dueAssumed": true
+          }
+        ],
+        "dueTotal": 320000,
+        "spread": 66395,
+        "perDay": 9485,
+        "planned": 53154,
+        "holdForNext": 26394,
+        "transfer": 53154,
+        "deferred": 0,
+        "endBalance": 309910
+      },
+      {
+        "start": "2027-02-04",
+        "end": "2027-02-11",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-02-04",
+            "amount": 70000,
+            "label": "Groceries"
+          },
+          {
+            "date": "2027-02-10",
+            "amount": 250000,
+            "label": "Cheques to trader payment"
+          }
+        ],
+        "dueTotal": 320000,
+        "spread": 66394,
+        "perDay": 9485,
+        "planned": 53154,
+        "holdForNext": 0,
+        "transfer": 53154,
+        "deferred": 0,
+        "endBalance": 230362
+      },
+      {
+        "start": "2027-02-11",
+        "end": "2027-02-18",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-02-11",
+            "amount": 70000,
+            "label": "Groceries"
+          }
+        ],
+        "dueTotal": 70000,
+        "spread": 66395,
+        "perDay": 9485,
+        "planned": 53153,
+        "holdForNext": 0,
+        "transfer": 53153,
+        "deferred": 0,
+        "endBalance": 400814
+      },
+      {
+        "start": "2027-02-18",
+        "end": "2027-02-25",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-02-18",
+            "amount": 70000,
+            "label": "Groceries"
+          }
+        ],
+        "dueTotal": 70000,
+        "spread": 66394,
+        "perDay": 9485,
+        "planned": 53154,
+        "holdForNext": 52789,
+        "transfer": 53154,
+        "deferred": 0,
+        "endBalance": 571266
+      },
+      {
+        "start": "2027-02-25",
+        "end": "2027-03-04",
+        "days": 7,
+        "income": 360000,
+        "incomeLabels": [
+          "Weekly pay",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-02-25",
+            "amount": 70000,
+            "label": "Groceries"
+          },
+          {
+            "date": "2027-03-01",
+            "amount": 250000,
+            "label": "Instalment payment",
+            "dueAssumed": true
+          }
+        ],
+        "dueTotal": 320000,
+        "spread": 66395,
+        "perDay": 9485,
+        "planned": 53153,
+        "holdForNext": 26394,
+        "transfer": 53153,
+        "deferred": 0,
+        "endBalance": 491718
+      }
+    ],
+    "minBalance": -208970,
+    "timingGap": 208970,
+    "firstGapDate": "2026-12-01",
+    "transfersPlanned": 706183,
+    "transfersMade": 706183,
+    "backlog": 0,
+    "undatedIncome": false,
+    "dueAssumed": true,
+    "payouts": []
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [],
+    "debts": [
+      {
+        "id": "debts.c4",
+        "date": null
+      },
+      {
+        "id": "debts.c5",
+        "date": "2028-02-01"
+      }
+    ],
+    "known": [],
+    "reserve": {
+      "starterDate": "2027-04-01",
+      "fullDate": "2028-12-01"
+    },
+    "freed": [
+      {
+        "id": "debts.c5",
+        "date": "2028-02-01",
+        "label": "Cheques to trader ends",
+        "amount": 250000
+      }
+    ]
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c5",
+          "months": 14,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 14,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 14
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c5",
+          "months": 14,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 14,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 14
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c5",
+          "months": 14,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 14,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 14
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [
+        {
+          "id": "debts.c5",
+          "months": 14,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 14,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 14
+    },
+    "perDebt": [
+      {
+        "id": "debts.c4",
+        "label": "Instalment",
+        "creditor": "Instalment creditor",
+        "kind": "installment",
+        "standing": "standard",
+        "balance": null,
+        "orig": null,
+        "conv": null,
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": true,
+        "negAm": false,
+        "costly": false,
+        "monthly": 250000,
+        "date": null,
+        "months": null,
+        "beyondProjection": false,
+        "interest": 0,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": false,
+        "paymentUnknown": false,
+        "expectedBy": null,
+        "late": false
+      },
+      {
+        "id": "debts.c5",
+        "label": "Cheques to trader",
+        "creditor": "Trader",
+        "kind": "other",
+        "standing": "legal",
+        "balance": 3500000,
+        "orig": {
+          "amt": 35000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 3500000,
+          "orig": {
+            "amt": 35000,
+            "cur": "EGP"
+          }
+        },
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 250000,
+        "date": "2028-02-01",
+        "months": 14,
+        "beyondProjection": false,
+        "interest": 0,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": false,
+        "paymentUnknown": false,
+        "expectedBy": null,
+        "late": false
+      }
+    ]
+  },
+  "goals": [],
+  "reserve": {
+    "now": 0,
+    "starterTarget": 755884,
+    "fullTarget": 3275499,
+    "starterWeeks": 3,
+    "months": 3,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      }
+    ],
+    "starterPace": 125981,
+    "fullPace": 104984,
+    "horizon": 24,
+    "starterFunded": 125981,
+    "fullFunded": 104984,
+    "starterDate": "2027-04-01",
+    "fullDate": "2028-12-01",
+    "starterMonths": 4,
+    "fullMonths": 24
+  },
+  "sinking": [],
+  "questions": [
+    {
+      "id": "debt.balance:debts.c4",
+      "domain": "debts",
+      "ask": "How much is still owed to Instalment creditor?",
+      "why": "A debt with no amount cannot be projected; its payment is kept in the plan meanwhile.",
+      "critical": true,
+      "stake": 0
+    },
+    {
+      "id": "debt.standing:debts.c4",
+      "domain": "debts",
+      "ask": "If Instalment is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+      "why": "A debt with legal or loss-of-home consequences is paid before other creditors when money is short.",
+      "critical": false,
+      "stake": 750000,
+      "options": [
+        "I signed cheques or a trust receipt for it",
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "due:debts.c4",
+      "domain": "debts",
+      "ask": "Which day of the month is the payment on Instalment due?",
+      "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+      "critical": false,
+      "stake": 250000
+    }
+  ],
+  "quality": {
+    "level": "indicative",
+    "caps": [
+      {
+        "level": "indicative",
+        "why": "a question that changes the plan is open"
+      },
+      {
+        "level": "indicative",
+        "why": "cash runs short before a pay day"
+      },
+      {
+        "level": "usable",
+        "why": "a due day is assumed"
+      }
+    ],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "needed",
+        "open": [
+          "debt.balance:debts.c4",
+          "debt.standing:debts.c4",
+          "due:debts.c4"
+        ]
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "nothing",
+        "open": []
+      }
+    ],
+    "outgo": {
+      "confirmed": 1091833,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 1091833,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 1560000,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 1560000,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-11-12",
+        "ageDays": 19,
+        "maxAgeDays": 3,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Gold price",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 3,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Cost estimates",
+        "asOf": "2026-03-27",
+        "ageDays": 249,
+        "maxAgeDays": 365,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": "2026-11-19",
+        "ageDays": 12,
+        "maxAgeDays": 92,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation",
+        "asOf": "2026-11-09",
+        "ageDays": 22,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [
+      "debt.balance:debts.c4"
+    ],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 0
+    },
+    "improve": [
+      {
+        "id": "debt.balance:debts.c4",
+        "ask": "How much is still owed to Instalment creditor?",
+        "stake": 0
+      },
+      {
+        "id": "debt.standing:debts.c4",
+        "ask": "If Instalment is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+        "stake": 750000
+      },
+      {
+        "id": "due:debts.c4",
+        "ask": "Which day of the month is the payment on Instalment due?",
+        "stake": 250000
+      }
+    ],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": false,
+        "shortfall": 0,
+        "timingGap": 208970,
+        "firstGapDate": "2026-12-01"
+      },
+      "shock": {
+        "reserveNow": 0,
+        "weeksCovered": 0,
+        "starterTarget": 755884
+      },
+      "goals": {
+        "funded": 0,
+        "total": 0
+      },
+      "room": {
+        "free": 237202,
+        "lifestyleKept": 0,
+        "lifestyleWanted": 0
+      }
+    }
+  },
+  "freeing": [
+    {
+      "id": "debts.c5",
+      "date": "2028-02-01",
+      "label": "Cheques to trader ends",
+      "amount": 250000
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario": "current",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 237202,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "recommended",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 237202,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "ambitious",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 237202,
+      "trims": 0,
+      "trimmed": []
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 81202,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "reserve"
+      ],
+      "debtChange": 0
+    }
+  ],
+  "warnings": []
+}

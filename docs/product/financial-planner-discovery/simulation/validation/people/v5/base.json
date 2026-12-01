@@ -1,0 +1,61 @@
+{
+  "id": "v5",
+  "name": "Abdelrahman",
+  "country": "EG",
+  "region": "upper_egypt",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.pension",
+      "label": "Pension",
+      "value": {
+        "amt": 4800,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "net": true,
+      "accountId": "acc.post",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.post",
+      "label": "Post office account",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 4800,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.cash",
+      "label": "Cash at home",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 25000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": []
+}

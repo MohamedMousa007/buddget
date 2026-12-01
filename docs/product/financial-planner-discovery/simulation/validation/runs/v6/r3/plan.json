@@ -1,0 +1,2078 @@
+{
+  "meta": {
+    "engine": "sim-0.3",
+    "policy": "p0.3",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "recommended",
+    "inputHash": "9715efe2"
+  },
+  "status": "shortfall",
+  "cur": "EGP",
+  "n": {
+    "planCur": "EGP",
+    "asOf": "2026-12-01",
+    "warnings": [],
+    "clean": {
+      "incomes": [
+        {
+          "id": "inc.salary",
+          "label": "Salary",
+          "value": {
+            "amt": 13000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "semimonthly",
+            "days": [
+              15,
+              30
+            ]
+          },
+          "net": true,
+          "accountId": "acc.main",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc.main",
+          "label": "Main account",
+          "type": "bank",
+          "role": "spending",
+          "balance": {
+            "amt": 14000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "accounts.c12",
+          "label": "Account",
+          "type": "bank",
+          "role": "spending",
+          "balance": {
+            "amt": 14000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "confirmed",
+            "certainty": "explicit",
+            "at": "2026-12-01",
+            "quote": "I have 14,000 in my account",
+            "utterance": "v6.u1",
+            "edited": false
+          }
+        }
+      ],
+      "gameya": [],
+      "spend": [
+        {
+          "id": "spend.c11",
+          "cat": "subscriptions.item",
+          "label": "Subscriptions",
+          "value": {
+            "amt": 900,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "stated",
+            "certainty": "approximate",
+            "at": "2026-12-01",
+            "quote": "Subscriptions around 900",
+            "utterance": "v6.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.c5",
+          "cat": "education.school",
+          "label": "School fees",
+          "value": {
+            "amt": 45000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "confirmed",
+            "certainty": "explicit",
+            "at": "2026-12-01",
+            "quote": "School is 45,000 a year",
+            "utterance": "v6.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.c7",
+          "cat": "family.childcare",
+          "label": "Nanny",
+          "value": {
+            "amt": 5000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "confirmed",
+            "certainty": "explicit",
+            "at": "2026-12-01",
+            "quote": "The nanny is 5,000 a month",
+            "utterance": "v6.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.c8",
+          "cat": "food.groceries",
+          "value": {
+            "amt": 6500,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "stated",
+            "certainty": "approximate",
+            "at": "2026-12-01",
+            "quote": "Groceries are around 6,500",
+            "utterance": "v6.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.c9",
+          "cat": "transport.fuel",
+          "value": {
+            "amt": 2200,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "stated",
+            "certainty": "approximate",
+            "at": "2026-12-01",
+            "quote": "Fuel about 2,200",
+            "utterance": "v6.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.car.car_insurance.0",
+          "cat": "transport.car_insurance",
+          "value": {
+            "amt": 7800,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 2,
+            "day": 20
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.car.car_service.0",
+          "cat": "transport.car_service",
+          "value": {
+            "amt": 6000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 9
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.0",
+          "cat": "utilities.electricity",
+          "label": "My share of utilities",
+          "value": {
+            "amt": 1500,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.1",
+          "cat": "utilities.mobile",
+          "value": {
+            "amt": 350,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "debts": [
+        {
+          "id": "debts.c10",
+          "label": "Phone instalments",
+          "creditor": "Phone seller",
+          "kind": "installment",
+          "payment": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "remaining": 5,
+          "cadence": {
+            "type": "monthly",
+            "day": 5
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          },
+          "consequence": "priority"
+        }
+      ],
+      "irregular": [
+        {
+          "id": "irregular.c6",
+          "cat": "education.school",
+          "label": "School second term",
+          "value": {
+            "amt": 24000,
+            "cur": "EGP"
+          },
+          "due": "2027-01-15",
+          "prov": {
+            "source": "typed",
+            "status": "confirmed",
+            "certainty": "explicit",
+            "at": "2026-12-01",
+            "quote": "the second term is 24,000 due on January 15th",
+            "utterance": "v6.u1",
+            "edited": false
+          }
+        }
+      ],
+      "goals": [],
+      "longterm": []
+    },
+    "incomes": [
+      {
+        "id": "inc.salary",
+        "label": "Salary",
+        "typical": 2600000,
+        "basis": 2600000,
+        "basisNote": null,
+        "perOcc": 1300000,
+        "cadence": {
+          "type": "semimonthly",
+          "days": [
+            15,
+            30
+          ]
+        },
+        "undated": false,
+        "accountId": "acc.main",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 1300000,
+          "orig": {
+            "amt": 13000,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "lines": [
+      {
+        "id": "spend.c11",
+        "cat": "subscriptions.item",
+        "group": "subscriptions",
+        "label": "Subscriptions",
+        "key": "subscriptions.item|subscriptions",
+        "monthly": 90000,
+        "perOcc": 90000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "keep": 45000,
+        "rest": 45000,
+        "rank": 9,
+        "cutIdx": 6,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "Subscriptions around 900",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 90000,
+          "orig": {
+            "amt": 900,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c5",
+        "cat": "education.school",
+        "group": "education",
+        "label": "School fees",
+        "key": "education.school|school fees",
+        "monthly": 4500000,
+        "perOcc": 4500000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 4500000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 3,
+        "cutIdx": 999,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "School is 45,000 a year",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 4500000,
+          "orig": {
+            "amt": 45000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c7",
+        "cat": "family.childcare",
+        "group": "family",
+        "label": "Nanny",
+        "key": "family.childcare|nanny",
+        "monthly": 500000,
+        "perOcc": 500000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 500000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 3,
+        "cutIdx": 999,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "The nanny is 5,000 a month",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 500000,
+          "orig": {
+            "amt": 5000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c8",
+        "cat": "food.groceries",
+        "group": "food",
+        "label": "Groceries",
+        "key": "food.groceries|",
+        "monthly": 650000,
+        "perOcc": 650000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 650000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "Groceries are around 6,500",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 650000,
+          "orig": {
+            "amt": 6500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c9",
+        "cat": "transport.fuel",
+        "group": "transport",
+        "label": "Fuel",
+        "key": "transport.fuel|",
+        "monthly": 220000,
+        "perOcc": 220000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 220000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 4,
+        "cutIdx": 999,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "Fuel about 2,200",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 220000,
+          "orig": {
+            "amt": 2200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "cat": "utilities.electricity",
+        "group": "utilities",
+        "label": "My share of utilities",
+        "key": "utilities.electricity|my share of utilities",
+        "monthly": 150000,
+        "perOcc": 150000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 150000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.1",
+        "cat": "utilities.mobile",
+        "group": "utilities",
+        "label": "Mobile",
+        "key": "utilities.mobile|",
+        "monthly": 35000,
+        "perOcc": 35000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 35000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 35000,
+          "orig": {
+            "amt": 350,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "debts": [
+      {
+        "id": "debts.c10",
+        "label": "Phone instalments",
+        "creditor": "Phone seller",
+        "kind": "installment",
+        "standing": "priority",
+        "standingAsked": false,
+        "balance": 1000000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 10000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 1000000,
+          "orig": {
+            "amt": 10000,
+            "cur": "EGP"
+          }
+        },
+        "remaining": 5,
+        "apr": null,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 200000,
+        "perOcc": 200000,
+        "cadence": {
+          "type": "monthly",
+          "day": 5
+        },
+        "dueAssumed": false,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        }
+      }
+    ],
+    "commitments": [],
+    "payouts": [],
+    "pastPayouts": [],
+    "irregular": [
+      {
+        "id": "irregular.c6",
+        "cat": "education.school",
+        "group": "education",
+        "label": "School second term",
+        "amount": 2400000,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "due": "2027-01-15",
+        "months": 1,
+        "past": false,
+        "fromCash": 2400000,
+        "pace": 2400000,
+        "paceAfter": null,
+        "cadence": {
+          "type": "once",
+          "date": "2027-01-15"
+        },
+        "essential": true,
+        "priority": 3,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "the second term is 24,000 due on January 15th",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 2400000,
+          "orig": {
+            "amt": 24000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.car.car_insurance.0",
+        "cat": "transport.car_insurance",
+        "group": "transport",
+        "label": "Car insurance",
+        "amount": 780000,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "due": "2027-02-20",
+        "months": 2,
+        "past": false,
+        "fromCash": 780000,
+        "pace": 390000,
+        "paceAfter": 65000,
+        "cadence": {
+          "type": "annual",
+          "month": 2,
+          "day": 20
+        },
+        "essential": true,
+        "priority": 3,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 780000,
+          "orig": {
+            "amt": 7800,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.car.car_service.0",
+        "cat": "transport.car_service",
+        "group": "transport",
+        "label": "Car servicing and repairs",
+        "amount": 600000,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "due": "2027-09-01",
+        "months": 9,
+        "past": false,
+        "fromCash": 600000,
+        "pace": 66667,
+        "paceAfter": 50000,
+        "cadence": {
+          "type": "annual",
+          "month": 9
+        },
+        "essential": true,
+        "priority": 3,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 600000,
+          "orig": {
+            "amt": 6000,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "goals": [],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.main",
+        "label": "Main account",
+        "type": "bank",
+        "role": "spending",
+        "minor": 1400000,
+        "conv": {
+          "minor": 1400000,
+          "orig": {
+            "amt": 14000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      },
+      {
+        "id": "accounts.c12",
+        "label": "Account",
+        "type": "bank",
+        "role": "spending",
+        "minor": 1400000,
+        "conv": {
+          "minor": 1400000,
+          "orig": {
+            "amt": 14000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "I have 14,000 in my account",
+          "utterance": "v6.u1",
+          "edited": false
+        }
+      }
+    ],
+    "stores": [],
+    "opening": 2800000,
+    "savings": 0,
+    "earmarked": 0,
+    "incomeTypical": 2600000,
+    "incomeBasis": 2600000,
+    "essentialMonthly": 6255000,
+    "threshold": {
+      "apr": 18.75,
+      "basis": "term",
+      "src": "R3 S19 NBE 3-year fixed certificate via Banky"
+    },
+    "anyCostly": false,
+    "inflation": 0.127,
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": []
+    },
+    "reserve": {
+      "now": 0,
+      "starterTarget": 4330385,
+      "fullTarget": 25020000,
+      "starterWeeks": 3,
+      "months": 4,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        },
+        {
+          "months": 1,
+          "why": "other people depend on this income"
+        }
+      ],
+      "starterPace": 721731,
+      "fullPace": 862068,
+      "horizon": 24
+    }
+  },
+  "alloc": {
+    "scenario": "recommended",
+    "income": 2600000,
+    "lines": [
+      {
+        "id": "spend.c11",
+        "kind": "spend",
+        "tier": "living",
+        "group": "subscriptions",
+        "cat": "subscriptions.item",
+        "label": "Subscriptions",
+        "want": 90000,
+        "funded": 0,
+        "trim": 90000,
+        "need": "want",
+        "dated": false,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "Subscriptions around 900",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 90000,
+          "orig": {
+            "amt": 900,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c5",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "education",
+        "cat": "education.school",
+        "label": "School fees",
+        "want": 4500000,
+        "funded": 1620000,
+        "trim": 2880000,
+        "need": "fixed",
+        "dated": false,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "School is 45,000 a year",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 4500000,
+          "orig": {
+            "amt": 45000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c7",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "family",
+        "cat": "family.childcare",
+        "label": "Nanny",
+        "want": 500000,
+        "funded": 180000,
+        "trim": 320000,
+        "need": "fixed",
+        "dated": false,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "The nanny is 5,000 a month",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 500000,
+          "orig": {
+            "amt": 5000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c8",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "food",
+        "cat": "food.groceries",
+        "label": "Groceries",
+        "want": 650000,
+        "funded": 650000,
+        "trim": 0,
+        "need": "flexneed",
+        "dated": false,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "Groceries are around 6,500",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 650000,
+          "orig": {
+            "amt": 6500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c9",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "transport",
+        "cat": "transport.fuel",
+        "label": "Fuel",
+        "want": 220000,
+        "funded": 0,
+        "trim": 220000,
+        "need": "flexneed",
+        "dated": false,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "Fuel about 2,200",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 220000,
+          "orig": {
+            "amt": 2200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.electricity",
+        "label": "My share of utilities",
+        "want": 150000,
+        "funded": 150000,
+        "trim": 0,
+        "need": "fixed",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.1",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.mobile",
+        "label": "Mobile",
+        "want": 35000,
+        "funded": 0,
+        "trim": 35000,
+        "need": "fixed",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 35000,
+          "orig": {
+            "amt": 350,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "debts.c10#min",
+        "kind": "debt_min",
+        "tier": "priority",
+        "want": 200000,
+        "funded": 0,
+        "trim": 0,
+        "group": "debts",
+        "label": "Phone instalments payment",
+        "ref": "debts.c10",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 1000000,
+          "orig": {
+            "amt": 10000,
+            "cur": "EGP"
+          }
+        },
+        "dated": true
+      },
+      {
+        "id": "irregular.c6",
+        "kind": "known",
+        "tier": "known",
+        "want": 2400000,
+        "funded": 0,
+        "trim": 0,
+        "group": "education",
+        "label": "School second term (due 2027-01-15)",
+        "ref": "irregular.c6",
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "the second term is 24,000 due on January 15th",
+          "utterance": "v6.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 2400000,
+          "orig": {
+            "amt": 24000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.car.car_insurance.0",
+        "kind": "known",
+        "tier": "known",
+        "want": 390000,
+        "funded": 0,
+        "trim": 0,
+        "group": "transport",
+        "label": "Car insurance (due 2027-02-20)",
+        "ref": "spend.car.car_insurance.0",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 780000,
+          "orig": {
+            "amt": 7800,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.car.car_service.0",
+        "kind": "known",
+        "tier": "known",
+        "want": 66667,
+        "funded": 0,
+        "trim": 0,
+        "group": "transport",
+        "label": "Car servicing and repairs (due 2027-09-01)",
+        "ref": "spend.car.car_service.0",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 600000,
+          "orig": {
+            "amt": 6000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 721731,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 862068,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      }
+    ],
+    "parts": [
+      {
+        "id": "spend.c8#base",
+        "ref": "spend.c8",
+        "kind": "spend",
+        "want": 650000,
+        "tier": "needs",
+        "funded": 650000
+      },
+      {
+        "id": "spend.utilities.bills.0#base",
+        "ref": "spend.utilities.bills.0",
+        "kind": "spend",
+        "want": 150000,
+        "tier": "needs",
+        "funded": 150000
+      },
+      {
+        "id": "spend.c5#base",
+        "ref": "spend.c5",
+        "kind": "spend",
+        "want": 4500000,
+        "tier": "needs",
+        "funded": 1620000
+      },
+      {
+        "id": "spend.c7#base",
+        "ref": "spend.c7",
+        "kind": "spend",
+        "want": 500000,
+        "tier": "needs",
+        "funded": 180000
+      },
+      {
+        "id": "spend.c9#base",
+        "ref": "spend.c9",
+        "kind": "spend",
+        "want": 220000,
+        "tier": "needs",
+        "funded": 0
+      },
+      {
+        "id": "spend.utilities.bills.1#base",
+        "ref": "spend.utilities.bills.1",
+        "kind": "spend",
+        "want": 35000,
+        "tier": "needs",
+        "funded": 0
+      },
+      {
+        "id": "debts.c10#min",
+        "ref": "debts.c10",
+        "kind": "debt_min",
+        "want": 200000,
+        "weight": 1000000,
+        "tier": "priority",
+        "funded": 0
+      },
+      {
+        "id": "irregular.c6",
+        "ref": "irregular.c6",
+        "kind": "known",
+        "want": 2400000,
+        "tier": "known",
+        "funded": 0
+      },
+      {
+        "id": "spend.car.car_insurance.0",
+        "ref": "spend.car.car_insurance.0",
+        "kind": "known",
+        "want": 390000,
+        "tier": "known",
+        "funded": 0
+      },
+      {
+        "id": "spend.car.car_service.0",
+        "ref": "spend.car.car_service.0",
+        "kind": "known",
+        "want": 66667,
+        "tier": "known",
+        "funded": 0
+      },
+      {
+        "id": "spend.c11#keep",
+        "ref": "spend.c11",
+        "kind": "spend",
+        "want": 45000,
+        "tier": "living",
+        "funded": 0
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 721731,
+        "tier": "starter",
+        "funded": 0
+      },
+      {
+        "id": "spend.c11#rest",
+        "ref": "spend.c11",
+        "kind": "spend",
+        "want": 45000,
+        "tier": "living",
+        "funded": 0
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 862068,
+        "tier": "reserve",
+        "funded": 0
+      }
+    ],
+    "free": 0,
+    "shortfall": 6511667,
+    "mode": "shortfall",
+    "firstMissed": "School fees",
+    "costlyTarget": null,
+    "costlyThreshold": 18.75,
+    "costlyBasis": "term",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": 2800000,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2026-12-15",
+        "days": 14,
+        "income": 0,
+        "incomeLabels": [],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 1196712,
+        "perDay": 85479,
+        "planned": 0,
+        "holdForNext": 3123014,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 1603288
+      },
+      {
+        "start": "2026-12-15",
+        "end": "2026-12-30",
+        "days": 15,
+        "income": 1300000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 1282192,
+        "perDay": 85479,
+        "planned": 0,
+        "holdForNext": 3140822,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 1621096
+      },
+      {
+        "start": "2026-12-30",
+        "end": "2027-01-15",
+        "days": 16,
+        "income": 1300000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 1367671,
+        "perDay": 85479,
+        "planned": 0,
+        "holdForNext": 3073151,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 1553425
+      },
+      {
+        "start": "2027-01-15",
+        "end": "2027-01-30",
+        "days": 15,
+        "income": 1300000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-01-15",
+            "amount": 2400000,
+            "label": "School second term",
+            "known": true
+          }
+        ],
+        "dueTotal": 2400000,
+        "spread": 1282192,
+        "perDay": 85479,
+        "planned": 0,
+        "holdForNext": 690959,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -828767
+      },
+      {
+        "start": "2027-01-30",
+        "end": "2027-02-15",
+        "days": 16,
+        "income": 1300000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 1367671,
+        "perDay": 85479,
+        "planned": 0,
+        "holdForNext": 623288,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -896438
+      },
+      {
+        "start": "2027-02-15",
+        "end": "2027-02-28",
+        "days": 13,
+        "income": 1300000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-02-20",
+            "amount": 780000,
+            "label": "Car insurance",
+            "known": true
+          }
+        ],
+        "dueTotal": 780000,
+        "spread": 1111233,
+        "perDay": 85479,
+        "planned": 0,
+        "holdForNext": 32055,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -1487671
+      },
+      {
+        "start": "2027-02-28",
+        "end": "2027-03-15",
+        "days": 15,
+        "income": 1300000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 1282192,
+        "perDay": 85479,
+        "planned": 0,
+        "holdForNext": 49863,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -1469863
+      }
+    ],
+    "minBalance": -1487671,
+    "timingGap": 1487671,
+    "firstGapDate": "2027-01-20",
+    "transfersPlanned": 0,
+    "transfersMade": 0,
+    "backlog": 0,
+    "undatedIncome": false,
+    "dueAssumed": false,
+    "payouts": []
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [],
+    "debts": [
+      {
+        "id": "debts.c10",
+        "date": null
+      }
+    ],
+    "known": [
+      {
+        "id": "irregular.c6",
+        "due": "2027-01-15",
+        "short": 2400000
+      },
+      {
+        "id": "spend.car.car_insurance.0",
+        "due": "2027-02-20",
+        "short": 780000
+      },
+      {
+        "id": "spend.car.car_service.0",
+        "due": "2027-09-01",
+        "short": 600000
+      }
+    ],
+    "reserve": {
+      "starterDate": null,
+      "fullDate": null
+    },
+    "freed": []
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c10",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c10",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c10",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [
+        {
+          "id": "debts.c10",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "perDebt": [
+      {
+        "id": "debts.c10",
+        "label": "Phone instalments",
+        "creditor": "Phone seller",
+        "kind": "installment",
+        "standing": "priority",
+        "balance": 1000000,
+        "orig": {
+          "amt": 10000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 1000000,
+          "orig": {
+            "amt": 10000,
+            "cur": "EGP"
+          }
+        },
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 0,
+        "date": null,
+        "months": null,
+        "beyondProjection": false,
+        "interest": 0,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": true,
+        "paymentUnknown": false,
+        "expectedBy": null,
+        "late": false
+      }
+    ]
+  },
+  "goals": [],
+  "reserve": {
+    "now": 0,
+    "starterTarget": 4330385,
+    "fullTarget": 25020000,
+    "starterWeeks": 3,
+    "months": 4,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      },
+      {
+        "months": 1,
+        "why": "other people depend on this income"
+      }
+    ],
+    "starterPace": 721731,
+    "fullPace": 862068,
+    "horizon": 24,
+    "starterFunded": 0,
+    "fullFunded": 0,
+    "starterDate": null,
+    "fullDate": null,
+    "starterMonths": null,
+    "fullMonths": null
+  },
+  "sinking": [
+    {
+      "id": "irregular.c6",
+      "label": "School second term",
+      "amount": 2400000,
+      "due": "2027-01-15",
+      "past": false,
+      "saved": 0,
+      "inflow": 0,
+      "fromCash": 2400000,
+      "pace": 2400000,
+      "paceAfter": null,
+      "funded": 0,
+      "shortAtDue": 2400000,
+      "catchUp": 0
+    },
+    {
+      "id": "spend.car.car_insurance.0",
+      "label": "Car insurance",
+      "amount": 780000,
+      "due": "2027-02-20",
+      "past": false,
+      "saved": 0,
+      "inflow": 0,
+      "fromCash": 780000,
+      "pace": 390000,
+      "paceAfter": 65000,
+      "funded": 0,
+      "shortAtDue": 780000,
+      "catchUp": 650000
+    },
+    {
+      "id": "spend.car.car_service.0",
+      "label": "Car servicing and repairs",
+      "amount": 600000,
+      "due": "2027-09-01",
+      "past": false,
+      "saved": 0,
+      "inflow": 0,
+      "fromCash": 600000,
+      "pace": 66667,
+      "paceAfter": 50000,
+      "funded": 0,
+      "shortAtDue": 600000,
+      "catchUp": 150003
+    }
+  ],
+  "questions": [
+    {
+      "id": "car.car_licence",
+      "domain": "transport",
+      "ask": "What does the car cost you for the licence renewal?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false,
+      "stake": 83200
+    }
+  ],
+  "quality": {
+    "level": "indicative",
+    "caps": [
+      {
+        "level": "indicative",
+        "why": "cash runs short before a pay day"
+      }
+    ],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "question",
+        "open": [
+          "car.car_licence"
+        ]
+      },
+      {
+        "id": "children",
+        "label": "Children",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "nothing",
+        "open": []
+      }
+    ],
+    "outgo": {
+      "confirmed": 8241667,
+      "stated": 960000,
+      "estimate": 0,
+      "observed": 0,
+      "total": 9201667,
+      "confirmedShare": 0.8956710778601312,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 2600000,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 2600000,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-11-12",
+        "ageDays": 19,
+        "maxAgeDays": 3,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Gold price",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 3,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Cost estimates",
+        "asOf": "2026-03-27",
+        "ageDays": 249,
+        "maxAgeDays": 365,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": "2026-11-19",
+        "ageDays": 12,
+        "maxAgeDays": 92,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation",
+        "asOf": "2026-11-09",
+        "ageDays": 22,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 0
+    },
+    "improve": [
+      {
+        "id": "car.car_licence",
+        "ask": "What does the car cost you for the licence renewal?",
+        "stake": 83200
+      }
+    ],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": false,
+        "shortfall": 6511667,
+        "timingGap": 1487671,
+        "firstGapDate": "2027-01-20"
+      },
+      "shock": {
+        "reserveNow": 0,
+        "weeksCovered": 0,
+        "starterTarget": 4330385
+      },
+      "goals": {
+        "funded": 0,
+        "total": 0
+      },
+      "room": {
+        "free": 0,
+        "lifestyleKept": 0,
+        "lifestyleWanted": 90000
+      }
+    }
+  },
+  "freeing": [],
+  "scenarios": [
+    {
+      "scenario": "current",
+      "mode": "shortfall",
+      "shortfall": 6511667,
+      "free": 0,
+      "trims": 3545000,
+      "trimmed": [
+        {
+          "id": "spend.c11",
+          "label": "Subscriptions",
+          "by": 90000
+        },
+        {
+          "id": "spend.c5",
+          "label": "School fees",
+          "by": 2880000
+        },
+        {
+          "id": "spend.c7",
+          "label": "Nanny",
+          "by": 320000
+        },
+        {
+          "id": "spend.c9",
+          "label": "Fuel",
+          "by": 220000
+        },
+        {
+          "id": "spend.utilities.bills.1",
+          "label": "Mobile",
+          "by": 35000
+        }
+      ]
+    },
+    {
+      "scenario": "recommended",
+      "mode": "shortfall",
+      "shortfall": 6511667,
+      "free": 0,
+      "trims": 3545000,
+      "trimmed": [
+        {
+          "id": "spend.c11",
+          "label": "Subscriptions",
+          "by": 90000
+        },
+        {
+          "id": "spend.c5",
+          "label": "School fees",
+          "by": 2880000
+        },
+        {
+          "id": "spend.c7",
+          "label": "Nanny",
+          "by": 320000
+        },
+        {
+          "id": "spend.c9",
+          "label": "Fuel",
+          "by": 220000
+        },
+        {
+          "id": "spend.utilities.bills.1",
+          "label": "Mobile",
+          "by": 35000
+        }
+      ]
+    },
+    {
+      "scenario": "ambitious",
+      "mode": "shortfall",
+      "shortfall": 6511667,
+      "free": 0,
+      "trims": 3545000,
+      "trimmed": [
+        {
+          "id": "spend.c11",
+          "label": "Subscriptions",
+          "by": 90000
+        },
+        {
+          "id": "spend.c5",
+          "label": "School fees",
+          "by": 2880000
+        },
+        {
+          "id": "spend.c7",
+          "label": "Nanny",
+          "by": 320000
+        },
+        {
+          "id": "spend.c9",
+          "label": "Fuel",
+          "by": 220000
+        },
+        {
+          "id": "spend.utilities.bills.1",
+          "label": "Mobile",
+          "by": 35000
+        }
+      ]
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "shortfall",
+      "shortfall": 6771667,
+      "free": 0,
+      "trims": 3805000,
+      "trimmed": [
+        {
+          "id": "spend.c11",
+          "label": "Subscriptions",
+          "by": 90000
+        },
+        {
+          "id": "spend.c5",
+          "label": "School fees",
+          "by": 3114000
+        },
+        {
+          "id": "spend.c7",
+          "label": "Nanny",
+          "by": 346000
+        },
+        {
+          "id": "spend.c9",
+          "label": "Fuel",
+          "by": 220000
+        },
+        {
+          "id": "spend.utilities.bills.1",
+          "label": "Mobile",
+          "by": 35000
+        }
+      ],
+      "reduced": [
+        "needs"
+      ],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "shortfall",
+      "shortfall": 7031667,
+      "free": 0,
+      "trims": 4065000,
+      "trimmed": [
+        {
+          "id": "spend.c11",
+          "label": "Subscriptions",
+          "by": 90000
+        },
+        {
+          "id": "spend.c5",
+          "label": "School fees",
+          "by": 3348000
+        },
+        {
+          "id": "spend.c7",
+          "label": "Nanny",
+          "by": 372000
+        },
+        {
+          "id": "spend.c9",
+          "label": "Fuel",
+          "by": 220000
+        },
+        {
+          "id": "spend.utilities.bills.1",
+          "label": "Mobile",
+          "by": 35000
+        }
+      ],
+      "reduced": [
+        "needs"
+      ],
+      "debtChange": 0
+    }
+  ],
+  "warnings": []
+}

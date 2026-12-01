@@ -1,0 +1,40 @@
+PLAN v6/r2 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: shortfall   level: indicative   caps: indicative (cash runs short before a pay day)
+income basis: EGP 26,000 a month (typical EGP 26,000)
+steps (asked / funded):
+  needs     EGP 60,550 / EGP 26,000
+  priority  EGP 2,000 / EGP 0
+  known     EGP 28,567 / EGP 0
+  living    EGP 900 / EGP 0
+  starter   EGP 7,217 / EGP 0
+  reserve   EGP 8,621 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Fuel: EGP 0 / EGP 2,200
+  [living] Subscriptions: EGP 0 / EGP 900
+  [needs] School fees: EGP 16,200 / EGP 45,000
+  [needs] Nanny: EGP 1,800 / EGP 5,000
+  [needs] Groceries: EGP 6,500 / EGP 6,500
+  [needs] My share of utilities and internet: EGP 1,500 / EGP 1,500
+  [needs] Mobile: EGP 0 / EGP 350
+  [priority] Phone instalments payment: EGP 0 / EGP 2,000
+  [known] School second term (due 2027-01-15): EGP 0 / EGP 24,000
+  [known] Car licence and insurance (due 2027-02-20): EGP 0 / EGP 3,900
+  [known] Car servicing and repairs (due 2027-09-01): EGP 0 / EGP 667
+  [starter] Starter reserve: EGP 0 / EGP 7,217
+  [reserve] Full reserve: EGP 0 / EGP 8,621
+shortfall: EGP 65,117 (shortfall); first missed: School fees
+cash gap: EGP 14,877 on 2027-01-20
+reserve: now EGP 0; starter target EGP 43,304 (not reached in projection); full target EGP 250,200 (not reached in projection)
+debts:
+  Phone instalments: owed EGP 10,000; pays EGP 0/month; clears never; interest EGP 0
+goals:
+  none
+known costs:
+  School second term EGP 24,000 due 2027-01-15: set aside EGP 0/month; short on the day EGP 24,000
+  Car licence and insurance EGP 7,800 due 2027-02-20: set aside EGP 0/month; short on the day EGP 7,800
+  Car servicing and repairs EGP 6,000 due 2027-09-01: set aside EGP 0/month; short on the day EGP 6,000
+warnings: none
+stale data: none
+open questions (1): car.car_licence   (* critical)
+input hash: ce65d2f9

@@ -1,0 +1,28 @@
+PLAN v3/x2 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: needs_info   level: indicative   caps: indicative (some money was left out); indicative (a question that changes the plan is open)
+income basis: EGP 7,800 a month (typical EGP 7,800)
+steps (asked / funded):
+  needs     EGP 3,700 / EGP 3,700
+  starter   EGP 427 / EGP 427
+  reserve   EGP 356 / EGP 356
+  free     EGP 3,317
+funded lines (funded / asked):
+  [needs] Rent: EGP 2,200 / EGP 2,200
+  [needs] Food: EGP 1,500 / EGP 1,500
+  [starter] Starter reserve: EGP 427 / EGP 427
+  [reserve] Full reserve: EGP 356 / EGP 356
+shortfall: EGP 0 (ok); first missed: none
+cash gap: EGP 0
+reserve: now EGP 0; starter target EGP 2,562 (reached 2027-04-01); full target EGP 11,100 (reached 2028-12-01)
+debts:
+  none
+goals:
+  none
+known costs:
+  none
+warnings: 
+  invalid (left out): "Pay": no schedule given
+  debt_no_balance (left out): debt "Cheques to the trader": no balance and no payment given
+stale data: none
+open questions (13): debt.balance:debts.c5*, debt.payment:debts.c5*, fix:debts.c5:debt_no_balance*, fix:incomes.c1:invalid*, housing.status*, car.owned, lifestyle, gameya.any, irregular.any, support.family, subs.any, goals.any, income.net:incomes.c1   (* critical)
+input hash: 4345d025

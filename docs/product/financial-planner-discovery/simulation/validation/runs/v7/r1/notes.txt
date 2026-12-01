@@ -1,0 +1,4 @@
+answer not applied: round 1 fix:debts.c8:debt_no_balance: answered -> rejected
+answer not applied: round 1 income.low:inc.seasonal.01: unknown -> skipped
+answer not applied: round 1 income.low:inc.seasonal.02: unknown -> skipped
+answer not applied: round 1 income.low:inc.seasonal.03: unknown -> skipped

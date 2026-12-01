@@ -1,0 +1,415 @@
+{
+  "id": "v4",
+  "name": "Tamer",
+  "country": "AE",
+  "region": "dubai",
+  "planCur": "AED",
+  "incomes": [
+    {
+      "id": "inc.salary",
+      "label": "Salary",
+      "value": {
+        "amt": 11000,
+        "cur": "AED"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 28
+      },
+      "net": true,
+      "accountId": "acc.dubai",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.dubai",
+      "label": "Dubai current",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 5400,
+        "cur": "AED"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.dubaisave",
+      "label": "Dubai savings",
+      "type": "savings",
+      "role": "savings",
+      "balance": {
+        "amt": 24000,
+        "cur": "AED"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.egypt",
+      "label": "Egypt account (wedding fund)",
+      "type": "bank",
+      "role": "savings",
+      "balance": {
+        "amt": 52000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.cash",
+      "label": "Cash",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 400,
+        "cur": "AED"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "accounts.c8",
+      "label": "Savings account",
+      "type": "savings",
+      "role": "savings",
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "عندي savings في حساب هنا",
+        "utterance": "v4.u1",
+        "edited": false
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.dubai",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.credit",
+      "label": "Credit card, paid in full",
+      "type": "credit",
+      "accountId": "acc.dubai",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.egdebit",
+      "label": "Egyptian debit card",
+      "type": "debit",
+      "accountId": "acc.egypt",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "rejected": [],
+  "provenance": {
+    "housing": {
+      "source": "typed",
+      "status": "confirmed",
+      "certainty": "explicit",
+      "at": "2026-12-01",
+      "quote": "بسكن في shared flat",
+      "utterance": "v4.u1",
+      "edited": false
+    },
+    "car": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "housing": {
+    "status": "rent"
+  },
+  "spend": [
+    {
+      "id": "spend.c3",
+      "cat": "housing.rent",
+      "value": {
+        "amt": 2800,
+        "cur": "AED"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "بدفع 2,800 rent أول كل شهر",
+        "utterance": "v4.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.c4",
+      "cat": "family.support",
+      "label": "Money to family in Tanta",
+      "value": {
+        "amt": 1500,
+        "cur": "AED"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "stated",
+        "certainty": "approximate",
+        "at": "2026-12-01",
+        "quote": "كل شهر بحوّل لأهلي في طنطا حوالي 1,500 درهم",
+        "utterance": "v4.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.food.groceries.0",
+      "cat": "food.groceries",
+      "value": {
+        "amt": 1200,
+        "cur": "AED"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.lifestyle.0",
+      "cat": "leisure.entertainment",
+      "value": {
+        "amt": 900,
+        "cur": "AED"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.0",
+      "cat": "utilities.mobile",
+      "value": {
+        "amt": 300,
+        "cur": "AED"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.subs.any.0",
+      "cat": "subscriptions.item",
+      "label": "Subscriptions",
+      "value": {
+        "amt": 120,
+        "cur": "AED"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "debts": [
+    {
+      "id": "debts.c5",
+      "label": "Loan from Egyptian bank",
+      "creditor": "Egyptian bank",
+      "kind": "bank_loan",
+      "apr": 14,
+      "rateType": "flat",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      },
+      "value": {
+        "amt": 160000,
+        "cur": "EGP"
+      },
+      "payment": {
+        "amt": 4250,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 5
+      },
+      "remaining": 38,
+      "consequence": "standard"
+    },
+    {
+      "id": "debts.c6",
+      "label": "Money owed to Wael",
+      "creditor": "Wael",
+      "kind": "friend",
+      "payment": {
+        "amt": 500,
+        "cur": "AED"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 5
+      },
+      "consequence": "relational",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      },
+      "value": {
+        "amt": 3000,
+        "cur": "AED"
+      },
+      "agreed": true
+    }
+  ],
+  "goals": [
+    {
+      "id": "goals.c7",
+      "label": "Wedding",
+      "target": {
+        "amt": 450000,
+        "cur": "EGP"
+      },
+      "deadline": "2027-09-01",
+      "prov": {
+        "source": "typed",
+        "status": "stated",
+        "certainty": "approximate",
+        "at": "2026-12-01",
+        "quote": "عايز أتجوز في September 2027 والـ wedding budget حوالي 450 ألف جنيه",
+        "utterance": "v4.u1",
+        "edited": false
+      }
+    }
+  ],
+  "answered": [
+    "debt.balance:debts.c5",
+    "debt.balance:debts.c6",
+    "debt.payment:debts.c5",
+    "food.groceries",
+    "car.owned",
+    "lifestyle",
+    "utilities.bills",
+    "irregular.any",
+    "subs.any",
+    "debt.expectation:debts.c6",
+    "debt.standing:debts.c5"
+  ],
+  "car": {
+    "owned": false
+  },
+  "irregular": [
+    {
+      "id": "irregular.irregular.any.0",
+      "cat": "leisure.travel",
+      "label": "Eid flight home",
+      "value": {
+        "amt": 1800,
+        "cur": "AED"
+      },
+      "due": "2027-04-10",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "irregular.irregular.any.1",
+      "cat": "leisure.travel",
+      "label": "August flight home",
+      "value": {
+        "amt": 1800,
+        "cur": "AED"
+      },
+      "due": "2027-08-15",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ]
+}

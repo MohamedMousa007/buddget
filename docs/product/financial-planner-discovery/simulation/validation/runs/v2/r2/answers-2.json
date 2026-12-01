@@ -1,0 +1,4 @@
+[
+{"q":"debt.expectation:debts.debts.any.1","facts":[{"domain":"debts","data":{"creditor":"Uncle Fathy","kind":"family","agreed":false}}]},
+{"q":"income.low:incomes.c2","facts":[{"domain":"incomes","data":{"label":"Child support from ex","low":{"amt":0,"cur":"EGP"}}}]}
+]

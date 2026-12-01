@@ -1,0 +1,379 @@
+{
+  "v1": {
+    "candidates": {
+      "r1": 21,
+      "x2": 21,
+      "x3": 21
+    },
+    "distinct": 28,
+    "everyRun": 15,
+    "someRuns": 5,
+    "oneRun": 8,
+    "agreement": 0.5357142857142857,
+    "keysInAll": 16,
+    "keysTotal": 27,
+    "amountsIdentical": 16,
+    "wholeIdentical": 15
+  },
+  "v2": {
+    "candidates": {
+      "r1": 10,
+      "r2": 10,
+      "r3": 10,
+      "r4": 10,
+      "r5": 10
+    },
+    "distinct": 16,
+    "everyRun": 7,
+    "someRuns": 3,
+    "oneRun": 6,
+    "agreement": 0.4375,
+    "keysInAll": 7,
+    "keysTotal": 16,
+    "amountsIdentical": 7,
+    "wholeIdentical": 7,
+    "flow": {
+      "r1": {
+        "proposed": 10,
+        "acc": 5,
+        "rej": 5,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [
+          "c6: red check: amount_not_in_quote",
+          "c7: red check: amount_not_in_quote",
+          "c8: red check: amount_not_in_quote",
+          "c9: red check: amount_not_in_quote",
+          "c10: red check: amount_not_in_quote"
+        ],
+        "answerRejects": [],
+        "openQs": 0
+      },
+      "r2": {
+        "proposed": 10,
+        "acc": 5,
+        "rej": 5,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [
+          "c4: red check: amount_not_in_quote",
+          "c5: red check: amount_not_in_quote",
+          "c6: red check: amount_not_in_quote",
+          "c7: red check: amount_not_in_quote",
+          "c8: red check: amount_not_in_quote"
+        ],
+        "answerRejects": [
+          "round 1 income.net:incomes.c1: answered -> rejected"
+        ],
+        "openQs": 0
+      },
+      "r3": {
+        "proposed": 10,
+        "acc": 5,
+        "rej": 5,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [
+          "c6: red check: amount_not_in_quote",
+          "c7: red check: amount_not_in_quote",
+          "c8: red check: amount_not_in_quote",
+          "c9: red check: amount_not_in_quote",
+          "c10: red check: amount_not_in_quote"
+        ],
+        "answerRejects": [],
+        "openQs": 0
+      },
+      "r4": {
+        "proposed": 10,
+        "acc": 5,
+        "rej": 5,
+        "open": 0,
+        "drop": 0,
+        "rounds": 1,
+        "rejections": [
+          "c6: red check: amount_not_in_quote",
+          "c7: red check: amount_not_in_quote",
+          "c8: red check: amount_not_in_quote",
+          "c9: red check: amount_not_in_quote",
+          "c10: red check: amount_not_in_quote"
+        ],
+        "answerRejects": [],
+        "openQs": 0
+      },
+      "r5": {
+        "proposed": 10,
+        "acc": 5,
+        "rej": 5,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [
+          "c4: red check: amount_not_in_quote",
+          "c5: red check: amount_not_in_quote",
+          "c6: red check: amount_not_in_quote",
+          "c7: red check: amount_not_in_quote",
+          "c8: red check: amount_not_in_quote"
+        ],
+        "answerRejects": [],
+        "openQs": 0
+      }
+    },
+    "plan": {
+      "identicalStatus": true,
+      "identicalLevel": true,
+      "identicalBasis": false,
+      "largestDiff": {
+        "d": 1900,
+        "what": "shortfall"
+      },
+      "largestShareOfIncome": 0.34545454545454546,
+      "maxInc": 5500
+    }
+  },
+  "v3": {
+    "candidates": {
+      "r1": 7,
+      "x2": 6,
+      "x3": 5
+    },
+    "distinct": 10,
+    "everyRun": 3,
+    "someRuns": 2,
+    "oneRun": 5,
+    "agreement": 0.3,
+    "keysInAll": 3,
+    "keysTotal": 10,
+    "amountsIdentical": 3,
+    "wholeIdentical": 3
+  },
+  "v4": {
+    "candidates": {
+      "r1": 8,
+      "r2": 8,
+      "r3": 8,
+      "r4": 8,
+      "r5": 8
+    },
+    "distinct": 8,
+    "everyRun": 8,
+    "someRuns": 0,
+    "oneRun": 0,
+    "agreement": 1,
+    "keysInAll": 8,
+    "keysTotal": 8,
+    "amountsIdentical": 8,
+    "wholeIdentical": 8,
+    "flow": {
+      "r1": {
+        "proposed": 8,
+        "acc": 8,
+        "rej": 0,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [],
+        "answerRejects": [
+          "round 1 fix:accounts.c8:invalid: unknown -> skipped",
+          "round 1 fix:debts.c5:debt_no_balance: answered -> rejected"
+        ],
+        "openQs": 1
+      },
+      "r2": {
+        "proposed": 8,
+        "acc": 8,
+        "rej": 0,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [],
+        "answerRejects": [
+          "round 1 fix:accounts.c8:invalid: unknown -> skipped",
+          "round 1 fix:debts.c5:debt_no_balance: answered -> rejected"
+        ],
+        "openQs": 1
+      },
+      "r3": {
+        "proposed": 8,
+        "acc": 8,
+        "rej": 0,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [],
+        "answerRejects": [
+          "round 1 fix:accounts.c8:invalid: unknown -> skipped",
+          "round 1 fix:debts.c5:debt_no_balance: answered -> rejected"
+        ],
+        "openQs": 1
+      },
+      "r4": {
+        "proposed": 8,
+        "acc": 8,
+        "rej": 0,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [],
+        "answerRejects": [
+          "round 1 fix:accounts.c8:invalid: unknown -> skipped",
+          "round 1 fix:debts.c5:debt_no_balance: answered -> rejected"
+        ],
+        "openQs": 1
+      },
+      "r5": {
+        "proposed": 8,
+        "acc": 8,
+        "rej": 0,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [],
+        "answerRejects": [
+          "round 1 fix:accounts.c8:invalid: unknown -> skipped",
+          "round 1 fix:debts.c5:debt_no_balance: answered -> rejected"
+        ],
+        "openQs": 1
+      }
+    },
+    "plan": {
+      "identicalStatus": true,
+      "identicalLevel": true,
+      "identicalBasis": true,
+      "largestDiff": {
+        "d": 225,
+        "what": "step goals asked"
+      },
+      "largestShareOfIncome": 0.020454545454545454,
+      "maxInc": 11000
+    }
+  },
+  "v5": {
+    "candidates": {
+      "r1": 7,
+      "x2": 7,
+      "x3": 7
+    },
+    "distinct": 10,
+    "everyRun": 4,
+    "someRuns": 3,
+    "oneRun": 3,
+    "agreement": 0.4,
+    "keysInAll": 5,
+    "keysTotal": 9,
+    "amountsIdentical": 5,
+    "wholeIdentical": 4
+  },
+  "v6": {
+    "candidates": {
+      "r1": 12,
+      "r2": 13,
+      "r3": 12,
+      "r4": 12,
+      "r5": 12
+    },
+    "distinct": 16,
+    "everyRun": 9,
+    "someRuns": 5,
+    "oneRun": 2,
+    "agreement": 0.5625,
+    "keysInAll": 10,
+    "keysTotal": 15,
+    "amountsIdentical": 10,
+    "wholeIdentical": 9,
+    "flow": {
+      "r1": {
+        "proposed": 12,
+        "acc": 12,
+        "rej": 0,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [],
+        "answerRejects": [
+          "round 1 car.car_licence: unknown -> skipped"
+        ],
+        "openQs": 1
+      },
+      "r2": {
+        "proposed": 13,
+        "acc": 13,
+        "rej": 0,
+        "open": 0,
+        "drop": 0,
+        "rounds": 1,
+        "rejections": [],
+        "answerRejects": [
+          "round 1 car.car_licence: unknown -> skipped"
+        ],
+        "openQs": 1
+      },
+      "r3": {
+        "proposed": 12,
+        "acc": 12,
+        "rej": 0,
+        "open": 0,
+        "drop": 0,
+        "rounds": 3,
+        "rejections": [],
+        "answerRejects": [
+          "round 1 car.car_licence: unknown -> skipped"
+        ],
+        "openQs": 1
+      },
+      "r4": {
+        "proposed": 12,
+        "acc": 12,
+        "rej": 0,
+        "open": 0,
+        "drop": 0,
+        "rounds": 2,
+        "rejections": [],
+        "answerRejects": [],
+        "openQs": 0
+      },
+      "r5": {
+        "proposed": 12,
+        "acc": 12,
+        "rej": 0,
+        "open": 0,
+        "drop": 0,
+        "rounds": 1,
+        "rejections": [],
+        "answerRejects": [
+          "round 1 car.car_insurance: unknown -> skipped"
+        ],
+        "openQs": 1
+      }
+    },
+    "plan": {
+      "identicalStatus": true,
+      "identicalLevel": false,
+      "identicalBasis": true,
+      "largestDiff": {
+        "d": 45000,
+        "what": "step needs asked"
+      },
+      "largestShareOfIncome": 1.7307692307692308,
+      "maxInc": 26000
+    }
+  },
+  "v7": {
+    "candidates": {
+      "r1": 8,
+      "x2": 8,
+      "x3": 8
+    },
+    "distinct": 11,
+    "everyRun": 6,
+    "someRuns": 1,
+    "oneRun": 4,
+    "agreement": 0.5454545454545454,
+    "keysInAll": 5,
+    "keysTotal": 9,
+    "amountsIdentical": 5,
+    "wholeIdentical": 5
+  }
+}

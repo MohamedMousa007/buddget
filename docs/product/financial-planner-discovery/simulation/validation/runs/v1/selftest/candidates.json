@@ -1,0 +1,17 @@
+[
+  { "id": "c1", "domain": "set", "path": "housing", "data": { "status": "rent" }, "certainty": "explicit", "quote": "living alone in a rented flat" },
+  { "id": "c2", "domain": "spend", "data": { "cat": "housing.rent", "value": { "amt": 11000, "cur": "EGP" }, "cadence": { "type": "monthly", "day": 1 } }, "certainty": "explicit", "assumed": ["currency"], "quote": "Rent is 11,000 on the 1st" },
+  { "id": "c3", "domain": "set", "path": "car", "data": { "owned": true, "financed": false }, "certainty": "explicit", "quote": "I have a car that's fully paid off" },
+  { "id": "c4", "domain": "spend", "data": { "cat": "transport.fuel", "value": { "amt": 3200, "cur": "EGP" } }, "certainty": "approximate", "assumed": ["currency"], "quote": "I spend about 3,200 on fuel" },
+  { "id": "c5", "domain": "spend", "data": { "cat": "food.groceries", "value": { "amt": 6000, "cur": "EGP" } }, "certainty": "approximate", "assumed": ["currency"], "quote": "Groceries are about 6,000" },
+  { "id": "c6", "domain": "spend", "data": { "cat": "food.eating_out", "value": { "amt": 3500, "cur": "EGP" } }, "certainty": "approximate", "assumed": ["currency"], "quote": "I eat out maybe 3,500 a month" },
+  { "id": "c7", "domain": "answered", "data": "debts.any", "certainty": "explicit", "quote": "I have no debts at all" },
+  { "id": "c8", "domain": "spend", "data": { "cat": "giving.charity", "value": { "amt": 1500, "cur": "EGP" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "I give 1,500 a month to charity" },
+  { "id": "c9", "domain": "accounts", "data": { "label": "Umrah", "type": "savings", "role": "savings", "balance": { "amt": 60000, "cur": "EGP" } }, "certainty": "explicit", "quote": "60,000 in a separate account for Umrah",
+    "options": [
+      { "key": "separate", "label": "A separate account", "data": { "label": "Umrah", "type": "savings", "role": "savings", "balance": { "amt": 60000, "cur": "EGP" } } },
+      { "key": "same", "label": "The Umrah account already added", "data": { "label": "Umrah savings account", "balance": { "amt": 60000, "cur": "EGP" } } }
+    ] },
+  { "id": "c10", "domain": "incomes", "data": { "label": "Salary", "value": { "amt": 38000, "cur": "EGP" }, "cadence": { "type": "monthly", "day": 27 } }, "certainty": "explicit", "quote": "salary is 38,000 EGP net, it hits my account on the 27th" },
+  { "id": "c11", "domain": "spend", "data": { "cat": "subscriptions.item", "label": "Subscriptions", "value": { "amt": 1600, "cur": "EGP" } }, "certainty": "approximate", "assumed": ["currency"], "quote": "I pay about 1,600 across subscriptions" }
+]

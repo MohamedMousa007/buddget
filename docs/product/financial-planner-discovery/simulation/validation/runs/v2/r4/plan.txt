@@ -1,0 +1,39 @@
+PLAN v2/r4 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: shortfall   level: indicative   caps: indicative (cash runs short before a pay day)
+income basis: EGP 5,500 a month (typical EGP 10,100)
+steps (asked / funded):
+  needs     EGP 4,350 / EGP 4,350
+  priority  EGP 450 / EGP 450
+  known     EGP 1,800 / EGP 700
+  social    EGP 400 / EGP 0
+  living    EGP 300 / EGP 0
+  starter   EGP 600 / EGP 0
+  reserve   EGP 1,150 / EGP 0
+  goals     EGP 500 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Private tutoring: EGP 500 / EGP 500
+  [needs] Nursery: EGP 450 / EGP 450
+  [needs] Tuk-tuk to school: EGP 400 / EGP 400
+  [needs] Groceries: EGP 3,000 / EGP 3,000
+  [living] Clothing: EGP 0 / EGP 300
+  [priority] Washing machine payment: EGP 450 / EGP 450
+  [known] School fees term 2 (due 2027-01-25): EGP 700 / EGP 1,800
+  [social] Gam'eya: EGP 0 / EGP 400
+  [starter] Starter reserve: EGP 0 / EGP 600
+  [reserve] Full reserve: EGP 0 / EGP 1,150
+  [goals] Repay Uncle Fathy: EGP 0 / EGP 500
+shortfall: EGP 1,500 (shortfall); first missed: School fees term 2 (due 2027-01-25)
+cash gap: EGP 919 on 2026-12-24
+reserve: now EGP 0; starter target EGP 3,600 (reached 2028-01-01); full target EGP 31,200 (not reached in projection)
+debts:
+  Washing machine: owed EGP 3,600; pays EGP 450/month; clears 2027-08-01; interest EGP 0
+  Uncle Fathy: owed EGP 6,000; pays EGP 0/month; clears after the projection (about 22 months); interest EGP 0
+goals:
+  none
+known costs:
+  School fees term 2 EGP 1,800 due 2027-01-25: set aside EGP 700/month; short on the day EGP 400
+warnings: none
+stale data: none
+open questions (0): none   (* critical)
+input hash: e3704f27

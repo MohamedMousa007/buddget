@@ -1,0 +1,10 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Salary", "value": { "amt": 11000, "cur": "AED" }, "cadence": { "type": "monthly", "day": 28 }, "net": true }, "certainty": "explicit", "assumed": [], "quote": "net salary بتاعي 11,000 AED بيتحول آخر الشهر حوالي يوم 28" },
+  { "id": "c2", "domain": "set", "path": "housing", "data": { "status": "rent" }, "certainty": "implied", "assumed": [], "quote": "بسكن في shared flat وبدفع" },
+  { "id": "c3", "domain": "spend", "data": { "cat": "housing.rent", "value": { "amt": 2800, "cur": "AED" }, "cadence": { "type": "monthly", "day": 1 } }, "certainty": "explicit", "assumed": ["currency"], "quote": "بدفع 2,800 rent أول كل شهر" },
+  { "id": "c4", "domain": "spend", "data": { "cat": "family.support", "label": "Support for family in Tanta", "value": { "amt": 1500, "cur": "AED" }, "cadence": { "type": "monthly" } }, "certainty": "approximate", "assumed": [], "quote": "كل شهر بحوّل لأهلي في طنطا حوالي 1,500 درهم" },
+  { "id": "c5", "domain": "debts", "data": { "label": "Egyptian bank loan", "creditor": "Egyptian bank", "kind": "bank_loan", "apr": 14, "rateType": "flat" }, "certainty": "explicit", "assumed": [], "quote": "قسط loan عليا في بنك مصري flat 14%", "missing": ["payment", "remaining"] },
+  { "id": "c6", "domain": "debts", "data": { "label": "Debt to Wael", "creditor": "Wael", "kind": "friend", "payment": { "amt": 500, "cur": "AED" }, "cadence": { "type": "monthly" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "وعليا لصاحبي وائل شوية فلوس باديله 500 كل شهر" },
+  { "id": "c7", "domain": "goals", "data": { "label": "Wedding", "target": { "amt": 450000, "cur": "EGP" }, "deadline": "2027-09-01" }, "certainty": "approximate", "assumed": ["date"], "quote": "أتجوز في September 2027 والـ wedding budget حوالي 450 ألف جنيه" },
+  { "id": "c8", "domain": "accounts", "data": { "label": "Savings account", "type": "savings", "role": "savings" }, "certainty": "explicit", "assumed": [], "quote": "عندي savings في حساب هنا", "missing": ["balance"] }
+]

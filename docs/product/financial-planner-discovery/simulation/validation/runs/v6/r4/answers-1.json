@@ -1,0 +1,15 @@
+[
+{"q":"fix:spend.c7:invalid","facts":[{"domain":"spend","data":{"cat":"education.school","label":"School fees","value":{"amt":48000,"cur":"EGP"},"cadence":{"type":"annual","month":9}}}]},
+{"q":"household.partner","facts":[{"domain":"set","path":"household.partner","data":{"earns":true}}]},
+{"q":"housing.status","facts":[{"domain":"set","path":"housing","data":{"status":"own_paying"}}]},
+{"q":"debt.standing:debts.c9","facts":[{"domain":"debts","data":{"creditor":"Phone instalment plan","kind":"installment","consequence":"priority"}}]},
+{"q":"savings.any","facts":[]},
+{"q":"due:debts.c9","facts":[{"domain":"debts","data":{"creditor":"Phone instalment plan","kind":"installment","cadence":{"type":"monthly","day":5}}}]},
+{"q":"gameya.any","facts":[]},
+{"q":"support.family","facts":[]},
+{"q":"car.car_insurance","facts":[{"domain":"spend","data":{"cat":"transport.car_insurance","value":{"amt":7800,"cur":"EGP"},"cadence":{"type":"annual","month":2,"day":20}}}]},
+{"q":"car.car_licence","facts":[]},
+{"q":"car.car_service","facts":[{"domain":"spend","data":{"cat":"transport.car_service","value":{"amt":6000,"cur":"EGP"},"cadence":{"type":"annual","month":9}}}]},
+{"q":"car.instalment","facts":[{"domain":"set","path":"car","data":{"owned":true,"financed":false}}]},
+{"q":"goals.any","facts":[]}
+]

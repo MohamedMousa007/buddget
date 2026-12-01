@@ -1,0 +1,32 @@
+PLAN v5/r1 [package]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: ok   level: usable
+income basis: EGP 4,800 a month (typical EGP 4,800)
+steps (asked / funded):
+  needs     EGP 4,580 / EGP 4,580
+  living    EGP 200 / EGP 100
+  starter   EGP 528 / EGP 120
+  reserve   EGP 440 / EGP 0
+  goals     EGP 11,934 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Food, electricity and medicine: EGP 4,000 / EGP 4,000
+  [living] Mosque: EGP 100 / EGP 200
+  [needs] Electricity: EGP 300 / EGP 300
+  [needs] Gas: EGP 200 / EGP 200
+  [needs] Mobile: EGP 80 / EGP 80
+  [starter] Starter reserve: EGP 120 / EGP 528
+  [reserve] Full reserve: EGP 0 / EGP 440
+  [goals] Repay Gamal: EGP 0 / EGP 11,934
+shortfall: EGP 0 (ok); first missed: none
+cash gap: EGP 0
+reserve: now EGP 0; starter target EGP 3,171 (reached 2029-03-01); full target EGP 13,740 (not reached in projection)
+debts:
+  Gamal: owed EGP 83,541; pays EGP 0/month; clears never; interest EGP 0; LATE for the date expected
+goals:
+  Umrah with my wife: needs EGP 0/month, funded EGP 0; reached not in projection; deadline none
+known costs:
+  none
+warnings: none
+stale data: none
+open questions (0): none   (* critical)
+input hash: ea8bf634

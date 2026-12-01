@@ -1,0 +1,10 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Seasonal trade income", "value": { "amt": 150000, "cur": "EGP" }, "net": true, "stability": "variable" }, "quote": "الموسم اللي فات طلع لي حوالي 150 ألف صافي", "certainty": "approximate", "assumed": ["currency"] },
+  { "id": "c2", "domain": "set", "path": "household.children", "data": [{}, {}, {}], "quote": "عندي 3 عيال", "certainty": "explicit", "assumed": [] },
+  { "id": "c3", "domain": "set", "path": "housing", "data": { "status": "rent" }, "quote": "بدفع إيجار البيت", "certainty": "explicit", "assumed": [] },
+  { "id": "c4", "domain": "spend", "data": { "cat": "housing.rent", "label": "House rent", "value": { "amt": 3000, "cur": "EGP" } }, "quote": "إيجار البيت 3000", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c5", "domain": "spend", "data": { "cat": "housing.rent", "label": "Shop rent", "value": { "amt": 2500, "cur": "EGP" } }, "quote": "إيجار المحل 2500", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c6", "domain": "spend", "data": { "cat": "food.groceries", "value": { "amt": 5000, "cur": "EGP" } }, "quote": "الأكل بتاع البيت حوالي 5000", "certainty": "approximate", "assumed": ["currency"] },
+  { "id": "c7", "domain": "spend", "data": { "cat": "education.tutoring", "label": "Children's lessons", "value": { "amt": 1000, "cur": "EGP" } }, "quote": "الدروس للعيال 1000", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c8", "domain": "debts", "data": { "label": "Goods from wholesaler", "creditor": "Wholesaler", "kind": "other", "consequence": "legal", "expectedBy": "2027-03-20" }, "quote": "والباقي عليا إيصال أمانة لحد 20 مارس", "certainty": "explicit", "assumed": ["date"], "missing": ["value"] }
+]

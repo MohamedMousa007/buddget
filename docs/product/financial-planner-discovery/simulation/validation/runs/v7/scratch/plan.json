@@ -1,0 +1,1364 @@
+{
+  "meta": {
+    "engine": "sim-0.3",
+    "policy": "p0.3",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "recommended",
+    "inputHash": "cd3ddd9a"
+  },
+  "status": "needs_info",
+  "cur": "EGP",
+  "n": {
+    "planCur": "EGP",
+    "asOf": "2026-12-01",
+    "warnings": [],
+    "clean": {
+      "incomes": [
+        {
+          "id": "inc.seasonal.01",
+          "label": "Shop income Jan",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 1
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.02",
+          "label": "Shop income Feb",
+          "value": {
+            "amt": 30000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 2
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.03",
+          "label": "Shop income Mar",
+          "value": {
+            "amt": 80000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 3
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.04",
+          "label": "Shop income Apr",
+          "value": {
+            "amt": 40000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 4
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.05",
+          "label": "Shop income May",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 5
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.06",
+          "label": "Shop income Jun",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 6
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.07",
+          "label": "Shop income Jul",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 7
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.08",
+          "label": "Shop income Aug",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 8
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.09",
+          "label": "Shop income Sep",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 9
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.10",
+          "label": "Shop income Oct",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 10
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.11",
+          "label": "Shop income Nov",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 11
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.seasonal.12",
+          "label": "Shop income Dec",
+          "value": {
+            "amt": 2000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "annual",
+            "month": 12
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.till",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc.till",
+          "label": "Cash in the shop till",
+          "type": "cash",
+          "role": "spending",
+          "balance": {
+            "amt": 9000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "gameya": [],
+      "spend": [],
+      "debts": [],
+      "irregular": [],
+      "goals": [],
+      "longterm": []
+    },
+    "incomes": [
+      {
+        "id": "inc.seasonal.01",
+        "label": "Shop income Jan",
+        "typical": 16667,
+        "basis": 13334,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 200000,
+        "cadence": {
+          "type": "annual",
+          "month": 1
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.02",
+        "label": "Shop income Feb",
+        "typical": 250000,
+        "basis": 200000,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 3000000,
+        "cadence": {
+          "type": "annual",
+          "month": 2
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 3000000,
+          "orig": {
+            "amt": 30000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.03",
+        "label": "Shop income Mar",
+        "typical": 666667,
+        "basis": 533334,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 8000000,
+        "cadence": {
+          "type": "annual",
+          "month": 3
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 8000000,
+          "orig": {
+            "amt": 80000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.04",
+        "label": "Shop income Apr",
+        "typical": 333333,
+        "basis": 266666,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 4000000,
+        "cadence": {
+          "type": "annual",
+          "month": 4
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 4000000,
+          "orig": {
+            "amt": 40000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.05",
+        "label": "Shop income May",
+        "typical": 16667,
+        "basis": 13334,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 200000,
+        "cadence": {
+          "type": "annual",
+          "month": 5
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.06",
+        "label": "Shop income Jun",
+        "typical": 16667,
+        "basis": 13334,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 200000,
+        "cadence": {
+          "type": "annual",
+          "month": 6
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.07",
+        "label": "Shop income Jul",
+        "typical": 16667,
+        "basis": 13334,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 200000,
+        "cadence": {
+          "type": "annual",
+          "month": 7
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.08",
+        "label": "Shop income Aug",
+        "typical": 16667,
+        "basis": 13334,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 200000,
+        "cadence": {
+          "type": "annual",
+          "month": 8
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.09",
+        "label": "Shop income Sep",
+        "typical": 16667,
+        "basis": 13334,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 200000,
+        "cadence": {
+          "type": "annual",
+          "month": 9
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.10",
+        "label": "Shop income Oct",
+        "typical": 16667,
+        "basis": 13334,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 200000,
+        "cadence": {
+          "type": "annual",
+          "month": 10
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.11",
+        "label": "Shop income Nov",
+        "typical": 16667,
+        "basis": 13334,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 200000,
+        "cadence": {
+          "type": "annual",
+          "month": 11
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.seasonal.12",
+        "label": "Shop income Dec",
+        "typical": 16667,
+        "basis": 13334,
+        "basisNote": "planned at 80% of a typical month until there is history",
+        "perOcc": 200000,
+        "cadence": {
+          "type": "annual",
+          "month": 12
+        },
+        "undated": false,
+        "accountId": "acc.till",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 200000,
+          "orig": {
+            "amt": 2000,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "lines": [],
+    "debts": [],
+    "commitments": [],
+    "payouts": [],
+    "pastPayouts": [],
+    "irregular": [],
+    "goals": [],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.till",
+        "label": "Cash in the shop till",
+        "type": "cash",
+        "role": "spending",
+        "minor": 900000,
+        "conv": {
+          "minor": 900000,
+          "orig": {
+            "amt": 9000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      }
+    ],
+    "stores": [],
+    "opening": 900000,
+    "savings": 0,
+    "earmarked": 0,
+    "incomeTypical": 1400003,
+    "incomeBasis": 1120006,
+    "essentialMonthly": 0,
+    "threshold": {
+      "apr": 18.75,
+      "basis": "term",
+      "src": "R3 S19 NBE 3-year fixed certificate via Banky"
+    },
+    "anyCostly": false,
+    "inflation": 0.127,
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": []
+    },
+    "reserve": {
+      "now": 0,
+      "starterTarget": 0,
+      "fullTarget": 0,
+      "starterWeeks": 3,
+      "months": 5,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        },
+        {
+          "months": 2,
+          "why": "income varies from month to month"
+        }
+      ],
+      "starterPace": 0,
+      "fullPace": 0,
+      "horizon": 24
+    }
+  },
+  "alloc": {
+    "scenario": "recommended",
+    "income": 1120006,
+    "lines": [
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 0,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 0,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      }
+    ],
+    "parts": [
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 0,
+        "tier": "starter",
+        "funded": 0
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 0,
+        "tier": "reserve",
+        "funded": 0
+      }
+    ],
+    "free": 1120006,
+    "shortfall": 0,
+    "mode": "ok",
+    "firstMissed": null,
+    "costlyTarget": null,
+    "costlyThreshold": 18.75,
+    "costlyBasis": "term",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": 900000,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2027-01-01",
+        "days": 31,
+        "income": 160005,
+        "incomeLabels": [
+          "Shop income Dec"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 1060005
+      },
+      {
+        "start": "2027-01-01",
+        "end": "2027-02-01",
+        "days": 31,
+        "income": 160005,
+        "incomeLabels": [
+          "Shop income Jan"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 1220010
+      },
+      {
+        "start": "2027-02-01",
+        "end": "2027-03-01",
+        "days": 28,
+        "income": 2400000,
+        "incomeLabels": [
+          "Shop income Feb"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 3620010
+      },
+      {
+        "start": "2027-03-01",
+        "end": "2027-04-01",
+        "days": 31,
+        "income": 6400005,
+        "incomeLabels": [
+          "Shop income Mar"
+        ],
+        "undatedIncome": false,
+        "due": [],
+        "dueTotal": 0,
+        "spread": 0,
+        "perDay": 0,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 10020015
+      }
+    ],
+    "minBalance": 1060005,
+    "timingGap": 0,
+    "firstGapDate": null,
+    "transfersPlanned": 0,
+    "transfersMade": 0,
+    "backlog": 0,
+    "undatedIncome": false,
+    "dueAssumed": false,
+    "payouts": []
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [],
+    "debts": [],
+    "known": [],
+    "reserve": {
+      "starterDate": "2026-12-01",
+      "fullDate": "2026-12-01"
+    },
+    "freed": []
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [],
+      "debtFreeMonths": 0,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [],
+      "debtFreeMonths": 0,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [],
+      "debtFreeMonths": 0,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [],
+      "debtFreeMonths": 0,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "perDebt": []
+  },
+  "goals": [],
+  "reserve": {
+    "now": 0,
+    "starterTarget": 0,
+    "fullTarget": 0,
+    "starterWeeks": 3,
+    "months": 5,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      },
+      {
+        "months": 2,
+        "why": "income varies from month to month"
+      }
+    ],
+    "starterPace": 0,
+    "fullPace": 0,
+    "horizon": 24,
+    "starterFunded": 0,
+    "fullFunded": 0,
+    "starterDate": "2026-12-01",
+    "fullDate": "2026-12-01",
+    "starterMonths": 0,
+    "fullMonths": 0
+  },
+  "sinking": [],
+  "questions": [
+    {
+      "id": "housing.status",
+      "domain": "housing",
+      "ask": "Where do you live: rented, your own home, with family, or provided by work?",
+      "why": "Housing is usually the largest fixed cost.",
+      "critical": true,
+      "stake": 0
+    },
+    {
+      "id": "food.groceries",
+      "domain": "food",
+      "ask": "Roughly how much goes on food and groceries in a month?",
+      "why": "Food is the largest flexible cost for most households.",
+      "critical": false,
+      "stake": 336002
+    },
+    {
+      "id": "car.owned",
+      "domain": "transport",
+      "ask": "Do you have a car?",
+      "why": "A car brings fuel, servicing, licence and insurance costs.",
+      "critical": false,
+      "stake": 197121
+    },
+    {
+      "id": "income.low:inc.seasonal.03",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Mar bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 133333
+    },
+    {
+      "id": "debts.any",
+      "domain": "debts",
+      "ask": "Do you owe money to anyone: a bank, a card, a shop, family or friends?",
+      "why": "Required payments come out before anything else.",
+      "critical": false,
+      "stake": 112001
+    },
+    {
+      "id": "savings.any",
+      "domain": "savings",
+      "ask": "Do you have any money put aside: a savings account, certificates, cash at home, gold?",
+      "why": "It decides how fast a safety net needs building.",
+      "critical": false,
+      "stake": 112001
+    },
+    {
+      "id": "lifestyle",
+      "domain": "lifestyle",
+      "ask": "What do you usually spend on going out, clothes and the things you enjoy?",
+      "why": "A plan with nothing for living is a plan nobody keeps.",
+      "critical": false,
+      "stake": 89600
+    },
+    {
+      "id": "income.low:inc.seasonal.04",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Apr bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 66667
+    },
+    {
+      "id": "gameya.any",
+      "domain": "savings",
+      "ask": "Are you in a gam'eya (savings circle)?",
+      "why": "The contribution is a commitment and the payout is money already on its way.",
+      "critical": false,
+      "stake": 56000
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car licence, Eid, insurance.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false,
+      "stake": 56000
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false,
+      "stake": 56000
+    },
+    {
+      "id": "income.low:inc.seasonal.02",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Feb bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 50000
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false,
+      "stake": 22400
+    },
+    {
+      "id": "income.low:inc.seasonal.01",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Jan bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 3333
+    },
+    {
+      "id": "income.low:inc.seasonal.05",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income May bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 3333
+    },
+    {
+      "id": "income.low:inc.seasonal.06",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Jun bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 3333
+    },
+    {
+      "id": "income.low:inc.seasonal.07",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Jul bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 3333
+    },
+    {
+      "id": "income.low:inc.seasonal.08",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Aug bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 3333
+    },
+    {
+      "id": "income.low:inc.seasonal.09",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Sep bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 3333
+    },
+    {
+      "id": "income.low:inc.seasonal.10",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Oct bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 3333
+    },
+    {
+      "id": "income.low:inc.seasonal.11",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Nov bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 3333
+    },
+    {
+      "id": "income.low:inc.seasonal.12",
+      "domain": "income",
+      "ask": "In a slow month, what does Shop income Dec bring in?",
+      "why": "The plan is built on a month you can count on, and treats the rest as extra.",
+      "critical": false,
+      "stake": 3333
+    },
+    {
+      "id": "goals.any",
+      "domain": "goals",
+      "ask": "Is there something you are saving toward, or would like to?",
+      "why": "A goal gets its own line and its own date.",
+      "critical": false,
+      "stake": 1
+    }
+  ],
+  "quality": {
+    "level": "indicative",
+    "caps": [
+      {
+        "level": "indicative",
+        "why": "a question that changes the plan is open"
+      },
+      {
+        "level": "indicative",
+        "why": "the plan explains too little of the income"
+      }
+    ],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "question",
+        "open": [
+          "income.low:inc.seasonal.03",
+          "income.low:inc.seasonal.04",
+          "income.low:inc.seasonal.02",
+          "income.low:inc.seasonal.01",
+          "income.low:inc.seasonal.05",
+          "income.low:inc.seasonal.06",
+          "income.low:inc.seasonal.07",
+          "income.low:inc.seasonal.08",
+          "income.low:inc.seasonal.09",
+          "income.low:inc.seasonal.10",
+          "income.low:inc.seasonal.11",
+          "income.low:inc.seasonal.12"
+        ]
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "needed",
+        "open": [
+          "housing.status"
+        ]
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "question",
+        "open": [
+          "support.family"
+        ]
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "question",
+        "open": [
+          "food.groceries"
+        ]
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "question",
+        "open": [
+          "car.owned"
+        ]
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "question",
+        "open": [
+          "debts.any"
+        ]
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "question",
+        "open": [
+          "subs.any"
+        ]
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "question",
+        "open": [
+          "savings.any",
+          "gameya.any"
+        ]
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "question",
+        "open": [
+          "irregular.any"
+        ]
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "question",
+        "open": [
+          "lifestyle"
+        ]
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "question",
+        "open": [
+          "goals.any"
+        ]
+      }
+    ],
+    "outgo": {
+      "confirmed": 0,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 0,
+      "confirmedShare": 0,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 1400003,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 1400003,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-11-12",
+        "ageDays": 19,
+        "maxAgeDays": 3,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Gold price",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 3,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Cost estimates",
+        "asOf": "2026-03-27",
+        "ageDays": 249,
+        "maxAgeDays": 365,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": "2026-11-19",
+        "ageDays": 12,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation",
+        "asOf": "2026-11-09",
+        "ageDays": 22,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [
+      "housing.status"
+    ],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 0
+    },
+    "improve": [
+      {
+        "id": "housing.status",
+        "ask": "Where do you live: rented, your own home, with family, or provided by work?",
+        "stake": 0
+      },
+      {
+        "id": "food.groceries",
+        "ask": "Roughly how much goes on food and groceries in a month?",
+        "stake": 336002
+      },
+      {
+        "id": "car.owned",
+        "ask": "Do you have a car?",
+        "stake": 197121
+      }
+    ],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": true,
+        "shortfall": 0,
+        "timingGap": 0,
+        "firstGapDate": null
+      },
+      "shock": {
+        "reserveNow": 0,
+        "weeksCovered": null,
+        "starterTarget": 0
+      },
+      "goals": {
+        "funded": 0,
+        "total": 0
+      },
+      "room": {
+        "free": 1120006,
+        "lifestyleKept": 0,
+        "lifestyleWanted": 0
+      }
+    }
+  },
+  "freeing": [],
+  "scenarios": [
+    {
+      "scenario": "current",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 1120006,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "recommended",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 1120006,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "ambitious",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 1120006,
+      "trims": 0,
+      "trimmed": []
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 1008005,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 896005,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [],
+      "debtChange": 0
+    }
+  ],
+  "warnings": []
+}

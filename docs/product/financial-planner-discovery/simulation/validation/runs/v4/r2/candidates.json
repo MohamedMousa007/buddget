@@ -1,0 +1,10 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Salary", "value": { "amt": 11000, "cur": "AED" }, "cadence": { "type": "monthly", "day": 28 }, "net": true }, "quote": "net salary بتاعي 11,000 AED بيتحول آخر الشهر حوالي يوم 28", "certainty": "approximate", "assumed": [] },
+  { "id": "c2", "domain": "set", "path": "housing", "data": { "status": "rent" }, "quote": "بسكن في shared flat", "certainty": "implied", "assumed": [] },
+  { "id": "c3", "domain": "spend", "data": { "cat": "housing.rent", "value": { "amt": 2800, "cur": "AED" }, "cadence": { "type": "monthly", "day": 1 } }, "quote": "2,800 rent أول كل شهر", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c4", "domain": "spend", "data": { "cat": "family.support", "label": "Money to family in Tanta", "value": { "amt": 1500, "cur": "AED" }, "cadence": { "type": "monthly" } }, "quote": "كل شهر بحوّل لأهلي في طنطا حوالي 1,500 درهم", "certainty": "approximate", "assumed": [] },
+  { "id": "c5", "domain": "debts", "data": { "label": "Loan from Egyptian bank", "creditor": "Egyptian bank", "kind": "bank_loan", "apr": 14, "rateType": "flat" }, "quote": "loan عليا في بنك مصري flat 14%", "certainty": "explicit", "assumed": [], "missing": ["payment", "remaining"] },
+  { "id": "c6", "domain": "debts", "data": { "label": "Owed to Wael", "creditor": "Wael", "kind": "friend", "payment": { "amt": 500, "cur": "AED" }, "cadence": { "type": "monthly" }, "consequence": "relational" }, "quote": "باديله 500 كل شهر", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c7", "domain": "goals", "data": { "label": "Wedding", "target": { "amt": 450000, "cur": "EGP" }, "deadline": "2027-09-01" }, "quote": "September 2027 والـ wedding budget حوالي 450 ألف جنيه", "certainty": "approximate", "assumed": ["date"] },
+  { "id": "c8", "domain": "accounts", "data": { "label": "Savings account", "type": "savings", "role": "savings" }, "quote": "savings في حساب هنا", "certainty": "explicit", "assumed": [], "missing": ["balance"] }
+]

@@ -1,0 +1,4 @@
+answer not applied: round 1 debt.balance:debts.c4: unknown -> skipped
+answer not applied: round 1 fix:debts.c5:debt_no_balance: answered -> rejected
+answer not applied: round 1 debt.standing:debts.c4: unknown -> skipped
+answer not applied: round 1 due:debts.c4: unknown -> skipped

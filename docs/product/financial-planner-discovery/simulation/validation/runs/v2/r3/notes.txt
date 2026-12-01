@@ -1,0 +1,5 @@
+card rejected: c6: red check: amount_not_in_quote
+card rejected: c7: red check: amount_not_in_quote
+card rejected: c8: red check: amount_not_in_quote
+card rejected: c9: red check: amount_not_in_quote
+card rejected: c10: red check: amount_not_in_quote

@@ -1,0 +1,304 @@
+{
+  "id": "v8",
+  "name": "Mariam",
+  "country": "EG",
+  "region": "greater_cairo",
+  "planCur": "EGP",
+  "incomes": [],
+  "accounts": [
+    {
+      "id": "acc.current",
+      "label": "Current account",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 38400,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.certificate",
+      "label": "Certificate",
+      "type": "certificate",
+      "role": "savings",
+      "balance": {
+        "amt": 50000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.cash",
+      "label": "Cash",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 1500,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.current",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.credit",
+      "label": "Credit card",
+      "type": "credit",
+      "accountId": null,
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "rejected": [],
+  "provenance": {
+    "housing": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "car": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "housing": {
+    "status": "family"
+  },
+  "answered": [
+    "housing.status",
+    "income.any",
+    "goals.any",
+    "car.owned",
+    "debts.any",
+    "gameya.any",
+    "irregular.any",
+    "lifestyle",
+    "subs.any",
+    "support.family",
+    "gameya.payout:gameya.gameya.any.0",
+    "debt.standing:debts.debts.any.1",
+    "debt.standing:debts.debts.any.0"
+  ],
+  "car": {
+    "owned": false
+  },
+  "debts": [
+    {
+      "id": "debts.debts.any.0",
+      "label": "Credit card",
+      "creditor": "Credit card",
+      "kind": "credit_card",
+      "value": {
+        "amt": 31000,
+        "cur": "EGP"
+      },
+      "payment": {
+        "amt": 1550,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 20
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      },
+      "consequence": "standard"
+    },
+    {
+      "id": "debts.debts.any.1",
+      "label": "Laptop",
+      "creditor": "Laptop",
+      "kind": "installment",
+      "value": {
+        "amt": 13300,
+        "cur": "EGP"
+      },
+      "payment": {
+        "amt": 1900,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 12
+      },
+      "remaining": 7,
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      },
+      "consequence": "standard"
+    }
+  ],
+  "gameya": [
+    {
+      "id": "gameya.gameya.any.0",
+      "label": "Gam'eya",
+      "contribution": {
+        "amt": 1500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      },
+      "payout": {
+        "amt": 15000,
+        "cur": "EGP"
+      },
+      "payoutDate": "2026-09-01",
+      "endsOn": "2027-04-01"
+    }
+  ],
+  "spend": [
+    {
+      "id": "spend.lifestyle.0",
+      "cat": "household.personal_care",
+      "value": {
+        "amt": 1000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.subs.any.0",
+      "cat": "subscriptions.item",
+      "label": "Netflix",
+      "value": {
+        "amt": 150,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.subs.any.1",
+      "cat": "subscriptions.item",
+      "label": "Spotify",
+      "value": {
+        "amt": 90,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.subs.any.2",
+      "cat": "subscriptions.item",
+      "label": "Canva",
+      "value": {
+        "amt": 160,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.support.family.0",
+      "cat": "family.support",
+      "label": "Support to parents",
+      "value": {
+        "amt": 2500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ]
+}

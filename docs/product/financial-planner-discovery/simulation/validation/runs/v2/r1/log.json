@@ -1,0 +1,393 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v2/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "voice",
+    "utteranceChars": 576,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "set",
+        "path": "housing",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "قاعدة في بيت أبويا",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "domain": "set",
+        "path": "household.children",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "عندي ولدين",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "incomes",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback",
+          "currency_assumed"
+        ],
+        "quote": "في أحسن شهر باخد تلات تلاف وفي أوحش شهر ألف",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "domain": "incomes",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback"
+        ],
+        "quote": "طليقي المفروض يبعت ألف وخمسميت جنيه نفقة",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c5",
+        "domain": "incomes",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback"
+        ],
+        "quote": "أخويا في القاهرة بيبعتلي ألف جنيه كل شهر",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c6",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "amount_not_in_quote",
+          "currency_assumed"
+        ],
+        "quote": "درس يوسف خمسميت",
+        "decision": "reject",
+        "reason": "red check: amount_not_in_quote"
+      },
+      {
+        "id": "c7",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "amount_not_in_quote",
+          "currency_assumed"
+        ],
+        "quote": "حضانة سلمى أربعميت وخمسين",
+        "decision": "reject",
+        "reason": "red check: amount_not_in_quote"
+      },
+      {
+        "id": "c8",
+        "domain": "debts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "amount_not_in_quote",
+          "currency_assumed"
+        ],
+        "quote": "قسط الغسالة أربعميت وخمسين وفاضل عليه تمن شهور",
+        "decision": "reject",
+        "reason": "red check: amount_not_in_quote"
+      },
+      {
+        "id": "c9",
+        "domain": "gameya",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "amount_not_in_quote",
+          "currency_assumed"
+        ],
+        "quote": "عليا جمعية أربعميت في الشهر",
+        "decision": "reject",
+        "reason": "red check: amount_not_in_quote"
+      },
+      {
+        "id": "c10",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "amount_not_in_quote",
+          "currency_assumed"
+        ],
+        "quote": "والأكل حوالي تلات تلاف",
+        "decision": "reject",
+        "reason": "red check: amount_not_in_quote"
+      }
+    ],
+    "dropWarnings": []
+  },
+  {
+    "n": 3,
+    "cmd": "answer",
+    "file": "answers-1.json",
+    "answers": [
+      {
+        "q": "food.groceries",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "spend",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "car.owned",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "set",
+            "action": "set",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "children.costs",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "spend",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          },
+          {
+            "domain": "spend",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          },
+          {
+            "domain": "spend",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          },
+          {
+            "domain": "spend",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "debts.any",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "debts",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          },
+          {
+            "domain": "debts",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "savings.any",
+        "response": "none",
+        "facts": [],
+        "result": "applied"
+      },
+      {
+        "q": "lifestyle",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "spend",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "income.net:incomes.c3",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "incomes",
+            "action": "update",
+            "targetId": "incomes.c3",
+            "changes": [
+              "net"
+            ]
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "income.low:inc.irregular",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "incomes",
+            "action": "update",
+            "targetId": "inc.irregular",
+            "changes": [
+              "low"
+            ]
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "gameya.any",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "gameya",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "irregular.any",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "irregular",
+            "action": "create",
+            "targetId": null,
+            "changes": null
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "support.family",
+        "response": "none",
+        "facts": [],
+        "result": "applied"
+      },
+      {
+        "q": "income.low:incomes.c4",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "incomes",
+            "action": "update",
+            "targetId": "incomes.c4",
+            "changes": [
+              "low"
+            ]
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "income.net:incomes.c4",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "incomes",
+            "action": "update",
+            "targetId": "incomes.c4",
+            "changes": [
+              "net"
+            ]
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "income.net:incomes.c5",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "incomes",
+            "action": "update",
+            "targetId": "incomes.c5",
+            "changes": [
+              "net"
+            ]
+          }
+        ],
+        "result": "applied"
+      },
+      {
+        "q": "subs.any",
+        "response": "none",
+        "facts": [],
+        "result": "applied"
+      },
+      {
+        "q": "goals.any",
+        "response": "none",
+        "facts": [],
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "cmd": "answer",
+    "file": "answers-2.json",
+    "answers": [
+      {
+        "q": "debt.expectation:debts.debts.any.1",
+        "response": "answered",
+        "facts": [
+          {
+            "domain": "debts",
+            "action": "update",
+            "targetId": "debts.debts.any.1",
+            "changes": [
+              "agreed"
+            ]
+          }
+        ],
+        "result": "applied"
+      }
+    ]
+  }
+]

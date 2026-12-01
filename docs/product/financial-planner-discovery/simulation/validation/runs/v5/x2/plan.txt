@@ -1,0 +1,27 @@
+PLAN v5/x2 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: needs_info   level: indicative   caps: indicative (a question that changes the plan is open)
+income basis: EGP 4,800 a month (typical EGP 4,800)
+steps (asked / funded):
+  needs     EGP 4,000 / EGP 4,000
+  living    EGP 200 / EGP 200
+  starter   EGP 462 / EGP 462
+  reserve   EGP 385 / EGP 138
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Food, electricity and medicine: EGP 4,000 / EGP 4,000
+  [living] Mosque: EGP 200 / EGP 200
+  [starter] Starter reserve: EGP 462 / EGP 462
+  [reserve] Full reserve: EGP 138 / EGP 385
+shortfall: EGP 0 (ok); first missed: none
+cash gap: EGP 0
+reserve: now EGP 0; starter target EGP 2,769 (reached 2027-05-01); full target EGP 12,000 (reached 2028-12-01)
+debts:
+  none
+goals:
+  Umrah with my wife: needs EGP 0/month, funded EGP 0; reached not in projection; deadline none
+known costs:
+  none
+warnings: none
+stale data: none
+open questions (10): housing.paid*, car.owned, debts.any, savings.any, utilities.bills, gameya.any, irregular.any, support.family, subs.any, goal.details:goals.c5   (* critical)
+input hash: a86ee792

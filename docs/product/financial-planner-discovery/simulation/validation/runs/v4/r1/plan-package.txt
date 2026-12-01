@@ -1,0 +1,38 @@
+PLAN v4/r1 [package]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: needs_info   level: needs_clarification   caps: indicative (some money was left out); indicative (a question that changes the plan is open)
+income basis: AED 0 a month (typical AED 0)
+steps (asked / funded):
+  starter   AED 0 / AED 0
+  reserve   AED 0 / AED 0
+  free     AED 0
+funded lines (funded / asked):
+shortfall: AED 0 (ok); first missed: none
+cash gap: AED 0
+reserve: now AED 0; starter target AED 0 (reached 2026-12-01); full target AED 0 (reached 2026-12-01)
+debts:
+  none
+goals:
+  none
+known costs:
+  none
+warnings: 
+  no_conversion (left out): income "Salary": no rate for AED
+  invalid (left out): "Savings account": no amount given
+  no_conversion (left out): balance of "Cash": no rate for AED
+  no_conversion (left out): balance of "Dubai current": no rate for AED
+  no_conversion (left out): balance of "Dubai savings": no rate for AED
+  no_conversion (left out): balance of "Egypt account (wedding fund)": no rate for AED
+  no_conversion (left out): "Rent": no rate for AED
+  no_conversion (left out): "Money to family in Tanta": no rate for AED
+  no_conversion (left out): "Groceries": no rate for AED
+  no_conversion (left out): "Entertainment": no rate for AED
+  no_conversion (left out): "Subscriptions": no rate for AED
+  no_conversion (left out): "Mobile": no rate for AED
+  no_conversion (left out): payment on "Loan from Egyptian bank": no rate for AED
+  no_conversion (left out): payment on "Money owed to Wael": no rate for AED
+  no_conversion (left out): "Eid flight home": no rate for AED
+  no_conversion (left out): "August flight home": no rate for AED
+  no_conversion (left out): goal "Wedding": no rate for AED
+stale data: none
+open questions (17): fix:acc.cash:no_conversion*, fix:acc.dubai:no_conversion*, fix:acc.dubaisave:no_conversion*, fix:acc.egypt:no_conversion*, fix:accounts.c8:invalid*, fix:debts.c5:no_conversion*, fix:debts.c6:no_conversion*, fix:goals.c7:no_conversion*, fix:inc.salary:no_conversion*, fix:irregular.irregular.any.0:no_conversion*, fix:irregular.irregular.any.1:no_conversion*, fix:spend.c3:no_conversion*, fix:spend.c4:no_conversion*, fix:spend.food.groceries.0:no_conversion*, fix:spend.lifestyle.0:no_conversion*, fix:spend.subs.any.0:no_conversion*, fix:spend.utilities.bills.0:no_conversion*   (* critical)
+input hash: 9c74c92e

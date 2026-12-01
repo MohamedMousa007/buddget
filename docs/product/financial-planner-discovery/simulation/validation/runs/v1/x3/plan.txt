@@ -1,0 +1,37 @@
+PLAN v1/x3 [validation]  snapshot EG-2026-12-01  scenario recommended  as of 2026-12-01
+status: needs_info   level: indicative   caps: indicative (some money was left out); indicative (a question that changes the plan is open)
+income basis: EGP 49,833 a month (typical EGP 49,833)
+steps (asked / funded):
+  needs     EGP 22,200 / EGP 22,200
+  known     EGP 9,500 / EGP 9,500
+  living    EGP 6,100 / EGP 6,100
+  starter   EGP 0 / EGP 0
+  reserve   EGP 0 / EGP 0
+  goals     EGP 36,273 / EGP 12,033
+  free     EGP 0
+funded lines (funded / asked):
+  [living] Subscriptions (gym, streaming): EGP 1,600 / EGP 1,600
+  [living] Mosque and charity: EGP 1,000 / EGP 1,000
+  [needs] Rent: EGP 11,000 / EGP 11,000
+  [needs] Fuel: EGP 3,200 / EGP 3,200
+  [needs] Groceries: EGP 6,000 / EGP 6,000
+  [living] Eating out: EGP 3,500 / EGP 3,500
+  [needs] Utilities, internet and mobile: EGP 2,000 / EGP 2,000
+  [known] Car servicing, licence and insurance (due 2027-01-01): EGP 9,500 / EGP 9,500
+  [goals] House deposit: EGP 12,033 / EGP 36,273
+shortfall: EGP 0 (ok); first missed: none
+cash gap: EGP 0
+reserve: now EGP 300,000; starter target EGP 15,369 (reached 2026-12-01); full target EGP 66,600 (reached 2026-12-01)
+debts:
+  none
+goals:
+  Umrah: needs EGP 0/month, funded EGP 0; reached not in projection; deadline none
+  House deposit: needs EGP 36,273/month, funded EGP 12,033; reached 2029-07-01; deadline 2028-06-01; LATE
+known costs:
+  Car servicing, licence and insurance EGP 9,500 due 2027-01-01: set aside EGP 9,500/month; short on the day EGP 0
+warnings: 
+  invalid (left out): "Gold pounds": no amount given
+  invalid (left out): "Zakat": no amount given
+stale data: none
+open questions (9): fix:accounts.c15:invalid*, fix:irregular.c12:invalid*, saved.where:goals.c18, goals.order, gameya.any, support.family, car.car_insurance, car.car_licence, goal.details:goals.c18   (* critical)
+input hash: d3d83049

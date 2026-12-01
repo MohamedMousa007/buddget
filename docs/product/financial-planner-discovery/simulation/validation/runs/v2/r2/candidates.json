@@ -1,0 +1,12 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Daily-wage work", "stability": "variable", "low": { "amt": 1000, "cur": "EGP" } }, "quote": "في أوحش شهر ألف", "certainty": "explicit", "assumed": ["currency"], "missing": ["value"] },
+  { "id": "c2", "domain": "incomes", "data": { "label": "Child support from ex", "value": { "amt": 1500, "cur": "EGP" }, "stability": "variable" }, "quote": "يبعت ألف وخمسميت جنيه نفقة", "certainty": "implied", "assumed": [] },
+  { "id": "c3", "domain": "incomes", "data": { "label": "Money from brother", "value": { "amt": 1000, "cur": "EGP" }, "cadence": { "type": "monthly" } }, "quote": "بيبعتلي ألف جنيه كل شهر", "certainty": "explicit", "assumed": [] },
+  { "id": "c4", "domain": "spend", "data": { "cat": "education.tutoring", "label": "Youssef's lesson", "value": { "amt": 500, "cur": "EGP" } }, "quote": "درس يوسف خمسميت", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c5", "domain": "spend", "data": { "cat": "family.childcare", "label": "Salma's nursery", "value": { "amt": 450, "cur": "EGP" } }, "quote": "حضانة سلمى أربعميت وخمسين", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c6", "domain": "debts", "data": { "label": "Washing machine instalment", "creditor": "Washing machine shop", "kind": "installment", "payment": { "amt": 450, "cur": "EGP" }, "remaining": 8 }, "quote": "قسط الغسالة أربعميت وخمسين وفاضل عليه تمن شهور", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c7", "domain": "gameya", "data": { "label": "Gam'eya", "contribution": { "amt": 400, "cur": "EGP" }, "cadence": { "type": "monthly" } }, "quote": "جمعية أربعميت في الشهر", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c8", "domain": "spend", "data": { "cat": "food.groceries", "label": "Food", "value": { "amt": 3000, "cur": "EGP" } }, "quote": "الأكل حوالي تلات تلاف", "certainty": "approximate", "assumed": ["currency"] },
+  { "id": "c9", "domain": "set", "path": "household.children", "data": [{}, {}], "quote": "عندي ولدين", "certainty": "explicit", "assumed": [] },
+  { "id": "c10", "domain": "set", "path": "housing", "data": { "status": "family" }, "quote": "قاعدة في بيت أبويا", "certainty": "explicit", "assumed": [] }
+]

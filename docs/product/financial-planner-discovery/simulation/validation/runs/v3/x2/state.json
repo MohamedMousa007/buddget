@@ -1,0 +1,123 @@
+{
+  "id": "v3",
+  "name": "Mostafa",
+  "country": "EG",
+  "region": "alexandria",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.weekly",
+      "label": "Weekly pay",
+      "value": {
+        "amt": 1800,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "weekly",
+        "anchor": "2026-12-03"
+      },
+      "net": true,
+      "accountId": "acc.cash",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "incomes.c1",
+      "label": "Pay",
+      "value": {
+        "amt": 1800,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "بقبض 1800",
+        "utterance": "v3.u1",
+        "edited": false
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.cash",
+      "label": "Cash in hand",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 600,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [],
+  "rejected": [],
+  "provenance": {},
+  "spend": [
+    {
+      "id": "spend.c2",
+      "cat": "housing.rent",
+      "value": {
+        "amt": 2200,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "الايجار 2200",
+        "utterance": "v3.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.c4",
+      "cat": "food.groceries",
+      "label": "Food",
+      "value": {
+        "amt": 1500,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "stated",
+        "certainty": "approximate",
+        "at": "2026-12-01",
+        "quote": "الاكل 1500 تقريبا",
+        "utterance": "v3.u1",
+        "edited": false
+      }
+    }
+  ],
+  "debts": [
+    {
+      "id": "debts.c5",
+      "label": "Cheques to the trader",
+      "creditor": "Trader",
+      "kind": "other",
+      "consequence": "legal",
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "عليا شيكات للتاجر",
+        "utterance": "v3.u1",
+        "edited": false
+      }
+    }
+  ],
+  "answered": [
+    "savings.any"
+  ]
+}

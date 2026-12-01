@@ -1,0 +1,2293 @@
+{
+  "meta": {
+    "engine": "sim-0.3",
+    "policy": "p0.3",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "recommended",
+    "inputHash": "41af1983"
+  },
+  "status": "needs_info",
+  "cur": "AED",
+  "n": {
+    "planCur": "AED",
+    "asOf": "2026-12-01",
+    "warnings": [
+      {
+        "code": "invalid",
+        "id": "accounts.c8",
+        "what": "\"Savings account\"",
+        "detail": "no amount given",
+        "drops": true
+      }
+    ],
+    "clean": {
+      "incomes": [
+        {
+          "id": "inc.salary",
+          "label": "Salary",
+          "value": {
+            "amt": 11000,
+            "cur": "AED"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 28
+          },
+          "net": true,
+          "accountId": "acc.dubai",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc.cash",
+          "label": "Cash",
+          "type": "cash",
+          "role": "spending",
+          "balance": {
+            "amt": 400,
+            "cur": "AED"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "acc.dubai",
+          "label": "Dubai current",
+          "type": "bank",
+          "role": "spending",
+          "balance": {
+            "amt": 5400,
+            "cur": "AED"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "acc.dubaisave",
+          "label": "Dubai savings",
+          "type": "savings",
+          "role": "savings",
+          "balance": {
+            "amt": 24000,
+            "cur": "AED"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "acc.egypt",
+          "label": "Egypt account (wedding fund)",
+          "type": "bank",
+          "role": "savings",
+          "balance": {
+            "amt": 52000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "gameya": [],
+      "spend": [
+        {
+          "id": "spend.c3",
+          "cat": "housing.rent",
+          "value": {
+            "amt": 2800,
+            "cur": "AED"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 1
+          },
+          "prov": {
+            "source": "typed",
+            "status": "confirmed",
+            "certainty": "explicit",
+            "at": "2026-12-01",
+            "quote": "بدفع 2,800 rent أول كل شهر",
+            "utterance": "v4.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.c4",
+          "cat": "family.support",
+          "label": "Support for family in Tanta",
+          "value": {
+            "amt": 1500,
+            "cur": "AED"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "stated",
+            "certainty": "approximate",
+            "at": "2026-12-01",
+            "quote": "كل شهر بحوّل لأهلي في طنطا حوالي 1,500 درهم",
+            "utterance": "v4.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.food.groceries.0",
+          "cat": "food.groceries",
+          "value": {
+            "amt": 1200,
+            "cur": "AED"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.lifestyle.0",
+          "cat": "leisure.entertainment",
+          "value": {
+            "amt": 900,
+            "cur": "AED"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.lifestyle.1",
+          "cat": "leisure.hobbies",
+          "label": "Gym",
+          "value": {
+            "amt": 200,
+            "cur": "AED"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.subs.any.0",
+          "cat": "subscriptions.item",
+          "label": "Subscriptions",
+          "value": {
+            "amt": 120,
+            "cur": "AED"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.0",
+          "cat": "utilities.mobile",
+          "value": {
+            "amt": 300,
+            "cur": "AED"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "debts": [
+        {
+          "id": "debts.c5",
+          "label": "Egyptian bank loan",
+          "creditor": "Egyptian bank",
+          "kind": "bank_loan",
+          "apr": 14,
+          "rateType": "flat",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          },
+          "value": {
+            "amt": 160000,
+            "cur": "EGP"
+          },
+          "payment": {
+            "amt": 4250,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 5
+          },
+          "consequence": "standard"
+        },
+        {
+          "id": "debts.c6",
+          "label": "Debt to Wael",
+          "creditor": "Wael",
+          "kind": "friend",
+          "payment": {
+            "amt": 500,
+            "cur": "AED"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 5
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          },
+          "value": {
+            "amt": 3000,
+            "cur": "AED"
+          },
+          "agreed": true
+        }
+      ],
+      "irregular": [
+        {
+          "id": "irregular.irregular.any.0",
+          "cat": "leisure.travel",
+          "label": "Eid flight home",
+          "value": {
+            "amt": 1800,
+            "cur": "AED"
+          },
+          "due": "2027-04-10",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "irregular.irregular.any.1",
+          "cat": "leisure.travel",
+          "label": "August flight home",
+          "value": {
+            "amt": 1800,
+            "cur": "AED"
+          },
+          "due": "2027-08-15",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "goals": [
+        {
+          "id": "goals.c7",
+          "label": "Wedding",
+          "target": {
+            "amt": 450000,
+            "cur": "EGP"
+          },
+          "deadline": "2027-09-01",
+          "prov": {
+            "source": "typed",
+            "status": "stated",
+            "certainty": "approximate",
+            "at": "2026-12-01",
+            "quote": "أتجوز في September 2027 والـ wedding budget حوالي 450 ألف جنيه",
+            "utterance": "v4.u1",
+            "edited": false
+          }
+        }
+      ],
+      "longterm": []
+    },
+    "incomes": [
+      {
+        "id": "inc.salary",
+        "label": "Salary",
+        "typical": 1100000,
+        "basis": 1100000,
+        "basisNote": null,
+        "perOcc": 1100000,
+        "cadence": {
+          "type": "monthly",
+          "day": 28
+        },
+        "undated": false,
+        "accountId": "acc.dubai",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 1100000,
+          "orig": {
+            "amt": 11000,
+            "cur": "AED"
+          }
+        }
+      }
+    ],
+    "lines": [
+      {
+        "id": "spend.c3",
+        "cat": "housing.rent",
+        "group": "housing",
+        "label": "Rent",
+        "key": "housing.rent|",
+        "monthly": 280000,
+        "perOcc": 280000,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "dated": true,
+        "need": "fixed",
+        "social": null,
+        "base": 280000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 1,
+        "cutIdx": 999,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "بدفع 2,800 rent أول كل شهر",
+          "utterance": "v4.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 280000,
+          "orig": {
+            "amt": 2800,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.c4",
+        "cat": "family.support",
+        "group": "family",
+        "label": "Support for family in Tanta",
+        "key": "family.support|support for family in tanta",
+        "monthly": 150000,
+        "perOcc": 150000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "commitment",
+        "social": "support",
+        "base": 0,
+        "keep": 0,
+        "rest": 0,
+        "rank": 9,
+        "cutIdx": 999,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "كل شهر بحوّل لأهلي في طنطا حوالي 1,500 درهم",
+          "utterance": "v4.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.food.groceries.0",
+        "cat": "food.groceries",
+        "group": "food",
+        "label": "Groceries",
+        "key": "food.groceries|",
+        "monthly": 120000,
+        "perOcc": 120000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 120000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 120000,
+          "orig": {
+            "amt": 1200,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.lifestyle.0",
+        "cat": "leisure.entertainment",
+        "group": "leisure",
+        "label": "Entertainment",
+        "key": "leisure.entertainment|",
+        "monthly": 90000,
+        "perOcc": 90000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "keep": 45000,
+        "rest": 45000,
+        "rank": 9,
+        "cutIdx": 1,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 90000,
+          "orig": {
+            "amt": 900,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.lifestyle.1",
+        "cat": "leisure.hobbies",
+        "group": "leisure",
+        "label": "Gym",
+        "key": "leisure.hobbies|gym",
+        "monthly": 20000,
+        "perOcc": 20000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "keep": 10000,
+        "rest": 10000,
+        "rank": 9,
+        "cutIdx": 0,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 20000,
+          "orig": {
+            "amt": 200,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.subs.any.0",
+        "cat": "subscriptions.item",
+        "group": "subscriptions",
+        "label": "Subscriptions",
+        "key": "subscriptions.item|subscriptions",
+        "monthly": 12000,
+        "perOcc": 12000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "keep": 6000,
+        "rest": 6000,
+        "rank": 9,
+        "cutIdx": 6,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 12000,
+          "orig": {
+            "amt": 120,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "cat": "utilities.mobile",
+        "group": "utilities",
+        "label": "Mobile",
+        "key": "utilities.mobile|",
+        "monthly": 30000,
+        "perOcc": 30000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 30000,
+        "keep": 0,
+        "rest": 0,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 30000,
+          "orig": {
+            "amt": 300,
+            "cur": "AED"
+          }
+        }
+      }
+    ],
+    "debts": [
+      {
+        "id": "debts.c5",
+        "label": "Egyptian bank loan",
+        "creditor": "Egyptian bank",
+        "kind": "bank_loan",
+        "standing": "standard",
+        "standingAsked": false,
+        "balance": 1098147,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 160000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 1098147,
+          "orig": {
+            "amt": 160000,
+            "cur": "EGP"
+          },
+          "via": {
+            "kind": "fx",
+            "rate": 0.06863417982155114,
+            "asOf": "2026-12-01",
+            "src": "base"
+          }
+        },
+        "remaining": null,
+        "apr": 14,
+        "aprUnknown": false,
+        "rateType": "flat",
+        "effApr": 22.9,
+        "r": 0.01907152136928939,
+        "flat": {
+          "months": 67,
+          "total": 1954390,
+          "interest": 856243
+        },
+        "negAm": false,
+        "costly": true,
+        "extraOk": false,
+        "minMonthly": 29170,
+        "perOcc": 29170,
+        "cadence": {
+          "type": "monthly",
+          "day": 5
+        },
+        "dueAssumed": false,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        }
+      },
+      {
+        "id": "debts.c6",
+        "label": "Debt to Wael",
+        "creditor": "Wael",
+        "kind": "friend",
+        "standing": "relational",
+        "standingAsked": false,
+        "balance": 300000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 3000,
+          "cur": "AED"
+        },
+        "conv": {
+          "minor": 300000,
+          "orig": {
+            "amt": 3000,
+            "cur": "AED"
+          }
+        },
+        "remaining": null,
+        "apr": null,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 50000,
+        "perOcc": 50000,
+        "cadence": {
+          "type": "monthly",
+          "day": 5
+        },
+        "dueAssumed": false,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        }
+      }
+    ],
+    "commitments": [],
+    "payouts": [],
+    "pastPayouts": [],
+    "irregular": [
+      {
+        "id": "irregular.irregular.any.0",
+        "cat": "leisure.travel",
+        "group": "leisure",
+        "label": "Eid flight home",
+        "amount": 180000,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "due": "2027-04-10",
+        "months": 4,
+        "past": false,
+        "fromCash": 180000,
+        "pace": 45000,
+        "paceAfter": null,
+        "cadence": {
+          "type": "once",
+          "date": "2027-04-10"
+        },
+        "essential": false,
+        "priority": 3,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 180000,
+          "orig": {
+            "amt": 1800,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "irregular.irregular.any.1",
+        "cat": "leisure.travel",
+        "group": "leisure",
+        "label": "August flight home",
+        "amount": 180000,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "due": "2027-08-15",
+        "months": 8,
+        "past": false,
+        "fromCash": 180000,
+        "pace": 22500,
+        "paceAfter": null,
+        "cadence": {
+          "type": "once",
+          "date": "2027-08-15"
+        },
+        "essential": false,
+        "priority": 3,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 180000,
+          "orig": {
+            "amt": 1800,
+            "cur": "AED"
+          }
+        }
+      }
+    ],
+    "goals": [
+      {
+        "id": "goals.c7",
+        "label": "Wedding",
+        "targetToday": 3088538,
+        "target": 3088538,
+        "indexed": false,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "remaining": 3088538,
+        "deadline": "2027-09-01",
+        "months": 9,
+        "past": false,
+        "pace": 343171,
+        "priority": 2,
+        "priorityGiven": false,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "أتجوز في September 2027 والـ wedding budget حوالي 450 ألف جنيه",
+          "utterance": "v4.u1",
+          "edited": false
+        }
+      }
+    ],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.cash",
+        "label": "Cash",
+        "type": "cash",
+        "role": "spending",
+        "minor": 40000,
+        "conv": {
+          "minor": 40000,
+          "orig": {
+            "amt": 400,
+            "cur": "AED"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      },
+      {
+        "id": "acc.dubai",
+        "label": "Dubai current",
+        "type": "bank",
+        "role": "spending",
+        "minor": 540000,
+        "conv": {
+          "minor": 540000,
+          "orig": {
+            "amt": 5400,
+            "cur": "AED"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      },
+      {
+        "id": "acc.dubaisave",
+        "label": "Dubai savings",
+        "type": "savings",
+        "role": "savings",
+        "minor": 2400000,
+        "conv": {
+          "minor": 2400000,
+          "orig": {
+            "amt": 24000,
+            "cur": "AED"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      },
+      {
+        "id": "acc.egypt",
+        "label": "Egypt account (wedding fund)",
+        "type": "bank",
+        "role": "savings",
+        "minor": 356898,
+        "conv": {
+          "minor": 356898,
+          "orig": {
+            "amt": 52000,
+            "cur": "EGP"
+          },
+          "via": {
+            "kind": "fx",
+            "rate": 0.06863417982155114,
+            "asOf": "2026-12-01",
+            "src": "base"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        }
+      }
+    ],
+    "stores": [],
+    "opening": 580000,
+    "savings": 2756898,
+    "earmarked": 0,
+    "incomeTypical": 1100000,
+    "incomeBasis": 1100000,
+    "essentialMonthly": 509170,
+    "threshold": {
+      "apr": 18.75,
+      "basis": "term",
+      "src": "R3 S19 NBE 3-year fixed certificate via Banky"
+    },
+    "anyCostly": true,
+    "inflation": 0.127,
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": []
+    },
+    "reserve": {
+      "now": 2756898,
+      "starterTarget": 117501,
+      "fullTarget": 2036680,
+      "starterWeeks": 1,
+      "months": 4,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        },
+        {
+          "months": 1,
+          "why": "other people depend on this income"
+        }
+      ],
+      "starterPace": 0,
+      "fullPace": 0,
+      "horizon": 24
+    }
+  },
+  "alloc": {
+    "scenario": "recommended",
+    "income": 1100000,
+    "lines": [
+      {
+        "id": "spend.c3",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "housing",
+        "cat": "housing.rent",
+        "label": "Rent",
+        "want": 280000,
+        "funded": 280000,
+        "trim": 0,
+        "need": "fixed",
+        "dated": true,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "بدفع 2,800 rent أول كل شهر",
+          "utterance": "v4.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 280000,
+          "orig": {
+            "amt": 2800,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.c4",
+        "kind": "spend",
+        "tier": "social",
+        "group": "family",
+        "cat": "family.support",
+        "label": "Support for family in Tanta",
+        "want": 150000,
+        "funded": 150000,
+        "trim": 0,
+        "need": "commitment",
+        "dated": false,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "كل شهر بحوّل لأهلي في طنطا حوالي 1,500 درهم",
+          "utterance": "v4.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.food.groceries.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "food",
+        "cat": "food.groceries",
+        "label": "Groceries",
+        "want": 120000,
+        "funded": 120000,
+        "trim": 0,
+        "need": "flexneed",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 120000,
+          "orig": {
+            "amt": 1200,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.lifestyle.0",
+        "kind": "spend",
+        "tier": "living",
+        "group": "leisure",
+        "cat": "leisure.entertainment",
+        "label": "Entertainment",
+        "want": 90000,
+        "funded": 90000,
+        "trim": 0,
+        "need": "want",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 90000,
+          "orig": {
+            "amt": 900,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.lifestyle.1",
+        "kind": "spend",
+        "tier": "living",
+        "group": "leisure",
+        "cat": "leisure.hobbies",
+        "label": "Gym",
+        "want": 20000,
+        "funded": 20000,
+        "trim": 0,
+        "need": "want",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 20000,
+          "orig": {
+            "amt": 200,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.subs.any.0",
+        "kind": "spend",
+        "tier": "living",
+        "group": "subscriptions",
+        "cat": "subscriptions.item",
+        "label": "Subscriptions",
+        "want": 12000,
+        "funded": 12000,
+        "trim": 0,
+        "need": "want",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 12000,
+          "orig": {
+            "amt": 120,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.mobile",
+        "label": "Mobile",
+        "want": 30000,
+        "funded": 30000,
+        "trim": 0,
+        "need": "fixed",
+        "dated": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 30000,
+          "orig": {
+            "amt": 300,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "debts.c5#min",
+        "kind": "debt_min",
+        "tier": "standard",
+        "want": 29170,
+        "funded": 29170,
+        "trim": 0,
+        "group": "debts",
+        "label": "Egyptian bank loan payment",
+        "ref": "debts.c5",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 1098147,
+          "orig": {
+            "amt": 160000,
+            "cur": "EGP"
+          },
+          "via": {
+            "kind": "fx",
+            "rate": 0.06863417982155114,
+            "asOf": "2026-12-01",
+            "src": "base"
+          }
+        },
+        "dated": true
+      },
+      {
+        "id": "debts.c6#min",
+        "kind": "debt_min",
+        "tier": "standard",
+        "want": 50000,
+        "funded": 50000,
+        "trim": 0,
+        "group": "debts",
+        "label": "Debt to Wael payment",
+        "ref": "debts.c6",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 300000,
+          "orig": {
+            "amt": 3000,
+            "cur": "AED"
+          }
+        },
+        "dated": true
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 0,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 0,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      },
+      {
+        "id": "goals.c7",
+        "kind": "goal",
+        "tier": "goals",
+        "want": 343171,
+        "funded": 318830,
+        "trim": 0,
+        "group": "goals",
+        "label": "Wedding",
+        "ref": "goals.c7",
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "أتجوز في September 2027 والـ wedding budget حوالي 450 ألف جنيه",
+          "utterance": "v4.u1",
+          "edited": false
+        }
+      },
+      {
+        "id": "irregular.irregular.any.0",
+        "kind": "known",
+        "tier": "goals",
+        "want": 45000,
+        "funded": 0,
+        "trim": 0,
+        "group": "leisure",
+        "label": "Eid flight home (due 2027-04-10)",
+        "ref": "irregular.irregular.any.0",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 180000,
+          "orig": {
+            "amt": 1800,
+            "cur": "AED"
+          }
+        }
+      },
+      {
+        "id": "irregular.irregular.any.1",
+        "kind": "known",
+        "tier": "goals",
+        "want": 22500,
+        "funded": 0,
+        "trim": 0,
+        "group": "leisure",
+        "label": "August flight home (due 2027-08-15)",
+        "ref": "irregular.irregular.any.1",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 180000,
+          "orig": {
+            "amt": 1800,
+            "cur": "AED"
+          }
+        }
+      }
+    ],
+    "parts": [
+      {
+        "id": "spend.c3#base",
+        "ref": "spend.c3",
+        "kind": "spend",
+        "want": 280000,
+        "tier": "needs",
+        "funded": 280000
+      },
+      {
+        "id": "spend.food.groceries.0#base",
+        "ref": "spend.food.groceries.0",
+        "kind": "spend",
+        "want": 120000,
+        "tier": "needs",
+        "funded": 120000
+      },
+      {
+        "id": "spend.utilities.bills.0#base",
+        "ref": "spend.utilities.bills.0",
+        "kind": "spend",
+        "want": 30000,
+        "tier": "needs",
+        "funded": 30000
+      },
+      {
+        "id": "spend.c4#base",
+        "ref": "spend.c4",
+        "kind": "spend",
+        "want": 150000,
+        "tier": "social",
+        "funded": 150000
+      },
+      {
+        "id": "debts.c5#min",
+        "ref": "debts.c5",
+        "kind": "debt_min",
+        "want": 29170,
+        "weight": 1098147,
+        "tier": "standard",
+        "funded": 29170
+      },
+      {
+        "id": "debts.c6#min",
+        "ref": "debts.c6",
+        "kind": "debt_min",
+        "want": 50000,
+        "weight": 300000,
+        "tier": "standard",
+        "funded": 50000
+      },
+      {
+        "id": "spend.subs.any.0#keep",
+        "ref": "spend.subs.any.0",
+        "kind": "spend",
+        "want": 6000,
+        "tier": "living",
+        "funded": 6000
+      },
+      {
+        "id": "spend.lifestyle.0#keep",
+        "ref": "spend.lifestyle.0",
+        "kind": "spend",
+        "want": 45000,
+        "tier": "living",
+        "funded": 45000
+      },
+      {
+        "id": "spend.lifestyle.1#keep",
+        "ref": "spend.lifestyle.1",
+        "kind": "spend",
+        "want": 10000,
+        "tier": "living",
+        "funded": 10000
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 0,
+        "tier": "starter",
+        "funded": 0
+      },
+      {
+        "id": "spend.subs.any.0#rest",
+        "ref": "spend.subs.any.0",
+        "kind": "spend",
+        "want": 6000,
+        "tier": "living",
+        "funded": 6000
+      },
+      {
+        "id": "spend.lifestyle.0#rest",
+        "ref": "spend.lifestyle.0",
+        "kind": "spend",
+        "want": 45000,
+        "tier": "living",
+        "funded": 45000
+      },
+      {
+        "id": "spend.lifestyle.1#rest",
+        "ref": "spend.lifestyle.1",
+        "kind": "spend",
+        "want": 10000,
+        "tier": "living",
+        "funded": 10000
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 0,
+        "tier": "reserve",
+        "funded": 0
+      },
+      {
+        "id": "goals.c7",
+        "ref": "goals.c7",
+        "kind": "goal",
+        "want": 343171,
+        "rem": 3088538,
+        "months": 9,
+        "deadline": "2027-09-01",
+        "priority": 2,
+        "tier": "goals",
+        "funded": 318830
+      },
+      {
+        "id": "irregular.irregular.any.0",
+        "ref": "irregular.irregular.any.0",
+        "kind": "known",
+        "want": 45000,
+        "rem": 180000,
+        "months": 4,
+        "deadline": "2027-04-10",
+        "priority": 3,
+        "tier": "goals",
+        "funded": 0
+      },
+      {
+        "id": "irregular.irregular.any.1",
+        "ref": "irregular.irregular.any.1",
+        "kind": "known",
+        "want": 22500,
+        "rem": 180000,
+        "months": 8,
+        "deadline": "2027-08-15",
+        "priority": 3,
+        "tier": "goals",
+        "funded": 0
+      }
+    ],
+    "free": 0,
+    "shortfall": 0,
+    "mode": "ok",
+    "firstMissed": null,
+    "costlyTarget": null,
+    "costlyThreshold": 18.75,
+    "costlyBasis": "term",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": 580000,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2026-12-28",
+        "days": 27,
+        "income": 0,
+        "incomeLabels": [],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2026-12-01",
+            "amount": 280000,
+            "label": "Rent"
+          },
+          {
+            "date": "2026-12-05",
+            "amount": 50000,
+            "label": "Debt to Wael payment"
+          },
+          {
+            "date": "2026-12-05",
+            "amount": 29170,
+            "label": "Egyptian bank loan payment"
+          }
+        ],
+        "dueTotal": 359170,
+        "spread": 374597,
+        "perDay": 13874,
+        "planned": 283016,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 283016,
+        "endBalance": -153767
+      },
+      {
+        "start": "2026-12-28",
+        "end": "2027-01-28",
+        "days": 31,
+        "income": 1100000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-01-01",
+            "amount": 280000,
+            "label": "Rent"
+          },
+          {
+            "date": "2027-01-05",
+            "amount": 50000,
+            "label": "Debt to Wael payment"
+          },
+          {
+            "date": "2027-01-05",
+            "amount": 29170,
+            "label": "Egyptian bank loan payment"
+          }
+        ],
+        "dueTotal": 359170,
+        "spread": 430093,
+        "perDay": 13874,
+        "planned": 324945,
+        "holdForNext": 0,
+        "transfer": 156970,
+        "deferred": 167975,
+        "endBalance": 0
+      },
+      {
+        "start": "2027-01-28",
+        "end": "2027-02-28",
+        "days": 31,
+        "income": 1100000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-02-01",
+            "amount": 280000,
+            "label": "Rent"
+          },
+          {
+            "date": "2027-02-05",
+            "amount": 50000,
+            "label": "Debt to Wael payment"
+          },
+          {
+            "date": "2027-02-05",
+            "amount": 29170,
+            "label": "Egyptian bank loan payment"
+          }
+        ],
+        "dueTotal": 359170,
+        "spread": 430094,
+        "perDay": 13874,
+        "planned": 324944,
+        "holdForNext": 0,
+        "transfer": 310736,
+        "deferred": 14208,
+        "endBalance": 0
+      },
+      {
+        "start": "2027-02-28",
+        "end": "2027-03-28",
+        "days": 28,
+        "income": 1100000,
+        "incomeLabels": [
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "due": [
+          {
+            "date": "2027-03-01",
+            "amount": 280000,
+            "label": "Rent"
+          },
+          {
+            "date": "2027-03-05",
+            "amount": 50000,
+            "label": "Debt to Wael payment"
+          },
+          {
+            "date": "2027-03-05",
+            "amount": 29170,
+            "label": "Egyptian bank loan payment"
+          }
+        ],
+        "dueTotal": 359170,
+        "spread": 388471,
+        "perDay": 13874,
+        "planned": 293499,
+        "holdForNext": 0,
+        "transfer": 352359,
+        "deferred": 0,
+        "endBalance": 0
+      }
+    ],
+    "minBalance": -153767,
+    "timingGap": 153767,
+    "firstGapDate": "2026-12-16",
+    "transfersPlanned": 1226404,
+    "transfersMade": 820065,
+    "backlog": 406339,
+    "undatedIncome": false,
+    "dueAssumed": false,
+    "payouts": []
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [
+      {
+        "id": "goals.c7",
+        "date": "2027-10-01"
+      }
+    ],
+    "debts": [
+      {
+        "id": "debts.c5",
+        "date": null
+      },
+      {
+        "id": "debts.c6",
+        "date": "2027-06-01"
+      }
+    ],
+    "known": [
+      {
+        "id": "irregular.irregular.any.0",
+        "due": "2027-04-10",
+        "short": 180000
+      },
+      {
+        "id": "irregular.irregular.any.1",
+        "due": "2027-08-15",
+        "short": 180000
+      }
+    ],
+    "reserve": {
+      "starterDate": "2026-12-01",
+      "fullDate": "2026-12-01"
+    },
+    "freed": [
+      {
+        "id": "debts.c6",
+        "date": "2027-06-01",
+        "label": "Debt to Wael ends",
+        "amount": 50000
+      }
+    ]
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c5",
+          "months": 67,
+          "interest": 856243,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": true
+        },
+        {
+          "id": "debts.c6",
+          "months": 6,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 67,
+      "totalInterest": 856243,
+      "interestComplete": true,
+      "firstWinMonths": 6
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c5",
+          "months": 67,
+          "interest": 856243,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": true
+        },
+        {
+          "id": "debts.c6",
+          "months": 6,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 67,
+      "totalInterest": 856243,
+      "interestComplete": true,
+      "firstWinMonths": 6
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c5",
+          "months": 67,
+          "interest": 856243,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": true
+        },
+        {
+          "id": "debts.c6",
+          "months": 6,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 67,
+      "totalInterest": 856243,
+      "interestComplete": true,
+      "firstWinMonths": 6
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [
+        {
+          "id": "debts.c5",
+          "months": 67,
+          "interest": 856243,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": true
+        },
+        {
+          "id": "debts.c6",
+          "months": 6,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 67,
+      "totalInterest": 856243,
+      "interestComplete": true,
+      "firstWinMonths": 6
+    },
+    "perDebt": [
+      {
+        "id": "debts.c5",
+        "label": "Egyptian bank loan",
+        "creditor": "Egyptian bank",
+        "kind": "bank_loan",
+        "standing": "standard",
+        "balance": 1098147,
+        "orig": {
+          "amt": 160000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 1098147,
+          "orig": {
+            "amt": 160000,
+            "cur": "EGP"
+          },
+          "via": {
+            "kind": "fx",
+            "rate": 0.06863417982155114,
+            "asOf": "2026-12-01",
+            "src": "base"
+          }
+        },
+        "apr": 14,
+        "effApr": 22.9,
+        "rateType": "flat",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": true,
+        "monthly": 29170,
+        "date": null,
+        "months": 67,
+        "beyondProjection": true,
+        "interest": 856243,
+        "interestIncluded": true,
+        "contractual": true,
+        "never": false,
+        "paymentUnknown": false,
+        "expectedBy": null,
+        "late": false
+      },
+      {
+        "id": "debts.c6",
+        "label": "Debt to Wael",
+        "creditor": "Wael",
+        "kind": "friend",
+        "standing": "relational",
+        "balance": 300000,
+        "orig": {
+          "amt": 3000,
+          "cur": "AED"
+        },
+        "conv": {
+          "minor": 300000,
+          "orig": {
+            "amt": 3000,
+            "cur": "AED"
+          }
+        },
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 50000,
+        "date": "2027-06-01",
+        "months": 6,
+        "beyondProjection": false,
+        "interest": 0,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": false,
+        "paymentUnknown": false,
+        "expectedBy": null,
+        "late": false
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "goals.c7",
+      "label": "Wedding",
+      "targetToday": 3088538,
+      "target": 3088538,
+      "indexed": false,
+      "saved": 0,
+      "inflow": 0,
+      "remaining": 3088538,
+      "deadline": "2027-09-01",
+      "past": false,
+      "needed": 343171,
+      "funded": 318830,
+      "shortBy": 24341,
+      "date": "2027-10-01",
+      "months": 10,
+      "onTime": false,
+      "options": {
+        "earliest": "2027-10-01",
+        "first": "2027-10-01",
+        "slips": [],
+        "until": "2029-12-01"
+      }
+    }
+  ],
+  "reserve": {
+    "now": 2756898,
+    "starterTarget": 117501,
+    "fullTarget": 2036680,
+    "starterWeeks": 1,
+    "months": 4,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      },
+      {
+        "months": 1,
+        "why": "other people depend on this income"
+      }
+    ],
+    "starterPace": 0,
+    "fullPace": 0,
+    "horizon": 24,
+    "starterFunded": 0,
+    "fullFunded": 0,
+    "starterDate": "2026-12-01",
+    "fullDate": "2026-12-01",
+    "starterMonths": 0,
+    "fullMonths": 0
+  },
+  "sinking": [
+    {
+      "id": "irregular.irregular.any.0",
+      "label": "Eid flight home",
+      "amount": 180000,
+      "due": "2027-04-10",
+      "past": false,
+      "saved": 0,
+      "inflow": 0,
+      "fromCash": 180000,
+      "pace": 45000,
+      "paceAfter": null,
+      "funded": 0,
+      "shortAtDue": 180000,
+      "catchUp": 0
+    },
+    {
+      "id": "irregular.irregular.any.1",
+      "label": "August flight home",
+      "amount": 180000,
+      "due": "2027-08-15",
+      "past": false,
+      "saved": 0,
+      "inflow": 0,
+      "fromCash": 180000,
+      "pace": 22500,
+      "paceAfter": null,
+      "funded": 0,
+      "shortAtDue": 180000,
+      "catchUp": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "fix:accounts.c8:invalid",
+      "domain": "savings",
+      "ask": "Something in \"Savings account\" could not be used: no amount given. Can you check it?",
+      "why": "Until it is fixed, that money is left out of the plan.",
+      "critical": true,
+      "stake": 0
+    }
+  ],
+  "quality": {
+    "level": "indicative",
+    "caps": [
+      {
+        "level": "indicative",
+        "why": "some money was left out"
+      },
+      {
+        "level": "indicative",
+        "why": "a question that changes the plan is open"
+      },
+      {
+        "level": "indicative",
+        "why": "cash runs short before a pay day"
+      },
+      {
+        "level": "usable",
+        "why": "some market data is out of date"
+      }
+    ],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "needed",
+        "open": [
+          "fix:accounts.c8:invalid"
+        ]
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "confirmed",
+        "open": []
+      }
+    ],
+    "outgo": {
+      "confirmed": 698670,
+      "stated": 150000,
+      "estimate": 0,
+      "observed": 0,
+      "total": 848670,
+      "confirmedShare": 0.8232528544664004,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 1100000,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 1100000,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-11-12",
+        "ageDays": 19,
+        "maxAgeDays": 3,
+        "inUse": true,
+        "state": "stale"
+      },
+      {
+        "what": "Gold price",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 3,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Cost estimates",
+        "asOf": "2026-03-27",
+        "ageDays": 249,
+        "maxAgeDays": 365,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": "2026-11-19",
+        "ageDays": 12,
+        "maxAgeDays": 92,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation",
+        "asOf": "2026-11-09",
+        "ageDays": 22,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [
+      "fix:accounts.c8:invalid"
+    ],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 0
+    },
+    "improve": [
+      {
+        "id": "fix:accounts.c8:invalid",
+        "ask": "Something in \"Savings account\" could not be used: no amount given. Can you check it?",
+        "stake": 0
+      }
+    ],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": false,
+        "shortfall": 0,
+        "timingGap": 153767,
+        "firstGapDate": "2026-12-16"
+      },
+      "shock": {
+        "reserveNow": 2756898,
+        "weeksCovered": 23.5,
+        "starterTarget": 117501
+      },
+      "goals": {
+        "funded": 0,
+        "total": 1
+      },
+      "room": {
+        "free": 0,
+        "lifestyleKept": 122000,
+        "lifestyleWanted": 122000
+      }
+    }
+  },
+  "freeing": [
+    {
+      "id": "debts.c6",
+      "date": "2027-06-01",
+      "label": "Debt to Wael ends",
+      "amount": 50000
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario": "current",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "recommended",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "ambitious",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "trims": 61000,
+      "trimmed": [
+        {
+          "id": "spend.lifestyle.0",
+          "label": "Entertainment",
+          "by": 45000
+        },
+        {
+          "id": "spend.lifestyle.1",
+          "label": "Gym",
+          "by": 10000
+        },
+        {
+          "id": "spend.subs.any.0",
+          "label": "Subscriptions",
+          "by": 6000
+        }
+      ]
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "goals"
+      ],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "goals"
+      ],
+      "debtChange": 0
+    }
+  ],
+  "warnings": [
+    {
+      "code": "invalid",
+      "id": "accounts.c8",
+      "what": "\"Savings account\"",
+      "detail": "no amount given",
+      "drops": true
+    }
+  ]
+}
