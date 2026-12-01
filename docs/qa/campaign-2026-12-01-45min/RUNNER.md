@@ -10,7 +10,7 @@ You are one of five cloud runners working in parallel (a sixth lane, L1, runs on
 
 ## Target
 - App: `https://dev.buddget.app`, already built. Never run `next dev`, `next build` or `next start`.
-- It serves `dev` HEAD `7c806a38` (lead checked 03:14 UTC: deployment `success`, product code identical to `main` `cae27065`). Once at start: `git ls-remote origin dev` must still begin with `7c806a38`; if not, write `STOPPED` and stop.
+- It serves `dev` HEAD `30ffc71c` (lead checked 04:04 UTC: deployment `success`; only native version bumps since `main` `cae27065`, web product code identical). Once at start: `git ls-remote origin dev` must still begin with `30ffc71c`; if not, write `STOPPED` and stop.
 - Live DB `tzioppxwsljhlglyducm` is shared with testers. `NEXT_PUBLIC_SUPABASE_URL` must contain that ref, else stop.
 
 ## Setup (keep it under 4 minutes)
