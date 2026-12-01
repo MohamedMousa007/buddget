@@ -57,7 +57,7 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | O1 | 0 and 11 chars disabled, 12 enabled, trimmed count, no call before Continue; 1001 by fill (recorded), typing past 1000 refused, "0 characters left", sent text at most 1000 | opener | |
 | O2 | Arabic, emoji and newlines sent trimmed and as typed; currency sent; the "I picked up 5 things" rows (income, incomeType, commitment, utilities, gold holding note) | income, incomeType; commitments, utilities, holdings | |
 | O3 | empty reading: message, text kept, "Continue without it" goes to income, opener done | opener | |
-| O4 | partial reading: 2 rows, next card incomeStability, cursor still at income | income, incomeType, incomeStability | |
+| O4 | partial reading: 2 rows, next card incomeStability, cursor 0 (a description moves no cursor) | income, incomeType, incomeStability | STU-02 (fixed, asserted) |
 | O5 | not-applicable answer listed as "Not used for now"; unknown id ignored | income, household, schoolFees | |
 | O6 | 500, then a malformed 200 (no `data`): failure message both times, text kept, "Try again", the third call reads (5 rows: the rent's defaulted frequency is listed) | income, incomeType, housing, rent, rentFreq | |
 | O7 | 429 quota message, skip | opener | |
@@ -67,7 +67,7 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | O11 | reading couple/shares: partnerSharePct still asked after the opener; Rent follows the 60% answer (added by gate G1-stu-a) | partnerRole, partnerSharePct | STU-16 |
 | **stu-3-branching** | | | |
 | B1 | housing card reveal and hide: rent amount, family contribution and its amount, company utilities, ownType; only visible fields saved | housing, rent, rentFreq, rentIncludesUtilities, familyContribution, familyContributionAmount, ownType | |
-| B2 | What I know, then reopen housing rent to own (mortgage): rent pruned, mortgagePayment never asked, no housing line | housing, ownType | STU-03 |
+| B2 | What I know, then reopen housing rent to own (mortgage): rent pruned, mortgagePayment asked, Mortgage 4,000 planned, no Rent line | housing, ownType, mortgagePayment | STU-03 (fixed, asserted) |
 | B3 | Back after a reopen restores the pre-card snapshot and undoes the reopen | housing, familyContribution | STU-09 |
 | B4 | company housing asks utilities; "No" leaves no utilities line | housing, rentIncludesUtilities | STU-04 |
 | B5 | seeded income and debt: confirm Right/Right, so income and hasDebts are not asked; moreDebts recorded | confirmIncome, confirmDebts | |
@@ -75,22 +75,23 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | B7 | What I know rows; reopen household solo to couple reveals partnerRole and the 50% slider; back on the same next card | household, partnerRole, partnerSharePct | |
 | B8 | Build now appears with a question still pending and builds | readiness | |
 | B9 | reload resumes at the next card, no opener, same answers, no Back and no Build now | resume | STU-09 |
-| B10 | leave mid-build (hang): no plan; return builds once, one income record reused, 2 build calls | build cancel / resume | |
-| B11 | opener reading in a later module (4 rows incl. rent frequency) skips income, household and life; housingChange fires first (no income); Rent planned, no income record | housingChange (check) | STU-02 |
-| B12 | save intent: financed car and personal loan both planned as debt minimums; carOverlap never asked | transportMode, carOwnership, carPayment, hasDebts, debtKinds, loanMin | STU-08 |
+| B10 | leave mid-build (hang): no plan 10 s after leaving; return builds once, one income record reused, 2 build calls | build cancel / resume | STU-11 (fixed, asserted) |
+| B11 | opener reading in a later module (4 rows incl. rent frequency): income comes first and income, household and life are still asked; housing and hasDebts are not re-asked; Rent planned, one income record | income, household, transportMode | STU-02 (fixed, asserted) |
+| B12 | save intent: financed car and personal loan; carOverlap asked, answered "listed": the loan is planned, the car payment is not a second debt | transportMode, carOwnership, carPayment, hasDebts, debtKinds, loanMin, carOverlap | STU-08 (fixed, asserted) |
 | **stu-4-review** | | | |
 | R1 | the seven segments, headline, Check N flagged, Everyday "n estimated", Rent at face value | review | |
 | R2 | Check flagged, then Looks right on each segment, then Ready, then Activate: server status ready, profile active plan | review, activation | |
 | R3 | double tap on Activate: one plan, one activation (local and server) | activation | UI-10 (guard) |
 | R4 | over income: headline "Over income by", Activate disabled after the flags are cleared, plan stays draft | deficitPlan, cutFirst, housingChange (checks) | |
-| R5 | no-income persona via STU-02: spend-basis plan, Rent 5,000, Over income, Activate disabled, no incomeOverride | housingChange | ENG-21 (depends on STU-02) |
+| R5 | no-income persona, income answered 0: income follow-ups skipped, Rent 5,000, "Ready to activate", Activate enabled, spend basis with an `incomeOverride`, no income record | income | ENG-21 (fixed, asserted) |
 | R6 | edit Groceries in LineSheet (blur, then Save: `.sheet-cta` hides while the keyboard is up), delete line (confirm), soft-deleted on the server | review edit | |
-| R7 | refinement lowers Rent 25%: kept in the plan | build echo | ENG-01 |
-| R8 | freelancer: tax answers asked and in `facts.taxReservePct`; repair (already inside engineDraft) leaves Tax reserve below 15% of the slow month | lowMonth, taxSetAside, taxPct | ENG-02 |
-| R9 | goal intent (save never asks supportsOthers): "Family support" 2,000 bill plus everyday Family above 0 for a solo person | supportsOthers, supportAmount | ENG-03 |
+| R7 | refinement lowers Rent 25%: not applied, Rent stays 7,500 | build rent-25 | ENG-01 (fixed, asserted) |
+| R8 | freelancer: tax answers asked and in `facts.taxReservePct`; the repair pass keeps Tax reserve at 15% of the slow month (900) | lowMonth, taxSetAside, taxPct | ENG-02 (fixed, asserted) |
+| R9 | goal intent (save never asks supportsOthers): "Family support" 2,000 bill and no everyday Family on top for a solo person | supportsOthers, supportAmount | ENG-03 (fixed, asserted) |
 | R10 @real-ai | real build refinement: Rent stays within the 25% band | build | ENG-01 (observed) |
 | **stu-5-entry** | | | |
-| E1 | Template with no income: "Use my data" shows the need-income alert, then Start empty shows 7 empty rows with Finish disabled | template | |
+| E1 | Template with no income: "Use my data" opens the builder, no need-income alert | template | ENG-21 (fixed, asserted) |
+| E1b | Template with no income: Start empty shows 7 empty rows with Finish disabled | template | |
 | E2 | Template "Use my data" with seeded income fills the plan, then Finish goes to review | template mine | |
 | E3 | Template offers only Use my data / Start empty; Essentials, Debt crusher and Saver are absent | templates | finding (legacy flag) |
 | E4 | Blank: add an Everyday line, skip Goals ("Skipped"), Finish; review flags the 5 empty, unskipped segments only | blank, skip segment | |
@@ -102,10 +103,10 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | **stu-6-seeded** (round 5) | | | |
 | S5 | bills confirm card "Not right": nothing re-asked, the bill stays a plan line | confirmBills | STU-05 (pinned) |
 | S6 | declined tracked card: knownHighApr kept, goalVsSafety fires with ample savings, investing gated | confirmDebts, hasDebts, goalVsSafety, investing | STU-06 (pinned) |
-| S7 | remembered couple (budgetProfile) then "Just me": known.partnerRole kept, Rent halved | household, partnerRole | STU-07 (pinned) |
+| S7 | remembered couple (budgetProfile) then "Just me": known.partnerRole pruned, Rent 6,000 in full | household, partnerRole | STU-07 (fixed, asserted) |
 | **stu-7-edge** (round 5) | | | |
-| E1 | no income via onboarding: the income card cannot pass 0 | income | ENG-21 (pinned) |
-| L-* (9) | leave as the build starts / 12 s into a hang / after the fallback, by Flow tab / browser back / navigation: plans before and after, never two, nothing activated, the return | build cancel / resume | STU-11 |
+| E1 | no income via onboarding: the income card starts at 0, asks nothing about how it is earned, Continue enabled | income | ENG-21 (fixed, asserted) |
+| L-* (9) | leave as the build starts / 12 s into a hang / after the fallback, by Flow tab / browser back / navigation: 0 plans after started / hang (chooser on return), 1 draft after fallback, nothing activated | build cancel / resume | STU-11 (fixed, asserted; counts in `STU-11:` annotations) |
 | T1-T6 | double tap Continue, Build now, Activate; reload with a half-filled card; two tabs; offline build | | |
 | C-* (8) | save, goal, debt, mixed x all four confirm cards Right / Not right | confirmIncome, confirmBills, confirmDebts, confirmGoals | |
 | N1, N2 | "Not sure" on every skippable question met (two runs) | 14 skippables | |
@@ -125,7 +126,7 @@ Personas (`PERSONAS`, from discovery/market-*.md "Ten personas"):
 | Checks (11) | housingChange (B11, R5, R4), deficitPlan and cutFirst (R4: fixed lines above income) | anotherGoal, goal2Target, goal2Months, extraIncome, goalAdjust, goalMonthsNew, goalTargetNew, goalVsSafety: may fire inside persona walks (fallback answers), not asserted |
 | Opener outcomes | full, empty, partial, not-applicable and unknown ids, 500 + malformed + retry, 429, 20 s hang, offline, 1000 cap, Arabic / emoji / newline, real model | Conflict screen (covered by round3 p-planner P1) |
 | Build outcomes | unchanged, 500, malformed, 30 s hang, echo (repair), rent-25, real, cancel mid-build | |
-| Defects pinned | STU-02, STU-03, STU-04, STU-05, STU-06, STU-07, STU-08, STU-09 (x2), STU-OFFLINE, ENG-01, ENG-02, ENG-03, ENG-21 (x2), STU-11 (measured) | ENG-04 onward (engine-unit level; see `engine.invariants.qa.test.ts`) |
+| Defects pinned (open) | STU-04, STU-05, STU-06, STU-09 (x2), STU-OFFLINE. Fixed and asserted as corrected (gate 2026-11-30): STU-02, STU-03, STU-07, STU-08, STU-11, STU-16, ENG-01, ENG-02, ENG-03, ENG-21 | ENG-04 onward (engine-unit level; see `engine.invariants.qa.test.ts`) |
 | UI-05 browser back | not asserted (needs runtime) | |
 
 ## Findings made while writing (code reading, not runs)

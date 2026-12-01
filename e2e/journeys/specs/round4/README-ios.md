@@ -25,7 +25,7 @@ The spec also matches the main config's Chromium `mobile` project (390x844). Use
 
   The keyboard checks are geometric: the CTA's bottom must be within the visible height after scrolling.
 - `env(safe-area-inset-*)` is 0 in emulation. On `iphone-15-webkit` the spec reserves 34 px at the bottom by hand. The double top inset on `/start` (S4) cannot show here.
-- `I-N*` (tag `@native-sim`) fake the iOS bridge so that money fields render as the in-app NumberPad, as in the app. They also inject the CSS from `BuddgetViewController.swift:58`. They record the computed `touch-action` of the pad root, scrim and handle (S11). They do not reproduce WKWebView scrolling, `bounces = false` or a real keyboard.
+- `I-N*` (tag `@native-sim`) fake the iOS bridge so the app code path renders, and inject the CSS from `BuddgetViewController.swift:58`. With `custom_numpad` off (the default since ce4153c) money fields are real inputs with `inputMode` decimal, and the tests assert that no NumberPad opens. They do not reproduce WKWebView scrolling, `bounces = false` or a real keyboard.
 
 ## Tests and candidates
 
@@ -38,10 +38,11 @@ The spec also matches the main config's Chromium `mobile` project (390x844). Use
 | I-P2 | The same, reopened from the Known sheet ("What I know" → Change) | **P1** |
 | I-P3 | A stepper default (payday / dependents) shows its `defaultFor` value, moves with Less/More, and the moved value is saved | P3 |
 | I-P4 | A slider default moves (keyboard) and is saved. Its computed `touch-action` with the app CSS injected is recorded | P4 |
-| I-N1 | **The owner's route in the app:** onboarding with Cash (balance on the pad), take-home on the pad, Automate, Build my budget, then the Studio "Not right" income card and the income amount on the pad. At every pad: is Continue / "Add account" reachable while the pad is up, or does the pad offer Done? After the pad closes: Continue is reachable. Values are saved (server income 5000; draft income 8000) | **S1**, S6, S7 |
-| I-N2 | A reopened Studio amount on the pad (Known sheet): 4 × Delete must empty it, and typing 6500 must show 6500. The number shown must be the number saved | **P1** (the app form: the first digit cannot change), S1 |
-| I-N3 | The app Studio walked to review (money on the pad, with an S1 check at every amount). In the LineSheet: Save with the pad up; one digit typed on the prefill must be taken; deleting everything and typing 1234 is saved | **S2**, **P2**, S1, S7 |
-| I-N4 | (G4, 2026-11-30) The app path with `custom_numpad` off (ce4153c): the Studio income amount is a real input with `inputMode` decimal, no NumberPad opens on tap, and a reopened prefill clears, retypes and saves. Records the user's `custom_numpad` flag. I-N1 to I-N3 assume the pad and apply only with the flag on | IOS-01/02/05 |
+| I-N1 | **The owner's route in the app, `custom_numpad` off (default since ce4153c):** onboarding with Cash ("Balance today"), take-home, Automate, Build my budget, then the Studio "Not right" income card and the income amount. Every money field is a real input with `inputMode` decimal and no NumberPad opens; "Add account" and Continue are reachable. Values are saved (server income 5000; draft income 8000) | **S1** / IOS-01 (fixed by the flag), S6, S7 |
+| I-N3 | The app Studio walked to review (every amount a real input). In the LineSheet: a real input, the typed 1234 replaces the prefill, Save reachable once the keyboard closes, 1234 saved | **S2**, **P2**, S1, S7 |
+| I-N4 | (G4, 2026-11-30) The app path with `custom_numpad` off (ce4153c, the default): the Studio income amount is a real input with `inputMode` decimal, no NumberPad opens on tap, and a reopened prefill clears, retypes and saves. Records the user's `custom_numpad` flag | IOS-01/02/05 |
+
+I-N2 (a reopened Studio amount on the pad) was removed: with the flag off it is the same check as I-N4. The NumberPad itself (R8 F1-F5) is no longer covered, since it shows only with `custom_numpad` on; a test forcing the flag would need a `page.route` on `/api/flags` and would still hit R8's open pad findings.
 
 ## Not covered here
 

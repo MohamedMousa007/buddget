@@ -206,9 +206,20 @@ const records = []
 let user = null
 const flush = () => fs.writeFileSync(OUT_JSON, JSON.stringify({ base: BASE, at: new Date().toISOString(), emailHits, records }, null, 1))
 const created = []
-async function cleanup() { if (user) { try { await deleteUser(user) } catch (e) { console.error('DELETE FAILED', user.email, String(e).slice(0, 100)) } user = null } }
-for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(sig, async () => { await cleanup(); flush(); process.exit(code) }) // a killed run still deletes its user
-for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, async (e) => { console.error(ev, String(e).slice(0, 200)); await cleanup(); flush(); process.exit(1) })
+const gone = (u) => admin(`/auth/v1/admin/users/${u.id}`).then(() => false, (e) => /-> 404$/.test(e.message))
+/** Deletes the current user and confirms it is gone (G4: a DELETE answered 500 and left it alive). Throws CleanupFailed if it stays, so no second user is made. */
+async function cleanup() {
+  if (!user) return
+  for (let i = 0; i < 2; i++) {
+    await deleteUser(user).catch((e) => console.error('DELETE FAILED', user.email, String(e).slice(0, 100)))
+    if (await gone(user)) { user = null; return }
+    await new Promise((r) => setTimeout(r, 2000))
+  }
+  throw Object.assign(new Error(`synthetic user still on the server after delete: ${user.email}`), { name: 'CleanupFailed' })
+}
+const lastCleanup = () => cleanup().catch((e) => console.error(String(e).slice(0, 200)))
+for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(sig, async () => { await lastCleanup(); flush(); process.exit(code) }) // a killed run still deletes its user
+for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, async (e) => { console.error(ev, String(e).slice(0, 200)); await lastCleanup(); flush(); process.exit(1) })
 
 const SCEN_STATES = { noincome: new Set(['S06', 'S16']), conflict: new Set(['S10']), slider: new Set(['S12']) }
 const SLIDER_VPS = new Set(['320', '375', '390', '430'])
@@ -366,8 +377,10 @@ async function runVariant(b, vp, theme, loc, scen = 'main') {
       await step('S08', async () => { await openBudget(); await capture('S08-chooser', 'main button, [role=main] button') })
       await step('S09', async () => {
         await ctx.setOffline(true)
-        await contentButtons().first().click(); await p.waitForTimeout(900)
-        await capture('S09-offline'); await ctx.setOffline(false)
+        try { // G4: a failed click left the rest of the variant offline
+          await contentButtons().first().click(); await p.waitForTimeout(900)
+          await capture('S09-offline'); await ctx.setOffline(false)
+        } finally { await ctx.setOffline(false).catch(() => undefined) }
         await openBudget()
         const pick = contentButtons().first(); await pick.click(); await p.waitForTimeout(900)
         const box = p.locator('textarea, main input[type=text]').first()
@@ -521,17 +534,21 @@ async function runVariant(b, vp, theme, loc, scen = 'main') {
 const b = await chromium.launch()
 let exit = 0
 try {
-  for (const vp of vpList) for (const theme of themes) for (const loc of locs) {
+  matrix: for (const vp of vpList) for (const theme of themes) for (const loc of locs) {
     const runs = [...(!only || [...only].some((s) => s !== 'S16') ? ['main'] : []), ...extraScenarios(vp, theme, loc)]
     for (const scen of runs) {
-      try { await runVariant(b, vp, theme, loc, scen) } catch (e) { records.push({ tag: `${vp}-${theme}-${loc}-${scen}`, error: String(e).slice(0, 200) }); console.error('variant failed', vp, theme, loc, scen, String(e).slice(0, 120)) }
+      try { await runVariant(b, vp, theme, loc, scen) } catch (e) {
+        records.push({ tag: `${vp}-${theme}-${loc}-${scen}`, error: String(e).slice(0, 200) })
+        if (e?.name === 'CleanupFailed') { console.error('STOPPING: a synthetic user could not be deleted', String(e).slice(0, 160)); exit = 3; flush(); break matrix }
+        console.error('variant failed', vp, theme, loc, scen, String(e).slice(0, 120))
+      }
       flush()
       if (emailHits.length) break
     }
     if (emailHits.length) { console.error('EMAIL ENDPOINT HIT', emailHits); exit = 2; break }
   }
 } finally {
-  await b.close().catch(() => undefined); await cleanup()
+  await b.close().catch(() => undefined); await lastCleanup()
   const left = await stillThere(created).catch(() => -1)
   console.log(`synthetic users left: ${left} (created ${created.length}); records ${records.length}, flagged ${records.filter((r) => r.flagged).length}`)
   if (left !== 0) exit = exit || 3

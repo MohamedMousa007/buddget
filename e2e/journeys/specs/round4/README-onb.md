@@ -51,7 +51,7 @@ Run: `QA_BASE=https://dev.buddget.app QA_WORKERS=1 npx playwright test e2e/journ
 | | H6 | ENG-21 (#103): "I don't have regular income" > Build > Studio income 0 accepted, follow-ups skipped > review "Ready to activate" > Activate sets `active_budget_plan_id`; spend basis + `incomeOverride` (stubbed AI) |
 | | M1-M9, M11 | matrix rows 1-9 and 11 as full journeys (persisted profile, goals, priorities, income day/stability, accounts, exit route) |
 | onb-6-resume-nav | R1 | Skip step 1, skippedAt, skipped event, Flow card, Continue setup |
-| | R2 | Skip at step 4 resumes at step 4 |
+| | R2 | Skip at step 4 resumes at step 4; name and goals polled on the server (G3: they land about 4 s later) |
 | | R3 | Skip on last step is not done |
 | | R4 | Back chain, absent on step 1, values kept |
 | | R5 | reload resume with goals + name |

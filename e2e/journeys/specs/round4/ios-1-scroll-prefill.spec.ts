@@ -7,8 +7,9 @@
 // (WebKit, iPhone SE 375x667 and iPhone 15 393x852) or the main config's Chromium "mobile" project.
 // - I-W*: the web code path (AmountTextInput, OS keyboard). The keyboard is simulated by shrinking the viewport by 300 px
 //   ("shrink", Android-like) or by stubbing visualViewport.height with the layout unchanged ("overlay", what WKWebView does).
-// - I-N*: the app code path. A fake WKWebView bridge (onb-helpers asNative) makes Capacitor.isNativePlatform() true, so every
-//   money field is the NumberPad button, as in the app; the CSS BuddgetViewController.swift:58 injects is added too.
+// - I-N*: the app code path. A fake WKWebView bridge (onb-helpers asNative) makes Capacitor.isNativePlatform() true; the CSS
+//   BuddgetViewController.swift:58 injects is added too. Since ce4153c the NumberPad sits behind the custom_numpad flag, default
+//   off (IOS-01 fixed that way), so every money field on the app path is a real input with inputMode decimal (I-N4).
 // - I-P*: prefilled values: clear, retype, select-all + Backspace, then the value shown AND persisted.
 // Assertions state the expected behaviour. The ones that check a suspected defect are expect.soft, so one run reports every
 // finding and still checks persistence; a failure there is a finding, not a broken test. No known-bug pins: nothing here
@@ -38,7 +39,6 @@ test.beforeEach(() => {
 /** Home-indicator inset the emulator cannot give env(): reserved by hand on the notched phone. */
 const SAFE_BOTTOM = () => (/iphone-15/.test(test.info().project.name) ? 34 : 0)
 const KEYBOARD = 300
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 type KbMode = 'shrink' | 'overlay'
 /** Puts a 300 px "keyboard" up; returns the function that takes it down. */
@@ -193,13 +193,6 @@ async function shellCss(page: Page) {
     else add()
   })
 }
-// While the pad is up everything outside it is `inert` (useDialogFocus.ts:69), which role queries may treat as hidden:
-// anything read or measured during that time is found by CSS, not by role.
-const attr = (s: string) => s.replace(/["\\]/g, '\\$&')
-/** A NumberPad trigger (button whose aria-label starts with the field label), found even while the page is inert. */
-const padButton = (scope: Page | Locator, label: string) => scope.locator(`button[aria-label^="${attr(label)}"]`).first()
-/** A button by its exact text, found even while the page is inert. */
-const textButton = (scope: Page | Locator, text: string) => scope.locator('button', { hasText: new RegExp(`^\\s*${esc(text)}\\s*$`) }).first()
 /** R8: the income card also asks how it is earned (nodes.ts:22-25, group incomeKind); Continue waits for every chip. Fills only unset ones. */
 async function finishIncomeCard(page: Page) {
   for (const [id, v] of [['incomeType', 'salary'], ['incomeStability', 'fixed'], ['jobSecurity', 'secure']] as const) {
@@ -208,44 +201,8 @@ async function finishIncomeCard(page: Page) {
     if ((await g.locator('[aria-pressed="true"],[aria-checked="true"]').count()) === 0) await setControl(page, NODE.get(id)!, v)
   }
 }
+/** The NumberPad dialog (its Delete key); with custom_numpad off it must never open (I-N4). */
 const padDialog = (page: Page) => page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Delete', exact: true }) }).last()
-async function padType(page: Page, digits: string) {
-  const pad = padDialog(page)
-  await expect(pad).toBeVisible()
-  for (const d of digits) await pad.getByRole('button', { name: d === '.' ? 'Decimal point' : d, exact: true }).click()
-}
-async function padDelete(page: Page, n: number) {
-  for (let i = 0; i < n; i++) await padDialog(page).getByRole('button', { name: 'Delete', exact: true }).click()
-}
-/** The pad has no Done key: a tap on the transparent scrim (top of the screen, clear of the pad) is the only way out on iOS. */
-async function padClose(page: Page) {
-  await page.getByRole('button', { name: 'Close number pad' }).click({ position: { x: 12, y: 12 }, timeout: 5000 }).catch(() => undefined)
-  const closed = await expect(padDialog(page)).toHaveCount(0, { timeout: 3000 }).then(() => true, () => false)
-  expect.soft(closed, 'S1: a tap on the empty area above the pad closes it (the only way out on iOS: no Done key, no hardware Back)').toBe(true)
-  if (!closed) await page.keyboard.press('Escape')
-  await expect(padDialog(page)).toHaveCount(0)
-}
-/** The number a NumberPad button shows: its aria-label is "<label>: <value>" (AmountField.tsx / AmountHero.tsx). */
-async function shownValue(field: Locator): Promise<string> {
-  const label = (await field.getAttribute('aria-label')) ?? ''
-  const at = label.lastIndexOf(': ')
-  return at < 0 ? '' : label.slice(at + 2)
-}
-/** S1: with the pad up, the step's Continue is reachable, or the pad itself offers a way forward. */
-async function padBlocks(page: Page, target: Locator, what: string) {
-  await expect(padDialog(page)).toBeVisible()
-  const r = await measure(target, SAFE_BOTTOM())
-  const done = await padDialog(page).getByRole('button', { name: /^(done|next|continue|ok)$/i }).count()
-  const diag = await page.evaluate(() => ({
-    bodyOverflow: document.body.style.overflow,
-    scrimTouch: getComputedStyle(document.querySelector('[aria-label="Close number pad"]') ?? document.body).touchAction,
-    padRootTouch: getComputedStyle(document.querySelector('[aria-label="Close number pad"]')?.parentElement ?? document.body).touchAction,
-    handleTouch: getComputedStyle(document.querySelector('[role="dialog"][aria-modal="true"] [role="presentation"]') ?? document.body).touchAction,
-    pageInert: !!document.querySelector('body > [inert]'),
-  }))
-  note('S1', `${what}: ${JSON.stringify({ ...r, doneKey: done, ...diag })}`)
-  expect.soft(r.hitOk || done > 0, `S1 ${what}: covered by ${r.hit}, inert=${r.inert}, no Done key on the pad, ${JSON.stringify(diag)}`).toBe(true)
-}
 
 // ---------------------------------------------------------------- Studio screens
 interface At { s: FlowState; head: FlowNode }
@@ -518,7 +475,9 @@ test.describe('IOS-1 web path: prefilled numbers can be changed', () => {
   })
 })
 
-// ================================================================ the app path (simulated iOS bridge): NumberPad
+// ================================================================ the app path (simulated iOS bridge), custom_numpad off
+// R8 F1-F5 (the pad covering Continue and "Add account", digits appended to a prefill) belong to the NumberPad, which since
+// ce4153c shows only with custom_numpad on. Here the flag is left at its default (off), so money fields are real inputs.
 const NATIVE_AMOUNT: Record<string, number> = { income: 8000, rent: 3000 }
 function nativeValue(x: FlowNode, s: FlowState): FlowValue {
   if (x.control === 'amount') return NATIVE_AMOUNT[x.id] ?? 1000
@@ -527,13 +486,16 @@ function nativeValue(x: FlowNode, s: FlowState): FlowValue {
   if (x.control === 'toggle') return false
   return defaultFor(x, s) ?? true
 }
-const padField = (page: Page, x: FlowNode) => padButton(main(page), x.q)
-const softly = expect.configure({ soft: true })
+/** An amount field on the app path: a real input with inputMode decimal, never the NumberPad. */
+async function expectPlainAmount(field: Locator, what: string) {
+  await expect(field, what).toBeVisible()
+  expect(await field.evaluate((el) => (el as HTMLInputElement).inputMode), `${what}: inputMode`).toBe('decimal')
+}
 
 /**
- * Answers Studio screens until the review. In the app (`native`) money goes through the pad, with the S1 check while it is up;
- * on the web every field goes through setControl. With all of a screen's fields filled (its longest state), Continue is checked
- * for reach, amount screens also with the keyboard (web), and the document must scroll to its end.
+ * Answers Studio screens until the review, every field through setControl. With all of a screen's fields filled (its longest
+ * state), Continue is checked for reach and the document must scroll to its end; on the web path amount screens are also checked
+ * with the keyboard up (the app path leaves the OS keyboard to native verification).
  */
 async function answerWalk(page: Page, o: { native?: boolean; answers?: Record<string, FlowValue>; seen?: Set<string>; stopAt?: (at: At) => boolean; max?: number } = {}): Promise<'review' | 'stopped' | 'limit'> {
   for (let i = 0; i < (o.max ?? 30); i++) {
@@ -548,17 +510,13 @@ async function answerWalk(page: Page, o: { native?: boolean; answers?: Record<st
       done.push(x.id)
       const v = o.answers && x.id in o.answers ? o.answers[x.id] : nativeValue(x, at.s)
       o.seen?.add(x.control)
-      if (x.control === 'amount' && o.native) {
-        await padField(page, x).click()
-        await padType(page, String(v))
-        await padBlocks(page, textButton(main(page), 'Continue'), `Studio ${x.id} Continue with the number pad up`)
-        await padClose(page)
-      } else if (!['stepper', 'slider', 'confirm'].includes(x.control) || JSON.stringify(defaultFor(x, at.s)) !== JSON.stringify(v)) await setControl(page, x, v)
+      if (x.control === 'amount' && o.native) await expectPlainAmount(main(page).getByRole('textbox', { name: x.q, exact: true }), `Studio ${x.id}`)
+      if (!['stepper', 'slider', 'confirm'].includes(x.control) || JSON.stringify(defaultFor(x, at.s)) !== JSON.stringify(v)) await setControl(page, x, v)
       values[x.id] = v
     }
     const before = JSON.stringify(await draftState(page))
     const what = `Studio ${at.head.id} [${done.map((id) => NODE.get(id)?.control).join('+')}] Continue`
-    await reach(cta(page), o.native ? `${what} after the pad closed` : what, { soft: true }) // R8: record, keep walking
+    await reach(cta(page), what, { soft: true }) // R8: record, keep walking
     const amountId = done.find((id) => NODE.get(id)?.control === 'amount')
     if (amountId && !o.native) await reachWithKeyboard(page, main(page).getByRole('textbox', { name: Q(amountId), exact: true }), cta(page), what)
     await scrollsToBottom(page, `Studio ${at.head.id}`)
@@ -573,11 +531,12 @@ async function answerWalk(page: Page, o: { native?: boolean; answers?: Record<st
   return 'limit'
 }
 
-test.describe('IOS-1 app path (simulated iOS bridge): NumberPad', () => {
+// I-N2 (a reopened Studio amount on the pad) is gone with the pad's default: the same reopen on the real input is I-N4 below.
+test.describe('IOS-1 app path (simulated iOS bridge): money fields with custom_numpad off', () => {
   test.describe('onboarding to Studio', () => {
     test.use({ onboarding: true })
 
-    test('I-N1 owner route: onboarding (Cash, take-home via the pad) -> Build my budget -> Studio income via the pad; Continue reachable at every step @native-sim', async ({ page, user }) => {
+    test('I-N1 owner route: onboarding (Cash, take-home) -> Build my budget -> Studio income, each a real input, no pad; Continue reachable at every step @native-sim', async ({ page, user }) => {
       await startJourney(page, user.id)
       await shellCss(page)
       await asNative(page, 'ios', user.email, { pushInitial: 'granted' })
@@ -594,12 +553,13 @@ test.describe('IOS-1 app path (simulated iOS bridge): NumberPad', () => {
       const sheet = page.getByRole('dialog', { name: /^(add an account|cash on hand)$/i })
       await sheet.waitFor()
       const add = sheet.getByRole('button', { name: 'Add account', exact: true })
-      await padButton(sheet, 'Balance today').click()
-      await padType(page, '1200')
-      await padBlocks(page, textButton(page, 'Add account'), 'AddAccountSheet "Add account" with the number pad up (S1/S6)')
-      await padClose(page)
-      expect(await shownValue(padButton(sheet, 'Balance today'))).toBe('1200')
-      await reach(add, 'AddAccountSheet "Add account" after the pad closed')
+      const balance = sheet.getByRole('textbox', { name: /^Balance today/ })
+      await expectPlainAmount(balance, 'AddAccountSheet balance')
+      await balance.fill('1200')
+      await expect(padDialog(page), 'no NumberPad opens').toHaveCount(0)
+      await blur(page)
+      await expect(balance).toHaveValue(/^1,?200$/)
+      await reach(add, 'AddAccountSheet "Add account" (IOS-01: no pad covering it)')
       await add.click()
       await expect(sheet).toBeHidden()
       await scrollsToBottom(page, 'app step 3 after AddAccountSheet closed')
@@ -609,13 +569,12 @@ test.describe('IOS-1 app path (simulated iOS bridge): NumberPad', () => {
       await cont(page).click()
 
       await expectStep(page, 'income')
-      const pay = padButton(main(page), 'Take-home pay each month')
-      await pay.click()
-      await padType(page, '5000')
-      await padBlocks(page, textButton(main(page), 'Continue'), 'app step 4 Continue with the number pad up')
-      await padClose(page)
-      expect(await shownValue(pay)).toBe('5000')
-      await reach(cont(page), 'app step 4 Continue after the pad closed')
+      const pay = main(page).getByRole('textbox', { name: /^Take-home pay each month/ })
+      await expectPlainAmount(pay, 'app step 4 take-home')
+      await pay.fill('5000')
+      await expect(padDialog(page), 'no NumberPad opens').toHaveCount(0)
+      await blur(page)
+      await reach(cont(page), 'app step 4 Continue')
       await cont(page).click()
       await incomeReveal(page)
       await serverIncome(user.id, (r) => r.some((x) => Number(x.amount) === 5000))
@@ -635,80 +594,38 @@ test.describe('IOS-1 app path (simulated iOS bridge): NumberPad', () => {
       expect(w.end, 'reached a Studio money question').toBe('stopped')
       const end = await answerWalk(page, { native: true, max: 3 })
       note('coverage', `Studio after onboarding: ${end}`)
-      expect((await draftState(page))?.a?.income, 'Studio income typed on the pad is saved').toBe(8000)
+      expect((await draftState(page))?.a?.income, 'Studio income typed in the real input is saved').toBe(8000)
     })
   })
 
-  test('I-N2 a reopened Studio amount on the pad: Delete to empty, then type a new number; the new number is shown and saved @native-sim', async ({ page, user }) => {
-    await shellCss(page)
-    await asNative(page, 'ios', user.email, { pushInitial: 'granted' }, '/budget-setup')
-    await page.getByRole('button', { name: /^Save more/ }).click()
-    await passOpener(page)
-    const at = await currentScreen(page)
-    expect(at?.head.id, 'first Studio question is the income amount').toBe('income')
-    const income = NODE.get('income')!
-    await padField(page, income).click()
-    await padType(page, '8000')
-    await padClose(page)
-    await finishIncomeCard(page)
-    await cta(page).click()
-    await expect.poll(async () => (await draftState(page))?.a?.income, { timeout: 30_000 }).toBe(8000)
-
-    await knownBtn(page).click()
-    await knownSheet(page).getByRole('button', { name: /^change: /i }).filter({ hasText: /8,?000/ }).first().click()
-    await expect(knownSheet(page)).toBeHidden()
-    const field = padField(page, income)
-    expect(await shownValue(field), 'reopened with the old answer').toBe('8000')
-    await field.click()
-    await padDelete(page, 4)
-    await softly.poll(() => shownValue(field), { timeout: 3000, message: 'P1 app: four Deletes empty the field (snap-back = ScreenStep.tsx:101 + flow.ts:104)' }).toBe('')
-    await padType(page, '6500')
-    await softly.poll(() => shownValue(field), { timeout: 3000, message: 'P1 app: the new number replaces the old one (the first digit cannot change if it snaps back)' }).toBe('6500')
-    const shown = await shownValue(field)
-    note('P1', `app reopen: after 4 x Delete + 6500 the field shows "${shown}"`)
-    await padBlocks(page, textButton(main(page), 'Continue'), 'reopened income Continue with the number pad up')
-    await padClose(page)
-    await reach(cta(page), 'reopened income Continue after the pad closed')
-    await cta(page).click()
-    await expect.poll(async () => (await draftState(page))?.a?.income, { timeout: 30_000, message: 'the number shown is the number saved' }).toBe(Number(shown))
-  })
-
-  test('I-N3 app Studio to review, then the LineSheet amount on the pad: Save reachable, digits accepted on a prefilled amount, saved @native-sim', async ({ page, user }) => {
+  test('I-N3 app Studio to review, then the LineSheet amount: a real input, Save reachable, a prefill replaced and saved @native-sim', async ({ page, user }) => {
     await shellCss(page)
     await asNative(page, 'ios', user.email, { pushInitial: 'granted' }, '/budget-setup')
     await page.getByRole('button', { name: /^Save more/ }).click()
     await passOpener(page)
     const end = await answerWalk(page, { native: true, max: 40 })
-    // A hard expect, not a skip: a skip would hide the soft S1 findings already recorded on the way.
+    // A hard expect, not a skip: a skip would hide the soft reach findings already recorded on the way.
     expect(end, 'app walk reached the review').toBe('review')
     await reach(reviewCta(page), 'app review sticky CTA', { soft: true })
 
     await main(page).getByRole('button', { name: 'Open Everyday', exact: true }).click()
     const line = main(page).getByRole('button', { name: /^groceries/i }).first()
     if ((await line.count()) === 0) {
-      note('coverage', 'no Groceries line in this plan: LineSheet pad checks not run')
+      note('coverage', 'no Groceries line in this plan: LineSheet checks not run')
       return
     }
     await line.click()
     const sheet = page.getByRole('dialog', { name: /^groceries$/i })
-    const field = padButton(page.locator('[role="dialog"]'), 'Monthly amount')
+    const field = sheet.getByRole('textbox', { name: 'Monthly amount' })
     const save = sheet.getByRole('button', { name: 'Save', exact: true })
-    const prefill = await shownValue(field)
-    note('P2', `LineSheet prefill "${prefill}"`)
-    await field.click()
-    // S2: Save is .sheet-cta, display:none while the pad is up (globals.css:745); the pad has no Done key.
-    await padBlocks(page, textButton(page.locator('[role="dialog"]'), 'Save'), 'LineSheet Save with the number pad up (S2)')
-    await padType(page, '7')
-    const afterKey = await shownValue(field)
-    note('P2', `one digit typed onto the prefill: "${prefill}" -> "${afterKey}"`)
-    expect.soft(afterKey, `P2: a digit typed on the prefilled "${prefill}" is taken (NumberPad.tsx:55-58 drops it after 2 decimals)`).not.toBe(prefill)
-    // The way to a new number on the pad: delete everything, then type it.
-    await padDelete(page, afterKey.length)
-    await expect.poll(() => shownValue(field)).toBe('')
-    await padType(page, '1234')
-    expect(await shownValue(field)).toBe('1234')
-    await padClose(page)
-    await reach(save, 'LineSheet Save after the pad closed')
+    await expectPlainAmount(field, 'LineSheet amount')
+    note('P2', `LineSheet prefill "${await field.inputValue()}"`)
+    await field.fill('1234')
+    await expect(padDialog(page), 'no NumberPad opens').toHaveCount(0)
+    await expect(field, 'the typed number replaces the prefill').toHaveValue(/^1,?234$/)
+    // Save sits in .sheet-cta, hidden while the keyboard is up (globals.css:745): drop focus as a user closing the keyboard would.
+    await blur(page)
+    await reach(save, 'LineSheet Save after the keyboard closes')
     await save.click()
     await expect(sheet).toBeHidden()
     await localWait(page, (s) => s.budgetPlans?.at(-1)?.categories?.find((c: any) => /^groceries$/i.test(c.name) && c.amount === 1234), 30_000)

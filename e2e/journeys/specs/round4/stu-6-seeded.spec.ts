@@ -3,7 +3,8 @@
 // Round 5: the three Studio defects that need records the app already holds (discovery studio-graph section 5).
 // Seeds are service-role inserts for the fixture's own user, minimal columns, as round3/seed.ts and stu-helpers SEED do;
 // remembered answers are written where recordBuild keeps them (profile.financialProfile.budgetProfile, learnHooks.ts:39-43).
-// Every defect is pinned as today's behaviour with a known-bug annotation; when one is fixed its assertion turns red.
+// Open defects (STU-05, STU-06) are pinned as today's behaviour with a known-bug annotation; when one is fixed its assertion
+// turns red. STU-07 is fixed (#100, gate 2026-11-30 G2) and S7 asserts the corrected behaviour.
 import { NODE_BY_ID } from '../../../../src/lib/budget/flow/nodes'
 import { expect, test } from './guard'
 import {
@@ -55,7 +56,7 @@ test.describe('STU-6 seeded records', () => {
     expect(await heading(page), 'today: "Goal first, or safety first?" although savings cover many months').toBe(Q('goalVsSafety'))
   })
 
-  test('S7 STU-07: remembered couple answers survive a switch to "Just me", and the old 50% partner share halves the rent (known bug)', async ({ page, user }) => {
+  test('S7 STU-07: a switch to "Just me" forgets the remembered partner answers, and the solo renter is planned the whole rent', async ({ page, user }) => {
     await rememberAnswers(page, user.id, { household: 'couple', partnerRole: 'shares', partnerSharePct: 50 })
     await openStudio(page, 'save')
     await skipOpener(page)
@@ -72,12 +73,11 @@ test.describe('STU-6 seeded records', () => {
     await main(page).getByRole('button', { name: 'Continue', exact: true }).click()
     await expect.poll(async () => (await draftState(page))?.a.household ?? null).toBe('solo')
     const s = await draftState(page)
-    knownBug('STU-07', 'pruneInapplicable filters answers only (flow.ts:216-224); known.partnerRole stays "shares" (derive.ts:31) and studioFacts lays the whole budgetProfile under the answers (studioPreview.ts:14), so the old share still applies')
-    expect(s?.known.partnerRole, 'today: the remembered partner role survives').toBe('shares')
+    expect(s?.known.partnerRole, 'the remembered partner role is pruned with the household (STU-07 fixed)').toBeUndefined()
     const rest = await walk(page, answers)
     expect(rest.end).toBe('review')
     await waitReview(page)
     const lines = await recordPersona(page, 'S7-solo-after-couple', 'STU-07', ai)
-    expect(lineNamed(lines, /^Rent$/, 'bills')?.amount, 'today: a solo renter is planned half the 6,000 rent').toBe(3000)
+    expect(lineNamed(lines, /^Rent$/, 'bills')?.amount, 'a solo renter is planned the whole 6,000 rent, not the old 50% share').toBe(6000)
   })
 })
