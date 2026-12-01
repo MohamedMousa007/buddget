@@ -141,4 +141,4 @@ Owner authorised the merges; council verdict in [COUNCIL-release.md](COUNCIL-rel
 2. Check that the review demo account has income set up (otherwise the reviewer can hit ENG-21 in 160).
 3. Play Console: keep 160 in the closed test; do not promote it.
 4. When ready, say "build and upload apps". The fixed build then goes to TestFlight and Drive. Check IOS-01/02 on a real phone before submitting it.
-5. Forced update: only if build 160 has a minimum-version check; set the minimum to the fixed build after it is live in both stores. Otherwise use a soft update prompt.
+5. Forced update: the server already has a minimum-version gate (`min_app_version`, admin Platform screen; `src/lib/server/clientGate.ts`), and it also reaches builds that predate the version header. Raise the minimum to the fixed build only after that build is live in both stores, or testers get locked out.
