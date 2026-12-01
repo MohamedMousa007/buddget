@@ -6,3 +6,5 @@ Applies to every person: the taps never say housing, car, household adults, answ
 - The December 2,000 falls on 2026-12-01, the run date itself.
 - Labels chosen: "Shop income Jan" ... "Shop income Dec".
 - Income "lands in Cash": the account is "Cash in the shop till".
+
+- 2026-12-01, corrected on the owner's word after the independent tester of run n2 found it: the four season months were one month late against `taps.md` (the file held Jan 2,000, Feb 30,000, Mar 80,000, Apr 40,000; the taps say Jan 30,000, Feb 80,000, Mar 40,000, Apr 2,000). Only those four amounts changed. Runs r1 to r5, n1 and n2 used the shifted file.

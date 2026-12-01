@@ -9,7 +9,7 @@
       "id": "inc.seasonal.01",
       "label": "Shop income Jan",
       "value": {
-        "amt": 2000,
+        "amt": 30000,
         "cur": "EGP"
       },
       "cadence": {
@@ -29,7 +29,7 @@
       "id": "inc.seasonal.02",
       "label": "Shop income Feb",
       "value": {
-        "amt": 30000,
+        "amt": 80000,
         "cur": "EGP"
       },
       "cadence": {
@@ -49,7 +49,7 @@
       "id": "inc.seasonal.03",
       "label": "Shop income Mar",
       "value": {
-        "amt": 80000,
+        "amt": 40000,
         "cur": "EGP"
       },
       "cadence": {
@@ -69,7 +69,7 @@
       "id": "inc.seasonal.04",
       "label": "Shop income Apr",
       "value": {
-        "amt": 40000,
+        "amt": 2000,
         "cur": "EGP"
       },
       "cadence": {

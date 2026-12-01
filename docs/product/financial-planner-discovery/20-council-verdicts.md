@@ -86,3 +86,20 @@ The owner's instruction: "make sure the engine for plan accepts all currencies a
   2. Arabic: one string catalogue, right-to-left layout, digit parsing and a same-plan-in-both-languages test now. A draft in simple Modern Standard Arabic for the interface and the question texts, with a draft mark on every Arabic screen. Legal-risk wording, consent and disclosure texts and the advice disclaimer are not machine-drafted: they wait for the lawyer and the native writer (O5, O7) and show in English with a note.
   3. Countries: Egypt full; every other country "no local prices held"; Saudi Arabia as the one proposed pack if its values pass the two-source check, awaiting the owner's approval. Any currency the snapshot holds a two-source rate for is accepted as the plan currency. Egyptian legal-risk questions and wording appear only for Egypt.
 
+## Council 4: the varying-income rule (2026-12-01)
+
+Why it was reopened: the independent accuracy run (`simulation/validation/results/REVALIDATION-2.md`) found that a person with three incomes, two of them varying, was planned on 2,000 a month (the sum of each income's slow month) where a counsellor planned on 4,600. Both said she was short; the engine's shortfall was twice the counsellor's. The owner's instruction: "do what is recommended as per council". The lead's position, written first: plan on the usual month and show the lean month as a labelled second version.
+
+| Voice | Position |
+|---|---|
+| Skeptic | Do not plan on the average: that is the optimism A4 was adopted to prevent, and the counsellor is one person's judgement, not the truth. Use the lowest month of the household total when months are known; otherwise ask one question, "do your slow months usually come at the same time?", and plan on the usual month minus the single biggest drop when they do not |
+| Pragmatist | Size the plan and its headline on the usual month; say "covered" only when needs are also covered in the lean month; show the lean month as a second line with the amount to hold back in good months |
+| Critic | The same core, stricter: "covered" is judged on needs in the lean month; the shortfall is sized on the usual month; the hold-back line is nonsense for someone already short in a usual month and must be suppressed there |
+
+### Verdict
+
+- **Consensus.** The sum of every income's slow month is the worst case, not the base case: nothing in the data says the slow months coincide, and using it doubled a struggling person's shortfall. A headline must never say "covered" when a normal slow month leaves needs unpaid. Where month-by-month figures exist, the lean month is the lowest month of the household total.
+- **Strongest dissent.** The Skeptic: planning a day labourer on her usual month is optimism, and a 48% gap from a counsellor's figure does not prove the engine wrong. Answered in part: the lean month still decides whether the plan may say "covered", and the Skeptic's question about coinciding slow months is adopted for the case with no monthly data.
+- **Surprises worth keeping.** The counsellor's 4,600 is the sum of the three typical figures, not an average over good and bad months, so the true answer lies between the two numbers. The engine's must-pay was about 700 lower than the counsellor's, so fixing income alone would overshoot. The seasonal rule (year's average) and the slow-month rule were two answers to one question.
+- **Recommendation (decision D39).** Build the plan and size any shortfall on the usual month. Keep the lean month as a second figure: the lowest household month when months are known; otherwise ask whether slow months coincide (yes or not sure: all slow at once; no: one income slow). "Covered" only when needs are also paid in the lean month; otherwise "covered in a usual month; in a slow month you would be short by Y on what you need", with the amount to hold back in good months when the usual month has room for it. No hold-back line for someone already short.
+
