@@ -1,0 +1,39 @@
+PLAN v7/n1 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: shortfall   level: indicative   caps: indicative (a question that changes the plan is open); indicative (cash runs short before a pay day)
+income basis: EGP 18,967 a month (typical EGP 26,500)
+steps (asked / funded):
+  needs     EGP 12,950 / EGP 12,950
+  owed      EGP 20,000 / EGP 6,017
+  starter   EGP 1,494 / EGP 0
+  reserve   EGP 2,864 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] إيجار البيت: EGP 3,000 / EGP 3,000
+  [needs] إيجار المحل: EGP 2,500 / EGP 2,500
+  [needs] الأكل بتاع البيت: EGP 5,000 / EGP 5,000
+  [needs] الدروس للعيال: EGP 1,000 / EGP 1,000
+  [needs] Public transport: EGP 500 / EGP 500
+  [needs] Electricity: EGP 700 / EGP 700
+  [needs] Mobile: EGP 250 / EGP 250
+  [owed] Goods from wholesaler payment: EGP 6,017 / EGP 20,000
+  [starter] Starter reserve: EGP 0 / EGP 1,494
+  [reserve] Full reserve: EGP 0 / EGP 2,864
+shortfall: EGP 13,983 (shortfall); first missed: Goods from wholesaler payment
+cash gap: EGP 13,586 on 2026-12-23
+reserve: now EGP 0; starter target EGP 8,965 (reached 2027-12-01); full target EGP 77,700 (reached 2028-12-01)
+debts:
+  Goods from wholesaler: owed EGP 60,000; pays EGP 6,017/month; clears 2027-10-01; interest EGP 0
+goals:
+  none
+known costs:
+  none
+warnings: none
+stale data: none
+open questions (4): income.low:incomes.c1*, income.low:inc.seasonal.03*, income.low:inc.seasonal.02*, income.low:inc.seasonal.01*   (* critical)
+input hash: 26240b15
+
+--- determinism
+determinism v7/n1 [validation]
+  same input, 200 builds: whole plan identical 200/200, hash identical 200/200
+  every record array shuffled (seeded), 50 builds (50 actually reordered something): whole plan identical 50/50, hash identical 50/50
+  note: the "answered" id list shuffled as well, 10 builds: hash identical 10/10 (it is a list of ids, not records)

@@ -151,3 +151,55 @@ The question `id` starts with one of these (after the colon comes a record id th
 ## Not knowing, and not saying
 
 `"response": "unknown"` is for "I don't know" (the truth sheet does not say, and the person would not know). `"response": "declined"` is for "I'd rather not say" (the sheet shows the person would hold it back). Neither closes the question; it stays open and is marked as asked. `[]` with no response means the person has none of it and closes the question. Do not use `[]` for a person who has the thing but did not say what it is.
+
+## Choices, read-backs, removals, ranking and trims (exact formats, each run on 2026-12-01)
+
+Every answer is checked before anything is written. The harness prints one of three results for each answer: `applied`; `no_effect` (well formed, but nothing on file changed; the question stays open); `rejected` with the reason (nothing changed). Nothing you send can crash the engine. A choice always goes **inside** `facts`; `{ "q": "...", "choice": ... }` with no `facts` is rejected.
+
+A question that offers `options` (shown by `questions`) can be answered by picking one: `{ "choice": ... }` takes the option's **label exactly as shown**, its **number in the list** (`"1"` is the first), or, for cards, its key. Anything else is rejected and the reason lists what is accepted. A choice on a question that has no options is rejected: answer it with facts.
+
+**A "same as this one?" card** (`card:<id>`). Example, run on v3 (the wage said again in the message):
+
+```json
+[ { "q": "card:c1", "facts": [ { "choice": "Same as \"Weekly pay\": keep what I have" } ] } ]
+```
+`applied  card:c1`. The keys behind the labels are `update` (the new words replace what is held), `keep` (what is held is right), `add` (a different thing); a card that names several records has `update:<record id>` for each. A card raised later because an answer added an amount (`card:merge.<id>`) has `merge` ("they are one": the other record is removed) and `keep` ("different"). Run on v3 after the trader's payment was given:
+
+```json
+[ { "q": "card:merge.debts.c5", "facts": [ { "choice": "merge" } ] } ]
+```
+`applied  card:merge.debts.c5`; the phantom "Instalment" record is removed.
+
+**A schedule** (`schedule:<id>`, `schedule.check:<id>`): pick the option, adding what it needs: `"day"` (optional) for every month, `"anchor": "YYYY-MM-DD"` for every week, `"month"` for once a year, `"date"` for just once. Run on v3 (rent with no schedule in the words):
+
+```json
+[ { "q": "schedule:spend.c2", "facts": [ { "choice": "Every month", "day": 1 } ] } ]
+```
+`applied  schedule:spend.c2`. `{ "choice": "Once a year" }` without a month is rejected: "a yearly schedule needs its month".
+
+**A read-back** (`needs_readback` on a card in `apply`): the harness accepts the amount as heard, as a careful user would. If the person would say the amount heard is wrong, correct it through the record's own question with a fact, for example `[ { "domain": "spend", "data": { "value": { "amt": 450, "cur": "EGP" } } } ]` on `schedule.check:<id>` or `fix:<id>:<code>`. Nothing else is needed.
+
+**A removal** ("that one is already counted"): on a question about one record, `{ "domain": "<its list>", "remove": true }`. Run on v4 (a stray "Savings account" with no amount, which is the Dubai savings already entered):
+
+```json
+[ { "q": "fix:accounts.c8:invalid", "facts": [ { "domain": "accounts", "remove": true } ] } ]
+```
+`applied  fix:accounts.c8:invalid`; the record is removed and the removal is kept in `rejected`.
+
+**Ranking what is owed** (`debts.rank`): the order, first to last, as labels exactly as shown in `options` (the legal-risk mark may be left on or off), as ids from the `owed` list that `questions` prints, as short ids (`"c5"`), or as numbers. Run on v3:
+
+```json
+[ { "q": "debts.rank", "facts": [ { "choice": [ "Cheques to the trader payment", "Instalment payment" ] } ] } ]
+```
+`applied  debts.rank`. One fact per item (`[ { "choice": "..." }, { "choice": "..." } ]`) also works. Sending the same order again is `no_effect`. A name that is not owed is rejected with the list. Never `set` a path called `debts.rank`.
+
+**Trims** (accept a suggested trim, or choose one): not a question; send it as `"q": "prefs"` with a `set` on `prefs.trims`, one entry per line id, the amount in the planning currency. Run on v1:
+
+```json
+[ { "q": "prefs", "facts": [ { "domain": "set", "path": "prefs.trims", "data": { "spend.c10": { "amt": 500, "cur": "EGP" } } } ] } ]
+```
+`applied  prefs`; the plan then shows eating out at 3,000 of 3,500 with the trims you chose, and 3,500 as you live now.
+
+**Fields.** A record fact may carry only the fields listed under "Fields by record"; a field the engine does not read is rejected with the one meant, e.g. `"matures"` gives "did you mean maturesOn?". New questions: `debts.more:<n>` (anyone else? `[]` for no, or new `debts` facts), `debt.security:<id>` (options "Yes, cheques or a trust receipt" and "No"), `stock.any` (an `accounts` fact with `"type": "stock", "role": "store"` and its value, or `[]`), `owed.to.you` (an `accounts` fact with `"type": "receivable", "role": "store"`, `"owedBy"` and `"expectedBy"`, or `[]`).
+
+**Upcoming events, remittances, earmarks** (run on v3 and v4 n1 states, 2026-12-01). `events.coming`: `[ { "choice": ["A baby"] } ]`, then `event.details:baby`: `[ { "domain": "irregular", "data": { "cat": "family.children", "label": "Baby: birth and first things", "value": {"amt":11000,"cur":"EGP"}, "due": "2027-04-05" } } ]`; `[ { "choice": "None" } ]` if nothing. `support.covers:<id>`: `[ { "choice": ["Medicine or doctors", "A loan or instalment"] } ]`; then each `support.overlap:<id>`: `[ { "choice": "Already paid out of what I send" } ]` or `"Extra, on top of what I send"`. `goal.earmark:<id>`: `[ { "domain": "goals", "data": { "saved": {"amt":24000,"cur":"AED"}, "heldIn": "acc.dubaisave" } } ]` (the account may be named by its label), or `[]`. Each was `applied`.

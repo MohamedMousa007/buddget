@@ -1,6 +1,6 @@
 # 08. Planning engine specification
 
-Status: proposal for owner approval, **revised after independent review (document 17), after validation (document 19) and after the owner's adoption of the council verdicts (documents 20 and 21; decisions D22 to D33 in `DECISIONS.md`)**. This document is the specification. The prototype in `simulation/` is being brought into line with it by a separate pass; where the two differ, this document governs and the difference is a defect in the prototype. Test counts are not quoted here because they change with the prototype; `simulation/check.mjs` prints the current ones.
+Status: proposal for owner approval, **revised after independent review (document 17), after validation (document 19), after the owner's adoption of the council verdicts (documents 20 and 21; decisions D22 to D33 in `DECISIONS.md`) and after the engine round (rulings K1 to K8; `simulation/CHANGES.md`)**. This document is the specification. The prototype in `simulation/` now implements it. Current totals, from `simulation/CHANGES.md`: `node check.mjs` passes 27,402 checks (84 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` runs 8,122 renders with no crash and no broken value. Rows that CHANGES.md marks "partly" or "not done" are listed in section 12. Where the prototype and this document differ, this document governs, except in section 4.2, where the decisions recorded in CHANGES.md govern.
 
 ```bash
 node docs/product/financial-planner-discovery/simulation/check.mjs -v
@@ -32,7 +32,7 @@ The language model never appears in this document. Upstream it proposes facts th
 | Level | What it is | Where it lives | How the engine uses it |
 |---|---|---|---|
 | Global | The same for everyone: exchange rates, gold, the inflation range, official tariffs | The snapshot | Converts and values; never asked from a user |
-| Shared by people in similar conditions | A typical range for a cost by city group and household size | A verified, dated range (document 09, section 10), not part of the plan's inputs | Never enters a plan amount. Used only by the intake check "this looks low for a household like yours" and as context beside a figure, with source and date |
+| Shared by people in similar conditions | A typical range for a cost by city group and household size | A verified, dated range (document 09, section 10), not part of the plan's inputs | Never enters a plan amount. Used only by the intake check "this looks low for a household like yours" and as context beside a figure, with source and date. **The table of ranges starts empty (K7): the rule stands, and nothing is shown until a range is verified.** The prototype holds one range from the market research, marked unverified, so no "looks low" question appears from it |
 | Personal | The person's own amounts, bills, debts, rates | The profile | Always wins. Nothing at the other two levels replaces, lowers or caps it |
 
 ## 2. Method, and what is and is not claimed
@@ -88,11 +88,11 @@ The snapshot is built outside the engine and passed in (document 09, sections 4 
 
 | Input | Becomes | Rules |
 |---|---|---|
-| Income source | `typical` and `basis` per month, pay dates | **Fixed:** basis = typical. **Varying (D25):** basis = the lowest month seen in transactions; else the slow month the user gave; with neither, `variableIncomeFallback` (80%) of typical, labelled "an assumption", and the plan's status is `needs_info`. **Seasonal (B11):** the income may hold an amount per month; the basis is then the lowest month in the year. **Pay day in a window (B11):** an income may carry a window of days instead of one day; the ledger places it on the first day of the window and says so. Undated income is placed on the last day of the month and flagged. Weekend and holiday pay dates follow the same function as the Paydays page (ruling in document 18, part 3) |
+| Income source | `typical` and `basis` per month, pay dates | **Fixed:** basis = typical. **Varying (D25):** basis = the lowest month seen in transactions; else the slow month the user gave; with neither, `variableIncomeFallback` (80%) of typical, labelled "an assumption", and the plan's status is `needs_info`. **Seasonal (B11, K8):** the income may hold an amount per month. It is planned on the year's average month, not its lowest, because the season is known and not unpredictable; the dated ledger pays each month its own amount, so the slow months show as dates, and the review names the low months. **Pay day in a window (B11):** an income may carry a window of days instead of one day; the ledger places it on the first day of the window and says so. Undated income is placed on the last day of the month and flagged. Weekend and holiday pay dates follow the same function as the Paydays page (ruling in document 18, part 3) |
 | Spending line | A need, a commitment, or lifestyle | A need is funded in full and never trimmed by the engine. **Lifestyle is funded in full (D24)**; the engine trims nothing by itself. Family support and zakat are commitments, ranked by the user |
-| Cost with a schedule word | Cadence | **A cost with no schedule in the user's words is not assumed monthly (B5): the schedule is asked.** A schedule word in the quote ("a year", "a month", "a week", and the Arabic equivalents) must agree with the stored schedule or the card is flagged (intake rule, document 10) |
+| Cost with a schedule word | Cadence | **A cost with no schedule in the user's words is taken as monthly and shown as "each month" on its card for the user to correct (B5, K5).** The schedule is asked before the cost is planned only when its category is commonly yearly or termly (school fees, courses, car insurance and licence, health insurance, travel, property fees, zakat), or its amount is above a quarter of monthly income, or the words named another schedule. A schedule word in the quote ("a year", "a month", "a week", and the Arabic equivalents) must agree with the stored schedule or the card is flagged (intake rule, document 10). A dated one-off cost needs no schedule check: its date is its schedule. Debt and circle payments with no schedule words keep the monthly assumption and the due day is asked |
 | Yearly, quarterly or one-off bill | A known cost with a due date | Pace = (amount - saved - payout on its way) / months to the due date. The plan shows the catch-up pace and the pace afterwards. A yearly or one-off **commitment to people** (zakat, support) stays a commitment (B2); it is not demoted to a goal or to a known cost |
-| Debt | balance, required payment, standing, effective rate | "X a month, N left" gives a balance of X x N, computed here. **A flat rate is converted from the quoted rate and term to an effective yearly rate (B4, D27); the rate is never derived from the balance and the payments left.** If the quoted rate, the balance and the payments left contradict each other, the engine does not choose: it raises a question. Standing: `legal` (signed cheques or a trust receipt), `priority` (loss of home, transport or a service), `standard`, `relational` (family and friends). **A one-off debt payment keeps its standing and stays in the debt list (B3).** A relational debt with an agreed schedule is a required payment; one with only an expected date is funded ahead of goals and flagged if late. A payment with no balance is still reserved. A required payment is capped at the balance. A credit card may carry a balance and a limit entered at setup (B11) |
+| Debt | balance, required payment, standing, effective rate | "X a month, N left" gives a balance of X x N, computed here. **A flat rate is converted from the quoted rate and term to an effective yearly rate (B4, D27); the rate is never derived from the balance and the payments left.** If the stated balance and payment do not fit the quoted rate, the quoted rate is used and the balance is asked (CHANGES.md, 13). Standing: `legal` (signed cheques or a trust receipt), `priority` (loss of home, transport or a service), `standard`, `relational` (family and friends). **A one-off debt payment keeps its standing and stays in the debt list (B3).** A relational debt with an agreed schedule is a required payment; one with only an expected date is funded ahead of goals and flagged if late. A payment with no balance is still reserved. A required payment is capped at the balance. A credit card may carry a balance and a limit entered at setup (B11) |
 | Savings circle | A commitment and a dated payout | Before the payout is collected it is a commitment; after, it is a debt to the members. Only payouts on or after today count. An ended circle is not funded |
 | Goal | target, saved, months | Projected with the snapshot's inflation **range** (D28) only when the user asks and the goal is priced in the planning currency; the plan shows the low, base and high dates, never one precise figure. A deadline in the past raises a question |
 | Accounts | opening cash, reserve | Spending and cash accounts open the ledger. Savings accounts are the reserve. Money already set aside for a goal or a cost is taken out of whichever account holds it; with no account named it comes out of the reserve and a question is raised |
@@ -100,24 +100,47 @@ The snapshot is built outside the engine and passed in (document 09, sections 4 
 
 ### 4.1 Reserve targets
 
-The starter is `starterWeeksWithCostlyDebt` (1) week of needs and required payments while any costly debt exists and `starterWeeks` (3) otherwise. The fuller target is the monthly figure of needs and required payments, **including the ongoing pace of essential known costs (B1)**, times a number of months built from stated reasons, or the user's own figure. The review shows it as a convention.
+The starter is `starterWeeksWithCostlyDebt` (1) week of needs and required payments while any costly debt exists and `starterWeeks` (3) otherwise. The fuller target is the monthly figure of needs and required payments, **including the ongoing pace of essential known costs (B1)**, times a number of months built from stated reasons, or the user's own figure. The review shows it as a convention. "Needs and required payments" is defined in section 4.2.
 
-### 4.2 Places the specification did not decide (B13)
+### 4.2 Places the specification left undecided (B13)
 
-The independent recalculation (`validation/results/RECALC.md`) found eleven quantities where the first specification was silent and the prototype chose for itself. Each is decided here. These are the editor's readings of the recalculation's own findings; the prototype's author confirms them when the prototype is updated, and the owner may change any of them.
+The specification was silent on nineteen points. The independent recalculation (`validation/results/RECALC.md`) showed that eleven differing quantities came from two of them (which must-pays the reserve counts; how a flat rate is converted). **These points were decided during implementation and are listed in `simulation/CHANGES.md`; where this table and that file differ, the file governs.** The numbers below are that file's own numbers D1 to D19, not the numbers in `DECISIONS.md`. The owner may change any of them.
 
-| Place | Decision | Why |
-|---|---|---|
-| What "needs and required payments" means in a reserve target | Needs, plus every required payment in steps 2, 4 and 5 expressed per month (so family support and zakat count), plus the ongoing pace of essential known costs (B1). A single one-off payment due once is not spread into the monthly base; it is a must-pay on its date in the ledger | The recalculation's reading for commitments; its own note that spreading one 60,000 payment over six months inflates the target |
-| Yearly zakat | A commitment (B2), counted in the reserve base at its monthly pace | Specification section on commitments |
-| A one-off debt payment | A debt with its standing (B3); a must-pay on its date | RECALC C3 |
-| Flat rate | Effective rate from the quoted flat rate and term (B4); a contradiction between quoted rate, balance and payments left is a question, not a silent choice | RECALC C4 |
-| Rounding of paces | Each pace is rounded up to the minor unit once, at the end of its own calculation, and never computed from an already-rounded figure | RECALC: two rounding causes, 11 rows, at most two minor units |
-| Variable-income basis rounding | The basis is computed from the exact monthly amount, then rounded once | Same |
+| CHANGES.md # | Point | Decision | Why |
+|---|---|---|---|
+| D1 | The same fact held twice | Before any write, a record of the same kind with labels at least 80% alike, amounts within 10%, or overlapping slow-to-typical ranges raises "same as this one?" (update, keep, add). Bills and known costs are one pool; a card balance is checked against debts | K4. The overlap rule catches a day worker's best 3,000 and slow 1,000 against a tapped 2,100 |
+| D2 | Default version and where lifestyle sits | Default is "with the trims you chose". Lifestyle sits right after what must be paid in all three versions; the versions differ only by trims | A3, K1 |
+| D3 | Spending with no schedule | Taken as each month and shown for correction, unless commonly yearly or termly, above a quarter of monthly income, or contradicted by the words: then held and asked | K5 |
+| D4 | Income with cadence `irregular` | A typical month; its schedule must be in the words or a tap, and month words ("in a slow month") agree with it | B5 |
+| D5 | `low` on a yearly income | In the income's own cadence, then divided by twelve | Consistent with the stated amount |
+| D6 | Months to a due date | Calendar months, less one if the day has not come, at least one | Shared by both calculators |
+| D7 | A yearly commitment such as zakat | In the owed list at its steady pace (amount times its frequency); what the date needs on top is a catch-up after lifestyle | B2, B6 |
+| D8 | Which must-pays the reserve counts | Needs, scheduled debt payments, circle contributions and monthly commitments to people; not one-off payments. The fuller target adds the ongoing pace of essential yearly costs | A one-off is not an ongoing cost; support and zakat continue in a shock |
+| D9 | Fuller gap and the starter | Target less the larger of the reserve and the starter, over the horizon | The starter is built first on its own pace, so it is not counted twice |
+| D10 | A debt paid in one sum | A debt with its standing, in the owed list at its amount over at least twelve months; the rest is a catch-up; the ledger pays it whole on its date | B3, B6 |
+| D11 | A goal with no deadline | Gets money only after dated goals, and its date is asked | An undated wish cannot outrank a dated one |
+| D12 | A card with no known rate | Costly; no rate invented; no extra sized until the rate is known; the rate is asked | An extra cannot be sized without a rate |
+| D13 | Flat to effective rate | From the quoted flat rate over the payments left (the original term when given). If the stated balance and payment do not fit the rate, the quoted rate is used and the balance is asked | B4 |
+| D14 | Yearly to monthly rate, and what is compared | Nominal yearly rate on the reducing balance (monthly rate times twelve) against the saving rate as quoted, both nominal | Both are quoted that way in Egypt |
+| D15 | Goal order | Pass 1 by priority protects what each goal must get now; pass 2 by deadline | Follows section 2, claim 2 |
+| D16 | Rounding of paces | Up, to the minor unit | Never a piastre short on the date |
+| D17 | Variable basis from the rounded or exact month | From the rounded typical month | At most one minor unit |
+| D18 | Which debts take extra | Costly reducing-balance debts only. Instalment plans and flat-rate loans follow their contracts; family debts are never costly | Early-settlement terms are not modelled |
+| D19 | Provenance per record or per field | Per record: the latest source wins and the first words the user said are kept | Full per-field provenance is a stage-B schema change |
+
+**Other choices made while implementing** (CHANGES.md, "Other choices"; the first and second are now rulings K8 and K5):
+
+1. Seasonal income is planned on its average month (K8).
+2. Debt and circle payments with no schedule words keep the monthly assumption with the due day asked; a dated one-off cost is exempt from the schedule check (K5).
+3. A tapped answer to a question that names its period ("in a month") carries that schedule, so it is not held.
+4. K2's "whatever the missing answer turns out to be" is computed as an upside: a held-out income, or an income on an open "same as" card, is taken at its amount every week; the gap between a fallback and a typical month is added; so is any line an open answer could remove. A shortfall larger than that upside is `shortfall`; otherwise `needs_info`.
+5. An owed list of one item needs no ranking. A partial ranking pays the ranked items in order and holds the rest.
+6. "Same as this one?" has three answers: update it, keep what I have, add it. A choice that creates a record is checked again; a question about one record can remove it ("already counted").
+7. Gold: a 21-karat value uses the local 21-karat price; the dealer's two sides were not found, so one price is used and labelled. Exchange: income at the bank buy rate and payments at the sell rate, when the planning currency is the pound.
 
 ## 5. Step 2: the ladder
 
-Fixed order. Every sharing rule is by amount or balance, never by record name. There is no protected share of lifestyle and the engine chooses no order among debts.
+Fixed order. Every sharing rule is by amount or balance, never by record name. Lifestyle is funded in full and the engine chooses no order among everything owed after needs and essential known costs (K3).
 
 | Step | Funds | When short |
 |---|---|---|
@@ -136,7 +159,7 @@ Then, in the order the pace chosen sets:
 | Goals and flexible debts | Family and friend debts with no agreed schedule come first here, at the pace of the date the user said they are expected, and are flagged late if the plan cannot keep it. Then goals: section 2, claim 2 | By deadline, protecting priority |
 | Long term | What the user already puts into investing or retirement | As stated |
 
-The engine recommends no investing amount. A "no interest" preference (ruling in document 18, part 3) removes rate-based comparisons and interest wording; debts are then ordered only by the user's own ranking.
+The engine recommends no investing amount. A "no interest" preference (ruling in document 18, part 3) removes rate-based comparisons and interest wording; the owed list is then ordered only by the user's own ranking.
 
 ### 5.1 Suggested trims (D24)
 
@@ -150,7 +173,8 @@ The engine recommends no investing amount. A "no interest" preference (ruling in
 2. Everything else that is owed (debts of every standing, savings-circle contributions, committed support, zakat) is **one list**. The engine **chooses no order within it**. The money left is shown **undistributed** until the user ranks that list. Items with legal risk (standing `legal`: signed cheques or a trust receipt) are flagged and **shown first as a suggestion, never applied without the user**.
 3. Once the user has ranked the list, the money left is applied down their ranking, and the plan names the first payment not met in full. The plan stays a `shortfall` plan throughout (section 5.3); it lists the unranked list as something missing.
 4. When the money covers everything on the list, order does not matter and no ranking is asked.
-5. The wording, the flag and the ranking screen must be reviewed by someone with Egyptian debt expertise before they ship (O7). Until then they are for testers only.
+5. **A dated payment that carries legal risk (K6).** Its whole set-aside is in the owed list, so it is funded before lifestyle and has no catch-up after lifestyle. If the owed list cannot fund it, the status is `shortfall`; the plan does not fund lifestyle while a legal-risk dated payment falls short. (Any other dated cost keeps its steady pace in the owed list and its catch-up after lifestyle, section 5.3.)
+6. The wording, the flag and the ranking screen must be reviewed by someone with Egyptian debt expertise before they ship (O7). Until then they are for testers only.
 
 ### 5.3 Status
 
@@ -168,9 +192,9 @@ A debt is costly when its effective yearly rate is above the **comparison rate**
 
 A flat rate is converted to an effective yearly rate from the quoted rate and term before any comparison (B4). The unknown-rate card rule and the rule for a payment that does not cover its interest are unchanged.
 
-### 5.5 Debts in shortfall
+### 5.5 The owed list in shortfall
 
-See section 5.2. A debt in shortfall is never ranked by the engine.
+See section 5.2. Nothing on the owed list is ranked by the engine.
 
 ## 6. Step 3: the dated ledger
 
@@ -231,20 +255,29 @@ Everything below is in `simulation/engine/policy.js` with its basis.
 |---|---|---|---|
 | Ladder order and sharing rules | Section 5 | Practice (UK money advice), adapted; Egyptian practice unverified | Order of commitments to people; the ranking of their own debts |
 | Survival ranks | Home and utilities, food and medication, children, transport, the rest | Product choice | No |
-| `variableIncomeFallback` | 80% of typical, used only when neither transactions nor the user give a slow month; labelled; sets the plan to `needs_info` | Inherited from engine v2; owner decision D25 | By giving a slow month |
+| `variableIncomeBasis` | 80% of typical, used only when neither transactions nor the user give a slow month; labelled; sets the plan to `needs_info` | Inherited from engine v2; owner decision D25 | By giving a slow month |
+| `ladder` | needs, known, owed; lifestyle follows in full less accepted trims, then catch-up, starter, costly debt, full reserve, goals, long term | Practice; D24, K3 | The ranking of the owed list |
+| `legalStandings` | `legal` only: flagged and suggested first when ranking, never applied | Practice, to verify with counsel (O7) | No |
+| `suggestedTrimShare` | A suggested trim takes at most 25% of one lifestyle line; nothing is trimmed unless accepted | Product choice (D24) | The user accepts or declines each |
+| `yearlyCategories` | School fees, courses, car insurance, car licence, health insurance, travel, property fees, zakat: schedule asked before planning | Product choice (K5) | No |
+| `scheduleAskShare` | A quarter of monthly income: a cost above it with no schedule in the words is asked before it is planned | Product choice (K5) | No |
+| `oneOffSpreadMonths` | 12: a one-off cost is judged against at least this many months of income; its date is judged in the ledger | Product choice (B6) | No |
+| `heldIncomeMonthlyFactor` | 52/12: the most an income held out for its schedule could bring in a month, per stated amount (the upside in K2) | Product choice (K2) | No |
+| `sameAmountBand`, `sameLabelLikeness` | 10% of the larger amount; labels at least 80% alike (a label wholly contained in the other counts as alike) | Product choices (K4) | No |
+| `flatMismatchShare` | 5%: beyond this the stated payment and the quoted flat rate disagree and the balance is asked | Product choice (D13 in CHANGES.md) | No |
+| `materialChange` | The notice appears when one of the user's own figures moves by at least 1% of the income the plan is built on, or the status changes (`DECISIONS.md` D35); the prototype applies the same rule | Product choice | No |
 | `starterWeeks`, `starterWeeksWithCostlyDebt` | 3, 1 | Product choice informed by research 01 (a small buffer first; the cited figures are weeks of income in US data) | Yes |
 | `starterFundMonths`, `reserveHorizonMonths`, `costlyDebtMonths` | 6, 24, 24 | Product choice (paces) | Yes |
 | Reserve months | 3 plus stated reasons, cap 9 | Convention; no primary source found | Yes |
 | Costly comparison rate | Order in section 5.4 | Owner decision D27 | By stating their own saving rate |
 | `informalHorizonMonths` | 12 | Asked per debt | Yes |
-| `usableShare`, `unexplainedShare` | 60%, 50% | Product choice | No |
-| Snapshot maximum ages | Rates and gold 24 hours (K4, replacing 3 days); others by their review date | Product choice | No |
-| Feed guards (K4) | Two sources within 1.5%; a move of more than 5% from the last snapshot is held; identical to the last digit over six fetches is frozen; maximum age 24 hours for exchange rates and gold | Product choices | No |
-| Matching (K4) | Same kind, and labels at least 80% alike or amounts within 10%, raises "same as this one?" | Product choice | No |
+| `levelShares`, `unexplainedShare` | `usable` 60% and `detailed` 85% of outgoings confirmed or observed; planned outgoings at least 50% of income | Product choice | No |
+| `maxAgeDays` | Exchange rates and gold 1 day (K4, replacing 3 days); term and liquid saving rates 92; inflation 62 | Product choice | No |
+| `feed` (K4) | Two sources within 1.5%; a move of more than 5% from the last snapshot is held; identical to the last digit over six fetches (`frozenRepeats`) is frozen; maximum age 24 hours for exchange rates and gold | Product choices | No |
 | Inflation range | Low, base and high from the snapshot | D28 | No |
 | Question-ordering weights | In the file | Product choice; ordering only | No |
 
-`wantKeep` (the 50% protected share of lifestyle) is **removed** (D24). The share of a need treated as essential (85% in the first version) is gone: needs are funded in full. Engine v2's thirty-odd shares and caps are all removed.
+The share of a need treated as essential (85% in the first version) is gone: needs are funded in full, and lifestyle is funded in full (D24). Engine v2's thirty-odd shares and caps are all removed. The policy file carries a basis for every number (R-40); each number added by the engine round is a product choice.
 
 ## 11. Invariants and tests
 
@@ -276,8 +309,10 @@ Added by the validation (document 19) and the owner's adoption; each is also an 
 23. A one-off debt payment keeps its standing and stays in the debt list (B3); a yearly commitment stays a commitment (B2).
 24. The reserve target includes the ongoing pace of essential yearly costs (B1).
 25. The engine funds no lifestyle line below its amount and trims nothing without the user's acceptance (D24).
-26. The engine chooses no order among debts when money is short (D26).
+26. The engine chooses no order among everything owed after needs and essential known costs when money is short (D26, K3).
 27. A feed value enters a snapshot only through the guards; an immutable snapshot is never edited; a plan keeps its snapshot id (D30, D31).
+28. The set-aside for a dated payment that carries legal risk is funded before lifestyle; if it cannot be, the status is `shortfall` (K6).
+29. A cost with no schedule in the user's words is shown as "each month" for correction, and is held and asked first only in the three cases of section 4 (K5).
 
 Plus a regression test for every finding of the review and of the validation, and a seeded property test over random profiles. Independent acceptance, written by someone other than the engine's author, is the release gate (D33).
 
@@ -294,6 +329,9 @@ Plus a regression test for every finding of the review and of the validation, an
 - Arabic output is a copy table to be written, not engine work.
 - Two things the review found that are not addressed: inflating the reserve target over its own horizon; the reserve target rising when a small varying income is added (`simulation/CHANGES.md`).
 - Whether a monthly IMF inflation series and a local 21-karat gold feed exist is not verified (DECISIONS O8).
+- **Rows the prototype marks as not finished** (`simulation/CHANGES.md`): A2 is partly done (two records split from one sentence in the same message are not caught when the amount arrives later in an answer: a targeted answer is not rechecked); A11 is partly done (the snapshot cut takes approvals with old value, source and link, but there is no approval queue); A12 and A13 are outside the engine (the release gate and the lawyer); B10 does not cover one-off events nobody mentions (a birth, a medical test).
+- **The shared-range table is empty (K7).** The prototype holds one unverified range, so the "looks low" question never appears until a range is verified.
+- **The schedule rule is safe but asks a lot.** After K5, seven of eight saved validation runs still end at `needs_info`, stopped by "same as this one?" cards and large or yearly costs. A single "are these all monthly?" card for the held lines would ask less (CHANGES.md); it is not built.
 
 ## 13. Pseudocode
 
@@ -325,7 +363,7 @@ function normalise(profile, snapshot, policy, asOf):
 
 function income_basis(src):
     if src.stability == fixed:        return src.typical
-    if src.stability == seasonal:     return min over months of src.month_amount
+    if src.stability == seasonal:     return average over the twelve months of src.month_amount   # K8; the ledger pays each month its own amount
     low = lowest month seen in transactions for src
     if low exists:                    return low
     if src.slow_month exists:         return src.slow_month
@@ -333,7 +371,10 @@ function income_basis(src):
     return round_once(src.typical * policy.variable_income_fallback)   # labelled "assumption"
 
 function cadence_of(cost):
-    if cost.schedule is missing:  ask schedule; return unknown          # never assume monthly (B5)
+    if cost.schedule is missing:                                         # K5
+        if cost.category in policy.yearly_categories or cost.amount > policy.schedule_ask_share * monthly_income:
+            ask schedule; return unknown                                 # held until answered
+        flag "each month" for the user to correct; return monthly
     if cost.quote has a schedule word and word != cost.schedule: flag card
     return cost.schedule
 ```
@@ -390,6 +431,7 @@ function pace_dated_cost(cost, asOf):
     need   = cost.amount - cost.saved - cost.payout_on_its_way          # never below 0
     catch_up = round_up(need / months)
     steady   = round_up(cost.amount / cost.months_in_cycle)
+    if cost.legal_risk: steady = catch_up    # K6: the whole set-aside is a must-pay before lifestyle
     return { catch_up, steady }          # the plan shows both; only `steady` counts in the month's shortfall test
 
 function pace_goal(goal, asOf, inflation_range):

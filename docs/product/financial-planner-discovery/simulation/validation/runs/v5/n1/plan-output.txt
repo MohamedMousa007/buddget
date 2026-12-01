@@ -1,0 +1,45 @@
+PLAN v5/n1 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: shortfall   level: indicative   caps: indicative (a question that changes the plan is open)
+income basis: EGP 4,800 a month (typical EGP 4,800)
+steps (asked / funded):
+  needs     EGP 5,080 / EGP 4,800
+  known     EGP 50 / EGP 0
+  living    EGP 450 / EGP 0
+  catchup   EGP 550 / EGP 0
+  starter   EGP 586 / EGP 0
+  reserve   EGP 488 / EGP 0
+  goals     EGP 12,450 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Food, electricity and medicine: EGP 4,000 / EGP 4,000
+  [living] Mosque: EGP 0 / EGP 200
+  [needs] Children: EGP 120 / EGP 200
+  [living] Gifts and occasions: EGP 0 / EGP 250
+  [needs] Household supplies: EGP 90 / EGP 150
+  [needs] Public transport: EGP 90 / EGP 150
+  [needs] Electricity: EGP 300 / EGP 300
+  [needs] Gas: EGP 200 / EGP 200
+  [needs] Mobile: EGP 0 / EGP 80
+  [known] ECG (due 2026-12-15): EGP 0 / EGP 600
+  [starter] Starter reserve: EGP 0 / EGP 586
+  [reserve] Full reserve: EGP 0 / EGP 488
+  [goals] Repay Gold owed to uncle Gamal: EGP 0 / EGP 12,450
+shortfall: EGP 330 (shortfall); first missed: Children
+cash gap: EGP 0
+reserve: now EGP 0; starter target EGP 3,517 (not reached in projection); full target EGP 15,240 (not reached in projection)
+debts:
+  Gold owed to uncle Gamal: owed EGP 87,150; pays EGP 0/month; clears never; interest EGP 0; LATE for the date expected
+goals:
+  Umrah with my wife: needs EGP 0/month, funded EGP 0; reached not in projection; deadline none
+known costs:
+  ECG EGP 600 due 2026-12-15: set aside EGP 0/month; short on the day EGP 600
+warnings: none
+stale data: none
+open questions (1): card:c4*   (* critical)
+input hash: 7c589aca
+
+--- determinism
+determinism v5/n1 [validation]
+  same input, 200 builds: whole plan identical 200/200, hash identical 200/200
+  every record array shuffled (seeded), 50 builds (50 actually reordered something): whole plan identical 50/50, hash identical 50/50
+  note: the "answered" id list shuffled as well, 10 builds: hash identical 10/10 (it is a list of ids, not records)

@@ -14,9 +14,9 @@ New code lives under `src/lib/planner/`, pure and tested, with thin adapters at 
 | `planner/policy` | Every judgement number with its basis and version | Thirty-odd constants in `engine.ts` |
 | `planner/normalize`, `allocate`, `cashflow`, `debts`, `outlooks`, `readiness`, `questions`, `plan` | Engine v3 (document 08) | `engine.ts`, `validate.ts`, `debtPayoff.ts`, `flow/*`, `known.ts`, `toFacts.ts` |
 | `planner/profile` | Fact registry, `profileSnapshot()` (store to engine input), `confirmFacts()` (the one write path), review dates | `factsFromStore.ts`, `studioEntities.ts`, `profile.ts`, `budgetProfile` |
-| `planner/intake` | Extraction schema, validators, resolution, proposal cards | `situationAi.ts`, `conflicts.ts` |
+| `planner/intake` | Extraction schema, validators (including schedule words, K5), the Egyptian Arabic number-word parser (B9), resolution, proposal cards | `situationAi.ts`, `conflicts.ts` |
 | `planner/match` | "Same as this one?" candidate search over records of the same kind (a similar label or a similar amount), proposal cards, never a silent write (D23) | Natural-key and exact-label matching in `studioEntities.ts` |
-| `planner/market` | Snapshot type, loader, freshness, the feed guards (two sources agree, no jump, not frozen, not too old), the immutable daily cut, the "prices updated" diff, shared-range lookup | `benchmarks.ts` |
+| `planner/market` | Snapshot type, loader, freshness, the feed guards (two sources agree, no jump, not frozen, not too old), the immutable daily cut, the "prices updated" diff (material: one of the user's own figures moves by at least 1% of the income the plan is built on, or the status changes, D35), shared-range lookup (the table starts empty and nothing is shown until a range is verified, K7; app totals need at least 30 people in the group, D34) | `benchmarks.ts` |
 | `planner/validate` (test-only, under `validation/`) | The validation harness: independent people with a truth table, fresh extraction runs, an independent recalculation; the release gate for every stage (D33) | Nothing; a new gate |
 | `planner/explain` | Trace to templated text, both languages; number guard for chat replies | `buildReasons`, model-written rationales |
 
@@ -100,7 +100,7 @@ Engine errors are caught at the boundary: the page shows the last good plan and 
 | Snapshot guards | Unit | A disagreeing, jumping, frozen or old value is held and labelled stale; an immutable snapshot is never edited; a plan keeps its id (D30, D31) |
 | UI-only screens | Mockup approval, then a screenshot | No automated test |
 
-The simulation's `check.mjs` assertions are ported first, so the production engine starts with a failing suite to turn green.
+The simulation's `check.mjs` assertions (100 named tests and 29,356 checks at the last run, `simulation/CHANGES.md`) are ported first, so the production engine starts with a failing suite to turn green.
 
 ## 10. Rollout
 

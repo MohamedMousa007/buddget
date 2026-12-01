@@ -15,9 +15,9 @@
 | `n.incomes[]` | Each income as planned: `typical`, `basis`, `basisNote`, `basisFallback`, and for a seasonal income `byMonth` and `lowMonths` (calendar months below the average: name them on the review) |
 | `alloc` | This month: `income`, `lines` (below), `parts` (the same money step by step), `free` (not assigned), `undistributed`, `shortfall`, `mode` (`ok` or `shortfall`), `owed` (the list the user ranks: `id`, `label`, `want`, `legalRisk`, legal risk first as a suggestion), `rankNeeded`, `ranked`, `firstMissed` (label, or null while ranking is needed), `costlyTarget`, `costlyThreshold`, `costlyBasis` (`own`, `liquid`, `term`, `fallback`), `strategy` |
 | `alloc.lines[]` | One row per thing: `id`, `kind` (`spend`, `known`, `debt_min`, `debt_extra`, `debt_flex`, `commitment`, `reserve`, `goal`, `longterm`), `tier` (step, labels in `allocate.js` `TIERS`: needs, known, owed, living, catchup, starter, costly, reserve, goals, longterm), `group` (for grouping on screen), `label`, `want` (what it asks), `funded`, `trim` (accepted trim on a lifestyle line), `unfunded`, `need`, `steady` (for a bill or a one-off debt: what the month carries; the rest is a catch-up, except for a dated payment with legal risk, whose whole set-aside is a must-pay), `legalRisk`, `assumedMonthly` (no schedule was said: show "each month" with a way to correct it), `protect`, `prov` (where the number came from: `source`, `status` confirmed/stated, `quote`, `firstQuote`), `conv.via` (currency or gold conversion with rate, side, date, source) |
-| `cashflow` | The dated ledger: `opening`, `periods[]` (from one pay day to the next: `start`, `end`, `income`, `due[]` each `{ date, amount, label, known?, dueAssumed? }`, `spread` and `perDay` everyday spending, `transfer` to savings and goals, `deferred`, `holdForNext`, `endBalance`), `firstGapDate`, `timingGap`, `runsOutOn`, `payouts` |
+| `cashflow` | The dated ledger: `opening`, `periods[]` (from one pay day to the next: `start`, `end`, `income`, `maturities[]` (a certificate that matured into cash on that date: `label`, `amount`), `due[]` each `{ date, amount, label, known?, dueAssumed? }`, `spread` and `perDay` everyday spending, `transfer` to savings and goals, `deferred`, `holdForNext`, `endBalance`), `firstGapDate`, `timingGap`, `runsOutOn`, `payouts` |
 | `projection` | Month-by-month roll-forward dates (the outlooks below already read it) |
-| `debts` | `perDebt[]`: `label`, `standing`, `legalRisk`, `balance` (null if unknown), `monthly`, `date` cleared, `months`, `interest`, `contractual`, `never`, `late` and `expectedBy` (family debts), `once` (paid in one sum: `date`, `amount`), `flatMismatch`, `limit`, `fromCard`; plus `avalanche`, `snowball`, `minimumOnly` comparisons |
+| `debts` | `perDebt[]`: `label`, `paidFrom` (paid out of money sent to family), `standing`, `legalRisk`, `balance` (null if unknown), `monthly`, `date` cleared, `months`, `interest`, `contractual`, `never`, `late` and `expectedBy` (family debts), `once` (paid in one sum: `date`, `amount`), `flatMismatch`, `limit`, `fromCard`; plus `avalanche`, `snowball`, `minimumOnly` comparisons |
 | `goals[]` | `label`, `target`, `targetToday`, `targetRange` (`low`, `high` from the inflation range, when indexed), `saved`, `needed` a month, `funded`, `date` reached, `deadline`, `onTime`, `options` (`earliest`, `first` if put first, `slips`) |
 | `reserve` | `now`, `locked` (savings not reachable yet, such as a certificate), `starterTarget`, `fullTarget`, `months` and `reasons`, `starterDate`, `fullDate`, paces and funded amounts |
 | `sinking[]` | Known costs: `label`, `amount`, `due`, `saved`, `steady`, `catchUp`, `pace`, `funded`, `shortAtDue` |
@@ -31,6 +31,24 @@
 
 ## The question object
 
+**`fields`** (every question carries it): the ordered list of what the person fills in, so a page needs no knowledge of the question family. Each field is
+
+```
+{ key, kind, label, optional, help?,
+  cur?          // kind 'amount': the currency of the amount
+  options?, multi?, ordered?   // kind 'choice': labels; multi allows several; ordered means "first to last"
+  future?       // kind 'date': must be after today
+  rows?, suggest? }  // kind 'list': rows = the sub-fields of one row; suggest = row names the engine offers
+```
+
+`kind` is one of `amount`, `day` (1 to 31), `date` (YYYY-MM-DD), `rate` (percent a year), `count` (whole number), `text` (a name), `choice`, `list`. A question with `options` also has the equivalent `choice` field.
+
+A field may carry `when: { key, is: [...] }`: the page shows it only once the sibling field `key` (in the same row, for a list) holds one of those values; a hidden field is simply left out of `values`.
+
+**Answering from fields:** `answerFromFields(profile, questionId, values, meta)` from `intake/answers.js` (re-exported by `intake/resolve.js`). `values` maps each field `key` to what was typed (a list field: an array of row objects keyed by the row's sub-field keys; a choice: a label, a 1-based number, or an array of them when `multi`). `meta`: `{ question, asOf, at }` (`question` is the object from `plan.questions`). Returns `{ profile, result, reason, errors? }` with `result` `applied` | `no_effect` | `rejected`, and `errors: [{ key, message }]` in plain words ("Type the amount as a number", "Choose a date after today", "Fill in at least one, or choose None"). Empty optional fields are left out; an all-empty form is rejected. None, Not sure and Later stay `answerChecked(profile, id, [])` and `response`.
+
+**`plan.questionSummary`:** `{ needed, sharpen }`, the counts of critical and other open questions ("3 needed, the rest make it sharper").
+
 `{ id, domain, ask, why, critical, stake, options?, owed?, reference? }`. `critical` questions block a verdict (status `needs_info`) unless the plan is short whatever the answer. Answer with `answer(profile, questionId, facts)` from `intake/resolve.js`. Families of ids the page must handle:
 
 | Id | Answer |
@@ -41,13 +59,26 @@
 | `debts.rank` | An order of `owed[].id`: `[{ domain: 'set', path: 'prefs.debtOrder', data: [ids] }]`. Show legal-risk items first, marked, as a suggestion only |
 | `plausible:<lineId>` | Neutral: "is it right?". Keep or edit the amount. `reference` carries the range, source and date |
 | `fix:<id>:<code>` | Correct the record, or remove it: `[{ domain, remove: true }]` |
+| `debts.more:<n>` | "Anyone else?": new debt facts, or `[]` for no. Asked again after each new debt |
+| `debt.security:<id>` | Options "Yes, cheques or a trust receipt" / "No" |
+| `events.coming` | Options (several allowed): A baby, A wedding, A move, A new job, A child starting school, None. `[{ choice: [...] }]` |
+| `event.details:<kind>` | The event as a record: `irregular` (baby, move, school) with `due`, a `goals` record (wedding), or an `incomes` record (new job). `q.expects` says which |
+| `support.covers:<spendId>` | What money sent to family already pays (several): Medicine or doctors, A loan or instalment, School, Rent, Bills, Food, None of these |
+| `support.overlap:<recordId>` | Blocking: options "Extra, on top of what I send" / "Already paid out of what I send" (the record then carries `paidFrom` and is not planned again; a debt stays listed with `paidFrom`) |
+| `goal.earmark:<goalId>` | A `goals` fact with `saved` and `heldIn`, or `[]`; `options` are the savings accounts |
+| `stock.any`, `owed.to.you` | An `accounts` fact (`type: 'stock'` or `'receivable'`, `role: 'store'`), or `[]` |
+| `debts.rank` (extra) | `owed[]` items now also accept the label shown, a short id or a number: `[{ choice: [refs in order] }]` |
 | others | Facts for the record or the topic named |
 
 ## The proposal card object (from `resolve()`)
 
 `{ id, domain, data, quote, certainty, action, checks, targetId?, changes?, options?, sameAs? }`. `action`: `create`, `update`, `duplicate`, `set`, `answered`, `clarify`. `checks`: red (`quote_not_in_text`, `amount_not_in_quote`, `currency_mismatch`: written only on the user's own tap), read back (`needs_readback`: "I heard 1,500, is that right?", own tap), neutral (`currency_assumed`, `date_assumed`, `check_which_number`, `schedule_not_said`, `schedule_mismatch`, `schedule_heard`). A `clarify` card with `sameAs` is "same as this one?" with options `update`, `keep`, `add`; unanswered it stays in `profile.pending` and comes back as a `card:` question.
 
-A suggested trim, `plan.suggestions[]`: `{ id, lineId, label, by, buys: [{ tier, label, amount }], reaches: { what, before, after } | { what, due, shortBefore, shortAfter } }`. Accepting it sets `prefs.trims[lineId] = by`.
+Card options may also carry `removes: { domain, id }` (`card:merge.<id>`, raised when a later answer gives a record an amount and it then looks like another record: "they are one" removes the other) and keys `keep` (nothing written). A bill inside a bundle ("food, electricity and medicine") gets `keep` / `add` only.
+
+**Answering.** `answerChecked(profile, questionId, facts, meta)` from `intake/resolve.js` returns `{ profile, result, reason }` with `result` one of `applied`, `no_effect` (nothing changed; the question stays open) or `rejected` (with a plain reason; nothing changed). It never throws. `answer()` is the same returning only the profile. Show `no_effect` and `rejected` to the user; never treat them as applied. A choice is `{ choice }` with the option's label as shown, its number, or its key. Formats with run examples: `validation/ANSWERER.md`.
+
+A suggested trim, `plan.suggestions[]`: `{ id, lineId, label, by, buys: [{ tier, label, amount }], reaches: { what, before, after } | { what, due, shortBefore, shortAfter } }`. Accepting it sets `prefs.trims[lineId] = by` (minor units); a trim the person types can be `{ amt, cur }` in the planning currency.
 
 ## State the page needs
 

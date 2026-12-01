@@ -13,8 +13,9 @@ import { POLICY, POLICY_BASIS } from './engine/policy.js'
 import { LEVELS } from './engine/readiness.js'
 import { REFERENCE } from './engine/reference.js'
 import { SNAPSHOT } from './data/snapshot.js'
+import { SNAPSHOT_VALIDATION as SNAPSHOT_V } from './validation/snapshot.js'
 import { PERSONAS, stages } from './data/personas.js'
-import { resolve, apply, answer, guard, labelLikeness, scheduleWordsIn } from './intake/resolve.js'
+import { resolve, apply, answer, answerChecked, answerFromFields, guard, labelLikeness, scheduleWordsIn } from './intake/resolve.js'
 import { wordNumbersIn } from './intake/numbers.js'
 import { guardReading, cutSnapshot } from './market/guard.js'
 import { renderPhone, initialState } from './view.js'
@@ -470,7 +471,7 @@ test('R-35', 'comparators are total: events on the same date keep one order', ()
 })
 
 test('R-39', 'a twice-monthly pay is shown per pay and per month', () => {
-  ok(renderPhone({ ...initialState('nour'), screen: 'income' }).includes('15,000 each pay, 30,000 a month'), 'per-pay and per-month figures on the income card')
+  ok(/15,000 each pay, (about )?(EGP )?30,000 a month/.test(renderPhone({ ...initialState('nour'), screen: 'income' })), 'per-pay and per-month figures on the income card (wording from the page being rebuilt)')
 })
 
 test('R-40', 'every policy number has a basis; no protected share of lifestyle remains (A3)', () => {
@@ -891,6 +892,196 @@ test('VAL-table', 'the eight people against the counsellor: no wrong verdict on 
     ok(readingOf(truth[id].plan).verdict === PEOPLE[id].verdict, `${id}: with truth answers the verdict differs (${readingOf(truth[id].plan).text})`)
     ok(saved[id].notApplied.every((x) => x.why), `${id}: an answer was dropped without a reason`)
   }
+})
+
+// ---------------------------------------------------------------- Part 4b: the independent re-run (results/REVALIDATION.md, n1)
+const n1 = Object.fromEntries(Object.keys(PEOPLE).map((id) => [id, replay(id, 'n1')]))
+const n1file = (id, f) => JSON.parse(readFileSync(new URL(`./validation/runs/${id}/n1/${f}`, import.meta.url), 'utf8'))
+
+test('N1-CRASH', 'the sixteen answers the engine threw on in n1 are each rejected with a reason or applied; none throws', () => {
+  const crashed = [['v2', 'answers-3.json', 0], ['v3', 'answers-1.json', 6], ...[5, 6, 7, 8, 9, 10, 11].map((k) => ['v3', `answers-${k}.json`, 0]), ['v4', 'answers-1.json', 7], ['v4', 'answers-2.json', 0], ['v6', 'answers-1.json', 3], ['v6', 'answers-1.json', 6], ['v6', 'answers-1.json', 11], ['v8', 'answers-2.json', 0], ['v8', 'answers-3.json', 0]]
+  ok(crashed.length === 16, 'the sixteen crashes of REVALIDATION.md section 3a')
+  for (const [id, file, k] of crashed) {
+    const a = n1file(id, file)[k]
+    for (const state of [n1[id].state, JSON.parse(readFileSync(new URL(`./validation/people/${id}/base.json`, import.meta.url), 'utf8'))]) {
+      let out
+      let threw = null
+      try { out = answerChecked(state, a.q, a.facts, { at: '2026-12-01' }) } catch (e) { threw = e }
+      ok(!threw && ['applied', 'no_effect', 'rejected'].includes(out.result) && (out.result === 'applied' || out.reason), `${id} ${file}#${k} ${a.q}: ${threw?.message ?? out.result}`)
+      if (out.result !== 'applied') ok(stable(out.profile) === stable(state), `${id} ${file}#${k}: a refused answer changed nothing`)
+    }
+  }
+  for (const id of Object.keys(PEOPLE)) ok(n1[id].crashes === 0 && n1[id].plan, `${id}: the n1 replay has no crash`)
+})
+
+test('N1-EFFECT', 'an answer with no effect is reported as such, never as applied; malformed ones are refused plainly', () => {
+  const p = { ...base(), pending: [{ id: 'c1', domain: 'incomes', quote: 'x', checks: [], sameAs: ['inc'], options: [{ key: 'update', label: 'Same as "Salary": update it', data: { value: E(1) }, targetId: 'inc' }, { key: 'keep', label: 'Same as "Salary": keep what I have', data: null }, { key: 'add', label: 'A different one: add it', data: { label: 'X', value: E(1), cadence: monthly() }, create: true }] }] }
+  ok(answerChecked(p, 'card:c1', [{ choice: 'Same as "Salary": keep what I have' }]).result === 'applied', 'the label shown on the card is accepted (v1 c18, v3 c1)')
+  ok(answerChecked(p, 'card:c1', [{ choice: '2' }]).result === 'applied', 'so is its number')
+  const bad = answerChecked(p, 'card:c1', [{ choice: 'owed' }])
+  ok(bad.result === 'rejected' && bad.reason.includes('"keep"') && stable(bad.profile) === stable(p), 'an option that is not on the card is refused, naming the options (v5 "owed")')
+  ok(answerChecked(p, 'subs.any', [{ choice: 'x' }]).result === 'rejected', 'a choice on a question that takes facts is refused')
+  ok(answerChecked(p, 'debts.rank', [{ domain: 'set', path: 'debts.rank', data: ['a'] }]).result === 'rejected', 'a "set" on a record list is refused (v2 overwrote its debts)')
+  ok(answerChecked(p, 'account.matures:acc', [{ domain: 'accounts', data: { matures: '2027-02-10' } }]).reason.includes('maturesOn'), 'an unknown field is refused with the field meant (v1 "matures")')
+  const same = answerChecked(p, 'due:inc', [{ domain: 'incomes', data: { label: 'Salary' } }])
+  ok(same.result === 'applied' || same.result === 'no_effect', 'repeating what is on file confirms it')
+  const broken = buildPlan({ ...base(), debts: { order: ['a'] } }, SNAPSHOT, { sensitivity: false, options: false })
+  ok(broken.warnings.some((w) => w.code === 'not_a_list') && broken.status === 'needs_info', 'a record list that is not a list is set aside and reported, not read')
+  ok(n1.v3.results.filter((r) => r === 'no_effect').length === 5, 'v3: five repeated rankings are reported as no effect')
+})
+
+test('N1-RANK', 'ranking accepts what a person can see: labels as shown, ids, short ids and numbers', () => {
+  const v8 = n1.v8.state
+  ok(Array.isArray(v8.prefs?.debtOrder) && v8.prefs.debtOrder.length === 4, 'v8: the labels "Credit card payment", "Laptop instalment payment", ... give a full order')
+  ok(n1.v3.state.prefs?.debtOrder?.[0] === 'debts.c5', 'v3: "c5" is the cheques to the trader')
+  const r = answerChecked(n1.v3.state, 'debts.rank', [{ choice: ['Cheques to the trader payment (cheques or a trust receipt: legal risk)', 'debts.c3'] }])
+  ok(r.result !== 'rejected', `the label with its legal-risk mark is accepted (${r.reason ?? r.result})`)
+  ok(answerChecked(n1.v3.state, 'debts.rank', [{ choice: ['nobody'] }]).reason.includes('is not one of what you owe'), 'an unknown name is refused with the list')
+})
+
+test('N1-ASKED', 'the questions the testers said were never asked are asked in the n1 replays', () => {
+  const asked = (id) => n1[id].plan.questions.map((q) => q.id)
+  for (const id of ['v2', 'v5', 'v7']) ok(asked(id).some((q) => q.startsWith('debts.more:')) && asked(id).includes('owed.to.you'), `${id}: "do you owe anyone else?" and "does anyone owe you?"`)
+  ok(!asked('v2').some((q) => q.startsWith('debt.security:')) && n1.v2.state.answered.some((x) => x.startsWith('debt.standing:')), 'v2: the washing-machine instalment already answered the standing question (which offers cheques), so it is not asked again')
+  const sec = { ...base(), debts: [{ id: 'd', label: 'Car instalment', creditor: 'Dealer', kind: 'installment', value: E(9000), payment: E(900), consequence: 'priority', cadence: monthly(5), prov: conf }] }
+  ok(quick(sec).questions.some((q) => q.id === 'debt.security:d'), 'a debt whose standing came without the question is asked about cheques or a trust receipt')
+  ok(!quick({ ...sec, answered: [...sec.answered, 'debt.standing:d'] }).questions.some((q) => q.id === 'debt.security:d'), 'never after the standing question was answered')
+  ok(asked('v7').includes('stock.any'), 'v7: the trader is asked about stock held for sale')
+  ok(!asked('v7').some((q) => q === 'debt.security:debts.c7'), 'v7: the trust receipt already marked legal is not asked again')
+  const more = buildPlan({ ...base(), debts: [{ id: 'd', label: 'Loan', creditor: 'B', kind: 'bank_loan', value: E(1000), payment: E(100), consequence: 'standard', cadence: monthly(5), prov: conf }], answered: [...base().answered, 'debts.more:1'] }, SNAPSHOT, { sensitivity: false, options: false })
+  ok(!more.questions.some((q) => q.id.startsWith('debts.more:')), 'answered "no", it is not asked again until another debt is added')
+})
+
+test('N1-SAME', 'the remaining duplicates are asked about: v3 instalment, v6 school, v7 season, v1 and v5 bundles', () => {
+  ok(n1.v3.state.pending?.some((c) => c.id === 'merge.debts.c5' && c.options.some((o) => o.removes?.id === 'debts.c3')), 'v3: the payment added later makes the trader loan look like the "Instalment": asked, and "merge" removes it')
+  ok(n1.v6.state.pending?.some((c) => c.id === 'c6' && c.sameAs.includes('spend.c5')), 'v6: "the second term" is compared with "45,000 a year" from the same message')
+  ok(n1.v7.state.pending?.some((c) => c.id === 'c1' && c.options.map((o) => o.key).join() === 'keep,add'), 'v7: the season total is asked against the season held month by month')
+  ok(n1.v5.state.pending?.some((c) => c.options[0].key === 'keep' && c.options[0].label.includes('Food, electricity and medicine')), 'v5: electricity asked later is inside the bundle: keep or add, never written over it')
+  ok(n1.v1.state.pending?.filter((c) => c.options[0].label.includes('Utilities, internet and mobile')).length === 2, 'v1: internet and mobile are inside the utilities bundle')
+})
+
+test('N1-v8', 'a certificate that matures inside the window pays into cash on its date', () => {
+  const p = n1.v8.plan.cashflow
+  ok(p.periods.some((x) => x.start === '2027-02-10' && x.maturities.some((m) => m.amount === 6050000)), 'v8: 60,500 arrives on 10 February')
+  ok(p.runsOutOn === null || p.runsOutOn > '2027-06-01', `with it, the money lasts beyond the spring (runs out ${p.runsOutOn ?? 'not within a year'})`)
+})
+
+test('N1-v5', 'v5: 300 of the 330 came from the engine (a bills question over a bundle) and is fixed; 30 is the person\'s own estimate', () => {
+  ok(n1.v5.plan.alloc.shortfall === 3000, `short 30 once the electricity bundle is asked (got ${n1.v5.plan.alloc.shortfall / 100})`)
+})
+
+// ---------------------------------------------------------------- Part 4c: last round (life events, remittances, earmarks)
+const qv = (st) => buildPlan(st, SNAPSHOT_V, { sensitivity: false, options: false })
+
+test('EVENTS', 'upcoming life events are asked once for everyone; each chosen gets its own follow-up (v3: a baby in April)', () => {
+  ok(quick(base()).questions.some((q) => q.id === 'events.coming' && q.options.includes('None')), 'asked of everyone, with None')
+  const none = answerChecked(base(), 'events.coming', [{ choice: 'None' }])
+  ok(none.result === 'applied' && !quick(none.profile).questions.some((q) => q.id.startsWith('event')), '"None" closes it')
+  const a = answerChecked(n1.v3.state, 'events.coming', [{ choice: ['A baby'] }])
+  ok(a.result === 'applied' && qv(a.profile).questions.some((q) => q.id === 'event.details:baby' && q.critical), 'a baby: amount and date asked')
+  const b = answerChecked(a.profile, 'event.details:baby', [{ domain: 'irregular', data: { cat: 'family.children', label: 'Baby: birth and first things', value: E(11000), due: '2027-04-05' } }])
+  const x = qv(b.profile).n.irregular.find((i) => i.label.startsWith('Baby'))
+  ok(b.result === 'applied' && x && x.essential && x.due === '2027-04-05' && !qv(b.profile).questions.some((q) => q.id.startsWith('event.')), 'it becomes a dated, essential known cost')
+  ok(answerChecked(base(), 'events.coming', [{ choice: 'A holiday' }]).result === 'rejected', 'an event not offered is refused with the list')
+})
+
+test('SUPPORT', 'money sent to family that pays some bills: what it covers, and "are these the same money?" (v4)', () => {
+  let st = n1.v4.state
+  ok(qv(st).questions.some((q) => q.id === 'support.covers:spend.c4'), 'asked what the remittance covers')
+  st = answerChecked(st, 'support.covers:spend.c4', [{ choice: ['Medicine or doctors', 'A loan or instalment'] }]).profile
+  const ids = qv(st).questions.filter((q) => q.id.startsWith('support.overlap:')).map((q) => q.id).sort()
+  ok(ids.join() === 'support.overlap:debts.c5,support.overlap:spend.health.any.0' && qv(st).questions.every((q) => !q.id.startsWith('support.overlap:') || q.critical), 'father\'s medicine and the loan instalment are each asked, critically')
+  const owedBefore = qv(st).alloc.parts.filter((p) => MUST.has(p.tier)).reduce((a, p) => a + p.want, 0)
+  for (const id of ids) st = answerChecked(st, id, [{ choice: 'Already paid out of what I send' }]).profile
+  const after = qv(st)
+  ok(!line(after, 'spend.health.any.0') && after.n.debts.find((d) => d.id === 'debts.c5').paidFrom && !line(after, 'debts.c5#min'), 'both are counted once, inside the remittance')
+  ok(owedBefore - after.alloc.parts.filter((p) => MUST.has(p.tier)).reduce((a, p) => a + p.want, 0) === 21620 + 29170, 'the must-pay falls by 216.20 + 291.70 AED')
+})
+
+test('EARMARK', 'savings put aside for a goal are asked about and earmarked (v4 wedding)', () => {
+  const st = n1.v4.state
+  const p = qv(st)
+  ok(p.questions.some((q) => q.id === 'goal.earmark:goals.c7' && q.options.includes('Dubai savings')), 'asked, naming the savings accounts')
+  const a = answerChecked(st, 'goal.earmark:goals.c7', [{ domain: 'goals', data: { saved: { amt: 24000, cur: 'AED' }, heldIn: 'acc.dubaisave' } }])
+  const b = qv(a.profile)
+  ok(a.result === 'applied' && b.reserve.now === p.reserve.now - 2400000 && b.goals[0].onTime && !p.goals[0].onTime, 'the 24,000 AED moves from the reserve to the wedding, which is now on time')
+})
+
+// ---------------------------------------------------------------- Part 4d: answering from typed fields
+const synth = (f, k = 0) => f.kind === 'amount' ? String(1000 + 37 * k) : f.kind === 'day' ? 5 : f.kind === 'date' ? '2027-03-01' : f.kind === 'rate' ? 20 : f.kind === 'count' ? 3
+  : f.kind === 'text' ? `Test ${k}` : f.kind === 'choice' ? (f.multi ? (f.ordered ? f.options : [f.options[0]]) : f.options[0])
+  : f.kind === 'list' ? [Object.fromEntries(f.rows.map((r) => [r.key, synth(r, k)]))] : undefined
+const KINDS = new Set(['amount', 'day', 'date', 'rate', 'count', 'text', 'choice', 'list'])
+
+test('FIELDS', 'every open question of every person at every stage can be answered from its fields, until none is left', () => {
+  let answered = 0
+  for (const persona of PERSONAS) {
+    const st = stages(persona)
+    for (const [stage, start] of [['s0', st.s0], ['s1', st.s1], ['s2', st.s2]]) {
+      let state = structuredClone(start)
+      let rounds = 0
+      for (; rounds < 80; rounds++) {
+        const plan = quick(state)
+        const q = plan.questions[0]
+        if (!q) break
+        ok(Array.isArray(q.fields) && q.fields.length > 0 && q.fields.every((f) => KINDS.has(f.kind) && f.key && f.label && typeof f.optional === 'boolean'), `${persona.id}/${stage}: ${q.id} has no usable fields`)
+        const values = Object.fromEntries(q.fields.map((f) => [f.key, synth(f, rounds)]))
+        const out = answerFromFields(state, q.id, values, { question: q, at: '2026-12-01' })
+        ok(out.result === 'applied', `${persona.id}/${stage}: ${q.id} from its fields: ${out.result} ${out.reason ?? ''}`)
+        state = out.profile
+        ok(!quick(state).questions.some((x) => x.id === q.id), `${persona.id}/${stage}: ${q.id} is still open after a valid answer`)
+        answered++
+      }
+      ok(rounds <= 80, `${persona.id}/${stage}: questions never end`)
+    }
+  }
+  ok(answered > 100, `answered ${answered} questions from fields`)
+})
+
+test('FIELDS-BAD', 'bad typed values are refused with a message per field; a blank form is refused, never a silent no effect', () => {
+  const p = base(); p.debts = [{ id: 'd', label: 'Car loan', creditor: 'Bank', kind: 'bank_loan', value: E(9000), consequence: 'standard', prov: conf }]
+  const q = quick(p).questions.find((x) => x.id === 'debt.payment:d')
+  const r = answerFromFields(p, q.id, { amount: '12a0', day: 40 }, { question: q })
+  ok(r.result === 'rejected' && r.errors.some((e) => e.key === 'amount' && e.message === 'Type the amount as a number') && r.errors.some((e) => e.key === 'day' && e.message.includes('1 to 31')) && stable(r.profile) === stable(p), 'letters in an amount and day 40 are refused, nothing changes')
+  const g = { ...base(), goals: [{ id: 'g', label: 'Trip', target: E(5000), deadline: '2026-06-01', prov: conf }] }
+  const gq = quick(g).questions.find((x) => x.id === 'goal.past:g')
+  ok(answerFromFields(g, gq.id, { by: '2026-01-01' }, { question: gq }).errors[0].message === 'Choose a date after today', 'a past date where a future one is needed is refused')
+  ok(answerFromFields(p, q.id, {}, { question: q }).errors[0].message === 'Fill in at least one, or choose None', 'a blank form is refused')
+})
+
+test('ASK-WORDS', 'every question names what it asks about; no "undefined", no subjectless "is it due"', () => {
+  for (const persona of PERSONAS) for (const st of Object.values(stages(persona)).filter((x) => x && x.id)) {
+    for (const q of quick(st).questions) {
+      // "... is it due?" is fine only after the thing is named ("the payment on Credit card, and when is it due?").
+      ok(!/undefined|null/.test(q.ask) && !/^(Which day of the month is it due|When is it due|How much is it)\?/.test(q.ask) && !/\bon (it|that)\b/.test(q.ask), `${persona.id}: "${q.ask}"`)
+      for (const f of q.fields) ok(!/undefined/.test(f.label), `${persona.id}: field label "${f.label}"`)
+    }
+  }
+  const k = stages(PERSONAS[0]).s1
+  ok(quick(k).questions.some((q) => q.id === 'due:spend.k5' && q.ask.includes('the rent')), 'Karim: "Which day of the month is the rent due?"')
+})
+
+test('STANDING-MULTI', 'the standing question takes several answers, so cheques are never asked about twice (Karim car instalment)', () => {
+  const k = stages(PERSONAS[0]).s1
+  const q = quick(k).questions.find((x) => x.id === 'debt.standing:debts.k7')
+  ok(q.fields[0].multi, 'a multiple choice')
+  const out = answerFromFields(k, q.id, { choice: ['I could lose the car, the home or a service'] }, { question: q })
+  ok(out.result === 'applied' && !quick(out.profile).questions.some((x) => x.id === 'debt.security:debts.k7'), 'answered once, the cheques question is not asked')
+  const both = answerFromFields(k, q.id, { choice: ['I could lose the car, the home or a service', 'I signed cheques or a trust receipt for it'] }, { question: q })
+  ok(both.profile.debts.find((d) => d.id === 'debts.k7').consequence === 'legal', 'both chosen: the cheques carry legal risk')
+})
+
+test('MATERIAL-STATUS', 'pricesUpdated is material when the plan\'s status changes (D35 revised)', () => {
+  const p = base(); p.incomes[0].value = { amt: 100, cur: 'USD' }
+  p.spend = [{ id: 'r', cat: 'housing.rent', value: E(5400), cadence: monthly(1), prov: conf }]
+  const cheaper = { ...SNAPSHOT, id: 'EG-2026-12-02', asOf: '2026-12-02', fx: { USD: { ...SNAPSHOT.fx.USD, perUnit: 54.0, buy: 53.9, sell: 54.1 } } }
+  const u = pricesUpdated(p, SNAPSHOT, cheaper)
+  ok(buildPlan(p, SNAPSHOT, { sensitivity: false, options: false }).status !== buildPlan(p, cheaper, { sensitivity: false, options: false, asOf: SNAPSHOT.asOf }).status && u.material, 'a status change alone is material')
+})
+
+test('QSUMMARY', 'the plan says how many questions are needed and how many only sharpen it', () => {
+  const k = buildPlan(stages(PERSONAS[0]).s1, SNAPSHOT, { sensitivity: false, options: false })
+  ok(k.questionSummary.needed === k.questions.filter((q) => q.critical).length && k.questionSummary.needed + k.questionSummary.sharpen === k.questions.length, `needed ${k.questionSummary.needed}, sharpen ${k.questionSummary.sharpen}`)
 })
 
 // ---------------------------------------------------------------- Part 5: seeded property test

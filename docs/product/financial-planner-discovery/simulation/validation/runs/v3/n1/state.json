@@ -1,0 +1,312 @@
+{
+  "id": "v3",
+  "name": "Mostafa",
+  "country": "EG",
+  "region": "alexandria",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.weekly",
+      "label": "Weekly pay",
+      "value": {
+        "amt": 1800,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "weekly",
+        "anchor": "2026-12-03"
+      },
+      "net": true,
+      "accountId": "acc.cash",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.cash",
+      "label": "Cash in hand",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 600,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [],
+  "rejected": [],
+  "provenance": {
+    "housing": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "car": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "spend": [
+    {
+      "id": "spend.c2",
+      "cat": "housing.rent",
+      "value": {
+        "amt": 2200,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "الايجار 2200"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      }
+    },
+    {
+      "id": "spend.c4",
+      "cat": "food.groceries",
+      "label": "الاكل",
+      "value": {
+        "amt": 700,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "والاكل 1500 تقريبا"
+      },
+      "cadence": {
+        "type": "weekly",
+        "anchor": "2026-12-03"
+      }
+    },
+    {
+      "id": "spend.transport.any.0",
+      "cat": "transport.public",
+      "value": {
+        "amt": 650,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.health.any.0",
+      "cat": "health.medical",
+      "label": "Prenatal checks",
+      "value": {
+        "amt": 400,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.0",
+      "cat": "utilities.electricity",
+      "value": {
+        "amt": 250,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.1",
+      "cat": "utilities.water",
+      "value": {
+        "amt": 60,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.2",
+      "cat": "utilities.gas",
+      "value": {
+        "amt": 225,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.3",
+      "cat": "utilities.mobile",
+      "value": {
+        "amt": 150,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "debts": [
+    {
+      "id": "debts.c3",
+      "label": "Instalment",
+      "creditor": "Instalment plan",
+      "kind": "installment",
+      "payment": {
+        "amt": 2500,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "القسط 2500",
+        "utterance": "v3.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "debts.c5",
+      "label": "Cheques to the trader",
+      "creditor": "Trader",
+      "kind": "other",
+      "consequence": "legal",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "عليا شيكات للتاجر"
+      },
+      "value": {
+        "amt": 35000,
+        "cur": "EGP"
+      },
+      "payment": {
+        "amt": 2500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 10
+      }
+    }
+  ],
+  "answered": [
+    "savings.any",
+    "debt.balance:debts.c5",
+    "debt.payment:debts.c5",
+    "housing.status",
+    "schedule.check:spend.c4",
+    "car.owned",
+    "lifestyle",
+    "transport.any",
+    "gameya.any",
+    "irregular.any",
+    "personal.any",
+    "support.family",
+    "health.any",
+    "subs.any",
+    "goals.any",
+    "card:c1",
+    "schedule:spend.c2",
+    "utilities.bills",
+    "bills.other"
+  ],
+  "housing": {
+    "status": "rent"
+  },
+  "car": {
+    "owned": false
+  }
+}

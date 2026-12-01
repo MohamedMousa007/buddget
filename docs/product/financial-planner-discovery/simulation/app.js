@@ -1,43 +1,71 @@
-// Page glue for the simulation: holds the state, listens for clicks, re-renders. All logic is in view.js and the engine.
-import { initialState, renderPhone, renderLab, renderNav, compute } from './view.js'
+// Page glue only: turns clicks and changes into actions, hands them to reduce(), renders. No logic lives here.
+import { renderPhone, renderLab, renderNav } from './view.js'
+import { initialState, reduce, actionFrom } from './state.js'
 
 let state = initialState()
 const $ = (id) => document.getElementById(id)
 
-function render(keepScroll) {
+/** A stable description of an element, so focus can return to the same control after a re-render. */
+const keyOf = (d) => (d?.act ? JSON.stringify([d.act, d.id, d.to, d.key, d.n]) : null)
+
+function render(prev) {
   const phone = $('phone')
-  const top = keepScroll ? phone.scrollTop : 0
+  const moved = !prev || prev.screen !== state.screen || prev.pid !== state.pid
+  const top = moved ? 0 : phone.scrollTop
+  const focusKey = keyOf(document.activeElement?.dataset)
+  const focusIn = document.activeElement?.closest?.('#phone, #lab, #nav')?.id
   phone.innerHTML = renderPhone(state)
-  phone.scrollTop = top
   $('lab').innerHTML = renderLab(state)
   $('nav').innerHTML = renderNav(state)
+  phone.scrollTop = top
+  if (state.theme === 'auto') delete document.documentElement.dataset.theme
+  else document.documentElement.dataset.theme = state.theme
+  const opened = state.sheet && (!prev || prev.sheet !== state.sheet)
+  const target = opened ? phone.querySelector('.sheet [data-act]') : moved && prev ? phone.querySelector('h2') : focusKey && focusIn ? [...$(focusIn).querySelectorAll('[data-act]')].find((el) => keyOf(el.dataset) === focusKey) : null
+  target?.focus({ preventScroll: !moved && !opened })
+  // Keep the current step in view in the step list, without scrolling the page itself.
+  if (moved) {
+    const nav = $('nav')
+    const on = nav.querySelector('[aria-current="step"]')
+    if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + on.clientWidth / 2
+  }
 }
 
-const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
+function dispatch(action) {
+  const prev = state
+  state = reduce(state, action)
+  if (state !== prev) render(prev)
+}
 
-document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-act]')
+// Tapping a button while a field has focus fires the field's change first. That re-render replaces the button before
+// the click lands, so the tap would be lost: the button pressed is remembered and dispatched right after the change.
+let pressed = null
+let skipClick = null
+document.addEventListener('pointerdown', (e) => {
+  const t = e.target.closest('button[data-act]')
+  skipClick = null // a browser that drops the click on a replaced button must not swallow the next tap
+  pressed = t && !t.disabled ? { data: { ...t.dataset }, at: Date.now() } : null
+})
+document.addEventListener('change', (e) => {
+  const t = e.target.closest('input[data-act], select[data-act]')
   if (!t) return
-  const { act, id, to, key, d } = t.dataset
-  const edits = state.edits
-  let keep = true
-  if (act === 'go') { state = { ...state, screen: to, sheet: null }; keep = false }
-  else if (act === 'persona') { state = { ...initialState(id), tab: state.tab }; keep = false }
-  else if (act === 'told') { state = { ...state, told: true, screen: to, sheet: null }; keep = false }
-  else if (act === 'reject') state = { ...state, decisions: { ...state.decisions, [id]: state.decisions[id] === 'reject' ? undefined : 'reject' } }
-  else if (act === 'choose') state = { ...state, decisions: { ...state.decisions, [id]: { answer: key } } }
-  else if (act === 'answer') state = { ...state, told: true, k: compute(state).k + 1 }
-  else if (act === 'scenario') state = { ...state, scenario: id }
-  else if (act === 'sheet') state = { ...state, sheet: id || null }
-  else if (act === 'protect') state = { ...state, edits: { ...edits, protect: toggle(edits.protect, id) } }
-  else if (act === 'income') state = { ...state, edits: { ...edits, income: edits.income + Number(d) } }
-  else if (act === 'strategy') state = { ...state, edits: { ...edits, strategy: id } }
-  else if (act === 'horizon') state = { ...state, edits: { ...edits, horizon: Number(id) } }
-  else if (act === 'restart') { state = { ...initialState(state.pid), told: false, k: 0, screen: 'start', tab: state.tab }; keep = false }
-  else if (act === 'finish') { state = { ...initialState(state.pid), tab: state.tab }; keep = false }
-  else if (act === 'tab') state = { ...state, tab: id }
-  else return
-  render(keep)
+  dispatch(actionFrom(t.dataset, t.value))
+  if (pressed && Date.now() - pressed.at < 1000) {
+    const p = pressed
+    pressed = null
+    skipClick = keyOf(p.data)
+    dispatch(actionFrom(p.data))
+  }
+})
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button[data-act]')
+  const key = keyOf(t?.dataset)
+  if (skipClick) { const skip = skipClick === key; skipClick = null; if (skip) return }
+  pressed = null
+  if (t && !t.disabled) dispatch(actionFrom(t.dataset))
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.sheet) dispatch({ type: 'sheetClose' })
 })
 
-render(false)
+render(null)

@@ -9,11 +9,11 @@ Branch `claude/buddget-financial-planning-arch-d0a0d2`.
 Read in this order. Each step says what to take from it; when two documents differ, `DECISIONS.md` governs, then `21-adopted-changes.md`, then the numbered documents.
 
 1. `00-owner-brief.md`: the brief, unedited.
-2. `DECISIONS.md`: what the owner settled (S1-S9), what the lead proposed (D1-D21), what the owner adopted on 2026-12-01 (D22-D33), and what is still open (O1, O5, O7, O8).
+2. `DECISIONS.md`: what the owner settled (S1-S9), what the lead proposed (D1-D21), what the owner adopted on 2026-12-01 (D22-D33, with clarifications K1-K8), two product choices with their values (D34, D35), and what is still open (O1, O5, O7, O8).
 3. `21-adopted-changes.md`: the single list of rulings (A1-A13), engine and intake fixes (B1-B13) and document changes (C) that every document now follows.
 4. `20-council-verdicts.md` and `19-validation-report.md`: the evidence behind those rulings. Read 19 section 1 and section 5.
 5. `18-review-and-rulings.md` (part 4 is the status after validation) and `17-adversarial-review-engine.md`: what the earlier reviews found and what was done.
-6. The simulation: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv (private until shared), and `16-simulation.md` for what to try. The prototype is being updated to the adopted decisions by a separate pass.
+6. The simulation: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv (private until shared), and `16-simulation.md` for what to try. The prototype now implements the adopted rulings; `simulation/CHANGES.md` lists every row with its status and test, and `simulation/UI_NOTES.md` lists the screens of the page, which was rebuilt for beginners. The link is to the page as last published and may not show the rebuilt version.
 7. `CONSISTENCY.md`: every edit made to bring the package into agreement, and the contradictions that could not be resolved.
 
 ## The package
@@ -42,14 +42,14 @@ Read in this order. Each step says what to take from it; when two documents diff
 | 20 | `20-council-verdicts.md` | The second council: the eight pending decisions and the question of keeping market values current. Recommendations |
 | 21 | `21-adopted-changes.md` | What the owner adopted on 2026-12-01: rulings A1 to A13, fixes B1 to B13, document and interface instructions |
 | | `CONSISTENCY.md` | Every edit made to reconcile the package, and the contradictions left |
-| | `DECISIONS.md` | The decision log: S1-S9, D1-D33, open items O1-O8 |
+| | `DECISIONS.md` | The decision log: S1-S9, D1-D35, clarifications and rulings K1-K8, open items O1-O8 |
 | | `audit/00` to `02` | Findings from the brief; code audits of onboarding and of the builder, engine and AI |
 
 ## Who did what
 
 | Work | Model | Output |
 |---|---|---|
-| Lead: strategy, architecture, engine prototype, simulation, synthesis documents 01, 03, 05-08, 10, 12, 13, 15, 16, 18 | Fable 5 | |
+| Lead: strategy, architecture, engine prototype (brought into line with documents 20 and 21 in a later engine round), simulation, synthesis documents 01, 03, 05-08, 10, 12, 13, 15, 16, 18 | Fable 5 | |
 | Code audits, read only | Sonnet | `audit/01`, `audit/02` |
 | Research: planning method; behaviour and education; Egypt market; law and platform policy | Sonnet | `research/01` to `04` |
 | Drafts to the lead's decisions: 04, 09, 11, 14 | Sonnet, reviewed by the lead; reconciled with the adopted decisions on 2026-12-01 | |
@@ -69,10 +69,15 @@ node docs/product/financial-planner-discovery/simulation/check.mjs -v
 node docs/product/financial-planner-discovery/simulation/smoke.mjs
 ```
 
+Current totals (from `simulation/CHANGES.md`): the first passes 29,356 checks in 100 named tests, including a 300-profile seeded property test run in all three versions of the month; the second runs 50,204 renders (every screen for every person, an 18,000-step random walk that types into fields, and 199 questions answered through their own fields, 66 bad values refused) with no crash, no broken value and no dead control. The lead reran both on 2026-12-01 and walked the page in a browser (typed answers, a refused answer, phone width, dark theme).
+
 ## Limits the reader should know
 
 - The owner's own testing report and screenshots were not supplied. Findings are taken from the brief's wording and from the 2026-12-01 QA campaign; no screenshot is described anywhere.
 - The code audits are from reading source. Nothing was run against the app. "Before" screenshots of today's app were not taken; they need signed-in browser runs on the dev site, done only on the owner's word.
 - About half of the Egyptian price topics could be verified from pages opened on the day; the rest are marked unverified and carry no number. Legal research is partial and is not legal advice. Official tariffs are held for later and are not plan inputs in the first version.
-- The simulation's people are invented. The model's reading of their descriptions is a recorded output; everything after it is computed live. The prototype is being updated to the adopted decisions by a separate pass; the specification in `08` governs where they differ.
+- The simulation's people are invented. The model's reading of their descriptions is a recorded output; everything after it is computed live. The prototype follows the adopted decisions; the specification in `08` governs where they differ, except for the nineteen points the specification left open, which were decided during implementation and are listed in `simulation/CHANGES.md` (`08` section 4.2). Passing its own checks does not make the prototype right: the first prototype passed its suite while wrong for two of eight validation people.
 - The validation (document 19) found the engine's arithmetic sound and the steps before it not yet accurate enough for users. Several items need a person: a lawyer, a local debt adviser, a native Arabic financial writer and an approver of slow market values (`18`, part 4).
+- The replay of the eight validation people with the new questions answered used answers written by the engine's author from each person's truth file, not by an independent player. On saved inputs only one of eight (v8) gets a verdict and none a wrong one; the rest stop at "needs information". It should be repeated by someone else (`simulation/CHANGES.md`).
+- The table of shared ranges starts empty; nothing is shown from it until a range is verified (K7). Two product values are proposals the owner can change: the minimum group size of 30 and the 1%-of-income rule for "Prices updated" (D34, D35).
+- Rows `simulation/CHANGES.md` marks partly done or not done: A2 (a duplicate split across a sentence and a later answer), A11 (no approval queue), A12 and A13 (outside the engine), and one-off events nobody mentions (B10).

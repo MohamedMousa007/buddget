@@ -170,7 +170,7 @@ Documents 19 (validation), 20 (council verdicts) and 21 (adopted changes) came a
 | One thing recorded once ("same as this one?"), stage A and stage B's exit gate | D23 (amends D16, D19) |
 | "Recommended" trims nothing; named trims accepted one by one; the 50% protected share removed | D24 (O2 resolved) |
 | Varying income on the lowest month seen, else the slow month; 80% only as a labelled fallback with status "needs information" | D25 (O2 resolved) |
-| No engine-chosen order among debts when money is short; the user ranks them; legal-risk flag | D26 (amends D18; O6 resolved) |
+| No engine-chosen order among everything owed after needs and essential known costs when money is short; the user ranks it; legal-risk flag | D26 and K3 (amends D18; O6 resolved) |
 | "Is a debt costly?" against the user's own saving rate, then a verified liquid rate, then the term rate; flat rate converted | D27 |
 | Inflation as a range | D28 |
 | Official tariffs and calculators are not plan inputs in the first version | D29 |
@@ -186,7 +186,7 @@ Documents 19 (validation), 20 (council verdicts) and 21 (adopted changes) came a
 
 | Item | Where |
 |---|---|
-| The prototype and the simulation page still follow the earlier rulings in places; a separate pass is bringing them into line. Until then `08-planning-engine.md` governs | Document 16 |
+| The prototype was brought into line with the rulings in the engine round and the page was rebuilt for beginners; rows still partly done are listed in `simulation/CHANGES.md` and `08-planning-engine.md` section 12. `08` governs where they differ, except section 4.2 | Document 16 |
 | (Closed by K1 to K4 in document 21: the three versions, the status order, the shortfall list and the matching and guard tolerances are decided; see `CONSISTENCY.md` section 2a) | `08` sections 5.1 to 5.3, 13 |
 | The reading chosen for each of the eleven places the specification did not decide (the editor's, from the recalculation) awaits confirmation by the prototype's author | `08` section 4.2 |
 | Two review findings still not addressed: inflating the reserve target over its own horizon; the reserve target rising when a small varying income is added | `08` section 12 |

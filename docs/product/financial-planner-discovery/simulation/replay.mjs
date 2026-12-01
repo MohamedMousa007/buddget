@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { buildPlan } from './engine/plan.js'
-import { resolve, apply, answer, RED_CHECKS } from './intake/resolve.js'
+import { resolve, apply, answerChecked, RED_CHECKS } from './intake/resolve.js'
 import { SNAPSHOT_VALIDATION } from './validation/snapshot.js'
 
 const ROOT = fileURLToPath(new URL('./validation/', import.meta.url))
@@ -48,8 +48,11 @@ export function replay(id, run, { extra = [], snap = SNAPSHOT_VALIDATION } = {})
   if (existsSync(`${dir}candidates.json`)) {
     const proposals = []
     const decisions = {}
-    for (const c of json(`${dir}candidates.json`)) {
-      const [p] = resolve(state, [c], { utterance: say.text })
+    const all = json(`${dir}candidates.json`)
+    const resolved = resolve(state, all, { utterance: say.text })
+    for (const [k, c] of all.entries()) {
+      const p = resolved[k]
+      if (p.action === 'rejected') { cards.push({ id: c?.id ?? null, action: 'rejected', checks: [], decision: 'drop', reason: p.reason }); continue }
       const red = p.checks.filter((x) => RED_CHECKS.has(x))
       const decision = red.length ? 'reject' : p.action === 'clarify' ? (p.options.length === 1 ? { answer: p.options[0].key } : null) : 'accept'
       if (decision) decisions[c.id] = decision
@@ -61,14 +64,26 @@ export function replay(id, run, { extra = [], snap = SNAPSHOT_VALIDATION } = {})
   const files = readdirSync(dir).filter((f) => /^answers-\d+\.json$/.test(f)).sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
   const saved = files.flatMap((f) => json(`${dir}${f}`).map((a) => ({ ...a, from: f })))
   const notApplied = []
+  const results = []
+  let crashes = 0
   for (const a of [...saved, ...extra.map((a) => ({ ...a, from: 'extra' }))]) {
-    const response = a.response ?? (a.facts.length ? 'answered' : 'none')
+    if (a.choice !== undefined && a.facts === undefined) { notApplied.push({ q: a.q, from: a.from, why: 'rejected: the choice was outside facts' }); results.push('rejected'); continue }
+    const facts = Array.isArray(a.facts) ? a.facts : null
+    const response = a.response ?? (facts?.length ? 'answered' : 'none')
     if (response === 'unknown' || response === 'declined') { notApplied.push({ q: a.q, from: a.from, why: response }); continue }
-    const open = quick(state, snap).questions.map((q) => q.id)
+    let open
+    try { open = quick(state, snap).questions.map((q) => q.id) } catch (e) { crashes++; notApplied.push({ q: a.q, from: a.from, why: `engine threw: ${e.message}` }); continue }
     if (!open.includes(a.q)) { notApplied.push({ q: a.q, from: a.from, why: 'not an open question in the new engine' }); continue }
-    state = answer(state, a.q, a.facts.map((f) => linkIds(f, state)), { at: AT })
+    try {
+      const out = answerChecked(state, a.q, facts ? facts.map((f) => linkIds(f, state)) : a.facts, { at: AT })
+      results.push(out.result)
+      if (out.result !== 'applied') notApplied.push({ q: a.q, from: a.from, why: `${out.result}: ${out.reason}` })
+      else state = out.profile
+    } catch (e) { crashes++; notApplied.push({ q: a.q, from: a.from, why: `threw: ${e.message}` }) }
   }
-  return { state, plan: buildPlan(state, snap, { sensitivity: false }), cards, notApplied }
+  let plan = null
+  try { plan = buildPlan(state, snap, { sensitivity: false }) } catch (e) { crashes++ }
+  return { state, plan, cards, notApplied, crashes, results }
 }
 
 // ---- the eight people: the counsellor's verdict and the previous engine's (document 19, section 4) ----
@@ -98,16 +113,12 @@ export const TRUTH_ANSWERS = {
     { q: 'card:c2', facts: choose('update') }, { q: 'card:c18', facts: choose('update') }, { q: 'card:c19', facts: choose('update') },
     // The car licence answer is the 9,500 licence-and-insurance bill already given in the message.
     { q: 'card:car.car_licence.0', facts: choose('update') },
-    { q: 'schedule:spend.c7', facts: [sp('transport.fuel', E(3200))] }, { q: 'schedule:spend.c9', facts: [sp('food.groceries', E(6000))] },
-    { q: 'schedule:spend.c11', facts: [sp('utilities.electricity', E(2000), { type: 'monthly' }, { label: 'Utilities, internet and mobile' })] },
-    { q: 'schedule:spend.c12', facts: [sp('subscriptions.item', E(1600), { type: 'monthly' }, { label: 'Subscriptions (gym and streaming)' })] },
   ],
   // The day work, the support and the brother's money are the three incomes already entered; lessons, nursery and
   // food are monthly.
   v2: [
-    { q: 'card:c3', facts: choose('update') }, { q: 'card:c4', facts: choose('update') }, { q: 'card:c5', facts: choose('update') },
-    { q: 'schedule:spend.c6', facts: [sp('education.tutoring', E(500), { type: 'monthly' }, { label: "Youssef's lessons" })] },
-    { q: 'schedule:spend.c7', facts: [sp('family.childcare', E(450), { type: 'monthly' }, { label: "Salma's nursery" })] },
+    { q: 'card:c3', facts: choose('update:inc.irregular') }, { q: 'card:c4', facts: choose('update:inc.support') }, { q: 'card:c5', facts: choose('update:inc.brother') },
+    { q: 'income.low:inc.support', facts: [{ domain: 'incomes', data: { low: E(0) } }] },
     { q: 'schedule:spend.c10', facts: [sp('food.groceries', E(3000), { type: 'monthly' }, { label: 'Food' })] },
   ],
   // The 1,800 is the weekly pay already entered; the food is the groceries he gave weekly; rent is monthly; the "instalment" is the
@@ -122,27 +133,24 @@ export const TRUTH_ANSWERS = {
   // The gold is borrowed from his uncle, the debt already entered; food, electricity and medicine are monthly.
   v5: [
     { q: 'card:c4', facts: choose('borrowed') }, { q: 'card:c4.same', facts: choose('update') },
+    // The electricity bill asked later is inside the 4,000 bundle (truth: electricity and water 300 are part of it).
+    { q: 'card:utilities.bills.0', facts: choose('keep') },
     { q: 'schedule:spend.c3', facts: [sp('food.groceries', E(4000), { type: 'monthly' }, { label: 'Food, electricity and medicine' })] },
   ],
   // The account is the main account; groceries, fuel and subscriptions are monthly; the school line is next year's
   // first term, 27,500 due on 10 September (the second term of this year is already its own record).
   v6: [
     { q: 'card:c12', facts: choose('update') },
-    { q: 'schedule:spend.c6', facts: [sp('food.groceries', E(6500))] }, { q: 'schedule:spend.c7', facts: [sp('transport.fuel', E(2200))] },
-    { q: 'schedule:spend.c11', facts: [sp('subscriptions.item', E(900), { type: 'monthly' }, { label: 'Subscriptions' })] },
     { q: 'schedule:spend.c8', facts: [sp('education.school', E(27500), { type: 'annual', month: 9, day: 10 }, { label: 'School fees' })] },
   ],
   // Rents, food and lessons are monthly. The months of the season are the months themselves, so a "slow month" for
   // January to March is that month's own amount. The 150,000 is the season already entered month by month: removed.
   v7: [
-    { q: 'schedule:spend.c4', facts: [sp('housing.rent', E(3000), { type: 'monthly' }, { label: 'House rent' })] },
-    { q: 'schedule:spend.c5', facts: [sp('housing.rent', E(2500), { type: 'monthly' }, { label: 'Shop rent' })] },
     { q: 'schedule:spend.c6', facts: [sp('food.groceries', E(5000))] },
-    { q: 'schedule:spend.c7', facts: [sp('education.tutoring', E(1000), { type: 'monthly' }, { label: "Children's lessons" })] },
     { q: 'income.low:inc.seasonal.01', facts: [{ domain: 'incomes', data: { label: 'Shop income Jan', low: E(2000) } }] },
     { q: 'income.low:inc.seasonal.02', facts: [{ domain: 'incomes', data: { label: 'Shop income Feb', low: E(30000) } }] },
     { q: 'income.low:inc.seasonal.03', facts: [{ domain: 'incomes', data: { label: 'Shop income Mar', low: E(80000) } }] },
-    { q: 'schedule:incomes.c1', facts: [{ domain: 'incomes', remove: true }] },
+    { q: 'card:c1', facts: choose('keep') },
   ],
   // "Would never skip the gam'eya", "would clear the card first"; the certificate pays 60,500 on 10 February.
   v8: [
@@ -160,7 +168,33 @@ export function readingOf(plan) {
   return { text: `${word}${dates ? `; ${dates}` : ''}`, verdict }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/** What the n1 run logged: answers the engine threw on, and answers logged "applied" that changed nothing. */
+export function loggedOf(id, run) {
+  const log = json(`${ROOT}runs/${id}/${run}/log.json`)
+  let threw = 0
+  let silent = 0
+  for (const e of log) {
+    if (e.cmd !== 'answer') continue
+    for (const a of e.answers) {
+      if (a.reason?.includes('threw')) threw++
+      // Applied with no record written: a card choice or a ranking the engine ignored.
+      if (a.result === 'applied' && (a.q.startsWith('card:') || a.q === 'debts.rank') && Array.isArray(a.facts) && a.facts.length === 0) silent++
+    }
+  }
+  return { threw, silent }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv.includes('n1')) {
+  for (const id of Object.keys(PEOPLE)) {
+    const r = replay(id, 'n1')
+    const was = json(`${ROOT}replans/${id}/n1/plan.json`)
+    const before = loggedOf(id, 'n1')
+    const ra = readingOf(r.plan)
+    const fmt = (p) => `${p.status}${p.alloc.shortfall ? ` short ${Math.round(p.alloc.shortfall / 100).toLocaleString('en-US')}` : ''}${p.cashflow.firstGapDate ? `; cash short ${p.cashflow.firstGapDate}` : ''}${p.cashflow.runsOutOn ? `; runs out ${p.cashflow.runsOutOn}` : ''}`
+    console.log(`${id} | ${PEOPLE[id].counsellor} | n1 as run: ${fmt(was)} | replayed: ${fmt(r.plan)} [${ra.verdict === PEOPLE[id].verdict ? 'matches' : ra.verdict ? 'differs' : 'no verdict'}] | crashes ${before.threw} -> ${r.crashes} | no effect logged applied ${before.silent} -> 0 (now reported as no effect: ${r.results.filter((x) => x === 'no_effect').length}, rejected ${r.results.filter((x) => x === 'rejected').length})`)
+    if (process.argv.includes('-v')) for (const x of r.notApplied) console.log(`    ${x.from} ${x.q}: ${x.why}`)
+  }
+} else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const id of Object.keys(PEOPLE)) {
     const a = replay(id, 'r1')
     const b = replay(id, 'r1', { extra: TRUTH_ANSWERS[id] })

@@ -89,8 +89,8 @@ The schema covers every domain in document 04, so nothing is dropped for lack of
 | Schema and enums | Candidate dropped, logged |
 | Every amount is readable in the quote (Arabic and Latin digits, thousands words) | Card shows "please check this amount" |
 | Currency assumed, not said | Card shows the assumed currency as a choice |
-| Amount outside a plausible range for its kind (a rent above income, a salary of 12), or below a verified shared range for a household like theirs (document 09 section 10) | Card asks "is that right?", never rejects silently; the user's figure is never changed |
-| **The schedule word in the quote disagrees with the stored schedule** ("a year", "a month", "a week", and the Arabic equivalents) (B5) | Card flagged; the schedule is asked. A cost with no schedule is never assumed monthly |
+| Amount outside a plausible range for its kind (a rent above income, a salary of 12), or below a verified shared range for a household like theirs (document 09 section 10; the table of ranges starts empty and nothing is checked against it until a range is verified, K7) | Card asks "is that right?", never rejects silently; the user's figure is never changed |
+| **The schedule word in the quote disagrees with the stored schedule** ("a year", "a month", "a week", and the Arabic equivalents) (B5) | Card flagged; the schedule is asked. **A cost with no schedule in the words is taken as monthly and shown as "each month" on its card for the user to correct (K5)**; it is held and asked first only when its category is commonly yearly or termly, its amount is above a quarter of monthly income, or the words named another schedule |
 | A spoken amount, including Egyptian Arabic number words (B9) | A read-back card in digits, needing its own tap; never a rejection |
 | Unit present for gold | Card asks grams and karat |
 | A date in the past for something upcoming | Card asks |
@@ -99,7 +99,7 @@ The independent review (document 17, section H) broke the first version of the a
 
 1. The quote must be a word-for-word part of what the user said or typed. A quote that is not there is rejected.
 2. The model returns the span for each value, and the check parses that span only.
-3. A real number parser: Latin, Arabic-Indic and Persian digits; both separators; scale words tied to the number they follow; Egyptian spoken forms (ألفين, تلت تلاف, نص). Until that parser is proven on the test set, an amount given in words gets a neutral "read back in digits" card that needs its own tap.
+3. A real number parser: Latin, Arabic-Indic and Persian digits; both separators; scale words tied to the number they follow; Egyptian spoken forms (ألفين, تلت تلاف, نص). The prototype's parser (`simulation/intake/numbers.js`) is tested on 53 phrases (B9); a spoken amount still gets a "read back in digits" card that needs its own tap, and a mismatch is red.
 4. Every numeric field is checked, not only amounts: payments left, rates, grams, karat against purity, dates.
 5. The currency must be in the words, or the card says it was assumed, whatever the model reports.
 6. Cross-checks: payment no larger than balance, a rate between 0 and 200, a deadline in the future.
@@ -139,7 +139,7 @@ Every plan line carries a trace: the step that funded it, the facts it read (by 
 
 Number guard: before a chat reply is shown, every figure in it is matched against the tool results and trace it was given. A figure that is not there is removed and the reply is regenerated once; if it fails again the templated explanation is shown instead.
 
-Typed changes the model may propose, each number in them checked against the user's words by the same guard: set the amount of one of the user's own lines to a number the user said; accept or decline a named trim the plan offered; change a pace or a horizon; reorder goals; pick a scenario; rank their own debts in the order the user says. Nothing else. The model never chooses an order among debts and never proposes a trim the engine did not name. Each is applied to facts or preferences, never to the plan's output.
+Typed changes the model may propose, each number in them checked against the user's words by the same guard: set the amount of one of the user's own lines to a number the user said; accept or decline a named trim the plan offered; change a pace or a horizon; reorder goals; pick a scenario; rank their own debts in the order the user says. Nothing else. The model never chooses an order among everything owed after needs and essential known costs (K3) and never proposes a trim the engine did not name. Each is applied to facts or preferences, never to the plan's output.
 
 ## 5. Buddgy after the plan
 

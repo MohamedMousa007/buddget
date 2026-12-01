@@ -73,7 +73,7 @@ The owner adopted the two council verdicts (document 20) and added the three-lev
 | D23 | **One thing, recorded once.** Before a new record is written, anything already held that could be the same thing (same kind, and a similar label or a similar amount) produces a "same as this one?" card. Duplicate-free writing is part of stage A and is stage B's exit gate over real records. | D16 (stages), D19 (clear match), D2 |
 | D24 | **"Recommended" trims nothing by itself.** Lifestyle is protected in full. The plan shows what each step still needs and offers named trims the user can accept one by one ("trim eating out by 600 and the starter reserve is reached in March"). The 50% protected share is removed. | O2 (resolved), D4, D5 |
 | D25 | **Varying income** is planned on the lowest month seen in transactions, else the slow month the user gave. With neither, 80% of typical is used, labelled, and the plan's status is "needs information". | O2 (resolved), D4 |
-| D26 | **No engine-chosen order among debts when money is short.** Needs are funded first. Then the user ranks their debts; debts with signed cheques or a trust receipt are flagged as carrying legal risk. Until ranked, the money left for debts is shown undistributed and the status is "needs information". | D18, D6, O6 (resolved) |
+| D26 | **No engine-chosen order among debts when money is short.** Needs are funded first. Then the user ranks their debts; debts with signed cheques or a trust receipt are flagged as carrying legal risk. Until ranked, the money left for debts is shown undistributed and the status is "needs information". | D18, D6, O6 (resolved). **Amended by K3:** the list the user ranks is everything owed after needs and essential known costs (debts of every standing, savings-circle contributions, committed support, zakat), not debts only |
 | D27 | **Is a debt costly?** Compared with the rate the user says their own savings earn; else a verified liquid rate; else the term rate, labelled as such. A flat rate is converted from the quoted rate to an effective yearly rate first. | D4 |
 | D28 | **Inflation is a range** (low, base, high), used for goal projections and an explanatory line, never one precise input. A re-plan prompt appears when actual inflation leaves the range. | D9 |
 | D29 | **Official tariffs and fares are not plan inputs in the first version.** The user's own bills set amounts. Tariffs are global facts held for "a price change is coming" notices. | D9 |
@@ -82,7 +82,7 @@ The owner adopted the two council verdicts (document 20) and added the three-lev
 | D32 | **Slow global values change only by approval:** old value, new value, quoted source, link. No unattended writes; no "two sources agree" auto-accept. | O4 (resolved as to method) |
 | D33 | **Validation findings become acceptance tests**, and the validation harness is the release gate for every stage. A read-only run of the new engine over real tester records comes before stage B. | D16 (stages) |
 
-**Clarifications (document 21, K1 to K4), ruling on four points the adoption left undecided:**
+**Clarifications (document 21, K1 to K4), ruling on four points the adoption left undecided, and rulings K5 to K8, added after the engine round on the implementer's evidence:**
 
 | # | Decision | Amends |
 |---|---|---|
@@ -90,6 +90,19 @@ The owner adopted the two council verdicts (document 20) and added the three-lev
 | K2 | One status, in this order: `shortfall`, then `needs_info`, then `timing_gap`, then `ok`. A shortfall plan still lists what is missing | D21 (status), D25, D26 |
 | K3 | Needs first, then essential known costs. Everything else owed (debts of every standing, savings-circle contributions, committed support, zakat) is one list. When the money covers it, order does not matter; when it does not, the user ranks that list; items with legal risk are flagged and shown first as a suggestion, never applied without the user | D26 |
 | K4 | Matching: same kind, and labels at least 80% alike or amounts within 10%. Feed guards: two sources within 1.5%; a move over 5% held; identical to the last digit over six fetches is frozen; maximum age 24 hours for exchange rates and gold. Product choices in the policy file | D23, D30 |
+| K5 | A cost with no schedule in the user's words is taken as monthly and shown as "each month" on its card for the user to correct. The schedule is asked before the cost is planned only when its category is commonly yearly or termly (school fees, insurance, licence, travel, tuition) or its amount is above a set share of monthly income (a quarter, in the policy file) | B5 (taken literally it asked for a schedule on almost every cost) |
+| K6 | The set-aside for a dated payment that carries legal risk is funded before lifestyle; if it cannot be, the status is shortfall | B6 (it would have let a dated legal-risk debt fall short while lifestyle was funded) |
+| K7 | A1 has no verified range to use yet. The rule stands and the table of shared ranges starts empty; nothing is shown until a range is verified. Said plainly in documents 09 and 16 | A1, D22 |
+| K8 | Seasonal income is planned on the year's average month, with the dated ledger showing the months that run short; the low months are named on the review | A4, D25 (for a stated season; unpredictable income keeps the lowest-month rule) |
+
+**Product choices that had no value, now set (2026-12-01).** Both are the editor's proposals, marked as product choices the owner can change. Each is one number in the policy or the shared-range table.
+
+| # | Product choice | Amends |
+|---|---|---|
+| D34 | **Minimum group size for shared ranges.** The app's own anonymised totals may be shown as a shared range only when at least 30 people in the same group (the same city group and household size) contribute. Below 30, nothing from the app's own data is shown. A range from a verified outside source does not need this minimum. The table itself starts empty (K7). Product choice; the owner can change it | D22 (shared level; closes the gap listed in `CONSISTENCY.md`) |
+| D35 | **What is a "material" market change for the "Prices updated" notice.** A change is material when it moves one of the user's own figures by at least 1% of the income the plan is built on, or changes the plan's status. Only then does the plan show "Prices updated on [date]" with the effect on the user's own numbers. Product choice; the owner can change it. The prototype's `pricesUpdated` applies exactly this rule (`policy.materialChange`). Revised 2026-12-01: the first wording was "more than 2% on any monthly figure, or a change of status, or of the order in which debts clear". Changed because 2% of a small line fires on a few pounds while missing a large absolute move, the engine no longer chooses an order among debts (D26, K3), and one rule in the documents and the prototype is better than two | D31 |
+
+**The nineteen points the specification left open (`simulation/CHANGES.md`, D1 to D19) are not renumbered here.** They are recorded in `08-planning-engine.md` section 4.2 under CHANGES.md's own numbers, to avoid clashing with D1 to D35 in this log. They were decided during implementation; where the two differ, CHANGES.md governs.
 
 Also adopted: the owner engages a lawyer now (O5); proceeds without the testing report (O1); and asked for every fix in document 21 section B (B1 to B13) to be applied to the engine and the intake. Production code stays untouched (S5).
 

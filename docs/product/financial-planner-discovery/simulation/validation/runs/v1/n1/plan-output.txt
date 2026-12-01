@@ -1,0 +1,53 @@
+PLAN v1/n1 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: ok   level: usable
+income basis: EGP 49,833 a month (typical EGP 49,833)
+steps (asked / funded):
+  needs     EGP 23,050 / EGP 23,050
+  known     EGP 1,583 / EGP 1,583
+  owed      EGP 1,167 / EGP 1,167
+  living    EGP 10,100 / EGP 10,100
+  catchup   EGP 23,250 / EGP 13,933
+  starter   EGP 2,660 / EGP 0
+  reserve   EGP 2,461 / EGP 0
+  goals     EGP 51,902 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Home internet: EGP 450 / EGP 450
+  [needs] Mobile: EGP 400 / EGP 400
+  [living] Eating out: EGP 3,500 / EGP 3,500
+  [needs] Utilities, internet and mobile: EGP 2,000 / EGP 2,000
+  [living] Subscriptions (gym, streaming): EGP 1,600 / EGP 1,600
+  [living] Mosque and charity: EGP 1,000 / EGP 1,000
+  [needs] Rent: EGP 11,000 / EGP 11,000
+  [needs] Fuel: EGP 3,200 / EGP 3,200
+  [needs] Groceries: EGP 6,000 / EGP 6,000
+  [living] Personal, clothes, gifts, outings: EGP 4,000 / EGP 4,000
+  [known] Car servicing, licence and insurance (due 2027-01-01): EGP 9,500 / EGP 9,500
+  [owed] Zakat (due 2027-02-08): EGP 1,167 / EGP 7,000
+  [known] Car insurance (due 2027-01-10): EGP 6,017 / EGP 9,500
+  [starter] Starter reserve: EGP 0 / EGP 2,660
+  [reserve] Full reserve: EGP 0 / EGP 2,461
+  [goals] Umrah: EGP 0 / EGP 17,500
+  [goals] House deposit: EGP 0 / EGP 34,402
+shortfall: EGP 0 (ok); first missed: none
+cash gap: EGP 0
+reserve: now EGP 0; starter target EGP 15,958 (reached 2027-05-01); full target EGP 75,025 (reached 2028-12-01)
+debts:
+  none
+goals:
+  Umrah: needs EGP 17,500/month, funded EGP 0; reached 2027-06-01; deadline 2027-02-22; LATE
+  House deposit: needs EGP 34,402/month, funded EGP 0; reached not in projection; deadline 2028-07-01; LATE
+known costs:
+  Car servicing, licence and insurance EGP 9,500 due 2027-01-01: set aside EGP 9,500/month; short on the day EGP 0
+  Zakat EGP 14,000 due 2027-02-08: set aside EGP 1,167/month; short on the day EGP 0
+  Car insurance EGP 9,500 due 2027-01-10: set aside EGP 6,017/month; short on the day EGP 0
+warnings: none
+stale data: none
+open questions (0): none   (* critical)
+input hash: 4a9c7e5a
+
+--- determinism
+determinism v1/n1 [validation]
+  same input, 200 builds: whole plan identical 200/200, hash identical 200/200
+  every record array shuffled (seeded), 50 builds (50 actually reordered something): whole plan identical 50/50, hash identical 50/50
+  note: the "answered" id list shuffled as well, 10 builds: hash identical 10/10 (it is a list of ids, not records)

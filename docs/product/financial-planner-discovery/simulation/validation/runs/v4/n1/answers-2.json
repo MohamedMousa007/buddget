@@ -1,0 +1,6 @@
+[
+{"q":"schedule.check:spend.c4","facts":[{"domain":"spend","choice":"Every month"}]},
+{"q":"debt.standing:debts.c5","facts":[{"domain":"debts","data":{"creditor":"Egyptian bank","kind":"bank_loan","consequence":"standard"}}]},
+{"q":"bills.other","facts":[]},
+{"q":"savings.rate","response":"unknown","facts":[]}
+]

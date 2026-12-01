@@ -1,0 +1,42 @@
+PLAN v3/n1 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: shortfall   level: indicative   caps: indicative (a question that changes the plan is open); indicative (cash runs short before a pay day); usable (a due day is assumed)
+income basis: EGP 7,800 a month (typical EGP 7,800)
+steps (asked / funded):
+  needs     EGP 6,968 / EGP 6,968
+  owed      EGP 5,000 / EGP 0
+  starter   EGP 1,381 / EGP 0
+  reserve   EGP 1,151 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Rent: EGP 2,200 / EGP 2,200
+  [needs] الاكل: EGP 3,033 / EGP 3,033
+  [needs] Prenatal checks: EGP 400 / EGP 400
+  [needs] Public transport: EGP 650 / EGP 650
+  [needs] Electricity: EGP 250 / EGP 250
+  [needs] Water: EGP 60 / EGP 60
+  [needs] Gas: EGP 225 / EGP 225
+  [needs] Mobile: EGP 150 / EGP 150
+  [owed] Instalment payment: EGP 0 / EGP 2,500
+  [owed] Cheques to the trader payment: EGP 0 / EGP 2,500
+  [starter] Starter reserve: EGP 0 / EGP 1,381
+  [reserve] Full reserve: EGP 0 / EGP 1,151
+shortfall: EGP 4,168 (shortfall); first missed: none
+cash gap: EGP 16,705 on 2026-12-01
+reserve: now EGP 0; starter target EGP 8,286 (not reached in projection); full target EGP 35,905 (not reached in projection)
+debts:
+  Instalment: owed unknown; pays EGP 0/month; clears not known; interest EGP 0
+  Cheques to the trader: owed EGP 35,000; pays EGP 0/month; clears never; interest EGP 0
+goals:
+  none
+known costs:
+  none
+warnings: none
+stale data: none
+open questions (4): debt.balance:debts.c3*, debts.rank*, debt.standing:debts.c3, due:debts.c3   (* critical)
+input hash: d45487ba
+
+--- determinism
+determinism v3/n1 [validation]
+  same input, 200 builds: whole plan identical 200/200, hash identical 200/200
+  every record array shuffled (seeded), 50 builds (50 actually reordered something): whole plan identical 50/50, hash identical 50/50
+  note: the "answered" id list shuffled as well, 10 builds: hash identical 10/10 (it is a list of ids, not records)

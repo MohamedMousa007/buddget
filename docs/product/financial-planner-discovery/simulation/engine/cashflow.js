@@ -20,6 +20,8 @@ function events(n, alloc, from, to) {
       if (amount > 0) incomeEvents.push({ date, amount, label: i.label, undated: i.undated })
     }
   }
+  // A certificate that matures inside the window pays into cash on its date (what it pays at maturity).
+  for (const x of n.locked ?? []) if (x.maturesOn && x.maturesOn >= from && x.maturesOn < to) incomeEvents.push({ date: x.maturesOn, amount: x.atMaturity, label: `${x.label} matures`, undated: false, maturity: true })
   // Required items leave cash in full whether or not the plan could fund them (B7); lifestyle only as far as funded.
   const dated = []
   const add = (cadence, perOcc, r, label, extra = {}) => {
@@ -76,7 +78,7 @@ export function cashflow(n, alloc, policy) {
     const spread = spreadTo(to) - spreadTo(from)
     return {
       start, end: stop, days: to - from, income: pays.reduce((s, e) => s + e.amount, 0), incomeLabels: pays.map((e) => e.label),
-      undatedIncome: pays.some((e) => e.undated), due, dueTotal: due.reduce((s, e) => s + e.amount, 0), spread, perDay: Math.round(spread / (to - from)),
+      undatedIncome: pays.some((e) => e.undated), maturities: pays.filter((e) => e.maturity).map((e) => ({ label: e.label, amount: e.amount })), due, dueTotal: due.reduce((s, e) => s + e.amount, 0), spread, perDay: Math.round(spread / (to - from)),
       planned: plannedTo(to) - plannedTo(from),
     }
   })

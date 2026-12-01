@@ -69,7 +69,7 @@ Onboarding, the builder, Buddgy and the engine all read `profileSnapshot()` and 
 | `unit` | text null | Currency code, or `g` with purity for gold |
 | `status` | text | `estimate`, `stated`, `confirmed`, `observed`, `rejected` |
 | `source` | text | `typed`, `voice`, `answer`, `linked`, `transaction`, `estimate`, `legacy` |
-| `quote` | text null | The words it came from, at most 280 characters |
+| `quote` | text null | The words it came from, at most 280 characters. The latest source wins, but the first words the user said about the record are kept beside it (the prototype's `prov.firstQuote`; provenance is per record, and per-field provenance is a stage-B schema change) |
 | `utterance_id` | uuid null, fk | |
 | `estimate_ref` | text null | The market value or calculator behind an estimate |
 | `captured_at`, `confirmed_at` | timestamptz | |
@@ -112,11 +112,11 @@ All three tables: RLS on, nothing for `anon`, grants to `authenticated` through 
 
 | Record | New field | Why |
 |---|---|---|
-| `income_sources` | `is_net` (bool null), `stability` (`fixed`, `variable`, `seasonal`), `low_month_amount`, `month_amounts` (twelve amounts, for income that differs by month), `pay_window_start` and `pay_window_end` (a pay day that falls in a window), `pay_anchor_date`, frequency value `every_2_weeks` distinct from twice a month | Weekly and two-weekly pay need a real date, not days of the month (B02); "it varies" lives on the source, not in a jsonb the Studio overwrites; seasonal income and a window of pay days cannot be held by one amount and one day (B11) |
+| `income_sources` | `is_net` (bool null), `stability` (`fixed`, `variable`, `seasonal`), `low_month_amount`, `month_amounts` (twelve amounts, for income that differs by month), `pay_window_start` and `pay_window_end` (a pay day that falls in a window), `pay_anchor_date`, frequency value `every_2_weeks` distinct from twice a month | A seasonal income is planned on the year's average month and its low months are named on the review (K8). Weekly and two-weekly pay need a real date, not days of the month (B02); "it varies" lives on the source, not in a jsonb the Studio overwrites; seasonal income and a window of pay days cannot be held by one amount and one day (B11) |
 | `debts` | `apr`, `rate_type` (`reducing`, `flat`, `none`), `term_months` (for a flat rate), `cadence` including `once` with `due_on` for a one-off payment, `standing` (`legal`, `priority`, `standard`, `relational`), `repayment_agreed` (bool null), `expected_by` (date null), `early_repayment_allowed` (bool null), `credit_limit` and an opening balance entered at setup for a card | No rate exists today, so every tracked debt gets an assumed 25% or 12%; a flat rate needs its term to be converted from the quoted rate (B4); a one-off payment keeps its standing (B3); a card's balance and limit are held from setup (B11) |
 | `savings_accounts` | `locked_until` (date null), `maturity_date` | A saving that cannot be reached before a date is not reserve until then (B8, B11) |
 | Preferences (`profile_facts`, `prefs.*`) | `own_saving_rate`, `debt_rank[]`, `trims[]` (accepted or declined named trims) | The rate a debt is compared with (D27); the user's own ranking when money is short (D26); trims the user accepted (D24) |
-| `recurring_expenses` | `cadence` (`monthly`, `quarterly`, `annual`), `next_due`, `category_key` (two-level library), `treatment` (`fixed`, `flexneed`, `want`), `set_aside_pocket_id` | Yearly bills need a due date and a place for the set-aside |
+| `recurring_expenses` | `cadence` (`monthly`, `quarterly`, `annual`), `schedule_assumed` (true when no schedule was in the user's words and the cost was taken as each month for the user to correct, K5), `next_due`, `category_key` (two-level library), `treatment` (`fixed`, `flexneed`, `want`), `set_aside_pocket_id` | Yearly bills need a due date and a place for the set-aside |
 | `goals` | `indexed` (bool) | Whether the target grows with inflation |
 | `budget_plans` | `engine_version`, `policy_version`, `snapshot_id` (an immutable snapshot, D31), `input_hash` (independent of the order of answered-question ids, B12), `scenario`, `trace` (jsonb), `readiness` (jsonb) | A plan must be reproducible and explain itself, and is never recalculated silently |
 | `expenses` | `category_key` (optional, alongside the existing enum) | Lets a transaction land on a library category later; no change to the 22 ledger values now |

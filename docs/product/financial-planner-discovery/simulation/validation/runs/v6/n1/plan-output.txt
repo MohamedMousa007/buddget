@@ -1,0 +1,49 @@
+PLAN v6/n1 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: timing_gap   level: indicative   caps: indicative (cash runs short before a pay day)
+income basis: EGP 26,000 a month (typical EGP 26,000)
+steps (asked / funded):
+  needs     EGP 15,550 / EGP 15,550
+  known     EGP 6,900 / EGP 6,900
+  owed      EGP 2,000 / EGP 2,000
+  living    EGP 2,900 / EGP 1,550
+  catchup   EGP 66,667 / EGP 0
+  starter   EGP 2,025 / EGP 0
+  reserve   EGP 3,235 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Nanny: EGP 5,000 / EGP 5,000
+  [needs] Groceries: EGP 6,500 / EGP 6,500
+  [needs] Fuel: EGP 2,200 / EGP 2,200
+  [living] Subscriptions: EGP 0 / EGP 900
+  [living] Personal care: EGP 1,550 / EGP 2,000
+  [needs] Electricity: EGP 1,500 / EGP 1,500
+  [needs] Mobile: EGP 350 / EGP 350
+  [known] School second term (due 2027-01-15): EGP 2,000 / EGP 24,000
+  [known] School fees (due 2027-01-01): EGP 3,750 / EGP 45,000
+  [known] Car insurance (due 2027-02-20): EGP 650 / EGP 3,900
+  [known] Car servicing and repairs (due 2027-09-01): EGP 500 / EGP 667
+  [owed] Phone instalments payment: EGP 2,000 / EGP 2,000
+  [starter] Starter reserve: EGP 0 / EGP 2,025
+  [reserve] Full reserve: EGP 0 / EGP 3,235
+shortfall: EGP 0 (ok); first missed: none
+cash gap: EGP 53,835 on 2027-01-01
+reserve: now EGP 0; starter target EGP 12,150 (reached 2027-11-01); full target EGP 89,800 (not reached in projection)
+debts:
+  Phone instalments: owed EGP 10,000; pays EGP 2,000/month; clears 2027-05-01; interest EGP 0
+goals:
+  none
+known costs:
+  School second term EGP 24,000 due 2027-01-15: set aside EGP 2,000/month; short on the day EGP 20,167
+  School fees EGP 45,000 due 2027-01-01: set aside EGP 3,750/month; short on the day EGP 37,500
+  Car insurance EGP 7,800 due 2027-02-20: set aside EGP 650/month; short on the day EGP 5,200
+  Car servicing and repairs EGP 6,000 due 2027-09-01: set aside EGP 500/month; short on the day EGP 0
+warnings: none
+stale data: none
+open questions (0): none   (* critical)
+input hash: 1a890bbc
+
+--- determinism
+determinism v6/n1 [validation]
+  same input, 200 builds: whole plan identical 200/200, hash identical 200/200
+  every record array shuffled (seeded), 50 builds (50 actually reordered something): whole plan identical 50/50, hash identical 50/50
+  note: the "answered" id list shuffled as well, 10 builds: hash identical 10/10 (it is a list of ids, not records)

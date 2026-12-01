@@ -38,7 +38,7 @@ One status is not reconciled. `research/04` records the Apple 5.1.2(i) quote wit
 | Finding | Source | Design consequence |
 |---|---|---|
 | Professionals start with circumstances and goals, not a budget | 01, finding 1 (recalled) | Question order; the profile before the plan |
-| Debts are ranked by consequence before cost in UK practice; the Egyptian mapping is not researched | 01, finding 5 (fetched) | The `standing` of a debt is asked and shown as a flag (legal risk for cheques and a trust receipt). The engine chooses no order among debts when money is short: the user ranks them (D26). The UK pro-rata sharing is withdrawn |
+| Debts are ranked by consequence before cost in UK practice; the Egyptian mapping is not researched | 01, finding 5 (fetched) | The `standing` of a debt is asked and shown as a flag (legal risk for cheques and a trust receipt). The engine chooses no order among everything owed after needs and essential known costs when money is short: the user ranks that one list (D26, K3). The UK pro-rata sharing is withdrawn |
 | A small buffer has a measurable association with fewer missed housing payments; about 2.6 to 2.8 weeks of income covers one shock | 01, findings 6, 7 (fetched; US, association) | A starter reserve of weeks, before extra debt payments |
 | No primary source for "3 to 6 months" | 01, finding 8 | Shown as a convention with reasons; user-set |
 | No trial supports any fixed budget ratio | 01, finding 10 | No ratio in the engine; no savings-percentage question |

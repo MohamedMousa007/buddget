@@ -30,7 +30,7 @@ Copies `base.json` into `runs/v3/r1/state.json`. Refuses to overwrite a run unle
 # currency. Writes runs/v3/r1/candidates.json (a JSON array of candidates).
 node validation/harness.mjs apply v3 r1
 ```
-Resolves the candidates against the state with the utterance taken from the fenced message in `say.md` (never the gloss), then decides each card like a careful user: a card with a red check (`quote_not_in_text`, `amount_not_in_quote`, `currency_mismatch`) is rejected; a "which one?" card is left open unless it has exactly one option; everything else is accepted. Candidates that are not valid shapes are dropped and logged. Every card, its checks and its decision go in `log.json`. Can be run once per run.
+Resolves the candidates against the state with the utterance taken from the fenced message in `say.md` (never the gloss), as one message (so two cards from one sentence are compared), then decides each card like a careful user: a card with a red check (`quote_not_in_text`, `amount_not_in_quote`, `currency_mismatch`) is rejected; a "which one?" card is left open unless it has exactly one option; everything else is accepted. Candidates that are not valid shapes are dropped and logged. Every card, its checks and its decision go in `log.json`. Can be run once per run.
 
 ```
 node validation/harness.mjs questions v3 r1
@@ -42,12 +42,12 @@ Prints the open questions (`id`, `domain`, `ask`, `why`, `critical`, `options`),
 # Writes an answers file, [{ "q": "<question id>", "facts": [...] }].
 node validation/harness.mjs answer v3 r1 /path/to/answers.json
 ```
-Applies the answers in order with the prototype's `answer()`, copies the file to `runs/v3/r1/answers-<n>.json`, logs each result and prints the remaining open questions. An answer is rejected, with the reason, if it is not a valid shape, names a question that is not open at that point, or if applying it makes the engine leave a record out (a bad date, a negative amount, an unknown category). `response` may be `none`, `unknown` or `declined`; the last two keep the question open and marked. `heldIn`, `accountId` and `payoutTo` may be given as the name the person sees; the harness turns it into the id. Repeat `questions` and `answer` until the open list is empty or the testers stop.
+Applies the answers in order through the intake's boundary (`answerChecked()`: each is `applied`, `no_effect` or `rejected` with a reason, and nothing can crash), accepts `"q": "prefs"` for preferences such as trims (formats in `ANSWERER.md`), copies the file to `runs/v3/r1/answers-<n>.json`, logs each result and prints the remaining open questions. An answer is rejected, with the reason, if it is not a valid shape, names a question that is not open at that point, or if applying it makes the engine leave a record out (a bad date, a negative amount, an unknown category). `response` may be `none`, `unknown` or `declined`; the last two keep the question open and marked. `heldIn`, `accountId` and `payoutTo` may be given as the name the person sees; the harness turns it into the id. Repeat `questions` and `answer` until the open list is empty or the testers stop.
 
 ```
-node validation/harness.mjs plan v3 r1 [--snapshot=package|validation] [--scenario=current|recommended|ambitious]
+node validation/harness.mjs plan v3 r1 [--snapshot=package|validation] [--scenario=current|chosen|all_trims]
 ```
-Builds the plan, writes `plan.json` and prints a summary: status and level, income basis, totals per step, every funded line (funded and asked), shortfall and first missed payment, cash gap and date, reserve now and targets, each debt's clear date and interest, each goal's date, known costs, warnings, stale data, open questions (`*` marks critical) and the input hash. Default snapshot: `validation`. v4 (planning currency AED) needs the validation snapshot; with `--snapshot=package` every AED amount is dropped with a warning.
+Builds the plan, writes `replans/<id>/<run>/plan.json` (never over a run's own `plan.json`) and prints a summary: status and level, income basis, totals per step, every funded line (funded and asked), shortfall and first missed payment, cash gap and date, reserve now and targets, each debt's clear date and interest, each goal's date, known costs, warnings, stale data, open questions (`*` marks critical) and the input hash. Default snapshot: `validation`. v4 (planning currency AED) needs the validation snapshot; with `--snapshot=package` every AED amount is dropped with a warning.
 
 ```
 node validation/harness.mjs determinism v3 r1 [--snapshot=...]

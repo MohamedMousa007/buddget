@@ -95,16 +95,56 @@ Four points first listed here as unresolved were ruled on in `21-adopted-changes
 | # | Point | Why it is open |
 |---|---|---|
 | 1 to 4 | Resolved by K1 to K4 | See section 2a |
-| 5 | **B6 against B1.** B6 says the month is judged on what the month must pay, not on a due-soon bill. B1 puts the ongoing pace of essential yearly costs in the reserve target. How much of a known cost's pace counts as "what the month must pay" is not stated. | `08` section 5.3 says the catch-up part is excluded and the steady part counts; the prototype author must confirm |
-| 6 | **B13 (the eleven places).** The adoption says each is "decided and written down" but not what the decisions are. | `08` section 4.2 gives the editor's readings, taken from `RECALC.md`; they need the prototype author's and owner's confirmation. Two (rounding) are conventions |
+| 5 | (Resolved in pass 3, section 5.) **B6 against B1.** B6 says the month is judged on what the month must pay, not on a due-soon bill. B1 puts the ongoing pace of essential yearly costs in the reserve target. How much of a known cost's pace counts as "what the month must pay" is not stated. | `08` section 5.3 says the catch-up part is excluded and the steady part counts; the prototype author must confirm |
+| 6 | (Resolved in pass 3: the prototype's recorded decisions D1 to D19 replace the editor's readings in `08` 4.2.) **B13 (the eleven places).** The adoption says each is "decided and written down" but not what the decisions are. | `08` section 4.2 gives the editor's readings, taken from `RECALC.md`; they need the prototype author's and owner's confirmation. Two (rounding) are conventions |
 | 7 | **A9 against what was verified.** A9 says gold is the local 21-karat price for the side the person pays. The verified registry rows (M04) are 24-karat aggregator prices, and a local feed is not verified. | O8; `09` section 2.3 labels the current provider as the interim |
 | 8 | **A7 against the sources.** Inflation is a range with a re-plan prompt, but the only verified inflation is one monthly press figure (M01) and the monthly IMF series is unconfirmed. How the range is built (low, base, high) is not defined. | O8; `09` section 4 |
-| 9 | **The minimum group size (A1) and the "material change" threshold (A10) still have no values.** (A9's bands are now set by K4.) | `09` names them policy values with no figure |
+| 9 | (Resolved in pass 3: D34 and D35 give values; one mismatch with the prototype remains, see "Still open".) **The minimum group size (A1) and the "material change" threshold (A10) still have no values.** (A9's bands are now set by K4.) | `09` names them policy values with no figure |
 | 10 | **First watched decision against D16.** One source of truth stays in stage C behind a go or no-go; D23 pulls only duplicate-free writing forward. The audit's top gap (gap 1) is not closed by any adoption. | A council decision (D16), unchanged |
-| 11 | **The simulation page and the prototype** still follow the earlier rulings (the pro-rata sharing, protected lifestyle, the 50% share). `12` section 5 and `16` say so and tell the reader the specification governs. | Being updated by a separate pass |
+| 11 | (Resolved in pass 3.) **The simulation page and the prototype** followed the earlier rulings (the pro-rata sharing, protected lifestyle, the 50% share). | The prototype was updated in the engine round and the page rebuilt; the notes saying otherwise were removed |
 | 12 | **Severity of V-01 to V-14, and the count of "resolved" rows in `14`** are the editor's judgement. | Listed in `14` open point 13 |
 | 13 | **Gaps this pass cannot close**: personas, card order from user comprehension, category merging and migration, insurance and protection content, the process record, "before" screenshots, the named recalled research, legal text, Egyptian debt practice. | `18` part 4 lists each with who can close it |
 
 ## 4. Not checked
 
 The pseudocode in `08` section 13 was written from the specification and was not run. The row and count totals in `14` were recomputed by hand from the earlier totals and the 14 new rows.
+
+## 5. Pass 3: alignment with the engine round (rulings K5 to K8 and `simulation/CHANGES.md`)
+
+Documents edited: `08`, `DECISIONS.md`, `16`, `09`, `10`, `06`, `07`, `03`, `05`, `12`, `13`, `14`, `15`, `01`, `02`, `04`, `11`, `18`, `README.md` and this file. Documents 00, 17, 19, 20, 21, `research/`, `audit/` and `simulation/` were not edited. No figure was added except ones already in the package; the two product choices (30 people, 2%) are the owner's instruction for this pass. The edits were made by script, and nothing in the prototype was run.
+
+| Document | What changed | Ruling |
+|---|---|---|
+| `08` | Status line: prototype now implements the specification; totals at that pass 27,402 checks, 84 named tests, 8,122 renders (now 29,356 checks, 100 named tests, 50,204 renders). Section 1.1: shared-range table starts empty. Section 4: seasonal income on the year's average month; a cost with no schedule taken as monthly and shown for correction, asked first only in three cases; flat-rate contradiction now "the quoted rate is used and the balance is asked". Section 4.2 replaced by the nineteen decisions recorded in `CHANGES.md` (with a line saying they were decided during implementation and CHANGES.md governs) and the seven other implementation choices. Section 5 and 5.5: "no order among debts" now reads "among everything owed after needs and essential known costs"; the protected-share sentence and the `wantKeep` sentence removed. Section 5.2: item for a dated legal-risk payment. Policy table: now lists `variableIncomeBasis`, `ladder`, `legalStandings`, `suggestedTrimShare`, `yearlyCategories`, `scheduleAskShare`, `oneOffSpreadMonths`, `heldIncomeMonthlyFactor`, `sameAmountBand`, `sameLabelLikeness`, `flatMismatchShare`, `materialChange`, `levelShares`, `maxAgeDays`, `feed`. Invariants 26 reworded; 28 and 29 added. Pseudocode 13.1 and 13.4 for K8, K5, K6. Section 12: partly-done rows | K3, K5 to K8; B13 |
+| `DECISIONS.md` | K5 to K8 added; D26 marked amended by K3 (the ranked list is everything owed, not only debts); D34 (minimum group size 30) and D35 (material change: since revised to 1% of the income the plan is built on, or a change of status), both marked as product choices the owner can change; a note that the nineteen implementation decisions keep CHANGES.md's numbers | K3, K5 to K8; owner instruction |
+| `16` | Totals; new modules (`engine/reference.js`, `intake/numbers.js`, `market/guard.js`, `replay.mjs`, `validation/`, `CHANGES.md`, `PLAN_SHAPE.md`, `UI_NOTES.md`); eight people (Mona and Tamer added); Layla's metro estimate removed; Youssef and Karim restated; the page rebuilt for beginners, pointing to `UI_NOTES.md`; what is real, recorded, invented and sourced; the empty range table (K7); the replay of the validation people with its limit | A3, A5, A8, K7 |
+| `09` | Empty range table (K7); minimum group size 30 (D34); material change defined (D35); maximum ages as in the policy file; the prototype's snapshot shape; one 21-karat price | K7, D34, D35 |
+| `10`, `07`, `03`, `05`, `04`, `12` | K5 (schedule taken as monthly and shown for correction), K6, K7, K8 applied where each belongs; `schedule.check:` question added to `07`; criterion rows 13 and 14 added to `05`; Mona and Tamer added to the walk-through in `12`; the Arabic number parser's 53-phrase test cited in `10` | K5 to K8 |
+| `06`, `13`, `15`, `11` | Per-record provenance with the first quote kept; `schedule_assumed`; number-word parser module; materiality and group-size rules; stage B shortfall wording; port of the 84 tests; an independent repeat of the replay in the first week | K3, K5, K7, D34, D35 |
+| `14` | Status table for V-01 to V-14 citing the tests named in `CHANGES.md`; acceptance criteria 30 to 33 (K5 to K8); the materiality rule in criterion 29; decision range D12 to D35 | K5 to K8; D35 |
+| `01`, `02`, `04`, `11`, `18` | "Among debts" replaced by "among everything owed after needs and essential known costs"; a mention that the range table starts empty; the 18 entry saying a separate pass was updating the prototype was replaced | K3, K7 |
+| `README.md` | "Being updated by a separate pass" removed in two places; totals stated; limits kept and three added | |
+
+Rechecked against K1 to K4 (as the previous pass had not done for 01, 02, 15 and 16): `01` (principles 4 and 10: consistent), `02` (the debt-ranking row: fixed), `15` (stage B shortfall wording: fixed; staging otherwise consistent), `16` (the old statements on trims, ranking and sharing: restated). No other conflicts found.
+
+Contradictions this pass fixed: `08` 4.2 (the editor's readings against the prototype's recorded decisions: the prototype's now stand); the seasonal-income basis (the lowest month in `04`, `07`, `08` and `11`, against the year's average month in K8); "never defaulted" cadence in `04` and `07` against K5; "two or more debts" in `07` against an owed list of one item needing no ranking; the policy file names in `08` (`variableIncomeFallback`, `usableShare`) against `policy.js`.
+
+## 6. Still open
+
+| Item | Why it is open |
+|---|---|
+| O1 (testing report and rows B01 to B30), O5 (lawyer), O7 (local debt-practice reviewer), O8 (monthly inflation series, local 21-karat gold feed, the approver and the Arabic writer) | Owner and outside people; nothing in the package closes them |
+| (Resolved after pass 3.) The prototype's `policy.materialChange` and D35 were two different rules | D35 now reads: one of the user's own figures moves by at least 1% of the income the plan is built on, or the status changes. The prototype applies exactly that; documents 05, 08, 09, 13, 14 and the README were changed to match |
+| A2 partly done | Two records split from one sentence in the same message, with the amount arriving later in an answer, are not caught (v3's phantom "Instalment") |
+| A11 partly done | The snapshot cut takes approvals with old value, source and link, but there is no approval queue |
+| A12 and A13 not done in the engine | The release gate and the lawyer are outside the engine |
+| B10 not covered for one-off events nobody mentions | A birth, a medical test (v3, v5) |
+| The replay of the eight people used answers the engine's author wrote | An independent player must repeat it before it counts as evidence; on saved inputs only v8 gets a verdict; figures still differ from the counsellor's for v2, v3 and v7 |
+| The range table is empty (K7); the prototype's one range is unverified | No verified range exists; the "looks low" check cannot run in a demonstration |
+| D34 (30 people) and D35 (1% of income) | Product choices the owner can change; neither has evidence behind it |
+| A7 range construction and A9 gold side | How inflation low, base and high are built is not documented in the package; the prototype uses one 21-karat price because the dealer's two sides were not found |
+| `12` and `UI_NOTES.md` | `UI_NOTES.md` was being written in parallel and was not read; the screen list in `12` was not compared with it |
+| `08` section 4's pay-window rule (the ledger places the pay on the first day of the window) | Not checked against the prototype's `cadence.window` handling |
+| The first watched decision against D16 (item 10 above) and the gaps in item 13 above | Unchanged |
+| Pseudocode in `08` section 13 and the hand-recomputed counts in `14` | Not run and not recounted. This pass added a status table and four criteria to `14`; neither changes its row counts |
+

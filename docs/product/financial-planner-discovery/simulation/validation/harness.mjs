@@ -7,14 +7,13 @@ import { buildPlan } from '../engine/plan.js'
 import { normalize } from '../engine/normalize.js'
 import { POLICY } from '../engine/policy.js'
 import { stable } from '../engine/money.js'
-import { resolve, apply, answer, RED_CHECKS } from '../intake/resolve.js'
+import { resolve, apply, answerChecked, RED_CHECKS } from '../intake/resolve.js'
 import { SNAPSHOT_PACKAGE, SNAPSHOT_VALIDATION } from './snapshot.js'
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
 const AT = '2026-12-01'
 const SNAPS = { package: SNAPSHOT_PACKAGE, validation: SNAPSHOT_VALIDATION }
 const RECORD_DOMAINS = ['incomes', 'spend', 'debts', 'gameya', 'irregular', 'goals', 'longterm', 'accounts', 'cards']
-const KEY_FIELDS = { incomes: ['label'], accounts: ['label'], cards: ['label'], goals: ['label'], gameya: ['label'], longterm: ['label'], spend: ['cat'], irregular: ['cat', 'label'], debts: ['creditor', 'kind'] }
 const RESPONSES = ['answered', 'none', 'unknown', 'declined']
 
 const die = (msg) => { console.error(`error: ${msg}`); process.exit(1) }
@@ -76,7 +75,7 @@ function skippedOf(log) {
   return skipped
 }
 
-const shownQuestion = (q, skipped) => ({ id: q.id, domain: q.domain, ask: q.ask, why: q.why, critical: q.critical, ...(q.options ? { options: q.options } : {}), ...(skipped[q.id] ? { skipped: skipped[q.id] } : {}) })
+const shownQuestion = (q, skipped) => ({ id: q.id, domain: q.domain, ask: q.ask, why: q.why, critical: q.critical, ...(q.options ? { options: q.options } : {}), ...(q.owed ? { owed: q.owed.map((o) => ({ id: o.id, label: o.label, legalRisk: o.legalRisk })) } : {}), ...(skipped[q.id] ? { skipped: skipped[q.id] } : {}) })
 
 function openQuestions(state, log, snap) {
   const plan = quick(state, snap)
@@ -123,12 +122,15 @@ function cmdApply(id, run, flags) {
   const cards = []
   const proposals = []
   const decisions = {}
+  const valid = []
   for (const c of candidates) {
     const bad = checkCandidate(c, seen)
     if (bad) { cards.push({ id: c?.id ?? null, action: 'dropped', decision: 'drop', reason: bad }); continue }
     seen.add(c.id)
+    // Cards are resolved as one message, so two cards from one sentence are compared with each other (A2).
     let prop
-    try { [prop] = resolve(state, [c], { utterance: say.text, planCur: state.planCur }) } catch (e) { cards.push({ id: c.id, domain: c.domain, action: 'error', decision: 'drop', reason: `resolve threw: ${e.message}` }); continue }
+    try { prop = resolve(state, [...valid, c], { utterance: say.text, planCur: state.planCur }).at(-1); valid.push(c) } catch (e) { cards.push({ id: c.id, domain: c.domain, action: 'error', decision: 'drop', reason: `resolve threw: ${e.message}` }); continue }
+    if (prop.action === 'rejected') { cards.push({ id: c.id, domain: c.domain, action: 'rejected', decision: 'drop', reason: prop.reason }); continue }
     const red = prop.checks.filter((x) => RED_CHECKS.has(x))
     let decision
     let reason = null
@@ -168,19 +170,6 @@ function cmdQuestions(id, run, flags) {
 }
 
 // ---- answer ----
-function checkFact(f) {
-  if (!isObj(f)) return 'a fact must be an object'
-  // A choice on a "same as this one?" card, or the removal of the record a question is about.
-  if (f.choice !== undefined) return typeof f.choice === 'string' && f.choice ? null : 'a choice must name an option key'
-  if (f.remove) return RECORD_DOMAINS.includes(f.domain) ? null : `unknown domain "${f.domain}"`
-  if (f.options !== undefined) return 'a fact cannot carry options (only extraction candidates can)'
-  if (!([...RECORD_DOMAINS, 'set', 'answered']).includes(f.domain)) return `unknown domain "${f.domain}"`
-  if (f.domain === 'answered') return typeof f.data === 'string' && f.data ? null : '"answered" needs data: a question id as a string'
-  if (f.domain === 'set') return typeof f.path === 'string' && f.path && f.data !== undefined ? null : '"set" needs a path and data'
-  if (!isObj(f.data)) return `a ${f.domain} fact needs a data object`
-  const missing = KEY_FIELDS[f.domain].filter((k) => typeof f.data[k] !== 'string' || !f.data[k].trim())
-  return missing.length ? `a ${f.domain} fact must name ${missing.join(' and ')} (records are matched on it; without it the fact cannot be placed)` : null
-}
 
 const normLabel = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
 /** heldIn and accountId may name an account, payoutTo a goal or a known cost, by id or by the label the person sees. Returns an error or null. */
@@ -214,33 +203,35 @@ function cmdAnswer(id, run, file, flags) {
     results.push(res)
     const reject = (why) => { res.result = 'rejected'; res.reason = why }
     if (!isObj(a) || typeof a.q !== 'string' || !a.q) { reject('each answer needs a question id "q"'); continue }
+    if (a.choice !== undefined && a.facts === undefined) { reject('put the choice inside facts: "facts": [{ "choice": ... }]'); continue }
     if (!Array.isArray(a.facts)) { reject('"facts" must be a list (empty for none)'); continue }
     if (a.response !== undefined && !RESPONSES.includes(a.response)) { reject(`response must be one of ${RESPONSES.join(', ')}`); continue }
     const response = a.response ?? (a.facts.length ? 'answered' : 'none')
     res.response = response
-    const open = quick(state, snap).questions.map((q) => q.id)
+    // "prefs" is not a question: it carries the person's own preferences (trims, the order of goals), as "set" facts.
+    if (a.q === 'prefs' && !a.facts.every((f) => f?.domain === 'set' && String(f.path).startsWith('prefs.'))) { reject('"prefs" takes only { "domain": "set", "path": "prefs.<name>", "data": ... } facts'); continue }
+    const open = a.q === 'prefs' ? ['prefs'] : quick(state, snap).questions.map((q) => q.id)
     if (!open.includes(a.q)) { reject('not an open question at this point (answers are applied in order, after the ones above it)'); continue }
     if ((response === 'unknown' || response === 'declined') && a.facts.length) { reject(`"${response}" cannot carry facts`); continue }
     if (response === 'none' && a.facts.length) { reject('"none" cannot carry facts'); continue }
     if (response === 'unknown' || response === 'declined') { res.result = 'skipped'; continue }
     const facts = structuredClone(a.facts)
-    const badFact = facts.map(checkFact).find(Boolean) ?? facts.map((f) => linkIds(f, state)).find(Boolean)
-    if (badFact) { reject(badFact); continue }
-    let next
-    try {
-      const before = new Set(dropWarnings(state, snap).map(warnKey))
-      next = answer(state, a.q, facts, { at: AT })
-      const fresh = dropWarnings(next, snap).filter((w) => !before.has(warnKey(w)))
-      if (fresh.length) { reject(`the engine could not use it: ${fresh.map((w) => `${w.what}: ${w.detail}`).join('; ')}`); continue }
-    } catch (e) { reject(`the engine threw: ${e.message}`); continue }
-    res.facts = resolve(state, facts.filter((f) => f.choice === undefined && !f.remove).map((f, i) => ({ id: `${a.q}.${i}`, quote: null, ...f })), { guided: true }).map((x) => ({ domain: x.domain, action: x.action, targetId: x.targetId ?? null, changes: x.changes ?? null }))
+    const badLink = facts.map((f) => linkIds(f, state)).find(Boolean)
+    if (badLink) { reject(badLink); continue }
+    // The intake checks the answer at its boundary: rejected with a reason, "no effect", or applied. It never throws.
+    const before = new Set(dropWarnings(state, snap).map(warnKey))
+    const out = answerChecked(state, a.q, facts, { at: AT })
+    if (out.result === 'rejected') { reject(out.reason); continue }
+    if (out.result === 'no_effect') { res.result = 'no_effect'; res.reason = out.reason; continue }
+    const fresh = dropWarnings(out.profile, snap).filter((w) => !before.has(warnKey(w)) && w.code !== 'no_schedule' && w.code !== 'schedule_unconfirmed')
+    if (fresh.length) { reject(`the engine could not use it: ${fresh.map((w) => `${w.what}: ${w.detail}`).join('; ')}`); continue }
     res.result = 'applied'
-    state = next
+    state = out.profile
   }
   writeJSON(p.state, state)
   append(p, log, { cmd: 'answer', file: `answers-${round}.json`, answers: results })
   for (const r of results) {
-    const extra = r.result === 'rejected' ? ` (${r.reason})` : r.facts ? ` (${r.facts.map((f) => `${f.domain} ${f.action}`).join(', ') || 'no records'})` : ''
+    const extra = r.result === 'rejected' || r.result === 'no_effect' ? ` (${r.reason})` : r.facts ? ` (${r.facts.map((f) => `${f.domain} ${f.action}`).join(', ') || 'no records'})` : ''
     console.log(`${r.result.padEnd(8)} ${r.q}${r.response && r.response !== 'answered' ? ` [${r.response}]` : ''}${extra}`)
   }
   const { plan, questions } = openQuestions(state, log, snap)

@@ -1,8 +1,63 @@
 # Changes for the adopted rulings (document 21)
 
-**Final totals: `node check.mjs` 27,402 checks passed (84 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` 8,122 renders, no crash and no broken value; `node validation/harness.mjs plan v1 r1` runs clean and now writes its plan to `validation/replans/`, never over a frozen run.**
+**Final totals: `node check.mjs` 29,356 checks passed (100 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` 50,204 renders, no crash, no broken value, no dead control (the page was rebuilt after this file's rounds; see `UI_NOTES.md`); `node validation/harness.mjs plan v1 r1` runs clean and now writes its plan to `validation/replans/`, never over a frozen run.**
 
 Scope: everything in `simulation/` except `review/`. Nothing under `validation/runs/`, `people/`, `personas/` or `results/` was changed. `validation/harness.mjs` changed in two places only: `plan` writes to `validation/replans/` instead of over the frozen `runs/*/plan.json`, and `answer` accepts a card choice (`{ choice }`) and a removal (`{ domain, remove: true }`). The whole harness flow (`init`, `apply`, `questions`, `answer`, `determinism`, `plan`) was run on a copy of this folder in a scratch directory, never in `runs/`. New files: `engine/reference.js`, `intake/numbers.js`, `market/guard.js`, `replay.mjs` (replays a saved validation run in memory, with the harness's card rule), `PLAN_SHAPE.md` (for the designer).
+
+## Round 5: answering from typed fields (found by walking the rebuilt page)
+
+| # | Item | Where | Test |
+|---|---|---|---|
+| 1 | Every question carries `fields` (amount, day, date, rate, count, text, choice, list), with plain labels, `optional`, `help`, suggested list rows (Electricity, Water, Gas, Internet, Mobile, ...) | `engine/fields.js` (new: `specOf`, `fieldsFor`), `engine/questions.js` (attached in `nextQuestions`), `engine/options.js` (option lists moved here, re-exported from `questions.js`) | FIELDS |
+| 2 | `answerFromFields(profile, questionId, values, meta)`: values checked per field, facts built and applied through `answerChecked`; `errors: [{ key, message }]`; a blank form is rejected | `intake/answers.js`, `engine/fields.js` (`factsFromFields`) | FIELDS-BAD |
+| 3 | Acceptance: all eight people, every stage, every open question answered from synthesised field values until none is left (80-round cap): every answer applied, every question closes or is replaced | `check.mjs` | FIELDS (answered from fields across 24 runs) |
+| 4a | Every question names its subject ("Which day of the month is the rent due?") | `engine/questions.js` | ASK-WORDS |
+| 4b | The standing question is a multiple choice; `debt.security` is asked only where it was not asked | `engine/fields.js`, `intake/answers.js`, `engine/questions.js` | STANDING-MULTI, N1-ASKED |
+| 5 | `pricesUpdated().material` true when the status changes (D35 revised, in `plan.js` by the lead) | | MATERIAL-STATUS |
+| 6 | `plan.questionSummary: { needed, sharpen }` | `engine/plan.js` | QSUMMARY |
+
+Option lists (accounts, goals) are sorted by id, so the questions no longer depend on record order.
+
+## Round 4: life events, remittances, earmarks
+
+| # | Item | Where | Test |
+|---|---|---|---|
+| 1 | "Is anything big coming up in the next year?" asked once for everyone; each event chosen gets its own blocking follow-up for amount and date and becomes a dated known cost (baby, move, school), a goal (wedding) or an income (new job); None closes it | `engine/questions.js` (`events.coming`, `event.details:`, `EVENTS`), `intake/answers.js` (several choices) | EVENTS (v3: a baby due 5 April becomes an essential known cost of 11,000) |
+| 2 | Money sent to family that already pays bills: what it covers, and "are these the same money?" for each covered cost also entered, as with the household allowance | `engine/normalize.js` (`flags.supportOverlap`, `paidFrom` lines left out, `paidFrom` debts listed but not planned), `engine/questions.js` (`support.covers:`, `support.overlap:`) | SUPPORT (v4: father's medicine and the loan instalment, 216.20 and 291.70 AED, counted once) |
+| 3 | A goal and a savings balance with nothing linking them: "is any of this already put aside?" | `engine/questions.js` (`goal.earmark:`) | EARMARK (v4: 24,000 AED moves from the reserve to the wedding, now on time) |
+
+`people/v7/base.json` (the season a month late) is a validation input and read-only; it is left as it is.
+
+## Round 3: fixes after the independent re-run (`validation/results/REVALIDATION.md`, run n1)
+
+| # | Item | Status | Where | Test |
+|---|---|---|---|---|
+| 1 | No input crashes; malformed answers are refused with a reason; an answer that changes nothing is reported as "no effect" | done | `intake/answers.js` (new: `answerChecked`, field lists, choice and ranking resolution), `intake/resolve.js` (rejected cards, never throws), `engine/plan.js` (a record list that is not a list is set aside), `validation/harness.mjs` (logs `applied`, `no_effect`, `rejected`) | N1-CRASH (the 16 n1 answers that threw), N1-EFFECT, N1-RANK |
+| 2 | Exact answer formats, each run | done | `validation/ANSWERER.md` (card choice, merge, schedule choice, read-back, removal, ranking, trims), `validation/README.md` | run on a scratch copy of v3, v4 and v1 |
+| 3 | Questions never asked | done | `engine/questions.js`: `debts.more:<n>` (again after each new debt until "no"), `debt.security:<id>` for every debt not to family or friends and not already marked legal, `stock.any` for income from trade, `owed.to.you` | N1-ASKED (v2, v5, v7 replays) |
+| 4 | Remaining duplicates | done | `intake/resolve.js`: cards of one message compared with each other (v6 school), two yearly costs of one category, a bill inside a bundle (v1 internet and mobile, v5 electricity: `keep` or `add` only), a season total against a season held month by month (v7), debts compared on their instalment; `intake/answers.js`: a later answer that gives a record its amount raises `card:merge.<id>` (v3 phantom instalment) | N1-SAME |
+| 5a | v8 certificate pays into cash on its date | done | `engine/cashflow.js` (`periods[].maturities`) | N1-v8 |
+| 5b | v5 short 330 against covered by 70 | explained, engine part fixed | 300 is the engine: the bills question added electricity 300 beside the bundle "food, electricity and medicine 4,000", with no check (now a bundle card). The remaining short 30 is the inputs: the person's own 4,000 for the bundle against a true 3,500 (+500), partly offset by lines on file below their truth. With the true 3,500 the plan is covered. | N1-v5 |
+| 6 | Replay of the eight n1 runs | done | `node replay.mjs n1` | N1-* |
+
+Also: a "which one?" card that needs reading back is no longer dropped (REVALIDATION 3b.1); a tapped answer that repeats what is on file now confirms it (clears a held schedule) instead of doing nothing; a trim may be given as `{ amt, cur }` as well as in minor units. Shapes are only extended (`PLAN_SHAPE.md`): `answerChecked`, card options `removes`, `periods[].maturities`, the new question ids.
+
+**The eight n1 runs, replayed through this round's code** from their saved `candidates.json` and `answers-*.json`, with no answer rewritten. Answers to a question that is no longer open, or that the new boundary refuses, are listed by `node replay.mjs n1 -v`. "No effect" before counts the answers logged "applied" that changed nothing (REVALIDATION.md section 3a: 9 card labels, 2 rankings); after, nothing that changes nothing is logged as applied, and those answers are reported as `no_effect` or `rejected`.
+
+| Person | Counsellor | n1 as run | n1 replayed now | Crashes before → after | No effect logged as applied, before → after (now reported as no effect / rejected) |
+|---|---|---|---|---|---|
+| v1 | covered by 8,351 | ok (covered) | needs information: internet and mobile answered later are now asked against the utilities bundle (2 cards, no saved answer) | 0 → 0 | 2 → 0 (0 / 1: `matures`) |
+| v2 | short 1,950 | shortfall 3,850; runs out 2 Dec | short 3,850, runs out 2 Dec; status needs information (the brother card, lost before, is now asked) | 1 → 0 | 1 → 0 (0 / 1: `set` on `debts.rank`) |
+| v3 | short 1,668 | shortfall 4,168 | shortfall 4,168, cash short 1 Dec; the phantom instalment is now a "merge" card | 8 → 0 | 2 → 0 (5 repeated rankings reported as no effect / 0) |
+| v4 | covered by 2,730 AED | needs information; cash short 20 Dec | needs information; cash short 14 Dec. The "Every month" choice that crashed in n1 now applies and closes the question, so the tester's later answer giving the remittance its due day (the 29th) is no longer open; the remittance is spread over the month | 2 → 0 | 0 → 0 |
+| v5 | covered by 70 | shortfall 330 | shortfall 30; electricity is a bundle card | 0 → 0 | 4 → 0 |
+| v6 | covered by 400; short on 15 Jan | timing gap; cash short 1 Jan | needs information: "the second term" is asked against "45,000 a year" (no saved answer); cash short 1 Jan until it is answered | 3 → 0 | 1 → 0 |
+| v7 | short 3,950; runs out about 26 Dec | shortfall 13,983; runs out 23 Dec | short 23,983 and runs out 23 Dec; status needs information because the season total is a card (not counted twice, not answered) | 0 → 0 | 0 → 0 |
+| v8 | short 10,280; savings last to about end of March | shortfall 8,880; runs out 9 Apr | shortfall 8,880; the certificate's 60,500 arrives on 10 Feb, so cash lasts beyond the year | 2 → 0 | 1 → 0 |
+
+Crashes: 16 before, 0 after. Answers silently ignored: 11 before, 0 after. Verdicts on the n1 replay: v3 and v8 match; v5 still differs (by 30, from its inputs); v1, v2, v4, v6 and v7 now stop at a question the saved answers never saw. None of these n1 figures depends on an answer I wrote. The r1 "new questions answered" column below does: its answers are mine (`replay.mjs`, `TRUTH_ANSWERS`), and this round I changed them for v2 (card keys now name the record, since cards of one message are compared), v5 (the electricity bundle) and v7 (the season card instead of a removal), and removed schedule answers that K5 made unnecessary.
+
+Not fixed after round 4: v7's harness base still has the season one month late (`people/v7/base.json` is a read-only validation input). The remittance, the wedding earmark and upcoming events (v3's birth) are now asked (round 4), but only a new run answers them: the saved n1 answers never saw these questions.
 
 ## Rows of document 21
 

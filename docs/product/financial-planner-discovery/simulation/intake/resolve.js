@@ -6,6 +6,7 @@
 import { POLICY } from '../engine/policy.js'
 import { wordNumbersIn, fold } from './numbers.js'
 import { QUESTION_CADENCE } from '../engine/questions.js'
+export { answer, answerChecked, answerFromFields } from './answers.js'
 
 const norm = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
 
@@ -201,6 +202,8 @@ export function labelLikeness(a, b) {
 const amountOf = (r) => r.value ?? r.balance ?? r.target ?? r.contribution ?? r.payment ?? null
 /** Two amounts in the same unit within the band, or two variable incomes whose slow-to-typical ranges overlap. */
 function amountsAlike(a, b, band) {
+  // Two debts paying the same instalment are compared on the instalment as well as on what is owed.
+  if (a.payment && b.payment && a.payment.cur === b.payment.cur && typeof a.payment.amt === 'number' && Math.abs(a.payment.amt - b.payment.amt) <= band * Math.max(a.payment.amt, b.payment.amt)) return true
   const va = amountOf(a)
   const vb = amountOf(b)
   if (!va || !vb) return false
@@ -214,39 +217,71 @@ function amountsAlike(a, b, band) {
 }
 /** Same kind: the same category for bills and known costs (in either list), the same kind or creditor for debts. */
 const lumpy = (r) => Boolean(r.due) || ['annual', 'quarterly', 'once'].includes(r.cadence?.type)
+const RELATIONAL = new Set(['family', 'friend'])
 function sameKind(domain, c, e) {
   // A yearly or one-off cost of the same group may be filed under a neighbouring category ("licence and insurance").
   if (domain === 'spend' || domain === 'irregular') return c.cat === e.cat || (lumpy(c) && lumpy(e) && String(c.cat).split('.')[0] === String(e.cat).split('.')[0])
-  if (domain === 'debts') return (c.kind && c.kind === e.kind) || (c.creditor && norm(c.creditor) === norm(e.creditor))
+  // Debts to lenders are one kind for matching: a split sentence can file one loan as an instalment and as cheques (v3).
+  if (domain === 'debts') return (c.kind && c.kind === e.kind) || (c.creditor && norm(c.creditor) === norm(e.creditor)) || (!RELATIONAL.has(c.kind) && !RELATIONAL.has(e.kind))
   return true
 }
+// Words that show a bundle already covers a category ("Utilities, internet and mobile", "food, electricity and medicine").
+const CAT_WORDS = {
+  'utilities.electricity': ['electric', 'كهربا'], 'utilities.internet': ['internet', 'انترنت', 'نت'], 'utilities.mobile': ['mobile', 'phone', 'موبايل', 'تليفون'],
+  'utilities.water': ['water', 'مياه', 'ميه'], 'utilities.gas': ['gas', 'غاز', 'انبوب'], 'health.medication': ['medicine', 'medication', 'دوا', 'علاج'],
+}
+const bundles = (rec, cat) => rec.cat !== cat && (CAT_WORDS[cat] ?? []).some((w) => tokensOf(fold(rec.label ?? '')).some((t) => t.startsWith(fold(w))))
+const yearlyIncome = (r) => !r.cadence || ['irregular', 'annual', 'once'].includes(r.cadence.type)
+/** The profile already holds a season month by month: an income said again as a total may be the same money (v7). */
+const seasonHeld = (profile) => (profile.incomes ?? []).some((i) => Array.isArray(i?.byMonth)) || (profile.incomes ?? []).filter((i) => i?.cadence?.type === 'annual').length >= 2
 /** Records already held that could be the same thing as candidate data `c`, with where they live. */
-function lookalikes(profile, domain, c, policy) {
+export function lookalikes(profile, domain, c, policy) {
+  if (domain === 'incomes' && yearlyIncome(c) && seasonHeld(profile)) {
+    const season = (profile.incomes ?? []).filter((i) => Array.isArray(i?.byMonth) || i?.cadence?.type === 'annual')
+    return [{ domain, rec: { id: season[0].id, label: 'the season you already gave month by month' }, season: true }]
+  }
   const pools = domain === 'spend' || domain === 'irregular' ? ['spend', 'irregular'] : domain === 'debts' ? ['debts', 'cards'] : [domain]
   const out = []
   for (const d of pools) {
     for (const e of profile[d] ?? []) {
       if (!e || typeof e !== 'object') continue
       const rec = d === 'cards' ? (e.balance ? { ...e, kind: 'credit_card', value: e.balance } : null) : e
-      if (!rec || !sameKind(domain, c, rec)) continue
+      if (!rec || !(sameKind(domain, c, rec) || ((domain === 'spend' || domain === 'irregular') && bundles(rec, c.cat)))) continue
       const bothUnlabelled = (domain === 'spend' || domain === 'irregular') && !rec.label && !c.label && rec.cat === c.cat
-      if (bothUnlabelled || labelLikeness(rec.label ?? rec.creditor, c.label ?? c.creditor) >= policy.sameLabelLikeness || amountsAlike(c, rec, policy.sameAmountBand)) out.push({ domain: d, rec })
+      // Two yearly or one-off costs of the same category are rarely two things (v6: "45,000 a year" and "the second term").
+      const sameYearly = (domain === 'spend' || domain === 'irregular') && rec.cat === c.cat && lumpy(c) && lumpy(rec)
+      if (bundles(rec, c.cat) && rec.cat !== c.cat && !sameKind(domain, c, rec)) out.push({ domain: d, rec, bundle: true })
+      else if (bothUnlabelled || sameYearly || labelLikeness(rec.label ?? rec.creditor, c.label ?? c.creditor) >= policy.sameLabelLikeness || amountsAlike(c, rec, policy.sameAmountBand)) out.push({ domain: d, rec })
     }
   }
   return out
 }
-const labelOf = (r) => r.label ?? r.creditor ?? r.cat ?? r.id
+export const labelOf = (r) => r.label ?? r.creditor ?? r.cat ?? r.id
 
 /**
  * candidates -> proposals: create, update (with the changed fields), duplicate, set, or clarify. Changes nothing.
  * A record is updated directly only when its label (or, on the guided path, its key or the question's own record)
  * matches. Anything else already held that could be the same thing makes a "same as this one?" card.
  */
+const RECORD_LISTS = new Set(Object.keys(KEY))
 export function resolve(profile, candidates, opts = {}) {
   const policy = { ...POLICY, ...(opts.policy ?? {}) }
+  // Earlier cards of the same message count as held: two cards from one sentence are compared with each other (v6).
+  const held = { ...profile }
   return candidates.map((c) => {
-    if (c.domain === 'answered') return { ...c, action: 'answered', checks: [] }
-    const known = opts.target && (profile[c.domain] ?? []).find((e) => e.id === opts.target)
+    if (!c || typeof c !== 'object') return { id: null, action: 'rejected', reason: 'a card must be an object', checks: [] }
+    if (c.domain === 'answered') return typeof c.data === 'string' ? { ...c, action: 'answered', checks: [] } : { ...c, action: 'rejected', reason: '"answered" needs a question id', checks: [] }
+    if (c.domain !== 'set' && !RECORD_LISTS.has(c.domain)) return { ...c, action: 'rejected', reason: `unknown domain "${c.domain}"`, checks: [] }
+    if (c.domain !== 'set' && !c.options && (!c.data || typeof c.data !== 'object' || Array.isArray(c.data))) return { ...c, action: 'rejected', reason: `a ${c.domain} card needs a data object`, checks: [] }
+    const out = resolveOne(held, c, opts, policy, profile)
+    if (opts.batch !== false && (out.action === 'create' || out.action === 'clarify') && c.data && RECORD_LISTS.has(c.domain) && c.domain !== 'cards') held[c.domain] = [...(held[c.domain] ?? []), { ...c.data, id: `${c.domain}.${c.id}`, pendingCard: true }]
+    return out
+  })
+}
+
+function resolveOne(profile, c, opts, policy, original) {
+  {
+    const known = opts.target && (original[c.domain] ?? []).find((e) => e.id === opts.target)
     const checks = guard({ ...c, targetKnown: Boolean(known) }, opts)
     if (c.options) return { ...c, action: 'clarify', checks }
     if (c.domain === 'set') return { ...c, action: 'set', checks }
@@ -266,13 +301,16 @@ export function resolve(profile, candidates, opts = {}) {
           ...(alike.length === 1 ? [{ key: 'keep', label: `Same as "${labelOf(alike[0].rec)}": keep what I have`, data: null }] : []),
           { key: 'add', label: 'A different one: add it', data: c.data, create: true },
         ]
-        return { ...c, action: 'clarify', checks, options, sameAs: alike.map(({ rec }) => rec.id) }
+        const season = alike.some((a) => a.season)
+        // A bill already inside a bundle ("food, electricity and medicine") is kept or added, never written over the bundle.
+        if (alike.every((a) => a.bundle)) return { ...c, action: 'clarify', checks, options: [{ key: 'keep', label: `Already in "${labelOf(alike[0].rec)}": keep what I have`, data: null }, { key: 'add', label: 'A separate bill: add it', data: c.data, create: true }], sameAs: alike.map(({ rec }) => rec.id) }
+        return { ...c, action: 'clarify', checks, options: season ? [{ key: 'keep', label: `Same as ${labelOf(alike[0].rec)}: keep what I have`, data: null }, { key: 'add', label: 'A different income: add it', data: c.data, create: true }] : options, sameAs: alike.map(({ rec }) => rec.id) }
       }
       return { ...c, action: 'create', checks }
     }
     const changes = Object.keys(c.data).filter((k) => !same(c.data[k], match[k]))
     return { ...c, action: changes.length ? 'update' : 'duplicate', targetId: match.id, changes, checks }
-  })
+  }
 }
 
 function setPath(obj, path, value) {
@@ -303,8 +341,10 @@ export function apply(profile, proposals, decisions = {}, meta = {}) {
       next.rejected.push({ id: p.id, quote: p.quote, at: meta.at })
       continue
     }
+    if (p.action === 'rejected') continue
     const ownTap = d === 'accept' || Boolean(d?.edit) || Boolean(d?.answer)
-    if (!ownTap && p.checks.some((x) => RED_CHECKS.has(x) || x === 'needs_readback')) continue
+    // A "which one?" card with no answer is kept, even if it also needs reading back: it is asked, never lost.
+    if (!ownTap && p.action !== 'clarify' && p.checks.some((x) => RED_CHECKS.has(x) || x === 'needs_readback')) continue
     let data = d?.edit ?? p.data
     let domain = p.domain
     let targetId = p.targetId ?? null
@@ -320,6 +360,11 @@ export function apply(profile, proposals, decisions = {}, meta = {}) {
         continue
       }
       next.pending = next.pending.filter((x) => x.id !== p.id)
+      if (opt.removes) {
+        next[opt.removes.domain] = (next[opt.removes.domain] ?? []).filter((e) => e.id !== opt.removes.id)
+        next.rejected.push({ id: opt.removes.id, at: meta.at ?? null, removedBy: `card:${p.id}` })
+        continue
+      }
       if (opt.set) {
         setPath(next, opt.set.path, opt.set.value)
         next.provenance[opt.set.path] = { ...prov, status: 'confirmed' }
@@ -332,6 +377,8 @@ export function apply(profile, proposals, decisions = {}, meta = {}) {
       replaces = opt.replaces ?? null
       action = targetId ? 'update' : 'create'
     }
+    // A tapped answer that repeats what is on file confirms it: the record's source and any held schedule are refreshed.
+    if (action === 'duplicate' && meta.source === 'question' && targetId) action = 'update'
     if (action === 'duplicate') continue
     const isUpdate = action === 'update'
     const holds = SCHEDULED.has(domain) && (p.checks.includes('schedule_mismatch') || (!isUpdate && p.checks.some((x) => x === 'schedule_not_said' || x === 'schedule_heard')))
@@ -373,7 +420,7 @@ export function questionTarget(profile, questionId) {
  * about one record updates that record; any other fact that could be the same as something held becomes a pending
  * "same as this one?" card. `card:<id>` answers a pending card with facts [{ choice: optionKey }].
  */
-export function answer(profile, questionId, facts, meta = {}) {
+export function answerRaw(profile, questionId, facts, meta = {}) {
   if (String(questionId).startsWith('card:')) {
     const id = questionId.slice(5)
     const card = (profile.pending ?? []).find((x) => x.id === id)

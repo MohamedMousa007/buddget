@@ -238,6 +238,25 @@ Source `validation`. Ids V-01 to V-14. "Verified" means reproduced by the indepe
 | V-13 | The automated checks fail in both directions: all 25 flagged cards were correct facts wrongly rejected; 17 of 22 really wrong cards were accepted with no flag | Harness; §3 | The amount check has no number-word parser and no schedule check; a group "looks right" | major | B5, B9 and D3: read-back for spoken amounts, schedule-word agreement, every other card confirmed on its own; document 10 | Given the validation set, when cards are checked, then no correct Arabic amount is rejected and every wrong card carries a flag or a read-back | EX | U, H |
 | V-14 | The same person gets a different plan on a repeat: one person's plans moved by 1.8%, 41.3% and 152.6% of income across five runs, all from the model's reading | Harness; §3 | Variance upstream of the engine: how a sentence is split, labelled and scheduled | major | D33: the validation harness is the release gate for every stage; the description and voice path is not scheduled until matching, schedule checking and number-word parsing pass the harness (document 19 §8.4) | Given five extraction runs of one description, when cards are shown, then every fact whose amount or schedule differs between runs is flagged, and the plan built from the accepted cards matches the counsellor's verdict | EX, EN | H (all personas) |
 
+**Status in the prototype after the engine round.** The validation rows whose fix is now implemented in `simulation/`, with the test that `simulation/CHANGES.md` names. "Implemented" means the prototype's own checks pass; the release gate is still the harness run by someone other than the engine's author (D33), so every Test cell above is unchanged.
+
+| Row | Status in the prototype | Test named in CHANGES.md |
+|---|---|---|
+| V-01 | Partly implemented. Not caught: two records split from one sentence in the same message when the amount arrives later in an answer (v3's phantom "Instalment" 2,500 beside the trader's cheques) | A2, VAL-v3, VAL-v2, R-05 |
+| V-02 | Implemented, as ruled by K5 (taken as each month and shown for correction; asked first for yearly or termly categories, large amounts, or words that name another schedule) | B5, K5, VAL-v6-r1, VAL-v6-r3 |
+| V-03 | Implemented | B6, R-01, VAL-v6-bill, VAL-v7 |
+| V-04 | Implemented (ledger pays required items in full with a run-out date; locked savings counted from maturity) | B7, B8, VAL-v8 |
+| V-05 | Implemented (53 phrases parsed; ordinary costs asked). Not covered: one-off events nobody mentions (a birth, a medical test) | B9, R-06, VAL-v2; B10, B10-replay |
+| V-06 | Implemented | B4, R-09 |
+| V-07 | Implemented | B3, DEV-6, DEV-7 |
+| V-08 | Implemented | B2, DEV-1, DEV-2 |
+| V-09 | Implemented | B1, DEV-3, DEV-4, DEV-5 |
+| V-10 | Implemented (seasonal income by month, a pay window, a maturity date and value, a card balance and limit) | B11, B8 |
+| V-11 | Implemented | B12 |
+| V-12 | Implemented as decisions; no named test (CHANGES.md D1 to D19, recorded in 08 section 4.2) | none named |
+| V-13 | The two causes named (no number-word parser, no schedule check) are addressed by V-02 and V-05; the rate of wrong cards is not re-measured | none named |
+| V-14 | Not implemented here: the variance is upstream of the engine and needs fresh independent extraction runs | none |
+
 ### Notes by id
 
 - B12. Audit 02 §14 did not reproduce it in the builder: an owner gets "Do you still pay a mortgage?" with paid-off and mortgage answers, and mortgage fields only if still paying (nodes.ts:34,39-41). `hasDebts` has a mortgage-worded variant (nodes.ts:73). Audit 01 §6 found housing is not asked in onboarding at all. It may refer to another surface (old stepper behind a flag) or a screenshot we have not seen.
@@ -283,7 +302,7 @@ By severity (96 in-scope rows; the 30 QA-plan rows are "n/a").
 
 Blockers: B01, B08, B09, B10, B18, B21, B22, B27, B28, B29, B30, A-1, E-1, E-3, E-4, E-7, E-11, V-01, V-02, V-03, V-04. Marking B08, B22 and B29 as blockers is my judgement: each breaches a settled decision (S6, S8).
 
-By coverage (97 rows with a resolution: the 96 in scope plus E-12). Updated for decisions D12 to D14 (navigation, accepting a shortfall plan, manual mode) and D22 to D33.
+By coverage (97 rows with a resolution: the 96 in scope plus E-12). Updated for decisions D12 to D14 (navigation, accepting a shortfall plan, manual mode) and D22 to D35.
 
 | Coverage | Rows |
 |---|---|
@@ -372,11 +391,15 @@ Added by the validation (document 19) and the owner's adoption; each is a releas
 26. [ ] Given a flat-rate loan, when the plan builds, then the effective rate comes from the quoted rate and term; given a one-off debt with a trust receipt, then it stays in the debt list with its standing; given yearly zakat, then it stays a commitment (V-06, V-07, V-08).
 27. [ ] Given a plan in shortfall, when it builds, then needs and essential known costs are funded first; everything else owed (debts, circle contributions, support, zakat) is one list the engine does not order; the money left is shown undistributed until the user ranks it; legal-risk items are flagged and suggested first, never applied without the user; and the status stays "shortfall", with the ranking listed as missing (D26, K2, K3).
 28. [ ] Given "recommended", when the plan builds, then nothing the user spends is trimmed; trims are offered by name and applied only when accepted (D24).
-29. [ ] Given a new snapshot, when a plan is opened whose values changed materially, then "Prices updated on [date]" shows the effect on the user's own numbers and the plan is not recalculated until the user taps (D31).
+29. [ ] Given a new snapshot, when a plan is opened whose values changed materially (one of the user's own figures moves by at least 1% of the income the plan is built on, or the status changes, D35), then "Prices updated on [date]" shows the effect on the user's own numbers and the plan is not recalculated until the user taps (D31).
+30. [ ] Given a cost with no schedule in the user's words, when the plan builds, then it is shown as "each month" for correction; given a school fee, a licence or a cost above a quarter of monthly income, then its schedule is asked before it is planned (K5).
+31. [ ] Given a dated payment with legal risk that the month cannot fund, when the plan builds, then lifestyle is not funded ahead of it and the status is shortfall (K6).
+32. [ ] Given the table of shared ranges is empty, when any plan is built, then no "looks low" card and no range is shown (K7).
+33. [ ] Given a seasonal income, when the plan builds, then it is planned on the year's average month, the ledger shows the months that run short, and the review names the low months (K8).
 
 ## Open points, and how each was ruled
 
-Rulings are in `18-review-and-rulings.md`, part 3, and `DECISIONS.md` D12 to D33.
+Rulings are in `18-review-and-rulings.md`, part 3, and `DECISIONS.md` D12 to D35 and K1 to K8.
 
 | # | Point | Status |
 |---|---|---|

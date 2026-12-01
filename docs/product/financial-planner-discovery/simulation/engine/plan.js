@@ -120,7 +120,8 @@ function suggestTrims(n, policy, snap, prefs, base, baseProj, withDates) {
   for (const l of base.lines.filter((x) => x.kind === 'spend' && x.tier === 'living' && !x.protect && x.funded > 0)) {
     const by = Math.min(Math.round(l.funded * policy.suggestedTrimShare), unmet)
     if (by <= 0) continue
-    const trims = { ...(prefs.trims ?? {}), [l.id]: (prefs.trims?.[l.id] ?? 0) + by }
+    const had = prefs.trims?.[l.id]
+    const trims = { ...(prefs.trims ?? {}), [l.id]: (had && typeof had === 'object' ? Math.round((had.amt ?? 0) * 100) : had ?? 0) + by }
     const a = allocate(n, policy, snap, 'chosen', { ...prefs, trims })
     const buys = a.parts.filter((p) => UNMET_TIERS.includes(p.tier)).map((p) => ({ p, gain: p.funded - (base.parts.find((x) => x.id === p.id)?.funded ?? 0) })).filter((x) => x.gain > 0)
       .map(({ p, gain }) => ({ id: p.id, tier: p.tier, kind: p.kind, ref: p.ref ?? null, label: a.lines.find((x) => x.id === p.id || x.id === p.ref || x.id === `${p.ref}#min`)?.label ?? p.id, amount: gain }))
@@ -130,7 +131,8 @@ function suggestTrims(n, policy, snap, prefs, base, baseProj, withDates) {
   if (withDates) {
     for (const t of out) {
       if (!t.part) continue
-      const proj = project(n, policy, snap, 'chosen', { ...prefs, trims: { ...(prefs.trims ?? {}), [t.lineId]: (prefs.trims?.[t.lineId] ?? 0) + t.by } })
+      const had = prefs.trims?.[t.lineId]
+      const proj = project(n, policy, snap, 'chosen', { ...prefs, trims: { ...(prefs.trims ?? {}), [t.lineId]: (had && typeof had === 'object' ? Math.round((had.amt ?? 0) * 100) : had ?? 0) + t.by } })
       const before = dateOf(baseProj, t.part)
       if (before !== undefined) t.reaches = { what: t.part.label, before, after: dateOf(proj, t.part) }
       else {
@@ -147,7 +149,8 @@ function prefsFor(scenario, prefs, suggestions) {
   if (scenario === 'current') return { ...prefs, trims: {} }
   if (scenario === 'chosen') return prefs
   const trims = { ...(prefs.trims ?? {}) }
-  for (const t of suggestions) trims[t.lineId] = (trims[t.lineId] ?? 0) + t.by
+  const minor = (x) => (x && typeof x === 'object' ? Math.round((x.amt ?? 0) * 100) : x ?? 0)
+  for (const t of suggestions) trims[t.lineId] = minor(trims[t.lineId]) + t.by
   return { ...prefs, trims }
 }
 
@@ -211,7 +214,13 @@ export function buildPlan(profile, snap, opts = {}) {
   if (!SCENARIOS.includes(scenario)) throw new Error(`buildPlan: unknown version of the month "${scenario}"`)
   const userPrefs = profile.prefs ?? {}
   const withDates = opts.options !== false
+  // A record list that is not a list (a malformed write) is set aside and reported, never read.
+  const broken = ['incomes', 'spend', 'debts', 'gameya', 'irregular', 'goals', 'longterm', 'accounts', 'cards', 'pending', 'answered'].filter((d) => profile[d] !== undefined && !Array.isArray(profile[d]))
+  if (broken.length || (profile.prefs !== undefined && (typeof profile.prefs !== 'object' || Array.isArray(profile.prefs)))) {
+    profile = { ...profile, ...Object.fromEntries(broken.map((d) => [d, []])), ...(profile.prefs && typeof profile.prefs === 'object' && !Array.isArray(profile.prefs) ? {} : { prefs: {} }) }
+  }
   const n = normalize(profile, snap, policy, asOf)
+  for (const d of broken) n.warnings.push({ code: 'not_a_list', id: null, what: `the ${d} on file`, detail: 'it is not a list, so it was set aside', drops: true })
   // Suggestions are worked out against the trims the user already chose.
   const chosenAlloc = allocate(n, policy, snap, 'chosen', userPrefs)
   const chosenProj = withDates ? project(n, policy, snap, 'chosen', userPrefs) : null
@@ -246,6 +255,8 @@ export function buildPlan(profile, snap, opts = {}) {
     debts: debtOutlook(n, alloc, proj, policy), goals: goalOutlook(n, alloc, proj, options), reserve: reserveOutlook(n, alloc, proj), sinking: sinkingOutlook(n, alloc, proj),
     questions, quality: readiness(profile, n, alloc, cf, snap, questions, policy), freeing: proj.freed,
     suggestions,
+    // "3 needed, the rest make it sharper": counts of open questions, critical and not.
+    questionSummary: { needed: critical.length, sharpen: questions.length - critical.length },
     scenarios: SCENARIOS.map((s) => ({ scenario: s, label: SCENARIO_LABEL[s], ...summarise(n, s === scenario ? alloc : s === 'chosen' ? chosenAlloc : allocate(n, policy, snap, s, prefsFor(s, userPrefs, suggestions))) })),
     sensitivity: opts.sensitivity === false ? [] : sensitivity(profile, snap, policy, asOf, scenario, prefs, { n, alloc }),
     warnings: n.warnings,
@@ -276,7 +287,7 @@ export function pricesUpdated(profile, oldSnap, newSnap, opts = {}) {
   const latest = newSnap.inflation?.latest
   return {
     date: newSnap.asOf, snapshot: newSnap.id, was: oldSnap.id,
-    material: effects.some((e) => Math.abs(e.change) >= bar), effects,
+    material: a.status !== b.status || effects.some((e) => Math.abs(e.change) >= bar), effects,
     replanPrompt: Boolean(range && latest != null && (latest < range.low || latest > range.high)),
     inflation: range ? { latest: latest ?? null, low: range.low, high: range.high } : null,
   }

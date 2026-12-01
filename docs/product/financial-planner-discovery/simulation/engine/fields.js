@@ -1,0 +1,319 @@
+// What a person fills in to answer each question, so a page can render any question with no knowledge of its family,
+// and how those values become facts. Pure. Field kinds: amount, day, date, rate, count, text, choice, list.
+// A field may carry `when: { key, is: [...] }`: show it only once the sibling field `key` holds one of those values.
+// Each field: { key, kind, label, optional, help?, cur? (amount), options? and multi? (choice), future? (date),
+// rows? and suggest? (list: the sub-fields of one row, and suggested row names) }.
+import { STANDING_OPTIONS, SCHEDULE_OPTIONS, SUPPORT_OPTIONS, EVENTS, EVENT_OPTIONS } from './options.js'
+
+const RELATIONAL = new Set(['family', 'friend'])
+const norm = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
+
+/** What the person owes, as the ranking question shows it: legal risk first, then by id. */
+export function owedRefs(profile) {
+  const out = []
+  for (const d of profile.debts ?? []) {
+    if (!d?.id) continue
+    const relational = d.consequence === 'relational' || RELATIONAL.has(d.kind)
+    if (relational && !(d.agreed === true && d.payment)) continue
+    if (d.paidFrom) continue
+    if (!d.payment && d.cadence?.type !== 'once' && !(d.value && d.remaining)) continue
+    out.push({ id: d.id, legal: d.consequence === 'legal', names: [d.label, d.creditor, d.label && `${d.label} payment`] })
+  }
+  for (const g of profile.gameya ?? []) if (g?.id) out.push({ id: g.id, legal: false, names: [g.label] })
+  for (const s of [...(profile.spend ?? []), ...(profile.irregular ?? [])]) if (s?.id && ['family.support', 'giving.zakat'].includes(s.cat)) out.push({ id: s.id, legal: false, names: [s.label, s.cat === 'giving.zakat' ? 'Zakat' : 'Family support'] })
+  for (const c of [...(profile.cards ?? [])]) if (c?.id && c.type === 'credit' && c.balance && !(profile.debts ?? []).some((d) => d?.cardId === c.id)) out.push({ id: c.id, legal: false, names: [c.label, `${c.label} payment`] })
+  return out.sort((a, b) => Number(b.legal) - Number(a.legal) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+}
+
+// ---- field builders ----
+const amount = (key, label, cur, extra = {}) => ({ key, kind: 'amount', label, cur, optional: false, ...extra })
+const day = (key, label, extra = {}) => ({ key, kind: 'day', label, optional: false, help: 'A day of the month, 1 to 31', ...extra })
+const date = (key, label, extra = {}) => ({ key, kind: 'date', label, optional: false, ...extra })
+const rate = (key, label, extra = {}) => ({ key, kind: 'rate', label, optional: false, help: 'Percent a year, for example 18', ...extra })
+const count = (key, label, extra = {}) => ({ key, kind: 'count', label, optional: false, ...extra })
+const text = (key, label, extra = {}) => ({ key, kind: 'text', label, optional: false, ...extra })
+const choice = (key, label, options, extra = {}) => ({ key, kind: 'choice', label, options, multi: false, optional: false, ...extra })
+const list = (key, label, rows, suggest = [], extra = {}) => ({ key, kind: 'list', label, rows, suggest, optional: false, ...extra })
+const opt = (f) => ({ ...f, optional: true })
+
+const MONTHLY = (d) => (d ? { type: 'monthly', day: d } : { type: 'monthly' })
+const ANNUAL = (iso) => ({ type: 'annual', month: Number(iso.slice(5, 7)), day: Number(iso.slice(8, 10)) })
+const money = (amt, cur) => ({ amt, cur })
+const keyed = (table, name, fallback) => {
+  const n = norm(name)
+  for (const [words, cat] of table) if (words.some((w) => n.includes(w))) return cat
+  return fallback
+}
+const BILLS = [[['electric'], 'utilities.electricity'], [['water'], 'utilities.water'], [['gas', 'cylinder'], 'utilities.gas'], [['internet', 'wifi'], 'utilities.internet'], [['mobile', 'phone'], 'utilities.mobile']]
+const TRANSPORT = [[['taxi', 'uber', 'careem', 'ride'], 'transport.ride_hailing'], [['fuel', 'petrol'], 'transport.fuel']]
+const PERSONAL = [[['eating', 'restaurant', 'coffee', 'cafe'], 'food.eating_out'], [['cloth'], 'household.clothing'], [['personal', 'pocket', 'care'], 'household.personal_care'], [['gift', 'occasion'], 'family.gifts']]
+const CHILDREN = [[['school', 'fees'], 'education.school'], [['tutor', 'lesson'], 'education.tutoring'], [['nursery', 'childcare', 'nanny'], 'family.childcare']]
+const KNOWN = [[['school'], 'education.school'], [['car', 'licence', 'license'], 'transport.car_licence'], [['eid', 'gift', 'ramadan'], 'family.gifts'], [['insurance'], 'health.insurance']]
+const DEBT_KINDS = [['A bank', 'bank_loan'], ['A card', 'credit_card'], ['A shop or instalment plan', 'installment'], ['Family or a friend', 'family'], ['Someone else', 'other']]
+const SAVINGS_KINDS = ['Savings account', 'Certificate', 'Cash at home', 'Gold (grams of 21 karat)']
+const OFTEN = ['Each month', 'Each year']
+
+/** The record a question is about, from its id. */
+function targetOf(profile, qid) {
+  const rest = String(qid).split(':').slice(1)
+  for (const id of [rest.join(':'), rest[0]]) {
+    if (!id) continue
+    for (const [domain, xs] of Object.entries(profile)) if (Array.isArray(xs)) { const rec = xs.find((e) => e?.id === id); if (rec) return { domain, id, rec } }
+  }
+  return null
+}
+const byId = (xs) => [...(xs ?? [])].filter((x) => x?.id).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+const nameOf = (r) => r?.label ?? r?.creditor ?? r?.id ?? 'it'
+
+// ---- spending rows shared by several questions ----
+const spendRows = (cur) => [text('name', 'What it is'), amount('amount', 'Amount', cur), opt(choice('often', 'How often', OFTEN)), opt(date('due', 'Next due date', { future: true, when: { key: 'often', is: ['Each year'] } }))]
+function spendFromRows(rows, table, fallback, errors, key) {
+  const facts = []
+  rows.forEach((r, i) => {
+    const cat = keyed(table, r.name, fallback)
+    const yearly = r.often?.label === 'Each year'
+    if (yearly && !r.due) { errors.push({ key: `${key}.${i}.due`, message: 'A yearly cost needs the date it is next due' }); return }
+    facts.push({ domain: 'spend', data: { cat, label: r.name, value: r.amount, cadence: yearly ? ANNUAL(r.due) : MONTHLY() } })
+  })
+  return facts
+}
+
+/**
+ * The fields of question `q` (an object from nextQuestions, or just { id }) for this profile, and a builder from
+ * validated values to facts. Returns { fields, build(values, errors) => facts }.
+ */
+export function specOf(q, profile) {
+  const qid = q.id
+  const cur = profile.planCur ?? 'EGP'
+  const t = targetOf(profile, qid)
+  const family = qid.split(':')[0]
+  const tgt = (data) => [{ domain: t.domain, data }]
+  const options = (labels) => q.options ?? labels
+  const S = (fields, build) => ({ fields, build })
+
+  // Choices on cards and other option questions go through the answer boundary as { choice }.
+  if (family === 'card') {
+    const card = (profile.pending ?? []).find((c) => c.id === qid.slice(5))
+    return S([choice('choice', 'Which is right?', card ? card.options.map((o) => o.label) : options([]))], (v) => [{ choice: v.choice.label }])
+  }
+  if (family === 'schedule' || family === 'schedule.check') {
+    return S([choice('choice', 'How often is it paid?', SCHEDULE_OPTIONS), opt(day('day', 'Day it is paid', { when: { key: 'choice', is: ['Every month', 'Once a year'] } })), opt(count('month', 'Month it is paid', { help: '1 for January to 12 for December', when: { key: 'choice', is: ['Once a year'] } })), opt(date('date', 'Date it is paid', { when: { key: 'choice', is: ['Just once'] } })), opt(date('anchor', 'Date of one payment', { when: { key: 'choice', is: ['Every week'] } }))],
+      (v, errors) => {
+        const c = v.choice.label
+        if (c === 'Every week' && !v.anchor) errors.push({ key: 'anchor', message: 'Give the date of one payment' })
+        if (c === 'Once a year' && !(v.month >= 1 && v.month <= 12)) errors.push({ key: 'month', message: 'Give the month, 1 to 12' })
+        if (c === 'Just once' && !v.date) errors.push({ key: 'date', message: 'Give the date' })
+        return [{ choice: c, ...(v.day ? { day: v.day } : {}), ...(v.month ? { month: v.month } : {}), ...(v.date ? { date: v.date } : {}), ...(v.anchor ? { anchor: v.anchor } : {}) }]
+      })
+  }
+  if (qid === 'debts.rank') {
+    const owed = owedRefs(profile)
+    const labels = q.options ?? owed.map((o) => o.names.find(Boolean) ?? o.id)
+    return S([choice('order', 'Put them in the order you want them paid, first to last', labels, { multi: true, ordered: true })], (v) => [{ choice: v.order.map((o) => (owed[o.index] ? owed[o.index].id : o.label)) }])
+  }
+  if (family === 'debt.standing') {
+    return S([choice('choice', 'What could happen if it is not paid?', STANDING_OPTIONS, { multi: true, help: 'Choose every one that is true' })], (v) => {
+      const keys = v.choice.map((o) => o.label)
+      const pick = keys.includes(STANDING_OPTIONS[0]) ? STANDING_OPTIONS[0] : keys.includes(STANDING_OPTIONS[1]) ? STANDING_OPTIONS[1] : STANDING_OPTIONS[2]
+      return [{ choice: pick }]
+    })
+  }
+  if (family === 'debt.security') return S([choice('choice', 'Cheques or a trust receipt?', ['Yes, cheques or a trust receipt', 'No'])], (v) => [{ choice: v.choice.label }])
+  if (family === 'saved.where') return S([choice('choice', 'Which account is it in?', byId(profile.accounts).map((a) => a.label))], (v) => [{ choice: v.choice.label }])
+  if (qid === 'events.coming') return S([choice('choice', 'What is coming up?', EVENT_OPTIONS.filter((e) => e.key !== 'none').map((e) => e.label), { multi: true })], (v) => [{ choice: v.choice.map((o) => o.label) }])
+  if (family === 'support.covers') return S([choice('choice', 'What it pays for', SUPPORT_OPTIONS.filter((o) => o.key !== 'none').map((o) => o.label), { multi: true })], (v) => [{ choice: v.choice.map((o) => o.label) }])
+  if (family === 'support.overlap') return S([choice('choice', 'Is it the same money?', ['Extra, on top of what I send', 'Already paid out of what I send'])], (v) => [{ choice: v.choice.label }])
+  if (family === 'allowance.overlap') {
+    return S([choice('choice', 'Is it extra?', ['Extra, on top of the allowance', 'Part of the allowance: remove the line'])], (v) => (v.choice.index === 1 ? [{ domain: 'spend', remove: true }] : [{ domain: 'spend', data: { cat: t?.rec?.cat, value: t?.rec?.value } }]))
+  }
+  if (qid === 'allowance.covers') {
+    const labels = ['Groceries', 'Household supplies', 'Children', 'Personal spending']
+    const keys = ['groceries', 'supplies', 'children', 'personal']
+    return S([choice('choice', 'What it pays for', labels, { multi: true })], (v) => [{ domain: 'set', path: 'household.allowanceCovers', data: v.choice.map((o) => keys[o.index]) }])
+  }
+  if (qid === 'housing.status') {
+    const labels = ['Rented', 'My own home, fully paid', 'My own home, still paying', 'With family', 'Provided by work']
+    const keys = ['rent', 'own_paid', 'own_paying', 'family', 'work']
+    return S([choice('choice', 'Where you live', labels)], (v) => [{ domain: 'set', path: 'housing', data: { status: keys[v.choice.index] } }])
+  }
+  if (qid === 'housing.paid') return S([choice('choice', 'Is it paid?', ['Fully paid', 'Instalments left'])], (v) => [{ domain: 'set', path: 'housing', data: { status: v.choice.index === 0 ? 'own_paid' : 'own_paying' } }])
+  if (qid === 'housing.cost') {
+    const rent = profile.housing?.status === 'rent'
+    return S([amount('amount', rent ? 'Rent each month' : 'Home instalment each month', cur), day('day', 'Day it is due')], (v) => [{ domain: 'spend', data: { cat: rent ? 'housing.rent' : 'housing.mortgage', value: v.amount, cadence: MONTHLY(v.day) } }])
+  }
+  if (qid === 'household.partner') {
+    const labels = ['Yes, and we share costs', 'Yes, kept separate', 'No, not working at the moment']
+    return S([choice('choice', 'Does your partner earn?', labels)], (v) => [{ domain: 'set', path: 'household.partner', data: { earns: v.choice.index < 2, shares: v.choice.index === 0 } }])
+  }
+  if (qid === 'car.owned') return S([choice('choice', 'Do you have a car?', ['Yes', 'No'])], (v) => [{ domain: 'set', path: 'car', data: { owned: v.choice.index === 0 } }])
+  if (qid === 'car.instalment') return S([choice('choice', 'Is the car paid off?', ['Paid off', 'Instalments left'])], (v) => [{ domain: 'set', path: 'car', data: { owned: true, financed: v.choice.index === 1 } }])
+  if (qid === 'car.fuel') return S([amount('amount', 'Fuel each month', cur)], (v) => [{ domain: 'spend', data: { cat: 'transport.fuel', value: v.amount, cadence: MONTHLY() } }])
+  if (['car.car_service', 'car.car_licence', 'car.car_insurance'].includes(qid)) {
+    const cat = `transport.${qid.slice(4)}`
+    return S([amount('amount', 'Cost each year', cur), date('due', 'When it is next due', { future: true })], (v) => [{ domain: 'spend', data: { cat, value: v.amount, cadence: ANNUAL(v.due) } }])
+  }
+  if (qid === 'food.groceries') return S([amount('amount', 'Food and groceries each month', cur)], (v) => [{ domain: 'spend', data: { cat: 'food.groceries', value: v.amount, cadence: MONTHLY() } }])
+  if (qid === 'household.allowance') return S([amount('amount', 'Amount you give each month', cur)], (v) => [{ domain: 'spend', data: { cat: 'family.allowance', value: v.amount, cadence: MONTHLY() } }])
+  if (qid === 'health.any') return S([amount('amount', 'Medicine and doctors each month', cur), opt(text('name', 'What it is for'))], (v) => [{ domain: 'spend', data: { cat: 'health.medication', ...(v.name ? { label: v.name } : {}), value: v.amount, cadence: MONTHLY() } }])
+  if (qid === 'utilities.bills' || qid === 'bills.other') {
+    return S([list('bills', 'Your bills', [text('name', 'Bill'), amount('amount', 'Amount each month', cur)], ['Electricity', 'Water', 'Gas', 'Internet', 'Mobile'])], (v) => v.bills.map((r) => ({ domain: 'spend', data: { cat: keyed(BILLS, r.name, 'household.supplies'), label: r.name, value: r.amount, cadence: MONTHLY() } })))
+  }
+  if (qid === 'subs.any') return S([list('subs', 'Your subscriptions', [text('name', 'Subscription'), amount('amount', 'Amount each month', cur)], ['Video streaming', 'Music', 'Gym', 'Cloud storage'])], (v) => v.subs.map((r) => ({ domain: 'spend', data: { cat: 'subscriptions.item', label: r.name, value: r.amount, cadence: MONTHLY() } })))
+  if (qid === 'transport.any') return S([list('rides', 'How you get around', [text('name', 'Way of getting around'), amount('amount', 'Amount each month', cur)], ['Bus', 'Metro', 'Microbus', 'Tuk-tuk', 'Taxi'])], (v) => v.rides.map((r) => ({ domain: 'spend', data: { cat: keyed(TRANSPORT, r.name, 'transport.public'), label: r.name, value: r.amount, cadence: MONTHLY() } })))
+  if (qid === 'personal.any' || qid === 'lifestyle') return S([list('items', 'What you spend on', spendRows(cur), ['Eating out', 'Clothes', 'Going out', 'Personal care', 'Pocket money'])], (v, errors) => spendFromRows(v.items, PERSONAL, 'leisure.entertainment', errors, 'items'))
+  if (qid === 'children.costs') return S([list('items', 'Costs for the children', spendRows(cur), ['School fees', 'Tutoring', 'Childcare', 'Clothes and things'])], (v, errors) => spendFromRows(v.items, CHILDREN, 'family.children', errors, 'items'))
+  if (qid === 'support.family') return S([list('people', 'Who you support', [text('name', 'Who'), amount('amount', 'Amount each month', cur), opt(day('day', 'Day you send it'))], ['Parents'])], (v) => v.people.map((r) => ({ domain: 'spend', data: { cat: 'family.support', label: `Support to ${r.name}`, value: r.amount, cadence: MONTHLY(r.day) } })))
+  if (qid === 'debts.any' || family === 'debts.more' || qid === 'debt.more') {
+    return S([list('debts', 'Who you owe', [choice('who', 'Who it is', DEBT_KINDS.map(([l]) => l)), text('name', 'Name'), amount('owed', 'How much is left to pay', cur), opt(amount('payment', 'Payment each month', cur)), opt(day('day', 'Day it is due'))], [])],
+      (v) => v.debts.map((r) => ({ domain: 'debts', data: { label: r.name, creditor: r.name, kind: DEBT_KINDS[r.who.index][1], value: r.owed, ...(r.payment ? { payment: r.payment, cadence: MONTHLY(r.day) } : {}) } })))
+  }
+  if (qid === 'owed.to.you') return S([list('people', 'Who owes you', [text('name', 'Who'), amount('amount', 'How much', cur), opt(date('when', 'When you expect it', { future: true }))], [])], (v) => v.people.map((r) => ({ domain: 'accounts', data: { label: `Owed by ${r.name}`, type: 'receivable', role: 'store', balance: r.amount, owedBy: r.name, ...(r.when ? { expectedBy: r.when } : {}) } })))
+  if (qid === 'stock.any') return S([amount('amount', 'What the goods would sell for', cur)], (v) => [{ domain: 'accounts', data: { label: 'Goods for sale', type: 'stock', role: 'store', balance: v.amount } }])
+  if (qid === 'savings.any') {
+    return S([list('savings', 'Money put aside', [choice('kind', 'Kind', SAVINGS_KINDS), opt(text('name', 'Name')), amount('amount', 'Amount', cur, { help: 'For gold, the number of grams' })], [])],
+      (v) => v.savings.map((r, i) => {
+        const k = r.kind.index
+        const label = r.name || SAVINGS_KINDS[k]
+        if (k === 3) return { domain: 'accounts', data: { label, type: 'gold', role: 'store', balance: { mg: Math.round(r.amount.amt * 1000), purity: 875 } } }
+        return { domain: 'accounts', data: { label, type: ['savings', 'certificate', 'cash'][k], role: k === 2 ? 'spending' : 'savings', balance: r.amount } }
+      }))
+  }
+  if (qid === 'gameya.any') return S([amount('contribution', 'What you pay in each month', cur), day('day', 'Day you pay'), opt(amount('payout', 'What you will collect', cur)), opt(date('payoutDate', 'When you collect'))], (v) => [{ domain: 'gameya', data: { label: "Gam'eya", contribution: v.contribution, cadence: MONTHLY(v.day), ...(v.payout ? { payout: v.payout } : {}), ...(v.payoutDate ? { payoutDate: v.payoutDate } : {}) } }])
+  if (qid === 'income.any') {
+    const often = ['Every month', 'Every week', 'Twice a month', 'It varies']
+    return S([list('incomes', 'Money coming in', [text('name', 'What it is'), amount('amount', 'Amount each time', cur), choice('often', 'How often', often), opt(day('day', 'Day it arrives')), opt(day('day2', 'Second day, if twice a month')), opt(date('next', 'Next pay date, if every week'))], ['Salary'])],
+      (v, errors) => v.incomes.flatMap((r, i) => {
+        const o = r.often.index
+        if (o === 1 && !r.next) { errors.push({ key: `incomes.${i}.next`, message: 'Give the next pay date' }); return [] }
+        if (o === 2 && !(r.day && r.day2)) { errors.push({ key: `incomes.${i}.day2`, message: 'Give both days of the month' }); return [] }
+        const cadence = o === 0 ? MONTHLY(r.day) : o === 1 ? { type: 'weekly', anchor: r.next } : o === 2 ? { type: 'semimonthly', days: [r.day, r.day2] } : { type: 'irregular' }
+        return [{ domain: 'incomes', data: { label: r.name, value: r.amount, cadence, net: true, stability: o === 3 ? 'variable' : 'fixed' } }]
+      }))
+  }
+  if (qid === 'irregular.any') {
+    const kinds = ['School', 'Car', 'Eid and gifts', 'Insurance', 'Other']
+    return S([list('costs', 'Big costs once or twice a year', [text('name', 'What it is'), amount('amount', 'Amount', cur), date('due', 'When it is next due', { future: true })], ['School fees', 'Car licence', 'Eid'])],
+      (v) => v.costs.map((r) => ({ domain: 'irregular', data: { cat: keyed(KNOWN, r.name, 'household.supplies'), label: r.name, value: r.amount, due: r.due } })))
+  }
+  if (qid === 'goals.any') return S([list('goals', 'What you are saving toward', [text('name', 'Goal'), amount('amount', 'Roughly how much it needs', cur), opt(date('by', 'By when', { future: true }))], [])], (v) => v.goals.map((r, i) => ({ domain: 'goals', data: { label: r.name, target: r.amount, ...(r.by ? { deadline: r.by } : {}), priority: i + 1 } })))
+  if (qid === 'goals.order') {
+    const goals = byId(profile.goals).filter((g) => g?.label)
+    return S([choice('order', 'Most important first', goals.map((g) => g.label), { multi: true, ordered: true })], (v) => v.order.map((o, i) => ({ domain: 'goals', data: { label: o.label, priority: i + 1 } })))
+  }
+  if (qid === 'savings.rate') return S([rate('rate', 'What your savings earn')], (v) => [{ domain: 'set', path: 'prefs.savingsRate', data: v.rate }])
+  if (family === 'event.details') {
+    const e = EVENTS[qid.slice(14)]
+    if (e?.domain === 'incomes') return S([amount('amount', 'Pay each month', cur), date('from', 'When it starts', { future: true })], (v) => [{ domain: 'incomes', data: { label: 'New job', value: v.amount, cadence: MONTHLY(Number(v.from.slice(8, 10))), net: true, stability: 'fixed' } }])
+    if (e?.domain === 'goals') return S([amount('amount', 'Roughly what it will cost', cur), date('when', 'When it is', { future: true })], (v) => [{ domain: 'goals', data: { label: e.label.replace(/^A /, ''), target: v.amount, deadline: v.when } }])
+    return S([amount('amount', 'Roughly what it will cost', cur), date('when', 'When it is due', { future: true })], (v) => [{ domain: 'irregular', data: { cat: e?.cat ?? 'household.supplies', label: e ? e.label.replace(/^A /, '') : 'Upcoming event', value: v.amount, due: v.when } }])
+  }
+
+  // Questions about one record.
+  if (!t) return S([], () => [])
+  const rec = t.rec
+  const rcur = (rec.value ?? rec.payment ?? rec.target ?? rec.balance ?? rec.contribution)?.cur ?? cur
+  if (family === 'due') return S([day('day', `Day ${nameOf(rec)} is due`)], (v) => tgt(t.domain === 'spend' ? { cat: rec.cat, cadence: MONTHLY(v.day) } : { cadence: MONTHLY(v.day) }))
+  if (family === 'debt.balance') return S([amount('amount', 'Still owed', rcur)], (v) => tgt({ value: v.amount }))
+  if (family === 'debt.payment') return S([amount('amount', 'Payment each month', rcur), day('day', 'Day it is due')], (v) => tgt({ payment: v.amount, cadence: MONTHLY(v.day) }))
+  if (family === 'debt.apr' || family === 'debt.rate') return S([rate('rate', 'Interest rate'), opt(choice('type', 'How it is quoted', ['On the balance left', 'Flat'], { help: 'A flat rate is charged on the whole loan for its whole life' })), ...(family === 'debt.rate' ? [opt(amount('payment', 'Payment each month', rcur))] : [])], (v) => tgt({ apr: v.rate, ...(v.type ? { rateType: v.type.index === 1 ? 'flat' : 'reducing' } : {}), ...(v.payment ? { payment: v.payment } : {}) }))
+  if (family === 'debt.flat') return S([opt(amount('borrowed', 'What you borrowed', rcur)), opt(count('left', 'Payments left'))], (v) => tgt({ ...(v.borrowed ? { value: v.borrowed } : {}), ...(v.left !== undefined ? { remaining: v.left } : {}) }))
+  if (family === 'debt.expectation') return S([date('when', 'When they expect it back', { future: true })], (v) => tgt({ agreed: false, expectedBy: v.when }))
+  if (family === 'gameya.payout') return S([amount('payout', 'What you will collect', rcur), date('when', 'When you collect')], (v) => tgt({ payout: v.payout, payoutDate: v.when }))
+  if (family === 'income.low') return S([amount('amount', 'In a slow month', rcur)], (v) => tgt({ low: v.amount }))
+  if (family === 'income.net') return S([choice('choice', 'Is it what reaches you?', ['Yes, after tax and insurance', 'No, it is before deductions'])], (v) => tgt({ net: v.choice.index === 0 }))
+  if (family === 'goal.details') return S([opt(amount('amount', 'Roughly how much it needs', rcur)), opt(date('by', 'By when', { future: true }))], (v) => tgt({ ...(v.amount ? { target: v.amount } : {}), ...(v.by ? { deadline: v.by } : {}) }))
+  if (family === 'goal.past') return S([date('by', 'New date', { future: true })], (v) => tgt({ deadline: v.by }))
+  if (family === 'goal.indexed') return S([choice('choice', 'Will the price rise?', ['It rises with prices', 'The price is fixed'])], (v) => tgt({ indexed: v.choice.index === 0 }))
+  if (family === 'goal.earmark') {
+    const accs = byId(profile.accounts).filter((a) => a.role === 'savings')
+    return S([amount('amount', 'Already put aside', rcur), choice('account', 'In which account', accs.map((a) => a.label))], (v) => tgt({ saved: v.amount, heldIn: accs[v.account.index]?.id }))
+  }
+  if (family === 'account.matures') return S([date('when', 'When it matures', { future: true }), opt(amount('amount', 'What it pays then', rcur))], (v) => tgt({ maturesOn: v.when, ...(v.amount ? { maturityValue: v.amount } : {}) }))
+  if (family === 'known.past') return S([choice('choice', 'Where it stands', ['It has been paid', 'It has a new date']), opt(date('due', 'New date', { future: true, when: { key: 'choice', is: ['It has a new date'] } }))], (v, errors) => {
+    if (v.choice.index === 0) return [{ domain: t.domain, remove: true }]
+    if (!v.due) { errors.push({ key: 'due', message: 'Give the new date' }); return [] }
+    return tgt({ due: v.due })
+  })
+  if (family === 'estimate.confirm' || family === 'plausible' || family === 'line.twice') return S([amount('amount', family === 'line.twice' ? 'The right amount' : 'What you actually pay', rcur)], (v) => tgt({ ...(rec.cat ? { cat: rec.cat } : {}), value: v.amount }))
+  if (family === 'fix') {
+    const field = t.domain === 'accounts' ? 'balance' : t.domain === 'goals' ? 'target' : t.domain === 'gameya' ? 'contribution' : 'value'
+    return S([opt(amount('amount', 'The right amount', rcur)), opt(choice('remove', 'Or', ['It is already counted: remove it']))], (v) => (v.remove ? [{ domain: t.domain, remove: true }] : tgt({ ...(rec.cat ? { cat: rec.cat } : {}), ...(rec.label ? { label: rec.label } : {}), [field]: v.amount })))
+  }
+  return S([], () => [])
+}
+
+export const fieldsFor = (q, profile) => specOf(q, profile).fields
+
+// ---- reading what was typed ----
+const EASTERN = '٠١٢٣٤٥٦٧٨٩'
+const digits = (s) => String(s).replace(/[٠-٩]/g, (d) => EASTERN.indexOf(d)).replace(/[,،\s]/g, '').replace('٫', '.')
+const empty = (x) => x === undefined || x === null || (typeof x === 'string' && x.trim() === '') || (Array.isArray(x) && x.length === 0)
+const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s
+
+/** One field's value, read and checked. Returns { value } or { message }. */
+function read(f, raw, asOf) {
+  if (f.kind === 'amount') {
+    const n = typeof raw === 'number' ? raw : Number(digits(raw))
+    if (!Number.isFinite(n) || n < 0 || (typeof raw === 'string' && !/^[\d.]+$/.test(digits(raw)))) return { message: 'Type the amount as a number' }
+    return { value: money(n, f.cur) }
+  }
+  if (f.kind === 'day') { const n = Number(digits(raw)); return Number.isInteger(n) && n >= 1 && n <= 31 ? { value: n } : { message: 'Type a day of the month from 1 to 31' } }
+  if (f.kind === 'count') { const n = Number(digits(raw)); return Number.isInteger(n) && n >= 0 ? { value: n } : { message: 'Type a whole number' } }
+  if (f.kind === 'rate') { const n = Number(digits(String(raw).replace('%', ''))); return Number.isFinite(n) && n >= 0 && n <= 200 ? { value: n } : { message: 'Type the rate as a percent a year, for example 18' } }
+  if (f.kind === 'date') {
+    if (!isDate(raw)) return { message: 'Choose a date' }
+    if (f.future && raw <= asOf) return { message: 'Choose a date after today' }
+    return { value: raw }
+  }
+  if (f.kind === 'text') return typeof raw === 'string' && raw.trim() ? { value: raw.trim() } : { message: 'Type a name' }
+  if (f.kind === 'choice') {
+    const one = (x) => {
+      const i = typeof x === 'number' ? x - 1 : /^\d+$/.test(String(x).trim()) ? Number(x) - 1 : f.options.findIndex((o) => norm(o) === norm(x))
+      return i >= 0 && i < f.options.length ? { index: i, label: f.options[i] } : null
+    }
+    const xs = f.multi ? [].concat(raw) : [raw]
+    if (!f.multi && Array.isArray(raw)) return { message: 'Choose one' }
+    const got = xs.map(one)
+    if (got.some((g) => !g)) return { message: `Choose from: ${f.options.join(', ')}` }
+    return { value: f.multi ? got : got[0] }
+  }
+  return { message: 'This answer cannot be read' }
+}
+
+/**
+ * Values typed for a question -> facts. Returns { facts } or { errors: [{ key, message }] }. Empty optional fields are
+ * left out; every field empty is an error, so a blank form is never a silent "no effect".
+ */
+export function factsFromFields(q, profile, values, asOf) {
+  const spec = specOf(q, profile)
+  const errors = []
+  if (!spec.fields.length) return { errors: [{ key: null, message: 'This question has nothing to fill in; choose None, Not sure or Later' }] }
+  const v = values && typeof values === 'object' && !Array.isArray(values) ? values : {}
+  if (spec.fields.every((f) => empty(v[f.key]))) return { errors: [{ key: null, message: 'Fill in at least one, or choose None' }] }
+  const out = {}
+  for (const f of spec.fields) {
+    const raw = v[f.key]
+    if (empty(raw)) { if (!f.optional) errors.push({ key: f.key, message: f.kind === 'list' ? 'Add at least one row' : `Fill in "${f.label}"` }); continue }
+    if (f.kind === 'list') {
+      if (!Array.isArray(raw)) { errors.push({ key: f.key, message: 'Add the rows as a list' }); continue }
+      out[f.key] = raw.map((row, i) => {
+        const r = {}
+        for (const sf of f.rows) {
+          const x = row?.[sf.key]
+          if (empty(x)) { if (!sf.optional) errors.push({ key: `${f.key}.${i}.${sf.key}`, message: `Fill in "${sf.label}"` }); continue }
+          const got = read(sf, x, asOf)
+          if (got.message) errors.push({ key: `${f.key}.${i}.${sf.key}`, message: got.message })
+          else r[sf.key] = got.value
+        }
+        return r
+      })
+      continue
+    }
+    const got = read(f, raw, asOf)
+    if (got.message) errors.push({ key: f.key, message: got.message })
+    else out[f.key] = got.value
+  }
+  if (errors.length) return { errors }
+  const facts = spec.build(out, errors)
+  return errors.length ? { errors } : { facts }
+}

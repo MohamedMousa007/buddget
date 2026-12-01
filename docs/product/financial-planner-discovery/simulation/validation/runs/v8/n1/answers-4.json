@@ -1,0 +1,3 @@
+[
+{"q":"debts.rank","facts":[{"domain":"debts","data":{"creditor":"Credit card","kind":"credit_card"},"choice":"Credit card payment"},{"domain":"debts","data":{"creditor":"Laptop","kind":"installment"},"choice":"Laptop instalment payment"}]}
+]

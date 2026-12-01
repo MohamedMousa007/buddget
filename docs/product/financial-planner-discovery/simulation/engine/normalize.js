@@ -177,6 +177,8 @@ export function normalize(profile, snap, policy, asOf) {
   for (const s of sorted('spend', (s) => (!CATS[s.cat] ? `unknown category "${s.cat}"` : null) ?? amountError(s.value) ?? cadenceError(s.cadence, SPEND_CADENCES) ?? unsaid(s), scheduleCode)) {
     const meta = CATS[s.cat]
     const cadence = s.cadence
+    // A cost the user said is paid out of money they already send (a remittance) is not planned twice.
+    if (s.paidFrom) { warn('paid_from', s.id, `"${s.label ?? meta.label}"`, `paid out of ${s.paidFrom}`, false); continue }
     const label = s.label ?? meta.label
     const c = conv(s.value, s.id, `"${label}"`, 'out')
     if (!c) continue
@@ -214,6 +216,13 @@ export function normalize(profile, snap, policy, asOf) {
   }
   // An allowance that covers groceries, plus a groceries line, would pay for food twice. Asked, never netted silently.
   const covers = profile.household?.allowanceCovers ?? []
+  // Money sent to family that already pays for some of the household's bills: the same pattern as the allowance.
+  const SUPPORT_COVERS = { medicine: (c) => c.startsWith('health.'), school: (c) => c.startsWith('education.'), rent: (c) => c === 'housing.rent', bills: (c) => c.startsWith('utilities.'), food: (c) => c === 'food.groceries' }
+  const supportOverlap = []
+  for (const sp of (input.spend ?? []).filter((x) => x?.cat === 'family.support' && Array.isArray(x.covers))) {
+    for (const l of lines) if (l.id !== sp.id && sp.covers.some((k) => SUPPORT_COVERS[k]?.(l.cat))) supportOverlap.push({ id: l.id, supportId: sp.id, kind: 'spend' })
+    if (sp.covers.includes('loan')) for (const r of input.debts ?? []) if (r && !r.paidFrom && !['family', 'friend'].includes(r.kind) && r.consequence !== 'relational') supportOverlap.push({ id: r.id, supportId: sp.id, kind: 'debt' })
+  }
   const overlap = lines.some((l) => l.cat === 'family.allowance')
     ? covers.map((k) => ALLOWANCE_COVERS[k]).filter(Boolean).flatMap((cat) => lines.filter((l) => l.cat === cat).map((l) => l.id))
     : []
@@ -314,6 +323,8 @@ export function normalize(profile, snap, policy, asOf) {
     })
   }
   for (const d of debts) if (d.expected) d.minMonthly = Math.ceil(d.balance / d.expectMonths)
+  // A payment made out of money already sent to family is inside that money: tracked, not planned again.
+  for (const d of debts) { const r = clean.debts.find((x) => x.id === d.id); if (r?.paidFrom) { d.paidFrom = r.paidFrom; d.scheduled = false; d.minMonthly = 0; d.dueAssumed = false } }
 
   // ---- known costs ----
   const irregular = []
@@ -417,7 +428,7 @@ export function normalize(profile, snap, policy, asOf) {
   return {
     planCur: cur, asOf, warnings, heldOut, clean, incomes, lines, debts, commitments, payouts, pastPayouts, irregular, goals, longterm, accounts, locked, stores,
     opening, savings, earmarked, incomeTypical, incomeBasis, essentialMonthly, knownOngoing, threshold, anyCostly, inflation: infl?.base ?? 0, inflationRange: infl ? { low: infl.low, base: infl.base, high: infl.high } : null,
-    flags: { twice, overlap, unplaced: setAside.unplaced, pastDue, pastGoals, unknownMaturity: locked.filter((x) => !x.maturesOn).map((x) => x.id) },
+    flags: { twice, overlap, supportOverlap, unplaced: setAside.unplaced, pastDue, pastGoals, unknownMaturity: locked.filter((x) => !x.maturesOn).map((x) => x.id) },
     reserve: {
       now: reserveNow, starterTarget, fullTarget, starterWeeks, months: rm.months, reasons: rm.reasons, locked: locked.reduce((s, x) => s + x.minor, 0),
       starterPace: Math.ceil(starterGap / policy.starterFundMonths), fullPace: Math.ceil(fullGap / horizon), horizon,

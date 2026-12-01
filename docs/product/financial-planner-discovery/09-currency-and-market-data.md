@@ -11,7 +11,7 @@ Status: proposal for owner approval, revised on 2026-12-01 to the owner's adopte
 | Level | What it holds | Where it is used | Rule |
 |---|---|---|---|
 | **Global** | The same for everyone: exchange rates, gold, the inflation range, official tariffs and fares, policy rates | Kept once in the snapshot. Never asked from a user | Enters a plan only through a versioned, immutable snapshot (section 4). Rates and gold are automatic with guards (section 4.2); slow values change only by approval (section 11) |
-| **Shared by people in similar conditions** | A typical range for a cost by city group and household size (for example food for a household of four in Greater Cairo) | Only to catch a figure that looks wrong ("this looks low for a household like yours") and to show context, with its source and date | **Never a plan amount.** Shown only when the range is verified (section 10). Never lowers, caps or replaces the user's figure |
+| **Shared by people in similar conditions** | A typical range for a cost by city group and household size (for example food for a household of four in Greater Cairo) | Only to catch a figure that looks wrong ("this looks low for a household like yours") and to show context, with its source and date | **Never a plan amount.** Shown only when the range is verified (section 10). Never lowers, caps or replaces the user's figure. **The table of shared ranges starts empty and nothing is shown until a range is verified (K7).** The prototype holds one range from the market research, marked unverified |
 | **Personal** | The person's own amounts, bills, debts, rates, savings rate | The plan | **Always wins** (S8). Rent, food, school, tutoring, health and every bill are asked, never filled from a table |
 
 2. **Five price types, never interchangeable.** Each carries its own label to the user.
@@ -64,7 +64,7 @@ They are independent. A user can plan in EGP, be paid in USD, hold a SAR account
 | 18k | 750 |
 
 - The gold pound is 8 g of 21k (research, S07).
-- **Which price (D30).** Egyptians price gold in local 21-karat grams, which can differ from international spot. The snapshot holds the **local 21-karat price for the side the person pays** (buy side for what they buy, sell side for what they would sell), not only the international 24-karat price. Validation found the product's 24-karat figure 3.75% below a blind search (document 19 section 6). Whether a reliable local 21-karat feed exists beyond what the app already uses is **not verified** (DECISIONS O8); until it is, the app's current provider is used and the plan labels the price.
+- **Which price (D30).** Egyptians price gold in local 21-karat grams, which can differ from international spot. The snapshot holds the **local 21-karat price for the side the person pays** (buy side for what they buy, sell side for what they would sell), not only the international 24-karat price. Validation found the product's 24-karat figure 3.75% below a blind search (document 19 section 6). Whether a reliable local 21-karat feed exists beyond what the app already uses is **not verified** (DECISIONS O8); until it is, the app's current provider is used and the plan labels the price. The prototype uses one 21-karat price and says so, because the dealer's two sides were not found.
 - The price is a reference price. It does not include the dealer's making charge or the buy-sell spread. One aggregator shows a 21k bid and ask (S08), which proves the spread exists. Any gold value is labelled "reference price, before dealer charges and spread", and a gold-backed plan item never counts as an emergency fund (research Part 4).
 - Gold with no price in the snapshot is left out and reported. It is never counted as zero.
 
@@ -207,7 +207,7 @@ A snapshot is one immutable row set, built from the registry at a point in time:
 - `max_age_days` per data kind (section 4.4);
 - `content_hash`, the stable hash of the above (`hash()` in `money.js`), so identical content is detectable.
 
-This is the shape the prototype already uses (`simulation/data/snapshot.js`: `id`, `asOf`, `base`, `fx`, `gold`, `safeReturn`, `inflationYoY`, `maxAgeDays`). Fields with no verified value, for example `typicalCardApr`, are `null`, and the engine asks the user instead of assuming.
+This is the shape the prototype now uses (`simulation/data/snapshot.js`: global values only, with the inflation range `low`, `base`, `high` and `latest`, bank buy and sell rates, the local 21-karat gold price, `tariffs`, and `maxAgeDays`; the guards and the daily cut are in `simulation/market/guard.js`). Fields with no verified value, for example `typicalCardApr`, are `null`, and the engine asks the user instead of assuming.
 
 ### 4.2 How it is built
 
@@ -231,13 +231,13 @@ If any guard fails the last good value is kept and labelled stale, and the user 
 
 - A plan stores the snapshot id it was computed on, and the original amounts (section 2). The same inputs and the same snapshot always give the same plan.
 - A plan keeps its snapshot id and is **never recalculated silently** (D31), in the background or otherwise.
-- On the next open, if a value the plan used has changed **materially**, the plan shows "Prices updated on [date]" with what changed: which rate or range, old and new value, and the effect on the user's own numbers in money (for example "Exchange rate USD: 54.41 to 55.20. Your USD income is worth 400 EGP more per month"). The user can keep the older plan or make a new version with one tap. What counts as material is a policy value, shown with its basis.
+- On the next open, if a value the plan used has changed **materially**, the plan shows "Prices updated on [date]" with what changed: which rate or range, old and new value, and the effect on the user's own numbers in money (for example "Exchange rate USD: 54.41 to 55.20. Your USD income is worth 400 EGP more per month"). The user can keep the older plan or make a new version with one tap. A change is material when it moves one of the user's own figures by at least 1% of the income the plan is built on, or changes the plan's status (D35, a product choice the owner can change).
 - When actual inflation leaves the snapshot's range (D28), a re-plan prompt appears in the same place.
 - A user's own figure is never touched by an update.
 
 ### 4.4 Maximum ages before data is called stale
 
-The prototype's values are `fx` 3 days, `gold` 3 days, `estimates` 365 days; they are product choices, not research findings. This specification proposes the following, with the table row's own `review_by` date taking precedence over the table-wide default.
+The prototype's values (`maxAgeDays` in its policy file) are `fx` 1 day, `gold` 1 day, term and liquid saving rates 92 days and inflation 62 days; they are product choices, not research findings. This specification proposes the following, with the table row's own `review_by` date taking precedence over the table-wide default.
 
 | Data | Stale after | Basis |
 |---|---|---|
@@ -355,11 +355,13 @@ A shared range is a typical range for a cost, by city group and household size. 
 
 **The app's own anonymised totals.** Once the app has enough users in a group, the app's own anonymised totals may be used as a shared range, only when all of these also hold:
 
-6. a **minimum group size**, set in the policy file with its basis (no figure is claimed here), below which no total is shown and nothing is computed;
+6. a **minimum group size** of 30 people in the same group (D34, a product choice the owner can change), below which no total is shown and nothing is computed;
 7. **consent**: the totals use only content from users who have given the separate "product learning" consent (D10); they are aggregates, never a person's figure, and never shown as a target;
 8. the same date and source labelling as an outside range ("From households using Buddget, [month]").
 
 If any condition fails, nothing is shown. There is no fallback to a share-of-income ratio.
+
+**The table starts empty (K7).** No verified range exists yet. The rule stands; until the first range passes the five conditions above, the app shows no shared range anywhere, and the intake check "this looks low for a household like yours" cannot appear. Document 16 says the same of the prototype.
 
 **The six things every benchmark states:**
 
@@ -486,4 +488,4 @@ Rulings are in `18-review-and-rulings.md`, part 3, and `DECISIONS.md` D22 to D32
 | 8 | Mid-market as default | Ruled: labelled mid-market until a bank buy and sell source is found (X02); once held, kept beside it (D30) |
 | 9 | **New.** A monthly IMF inflation series | Not verified: whether it is reachable and how late it runs (DECISIONS O8). Until confirmed, the annual World Bank figure or one approval a month |
 | 10 | **New.** A local 21-karat gold feed | Not verified beyond what the app already uses (DECISIONS O8) |
-| 11 | **New.** Policy values for the guard bands, the "material change" threshold and the minimum group size | The guard bands are fixed by K4 (1.5%, 5%, six fetches, 24 hours). The "material change" threshold and the minimum group size remain to be set by the approver and recorded in the policy file with their basis; no figure is claimed here |
+| 11 | **New.** Policy values for the guard bands, the "material change" threshold and the minimum group size | Set: the guard bands by K4 (1.5%, 5%, six fetches, 24 hours); the minimum group size is 30 (D34); a material change is one of the user's own figures moving by at least 1% of the income the plan is built on, or a change of status (D35). The last two are product choices the owner can change; the prototype applies the same rule |
