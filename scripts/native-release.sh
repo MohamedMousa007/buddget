@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build BOTH native apps on this Mac and ship them: iOS -> TestFlight, Android APK -> Google Drive.
+# Build BOTH native apps on this Mac and ship them: iOS -> TestFlight, Android APK -> Google Drive, signed AAB -> Play alpha track.
 # Always both platforms. Only run when the user says "build and upload apps".
 # Usage: native-release.sh [label]
 #
@@ -79,15 +79,23 @@ cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
 echo "== Android upload to Drive"
 LINK="$(bash scripts/upload-apk.sh "$APK")"
 
+echo "== Android signed bundle to the Play closed test (alpha)"
+PLAY="skipped (no ~/.buddget-keys/release.env or play-publisher.json)"
+if [ -f "$HOME/.buddget-keys/release.env" ] && [ -f "$HOME/.buddget-keys/play-publisher.json" ]; then
+  (set -a; . "$HOME/.buddget-keys/release.env"; set +a; cd android && ./gradlew bundleRelease --no-daemon) > "$WORK/android-bundle.log" 2>&1 || { tail -40 "$WORK/android-bundle.log"; echo "Android bundle failed (log: $WORK/android-bundle.log)" >&2; exit 1; }
+  PLAY="$(node scripts/play-upload.mjs android/app/build/outputs/bundle/release/app-release.aab --track alpha --notes "$(git log -1 --format=%s)")"
+fi
+
 echo "== Commit version bumps"
 git add -f "$PBX" "$GRADLE"
 BUMPED=0
 git commit -q -m "chore(release): iOS ${IOS_NEW}, Android vc${AND_NEW} (local)
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
-git push -q origin "HEAD:dev"
 git push -q origin "HEAD:main"
+git push -q origin "HEAD:dev" || echo "WARNING: dev has commits main lacks; merge main into dev." >&2
 
 echo
 echo "iOS build ${IOS_NEW} uploaded to TestFlight (processing takes a few minutes in App Store Connect)."
 echo "Android vc${AND_NEW} (debug-signed build): ${LINK}"
+echo "Play alpha: ${PLAY}"
