@@ -25,6 +25,15 @@ const nextConfig: NextConfig = {
         productionBrowserSourceMaps: true,
       }
     : {}),
+  // `next dev --webpack` (cloud QA): writes under e2e/ (the synthetic-user ledger, reports) must not rebuild the app
+  // mid page load, which hung journeys on "Loading..." with a ChunkLoadError.
+  webpack: (config, { dev }) => {
+    const ignored = config.watchOptions?.ignored
+    if (dev && ignored instanceof RegExp) {
+      config.watchOptions = { ...config.watchOptions, ignored: new RegExp(`(?:${ignored.source})|[\\\\/]e2e[\\\\/]`) }
+    }
+    return config
+  },
   headers: async () => [
     {
       // Apple AutoFill fetches this extension-less file and (with nosniff)

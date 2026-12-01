@@ -8,6 +8,7 @@ import { useAuth } from '@/components/auth/auth-context'
 import { useT } from '@/lib/i18n'
 import { useAuthSecurityCopy } from '@/lib/i18n/authSecurityCopy'
 import { useSecondFactorGate } from '@/lib/auth/secondFactorGate'
+import { checkThisDevice, startChallenge, trustThisDevice } from '@/lib/auth/deviceTrust'
 import { AuthVerifyStep } from '@/components/features/auth-modal/AuthVerifyStep'
 import { cardStyle } from '@/components/features/auth-modal/authModalTokens'
 import { Scrim } from '@/components/ui/Scrim'
@@ -17,7 +18,8 @@ import { EMAIL_OTP_LENGTH } from '@/lib/auth/otp'
 import { toLatinDigits } from '@/lib/utils/formatters'
 
 /**
- * Shown when the server refuses a signed-in session with second_factor_required. Reuses the email-OTP verify step:
+ * The only owner of email 2-step: opened by a server refusal (second_factor_required) or by sign-in on an untrusted
+ * device (deviceTrust.applyDeviceTrust). It checks the device first, so a trusted one closes with no email. Reuses the email-OTP verify step:
  * the code upgrades this same session in place (no sign-out, local data untouched), the server is told, and the
  * interrupted sync resumes through the gate's resolve listeners. Dismissing silences the gate for a while.
  */
@@ -40,16 +42,21 @@ function Challenge() {
   useDialogFocus(true, panelRef, true)
 
   const send = useCallback(async () => {
-    if (!email) return
+    if (!email) return { error: null }
     const { error: e } = await createClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
     if (e) setError(mapAuthError(e, 'resend', t))
     else setCooldown(60)
+    return { error: e }
   }, [email, t])
 
   useEffect(() => {
     if (sent.current) return
     sent.current = true
-    void send()
+    setLoading(true)
+    void startChallenge({ check: () => checkThisDevice(), send }).then((outcome) => {
+      setLoading(false)
+      if (outcome === 'trusted') useSecondFactorGate.getState().resolve()
+    })
   }, [send])
 
   useEffect(() => {
@@ -84,6 +91,7 @@ function Challenge() {
       setError(sec.gateFailed)
       return
     }
+    await trustThisDevice()
     setLoading(false)
     useSecondFactorGate.getState().resolve()
   }

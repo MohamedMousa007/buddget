@@ -10,6 +10,8 @@ interface GateState {
   suppressUntil: number
   /** Called by a request wrapper when the server refused with second_factor_required. Idempotent. */
   raise: (now?: number) => void
+  /** A fresh sign-in on an untrusted device needs the code now: opens even after an earlier "Not now". Idempotent. */
+  demand: () => void
   /** The user tried and gave up: stay quiet for a while. Local data is untouched. */
   dismiss: (now?: number) => void
   resolve: () => void
@@ -30,6 +32,7 @@ export const useSecondFactorGate = create<GateState>((set, get) => ({
     if (s.open || now < s.suppressUntil) return
     set({ open: true })
   },
+  demand: () => set({ open: true, suppressUntil: 0 }),
   dismiss: (now = Date.now()) => set({ open: false, suppressUntil: now + SECOND_FACTOR_SUPPRESS_MS }),
   resolve: () => {
     set({ open: false, suppressUntil: 0 })
