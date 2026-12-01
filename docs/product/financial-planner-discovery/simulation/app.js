@@ -72,6 +72,29 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && state.sheet) dispatch({ type: 'sheetClose' })
 })
+// Touch and pen: the grip drags with pointer events (HTML drag and drop does not fire on touch). Same result: rankMove.
+let pdrag = null
+document.addEventListener('pointerdown', (e) => {
+  const grip = e.target.closest?.('.grip')
+  const row = grip?.closest('[data-drag]')
+  if (!row || e.pointerType === 'mouse') return
+  pdrag = { id: row.dataset.drag, to: row.dataset.index }
+  grip.setPointerCapture?.(e.pointerId)
+  e.preventDefault()
+})
+document.addEventListener('pointermove', (e) => {
+  if (!pdrag) return
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drag]')
+  document.querySelectorAll('[data-drag].drop-here').forEach((x) => x.classList.remove('drop-here'))
+  if (over) { pdrag.to = over.dataset.index; over.classList.add('drop-here') }
+})
+document.addEventListener('pointerup', () => {
+  if (!pdrag) return
+  const d = pdrag
+  pdrag = null
+  dispatch({ type: 'rankMove', id: d.id, n: d.to })
+})
+document.addEventListener('pointercancel', () => { pdrag = null })
 // Drag to reorder what is owed: a drop becomes rankMove; Move up and Move down do the same from the keyboard.
 let dragging = null
 document.addEventListener('dragstart', (e) => { const r = e.target.closest?.('[data-drag]'); dragging = r ? r.dataset.drag : null; if (r) e.dataTransfer.effectAllowed = 'move' })

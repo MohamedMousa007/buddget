@@ -31,12 +31,12 @@ export const leaveSheet = () => `<div class="sheet" role="dialog" aria-modal="tr
   <p class="fine">${t('after.when_you_come_back_on')}</p>
   <div class="row">${btn(t('after.stay'), 'stay', {}, { cls: 'primary' })}${btn(t('after.leave'), 'leave', {}, { cls: 'ghost' })}</div></div>`
 
-const VIEW_LABEL = { loading: t('after.loading'), offline: t('after.offline'), error: t('after.error_on_save'), empty: t('after.empty') }
+const VIEW_LABEL = () => ({ loading: t('after.loading'), offline: t('after.offline'), error: t('after.error_on_save'), empty: t('after.empty') })
 
 export function sStates(c) {
   const { s, plan } = c
   const f = (x) => money(x, plan.cur)
-  const pick = `<div class="pick">${Object.entries(VIEW_LABEL).map(([id, l]) => choice(l, 'statesShow', { id }, s.view === id)).join('')}</div>`
+  const pick = `<div class="pick">${Object.entries(VIEW_LABEL()).map(([id, l]) => choice(l, 'statesShow', { id }, s.view === id)).join('')}</div>`
   let body
   if (s.view === 'loading') {
     body = `${emptyState('thinking', t('state.loading_title'), t('state.loading_body'))}<div aria-busy="true"><h3>${t('after.your_plan')}</h3><div class="skel"></div><div class="skel short"></div><h3>${t('after.where_your_money_goes_this')}</h3><div class="skel"></div><div class="skel"></div><div class="skel short"></div><p class="fine" role="status">${t('after.working_out_your_plan_on')}</p></div>`
@@ -72,7 +72,7 @@ export function sReveal(c) {
   const next = s.revealNext ?? 'picture'
   if (s.revealKind === 'day') {
     const perDay = Math.round(a.income / 30)
-    return `${heroBand({ label: t('reveal.day_label'), chip: t('reveal.day_chip', { a: f(perDay) }), big: f(a.income), unit: t('reveal.a_month'), parts, cells: [{ label: t('reveal.a_day'), value: f(perDay) }, { label: t('reveal.a_week'), value: f(perDay * 7) }, { label: t('reveal.must_pay'), value: f(must) }] })}
+    return `${heroBand({ label: t('reveal.day_label'), chip: t('reveal.day_chip', { a: f(perDay) }), big: f(a.income), unit: t('reveal.a_month'), parts: must > 0 ? parts : [], cells: [{ label: t('reveal.a_day'), value: f(perDay) }, { label: t('reveal.a_week'), value: f(perDay * 7) }, ...(must > 0 ? [{ label: t('reveal.must_pay'), value: f(must) }] : [])] })}
     <h2 tabindex="-1">${t('reveal.day_title', { a: f(perDay) })}</h2>
     <p class="lead">${t('reveal.day_lead')}</p>
     ${learningNote(s, 'days', t('learn.days_line'), t('learn.days_why'))}

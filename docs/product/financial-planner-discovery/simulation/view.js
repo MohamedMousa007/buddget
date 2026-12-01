@@ -3,7 +3,7 @@
 import { JOURNEY, EXTRA_SCREENS, initialState, DEBT_ORDERS, HORIZONS } from './state.js'
 import { compute } from './model.js'
 import { esc, btn, tap, choice } from './ui.js'
-import { money, dayY, t, setDir } from './copy.js'
+import { money, dayY, t, setLang } from './copy.js'
 import { PEOPLE } from './demo-people.js'
 import { SNAPSHOT } from './data/snapshot.js'
 import { sYou, sHow, sIncome, sAccounts, sFixed } from './screens/onboard.js'
@@ -12,6 +12,7 @@ import { sPicture, sQuestions, sRank, sTrims, sManual } from './screens/build.js
 import { sPlan, sDates, sPrices, lineSheet, stepSheet, whatIfSheet, askSheet } from './screens/plan.js'
 import { sKeep, sStates, leaveSheet, sReveal, cheerSheet } from './screens/after.js'
 import { pickerSheet } from './screens/pickers.js'
+import './copy.ar.js'
 import { journeyFrame, buddgyHead, toast } from './screens/kit.js'
 
 export { initialState, compute }
@@ -44,16 +45,18 @@ export function moodOf(c) {
 
 export function renderPhone(state) {
   const dir = state.lang === 'ar' ? 'rtl' : 'ltr'
-  setDir(dir)
+  setLang(state.lang)
   const c = { s: state, ...compute(state) }
-  const bar = journeyFrame(CHAPTER[state.screen] ?? 'about', [t('chapter.about'), t('chapter.money'), t('chapter.questions'), t('chapter.plan')], state.sheet === 'leave')
+  const bar = journeyFrame(CHAPTER[state.screen] ?? 'about', [t('chapter.about'), t('chapter.money'), t('chapter.questions'), t('chapter.plan')], state.sheet === 'leave', state.lang === 'ar')
   const mood = moodOf(c)
   // Buddgy beside every screen's title (BuddgyHead), in the mood that fits.
   const body = RENDER[state.screen](c).replace(/<h2 tabindex="-1">([\s\S]*?)<\/h2>/, (m, h) => `<div class="title-row">${buddgyHead(mood)}<h2 tabindex="-1">${h}</h2></div>`)
   const cheer = state.screen === 'plan' && !state.cheered && !state.sheet && c.plan.status === 'ok' ? cheerSheet(c) : ''
   const html = `<div class="frame" dir="${dir}" lang="${state.lang}">${bar}<div class="screen" data-screen="${state.screen}">${body}</div>${state.toast ? toast(t('toast.part_done', { part: state.toast.part })) : ''}${sheetOf(c, state.sheet)}${cheer}</div>`
   // Engine text can carry dates as YYYY-MM-DD; a person reads "1 Aug 2027". Only text between tags is changed.
-  return html.replace(/>([^<]*)</g, (m, tx) => `>${tx.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (d) => dayY(d))}<`)
+  const out = html.replace(/>([^<]*)</g, (m, tx) => `>${tx.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (d) => dayY(d))}<`)
+  setLang('en') // the step list and the reviewer panel stay in English
+  return out
 }
 
 export function renderNav(state) {

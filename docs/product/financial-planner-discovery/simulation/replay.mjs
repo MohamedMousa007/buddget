@@ -165,8 +165,10 @@ export function readingOf(plan) {
   const v = plan.verdict
   const word = plan.status === 'shortfall' ? `short ${money(plan.alloc.shortfall)}` : plan.status === 'needs_info' ? `needs information (${v.heldOut.length} held out)` : `covered${plan.alloc.free ? `, ${money(plan.alloc.free)} free` : ''}`
   const dates = [v.cashShortOn ? `cash short ${v.cashShortOn}` : null, v.runsOutOn ? `runs out ${v.runsOutOn}` : null].filter(Boolean).join('; ')
-  const verdict = plan.status === 'shortfall' ? 'short' : plan.status === 'needs_info' ? null : 'covered'
-  return { text: `${word}${dates ? `; ${dates}` : ''}`, verdict }
+  // D39: covered in a usual month but short on needs in a slow month is not covered.
+  const lean = v.lean?.shortOnNeeds > 0 ? `slow month short ${money(v.lean.shortOnNeeds)}` : null
+  const verdict = plan.status === 'shortfall' ? 'short' : plan.status === 'needs_info' ? null : v.covered === false ? 'short' : 'covered'
+  return { text: `${word}${lean ? `; ${lean}` : ''}${dates ? `; ${dates}` : ''}`, verdict }
 }
 
 /** What the n1 run logged: answers the engine threw on, and answers logged "applied" that changed nothing. */

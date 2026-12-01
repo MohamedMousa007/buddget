@@ -38,7 +38,7 @@ const ICONS = {
   food: P('M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2') + P('M7 2v22') + P('M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'),
   none: C(12, 12, 10) + P('m4.9 4.9 14.2 14.2'),
 }
-export const icon = (name, size = 20) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ICONS.info}</svg>`
+export const icon = (name, size = 20) => `<svg class="ic${name === 'back' || name === 'next' ? ' flip' : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ICONS.info}</svg>`
 
 /** An icon for a choice that is a thing (housing, life events, what support covers, how to tell me). */
 export function iconFor(label) {
@@ -81,11 +81,11 @@ export const buddgyHead = (mood, size = 48) => `<span class="bhead-tile" data-mo
 
 // ---- JourneyFrame: back, four named chapters as a segmented bar, Skip ----
 export const CHAPTERS = ['about', 'money', 'questions', 'plan']
-export function journeyFrame(chapter, labels, leaveOpen = false) {
+export function journeyFrame(chapter, labels, leaveOpen = false, draft = false) {
   const i = Math.max(0, CHAPTERS.indexOf(chapter))
   return `<div class="appbar">${btn(t('frame.back'), 'back', {}, { cls: 'ghost tiny icon-btn', label: t('frame.back_label') })}
-    <div class="chapters" role="img" aria-label="${esc(t('frame.chapter_of', { n: i + 1, total: CHAPTERS.length, name: labels[i] }))}">${CHAPTERS.map((c, k) => `<span class="seg ${k <= i ? 'on' : ''}"><i></i><small>${esc(labels[k])}</small></span>`).join('')}</div>
-    ${btn(t('frame.skip'), 'close', {}, { cls: 'ghost tiny', label: t('frame.skip_label'), controls: leaveOpen ? 'open' : 'shut' })}</div>`
+    <div class="chapters" role="img" aria-label="${esc(t('frame.chapter_of', { n: i + 1, total: CHAPTERS.length, name: labels[i] }))}"><div class="segs">${CHAPTERS.map((c, k) => `<span class="seg ${k <= i ? 'on' : ''}"></span>`).join('')}</div><small class="ch-name">${esc(labels[i])}</small></div>
+    ${draft ? `<span class="draft-chip" data-draft="1">${esc(t('frame.draft'))}</span>` : ''}${btn(t('frame.skip'), 'close', {}, { cls: 'ghost tiny', label: t('frame.skip_label'), controls: leaveOpen ? 'open' : 'shut' })}</div>`
 }
 
 // ---- RevealScreen's hero band with BandBar ----

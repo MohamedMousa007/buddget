@@ -164,8 +164,13 @@ export function canonical(v) {
     return JSON.stringify(Object.is(v, -0) ? 0 : v)
   }
   if (Array.isArray(v)) {
-    const xs = v.length > 0 && v.every(isRecord) ? [...v].sort(byId) : v
-    return `[${xs.map((x) => (x === undefined ? 'null' : canonical(x))).join(',')}]`
+    // Records are ordered by id, and records that share an id (a removal logged twice) by their whole content, so the
+    // order the store returns them in never changes the hash.
+    if (v.length > 0 && v.every(isRecord)) {
+      const xs = v.map((x) => [x.id, canonical(x)]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0))
+      return `[${xs.map((x) => x[1]).join(',')}]`
+    }
+    return `[${v.map((x) => (x === undefined ? 'null' : canonical(x))).join(',')}]`
   }
   if (v && typeof v === 'object') {
     return `{${Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`

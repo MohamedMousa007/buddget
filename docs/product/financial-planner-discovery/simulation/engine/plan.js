@@ -7,7 +7,7 @@ import { project } from './project.js'
 import { readiness } from './readiness.js'
 import { REFERENCE } from './reference.js'
 import { nextQuestions } from './questions.js'
-import { hash, unitOf, convert } from './money.js'
+import { hash, unitOf, convert, fmt } from './money.js'
 import { marketFor } from '../market/packs.js'
 import { keyed, namesOf } from './keys.js'
 import { addMonths, monthsUntil } from './schedule.js'
@@ -34,7 +34,8 @@ function debtOutlook(n, alloc, proj, policy) {
         id: d.id, label: d.label, creditor: d.creditor, kind: d.kind, standing: d.standing, balance: d.balance, orig: d.orig, conv: d.conv,
         apr: d.apr, effApr: d.effApr, rateType: d.rateType, aprUnknown: d.aprUnknown, balanceUnknown: d.balanceUnknown, negAm: d.negAm, costly: d.costly,
         monthly: monthlyOf(d), date, months: date ? monthsTo(n.asOf, date) : o?.months ?? null, beyondProjection: !date && Boolean(o?.months),
-        interest: o?.interest ?? 0, interestIncluded: !d.aprUnknown, contractual: Boolean(d.flat), never: d.balanceUnknown ? false : o?.never ?? false,
+        // A debt the payment never clears has no interest total: it would be a figure for a debt that never ends.
+        interest: o?.never ? null : o?.interest ?? 0, interestIncluded: !d.aprUnknown, contractual: Boolean(d.flat), never: d.balanceUnknown ? false : o?.never ?? false,
         paymentUnknown: d.paymentUnknown, legalRisk: d.legalRisk, once: d.once, flatMismatch: d.flatMismatch, limit: d.limit, fromCard: d.fromCard,
         // A family debt the lender expects back by a date: late when the plan clears it after that date, or not at all.
         expectedBy: d.expected ? addMonths(n.asOf, d.expectMonths) : null,
@@ -209,6 +210,48 @@ function incomeUpside(profile, n, policy, snap) {
   return fallback + held + pending + removable
 }
 
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/**
+ * D39: the lean month beside the usual one. `verdict` says whether needs and essential known costs are paid in it and,
+ * only when the usual month has room, what to hold back from usual months; `cash` is the dated ledger re-run on the
+ * lean month, reported only when it finds a gap.
+ */
+function leanOutlook(n, alloc, policy, profile) {
+  const L = n.lean
+  if (!L) return { verdict: null, cash: null }
+  const names = namesOf(profile)
+  const want = (tiers) => alloc.parts.filter((p) => tiers.includes(p.tier)).reduce((s, p) => s + p.want, 0)
+  const needsKnown = want(['needs', 'known'])
+  const room = Math.max(0, n.incomeBasis - want(['needs', 'known', 'owed']))
+  const shortOnNeeds = Math.max(0, needsKnown - L.income)
+  const usualShort = alloc.mode === 'shortfall'
+  let holdBack = null
+  let holdBackPossible = false
+  let text
+  if (usualShort) text = `In a slow month (${L.label}) ${fmt(L.income, n.planCur)} comes in${shortOnNeeds > 0 ? `, ${fmt(shortOnNeeds, n.planCur)} short of what you need` : ''}.`
+  else if (shortOnNeeds === 0) text = `In a slow month (${L.label}) what you need is still paid.`
+  else {
+    const monthsToBuild = room > 0 ? Math.ceil(shortOnNeeds / room) : Infinity
+    const now = Number(n.asOf.slice(5, 7))
+    // Dated slow months: the first coming month that cannot pay the needs, and how many usual months come before it.
+    const ahead = L.totals ? Array.from({ length: 12 }, (_, k) => ((now + k) % 12) + 1).find((m) => L.totals[m - 1] < needsKnown) : null
+    const before = ahead ? (ahead - now + 12) % 12 : null
+    holdBackPossible = monthsToBuild <= (before ?? policy.leanHoldBackMonths)
+    if (holdBackPossible) holdBack = shortOnNeeds
+    text = `Covered in a usual month. In a slow month you would be short by ${fmt(shortOnNeeds, n.planCur)} on what you need.` +
+      (holdBackPossible ? ` Holding back ${fmt(shortOnNeeds, n.planCur)} from usual months would cover it.`
+        : ahead && room > 0 ? ` Your slow months start in ${MONTH_NAMES[ahead - 1]}, before that can be held back.`
+          : ' A usual month has no room to hold that back.')
+  }
+  const verdict = { income: L.income, usual: L.usual, basis: L.basis, label: L.label, labelStrings: keyed('lean.label', L.label, names), fallback: L.fallback, shortOnNeeds, holdBack, holdBackPossible, text, strings: keyed('verdict.lean', text, names) }
+  const leanN = { ...n, incomes: n.incomes.map((i) => (i.id in L.atIncome ? (i.byMonth ? { ...i, byMonth: i.byMonth.map(() => L.atIncome[i.id]) } : { ...i, basis: L.atIncome[i.id] }) : i)) }
+  const run = cashflow(leanN, alloc, policy)
+  const cashText = `In a slow month (${L.label}) cash would run short by ${fmt(run.timingGap, n.planCur)} from ${run.firstGapDate}.`
+  const cash = run.timingGap > 0 ? { firstGapDate: run.firstGapDate, amount: run.timingGap, basis: L.basis, label: L.label, text: cashText, strings: keyed('cashflow.lean', cashText, names) } : null
+  return { verdict, cash }
+}
+
 /**
  * profile + snapshot + policy + date -> plan. No clock, no randomness, no network: the same inputs always give the same
  * plan. The monthly waterfall is exact for the monthly model; dates come from the month-by-month roll-forward; no solver.
@@ -241,10 +284,29 @@ export function buildPlan(profile, snap, opts = {}) {
   const prefs = prefsFor(scenario, userPrefs, suggestions)
   const alloc = scenario === 'chosen' ? chosenAlloc : allocate(n, policy, snap, scenario, prefs)
   const cf = cashflow(n, alloc, policy)
+  // A cash gap the person's own reachable savings could close: say from where, and what it would delay.
+  if (cf.timingGap > 0) {
+    const goalOf = (accId) => n.goals.find((g) => g.heldIn === accId && g.saved > 0)
+    const pool = n.accounts.filter((x) => x.role === 'savings' && !x.locked && x.minor >= cf.timingGap)
+      .sort((x, y) => Number(Boolean(goalOf(x.id))) - Number(Boolean(goalOf(y.id))) || (x.id < y.id ? -1 : 1))
+    const from = pool[0]
+    if (from) {
+      const g = goalOf(from.id)
+      const perWeek = g ? ((alloc.lines.find((l) => l.id === g.id)?.funded ?? 0) * 12) / 52 : 0
+      const weeks = g && perWeek > 0 ? Math.ceil(cf.timingGap / perWeek) : null
+      const text = `Taking ${fmt(cf.timingGap, n.planCur)} from ${from.label} would cover it${g ? (weeks !== null ? `, and move ${g.label} by ${weeks} weeks` : `, and ${g.label} would need it put back`) : ''}.`
+      cf.closeGap = { accountId: from.id, label: from.label, amount: cf.timingGap, goalId: g?.id ?? null, goalLabel: g?.label ?? null, weeks, text, strings: keyed('cashflow.closeGap', text, namesOf(profile)) }
+    }
+  }
+  const lean = leanOutlook(n, alloc, policy, profile)
+  cf.lean = lean.cash
   const questions = nextQuestions(profile, n, alloc, policy, opts.reference ?? REFERENCE)
   const proj = scenario === 'chosen' && chosenProj ? chosenProj : project(n, policy, snap, scenario, prefs)
   const options = withDates ? goalOptions(n, alloc, proj, policy, snap, scenario, prefs) : {}
-  const status = statusOf(questions, alloc, cf, incomeUpside(profile, n, policy, snap))
+  // D39: covered only when needs and essential known costs are paid in the lean month too.
+  const leanShort = (lean.verdict?.shortOnNeeds ?? 0) > 0
+  const base = statusOf(questions, alloc, cf, incomeUpside(profile, n, policy, snap))
+  const status = base === 'ok' && leanShort ? 'timing_gap' : base
   const critical = questions.filter((q) => q.critical)
   // B12: the answered-question list is a set; its order never changes the stamp.
   const stamped = { ...profile, ...n.clean, ...(profile.answered ? { answered: [...profile.answered].sort() } : {}) }
@@ -258,7 +320,8 @@ export function buildPlan(profile, snap, opts = {}) {
     status,
     // The plain answer, never "covered" while something is held out or a critical question is open.
     verdict: {
-      covered: status === 'ok' || status === 'timing_gap' ? true : status === 'shortfall' ? false : null,
+      covered: status === 'needs_info' ? null : status === 'shortfall' || leanShort ? false : true,
+      lean: lean.verdict,
       shortBy: status === 'shortfall' ? alloc.shortfall : null,
       undistributed: alloc.undistributed, rankNeeded: alloc.rankNeeded,
       cashShortOn: cf.firstGapDate, runsOutOn: cf.runsOutOn,

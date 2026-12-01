@@ -143,7 +143,7 @@ h2:focus { outline: none; }
 .kv.tap-kv { width: 100%; min-height: 44px; align-items: center; border: 0; border-bottom: 1px dashed var(--border); background: none; text-align: start; cursor: pointer; }
 .kv.tap-kv:hover { background: var(--elev); }
 .kv.hold > span:last-child { color: var(--amber); font-weight: 600; }
-.neg { color: var(--red); font-weight: 600; }
+.neg { color: var(--color-brand-amber); font-weight: 600; }
 .pos { color: var(--green); font-weight: 600; }
 .switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); background: none; width: 100%; text-align: start; cursor: pointer; }
 .switch .knob { min-width: 52px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); text-align: center; font-size: 13px; font-weight: 600; color: var(--text2); }
@@ -195,12 +195,11 @@ td:nth-child(2) { color: var(--text2); }
 /* ---- Design pass (document 22): the app's pieces, reproduced ---- */
 .icon-btn { min-inline-size: 44px; }
 .appbar { gap: 6px; }
-.chapters { display: flex; flex: 1; gap: 5px; min-inline-size: 0; }
-.chapters .seg { flex: 1; display: flex; flex-direction: column; gap: 3px; min-inline-size: 0; }
-.chapters .seg i { display: block; block-size: 4px; border-radius: 999px; background: var(--color-brand-sunken); }
-.chapters .seg.on i { background: var(--color-brand-primary); }
-.chapters .seg small { font-size: 10.5px; color: var(--color-brand-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chapters .seg.on small { color: var(--color-brand-text-primary); font-weight: 600; }
+.chapters { display: flex; flex: 1; flex-direction: column; gap: 4px; min-inline-size: 0; }
+.segs { display: flex; gap: 5px; }
+.segs .seg { flex: 1; block-size: 4px; border-radius: 999px; background: var(--color-brand-sunken); }
+.segs .seg.on { background: var(--color-brand-primary); }
+.ch-name { font-size: 12px; font-weight: 600; color: var(--color-brand-text-primary); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .title-row { display: flex; align-items: flex-start; gap: 12px; }
 .title-row h2 { flex: 1; min-inline-size: 0; }
 .bhead-tile { display: inline-flex; flex: none; align-items: center; justify-content: center; background: var(--color-brand-primary-soft); color: var(--color-brand-text-primary); }
@@ -220,7 +219,7 @@ td:nth-child(2) { color: var(--text2); }
 .cap-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
 .cap-top small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-brand-text-secondary); }
 .cap-top b { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
-.capsule.good b { color: var(--color-brand-green); } .capsule.warn b { color: var(--color-brand-amber); } .capsule.bad b { color: var(--color-brand-red); }
+.capsule.good b { color: var(--color-brand-green); } .capsule.warn b, .capsule.bad b { color: var(--color-brand-amber); }
 .cap-move { font-size: 12px; font-weight: 600; color: var(--color-brand-text-secondary); text-align: end; }
 .cap-bar { display: flex; gap: 2px; block-size: 10px; border-radius: 6px; overflow: hidden; background: var(--color-brand-elevated); }
 .cap-bar span, .bandbar span { display: block; block-size: 100%; }
@@ -290,9 +289,14 @@ td:nth-child(2) { color: var(--text2); }
 .opener { margin: 0; font-size: 13px; font-weight: 600; color: var(--color-brand-text-secondary); }
 .trim-bars { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; }
 .trim-bars small { font-size: 11px; color: var(--color-brand-text-secondary); }
+/* Right to left: chevrons point the reading way; bars and timelines follow the flex direction of the frame. */
+[dir="rtl"] .ic.flip { transform: scaleX(-1); }
+.draft-chip { display: inline-flex; align-items: center; min-block-size: 22px; padding-inline: 8px; border-radius: 999px; background: var(--color-brand-amber); color: var(--card); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.held { display: block; }
 .card.lowest { border-color: var(--color-brand-amber); }
 .card.rank { cursor: grab; }
-.grip { display: inline-flex; color: var(--color-brand-text-secondary); }
+.grip { display: inline-flex; color: var(--color-brand-text-secondary); touch-action: none; min-inline-size: 44px; min-block-size: 44px; align-items: center; justify-content: center; cursor: grab; }
+.card.rank.drop-here { border-color: var(--color-brand-primary); }
 .months { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 /* Buddgy's face (src/app/buddgy-motion.css), only the classes the moods above use. */

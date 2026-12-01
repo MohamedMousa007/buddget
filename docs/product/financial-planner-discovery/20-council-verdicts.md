@@ -103,3 +103,17 @@ Why it was reopened: the independent accuracy run (`simulation/validation/result
 - **Surprises worth keeping.** The counsellor's 4,600 is the sum of the three typical figures, not an average over good and bad months, so the true answer lies between the two numbers. The engine's must-pay was about 700 lower than the counsellor's, so fixing income alone would overshoot. The seasonal rule (year's average) and the slow-month rule were two answers to one question.
 - **Recommendation (decision D39).** Build the plan and size any shortfall on the usual month. Keep the lean month as a second figure: the lowest household month when months are known; otherwise ask whether slow months coincide (yes or not sure: all slow at once; no: one income slow). "Covered" only when needs are also paid in the lean month; otherwise "covered in a usual month; in a slow month you would be short by Y on what you need", with the amount to hold back in good months when the usual month has room for it. No hold-back line for someone already short.
 
+## Council 5: confirming findings B01 to B30 without the owner's testing report (2026-12-01)
+
+The owner was asked to confirm the thirty findings drawn from his brief (`audit/00-findings-from-brief.md`) and replied "use council". Three fresh voices read the findings and their status in the traceability matrix, nothing else.
+
+### Verdict
+
+- **Consensus.** Proceed without the testing report. Stage A rests on the design decisions and their acceptance tests, not on the wording of the findings. "Confirmed" means the code does this, not that the owner hit it or that it matters most to him.
+- **Confirmed in code (18):** B02, B03, B04, B05, B07, B08, B09, B11, B14, B15, B16, B18, B23, B25, B26, B27, B28, B30. Narrower than worded: B04 is a minor clarity issue, B18 holds for the "save" intent only, B27 mostly, B28 within bounds (two voices of three counted B28 as confirmed).
+- **Partly confirmed (8): rely on the verified part as the matrix states it, not on the finding's wording:** B01 (type, frequency and pay day are asked again; the amount is not), B10, B13, B17, B19, B21, B24, B29.
+- **Not reproduced in the audited code (2):** B12 and B22. Kept as tests that hold whether or not they were real: B22 as the invariant "a confirmed fixed bill is never cut unless the plan is a shortfall", B12 as a question rule. One cheap question for the owner, not a gate: which build did you test (the audit read the current code; an older native build may differ).
+- **Device-only (2):** B06 (a denied Android permission is silent) and B20 (the native back button). A device run settles both; they do not need the owner's recollection.
+- **Strongest dissent (Critic).** Circularity: the findings were derived from the brief and the audit then looked for them, so "confirmed" proves the brief's premises, not that the list is complete. The testing report was the only independent source of what was missed and of the owner's priorities. Treat the list as a floor. The validation findings (document 19 and the two re-runs) are stronger evidence and do not depend on the owner.
+- **Recommendation.** O1 is closed as a gate. The report and screenshots stay welcome whenever the owner has them.
+

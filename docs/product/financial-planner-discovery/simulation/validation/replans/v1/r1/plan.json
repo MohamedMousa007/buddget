@@ -5,11 +5,12 @@
     "snapshot": "EG-2026-12-01",
     "asOf": "2026-12-01",
     "scenario": "chosen",
-    "inputHash": "7f345a67"
+    "inputHash": "db5a6358"
   },
   "status": "ok",
   "verdict": {
     "covered": true,
+    "lean": null,
     "shortBy": null,
     "undistributed": 0,
     "rankNeeded": false,
@@ -20,6 +21,7 @@
   },
   "cur": "EGP",
   "n": {
+    "lean": null,
     "planCur": "EGP",
     "asOf": "2026-12-01",
     "market": {
@@ -630,6 +632,8 @@
         "basis": 633333,
         "basisNote": null,
         "basisFallback": false,
+        "varying": false,
+        "slow": null,
         "perOcc": 7600000,
         "byMonth": null,
         "lowMonths": null,
@@ -660,6 +664,8 @@
         "basis": 550000,
         "basisNote": null,
         "basisFallback": false,
+        "varying": false,
+        "slow": null,
         "perOcc": 550000,
         "byMonth": null,
         "lowMonths": null,
@@ -689,6 +695,8 @@
         "basis": 3800000,
         "basisNote": null,
         "basisFallback": false,
+        "varying": false,
+        "slow": null,
         "perOcc": 3800000,
         "byMonth": null,
         "lowMonths": null,
@@ -722,6 +730,8 @@
         "basis": 633333,
         "basisNote": null,
         "basisFallback": false,
+        "varying": false,
+        "slow": null,
         "perOcc": 7600000,
         "byMonth": null,
         "lowMonths": null,
@@ -2289,13 +2299,15 @@
     "timingGap": 0,
     "firstGapDate": null,
     "runsOutOn": null,
+    "runsOutBasis": "current",
     "runOutHorizon": "2027-12-01",
     "transfersPlanned": 173585,
     "transfersMade": 173585,
     "backlog": 0,
     "undatedIncome": false,
     "dueAssumed": false,
-    "payouts": []
+    "payouts": [],
+    "lean": null
   },
   "projection": {
     "months": 36,

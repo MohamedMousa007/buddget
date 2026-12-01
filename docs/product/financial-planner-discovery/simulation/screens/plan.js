@@ -1,7 +1,7 @@
 // Screens 12 to 14: the plan with a sheet behind every number, the plan on pay dates, and "Prices updated".
 import { esc, btn, tap, chip, field } from '../ui.js'
 import { heroBand, stepParts, learningNote, fillBar, icon, STEP_COLOR } from './kit.js'
-import { LEVEL, STEP, STEP_WHY, SOURCE, GROUP_LABEL, money, plural, day, dayY, pct, said, headline, lineLabel, reachText, t, eng } from '../copy.js'
+import { LEVEL, STEP, STEP_WHY, SOURCE, GROUP_LABEL, money, plural, day, dayY, pct, said, headline, lineLabel, reachText, t, eng, engPlain, labelText, ltr } from '../copy.js'
 import { pricesFor, sensitivityOf, fullPlan, mustOf, leftOf } from '../model.js'
 import { topicsFor, explain } from '../engine/explain.js'
 import { POLICY } from '../engine/policy.js'
@@ -44,7 +44,7 @@ function why(l, c) {
     return `${t('plan.a_is_due_on_b', { a: f(x.amount), b: dayY(x.due), c: x.saved ? ` ${f(x.saved)} is already set aside.` : '', d: x.inflow ? ` ${f(x.inflow)} is on its way from your savings circle.` : '', e: f(x.steady), f: x.pace > x.steady ? ` ${t('plan.to_have_it_all_by', { a: f(x.pace), b: plural(x.months, t('word.month')) })}` : '' })}`
   }
   if (l.id === 'reserve.starter') return `${t('plan.a_small_cushion_so_one', { a: plural(n.reserve.starterWeeks, t('word.week')), b: n.anyCostly ? t('plan.kept_small_while_an_expensive') : '', c: f(n.reserve.starterTarget), d: f(n.reserve.now), e: POLICY.starterFundMonths })}`
-  if (l.id === 'reserve.full') return `${t('plan.a_fuller_cushion_of_a', { a: plural(n.reserve.months, t('word.month')), b: n.reserve.reasons.map((r) => `${r.months} for ${r.why}`).join('; '), c: f(n.reserve.fullTarget) })}`
+  if (l.id === 'reserve.full') return `${t('plan.a_fuller_cushion_of_a', { a: plural(n.reserve.months, t('word.month')), b: n.reserve.reasons.map((r) => t('plan.reason', { n: ltr(r.months), why: engPlain(r.why) })).join('; '), c: f(n.reserve.fullTarget) })}`
   if (l.kind === 'goal') {
     const g = plan.goals.find((x) => x.id === l.ref)
     if (!g) return STEP_WHY.goals
@@ -122,7 +122,7 @@ export function sPlan(c) {
   // A loan to family or friends that gets less than it asks while everything else is covered: said in one sentence.
   const waiting = a.lines.filter((l) => l.kind === 'debt_flex' && l.funded < l.want)
   const trimHelps = plan.suggestions.some((tx) => tx.buys.some((b) => b.tier === 'goals'))
-  const waitNote = waiting.length ? `<div class="card note-line"><p class="fine">${waiting.map((l) => `${esc(lineLabel(l).replace(/^Repay /, ''))} gets ${l.funded ? `${f(l.funded)} of ${f(l.want)}` : t('word.nothing')} this month: it comes after the safety net.`).join(' ')}${trimHelps ? t('plan.a_trim_would_start_it') : ''}</p>${trimHelps ? btn(t('plan.see_the_trims'), 'go', { to: 'trims' }, { cls: 'ghost tiny' }) : ''}</div>` : ''
+  const waitNote = waiting.length ? `<div class="card note-line"><p class="fine">${waiting.map((l) => t(l.funded ? 'plan.wait_some' : 'plan.wait_note', { name: esc(labelText(String(l.label).replace(/^Repay /, ''))), a: f(l.funded), b: f(l.want) })).join(' ')}${trimHelps ? t('plan.a_trim_would_start_it') : ''}</p>${trimHelps ? btn(t('plan.see_the_trims'), 'go', { to: 'trims' }, { cls: 'ghost tiny' }) : ''}</div>` : ''
   const cleared = debts.filter((d) => d.date).map((d) => d.date).sort()
   const diff = two ? plan.debts.snowball.totalInterest - plan.debts.avalanche.totalInterest : 0
   const order = two ? (diff === 0 ? `${t('plan.highest_rate_first_or_smallest', { a: f(plan.debts.avalanche.totalInterest) })}` : `${t('plan.highest_rate_first_a_interest', { a: f(plan.debts.avalanche.totalInterest), b: f(plan.debts.snowball.totalInterest), c: plural(plan.debts.snowball.firstWinMonths, t('word.month')), d: f(Math.abs(diff)), e: diff > 0 ? t('word.more') : t('word.less') })}`) : ''
@@ -136,7 +136,7 @@ export function sPlan(c) {
   <div class="level"><b>${esc(LEVEL[q.level][0])}</b><span>${esc(LEVEL[q.level][1])}</span></div>
   <div class="label">${t('plan.where_your_a_goes_this', { a: f(a.income) })}</div>
   ${stackedBar(c)}
-  ${movesOf(plan).length ? `<div class="label">${t('plan.next_moves')}</div><ol class="moves">${movesOf(plan).map((m) => `<li data-move-date="${m.date}" data-move-amount="${m.amount}">${icon('calendar', 16)}<span><b>${esc(dayY(m.date))}</b> ${esc(t(`plan.move_${m.kind}`, { label: m.label, amount: f(m.amount) }))}</span></li>`).join('')}</ol>` : ''}
+  ${movesOf(plan).length ? `<div class="label">${t('plan.next_moves')}</div><ol class="moves">${movesOf(plan).map((m) => `<li data-move-date="${m.date}" data-move-amount="${m.amount}">${icon('calendar', 16)}<span><b>${esc(dayY(m.date))}</b> ${esc(t(`plan.move_${m.kind}`, { label: labelText(m.label), amount: f(m.amount) }))}</span></li>`).join('')}</ol>` : ''}
   ${Object.keys(STEP).map((tx) => (stepSum(tx) > 0 ? tap(`<span><i class="dot" style="background:var(${STEP_COLOR[tx]})"></i>${esc(STEP[tx])}</span><span class="num">${f(stepSum(tx))}</span>`, 'sheet', { id: `step:${tx}` }, { cls: 'line tap', controls: s.sheet === `step:${tx}` ? 'open' : 'shut' }) : '')).join('')}
   ${a.undistributed ? `<div class="line"><span>${t('plan.kept_aside_until_you_choose')}</span><span class="num">${f(a.undistributed)}</span></div>` : ''}
   <div class="line total"><span>${t('plan.money_left_over_with_no')}</span><span class="num">${f(a.free)}</span></div>
@@ -144,14 +144,14 @@ export function sPlan(c) {
   <div class="row">${btn(t('plan.change_something'), 'go', { to: 'picture' }, { cls: 'ghost' })}${btn(t('plan.see_the_pay_dates'), 'go', { to: 'dates' }, { cls: 'ghost' })}${btn(t('ask.open'), 'askOpen', {}, { cls: 'ghost', controls: s.sheet === 'ask' ? 'open' : 'shut' })}</div>
   <div class="label">${t('plan.the_details')}</div>
   ${fold('lines', t('plan.every_line_by_kind'), `${t('plan.a_tap_one_to_see', { a: plural(nLines, t('word.line')) })}`, Object.entries(groups).map(([g, ls]) => `<div class="sublabel">${esc(GROUP_LABEL[g] ?? t('plan.other'))}</div>${ls.map((l) => tap(`<span>${esc(lineLabel(l))} ${sourceChip(l)}${l.conv?.via ? chip(l.conv.via.kind === 'gold' ? t('plan.in_gold') : `in ${l.conv.orig.cur}`) : ''}${l.assumedMonthly ? chip(t('plan.each_month'), 'warn') : ''}</span><span class="num">${f(l.funded)}${l.funded < l.want ? `<small> ${t('plan.of_a', { a: f(l.want) })}</small>` : ''}</span>`, 'sheet', { id: `line:${l.id}` }, { cls: 'line tap', controls: s.sheet === `line:${l.id}` ? 'open' : 'shut' })).join('')}`).join(''))}
-  ${fold('net', t('plan.when_your_safety_net_is'), r.starterMonths === 0 ? t('plan.a_first_safety_net_is') : `A first safety net: ${when(r.starterMonths, r.starterDate)}`, `<div class="kv"><span>${t('plan.you_hold')}</span><span>${f(r.now)}${q.wellbeing.shock.weeksCovered > 0 ? `${t('plan.about_a_of_what_you', { a: plural(q.wellbeing.shock.weeksCovered, t('word.week')) })}` : ''}</span></div>
+  ${fold('net', t('plan.when_your_safety_net_is'), r.starterMonths === 0 ? t('plan.a_first_safety_net_is') : t('plan.first_net_when', { a: when(r.starterMonths, r.starterDate) }), `<div class="kv"><span>${t('plan.you_hold')}</span><span>${f(r.now)}${q.wellbeing.shock.weeksCovered > 0 ? `${t('plan.about_a_of_what_you', { a: plural(q.wellbeing.shock.weeksCovered, t('word.week')) })}` : ''}</span></div>
     ${r.locked ? `<div class="kv"><span>${t('plan.locked_until_a_date')}</span><span>${f(r.locked)}</span></div>` : ''}
     ${rowTo(c, lineOf('reserve.starter'), `<span>${t('plan.a_first_safety_net_of', { a: f(r.starterTarget) })}</span><span>${when(r.starterMonths, r.starterDate)}</span>`)}${rowTo(c, lineOf('reserve.full'), `<span>${t('plan.a_fuller_one_of_a', { a: f(r.fullTarget), b: plural(r.months, t('word.month')) })}</span><span>${when(r.fullMonths, r.fullDate)}</span>`)}`)}
   ${debts.length ? fold('debts', t('plan.when_each_debt_is_cleared'), cleared.length ? `${t('plan.a_the_last_date_shown', { a: plural(debts.length, t('word.debt')), b: dayY(cleared[cleared.length - 1]) })}` : plural(debts.length, t('word.debt')), `${debts.map((d) => rowTo(c, a.lines.find((l) => l.ref === d.id && l.want > 0), `<span>${esc(d.label)}<small>${d.conv?.via ? ` ${t('plan.a_about', { a: esc(said(d.orig)) })}` : ''} ${d.balance === null ? t('plan.amount_not_known') : f(d.balance)}${d.legalRisk ? t('plan.legal_risk') : ''}</small></span><span>${d.late ? `${t('plan.expected_back_by_a_b', { a: dayY(d.expectedBy), b: d.date ? `cleared by ${dayY(d.date)}` : t('plan.not_cleared_within_three_years') })}` : d.paymentUnknown ? t('plan.payment_needed') : d.balanceUnknown ? t('plan.amount_owed_needed') : d.never ? (d.monthly ? t('plan.the_payment_does_not_cover_2') : t('plan.no_room_yet')) : `cleared ${d.date ? `by ${dayY(d.date)}` : `in ${plural(d.months, t('word.month'))}`}${d.interest ? `${t('plan.a_interest', { a: f(d.interest) })}` : ''}`}</span>`)).join('')}${order ? `<div class="meta">${esc(order)}</div>` : ''}`) : ''}
   ${plan.goals.length ? fold('goals', t('plan.when_each_goal_is_reached'), plural(plan.goals.length, t('word.goal')), plan.goals.map((g) => rowTo(c, a.lines.find((l) => l.kind === 'goal' && l.ref === g.id), `<span>${esc(g.label)}<small> ${t('plan.needs_a_a_month', { a: f(g.needed) })}</small></span><span>${g.past ? t('plan.the_date_has_passed') : g.onTime ? `${t('plan.on_time_a', { a: dayY(g.date) })}` : g.date ? `${g.deadline ? t('plan.after_your_date') : ''}${dayY(g.date)}` : g.funded === 0 ? t('plan.no_room_this_month') : t('plan.after_three_years')}</span>`)).join('')) : ''}
-  ${plan.sinking.length && s.fold.includes('bills') ? learningNote(s, 'bills', t('learn.bills_line'), t('learn.bills_why')) : ''}${plan.sinking.length ? fold('bills', t('plan.bills_with_a_date'), `${plural(plan.sinking.length, t('word.bill'))}${plan.sinking.some((x) => x.shortAtDue > 0) ? t('plan.one_or_more_short_on') : t('plan.each_ready_on_the_day')}`, plan.sinking.map((x) => rowTo(c, a.lines.find((l) => l.kind === 'known' && l.ref === x.id), `<span>${esc(x.label)}<small> ${t('plan.a_due_b', { a: f(x.amount), b: dayY(x.due) })}</small>${fillBar(x.amount ? (x.saved ?? 0) / x.amount : 0, t('plan.bill_saved', { a: f(x.saved ?? 0) }), t('plan.bill_pace', { a: f(x.pace ?? x.steady ?? 0) }))}</span><span>${x.past ? t('plan.the_date_has_passed_was') : x.shortAtDue > 0 ? t('plan.short_on_the_day', { a: f(x.shortAtDue) }) : t('plan.ready_on_the_day')}</span>`)).join('')) : ''}
-  ${plan.freeing.length ? fold('free', t('plan.money_that_frees_up_later'), `${f(plan.freeing[0].amount)} a month from ${dayY(plan.freeing[0].date)}${plan.freeing.length > 1 ? t('plan.and_more') : ''}`, plan.freeing.map((x) => `<div class="kv"><span>${esc(x.label)}</span><span>${t('plan.a_a_month_from_b', { a: f(x.amount), b: dayY(x.date) })}</span></div>`).join('')) : ''}
-  ${sens.length ? fold('whatif', t('plan.if_income_or_prices_move'), `${sens[0].label}: ${sens[0].mode === 'shortfall' ? 'short' : t('plan.still_covered')}`, sens.map((x, i) => tap(`<span>${esc(x.label)}</span><span>${esc(whatIf(x))}</span>`, 'sheet', { id: `whatif:${i}` }, { cls: 'kv tap-kv', controls: s.sheet === `whatif:${i}` ? 'open' : 'shut' })).join('')) : ''}
+  ${plan.sinking.length && s.fold.includes('bills') ? learningNote(s, 'bills', t('learn.bills_line'), t('learn.bills_why')) : ''}${plan.sinking.length ? fold('bills', t('plan.bills_with_a_date'), `${plural(plan.sinking.length, t('word.bill'))}${plan.sinking.some((x) => x.shortAtDue > 0) ? t('plan.one_or_more_short_on') : t('plan.each_ready_on_the_day')}`, plan.sinking.map((x) => rowTo(c, a.lines.find((l) => l.kind === 'known' && l.ref === x.id), `<span>${esc(labelText(x.label))}<small> ${t('plan.a_due_b', { a: f(x.amount), b: dayY(x.due) })}</small>${fillBar(x.amount ? (x.saved ?? 0) / x.amount : 0, t('plan.bill_saved', { a: f(x.saved ?? 0) }), t('plan.bill_pace', { a: f(x.pace ?? x.steady ?? 0) }))}</span><span>${x.past ? t('plan.the_date_has_passed_was') : x.shortAtDue > 0 ? t('plan.short_on_the_day', { a: f(x.shortAtDue) }) : t('plan.ready_on_the_day')}</span>`)).join('')) : ''}
+  ${plan.freeing.length ? fold('free', t('plan.money_that_frees_up_later'), `${t('plan.a_a_month_from_b', { a: f(plan.freeing[0].amount), b: dayY(plan.freeing[0].date) })}${plan.freeing.length > 1 ? t('plan.and_more') : ''}`, plan.freeing.map((x) => `<div class="kv"><span>${esc(x.label)}</span><span>${t('plan.a_a_month_from_b', { a: f(x.amount), b: dayY(x.date) })}</span></div>`).join('')) : ''}
+  ${sens.length ? fold('whatif', t('plan.if_income_or_prices_move'), `${engPlain(sens[0].label)}: ${sens[0].mode === 'shortfall' ? t('plan.short_word') : t('plan.still_covered')}`, sens.map((x, i) => tap(`<span>${esc(engPlain(x.label))}</span><span>${esc(whatIf(x))}</span>`, 'sheet', { id: `whatif:${i}` }, { cls: 'kv tap-kv', controls: s.sheet === `whatif:${i}` ? 'open' : 'shut' })).join('')) : ''}
   ${sharpen ? fold('sharpen', t('plan.what_would_make_this_plan'), `${plural(plan.questions.length, t('plan.open_question'))}${q.estimates.length ? `, ${plural(q.estimates.length, t('word.estimate'))}` : ''}`, `${q.estimates.map((e) => `<div class="kv"><span>${t('plan.a_is_an_estimate', { a: esc(e.label) })}</span><span>${t('plan.your_own_figure_would_replace')}</span></div>`).join('')}${plan.questions.slice(0, 3).map((x) => `<div class="kv"><span>${esc(eng(x.strings?.ask, x.ask))}</span><span>${x.critical ? t('word.needed') : t('word.open')}</span></div>`).join('')}${plan.questions.length ? `<div class="row">${btn(t('plan.answer_them'), 'go', { to: 'questions' }, { cls: 'ghost tiny' })}</div>` : ''}`) : ''}
   <p class="fine">${t('plan.figures_are_for_planning_buddgy', { a: dayY(c.snap.asOf) })}</p>`
 }
@@ -162,7 +162,7 @@ export function whatIfSheet(c, i) {
   if (!x) return ''
   const f = (v) => money(v, c.plan.cur)
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grab"></div>
-  <b id="sheet-title">${esc(x.label)}</b>
+  <b id="sheet-title">${esc(engPlain(x.label))}</b>
   <p>${x.mode === 'shortfall' ? `${t('plan.what_you_must_pay_would', { a: f(x.shortfall) })}` : t('plan.everything_you_must_pay_would')}</p>
   ${x.reduced.length ? `<div class="label">${t('plan.these_would_get_less')}</div>${x.reduced.map((tx) => `<div class="kv"><span>${esc(STEP[tx] ?? t('plan.a_step_of_the_plan'))}</span><span></span></div>`).join('')}` : `<p class="fine">${t('plan.html_no_step_would_get_less')}</p>`}
   ${x.debtChange ? `<p class="fine">${t('plan.you_would_owe_a_more_2', { a: f(x.debtChange) })}</p>` : ''}
@@ -177,23 +177,28 @@ export function sDates(c) {
   return `<h2 tabindex="-1">${t('plan.pay_date_by_pay_date')}</h2>
   <p class="lead">${t('plan.a_month_can_add_up', { a: dayY(cf.from), b: f(cf.opening) })}</p>
   ${learningNote(c.s, 'paydates', t('learn.paydates_line'), t('learn.paydates_why'))}
-  ${cf.firstGapDate ? `<div class="banner bad" role="status"><b>${t('plan.cash_runs_short_on_a', { a: dayY(cf.firstGapDate) })}</b><span>${t('plan.a_short_at_the_lowest', { a: f(cf.timingGap) })}</span></div>` : ''}
-  ${noIncome || (!cf.firstGapDate && cf.runsOutOn) ? `<div class="banner ${cf.runsOutOn ? 'bad' : 'warn'}" role="status"><b>${cf.runsOutOn ? `${t('plan.at_this_pace_the_money', { a: dayY(cf.runsOutOn) })}` : t('plan.no_income_is_known_yet')}</b><span>${noIncome ? t('plan.add_an_income_to_see') : t('plan.that_is_if_nothing_is')}</span></div>` : ''}
+  ${cf.firstGapDate ? `<div class="banner warn" role="status"><b>${t('plan.cash_runs_short_on_a', { a: dayY(cf.firstGapDate) })}</b><span>${t('plan.a_short_at_the_lowest', { a: f(cf.timingGap) })}</span></div>` : ''}
+  ${noIncome || (!cf.firstGapDate && cf.runsOutOn) ? `<div class="banner warn" role="status"><b>${cf.runsOutOn ? `${t('plan.at_this_pace_the_money', { a: dayY(cf.runsOutOn) })}` : t('plan.no_income_is_known_yet')}</b><span>${noIncome ? t('plan.add_an_income_to_see') : t('plan.that_is_if_nothing_is')}</span></div>` : ''}
   ${cf.periods.slice(0, 8).map((p) => `<div class="card ${p === lowest(cf) ? 'lowest' : ''}">${p === lowest(cf) ? `<span class="chip warn">${t('plan.lowest_point')}</span>` : ''}<div class="top"><b>${t('plan.a_to_b', { a: day(p.start), b: day(p.end) })}</b><span class="num">${p.income ? `+${f(p.income)}` : t('plan.no_pay')}</span></div>
-    ${p.due.length ? `<div class="sublabel">${t('plan.due')}</div>${p.due.map((d) => `<div class="kv"><span>${day(d.date)} · ${esc(d.label)}${d.dueAssumed ? ` <small>${t('plan.day_assumed')}</small>` : ''}</span><span>${f(d.amount)}</span></div>`).join('')}` : ''}
+    ${p.due.length ? `<div class="sublabel">${t('plan.due')}</div>${p.due.map((d) => `<div class="kv"><span>${day(d.date)} · ${esc(labelText(d.label))}${d.dueAssumed ? ` <small>${t('plan.day_assumed')}</small>` : ''}</span><span>${f(d.amount)}</span></div>`).join('')}` : ''}
     ${(p.maturities ?? []).map((m) => `<div class="kv"><span>${t('plan.a_can_be_taken_out', { a: esc(m.label) })}</span><span>+${f(m.amount)}</span></div>`).join('')}
     ${p.undatedIncome ? `<p class="fine">${t('plan.html_this_pay_has_no_fixed')}</p>` : ''}
     <div class="kv"><span>${t('plan.everyday_spending')}</span><span>${t('plan.a_a_day_for_b', { a: f(p.perDay), b: plural(p.days, t('word.day')) })}</span></div>
     ${p.transfer || p.deferred ? `<div class="kv"><span>${t('plan.move_to_savings_and_goals')}</span><span>${p.transfer ? f(p.transfer) : t('plan.nothing_now')}${p.deferred ? `${t('plan.a_waits_for_a_later', { a: f(p.deferred) })}` : ''}</span></div>` : ''}
     ${p.holdForNext ? `<div class="kv hold"><span>${t('plan.hold_back_for_bills_due')}</span><span>${f(p.holdForNext)}</span></div>` : ''}
-    <div class="kv"><span>${t('plan.left_at_the_end')}</span><span class="${p.endBalance < 0 ? 'neg' : ''}">${p.endBalance < 0 ? `${f(-p.endBalance)} short` : f(p.endBalance)}</span></div></div>`).join('')}
-  ${cf.payouts.length ? `<div class="card">${cf.payouts.map((p) => `<div class="kv"><span>${esc(p.label)}</span><span>${t('plan.a_on_b_goes_straight', { a: f(p.amount), b: dayY(p.date) })}</span></div>`).join('')}</div>` : ''}
+    <div class="kv"><span>${t('plan.left_at_the_end')}</span><span class="${p.endBalance < 0 ? 'neg' : ''}">${p.endBalance < 0 ? t('plan.short_amount', { a: f(-p.endBalance) }) : f(p.endBalance)}</span></div></div>`).join('')}
+  ${cf.payouts.length ? `<div class="card">${cf.payouts.map((p) => `<div class="kv"><span>${esc(labelText(p.label))}</span><span>${t('plan.a_on_b_goes_straight', { a: f(p.amount), b: dayY(p.date) })}</span></div>`).join('')}</div>` : ''}
   <div class="row">${btn(t('plan.back_to_the_plan'), 'go', { to: 'plan' }, { cls: 'primary' })}</div>`
 }
 
 // The engine's effect names (pricesUpdated) are lookup keys here, not words shown.
-const EFFECT = { 'income planned on': t('plan.what_comes_in_in_a'), shortfall: t('plan.short_this_month'), 'not assigned': t('plan.money_left_over') }
-const effectLabel = (w) => EFFECT[String(w).toLowerCase()] ?? w.replace(/: owed$/, t('plan.what_you_owe')).replace(/: target$/, t('plan.what_it_costs')).replace(/: amount$/, t('plan.the_amount'))
+const EFFECT = () => ({ 'income planned on': t('plan.what_comes_in_in_a'), shortfall: t('plan.short_this_month'), 'not assigned': t('plan.money_left_over') })
+const effectLabel = (w) => {
+  const fixed = EFFECT()[String(w).toLowerCase()]
+  if (fixed) return fixed
+  const m = String(w).match(/^(.+): (owed|target|amount)$/)
+  return m ? `${labelText(m[1])}${t({ owed: 'plan.what_you_owe', target: 'plan.what_it_costs', amount: 'plan.the_amount' }[m[2]])}` : labelText(w)
+}
 
 export function sPrices(c) {
   const { s, plan } = c
@@ -217,11 +222,11 @@ export function askSheet(c) {
   const plan = fullPlan(s)
   const topics = topicsFor(plan)
   const ans = s.ask.topic ? explain(plan, c.profile, s.ask.topic) : null
-  const list = `<div class="topics">${topics.map((x) => tap(esc(eng(x.strings?.ask, x.ask)), 'askTopic', { id: x.id }, { cls: 'line tap' })).join('')}</div>`
+  const list = `<div class="topics">${topics.map((x) => tap(esc(engPlain(x.ask)), 'askTopic', { id: x.id }, { cls: 'line tap' })).join('')}</div>`
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grab"></div>
   <b id="sheet-title">${t('ask.title')}</b>
   <p class="fine">${t('ask.honest')}</p>
-  ${ans ? `<div class="card answer"><b>${esc(ans.title)}</b>${ans.paragraphs.map((p, i) => `<p>${esc(eng(ans.paragraphKeys?.[i], p))}</p>`).join('')}</div><div class="row">${btn(t('ask.other'), 'askBack', {}, { cls: 'ghost tiny' })}</div>`
+  ${ans ? `<div class="card answer"><b>${esc(engPlain(ans.title))}</b>${ans.paragraphs.map((p, i) => (/\bnull\b/.test(p) ? '' : `<p>${esc(eng(ans.paragraphKeys?.[i], p))}</p>`)).join('')}</div><div class="row">${btn(t('ask.other'), 'askBack', {}, { cls: 'ghost tiny' })}</div>`
   : `${field({ id: 'f-ask', label: t('ask.type'), type: 'askText', value: s.ask.text, mode: 'text' })}
   ${s.ask.miss ? `<p class="fine" role="status">${t('ask.miss')}</p>` : ''}${list}`}
   <div class="row">${btn(t('common.close'), 'sheetClose', {}, { cls: 'primary' })}</div></div>`

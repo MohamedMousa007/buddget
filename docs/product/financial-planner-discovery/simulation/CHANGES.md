@@ -1,8 +1,64 @@
 # Changes for the adopted rulings (document 21)
 
-**Final totals: `node check.mjs` 33,460 checks passed (117 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` 50,204 renders, no crash, no broken value, no dead control (the page was rebuilt after this file's rounds; see `UI_NOTES.md`); `node validation/harness.mjs plan v1 r1` runs clean and now writes its plan to `validation/replans/`, never over a frozen run.**
+**Final totals: `node check.mjs` 34,047 checks passed (136 named tests, including the 300-profile seeded property test, now also rebuilding each profile with every list shuffled); `node check-n2.mjs` 535 checks (part of the above); `node validation/harness.mjs determinism v8 n2` and `v11 n2` identical 200/200 and 50/50 shuffled; `node validation/harness.mjs plan v1 r1` runs clean and `runs/v1/r1/plan.json` is unchanged (MD5 78ccd16f6039fe622936fa68ec587617).**
 
 Scope: everything in `simulation/` except `review/`. Nothing under `validation/runs/`, `people/`, `personas/` or `results/` was changed. `validation/harness.mjs` changed in two places only: `plan` writes to `validation/replans/` instead of over the frozen `runs/*/plan.json`, and `answer` accepts a card choice (`{ choice }`) and a removal (`{ domain, remove: true }`). The whole harness flow (`init`, `apply`, `questions`, `answer`, `determinism`, `plan`) was run on a copy of this folder in a scratch directory, never in `runs/`. New files: `engine/reference.js`, `intake/numbers.js`, `market/guard.js`, `replay.mjs` (replays a saved validation run in memory, with the harness's card rule), `PLAN_SHAPE.md` (for the designer).
+
+## Round 8: fixes after the second independent run (n2, n3), and D39 on varying income
+
+Only the run files under `validation/runs/<id>/n2/` and `n3/` were read; no `truth.md`, no `personas/`, not `REVALIDATION-2.md`. Each fix is a general rule with its own synthetic test in `check-n2.mjs` (wired into `check.mjs`). All twelve N2 tests failed first; the output before any fix was:
+
+```
+FAILED N2-1: shuffle 1
+FAILED N2-2: the card debt in the words is asked against the card tapped at setup
+FAILED N2-3: never true, interest 451698035
+FAILED N2-4: applied: {"amt":1500,"cur":"EUR"} {"type":"weekly","anchor":"2026-12-05"}
+FAILED N2-5: already on file: closes (applied , 1 debts)
+FAILED N2-6: karim household.partner "Yes, and we share costs": this question is answered with facts, not a choice
+FAILED N2-7: options: update,keep,add
+FAILED N2-8: The expression evaluated to a falsy value
+FAILED N2-9: club: goals 40000
+FAILED N2-10: runs out 2027-08-01 (undefined)
+FAILED N2-11: checks amount_not_in_quote
+FAILED N2-12: The expression evaluated to a falsy value
+```
+
+The seven D39 tests then failed first as well (`D39-1: planned on 200000`, `D39-2: status shortfall, covered false`, `D39-3: status shortfall short 300000`, `D39-4: usual 140000`, `D39-5: Cannot read properties of undefined (reading 'basis')`, D39-6 and D39-7 falsy).
+
+| # | Item | Where | Test |
+|---|---|---|---|
+| 1 | Determinism. Cause: `canonical()` sorted record lists by id only, so records sharing an id (removal entries in `rejected` logged twice for one id) kept their input order and the hash moved when lists were shuffled. Lists now sort by id, then by their canonical content: a total order | `engine/money.js` | N2-1; PROP now rebuilds every random profile with every list shuffled (duplicate-id removals and answered ids included): same plan, same hash |
+| 2 | Card cascade and duplicates: a spoken card debt that matches a card tapped at setup is one thing, asked as a card whose options update the card; overdrawn accounts are matched against spoken overdrafts; no nested ids; "anyone else you owe?" at most twice, never after "no" | `intake/resolve.js`, `intake/answers.js`, `engine/questions.js` | N2-2 |
+| 3 | A debt that never clears prints no interest total (`interest` null) | `engine/plan.js`, `validation/harness.mjs` | N2-3 |
+| 4 | A schedule choice with a fact in the same answer ("700 a week"): both apply to the record, or neither | `intake/answers.js` | N2-4 |
+| 5 | A card option is applicable as offered: an option that needs an amount takes it from the same answer or from a lookalike already held, else says what is missing | `intake/answers.js`, `intake/resolve.js`, `engine/fields.js` | N2-5 |
+| 6 | Every offered option is accepted, typed or chosen (fields-based choices for non-card questions) | `intake/answers.js`, `engine/fields.js` | N2-6 |
+| 7 | "Another payment of the same thing": an `another` option with `partOf` | `intake/resolve.js`, `intake/answers.js` | N2-7 |
+| 8 | A slow month above the usual amount is refused with a question back | `intake/answers.js` | N2-8 |
+| 9 | Yearly costs the person pays are known costs, not goals: a goal said with yearly words gets a "yearly cost or goal?" card; yearly cost goes to `household.yearly` | `intake/resolve.js`, `engine/catalog.js` | N2-9 |
+| 10 | The run-out date includes lifestyle as lived (`runsOutBasis: 'current'`) | `engine/cashflow.js` | N2-10 |
+| 11 | Egyptian Arabic number words ("a million and a half", "a thousand and a half") were already read by `intake/numbers.js`; the guard refused an amount derived from them by a fraction ("half of it"; نص، ربع، تلت) as not in the words. It is now read back to the person instead | `intake/resolve.js` | N2-11 |
+| 12 | A cash gap says what would close it from the person's own reachable savings, and how many weeks it moves the goal held there (`cashflow.closeGap`) | `engine/plan.js` | N2-12 |
+| D39 | Usual month and lean month (below) | `engine/normalize.js` (`leanMonth`), `engine/plan.js` (`leanOutlook`), `engine/questions.js`, `engine/fields.js`, `engine/policy.js` | D39-1 to D39-7 |
+
+**D39 replaces A4's basis.** A4 planned a varying income on its slow month, and with several varying incomes that summed every slow month. The independent run showed this is much harsher than a counsellor, who sizes the month on what usually comes in and treats the slow month as a risk to plan for. The council (D39) ruled: the plan and any shortfall use the usual month (typical figure; a seasonal income at its year's average); the lean month is a second figure: the lowest household month when month-by-month figures exist for every varying income; otherwise one varying income gives its slow month, and two or more follow "Do your slow months usually come at the same time?" (Yes or Not sure, and until asked: all slow at once; No: the usual month less the single biggest drop). No slow figure: 80% of the usual month, labelled, `needs_info`. A zero seen in records with nothing behind it is asked, not assumed. Covered only when needs and essential known costs are paid in the lean month too; otherwise `timing_gap` with `verdict.lean` and a hold-back only when usual months have room (`policy.leanHoldBackMonths`, 6, a choice), or a sentence that the dated slow months come first. A usual month already short is a shortfall on the usual month with the lean figure as a second line and no hold-back. The ledger keeps the usual month; `cashflow.lean` is a second run on the lean month. Tests changed with the ruling: A4 (now asserts the usual basis and the lean figure), INV11 (Salma's dollar income: usual planned, the 700 slow month is the lean figure), and `replay.mjs` `readingOf` reads "covered in a usual month, short on needs in a slow month" as short.
+
+Judgement calls made in D39, for the lead to confirm:
+
+| # | Point | Decision |
+|---|---|---|
+| D39a | How long a hold-back may take | Six usual months (`policy.leanHoldBackMonths`, a choice); with dated slow months, the months before the first one that cannot pay the needs |
+| D39b | "A slow month of 0 that comes from no records" | Read as a lowest month of 0 seen in transactions (`observedLow`): asked, not assumed. A slow month of 0 the person states (child support that may not come) is taken as said |
+| D39c | "One seasonal plus one day-work income follows the single approach" | Read as: a seasonal income counts as varying like any other, so the two follow the same rule as any two varying incomes (asked whether they are slow together; the seasonal one's slow month is its lowest month). The lowest household month is used only when every varying income has month-by-month figures |
+| D39d | `income.slowTogether` before it is answered | All slow at once (the same as "Not sure"); critical only when that and "No" give different answers on whether needs are paid, so a verdict never rests on the unasked question |
+| D39e | The validation comparator | `replay.mjs` `readingOf` reads "covered in a usual month, short on needs in a slow month" as short, because `verdict.covered` is false there |
+| D39f | `verdict.covered` | null while a critical question is open, false on a shortfall or a lean-month shortfall, else true |
+
+The review of this round added three tests that failed first: D39-1 "when the answer decides whether needs are paid in a slow month, it is needed before the verdict", D39-6 "a lean month on a guessed slow figure never says not covered: false", and the `income.low:` question's reason and stake (it still said the plan was built on the slow month, and its stake was 0). The status explanation (`engine/explain.js`) now gives the lean sentence instead of a cash date that does not exist.
+
+**K6: the 60,000 trust receipt set aside over three months.** The n2 state held that debt with a one-off schedule dated 2027-03-20. From the plan date 2026-12-01 that is three months away, and K6 funds a dated payment with legal risk at its full pace before lifestyle: 60,000 / 3 = 20,000 a month in the owed list. So the three months come from the date in the state and the rule, not from a default.
+
+Persona knock-ons (demonstration people, not validation people): Karim and Youssef now answer their spoken Visa against the card tapped at setup (`decisions: update`, answers to `card.*`); tests R-18 and N1-RANK read the card.
 
 ## Round 7: display digits, list currencies, overdrafts, cards, three new validation people (engine frozen after this)
 

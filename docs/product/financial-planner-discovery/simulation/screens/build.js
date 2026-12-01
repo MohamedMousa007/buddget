@@ -1,7 +1,7 @@
 // Screens 8 to 11 and 16: the first picture, questions one at a time, ranking what is owed, suggested trims, and
 // building the plan by hand from the category library.
 import { esc, btn, tap, choice, field, chip, dragRow } from '../ui.js'
-import { LEVEL, STATUS, STEP, money, plural, dayY, describe, headline, GROUP_LABEL, said, reachText, t, eng } from '../copy.js'
+import { LEVEL, STATUS, STEP, money, plural, dayY, describe, headline, GROUP_LABEL, said, reachText, t, eng, engPlain, labelText, lineLabel, ltr, isArabic } from '../copy.js'
 import { queueOf, personaAnswer, rankOrder, manualPlan, LIBRARY, leftOf, compute } from '../model.js'
 import { questionForm, curPicker } from './fields.js'
 import { capsule, learningNote, stepParts, icon } from './kit.js'
@@ -27,16 +27,16 @@ export function sPicture(c) {
   const must = a.parts.filter((p) => ['needs', 'known', 'owed'].includes(p.tier)).reduce((tx, p) => tx + p.want, 0)
   const sum = plan.questionSummary ?? { needed: 0, sharpen: 0 }
   return `${s.welcome ? `<div class="banner good" role="status"><b>${t('build.welcome_back_a', { a: esc(s.name) })}</b><span>${t('build.everything_you_told_me_is')}</span></div>` : ''}
-  <h2 tabindex="-1">${t('build.your_first_picture')}</h2>
+  <h2 tabindex="-1">${t('build.knows_title')}</h2>
   ${a.income ? capsule({ left: leftOf(plan), cur: plan.cur, fmt: money, parts: stepParts(plan), move: s.move }) : ''}
   ${learningNote(s, 'first', t('learn.first_line'), t('learn.first_why'))}
   ${a.income ? `<div class="card"><div class="kv"><span>${t('build.what_comes_in_in_a')}</span><span>${f(a.income)}</span></div>
     <div class="kv"><span>${t('build.what_you_must_pay')}</span><span>${f(must)}</span></div>
     <div class="kv"><span>${a.income - must < 0 ? t('build.short_by') : t('build.what_is_left_after_that')}</span><span class="${a.income - must < 0 ? 'neg' : ''}">${f(Math.abs(a.income - must))}</span></div></div>`
   : banner(headline(plan))}
-  <div class="label">${t('build.what_buddgy_knows')}</div>
+  <div class="label">${t('build.parts_of_money')}</div>
   <div class="level"><b>${esc(LEVEL[q.level][0])}</b><span>${esc(LEVEL[q.level][1])}</span></div>
-  ${q.checklist.map((d) => `<div class="line"><span>${['confirmed', 'nothing'].includes(d.status) ? `<span class="done-tick${s.toast?.part === d.label ? ' pop' : ''}">${icon('check', 14)}</span>` : ''}${esc(d.label)}</span>${chip(...STATUS[d.status])}</div>`).join('')}
+  ${q.checklist.map((d) => `<div class="line"><span>${['confirmed', 'nothing'].includes(d.status) ? `<span class="done-tick${s.toast?.part === d.label ? ' pop' : ''}">${icon('check', 14)}</span>` : ''}${esc(engPlain(d.label))}</span>${chip(...STATUS[d.status])}</div>`).join('')}
   <div class="label">${t('build.what_the_money_in_your')}</div>${restsOn(c)}
   <div class="row">${sum.needed ? btn(sum.needed === 1 ? t('build.answer_quick_question') : `${t('build.answer_a_quick_questions', { a: sum.needed })}`, 'go', { to: 'questions' }, { cls: 'primary' }) : btn(t('build.see_my_plan'), 'go', { to: 'plan' }, { cls: 'primary' })}</div>
   ${sum.sharpen ? `<div class="row"><p class="fine grow">${t('build.a_more_would_make_it', { a: sum.sharpen })}</p>${sum.needed ? '' : btn(t('build.answer_them_now'), 'go', { to: 'questions' }, { cls: 'ghost tiny' })}</div>` : ''}
@@ -77,7 +77,8 @@ export function sQuestions(c) {
   // Questions come in groups by part of life, each opened with one line.
   let run = 0
   while (run < queue.length && queue[run].domain === q.domain) run++
-  const part = (plan.quality.checklist.find((r) => r.id === q.domain)?.label ?? t('questions.part_other')).toLowerCase()
+  const partRaw = plan.quality.checklist.find((r) => r.id === q.domain)?.label
+  const part = partRaw ? (isArabic() ? engPlain(partRaw) : partRaw.toLowerCase()) : t('questions.part_other').toLowerCase()
   const opener = run > 1 ? t('questions.opener_many', { n: run, part }) : t('questions.opener_one', { part })
   const note = /^(debt\.apr|debt\.rate|debt\.flat|savings\.rate)/.test(q.id) ? learningNote(s, 'costly', t('learn.costly_line'), t('learn.costly_why'))
     : q.id.startsWith('gameya.payout') ? learningNote(s, 'circle', t('learn.circle_line'), t('learn.circle_why')) : ''
@@ -91,7 +92,7 @@ export function sQuestions(c) {
   ${refused && lastResult.q === q.id ? `<div class="banner warn" role="status"><b>${t('build.that_answer_could_not_be')}</b><span>${t('build.try_another_answer_or_not')}</span></div>` : ''}
   ${q.id === 'debts.rank' ? `<div class="row">${btn(t('build.choose_the_order_on_its'), 'go', { to: 'rank' }, { cls: 'ghost' })}</div>` : ''}
   <div class="card form">${questionForm(q, s.form[q.id], fe?.errors ?? [], s)}
-    ${fe?.reason ? `<small class="err" role="alert">${esc(fe.reason)}</small>` : ''}
+    ${fe?.reason ? `<small class="err" role="alert">${esc(t(fe.reason))}</small>` : ''}
     <div class="row">${btn(t('build.save_my_answer'), 'fSave', { id: q.id }, { cls: anyNeeded || mine ? 'primary' : 'ghost' })}${looksOff ? btn(t('build.yes_it_is_right'), 'qKeep', { id: q.id }, { cls: 'ghost' }) : ''}${q.id.startsWith('fix:') ? btn(t('build.leave_it_out_of_the'), 'qRemove', { id: q.id }, { cls: 'ghost' }) : ''}</div></div>
   ${mine ? `<div class="card sim"><div class="label">${t('build.simulation_a_s_own_answer', { a: esc(persona.name) })}</div><div class="meta">${mine.facts.filter((x) => x.domain !== 'answered').length ? mine.facts.filter((x) => x.domain !== 'answered').map((x) => esc(describe(x, { cheques: plan.n.market.legalRisk }))).join('<br>') : t('build.none')}</div>${btn(`${t('build.answer_as_a', { a: persona.name })}`, 'qPersona', { id: q.id }, { cls: 'ghost' })}</div>` : ''}
   <div class="pick">${hasNone ? '' : btn(t('build.none_2'), 'qNone', { id: q.id }, { cls: 'pill' })}${btn(t('build.not_sure'), 'qUnsure', { id: q.id }, { cls: 'pill' })}${btn(t('build.later'), 'qLater', { id: q.id }, { cls: 'pill' })}</div>
@@ -106,13 +107,13 @@ export function sRank(c) {
   const f = (x) => money(x, plan.cur)
   const needs = a.parts.filter((p) => p.tier === 'needs' || p.tier === 'known')
   const line = (p) => a.lines.find((l) => l.id === (p.kind === 'spend' || p.kind === 'known' ? p.ref : p.id))
-  const needRows = needs.map((p) => `<div class="kv"><span>${esc(line(p)?.label ?? t('build.a_need'))}</span><span>${p.funded >= p.want ? `${f(p.funded)} <small>${t('build.covered')}</small>` : `${t('build.a_of_b', { a: f(p.funded), b: f(p.want) })} <small>${t('build.not_fully_covered')}</small>`}</span></div>`).join('')
+  const needRows = needs.map((p) => `<div class="kv"><span>${esc(line(p) ? lineLabel(line(p)) : t('build.a_need'))}</span><span>${p.funded >= p.want ? `${f(p.funded)} <small>${t('build.covered')}</small>` : `${t('build.a_of_b', { a: f(p.funded), b: f(p.want) })} <small>${t('build.not_fully_covered')}</small>`}</span></div>`).join('')
   const order = rankOrder(c, s)
   const owed = order.map((id) => a.owed.find((o) => o.id === id)).filter(Boolean)
   const fundedOf = (o) => a.parts.find((p) => p.tier === 'owed' && p.id === o.part)?.funded ?? 0
   const needed = a.rankNeeded || (a.ranked && a.ranked.length)
-  const rows = owed.map((o, i) => dragRow(`<div class="top"><span class="grip" aria-hidden="true">${icon('grip', 18)}</span><b>${i + 1}. ${esc(o.label)}</b><span class="num">${s.debtOrder || !a.rankNeeded ? `${f(fundedOf(o))}<small> ${t('build.of_a', { a: f(o.want) })}</small>` : f(o.want)}</span></div>
-    ${o.legalRisk ? `<div class="row">${chip(t('build.legal_risk'), 'bad')}</div><p class="fine">${t('build.marked_and_shown_first_as')}</p>` : ''}
+  const rows = owed.map((o, i) => dragRow(`<div class="top"><span class="grip" aria-hidden="true">${icon('grip', 18)}</span><b>${ltr(i + 1)}. ${esc(labelText(o.label))}</b><span class="num">${s.debtOrder || !a.rankNeeded ? `${f(fundedOf(o))}<small> ${t('build.of_a', { a: f(o.want) })}</small>` : f(o.want)}</span></div>
+    ${o.legalRisk ? `<div class="row">${chip(t('build.legal_risk'), 'warn')}</div><p class="fine">${t('build.marked_and_shown_first_as')}</p>` : ''}
     <div class="row">${i > 0 ? btn(t('build.move_up'), 'rankUp', { id: o.id }, { cls: 'tiny', label: `${t('build.move_a_up', { a: o.label })}` }) : ''}${i < owed.length - 1 ? btn(t('build.move_down'), 'rankDown', { id: o.id }, { cls: 'tiny', label: `${t('build.move_a_down', { a: o.label })}` }) : ''}</div>`, o.id, i)).join('')
   if (!needed) {
     return `<h2 tabindex="-1">${t('build.when_money_is_short')}</h2>
@@ -124,7 +125,7 @@ export function sRank(c) {
   <p class="lead">${t('build.what_you_must_pay_this', { a: f(a.undistributed + owed.reduce((tx, o) => tx + fundedOf(o), 0)) })}</p>
   <div class="label">${t('build.what_you_need_to_live')}</div><div class="card">${needRows || `<p class="fine">${t('build.html_no_needs_entered_yet')}</p>`}</div>
   <div class="label">${t('build.everything_else_you_owe_in')}</div>${rows}
-  ${a.rankNeeded ? `<p class="fine">${t('build.until_you_choose_a_is', { a: f(a.undistributed) })}</p>` : `<p class="fine">${t('build.done_the_plan_pays_in', { a: a.firstMissed ? ` ${t('build.the_first_payment_that_cannot', { a: esc(a.firstMissed) })}` : '' })}</p>`}
+  ${a.rankNeeded ? `<p class="fine">${t('build.until_you_choose_a_is', { a: f(a.undistributed) })}</p>` : `<p class="fine">${t('build.done_the_plan_pays_in', { a: a.firstMissed ? ` ${t('build.the_first_payment_that_cannot', { a: esc(labelText(a.firstMissed)) })}` : '' })}</p>`}
   <div class="row">${a.rankNeeded ? btn(t('build.use_this_order'), 'rankUse', {}, { cls: 'primary' }) : btn(t('build.continue'), 'go', { to: plan.suggestions.length ? 'trims' : 'plan' }, { cls: 'primary' })}</div>`
 }
 
@@ -141,11 +142,11 @@ export function sTrims(c) {
   const offered = plan.suggestions.filter((tx) => !s.declined.includes(tx.lineId) && !s.trims[tx.lineId])
   const chosen = Object.entries(s.trims).map(([id, by]) => ({ id, by, label: plan.alloc.lines.find((l) => l.id === id)?.label ?? t('build.a_line') }))
   const reach = (tx) => esc(reachText(tx, f))
-  const scen = plan.scenarios.map((x) => tap(`<b>${esc(x.label)}</b><small>${x.trims ? `trims ${f(x.trims)}` : t('build.no_trims')}${x.mode === 'shortfall' ? `, short ${f(x.shortfall)}` : x.free ? `${t('build.a_left_over', { a: f(x.free) })}` : ''}</small>`, 'scenario', { id: x.scenario }, { cls: `scen-b ${x.scenario === plan.meta.scenario ? 'on' : ''}`, pressed: x.scenario === plan.meta.scenario })).join('')
+  const scen = plan.scenarios.map((x) => tap(`<b>${esc(t(`scenario.${x.scenario}`))}</b><small>${x.trims ? t('trims.amount', { a: f(x.trims) }) : t('build.no_trims')}${x.mode === 'shortfall' ? t('trims.short', { a: f(x.shortfall) }) : x.free ? `${t('build.a_left_over', { a: f(x.free) })}` : ''}</small>`, 'scenario', { id: x.scenario }, { cls: `scen-b ${x.scenario === plan.meta.scenario ? 'on' : ''}`, pressed: x.scenario === plan.meta.scenario })).join('')
   return `<h2 tabindex="-1">${t('build.suggested_trims')}</h2>
   <p class="lead">${t('build.nothing_you_spend_is_changed')}</p>
   ${plan.suggestions.length ? learningNote(s, 'trims', t('learn.trims_line'), t('learn.trims_why')) : ''}
-  ${offered.map((tx) => `<div class="card"><b>${t('build.trim_a_by_b_a', { a: esc(tx.label.toLowerCase()), b: f(tx.by) })}</b>
+  ${offered.map((tx) => `<div class="card"><b>${t('build.trim_a_by_b_a', { a: esc(isArabic() ? labelText(tx.label) : labelText(tx.label).toLowerCase()), b: f(tx.by) })}</b>
     <div class="meta">${tx.buys.length ? `${t('build.that_goes_to_a', { a: tx.buys.map((b) => `${esc(STEP[b.tier]?.toLowerCase() ?? b.label)} (${f(b.amount)})`).join(', ') })}` : t('build.it_frees_money_with_no')} ${reach(tx)}</div>
     ${trimBars(c, tx)}
     <div class="row">${btn(t('build.accept_this_trim'), 'trimYes', { id: tx.lineId }, { cls: 'tiny' })}${btn(t('build.no_thank_you'), 'trimNo', { id: tx.lineId }, { cls: 'tiny' })}</div></div>`).join('')}
@@ -161,21 +162,21 @@ export function sManual(c) {
   const f = (x) => money(x, plan.cur)
   const a = plan.alloc
   const planned = a.lines.filter((l) => ['spend', 'known', 'debt_min', 'commitment'].includes(l.kind)).reduce((tx, l) => tx + l.want, 0)
-  const lib = LIBRARY.map((g) => `<div class="card lib">${tap(`<b>${esc(g.label)}</b><small>${plural(g.cats.length, t('word.kind'))}</small>`, 'manGroup', { id: g.g }, { cls: 'tap row-b', controls: s.man.open === g.g ? 'open' : 'shut' })}
-    ${s.man.open === g.g ? `<div class="pick">${g.cats.map((x) => btn(`+ ${x.label}`, 'manAdd', { id: x.cat }, { cls: 'pill' })).join('')}</div>` : ''}</div>`).join('')
+  const lib = LIBRARY.map((g) => `<div class="card lib">${tap(`<b>${esc(engPlain(g.label))}</b><small>${plural(g.cats.length, t('word.kind'))}</small>`, 'manGroup', { id: g.g }, { cls: 'tap row-b', controls: s.man.open === g.g ? 'open' : 'shut' })}
+    ${s.man.open === g.g ? `<div class="pick">${g.cats.map((x) => btn(`+ ${labelText(x.label)}`, 'manAdd', { id: x.cat }, { cls: 'pill' })).join('')}</div>` : ''}</div>`).join('')
   // Everything already saved, from the words, the answers and onboarding: the same records the guided plan uses.
   const held = [...(profile.spend ?? []), ...(profile.irregular ?? [])].filter((x) => !String(x.id).startsWith('sp.man.') && x.value?.amt !== undefined)
-  const err = (k) => (s.err?.key === k ? s.err.text : null)
+  const err = (k) => (s.err?.key === k ? t(s.err.text) : null)
   return `<h2 tabindex="-1">${t('build.build_it_yourself')}</h2>
   <p class="lead">${t('build.your_plan_so_far_line')}</p>
   ${a.income ? capsule({ left: leftOf(plan), cur: plan.cur, fmt: money, parts: stepParts(plan), move: s.move }) : ''}
   ${banner(headline(plan))}
   <div class="card"><div class="kv"><span>${t('build.comes_in')}</span><span>${f(a.income)}</span></div><div class="kv"><span>${t('build.you_have_planned')}</span><span>${f(planned)}</span></div><div class="kv"><span>${a.income - planned < 0 ? t('build.more_than_comes_in_by') : t('build.left_over')}</span><span class="${a.income - planned < 0 ? 'neg' : ''}">${f(Math.abs(a.income - planned))}</span></div></div>
-  ${held.length ? `<div class="label">${t('build.already_in_your_plan')}</div>${held.map((x) => field({ id: `f-held-${x.id}`, label: `${x.label ?? CATS[x.cat]?.label ?? t('build.a_cost')} (${x.value.cur}${x.due ? `${t('build.due_a', { a: dayY(x.due) })}` : x.cadence?.type === 'annual' ? t('build.each_year') : t('build.each_month')})`, type: 'manEdit', params: { id: x.id }, value: x.value.amt, err: err(`edit:${x.id}`) })).join('')}` : `<p class="fine">${t('build.html_nothing_is_in_your_plan')}</p>`}
+  ${held.length ? `<div class="label">${t('build.already_in_your_plan')}</div>${held.map((x) => field({ id: `f-held-${x.id}`, label: `${x.label ?? labelText(CATS[x.cat]?.label) ?? t('build.a_cost')} (${x.value.cur}${x.due ? `${t('build.due_a', { a: dayY(x.due) })}` : x.cadence?.type === 'annual' ? t('build.each_year') : t('build.each_month')})`, type: 'manEdit', params: { id: x.id }, value: x.value.amt, err: err(`edit:${x.id}`) })).join('')}` : `<p class="fine">${t('build.html_nothing_is_in_your_plan')}</p>`}
   ${s.man.lines.length ? `<div class="label">${t('build.lines_you_added')}</div>${s.man.lines.map((l) => `<div class="card">${field({ id: `f-man-${l.id}`, label: `${t('build.a_b_each_month_c', { a: l.label, b: l.custom ? ` ${t('build.in_a', { a: l.custom })}` : '', c: l.cur ?? c.start.planCur })}`, type: 'manAmt', params: { id: l.id }, value: l.amt || '', err: err(`man:${l.id}`) })}${curPicker(s, `man|${l.id}`, l.cur ?? c.start.planCur)}${btn(t('build.remove'), 'manDel', { id: l.id }, { cls: 'ghost tiny' })}</div>`).join('')}` : ''}
   <div class="label">${t('build.add_a_line')}</div>${lib}
   <div class="card"><b>${t('build.something_not_in_the_list')}</b>${field({ id: 'f-cname', label: t('build.what_is_it_called'), type: 'customName', value: s.man.cname, mode: 'text' })}
-    <div class="fld"><span>${t('build.which_group_does_it_belong')}</span><div class="pick">${LIBRARY.map((g) => choice(g.label, 'customGroup', { id: g.g }, s.man.cgroup === g.g)).join('')}</div></div>
+    <div class="fld"><span>${t('build.which_group_does_it_belong')}</span><div class="pick">${LIBRARY.map((g) => choice(engPlain(g.label), 'customGroup', { id: g.g }, s.man.cgroup === g.g)).join('')}</div></div>
     ${s.man.cname.trim() && s.man.cgroup ? btn(t('build.add_this_line'), 'customAdd', {}, { cls: 'tiny' }) : `<p class="fine">${t('build.html_give_it_a_name_and')}</p>`}</div>
   <p class="fine">${t('build.a_line_of_your_own')}</p>
   <div class="row">${btn(t('build.use_this_plan'), 'usePlan', {}, { cls: 'primary' })}</div>`

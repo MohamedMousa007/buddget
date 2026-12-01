@@ -2,7 +2,7 @@
 // UnifiedDatePicker, CurrencySheet, CountrySelect, CategoryPickerSheet, ProviderPickerSheet, NumberPickerSheet,
 // OptionSheet and AccountPicker. A choice is held in the sheet; Done applies it; Close (or Escape, or Back) discards.
 import { esc, btn, tap, field } from '../ui.js'
-import { t, ord, MONTHS_LONG, DAYS } from '../copy.js'
+import { t, ord, MONTHS, MONTHS_LONG, DAYS, engPlain, labelText } from '../copy.js'
 import { icon } from './kit.js'
 import { ALL_COUNTRIES, PLAN_CURRENCIES, OTHER_CURRENCIES, curName, countryName, usualCurrency, EG_BANKS, WALLETS } from '../places.js'
 import { LIBRARY } from '../model.js'
@@ -26,9 +26,13 @@ function body(c, p) {
     return `<div class="cal-head">${btn(t('pick.prev_month'), 'pickNav', { n: -1 }, { cls: 'ghost tiny', label: t('pick.prev_month') })}<b>${esc(`${MONTHS_LONG[m - 1]} ${y}`)}</b>${btn(t('pick.next_month'), 'pickNav', { n: 1 }, { cls: 'ghost tiny', label: t('pick.next_month') })}</div>
     <div class="daygrid" dir="ltr">${DAYS.map((d) => `<small class="dow" aria-hidden="true">${esc(d.slice(0, 2))}</small>`).join('')}${'<span></span>'.repeat(first)}${Array.from({ length: days }, (_, i) => tap(String(i + 1), 'pickSet', { key: iso(i + 1) }, { cls: `day ${p.value === iso(i + 1) ? 'on' : ''}`, pressed: p.value === iso(i + 1), label: iso(i + 1) })).join('')}</div>`
   }
+  if (p.kind === 'month') {
+    // UnifiedDatePicker's month-only mode: for an answer where only the month is known.
+    return `<div class="numgrid months-grid">${MONTHS.map((m, i) => tap(esc(m), 'pickSet', { n: i + 1 }, { cls: `day ${Number(p.value) === i + 1 ? 'on' : ''}`, pressed: Number(p.value) === i + 1, label: MONTHS_LONG[i] })).join('')}</div>`
+  }
   if (p.kind === 'number') {
     const v = Number(p.value) || 0
-    return `<p class="pick-big num">${v}</p><div class="stepper">${btn(t('pick.less'), 'pickSet', { n: Math.max(0, v - 1) }, { cls: 'ghost', label: t('pick.less') })}${btn(t('pick.more'), 'pickSet', { n: v + 1 }, { cls: 'ghost', label: t('pick.more') })}</div>
+    return `<p class="pick-big num">${v}</p><div class="stepper">${v > 0 ? btn(t('pick.less'), 'pickSet', { n: v - 1 }, { cls: 'ghost', label: t('pick.less') }) : ''}${btn(t('pick.more'), 'pickSet', { n: v + 1 }, { cls: 'ghost', label: t('pick.more') })}</div>
     <div class="numgrid">${Array.from({ length: 13 }, (_, i) => tap(String(i), 'pickSet', { n: i }, { cls: `day ${v === i ? 'on' : ''}`, pressed: v === i })).join('')}</div>`
   }
   if (p.kind === 'country') {
@@ -45,7 +49,7 @@ function body(c, p) {
     ${p.kind === 'cur' ? OTHER_CURRENCIES.filter((k) => match(p, curName(k))).map((k) => opt(t('cur.no_rate', { name: curName(k) }), k, p.value === k)).join('') : ''}</div>`
   }
   if (p.kind === 'category') {
-    return `${LIBRARY.map((g) => `<div class="label">${esc(g.label)}</div><div class="cat-tiles">${g.cats.map((k) => tap(`<span>${esc(k.label)}</span>${p.value === k.cat ? icon('check', 14) : ''}`, 'pickSet', { key: k.cat }, { cls: `cat-tile ${p.value === k.cat ? 'on' : ''}`, pressed: p.value === k.cat })).join('')}</div>`).join('')}`
+    return `${LIBRARY.map((g) => `<div class="label">${esc(engPlain(g.label))}</div><div class="cat-tiles">${g.cats.map((k) => tap(`<span>${esc(labelText(k.label))}</span>${p.value === k.cat ? icon('check', 14) : ''}`, 'pickSet', { key: k.cat }, { cls: `cat-tile ${p.value === k.cat ? 'on' : ''}`, pressed: p.value === k.cat })).join('')}</div>`).join('')}`
   }
   if (p.kind === 'provider') {
     const eg = c.start.country === 'EG'
@@ -61,12 +65,12 @@ function body(c, p) {
     const [, qid, key] = p.target.split('|')
     const q = c.plan.questions.find((x) => x.id === qid)
     const f = q?.fields?.find((x) => x.key === key)
-    return (f?.options ?? []).map((o, n) => tap(`<span>${esc(o)}</span>${p.value === n ? icon('check', 16) : ''}`, 'pickSet', { n }, { cls: `pick-opt ${p.value === n ? 'on' : ''}`, pressed: p.value === n })).join('')
+    return (f?.options ?? []).map((o, n) => tap(`<span>${esc(engPlain(o))}</span>${p.value === n ? icon('check', 16) : ''}`, 'pickSet', { n }, { cls: `pick-opt ${p.value === n ? 'on' : ''}`, pressed: p.value === n })).join('')
   }
   return ''
 }
 
-const TITLE = { day: 'pick.day_title', date: 'pick.date_title', number: 'pick.number_title', country: 'pick.country_title', plancur: 'pick.plancur_title', cur: 'pick.cur_title', category: 'pick.category_title', provider: 'pick.provider_title', account: 'pick.account_title', opt: 'pick.opt_title' }
+const TITLE = { month: 'pick.month_title', day: 'pick.day_title', date: 'pick.date_title', number: 'pick.number_title', country: 'pick.country_title', plancur: 'pick.plancur_title', cur: 'pick.cur_title', category: 'pick.category_title', provider: 'pick.provider_title', account: 'pick.account_title', opt: 'pick.opt_title' }
 
 /** The open picker sheet. */
 export function pickerSheet(c) {

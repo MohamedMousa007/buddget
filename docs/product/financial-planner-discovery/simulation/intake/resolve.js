@@ -4,6 +4,7 @@
 // has accepted it. One thing is recorded once: anything already held that could be the same thing gets a
 // "same as this one?" card before a second record is written, on the typed, spoken and guided paths alike.
 import { POLICY } from '../engine/policy.js'
+import { hash } from '../engine/money.js'
 import { wordNumbersIn, fold } from './numbers.js'
 import { QUESTION_CADENCE } from '../engine/questions.js'
 export { answer, answerChecked, answerFromFields } from './answers.js'
@@ -154,8 +155,16 @@ export function guard(c, { utterance, guided = false } = {}) {
   const fits = (f, t) => f.units.includes(t.unit) && (f.what === 'purity' ? karatFits(t.value, f.purity) : cents(t.value) === cents(f.value))
   let missing = false
   let spoken = false
+  // "Half of it" (نصها, half of it), a quarter, a third: an amount derived from a quoted number by a fraction the
+  // words name. Read back to the person, never silent.
+  const fq = fold(quote)
+  const fractions = [[/(^|[^a-z؀-ۿ])(نصها|نصه|نصهم|نص|نصف|half)(?![a-z])/, 0.5], [/(^|[^a-z؀-ۿ])(ربعها|ربعه|ربع|quarter)(?![a-z])/, 0.25], [/(^|[^a-z؀-ۿ])(تلتها|تلته|تلت|ثلث|third)(?![a-z])/, 1 / 3]].filter(([re]) => re.test(fq)).map(([, x]) => x)
   for (const f of fields) {
-    const i = nums.findIndex((t) => fits(f, t))
+    let i = nums.findIndex((t) => fits(f, t))
+    if (i === -1 && f.what === 'amount') {
+      const k = nums.findIndex((t) => t.unit === 'plain' && fractions.some((x) => cents(t.value * x) === cents(f.value)))
+      if (k !== -1) { used.add(k); spoken = true; continue }
+    }
     if (i === -1) missing = true
     else {
       if (nums[i].words) spoken = true
@@ -240,12 +249,14 @@ export function lookalikes(profile, domain, c, policy) {
     const season = (profile.incomes ?? []).filter((i) => Array.isArray(i?.byMonth) || i?.cadence?.type === 'annual')
     return [{ domain, rec: { id: season[0].id, label: 'the season you already gave month by month' }, season: true }]
   }
-  const pools = domain === 'spend' || domain === 'irregular' ? ['spend', 'irregular'] : domain === 'debts' ? ['debts', 'cards'] : [domain]
+  const pools = domain === 'spend' || domain === 'irregular' ? ['spend', 'irregular'] : domain === 'debts' ? ['debts', 'cards', 'accounts'] : [domain]
   const out = []
   for (const d of pools) {
     for (const e of profile[d] ?? []) {
       if (!e || typeof e !== 'object') continue
-      const rec = d === 'cards' ? (e.balance ? { ...e, kind: 'credit_card', value: e.balance } : null) : e
+      // A credit card tapped at setup is the card debt named in the words; an overdrawn account is the overdraft named.
+      const rec = d === 'cards' ? (e.type === 'credit' ? { ...e, kind: 'credit_card', value: e.balance } : null)
+        : d === 'accounts' && domain === 'debts' ? (e.role === 'spending' && e.balance?.amt < 0 ? { ...e, kind: 'overdraft', value: { amt: -e.balance.amt, cur: e.balance.cur } } : null) : e
       if (!rec || !(sameKind(domain, c, rec) || ((domain === 'spend' || domain === 'irregular') && bundles(rec, c.cat)))) continue
       const bothUnlabelled = (domain === 'spend' || domain === 'irregular') && !rec.label && !c.label && rec.cat === c.cat
       // Two yearly or one-off costs of the same category are rarely two things (v6: "45,000 a year" and "the second term").
@@ -256,6 +267,13 @@ export function lookalikes(profile, domain, c, policy) {
   }
   return out
 }
+// What a debt named in the words adds to the card or the overdrawn account it is the same as.
+const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]))
+const cardData = (d) => ({ ...(d.value ? { balance: d.value } : {}), ...pick(d, ['payment', 'cadence', 'consequence', 'apr', 'rateType', 'limit']) })
+const overdraftData = (d) => ({ ...(d.value ? { balance: { amt: -d.value.amt, cur: d.value.cur } } : {}), ...(d.apr != null ? { overdraftApr: d.apr } : {}), ...(d.limit ? { overdraftLimit: d.limit } : {}) })
+// Words that make a thing recur (a date such as "in September" alone does not).
+const RECURRING = /\b(every|each) (year|month)\b|\ba year\b|\byearly\b|\bannual(ly)?\b|كل سنه|سنويا|كل شهر|في السنه/
+const PART_WORDS = /\b(term|semester|instal+ments?|part|first|second|third|half)\b|قسط|ترم|دفعة|الترم|نص/i
 export const labelOf = (r) => r.label ?? r.creditor ?? r.cat ?? r.id
 
 /**
@@ -284,6 +302,14 @@ function resolveOne(profile, c, opts, policy, original) {
     const known = opts.target && (original[c.domain] ?? []).find((e) => e.id === opts.target)
     const checks = guard({ ...c, targetKnown: Boolean(known) }, opts)
     if (c.options) return { ...c, action: 'clarify', checks }
+    // A "goal" said with a recurring schedule ("every year") may be a cost the person pays: they choose which.
+    if (c.domain === 'goals' && !c.options && !opts.guided && c.data?.target && RECURRING.test(fold(normText(c.quote ?? '')))) {
+      const month = c.data.deadline ? Number(c.data.deadline.slice(5, 7)) : null
+      return { ...c, action: 'clarify', checks, options: [
+        { key: 'yearly', label: 'A cost I pay every year: plan it monthly', domain: 'spend', data: { cat: 'household.yearly', label: c.data.label, value: c.data.target, ...(month ? { cadence: { type: 'annual', month } } : {}) } },
+        { key: 'goal', label: 'Something I am saving toward', data: c.data },
+      ] }
+    }
     if (c.domain === 'set') return { ...c, action: 'set', checks }
     const key = KEY[c.domain](c.data)
     const sameKey = (profile[c.domain] ?? []).filter((e) => KEY[c.domain](e) === key)
@@ -296,9 +322,11 @@ function resolveOne(profile, c, opts, policy, original) {
         const options = [
           ...alike.map(({ domain, rec }) => ({
             key: alike.length === 1 ? 'update' : `update:${rec.id}`, label: `Same as "${labelOf(rec)}": update it`, data: c.data,
-            ...(domain === c.domain ? { targetId: rec.id } : domain === 'cards' ? { data: { ...c.data, cardId: rec.id }, create: true } : { replaces: { domain, id: rec.id }, create: true }),
+            ...(domain === c.domain ? { targetId: rec.id } : domain === 'cards' ? { domain: 'cards', targetId: rec.id, data: cardData(c.data) } : domain === 'accounts' ? { domain: 'accounts', targetId: rec.id, data: overdraftData(c.data) } : { replaces: { domain, id: rec.id }, create: true }),
           })),
           ...(alike.length === 1 ? [{ key: 'keep', label: `Same as "${labelOf(alike[0].rec)}": keep what I have`, data: null }] : []),
+          // A cost named with a term, an instalment or a part may be another payment of the same thing: both are kept.
+          ...(PART_WORDS.test(`${c.data.label ?? ''} ${c.quote ?? ''}`) && alike.length === 1 ? [{ key: 'another', label: `Another payment of "${labelOf(alike[0].rec)}": keep both`, data: { ...c.data, partOf: alike[0].rec.id }, create: true }] : []),
           { key: 'add', label: 'A different one: add it', data: c.data, create: true },
         ]
         const season = alike.some((a) => a.season)
@@ -425,8 +453,20 @@ export function answerRaw(profile, questionId, facts, meta = {}) {
     const id = questionId.slice(5)
     const card = (profile.pending ?? []).find((x) => x.id === id)
     const choice = facts.find((f) => f.choice)?.choice
-    const opt = card?.options.find((o) => o.key === choice)
-    if (!card || !opt) return profile
+    const opt0 = card?.options.find((o) => o.key === choice)
+    if (!card || !opt0) return profile
+    // An option that needs an amount takes it from the answer; one whose thing is already on file closes the card.
+    const AMOUNT = { debts: 'value', accounts: 'balance', goals: 'target', spend: 'value', irregular: 'value', incomes: 'value', gameya: 'contribution' }
+    const optDomain = opt0.domain ?? card.domain
+    const given = facts.find((f) => f.amount)?.amount
+    const lacks = opt0.data && AMOUNT[optDomain] && !(opt0.data[AMOUNT[optDomain]] || opt0.data.payment)
+    const opt = given && lacks ? { ...opt0, data: { ...opt0.data, [AMOUNT[optDomain]]: given } } : opt0
+    if (lacks && !given) {
+      const held = opt0.data && lookalikes(profile, optDomain, opt0.data, { ...POLICY, ...(meta.policy ?? {}) }).filter((a) => a.domain === optDomain)
+      const closed = { ...profile, pending: (profile.pending ?? []).filter((x) => x.id !== id), answered: [...new Set([...(profile.answered ?? []), questionId])] }
+      if (held?.length) { if (!closed.pending.length) delete closed.pending; return closed }
+      return profile
+    }
     // A choice that creates a record is checked again: it may be the same as something already held (A2).
     const recheck = opt.create || (!opt.targetId && !opt.set && !opt.replaces)
     const again = recheck && opt.data && !opt.data.cardId ? resolve(profile, [{ id: `${id}.same`, domain: opt.domain ?? card.domain, data: opt.data, quote: null }], { guided: true, strict: true, policy: meta.policy })[0] : null
@@ -436,7 +476,7 @@ export function answerRaw(profile, questionId, facts, meta = {}) {
       next.answered = [...new Set([...(next.answered ?? []), questionId])]
       return next
     }
-    const next = apply(profile, [{ ...card, action: 'clarify', data: null }], { [id]: { answer: choice } }, { ...meta, source: 'question' })
+    const next = apply(profile, [{ ...card, action: 'clarify', data: null, options: card.options.map((o) => (o.key === choice ? opt : o)) }], { [id]: { answer: choice } }, { ...meta, source: 'question' })
     next.answered = [...new Set([...(next.answered ?? []), questionId])]
     return next
   }
@@ -453,7 +493,9 @@ export function answerRaw(profile, questionId, facts, meta = {}) {
   // A question that names its period ("in a month") gives that schedule to an answer that carries none.
   const implied = QUESTION_CADENCE[questionId]
   const withCadence = (f) => (implied && (f.domain === 'spend' || f.domain === 'incomes') && f.data && !f.data.cadence && !(target && target.domain === f.domain) ? { ...f, data: { ...f.data, cadence: implied } } : f)
-  const proposals = facts.map(withCadence).map((f, i) => resolve(profile, [{ id: `${questionId}.${i}`, quote: null, ...f }], { guided: true, target: target && target.domain === f.domain ? target.id : null })[0])
+  // A record made by an answer gets an id that never nests the question's own id.
+  const stem = String(questionId).includes(':') ? `${String(questionId).split(':')[0]}-${hash(questionId)}` : questionId
+  const proposals = facts.map(withCadence).map((f, i) => resolve(profile, [{ id: `${stem}.${i}`, quote: null, ...f }], { guided: true, target: target && target.domain === f.domain ? target.id : null })[0])
   const next = apply(profile, proposals, {}, { ...meta, source: 'question' })
   next.answered = [...new Set([...(next.answered ?? []), questionId])]
   return next

@@ -169,7 +169,8 @@ for (const p of PEOPLE) for (const combo of [COMBOS[0], COMBOS[2]]) {
     const shown = unescape(text(html.split(/<div class="sheet/)[1] ?? ''))
     const ans = explain(plan, compute(s1).profile, tp.id)
     assert.ok(ans, `${p.id}: topic ${tp.id} has no answer`)
-    for (const n of ans.numbers) {
+    // An engine paragraph that would print a missing value ("on null") is not shown; its figure is not checked.
+    for (const n of ans.numbers.filter((x) => x.value !== null && x.value !== undefined)) {
       // The page writes dates as "1 Aug 2027", inside a sentence too; the same figure must still be there.
       const want = String(n.text).replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => dayY(d))
       assert.ok(shown.includes(want), `${p.id} ${tp.id}: "${want}" (from ${n.from}) is not in the answer shown`)
@@ -548,6 +549,68 @@ let notes = 0
   let m = { ...finishedState('karim'), screen: 'manual' }
   m = press(m, 'manEdit', () => true, '7600'); assert.ok(compute(m).profile.spend.some((x) => x.value?.amt === 7600), 'a held line changed in Build it yourself is the same record')
 }
+
+// ---------- 5. Arabic (decision D37): the draft, the held texts, the same plan ----------
+let arRenders = 0
+{
+  const C = await import('./copy.js')
+  const A = await import('./copy.ar.js')
+  const { buildPlan } = await import('./engine/plan.js')
+  const { SNAPSHOT } = await import('./data/snapshot.js')
+  const { REFERENCE } = await import('./engine/reference.js')
+  const { DEMO_REFERENCE } = await import('./demo-people.js')
+  // Held texts are never drafted.
+  for (const k of A.HELD) assert.ok(!(k in A.STR_AR), `held key ${k} has an Arabic string`)
+  for (const tpl of Object.keys(A.ENGINE_AR)) assert.ok(!A.HELD_TEXT.test(tpl), `held engine text drafted: ${tpl}`)
+  const sources = [...Object.values(SNAPSHOT.fx).map((v) => v.src), ...[...REFERENCE, ...DEMO_REFERENCE].map((r) => r.src.split(':')[0]), SNAPSHOT.gold?.src, SNAPSHOT.gold?.local21k?.src].filter(Boolean)
+  C.MISSING.clear()
+  const ownAll = new Set()
+  for (const p of PEOPLE) {
+    const stages = [{ ...initialState(p.id), how: 'ask' }, { ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates), decisions: { ...(p.decisions ?? {}) } }, finishedState(p.id)]
+    for (const st of stages) {
+      // The language never reaches the engine: the same state gives the same plan and input hash in both languages.
+      const en = compute(st).plan
+      assert.equal(compute({ ...st, lang: 'ar' }).plan.meta.inputHash, en.meta.inputHash, `${p.id}: the input hash changes with the language`)
+      C.setLang('ar'); const again = buildPlan(compute(st).profile, SNAPSHOT, { sensitivity: false, reference: p.reference }); C.setLang('en')
+      assert.equal(again.meta.inputHash, buildPlan(compute(st).profile, SNAPSHOT, { sensitivity: false, reference: p.reference }).meta.inputHash, `${p.id}: the engine reads the language`)
+    }
+    for (const st of [stages[1], stages[2], { ...stages[2], cur: 'KWD', country: 'DE' }]) for (const [screen] of SCREENS) {
+      const s = { ...st, lang: 'ar', screen, cheered: true, revealKind: 'day', revealNext: 'accounts' }
+      checkPage(s, `${p.id} ar ${screen}`)
+      arRenders++
+      const html = renderPhone(s)
+      assert.ok(html.includes('data-draft="1"'), `${p.id} ar ${screen}: no draft mark`)
+      assert.ok(html.startsWith('<div class="frame" dir="rtl" lang="ar">'), `${p.id} ar ${screen}: the frame is not right to left`)
+      // No Latin letters except the person's own words and names, currency codes, held texts (isolated), sources, and reviewer notes.
+      const c = compute(s)
+      const own = []
+      const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (['label', 'creditor', 'quote', 'name'].includes(k) && typeof v === 'string' && v) own.push(v); else walk(v) } }
+      walk([c.profile, c.start, c.proposals]); own.push(p.name, s.name); if (p.narrative?.text) own.push(p.narrative.text)
+      own.forEach((o) => ownAll.add(o))
+      let w = unescape(text(html.replace(/<(p|span|small|div) class="[^"]*(reviewer|initial|lang-toggle)[^"]*"[^>]*>[\s\S]*?<\/\1>/g, ' '))).replace(/⁦[^⁩]*⁩/g, ' ')
+      for (const o of [...own, ...sources].sort((a, b) => b.length - a.length)) w = w.split(o).join(' ')
+      w = w.replace(/\b[A-Z]{3}\b/g, ' ')
+      const latin = w.match(/[A-Za-z][A-Za-z'’ ,.-]*/)
+      if (latin) assert.fail(`${p.id} ar ${screen}: English left in the Arabic page: "${latin[0].trim()}" in …${w.slice(Math.max(0, latin.index - 40), latin.index + 40).replace(/\s+/g, ' ')}…`)
+    }
+  }
+  // Sheets in Arabic: every line and step, every Ask Buddgy topic, every picker on the first screens, the what-ifs.
+  for (const p of PEOPLE) {
+    const f = { ...finishedState(p.id), lang: 'ar', cheered: true }
+    const plan = compute(f).plan
+    const sheets = [...plan.alloc.lines.map((l) => `line:${l.id}`), ...['needs', 'known', 'owed', 'living', 'starter', 'reserve', 'goals', 'free', 'held'].map((x) => `step:${x}`), 'whatif:0', 'whatif:1', 'leave']
+    for (const sh of sheets) { checkPage({ ...f, sheet: sh }, `${p.id} ar sheet ${sh}`); arRenders++ }
+    for (const tp of topicsFor(fullPlan(f))) { checkPage({ ...f, sheet: 'ask', ask: { topic: tp.id, text: '', miss: false } }, `${p.id} ar ask ${tp.id}`); arRenders++ }
+    checkPage({ ...f, sheet: 'ask' }, `${p.id} ar ask list`); arRenders++
+    for (const st of [{ ...f, screen: 'you' }, { ...f, screen: 'income' }, { ...f, screen: 'accounts' }, { ...f, screen: 'fixed' }]) for (const c of checkPage(st, `${p.id} ar pickers`).filter((x) => x.data.act === 'pickOpen')) { checkPage(reduce(st, actionFrom(c.data)), `${p.id} ar sheet ${c.data.id}`); arRenders++ }
+  }
+  // Every string that rendered in Arabic has a draft or is held; a missing one is listed, never hidden.
+  const missing = [...C.MISSING].filter((m) => !(m.startsWith('plain: ') && ownAll.has(m.slice(7))))
+  if (missing.length) assert.fail(`strings with no Arabic draft (${missing.length}):\n${missing.join('\n')}`)
+  // A phone at 320 px: no rule fixes a width wider than the phone outside the reviewer's table.
+  const wide = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel, body]) => !/table|\.bench|\.wrap|\.device|#lab|\.persona/.test(sel) && /(?:^|;)\s*(?:min-)?(?:width|inline-size)\s*:\s*(\d+)px/.test(body) && Number(body.match(/(?:min-)?(?:width|inline-size)\s*:\s*(\d+)px/)[1]) > 288)
+  assert.deepEqual(wide.map((x) => x[1].trim()), [], 'a rule fixes a width wider than a 320 px phone')
+}
 used.add('qRemove') // driven in the "something could not be used" check in part 1
 {
 const unused = [...HANDLED].filter((h) => !used.has(h))
@@ -557,4 +620,4 @@ assert.equal(demoOff.size, 0, `controls tagged "not part of this demo": ${[...de
 const unseen = [...HANDLED].filter((h) => !seenActs.has(h))
 assert.deepEqual(unseen, [], `handlers no rendered screen offers: ${unseen.join(', ')}`)
 
-console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; ${pickers} picker sheets opened, chosen and closed; ${notes} teaching notes found where they apply; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)
+console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; ${pickers} picker sheets opened, chosen and closed; ${notes} teaching notes found where they apply; ${arRenders} Arabic renders (every screen of every person checked for English left; every sheet checked for undrafted strings), the same plan in both languages; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)

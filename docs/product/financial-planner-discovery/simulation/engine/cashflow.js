@@ -5,7 +5,7 @@ import { addDays, addMonths, daysBetween, occurrences } from './schedule.js'
 const TRANSFER_KINDS = new Set(['reserve', 'debt_extra', 'debt_flex', 'goal', 'longterm'])
 
 /** Income and required payments as dated events from `from` to `to`, and the everyday spending spread per month. */
-function events(n, alloc, from, to) {
+function events(n, alloc, from, to, asLived = false) {
   const line = (id) => alloc.lines.find((l) => l.id === id)
   const ratio = (l) => (l && l.want > 0 ? l.funded / l.want : 0)
   // Income with no known date is assumed to arrive on the last day of the month: the latest plausible day. A seasonal
@@ -28,7 +28,8 @@ function events(n, alloc, from, to) {
     if (r <= 0) return
     for (const date of occurrences(cadence, from, to)) if (!extra.endsOn || date <= extra.endsOn) dated.push({ date, amount: Math.round(perOcc * r), label, ...(extra.dueAssumed ? { dueAssumed: true } : {}), ...(extra.known ? { known: true } : {}) })
   }
-  const required = (l) => l.base > 0 || Boolean(l.social)
+  // As lived: lifestyle leaves cash in full too (the "as you live now" version, used for the run-out date).
+  const required = (l) => asLived || l.base > 0 || Boolean(l.social)
   for (const l of n.lines) if (l.dated) add(l.cadence, l.perOcc, required(l) ? 1 : ratio(line(l.id)), l.label)
   for (const c of n.commitments) add(c.cadence, c.perOcc, 1, c.label, { endsOn: c.endsOn, dueAssumed: c.dueAssumed })
   for (const d of n.debts) {
@@ -38,7 +39,7 @@ function events(n, alloc, from, to) {
   // A known cost leaves cash on its due date: the amount less what sits in savings for it and any payout on its way.
   for (const x of n.irregular) {
     if (x.past) continue
-    const r = x.essential ? 1 : ratio(line(x.id))
+    const r = x.essential || asLived ? 1 : ratio(line(x.id))
     if (r <= 0) continue
     for (const date of occurrences(x.cadence, from, to)) dated.push({ date, amount: Math.round((date === x.due ? x.fromCash : x.amount) * r), label: x.label, known: true })
   }
@@ -121,7 +122,7 @@ export function cashflow(n, alloc, policy) {
 
   // The money-runs-out walk.
   const outEnd = addMonths(asOf, policy.runOutMonths)
-  const long = events(n, alloc, asOf, outEnd)
+  const long = events(n, alloc, asOf, outEnd, true)
   const inBy = new Map()
   const outBy = new Map()
   for (const e of long.incomeEvents) inBy.set(e.date, (inBy.get(e.date) ?? 0) + e.amount)
@@ -137,7 +138,7 @@ export function cashflow(n, alloc, policy) {
   const minBalance = shown.length ? Math.min(...shown.map((p) => p.endBalance)) : n.opening
   return {
     opening: n.opening, overdraftLimit: n.overdraftLimit ?? 0, from: asOf, to: end, runTo: runEnd, periods: shown, minBalance, timingGap: Math.max(0, floor - minBalance), firstGapDate,
-    runsOutOn, runOutHorizon: outEnd,
+    runsOutOn, runsOutBasis: 'current', runOutHorizon: outEnd,
     transfersPlanned: shown.reduce((s, p) => s + p.planned, 0), transfersMade: shown.reduce((s, p) => s + p.transfer, 0), backlog: shownBacklog,
     undatedIncome: shown.some((p) => p.undatedIncome), dueAssumed: shown.some((p) => p.due.some((e) => e.dueAssumed)),
     payouts: n.payouts.filter((p) => p.date >= asOf && p.date < end),

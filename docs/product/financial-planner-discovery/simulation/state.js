@@ -64,7 +64,7 @@ const incomeOf = (s, id) => compute(s).start.incomes.find((i) => i.id === id) ??
 const amountOr = (s, key, raw, ok) => {
   if (String(raw ?? '').trim() === '') return ok(0)
   const n = parseAmount(raw)
-  return n === null ? { ...s, err: { key, text: t('state.please_type_the_amount_in') } } : ok(n)
+  return n === null ? { ...s, err: { key, text: 'state.please_type_the_amount_in' } } : ok(n)
 }
 // Each logged answer remembers whether its question was needed, so the questions screen can count "Needed: 2 of 3".
 // It also records how the capsule moved ("was, now") and, when a part of the checklist closes, one toast line.
@@ -146,7 +146,7 @@ const OPS = {
     if (!i || i.cadence?.type !== 'semimonthly' || !(d >= 1 && d <= 31)) return s
     const days = [...i.cadence.days]
     days[Number(a.n) === 1 ? 1 : 0] = d
-    if (days[0] === days[1]) return { ...s, err: { key: `days:${a.id}`, text: t('state.pick_two_different_days') } }
+    if (days[0] === days[1]) return { ...s, err: { key: `days:${a.id}`, text: 'state.pick_two_different_days' } }
     return setInc(s, a.id, { cadence: { type: 'semimonthly', days: days.sort((x, y) => x - y) } })
   },
   kids: (s, a) => { const n = Number(a.n); return n >= 0 && n <= 3 ? logAnswer({ ...s, fixed: { ...s.fixed, kids: n } }, { q: 'fixed.children', by: 'fixed', facts: [{ domain: 'set', path: 'household.children', data: Array.from({ length: n }, () => ({})) }] }) : s },
@@ -247,7 +247,7 @@ export const HANDLERS = {
     if (p.kind === 'day' && a === 'inc') return OPS.incDay(closed, { id: b, value: v })
     if (p.kind === 'day' && a === 'semi') return OPS.incDays(closed, { id: b, n: c2, value: v })
     if (p.kind === 'date' && a === 'inc') return OPS.incNext(closed, { id: b, value: v })
-    if (['day', 'date', 'number'].includes(p.kind) && a === 'q') return HANDLERS.fSet(closed, { id: b, key: c2, value: String(v) })
+    if (['day', 'date', 'number', 'month'].includes(p.kind) && a === 'q') return HANDLERS.fSet(closed, { id: b, key: c2, value: String(v) })
     if (p.kind === 'opt' && a === 'q') return HANDLERS.fPick(closed, { id: b, key: c2, n: v })
     if (p.kind === 'number' && a === 'kids') return OPS.kids(closed, { n: v })
     if (p.kind === 'category' && a === 'found') return HANDLERS.wPick(closed, { id: `found:${b}`, value: v })
@@ -265,6 +265,9 @@ export const HANDLERS = {
   toastClose: (s) => ({ ...s, toast: null }),
   // A reveal (RevealScreen): a real number and Buddgy's line between two steps.
   reveal: (s, a) => (['day', 'picture'].includes(a.key) && SCREEN_IDS.has(a.to) ? go({ ...s, revealKind: a.key, revealNext: a.to }, 'reveal') : s),
+
+  // The interface language (LanguageToggle). Display only: it never reaches the engine or the plan.
+  setLang: (s, a) => (['en', 'ar'].includes(a.id) && a.id !== s.lang ? { ...s, lang: a.id } : s),
 
   // Screen 2
   pickHow: (s, a) => (['voice', 'typed', 'ask'].includes(a.id) ? { ...s, how: a.id, consent: a.id === 'ask' ? false : s.consent } : s),
@@ -311,7 +314,7 @@ export const HANDLERS = {
     const f = mainField(p?.data)
     if (!f) return s
     const n = parseAmount(a.value)
-    if (n === null || n === 0) return { ...s, err: { key: `fact:${a.id}`, text: t('state.please_type_the_amount_in') } }
+    if (n === null || n === 0) return { ...s, err: { key: `fact:${a.id}`, text: 'state.please_type_the_amount_in' } }
     return { ...s, err: null, draft: { ...s.draft, [a.id]: { edit: { ...p.data, [f]: { ...p.data[f], amt: n } } } } }
   },
   save: (s) => go({ ...s, told: true, decisions: { ...s.draft }, editing: null, revealKind: 'picture', revealNext: 'picture' }, 'reveal'),
@@ -359,7 +362,7 @@ export const HANDLERS = {
     const values = valuesFor(asked, form)
     const r = answerFromFields(compute(s).profile, q.id, values, { question: asked, at: AT, asOf: AT })
     if (r.result === 'applied') return logAnswer(s, { q: q.id, by: 'fields', values, question: asked })
-    return { ...s, formErr: { ...s.formErr, [q.id]: { errors: r.errors ?? [], reason: r.result === 'no_effect' ? t('state.that_changes_nothing_on_file') : r.errors?.length ? null : t('state.that_answer_could_not_be') } } }
+    return { ...s, formErr: { ...s.formErr, [q.id]: { errors: r.errors ?? [], reason: r.result === 'no_effect' ? 'state.that_changes_nothing_on_file' : r.errors?.length ? null : 'state.that_answer_could_not_be' } } }
   },
   qUnsure: (s, a) => ({ ...s, skip: { ...s.skip, [a.id]: 'unsure' } }),
   qLater: (s, a) => ({ ...s, seq: s.seq + 1, skip: { ...omit(s.skip, a.id), [a.id]: `later:${s.seq + 1}` } }),
@@ -408,7 +411,7 @@ export const HANDLERS = {
   customAdd: (s) => {
     const g = LIBRARY.find((x) => x.g === s.man.cgroup)
     const name = s.man.cname.trim()
-    if (!g || !name) return { ...s, err: { key: 'custom', text: t('state.give_it_a_name_and') } }
+    if (!g || !name) return { ...s, err: { key: 'custom', text: 'state.give_it_a_name_and' } }
     return { ...s, err: null, man: { ...s.man, n: s.man.n + 1, cname: '', cgroup: null, lines: [...s.man.lines, { id: `m${s.man.n + 1}`, cat: g.cats[0].cat, label: name, amt: 0, custom: g.label }] } }
   },
 
@@ -433,7 +436,7 @@ export const HANDLERS = {
 
 export const HANDLED = new Set(Object.keys(HANDLERS))
 
-export const PICK_KINDS = new Set(['country', 'plancur', 'cur', 'day', 'date', 'number', 'opt', 'category', 'provider', 'account'])
+export const PICK_KINDS = new Set(['month', 'country', 'plancur', 'cur', 'day', 'date', 'number', 'opt', 'category', 'provider', 'account'])
 const shiftMonth = (ym, d) => { const [y, m] = ym.split('-').map(Number); const k = y * 12 + (m - 1) + d; return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}` }
 /** What a picker shows as chosen when it opens: the value already held. */
 function currentPick(s, kind, target) {

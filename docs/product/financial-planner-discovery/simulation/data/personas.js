@@ -55,12 +55,15 @@ const karim = {
     { id: 'k12', ...set('prefs.priorities', ['safety']), certainty: 'implied', quote: 'نفسي أعمل قرشين للطوارئ' },
     { id: 'k13', domain: 'irregular', data: { cat: 'education.school', label: 'School fees', value: E(40000), due: '2027-09-01' }, certainty: 'approximate', assumed: ['date'], quote: 'مصاريف المدارس بتيجي في سبتمبر حوالي ٤٠٠٠٠' },
   ],
+  // "45,000 on the Visa" is the credit card he tapped at setup.
+  decisions: { k8: { answer: 'update' } },
   answers: [
     { q: 'due:spend.k5', facts: [spend('housing.rent', E(7500), monthly(1))] },
     { q: 'debt.standing:debts.k7', facts: [{ domain: 'debts', data: { creditor: 'Car finance', kind: 'installment', consequence: 'priority' } }] },
     { q: 'due:debts.k7', facts: [{ domain: 'debts', data: { creditor: 'Car finance', kind: 'installment', cadence: monthly(5) } }] },
-    { q: 'debt.payment:debts.k8', facts: [{ domain: 'debts', data: { creditor: 'Visa', kind: 'credit_card', payment: E(2250), cadence: monthly(5), apr: 36 } }, done('debt.apr:debts.k8')] },
-    { q: 'debt.standing:debts.k8', facts: [{ domain: 'debts', data: { creditor: 'Visa', kind: 'credit_card', consequence: 'standard' } }] },
+    // The Visa he spoke of is the credit card he tapped at setup (decision k8): its answers update that card.
+    { q: 'debt.payment:card.credit', facts: [{ domain: 'cards', data: { payment: E(2250), cadence: monthly(5), apr: 36 } }, done('debt.apr:card.credit')] },
+    { q: 'debt.standing:card.credit', facts: [{ domain: 'cards', data: { consequence: 'standard' } }] },
     { q: 'debt.expectation:debts.k9', facts: [{ domain: 'debts', data: { creditor: 'Brother', kind: 'family', agreed: false, horizonMonths: 20 } }] },
     { q: "gameya.payout:gameya.k10", facts: [{ domain: 'gameya', data: { label: "Gam'eya", payout: E(36000), payoutDate: '2027-03-01', payoutTo: 'irregular.k13', endsOn: '2027-11-01' } }] },
     { q: 'due:gameya.k10', facts: [{ domain: 'gameya', data: { label: "Gam'eya", cadence: monthly(1) } }] },
@@ -254,10 +257,13 @@ const youssef = {
     { id: 'y5', domain: 'debts', data: { label: 'Phone instalment', creditor: 'Phone shop', kind: 'installment', payment: E(600), remaining: 7 }, certainty: 'explicit', quote: 'قسط موبايل ٦٠٠ فاضله ٧ شهور' },
     { id: 'y6', domain: 'debts', data: { label: "Gold owed to sister's husband", creditor: "Sister's husband", kind: 'family', value: { mg: 50000, purity: 875 } }, certainty: 'explicit', quote: 'مديون لجوز أختي بـ ٥٠ جرام دهب عيار ٢١' },
   ],
+  // "A Visa with 22,000 on it" is the credit card he tapped at setup.
+  decisions: { y4: { answer: 'update' } },
   answers: [
-    { q: 'debt.payment:debts.y4', facts: [{ domain: 'debts', data: { creditor: 'Visa', kind: 'credit_card', payment: E(1100), cadence: monthly(15), apr: 40 } }, done('debt.apr:debts.y4')] },
+    // The Visa is the credit card tapped at setup (decision y4).
+    { q: 'debt.payment:card.cc', facts: [{ domain: 'cards', data: { payment: E(1100), cadence: monthly(15), apr: 40 } }, done('debt.apr:card.cc')] },
     { q: 'debt.standing:debts.y3', facts: [{ domain: 'debts', data: { creditor: 'Bank', kind: 'bank_loan', consequence: 'standard' } }] },
-    { q: 'debt.standing:debts.y4', facts: [{ domain: 'debts', data: { creditor: 'Visa', kind: 'credit_card', consequence: 'standard' } }] },
+    { q: 'debt.standing:card.cc', facts: [{ domain: 'cards', data: { consequence: 'standard' } }] },
     { q: 'debt.standing:debts.y5', facts: [{ domain: 'debts', data: { creditor: 'Phone shop', kind: 'installment', consequence: 'legal' } }] },
     { q: 'due:debts.y3', facts: [{ domain: 'debts', data: { creditor: 'Bank', kind: 'bank_loan', cadence: monthly(2) } }] },
     { q: 'due:debts.y5', facts: [{ domain: 'debts', data: { creditor: 'Phone shop', kind: 'installment', cadence: monthly(10) } }] },
@@ -273,7 +279,7 @@ const youssef = {
     { q: 'goals.any', facts: [] },
     // Money is short: he ranks what he owes himself (A5, K3). The phone instalment, backed by a trust receipt, was
     // shown first as a suggestion and he kept it first.
-    { q: 'debts.rank', facts: [set('prefs.debtOrder', ['debts.y5', 'debts.y3', 'debts.y4'])] },
+    { q: 'debts.rank', facts: [set('prefs.debtOrder', ['debts.y5', 'debts.y3', 'card.cc'])] },
     { q: 'personal.any', facts: [] },
     { q: 'health.any', facts: [] },
     { q: 'savings.rate', facts: [set('prefs.savingsRate', 12)] },

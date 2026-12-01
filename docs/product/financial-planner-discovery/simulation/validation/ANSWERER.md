@@ -85,6 +85,7 @@ The question `id` starts with one of these (after the colon comes a record id th
 - `income.any` (no income recorded): `[ { "domain": "incomes", "data": { "label": "Salary", "value": {"amt":15000,"cur":"EGP"}, "cadence": {"type":"monthly","day":25}, "net": true } } ]`
 - `income.net:<id>` (is it after tax?): `[ { "domain": "incomes", "data": { "label": "<label from known>", "net": true } } ]` (`false` if not).
 - `income.low:<id>` (what does it bring in a slow month?): `[ { "domain": "incomes", "data": { "label": "<label>", "low": {"amt":12000,"cur":"EGP"} } } ]`
+- `income.slowTogether` (do your slow months usually come at the same time?): `[ { "choice": "Yes" } ]`, `"No"` or `"Not sure"`.
 
 **Home**
 

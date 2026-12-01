@@ -3,7 +3,7 @@
 // as "no effect"; nothing here throws. Formats are documented, with run examples, in validation/ANSWERER.md.
 import { POLICY } from '../engine/policy.js'
 import { SCHEDULE_OPTIONS, STANDING_OPTIONS, SUPPORT_OPTIONS, EVENT_OPTIONS } from '../engine/options.js'
-import { owedRefs, factsFromFields } from '../engine/fields.js'
+import { owedRefs, factsFromFields, specOf } from '../engine/fields.js'
 import { stable } from '../engine/money.js'
 import { answerRaw, questionTarget, lookalikes, labelOf, labelLikeness } from './resolve.js'
 import { fold } from './numbers.js'
@@ -12,14 +12,14 @@ const norm = (s) => fold(String(s ?? '')).trim().toLowerCase().replace(/\s+/g, '
 /** The fields each kind of record may carry. Anything else is a typo or an unknown idea, and is refused. */
 export const FIELDS = {
   incomes: ['label', 'value', 'cadence', 'net', 'stability', 'low', 'observedLow', 'byMonth', 'accountId', 'priority'],
-  spend: ['cat', 'label', 'value', 'cadence', 'need', 'protect', 'covers', 'paidFrom'],
-  irregular: ['cat', 'label', 'value', 'due', 'saved', 'heldIn', 'priority'],
+  spend: ['cat', 'label', 'value', 'cadence', 'need', 'protect', 'covers', 'paidFrom', 'partOf'],
+  irregular: ['cat', 'label', 'value', 'due', 'saved', 'heldIn', 'priority', 'partOf'],
   debts: ['label', 'creditor', 'kind', 'value', 'payment', 'remaining', 'apr', 'rateType', 'cadence', 'consequence', 'agreed', 'horizonMonths', 'expectedBy', 'priority', 'cardId', 'limit', 'paidFrom'],
   gameya: ['label', 'contribution', 'cadence', 'payout', 'payoutDate', 'payoutTo', 'endsOn'],
   goals: ['label', 'target', 'deadline', 'saved', 'heldIn', 'priority', 'indexed', 'monthly'],
   longterm: ['label', 'value'],
   accounts: ['label', 'type', 'role', 'balance', 'maturesOn', 'maturityValue', 'owedBy', 'expectedBy', 'overdraftLimit', 'overdraftApr'],
-  cards: ['label', 'type', 'accountId', 'balance', 'limit', 'apr'],
+  cards: ['label', 'type', 'accountId', 'balance', 'limit', 'apr', 'payment', 'cadence', 'consequence', 'rateType', 'remaining'],
 }
 const SET_ROOTS = ['household', 'housing', 'car', 'prefs', 'hints', 'upcoming']
 const CHOICE_QUESTIONS = /^(card:|schedule:|schedule\.check:|debts\.rank$|debt\.standing:|debt\.security:|saved\.where:|events\.coming$|support\.covers:|support\.overlap:)/
@@ -105,12 +105,26 @@ function checkFact(f, target) {
 function expandChoices(profile, qid, facts, target) {
   const choices = facts.filter((f) => f && typeof f === 'object' && 'choice' in f)
   if (choices.length === 0) return { facts }
-  if (!CHOICE_QUESTIONS.test(qid)) return { error: 'this question is answered with facts, not a choice' }
+  const others = facts.filter((f) => f && typeof f === 'object' && !('choice' in f))
+  if (!CHOICE_QUESTIONS.test(qid)) {
+    // Any other question that shows options takes one of them, through the same fields the page shows.
+    const spec = specOf({ id: qid }, profile)
+    const field = spec.fields.find((f) => f.kind === 'choice')
+    if (!field || others.length) return { error: 'this question is answered with facts, not a choice' }
+    const built = factsFromFields({ id: qid }, profile, { [field.key]: choices[0].choice, ...Object.fromEntries(Object.entries(choices[0]).filter(([k]) => k !== 'choice')) }, '2026-12-01')
+    if (built.errors) return { error: built.errors.map((e) => (e.key && e.key !== field.key ? `this answer needs ${e.message.replace(/^Fill in /, '')} as well` : e.message)).join('; ') }
+    return { facts: built.facts }
+  }
+  // A schedule choice may come with the amount in the same answer ("700 a week"): both apply to the record, or neither.
+  if (others.length && !qid.startsWith('schedule')) return { error: 'send the choice on its own; other facts go with their own question' }
   if (qid.startsWith('card:')) {
     const card = (profile.pending ?? []).find((x) => x.id === qid.slice(5))
     if (!card) return { error: `no open card "${qid.slice(5)}"` }
     const opt = pick(card.options, choices[0].choice)
-    return opt ? { facts: [{ choice: opt.key }] } : { error: `"${choices[0].choice}" is not one of this card's answers: ${listOf(card.options)}` }
+    const AMOUNT = { debts: 'value', accounts: 'balance', goals: 'target', spend: 'value', irregular: 'value', incomes: 'value', gameya: 'contribution' }
+    const d = opt?.domain ?? card.domain
+    if (opt?.data && AMOUNT[d] && !(opt.data[AMOUNT[d]] || opt.data.payment) && !choices[0].amount && !lookalikes(profile, d, opt.data, POLICY).some((a) => a.domain === d)) return { error: 'this answer needs the amount as well: add "amount"' }
+    return opt ? { facts: [{ choice: opt.key, ...(choices[0].amount ? { amount: choices[0].amount } : {}) }] } : { error: `"${choices[0].choice}" is not one of this card's answers: ${listOf(card.options)}` }
   }
   // Several options at once: upcoming events, what a remittance covers.
   const many = (opts) => {
@@ -125,7 +139,9 @@ function expandChoices(profile, qid, facts, target) {
     const s = scheduleOf(choices[0])
     if (s.error) return s
     const rec = profile[target.domain].find((e) => e.id === target.id)
-    return { facts: [{ domain: target.domain, data: { ...(rec.cat ? { cat: rec.cat } : {}), ...(rec.label ? { label: rec.label } : {}), value: rec.value, cadence: s.cadence } }] }
+    if (others.some((o) => o.domain !== target.domain || !o.data || typeof o.data !== 'object')) return { error: 'the facts sent with a schedule must be about the same record' }
+    const extra = Object.assign({}, ...others.map((o) => o.data))
+    return { facts: [{ domain: target.domain, data: { ...(rec.cat ? { cat: rec.cat } : {}), ...(rec.label ? { label: rec.label } : {}), value: rec.value, ...extra, cadence: s.cadence } }] }
   }
   if (qid.startsWith('debt.standing:') || qid.startsWith('debt.security:')) {
     const opts = qid.startsWith('debt.security:') ? ['Yes, cheques or a trust receipt', 'No'].map((label, i) => ({ label, key: i ? 'no' : 'yes' })) : STANDING_OPTIONS.map((label, i) => ({ label, key: CONSEQUENCE[i] }))
@@ -134,9 +150,7 @@ function expandChoices(profile, qid, facts, target) {
     if (picked.some((x) => !x)) return { error: `"${choices[0].choice}" is not one of: ${listOf(opts)}` }
     const o = picked.find((x) => x.key === 'legal' || x.key === 'yes') ?? picked.find((x) => x.key === 'priority') ?? picked[0]
     const consequence = o.key === 'yes' ? 'legal' : o.key === 'no' ? null : o.key
-    const card = target.domain === 'cards' ? profile.cards.find((k) => k.id === target.id) : null
-    const linked = card ? { label: card.label, creditor: card.label, kind: 'credit_card', cardId: card.id, ...(card.balance ? { value: card.balance } : {}), ...(card.apr != null ? { apr: card.apr } : {}) } : {}
-    return { facts: consequence ? [{ domain: 'debts', data: { ...linked, consequence } }] : [] }
+    return { facts: consequence ? [{ domain: target.domain, data: { consequence } }] : [] }
   }
   if (qid.startsWith('support.covers:')) { const m = many(SUPPORT_OPTIONS); return m.error ? m : { facts: [{ domain: 'spend', data: { covers: m.keys } }] } }
   if (qid.startsWith('support.overlap:')) {
@@ -196,12 +210,21 @@ export function answerChecked(profile, questionId, facts, meta = {}) {
     const ex = expandChoices(profile, questionId, facts, target)
     if (ex.error) return reject(ex.error)
     for (const f of ex.facts) { const err = f.choice !== undefined && questionId.startsWith('card:') ? null : checkFact(f, target); if (err) return reject(err) }
+    // A slow month cannot be more than the usual amount: one of the two figures is wrong, so ask which.
+    for (const f of ex.facts) {
+      if (f.domain !== 'incomes' || !f.data?.low) continue
+      const rec = target?.domain === 'incomes' ? profile.incomes.find((i) => i.id === target.id) : (profile.incomes ?? []).find((i) => i.label && i.label === f.data.label)
+      const usual = f.data.value ?? rec?.value
+      if (usual && f.data.low.cur === usual.cur && f.data.low.amt > usual.amt) return reject(`a slow month (${f.data.low.amt.toLocaleString('en-US')}) cannot be more than the usual amount (${usual.amt.toLocaleString('en-US')}): which figure is right?`)
+    }
     if (ex.facts.length === 0 && facts.length > 0) {
       // A choice that adds nothing ("No, it is not backed by cheques") closes the question.
       const next = { ...profile, answered: [...new Set([...(profile.answered ?? []), questionId])] }
       return { profile: next, result: 'applied' }
     }
     let next = answerRaw(profile, questionId, ex.facts, meta)
+    // "No one else" ends the "do you owe anyone else?" question for good.
+    if (/^debts\.more:\d+$/.test(questionId) && facts.length === 0) next = { ...next, answered: [...new Set([...(next.answered ?? []), 'debts.more:no'])] }
     const strip = (p) => stable({ ...p, answered: null, provenance: null })
     if (facts.length > 0 && strip(next) === strip(profile)) return { profile, result: 'no_effect', reason: 'nothing on file changed; the question stays open' }
     next = mergeCheck(profile, next, target, policy)

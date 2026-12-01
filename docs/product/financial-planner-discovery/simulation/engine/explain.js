@@ -19,6 +19,7 @@ const TIER_WHY = {
 const STATUS = {
   ok: 'Everything that must be paid this month is covered, and cash does not run short before a pay day.',
   timing_gap: 'The month adds up, but cash runs short before a pay day.',
+  timing_gap_lean: 'A usual month adds up, but a slow month does not pay everything you need.',
   needs_info: 'Some answers are still needed before the plan can say whether the month is covered.',
   shortfall: 'What must be paid this month is more than the income the plan counts on.',
 }
@@ -68,9 +69,11 @@ export function explain(plan, profile, topicId) {
   const w = writer(plan)
   const id = String(topicId)
   if (id === 'status') {
-    const p = [STATUS[plan.status]]
+    const lean = plan.verdict.lean?.shortOnNeeds > 0 && plan.status === 'timing_gap'
+    const p = [STATUS[lean && !plan.cashflow.firstGapDate ? 'timing_gap_lean' : plan.status]]
     if (plan.status === 'shortfall') p.push(`The gap is ${w.money('alloc.shortfall')} against an income of ${w.money('alloc.income')}.`)
-    if (plan.status === 'timing_gap') p.push(`Cash runs short on ${w.date('cashflow.firstGapDate')}.`)
+    if (plan.status === 'timing_gap' && plan.cashflow.firstGapDate) p.push(`Cash runs short on ${w.date('cashflow.firstGapDate')}.`)
+    if (lean) p.push(w.text('verdict.lean.text'))
     if (plan.questionSummary.needed) p.push(`Answers still needed: ${w.count('questionSummary.needed')}.`)
     return done(w, 'What your plan\'s status means', p)
   }

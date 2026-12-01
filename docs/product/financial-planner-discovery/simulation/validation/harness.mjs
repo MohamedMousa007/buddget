@@ -264,7 +264,7 @@ function summarise(plan, label) {
   say(`reserve: now ${m(r.now)}; starter target ${m(r.starterTarget)}${r.starterDate ? ` (reached ${r.starterDate})` : ' (not reached in projection)'}; full target ${m(r.fullTarget)}${r.fullDate ? ` (reached ${r.fullDate})` : ' (not reached in projection)'}`)
   say('debts:')
   if (!plan.debts.perDebt.length) say('  none')
-  for (const d of plan.debts.perDebt) say(`  ${d.label}: owed ${d.balance === null ? 'unknown' : m(d.balance)}; pays ${m(d.monthly)}/month; clears ${d.date ?? (d.never ? 'never' : d.beyondProjection ? `after the projection (about ${d.months} months)` : 'not known')}; interest ${m(d.interest)}${d.late ? '; LATE for the date expected' : ''}`)
+  for (const d of plan.debts.perDebt) say(`  ${d.label}: owed ${d.balance === null ? 'unknown' : m(d.balance)}; pays ${m(d.monthly)}/month; clears ${d.date ?? (d.never ? 'never' : d.beyondProjection ? `after the projection (about ${d.months} months)` : 'not known')}; interest ${d.interest === null ? 'none printed: at this payment it never clears' : m(d.interest)}${d.late ? '; LATE for the date expected' : ''}`)
   say('goals:')
   if (!plan.goals.length) say('  none')
   for (const g of plan.goals) say(`  ${g.label}: needs ${m(g.needed)}/month, funded ${m(g.funded)}; reached ${g.date ?? 'not in projection'}; deadline ${g.deadline ?? 'none'}${g.onTime === null ? '' : g.onTime ? '; on time' : '; LATE'}`)

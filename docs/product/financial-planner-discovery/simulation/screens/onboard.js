@@ -6,7 +6,7 @@ import { curPicker } from './fields.js'
 import { countryName, curName, packOf, packDate } from '../places.js'
 import { pickerRow, segmented, tiles } from './kit.js'
 
-const errFor = (s, key) => (s.err?.key === key ? s.err.text : null)
+const errFor = (s, key) => (s.err?.key === key ? t(s.err.text) : null)
 
 export function sYou(c) {
   const { s, start, persona } = c
@@ -16,6 +16,7 @@ export function sYou(c) {
   const ways = [['voice', t('onboard.talk_to_me'), 'mic'], ['typed', t('onboard.type_it_out'), 'keyboard'], ['ask', t('onboard.just_ask_me'), 'chat']]
   return `<h2 tabindex="-1">${t('you.title')}</h2>
   <p class="lead">${t('you.lead_short')}</p>
+  <div class="lang-toggle">${segmented(t('you.language'), [['en', 'English'], ['ar', 'العربية']], s.lang, 'setLang', (v) => ({ id: v }))}</div>
   ${field({ id: 'f-name', label: t('you.name'), type: 'setName', value: s.name, mode: 'text' })}
   <div class="rows">${pickerRow(t('you.where'), countryName(here), 'country|you')}${pickerRow(t('you.cur'), curName(start.planCur), 'plancur|you')}</div>
   <p class="fine">${t(`you.pack.${pack}`, { country: esc(countryName(here)), date: packDate(here) ? dayY(packDate(here)) : '' })}</p>
@@ -29,7 +30,7 @@ export function sYou(c) {
 
 export function sHow(c) {
   const { s, persona } = c
-  const opt = (id, title, text) => tap(`<b>${title}</b><span>${text}</span>${persona.narrative?.mode === id ? chip(`${persona.name} chose this`, 'brand') : ''}`, 'pickHow', { id }, { cls: `opt ${s.how === id ? 'on' : ''}`, pressed: s.how === id })
+  const opt = (id, title, text) => tap(`<b>${title}</b><span>${text}</span>${persona.narrative?.mode === id ? chip(t('how.chose_this', { name: esc(persona.name) }), 'brand') : ''}`, 'pickHow', { id }, { cls: `opt ${s.how === id ? 'on' : ''}`, pressed: s.how === id })
   const words = s.how === 'voice' || s.how === 'typed'
   return `<h2 tabindex="-1">${t('onboard.how_would_you_like_to')}</h2>
   <p class="lead">${t('onboard.thanks_a_whichever_is_easiest', { a: esc(s.name) })}</p>
@@ -47,7 +48,7 @@ function perPay(i, c) {
   return `${t('income.each_pay', { a: said(i.value) })}${n ? `${t('onboard.about_a_a_month', { a: money(n.typical, c.plan.cur) })}` : ''}`
 }
 
-const FREQ = [['weekly', t('onboard.weekly')], ['biweekly', t('onboard.every_weeks')], ['semimonthly', t('onboard.twice_a_month')], ['monthly', t('onboard.monthly')], ['irregular', t('onboard.it_varies')]]
+const FREQ = () => ([['weekly', t('onboard.weekly')], ['biweekly', t('onboard.every_weeks')], ['semimonthly', t('onboard.twice_a_month')], ['monthly', t('onboard.monthly')], ['irregular', t('onboard.it_varies')]])
 
 function picker(i, c) {
   const { s } = c
@@ -78,7 +79,7 @@ export function sIncome(c) {
     <div class="meta">${esc(schedule(i.cadence))}${i.accountId && acc(i.accountId) ? ` ${t('onboard.into_a', { a: esc(acc(i.accountId)) })}` : ''} · ${i.net === false ? t('onboard.before_deductions') : t('onboard.what_reaches_you')}</div>
     ${added.has(i.id) ? field({ id: `f-label-${i.id}`, label: t('onboard.what_is_it_called'), type: 'incLabel', params: { id: i.id }, value: s.extraInc.find((x) => x.id === i.id)?.label ?? '', mode: 'text' }) : ''}
     ${i.value?.amt !== undefined && i.value.mg === undefined ? `<div class="amount-hero">${field({ id: `f-amt-${i.id}`, label: i.cadence?.type === 'monthly' ? t('onboard.amount_each_month') : i.cadence?.type === 'irregular' ? t('onboard.a_typical_month') : t('onboard.amount_each_pay'), type: 'incAmt', params: { id: i.id }, value: amt || '', hint: i.value.cur !== start.planCur ? `${t('onboard.in_a_as_you_are', { a: i.value.cur })}` : undefined, err: errFor(s, `amt:${i.id}`) })}${curPicker(s, `inc|${i.id}`, i.value.cur)}</div>` : ''}
-    <div class="sublabel">${t('onboard.how_often')}</div>${segmented(t('onboard.how_often'), FREQ, i.cadence?.type ?? 'monthly', 'incFreq', (v) => ({ id: i.id, key: v }))}
+    <div class="sublabel">${t('onboard.how_often')}</div>${segmented(t('onboard.how_often'), FREQ(), i.cadence?.type ?? 'monthly', 'incFreq', (v) => ({ id: i.id, key: v }))}
     ${(start.accounts ?? []).length ? pickerRow(t('income.lands_in'), acc(i.accountId) ?? t('income.choose_account'), `account|inc|${i.id}`, { icon: 'wallet' }) : ''}
     ${picker(i, c)}
     ${added.has(i.id) ? `<div class="row">${btn(t('onboard.remove_this_income'), 'incRemove', { id: i.id }, { cls: 'ghost tiny' })}</div>` : ''}</div>`
@@ -89,8 +90,8 @@ export function sIncome(c) {
   <div class="row">${btn(t('onboard.continue'), 'reveal', { key: 'day', to: 'accounts' }, { cls: 'primary' })}</div>`
 }
 
-const ROLE = { spending: t('onboard.day_to_day_money'), savings: 'savings', store: t('onboard.kept_as_a_store_of') }
-const TYPE = { bank: t('onboard.bank_account'), cash: t('onboard.cash'), wallet: t('onboard.mobile_wallet'), savings: t('onboard.savings_account'), certificate: t('onboard.certificate'), gold: t('onboard.gold') }
+const ROLE = () => ({ spending: t('onboard.day_to_day_money'), savings: t('onboard.savings_role'), store: t('onboard.kept_as_a_store_of') })
+const TYPE = () => ({ bank: t('onboard.bank_account'), cash: t('onboard.cash'), wallet: t('onboard.mobile_wallet'), savings: t('onboard.savings_account'), certificate: t('onboard.certificate'), gold: t('onboard.gold') })
 
 export function sAccounts(c) {
   const { s, start } = c
@@ -110,10 +111,10 @@ export function sAccounts(c) {
     const x = s.extraAcc.find((y) => y.id === a.id)
     const locked = a.maturesOn && a.maturesOn > AT
     return `<div class="card"><div class="top"><span class="acc-name"><span class="initial" aria-hidden="true">${esc(String(a.label).slice(0, 1))}</span><b>${esc(a.label)}</b></span><span class="num">${esc(said(a.balance))}</span></div>
-    <div class="meta">${esc(TYPE[a.type] ?? t('onboard.account'))} · ${ROLE[a.role] ?? t('word.money')}</div>
+    <div class="meta">${esc(TYPE()[a.type] ?? t('onboard.account'))} · ${ROLE()[a.role] ?? t('word.money')}</div>
     ${locked ? `<div class="row">${chip(`${t('onboard.locked_until_a', { a: dayY(a.maturesOn) })}`, 'warn')}</div><p class="fine">${t('onboard.you_cannot_take_this_out', { a: dayY(a.maturesOn), b: a.maturityValue ? `${t('onboard.when_it_pays_a', { a: esc(said(a.maturityValue)) })}` : '' })}</p>` : ''}
     ${x ? `${field({ id: `f-al-${a.id}`, label: t('onboard.account_name'), type: 'accLabel', params: { id: a.id }, value: x.label, mode: 'text' })}
-      <div class="pick">${['bank', 'cash', 'wallet', 'savings'].map((tx) => choice(TYPE[tx], 'accType', { id: a.id, key: tx }, x.type === tx)).join('')}</div>
+      <div class="pick">${['bank', 'cash', 'wallet', 'savings'].map((tx) => choice(TYPE()[tx], 'accType', { id: a.id, key: tx }, x.type === tx)).join('')}</div>
       ${field({ id: `f-ab-${a.id}`, label: `${t('onboard.how_much_is_in_it', { a: x.cur ?? start.planCur })}`, type: 'accBal', params: { id: a.id }, value: x.bal || '', err: errFor(s, `bal:${a.id}`) })}${curPicker(s, `acc|${a.id}`, x.cur ?? start.planCur)}
       <div class="row">${btn(t('onboard.remove_this_account'), 'accRemove', { id: a.id }, { cls: 'ghost tiny' })}</div>` : ''}
     ${cards.filter((k) => k.accountId === a.id).map(cardRow).join('')}</div>`

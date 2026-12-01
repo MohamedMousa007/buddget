@@ -131,7 +131,8 @@ test('INV11', 'no exchange rate: the foreign income is left out; with one, money
   const profile = S2('salma')
   const noRate = buildPlan(profile, { ...SNAPSHOT, fx: {} }, { sensitivity: false, options: false })
   ok(noRate.warnings.some((w) => w.code === 'no_conversion') && noRate.alloc.income === 600000, 'without a dollar rate only the pound income may be planned')
-  ok(quick(profile).alloc.income === 600000 + Math.round(700 * SNAPSHOT.fx.USD.buy * 100), 'dollar income is planned on the slow month at the buy rate')
+  const sp = quick(profile); const usd = sp.n.incomes.find((i) => i.id === 'inc.freelance')
+  ok(sp.alloc.income === 600000 + usd.typical && sp.n.lean.income === 600000 + Math.round(700 * SNAPSHOT.fx.USD.buy * 100), 'dollar income: usual month planned; the slow month at the buy rate is the lean figure (D39)')
   ok(buildPlan(profile, SNAPSHOT).sensitivity.some((s) => s.id === 'fx-10:USD'), 'a dollar earner gets an exchange-rate sensitivity')
 })
 
@@ -419,7 +420,7 @@ test('R-26', 'every snapshot field is age-checked; the threshold says which rate
 test('R-18', 'certainty is kept; observed is required for the top level (P6)', () => {
   const k = stages(PERSONAS.find((x) => x.id === 'karim')).s1
   ok(k.irregular.find((x) => x.cat === 'education.school').prov.status === 'stated', '"about 40,000" is stated, not confirmed')
-  ok(S2('karim').debts.find((d) => d.id === 'debts.k8').prov.status === 'confirmed', 'a tapped answer is confirmed')
+  ok(S2('karim').cards.find((d) => d.id === 'card.credit').prov.status === 'confirmed', 'a tapped answer is confirmed')
   const p = base(); p.spend = [{ id: 'sp.mob', cat: 'utilities.mobile', value: E(70), cadence: monthly(), prov: conf }]
   const plan = quick(p)
   ok(plan.quality.level === 'indicative' && plan.quality.caps.some((c) => c.why.includes('too little')), 'a 70 EGP line stays a first sketch')
@@ -544,14 +545,14 @@ test('A3', 'lifestyle is never trimmed by the engine; trims are suggested, large
   ok(!buildPlan(prot, SNAPSHOT, { sensitivity: false }).suggestions.some((x) => x.lineId === s[0].lineId), 'a protected line is never suggested')
 })
 
-test('A4', 'varying income: lowest month seen, else the slow month given, else a labelled 80% and needs information', () => {
+test('A4', 'varying income (D39): planned on the usual month; the slow month is the lowest seen, else the one given, else a labelled 80% that needs information', () => {
   const p = base(); p.incomes[0] = { ...p.incomes[0], stability: 'variable' }
   const a = quick(p)
-  ok(a.n.incomes[0].basis === 1600000 && a.n.incomes[0].basisFallback && a.questions.some((q) => q.id === 'income.low:inc' && q.critical) && a.status === 'needs_info', '80% fallback, labelled, critical')
+  ok(a.n.incomes[0].basis === 2000000 && a.n.lean.income === 1600000 && a.n.incomes[0].basisFallback && a.questions.some((q) => q.id === 'income.low:inc' && q.critical) && a.status === 'needs_info', '80% fallback for the lean month, labelled, critical')
   p.incomes[0].low = E(12000)
-  ok(quick(p).n.incomes[0].basis === 1200000 && quick(p).status !== 'needs_info', 'the slow month given')
+  ok(quick(p).n.incomes[0].basis === 2000000 && quick(p).n.lean.income === 1200000 && quick(p).status !== 'needs_info', 'the slow month given')
   p.incomes[0].observedLow = E(11000)
-  ok(quick(p).n.incomes[0].basis === 1100000 && quick(p).n.incomes[0].basisNote.includes('transactions'), 'the lowest month in transactions wins')
+  ok(quick(p).n.lean.income === 1100000 && quick(p).n.incomes[0].basisNote.includes('transactions'), 'the lowest month in transactions wins')
 })
 
 test('A5', 'no engine-chosen order among debts when money is short; legal risk flagged first as a suggestion (K3)', () => {
@@ -938,7 +939,9 @@ test('N1-EFFECT', 'an answer with no effect is reported as such, never as applie
 
 test('N1-RANK', 'ranking accepts what a person can see: labels as shown, ids, short ids and numbers', () => {
   const v8 = n1.v8.state
-  ok(Array.isArray(v8.prefs?.debtOrder) && v8.prefs.debtOrder.length === 4, 'v8: the labels "Credit card payment", "Laptop instalment payment", ... give a full order')
+  // Since round 8 the credit card named in v8's debts answer is first asked against the card tapped at setup, so her
+  // saved ranking names a debt not yet on file and is refused with the list; the labels rule is checked on v3 below.
+  ok(v8.pending?.some((c) => c.sameAs?.includes('card.credit')), 'v8: the credit card she named is asked against the card tapped at setup')
   ok(n1.v3.state.prefs?.debtOrder?.[0] === 'debts.c5', 'v3: "c5" is the cheques to the trader')
   const r = answerChecked(n1.v3.state, 'debts.rank', [{ choice: ['Cheques to the trader payment (cheques or a trust receipt: legal risk)', 'debts.c3'] }])
   ok(r.result !== 'rejected', `the label with its legal-risk mark is accepted (${r.reason ?? r.result})`)
@@ -1134,12 +1137,25 @@ test('PROP', 'a few hundred random profiles keep the invariants', () => {
     p.planCur = pick(['EGP', 'EGP', 'USD', 'KWD', 'JPY', 'SAR', 'EUR', 'AFN'])
     p.country = pick(['EG', 'EG', 'SA', 'FR', 'US'])
     for (const scenario of SCENARIOS) invariants(buildPlan(p, SNAPSHOT, { sensitivity: false, options: k % 10 === 0, scenario }), `random #${k} ${scenario}`)
+    // Every list rebuilt in a shuffled order (answered and removed records with the same id included): the same plan
+    // and the same hash. Order inside a record (a ranking, twelve months) is meaning and is kept.
+    if (rnd() < 0.3) p.incomes.push({ id: 'i2', label: 'Side work', value: E(amt(9000)), low: E(amt(2000)), cadence: { type: 'monthly', day: 15 }, net: true, stability: 'variable', prov: conf })
+    p.answered = ['debts.any', 'goals.any', 'subs.any', ...(rnd() < 0.5 ? ['income.slowTogether'] : [])]
+    p.rejected = [{ id: 'debts.x.0', quote: null, at: null, removedBy: 'q:a' }, { id: 'debts.x.0', quote: null, at: null, removedBy: 'q:b' }, { id: 'c1', quote: 'z' }]
+    const one = buildPlan(p, SNAPSHOT, { sensitivity: false, options: false })
+    const q = structuredClone(p)
+    for (const key of Object.keys(q)) if (Array.isArray(q[key])) q[key].sort(() => rnd() - 0.5).reverse()
+    const two = buildPlan(q, SNAPSHOT, { sensitivity: false, options: false })
+    ok(one.meta.inputHash === two.meta.inputHash && stable(one) === stable(two), `random #${k}: shuffled lists change the plan`)
   }
 })
 
 // ---------------------------------------------------------------- Part 6: currencies, countries, keys, explanations, edits
 const { runWorld } = await import('./check-world.mjs')
 await runWorld({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) } })
+
+const { runN2 } = await import('./check-n2.mjs')
+await runN2({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) } })
 
 for (const note of pageNotes) console.log(`NOTE ${note}`)
 console.log(`engine self-check: ${checks} checks passed (${PERSONAS.length} personas x 3 stages x ${SCENARIOS.length} versions of the month, ${tests.length} named tests)`)

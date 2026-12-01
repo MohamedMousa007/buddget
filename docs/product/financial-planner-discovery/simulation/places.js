@@ -3,13 +3,17 @@
 import { SNAPSHOT } from './data/snapshot.js'
 import { COUNTRIES } from './data/countries.js'
 
-const curNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'currency' }) } catch { return null } })()
-const regionNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }) } catch { return null } })()
+import { isArabic } from './copy.js'
+const names = (lang, type) => { try { return new Intl.DisplayNames([lang], { type }) } catch { return null } }
+const CUR = { en: names('en', 'currency'), ar: names('ar', 'currency') }
+const REG = { en: names('en', 'region'), ar: names('ar', 'region') }
+const curNamesNow = () => CUR[isArabic() ? 'ar' : 'en']
+const regionNamesNow = () => REG[isArabic() ? 'ar' : 'en']
 
 /** "Kuwaiti Dinar (KWD)", or the code alone when no name is known. */
 export function curName(code) {
   let n = null
-  try { n = curNames?.of(code) ?? null } catch { n = null }
+  try { n = curNamesNow()?.of(code) ?? null } catch { n = null }
   return n && n !== code ? `${n} (${code})` : code
 }
 
@@ -23,8 +27,8 @@ export const OTHER_CURRENCIES = ALL_ISO.filter((c) => !canPlanIn(c)).sort((a, b)
 
 /** Country name for a two-letter code. */
 export function countryName(code) {
-  if (COUNTRIES[code]?.name) return COUNTRIES[code].name
-  try { const n = regionNames?.of(code); return n && n !== code ? n : code } catch { return code }
+  if (COUNTRIES[code]?.name && !isArabic()) return COUNTRIES[code].name
+  try { const n = regionNamesNow()?.of(code); return n && n !== code ? n : code } catch { return code }
 }
 
 /** Every country the browser can name, by name. Codes that name a region rather than a country are left out. */

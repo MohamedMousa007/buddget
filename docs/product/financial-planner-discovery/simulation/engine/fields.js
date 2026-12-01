@@ -93,14 +93,18 @@ export function specOf(q, profile) {
   const t = targetOf(profile, qid)
   const family = qid.split(':')[0]
   // A question about a card's debt writes a debt record linked to the card; the card itself keeps only its own fields.
-  const tgt = (data) => (t.domain === 'cards' && !['card.balance'].includes(family) ? [{ domain: 'debts', data: { label: t.rec.label, creditor: t.rec.label, kind: 'credit_card', cardId: t.rec.id, ...(t.rec.balance ? { value: t.rec.balance } : {}), ...(t.rec.limit ? { limit: t.rec.limit } : {}), ...(t.rec.apr != null ? { apr: t.rec.apr } : {}), ...data } }] : [{ domain: t.domain, data }])
+  // An answer about a record updates that record (a card included: it holds its own debt fields).
+  const cardField = { value: 'balance' }
+  const tgt = (data) => [{ domain: t.domain, data: t.domain === 'cards' ? Object.fromEntries(Object.entries(data).map(([k, x]) => [cardField[k] ?? k, x])) : data }]
   const options = (labels) => q.options ?? labels
   const S = (fields, build) => ({ fields, build })
 
   // Choices on cards and other option questions go through the answer boundary as { choice }.
   if (family === 'card') {
     const card = (profile.pending ?? []).find((c) => c.id === qid.slice(5))
-    return S([choice('choice', 'Which is right?', card ? card.options.map((o) => o.label) : options([]))], (v) => [{ choice: v.choice.label }])
+    const AMOUNT = { debts: 'value', accounts: 'balance', goals: 'target', spend: 'value', irregular: 'value', incomes: 'value', gameya: 'contribution' }
+    const needs = (card?.options ?? []).some((o) => o.data && AMOUNT[o.domain ?? card.domain] && !(o.data[AMOUNT[o.domain ?? card.domain]] || o.data.payment))
+    return S([choice('choice', 'Which is right?', card ? card.options.map((o) => o.label) : options([])), ...(needs ? [opt(amount('amount', 'Amount, if your answer needs one', cur))] : [])], (v) => [{ choice: v.choice.label, ...(v.amount ? { amount: v.amount } : {}) }])
   }
   if (family === 'schedule' || family === 'schedule.check') {
     return S([choice('choice', 'How often is it paid?', SCHEDULE_OPTIONS), opt(day('day', 'Day it is paid', { when: { key: 'choice', is: ['Every month', 'Once a year'] } })), opt(count('month', 'Month it is paid', { help: '1 for January to 12 for December', when: { key: 'choice', is: ['Once a year'] } })), opt(date('date', 'Date it is paid', { when: { key: 'choice', is: ['Just once'] } })), opt(date('anchor', 'Date of one payment', { when: { key: 'choice', is: ['Every week'] } }))],
@@ -143,6 +147,7 @@ export function specOf(q, profile) {
     const keys = ['rent', 'own_paid', 'own_paying', 'family', 'work']
     return S([choice('choice', 'Where you live', labels)], (v) => [{ domain: 'set', path: 'housing', data: { status: keys[v.choice.index] } }])
   }
+  if (qid === 'income.slowTogether') return S([choice('choice', 'Do your slow months come at the same time?', ['Yes', 'No', 'Not sure'])], (v) => [{ domain: 'set', path: 'household.slowTogether', data: ['yes', 'no', 'not_sure'][v.choice.index] }])
   if (qid === 'housing.paid') return S([choice('choice', 'Is it paid?', ['Fully paid', 'Instalments left'])], (v) => [{ domain: 'set', path: 'housing', data: { status: v.choice.index === 0 ? 'own_paid' : 'own_paying' } }])
   if (qid === 'housing.cost') {
     const rent = profile.housing?.status === 'rent'

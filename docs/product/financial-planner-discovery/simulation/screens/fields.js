@@ -1,8 +1,8 @@
 // A question's answer form, drawn from its `fields` alone (PLAN_SHAPE.md): the page needs no knowledge of the
 // question family. One labelled control per field; a list field is rows of sub-fields with the engine's suggestions.
 import { esc, btn, field } from '../ui.js'
-import { ord, t, eng, dayY } from '../copy.js'
-import { pickerRow, segmented, tiles } from './kit.js'
+import { ord, t, eng, dayY, engPlain, MONTHS_LONG } from '../copy.js'
+import { pickerRow, segmented, tiles, iconFor } from './kit.js'
 
 /** The currency of one amount: the unit beside the amount, opening the currency sheet (CurrencyField). */
 export const curPicker = (s, target, cur) => btn(t('cur.button', { cur }), 'pickOpen', { id: `cur|${target}` }, { cls: 'ghost tiny unit-b', label: t('cur.change_label', { cur }) })
@@ -11,7 +11,7 @@ const idOf = (q, key) => `q-${q.id}-${key}`.replace(/[^\w-]/g, '_')
 const errOf = (err) => (err ? `<small class="err" role="alert">${esc(err)}</small>` : '')
 
 function control(q, f, key, value, errs, s, form, single) {
-  const err = errs.filter((e) => e.key === key || e.key === f.key && !String(key).includes('.')).map((e) => e.message).join(' ') || null
+  const err = errs.filter((e) => e.key === key || e.key === f.key && !String(key).includes('.')).map((e) => engPlain(e.message)).join(' ') || null
   const label = `${eng(f.strings?.label, f.label)}${f.optional ? t('fields.if_you_know_it') : ''}`
   const params = { id: q.id, key }
   const target = `q|${q.id}|${key}`
@@ -19,22 +19,23 @@ function control(q, f, key, value, errs, s, form, single) {
     const top = String(key).split('.')[0]
     const cur = form?.[`${top}@cur`] ?? f.cur
     // AmountHero for a question whose answer is one amount; AmountField rows everywhere else.
-    if (single) return `<div class="amount-hero">${field({ id: idOf(q, key), label, type: 'fSet', params, value: value ?? '', mode: 'decimal', hint: f.help, err })}${s ? curPicker(s, `q|${q.id}|${f.key}`, cur) : `<span class="unit">${esc(cur)}</span>`}</div>`
-    return `<div class="amount-field">${field({ id: idOf(q, key), label: `${label} (${cur})`, type: 'fSet', params, value: value ?? '', mode: 'decimal', hint: f.help, err })}${s && !String(key).includes('.') ? curPicker(s, `q|${q.id}|${f.key}`, cur) : ''}</div>`
+    if (single) return `<div class="amount-hero">${field({ id: idOf(q, key), label, type: 'fSet', params, value: value ?? '', mode: 'decimal', hint: f.help ? engPlain(f.help) : undefined, err })}${s ? curPicker(s, `q|${q.id}|${f.key}`, cur) : `<span class="unit">${esc(cur)}</span>`}</div>`
+    return `<div class="amount-field">${field({ id: idOf(q, key), label: `${label} (${cur})`, type: 'fSet', params, value: value ?? '', mode: 'decimal', hint: f.help ? engPlain(f.help) : undefined, err })}${s && !String(key).includes('.') ? curPicker(s, `q|${q.id}|${f.key}`, cur) : ''}</div>`
   }
-  if (f.kind === 'rate') return field({ id: idOf(q, key), label: `${label} (${t('field.rate_unit')})`, type: 'fSet', params, value: value ?? '', mode: 'decimal', hint: f.help, err })
+  if (f.kind === 'rate') return field({ id: idOf(q, key), label: `${label} (${t('field.rate_unit')})`, type: 'fSet', params, value: value ?? '', mode: 'decimal', hint: f.help ? engPlain(f.help) : undefined, err })
+  if (f.kind === 'count' && f.key === 'month') return `${pickerRow(label, value ? MONTHS_LONG[Number(value) - 1] ?? String(value) : t('fields.choose_a_month'), `month|${target}`, { icon: 'calendar' })}${errOf(err)}`
   if (f.kind === 'count') return `${pickerRow(label, value === undefined || value === '' ? t('fields.choose_a_number') : String(value), `number|${target}`)}${errOf(err)}`
-  if (f.kind === 'day') return `${pickerRow(label, value ? t('fields.the_a', { a: ord(Number(value)) }) : t('fields.choose_a_day'), `day|${target}`)}${f.help ? `<small class="fine">${esc(f.help)}</small>` : ''}${errOf(err)}`
+  if (f.kind === 'day') return `${pickerRow(label, value ? t('fields.the_a', { a: ord(Number(value)) }) : t('fields.choose_a_day'), `day|${target}`)}${f.help ? `<small class="fine">${esc(engPlain(f.help))}</small>` : ''}${errOf(err)}`
   if (f.kind === 'date') return `${pickerRow(label, value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? dayY(value) : t('fields.choose_a_date'), `date|${target}`, { icon: 'calendar' })}${errOf(err)}`
-  if (f.kind === 'text') return field({ id: idOf(q, key), label, type: 'fSet', params, value: value ?? '', mode: 'text', hint: f.help, err })
+  if (f.kind === 'text') return field({ id: idOf(q, key), label, type: 'fSet', params, value: value ?? '', mode: 'text', hint: f.help ? engPlain(f.help) : undefined, err })
   if (f.kind === 'choice') {
     const on = (o) => (Array.isArray(value) ? value.includes(o) : value === o)
     const head = `<span>${esc(label)}${f.multi ? t('fields.choose_all_that_apply') : ''}</span>`
     // SelectableCard tiles for several; SegmentedControl for two to four; OptionSheet beyond that.
-    const ctl = f.multi ? tiles(f.options.map((o) => ({ label: o })), (o) => on(o.label), 'fPick', (o, n) => ({ ...params, n }))
-      : f.options.length <= 4 ? segmented(label, f.options.map((o, n) => [n, o]), f.options.indexOf(value), 'fPick', (n) => ({ ...params, n }))
-      : pickerRow(label, value ?? t('fields.choose_one'), `opt|${target}`)
-    return `<div class="fld">${head}${ctl}${f.help ? `<small>${esc(f.help)}</small>` : ''}${errOf(err)}</div>`
+    const ctl = f.multi ? tiles(f.options.map((o) => ({ label: engPlain(o), raw: o, icon: iconFor(o) })), (o) => on(o.raw), 'fPick', (o, n) => ({ ...params, n }))
+      : f.options.length <= 4 ? segmented(label, f.options.map((o, n) => [n, engPlain(o)]), f.options.indexOf(value), 'fPick', (n) => ({ ...params, n }))
+      : pickerRow(label, value ? engPlain(value) : t('fields.choose_one'), `opt|${target}`)
+    return `<div class="fld">${head}${ctl}${f.help ? `<small>${esc(engPlain(f.help))}</small>` : ''}${errOf(err)}</div>`
   }
   return ''
 }
@@ -49,8 +50,8 @@ export function questionForm(q, form = {}, errs = [], s = null) {
     const nameKey = f.rows.find((r) => r.kind === 'text')?.key
     const taken = new Set(rows.map((r) => r[nameKey]))
     const rowKeys = new Set(rows.flatMap((_, i) => f.rows.map((r) => `${f.key}.${i}.${r.key}`)))
-    const err = errs.filter((e) => String(e.key).split('.')[0] === f.key && !rowKeys.has(e.key)).map((e) => e.message).join(' ')
-    return `<div class="fld"><span>${esc(f.label)}</span>
+    const err = errs.filter((e) => String(e.key).split('.')[0] === f.key && !rowKeys.has(e.key)).map((e) => engPlain(e.message)).join(' ')
+    return `<div class="fld"><span>${esc(eng(f.strings?.label, f.label))}</span>
       ${rows.map((row, i) => `<div class="card rowcard">${f.rows.filter((r) => shown(r, row)).map((r) => control(q, r, `${f.key}.${i}.${r.key}`, row[r.key], errs, s, form, false)).join('')}${btn(t('fields.remove_this_one'), 'fRowDel', { id: q.id, key: f.key, n: i }, { cls: 'ghost tiny' })}</div>`).join('')}
       ${(f.suggest ?? []).some((x) => !taken.has(x)) ? `<div class="pick">${(f.suggest ?? []).map((x, n) => (taken.has(x) ? '' : btn(`+ ${x}`, 'fRowAdd', { id: q.id, key: f.key, n }, { cls: 'pill' }))).join('')}</div>` : ''}
       ${s && f.rows.some((r) => r.kind === 'amount') ? curPicker(s, `q|${q.id}|${f.key}`, form[`${f.key}@cur`] ?? f.rows.find((r) => r.kind === 'amount').cur) : ''}
@@ -58,5 +59,5 @@ export function questionForm(q, form = {}, errs = [], s = null) {
       ${err ? `<small class="err" role="alert">${esc(err)}</small>` : ''}</div>`
   })
   const loose = errs.filter((e) => !e.key || !q.fields.some((f) => String(e.key).split('.')[0] === f.key))
-  return `${parts.join('')}${loose.length ? `<small class="err" role="alert">${esc(loose.map((e) => e.message).join(' '))}</small>` : ''}`
+  return `${parts.join('')}${loose.length ? `<small class="err" role="alert">${esc(loose.map((e) => engPlain(e.message)).join(' '))}</small>` : ''}`
 }

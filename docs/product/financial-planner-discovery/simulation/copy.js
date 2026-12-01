@@ -7,22 +7,66 @@ import { CATS } from './engine/catalog.js'
 
 /**
  * The interface's words, one catalogue keyed for translation: t(key, params). Params are already safe for HTML (the
- * caller escapes the person's own words); catalogue text never holds markup. Only English is written for now.
+ * caller escapes the person's own words); catalogue text never holds markup. English here; the Arabic draft is in
+ * copy.ar.js, chosen by setLang. A key with no Arabic falls back to English and is recorded in MISSING, so the
+ * smoke test lists it instead of hiding it.
  */
 export const STR = {}
 const add = (o) => Object.assign(STR, o)
+let LANG = 'en'
+let AR = {}
+let ENGINE_AR = {}
+let HELD = new Set()
+let HELD_TEXT = /$^/
+let HELD_NOTE = ''
+let PLAIN_AR = (x) => null
+/** Keys rendered in Arabic with no Arabic string (and not held): read by the smoke test. */
+export const MISSING = new Set()
+export const RENDERED = new Set()
+export function useArabic(table) { AR = table.STR_AR; ENGINE_AR = table.ENGINE_AR; HELD = table.HELD; HELD_TEXT = table.HELD_TEXT; HELD_NOTE = table.HELD_NOTE; PLAIN_AR = table.plainAr }
+export const setLang = (l) => { LANG = l === 'ar' ? 'ar' : 'en'; DIR = LANG === 'ar' ? 'rtl' : 'ltr' }
+export const isArabic = () => LANG === 'ar'
+const fill = (s, params) => s.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m))
+/** A held text (legal, consent, disclaimer): English, kept left to right, with the note that it awaits review. */
+const held = (en) => `⁦${en}⁩ (${HELD_NOTE})`
 export function t(key, params = {}) {
   const s = STR[key]
   if (s === undefined) throw new Error(`copy: no string "${key}"`)
-  return s.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m))
+  if (LANG === 'ar') {
+    RENDERED.add(key)
+    if (HELD.has(key)) return held(fill(s, params))
+    if (AR[key] !== undefined) return fill(AR[key], params)
+    MISSING.add(key)
+  }
+  return fill(s, params)
 }
-/** Engine sentences by their key (engine/keys.js): a translation table fills ENGINE later; until then the English. */
+/** Engine sentences by their key (engine/keys.js), in the page's language. */
 export const ENGINE = {}
-export const eng = (k, fallback = '') => (!k ? fallback : ENGINE[k.key] ? render(ENGINE[k.key], k.params) : render(k.template, k.params))
-/** The page's writing direction; amounts are isolated left to right inside right-to-left text. English only for now. */
+export const eng = (k, fallback = '') => {
+  if (!k) return LANG === 'ar' ? engPlain(fallback) : fallback
+  const en = render(k.template, k.params)
+  if (LANG !== 'ar') return en
+  RENDERED.add(k.key)
+  if (HELD.has(k.key) || HELD_TEXT.test(k.template)) return held(en)
+  if (ENGINE_AR[k.template] !== undefined) return render(ENGINE_AR[k.template], k.params)
+  const x = PLAIN_AR(en)
+  if (x === HELD) return held(en)
+  if (x !== null && x !== undefined) return x
+  MISSING.add(`${k.key} ${k.template}`)
+  return en
+}
+/** A plain engine string with no key (an option, a checklist part, a title): the Arabic draft by its English text. */
+export function engPlain(text) {
+  if (LANG !== 'ar' || text == null) return text
+  const x = PLAIN_AR(String(text))
+  if (x === HELD) return held(String(text))
+  if (x === null || x === undefined) { MISSING.add(`plain: ${text}`); return text }
+  return x
+}
+/** The page's writing direction; amounts are isolated left to right inside right-to-left text. */
 let DIR = 'ltr'
 export const setDir = (d) => { DIR = d === 'rtl' ? 'rtl' : 'ltr' }
-export const ltr = (x) => (DIR === 'rtl' ? `\u2066${x}\u2069` : String(x))
+export const ltr = (x) => (DIR === 'rtl' ? `⁦${x}⁩` : String(x))
 
 add({
   'ask.open': 'Ask Buddgy',
@@ -810,145 +854,190 @@ add({
   "understood.group_count": "{group}: {n}",
 })
 
-export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-export const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+// Hand-written tables and templates, keyed like the rest so the Arabic draft covers them too.
+add({
+  'fmt.karat.1000': '24 karat', 'fmt.karat.999': '24 karat', 'fmt.karat.916': '22 karat', 'fmt.karat.875': '21 karat', 'fmt.karat.750': '18 karat', 'fmt.karat.other': 'gold',
+  'fmt.gold': '{g} g of {karat} gold', 'fmt.ord': '{n}{suf}',
+  'sched.weekly': 'Every {day}', 'sched.biweekly': 'Every two weeks, next on {day} {date}', 'sched.semimonthly': 'On the {a} and {b} of each month', 'sched.monthly_day': 'On the {day} of each month', 'sched.monthly': 'Each month', 'sched.annual': 'Once a year, in {month}', 'sched.none': 'No fixed day',
+  'step.needs': 'What you need to live', 'step.known': 'Bills with a date coming up', 'step.owed': 'What you owe, and to family', 'step.living': 'Your lifestyle, as you live now', 'step.catchup': 'Catching up on a bill that is due soon', 'step.starter': 'A first safety net', 'step.costly': 'Paying down expensive debt', 'step.reserve': 'A fuller safety net', 'step.goals': 'Goals, and money owed to family', 'step.longterm': 'Long-term saving you already do',
+  'stepwhy.needs': 'Rent, food, bills and the other things a household cannot go without. They are paid first, in full.',
+  'stepwhy.known': 'Costs with a date, like school fees or a yearly licence. A little is set aside each month so the money is there on the day.',
+  'stepwhy.owed': 'Payments you have agreed to: loans, cards, instalments, a savings circle, support you give. When money is short, you choose the order.',
+  'stepwhy.living': 'What you spend on the things you enjoy. It is kept as you live now. Nothing here is cut unless you accept a trim.',
+  'stepwhy.catchup': 'A bill that is due soon needs more this month than its usual share.',
+  'stepwhy.starter': 'A small cushion, so one surprise bill does not turn into a new debt.',
+  'stepwhy.costly': 'A debt that costs more than your savings could earn. Paying it down sooner saves money.',
+  'stepwhy.reserve': 'A bigger cushion, sized from your own situation. You can change how fast it is built.',
+  'stepwhy.goals': 'The things you are saving toward, and money owed to family with no fixed schedule.',
+  'stepwhy.longterm': 'Money you already put away for the long term. The plan only shows whether there is room for it.',
+  'source.voice': 'You said', 'source.typed': 'You wrote', 'source.question': 'You told me', 'source.calculator': 'Estimate', 'source.benchmark': 'Estimate',
+  'level.needs_clarification': 'Not enough yet', 'levelwhy.needs_clarification': 'I need to know what comes in before I can plan.',
+  'level.indicative': 'A first sketch', 'levelwhy.indicative': 'Enough for a rough picture. Something is still open, assumed, or does not add up yet.',
+  'level.usable': 'Most of your money is in the picture', 'levelwhy.usable': 'The big things are confirmed by you. It gets sharper once it is checked against real spending.',
+  'level.detailed': 'Checked against your real spending', 'levelwhy.detailed': 'What you told me matches what your transactions show.',
+  'status.confirmed': 'You told us', 'status.estimated': 'Our estimate', 'status.question': 'One question left', 'status.needed': 'We still need this', 'status.nothing': 'Nothing here',
+  'check.currency_assumed': 'Currency not said: taken as your planning currency', 'check.needs_readback': 'Said in words: check the digits', 'check.date_assumed': 'Date not said exactly: I picked the 1st', 'check.check_which_number': 'There was another number in your words', 'check.schedule_not_said': 'You did not say how often', 'check.schedule_mismatch': 'How often does not match your words', 'check.schedule_heard': 'How often: I will ask', 'check.quote_not_in_text': 'This is not in what you said', 'check.amount_not_in_quote': 'This amount is not in your words', 'check.currency_mismatch': 'The currency does not match your words',
+  'domain.set': 'About you', 'domain.answered': 'About you', 'domain.incomes': 'Money in', 'domain.spend': 'Bills and spending', 'domain.debts': 'What you owe', 'domain.gameya': 'Savings circle', 'domain.irregular': 'Costs with a date', 'domain.goals': 'Goals', 'domain.accounts': 'Savings and accounts', 'domain.longterm': 'Long term',
+  'group.housing': 'Housing', 'group.utilities': 'Bills', 'group.food': 'Food', 'group.transport': 'Transport', 'group.family': 'Family and children', 'group.health': 'Health', 'group.education': 'Education', 'group.household': 'Household and personal', 'group.leisure': 'Leisure', 'group.subscriptions': 'Subscriptions', 'group.giving': 'Giving', 'group.commitments': 'Commitments to people', 'group.debts': 'What you owe', 'group.reserve': 'Safety net', 'group.goals': 'Goals', 'group.longterm': 'Long term', 'group.known': 'Bills with a date',
+  'standing.legal': 'cheques or a trust receipt signed', 'standing.priority': 'could lose the car or home', 'standing.standard': 'nothing signed, nothing at risk', 'standing.relational': 'owed to family or a friend', 'standing.legal_neutral': 'carries legal risk',
+  'home.rent': 'rented', 'home.own': 'your own', 'home.own_paying': 'your own, still paying', 'home.own_paid': 'your own, paid off', 'home.family': 'with family', 'home.work': 'provided by work', 'home.said': 'said',
+  'line.starter': 'A first safety net', 'line.full': 'A fuller safety net', 'line.default': 'A line', 'line.extra': 'Extra payment on {a}', 'line.repay': 'Repay {a}', 'line.payment': '{a} payment',
+  'reach.same': '{part}: the date does not move yet.', 'reach.after': '{part} is reached on {after}{before}.', 'reach.instead': ' instead of {date}', 'reach.due': '{part}, due {due}, is short by {after} instead of {before}.',
+  'desc.none': '{what}: none', 'desc.savings': 'Savings', 'desc.children': 'Children: {n}', 'desc.partner_earns': 'Partner: has an income', 'desc.partner_not': 'Partner: not earning at the moment', 'desc.home': 'Home: {a}', 'desc.car': 'Car: yes', 'desc.car_fin': 'Car: yes, on instalments', 'desc.priorities': 'Wants: a safety net', 'desc.rate': 'Savings earn about {a}% a year', 'desc.order': 'Pay in this order: {n} items', 'desc.covers': 'The allowance covers: {a}', 'desc.about': 'About you', 'desc.remove': 'Remove it: already counted', 'desc.choice': 'A choice on the card', 'desc.noted': 'Noted',
+  'desc.slow': ', slow month {a}', 'desc.due_on': ', due on the {a}', 'desc.a_year': ' a year', 'desc.cost': 'A cost', 'desc.per_month': '{a} a month', 'desc.left': '{n} payments left', 'desc.apr': '{a}% a year', 'desc.horizon': 'no fixed schedule, about {n} months', 'desc.due_on_bare': 'due on the {a}', 'desc.collect': 'collect {a} on {date}', 'desc.paid_on': 'paid on the {a}', 'desc.due': 'due {a}', 'desc.set_aside': ', {a} already set aside', 'desc.kept': ', kept in savings', 'desc.by': ' by {a}', 'desc.saved': ', {a} saved', 'desc.number': ', number {n} in order', 'desc.indexed': ', price rises with prices', 'desc.fixed': ', price fixed', 'desc.detail': 'A detail about your money', 'desc.list': '{a}, {b}',
+  'head.none.title': 'I need to know what comes in before I can plan.', 'head.none.text': 'Add an income and your plan appears here.',
+  'head.short.held': '{a} is kept for what you owe until you choose who is paid first.', 'head.short.first': 'The first payment that cannot be paid in full is {a}.', 'head.short.run': ' If nothing changes, your cash runs out on {a}.',
+  'head.short.title': 'What you must pay this month is {a} more than what comes in.', 'head.short.text': 'What you need to live on is paid first, in full. {rest}{run} Below is what can be paid, and what would help.',
+  'head.info.title': 'One thing is still needed before I can say if this plan works.', 'head.info.left': ' Until then, {n} left out.', 'head.info.one': 'item is', 'head.info.many': 'items are',
+  'head.gap.title': 'The month adds up, but cash runs short on {a}.', 'head.gap.title_nodate': 'The month adds up, but cash runs short before a pay day.', 'head.gap.text': 'You would be {a} short before your next pay. Holding a little back from an earlier pay, or moving a due date, would close it.',
+  'head.ok.title': 'Everything you must pay is covered.', 'head.ok.free': '{a} is money left over, with no job yet.', 'head.ok.every': 'Every pound has a job this month.',
+})
+
+add({
+  'trims.amount': 'trims {a}', 'trims.short': ', short {a}', 'plan.short_word': 'short', 'plan.reason': '{n} for {why}',
+  'scenario.current': 'As you live now', 'scenario.chosen': 'With the trims you chose', 'scenario.all_trims': 'If you accepted every suggested trim',
+})
+
+add({ 'build.knows_title': 'What Buddgy knows', 'build.parts_of_money': 'Each part of your money', 'fields.choose_a_month': 'Choose a month', 'pick.month_title': 'Which month' })
+
+add({
+  'you.language': 'Language', 'frame.draft': 'Draft for review',
+  'words.cards_need': '{n} cards need', 'words.these_cards': 'these {n} cards', 'how.chose_this': '{name} chose this', 'onboard.savings_role': 'savings',
+  'plan.first_net_when': 'A first safety net: {a}', 'plan.short_amount': '{a} short',
+  'plan.wait_note': '{name} gets nothing this month: it comes after the safety net.', 'plan.wait_some': '{name} gets {a} of {b} this month: it comes after the safety net.',
+  'line.due': '{a} (due {date})', 'line.payout': '{a} payout',
+  'answered.savings': 'Savings', 'answered.debts': 'Debts', 'answered.goals': 'Goals', 'answered.gameya': 'Savings circle', 'answered.subs': 'Subscriptions', 'answered.irregular': 'Yearly costs', 'answered.support': 'Family support', 'answered.health': 'Health', 'answered.car': 'Car', 'answered.transport': 'Transport', 'answered.personal': 'Personal spending', 'answered.bills': 'Small bills', 'answered.lifestyle': 'Lifestyle', 'answered.food': 'Food', 'answered.events': 'Big events', 'answered.stock': 'Goods for sale', 'answered.owed': 'Money owed to you', 'answered.utilities': 'Bills', 'answered.children': 'Children', 'answered.household': 'Household', 'answered.income': 'Income', 'answered.debt': 'Debt',
+})
+
+// Month and day names; in Arabic the draft's own names.
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MONTHS_LONG_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+const DAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+const byLang = (en, ar) => new Proxy(en, { get: (tg, p) => (LANG === 'ar' ? ar : tg)[p] })
+export const MONTHS = byLang(MONTHS_EN, MONTHS_AR)
+export const MONTHS_LONG = byLang(MONTHS_LONG_EN, MONTHS_AR)
+export const DAYS = byLang(DAYS_EN, DAYS_AR)
 export const day = (iso) => `${Number(iso.slice(8))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`
 export const dayY = (iso) => `${day(iso)} ${iso.slice(0, 4)}`
 export const weekday = (iso) => DAYS[new Date(`${iso}T00:00:00Z`).getUTCDay()]
-export const ord = (n) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`
-export const money = (minor, cur) => fmt(minor, cur)
-export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
-export const pct = (x) => `${Math.round(x * 1000) / 10}%`
+export const ord = (n) => (LANG === 'ar' ? String(n) : `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`)
+export const money = (minor, cur) => ltr(fmt(minor, cur))
+/** A count and its noun. In Arabic the noun is written so it reads with any number: "{noun}: {n}". */
+export const plural = (n, one, many = `${one}s`) => (LANG === 'ar' ? `${ltr(n)} ${one}` : `${n} ${n === 1 ? one : many}`)
+export const pct = (x) => ltr(`${Math.round(x * 1000) / 10}%`)
 
-const KARAT = { 1000: '24 karat', 999: '24 karat', 916: '22 karat', 875: '21 karat', 750: '18 karat' }
 /** A value as the person said it: an amount in its currency, or grams of gold. */
-export const said = (v) => (!v ? '' : v.mg !== undefined ? `${v.mg / 1000} g of ${KARAT[v.purity] ?? 'gold'} gold` : `${v.cur} ${Number(v.amt).toLocaleString('en-US')}`)
+export const said = (v) => (!v ? '' : v.mg !== undefined ? t('fmt.gold', { g: ltr(v.mg / 1000), karat: STR[`fmt.karat.${v.purity}`] ? t(`fmt.karat.${v.purity}`) : t('fmt.karat.other') }) : ltr(`${v.cur} ${Number(v.amt).toLocaleString('en-US')}`))
 
 export const schedule = (c) =>
-  c?.type === 'weekly' ? `Every ${weekday(c.anchor)}`
-  : c?.type === 'biweekly' ? `Every two weeks, next on ${weekday(c.anchor)} ${day(c.anchor)}`
-  : c?.type === 'semimonthly' ? `On the ${c.days.map(ord).join(' and ')} of each month`
-  : c?.type === 'monthly' ? (c.day ? `On the ${ord(c.day)} of each month` : 'Each month')
-  : c?.type === 'annual' ? `Once a year, in ${MONTHS_LONG[c.month - 1]}`
-  : 'No fixed day'
+  c?.type === 'weekly' ? t('sched.weekly', { day: weekday(c.anchor) })
+  : c?.type === 'biweekly' ? t('sched.biweekly', { day: weekday(c.anchor), date: day(c.anchor) })
+  : c?.type === 'semimonthly' ? t('sched.semimonthly', { a: ord(c.days[0]), b: ord(c.days[1]) })
+  : c?.type === 'monthly' ? (c.day ? t('sched.monthly_day', { day: ord(c.day) }) : t('sched.monthly'))
+  : c?.type === 'annual' ? t('sched.annual', { month: MONTHS_LONG[c.month - 1] })
+  : t('sched.none')
 
+/** Tables read by key: each entry is looked up in the catalogue on use, so it follows the page's language. */
+const table = (prefix, keys) => new Proxy(Object.fromEntries(keys.map((k) => [k, k])), { get: (tg, k) => (typeof k === 'string' && k in tg ? t(`${prefix}.${k}`) : undefined) })
+const STEP_KEYS = ['needs', 'known', 'owed', 'living', 'catchup', 'starter', 'costly', 'reserve', 'goals', 'longterm']
 /** The steps of the plan, in the order money reaches them, in everyday words. */
-export const STEP = {
-  needs: 'What you need to live',
-  known: 'Bills with a date coming up',
-  owed: 'What you owe, and to family',
-  living: 'Your lifestyle, as you live now',
-  catchup: 'Catching up on a bill that is due soon',
-  starter: 'A first safety net',
-  costly: 'Paying down expensive debt',
-  reserve: 'A fuller safety net',
-  goals: 'Goals, and money owed to family',
-  longterm: 'Long-term saving you already do',
-}
-export const STEP_WHY = {
-  needs: 'Rent, food, bills and the other things a household cannot go without. They are paid first, in full.',
-  known: 'Costs with a date, like school fees or a yearly licence. A little is set aside each month so the money is there on the day.',
-  owed: 'Payments you have agreed to: loans, cards, instalments, a savings circle, support you give. When money is short, you choose the order.',
-  living: 'What you spend on the things you enjoy. It is kept as you live now. Nothing here is cut unless you accept a trim.',
-  catchup: 'A bill that is due soon needs more this month than its usual share.',
-  starter: 'A small cushion, so one surprise bill does not turn into a new debt.',
-  costly: 'A debt that costs more than your savings could earn. Paying it down sooner saves money.',
-  reserve: 'A bigger cushion, sized from your own situation. You can change how fast it is built.',
-  goals: 'The things you are saving toward, and money owed to family with no fixed schedule.',
-  longterm: 'Money you already put away for the long term. The plan only shows whether there is room for it.',
-}
-
-export const SOURCE = { voice: 'You said', typed: 'You wrote', question: 'You told me', calculator: 'Estimate', benchmark: 'Estimate' }
-
-export const LEVEL = {
-  needs_clarification: ['Not enough yet', 'I need to know what comes in before I can plan.'],
-  indicative: ['A first sketch', 'Enough for a rough picture. Something is still open, assumed, or does not add up yet.'],
-  usable: ['Most of your money is in the picture', 'The big things are confirmed by you. It gets sharper once it is checked against real spending.'],
-  detailed: ['Checked against your real spending', 'What you told me matches what your transactions show.'],
-}
-export const STATUS = { confirmed: ['You told us', 'good'], estimated: ['Our estimate', 'warn'], question: ['One question left', 'warn'], needed: ['We still need this', 'bad'], nothing: ['Nothing here', ''] }
+export const STEP = table('step', STEP_KEYS)
+export const STEP_WHY = table('stepwhy', STEP_KEYS)
+export const SOURCE = table('source', ['voice', 'typed', 'question', 'calculator', 'benchmark'])
+const LEVEL_KEYS = ['needs_clarification', 'indicative', 'usable', 'detailed']
+export const LEVEL = new Proxy(Object.fromEntries(LEVEL_KEYS.map((k) => [k, k])), { get: (tg, k) => (k in tg ? [t(`level.${k}`), t(`levelwhy.${k}`)] : undefined) })
+const STATUS_TONE = { confirmed: 'good', estimated: 'warn', question: 'warn', needed: 'warn', nothing: '' }
+export const STATUS = new Proxy(STATUS_TONE, { get: (tg, k) => (k in tg ? [t(`status.${k}`), tg[k]] : undefined) })
 
 /** What each check on a card means, said plainly. Red ones need the person's own tap before anything is written. */
-export const CHECK = {
-  currency_assumed: ['Currency not said: taken as your planning currency', ''],
-  needs_readback: ['Said in words: check the digits', 'warn'],
-  date_assumed: ['Date not said exactly: I picked the 1st', ''],
-  check_which_number: ['There was another number in your words', 'warn'],
-  schedule_not_said: ['You did not say how often', 'warn'],
-  schedule_mismatch: ['How often does not match your words', 'warn'],
-  schedule_heard: ['How often: I will ask', ''],
-  quote_not_in_text: ['This is not in what you said', 'bad'],
-  amount_not_in_quote: ['This amount is not in your words', 'bad'],
-  currency_mismatch: ['The currency does not match your words', 'bad'],
-}
+const CHECK_TONE = { currency_assumed: '', needs_readback: 'warn', date_assumed: '', check_which_number: 'warn', schedule_not_said: 'warn', schedule_mismatch: 'warn', schedule_heard: '', quote_not_in_text: 'bad', amount_not_in_quote: 'bad', currency_mismatch: 'bad' }
+export const CHECK = new Proxy(CHECK_TONE, { get: (tg, k) => (k in tg ? [t(`check.${k}`), tg[k]] : undefined) })
 export const RED = new Set(['quote_not_in_text', 'amount_not_in_quote', 'currency_mismatch'])
 
-export const DOMAIN = { set: 'About you', answered: 'About you', incomes: 'Money in', spend: 'Bills and spending', debts: 'What you owe', gameya: 'Savings circle', irregular: 'Costs with a date', goals: 'Goals', accounts: 'Savings and accounts', longterm: 'Long term' }
-export const GROUP_LABEL = { housing: 'Housing', utilities: 'Bills', food: 'Food', transport: 'Transport', family: 'Family and children', health: 'Health', education: 'Education', household: 'Household and personal', leisure: 'Leisure', subscriptions: 'Subscriptions', giving: 'Giving', commitments: 'Commitments to people', debts: 'What you owe', reserve: 'Safety net', goals: 'Goals', longterm: 'Long term', known: 'Bills with a date' }
-
-const STANDING = { legal: 'cheques or a trust receipt signed', priority: 'could lose the car or home', standard: 'nothing signed, nothing at risk', relational: 'owed to family or a friend' }
-const HOME = { rent: 'rented', own: 'your own', own_paying: 'your own, still paying', own_paid: 'your own, paid off', family: 'with family', work: 'provided by work' }
+export const DOMAIN = table('domain', ['set', 'answered', 'incomes', 'spend', 'debts', 'gameya', 'irregular', 'goals', 'accounts', 'longterm'])
+export const GROUP_LABEL = table('group', ['housing', 'utilities', 'food', 'transport', 'family', 'health', 'education', 'household', 'leisure', 'subscriptions', 'giving', 'commitments', 'debts', 'reserve', 'goals', 'longterm', 'known'])
 
 /** A plan line's name in everyday words: the engine's reserve and extra-payment lines are renamed. */
-export const lineLabel = (l) => (l.id === 'reserve.starter' ? 'A first safety net' : l.id === 'reserve.full' ? 'A fuller safety net' : String(l.label ?? 'A line').replace(/^Extra to /, 'Extra payment on '))
+export function lineLabel(l) {
+  if (l.id === 'reserve.starter') return t('line.starter')
+  if (l.id === 'reserve.full') return t('line.full')
+  return labelText(l.label ?? t('line.default'))
+}
+/** An engine-built name ("X payment", "Repay X", "Extra to X", a category's label) in the page's words. */
+export function labelText(raw) {
+  const s = String(raw ?? '')
+  let m
+  if ((m = s.match(/^(.+) \(due (.+)\)$/))) return t('line.due', { a: labelText(m[1]), date: m[2] })
+  if ((m = s.match(/^(.+) payout$/))) return t('line.payout', { a: labelText(m[1]) })
+  if ((m = s.match(/^Extra to (.+)$/))) return t('line.extra', { a: labelText(m[1]) })
+  if ((m = s.match(/^Repay (.+)$/))) return t('line.repay', { a: labelText(m[1]) })
+  if ((m = s.match(/^(.+) payment$/))) return t('line.payment', { a: labelText(m[1]) })
+  if (LANG === 'ar') { const cat = Object.values(CATS).find((c) => c.label === s); if (cat) return engPlain(s) }
+  return s
+}
 
 /** The name of a step an engine message points at ("Starter reserve"), in the page's words. */
-export const partName = (w) => String(w ?? '').replace(/^Starter reserve$/i, 'A first safety net').replace(/^Full reserve$/i, 'A fuller safety net')
+export const partName = (w) => (/^Starter reserve$/i.test(String(w)) ? t('line.starter') : /^Full reserve$/i.test(String(w)) ? t('line.full') : labelText(w))
 
 /** "reached on X instead of Y", or nothing when the date does not move. */
-export const reachText = (t, f) => {
-  const r = t.reaches
-  if (r?.after) return r.after === r.before ? `${partName(r.what)}: the date does not move yet.` : `${partName(r.what)} is reached on ${dayY(r.after)}${r.before ? ` instead of ${dayY(r.before)}` : ''}.`
-  if (r?.due) return `${partName(r.what)}, due ${dayY(r.due)}, is short by ${f(r.shortAfter ?? 0)} instead of ${f(r.shortBefore ?? 0)}.`
+export const reachText = (tr, f) => {
+  const r = tr.reaches
+  if (r?.after) return r.after === r.before ? t('reach.same', { part: partName(r.what) }) : t('reach.after', { part: partName(r.what), after: dayY(r.after), before: r.before ? t('reach.instead', { date: dayY(r.before) }) : '' })
+  if (r?.due) return t('reach.due', { part: partName(r.what), due: dayY(r.due), after: f(r.shortAfter ?? 0), before: f(r.shortBefore ?? 0) })
   return ''
 }
 
 /** One fact as a short line, for a card or an answer preview. */
 export function describe(c, o = {}) {
   const d = c.data
-  const standing = (k) => (k === 'legal' && o.cheques === false ? 'carries legal risk' : STANDING[k] ?? '')
-  if (c.domain === 'answered') return `${String(d).split('.')[0] === 'savings' ? 'Savings' : String(d).split('.')[0]}: none`
+  const standing = (k) => (k === 'legal' && o.cheques === false ? t('standing.legal_neutral') : STR[`standing.${k}`] ? t(`standing.${k}`) : '')
+  const list = (xs) => xs.filter(Boolean).reduce((x, y) => (x ? t('desc.list', { a: x, b: y }) : y), '')
+  if (c.domain === 'answered') { const w = String(d).split('.')[0]; return t('desc.none', { what: STR[`answered.${w}`] ? t(`answered.${w}`) : w }) }
   if (c.domain === 'set') {
-    if (c.path === 'household.children') return `Children: ${d.length}`
-    if (c.path === 'household.partner') return `Partner: ${d.earns ? 'has an income' : 'not earning at the moment'}`
-    if (c.path === 'housing') return `Home: ${HOME[d.status] ?? 'said'}`
-    if (c.path === 'car') return `Car: yes${d.financed ? ', on instalments' : ''}`
-    if (c.path === 'prefs.priorities') return 'Wants: a safety net'
-    if (c.path === 'prefs.savingsRate') return `Savings earn about ${d}% a year`
-    if (c.path === 'prefs.debtOrder') return `Pay in this order: ${d.length} items`
-    if (c.path === 'household.allowanceCovers') return `The allowance covers: ${d.join(', ')}`
-    return 'About you'
+    if (c.path === 'household.children') return t('desc.children', { n: ltr(d.length) })
+    if (c.path === 'household.partner') return d.earns ? t('desc.partner_earns') : t('desc.partner_not')
+    if (c.path === 'housing') return t('desc.home', { a: STR[`home.${d.status}`] ? t(`home.${d.status}`) : t('home.said') })
+    if (c.path === 'car') return d.financed ? t('desc.car_fin') : t('desc.car')
+    if (c.path === 'prefs.priorities') return t('desc.priorities')
+    if (c.path === 'prefs.savingsRate') return t('desc.rate', { a: ltr(d) })
+    if (c.path === 'prefs.debtOrder') return t('desc.order', { n: ltr(d.length) })
+    if (c.path === 'household.allowanceCovers') return t('desc.covers', { a: d.map((x) => engPlain(x)).join(', ') })
+    return t('desc.about')
   }
-  if (c.remove) return 'Remove it: already counted'
-  if (c.choice) return 'A choice on the card'
-  if (!d) return 'Noted'
-  if (c.domain === 'incomes') return `${d.label}: ${said(d.value)}${d.low ? `, slow month ${said(d.low)}` : ''}`
-  if (c.domain === 'spend') return `${d.label ?? CATS[d.cat]?.label ?? 'A cost'}${d.value ? `: ${said(d.value)}` : ''}${d.cadence?.day ? `, due on the ${ord(d.cadence.day)}` : d.cadence?.type === 'annual' ? ' a year' : ''}`
+  if (c.remove) return t('desc.remove')
+  if (c.choice) return t('desc.choice')
+  if (!d) return t('desc.noted')
+  if (c.domain === 'incomes') return `${d.label}: ${said(d.value)}${d.low ? t('desc.slow', { a: said(d.low) }) : ''}`
+  if (c.domain === 'spend') return `${d.label ?? labelText(CATS[d.cat]?.label ?? t('desc.cost'))}${d.value ? `: ${said(d.value)}` : ''}${d.cadence?.day ? t('desc.due_on', { a: ord(d.cadence.day) }) : d.cadence?.type === 'annual' ? t('desc.a_year') : ''}`
   if (c.domain === 'debts') {
-    const parts = [d.value ? said(d.value) : '', d.payment ? `${said(d.payment)} a month` : '', d.remaining ? `${d.remaining} payments left` : '', d.apr ? `${d.apr}% a year` : '', d.horizonMonths ? `no fixed schedule, about ${d.horizonMonths} months` : '', d.cadence?.day ? `due on the ${ord(d.cadence.day)}` : '', d.consequence ? standing(d.consequence) : '']
-    return `${d.label ?? d.creditor}${parts.some(Boolean) ? `: ${parts.filter(Boolean).join(', ')}` : ''}`
+    const parts = list([d.value ? said(d.value) : '', d.payment ? t('desc.per_month', { a: said(d.payment) }) : '', d.remaining ? t('desc.left', { n: ltr(d.remaining) }) : '', d.apr ? t('desc.apr', { a: ltr(d.apr) }) : '', d.horizonMonths ? t('desc.horizon', { n: ltr(d.horizonMonths) }) : '', d.cadence?.day ? t('desc.due_on_bare', { a: ord(d.cadence.day) }) : '', d.consequence ? standing(d.consequence) : ''])
+    return `${d.label ?? d.creditor}${parts ? `: ${parts}` : ''}`
   }
-  if (c.domain === 'gameya') return `${d.label}${d.contribution || d.payout ? ': ' : ''}${[d.contribution ? `${said(d.contribution)} a month` : '', d.payout ? `collect ${said(d.payout)} on ${dayY(d.payoutDate)}` : '', d.cadence?.day ? `paid on the ${ord(d.cadence.day)}` : ''].filter(Boolean).join(', ')}`
-  if (c.domain === 'irregular') return `${d.label}${d.value || d.due ? ': ' : ''}${[d.value ? said(d.value) : '', d.due ? `due ${dayY(d.due)}` : ''].filter(Boolean).join(', ')}${d.saved ? `, ${said(d.saved)} already set aside` : ''}${d.heldIn ? ', kept in savings' : ''}`
-  if (c.domain === 'goals') return `${d.label}${d.target ? `: ${said(d.target)}` : ''}${d.deadline ? ` by ${dayY(d.deadline)}` : ''}${d.saved ? `, ${said(d.saved)} saved` : ''}${d.heldIn ? ', kept in savings' : ''}${d.priority ? `, number ${d.priority} in order` : ''}${d.indexed === true ? ', price rises with prices' : d.indexed === false ? ', price fixed' : ''}`
+  if (c.domain === 'gameya') { const parts = list([d.contribution ? t('desc.per_month', { a: said(d.contribution) }) : '', d.payout ? t('desc.collect', { a: said(d.payout), date: dayY(d.payoutDate) }) : '', d.cadence?.day ? t('desc.paid_on', { a: ord(d.cadence.day) }) : '']); return `${d.label}${parts ? `: ${parts}` : ''}` }
+  if (c.domain === 'irregular') { const parts = list([d.value ? said(d.value) : '', d.due ? t('desc.due', { a: dayY(d.due) }) : '']); return `${d.label}${parts ? `: ${parts}` : ''}${d.saved ? t('desc.set_aside', { a: said(d.saved) }) : ''}${d.heldIn ? t('desc.kept') : ''}` }
+  if (c.domain === 'goals') return `${d.label}${d.target ? `: ${said(d.target)}` : ''}${d.deadline ? t('desc.by', { a: dayY(d.deadline) }) : ''}${d.saved ? t('desc.saved', { a: said(d.saved) }) : ''}${d.heldIn ? t('desc.kept') : ''}${d.priority ? t('desc.number', { n: ltr(d.priority) }) : ''}${d.indexed === true ? t('desc.indexed') : d.indexed === false ? t('desc.fixed') : ''}`
   if (c.domain === 'accounts') return `${d.label}${d.balance ? `: ${said(d.balance)}` : ''}`
-  if (c.domain === 'longterm') return `${d.label}: ${said(d.value)} a month`
-  return 'A detail about your money'
+  if (c.domain === 'longterm') return `${d.label}: ${t('desc.per_month', { a: said(d.value) })}`
+  return t('desc.detail')
 }
 
-/** The plan's headline from its status, in the order of document 21, K2. Returns { tone, title, text, next }. */
+/**
+ * The plan's headline from its status, in the order of document 21, K2. Returns { tone, title, text, next }. Red is
+ * for errors only (design system), so a shortfall, a short week and a missing answer all use the amber tone.
+ */
 export function headline(plan) {
   const a = plan.alloc
   const f = (x) => money(x, plan.cur)
   const crit = plan.questions.find((q) => q.critical)
-  if (a.income === 0) return { tone: 'warn', title: 'I need to know what comes in before I can plan.', text: 'Add an income and your plan appears here.', next: 'income' }
+  if (a.income === 0) return { tone: 'warn', title: t('head.none.title'), text: t('head.none.text'), next: 'income' }
   if (plan.status === 'shortfall') {
-    const rest = a.rankNeeded ? `${f(a.undistributed)} is kept for what you owe until you choose who is paid first.` : a.firstMissed ? `The first payment that cannot be paid in full is ${a.firstMissed}.` : ''
-    const run = plan.cashflow.runsOutOn ? ` If nothing changes, your cash runs out on ${dayY(plan.cashflow.runsOutOn)}.` : ''
-    return { tone: 'bad', title: `What you must pay this month is ${f(a.shortfall)} more than what comes in.`, text: `What you need to live on is paid first, in full. ${rest}${run} Below is what can be paid, and what would help.`, next: a.rankNeeded ? 'rank' : 'trims' }
+    const rest = a.rankNeeded ? t('head.short.held', { a: f(a.undistributed) }) : a.firstMissed ? t('head.short.first', { a: labelText(a.firstMissed) }) : ''
+    const run = plan.cashflow.runsOutOn ? t('head.short.run', { a: dayY(plan.cashflow.runsOutOn) }) : ''
+    return { tone: 'warn', title: t('head.short.title', { a: f(a.shortfall) }), text: t('head.short.text', { rest, run }), next: a.rankNeeded ? 'rank' : 'trims' }
   }
-  if (plan.status === 'needs_info') return { tone: 'warn', title: 'One thing is still needed before I can say if this plan works.', text: `${crit ? eng(crit.strings?.ask, crit.ask) : ''}${plan.verdict.heldOut.length ? ` Until then, ${plural(plan.verdict.heldOut.length, 'item is', 'items are')} left out.` : ''}`, next: 'questions' }
-  if (plan.status === 'timing_gap') return { tone: 'bad', title: `The month adds up, but cash runs short on ${dayY(plan.cashflow.firstGapDate)}.`, text: `You would be ${f(plan.cashflow.timingGap)} short before your next pay. Holding a little back from an earlier pay, or moving a due date, would close it.`, next: 'dates' }
-  return { tone: 'good', title: 'Everything you must pay is covered.', text: a.free > 0 ? `${f(a.free)} is money left over, with no job yet.` : 'Every pound has a job this month.', next: null }
+  if (plan.status === 'needs_info') return { tone: 'warn', title: t('head.info.title'), text: `${crit ? eng(crit.strings?.ask, crit.ask) : ''}${plan.verdict.heldOut.length ? t('head.info.left', { n: plural(plan.verdict.heldOut.length, t('head.info.one'), t('head.info.many')) }) : ''}`, next: 'questions' }
+  if (plan.status === 'timing_gap') return { tone: 'warn', title: plan.cashflow.firstGapDate ? t('head.gap.title', { a: dayY(plan.cashflow.firstGapDate) }) : t('head.gap.title_nodate'), text: t('head.gap.text', { a: f(plan.cashflow.timingGap) }), next: 'dates' }
+  return { tone: 'good', title: t('head.ok.title'), text: a.free > 0 ? t('head.ok.free', { a: f(a.free) }) : t('head.ok.every'), next: null }
 }

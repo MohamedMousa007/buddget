@@ -1,6 +1,6 @@
 // Screens 6 and 7: the person's own words, and the cards Buddgy wrote back from them. Nothing is saved until Save.
 import { esc, btn, choice, field, area, chip } from '../ui.js'
-import { t, ltr } from '../copy.js'
+import { t, ltr, labelText, engPlain } from '../copy.js'
 import { wordsOf, LIBRARY } from '../model.js'
 import { rereadOf } from '../state.js'
 import { CATS } from '../engine/catalog.js'
@@ -53,8 +53,8 @@ function editWords(c) {
     <div class="pick">${['keep', 'change', 'remove'].map((k) => choice(t(`words.gone_${k}`), 'wPick', { id: `card:${x.id}`, key: k }, pick(`card:${x.id}`) === k)).join('')}</div></div>`).join('')
   const found = r.found.map((x, i) => `<div class="card"><b>${t('words.found', { amount: ltr(Number(x.amount).toLocaleString('en-US')) })}</b>
     <div class="quote" dir="auto">“${esc(x.quote)}”</div>
-    ${x.suggest && pick(`found:${i}`) !== x.suggest ? `<div class="pick">${btn(t('words.suggest', { cat: CATS[x.suggest]?.label ?? x.suggest }), 'wPick', { id: `found:${i}`, key: x.suggest }, { cls: 'pill suggest' })}</div>` : ''}
-    ${pickerRow(t('words.found_pick'), pick(`found:${i}`) && pick(`found:${i}`) !== 'dismiss' ? CATS[pick(`found:${i}`)]?.label ?? t('words.found_choose') : t('words.found_choose'), `category|found|${i}`)}
+    ${x.suggest && pick(`found:${i}`) !== x.suggest ? `<div class="pick">${btn(t('words.suggest', { cat: labelText(CATS[x.suggest]?.label ?? x.suggest) }), 'wPick', { id: `found:${i}`, key: x.suggest }, { cls: 'pill suggest' })}</div>` : ''}
+    ${pickerRow(t('words.found_pick'), pick(`found:${i}`) && pick(`found:${i}`) !== 'dismiss' ? labelText(CATS[pick(`found:${i}`)]?.label) || t('words.found_choose') : t('words.found_choose'), `category|found|${i}`)}
     ${pick(`found:${i}`) === 'dismiss' ? `<p class="fine">${t('words.dismissed')}</p>` : btn(t('words.dismiss'), 'wPick', { id: `found:${i}`, key: 'dismiss' }, { cls: 'ghost tiny' })}</div>`).join('')
   const unread = r.unread.length ? `<div class="label">${t('words.unread_title')}</div>${r.unread.map((x) => `<div class="quote" dir="auto">“${esc(x.quote)}”</div>`).join('')}<div class="row">${btn(t('words.unread_add'), 'go', { to: 'manual' }, { cls: 'ghost tiny' })}</div>` : ''
   const chosen = Object.keys(w.pick).length
@@ -66,7 +66,7 @@ function editWords(c) {
   <div class="row">${btn(chosen ? t('words.use', { n: chosen }) : t('words.use_text'), 'wUse', {}, { cls: 'primary' })}${btn(t('words.cancel'), 'wCancel', {}, { cls: 'ghost' })}</div>`
 }
 
-const BADGE = { create: [t('words.new'), 'brand'], update: [t('words.changes_what_you_entered'), 'warn'], duplicate: [t('words.already_known'), ''], set: [t('words.about_you'), ''], answered: [t('words.noted'), ''], clarify: [t('words.which_one'), 'warn'] }
+const BADGE = () => ({ create: [t('words.new'), 'brand'], update: [t('words.changes_what_you_entered'), 'warn'], duplicate: [t('words.already_known'), ''], set: [t('words.about_you'), ''], answered: [t('words.noted'), ''], clarify: [t('words.which_one'), 'warn'] })
 const mainField = (data) => ['value', 'payment', 'contribution', 'target', 'balance'].find((k) => data?.[k]?.amt !== undefined)
 
 function factCard(p, c) {
@@ -76,14 +76,14 @@ function factCard(p, c) {
   const red = p.checks.filter((x) => RED.has(x))
   const needsTap = red.length > 0 || p.checks.includes('needs_readback')
   const tapped = d === 'accept' || Boolean(d?.edit) || Boolean(d?.answer)
-  const picked = p.options?.find((o) => o.key === d?.answer)
+  const picked = d?.answer !== undefined ? p.options?.find((o) => o.key === d.answer) : undefined
   const edited = d?.edit
-  const shown = edited ? describe_({ ...p, data: edited }, c) : picked ? (picked.data ? describe_({ ...p, data: picked.data }, c) : t('words.keep_what_you_already_entered')) : describe_(p, c)
+  const shown = edited ? describe_({ ...p, data: edited }, c) : picked ? (picked.data ? `${describe_(p, c)} · ${engPlain(picked.label)}` : t('words.keep_what_you_already_entered')) : describe_(p, c)
   const f = mainField(edited ?? p.data)
   const state = off_ ? t('words.removed_will_not_be_saved') : p.action === 'duplicate' ? t('words.already_known_nothing_to_save') : p.action === 'clarify' && !picked ? t('words.waiting_for_your_choice') : needsTap && !tapped ? t('words.needs_your_tap_before_it') : t('words.will_be_saved')
   const recorded = persona.decisions?.[p.id]
-  const err = s.err?.key === `fact:${p.id}` ? s.err.text : null
-  return `<div class="card fact ${off_ ? 'off' : ''} ${red.length ? 'crit' : ''}"><div class="top"><b>${esc(shown)}</b>${chip(...BADGE[p.action])}</div>
+  const err = s.err?.key === `fact:${p.id}` ? t(s.err.text) : null
+  return `<div class="card fact ${off_ ? 'off' : ''} ${red.length ? 'crit' : ''}"><div class="top"><b>${esc(shown)}</b>${chip(...BADGE()[p.action])}</div>
     ${p.quote ? `<div class="quote" dir="auto" lang="${esc(persona.narrative.lang)}">“${esc(p.quote)}”</div>` : ''}
     ${p.checks.some((k) => k !== 'currency_assumed') || p.certainty !== 'explicit' ? `<div class="row">${p.certainty === 'approximate' ? chip(t('words.you_said_about')) : ''}${p.certainty === 'implied' ? chip(t('words.implied_please_confirm'), 'warn') : ''}${p.checks.filter((k) => k !== 'currency_assumed').map((k) => (CHECK[k] ? chip(...CHECK[k]) : '')).join('')}</div>` : ''}
     ${p.checks.includes('needs_readback') && !off_ ? `<p class="fine">${t('words.you_said_this_amount_in', { a: esc(said((edited ?? p.data)[f])) })}</p>` : ''}
@@ -109,6 +109,6 @@ export function sUnderstood(c) {
   <p class="lead">${t('words.nothing_is_saved_yet_keep')}</p>
   ${proposals.some((p) => p.checks.includes('currency_assumed')) ? `<p class="fine">${t('words.amounts_with_no_currency_are', { a: esc(curName(proposals.find((p) => p.checks.includes('currency_assumed'))?.data?.value?.cur ?? c.start.planCur)) })}</p>` : ''}
   ${Object.entries(groups).map(([g, ps]) => `<div class="label">${esc(t('understood.group_count', { n: ps.length, group: g }))}</div>${ps.map((p) => factCard(p, c)).join('')}`).join('')}
-  ${waiting ? `<p class="fine">${t('words.a_your_own_tap_saving', { a: waiting === 1 ? t('words.one_card_needs') : `${waiting} cards need`, b: waiting === 1 ? t('words.that_card') : t('words.those_cards') })}</p>` : ''}
-  <div class="row">${btn(kept === 0 ? t('words.save_nothing_kept') : `${t('words.save_a', { a: kept === 1 ? t('words.this_card') : `these ${kept} cards` })}`, 'save', {}, { cls: 'primary' })}${btn(t('words.see_my_words_again'), 'go', { to: 'words' }, { cls: 'ghost' })}</div>`
+  ${waiting ? `<p class="fine">${t('words.a_your_own_tap_saving', { a: waiting === 1 ? t('words.one_card_needs') : t('words.cards_need', { n: ltr(waiting) }), b: waiting === 1 ? t('words.that_card') : t('words.those_cards') })}</p>` : ''}
+  <div class="row">${btn(kept === 0 ? t('words.save_nothing_kept') : `${t('words.save_a', { a: kept === 1 ? t('words.this_card') : t('words.these_cards', { n: ltr(kept) }) })}`, 'save', {}, { cls: 'primary' })}${btn(t('words.see_my_words_again'), 'go', { to: 'words' }, { cls: 'ghost' })}</div>`
 }

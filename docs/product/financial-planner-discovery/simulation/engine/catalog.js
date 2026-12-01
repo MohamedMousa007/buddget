@@ -64,6 +64,7 @@ export const CATS = {
   'subscriptions.item': c('Subscription', 'want'),
   'giving.zakat': c('Zakat', 'commitment'),
   'giving.charity': c('Charity', 'want'),
+  'household.yearly': c('Other yearly cost', 'fixed'),
 }
 
 export const groupOf = (cat) => cat.split('.')[0]

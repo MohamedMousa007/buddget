@@ -6,6 +6,8 @@ import { fmtAmount } from './money.js'
 import { fieldsFor } from './fields.js'
 import { keyed, namesOf } from './keys.js'
 
+// What needs and essential known costs ask this month: whether a slow month still pays them (D39).
+const needsKnown = (a) => a.parts.filter((x) => x.tier === 'needs' || x.tier === 'known').reduce((s, x) => s + x.want, 0)
 const q = (id, domain, ask, why, extra = {}) => ({ id, domain, ask, why, critical: false, stake: 0, ...extra })
 const spendHas = (p, pred) => (p.spend ?? []).some(pred) || (p.irregular ?? []).some(pred)
 const answered = (p, id) => (p.answered ?? []).includes(id)
@@ -41,8 +43,10 @@ const RULES = [
   (p, n, a) => a.rankNeeded && q('debts.rank', 'debts', 'There is not enough to pay everything you owe this month. In what order do you want to pay them?', 'The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.', { critical: true, options: a.owed.map((o) => `${o.label}${o.legalRisk ? ' (cheques or a trust receipt: legal risk)' : ''}`), owed: a.owed }),
   (p) => (p.incomes ?? []).length === 0 && q('income.any', 'income', 'What money comes in, and how often?', 'Every other number in the plan is sized against it.', { critical: true }),
   (p, n, a, P) => (p.incomes ?? []).filter((i) => i.net === undefined).map((i) => q(`income.net:${i.id}`, 'income', `Is ${i.label} the amount that reaches you, after tax and insurance?`, 'A plan built on pay before deductions overspends by the deductions.', { stake: Math.round((n.incomes.find((x) => x.id === i.id)?.typical ?? 0) * P.questionStake.netPay) })),
-  // Varying income with no slow month is planned on a labelled fallback and the plan needs information (A4).
-  (p, n) => n.incomes.filter((i) => i.basisFallback).map((i) => q(`income.low:${i.id}`, 'income', `In a slow month, what does ${i.label} bring in?`, 'The plan is built on a month you can count on; until then it uses a guess and says so.', { critical: true, stake: i.typical - i.basis })),
+  // Varying income with no slow month: the lean month uses a labelled fallback and the plan needs information (A4, D39).
+  (p, n) => n.incomes.filter((i) => i.basisFallback).map((i) => q(`income.low:${i.id}`, 'income', `In a slow month, what does ${i.label} bring in?`, 'The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so.', { critical: true, stake: i.typical - i.slow })),
+  // D39: two or more varying incomes: whether their slow months come together sets the lean month. Asked once.
+  (p, n, a) => n.incomes.filter((i) => i.varying).length > 1 && !(n.lean?.basis === 'household_low') && p.household?.slowTogether === undefined && !answered(p, 'income.slowTogether') && q('income.slowTogether', 'income', 'Do your slow months usually come at the same time?', 'The plan is sized on a usual month; this sets how lean a slow month can get, so it can say what to hold back.', { options: ['Yes', 'No', 'Not sure'], stake: n.lean.usual - n.lean.income, critical: needsKnown(a) > n.lean.income && needsKnown(a) <= n.lean.oneSlow }),
   (p) => !p.housing && q('housing.status', 'housing', 'Where do you live: rented, your own home, with family, or provided by work?', 'Housing is usually the largest fixed cost.', { critical: true }),
   (p) => p.housing?.status === 'own' && q('housing.paid', 'housing', 'Is the home fully paid, or are there instalments left?', 'An instalment is a fixed payment; a paid home is not.', { critical: true }),
   (p) => ['rent', 'own_paying'].includes(p.housing?.status) && !spendHas(p, (s) => s.cat === 'housing.rent' || s.cat === 'housing.mortgage') && q('housing.cost', 'housing', p.housing.status === 'rent' ? 'How much is the rent, and when is it due?' : 'How much is the home instalment, and when is it due?', 'It is paid before anything else.', { critical: true }),
@@ -90,7 +94,8 @@ const RULES = [
   // Is a debt costly? Against what the user's own savings earn, before any market rate (A6).
   (p, n) => n.debts.some((d) => d.effApr !== null && !d.relational && d.standing !== 'relational') && n.threshold.basis !== 'own' && !answered(p, 'savings.rate') && q('savings.rate', 'savings', `If you put money aside, what rate does it earn (${n.market.examples.rateAsk})?`, n.threshold.basis === 'none' ? 'A debt is costly when it charges more than your savings earn. Until you say, no debt is called costly by its rate.' : `A debt is costly when it charges more than your savings earn. Until you say, the ${n.threshold.basis === 'term' ? `term certificate rate of ${n.threshold.apr}%` : `${n.threshold.apr}% default`} is used.`, { stake: 1 }),
   // Once any debt is known, "do you owe anyone else?" is asked again after each new one, until the answer is no.
-  (p, n, a, P) => (p.debts ?? []).length > 0 && !answered(p, `debts.more:${(p.debts ?? []).length}`) && q(`debts.more:${(p.debts ?? []).length}`, 'debts', 'Do you owe anyone else: a bank, a card, a shop, family or friends?', 'Debts are often remembered one at a time.', { stake: Math.round(n.incomeBasis * P.questionPrior.debts) }),
+  // At most twice, and never after a "no".
+  (p, n, a, P) => (p.debts ?? []).length > 0 && !answered(p, `debts.more:${(p.debts ?? []).length}`) && !answered(p, 'debts.more:no') && (p.answered ?? []).filter((x) => /^debts\.more:\d+$/.test(x)).length < 2 && q(`debts.more:${(p.debts ?? []).length}`, 'debts', 'Do you owe anyone else: a bank, a card, a shop, family or friends?', 'Debts are often remembered one at a time.', { stake: Math.round(n.incomeBasis * P.questionPrior.debts) }),
   // Every debt that is not to family or friends: is it backed by signed cheques or a trust receipt?
   (p, n) => n.debts.filter((d) => n.market.legalRisk && !d.overdraft && d.standing !== 'relational' && d.standing !== 'legal' && !d.standingAsked && !answered(p, `debt.standing:${d.id}`)).map((d) => q(`debt.security:${d.id}`, 'debts', `Did you sign cheques or a trust receipt for ${d.label}?`, 'A debt backed by cheques or a trust receipt carries legal risk and is flagged when you choose what to pay first.', { stake: (d.minMonthly || 1) * 3, options: ['Yes, cheques or a trust receipt', 'No'] })),
   // Income from trade: goods or stock held for sale are money on its way.

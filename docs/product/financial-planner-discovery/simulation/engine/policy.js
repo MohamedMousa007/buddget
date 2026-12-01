@@ -27,6 +27,8 @@ export const POLICY = {
 
   /** Variable income with neither an observed nor a stated slow month is planned at this share of a typical month. */
   variableIncomeBasis: 0.8,
+  /** D39: a lean-month shortfall is offered as a hold-back only if usual months can build it within this many months. */
+  leanHoldBackMonths: 6,
   /** A suggested trim takes at most this share of a lifestyle line. A suggestion only; nothing is trimmed unless accepted. */
   suggestedTrimShare: 0.25,
   /** K5: a cost with no schedule in the words is taken as monthly, except a category that is commonly yearly or termly... */
@@ -100,7 +102,8 @@ export const POLICY_BASIS = {
   ladder: { basis: 'practice', note: 'Needs first (UK debt-advice practice, research/01), then essential known costs, then one owed list whose order the user sets when money is short (document 21, A5 and K3: no engine-chosen order until reviewed by someone with Egyptian debt expertise).' },
   legalStandings: { basis: 'practice', note: 'Signed cheques or a trust receipt can mean criminal exposure in Egypt (document 17, C5; to verify with counsel). Flagged and suggested first, never applied without the user (K3).' },
   survivalRank: { basis: 'practice', note: 'Home and utilities, then food and medication, then children and school, then transport. Applies only when income cannot cover the needs.' },
-  variableIncomeBasis: { basis: 'choice', note: 'Document 21, A4: a labelled fallback only, used when neither transactions nor the user give a slow month; the plan then needs information.' },
+  variableIncomeBasis: { basis: 'choice', note: 'Document 21, A4 as changed by D39: the plan is sized on the usual month; this share gives the lean month only when neither transactions nor the user give a slow month, labelled, and the plan then needs information.' },
+  leanHoldBackMonths: { basis: 'choice', note: 'D39: half a year of usual months is as long as a hold-back can be asked of a household before the slow month it is for; longer reads as no room.' },
   suggestedTrimShare: { basis: 'choice', note: 'Document 21, A3: a quarter of one line is a cut a household can try for a month. Only offered, each with what it buys and by when.' },
   yearlyCategories: { basis: 'choice', note: 'Document 21, K5: school fees, tuition, insurance, licence, travel, property fees and zakat are usually paid by the year or the term (document 19: v6 "45,000 a year", v1 licence and zakat)' },
   scheduleAskShare: { basis: 'choice', note: 'Document 21, K5: a quarter of a month\'s income is more than any ordinary monthly bill except rent, and a yearly bill read as monthly at that size changes the verdict (v6: 45,000 against 26,000)' },
