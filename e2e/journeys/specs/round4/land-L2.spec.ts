@@ -7,7 +7,7 @@ import type { BrowserContext, Page } from '@playwright/test'
 import { blur } from '../../lib/ui'
 import { expect, test } from './guard'
 import { serverIncome, serverMethods, serverProfile, startJourney } from './onb-helpers'
-import { PERSONAS, activateBtn, aiMode, checkAllFlagged, latestPlan, planLines, resetAi, skipOpener, stuAi, walk } from './stu-helpers'
+import { PERSONAS, activateBtn, aiMode, openStudio, checkAllFlagged, latestPlan, planLines, resetAi, skipOpener, stuAi, walk } from './stu-helpers'
 import { PASSWORD, rows } from '../../lib/admin'
 import { forceFlags, installApiShim } from '../../lib/apiShim'
 import { env } from '../../lib/env'
@@ -166,6 +166,9 @@ test.describe('L2 landing', () => {
     // 2. Studio to Activate (helpers are English-only: toggle to English, walk, toggle back).
     await setLang(page, 'en')
     await open(page, '/budget-setup')
+    const chooser = await page.getByRole('heading', { name: 'Build your budget', exact: true }).isVisible().catch(() => false)
+    log({ persona: 'P4', step: 'return-to-studio', chooserShown: chooser })
+    if (chooser) await openStudio(page, 'save')
     await skipOpener(page)
     const w = await walk(page, { ...PERSONAS.EG2.answers, income: INCOME, payday: DAY, rent: 1500 })
     log({ persona: 'P4', step: 'walk', end: w.end, heads: w.heads })
