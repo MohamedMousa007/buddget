@@ -13,11 +13,17 @@ Target: dev.buddget.app. It served the same web code as `main` `cae27065` all wi
 | Supabase security advisors | ran | see section 5 |
 | L1 landing personas P1, P5, P3 (Mac, Playwright) | ran | 13 pages each, UI, store, server and cold sign-in. Everything onboarded landed. 4 findings. `runs/L1-local.md` |
 | S2 Studio suite (cloud, PR #120) | ran, partial | 48 tests, 47 passed. 1 finding. Not reached: `stu-6`, `stu-7`, `p-planner-conflicts` |
-| S1 onboarding suite, S3 security and core, L2 Arabic landing, L4 skip and maybe-later landing (cloud, PRs #116 to #119) | **not run** | Stopped at the start check, because `dev` moved during the window (commits that did not touch the web app). The recipe now checks web code only |
+| First attempt of S1, S3, L2, L4 | stopped | Stopped at the start check: `dev` moved during the window with commits that did not touch the web app. The recipe now checks web code only. Rerun 05:06 to 05:21 UTC (below) |
+| S1 onboarding suite, rerun (PR #116) | ran, partial | `onb-1` 9/9, `onb-2` 6/6, `onb-3` 9/10 (C9b = known ONB-06, unchanged), `onb-4` 13/13, `onb-5` H1 passed. Stopped on the 40-user lane cap: `onb-5` H2 onward and `onb-8` not run. No new defect |
+| S3 security and core, rerun (PR #118) | ran | RLS 19/19, cross-user 7/7, auth matrix 258/258, input matrix no 5xx, NaN 4/4, money RPCs (idempotency, concurrent withdrawals, bounds) 5/5. Journeys B, E, F (3), C (2), D (5), N (3 at 390 px, 3 at 1280 px) all pass. No P0 to P2. Not run: `brute`, `2fa`, `revoke` probe steps |
+| L2 Arabic landing persona P4, rerun (PR #119) | ran | `onb-7` 2/2. Onboarding in Arabic through the real screens, then Studio, Activate, 13 pages warm and cold, three layers: everything landed (name, EGP, Arabic, Arabic-digit amounts, payday, plan = review). The Studio was walked in English (helpers are English-only) |
+| L4 skip-everything P6 and maybe-later P2, rerun (PR #117) | ran | `onb-6` 9/9. P6 and P2 through onboarding, 13 pages warm and cold, three layers: everything landed. P2 reproduced the Cash currency bug (P1 #2) for UAE |
 | Code audit A onboarding, B budget builder, C onboarded values traced to every page, D security | ran | 24 lanes. Every P1 and P2 finding was checked by a second reviewer: 52 confirmed, 1 plausible, 2 refuted. Up to 4 per lane were checked (3 for D); the rest are listed unverified |
 | Code audit E features (goals, subscriptions, income, Flow, profile, navigation) | **not run** | Held for the usage window |
 
-Labels: code audit findings are **code-traced** (confirmed by reading the code, not reproduced in a browser). L1 and S2 findings were reproduced in a browser.
+Labels: code audit findings are **code-traced** (confirmed by reading the code, not reproduced in a browser). L1, L2, L4, S1, S2 and S3 findings were reproduced in a browser or against the API.
+
+**Answer to the main question.** Six personas went through onboarding on dev.buddget.app and were checked on 13 pages, in the UI, the local store and the server, then again after a cold sign-in: P1 (Egypt, budget), P3 (Other + USD, budget), P4 (Arabic, budget), P5 (no income, budget), P6 (skipped every step, then finished), P2 (UAE, maybe later). P7 (Saudi) was not run. What was onboarded landed everywhere, with one exception: the system Cash account is created in EGP for non-Egypt users (P1 #2, seen for USD and AED).
 
 ## 2. P1 findings (fix first)
 
@@ -72,9 +78,15 @@ Labels: code audit findings are **code-traced** (confirmed by reading the code, 
 | `/api/ai` charges a failed call with the full max output tokens, Sparks included | `src/app/api/ai/route.ts:181` | D |
 | A failed delta pull after a flush moves the baseline, so an edit still in its debounce is never sent | `src/components/sync/SupabaseFinanceSync.ts:545` | D |
 | The app stayed on "Loading…" for 60 s after a reload following a server profile change (seen once) | `stu-1-intents` I3 | S2-1 |
+| **Fixed in PR #125:** the email 2-step code was a pop-up over the open app, with "Not now" leading to an unsynced app (owner report, Android). Now a mandatory full screen before the app | `src/components/auth/SecondFactorGate.tsx` | owner, council 4/4 |
 
 ## 4. P3 and unverified
-Listed with file and line in `runs/audit-{A,B,C,D}.json` (`verdict` UNVERIFIED or P3) and `runs/L1-local.md`: Arabic wording (currency name in English, two Arabic names for Buddgy, `arCount` skipped), "0 days to payday" on payday, the Buddgy orb covering content at 390 px, an emoji-only name shown blank, SMS calls to action on the web.
+Listed with file and line in `runs/audit-{A,B,C,D}.json` (`verdict` UNVERIFIED or P3) and `runs/L1-local.md`: Arabic wording (currency name in English, two Arabic names for Buddgy, `arCount` skipped), "0 days to payday" on payday, the Buddgy orb covering content at 390 px (seen again by L4 on Flow, Settings and Accounts), an emoji-only name shown blank, SMS calls to action on the web.
+
+From the reruns:
+- L2-1: in Arabic, the budget lines "Dining out", "Fun", "Safety net" and "Buffer" stay English (the Arabic category map in `src/lib/i18n/dictionaries/ar.ts` near line 887 lacks the engine's names, `src/lib/budget/engine.ts:56`), and the onboarding Cash account is named "Cash".
+- S3-1: `deposit_to_savings_v2` with `p_amount = 1e20` is refused with "must be positive" instead of "too large".
+- Stale tests: `e2e/api/nan-probe.mjs` (lowercase category, missing income `name`; a fixed copy passed), `money-rpc.mjs` legacy `remaining_amount` line.
 
 ## 5. Database advisors
 - Leaked-password protection is off (owner: Supabase Auth settings).
@@ -87,13 +99,21 @@ Listed with file and line in `runs/audit-{A,B,C,D}.json` (`verdict` UNVERIFIED o
 3. The no-income user's Budget card says "Income 18,392" (the spending basis). Intended label?
 4. Flow shows two per-day figures (budget pace and balance to payday). Intended?
 5. An onboarding hand-off plan at 274% of income (rent above income) builds without a stop (S2-Q1). Intended?
+6. In Arabic, Flow's setup checklist and the onboarding resume card are both "أكمل الإعداد", so users cannot tell them apart (L2-Q2). Same root as question 1.
+7. Leaving the Studio after "Build my budget" and coming back shows the generic "Build your budget" chooser, not the onboarding hand-off (L2-Q1). Intended?
+8. "It varies" income is stored but Paydays shows no sign the amount varies (L4-Q3). Expected?
+9. The local store keeps a `pm_default_cash` row next to the server's Cash (L1-Q2, L4-Q2). Harmless on screen; intended?
+10. Insights copy is Egyptian colloquial while the rest of the app is formal Arabic (L2-Q4). Intended?
+11. `POST /api/feedback` answers 503 on dev because `LINEAR_API_KEY` is not set there (S3-4). Intended?
 
 ## 7. Safety
-- Synthetic users left: 0 (`auth.users` like `qa-e2e-%`, 04:50 UTC). L1 made 4, S2 made 48; both deleted all of theirs.
-- Emails from QA: 0. One email in the window was a real user's sign-in code (`auth_hook`, not a test address).
-- Breaches, both in S2: 1 real AI call (`stu-2` O10, a missed `--grep-invert @real-ai`) and 48 users against a lane cap of 40 (one alive at a time).
+- Synthetic users left: 0 (`auth.users` like `qa-e2e-%`, checked 06:16 UTC). Created: L1 4, S2 48, S1 40, S3 25, L2 6, L4 12; every lane deleted all of its own.
+- Emails from QA: 0 (no `email_log` row to a test address since 03:13 UTC). One email in the window was a real user's sign-in code (`auth_hook`).
+- No HTTP 429 and no email-capable auth endpoint hit in any lane.
+- Breaches, both in S2: 1 real AI call (`stu-2` O10, a missed `--grep-invert @real-ai`) and 48 users against a lane cap of 40 (one alive at a time). At most 2 users were alive at once in S3's cross-user windows (allowed).
 
 ## 8. Not done
-- The four cloud lanes that stopped (S1, S3, L2, L4): ready to rerun with the fixed start check.
-- Audit group E (features).
-- S2's last three files.
+- Audit group E (features: goals, subscriptions, income, Flow, profile, navigation).
+- S1: `onb-5` H2 to M11 and `onb-8-native-sim` (lane user cap). S2: `stu-6`, `stu-7`, `p-planner-conflicts`.
+- The Studio question flow walked in Arabic (helpers are English-only).
+- Live checks of the two fixes (#124, #125): Vercel is rate-limited for about 24 hours; #125 also needs a native build.
