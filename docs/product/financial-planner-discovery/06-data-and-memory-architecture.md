@@ -50,6 +50,8 @@ Consequences already observed: salary type, frequency and payday are asked again
 2. **`profile_facts`** holds what has no record: household, housing status, whether there is a car, what the household allowance covers, explicit "none" answers, preferences. It also holds one provenance row per record, so every record can say where it came from.
 3. **`profile_utterances`** keeps the user's original description. It is the thing that "disappears" today.
 
+The profile holds only the **personal** level of information (D22): the person's own amounts, bills, debts and rates. The **global** level (exchange rates, gold, the inflation range, tariffs) lives in the immutable snapshot (document 09), and the **shared** level (a typical range for a household like theirs) lives in a verified, dated range table; neither is copied into the profile, and neither ever overwrites a personal figure.
+
 Onboarding, the builder, Buddgy and the engine all read `profileSnapshot()` and write through `confirmFacts()`. There is no other path, so nothing can be asked twice or trapped in one screen.
 
 ## 3. New tables
@@ -110,11 +112,13 @@ All three tables: RLS on, nothing for `anon`, grants to `authenticated` through 
 
 | Record | New field | Why |
 |---|---|---|
-| `income_sources` | `is_net` (bool null), `stability` (`fixed`, `variable`), `low_month_amount`, `pay_anchor_date`, frequency value `every_2_weeks` distinct from twice a month | Weekly and two-weekly pay need a real date, not days of the month (B02); "it varies" lives on the source, not in a jsonb the Studio overwrites |
-| `debts` | `apr`, `rate_type` (`reducing`, `flat`, `none`), `standing` (`legal`, `priority`, `standard`, `relational`), `repayment_agreed` (bool null), `expected_by` (date null), `early_repayment_allowed` (bool null) | No rate exists today, so every tracked debt gets an assumed 25% or 12% |
+| `income_sources` | `is_net` (bool null), `stability` (`fixed`, `variable`, `seasonal`), `low_month_amount`, `month_amounts` (twelve amounts, for income that differs by month), `pay_window_start` and `pay_window_end` (a pay day that falls in a window), `pay_anchor_date`, frequency value `every_2_weeks` distinct from twice a month | Weekly and two-weekly pay need a real date, not days of the month (B02); "it varies" lives on the source, not in a jsonb the Studio overwrites; seasonal income and a window of pay days cannot be held by one amount and one day (B11) |
+| `debts` | `apr`, `rate_type` (`reducing`, `flat`, `none`), `term_months` (for a flat rate), `cadence` including `once` with `due_on` for a one-off payment, `standing` (`legal`, `priority`, `standard`, `relational`), `repayment_agreed` (bool null), `expected_by` (date null), `early_repayment_allowed` (bool null), `credit_limit` and an opening balance entered at setup for a card | No rate exists today, so every tracked debt gets an assumed 25% or 12%; a flat rate needs its term to be converted from the quoted rate (B4); a one-off payment keeps its standing (B3); a card's balance and limit are held from setup (B11) |
+| `savings_accounts` | `locked_until` (date null), `maturity_date` | A saving that cannot be reached before a date is not reserve until then (B8, B11) |
+| Preferences (`profile_facts`, `prefs.*`) | `own_saving_rate`, `debt_rank[]`, `trims[]` (accepted or declined named trims) | The rate a debt is compared with (D27); the user's own ranking when money is short (D26); trims the user accepted (D24) |
 | `recurring_expenses` | `cadence` (`monthly`, `quarterly`, `annual`), `next_due`, `category_key` (two-level library), `treatment` (`fixed`, `flexneed`, `want`), `set_aside_pocket_id` | Yearly bills need a due date and a place for the set-aside |
 | `goals` | `indexed` (bool) | Whether the target grows with inflation |
-| `budget_plans` | `engine_version`, `policy_version`, `snapshot_id`, `input_hash`, `scenario`, `trace` (jsonb), `readiness` (jsonb) | A plan must be reproducible and explain itself |
+| `budget_plans` | `engine_version`, `policy_version`, `snapshot_id` (an immutable snapshot, D31), `input_hash` (independent of the order of answered-question ids, B12), `scenario`, `trace` (jsonb), `readiness` (jsonb) | A plan must be reproducible and explain itself, and is never recalculated silently |
 | `expenses` | `category_key` (optional, alongside the existing enum) | Lets a transaction land on a library category later; no change to the 22 ledger values now |
 
 Gold is already supported on debts (`XAU` with karat) and savings. The change is that grams and purity are kept beside every converted value and never replaced by it.
@@ -131,6 +135,7 @@ One typed entry per fact the system can hold: `key`, value type, domain, when it
 | `car.owned` | bool | Always | 24 months | `car.owned` |
 | `answered.debts` | `none` | No debt record | 6 months | `debts.any` |
 | `prefs.debtStrategy` | `avalanche`, `snowball` | Two or more debts | Per plan | Review screen |
+| `prefs.debt_rank` | ordered list of debt ids | Money is short and there are two or more debts | Per plan | The ranking screen (D26) |
 
 A question is generated from the registry: it exists while its fact is missing or past `review_after`, and its condition holds. That single rule replaces `known.ts`, `NOT_CARRIED`, `PROFILE_ANSWERS` and `STABLE_ANSWERS`.
 
@@ -139,7 +144,7 @@ A question is generated from the registry: it exists while its fact is missing o
 `confirmFacts(proposals, decisions, meta)`:
 
 1. Takes proposals from any source: an onboarding tap, a builder answer, a card from free text or voice, a Buddgy tool call, a suggestion from transactions.
-2. Matches each to an existing record only on a clear match: the same label, or the user's own "same one". An identical fact does nothing, so running it twice changes nothing. The same kind of thing with a different label is a new record; with no label it is a "same as this one?" card. A guided answer to a question about a known record writes to that record. (The first prototype matched on a coarse natural key and overwrote unrelated records; review R-05, decision D19.)
+2. Looks for anything already held that could be the same thing: the same kind, and either labels at least 80% alike or amounts within 10% (D23, K4; both are product choices in the policy file). An identical fact does nothing, so running it twice changes nothing. Any possible match produces a **"same as this one?" card** with the candidates and "a different one"; nothing is written until the user decides, and the user's own "same one" updates that record. No possible match is a new record. A guided answer to a question about a known record writes to that record. (The first prototype matched on a coarse natural key and overwrote unrelated records, review R-05; the next matched only on an exact label, decision D19, and the validation showed a wage entered at setup and mentioned again under another label was counted twice, document 19 section 5 item 1. D23 replaces both.) Duplicate-free writing is part of stage A and is stage B's exit gate over real records.
 3. Writes the record and its provenance row together, sets `status`, `source`, `quote`, `utterance_id`, `confirmed_at`, `review_after`.
 4. Supersedes the old fact row instead of overwriting it.
 5. Returns the new profile; the engine re-runs.

@@ -1,7 +1,7 @@
 // Pure rendering for the simulation page: state in, HTML strings out. No DOM access here, so every screen can be
 // rendered in Node as a check (see smoke.mjs). All figures come from the engine's plan object; nothing is typed in.
 import { buildPlan } from './engine/plan.js'
-import { TIERS } from './engine/allocate.js'
+import { TIERS, SCENARIOS, SCENARIO_LABEL } from './engine/allocate.js'
 import { CATS, GROUPS } from './engine/catalog.js'
 import { POLICY } from './engine/policy.js'
 import { fmt } from './engine/money.js'
@@ -14,7 +14,7 @@ export const SCREENS = [
   ['checklist', 'What Buddgy knows'], ['questions', 'Questions'], ['plan', 'Your plan'], ['dates', 'Pay dates'], ['permissions', 'Permissions'],
 ]
 
-export const initialState = (pid = 'karim') => ({ pid, told: true, k: 99, decisions: {}, scenario: 'recommended', edits: { income: 0, protect: [], strategy: null, horizon: null }, screen: 'plan', sheet: null, tab: 'engine' })
+export const initialState = (pid = 'karim') => ({ pid, told: true, k: 99, decisions: {}, scenario: 'chosen', edits: { income: 0, protect: [], strategy: null, horizon: null }, screen: 'plan', sheet: null, tab: 'engine' })
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const KARAT = { 1000: '24k', 999: '24k', 916: '22k', 875: '21k', 750: '18k' }
@@ -116,7 +116,7 @@ function sIncome(c) {
     : `<div class="field"><label>A typical month and a slow month</label><b>No fixed day</b></div>`
   return `<h2>Money in</h2><p class="lead">One place for every income. The plan, the pay-day view and Buddgy all read this same record.</p>
   ${c.profile.incomes.map((i) => `<div class="card"><div class="top"><b>${esc(i.label)}</b><span class="num">${esc(perPay(i, c))}</span></div>
-    <div class="meta">${esc(schedule(i.cadence))}${i.accountId ? ` · into ${esc(acc(i.accountId))}` : ''} · ${i.net ? 'take-home' : 'before deductions?'}${i.stability === 'variable' ? ' · varies' : ''}${i.low ? ` · slow month ${esc(val(i.low))}` : ''}</div>
+    <div class="meta">${esc(schedule(i.cadence))}${i.accountId ? ` · into ${esc(acc(i.accountId))}` : ''} · ${i.net ? 'take-home' : 'before deductions?'}${i.stability === 'variable' ? ' · varies' : ''}${i.low ? ` · slow month ${esc(val(i.low))}` : ''}${c.plan.n.incomes.find((x) => x.id === i.id)?.lowMonths?.length ? ` · planned on the average month; lower in ${c.plan.n.incomes.find((x) => x.id === i.id).lowMonths.map((k) => MONTHS[k - 1]).join(', ')}` : ''}</div>
     <div class="label">How often</div><div class="pick">${[['weekly', 'Weekly'], ['biweekly', 'Every 2 weeks'], ['semimonthly', 'Twice a month'], ['monthly', 'Monthly'], ['irregular', 'It varies']].map(([t, l]) => `<span class="${i.cadence.type === t ? 'on' : ''}">${l}</span>`).join('')}</div>
     <div class="label">When</div>${picker(i.cadence)}</div>`).join('')}
   <div class="row">${btn(`Add another income (${c.profile.incomes.length} so far)`, 'noop', '', 'ghost')}${btn('Continue', 'go', 'data-to="accounts"', 'primary')}</div>`
@@ -149,6 +149,7 @@ function sTell(c) {
 const CHECK_CHIP = {
   currency_assumed: ['currency assumed', ''], needs_readback: ['amount read from words: check the digits and tap', ''], date_assumed: ['date assumed', ''],
   check_which_number: ['which number did you mean?', 'warn'],
+  schedule_not_said: ['how often? not in your words', 'warn'], schedule_mismatch: ['how often does not match your words', 'warn'], schedule_heard: ['how often: asked next', ''],
   quote_not_in_text: ['not in what you said', 'bad'], amount_not_in_quote: ['please check the amount', 'bad'], currency_mismatch: ['currency does not match your words', 'bad'],
 }
 const checkChips = (p) => p.checks.map((k) => (CHECK_CHIP[k] ? chip(...CHECK_CHIP[k]) : '')).join('')
@@ -233,10 +234,11 @@ function why(l, c) {
   const n = plan.n
   const s = SNAPSHOT
   if (l.kind === 'spend') {
-    const cut = l.trim > 0 ? (plan.alloc.mode === 'shortfall' ? ` This month there is not enough for all of it: ${f(l.trim)} is not covered.` : ` ${f(l.trim)} is offered as a trim so the starter reserve and costly debt are funded first. Protect the line to keep it.`) : ''
+    const short = l.funded < l.want - l.trim
+    const cut = l.trim > 0 ? ` You chose to trim ${f(l.trim)} from it.` : short ? ` This month there is not enough for all of it: ${f(l.want - l.trim - l.funded)} is not covered.` : ''
     if (l.need === 'fixed' || l.need === 'flexneed') return `A need. It is paid in full before debts, savings and goals; only if income cannot cover the needs are they shared, most essential first.${cut}`
     if (l.need === 'commitment') return `A commitment to family or giving. It is paid after needs, debts with serious consequences and known costs, in the order you choose.${cut}`
-    return `Lifestyle. Half is protected in the recommended plan.${cut}`
+    return `Lifestyle. Kept in full unless you accept a trim; a suggested trim says what it buys and by when.${cut}`
   }
   if (l.kind === 'commitment') {
     const p = n.payouts.find((x) => x.id === `${l.id}.payout`)
@@ -244,18 +246,18 @@ function why(l, c) {
     return `Your contribution to the savings circle, treated as a commitment.${p ? ` The payout of ${f(p.amount)} on ${dayY(p.date)} is counted once, toward what it is for.` : ' Tell me the payout and date so I can count it.'}`
   }
   const debt = l.ref && n.debts.find((d) => d.id === l.ref)
-  if (l.kind === 'debt_min') return `Required payment${debt.standing === 'legal' ? '; you signed cheques or a trust receipt, so it comes straight after needs' : debt.standing === 'priority' ? '; missing it risks losing what it pays for' : debt.standing === 'relational' ? (debt.expected ? `, spread over the ${debt.expectMonths} months your lender expects` : ', as you agreed') : ''}.${debt.dueAssumed ? ' The due day is assumed to be the 1st until you tell me.' : ''}${l.funded < l.want ? ` Income does not cover every required payment this month. Lenders of the same standing share what is left in proportion${l.tier === 'standard' ? ' to what each is owed' : ''}, so this one gets ${f(l.funded)} of ${f(l.want)}. Talk to the lender before the due date.` : ''}`
+  if (l.kind === 'debt_min') return `Required payment${debt.standing === 'legal' ? '; you signed cheques or a trust receipt, which carries legal risk' : debt.standing === 'priority' ? '; missing it risks losing what it pays for' : debt.standing === 'relational' ? (debt.expected ? `, spread over the ${debt.expectMonths} months your lender expects` : ', as you agreed') : ''}.${debt.once ? ` It is paid in one sum on ${dayY(debt.once.date)}; the month carries its steady share.` : ''}${debt.dueAssumed ? ' The due day is assumed to be the 1st until you tell me.' : ''}${l.funded < l.want ? ` Income does not cover everything owed this month, so you choose what is paid first; this one gets ${f(l.funded)} of ${f(l.want)}. Talk to the lender before the due date.` : ''}`
   if (l.kind === 'debt_extra') return `${debt.aprUnknown ? 'The rate on this card is unknown, so it is treated as costly.' : debt.negAm ? 'The payment does not cover the interest, so the balance grows.' : `This debt costs ${debt.effApr}% a year${debt.rateType === 'flat' ? ` (quoted as ${debt.apr}% flat)` : ''}.`} ${costlyBasis(plan)} Paying it down over ${POLICY.costlyDebtMonths} months is worth more than saving the same money. ${plan.alloc.strategy === 'snowball' ? 'Smallest balance first, as you chose.' : 'Highest rate first.'}`
   if (l.kind === 'debt_flex') return `${debt.expected ? `No schedule was agreed; your lender expects it back in ${debt.expectMonths} months, so it is planned over that time` : `No repayment schedule was agreed and no date was given, so this is planned over ${POLICY.informalHorizonMonths} months`}, ahead of your goals and after the safety net${l.funded < l.want ? '. There is no room for all of it yet this month' : ''}.`
   if (l.kind === 'known') {
     const x = n.irregular.find((i) => i.id === l.ref)
-    return `${f(x.amount)} is due on ${dayY(x.due)}.${x.saved ? ` ${f(x.saved)} is already set aside.` : ''}${x.inflow ? ` ${f(x.inflow)} is on its way from your savings circle.` : ''} That leaves ${f(x.pace)} a month for ${x.months} month${x.months === 1 ? '' : 's'}${x.paceAfter ? `, then ${f(x.paceAfter)} a month once the first one is paid` : ''}.`
+    return `${f(x.amount)} is due on ${dayY(x.due)}.${x.saved ? ` ${f(x.saved)} is already set aside.` : ''}${x.inflow ? ` ${f(x.inflow)} is on its way from your savings circle.` : ''} The month carries ${f(x.steady)}; to have it all by the date needs ${f(x.pace)} a month for ${x.months} month${x.months === 1 ? '' : 's'}${x.paceAfter ? `, then ${f(x.paceAfter)} a month once the first one is paid` : ''}.`
   }
   if (l.id === 'reserve.starter') return `A first cushion: ${n.reserve.starterWeeks} week${n.reserve.starterWeeks === 1 ? '' : 's'} of needs and required payments${n.anyCostly ? ' (kept small while a costly debt is open)' : ''} is ${f(n.reserve.starterTarget)}. You hold ${f(n.reserve.now)}. Built over ${POLICY.starterFundMonths} months.`
   if (l.id === 'reserve.full') return `The fuller cushion is ${n.reserve.months} months (${n.reserve.reasons.map((r) => `${r.months} for ${r.why}`).join('; ')}), which is ${f(n.reserve.fullTarget)}. This is a common convention, not a rule: you can change it.`
   if (l.kind === 'goal') {
     const g = plan.goals.find((x) => x.id === l.ref)
-    return `${f(g.target)}${g.target !== g.targetToday ? ` (${f(g.targetToday)} today, grown by inflation of ${Math.round(s.inflationYoY.rate * 1000) / 10}% a year: an estimate)` : ''}${g.deadline ? ` by ${dayY(g.deadline)}` : ''}. ${g.saved ? `${f(g.saved)} saved. ` : ''}Needs ${f(g.needed)} a month.${g.funded < g.needed ? ` The plan can give it ${f(g.funded)}.` : ''}`
+    return `${f(g.target)}${g.target !== g.targetToday ? ` (${f(g.targetToday)} today, grown by inflation of ${Math.round(s.inflation.base * 1000) / 10}% a year, within ${Math.round(s.inflation.low * 1000) / 10}% to ${Math.round(s.inflation.high * 1000) / 10}%: an estimate)` : ''}${g.deadline ? ` by ${dayY(g.deadline)}` : ''}. ${g.saved ? `${f(g.saved)} saved. ` : ''}Needs ${f(g.needed)} a month.${g.funded < g.needed ? ` The plan can give it ${f(g.funded)}.` : ''}`
   }
   if (l.kind === 'longterm') return `What you already put aside for the long term. I do not suggest an amount; I only show whether the plan has room for it.${l.funded < l.want ? ' This month it does not.' : ''}`
   return ''
@@ -274,7 +276,7 @@ function lineSheet(c) {
   <div class="kv"><span>Source</span><span>${l.prov ? `${esc(SOURCE[l.prov.source] ?? l.prov.source)}${l.prov.status === 'estimate' ? '' : `, confirmed ${dayY(l.prov.at)}`}` : 'Worked out by the plan from the figures above'}</span></div>
   ${l.prov?.quote ? `<div class="kv"><span>Your words</span><span dir="auto">${esc(l.prov.quote)}</span></div>` : ''}
   ${l.prov?.note ? `<div class="kv"><span>How</span><span>${esc(l.prov.note)} (${esc(l.prov.ref)}, ${dayY(l.prov.at)})</span></div>` : ''}
-  ${via ? `<div class="kv"><span>Original</span><span>${esc(val(l.conv.orig))}, ${via.kind === 'fx' ? `at ${via.rate} on ${dayY(via.asOf)}` : `at ${via.price.toLocaleString('en-US')} a gram of 24k on ${dayY(via.asOf)}`} (${esc(via.src)})</span></div>` : ''}
+  ${via ? `<div class="kv"><span>Original</span><span>${esc(val(l.conv.orig))}, ${via.kind === 'fx' ? `at ${via.rate} on ${dayY(via.asOf)}` : `at ${Math.round(via.price).toLocaleString('en-US')} a gram of ${via.karat} on ${dayY(via.asOf)}${via.sideKnown ? '' : ', one price for buying and selling'}`} (${esc(via.src)})</span></div>` : ''}
   <div class="kv"><span>Step in the plan</span><span>${esc(TIERS[l.tier])}</span></div>
   <div class="row">${isWant ? btn(c.protect.includes(l.id) ? 'Protected' : 'Protect this line', 'protect', `data-id="${esc(l.id)}"`, 'ghost') : ''}${btn('Close', 'sheet', 'data-id=""', 'primary')}</div></div>`
 }
@@ -291,28 +293,32 @@ function sPlan(c) {
   const gap = plan.cashflow
   const head = a.income === 0
     ? `<div class="banner warn"><b>I need to know what comes in before I can plan.</b><span>Add an income and the plan appears here.</span></div>`
+    : plan.status === 'shortfall'
+    ? `<div class="banner bad"><b>What must be paid is ${f(a.shortfall)} more than your income this month.</b><span>Needs are covered first.${a.rankNeeded ? ` ${f(a.undistributed)} is held for what you owe until you choose the order.` : a.firstMissed ? ` The first payment that cannot be met in full is ${esc(a.firstMissed)}.` : ''}${plan.cashflow.runsOutOn ? ` If nothing changes, cash runs out on ${dayY(plan.cashflow.runsOutOn)}.` : ''}${crit ? ` Still missing: ${esc(crit.ask)}` : ''}</span></div>`
     : plan.status === 'needs_info'
-    ? `<div class="banner warn"><b>I need an answer before this plan holds.</b><span>${esc(crit.ask)}</span></div>`
+    ? `<div class="banner warn"><b>I need an answer before this plan holds.</b><span>${esc(crit.ask)}${plan.verdict.heldOut.length ? ` ${plan.verdict.heldOut.length} item${plan.verdict.heldOut.length === 1 ? ' is' : 's are'} left out until then.` : ''}</span></div>`
     : plan.status === 'timing_gap'
     ? `<div class="banner bad"><b>The month adds up, but cash runs short on ${dayY(gap.firstGapDate)}.</b><span>${f(gap.timingGap)} short before the next pay. Moving a due date or holding more back from an earlier pay would close it.</span></div>`
     : a.mode === 'shortfall'
     ? `<div class="banner bad"><b>Your required payments are ${f(a.shortfall)} more than your income this month.</b><span>Essentials are covered first. The first payment that cannot be met in full is ${esc(a.firstMissed)}. Below is what can be paid, and what would close the gap.</span></div>`
     : `<div class="banner good"><b>Everything that must be paid is covered.</b><span>${a.free > 0 ? `${f(a.free)} is not assigned to anything yet.` : 'Every pound has a job this month.'}</span></div>`
-  const name = { current: 'As you live now', recommended: 'Recommended', ambitious: 'Ambitious' }
-  const scen = plan.scenarios.map((s) => `<button type="button" class="${s.scenario === plan.meta.scenario ? 'on' : ''}" data-act="scenario" data-id="${s.scenario}"><b>${name[s.scenario]}</b><small>${s.trims ? `trims ${f(s.trims)}` : 'no trims'}${s.free ? `, ${f(s.free)} free` : ''}</small></button>`).join('')
+  const scen = plan.scenarios.map((s) => `<button type="button" class="${s.scenario === plan.meta.scenario ? 'on' : ''}" data-act="scenario" data-id="${s.scenario}"><b>${SCENARIO_LABEL[s.scenario]}</b><small>${s.trims ? `trims ${f(s.trims)}` : 'no trims'}${s.free ? `, ${f(s.free)} free` : ''}</small></button>`).join('')
+  const trims = plan.suggestions.map((t) => `<div class="kv"><span>Trim ${esc(t.label.toLowerCase())} by ${f(t.by)}</span><span>${t.buys.length ? `${t.buys.map((b) => `${esc(b.label)} +${f(b.amount)}`).join(', ')}${t.reaches?.after && t.reaches.after !== t.reaches.before ? `; reached ${dayY(t.reaches.after)}${t.reaches.before ? ` instead of ${dayY(t.reaches.before)}` : ''}` : ''}` : 'frees money'}</span></div>`).join('')
   const r = plan.reserve
   const months = (x, date) => (x === 0 ? 'reached' : x === null ? 'not within three years on this plan' : `${dayY(date)}, in ${x} month${x === 1 ? '' : 's'}`)
   const when = (d) => (d ? dayY(d) : 'after three years')
   const debts = plan.debts.perDebt.filter((d) => d.balance === null || d.balance > 0)
   const two = debts.filter((d) => d.kind !== 'installment').length > 1 && plan.debts.extra > 0
-  const steps = [['needs', 'Needs'], ['priority', 'Debts with serious consequences'], ['known', 'Known costs coming up'], ['social', 'Family and social commitments'], ['standard', 'Other debts'], ['living', 'Lifestyle'], ['starter', 'Starter reserve'], ['costly', 'Extra on costly debt'], ['reserve', 'Full reserve'], ['goals', 'Goals and flexible debts'], ['longterm', 'Long term']]
+  const steps = Object.entries(TIERS)
   const sharpen = q.estimates.length || plan.questions.length
   return `${head}
   <div class="level">${levelChip(q)}<span>${LEVEL[q.level][1]}</span></div>
   <div class="label">Three ways to run this month</div><div class="scen">${scen}</div>
   <div class="label">Where ${f(a.income)} goes</div>
   ${steps.map(([t, label]) => (tierSum(t) > 0 ? `<div class="line"><span>${label}</span><span class="num">${f(tierSum(t))}</span></div>` : '')).join('')}
+  ${a.undistributed ? `<div class="line"><span>Held until you choose who is paid first</span><span class="num">${f(a.undistributed)}</span></div>` : ''}
   <div class="line total"><span>Not assigned</span><span class="num">${f(a.free)}</span></div>
+  ${trims ? `<div class="label">Trims you could accept</div><div class="card">${trims}</div>` : ''}
   ${Object.entries(groups).map(([g, ls]) => `<div class="label">${esc(GROUP_LABEL[g] ?? g)}</div>${ls.map((l) => `<button type="button" class="line tap" data-act="sheet" data-id="${esc(l.id)}"><span>${esc(l.label)} ${provChip(l)}${l.conv?.via ? chip(l.conv.via.kind === 'gold' ? 'in gold' : l.conv.orig.cur) : ''}</span><span class="num">${f(l.funded)}${l.funded < l.want ? `<small> of ${f(l.want)}</small>` : ''}</span></button>`).join('')}`).join('')}
 
   <div class="label">Safety net</div><div class="card"><div class="kv"><span>You hold</span><span>${f(r.now)}${q.wellbeing.shock.weeksCovered !== null ? `, about ${q.wellbeing.shock.weeksCovered} weeks of needs` : ''}</span></div>
@@ -393,9 +399,10 @@ export function renderLab(state) {
   const personas = PERSONAS.map((p) => `<button type="button" class="persona ${p.id === state.pid ? 'on' : ''}" data-act="persona" data-id="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></button>`).join('')
   const tabs = [['engine', 'Under the hood'], ['before', 'Today and proposed'], ['about', 'About this page']].map(([id, l]) => `<button type="button" class="tab ${state.tab === id ? 'on' : ''}" data-act="tab" data-id="${id}">${l}</button>`).join('')
   const engine = `<div class="panel"><h3>Checks on this plan, computed live</h3>
-    ${tick(funded + a.free === a.income, `Funded ${f(funded)} + not assigned ${f(a.free)} = income ${f(a.income)}`)}
+    ${tick(funded + a.undistributed + a.free === a.income, `Funded ${f(funded)} + held ${f(a.undistributed)} + not assigned ${f(a.free)} = income ${f(a.income)}`)}
     ${tick(a.lines.every((l) => l.funded >= 0 && l.funded <= l.want), 'No line above what it asks, none below zero')}
     ${tick(a.mode === 'ok' ? a.lines.filter((l) => l.kind === 'spend' && l.need === 'fixed').every((l) => l.funded === l.want) : a.free === 0, a.mode === 'ok' ? 'No confirmed bill was cut' : 'Shortfall: nothing below the required steps is funded')}
+    ${a.undistributed ? `<div class="kv"><span>Held for the order you choose</span><span>${f(a.undistributed)}</span></div>` : ''}
     ${tick(plan.n.reserve.now + plan.n.earmarked <= plan.n.savings || plan.n.reserve.now === 0, `Reserve ${f(plan.n.reserve.now)} excludes ${f(plan.n.earmarked)} already set aside`)}
     ${tick(plan.cashflow.transfersMade <= plan.cashflow.transfersPlanned, 'Dated transfers never exceed the plan')}
     <div class="kv"><span>Input hash</span><span class="mono">${plan.meta.inputHash}</span></div><div class="kv"><span>Engine, policy, snapshot</span><span class="mono">${plan.meta.engine} · ${plan.meta.policy} · ${plan.meta.snapshot}</span></div></div>
@@ -404,7 +411,7 @@ export function renderLab(state) {
     <div class="kv"><span>Gold, 24k per gram</span><span>${SNAPSHOT.gold.perGram24k.toLocaleString('en-US')} EGP · ${dayY(SNAPSHOT.gold.asOf)} · ${esc(SNAPSHOT.gold.src)}</span></div>
     <div class="kv"><span>Liquid saving rate</span><span>${SNAPSHOT.liquidRate ? `${SNAPSHOT.liquidRate.apr}%` : 'not verified; the term rate is used'}</span></div>
     <div class="kv"><span>Term saving rate</span><span>${SNAPSHOT.safeReturn.apr}% · ${dayY(SNAPSHOT.safeReturn.asOf)} · ${esc(SNAPSHOT.safeReturn.src)}</span></div>
-    <div class="kv"><span>Inflation</span><span>${Math.round(SNAPSHOT.inflationYoY.rate * 1000) / 10}% · ${esc(SNAPSHOT.inflationYoY.src)}</span></div>
+    <div class="kv"><span>Inflation range</span><span>${Math.round(SNAPSHOT.inflation.low * 1000) / 10}% to ${Math.round(SNAPSHOT.inflation.high * 1000) / 10}%, base ${Math.round(SNAPSHOT.inflation.base * 1000) / 10}% · ${esc(SNAPSHOT.inflation.src)}</span></div>
     ${plan.quality.freshness.map((x) => `<div class="kv"><span>${x.what}</span><span>${x.state}${x.inUse && x.ageDays !== null ? `, ${x.ageDays} day${x.ageDays === 1 ? '' : 's'} old` : ''}</span></div>`).join('')}
     ${plan.quality.caps.map((x) => `<div class="kv"><span>Level held at ${esc(LEVEL[x.level][0].toLowerCase())}</span><span>${esc(x.why)}</span></div>`).join('')}
     ${plan.warnings.map((w) => `<div class="kv"><span class="neg">${esc(w.code)}</span><span>${esc(w.what)}: ${esc(w.detail)}</span></div>`).join('')}</div>`

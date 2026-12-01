@@ -35,7 +35,8 @@ function parseArgs(argv) {
 
 const paths = (id, run) => {
   const dir = `${ROOT}/runs/${id}/${run}`
-  return { dir, state: `${dir}/state.json`, log: `${dir}/log.json`, candidates: `${dir}/candidates.json`, plan: `${dir}/plan.json`, person: `${ROOT}/people/${id}` }
+  // A plan from the current engine is written beside the frozen runs, never over the plan.json they hold.
+  return { dir, state: `${dir}/state.json`, log: `${dir}/log.json`, candidates: `${dir}/candidates.json`, plan: `${ROOT}/replans/${id}/${run}/plan.json`, person: `${ROOT}/people/${id}` }
 }
 
 function loadRun(id, run) {
@@ -169,6 +170,9 @@ function cmdQuestions(id, run, flags) {
 // ---- answer ----
 function checkFact(f) {
   if (!isObj(f)) return 'a fact must be an object'
+  // A choice on a "same as this one?" card, or the removal of the record a question is about.
+  if (f.choice !== undefined) return typeof f.choice === 'string' && f.choice ? null : 'a choice must name an option key'
+  if (f.remove) return RECORD_DOMAINS.includes(f.domain) ? null : `unknown domain "${f.domain}"`
   if (f.options !== undefined) return 'a fact cannot carry options (only extraction candidates can)'
   if (!([...RECORD_DOMAINS, 'set', 'answered']).includes(f.domain)) return `unknown domain "${f.domain}"`
   if (f.domain === 'answered') return typeof f.data === 'string' && f.data ? null : '"answered" needs data: a question id as a string'
@@ -229,7 +233,7 @@ function cmdAnswer(id, run, file, flags) {
       const fresh = dropWarnings(next, snap).filter((w) => !before.has(warnKey(w)))
       if (fresh.length) { reject(`the engine could not use it: ${fresh.map((w) => `${w.what}: ${w.detail}`).join('; ')}`); continue }
     } catch (e) { reject(`the engine threw: ${e.message}`); continue }
-    res.facts = resolve(state, facts.map((f, i) => ({ id: `${a.q}.${i}`, quote: null, ...f })), { guided: true }).map((x) => ({ domain: x.domain, action: x.action, targetId: x.targetId ?? null, changes: x.changes ?? null }))
+    res.facts = resolve(state, facts.filter((f) => f.choice === undefined && !f.remove).map((f, i) => ({ id: `${a.q}.${i}`, quote: null, ...f })), { guided: true }).map((x) => ({ domain: x.domain, action: x.action, targetId: x.targetId ?? null, changes: x.changes ?? null }))
     res.result = 'applied'
     state = next
   }
@@ -289,6 +293,7 @@ function cmdPlan(id, run, flags) {
   const { name, snap } = snapOf(flags)
   const opts = flags.scenario ? { scenario: flags.scenario } : {}
   const plan = buildPlan(state, snap, opts)
+  mkdirSync(dirname(p.plan), { recursive: true })
   writeJSON(p.plan, plan)
   console.log(summarise(plan, `${id}/${run} [${name}]`))
 }

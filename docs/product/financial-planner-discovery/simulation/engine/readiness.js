@@ -59,10 +59,9 @@ export function readiness(profile, n, alloc, cf, snap, questions, policy) {
   const freshness = [
     fresh('Exchange rates', fxDates[0] ?? snap.asOf, max.fx, used('fx')),
     fresh('Gold price', snap.gold?.asOf, max.gold, used('gold')),
-    fresh('Cost estimates', snap.estimatesAsOf, max.estimates, estimates.length > 0),
     fresh('Saving rate (term)', snap.safeReturn?.asOf, max.termRate, rateInUse && n.threshold.basis === 'term'),
     fresh('Saving rate (liquid)', snap.liquidRate?.asOf, max.liquidRate, rateInUse && n.threshold.basis === 'liquid'),
-    fresh('Inflation', snap.inflationYoY?.asOf, max.inflation, n.goals.some((g) => g.indexed)),
+    fresh('Inflation range', snap.inflation?.asOf, max.inflation, n.goals.some((g) => g.indexed)),
   ]
 
   const fxIncome = n.incomes.filter((i) => i.conv.via).reduce((s, i) => s + i.typical, 0)

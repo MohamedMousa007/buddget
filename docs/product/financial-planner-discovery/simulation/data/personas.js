@@ -1,4 +1,4 @@
-// Six invented people. No name, amount or sentence here comes from a real user.
+// Eight invented people. No name, amount or sentence here comes from a real user.
 // Each persona has three stages, to show one profile filling up rather than three separate forms:
 //   base       what a short onboarding collects (tapped answers)
 //   candidates what the model heard in the free text or voice note, recorded here as a fixed output so the run is
@@ -75,6 +75,9 @@ const karim = {
     { q: 'lifestyle', facts: [spend('food.eating_out', E(1500)), spend('household.clothing', E(800)), spend('leisure.entertainment', E(600))] },
     { q: 'irregular.any', facts: [] },
     { q: 'goals.any', facts: [] },
+    { q: 'health.any', facts: [] },
+    // His bank's savings account pays 12%: the yardstick for "is this debt costly" (A6).
+    { q: 'savings.rate', facts: [set('prefs.savingsRate', 12)] },
   ],
 }
 
@@ -125,6 +128,11 @@ const salma = {
     { q: 'subs.any', facts: [] },
     { q: 'irregular.any', facts: [] },
     { q: 'food.groceries', facts: [] },
+    // She never said how often the software and storage are paid; asked, not assumed (B5).
+    { q: 'schedule:spend.s4', facts: [sub('Design software', U(55), 3)] },
+    { q: 'schedule:spend.s5', facts: [sub('Cloud storage', U(3), 3)] },
+    { q: 'bills.other', facts: [] },
+    { q: 'health.any', facts: [] },
   ],
 }
 
@@ -155,6 +163,7 @@ const hassan = {
     { q: 'savings.any', facts: [] },
     { q: 'irregular.any', facts: [] },
     { q: 'goals.any', facts: [] },
+    { q: 'health.any', facts: [] },
   ],
 }
 
@@ -213,6 +222,7 @@ const nour = {
     { q: 'lifestyle', facts: [spend('household.help', E(4000)), spend('food.eating_out', E(5000)), spend('leisure.entertainment', E(3000))] },
     { q: 'subs.any', facts: [] },
     { q: 'irregular.any', facts: [] },
+    { q: 'health.any', facts: [] },
   ],
 }
 
@@ -259,6 +269,12 @@ const youssef = {
     { q: 'savings.any', facts: [] },
     { q: 'irregular.any', facts: [] },
     { q: 'goals.any', facts: [] },
+    // Money is short: he ranks what he owes himself (A5, K3). The phone instalment, backed by a trust receipt, was
+    // shown first as a suggestion and he kept it first.
+    { q: 'debts.rank', facts: [set('prefs.debtOrder', ['debts.y5', 'debts.y3', 'debts.y4'])] },
+    { q: 'personal.any', facts: [] },
+    { q: 'health.any', facts: [] },
+    { q: 'savings.rate', facts: [set('prefs.savingsRate', 12)] },
   ],
 }
 
@@ -276,12 +292,11 @@ const layla = {
     ],
     accounts: [{ id: 'acc.wallet', label: 'Mobile wallet', type: 'wallet', role: 'spending', balance: E(1500), prov: tapped }],
     car: { owned: false },
-    // She accepted "use a typical figure for now": a calculation from the published metro fare, labelled as an estimate.
-    spend: [{ id: 'sp.metro', cat: 'transport.public', value: E(660), cadence: monthly(), prov: { source: 'calculator', status: 'estimate', at: '2026-03-27', ref: 'R3 S17 Cairo Metro fares', note: '15 EGP fare x 2 trips x 22 working days' } }],
     answered: ['gameya.any', 'support.family'],
   },
   answers: [
-    { q: 'estimate.confirm:sp.metro', facts: [spend('transport.public', E(700))] },
+    // Her own fare figure, asked as an ordinary cost (B10); no tariff-based estimate is planned (A8).
+    { q: 'transport.any', facts: [spend('transport.public', E(700))] },
     { q: 'debts.any', facts: [] },
     { q: 'savings.any', facts: [] },
     { q: 'subs.any', facts: [sub('Music', E(70), 3), sub('Video streaming', E(120), 18)] },
@@ -290,10 +305,93 @@ const layla = {
     { q: 'goal.indexed:goals.goals.any.0', facts: [{ domain: 'goals', data: { label: 'Data analysis course', indexed: false } }] },
     { q: 'irregular.any', facts: [] },
     { q: 'food.groceries', facts: [] },
+    { q: 'bills.other', facts: [] },
+    { q: 'health.any', facts: [] },
   ],
 }
 
-export const PERSONAS = [karim, salma, hassan, nour, youssef, layla]
+// Seasonal income and a certificate that matures later (B8, B11).
+const mona = {
+  id: 'mona',
+  name: 'Mona',
+  blurb: 'Works at a hotel in Hurghada: full pay in the winter season, much less in summer. Rents, supports her mother, and has a certificate that matures in June.',
+  base: {
+    id: 'mona', country: 'EG', region: 'red_sea', planCur: 'EGP',
+    household: { adults: 1 },
+    housing: { status: 'rent' },
+    car: { owned: false },
+    // Told at setup as "my pay differs by month": the season runs October to April.
+    incomes: [{ id: 'inc.hotel', label: 'Hotel job', value: E(14000), cadence: monthly(28), byMonth: [14000, 14000, 14000, 14000, 6000, 6000, 6000, 6000, 6000, 14000, 14000, 14000], net: true, stability: 'seasonal', accountId: 'acc.wallet', prov: tapped }],
+    accounts: [
+      { id: 'acc.wallet', label: 'Mobile wallet', type: 'wallet', role: 'spending', balance: E(12000), prov: tapped },
+      { id: 'acc.cert', label: 'Bank certificate', type: 'certificate', role: 'savings', balance: E(80000), maturesOn: '2027-06-15', maturityValue: E(92000), prov: tapped },
+    ],
+    answered: ['gameya.any', 'debts.any'],
+  },
+  narrative: {
+    mode: 'typed', lang: 'en',
+    text: 'I pay 4000 rent a month. Food is about 3500 a month. I send my mother 1000 every month. The microbus to the hotel is 600 a month.',
+  },
+  candidates: [
+    { id: 'm1', ...spend('housing.rent', E(4000)), certainty: 'explicit', quote: 'I pay 4000 rent a month', assumed: ['currency'] },
+    { id: 'm2', ...spend('food.groceries', E(3500)), certainty: 'approximate', quote: 'Food is about 3500 a month', assumed: ['currency'] },
+    { id: 'm3', ...spend('family.support', E(1000), monthly(), { label: 'Support to mother' }), certainty: 'explicit', quote: 'I send my mother 1000 every month', assumed: ['currency'] },
+    { id: 'm4', ...spend('transport.public', E(600)), certainty: 'explicit', quote: 'The microbus to the hotel is 600 a month', assumed: ['currency'] },
+  ],
+  answers: [
+    { q: 'due:spend.m1', facts: [spend('housing.rent', E(4000), monthly(5))] },
+    { q: 'utilities.bills', facts: [spend('utilities.electricity', E(450)), spend('utilities.mobile', E(150)), spend('utilities.water', E(80))] },
+    { q: 'personal.any', facts: [spend('household.clothing', E(700)), spend('food.eating_out', E(500))] },
+    { q: 'bills.other', facts: [] },
+    { q: 'subs.any', facts: [] },
+    { q: 'irregular.any', facts: [] },
+    { q: 'health.any', facts: [] },
+    { q: 'goals.any', facts: [{ domain: 'goals', data: { label: 'Furniture for a new flat', target: E(60000), deadline: '2027-10-01', priority: 1, indexed: true } }] },
+  ],
+}
+
+// Says the same income twice (A2) and has a yearly cost said in words (B5).
+const tamer = {
+  id: 'tamer',
+  name: 'Tamer',
+  blurb: 'Salaried, entered his pay at setup and said it again in his message. Rents, and pays a club membership once a year.',
+  base: {
+    id: 'tamer', country: 'EG', region: 'greater_cairo', planCur: 'EGP',
+    household: { adults: 1 },
+    car: { owned: false },
+    incomes: [{ id: 'inc.salary', label: 'Salary', value: E(22000), cadence: monthly(25), net: true, stability: 'fixed', accountId: 'acc.bank', prov: tapped }],
+    accounts: [{ id: 'acc.bank', label: 'Bank account', type: 'bank', role: 'spending', balance: E(18000), prov: tapped }],
+    answered: ['gameya.any'],
+  },
+  narrative: {
+    mode: 'typed', lang: 'en',
+    text: 'My salary is 22000 pounds. I rent a flat for 6500 a month. The club membership is 4500 a year, due in March.',
+  },
+  candidates: [
+    { id: 't1', domain: 'incomes', data: { label: 'Monthly salary', value: E(22000) }, certainty: 'explicit', quote: 'My salary is 22000 pounds' },
+    { id: 't2', ...set('housing', { status: 'rent' }), certainty: 'explicit', quote: 'I rent a flat' },
+    { id: 't3', ...spend('housing.rent', E(6500)), certainty: 'explicit', quote: 'I rent a flat for 6500 a month', assumed: ['currency'] },
+    { id: 't4', ...spend('leisure.entertainment', E(4500), yearly(3), { label: 'Club membership' }), certainty: 'explicit', quote: 'The club membership is 4500 a year, due in March', assumed: ['currency', 'date'] },
+  ],
+  // The "same as this one?" card: he taps "Same as Salary", so his pay is counted once.
+  decisions: { t1: { answer: 'update' } },
+  answers: [
+    { q: 'due:spend.t3', facts: [spend('housing.rent', E(6500), monthly(1))] },
+    { q: 'food.groceries', facts: [spend('food.groceries', E(4000))] },
+    { q: 'utilities.bills', facts: [spend('utilities.electricity', E(500)), spend('utilities.internet', E(350), monthly(12)), spend('utilities.mobile', E(250)), spend('utilities.gas', E(100))] },
+    { q: 'transport.any', facts: [spend('transport.ride_hailing', E(1500))] },
+    { q: 'personal.any', facts: [spend('food.eating_out', E(2000)), spend('household.clothing', E(800))] },
+    { q: 'debts.any', facts: [] },
+    { q: 'savings.any', facts: [{ domain: 'accounts', data: { label: 'Savings account', type: 'savings', role: 'savings', balance: E(30000) } }] },
+    { q: 'subs.any', facts: [sub('Video streaming', E(150), 10)] },
+    { q: 'irregular.any', facts: [] },
+    { q: 'support.family', facts: [] },
+    { q: 'health.any', facts: [] },
+    { q: 'goals.any', facts: [] },
+  ],
+}
+
+export const PERSONAS = [karim, salma, hassan, nour, youssef, layla, mona, tamer]
 
 /** The profile at each stage. Each stage only adds confirmed records to the one before it. */
 export function stages(persona) {

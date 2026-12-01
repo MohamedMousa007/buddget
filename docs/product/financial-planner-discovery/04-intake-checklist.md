@@ -1,9 +1,6 @@
 # 04. The financial intake checklist
 
-> Reviewed by the lead. The open points at the end of this document are ruled on in `18-review-and-rulings.md`, part 3. Where this draft and `DECISIONS.md` (D16 to D21, added after independent review) differ, the decisions govern.
-
-
-Status: proposal for the lead's signature. It follows decisions S1 to S9 and D1 to D11 in `DECISIONS.md`. Nothing here changes `src/`, a migration or the live onboarding (S5).
+Status: proposal for owner approval, reconciled on 2026-12-01 with `DECISIONS.md` S1 to S9 and D1 to D33 (documents 19, 20 and 21). Nothing here changes `src/`, a migration or the live onboarding (S5).
 
 This is the definitive list of what the system may hold about a user's financial life. It is a ceiling, not a questionnaire. Most users will never be asked most items: the engine asks only what is missing, in order of value (D7, document 08 step 6).
 
@@ -16,9 +13,26 @@ This is the definitive list of what the system may hold about a user's financial
 - **Calculation.** Which engine step in document 08 reads the item: S1 normalise, S2 ladder (named step), S3 dated ledger, S4 outlooks, S5 readiness, S6 next question.
 - **Review after.** How long a fact is trusted before a "still true?" check. These periods are proposed product choices, not findings. A shorter period applies when the user says something changed or when linked data contradicts the fact.
 - **Zero and "none" are answers.** "No debts", "no car", "no subscriptions" are stored as explicit facts, so the question is not asked again (S1) and the readiness checklist can show "nothing here" (D8).
-- **Records and facts.** A fact becomes a record when the user confirms it (D2). Every fact and every record carries the provenance attributes below.
+- **Records and facts.** A fact becomes a record when the user confirms it (D2). Before a record is written, anything held that could be the same thing (same kind, and a similar label or a similar amount) produces a "same as this one?" card (D23), so one thing is recorded once. Every fact and every record carries the provenance attributes below.
+- **No schedule is ever assumed.** A cost with no schedule in the user's words is asked, never taken as monthly (B5). A schedule word in the quote ("a year", "a month", "a week", Arabic equivalents) must agree with the stored schedule or the card is flagged.
 - **Preferences are kept apart.** Domain I holds choices. A preference never changes a fact, and a fact is never inferred from a preference.
 - **Common rules** that apply to every row unless it says otherwise: amounts are stored in the original currency or unit and never replaced by a converted value (S7); an estimate is labelled with source and date and never replaces a user's actual bill with a lower figure (S8); the model may transcribe a number the user said, never originate one (D3).
+
+### The level of each domain (D22)
+
+Every domain mixes the three levels of information. The intake checklist itself holds **personal** facts; the other two levels are shown here so no one asks a user for what is global and no one fills a personal figure from a shared range.
+
+| Domain | Personal (asked, always wins) | Global (never asked; from the snapshot) | Shared range (only to catch a figure that looks wrong, never a plan amount) |
+|---|---|---|---|
+| A Personal and household | Everything | Nothing | Household size and city group key the shared ranges in F |
+| B Income | Every amount, schedule and currency | Exchange rates used to convert | None |
+| C Accounts and cards | Balances, limits, statement days | Exchange rates | None |
+| D Assets and property | Rent, home status, gold weight and karat | Gold price (local 21-karat price for the side the person pays), exchange rates | Rent looks low or high for a district, once a verified source exists |
+| E Debts | Amounts, rates, payments, standing, ranking | Exchange rates; gold price; the comparison rate for "costly" when the user gives none | None |
+| F Expenses | Every bill and line | Held tariffs are **not** plan inputs in the first version (D29) | Groceries, transport and similar by city group and household size: "this looks low for a household like yours" |
+| G Subscriptions | Every record | Exchange rates for foreign-currency plans | None |
+| H Savings and goals | Balances, goals, own saving rate | Inflation range for goal projections; exchange rates; gold price | None |
+| I Preferences | Everything | Nothing | None |
 
 ### Provenance attributes carried by every stored fact
 
@@ -28,7 +42,7 @@ This is the definitive list of what the system may hold about a user's financial
 | Unit or currency | ISO currency, or gold with purity in parts per thousand (875 is 21 karat). Kept beside any converted value. |
 | Original wording | The user's own words or transcript for this fact, from `profile_utterances` (D1). Empty for a tapped answer. |
 | Source | `typed`, `voice`, `tapped answer`, `linked data`, `transaction`, `estimate`. |
-| Status | `estimate` (we filled it from a stated source), `stated` (the user said it, not yet confirmed on a card), `confirmed` (the user accepted it), `observed` (matched to real transactions). |
+| Status | The four evidence classes (D17). `estimate`: a figure from a calculator or table, accepted "for now". `stated`: the user gave an approximate or implied figure ("about 40,000"), or it was carried from before this design (`legacy`). `confirmed`: the user saw an **explicit** figure written back and accepted it; it means "the user said so", not "true". `observed`: matched to real transactions over at least three cycles. `rejected` is kept so a wrong proposal is not repeated. The top readiness level needs `observed` data. |
 | Captured at | When the fact first entered the profile. |
 | Confirmed at | When the user last confirmed it. Empty while stated or estimated. |
 | Review after | Date after which a "still true?" check is due (the period in each row). |
@@ -46,11 +60,11 @@ This is the definitive list of what the system may hold about a user's financial
 | A6 | Adults in the household `household.adults` **NEW** | One income or several; headcount for reserve reasons | required | onboarding | Partner and other-adult answers | Integer 1 to 12 | S1 reserve months; S2 essentials | "How many adults live in your household, including you?" | 24 months |
 | A7 | Partner or spouse earns `household.partner.earns` **NEW** | Whether the plan rests on one income or two | conditional: adults above 1 and a partner exists | onboarding | Income records marked as the partner's | yes / no / not now | S1 income; S2 allowance | "Does your partner have income of their own?" | 12 months |
 | A8 | Partner income arrangement `household.partner.sharing` **NEW** | Shared costs or kept separate | conditional: partner earns | builder | No | shared / separate / partly | S1 income basis; S2 essentials split | "Do you share costs, or keep money separate?" | 24 months |
-| A9 | Children: count, age band, school stage `household.children[]` **NEW** | School, childcare, tutoring and medical lines | conditional: user has children | onboarding | School and childcare spend lines | Count 0 to 12; age bands only, no names, no birth dates | S2 essentials; S1 yearly costs | "Do you have children, and roughly how old?" | 12 months |
+| A9 | Children: count, and a school stage only when a school question needs it `household.children[]` **NEW** | School, childcare, tutoring and medical lines | conditional: user has children | onboarding | School and childcare spend lines | Count 0 to 12; no names, no birth dates | S2 essentials; S1 yearly costs | "Do you have children, and how many?" | 12 months |
 | A10 | Other dependants `household.dependants_other` **NEW** | Adds to reserve reasons and headcount | recommended | builder | Support-to-relatives spend line | Count 0 to 10 | S1 reserve months | "Does anyone else depend on your income?" | 24 months |
 | A11 | Other adults living in the home `household.other_adults` **NEW** | Shared bills; who pays what | optional | builder | Housing status "with family" | Count and relationship (parent, sibling, other) | S1 allocation of shared bills | "Does anyone else share the bills?" | 24 months |
 | A12 | Work status `profile.work_status` **NEW** | Income stability reasons; pay patterns | recommended | onboarding | Income source types | employed / self-employed / casual or day work / student / retired / not working | S1 reserve months | "What best describes your work?" | 12 months |
-| A13 | Age band `profile.age_band` **NEW** | Horizon for long-term goals | optional | builder | No | Five-year band, never a birth date | S4 goal horizon | Nothing; never pressed | 60 months |
+| A13 | ~~Age band `profile.age_band`~~ **Dropped** (ruling in document 18, part 3); not collected | None | not collected | n/a | No | n/a | None | Nothing | n/a |
 | A14 | Country of residence if different from home country `profile.residence_country` **NEW** | Remittances, foreign income, which tables apply | optional | just in time | Income currency, remittance records | ISO country code | S1 market data; S4 exposure | "Do you live abroad?" | 24 months |
 | A15 | Intended number of dependants soon (new baby, marriage) `household.expected_changes[]` **NEW** | Dated future costs and goals | optional | builder | Goals | Event and month | S4 goals and known costs | "Any big change coming in the next year?" | 12 months |
 
@@ -72,7 +86,9 @@ Salary is ONE canonical record: `income_sources`, with `sourceType` salary. Onbo
 | B10 | Pay schedule detail (see the control table below) `income_sources.paydayDays`, `dayOfMonth`, `anchorDate` **NEW**, `weekday` **NEW** | Which date each payment lands | required | onboarding | Deposit dates; `paydayDriftDays` | Day 1 to 31 (a day above the month's length means the last day); anchor date not in the future by more than one cycle | S3 | "Which day, or which dates?" | 12 months |
 | B11 | Payday drift `income_sources.paydayDriftDays` | Salary that lands early or late | optional | from data | Past deposits | Integer, capped at half the gap between pays | S3 | Nothing | 6 months |
 | B12 | Steady or varying `income_sources.stability` **NEW** (today `financialProfile.incomeStability`, one value for the whole user) | Sets the basis month and reserve reasons | required | onboarding | Six months of deposits (varying if the spread is wide) | fixed / varies / seasonal | S1 income basis; reserve months | "Does this change from month to month?" | 12 months |
-| B13 | Slow-month amount `income_sources.lowAmount` **NEW** | The plan is built on a month you can count on | conditional: B12 is not fixed | builder | Lowest of the last six months | Greater than 0 and not above B3 | S1 income basis | "In a slow month, what does it bring in?" | 6 months |
+| B13 | Slow-month amount `income_sources.lowAmount` **NEW** | The plan is built on the lowest month seen in transactions, else the slow month the user gives (D25). With neither, 80% of typical is used, labelled, and the plan's status is "needs information" | conditional: B12 is not fixed | builder | Lowest month in the transactions (preferred), else the lowest of the last six months of deposits | Greater than 0 and not above B3 | S1 income basis; status | "In a slow month, what does it bring in?" | 6 months |
+| B13a | Amount by month, for income that differs by month `income_sources.monthAmounts` **NEW** (B11) | Seasonal income (a trader's season, a teacher's summer) cannot be one number; the basis is the lowest month in the year | conditional: B12 is seasonal | builder | Past deposits by month | Twelve amounts, each at least 0, at least one above 0 | S1 income basis; S3 | "What does it bring in each month, roughly?" | 12 months |
+| B13b | Pay day that falls in a window `income_sources.payWindow` **NEW** (B11) | Some pay lands "between the 10th and the 15th"; the ledger places it on the first day of the window and says so | optional | builder | Past deposit dates | Two days of the month, the second not before the first | S3 | "Is there a range of days it can land on?" | 12 months |
 | B14 | Start and end date `income_sources.effectiveStart`, `effectiveEnd` | Contracts that end; seasonal work | conditional: the income has a known end | builder | No | End after start | S1; S3 | "Does this have an end date?" | 12 months |
 | B15 | Months paid, for yearly or seasonal pay `income_sources.paidMonths` **NEW** | Bonuses and annual payments land in named months | conditional: type is bonus or the pay is seasonal | builder | Past deposits | Months 1 to 12 | S3; S4 freed money | "Which months is it paid?" | 12 months |
 | B16 | Tax or insurance set aside by the user `income_sources.taxReservePct` **NEW** | Self-employed income is not all spendable | conditional: self-employed and B4 is before deductions | builder | No | 0 to 60 percent of the amount | S1 income basis | "Do you set tax money aside?" | 12 months |
@@ -111,9 +127,9 @@ The user can have any number of accounts and any number of cards. A card is eith
 | C9 | Card type `payment_methods.type` = debit_card, credit_card, prepaid_card | Debit spends the account; credit creates a debt | conditional: user has cards | onboarding | SMS | debit / credit / prepaid | S1; S2 required payments (credit) | "Which cards do you carry?" | 24 months |
 | C10 | Card label and last four digits `payment_methods.label`, `last4` | Matches messages to the card | recommended for credit cards, optional otherwise | builder | SMS | Exactly four digits or empty; any longer entry is refused and cleared | None (matching only) | Nothing | 24 months |
 | C11 | Card linked to an account, or standing alone `payment_methods.parentId` (debit, prepaid); `paysFromPaymentMethodId` (credit) | Who pays the card and where the cash moves | conditional: card exists | builder | SMS, statement payment pattern | One of the user's accounts, or none | S3 ledger due dates | "Which account does it pay from?" | 24 months |
-| C12 | Credit limit `debts.creditLimit` | Available credit; used to read the balance | conditional: credit card | builder | Statement SMS | Greater than 0 | S4 debt outlook | "What is the limit?" | 12 months |
+| C12 | Credit limit `debts.creditLimit` | Available credit; used to read the balance. May be entered at setup (B11) | conditional: credit card | onboarding or builder | Statement SMS | Greater than 0 | S4 debt outlook | "What is the limit?" | 12 months |
 | C13 | Statement day and payment due day `debts.paymentDueDay`; statement day `debts.statementDay` **NEW** | When cash must be held | conditional: credit card | builder | Statement SMS | Days 1 to 31 | S3 | "When is the payment due?" | 12 months |
-| C14 | Card balance owed | See E (a credit card is a debt record) | conditional: credit card | onboarding | Statement SMS | See E | S2 required payments | See E | 30 days |
+| C14 | Card balance owed, entered at setup (B11) | See E (a credit card is a debt record); the balance and limit can be entered together in the accounts step so a card is not left with no balance | conditional: credit card | onboarding | Statement SMS | See E | S2 required payments | See E | 30 days |
 | C15 | Account shared with another person `payment_methods.sharedWith` **NEW** | Avoids counting a joint balance as wholly the user's | optional | builder | No | none / partner / family / other | S1 opening cash | "Is it a joint account?" | 24 months |
 | C16 | Leave out of planning `payment_methods.excluded` | A business or someone else's account | optional | builder | No | boolean | S1 | Nothing | 24 months |
 | C17 | Monthly fee or minimum balance `payment_methods.monthlyFee` **NEW** | A small fixed cost and a floor that is not spendable | optional | builder | Debits matched to fees | Fee at least 0; minimum at least 0 | S2 essentials | Nothing | 24 months |
@@ -160,25 +176,26 @@ One record per debt. Credit cards, shop and instalment-app plans, bank loans, ca
 | E7 | Remaining amount `debts.startingBalance` less `debt_payments` (balance date `debts.balanceAsOf` **NEW**) | The plan pays it down | required | onboarding | Statement SMS, payments | At least 0; for an instalment stated as "X a month, N left" the balance is X x N, computed by the engine not the model | S1 balance; S2; S4 | "How much is left to pay?" | 30 days |
 | E8 | Currency or unit `debts.currency`, `debts.isGold` | The debt may be in pounds, dollars or gold | required | onboarding | Creditor | ISO currency, or gold | S1 conversion | "In which currency is it owed?" | Never |
 | E9 | Gold owed: grams and karat or purity `debts.goldGrams` **NEW** (implied today), `debts.goldKarat`; converted value `debts.convertedValue` **NEW** (with snapshot id) | Value follows the gold price; grams and purity never change | conditional: E8 is gold | builder | No | Grams above 0; karat 8 to 24; original kept beside the converted value (S7) | S1 gold valuation | "How many grams, and which karat?" | 12 months |
-| E10 | Interest rate `debts.rate` **NEW** | Decides whether paying early beats saving | conditional: not interest-free and creditor is a bank, card or lender | builder | Statement | 0 to 100 percent a year; "not known" is allowed | S2 costly debt; S4 outlook | "Do you know the interest rate?" | 12 months |
-| E11 | Rate basis: flat or reducing balance `debts.rateType` **NEW** | Egyptian consumer loans are often quoted flat; the engine must know | conditional: E10 given | builder | No | flat / reducing / unknown | S4 outlook (document 08 section 12 limit) | "Is the rate on the full amount, or on what is left?" | 12 months |
+| E10 | Interest rate `debts.rate` **NEW** | Decides whether the debt is costly against what the user's own savings earn (D27) | conditional: not interest-free and creditor is a bank, card or lender | builder | Statement | 0 to 100 percent a year; "not known" is allowed | S1 effective rate; S2 costly debt; S4 outlook | "Do you know the interest rate?" | 12 months |
+| E11 | Rate basis: flat or reducing balance `debts.rateType` **NEW**; for a flat rate also the original amount (E6) and the term in months | Egyptian consumer loans are often quoted flat. The engine converts the **quoted** flat rate and term to an effective yearly rate before any comparison (B4); it never derives the rate from the balance and the payments left | conditional: E10 given | builder | No | flat / reducing / unknown; term 1 to 600 months | S1 effective rate (document 08, section 5.4) | "Is the rate on the full amount, or on what is left?" | 12 months |
 | E12 | Interest-free `debts.interestFree` | Family and shop plans often carry none | recommended | builder | Instalment total equals principal | boolean | S2 costly debt | Nothing | 12 months |
-| E13 | Payment schedule: frequency `debts.installmentFrequency` | Dates of required payments | conditional: a schedule exists | onboarding | Debits | weekly / monthly / quarterly / yearly / none | S1; S3 | "How often do you pay?" | 12 months |
+| E13 | Payment schedule: frequency `debts.installmentFrequency` | Dates of required payments. A debt payable once (one sum on a date) is a debt with a one-off payment, **not** a known cost: it keeps its standing and stays in the debt list (B3) | conditional: a schedule exists | onboarding | Debits | weekly / monthly / quarterly / yearly / once / none | S1; S3 | "How often do you pay, or is it one payment on a date?" | 12 months |
 | E14 | Payment amount `debts.installmentAmount` | The required payment | conditional: a schedule exists | onboarding | Debits | Greater than 0 | S2 required payments | "What is the payment?" | 12 months |
 | E15 | Minimum payment `debts.minimumPaymentPercent` or fixed minimum | Floor for card debt | conditional: credit card | builder | Statement | Percent 0 to 100, or amount | S2 required payments | "What is the minimum payment?" | 12 months |
 | E16 | Due day `debts.paymentDueDay` | Cash must be present that day | conditional: a schedule exists | onboarding | Debits | Day 1 to 31 | S3 | "Which day is it due?" | 12 months |
 | E17 | Start date `debts.startDate` | Dates the schedule | optional | builder | First payment | Not in the future | S4 | Nothing | Never |
 | E18 | End date or instalments left `debts.instalmentsLeft` **NEW**, `debts.installmentCount`, `debts.endDate` **NEW** | When the money is freed | conditional: a schedule exists | onboarding | Remaining divided by payment | Integer 1 to 600; end after today; cross-check: amount x left near remaining (a gap above 15 percent asks) | S4 freed money | "How many payments are left?" | 12 months |
-| E19 | Late consequence `debts.lateConsequence` **NEW** | Decides standing and order when money is short | recommended | builder | Kind | fee / higher rate / loss of asset (car, home) / loss of service / legal action / strained relationship / none | S2 standing | "What happens if a payment is late?" | 24 months |
+| E19 | Late consequence `debts.lateConsequence` **NEW** | Decides standing, which is shown to the user when they rank their debts; it does not set an order (D26) | recommended | builder | Kind | fee / higher rate / loss of asset (car, home) / loss of service / legal action (including signed cheques held, or a trust receipt) / strained relationship / none | S2 standing | "What happens if a payment is late?" | 24 months |
 | E20 | Early repayment allowed, with any fee `debts.earlyRepayment` **NEW** | Whether extra payments are possible | conditional: user wants to pay faster | just in time | No | yes / yes with a fee (amount or percent) / no / unknown | S2 costly debt; S4 | "Can you pay it off early?" | 24 months |
 | E21 | Fixed or flexible `debts.flexibility` **NEW** | A fixed schedule is required; a flexible one can be moved | required | builder | Kind (family defaults to flexible) | fixed / flexible | S2 required payments | "Is the payment fixed, or can it move?" | 12 months |
-| E22 | Standing `debts.standing` **NEW** | Priority (loss of home, transport or service), standard, or relational (family, friends) | required | builder | Kind and late consequence (suggested, confirmed by the user) | priority / standard / relational | S2 order of payments | Confirm the suggestion | 24 months |
+| E22 | Standing `debts.standing` **NEW** | Legal exposure (signed cheques or a trust receipt), priority (loss of home, transport or service), standard, or relational (family, friends). Standing is information: it flags legal risk on the ranking screen and is never an order the engine applies (D26) | required | builder | Kind and late consequence (suggested, confirmed by the user) | legal / priority / standard / relational | S2 flag; ranking screen | Confirm the suggestion; asked, not assumed | 24 months |
 | E23 | Repayment agreed, and when it is expected `debts.agreed` **NEW**, `debts.horizonMonths` **NEW** | A relational debt is a required payment only when a schedule was agreed | conditional: E22 is relational | builder | No | agreed with schedule / agreed without date / not agreed; horizon 1 to 120 months | S2; S1 `informalHorizonMonths` | "When does [name] expect the money back?" | 6 months |
 | E24 | Overdue amount `debts.overdueAmount` **NEW** | Arrears are cleared first | conditional: user says a payment was missed | builder | Missed debits | At least 0; not above remaining | S2 required payments | "Is anything overdue?" | 30 days |
 | E25 | Paid from account `debts.linkedPaymentMethodId` | Which account the cash leaves | recommended | builder | Debits | One of the user's accounts | S3 | "Which account pays it?" | 12 months |
 | E26 | Provider for instalment and BNPL plans `debts.installmentProvider`, item type | Brand and plan matching | conditional: kind is instalment app | builder | SMS sender | From a catalogue; free text | S1 | "Which provider?" | 12 months |
 | E27 | Another debt? `answered: debts.more` **NEW**, and none-answer `answered: debts.any` **NEW** | Nothing is left unasked or asked twice | required | onboarding | Debt records | yes / no | S5; S6 | Asked until "no" | 12 months |
 | E28 | Car instalment (car finance) | A debt record of kind car; carries E1 to E27 | conditional: D15 yes and the car is financed | onboarding | Debits | See E | S2 | "Is the car paid off?" | 12 months |
+| E35 | The user's own ranking of their debts `prefs.debt_rank[]` **NEW** (D26) | When needs are funded and money is still short, the engine chooses no order among debts; the user ranks them. Debts with signed cheques or a trust receipt are flagged as carrying legal risk. Until ranked, the money left for debts is shown undistributed and the plan's status is "needs information" | conditional: the plan is in shortfall and there are two or more debts | builder | No | An ordered list of the user's own debt records | S2 shortfall; status | "Which of these would you pay first if you could not pay all?" | Per plan |
 
 Savings circle (gam'eya) is not a debt and not an investment. It is its own record, `savings_circles` **NEW**, with a required monthly contribution and a dated payout. The payout is linked to the goal or cost it is for and counted toward it once (document 08 section 4).
 
@@ -193,12 +210,12 @@ Savings circle (gam'eya) is not a debt and not an investment. It is its own reco
 
 ## F. Expenses and lifestyle
 
-Two levels: 11 groups and about 40 categories from the proposed library (`simulation/engine/catalog.js`, D11). Each maps onto the ledger categories that exist today and has a default treatment: fixed bill (funded in full, never trimmed), flexible need (mostly essential, the top slice trimmable), or lifestyle (kept where possible, first to trim). The user can add a custom category and must pick a parent group.
+Two levels: 11 groups and about 40 categories from the proposed library (`simulation/engine/catalog.js`, D11). Each maps onto the ledger categories that exist today and has a default treatment: fixed bill (funded in full, never trimmed), flexible need (funded in full, never trimmed by the engine), or lifestyle (funded in full; the engine trims nothing by itself, and the plan may offer a named trim the user accepts, D24). The user can add a custom category and must pick a parent group.
 
 Rules for every row in this domain:
 
 - **Key.** A line with a due day is a `recurring_expenses` record (category and `dayOfMonth`). Other lines are `profile_facts` keys `spend.<group>.<category>` **NEW** holding amount, currency, cadence and, for a yearly cost, the month. When a bill record exists, the bill wins over any estimate.
-- **Validation (called F-std).** Amount at least 0 (zero is a valid answer); currency required; cadence one of weekly, twice a month, monthly, quarterly, yearly, once; due day 1 to 31 where the cost is fixed; one line above 50 percent of income asks for confirmation and is never rejected.
+- **Validation (called F-std).** Amount at least 0 (zero is a valid answer); currency required; cadence one of weekly, twice a month, monthly, quarterly, yearly, once, **and never defaulted: a missing cadence is asked (B5)**; due day 1 to 31 where the cost is fixed; **a spoken amount (including Egyptian Arabic number words) gets a read-back card, not a rejection (B9)**; one line above 50 percent of income asks for confirmation and is never rejected.
 - **Calculation.** S1 normalises to a monthly figure; S2 funds it by its default treatment; S3 puts fixed costs on their due dates.
 - **When collected.** `builder`, after the question for the group is reached; `from data` once transactions exist. **Review after.** 12 months for fixed bills and yearly costs; 6 months for flexible and lifestyle lines (proposed).
 - **If incomplete.** The group-level question in the right-hand column, "roughly" is accepted, and the line is labelled an estimate (S8). We never fill a line with a typical figure and call it the user's.
@@ -216,7 +233,7 @@ Rules for every row in this domain:
 | F9 | Utilities: mobile `utilities.mobile` (fixed) | Fixed bill, per line | recommended | Bills | "Mobile cost for each line?" |
 | F10 | Food: groceries `food.groceries` (flexible need) | Largest flexible cost | required | Transactions | "Roughly how much on food and groceries each month?" |
 | F11 | Food: meals at work or school `food.work_meals` (flexible need) | Often forgotten | optional | Transactions | "Do you buy meals at work?" |
-| F12 | Food: eating out `food.eating_out` (lifestyle) | First to trim | recommended | Transactions | "How much on eating out?" |
+| F12 | Food: eating out `food.eating_out` (lifestyle) | A line a named trim may be offered on, never applied without the user | recommended | Transactions | "How much on eating out?" |
 | F13 | Food: delivery `food.delivery` (lifestyle) | As F12 | optional | Transactions, apps | "How much on delivery?" |
 | F14 | Transport: fuel `transport.fuel` (flexible need) | Car only | conditional: D15 yes | Fuel purchases | "Fuel in a month?" |
 | F15 | Transport: public transport `transport.public` (flexible need) | Metro, bus, microbus | recommended | Transactions | "How do you get to work?" |
@@ -245,10 +262,11 @@ Rules for every row in this domain:
 | F38 | Leisure: entertainment `leisure.entertainment` (lifestyle) | Trimmable | recommended | Transactions | "Going out and fun each month?" |
 | F39 | Leisure: travel `leisure.travel` (lifestyle) | Often dated | optional | Transactions | "Any trips planned?" |
 | F40 | Leisure: hobbies `leisure.hobbies` (lifestyle) | Trimmable | optional | Transactions | Nothing |
-| F41 | Giving: zakat `giving.zakat` (fixed) | Due on the user's own date; the user's own method and date are used | optional | Prior payments | "Do you pay zakat, and when?" |
+| F41 | Giving: zakat `giving.zakat` (fixed) | Due on the user's own date; the user's own method and date are used. A yearly or one-off commitment to people stays a commitment (B2); it is never turned into a goal | optional | Prior payments | "Do you pay zakat, and when?" |
 | F42 | Giving: charity `giving.charity` (lifestyle) | Regular or occasional | optional | Transactions | Nothing |
 | F43 | Subscriptions | Individual records, see G | recommended | Recurring debits | See G |
-| F44 | Yearly and seasonal costs (Ramadan, Eid, school start, summer, weddings) `spend.*.cadence` yearly with month **NEW** | A monthly set-aside turns a shock into a plan line; dates follow the user's own date, not a fixed Gregorian date | recommended | Last year's transactions | "Any big costs once or twice a year?" |
+| F44 | Yearly and seasonal costs (Ramadan, Eid, school start, summer, weddings) `spend.*.cadence` yearly with month **NEW** | A monthly set-aside turns a shock into a plan line; dates follow the user's own date, not a fixed Gregorian date. A due-soon bill is judged in the dated ledger, not as a monthly shortfall (B6) | recommended | Last year's transactions | "Any big costs once or twice a year?" |
+| F47 | Ordinary costs nobody mentioned (transport, personal spending, small bills) `answered: spend.<group>` | After a description, the app still asks about any ordinary cost the person did not mention, so a costless line is never silently zero (B10) | required where a group applies | After a description | "You didn't mention getting around. What does a normal month cost?" |
 | F45 | Custom category with a parent group `spend.custom.<id>` **NEW** | Lets the user add what the library lacks | optional | No | Must pick a parent group |
 | F46 | "None" answers per group `answered: spend.<group>` **NEW** | Zero is an answer; the question is not repeated | required where a group applies | No | Asked once |
 
@@ -260,7 +278,7 @@ Each subscription is its own record (`subscriptions`). Other regular payments th
 
 | # | Item and key | Why it matters | Requirement | When | Inferred from | Validation | Calculation | If incomplete, ask | Review after |
 |---|---|---|---|---|---|---|---|---|---|
-| G1 | Name `subscriptions.name`, `brandKey` | Tells records apart; matches the catalogue | required | builder | Recurring debits, SMS | Text 1 to 60 | S2 protected lifestyle | "Which subscriptions do you pay for?" | 12 months |
+| G1 | Name `subscriptions.name`, `brandKey` | Tells records apart; matches the catalogue | required | builder | Recurring debits, SMS | Text 1 to 60 | S2 lifestyle (in full) | "Which subscriptions do you pay for?" | 12 months |
 | G2 | Plan `subscriptions.planName`, `planId`, `catalogRegion` | Prices differ by plan and country | optional | builder | Catalogue match | From catalogue | S1 | Nothing | 12 months |
 | G3 | Amount `subscriptions.amount` | A user's actual charge is never replaced by a catalogue price (S8) | required | builder | Debits | Greater than 0 | S1; S2 | "How much is it?" | 6 months |
 | G4 | Currency `subscriptions.currency` | Foreign-currency subscriptions move with the rate | required | builder | Catalogue, debits | ISO currency | S1 conversion | "In which currency is it charged?" | 12 months |
@@ -280,8 +298,8 @@ Each subscription is its own record (`subscriptions`). Other regular payments th
 |---|---|---|---|---|---|---|---|---|---|
 | H1 | Savings account or pocket `savings_accounts.name`, `type`, `currency`, `currentBalance` | Becomes the reserve | recommended | onboarding | Account roles | At least 0; type bank, cash, gold, stablecoin, crypto, stocks, real_estate, other, vault | S1 reserve; S2 starter reserve | "Do you have money put aside?" | 30 days |
 | H2 | Counts as emergency reserve `savings_accounts.isEmergencyCover` | Gold and long-term products are not reserve unless the user says so | recommended | builder | Type | boolean | S1 reserve | "Could you use this in an emergency?" | 12 months |
-| H3 | How fast it can be reached, and any penalty `savings_accounts.accessDays`, `penalty` **NEW** | A certificate is not cash | conditional: type is not bank or cash | builder | Type | Days 0 to 3650; penalty as percent | S1 reserve | "How quickly can you get it out?" | 12 months |
-| H4 | Certificate or deposit terms `savings_accounts.yearlyReturn`, `maturityDate`; payout frequency **NEW** | Dated release of money | conditional: user holds a certificate | builder | No | Rate 0 to 100 percent; maturity after today | S4 freed money | "When does it mature?" | 12 months |
+| H3 | How fast it can be reached, and any penalty `savings_accounts.accessDays`, `penalty` **NEW**; a locked-until date `savings_accounts.lockedUntil` **NEW** (B11) | A certificate is not cash. A saving that cannot be reached before a date is not counted as reserve until then (B8); it appears as money that frees up on that date | conditional: type is not bank or cash | builder | Type | Days 0 to 3650; penalty as percent | S1 reserve | "How quickly can you get it out?" | 12 months |
+| H4 | Certificate or deposit terms `savings_accounts.yearlyReturn`, `maturityDate` (the date must be held by the profile the engine reads, B11); payout frequency **NEW** | Dated release of money. The return the user says their own savings earn is also the rate a debt is compared with (D27) | conditional: user holds a certificate | builder | No | Rate 0 to 100 percent; maturity after today | S4 freed money | "When does it mature?" | 12 months |
 | H5 | Money already set aside for a purpose (earmark) `earmarks[]` **NEW**: amount, purpose (goal or dated cost), held in `heldInPaymentMethodId` | Nothing is counted twice: the reserve excludes earmarked money and the goal counts it once | recommended | builder | Savings pocket linked to a goal | Amount not above the holding account's balance; one purpose per earmark | S1 reserve; S2 goal pace | "Is any of this saved for something?" | 6 months |
 | H6 | Payout on its way (gam'eya, bonus, refund) linked to a purpose | See E31 and E32 | conditional: payout exists | builder | See E | See E | S1 | See E | 6 months |
 | H7 | Goal: name and category `goals.name`, `category` | A goal gets its own line and date | recommended | onboarding | Priorities | Text 1 to 60 | S2 goals | "Is there something you are saving toward?" | Per plan |
@@ -307,12 +325,13 @@ These are choices. They change the order and pace of the plan, never a fact. Eac
 | I2 | Planning pace (as you live now, recommended, ambitious) `prefs.scenario` **NEW** | Picks the scenario shown first (D5) | recommended | builder | No | One of three | S2 scenario order | "Which pace do you want to see?" | Per plan |
 | I3 | Reserve target in months, and horizon `prefs.reserve_months`, `prefs.reserve_horizon` **NEW** | Replaces the default of three plus stated reasons | optional | builder | No | 1 to 12; horizon 6 to 60 months | S1 reserve | "How many months of cover feels right?" | Per plan |
 | I4 | Goals before the full reserve `prefs.goals_before_reserve` **NEW** | The user may; never before the starter reserve | optional | builder | No | boolean | S2 order | "Goals first, or the reserve?" | Per plan |
-| I5 | Which debt to clear first (highest rate or smallest balance) `prefs.debt_order` **NEW** | The extra goes to one debt at a time | conditional: more than one costly debt | builder | No | highest rate / smallest balance | S2 costly debt | "Which debt first?" | Per plan |
-| I6 | Cut first, in order `prefs.cut_first[]` **NEW** | Overrides the default cut order | optional | builder | No | Category keys from F | S2 trim order | "What would you give up first?" | Per plan |
-| I7 | Protect these lines `prefs.protect[]` **NEW** | Kept even when money is short, except in shortfall mode | optional | builder | No | Category keys from F | S2 protected lifestyle | "What must not be cut?" | Per plan |
+| I5 | Which debt to clear first (highest rate or smallest balance) `prefs.debt_order` **NEW** | The extra goes to one debt at a time, when money is not short. When money is short the user ranks their debts instead (E35) | conditional: more than one costly debt | builder | No | highest rate / smallest balance | S2 costly debt | "Which debt first?" | Per plan |
+| I6 | Trims the user prefers to see first `prefs.cut_first[]` **NEW** | The plan offers named trims one by one; this orders the offers. The engine trims nothing on its own (D24) | optional | builder | No | Category keys from F | S2 suggested trims | "What would you give up first?" | Per plan |
+| I7 | Trims the user has accepted or declined `prefs.trims[]` **NEW** | Each accepted trim is the user's own planned amount for that line and is stored as a preference; a declined trim is not offered again for this plan | optional | builder | No | A category key, an amount, accepted or declined | S2 suggested trims | Offered as a card on the review | Per plan |
+| I16 | What the user's own savings earn `prefs.own_saving_rate` **NEW** | The rate a debt is compared with to decide whether it is costly (D27); otherwise a verified liquid rate, otherwise the term rate, labelled as such | optional | builder | No | 0 to 100 percent a year, or "not sure" | S2 costly debt | "Roughly what does your money in savings earn a year?" | 12 months |
 | I8 | Comfort with risk `financialProfile.securityLean` and interest in investing `investInterest` | Whether to show investing conditions at all | optional | builder | No | scale 0 to 100; boolean | S4 (display only) | Nothing | 12 months |
 | I9 | Interest-bearing products acceptable `prefs.interest_ok` **NEW** | A per-user flag, never an app-wide default | optional | just in time | No | yes / no / not sure | S4 (suggestions only) | Asked before any interest product is shown | 24 months |
-| I10 | Zakat: whether to plan for it, the user's own date and method `prefs.zakat` **NEW** (today `zakatConfig`) | The app does not choose a school or calculation | optional | just in time | No | The user's date and amount or rate | S2 known costs | Nothing | 12 months |
+| I10 | Zakat: whether to plan for it, the user's own date and method `prefs.zakat` **NEW** (today `zakatConfig`) | The app does not choose a school or calculation | optional | just in time | No | The user's date and amount or rate | S2 commitments to people (B2) | Nothing | 12 months |
 | I11 | How to tell us: talk, type or tap `prefs.input_mode` **NEW** | Voice is first class (S6); never forced | recommended | onboarding | Device use | voice / type / tap | None (S6 interface) | "How would you like to tell me?" | Per plan |
 | I12 | "Tell Buddgy about yourself" used or skipped `prefs.opener_used` **NEW** | It is optional; skipping is never penalised | optional | onboarding | No | boolean | None | Nothing | Per plan |
 | I13 | Reminders, set separately: payday, bills, budget alerts, subscription alerts `user_settings` flags | Each is its own switch (D10) | optional | just in time | No | boolean each | None | Asked after value is shown | Per plan |
@@ -326,7 +345,7 @@ These are choices. They change the order and pace of the plan, never a fact. Eac
 - National ID number, passport number and tax identification number.
 - A bank account number or IBAN. An account is identified by a label the user chooses.
 - Medical conditions or diagnoses. Medicine and doctor costs are collected as amounts only.
-- Children's names, birth dates or school names. Children are an age band and a school stage.
+- Children's names, birth dates or school names. Children are a count, and a school stage only when a school question needs it.
 - Raw SMS that is not a financial message. On-device filtering is the only gate to the server (research 04 finding 2).
 - Contacts, photos and location, unless a single feature the user turns on needs one, with its own prompt.
 - Anything the user did not say or confirm: the model may transcribe a number the user said and may never originate one (D3).
@@ -343,21 +362,27 @@ Taken from `research/04-law-platform-privacy.md` sections A and B. That file is 
 | Long-term memory of confirmed facts | Must be deleted on account deletion and withdrawable. Cannot be required for a paid plan (findings 6, 12). | Separate consent, separate switch (I14, I15). |
 | Learning from the user's data or comparing with other users | A second purpose that needs its own consent (finding 13). | Separate consent; off until chosen (I14). |
 | Notifications | Ask after value is shown, from a user action. No sensitive data in push text (findings 10, 16). | Reminders are separate switches (I13); push text never carries amounts or balances. |
-| Children's data | The Egypt regulations include parental consent for children, per a secondary source (finding 18). | We hold counts and age bands only (A9). A lawyer view is needed on whether even that needs a consent step. |
+| Children's data | The Egypt regulations include parental consent for children, per a secondary source (finding 18). | We hold a count, and a school stage only when a school question needs it (A9). A lawyer view is needed on whether even that needs a consent step. |
 | Cross-border processing (EU host, US AI providers) | Treat as a cross-border transfer needing a permit in Egypt until a lawyer confirms (finding 19, questions F1 to F6). | Open; see below. |
 
-## Open points for the lead
+## Open points, and how each was ruled
 
-1. **Review periods.** All "review after" values are my proposals. Ratify or change them. Balances at 30 days and income and rent at 12 months follow your examples.
-2. **Savings circle as its own record.** D1 lists the canonical records but no circle record exists today. I added `savings_circles` as a NEW record. If you prefer a debt-like record or a `profile_facts` entry, E29 to E34 move.
-3. **Debt taxonomy.** The store has four `debtType` values; the engine needs more kinds (car, home, student, tax, family, friend, informal). I added `debts.kind` over `debtType`. Confirm that is a new column and not a rewrite of `debtType`.
-4. **Flat or reducing interest.** E11 asks it, but document 08 section 12 says the prototype handles reducing only. The checklist asks for what the engine will need.
-5. **"Biweekly" today means twice a month.** Audit 01 (B02) shows the code treats biweekly as semi-monthly. B9 separates the two; existing records need a mapping rule and a question.
-6. **Gold in D, not H.** I placed gold and other stores of value in D and kept H for money set aside for a purpose. If you want gold shown with savings, D12 moves with no other change.
-7. **Allowance has two sides.** F22 (given) and B18 (received) are both needed so the same money is not counted twice. The brief names only the item that prevents double counting; confirm the income-side mirror.
-8. **Support to parents.** F24 records obligation or voluntary. Whether an "obligation" is funded as a required payment (like an agreed family debt) is an engine decision not in documents D1 to D11. Please decide.
-9. **Insurance and protection.** Only health and car insurance premiums are covered (F29, F19). Life, home and income protection cover are not in your domain list; I left them out.
-10. **Age band (A13).** Needed only for long-term goals, which the engine funds only as stated (H15). It may not earn its place. Candidate to drop.
-11. **Category rows in F.** 46 rows use a shortened column set (common rules stated once above the table) to stay readable. If the signed version must repeat all nine columns per category, the table grows to about 150 lines.
-12. **Children and the consent file.** The privacy file gives parental consent only from a secondary source. Collecting even an age band may need a consent step; the lawyer questions should include it.
-13. **Gross pay.** B4 asks take-home or gross, but the engine asks for take-home until the tax tables are verified (document 08 section 12). A gross answer is stored and the user is asked for take-home.
+Rulings are in `18-review-and-rulings.md`, part 3, and `DECISIONS.md` D12 to D33.
+
+| # | Point | Status |
+|---|---|---|
+| 1 | Review periods | Ruled: accepted as defaults; product choices the owner may change |
+| 2 | Savings circle as its own record | Ruled: its own record, `savings_circles` (E29 to E34) |
+| 3 | Debt taxonomy | Ruled: a new `kind` column beside `debtType`; `standing` gains a top value, `legal` (E22) |
+| 4 | Flat or reducing interest | Ruled: asked (E11); the engine converts the **quoted** flat rate and term to an effective yearly rate (B4, D27) |
+| 5 | "Biweekly" today means twice a month | Ruled: existing records map to "twice a month"; "every two weeks" is new with a real date; one confirmation card |
+| 6 | Gold in D, not H | Ruled: yes, gold stays in D |
+| 7 | Allowance has two sides | Ruled: yes, the receiving side is an income kind (B18) |
+| 8 | Support to parents | Ruled: asked as "a commitment" or "when I can"; a commitment is funded with the required payments, otherwise it is a flexible need. A yearly or one-off commitment stays a commitment (B2) |
+| 9 | Insurance and protection | Ruled: premiums can be recorded as fixed lines; whether cover is adequate is out of scope. (The audit lists this as a brief item left out; the reason is recorded in document 18.) |
+| 10 | Age band (A13) | Ruled: dropped. Row A13 is retained here only as a marker; it is not collected |
+| 11 | Category rows in F | 47 rows use a shortened column set; common rules stated once above the table |
+| 12 | Children and the consent file | Ruled: a count by default; a school stage only when a school question needs it; no names; added to the lawyer's questions (O5) |
+| 13 | Gross pay | Ruled: stored if given; take-home is still asked until the tax tables are verified |
+| 14 | **New.** The profile gains four things (B11) | Income that differs by month (B13a); a pay day that falls in a window (B13b); a certificate's maturity date and a locked-until date (H3, H4); a card balance and limit entered at setup (C12, C14) |
+| 15 | **New.** The user's own ranking of debts and own saving rate | E35 and I16; the engine chooses no debt order when money is short (D26) |

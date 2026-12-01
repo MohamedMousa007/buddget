@@ -15,7 +15,9 @@ New code lives under `src/lib/planner/`, pure and tested, with thin adapters at 
 | `planner/normalize`, `allocate`, `cashflow`, `debts`, `outlooks`, `readiness`, `questions`, `plan` | Engine v3 (document 08) | `engine.ts`, `validate.ts`, `debtPayoff.ts`, `flow/*`, `known.ts`, `toFacts.ts` |
 | `planner/profile` | Fact registry, `profileSnapshot()` (store to engine input), `confirmFacts()` (the one write path), review dates | `factsFromStore.ts`, `studioEntities.ts`, `profile.ts`, `budgetProfile` |
 | `planner/intake` | Extraction schema, validators, resolution, proposal cards | `situationAi.ts`, `conflicts.ts` |
-| `planner/market` | Snapshot type, loader, freshness | `benchmarks.ts` |
+| `planner/match` | "Same as this one?" candidate search over records of the same kind (a similar label or a similar amount), proposal cards, never a silent write (D23) | Natural-key and exact-label matching in `studioEntities.ts` |
+| `planner/market` | Snapshot type, loader, freshness, the feed guards (two sources agree, no jump, not frozen, not too old), the immutable daily cut, the "prices updated" diff, shared-range lookup | `benchmarks.ts` |
+| `planner/validate` (test-only, under `validation/`) | The validation harness: independent people with a truth table, fresh extraction runs, an independent recalculation; the release gate for every stage (D33) | Nothing; a new gate |
 | `planner/explain` | Trace to templated text, both languages; number guard for chat replies | `buildReasons`, model-written rationales |
 
 The prototype in `simulation/` is the reference for behaviour, not code to copy: production is TypeScript with the repository's types and tests.
@@ -29,7 +31,7 @@ The prototype in `simulation/` is the reference for behaviour, not code to copy:
 | `GET /api/market/snapshot` (new) | Latest approved snapshot for a country; cached by id; public read |
 | `POST /api/budget/ai` | `build` refinement removed; `situation` replaced by intake; `adjust` returns typed changes to facts and preferences only |
 | `/api/buddgy/turn` | Context gets the profile digest; four new tools (document 10) |
-| Admin: market values | Enter and approve table values with a source link; alert on a missed review date |
+| Admin: market values | Approve slow global values only: the screen shows the old value, the new value, the quoted source and its link; a job may propose, never write; no "two sources agree" auto-accept (D32); alert on a missed review date and on a feed guard failure |
 
 ## 3. Database changes (proposed migrations, in order)
 
@@ -40,7 +42,7 @@ Numbers are placeholders; the next free number at build time is used. Each is ad
 | M1 | `profile_facts`, `profile_utterances` with RLS, indexes (document 06, section 3) | `EXPLAIN` the snapshot query before shipping; partial index on open reviews |
 | M2 | `savings_circles` | |
 | M3 | Columns on `income_sources`, `debts`, `recurring_expenses`, `goals`, `budget_plans`, `expenses` (document 06, section 4) | All nullable; row counts checked first; no drop |
-| M4 | `market_sources`, `market_values`, `market_snapshots` (document 09) | Public read, service-role write |
+| M4 | `market_sources`, `market_values`, `market_snapshots`, `shared_ranges` (document 09, section 12) | Public read, service-role write; snapshots immutable |
 | M5 | `profile_snapshot()` RPC and `sync_pull` extended to the new tables | One round trip per screen stays true |
 | M6 | Backfill: legacy profile keys and `budgetProfile` to facts with `source = legacy`, provenance rows for existing records | Set-based `INSERT ... SELECT`, batched, short statement timeout |
 | M7 (later release) | Stop writing `budgetProfile`; later still, drop it | Only after old native builds are below the minimum version |
@@ -52,13 +54,13 @@ After each: regenerate `database.types.ts`, run `get_advisors`, fix what it repo
 - Facts and utterances are ordinary synced rows: last write wins per row, tombstones, included in the delta pull. This removes the whole-jsonb overwrite risk on `financial_profile`.
 - The engine runs on the device from the local store, so the plan, the checklist and guided questions work offline. Extraction and the market snapshot need a connection; the last snapshot is kept and its age shown.
 - An accepted plan stores `engine_version`, `policy_version`, `snapshot_id`, `input_hash`, `scenario`, `trace`, `readiness`. Opening it later re-runs the engine; if the result differs the page says what changed (a price, a fact, a new engine version) and offers the update. It never changes silently.
-- Idempotency: `confirmFacts` matches by natural key, so a retried or duplicated call writes nothing new. A plan row is keyed by `input_hash` within a user for "accept" retries.
+- Idempotency: an identical fact does nothing, so a retried or duplicated `confirmFacts` call writes nothing new; a possible match produces a "same as this one?" card and writes nothing until decided (D23). A plan row is keyed by `input_hash` within a user for "accept" retries.
 
 ## 5. Caching and jobs
 
 | Job | Rule |
 |---|---|
-| Snapshot builder | Scheduled; reads the existing rate and gold feeds plus the latest approved table values; writes one row per country per day only if something changed; hard time budget |
+| Snapshot builder | Scheduled; reads the existing rate and gold feeds through the guards (D30) plus the latest approved held values; cuts one immutable row per country per day, or on an approved change (D31); keeps the last good value, labelled stale, when a guard fails; hard time budget |
 | Review reminders | None server-side. Review dates are evaluated on the device when the plan page opens |
 | Engine | No cache needed: a build is a few milliseconds on a phone for a household-sized profile (to be measured on a low-end Android in build week one) |
 | Market tables | Cached in the server with a TTL; never read per request from the database |
@@ -93,13 +95,17 @@ Engine errors are caught at the boundary: the page shows the last good plan and 
 | Sync | Integration | Two devices editing different facts both survive |
 | Journey | Playwright on dev.buddget.app with `qa-e2e-*` users | Talk or type to plan; "just ask me" to plan; leave and resume on a second session; back button; shortfall plan; permission declines |
 | Native | Device | Voice capture, SMS consent on Android, Shortcut guide on iPhone, notification prompts |
+| **Validation harness (release gate for every stage, D33)** | Independent runs, run on dev.buddget.app and on the Mac as the owner directs | Every finding of document 19 section 5 as a failing acceptance test (document 14 Theme 15); eight independent people with a truth table and a counsellor's hand answer; fresh extraction runs; an independent recalculation of the engine from the specification. The prototype's own suite passing is not a substitute: it passed while the plan was wrong for two of eight people |
+| Duplicate-free writing | Integration, over real tester records | Stage B's exit gate: no income, debt or bill is counted twice over the testers' real records (D23) |
+| Snapshot guards | Unit | A disagreeing, jumping, frozen or old value is held and labelled stale; an immutable snapshot is never edited; a plan keeps its id (D30, D31) |
 | UI-only screens | Mockup approval, then a screenshot | No automated test |
 
 The simulation's `check.mjs` assertions are ported first, so the production engine starts with a failing suite to turn green.
 
 ## 10. Rollout
 
-1. Flag `planner_v3`, staff only. Shadow mode: the new engine runs beside v2 on real profiles on the device and logs only whether each invariant held and how the totals differ. No user sees it.
+0. **Before stage B, a read-only run of the new engine over all testers' real records** (D33): no screens, no model, no migration; it records whether each invariant held, how many records are duplicates of one another, and how the totals differ from engine v2. It comes before stage B.
+1. Flag `planner_v3`, staff only. Shadow mode: the new engine runs beside v2 on real profiles on the device and logs only whether each invariant held and how the totals differ. No user sees it. The validation harness must pass before each step below.
 2. New accounts on the flag get the new journey; existing users keep their active plan and get the checklist with one confirmation card.
 3. Both native apps are rebuilt before the percentage rises, and the minimum app version gate is used so no old build writes the old answer bag after the cut-over.
 4. Rollback is the flag. The additive migrations stay.
@@ -114,5 +120,7 @@ The simulation's `check.mjs` assertions are ported first, so the production engi
 | AI provider terms | Retention and training terms unread | Read; sign data-processing agreements |
 | Play declarations | SMS permission form resubmitted when the use changes; financial features declaration; data safety form for the description and memory | Console work |
 | Web deletion page | Required by Play | Build |
-| A reviewer for market tables | Someone must approve values on a schedule | Name a person |
+| A reviewer for market tables | Someone must approve slow global values (about ten approvals a year, D32) | Name a person |
+| A local debt-practice reviewer | The shortfall wording, the legal-risk flag and the ranking screen must be read by someone who knows Egyptian debt practice before they ship (DECISIONS O7) | Name a person |
+| Unverified market facts | A monthly IMF inflation series; a local 21-karat gold feed (DECISIONS O8) | Confirm at source |
 | Arabic financial copy | Terms are unsourced | A native writer |

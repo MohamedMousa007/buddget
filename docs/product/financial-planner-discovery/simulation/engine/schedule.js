@@ -43,6 +43,7 @@ export function cadenceError(c, allowed) {
   if (!allowed.includes(c.type)) return `a "${c.type}" schedule is not supported here`
   if ((c.type === 'weekly' || c.type === 'biweekly' || c.type === 'quarterly') && !isDate(c.anchor)) return `a ${c.type} schedule needs a valid start date`
   if (c.type === 'monthly' && c.day !== undefined && !dayOk(c.day)) return 'the day of the month is not between 1 and 31'
+  if (c.type === 'monthly' && c.window !== undefined && !(Array.isArray(c.window) && c.window.length === 2 && c.window.every(dayOk) && c.window[0] <= c.window[1])) return 'a pay window needs a first and a last day of the month'
   if (c.type === 'semimonthly' && !(Array.isArray(c.days) && c.days.length > 0 && c.days.every(dayOk))) return 'a twice-monthly schedule needs its two days'
   if (c.type === 'annual' && !(Number.isInteger(c.month) && c.month >= 1 && c.month <= 12)) return 'a yearly schedule needs its month'
   if (c.type === 'annual' && c.day !== undefined && !dayOk(c.day)) return 'the day of the month is not between 1 and 31'
@@ -66,7 +67,8 @@ export function occurrences(c, from, to) {
   const md = (y, m, day) => iso(Date.UTC(y, m - 1, Math.min(day, daysIn(y, m))))
   if (c.type === 'weekly') step(c.anchor, 7)
   else if (c.type === 'biweekly') step(c.anchor, 14)
-  else if (c.type === 'monthly') eachMonth((y, m) => push(md(y, m, c.day ?? 1)))
+  // A pay that falls in a window (the 10th to the 20th) is placed on the last day of it: the latest it can arrive.
+  else if (c.type === 'monthly') eachMonth((y, m) => push(md(y, m, c.day ?? c.window?.[1] ?? 1)))
   else if (c.type === 'semimonthly') eachMonth((y, m) => c.days.forEach((day) => push(md(y, m, day))))
   else if (c.type === 'quarterly') for (let d = c.anchor, i = 0; d < to && i < 400; d = addMonths(c.anchor, 3 * ++i)) push(d)
   else if (c.type === 'annual') eachMonth((y, m) => m === c.month && push(md(y, m, c.day ?? 1)))

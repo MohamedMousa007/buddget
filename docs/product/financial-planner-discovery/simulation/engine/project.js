@@ -43,10 +43,17 @@ export function project(n, policy, snap, scenario, prefs, months = policy.projec
       irregular: s.irregular.filter((x) => !x.past).map((x) => {
         const m = monthsUntil(date, x.due)
         const left = Math.max(0, x.cycleAmount - x.held)
-        return { ...x, months: m, fromCash: left, pace: Math.ceil(left / m) }
+        const pace = Math.ceil(left / m)
+        const steady = x.paceAfter !== null ? Math.min(pace, x.paceAfter) : Math.ceil(left / Math.max(m, policy.oneOffSpreadMonths))
+        return { ...x, months: m, fromCash: left, pace, steady, catchUp: pace - steady }
       }),
       debts: s.debts.filter((d) => d.balanceUnknown || d.bal > 0).map((d) => {
         if (d.balanceUnknown) return d
+        if (d.once) {
+          const m = d.once.date > date ? monthsUntil(date, d.once.date) : 1
+          const steady = Math.ceil(d.bal / Math.max(m, policy.oneOffSpreadMonths))
+          return { ...d, balance: d.bal, minMonthly: steady, catchUp: Math.ceil(d.bal / m) - steady, once: { ...d.once, past: false } }
+        }
         const minMonthly = d.expected ? Math.ceil(d.bal / Math.max(1, d.expectMonths - k)) : Math.min(d.minMonthly, d.bal)
         // A flat-rate loan's state is its contractual total; the principal share of it weights a shortage.
         return { ...d, balance: d.flat ? Math.round((d.balance * d.bal) / d.flat.total) : d.bal, minMonthly }
@@ -96,8 +103,9 @@ export function project(n, policy, snap, scenario, prefs, months = policy.projec
       const p = n.payouts.find((x) => x.id === `${c.id}.payout`)
       if (p && p.date < next) c.collected = true
     }
-    // The reserve grows.
+    // The reserve grows; a certificate counts from the month it matures (B8).
     r.now += fundedIn(a, 'reserve.starter') + fundedIn(a, 'reserve.full')
+    for (const x of n.locked) if (x.maturesOn && x.maturesOn >= date && x.maturesOn < next) r.now += x.atMaturity
     if (!starterDate && r.now >= r.starterTarget) starterDate = next
     if (!fullDate && r.now >= r.fullTarget) fullDate = next
     s = { ...s, reserve: r }

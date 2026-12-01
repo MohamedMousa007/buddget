@@ -1,21 +1,19 @@
 # 14. Finding-to-solution traceability matrix
 
-> Reviewed by the lead. The open points at the end of this document are ruled on in `18-review-and-rulings.md`, part 3. Where this draft and `DECISIONS.md` (D16 to D21, added after independent review) differ, the decisions govern.
+Status: proposal for owner approval, reconciled on 2026-12-01 with `DECISIONS.md` and documents 19, 20 and 21. Research and design only (DECISIONS S5): nothing here changes `src/`, a migration or the live onboarding or builder.
 
-
-Status: draft for the product lead's review and signature. Research and design only (DECISIONS S5): nothing here changes `src/`, a migration or the live onboarding or builder.
-
-Decisions referred to: S1-S9 (settled by the owner) and D1-D11 (proposed by the lead), both in `DECISIONS.md`. Engine sections are sections of `08-planning-engine.md` (written "08 §n").
+Decisions referred to: S1-S9 (settled by the owner), D1-D21 (proposed by the lead and amended after review) and D22-D33 (adopted by the owner on 2026-12-01), all in `DECISIONS.md`. Engine sections are sections of `08-planning-engine.md` (written "08 §n"). Where a row below names a decision that a later decision amended, the later one governs (for example D18 by D26, D19 by D23).
 
 ## Part 1. Sources and honesty note
 
-Three sources of findings, each row labelled with one:
+Four sources of findings, each row labelled with one (the fourth, `validation`, is described in Theme 15):
 
 | Source | Ids | What it is | Count |
 |---|---|---|---|
 | `brief` | B01-B30 | Findings stated or implied in the owner's brief, written down in `audit/00-findings-from-brief.md` | 30 |
 | `qa` | Q-P1-01 to Q-P1-12, Q-P2-01 to Q-P2-33, Q-P3-01 to Q-P3-07, Q-OQ-01 to Q-OQ-11 | The QA campaign of 2026-12-01 (`REPORT.md`, branch `claude/qa-test-suite-45min-2cd48d`, another session's paused work, read only). The report numbers only its section 2 rows (1-12). Its section 3 table (P2), section 4 (P3 and the reruns) and section 6 (owner questions) have no numbers, so I number them by order of appearance: Q-P2-nn is the nth row of section 3, Q-P3-nn the nth item of section 4 (the five listed items, then L2-1, S3-1, stale tests), Q-OQ-nn is question nn of section 6. Q-P1-nn is the report's section 2 row nn | 63 |
 | `audit` | A-1 to A-5, E-1 to E-14 | A-n: the five structural problems in `audit/01-onboarding.md` section 1. E-n: structural findings in `audit/02-builder-engine-ai.md` section 13 | 19 |
+| `validation` | V-01 to V-14 | Findings of the independent validation of 2026-12-01 (document 19, section 5, and `validation/results/`), each with the fix from document 21 section B and an acceptance criterion | 14 |
 
 Honesty note.
 
@@ -29,7 +27,7 @@ Honesty note.
 Legend.
 
 - Depends on (roadmap workstream): DM data model; EX extraction and memory; IA income and accounts; DT debts; EC expenses and categories; EN engine; MD market data; QO questionnaire and onboarding; BR builder and review; PM permissions; BU Buddgy.
-- Test type, by the risk rule (deep technical = automated; UI-only = mockup approval and screenshot, no test): U unit; I integration; PW Playwright journey; N native device; M manual review (mockup approval, then screenshot).
+- Test type, by the risk rule (deep technical = automated; UI-only = mockup approval and screenshot, no test): U unit; I integration; PW Playwright journey; N native device; M manual review (mockup approval, then screenshot); H the validation harness (document 19: independent people with a truth table and a counsellor's hand answer, fresh runs, an independent recalculation), which is the release gate for every stage (D33).
 
 ## Part 2. The matrix
 
@@ -144,7 +142,7 @@ Columns: Id (source) | Finding | Verified in code? | Root cause | Severity | Pro
 | Q-P2-17 (qa) | Fixed costs 1 below income drop every essential and show a balanced plan (ENG-23 cliff) | not re-verified; audit 02 §12 saw the cliff as reported (engine.ts:239) | `minimum` rule with a threshold | major | D6, 08 §5 (ladder, shortfall mode), 08 §11 invariant 3 | Given fixed costs of income minus 1, when the plan builds, then essentials are funded in rank order and free money is exactly the remainder | EN | U |
 | Q-P2-18 (qa) | Partner share applies to typed utilities but not the benchmark utilities line | not re-verified (engine.ts:121) | Share applied per line, not per household | minor | partly D4 and 08 §4; shared-cost share is not specified (open point 9) | Given a partner who pays half of utilities, when the plan builds, then the line is half whether typed or estimated | EN | U |
 | Q-OQ-04 (qa) | Flow shows two per-day figures (budget pace and balance to payday) | not re-verified (question) | Two calculations | minor | 08 §6 (one daily amount per period, with the hold-for-bills amount) | Given Flow, when it shows the daily figure, then there is one and it accounts for bills due before payday | EN | U |
-| Q-OQ-05 (qa) | An onboarding hand-off plan at 274% of income builds without a stop | not re-verified (question S2-Q1) | No shortfall stop | major | D6 (shortfall is a mode), 08 §5 | Given rent above income, when the plan builds, then mode is shortfall, the first unpayable payment is named and no balanced plan shows | EN, BR | U |
+| Q-OQ-05 (qa) | An onboarding hand-off plan at 274% of income builds without a stop | not re-verified (question S2-Q1) | No shortfall stop | major | D6 (shortfall is a mode), 08 §5 | Given rent above income, when the plan builds, then mode is shortfall, needs are funded first, the money left is shown undistributed until the user ranks what is owed (D26, K3), the first unpayable payment is named once they have, and no balanced plan shows | EN, BR | U |
 
 ### Theme 10. Review and explanation
 
@@ -162,10 +160,10 @@ Columns: Id (source) | Finding | Verified in code? | Root cause | Severity | Pro
 |---|---|---|---|---|---|---|---|---|
 | B23 (brief) | No real category and subcategory breakdown | confirmed, audit 02 §14, engine.ts:114-128,54-63 | One Utilities line, one Transport line; flat enum | major | D11 (11 groups, about 40 categories) | Given a plan, when opened, then internet, mobile, electricity, gas, water, groceries, eating out, fuel and maintenance are separate lines under their groups | EC, BR | PW |
 | B25 (brief) | Category creation is a name and icon; no default library | confirmed, audit 02 §14, AddLineSheet.tsx:38-49 | Closed flat set; no suggestions | major | D11 (custom allowed but must pick a parent group) | Given a custom category, when saved, then it requires a parent group and appears under it | EC | PW |
-| B26 (brief) | Manual mode gives no guidance (no suggestions, benchmarks, totals, feasibility) | confirmed, audit 02 §14, PlanFlow.tsx:136-153,203-209 | Blank or "use my data" only | major | partly D11 (suggested categories), D8 (feasibility apart), D9; the manual screen itself is not specified | Given manual mode, when a line is added, then suggestions, a running total and a feasibility line show | EC, BR | M |
+| B26 (brief) | Manual mode gives no guidance (no suggestions, benchmarks, totals, feasibility) | confirmed, audit 02 §14, PlanFlow.tsx:136-153,203-209 | Blank or "use my data" only | major | D14 (manual building uses the same engine, library and warnings), D11 (suggested categories), D8 (feasibility apart), D22 (a shared range only to flag a figure that looks wrong); screen content in document 12 §3 | Given manual mode, when a line is added, then suggestions, a running total and a feasibility line show | EC, BR | M |
 | E-13 (audit) | Custom or AI lines have no ledger mapping; category set closed and flat | confirmed, audit 02 §13, AddLineSheet.tsx:92; lineSpend.ts:98-104 | No mapping between plan lines and the 22 ledger categories | major | D11 (map onto the 22 existing categories; default treatment per category) | Given a custom category mapped to a parent group, when expenses are logged, then they count against its plan line | EC, DM | I |
 | Q-P2-21 (qa) | Remittance spending never reaches the Family line or bill | not re-verified (engine.ts:61) | Category mapping gap | minor | D11 | Given a remittance, when the month is measured, then it counts under Family | EC | U |
-| Q-P2-02 (qa) | A plan built by hand with no income can never be activated (ENG-21 covered only the Studio) | not re-verified (PlanFlow.tsx:149) | Activation rule not shared by both paths | major | not covered (D8 gives the "needs clarification" level; activation is not specified) | Given a hand-built plan with no income, when the user activates it, then either it activates as spending-only or the reason is shown | BR | I |
+| Q-P2-02 (qa) | A plan built by hand with no income can never be activated (ENG-21 covered only the Studio) | not re-verified (PlanFlow.tsx:149) | Activation rule not shared by both paths | major | D13 (a plan can be accepted at any readiness level and in shortfall, labelled as what it is; a hand-built plan with no income is a stabilising plan) | Given a hand-built plan with no income, when the user activates it, then either it activates as spending-only or the reason is shown | BR | I |
 
 ### Theme 12. Memory and Buddgy
 
@@ -178,9 +176,9 @@ Columns: Id (source) | Finding | Verified in code? | Root cause | Severity | Pro
 
 | Id | Finding | Verified in code? | Root cause | Sev | Proposed change | Acceptance criterion | Depends | Test |
 |---|---|---|---|---|---|---|---|---|
-| B29 (brief) | Estimates shown without source, date or "estimate" label; not localised by city, household or lifestyle | partial, audit 02 §14: "estimated" flag exists, no source, date or city (LineSheet.tsx:177) | Country-level benchmarks, unversioned | blocker | D9 (three data kinds; snapshot id on the plan), S8, 08 §8 | Given an estimated line, when viewed, then it shows "estimate", source and date; given a user's own bill lower than an estimate, then the bill is used | MD, BR | I |
+| B29 (brief) | Estimates shown without source, date or "estimate" label; not localised by city, household or lifestyle | partial, audit 02 §14: "estimated" flag exists, no source, date or city (LineSheet.tsx:177) | Country-level benchmarks, unversioned | blocker | D22 (three levels), D31 (immutable snapshots, snapshot id on the plan), S8, 08 §8 | Given an estimated line, when viewed, then it shows "estimate", source and date; given a user's own bill lower than an estimate, then the bill is used | MD, BR | I |
 | B30 (brief) | Plan quality not reported honestly: no split of confirmed, estimated, missing | confirmed, audit 02 §14, flow.ts:144-152 | A stake-weighted progress percent | blocker | D8, S3, 08 §8 (checklist, money by evidence, market-data age, feasibility apart, level) | Given any plan, when the readiness view opens, then confirmed, estimated, missing and price dates are shown and no single score appears | EN, BR | U |
-| E-6 (audit) | Benchmarks are unversioned, undated, mostly unsourced, country-only; fall back to share-of-income ratios | confirmed, audit 02 §13, benchmarks.ts:8,49-64 | Hard-coded tables | major | D9 (maintained official tables reviewed on a schedule; survey averages context only) | Given a cost table, when used, then it carries version, source and review date, and a missing table yields a question, not a ratio | MD | I |
+| E-6 (audit) | Benchmarks are unversioned, undated, mostly unsourced, country-only; fall back to share-of-income ratios | confirmed, audit 02 §13, benchmarks.ts:8,49-64 | Hard-coded tables | major | D22 (three levels: global values by snapshot, a shared range only to flag a figure that looks wrong and only when verified, the person's own figure always winning), D29 (tariffs held, not plan inputs), D32 (slow values by approval only) | Given a cost table, when used, then it carries version, source and review date, and a missing table yields a question, not a ratio | MD | I |
 
 ### Theme 14. Data integrity bugs and other ordinary defects (QA fix plan; not part of this redesign)
 
@@ -219,6 +217,27 @@ All rows here: severity n/a for the redesign; "Proposed change" is "out of scope
 | Q-OQ-11 (qa) | `POST /api/feedback` answers 503 on dev (no `LINEAR_API_KEY`) | not re-verified (question) | Config | n/a | out of scope | Given dev, when feedback is sent, then it is accepted or refused with a clear message | PM | I |
 | E-12 (audit) | Stale docs: CLAUDE_CONTEXT lists a deleted stress test; `INTENT_PRIORITIES` appears unused | confirmed, audit 02 §13, docs/ARCHIVED_FEATURES.md:12 | Docs drift | n/a | not covered (housekeeping) | Given the docs, when read, then they match the code | BR | M |
 
+### Theme 15. Validation findings (document 19, section 5; owner's adoption, document 21)
+
+Source `validation`. Ids V-01 to V-14. "Verified" means reproduced by the independent recalculation or the harness runs (document 19), not by the code audits. The "B" numbers are the fixes in document 21 section B. Persona ids (v1 to v8) are under `simulation/validation/personas/`. Severity is the editor's: V-01 to V-04 are the four failures that produced a wrong verdict for a person (document 19 section 4).
+
+| Id | Finding | Verified | Root cause | Sev | Proposed change | Acceptance criterion | Depends | Test |
+|---|---|---|---|---|---|---|---|---|
+| V-01 | Something said twice is counted twice: a wage entered at setup and mentioned again was planned as double income; the plan showed 2,372 left over for a man who is short 1,668 (v3) | Harness, 5 runs; document 19 §5 item 1 | Matching updated only on an exact label; a slightly different label became a second income | blocker | B (A2) and D23: a possible match (same kind and a similar label or amount) produces a "same as this one?" card; 08 §13.2; duplicate-free writing is stage A and stage B's exit gate | Given a wage held under one label and mentioned again under another, when the cards are confirmed, then one income record exists and v3's plan reports a shortfall, not money left over; over real tester records, no income is counted twice | EX, DM, IA | I, H (v3), run over real records |
+| V-02 | "45,000 a year" became 45,000 a month in 3 of 5 runs; shortfall 65,117 against 25,450 (v6) | Harness; §5 item 2 | The model dropped "a year"; a cost with no schedule is treated as monthly; no check compares the quote's schedule word with the stored schedule | blocker | B5: never assume monthly, ask the schedule; a schedule word in the quote (a year, a month, a week, Arabic equivalents) must agree with the stored schedule or the card is flagged; 08 §4; document 10 validators | Given the words "45,000 a year", when extraction returns a monthly schedule or none, then the card is flagged or asks; a cost with no schedule is never planned as monthly; v6's plan never shows 65,117 | EX, EN | U, H (v6) |
+| V-03 | A known cost due soon turns a month that adds up into a shortfall of tens of thousands; the true result is a tight date in January (v6) | Recalculation; §5 item 3 | A bill due soon is paced into this month's required payments | blocker | B6: the month is judged on what the month must pay; the bill is judged in the dated ledger, giving "cash runs short on [date]"; 08 §5.3, §6 | Given one month left to a known cost and a month that otherwise adds up, when the plan builds, then the status is "cash runs short on [date]", not shortfall | EN | U, H (v6) |
+| V-04 | With no income the plan never shows the money running out; a certificate that cannot be broken is counted as reserve (v8) | Recalculation; §5 item 4 | The ledger scales outflows by funding; no notion of a locked saving | blocker | B7 (the ledger pays required items in full whether or not the plan could fund them) and B8 (a saving locked until a date is not reserve until then); 08 §4, §6 | Given no income and savings, when the plan builds, then the date cash runs out is shown (v8: savings last to about the end of March); a certificate is not in the reserve before its maturity date | EN | U, H (v8) |
+| V-05 | Egyptian number words are refused; every spoken amount in the Arabic voice note was rejected in every run, and several costs were then never asked about (v2) | Harness; §5 item 5 | No Arabic number-word parser; the question list has no question for personal spending, transport or small bills once a description exists | major | B9 (parse Egyptian Arabic number words; a spoken amount gets a read-back card, not a rejection) and B10 (after a description, ask about any ordinary cost nobody mentioned); document 10 validators; 04 F47 | Given the v2 voice note, when it is read, then each spoken amount appears on a read-back card with its digits and none is rejected; transport, personal spending and small bills are asked | EX, QO | U, H (v2) |
+| V-06 | A flat-rate loan is valued at 0.6% a year instead of about 27%, so it is not treated as costly (v4) | Recalculation; §5 item 6 | The rate is derived from balance and payments left instead of converting the quoted flat rate | major | B4 and D27: the effective rate comes from the quoted flat rate and term; a contradiction between quoted rate, balance and payments left raises a question; 08 §4, §5.4, §13.5 | Given a quoted flat rate and term, when the plan builds, then the effective rate is about 27% for v4's loan and the debt is costly; a contradiction is asked, not hidden | DT, EN | U, H (v4) |
+| V-07 | A debt backed by a trust receipt, payable once, is filed with known costs and leaves the debt list (v7) | Recalculation; §5 item 7 | A one-off debt payment is converted to a known cost and loses its standing | major | B3: a one-off debt payment keeps its standing and stays in the debt list; D26 (flagged as carrying legal risk on the ranking screen); 08 §4 | Given a one-off debt with a trust receipt, when the plan builds, then it appears in the debt outlook with standing "legal" and the legal-risk flag | DT, EN | U, H (v7) |
+| V-08 | Yearly zakat was moved below lifestyle and given nothing (v1) | Recalculation; §5 item 8 | A yearly commitment is turned into a known cost and loses its place among commitments to people | major | B2: a yearly or one-off commitment stays a commitment; 08 §4 | Given a yearly zakat commitment, when the plan builds, then it is funded among the commitments, ahead of lifestyle and goals | EN | U, H (v1) |
+| V-09 | The reserve target is understated by leaving out the ongoing pace of yearly costs (up to 120,000 for one person, part of it a genuine ambiguity) | Recalculation; §5 item 9 | Engine departed from its own specification | major | B1 and B13: the target includes the ongoing pace of essential yearly costs; 08 §4.1, §4.2 | Given yearly costs of 1,150 a month and a four-month reserve (v6), when the target is computed, then it includes the 4,600; the independent recalculation finds no difference of kind "engine departs from its own specification" | EN | U, H |
+| V-10 | The profile cannot hold seasonal income, a pay day that falls in a window, a certificate's maturity date, a card balance or a card limit (v7 and others) | Harness; §5 item 10 | The profile shape | major | B11: the profile holds income that differs by month, a pay window, a maturity date, and a card balance and limit entered at setup; 04 B13a, B13b, H3, H4, C12, C14; 06 §4 | Given a seasonal trader, when his income is entered by month, then the run-out date matches the counsellor's (about 26 December, not 10 January); each of the four items can be entered and is read by the engine | IA, DM | I, H (v7) |
+| V-11 | The input hash changes when the list of answered question ids is shuffled, though the plan is identical | Determinism audit; §3 | The hash includes the order of the ids | minor | B12; 08 §13.9 | Given the same inputs with the answered-question ids in another order, when the engine runs, then the hash is identical | EN | U |
+| V-12 | Eleven places where the specification did not decide, and the prototype chose for itself (reserve base, rounding, the flat-rate method and others) | Recalculation; §1 | The specification was silent | major | B13: each decided in 08 §4.2 | Given the eleven quantities in `RECALC.md`, when the independent calculator and the engine are compared, then no difference is of kind "specification ambiguous" | EN | U, H |
+| V-13 | The automated checks fail in both directions: all 25 flagged cards were correct facts wrongly rejected; 17 of 22 really wrong cards were accepted with no flag | Harness; §3 | The amount check has no number-word parser and no schedule check; a group "looks right" | major | B5, B9 and D3: read-back for spoken amounts, schedule-word agreement, every other card confirmed on its own; document 10 | Given the validation set, when cards are checked, then no correct Arabic amount is rejected and every wrong card carries a flag or a read-back | EX | U, H |
+| V-14 | The same person gets a different plan on a repeat: one person's plans moved by 1.8%, 41.3% and 152.6% of income across five runs, all from the model's reading | Harness; §3 | Variance upstream of the engine: how a sentence is split, labelled and scheduled | major | D33: the validation harness is the release gate for every stage; the description and voice path is not scheduled until matching, schedule checking and number-word parsing pass the harness (document 19 §8.4) | Given five extraction runs of one description, when cards are shown, then every fact whose amount or schedule differs between runs is flagged, and the plan built from the accepted cards matches the counsellor's verdict | EX, EN | H (all personas) |
+
 ### Notes by id
 
 - B12. Audit 02 §14 did not reproduce it in the builder: an owner gets "Do you still pay a mortgage?" with paid-off and mortgage answers, and mortgage fields only if still paying (nodes.ts:34,39-41). `hasDebts` has a mortgage-worded variant (nodes.ts:73). Audit 01 §6 found housing is not asked in onboarding at all. It may refer to another surface (old stepper behind a flag) or a screenshot we have not seen.
@@ -226,12 +245,12 @@ All rows here: severity n/a for the redesign; "Proposed change" is "out of scope
 - B06. Consent is not assumed (OS prompt and explicit taps exist); the finding as worded is partly confirmed (duplicate calls to action) and partly not (consent assumed).
 - A-5 and Q-P1-02 are the same defect (the QA report found it three ways).
 - Q-P2-16 and E-8 are the same finding from two sources; E-3 and Q-P1-07, Q-P1-08, Q-P2-13, Q-P2-20 share one cause (build-time record creation). B09 and E-7 share one cause. B27 and E-11 are the same finding. B28 and E-1 are the same finding. B21 and E-2 are the same finding. Rows are kept separate so each source is traceable; the unique issue count is lower than the row count.
-- Q-P2-02 and Q-OQ-05 are two halves of one gap: what a plan does when income is missing or too small. D6 handles shortfall in the engine; nothing says whether such a plan may be activated.
-- Q-P2-01. 08 §6 replaces `dailyAllowance` but names no weekend or bank-holiday shift; Paydays applies one today.
+- Q-P2-02 and Q-OQ-05 are two halves of one gap: what a plan does when income is missing or too small. D6 (as amended by D26) handles shortfall in the engine; D13 says such a plan may be accepted, labelled as what it is.
+- Q-P2-01. 08 §6 replaces `dailyAllowance`; weekend and holiday pay dates follow the same function as the Paydays page (ruling in document 18, part 3; 08 §4).
 
 ## Part 3. Coverage summary
 
-All counts are by row. 112 rows. 82 are in the redesign scope; 30 are ordinary defects that stay on the QA fix plan (Theme 14).
+All counts are by row. 126 rows. 96 are in the redesign scope; 30 are ordinary defects that stay on the QA fix plan (Theme 14). The 14 validation rows (Theme 15) were added on 2026-12-01; the earlier 112 rows are unchanged.
 
 By source.
 
@@ -240,38 +259,41 @@ By source.
 | brief | 30 | 30 | 0 |
 | qa | 63 | 34 | 29 |
 | audit | 19 | 18 | 1 (E-12, docs) |
-| Total | 112 | 82 | 30 |
+| validation | 14 | 14 | 0 |
+| Total | 126 | 96 | 30 |
 
-By verdict (all 112).
+By verdict (all 126). For `validation` rows "confirmed" means reproduced by the independent recalculation or the harness runs (document 19), not by reading code.
 
-| Verdict | brief | qa | audit | Total |
-|---|---|---|---|---|
-| confirmed | 18 | 8 | 19 | 45 |
-| partial | 10 | 2 | 0 | 12 |
-| not reproduced | 2 | 0 | 0 | 2 |
-| not re-verified | 0 | 53 | 0 | 53 |
+| Verdict | brief | qa | audit | validation | Total |
+|---|---|---|---|---|---|
+| confirmed | 18 | 8 | 19 | 14 | 59 |
+| partial | 10 | 2 | 0 | 0 | 12 |
+| not reproduced | 2 | 0 | 0 | 0 | 2 |
+| not re-verified | 0 | 53 | 0 | 0 | 53 |
 
 The 8 confirmed qa rows are those the discovery audits re-read (Q-P1-02, Q-P1-05, Q-P2-01, 03, 04, 05, 08, 16). The 2 partial qa rows (Q-P2-06, 07) are "by structure only". Nothing was run.
 
-By severity (82 in-scope rows; the 30 QA-plan rows are "n/a").
+By severity (96 in-scope rows; the 30 QA-plan rows are "n/a").
 
-| Severity | brief | qa | audit | Total |
-|---|---|---|---|---|
-| blocker | 11 | 0 | 6 | 17 |
-| major | 17 | 15 | 11 | 43 |
-| minor | 2 | 19 | 1 | 22 |
+| Severity | brief | qa | audit | validation | Total |
+|---|---|---|---|---|---|
+| blocker | 11 | 0 | 6 | 4 | 21 |
+| major | 17 | 15 | 11 | 9 | 52 |
+| minor | 2 | 19 | 1 | 1 | 23 |
 
-Blockers: B01, B08, B09, B10, B18, B21, B22, B27, B28, B29, B30, A-1, E-1, E-3, E-4, E-7, E-11. Marking B08, B22 and B29 as blockers is my judgement: each breaches a settled decision (S6, S8).
+Blockers: B01, B08, B09, B10, B18, B21, B22, B27, B28, B29, B30, A-1, E-1, E-3, E-4, E-7, E-11, V-01, V-02, V-03, V-04. Marking B08, B22 and B29 as blockers is my judgement: each breaches a settled decision (S6, S8).
 
-By coverage (83 rows with a resolution: the 82 in scope plus E-12).
+By coverage (97 rows with a resolution: the 96 in scope plus E-12). Updated for decisions D12 to D14 (navigation, accepting a shortfall plan, manual mode) and D22 to D33.
 
 | Coverage | Rows |
 |---|---|
-| resolved by a decision or engine section | 66 |
-| partly resolved | 12 |
-| not covered | 5 (Q-P2-02, Q-P2-06, Q-P2-07, Q-P2-12, E-12) |
+| resolved by a decision or engine section | 87 (66 before, plus 7 now resolved, plus the 14 validation rows) |
+| partly resolved | 8 |
+| not covered | 2 (Q-P2-12, E-12) |
 
-Partly resolved: B19, B20, B26, A-4, A-5, Q-P1-02, Q-P2-05, Q-P2-08, Q-P2-18, Q-OQ-03, Q-OQ-06, Q-OQ-08.
+Partly resolved: A-5, Q-P1-02, Q-P2-05, Q-P2-08, Q-P2-18, Q-OQ-03, Q-OQ-06, Q-OQ-08. The design states the principle for each; the specific behaviour is for the questionnaire and review documents (Part 4).
+
+Resolved since the first draft (7 rows, from the earlier "partly" and "not covered" lists): B19, B20 and A-4 by D12; B26 by D14 and document 12 §3; Q-P2-02 by D13; Q-P2-06 and Q-P2-07 by D12.
 
 By primary resolving decision (83 rows; each row counted once under its main decision, secondary decisions not counted).
 
@@ -284,7 +306,7 @@ By primary resolving decision (83 rows; each row counted once under its main dec
 | D5 scenarios | 2 | | D11 category library | 6 |
 | D6 shortfall mode | 1 | | none (not covered) | 5 |
 
-Total 83. D7 and D2 carry the most rows; if D7 is not approved, 16 rows lose their resolution.
+This table is the first draft's count of 83 rows by D1 to D11 and is kept as history; the rows resolved by D12 to D14 since, and the 14 validation rows (resolved under B1 to B13 of document 21, with D23, D26, D27 and D33), are not re-counted here. D7 and D2 carry the most rows; if D7 is not approved, 16 rows lose their resolution.
 
 Findings the audits could not reproduce.
 
@@ -294,16 +316,16 @@ Findings the audits could not reproduce.
 
 ## Part 4. Gaps
 
-A. Findings no proposed decision covers (redesign scope; need a lead decision or a new decision).
+A. Findings no proposed decision covered in the first draft, and where each now stands.
 
-| Id | Gap | Suggested home |
+| Id | Gap | Where it stands |
 |---|---|---|
-| Q-P2-06, Q-P2-07, A-4 (navigation half), B19, B20 (back half) | Back button, swipe-back, reveal as a step, double tap, leave dialog, reopening free text. No D mentions navigation | New decision D12: one navigation and resume contract for onboarding and builder |
-| Q-P2-02 with Q-OQ-05 | Whether a plan with no or too little income may be activated | Add to D6 |
-| Q-P2-12 | Subscription catalogue by country | Add to D9 or the market-data workstream |
-| B26 | Manual mode screen content (suggestions, running total, feasibility) | Add to D11 and the builder spec |
+| Q-P2-06, Q-P2-07, A-4 (navigation half), B19, B20 (back half) | Back button, swipe-back, reveal as a step, double tap, leave dialog, reopening free text | **Resolved by D12** (one navigation and resume contract; document 07 section 7) |
+| Q-P2-02 with Q-OQ-05 | Whether a plan with no or too little income may be activated | **Resolved by D13** (accepted at any readiness level and in shortfall, labelled as what it is) |
+| Q-P2-12 | Subscription catalogue by country | Open: belongs with market data (workstream W4); not a plan input in the first version (D29) |
+| B26 | Manual mode screen content (suggestions, running total, feasibility) | **Resolved by D14** and document 12 section 3 |
 | E-12 | Stale docs | Housekeeping with the migration |
-| Q-P2-05, Q-P2-08, Q-P2-18, A-5 / Q-P1-02, Q-OQ-03, Q-OQ-06, Q-OQ-08 | Partly covered: the design states the principle, not the specific behaviour (see Part 2) | Spec in the questionnaire and review documents |
+| Q-P2-05, Q-P2-08, Q-P2-18, A-5 / Q-P1-02, Q-OQ-03, Q-OQ-06, Q-OQ-08 | Partly covered: the design states the principle, not the specific behaviour (see Part 2) | Spec in the questionnaire and review documents; still partly open |
 
 B. QA campaign defects that are ordinary bugs unrelated to the redesign. They stay on the QA fix plan; the rows are in Theme 14 and are not counted as "not covered".
 
@@ -317,7 +339,7 @@ B. QA campaign defects that are ordinary bugs unrelated to the redesign. They st
 
 Five of these touch screens the redesign replaces (Q-P1-09, Q-P2-25, Q-P2-22, Q-P2-10, Q-P3-05). Each must be retested on the new screens; the redesign must not carry them forward silently.
 
-## Part 5. The twenty acceptance criteria that matter most (sign-off checklist)
+## Part 5. The acceptance criteria that matter most (sign-off checklist)
 
 1. [ ] Given any answer given in onboarding, when the builder or Buddgy needs it, then it is read from a record or `profile_facts` row with source and confirm time (A-1, D1).
 2. [ ] Given a salary entered in onboarding, when the builder opens, then no income amount, frequency or pay day question is shown and the income record has not changed (B01, D7).
@@ -329,28 +351,45 @@ Five of these touch screens the redesign replaces (Q-P1-09, Q-P2-25, Q-P2-22, Q-
 8. [ ] Given a described situation, when the understanding cards show, then each can be edited or rejected, the original words stay viewable and nothing is stored before confirmation (B10, D1).
 9. [ ] Given free text naming two debts, a subscription and a goal, when cards are confirmed, then each exists as its own record, including a debt owed to family and a debt in grams of gold (B09, B15, B16, B17).
 10. [ ] Given a user with no savings, when the plan builds, then no savings-percentage question is asked and three scenarios with dates are shown (B18, D5, S4).
-11. [ ] Given the review, when any line is tapped, then it shows whether it is a bill, the user's figure or an estimate, with source and date for an estimate (B21, B29, D8, D9).
+11. [ ] Given the review, when any line is tapped, then it shows whether it is a bill, the user's figure or an estimate, with source and date for an estimate (B21, B29, D8, D22).
 12. [ ] Given any plan, when the readiness view opens, then confirmed, estimated and missing money, market-data dates and feasibility are shown apart and there is no accuracy score (B30, S3, D8).
-13. [ ] Given essentials and required payments above income, when the plan builds, then mode is shortfall, the first unpayable payment is named and no balanced-looking plan appears (Q-OQ-05, Q-P2-17, D6).
+13. [ ] Given essentials and required payments above income, when the plan builds, then mode is shortfall, needs are funded first, the money left is shown undistributed until the user ranks what is owed, the status stays "shortfall" with the ranking listed as missing, signed-cheque and trust-receipt debts are flagged as carrying legal risk and suggested first (never applied without the user), and no balanced-looking plan appears (Q-OQ-05, Q-P2-17, D6, D26).
 14. [ ] Given weekly or every-14-days pay in a foreign currency, when the plan builds, then each income enters the dated ledger on its own dates and currency (B02, E-4, 08 §6).
 15. [ ] Given a value with no exchange rate, when a plan builds, then it is left out and listed as missing, never added at face value; given gold owed, then grams and purity are kept and only the value moves with the price (E-10, 08 §3).
 16. [ ] Given the income step, when completed, then income currency, receiving-account currency and planning currency are three separate editable fields, and system Cash follows the planning currency (B03, A-5).
 17. [ ] Given the accounts step, when one account is added, then "Add another" and a count show, and a card can be added under the account in the same step (B04, B05).
 18. [ ] Given the SMS step, when shown, then SMS is a separate choice with "Turn on" and "Later" neither preselected, payday and bill reminders are separate switches, and a denial shows a message (B06, B07, Q-P2-08, D10).
 19. [ ] Given a fact confirmed in the builder, when the user asks Buddgy in a new chat, then Buddgy answers from the profile (B27, E-11).
-20. [ ] Given the review in manual mode, when a line is added, then categories come from the library with a parent group, and suggestions, a running total and feasibility show (B23, B25, B26, D11).
+20. [ ] Given the review in manual mode, when a line is added, then categories come from the library with a parent group, and suggestions, a running total and feasibility show (B23, B25, B26, D11, D14).
 
-## Open points for the lead
+Added by the validation (document 19) and the owner's adoption; each is a release gate through the harness (D33). Full criteria are in Theme 15.
 
-1. DECISIONS O1: the owner's report and screenshots are missing. Every `brief` row is the brief's wording; the owner should confirm or strike rows B01-B30 against their own notes, especially B12 and B22, which the code does not reproduce.
-2. Navigation, back button, resume and double tap are not covered by any decision. I recommend a new D12. Without it, Q-P2-06, Q-P2-07, B19, B20 and half of A-4 have no resolution.
-3. Manual mode (B26) has no screen specification.
-4. 08 §6 has no weekend or bank-holiday payday rule, yet Paydays applies one today (Q-P2-01).
-5. D6 does not say whether a shortfall or no-income plan can be activated (Q-P2-02, Q-OQ-05).
-6. D1 retires `budgetProfile`; existing users' answers in it need a migration plan (not in this document).
-7. I recommend a 14th invariant in 08 §11: a tracked bill and an estimate for the same line never both count (Q-P1-12).
-8. Subscription catalogue by country (Q-P2-12) is in neither D9 nor the market-data plan.
-9. Shared-cost share (partner pays half) is not a named fact in 08 §4 (Q-P2-18).
-10. Severity: I rated B08, B22 and B29 as blockers because they breach S6 and S8; the lead may rate them lower.
-11. Five QA-plan bugs sit on screens the redesign replaces (Part 4B); the lead should say who retests them.
-12. The "not re-verified" qa rows rest on the QA report alone; no discovery audit checked them.
+21. [ ] Given a wage entered at setup and mentioned again under another label, when the cards are confirmed, then one income exists and a household that is short is shown as short (V-01, D23).
+22. [ ] Given a cost described "a year" or with no schedule, when the plan builds, then it is never monthly without a flag or a question (V-02, B5).
+23. [ ] Given a month that adds up and one bill due soon, when the plan builds, then the result is "cash runs short on [date]", not a shortfall (V-03, B6).
+24. [ ] Given no income, when the plan builds, then the date the money runs out is shown, and a locked saving is not reserve before its date (V-04, B7, B8).
+25. [ ] Given spoken Egyptian Arabic amounts, when they are read, then each gets a read-back card, none is rejected, and ordinary costs nobody mentioned are asked (V-05, B9, B10).
+26. [ ] Given a flat-rate loan, when the plan builds, then the effective rate comes from the quoted rate and term; given a one-off debt with a trust receipt, then it stays in the debt list with its standing; given yearly zakat, then it stays a commitment (V-06, V-07, V-08).
+27. [ ] Given a plan in shortfall, when it builds, then needs and essential known costs are funded first; everything else owed (debts, circle contributions, support, zakat) is one list the engine does not order; the money left is shown undistributed until the user ranks it; legal-risk items are flagged and suggested first, never applied without the user; and the status stays "shortfall", with the ranking listed as missing (D26, K2, K3).
+28. [ ] Given "recommended", when the plan builds, then nothing the user spends is trimmed; trims are offered by name and applied only when accepted (D24).
+29. [ ] Given a new snapshot, when a plan is opened whose values changed materially, then "Prices updated on [date]" shows the effect on the user's own numbers and the plan is not recalculated until the user taps (D31).
+
+## Open points, and how each was ruled
+
+Rulings are in `18-review-and-rulings.md`, part 3, and `DECISIONS.md` D12 to D33.
+
+| # | Point | Status |
+|---|---|---|
+| 1 | The owner's report and screenshots are missing (O1) | **Remains.** The owner proceeds without the report and confirms rows B01 to B30 when convenient; that confirmation gates only B12 and B22, which the code does not reproduce |
+| 2 | Navigation, back button, resume and double tap | **Ruled: D12** |
+| 3 | Manual mode (B26) screen specification | **Ruled: D14**; content in document 12 section 3 |
+| 4 | No weekend or bank-holiday payday rule in 08 | Ruled: the ledger uses the same pay-date function as the Paydays page (document 18, part 3; 08 §4) |
+| 5 | Whether a shortfall or no-income plan can be activated | **Ruled: D13** |
+| 6 | D1 retires `budgetProfile`; existing users' answers need a migration plan | Specified in document 06 section 9 and document 13 section 3 (M6) |
+| 7 | A 14th invariant: a tracked bill and an estimate for the same line never both count | Ruled and applied (08 §11, invariant 14) |
+| 8 | Subscription catalogue by country (Q-P2-12) | Open: belongs with market data (W4) |
+| 9 | Shared-cost share (partner pays half) | Ruled: a per-line share; listed as a known limit of the prototype (08 §12) |
+| 10 | Severity of B08, B22 and B29 as blockers | Ruled: kept as blockers |
+| 11 | Five QA-plan bugs on screens the redesign replaces | Ruled: retested on the new screens during release QA; not carried forward silently |
+| 12 | The "not re-verified" qa rows rest on the QA report alone | Open: no discovery audit checked them |
+| 13 | **New.** Severity of the validation rows (V-01 to V-04 as blockers) | The editor's rating; the owner may change it |

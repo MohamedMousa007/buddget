@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { SCREENS, initialState, renderPhone, renderLab, renderNav, compute } from './view.js'
 import { PERSONAS } from './data/personas.js'
+import { SCENARIOS } from './engine/allocate.js'
 
 let renders = 0
 const check = (html, tag) => {
@@ -13,7 +14,7 @@ const check = (html, tag) => {
 for (const p of PERSONAS) {
   for (let k = 0; k <= p.answers.length; k++) {
     for (const told of [false, true]) {
-      for (const scenario of ['current', 'recommended', 'ambitious']) {
+      for (const scenario of SCENARIOS) {
         for (const [screen] of SCREENS) {
           const state = { ...initialState(p.id), told, k, scenario, screen }
           check(renderPhone(state), `${p.id} k=${k} told=${told} ${scenario} ${screen}`)

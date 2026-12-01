@@ -15,7 +15,7 @@ Every register row is marked `fetched`, search-confirmed or `recalled`, and noth
 
 ## 2. Spot-check by the lead
 
-Eight claims that carry the most weight were re-fetched independently at their URLs.
+Nine claims that carry the most weight were re-fetched independently at their URLs. (The first draft said eight; the table has always had nine rows.)
 
 | Claim | Result |
 |---|---|
@@ -29,14 +29,16 @@ Eight claims that carry the most weight were re-fetched independently at their U
 | Cairo Metro fares 10, 12, 15, 20 EGP from 27 March 2026 | Supported with a correction: 10 and 12 were the new fares; 15 and 20 were unchanged |
 | USD/EGP 54.41 | Supported: 54.407195 at 00:02 UTC on 1 Dec 2026 (a mid-market aggregator rate) |
 
-Six of eight fully supported, two partly. That is a sample, not an audit: every other row keeps the status its researcher gave it.
+Seven of nine fully supported, one supported with a correction (the metro fares), one not verified verbatim (Apple 5.1.2(i)). That is a sample, not an audit: every other row keeps the status its researcher gave it.
+
+One status is not reconciled. `research/04` records the Apple 5.1.2(i) quote with status `fetched` and calls it the most binding rule for the intake; the lead's re-fetch above was cut before that clause. Two fetches cut at different points can both be honest, but the package has not yet read the clause at source in one pass. The consent design rests on it, so it must be read at source before the consent design is final (open item, and a question for the lawyer, DECISIONS O5).
 
 ## 3. What the research changed
 
 | Finding | Source | Design consequence |
 |---|---|---|
 | Professionals start with circumstances and goals, not a budget | 01, finding 1 (recalled) | Question order; the profile before the plan |
-| Debts are ranked by consequence before cost | 01, finding 5 (fetched) | The `standing` of a debt; shortfall sharing |
+| Debts are ranked by consequence before cost in UK practice; the Egyptian mapping is not researched | 01, finding 5 (fetched) | The `standing` of a debt is asked and shown as a flag (legal risk for cheques and a trust receipt). The engine chooses no order among debts when money is short: the user ranks them (D26). The UK pro-rata sharing is withdrawn |
 | A small buffer has a measurable association with fewer missed housing payments; about 2.6 to 2.8 weeks of income covers one shock | 01, findings 6, 7 (fetched; US, association) | A starter reserve of weeks, before extra debt payments |
 | No primary source for "3 to 6 months" | 01, finding 8 | Shown as a convention with reasons; user-set |
 | No trial supports any fixed budget ratio | 01, finding 10 | No ratio in the engine; no savings-percentage question |
@@ -46,8 +48,8 @@ Six of eight fully supported, two partly. That is a sample, not an audit: every 
 | People underestimate their own variable spending | 02 | "Confirmed by the user" is not "accurate"; an observed class; ranges |
 | Progress bars did not reduce drop-off across 32 experiments; endowed progress and fresh-start not independently replicated | 02 | The checklist is information, not a game; no streaks |
 | Nudge effects shrink after correcting for publication bias; defaults are the likeliest exception | 02 | Defaults are the user's own data or a labelled estimate; every nudge has a holdout |
-| Official Egyptian statistics sites refuse automated fetch; the newest readable survey shares are from 2013/14; the 2021/22 microdata is research-licence only | 03 | No survey average as a plan amount; maintained tables with a human reviewer; calculators from official unit prices |
-| Verified today: exchange rate, gold, policy rates, a certificate rate, inflation, fuel, electricity bands, minimum wage, metro fares, entry internet price | 03 | The snapshot and the calculators |
+| Official Egyptian statistics sites refuse automated fetch; the newest readable survey shares are from 2013/14; the 2021/22 microdata is research-licence only | 03 | No survey average as a plan amount; three levels of information (D22); slow global values change only by a person's approval (D32); calculators held for later (D29) |
+| Verified today: exchange rate, gold, policy rates, a certificate rate, inflation, fuel, electricity bands, minimum wage, metro fares, entry internet price | 03 | The snapshot (exchange rate, gold, certificate rate, inflation as a range). The tariffs and the calculators are held for later versions and are not plan inputs (D29) |
 | Not verified: official buy and sell rates, card and loan rates, water, mobile bundles, buses, food prices, rent, school, childcare, health, insurance, wallet limits, pay-later rates, zakat threshold | 03 | Asked from the user; no number in the product until verified |
 | Play: prominent in-app disclosure and affirmative consent before the SMS dialog; no personal SMS may leave the phone | 04 (fetched) | The SMS consent screen; the on-device filter is the only gate |
 | Apple: explicit permission before personal data goes to third-party AI (summary-level); separate, withdrawable consents; money-management apps expected from a licensed institution | 04 | The AI consent step; four separate consents; the largest store risk |

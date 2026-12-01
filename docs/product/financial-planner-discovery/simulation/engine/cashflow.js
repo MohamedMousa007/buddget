@@ -1,8 +1,50 @@
-import { addDays, daysBetween, occurrences } from './schedule.js'
+import { addDays, addMonths, daysBetween, occurrences } from './schedule.js'
 
 // Money that can wait for spare cash. A known cost is not here: what is set aside for it stays in cash, and the bill
 // leaves cash on its due date like any other must-pay.
 const TRANSFER_KINDS = new Set(['reserve', 'debt_extra', 'debt_flex', 'goal', 'longterm'])
+
+/** Income and required payments as dated events from `from` to `to`, and the everyday spending spread per month. */
+function events(n, alloc, from, to) {
+  const line = (id) => alloc.lines.find((l) => l.id === id)
+  const ratio = (l) => (l && l.want > 0 ? l.funded / l.want : 0)
+  // Income with no known date is assumed to arrive on the last day of the month: the latest plausible day. A seasonal
+  // income pays each month's own amount.
+  const incomeEvents = []
+  for (const i of n.incomes) {
+    if (i.typical <= 0) continue
+    const scale = i.byMonth ? 1 : i.basis / i.typical
+    const cadence = i.undated ? { type: 'monthly', day: 31 } : i.cadence
+    for (const date of occurrences(cadence, from, to)) {
+      const amount = i.byMonth ? i.byMonth[Number(date.slice(5, 7)) - 1] : Math.round(i.perOcc * scale)
+      if (amount > 0) incomeEvents.push({ date, amount, label: i.label, undated: i.undated })
+    }
+  }
+  // Required items leave cash in full whether or not the plan could fund them (B7); lifestyle only as far as funded.
+  const dated = []
+  const add = (cadence, perOcc, r, label, extra = {}) => {
+    if (r <= 0) return
+    for (const date of occurrences(cadence, from, to)) if (!extra.endsOn || date <= extra.endsOn) dated.push({ date, amount: Math.round(perOcc * r), label, ...(extra.dueAssumed ? { dueAssumed: true } : {}), ...(extra.known ? { known: true } : {}) })
+  }
+  const required = (l) => l.base > 0 || Boolean(l.social)
+  for (const l of n.lines) if (l.dated) add(l.cadence, l.perOcc, required(l) ? 1 : ratio(line(l.id)), l.label)
+  for (const c of n.commitments) add(c.cadence, c.perOcc, 1, c.label, { endsOn: c.endsOn, dueAssumed: c.dueAssumed })
+  for (const d of n.debts) {
+    if (d.once) { if (!d.once.past) add({ type: 'once', date: d.once.date }, d.once.amount, 1, `${d.label} payment`, { known: true }); continue }
+    if (d.scheduled && d.minMonthly > 0) add(d.cadence, d.perOcc, 1, `${d.label} payment`, { dueAssumed: d.dueAssumed })
+  }
+  // A known cost leaves cash on its due date: the amount less what sits in savings for it and any payout on its way.
+  for (const x of n.irregular) {
+    if (x.past) continue
+    const r = x.essential ? 1 : ratio(line(x.id))
+    if (r <= 0) continue
+    for (const date of occurrences(x.cadence, from, to)) dated.push({ date, amount: Math.round((date === x.due ? x.fromCash : x.amount) * r), label: x.label, known: true })
+  }
+  dated.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.label < b.label ? -1 : a.label > b.label ? 1 : a.amount - b.amount))
+  // Undated everyday spending is spread evenly: needs and commitments in full, lifestyle as funded.
+  const spreadMonthly = n.lines.filter((l) => !l.dated).reduce((s, l) => s + (required(l) ? l.monthly : line(l.id)?.funded ?? 0), 0)
+  return { incomeEvents, dated, spreadMonthly }
+}
 
 /**
  * The dated ledger. A month can balance in total and still run dry before payday; this model walks the actual pay
@@ -10,43 +52,14 @@ const TRANSFER_KINDS = new Set(['reserve', 'debt_extra', 'debt_flex', 'goal', 'l
  * after each pay to cover what is due before the next one; a forward pass then moves money to savings, goals and extra
  * debt payments only out of cash that is not needed for that, and defers the rest to a later pay date.
  * The ledger runs `ledgerLookaheadDays` past the reported window so the last reported pay holds cash for what follows.
+ * A second walk, over `runOutMonths`, moves nothing to savings and pays every required item in full: the day its
+ * balance first falls below zero is the date the money runs out.
  */
 export function cashflow(n, alloc, policy) {
   const asOf = n.asOf
   const end = addDays(asOf, policy.horizonDays)
   const runEnd = addDays(end, policy.ledgerLookaheadDays)
-  const line = (id) => alloc.lines.find((l) => l.id === id)
-  const ratio = (l) => (l && l.want > 0 ? l.funded / l.want : 0)
-
-  // Income with no known date is assumed to arrive on the last day of the month: the latest plausible day.
-  const incomeEvents = []
-  for (const i of n.incomes) {
-    if (i.typical <= 0) continue
-    const scale = i.basis / i.typical
-    const cadence = i.undated ? { type: 'monthly', day: 31 } : i.cadence
-    for (const date of occurrences(cadence, asOf, runEnd)) incomeEvents.push({ date, amount: Math.round(i.perOcc * scale), label: i.label, undated: i.undated })
-  }
-
-  const dated = []
-  const addDated = (cadence, perOcc, r, label, extra = {}) => {
-    if (r <= 0) return
-    for (const date of occurrences(cadence, asOf, runEnd)) if (!extra.endsOn || date <= extra.endsOn) dated.push({ date, amount: Math.round(perOcc * r), label, ...(extra.dueAssumed ? { dueAssumed: true } : {}) })
-  }
-  for (const l of n.lines) if (l.dated) addDated(l.cadence, l.perOcc, ratio(line(l.id)), l.label)
-  for (const c of n.commitments) addDated(c.cadence, c.perOcc, ratio(line(c.id)), c.label, { endsOn: c.endsOn, dueAssumed: c.dueAssumed })
-  for (const d of n.debts) if (d.scheduled && d.minMonthly > 0) addDated(d.cadence, d.perOcc, ratio(line(`${d.id}#min`)), `${d.label} payment`, { dueAssumed: d.dueAssumed })
-  // A known cost leaves cash on its due date: the amount less what sits in savings for it and any payout on its way.
-  // An essential cost is paid whatever was set aside; a discretionary one only as far as the plan funds it.
-  for (const x of n.irregular) {
-    if (x.past) continue
-    const r = x.essential ? 1 : ratio(line(x.id))
-    if (r <= 0) continue
-    for (const date of occurrences(x.cadence, asOf, runEnd)) dated.push({ date, amount: Math.round((date === x.due ? x.fromCash : x.amount) * r), label: x.label, known: true })
-  }
-  dated.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.label < b.label ? -1 : a.label > b.label ? 1 : a.amount - b.amount))
-
-  // Undated everyday spending is spread evenly; cumulative rounding keeps the daily pieces adding up exactly.
-  const spreadMonthly = n.lines.filter((l) => !l.dated).reduce((s, l) => s + line(l.id).funded, 0)
+  const { incomeEvents, dated, spreadMonthly } = events(n, alloc, asOf, runEnd)
   const spreadTo = (k) => Math.round((spreadMonthly * 12 * k) / 365)
   // Transfers are planned in proportion to time, so pay that arrives unevenly (a yearly bonus) cannot hide money.
   const transfersMonthly = alloc.lines.filter((l) => TRANSFER_KINDS.has(l.kind)).reduce((s, l) => s + l.funded, 0)
@@ -102,9 +115,25 @@ export function cashflow(n, alloc, policy) {
     if (i === shown.length - 1) shownBacklog = backlog
   }
 
+  // The money-runs-out walk.
+  const outEnd = addMonths(asOf, policy.runOutMonths)
+  const long = events(n, alloc, asOf, outEnd)
+  const inBy = new Map()
+  const outBy = new Map()
+  for (const e of long.incomeEvents) inBy.set(e.date, (inBy.get(e.date) ?? 0) + e.amount)
+  for (const e of long.dated) outBy.set(e.date, (outBy.get(e.date) ?? 0) + e.amount)
+  const spreadLong = (k) => Math.round((long.spreadMonthly * 12 * k) / 365)
+  let cash = n.opening
+  let runsOutOn = null
+  for (let k = 0, day = asOf; day < outEnd; k++, day = addDays(day, 1)) {
+    cash += (inBy.get(day) ?? 0) - (outBy.get(day) ?? 0) - (spreadLong(k + 1) - spreadLong(k))
+    if (cash < 0) { runsOutOn = day; break }
+  }
+
   const minBalance = shown.length ? Math.min(...shown.map((p) => p.endBalance)) : n.opening
   return {
     opening: n.opening, from: asOf, to: end, runTo: runEnd, periods: shown, minBalance, timingGap: Math.max(0, -minBalance), firstGapDate,
+    runsOutOn, runOutHorizon: outEnd,
     transfersPlanned: shown.reduce((s, p) => s + p.planned, 0), transfersMade: shown.reduce((s, p) => s + p.transfer, 0), backlog: shownBacklog,
     undatedIncome: shown.some((p) => p.undatedIncome), dueAssumed: shown.some((p) => p.due.some((e) => e.dueAssumed)),
     payouts: n.payouts.filter((p) => p.date >= asOf && p.date < end),

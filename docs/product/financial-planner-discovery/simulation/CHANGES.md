@@ -1,4 +1,135 @@
-# Changes after the adversarial review (document 17)
+# Changes for the adopted rulings (document 21)
+
+**Final totals: `node check.mjs` 27,402 checks passed (84 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` 8,122 renders, no crash and no broken value; `node validation/harness.mjs plan v1 r1` runs clean and now writes its plan to `validation/replans/`, never over a frozen run.**
+
+Scope: everything in `simulation/` except `review/`. Nothing under `validation/runs/`, `people/`, `personas/` or `results/` was changed. `validation/harness.mjs` changed in two places only: `plan` writes to `validation/replans/` instead of over the frozen `runs/*/plan.json`, and `answer` accepts a card choice (`{ choice }`) and a removal (`{ domain, remove: true }`). The whole harness flow (`init`, `apply`, `questions`, `answer`, `determinism`, `plan`) was run on a copy of this folder in a scratch directory, never in `runs/`. New files: `engine/reference.js`, `intake/numbers.js`, `market/guard.js`, `replay.mjs` (replays a saved validation run in memory, with the harness's card rule), `PLAN_SHAPE.md` (for the designer).
+
+## Rows of document 21
+
+| Row | Status | Where | Test |
+|---|---|---|---|
+| A1 Three levels of information | done | `engine/reference.js` (one range, from `market-isolated.md` B2, `verified: false`), `questions.js` (`plausible:`), `data/snapshot.js` (global values only) | A1 |
+| A2 One thing, recorded once | partly | `intake/resolve.js` (`lookalikes`, `labelLikeness`, pending cards, question targets, recheck on a card choice, removal answers) | A2, VAL-v3, VAL-v2, R-05. Not caught: two records split from one sentence in the same message when the amount arrives later in an answer (v3's phantom "Instalment" 2,500 beside the trader's cheques: the card had no amount to compare, and a targeted answer is not rechecked) |
+| A3 "Recommended" trims nothing | done | `allocate.js` (lifestyle in full, `prefs.trims`), `plan.js` (`suggestTrims`, three versions), `policy.js` (`wantKeep` removed) | A3, R-40 |
+| A4 Varying income | done | `normalize.js` (`observedLow`, `low`, labelled 80% with `basisFallback`), `questions.js` (`income.low:` critical) | A4 |
+| A5 No engine-chosen debt order | done | `allocate.js` (owed list, `undistributed`, `prefs.debtOrder`), `questions.js` (`debts.rank`, legal risk first) | A5, R-29, R-30 |
+| A6 Is a debt costly | done | `normalize.js` (own rate, then liquid, then term, labelled), `questions.js` (`savings.rate`) | A6, R-26 |
+| A7 Inflation as a range | done | `data/snapshot.js` (`inflation` low, base, high, latest), `normalize.js` (`targetRange`), `plan.js` (`pricesUpdated().replanPrompt`) | A7 |
+| A8 Tariffs not plan inputs | done | `data/personas.js` (Layla's metro estimate removed; her own 700 asked through `transport.any`), `data/snapshot.js` (`tariffs`, no `estimatesAsOf`) | A8 |
+| A9 Feed guards | done | `market/guard.js` (`guardReading`), `data/snapshot.js` (bank buy and sell, local 21 karat), `engine/money.js` (side-aware conversion) | A9, INV10, INV11 |
+| A10 Immutable snapshots, cut daily | done | `market/guard.js` (`cutSnapshot`), `plan.js` (`pricesUpdated`) | A10 |
+| A11 Slow values by approval | partly | `cutSnapshot` takes approvals with old value, source and link and refuses a stale one; there is no approval queue (not in this brief) | A10 |
+| A12, A13 | not done | outside the engine (release gate, lawyer) | none |
+| K1 Three versions of the month | done | `allocate.js` (`SCENARIOS`), `plan.js` | A3 |
+| K2 Status order | done | `plan.js` (`statusOf` with the answer upside) | K2, A5 |
+| K3 One owed list | done | `allocate.js`, `policy.js` (`ladder: needs, known, owed`) | A5, R-29, B2 |
+| K5 Unsaid schedule taken as monthly, with exceptions | done | `normalize.js` (cost with no schedule words taken as each month and flagged `assumedMonthly`; held and asked if its category is in `policy.yearlyCategories`, its amount is above `policy.scheduleAskShare` (a quarter) of monthly income, or the words named another schedule), `questions.js` (`schedule.check:` not blocking, `schedule:` blocking) | K5, B5, VAL-v6-r1, VAL-v6-r3 |
+| K6 Legal-risk dated payment before lifestyle | done | `allocate.js` (its whole set-aside is in the owed list; no catch-up after lifestyle) | K6, B3, VAL-v7 |
+| K7 Reference table empty until verified | done (as already built) | `engine/reference.js` | A1 |
+| K8 Seasonal income on the yearly average | done | `normalize.js` (`lowMonths`), `view.js` (named on the income card) | K8, B11 |
+| K4 Tolerances | done | `policy.js` (`sameLabelLikeness`, `sameAmountBand`, `feed`, `maxAgeDays`) | A2, A9 |
+| B1 Reserve includes yearly pace | done | `normalize.js` (`knownOngoing`) | B1, DEV-3, DEV-4, DEV-5 |
+| B2 Yearly commitment stays one | done | `normalize.js` (lumpy commitments keep `social`), `allocate.js` (owed list) | B2, DEV-1, DEV-2 |
+| B3 One-off debt stays a debt | done | `normalize.js` (`once`), `allocate.js`, `cashflow.js`, `project.js` | B3, DEV-6, DEV-7 |
+| B4 Flat rate from the quoted rate | done | `normalize.js` (quoted rate over the remaining term, `flatMismatch`), `questions.js` (`debt.flat:`) | B4, R-09 |
+| B5 Schedule never assumed | done | `intake/resolve.js` (`scheduleWordsIn`, `schedule_not_said`, `schedule_mismatch`, `prov.schedule`), `normalize.js` (held), `questions.js` (`schedule:`, `QUESTION_CADENCE`) | B5, VAL-v6-r1, VAL-v6-r3 |
+| B6 A bill due soon is judged on its date | done | `normalize.js` (`steady`, `catchUp`), `allocate.js` (catch-up after lifestyle) | B6, R-01, VAL-v6-bill, VAL-v7 |
+| B7 Required items paid in full; run-out date | done | `cashflow.js` (full required outflows, `runsOutOn` over `runOutMonths`) | B7, VAL-v8 |
+| B8 Locked savings not reserve | done | `normalize.js` (`locked`), `project.js` (counted from maturity), `questions.js` (`account.matures:`) | B8, VAL-v8 |
+| B9 Arabic number words | done | `intake/numbers.js`, `intake/resolve.js` (`needs_readback` on a match, red on a mismatch) | B9 (53 phrases), R-06, VAL-v2 |
+| B10 Ordinary costs still asked | done | `questions.js` (`transport.any`, `personal.any`, `bills.other`, `health.any`) | B10, B10-replay (each item in `results/never-asked-r1.md` that these cover is asked in its replay: v1 personal, v2 small bills, v3 transport, v5 personal and health, v7 transport, v8 transport, small bills and health). Not covered: one-off events nobody mentions (v3's birth, v5's ECG) |
+| B11 Profile shape | done | `byMonth` seasonal income, `cadence.window`, `maturesOn` and `maturityValue`, `cards[].balance` and `limit` | B11, B8 |
+| B12 Hash ignores answered order | done | `plan.js` | B12 |
+| B13 Undecided points decided | done | below | B13 |
+
+Every policy number has a basis (R-40); every new one is a product choice.
+
+## Decisions on the points the specification did not decide
+
+`validation/results/RECALC.md` counts eleven differing quantities as "the specification does not decide": v1 starter; v4 starter, fuller, costly extra and costly flag; v7 starter, starter monthly, fuller and fuller monthly; v8 starter and fuller. They all come from two of the nineteen points it lists: D8 (which must-pays the reserve counts) and D13 (flat-rate conversion). All nineteen are decided here.
+
+| # | Point | Decision | Why |
+|---|---|---|---|
+| D1 | The same fact held twice | Before any write, a record of the same kind with labels at least 80% alike, amounts within 10%, or overlapping slow-to-typical ranges raises "same as this one?" (update, keep, add); bills and known costs are one pool, and a card balance is checked against debts | K4; the overlap rule catches v2's day work (best 3,000, slow 1,000) against the tapped 2,100 |
+| D2 | Default version and where lifestyle sits | Default "with the trims you chose"; lifestyle sits right after what must be paid in all three versions; versions differ only by trims | A3 and K1 |
+| D3 | Spending with no schedule | Taken as each month and shown for correction, unless commonly yearly or termly, above a quarter of monthly income, or contradicted by the words: then held and asked | K5 |
+| D4 | Income with cadence `irregular` | A typical month; its schedule must be in the words or a tap, and month words ("in a slow month") agree with it | B5 |
+| D5 | `low` on a yearly income | In the income's own cadence, then divided by twelve (unchanged) | consistent with the stated amount |
+| D6 | Months to a due date | Calendar months, less one if the day has not come, at least one (unchanged) | already shared by both calculators |
+| D7 | A yearly commitment such as zakat | In the owed list at its steady pace (amount times its frequency); what the date needs on top is a catch-up after lifestyle | B2, B6 |
+| D8 | Which must-pays the reserve counts | Needs, scheduled debt payments, circle contributions and monthly commitments to people; not one-off payments; the fuller target adds the ongoing pace of essential yearly costs | a one-off is not an ongoing cost (RECALC agreed for v7); support and zakat continue in a shock |
+| D9 | Fuller gap and the starter | Target less the larger of the reserve and the starter, over the horizon (unchanged) | the starter is built first on its own pace, so it is not counted twice |
+| D10 | A debt paid in one sum | A debt with its standing, in the owed list at its amount over at least twelve months; the rest is a catch-up; the ledger pays it whole on its date | B3, B6 |
+| D11 | A goal with no deadline | Gets money only after dated goals, and its date is asked (unchanged) | an undated wish cannot outrank a dated one |
+| D12 | A card with no known rate | Costly, no rate invented, no extra sized until the rate is known; the rate is asked | an extra cannot be sized without a rate |
+| D13 | Flat to effective rate | From the quoted flat rate over the payments left (the original term when given); if the stated balance and payment do not fit the rate, the quoted rate is used and the balance is asked | B4; v4 becomes 24.3% and costly |
+| D14 | Yearly to monthly rate, and what is compared | Nominal yearly rate on the reducing balance (monthly rate times twelve) against the saving rate as quoted, both nominal | both are quoted that way in Egypt |
+| D15 | Goal order | Pass 1 by priority protects what each goal must get now; pass 2 by deadline (unchanged, now written down) | RECALC C5 confirmed it follows section 2 |
+| D16 | Rounding of paces | Up, to the minor unit | never a piastre short on the date |
+| D17 | Variable basis from the rounded or exact month | From the rounded typical month (unchanged) | at most one minor unit |
+| D18 | Which debts take extra | Costly reducing-balance debts only; instalment plans and flat-rate loans follow their contracts; family debts are never costly | early-settlement terms are not modelled |
+| D19 | Provenance per record or per field | Per record: the latest source wins and the first words the user said are kept (`prov.firstQuote`) | full per-field provenance is a stage-B schema change |
+
+Other choices made while implementing, for the lead to confirm (1 is now K8; the schedule rule in D3 and choice 2 is now K5):
+
+1. **Seasonal income (B11) is planned on its average month, not its lowest.** A4 speaks of income that varies unpredictably; a stated season is known. The dated ledger pays each month its own amount, so the slow months show as dates. Planning v7 on his lowest month would put a trader with 168,000 a year on 2,000 a month.
+2. **Debt and circle payments with no schedule words keep the monthly assumption** with the due day asked (as before). B5 says "a cost"; an instalment is monthly by its nature. A dated one-off cost (`irregular`) is exempt from the schedule check: its date is its schedule.
+3. **A guided answer to a question that names its period** ("in a month") carries that schedule (`QUESTION_CADENCE`), so tapped answers are not held.
+4. **K2's "whatever the missing answer"** is computed as an upside: a held-out income or an income on an open "same as" card at its amount weekly (`policy.heldIncomeMonthlyFactor`), the gap between a fallback and a typical month, and any line an open answer could remove. A shortfall larger than that is `shortfall`; otherwise `needs_info`.
+5. **An owed list of one item** needs no ranking. **A partial ranking** pays the ranked items in order and holds the rest.
+6. **"Same as this one?" has three answers**: update it, keep what I have, add it. A choice that creates a record is checked again; a question about one record can remove it ("already counted").
+7. **Gold**: a 21 karat value uses the local 21 karat price; the dealer's two sides were not found, so one price is used and labelled. Exchange: income at the bank buy rate, payments at the sell rate, when the planning currency is the pound.
+
+## The eight validation people, from the saved r1 inputs
+
+"Saved inputs" replays `candidates.json` and every `answers-*.json` exactly as saved, through the new intake and engine (`node replay.mjs`), applying an answer only when its question is open, as the harness did. Those answers were given to the old questions, so the new questions (schedules, "same as this one?", debt order) stay open. This is the headline reading.
+
+"New questions answered" adds one answer per new question. **I wrote those answers myself from `validation/people/<id>/truth.md`, after seeing the engine's questions, and adjusted them while the engine changed** (they are in `replay.mjs`, `TRUTH_ANSWERS`, each with its line of truth). It is not an independent player and should be rerun by one.
+
+| Person | Counsellor | Previous engine | New engine, saved inputs, after K5 | Verdict | New engine, new questions answered by me | Verdict |
+|---|---|---|---|---|---|---|
+| v1 | covered by 8,351 | covered | needs information: nothing held; four "same as" cards (bonus, two accounts, the licence) | none given | covered | matches |
+| v2 | short 1,950 | short 1,650 | needs information: food 3,000 held (above a quarter of income) | none given | short 1,450; cash runs out 17 Dec | matches |
+| v3 | short 1,668 | **covered, 2,372 free** | needs information: the month is 918 short and cash is short from 1 Dec, but an open card could add a wage; rent 2,200 held | none given (no longer "covered") | short 3,118 | matches |
+| v4 | covered by 2,730 AED | covered (needs information) | needs information: a savings account with no amount; cash short 17 Dec | none given | covered; cash short 17 Dec | matches |
+| v5 | covered by 70 | covered | needs information: food, electricity and medicine 4,000 held; the gold card open | none given | covered | matches |
+| v6 | covered by 400; short on 15 Jan | **short 65,117** | needs information: only the 45,000 school line held (a yearly category); the account card open; cash short 16 Jan | none given | covered; cash short 16 Jan | **matches, date within a day** |
+| v7 | short 3,950; runs out about 26 Dec | short 21,483; gap 10 Jan | needs information: 18,483 short, but the 150,000 income and three season months are open; food held | none given | short 21,617 (K6 puts the whole 20,000 a month for the trust receipt before lifestyle); cash runs out 27 Dec | matches; figure far above the counsellor's, who spread it over a year |
+| v8 | short 10,280; savings last to about end of March | short 7,450; **no run-out date** | short 7,450; cash runs out 12 May | **matches, with a date** | same | matches |
+
+After K5, records held out on saved inputs fall from 19 to 7. Still one person of eight (v8) gets a verdict on saved inputs, and none gets a wrong one. The other seven are stopped by the "same as this one?" cards and the large or yearly costs, not by ordinary monthly bills. With the new questions answered by me, all eight match; the figures still differ (v3 3,118 against 1,668, v7 21,617 against 3,950, v2 1,450 against 1,950).
+
+## The demonstration people, before and after this round
+
+| Person | After document 17 (previous `CHANGES.md`) | Now | Why it moved |
+|---|---|---|---|
+| Karim | ok, free 0, usable | timing gap: 409 short on 26 Dec, indicative; five trims suggested (eating out 375 brings the starter reserve from Jan 2028 to Oct 2027) | lifestyle is now funded in full (A3), so cash before pay day is tighter; nothing about his data changed |
+| Salma | ok, free 6,916, usable | ok, free 6,867, usable | dollar income at the bank buy rate (A9); two subscription schedules answered (B5) |
+| Hassan | ok, free 0, usable | timing gap: 119 short on 9 Dec, indicative | lifestyle in full (A3) |
+| Nour | ok, free 0, usable | ok, free 0, usable; three trims suggested | |
+| Youssef | shortfall 4,000, indicative | shortfall 4,000, indicative; he ranks what he owes (phone instalment, bank loan, card); cash runs out 15 Dec | A5; the shared-by-balance order is gone |
+| Layla | ok, free 3,035, usable | ok, free 3,035, usable | her metro estimate removed; her own 700 asked (A8, B10) |
+| Mona (new) | | ok, usable; certificate counted from June; reserve reached Jul 2027 | seasonal income and a certificate (B8, B11). Her opening balance was set to 12,000 so her story is about the season, not a pay-day gap |
+| Tamer (new) | | ok, free 4,138, usable; one salary after the "same as Salary" card | A2, B5. Opening balance set to 18,000 for the same reason |
+
+Karim and Hassan were not adjusted: their timing gaps are what full lifestyle does to their cash and are left visible.
+
+## What in document 21 I believe is wrong or costly, with evidence
+
+1. **(Confirmed by K7.) A1 is inert as ruled.** "Shown only when verified" and "seeded only from `market-isolated.md`": the file has one range (three household budgets for groceries) and nothing verified, so no plausibility question can appear. v3's food (about a third of the lowest family figure, document 19 section 6) still passes unchallenged. Test A1 shows the question works once a range is verified.
+2. **(Resolved by K5.) B5 read strictly made most saved runs stop.** Typed descriptions rarely say "a month" ("Groceries are around 6,500", "Rent is 11,000 on the 1st" before I added day-of-month words). Every such cost is held and asked: v1 had 4, v6 4, v7 5. With the "same as" cards and K2, seven of eight saved runs end at `needs_info`. It is the safe direction (no false "covered"), but it is a lot of questions; a single "are these all monthly?" card for the held lines would be cheaper.
+3. **K4's "labels 80% alike" misses the validation's own duplicates** unless a contained label counts: "Bonus" against "Annual bonus" is 0.47 on character pairs; "Brother" against "Money from brother" 0.56. I count a label wholly contained in the other as alike. v2's day work against "Irregular income" is caught by neither labels nor a 10% band (3,000 against 2,100); it needs the range-overlap rule.
+4. **(Confirmed by K8.) A4 for a stated season** (choice 1 above) would plan v7 at 2,000 a month if applied literally.
+5. **K2 needs a bound it does not give.** "Whatever the missing answer turns out to be" is undecidable for a held-out income whose schedule is unknown; I bound it at weekly.
+6. **(Resolved by K6.) A5 and the B6 catch-up interacted**: with the steady pace in the owed list and the rest after lifestyle, a legal-risk debt due in one sum can be short on its date while lifestyle is funded. The plan shows the date and offers trims, but nothing makes that catch-up a must-pay. That follows B6 as written; the lead may want legal-risk catch-ups placed before lifestyle.
+
+## Previous round
+
+The changes after the adversarial review (document 17) follow, unchanged; their tests (R-ids) still run, adapted where a ruling above changed the behaviour: R-03 (a one-off debt is a debt, B3), R-05 (three answers on a "same as" card), R-07, R-31 and R-31b replaced by A5 (no engine order among debts), R-14 and R-29 (the owed list), R-26 (own rate first), INV10 (local 21 karat), INV11 (bank buy rate).
+
+---
+
+# Previous round: changes after the adversarial review (document 17)
 
 **Final totals: `node check.mjs` 10,148 checks passed (44 named tests, including a 300-profile seeded property test); `node smoke.mjs` 5,625 renders, no crash and no broken value.**
 

@@ -1,16 +1,19 @@
 # 09. Currency and market data specification
 
-> Reviewed by the lead. The open points at the end of this document are ruled on in `18-review-and-rulings.md`, part 3. Where this draft and `DECISIONS.md` (D16 to D21, added after independent review) differ, the decisions govern.
+Status: proposal for owner approval, revised on 2026-12-01 to the owner's adopted decisions D22 to D32 (documents 20 and 21). Follows `DECISIONS.md` (S7, S8, D22 to D32), `08-planning-engine.md` sections 1.1 and 3.1, and `research/03-egypt-market.md`. Research only; nothing under `src/`, no migration (S5).
 
-
-Status: draft for the lead's review and signature. Date: 2026-12-01. Follows `DECISIONS.md` (S7, S8, D9), `08-planning-engine.md` sections 3 and 8, and `research/03-egypt-market.md`. Research only; nothing under `src/`, no migration (S5).
+**What changed from the first draft.** The three "kinds of cost data" of D9 are replaced by three levels of information (D22). Official tariffs and the calculators built on them are no longer plan inputs in the first version (D29); their verified registry rows stay as global facts, held for "a price change is coming" notices. Feed guards (D30), immutable daily snapshots with a "prices updated" behaviour (D31) and approval-only changes for slow values (D32) are added. Inflation becomes a range (D28).
 
 ## 1. Principles
 
-1. **Three kinds of cost data, never mixed (D9).**
-   - Live feeds: exchange rates and gold. Already in the app.
-   - Maintained official tables: fuel, electricity bands, metro fares, telecom entry prices, tax, social insurance. A named person reviews them on a schedule.
-   - Ask-the-user only: rent, food, school fees, tutoring, healthcare. No defensible source exists.
+1. **Three levels of information, never mixed (D22).**
+
+| Level | What it holds | Where it is used | Rule |
+|---|---|---|---|
+| **Global** | The same for everyone: exchange rates, gold, the inflation range, official tariffs and fares, policy rates | Kept once in the snapshot. Never asked from a user | Enters a plan only through a versioned, immutable snapshot (section 4). Rates and gold are automatic with guards (section 4.2); slow values change only by approval (section 11) |
+| **Shared by people in similar conditions** | A typical range for a cost by city group and household size (for example food for a household of four in Greater Cairo) | Only to catch a figure that looks wrong ("this looks low for a household like yours") and to show context, with its source and date | **Never a plan amount.** Shown only when the range is verified (section 10). Never lowers, caps or replaces the user's figure |
+| **Personal** | The person's own amounts, bills, debts, rates, savings rate | The plan | **Always wins** (S8). Rent, food, school, tutoring, health and every bill are asked, never filled from a table |
+
 2. **Five price types, never interchangeable.** Each carries its own label to the user.
 
 | Price type | Meaning | Label the user sees |
@@ -24,6 +27,7 @@ Status: draft for the lead's review and signature. Date: 2026-12-01. Follows `DE
 3. **A user's actual figure always wins (S8).** An estimate never replaces it, never lowers it, and is never shown beside it as if equal.
 4. **No silent fallback rate.** If a rate or price is missing, the item is left out and reported, and a question is raised.
 5. **Every number carries its source and its date.** Plans store the snapshot id (section 4), so any figure can be reproduced later.
+6. **A plan is never recalculated silently** (D31). When a global value it used has changed materially, the next open shows "Prices updated on [date]" and the effect on the user's own numbers.
 
 ## 2. Currency model
 
@@ -44,7 +48,7 @@ They are independent. A user can plan in EGP, be paid in USD, hold a SAR account
 - **Conversion only through a dated snapshot rate.** No other path. The rate used, its date and its source travel with the value.
 - **No rate, no number.** The item is left out of totals, listed under "not included" with the reason, and a question is raised ("We have no rate for SAR. Add one or remove this account from the plan."). It is never added at face value.
 - **Rounding.** All arithmetic is in integer minor units of the planning currency. Floats are never summed. Splits that must add up (a shortage shared between creditors, a bill divided across months) use the largest-remainder method, so parts sum exactly to the total (`splitExact` in `simulation/engine/money.js`).
-- **Mid-market versus bank rates.** The only rate feed read in research is a daily mid-market aggregator rate (S09), not a CBE or bank buy or sell rate. The official buy and sell rate is unverified (U02). So every converted plan states "mid-market rate, [date]", and says that a real transfer or exchange will use the bank's buy or sell rate and cost more or return less. When a bank rate is added later, the plan names which one it used.
+- **Mid-market versus bank rates (D30).** The only rate feed read in research is a daily mid-market aggregator rate (S09), not a CBE or bank buy or sell rate. The official buy and sell rate is unverified (U02). The snapshot holds the bank buy and sell rates **beside** the mid-market rate once a source for them is read; until then every converted plan states "mid-market rate, [date]", and says that a real transfer or exchange will use the bank's buy or sell rate and cost more or return less. When a bank rate is held, the plan names which one it used. Other currencies (dirham, riyal and more) use the same feed and the same guards; validation found none held for the dirham or riyal in the product (document 19 section 6).
 - **Exposure and sensitivity.** The plan shows the share of income in a currency other than the planning currency, and anything owed in gold. A sensitivity line shows what a 10% move in the rate or gold price does to those items. The 10% is a display choice, not a forecast, and is stated as such.
 
 ### 2.3 Gold
@@ -60,6 +64,7 @@ They are independent. A user can plan in EGP, be paid in USD, hold a SAR account
 | 18k | 750 |
 
 - The gold pound is 8 g of 21k (research, S07).
+- **Which price (D30).** Egyptians price gold in local 21-karat grams, which can differ from international spot. The snapshot holds the **local 21-karat price for the side the person pays** (buy side for what they buy, sell side for what they would sell), not only the international 24-karat price. Validation found the product's 24-karat figure 3.75% below a blind search (document 19 section 6). Whether a reliable local 21-karat feed exists beyond what the app already uses is **not verified** (DECISIONS O8); until it is, the app's current provider is used and the plan labels the price.
 - The price is a reference price. It does not include the dealer's making charge or the buy-sell spread. One aggregator shows a 21k bid and ask (S08), which proves the spread exists. Any gold value is labelled "reference price, before dealer charges and spread", and a gold-backed plan item never counts as an emergency fund (research Part 4).
 - Gold with no price in the snapshot is left out and reported. It is never counted as zero.
 
@@ -100,6 +105,8 @@ Kept and reused: `/api/rates` and its plausibility bands, `/api/gold`, the `asse
 
 ### 3.2 Egypt registry
 
+Level and use. Every row below is a **global** fact (D22) unless its type says survey. Under D29, the official tariff rows (M05, M07, M09, M10, M11, M12, M13, M14, M16) are **not plan inputs in the first version**: they are kept, with their sources, so that a later "a price change is coming" notice can be built on them. Rows M01 to M04 and M15 feed the snapshot (M01 as the inflation range, D28; M03 and M04 under the guards of section 4.2; M15 as the term rate of the costly-debt comparison, D27).
+
 Conventions. All verified rows were read on 2026-12-01 (`fetched_at`). Where the figure was read through a news report of an official release, the row says so; CBE and CAPMAS pages refused automated fetch. `reviewer` is unassigned for every row until the lead names the reviewer role (section 11). Values are in section 3.3 and only restate research Part 2. An unverified row carries no number. Source ids S01 to S27 and U01 to U24 refer to the research file.
 
 Verified rows (value read from an opened page):
@@ -111,9 +118,7 @@ Verified rows (value read from an opened page):
 | M03 | FX, mid-market | ExchangeRate-API open endpoint | observed market | global | EGP per unit | 2026-12-01 00:02 UTC | daily | terms link seen, not read | scheduled_fetch after terms read | S09 |
 | M04 | Gold, per gram by karat, and gold pound | goldpricedata.com, goldpricez.com | observed market | national | EGP per gram | 2026-12-01 | intraday | goldpricez: "informational purposes only", terms not read | scheduled_fetch if licensed, else manual_table | S07, S08 |
 | M05 | Fuel: petrol 80, 92, 95, diesel | Automatic Fuel Pricing Committee (via Ahram Online) | official tariff | national | EGP per litre | in force since 2026-03-10, freeze to end Dec 2026 | committee, quarterly or ad hoc | not checked | manual_table | S05 |
-| M06 | LPG 12.5 kg cylinder | Automatic Fuel Pricing Committee (via Ahram Online) | official tariff | national | EGP per cylinder | same | same | not checked | manual_table; verified, low confidence (old-to-new direction not confirmed) | S05 |
 | M07 | Residential electricity, seven bands | Electricity Ministry (via Enterprise) | official tariff | national | EGP per kWh | announced 2026-07-31, effective date not stated | 1 to 2 revisions a year | not checked | manual_table | S10, S12 |
-| M08 | Household piped gas, three bands | Ministry of Petroleum (via Enterprise) | official tariff | national | EGP per m3 | Nov 2024; stale (13 months), flag `check` | annual | not checked | manual_table | S18 |
 | M09 | Cairo Metro Lines 1 to 3, single ride by number of stations | Ministry of Transport (via Egyptian Streets) | official tariff | city_group: Greater Cairo | EGP | 2026-03-27 | on announcement | not checked | manual_table | S17 |
 | M10 | Home internet, WE fixed packages (price before 14% VAT) | WE (via Al-Ain) | provider price | national | EGP per month | 2026-05-19 | per NTRA approval | not checked | manual_table | S16 |
 | M11 | Entry prices: fixed internet and mobile data (NTRA approval) | NTRA (via Ahram Online) | official tariff | national | EGP | article 2026-05-06, effective dates not stated | ad hoc | not checked | manual_table | S21 |
@@ -122,8 +127,6 @@ Verified rows (value read from an opened page):
 | M14 | Social insurance rates and insurable wage limits | NOSI, secondary (PwC) | official tariff | national | % and EGP per month | 2026 | annual (January) | not stated | manual_table | S15 |
 | M15 | Bank certificate rates (NBE fixed 3-year) | NBE, via Banky aggregator | published provider price | national | % per year | listing last checked 2026-11-19 | resets after each MPC | not checked | manual_table | S19 |
 | M16 | Vehicle licence fee cuts (cuts only) | government announcement (via Ahram Online) | official tariff | national | EGP reduction | 2026-09-30 | ad hoc | not checked | manual_table | S22 |
-| M17 | Private-school fee increase caps | Ministry of Education (via Enterprise) | official tariff | national | % | article 2026-07-20, binding decision still expected | annual (August) | not checked | context_only | S23 |
-| M18 | Takaful and Karama transfers | Ministry of Social Solidarity (via Ahram Online) | official statistic | national | EGP | 2025-12-21, period not confirmed | annual | not checked | context_only | S24 |
 | M19 | Household spending shares, HIECS 2013/14 | CAPMAS (via Ahram Online) | survey-based | national | % of spending | survey 2013/14, published 2016 | none (12 years old) | not checked | context_only | S27 |
 
 Unverified rows (no value held; the row names what is missing):
@@ -153,7 +156,16 @@ Unverified rows (no value held; the row names what is missing):
 | X21 | Zakat nisab | Dar al-Ifta, Ministry of Awqaf | page not opened | compute from gold once the rule is confirmed | U23 |
 | X22 | Household spending shares, latest survey (HIECS 2021/22) | ERF Data Portal | licence is research-only, commercial use prohibited; shares not opened | not usable as a feed | S28 |
 
-Tally: 19 verified rows (one of them, M06, low confidence; one, M08, flagged stale), 22 unverified rows.
+Downgraded to unverified by the lead's ruling (`18-review-and-rulings.md`, part 3): a value was read, but confidence is low, so it is used by nothing until confirmed. The values stay in section 3.3 as read.
+
+| Id | Topic | Why downgraded | Research ids |
+|---|---|---|---|
+| M06 | LPG 12.5 kg cylinder (Automatic Fuel Pricing Committee, via Ahram Online) | Old-to-new direction of the price change not confirmed | S05 |
+| M08 | Household piped gas, three bands (Ministry of Petroleum, via Enterprise) | November 2024; 13 months stale | S18 |
+| M17 | Private-school fee increase caps (Ministry of Education, via Enterprise) | News only; binding decision still expected | S23 |
+| M18 | Takaful and Karama transfers (Ministry of Social Solidarity, via Ahram Online) | News only; period not confirmed | S24 |
+
+Tally: **15 verified rows** (M01 to M05, M07, M09 to M16, M19), **26 unverified rows** (the 22 X rows and the four downgraded rows). Of the 15, only M03 and M04 are live feeds; M01, M02 and M15 are approved values; nine are held global tariff facts (D29); M19 is context only.
 
 ### 3.3 Registry values (verified rows only, as read)
 
@@ -187,9 +199,11 @@ A snapshot is one immutable row set, built from the registry at a point in time:
 
 - `id`, for example `EG-2026-12-01` (country, date, and a counter if more than one is built that day);
 - `country`, `base_currency`, `built_at`;
-- `fx`: one entry per currency, `{ per_unit, as_of, source_id }`, always as units of the base currency;
-- `gold`: `{ per_gram_24k, as_of, source_id }`;
-- `tables`: the approved values of every maintained table in force (fuel, electricity bands, metro fares, tax, and so on), each with its `source_id`, `effective_date` and `reviewed_at`;
+- `fx`: one entry per currency, `{ per_unit, as_of, source_id }`, always as units of the base currency, with the bank buy and sell rate beside the mid-market rate where a source is held (section 2.2);
+- `gold`: `{ per_gram_21k_local_buy, per_gram_21k_local_sell, per_gram_24k_reference, as_of, source_id }` (section 2.3);
+- `inflation`: `{ low, base, high, as_of, source_id }`, a range and never one figure (D28);
+- `tables`: the approved global values of every held table (fuel, electricity bands, metro fares, tax, and so on), each with its `source_id`, `effective_date` and `reviewed_at`. In the first version they feed notices only, not plan amounts (D29);
+- `stale`: for each value, whether the last good value is being kept because a guard held the new one (section 4.2);
 - `max_age_days` per data kind (section 4.4);
 - `content_hash`, the stable hash of the above (`hash()` in `money.js`), so identical content is detectable.
 
@@ -197,16 +211,28 @@ This is the shape the prototype already uses (`simulation/data/snapshot.js`: `id
 
 ### 4.2 How it is built
 
-1. A scheduled job reads the live feeds (`/api/rates`, `/api/gold`, the `asset_prices` cache), applies the plausibility bands already in the code, and writes the latest value per feed.
-2. It joins the latest approved value of every maintained table.
-3. It writes a new snapshot row only if the content hash differs from the last one, or once a day (so a plan can show "prices checked today").
-4. A feed that fails or is implausible is not written. The snapshot then carries the last good value with its true `as_of`, and the alert in section 11 fires.
+1. A scheduled job reads the live feeds (`/api/rates`, `/api/gold`, the `asset_prices` cache) and passes each value through the **feed guards** below. The plausibility bands already in the code stay as a first filter.
+2. It joins the latest approved value of every held table. A table value enters only by approval (section 11); there is no unattended write and no "two sources agree" auto-accept (D32; Egyptian outlets republish one wire story, so agreement is not independence).
+3. **A new snapshot is cut once a day, or when an approved change lands** (D31), never on every feed tick. A snapshot is immutable: it is never edited, and it is never deleted while a plan references it.
+4. A value that fails a guard is not written. The snapshot carries the last good value with its true `as_of`, labelled stale, and the alert in section 11 fires.
+
+**Feed guards (D30).** A fetched exchange rate or gold price enters a snapshot only if **all four** hold:
+
+| Guard | Rule | Band |
+|---|---|---|
+| Two sources agree | The value from the primary source and from a second source (for exchange rates, including a bank buy and sell rate) differ by no more than a band | Within 1.5% (K4; a product choice in the policy file) |
+| No jump | The value has not moved more than 5% from the last snapshot; a larger move is held | 5% (K4) |
+| Not frozen | The value is not identical to the last digit over six fetches (the worst failure is a feed that freezes while looking fresh) | Six fetches (K4) |
+| Young enough | The value is younger than its maximum age (section 4.4) | 24 hours for exchange rates and gold (K4) |
+
+If any guard fails the last good value is kept and labelled stale, and the user sees its date. Other currencies are added on the same feed with the same guards.
 
 ### 4.3 How a plan uses it
 
 - A plan stores the snapshot id it was computed on, and the original amounts (section 2). The same inputs and the same snapshot always give the same plan.
-- A plan is recalculated on a newer snapshot when the user opens it and any value the plan used has changed, or when the user asks. It is never recalculated silently in the background.
-- When it is recalculated the user sees "Prices updated" with what changed: which rate or table, old and new value, and the effect on the plan in money (for example "Exchange rate USD: 54.41 to 55.20. Your USD income is worth 400 EGP more per month"). The user can keep the older plan or accept the new one.
+- A plan keeps its snapshot id and is **never recalculated silently** (D31), in the background or otherwise.
+- On the next open, if a value the plan used has changed **materially**, the plan shows "Prices updated on [date]" with what changed: which rate or range, old and new value, and the effect on the user's own numbers in money (for example "Exchange rate USD: 54.41 to 55.20. Your USD income is worth 400 EGP more per month"). The user can keep the older plan or make a new version with one tap. What counts as material is a policy value, shown with its basis.
+- When actual inflation leaves the snapshot's range (D28), a re-plan prompt appears in the same place.
 - A user's own figure is never touched by an update.
 
 ### 4.4 Maximum ages before data is called stale
@@ -215,31 +241,26 @@ The prototype's values are `fx` 3 days, `gold` 3 days, `estimates` 365 days; the
 
 | Data | Stale after | Basis |
 |---|---|---|
-| FX and gold | 3 days (prototype value); the cache already treats gold older than 6 h and FX older than 12 h as unavailable for display of a "live" value | prototype; `prices/freshness.ts` |
-| Fuel, electricity, metro, telecom, minimum wage | the row's `review_by`, set from the cadence in the registry; never longer than 365 days | prototype default; cadence in registry |
+| FX and gold | 24 hours (K4, replacing the prototype's 3 days); the cache already treats gold older than 6 h and FX older than 12 h as unavailable for display of a "live" value | prototype; `prices/freshness.ts` |
+| Held global tariffs (fuel, electricity, metro, telecom, minimum wage) | the row's `review_by`, set from the cadence in the registry; never longer than 365 days | prototype default; cadence in registry |
 | Tax and social insurance | 365 days, and flagged on 1 January | annual (S14, S15) |
-| Policy rates and certificate rates | after the next MPC date | resets after each MPC (S04, S19) |
+| Policy rates and certificate rates | after the next MPC date; one approval after each scheduled central bank meeting, if kept for information | resets after each MPC (S04, S19); council 2 |
+| Inflation range | the next monthly release; if only the annual figure is available, one approval a month | Council 2; the monthly IMF series is not verified (O8) |
 
 A stale value is still shown, with "out of date: last checked [date]". It is never silently replaced and never hidden.
 
-## 5. Consumption tiers
+## 5. What is used, by level
 
-| Topic | Tier | Why (research) |
-|---|---|---|
-| Exchange rates (mid-market) | Live feed | Documented free endpoint exists (S09); terms not yet read |
-| Gold | Live feed | Aggregators publish; API terms and licence not read (S07, S08); manual until licensed |
-| Official FX buy and sell | Maintained table, if reachable; otherwise ask the user | CBE page refused fetch |
-| Fuel, LPG | Maintained table, reviewed monthly and on each committee decision | No feed; prices reached only through press reports (S05); freeze to end Dec 2026 |
-| Electricity bands | Maintained table, reviewed quarterly and on each announcement | No feed; effective date not stated (S10) |
-| Household gas, water | Maintained table; ask the user for the actual bill | Gas stale (S18); water unverified |
-| Metro fares | Maintained table, on announcement | Official page not readable; figures from press (S17) |
-| Home internet, telecom entry prices | Maintained table, reviewed quarterly | Press reports of provider and NTRA prices (S16, S21) |
-| Income tax, social insurance | Maintained table, reviewed each January | Secondary professional source only (S14, S15) |
-| Minimum wage | Maintained table, reviewed annually | S13 |
-| Policy rates, certificate rates, T-bills | Maintained table, reviewed after each MPC | No official feed read |
-| Inflation | Maintained table, reviewed monthly; context only for the plan | CAPMAS page unreadable |
-| Rent, groceries and food, school fees, tutoring, healthcare, childcare, car running costs, BNPL terms, credit-card terms | **Ask the user only** | No defensible source (see below) |
-| Household survey shares | **Context only** | Newest readable shares are 2013/14 |
+| Topic | Level | Use in the first version | Why (research) |
+|---|---|---|---|
+| Exchange rates (mid-market), and bank buy and sell | Global | **Automatic, with guards** (section 4.2); other currencies added on the same feed | Documented free endpoint exists (S09); terms not yet read |
+| Gold, local 21-karat price for the side the person pays | Global | **Automatic, with guards** | Aggregators publish; API terms and licence not read (S07, S08); local feed unverified (O8) |
+| Inflation | Global | **A range** (low, base, high) for goal projections and one explanatory line; automatic if the monthly series is confirmed (O8), else the annual figure or one approval a month | CAPMAS page unreadable; council 2 |
+| Policy rates, certificate rates | Global | Held for information. **No longer the yardstick** for "is this debt costly": the plan uses the user's own saving rate, else a verified liquid rate, else the term rate labelled as such (D27). One approval after each scheduled central bank meeting | No official feed read |
+| Fuel, LPG, electricity bands, household gas, water, metro and city fares, home internet and telecom entry prices, income tax, social insurance, minimum wage | Global | **Held for later versions; not plan inputs** (D29). The user's own bills set the amounts. Kept as facts for "a price change is coming" notices | Press reports and secondary sources (S05, S10, S12, S13 to S18, S21); no feed |
+| A typical range for food, transport and similar by city group and household size | Shared | Only to flag a figure that looks wrong and to show context; only when verified (section 10) | No verified range exists today; validation found none defensible |
+| Rent, groceries and food, school fees, tutoring, healthcare, childcare, car running costs, BNPL terms, credit-card terms, and every bill | Personal | **Asked from the user, always** | No defensible source (see below) |
+| Household survey shares | Shared | **Context only**, never a plan amount | Newest readable shares are 2013/14 |
 
 Plain statements the product must keep:
 
@@ -248,13 +269,15 @@ Plain statements the product must keep:
 - The newest household-survey shares read are from 2013/14. The 2021/22 microdata is licensed for research only, with commercial use prohibited, so it can never be ingested.
 - **Survey shares are never a plan amount.** At most they explain which categories households usually have, labelled "Survey average, 2013/14, context only".
 
-## 6. Calculators instead of averages
+## 6. Calculators: held for later versions; not plan inputs in the first
 
-Where an official unit price exists and the user can give a quantity, the app computes an estimate from the unit price and labels it. The estimate is a starting point; the user's actual figure replaces it at once.
+**Under D29 no calculator in this section ships in the first version.** The user's own bills set every amount. The table and rules below are kept, with the verified registry rows behind them, because a later version may use them (and because they show how an estimate would be labelled). Nothing here may place a figure in a plan until the owner lifts the hold, the reviewer is named (O4) and the open points about electricity and VAT are closed.
+
+Where an official unit price exists and the user can give a quantity, a later version may compute an estimate from the unit price and label it. The estimate would be a starting point; the user's actual figure replaces it at once.
 
 | Calculator | Inputs | Formula | Label the user sees |
 |---|---|---|---|
-| Metro | Number of stations on the usual trip, trips per day, working days a month | fare for the station tier (M09) x trips x working days | "Estimate: 15 EGP fare x 2 trips x 22 working days. Fare from the Ministry of Transport, 27 March 2026." |
+| Metro | Number of stations on the usual trip, trips per day, working days a month | fare for the station tier (M09) x trips x working days | "Estimate: 15 EGP fare x 2 trips x 22 working days. Fares in force from 27 March 2026 (the 10 and 12 pound fares changed that day; 15 and 20 did not), read through a press report of the Ministry of Transport's decision." (The first draft credited the Ministry directly and dated the 15 pound fare to 27 March; the research shows the fare was read through Egyptian Streets and was unchanged.) |
 | Fuel | Litres a month, fuel grade | price per litre (M05) x litres | "Estimate: 22.25 EGP per litre x 60 litres. Petrol 92 price set by the Fuel Pricing Committee, 10 March 2026, frozen to the end of December 2026." |
 | Electricity | kWh a month, if the user knows it | cost of the kWh under the band table (M07) | "Estimate: 250 kWh at the household tariff announced 31 July 2026. Excludes any fixed service charge. Your bill is the real figure." |
 | Home internet | Chosen package | price from the package list (M10), no arithmetic beyond selection | "Estimate: 330 EGP a month for the 200 GB package, before VAT. WE price list, 19 May 2026." |
@@ -273,10 +296,12 @@ The electricity calculator needs a fact the research did not establish: whether 
 When nothing reliable exists for an item, in this order:
 
 1. **Ask for the actual amount** (a bill, a receipt, "about how much a month?"). Always first.
-2. **Offer a labelled estimate only when a calculator applies** (section 6), with the user's quantity.
-3. **Show source and date** next to any estimate: "Estimate, [publisher], [date]".
+2. **In the first version there is no calculator step** (D29, section 6). A later version may offer a labelled estimate where a calculator applies, with the user's quantity.
+3. **Show source and date** next to any estimate that exists: "Estimate, [publisher], [date]".
 4. **Let the user correct it**, one tap, with the correction stored as "Your figure".
 5. **Recalculate** the plan at once and show what moved.
+
+A shared range (section 10) never fills a gap; it can only raise "this looks low for a household like yours" about a figure the user gave.
 
 If no calculator applies, there is no estimate and no default amount. The item is shown as "needed" in the readiness checklist (engine spec section 8), and the plan says what is missing. The plan never pads the gap with a survey average or a fixed ratio (S4, S8).
 
@@ -290,7 +315,7 @@ The smallest model the research supports:
 | City group, chosen by the user: Greater Cairo, Alexandria, other cities, rural | The few things that vary: metro and city transport (the metro exists only in Cairo and Alexandria; only Cairo Lines 1 to 3 fares were read), and any future table for rent, transport and school-fee ranges | The urban-rural gap is evidenced (HIECS 2013/14 urban about 25% above rural; unemployment urban 9.0% vs rural 3.7%) but no governorate-level price source was found |
 | District | Rent only, once a rent source with stated terms is confirmed | One weak data point (El Marg) is not a source; no aggregator terms were assessed (U14) |
 
-Until a rent source exists, there is no district layer. The user chooses the city group once; it is stored as a profile fact and read everywhere.
+Until a rent source exists, there is no district layer. The user chooses the city group once; it is stored as a profile fact and read everywhere. A shared range (section 10) is keyed by city group and household size; the household size is the adult and child counts already held (document 04, domain A).
 
 ## 9. Multi-country design
 
@@ -298,12 +323,12 @@ Until a rent source exists, there is no district layer. The user chooses the cit
 |---|---|
 | Registry rows (sources, topics, licence notes) | The engine and its policy file |
 | Planning currency, currency list | The snapshot shape and builder |
-| Tariff tables (fuel, electricity, transport, telecom, tax) | Money, conversion and rounding rules |
-| Calculators (formula plus table reference) | The registry and approval workflow |
+| Held global tariff tables (fuel, electricity, transport, telecom, tax); not plan inputs in the first version (D29) | Money, conversion and rounding rules |
+| Calculators (formula plus table reference), held for later | The registry, the feed guards and the approval workflow |
 | Geography layers and city groups | The label wording rules |
 | Holidays and seasonal calendar (separate document) | The staleness rules |
 
-Adding a country means adding registry rows, tariff tables and calculators, and a currency. No engine change. The research file lists the following equivalents, as names only, none opened or verified:
+Adding a country means adding registry rows, held tables, shared ranges once verified, and a currency. No engine change. The research file lists the following equivalents, as names only, none opened or verified:
 
 | Topic | UAE | Saudi Arabia |
 |---|---|---|
@@ -316,15 +341,23 @@ Adding a country means adding registry rows, tariff tables and calculators, and 
 
 Until each is read and verified, the UAE and Saudi registries start empty and every item there is ask-the-user only. The existing `benchmarks.ts` figures for AE and SA stay out of the new system (they have no recorded source, E-6).
 
-## 10. Benchmarks shown to users
+## 10. Shared ranges shown to users (the second level)
 
-**Rule for showing a comparison at all.** A comparison with other households or an average is shown only when all of these hold:
+A shared range is a typical range for a cost, by city group and household size. It exists for one job: to catch a figure that looks wrong ("this looks low for a household like yours; is that right?") and to show context. **It is never a plan amount** and never lowers, caps or replaces the user's figure (S8, D22). The validation found a stated food figure about a third of the lowest family figure a blind search could find, and the product flagged nothing (document 19 section 6); this level exists to close that gap without putting a table's number into a plan.
 
-1. a registry row exists with status `verified`;
-2. its price type is not "survey-based" unless the screen is clearly labelled context;
-3. the user's own figure is shown first, and the benchmark is never used to lower, cap or replace it;
-4. the benchmark is not stale (section 4.4);
-5. it applies to the user's geography (section 8).
+**Rule for showing a range at all.** A range is shown only when all of these hold:
+
+1. **A verified source**: a registry row with status `verified`, read from an opened page (section 11's reading rule), with its publisher and link;
+2. **A date**: the range is dated, and not stale (section 4.4);
+3. its price type is not "survey-based" unless the screen is clearly labelled context;
+4. the user's own figure is shown first, and the range is never used to lower, cap or replace it;
+5. it applies to the user's city group and household size (section 8).
+
+**The app's own anonymised totals.** Once the app has enough users in a group, the app's own anonymised totals may be used as a shared range, only when all of these also hold:
+
+6. a **minimum group size**, set in the policy file with its basis (no figure is claimed here), below which no total is shown and nothing is computed;
+7. **consent**: the totals use only content from users who have given the separate "product learning" consent (D10); they are aggregates, never a person's figure, and never shown as a target;
+8. the same date and source labelling as an outside range ("From households using Buddget, [month]").
 
 If any condition fails, nothing is shown. There is no fallback to a share-of-income ratio.
 
@@ -345,10 +378,11 @@ No benchmark is shown as a target, a score or a pass or fail. This retires the u
 
 | Item | Specification |
 |---|---|
-| Reviewer | One named market data reviewer, plus a named backup. Until named, status stays "unassigned" and no maintained table value is marked approved |
-| Review frequency | Per the registry cadence: monthly (fuel check, inflation); quarterly (electricity, telecom and internet); after each MPC decision (policy and certificate rates); each January (tax, social insurance, minimum wage); on every announcement |
-| Admin screen | Lists every registry row with value, source link, effective date, `fetched_at`, `review_by`, status. The reviewer enters a new value, pastes the original source link, picks the effective date, and submits. A second approval is recommended before a value becomes `approved`. Every change is kept as a new row, never an overwrite |
-| Alerts | (a) a live feed fails or returns an implausible value, (b) a feed value is older than its maximum age, (c) a table passes its `review_by` date, (d) a fuel freeze or announced change date arrives (for example the freeze to end December 2026), (e) a build of the snapshot fails. Alerts go to the admin portal's existing queue (the one that already receives missing-rate reports) and to the reviewer |
+| Reviewer | One named approver (the owner names one person; one approver is enough before launch and the approval is recorded). Until named, status stays "unassigned" and no held value is marked approved |
+| Review frequency | Per the registry cadence: monthly (inflation range if no monthly feed); after each scheduled central bank meeting (policy and certificate rates, if kept); each January (tax, social insurance, minimum wage); on every announcement of a held tariff. About ten approvals a year (council 2) |
+| **Approval only (D32)** | A slow global value changes **only by approval**. The approver sees: the old value, the new value, the quoted source and its link. There are **no unattended writes**, and no "two sources agree" auto-accept: Egyptian outlets republish one wire story, so agreement is not independence. A job may *propose* a change (it fetches and drafts the approval card); it may not write one |
+| Admin screen | Lists every registry row with value, source link, effective date, `fetched_at`, `review_by`, status. The approver enters or accepts a proposed value, pastes the original source link, picks the effective date, and submits. Every change is kept as a new row, never an overwrite |
+| Alerts | (a) a live feed fails a guard (disagreement, jump, frozen, too old; section 4.2), (b) a feed value is older than its maximum age, (c) a held table passes its `review_by` date, (d) a fuel freeze or announced change date arrives (for example the freeze to end December 2026), (e) a build of the snapshot fails, (f) actual inflation leaves the range. Alerts go to the admin portal's existing queue (the one that already receives missing-rate reports) and to the approver |
 | Reading rule | A value is entered only from an opened page. A figure from memory or a search snippet is never entered |
 
 Short risk list:
@@ -359,12 +393,14 @@ Short risk list:
 | Scraping: CBE and CAPMAS refuse automated fetch | No scheduled scrape; manual table; test the fetch route from production before any change |
 | Stale data: announcement-driven tariffs change with no notice | `review_by` dates, stale labels, alerts, and the user's own figure as the authority |
 | Secondary sources: figures read through news or a tax-advice site | Link the original release; replace when the original page is readable |
-| Wrong value entered by hand | Second approval, history kept, plausibility checks on entry |
+| Wrong value entered by hand | Old and new value and the source link shown at approval, history kept, plausibility checks on entry |
+| A frozen feed that looks fresh | The frozen guard (section 4.2) |
 | Currency confusion: mid-market shown as if a bank rate | Every converted plan names the rate type (section 2.2) |
+| The user's own figure entered wrongly (moving rates and bills onto users shifts the risk to them; council 2 dissent) | Read-back cards, the schedule-word check (document 10), and the shared-range question "this looks low for a household like yours" |
 
 ## 12. Data model sketch
 
-Three new tables, plus a relationship to the existing `asset_prices`. This is a sketch for review, not a migration.
+Four new tables, plus a relationship to the existing `asset_prices`. This is a sketch for review, not a migration. `shared_ranges` (below) is the only addition for the second level; the others hold the global level.
 
 **`market_sources`** (one row per registry topic)
 
@@ -410,7 +446,23 @@ Unique on (`source_id`, `key`, `effective_date`, `state` where `approved`). An u
 | `content` | jsonb | the snapshot shape in section 4.1, including `fx`, `gold`, `tables`, `max_age_days` |
 | `content_hash` | text | |
 
-Plans store `snapshot_id` as a foreign key to this table. Snapshots are immutable and never deleted while a plan references them.
+Plans store `snapshot_id` as a foreign key to this table. Snapshots are immutable (no update path exists for a written row) and never deleted while a plan references them. One row is written per country per day, or on an approved change (D31).
+
+**`shared_ranges`** (one row per range version; append-only)
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid, primary key | |
+| `country`, `city_group`, `household_size` | text, text, integer | the key of the range |
+| `topic` | text | for example `food_groceries` |
+| `low`, `high` | numeric, not null | in the country's currency, per month |
+| `source_id` | text, references `market_sources`, null for the app's own totals | a verified source |
+| `kind` | text, check in `outside`, `app_totals` | |
+| `group_size` | integer, null | for `app_totals`: the count behind the range; a row exists only at or above the policy minimum |
+| `as_of` | date, not null | |
+| `approved_by` | uuid | approval before use |
+
+No row is shown to a user unless its source is verified and its date is not stale (section 10).
 
 **Relation to `asset_prices`.** `asset_prices` (migration 0099, public read 0103) stays the server cache of live symbols (gold karats, FX rates, crypto, stocks) with its `source`, `confidence` and staleness windows. The snapshot builder reads from it for `fx` and `gold`; it does not copy it into `market_values`. `market_values` holds only maintained-table values that have no live feed. The dead `live_market_data` table (3 rows, no reader) should be removed when the migration is written, subject to the lead's approval.
 
@@ -418,13 +470,20 @@ Plans store `snapshot_id` as a foreign key to this table. Snapshots are immutabl
 
 **Expected size.** Tiny: about 40 registry rows per country, a few hundred value versions a year, one snapshot a day. Under 10,000 rows a year in total. No new heavy query; reads are by primary key.
 
-## Open points for the lead
+## Open points, and how each was ruled
 
-1. **24k purity.** The brief allows 999 or 1000. One must be fixed in the registry. This specification does not choose.
-2. **Electricity calculator.** The research gives band prices but not whether bands apply to the kWh inside each band or to the whole bill, and gives no fixed service charge. The calculator is held until confirmed from the ministry or regulator.
-3. **VAT on internet.** The WE prices in the research are before 14% VAT. Should the label show the VAT-inclusive price? Research does not confirm the VAT is added to the shown figure.
-4. **Table maximum age.** The prototype's 365 days for estimates is too long for announcement-driven tariffs. This draft makes the row's `review_by` govern. The lead should approve per-topic ages.
-5. **Reviewer role.** The brief asks for a named reviewer. None exists. Who owns it, and is a second approver required?
-6. **Aggregator licensing.** FX and gold terms were not read (one gold-price page is CC BY-NC-ND, which bars commercial use). Until read, FX and gold stay on the providers already used in the app, and the research aggregators are cross-checks only.
-7. **Weak rows counted as verified.** M06 (LPG, direction unconfirmed), M08 (household gas, stale), M17 and M18 (news, weak) are counted as verified because a value was read, but are low confidence. The lead may prefer to downgrade them to unverified.
-8. **Mid-market as default.** Showing mid-market rates is a stated limit until an official buy and sell source is found (X02).
+Rulings are in `18-review-and-rulings.md`, part 3, and `DECISIONS.md` D22 to D32.
+
+| # | Point | Status |
+|---|---|---|
+| 1 | 24k purity | Ruled: purity is the karat over 24 against the quoted 24 karat price, so 24k is 1000 and 21k is 875 |
+| 2 | Electricity calculator (do bands apply to the kWh inside each band, or to the whole bill; fixed charge) | Moot for the first version (D29, calculators held). To be read from the regulator before any later calculator |
+| 3 | VAT on internet prices | Ruled: the label says "before VAT" until the VAT treatment is confirmed. Moot for the first version (D29) |
+| 4 | Table maximum age | Ruled: each row's own review date governs; exchange rate and gold 24 hours (K4) |
+| 5 | Reviewer role | Ruled: the owner names one person; one approver is enough before launch; the approval is recorded. Still to be named (DECISIONS O8) |
+| 6 | Aggregator licensing | Ruled: the app keeps its current rate and gold providers; the aggregators found in research are cross-checks until their terms are read |
+| 7 | Weak rows counted as verified | Ruled and applied: M06, M08, M17 and M18 are downgraded to unverified (section 3.2); the tally is corrected |
+| 8 | Mid-market as default | Ruled: labelled mid-market until a bank buy and sell source is found (X02); once held, kept beside it (D30) |
+| 9 | **New.** A monthly IMF inflation series | Not verified: whether it is reachable and how late it runs (DECISIONS O8). Until confirmed, the annual World Bank figure or one approval a month |
+| 10 | **New.** A local 21-karat gold feed | Not verified beyond what the app already uses (DECISIONS O8) |
+| 11 | **New.** Policy values for the guard bands, the "material change" threshold and the minimum group size | The guard bands are fixed by K4 (1.5%, 5%, six fetches, 24 hours). The "material change" threshold and the minimum group size remain to be set by the approver and recorded in the policy file with their basis; no figure is claimed here |

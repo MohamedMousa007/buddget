@@ -89,7 +89,9 @@ The schema covers every domain in document 04, so nothing is dropped for lack of
 | Schema and enums | Candidate dropped, logged |
 | Every amount is readable in the quote (Arabic and Latin digits, thousands words) | Card shows "please check this amount" |
 | Currency assumed, not said | Card shows the assumed currency as a choice |
-| Amount outside a plausible range for its kind (a rent above income, a salary of 12) | Card asks, never rejects silently |
+| Amount outside a plausible range for its kind (a rent above income, a salary of 12), or below a verified shared range for a household like theirs (document 09 section 10) | Card asks "is that right?", never rejects silently; the user's figure is never changed |
+| **The schedule word in the quote disagrees with the stored schedule** ("a year", "a month", "a week", and the Arabic equivalents) (B5) | Card flagged; the schedule is asked. A cost with no schedule is never assumed monthly |
+| A spoken amount, including Egyptian Arabic number words (B9) | A read-back card in digits, needing its own tap; never a rejection |
 | Unit present for gold | Card asks grams and karat |
 | A date in the past for something upcoming | Card asks |
 
@@ -108,7 +110,7 @@ A group "looks right" is allowed only for cards with no flag and no spoken amoun
 
 ### Resolution (code)
 
-A candidate updates an existing record only when it clearly is that record: the same label, or the user says so. "I give my sister 1,000" must never replace "I give my mother 3,000" because both are family support (the first prototype did exactly that; review R-05). Same kind of thing with a different or missing label is proposed as a new record or as a "same as this one?" card. Nothing is written until the user decides.
+Before a candidate is written, anything already held that could be the same thing (the same kind, and either labels at least 80% alike or amounts within 10%; K4) produces a **"same as this one?" card** (D23). "I give my sister 1,000" must never replace "I give my mother 3,000" because both are family support (the first prototype did exactly that; review R-05); and the same wage entered at setup and mentioned again under another label must never be counted twice (the second prototype did exactly that; validation, document 19 section 5 item 1). A candidate updates a record only when the user says it is the same, or when it answers a guided question about that record. Nothing is written until the user decides. After the description is read, ordinary costs nobody mentioned (transport, personal spending, small bills) are still asked (B10).
 
 ### The cards
 
@@ -132,11 +134,12 @@ Every plan line carries a trace: the step that funded it, the facts it read (by 
 | "Why is my car goal getting nothing?" | Code finds the step where money ran out and what stood ahead; the model may rephrase |
 | "What if I cut eating out to 1,000?" | The model returns a typed change `{ line, amount: 1000 }` taken from the user's words; the engine runs both plans; the card shows what moves |
 | "Can I afford a 3,000 gym membership?" | A scenario with one added line; same card |
+| "Which debt should I pay first?" | Not answered as advice and not chosen by the model or the engine (D26). Buddgy shows the ranking screen, flags debts with cheques or a trust receipt as carrying legal risk, and applies the user's ranking |
 | "Should I buy gold?" | Not answered as advice. Buddgy explains what the plan's conditions for investing are and whether they are met |
 
 Number guard: before a chat reply is shown, every figure in it is matched against the tool results and trace it was given. A figure that is not there is removed and the reply is regenerated once; if it fails again the templated explanation is shown instead.
 
-Typed changes the model may propose, each number in them checked against the user's words by the same guard: set the amount of one of the user's own lines to a number the user said; protect or unprotect a lifestyle line; change a pace or a horizon; reorder goals; pick a scenario; choose a debt order. Nothing else. Each is applied to facts or preferences, never to the plan's output.
+Typed changes the model may propose, each number in them checked against the user's words by the same guard: set the amount of one of the user's own lines to a number the user said; accept or decline a named trim the plan offered; change a pace or a horizon; reorder goals; pick a scenario; rank their own debts in the order the user says. Nothing else. The model never chooses an order among debts and never proposes a trim the engine did not name. Each is applied to facts or preferences, never to the plan's output.
 
 ## 5. Buddgy after the plan
 
@@ -157,7 +160,7 @@ Typed changes the model may propose, each number in them checked against the use
 
 Three scopes, three consents (decision D10): personalisation for the same user (part of the service), aggregate counts across users (events without content), and use of content to improve prompts or models (opt-in only, and only after the provider terms are verified: research 04 could not open them). Engine policy changes are releases with a version number, never learned.
 
-Extraction quality is measured on a fixed set of invented descriptions in both languages: facts found, facts invented, amounts exactly right, things filed in the wrong place, and how often a wrong card would have been accepted unchanged. A release that scores lower on amounts does not ship.
+Extraction quality is measured on a fixed set of invented descriptions in both languages: facts found, facts invented, amounts exactly right, things filed in the wrong place, and how often a wrong card would have been accepted unchanged. A release that scores lower on amounts does not ship. The validation harness (document 19; `simulation/validation/`) is the release gate for every stage (D33): independent people with a truth table, fresh extraction runs, and an independent recalculation. The description and voice path is not scheduled until matching, schedule checking and number-word parsing pass it.
 
 ## 7. Failure modes
 

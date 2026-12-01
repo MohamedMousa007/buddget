@@ -30,7 +30,7 @@ Reading: a rule fires only if every fact in "Needs" is known with the stated val
 |---|---|---|---|---|
 | `income.any` | nothing | What comes in, how often | yes | everything |
 | `income.net:<id>` | an income with net/gross unknown | Is this the amount that reaches you | no | |
-| `income.low:<id>` | a variable income with no slow month | What a slow month brings | no | |
+| `income.low:<id>` | a variable income with no slow month and no transaction history to read one from | What a slow month brings | no | the basis; without it the labelled 80% fallback applies and the plan stays "needs information" (D25) |
 | `housing.status` | nothing | Rented, own, with family, provided by work | yes | the four below |
 | `housing.paid` | status = own (unspecified) | Fully paid, or instalments left | yes | `housing.cost` |
 | `housing.cost` | status = rent or own and paying; no rent or instalment line | Amount and due day | yes | |
@@ -48,7 +48,18 @@ Reading: a rule fires only if every fact in "Needs" is known with the stated val
 | `debts.any` | not answered; no debt | Do you owe money to anyone: a bank, a card, a shop, family or friends | no | per-debt questions |
 | `debt.payment:<id>` | a bank, card or shop debt with no payment | Monthly payment and due day | yes | |
 | `debt.apr:<id>` | a bank or card debt with no rate | The rate, whether it is flat or on the reducing balance, or "I don't know" | no | costly-debt step; an unknown rate caps the level |
-| `debt.standing:<id>` | a bank, shop or instalment debt whose consequence is unknown | If this is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it | no | its place in the ladder |
+| `saving.rate` | one or more debts with a known rate and no saving rate given | Roughly what your savings earn a year (or "I don't save") | no | the comparison rate for "is this debt costly" (D27) |
+| `debt.standing:<id>` | a bank, shop or instalment debt whose consequence is unknown | If this is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it | no | its flag on the ranking screen (standing is information, not an order, D26) |
+| `debt.rank` | the plan is in shortfall; two or more debts; no ranking | Which of these would you pay first if you could not pay all of them (debts with cheques or a trust receipt are marked as carrying legal risk) | yes, in shortfall (the plan stays "shortfall" and lists the ranking as missing until answered, K2). The list is everything owed after needs and essential known costs: debts, circle contributions, committed support, zakat (K3) | the money left is applied down the user's ranking; legal-risk items are suggested first, never applied without the user |
+| `debt.flat:<id>` | a debt with a flat rate and no term | How many months the flat rate was quoted over | no | the effective rate (B4) |
+| `schedule:<id>` | a cost with no schedule in the user's words, or whose quote carries a schedule word that disagrees with the stored one | How often is this paid: a year, a month, a week | yes | the cost's pace; never assumed monthly (B5) |
+| `income.months:<id>` | a seasonal income | What it brings in each month, roughly | no | the basis, the lowest month in the year (B11) |
+| `income.window:<id>` | an income whose pay day varies | Is there a range of days it can land on | no | the ledger's pay date (B11) |
+| `savings.locked:<id>` | a certificate or deposit with no maturity date | When can you get it out | no | reserve only from that date; freed money (B8, B11) |
+| `card.balance:<id>` | a credit card with no balance or limit | The balance and the limit | no | the debt record (B11) |
+| `same:<id>` | a new fact that could be the same thing as one held (same kind, and a similar label or amount) | Is this the same as {existing}? | yes (the card must be decided before anything is written) | no double count (D23) |
+| `low:<what>` | a figure the user gave that is below a verified shared range for their city group and household size | This looks low for a household like yours; is that right? | no | nothing: the user's figure stays; it only confirms or corrects (D22) |
+| `ordinary:<group>` | after a description, an ordinary cost group nobody mentioned (transport, personal spending, small bills) | What does a normal month cost for this | no | the line (B10) |
 | `debt.balance:<id>` | a debt with no amount | How much is still owed | yes | |
 | `debt.payment_low:<id>` | a payment that does not cover the interest | At this payment the debt never clears. Is the payment right | yes | |
 | `due:<id>` (debts, circles) | a required payment with no due day | Which day it is due | no | the dated ledger; an assumed day caps the level |
@@ -59,7 +70,7 @@ Reading: a rule fires only if every fact in "Needs" is known with the stated val
 | `gameya.any` | country EG; not answered; no circle | Are you in a savings circle | no | `gameya.payout:<id>` |
 | `gameya.payout:<id>` | a circle with no payout | How much, when, and what it is for | no | links the payout to a goal or cost |
 | `irregular.any` | not answered; no yearly cost | Big costs once or twice a year | no | known-cost step |
-| `lifestyle` | not answered; no lifestyle line | Going out, clothes, things you enjoy | no | protected lifestyle |
+| `lifestyle` | not answered; no lifestyle line | Going out, clothes, things you enjoy | no | lifestyle, funded in full (D24) |
 | `goals.any` | not answered; no goal | Something you are saving toward | no | `goal.details:<id>` |
 | `goal.details:<id>` | a goal missing amount or date | Roughly how much; by when | no | goal pace |
 | `estimate.confirm:<line>` | a line that is an estimate | What you actually pay | no | replaces the estimate |
@@ -101,7 +112,7 @@ Grouping: questions in the same domain that are open together share a screen (th
 |---|---|
 | A value | Becomes a fact or record, `confirmed` |
 | "None" | An explicit fact (`answered.<domain> = none`), trusted for a stated time, so it is not asked again and the checklist row reads "nothing here" |
-| "Not sure" on an amount | If a calculator exists (document 09), Buddgy offers a labelled estimate the user can accept "for now"; otherwise the question stays open and the plan says what is missing. No figure is invented |
+| "Not sure" on an amount | The question stays open and the plan says what is missing. No figure is invented. (Calculators that could offer a labelled estimate are held for later versions, D29 and document 09 section 6.) |
 | "Later" | The question stays open, moves to the end of this session, and is listed on the checklist |
 
 ## 6. Controls

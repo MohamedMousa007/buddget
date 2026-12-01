@@ -18,18 +18,18 @@ A professional does not start with the budget. The CFP Board's process (recalled
 
 ## 2. What a sound plan does, in order
 
-The order below is the default. "Changes when" lists the conditions that move a step; none is a universal rule.
+The order below is the default. When money is short (K3), the order that matters is: needs; essential known costs (step 3); then steps 2, 4 and 5 together as one list the user ranks (debts of every standing, savings-circle contributions, committed support, zakat); then lifestyle, in full. "Changes when" lists the conditions that move a step; none is a universal rule.
 
 | Step | Purpose | Evidence | Changes when |
 |---|---|---|---|
 | 1. Needs, in full | Home, utilities, food, medication, children and school, transport to work, basic communications | Practice (UK money advice, S05, S08) | Never moves and is never trimmed by the engine. A user's own bill is never lowered by an estimate |
-| 2. Payments with the heaviest consequences | Debts with legal exposure (signed cheques, a trust receipt); then debts whose non-payment loses the home, transport or a service | Moderate: the UK "priority debt" standard (S05, re-verified). The Egyptian mapping is **not researched** and is asked of the user, not assumed | The user's answer to "what happens if this is not paid" |
+| 2. Required payments, with the heaviest consequences flagged | Debts of every standing. Debts with legal exposure (signed cheques, a trust receipt) are flagged as carrying legal risk, and so are debts whose non-payment loses the home, transport or a service | Moderate: the UK "priority debt" standard (S05, re-verified). The Egyptian mapping is **not researched** and is asked of the user, not assumed | The user's answer to "what happens if this is not paid". When income covers everything they are all paid in full and order does not matter; when it does not, the engine chooses no order and the user ranks the one list of everything owed (section 6; K3) |
 | 3. Known costs with a date | School fees, car licence, insurance, Eid | Moderate: spending spikes are a main source of shock (S09) | Savings already set aside, or a payout on its way, reduce it |
 | 4. Commitments to people | A savings-circle contribution, committed support to family, zakat | Practice and local custom; no outcome evidence | The user ranks these. After a circle's payout is collected, the contribution is a debt to the members and moves to step 2 |
-| 5. Other required payments | Contract debts first; then family and friend debts with an agreed schedule | Practice: non-priority creditors share what is left (S05; detail recalled, S06) | A creditor arrangement changes the minimum |
-| 6. A protected part of ordinary life | The plan must be liveable | Practice; budgets that are too tight are not kept (S19 recalled) | The user chooses what to protect |
+| 5. Other required payments | Contract debts, and family and friend debts with an agreed schedule | Practice (S05; detail recalled, S06). How a shortage is divided between them is the user's choice, not the engine's (D26) | A creditor arrangement changes the minimum |
+| 6. Ordinary life, in full | The plan must be liveable. Lifestyle is funded in full; the engine trims nothing by itself (D24) | Practice; budgets that are too tight are not kept (S19 recalled) | Where a step still needs money, the plan offers named trims; the user accepts them one by one |
 | 7. A starter reserve | One week of needs while a costly debt exists; three weeks otherwise | Moderate: a small buffer is associated with fewer missed housing payments (S12, re-verified; association only); the US figures are weeks of income (S09, re-verified) | Larger with varying income or dependants; a user may run "as you live now" and see the cost |
-| 8. Debt that costs more than saving earns | Stop the most expensive leak; includes any debt whose payment does not cover its interest and a card whose rate is unknown | Contested: finance logic says debt first; the buffer evidence says a small cushion first for vulnerable households (S12) | A user who objects to interest ranks differently |
+| 8. Debt that costs more than saving earns | Stop the most expensive leak. "Costs more than saving earns" means compared with the rate the user says their own savings earn; else a verified liquid rate; else the term rate, labelled as such (D27). Includes any debt whose payment does not cover its interest and a card whose rate is unknown | Contested: finance logic says debt first; the buffer evidence says a small cushion first for vulnerable households (S12) | A user who objects to interest ranks differently |
 | 9. A fuller reserve | Months, not weeks | Contested on size. No primary source was found for "3 to 6 months" (S28) | The user's own target; family backstop; insurance |
 | 10. Family debts with an expected date but no schedule (first, and flagged if late), then goals with dates | What the user is working toward | Practice (goals-based planning, S22 recalled) | Funded by deadline, protecting priority; a goal may go before step 9 by explicit choice |
 | 11. Long term | Retirement and investing the user already does | Practice | Shown as "reached" or not; no amount or product is suggested |
@@ -51,17 +51,17 @@ Buddget therefore never asks "what share do you want to save". It works out what
 - **Fuller:** shown as a number of months with its reasons spelled out: a steady single income 3; varying income +2; dependants +1; one income for more than one adult +1; capped at 9; or the user's own figure. The review says this is a convention.
 - **What counts:** savings the user can reach, less anything already set aside for a goal or a known cost. Gold and other stores of value are listed beside it, not inside it, because of price swings and the cost of selling.
 - **Family as a backstop:** the Findex Egypt microdata the research saw (sample counts only, S27) suggests family is the most common source of emergency money. The profile records it as a fact the user states; it lowers urgency, it does not replace a cushion.
-- **Inflation:** with headline inflation at 12.7% and a safe certificate paying 18.75% (research 03), where a reserve is held matters. Buddget says so as information and names no product.
+- **Inflation:** with headline inflation at 12.7% and a safe certificate paying 18.75% (research 03), where a reserve is held matters. Buddget says so as information and names no product. Inflation is used as a range (low, base, high), for goal projections and one explanatory line, and is never one precise input (D28).
 
 ## 5. Debt
 
-1. **Consequence first.** What happens if it is not paid decides the order before cost does.
-2. **Then cost.** Among debts of the same standing, extra money goes to the one with the highest rate by default.
+1. **Consequence is information, not an order.** What happens if it is not paid is asked and shown, and debts with signed cheques or a trust receipt are flagged as carrying legal risk. When money is short the engine does not turn that into an order (D26): the user ranks their debts.
+2. **Then cost.** When money is not short, extra money goes to a debt that is costly (section 2, step 8), to the one with the highest effective rate by default.
 3. **"Smallest first" is the user's choice**, shown with its cost in money and the date of the first debt cleared. The behavioural evidence for it is observational or from the lab (S14, S16) and the user is better placed to know whether a quick win matters to them.
 4. **Family and friends.** No interest does not mean no priority. The plan asks what was agreed. With a schedule it is a required payment; without one it is planned over a horizon the user sets, after the starter reserve.
 5. **Gold.** A debt in gold stays in grams and karat. Its pound value is an estimate at a dated price; the plan shows what a 10% rise in gold does to it.
 6. **A payment that does not cover the interest** is said plainly: at this payment the debt never clears.
-7. **Rates.** A rate the user does not know is asked for, never invented. A flat rate is converted to its effective yearly rate before any comparison (18% flat over three years is about 31% effective). A card whose rate is unknown is treated as costly, and its projection says interest is not included.
+7. **Rates.** A rate the user does not know is asked for, never invented. A flat rate is converted to its effective yearly rate from the quoted rate and term before any comparison (18% flat over three years is about 31% effective); the rate is never derived from the balance and the payments left (B4). A card whose rate is unknown is treated as costly, and its projection says interest is not included.
 8. **Legal exposure.** Whether a debt is backed by signed cheques or a trust receipt is asked, because that can outrank everything but the household's needs. This is an unverified point about Egyptian practice raised in review; it needs local expertise.
 
 ## 6. When the money does not cover everything
@@ -69,10 +69,10 @@ Buddget therefore never asks "what share do you want to save". It works out what
 This is a mode of the plan, not an error.
 
 1. Needs are funded first and in full; if income cannot cover even those, by order of survival.
-2. Then payments with the heaviest consequences, then known essential costs, then commitments to people in the user's order.
-3. Other lenders share what is left in proportion to the balance each is owed. This follows the pro-rata practice of UK money advice (S05; token-payment detail recalled, S06). It describes how the plan divides the money; it is not an instruction, and its wording must be reviewed locally before it ships.
-4. The plan names the gap, the first payment that cannot be met, and the date the cash runs out.
-5. It lists the levers, each computed by the same engine: lines that could be trimmed and what that frees; a due date that could move; a creditor to contact before the due date; money that frees up on a known date (an instalment ending); income that could be added.
+2. Essential known costs come next, earliest due first (K3). Everything else that is owed (debts of every standing, savings-circle contributions, committed support, zakat) is **one list**, and the engine **chooses no order within it** (D26). The money left is shown **undistributed**, and the plan's status stays "shortfall" with the ranking listed as missing (K2), until the user ranks the list. Items with signed cheques or a trust receipt are **flagged as carrying legal risk** and shown first as a suggestion, never applied without the user. (The earlier draft shared the shortage between lenders in proportion to balance, following UK pro-rata practice; that is withdrawn because the Egyptian mapping is not researched and an order that looks like advice must not be chosen by the engine.)
+3. Once the debts are ranked, the money left goes down the user's ranking. The wording, the legal-risk flag and the ranking screen must be reviewed locally before they ship (DECISIONS O7).
+4. The plan names the gap, the first payment that cannot be met (once ranked), and the date the cash runs out.
+5. It lists the levers, each computed by the same engine: named trims the user may accept one by one and what each frees; a due date that could move; a creditor to contact before the due date; money that frees up on a known date (an instalment ending); income that could be added.
 6. It does not show goals or savings as funded, and it does not look balanced.
 
 The research could not find the detail of how Egyptian lenders handle hardship; that is a question for local expertise before the wording ships.
@@ -81,7 +81,7 @@ The research could not find the detail of how Egyptian lenders handle hardship; 
 
 The US Financial Diaries (S21) found that for households on tight or irregular incomes, when money arrives matters as much as how much. A weekly earner with rent on the first has a different problem from a monthly earner with the same income. The plan therefore has two views of the same numbers: the month, and pay date by pay date with what to hold back.
 
-Variable income is planned on a month the user can count on (the slow month they give, or a conservative share of a typical month until there is history), and the rest is named as extra with a suggested first use.
+Variable income is planned on a month the user can count on: the lowest month seen in their transactions, else the slow month they give. With neither, 80% of a typical month is used as a labelled assumption and the plan's status is "needs information" (D25). The rest is named as extra with a suggested first use.
 
 ## 8. Egypt-specific practice the plan carries
 

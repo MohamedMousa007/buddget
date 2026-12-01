@@ -14,7 +14,7 @@ node docs/product/financial-planner-discovery/simulation/check.mjs -v
 node docs/product/financial-planner-discovery/simulation/smoke.mjs
 ```
 
-The first runs the engine's own checks (10,148 assertions: the invariants on every person, stage and scenario, 44 named regression tests built from the independent review's probes, and a seeded property test over 300 random profiles) and prints each person's plan. The second renders every screen of the page for every person at every step (5,625 renders) and fails on a crash or a broken value. `simulation/CHANGES.md` lists what changed after the review, finding by finding.
+The first runs the engine's own checks (the invariants on every person, stage and scenario, named regression tests built from the independent review's probes, and a seeded property test over random profiles) and prints each person's plan. The second renders every screen of the page for every person at every step and fails on a crash or a broken value. The counts are printed by the scripts and change as the prototype is updated; they are not quoted here (the first draft of this document quoted counts that no longer matched the tree). `simulation/CHANGES.md` lists what changed after the review, finding by finding. **The prototype is being updated to the owner's adopted decisions (documents 20 and 21) by a separate pass; this document describes the people and the checks, and where the prototype and `08-planning-engine.md` differ, the specification governs.** Passing its own checks did not make the prototype right: the independent validation (document 19) found it wrong for two of eight people while its own suite passed, which is why the validation harness is the release gate (D33).
 
 ## What is in it
 
@@ -42,11 +42,11 @@ The first runs the engine's own checks (10,148 assertions: the invariants on eve
 
 | Person | Situation | Demonstrates |
 |---|---|---|
-| Karim | One salary, partner not earning, two children, rent, car instalment, a card, a loan from his brother, a savings circle, no savings. Speaks in Egyptian Arabic | Voice to cards; household allowance; several debts of different standing; a payout counted once toward school fees; yearly bills with a catch-up pace; lifestyle trims as a choice |
+| Karim | One salary, partner not earning, two children, rent, car instalment, a card, a loan from his brother, a savings circle, no savings. Speaks in Egyptian Arabic | Voice to cards; household allowance; several debts of different standing; a payout counted once toward school fees; yearly bills with a catch-up pace; lifestyle trims offered by name and accepted by the user (D24) |
 | Salma | Freelancer paid in dollars into a dollar account, steady side income in pounds, lives with family, saves in gold | Two incomes; income planned on a slow month; three currencies kept apart; subscriptions in dollars; a restated income updating the existing record; an unchanged fact not duplicated; an ambiguous balance asked rather than guessed; exchange-rate sensitivity |
 | Hassan | Weekly cash wage, rent on the first, owes a friend with an agreed schedule | Weekly periods; cash held back for a bill due after a later pay; guided questions only |
 | Nour | Two incomes on different schedules, home on instalments, private school, paid-off car, three goals | Accounts and cards for a household; money already set aside not counted as reserve; goals that cannot all be met; investing the plan has no room for |
-| Youssef | One salary for four, bank loan, card, shop instalment backed by a trust receipt, 50 g of gold owed to a relative | Income does not cover required payments: needs in full, the debt with legal exposure first, lenders sharing what is left, the bank loan growing and said so; gold kept in grams with a dated value |
+| Youssef | One salary for four, bank loan, card, shop instalment backed by a trust receipt, 50 g of gold owed to a relative | Income does not cover required payments: needs in full, the debt with legal exposure flagged, no engine-chosen order among lenders (the user ranks them, D26; the first prototype shared what was left in proportion, which is withdrawn), the bank loan growing and said so; gold kept in grams with a dated value |
 | Layla | First budget; two-weekly part-time pay and family help; types nothing | The path without a description; one labelled estimate from a published fare; a first-sketch plan that says what would sharpen it |
 
 ## How the brief's list is covered

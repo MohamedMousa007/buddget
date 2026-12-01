@@ -1,23 +1,39 @@
-// The market snapshot the engine is handed. Every value names its row in research/03-egypt-market.md and its date.
-// A plan stores the snapshot id, so a figure can be reproduced later even after prices move.
+// The market snapshot the engine is handed. Every value names its source and its date. A snapshot is immutable once
+// cut (market/guard.js): a plan stores the snapshot id, so a figure can be reproduced later even after prices move.
 // Values the research could not verify are left out on purpose (a typical credit-card rate, a liquid saving rate): the
 // engine then asks the user, or uses the next-best value and says which.
+// Global values only (document 21, A1): exchange rates, gold, the inflation range, official tariffs. Never a person's
+// own amounts, and never a plan amount taken from a tariff (A8).
 
 export const SNAPSHOT = {
   id: 'EG-2026-12-01',
   asOf: '2026-12-01',
   base: 'EGP',
   fx: {
-    // Mid-market aggregator rate, not a bank buy or sell rate.
-    USD: { perUnit: 54.41, asOf: '2026-12-01', src: 'R3 S09 open.er-api.com' },
+    // perUnit is the mid-market rate; buy and sell are what a bank pays for and charges for the currency (A9). Money
+    // coming in is converted at the buy rate, money going out at the sell rate.
+    USD: { perUnit: 54.41, buy: 54.37, sell: 54.47, asOf: '2026-12-01', src: 'mid: R3 S09 open.er-api.com; buy and sell: validation/market-isolated.md A1 S1 (Youm7, NBE, Banque Misr and CIB boards, 1 Dec 2026)', repeats: 1 },
   },
-  // Mean of two aggregators for 24 karat; dealer charges and the buy-sell spread are not included.
-  gold: { perGram24k: 6365, asOf: '2026-12-01', src: 'R3 S07 goldpricedata.com, S08 goldpricez.com' },
-  // What a liquid saving account pays: the right yardstick for the reserve and for "is this debt costly". Not verified
-  // yet, so null; the engine then compares with the term rate below and says so.
+  // 24 karat and the local 21 karat price per gram, from one dated roundup (A9: the price people pay is the local
+  // 21 karat one). Dealer buy and sell sides for 21 karat were not found, so both sides are null and the single local
+  // price is used and labelled.
+  gold: {
+    perGram24k: 6613, asOf: '2026-12-01', src: 'validation/market-isolated.md A2 S4 (Youm7, 1 Dec 2026); second reading S6 (Masrawy) 21k 5,765', repeats: 1,
+    local21k: { price: 5810, buy: null, sell: null, asOf: '2026-12-01', src: 'validation/market-isolated.md A2 S4 (Youm7, 1 Dec 2026)' },
+  },
+  // What a liquid saving account pays: the right yardstick for "is this debt costly" after the user's own rate (A6).
+  // Not verified (validation/market-isolated.md A4: conflicting snippets only), so null.
   liquidRate: null,
-  // What a safe term saving product pays (illiquid, early break penalised).
-  safeReturn: { apr: 18.75, asOf: '2026-11-19', src: 'R3 S19 NBE 3-year fixed certificate via Banky' },
-  inflationYoY: { rate: 0.127, asOf: '2026-11-09', src: 'R3 S01 CAPMAS urban headline, October 2026, via Arab News' },
-  estimatesAsOf: '2026-03-27',
+  // What a safe term saving product pays (illiquid, early break penalised). Shown as the term rate when used.
+  safeReturn: { apr: 18.75, asOf: '2026-11-08', src: 'validation/market-isolated.md A4 S9 (NBE Platinum and Banque Misr Al-Qimma 3-year, effective 8 Nov 2026)' },
+  // Inflation is a range, never one precise input (A7): low and high are the nearest published readings around the
+  // base. `latest` is the newest reading; a re-plan prompt appears when it leaves the range of a plan's snapshot.
+  inflation: {
+    low: 0.12, base: 0.127, high: 0.139, latest: 0.127, asOf: '2026-11-10',
+    src: 'validation/market-isolated.md A6: urban October 12.7% (S12, CAPMAS via EnterpriseAM, 10 Nov 2026) as base; nationwide October 12.0% (one snippet) as low; urban September 13.9% (S12) as high',
+  },
+  // Official tariffs are held as global facts for "a price change is coming" notices only, never as plan inputs (A8).
+  tariffs: {
+    metroSingleTicket: { bands: [10, 12, 15, 20], asOf: '2026-03-27', src: 'validation/market-isolated.md A8 S16 (Masrawy, 27 Mar 2026)' },
+  },
 }

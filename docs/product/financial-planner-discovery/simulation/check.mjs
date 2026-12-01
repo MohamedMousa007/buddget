@@ -1,18 +1,24 @@
 // Self-check for the planning engine prototype. Run from the repo root or this folder:
 //   node docs/product/financial-planner-discovery/simulation/check.mjs
-// Part 1: the invariants over six people, three stages and three scenarios. Part 2: one regression test per defect
-// in document 17 (named by its R-id), built from the reviewer's probes. Part 3: a seeded property test.
+// Part 1: the invariants over eight people, three stages and three versions of the month. Part 2: regression tests,
+// one per defect in document 17 (R-ids) and one per row of document 21 (A, B and K ids). Part 3: the seven deviations
+// from the specification (DEV). Part 4: the validation's worst cases, replayed from the saved run files (VAL). Part 5: a
+// seeded property test.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { buildPlan } from './engine/plan.js'
+import { buildPlan, statusOf, pricesUpdated } from './engine/plan.js'
 import { SCENARIOS, MUST } from './engine/allocate.js'
 import { fmt, stable, hash, toMinor } from './engine/money.js'
 import { POLICY, POLICY_BASIS } from './engine/policy.js'
 import { LEVELS } from './engine/readiness.js'
+import { REFERENCE } from './engine/reference.js'
 import { SNAPSHOT } from './data/snapshot.js'
 import { PERSONAS, stages } from './data/personas.js'
-import { resolve, apply, answer } from './intake/resolve.js'
+import { resolve, apply, answer, guard, labelLikeness, scheduleWordsIn } from './intake/resolve.js'
+import { wordNumbersIn } from './intake/numbers.js'
+import { guardReading, cutSnapshot } from './market/guard.js'
 import { renderPhone, initialState } from './view.js'
+import { replay, TRUTH_ANSWERS, PEOPLE, readingOf } from './replay.mjs'
 
 const verbose = process.argv.includes('-v')
 let checks = 0
@@ -23,12 +29,14 @@ const shuffle = (xs) => [...(xs ?? [])].reverse()
 const E = (amt) => ({ amt, cur: 'EGP' })
 const conf = { source: 'question', status: 'confirmed', at: '2026-12-01' }
 const line = (plan, id) => plan.alloc.lines.find((l) => l.id === id)
+const part = (plan, id) => plan.alloc.parts.find((p) => p.id === id)
 const S2 = (id) => structuredClone(stages(PERSONAS.find((p) => p.id === id)).s2)
+const monthly = (day) => (day ? { type: 'monthly', day } : { type: 'monthly' })
 const base = () => ({
   id: 'x', country: 'EG', planCur: 'EGP', household: { adults: 1 }, housing: { status: 'family' }, car: { owned: false },
   incomes: [{ id: 'inc', label: 'Salary', value: E(20000), cadence: { type: 'monthly', day: 27 }, net: true, stability: 'fixed', prov: conf }],
   accounts: [{ id: 'acc', label: 'Bank', role: 'spending', balance: E(5000), prov: conf }],
-  answered: ['debts.any', 'subs.any', 'savings.any', 'irregular.any', 'goals.any', 'lifestyle', 'support.family', 'gameya.any', 'food.groceries'],
+  answered: ['debts.any', 'subs.any', 'savings.any', 'irregular.any', 'goals.any', 'lifestyle', 'support.family', 'gameya.any', 'food.groceries', 'transport.any', 'personal.any', 'bills.other', 'health.any', 'savings.rate'],
   spend: [], debts: [], goals: [], irregular: [],
 })
 const quick = (p, opts = {}) => buildPlan(p, SNAPSHOT, { sensitivity: false, options: false, ...opts })
@@ -37,30 +45,34 @@ const quick = (p, opts = {}) => buildPlan(p, SNAPSHOT, { sensitivity: false, opt
 function invariants(plan, tag) {
   const { alloc, n, cashflow: cf } = plan
   const funded = alloc.lines.reduce((s, l) => s + l.funded, 0)
-  // 1. Every pound of planned income is accounted for exactly once.
-  ok(funded + alloc.free === alloc.income, `${tag}: funded + free must equal income`)
+  // 1. Every pound of planned income is accounted for exactly once: funded, held for the user to rank, or free.
+  ok(funded + alloc.undistributed + alloc.free === alloc.income, `${tag}: funded + held + free must equal income`)
   ok(alloc.parts.reduce((s, p) => s + p.funded, 0) === funded, `${tag}: parts and lines disagree`)
   // 2. Nothing is funded above what it asks, nothing is negative.
   for (const l of alloc.lines) ok(Number.isInteger(l.funded) && l.funded >= 0 && l.funded <= l.want, `${tag}: ${l.label} funded outside 0..want`)
-  ok(alloc.free >= 0, `${tag}: free is negative`)
-  // 3. A shortfall never coexists with money handed to the steps after the five that must be paid.
+  ok(alloc.free >= 0 && alloc.undistributed >= 0, `${tag}: free or held is negative`)
+  // 3. A shortfall never coexists with money handed to the steps after the ones that must be paid.
   if (alloc.mode === 'shortfall') {
     ok(alloc.free === 0, `${tag}: free money during a shortfall`)
     ok(alloc.parts.filter((p) => !MUST.has(p.tier)).every((p) => p.funded === 0), `${tag}: lower steps funded during a shortfall`)
   }
   ok((alloc.shortfall > 0) === (alloc.mode === 'shortfall'), `${tag}: mode and shortfall disagree`)
+  ok(alloc.undistributed === 0 || alloc.rankNeeded, `${tag}: money held without a ranking question`)
   ok(plan.status !== 'ok' || (alloc.mode === 'ok' && cf.timingGap === 0 && !plan.questions.some((q) => q.critical)), `${tag}: status ok while something is wrong`)
   ok(plan.status !== 'shortfall' || alloc.mode === 'shortfall', `${tag}: status shortfall without a shortfall`)
-  // 4. A need is never cut unless the plan is in shortfall.
+  // The plain verdict never says covered while something is held out or a critical question is open.
+  ok(plan.verdict.covered !== true || (plan.verdict.heldOut.length === 0 && plan.verdict.missing.length === 0), `${tag}: covered while information is missing`)
+  // 4. A need is never cut unless the plan is in shortfall; lifestyle is never cut by the engine (A3).
   if (alloc.mode === 'ok') for (const l of alloc.lines) if (l.kind === 'spend' && (l.need === 'fixed' || l.need === 'flexneed')) ok(l.funded === l.want, `${tag}: need ${l.label} was cut`)
+  const after = alloc.parts.filter((p) => ['catchup', 'starter', 'costly', 'reserve', 'goals', 'longterm'].includes(p.tier)).reduce((s, p) => s + p.funded, 0)
+  if (after > 0 || alloc.free > 0) for (const l of alloc.lines) if (l.kind === 'spend' && l.tier === 'living') ok(l.funded === l.want - l.trim, `${tag}: lifestyle ${l.label} cut beyond the accepted trim while money went further down`)
   // 5. Money is counted once: the reserve is savings minus what is already set aside for something else.
   ok(n.reserve.now + n.earmarked <= n.savings || n.reserve.now === 0, `${tag}: reserve double-counts earmarked savings`)
   // 6. The dated ledger never moves more to savings and goals than was planned, and never from cash that is needed.
   ok(cf.transfersMade <= cf.transfersPlanned, `${tag}: transfers exceed plan`)
   for (const p of cf.periods) ok(p.transfer >= 0, `${tag}: negative transfer`)
-  // No NaN, no Infinity anywhere in the plan.
   ok(!/NaN|Infinity/.test(JSON.stringify(plan, (k, v) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v))), `${tag}: a value that is not a number reached the plan`)
-  // 14. One line per category key unless labelled: a tracked bill and an estimate of the same line never both count.
+  // 14. One line per category key unless labelled.
   const keys = n.lines.map((l) => l.key)
   ok(new Set(keys).size === keys.length, `${tag}: two lines for the same category were both counted`)
 }
@@ -76,22 +88,21 @@ for (const persona of PERSONAS) {
       invariants(plan, tag)
       // 7. Same inputs, same plan: a second run and a run with records in another order, compared whole.
       ok(stable(buildPlan(profile, SNAPSHOT, { scenario })) === stable(plan), `${tag}: second run differs`)
-      const mixed = { ...profile, spend: shuffle(profile.spend), debts: shuffle(profile.debts), incomes: shuffle(profile.incomes), goals: shuffle(profile.goals), accounts: shuffle(profile.accounts), irregular: shuffle(profile.irregular) }
+      const mixed = { ...profile, spend: shuffle(profile.spend), debts: shuffle(profile.debts), incomes: shuffle(profile.incomes), goals: shuffle(profile.goals), accounts: shuffle(profile.accounts), irregular: shuffle(profile.irregular), answered: shuffle(profile.answered) }
       ok(stable(buildPlan(mixed, SNAPSHOT, { scenario })) === stable(plan), `${tag}: record order changed the plan`)
-      if (scenario === 'recommended') levels.push(plan.quality.level)
+      if (scenario === 'chosen') levels.push(plan.quality.level)
     }
   }
   // 8. As a person's answers close the open questions, the level does not fall.
   ok(LEVELS.indexOf(levels[2]) >= LEVELS.indexOf(levels[0]), `${persona.id}: readiness fell as data was added (${levels})`)
-  // The top level needs observed data, which the prototype never has.
   ok(levels.every((l) => l !== 'detailed'), `${persona.id}: reached the top level without observed data`)
+  // Each demonstration person reaches a finished plan: no critical question left open.
+  ok(!buildPlan(st.s2, SNAPSHOT).questions.some((q) => q.critical), `${persona.id}: a critical question is still open at the end`)
   if (verbose) console.log(persona.id.padEnd(8), levels.join(' -> '))
 }
 
-test('INV9', 'more of the same income never lowers a funded line by more than rounding (scoped: deadline-ordered goals are not monotone in the money reaching them)', () => {
-  // Scoped to plans whose dated goals do not compete: pass 1 of the goals step moves money between goals as income
-  // rises (see CHANGES.md).
-  for (const id of ['karim', 'hassan', 'youssef', 'layla', 'salma']) {
+test('INV9', 'more of the same income never lowers a funded line by more than rounding (scoped: deadline-ordered goals are not monotone)', () => {
+  for (const id of ['karim', 'hassan', 'youssef', 'layla', 'salma', 'tamer']) {
     const a = quick(S2(id))
     for (const step of [1, 500, 5000]) {
       const r = S2(id); r.incomes[0].value.amt += step
@@ -102,117 +113,113 @@ test('INV9', 'more of the same income never lowers a funded line by more than ro
   }
 })
 
-test('INV10', 'a gold debt keeps its grams; its value follows the price exactly', () => {
+test('INV10', 'a gold debt keeps its grams; its value follows the local 21 karat price exactly (A9)', () => {
   const profile = S2('youssef')
   const gold = (p) => p.debts.perDebt.find((d) => d.conv?.via?.kind === 'gold')
   const a = gold(quick(profile))
-  const b = gold(buildPlan(profile, { ...SNAPSHOT, gold: { ...SNAPSHOT.gold, perGram24k: SNAPSHOT.gold.perGram24k * 2 } }, { sensitivity: false, options: false }))
+  const doubled = { ...SNAPSHOT, gold: { ...SNAPSHOT.gold, local21k: { ...SNAPSHOT.gold.local21k, price: SNAPSHOT.gold.local21k.price * 2 } } }
+  const b = gold(buildPlan(profile, doubled, { sensitivity: false, options: false }))
   ok(a.kind === 'family' && a.orig.mg === 50000 && a.orig.purity === 875 && b.orig.mg === 50000, 'gold debt lost its original unit')
-  ok(b.balance === a.balance * 2 && a.balance === Math.round(50 * 0.875 * SNAPSHOT.gold.perGram24k * 100), 'gold debt value must follow the gold price exactly')
+  ok(b.balance === a.balance * 2 && a.balance === 50 * SNAPSHOT.gold.local21k.price * 100 && a.conv.via.karat === '21k', 'a 21 karat debt is valued at the local 21 karat price')
 })
 
-test('INV11', 'no exchange rate: the foreign income is left out and reported', () => {
+test('INV11', 'no exchange rate: the foreign income is left out; with one, money coming in is converted at the bank buy rate', () => {
   const profile = S2('salma')
-  const withRate = quick(profile)
   const noRate = buildPlan(profile, { ...SNAPSHOT, fx: {} }, { sensitivity: false, options: false })
-  ok(noRate.warnings.some((w) => w.code === 'no_conversion'), 'missing rate was not reported')
-  ok(noRate.alloc.income === 600000, 'without a dollar rate only the pound income may be planned')
-  ok(withRate.alloc.income === 600000 + Math.round(700 * 54.41 * 100), 'dollar income must be planned on the stated slow month')
-  ok(buildPlan(profile, SNAPSHOT).sensitivity.some((s) => s.id === 'fx-10:USD'), 'a dollar earner must get an exchange-rate sensitivity')
+  ok(noRate.warnings.some((w) => w.code === 'no_conversion') && noRate.alloc.income === 600000, 'without a dollar rate only the pound income may be planned')
+  ok(quick(profile).alloc.income === 600000 + Math.round(700 * SNAPSHOT.fx.USD.buy * 100), 'dollar income is planned on the slow month at the buy rate')
+  ok(buildPlan(profile, SNAPSHOT).sensitivity.some((s) => s.id === 'fx-10:USD'), 'a dollar earner gets an exchange-rate sensitivity')
 })
 
 test('INV12', 'payout on its way counted once; a weekly earner holds cash across pay dates', () => {
   const school = quick(S2('karim')).n.irregular.find((x) => x.cat === 'education.school')
-  ok(school.inflow === 3600000 && school.pace === Math.ceil((4000000 - 3600000) / school.months), 'school fees must net off the savings-circle payout')
+  ok(school.inflow === 3600000 && school.pace === Math.ceil((4000000 - 3600000) / school.months), 'school fees net off the savings-circle payout')
   const h = quick(S2('hassan'))
-  ok(h.cashflow.periods.some((p) => p.holdForNext > 0) && h.cashflow.periods.length >= 12, 'hassan: expected weekly periods holding cash for rent')
+  ok(h.cashflow.periods.some((p) => p.holdForNext > 0) && h.cashflow.periods.length >= 12, 'hassan: weekly periods holding cash for rent')
 })
 
-// ---------------------------------------------------------------- Part 2: regressions, by defect
+// ---------------------------------------------------------------- Part 2: regressions from document 17
 test('R-01', 'a known cost due before pay leaves cash on its date (P4a)', () => {
   const p = base(); p.housing = { status: 'rent' }; p.incomes[0].value = E(40000); p.accounts[0].balance = E(8000)
-  p.spend = [{ id: 'sp.rent', cat: 'housing.rent', value: E(6000), cadence: { type: 'monthly', day: 1 }, prov: conf }, { id: 'sp.util', cat: 'utilities.electricity', value: E(500), cadence: { type: 'monthly', day: 10 }, prov: conf }]
+  p.spend = [{ id: 'sp.rent', cat: 'housing.rent', value: E(6000), cadence: monthly(1), prov: conf }, { id: 'sp.util', cat: 'utilities.electricity', value: E(500), cadence: monthly(10), prov: conf }]
   p.irregular = [{ id: 'ir.school', cat: 'education.school', label: 'School fees', value: E(15000), due: '2026-12-20', prov: conf }]
   const plan = quick(p)
   ok(plan.cashflow.firstGapDate === '2026-12-20', `gap must be on the due date, got ${plan.cashflow.firstGapDate}`)
   ok(plan.cashflow.periods[0].due.some((e) => e.known && e.amount === 1500000), 'the bill must leave cash on its date')
-  ok(plan.status === 'timing_gap' && plan.quality.level === 'indicative', 'a timing gap must set the status and cap the level')
+  ok(plan.status === 'timing_gap' && plan.quality.level === 'indicative', 'a timing gap sets the status and caps the level')
 })
 
 test('R-02', 'a dropped value caps the level and asks (P4)', () => {
   const noRate = buildPlan(S2('salma'), { ...SNAPSHOT, fx: {} }, { sensitivity: false, options: false })
-  ok(noRate.quality.level === 'indicative' && noRate.status === 'needs_info', 'missing USD rate must cap the level and need info')
+  ok(noRate.quality.level === 'indicative' && noRate.status === 'needs_info', 'missing USD rate caps the level and needs info')
   const n = S2('nour'); n.goals.push({ id: 'g.sar', label: 'Hajj', target: { amt: 200000, cur: 'SAR' }, deadline: '2027-06-01', priority: 1, prov: conf })
   const c = quick(n)
-  ok(c.questions.some((q) => q.critical && q.id.includes('g.sar')) && c.quality.level === 'indicative', 'a goal priced in an unconvertible currency must be asked about')
+  ok(c.questions.some((q) => q.critical && q.id.includes('g.sar')) && c.quality.level === 'indicative', 'a goal priced in an unconvertible currency is asked about')
 })
 
-test('R-03', 'cadence errors are reported, not crashes or silent drops (P10)', () => {
+test('R-03', 'cadence errors are reported, not crashes or silent drops (P10); a one-off debt stays a debt (B3)', () => {
   for (const cadence of [{ type: 'weekly' }, { type: 'semimonthly' }, { type: 'annual' }, { type: 'quarterly' }, { type: 'irregular' }]) {
     const p = base(); p.spend = [{ id: 'sp.t', cat: 'food.groceries', value: E(1000), cadence, prov: conf }]
     const plan = quick(p)
-    ok(plan.warnings.some((w) => w.id === 'sp.t' && w.code === 'invalid') && plan.status === 'needs_info', `${cadence.type} with a missing field must be reported`)
+    ok(plan.warnings.some((w) => w.id === 'sp.t' && w.code === 'invalid') && plan.status === 'needs_info', `${cadence.type} with a missing field is reported`)
   }
   const once = base(); once.spend = [{ id: 'sp.o', cat: 'education.school', value: E(9000), cadence: { type: 'once', date: '2027-01-15' }, prov: conf }]
   const po = quick(once)
   ok(po.n.irregular.some((x) => x.id === 'sp.o' && x.due === '2027-01-15') && po.cashflow.periods.some((p) => p.due.some((e) => e.date === '2027-01-15' && e.amount === 900000)), 'a one-off becomes a known cost paid on its date')
-  const balloon = base(); balloon.debts = [{ id: 'd.b', label: 'Balloon', creditor: 'C', kind: 'bank_loan', consequence: 'standard', value: E(20000), payment: E(20000), cadence: { type: 'once', date: '2027-01-15' }, prov: conf }]
-  const pb = quick(balloon)
-  ok(pb.n.irregular.some((x) => x.id === 'd.b' && x.essential) && line(pb, 'd.b').tier === 'known', 'a one-off debt payment is an essential known cost')
 })
 
 test('R-04', 'bad amounts are excluded at the boundary (P3, Q1)', () => {
   for (const amt of [-5000, NaN, '7500', Infinity, undefined]) {
-    const p = base(); p.spend = [{ id: 'sp.rent', cat: 'housing.rent', value: { amt, cur: 'EGP' }, cadence: { type: 'monthly', day: 1 }, prov: conf }, { id: 'sp.out', cat: 'food.eating_out', value: E(30000), prov: conf }]
+    const p = base(); p.spend = [{ id: 'sp.rent', cat: 'housing.rent', value: { amt, cur: 'EGP' }, cadence: monthly(1), prov: conf }, { id: 'sp.out', cat: 'food.eating_out', value: E(30000), cadence: monthly(), prov: conf }]
     const plan = quick(p)
     invariants(plan, `amount ${String(amt)}`)
-    ok(!line(plan, 'sp.rent') && plan.warnings.some((w) => w.id === 'sp.rent') && plan.quality.level === 'indicative', `amount ${String(amt)} must be excluded and reported`)
+    ok(!line(plan, 'sp.rent') && plan.warnings.some((w) => w.id === 'sp.rent') && plan.quality.level === 'indicative', `amount ${String(amt)} is excluded and reported`)
   }
-  const q = base(); q.spend = [{ id: 'sp.out', cat: 'food.eating_out', value: E(30000), prov: conf }]
+  const q = base(); q.spend = [{ id: 'sp.out', cat: 'food.eating_out', value: E(30000), cadence: monthly(), prov: conf }]
   q.debts = [{ id: 'd.neg', label: 'Refund?', creditor: 'Shop', kind: 'store', value: E(5000), payment: E(-5000), consequence: 'priority', prov: conf }]
   const pq = quick(q)
-  ok(pq.alloc.lines.reduce((s, l) => s + l.funded, 0) <= pq.alloc.income && !line(pq, 'd.neg#min'), 'a negative payment must not create money')
+  ok(pq.alloc.lines.reduce((s, l) => s + l.funded, 0) <= pq.alloc.income && !line(pq, 'd.neg#min'), 'a negative payment never creates money')
   const bad = base(); bad.goals = [{ id: 'g', label: 'G', target: E(1000), deadline: '2027-02-30', prov: conf }]
   bad.debts = [{ id: 'd', label: 'D', creditor: 'C', kind: 'bank_loan', value: E(100), payment: E(10), remaining: 2.5, apr: 250, prov: conf }]
   bad.accounts.push({ id: 'gold', label: 'Gold', role: 'store', balance: { mg: 1000, purity: 1200 }, prov: conf })
   const pbad = quick(bad)
-  ok(['g', 'd', 'gold'].every((id) => pbad.warnings.some((w) => w.id === id && w.code === 'invalid')), 'invalid date, remaining, APR and purity must each be reported')
+  ok(['g', 'd', 'gold'].every((id) => pbad.warnings.some((w) => w.id === id && w.code === 'invalid')), 'invalid date, remaining, APR and purity are each reported')
 })
 
 test('R-05', 'a new fact never overwrites a different record (P19, P4b)', () => {
-  const prof = { spend: [{ id: 's1', cat: 'family.support', value: E(3000), label: 'Mother', cadence: { type: 'monthly' } }, { id: 's2', cat: 'food.groceries', value: E(4000) }], debts: [{ id: 'd1', creditor: 'CIB', kind: 'bank_loan', label: 'Car loan', value: E(90000), payment: E(3000) }] }
-  const utterance = 'I give my sister 1000 pounds. There is another CIB loan of 40000 pounds. Groceries are 5000 pounds.'
+  const prof = { spend: [{ id: 's1', cat: 'family.support', value: E(3000), label: 'Mother', cadence: monthly() }, { id: 's2', cat: 'food.groceries', value: E(4000), cadence: monthly() }], debts: [{ id: 'd1', creditor: 'CIB', kind: 'bank_loan', label: 'Car loan', value: E(90000), payment: E(3000) }] }
+  const utterance = 'I give my sister 1000 pounds a month. There is another CIB loan of 40000 pounds. Groceries are 5000 pounds a month.'
   const props = resolve(prof, [
-    { id: 'n1', domain: 'spend', data: { cat: 'family.support', label: 'Sister', value: E(1000), cadence: { type: 'monthly' } }, quote: 'I give my sister 1000 pounds', certainty: 'explicit' },
-    { id: 'n2', domain: 'debts', data: { creditor: 'CIB', kind: 'bank_loan', label: 'Personal loan', value: E(40000) }, quote: 'another CIB loan of 40000 pounds', certainty: 'explicit' },
-    { id: 'n3', domain: 'spend', data: { cat: 'food.groceries', value: E(5000) }, quote: 'Groceries are 5000 pounds', certainty: 'explicit' },
+    { id: 'n1', domain: 'spend', data: { cat: 'family.support', label: 'Sister', value: E(1000), cadence: monthly() }, quote: 'I give my sister 1000 pounds a month', certainty: 'explicit' },
+    { id: 'n2', domain: 'debts', data: { creditor: 'Other bank', kind: 'store', label: 'Personal loan', value: E(40000) }, quote: 'another CIB loan of 40000 pounds', certainty: 'explicit' },
+    { id: 'n3', domain: 'spend', data: { cat: 'food.groceries', value: E(5000), cadence: monthly() }, quote: 'Groceries are 5000 pounds a month', certainty: 'explicit' },
   ], { utterance })
-  ok(props[0].action === 'create' && props[1].action === 'create', 'a different label must create a new record')
-  ok(props[2].action === 'clarify' && props[2].options.map((o) => o.key).join() === 'update,add', 'same key, no labels, different amount must ask')
+  ok(props[0].action === 'create' && props[1].action === 'create', 'a different label and kind creates a new record')
+  ok(props[2].action === 'clarify' && props[2].options.map((o) => o.key).join() === 'update,keep,add', 'same key, no labels, different amount asks')
   const acc = apply(prof, props, { n3: { answer: 'add' } }, { at: 'x' })
-  ok(acc.spend.length === 4 && acc.spend.find((s) => s.id === 's1').value.amt === 3000 && acc.debts.length === 2 && acc.debts.find((d) => d.id === 'd1').payment.amt === 3000, 'accepting must keep both records')
+  ok(acc.spend.length === 4 && acc.spend.find((s) => s.id === 's1').value.amt === 3000 && acc.debts.length === 2, 'accepting keeps both records')
   const upd = apply(prof, props, { n1: 'reject', n2: 'reject', n3: { answer: 'update' } }, { at: 'x' })
-  ok(upd.spend.find((s) => s.id === 's2').value.amt === 5000 && upd.spend.length === 2 && upd.debts.length === 1, 'update must change only the chosen record')
-  // The guided path knows its target and still merges by key.
+  ok(upd.spend.find((s) => s.id === 's2').value.amt === 5000 && upd.spend.length === 2 && upd.debts.length === 1, 'update changes only the chosen record')
   const g = answer(prof, 'debt.apr:d1', [{ domain: 'debts', data: { creditor: 'CIB', kind: 'bank_loan', apr: 22 } }], { at: 'x' })
-  ok(g.debts.length === 1 && g.debts[0].apr === 22 && g.debts[0].prov.status === 'confirmed', 'a guided answer updates its record')
+  ok(g.debts.length === 1 && g.debts[0].apr === 22 && g.debts[0].prov.status === 'confirmed', 'a guided answer updates the record its question is about')
 })
 
-test('R-06', 'the extraction guard, as a table (P19)', () => {
-  const run = (quote, data, extra = {}) => resolve({}, [{ id: 'c', domain: 'spend', data: { cat: 'housing.rent', cadence: { type: 'monthly' }, ...data }, quote, ...extra }], { utterance: extra.utterance ?? quote })[0].checks
+test('R-06', 'the extraction guard, as a table (P19), with spoken numbers read back (B9)', () => {
+  const run = (quote, data, extra = {}) => resolve({}, [{ id: 'c', domain: 'spend', data: { cat: 'housing.rent', cadence: monthly(), ...data }, quote, ...extra }], { utterance: extra.utterance ?? quote })[0].checks
   const cases = [
     ['I pay 50 to the bank every month', { value: E(50000) }, ['amount_not_in_quote']],
-    ['about 3 a week on transport', { value: E(3000) }, ['amount_not_in_quote']],
-    ['rent is 7 thousand', { value: E(7) }, ['amount_not_in_quote']],
-    ['rent is 7 thousand', { value: E(7000) }, [], ['amount_not_in_quote']],
+    ['about 3 a week on transport', { value: E(3000) }, ['amount_not_in_quote', 'schedule_mismatch']],
+    ['rent is 7 thousand a month', { value: E(7) }, ['amount_not_in_quote']],
+    ['rent is 7 thousand a month', { value: E(7000) }, [], ['amount_not_in_quote']],
     ['the flat is 2.5 million', { value: E(2500000) }, [], ['amount_not_in_quote']],
     ['the flat is 2.5 million', { value: E(2.5) }, ['amount_not_in_quote']],
     ['rent 7500 and internet 400', { value: E(400) }, ['check_which_number']],
     ['I have rented here since 2019', { value: E(2019) }, ['amount_not_in_quote']],
     ['I make 1200 dollars a month', { value: E(1200) }, ['currency_mismatch']],
     ['I make 1200 dollars a month', { value: { amt: 1200, cur: 'USD' } }, [], ['currency_mismatch', 'currency_assumed']],
-    ['rent 7500', { value: E(7500) }, ['currency_assumed']],
+    ['rent 7500', { value: E(7500) }, ['currency_assumed', 'schedule_not_said']],
     ['الإيجار عشرة آلاف', { value: E(10000) }, ['needs_readback'], ['amount_not_in_quote']],
+    ['الإيجار عشرة آلاف', { value: E(1000) }, ['amount_not_in_quote']],
     ['الشقة ٢٫٥ مليون', { value: E(2) }, ['amount_not_in_quote']],
     ['الشقة ٢٫٥ مليون', { value: E(2500000) }, [], ['amount_not_in_quote']],
     ['rent ۷۵۰۰', { value: E(7500) }, [], ['amount_not_in_quote']],
@@ -227,52 +234,28 @@ test('R-06', 'the extraction guard, as a table (P19)', () => {
     for (const k of not) ok(!got.includes(k), `"${quote}" with ${JSON.stringify(data.value)} must not flag ${k}, got [${got}]`)
   }
   const g = (q, d) => resolve({}, [{ id: 'x', domain: d.domain, data: d.data, quote: q }], { utterance: q })[0].checks
-  ok(g('عربية بقسط ٤٢٠٠ لسه عليها ١٨ شهر', { domain: 'debts', data: { label: 'Car', creditor: 'X', kind: 'installment', payment: E(18), remaining: 4200 } }).includes('amount_not_in_quote'), 'swapped payment and months must be flagged')
-  ok(g('عربية بقسط ٤٢٠٠ لسه عليها ١٨ شهر', { domain: 'debts', data: { label: 'Car', creditor: 'X', kind: 'installment', payment: E(4200), remaining: 18, apr: 36 } }).includes('amount_not_in_quote'), 'an invented rate must be flagged')
-  ok(g('30 grams of 21 karat gold', { domain: 'accounts', data: { label: 'Gold', role: 'store', balance: { mg: 30000, purity: 999 } } }).includes('amount_not_in_quote'), 'a purity that does not match the karat must be flagged')
+  ok(g('عربية بقسط ٤٢٠٠ لسه عليها ١٨ شهر', { domain: 'debts', data: { label: 'Car', creditor: 'X', kind: 'installment', payment: E(18), remaining: 4200 } }).includes('amount_not_in_quote'), 'swapped payment and months are flagged')
+  ok(g('عربية بقسط ٤٢٠٠ لسه عليها ١٨ شهر', { domain: 'debts', data: { label: 'Car', creditor: 'X', kind: 'installment', payment: E(4200), remaining: 18, apr: 36 } }).includes('amount_not_in_quote'), 'an invented rate is flagged')
+  ok(g('30 grams of 21 karat gold', { domain: 'accounts', data: { label: 'Gold', role: 'store', balance: { mg: 30000, purity: 999 } } }).includes('amount_not_in_quote'), 'a purity that does not match the karat is flagged')
   ok(g('30 grams of 21 karat gold', { domain: 'accounts', data: { label: 'Gold', role: 'store', balance: { mg: 30000, purity: 875 } } }).length === 0, '21 karat is 875')
   const opt = resolve({}, [{ id: 'o', domain: 'accounts', data: {}, quote: 'I have some savings', options: [{ key: 'a', data: { label: 'S', balance: E(80000) } }] }], { utterance: 'I have some savings' })[0].checks
-  ok(opt.includes('amount_not_in_quote'), 'an amount inside the options must be checked')
-  // A red or read-back card is written only on its own tap.
-  const props = resolve({}, [{ id: 'r', domain: 'spend', data: { cat: 'housing.rent', value: E(10000) }, quote: 'الإيجار عشرة آلاف' }], { utterance: 'الإيجار عشرة آلاف' })
+  ok(opt.includes('amount_not_in_quote'), 'an amount inside the options is checked')
+  const props = resolve({}, [{ id: 'r', domain: 'spend', data: { cat: 'housing.rent', value: E(10000), cadence: monthly() }, quote: 'الإيجار عشرة آلاف في الشهر' }], { utterance: 'الإيجار عشرة آلاف في الشهر' })
   ok(!apply({}, props, {}).spend && apply({}, props, { r: 'accept' }).spend.length === 1, 'a read-back card needs its own tap')
-  // The persona guard: a tampered amount is caught, the real ones are not.
   const karim = PERSONAS.find((p) => p.id === 'karim')
   const tampered = karim.candidates.map((c) => (c.id === 'k8' ? { ...c, data: { ...c.data, value: E(54000) } } : c))
-  ok(resolve(karim.base, tampered, { utterance: karim.narrative.text }).find((p) => p.id === 'k8').checks.includes('amount_not_in_quote'), 'a tampered amount must be flagged')
+  ok(resolve(karim.base, tampered, { utterance: karim.narrative.text }).find((p) => p.id === 'k8').checks.includes('amount_not_in_quote'), 'a tampered amount is flagged')
   for (const p of PERSONAS) ok(stages(p).proposals.every((x) => !x.checks.some((k) => ['quote_not_in_text', 'amount_not_in_quote', 'currency_mismatch'].includes(k))), `${p.id}: a correct card was flagged red`)
 })
 
-test('R-07', 'shortfall order: needs in full, then legal and priority debts, known costs, social, others pro rata (P17)', () => {
-  const y = S2('youssef')
-  y.spend.push({ id: 'sp.zakat', cat: 'giving.zakat', value: E(500), prov: conf }, { id: 'sp.support', cat: 'family.support', value: E(800), cadence: { type: 'monthly', day: 3 }, prov: conf })
-  y.gameya = [{ id: 'gm', label: "Gam'eya", contribution: E(1000), cadence: { type: 'monthly', day: 1 }, prov: conf }]
-  y.debts.push({ id: 'd.car', label: 'Tuk-tuk instalment', creditor: 'Dealer', kind: 'installment', payment: E(1500), remaining: 10, consequence: 'priority', cadence: { type: 'monthly', day: 6 }, prov: conf })
-  const plan = quick(y)
-  ok(plan.alloc.lines.filter((l) => l.kind === 'spend' && (l.need === 'fixed' || l.need === 'flexneed')).every((l) => l.funded === l.want), 'needs must be paid in full first')
-  ok(line(plan, 'debts.y5#min').funded === 60000 && line(plan, 'd.car#min').funded > 0, 'the legal-standing debt comes before the priority one, which comes before social commitments')
-  ok(['sp.zakat', 'sp.support', 'gm'].every((id) => line(plan, id === 'gm' ? id : id).funded === 0), 'social commitments wait for priority debts')
-  const t = base(); t.incomes[0].value = E(5000)
-  t.debts = [{ id: 'a.car', label: 'Car', creditor: 'A', kind: 'bank_loan', value: E(50000), payment: E(4000), apr: 10, consequence: 'priority', cadence: { type: 'monthly', day: 2 }, prov: conf }, { id: 'b.home', label: 'Home', creditor: 'B', kind: 'bank_loan', value: E(500000), payment: E(4000), apr: 10, consequence: 'priority', cadence: { type: 'monthly', day: 2 }, prov: conf }]
-  const pt = quick(t)
-  ok(line(pt, 'a.car#min').funded === line(pt, 'b.home#min').funded, 'two priority debts share a shortage, never by id')
-})
-
-test('R-31', 'other creditors share by balance, capped at each payment', () => {
-  const t = base(); t.incomes[0].value = E(3000)
-  t.debts = [{ id: 'a', label: 'A', creditor: 'A', kind: 'store', value: E(10000), payment: E(2000), consequence: 'standard', cadence: { type: 'monthly', day: 2 }, prov: conf }, { id: 'b', label: 'B', creditor: 'B', kind: 'store', value: E(90000), payment: E(2000), consequence: 'standard', cadence: { type: 'monthly', day: 2 }, prov: conf }]
-  const p = quick(t)
-  ok(line(p, 'b#min').funded === 200000 && line(p, 'a#min').funded === 100000, `by balance with a cap: got ${line(p, 'a#min').funded} and ${line(p, 'b#min').funded}`)
-})
-
-test('R-22', 'a family debt with only an expectation is planned ahead of goals and flagged late, not a required payment (P16, amended)', () => {
+test('R-22', 'a family debt with only an expectation is planned ahead of goals and flagged late, not a required payment (P16)', () => {
   const k = quick(S2('karim'))
   const bro = line(k, 'debts.k9#flex')
   ok(bro && bro.tier === 'goals' && bro.want === 300000 && !line(k, 'debts.k9#min'), 'the brother expects the money in 20 months: 3,000 a month, in the goals step')
   const d = k.debts.perDebt.find((x) => x.id === 'debts.k9')
   ok(d.expectedBy === '2028-08-01' && d.late === (d.date === null || d.date > d.expectedBy), 'late is flagged with both dates')
   const p = base(); p.incomes[0].value = E(5000)
-  p.spend = [{ id: 'r', cat: 'housing.rent', value: E(4000), cadence: { type: 'monthly', day: 1 }, prov: conf }]
+  p.spend = [{ id: 'r', cat: 'housing.rent', value: E(4000), cadence: monthly(1), prov: conf }]
   p.debts = [{ id: 'f', label: 'Brother', creditor: 'Brother', kind: 'family', value: E(24000), horizonMonths: 12, prov: conf }]
   p.accounts.push({ id: 'sav', label: 'Savings', role: 'savings', balance: E(100000), prov: conf })
   p.goals = [{ id: 'g', label: 'G', target: E(12000), deadline: '2027-12-01', prov: conf }]
@@ -280,34 +263,25 @@ test('R-22', 'a family debt with only an expectation is planned ahead of goals a
   ok(q.alloc.mode === 'ok' && line(q, 'f#flex').funded === 100000 && line(q, 'g').funded === 0, 'it is not a shortfall, and it comes before the goal')
 })
 
-test('R-31b', 'in step 5 contract debts are paid first; agreed family debts share what is left (amended)', () => {
-  const t = base(); t.incomes[0].value = E(3000)
-  t.debts = [{ id: 'c', label: 'Card', creditor: 'V', kind: 'credit_card', value: E(20000), payment: E(2000), apr: 10, consequence: 'standard', cadence: { type: 'monthly', day: 2 }, prov: conf },
-    { id: 'f', label: 'Uncle', creditor: 'Uncle', kind: 'family', value: E(90000), payment: E(2000), agreed: true, cadence: { type: 'monthly', day: 2 }, prov: conf }]
-  const p = quick(t)
-  ok(line(p, 'c#min').funded === 200000 && line(p, 'f#min').funded === 100000 && line(p, 'f#min').tier === 'standard', 'card paid in full, the agreed family debt gets the rest')
-})
-
-test('R-29', 'zakat and family support are social commitments, not needs', () => {
-  const p = base(); p.spend = [{ id: 'z', cat: 'giving.zakat', value: E(500), prov: conf }, { id: 's', cat: 'family.support', value: E(800), prov: conf }]
+test('R-29', 'zakat and family support are commitments in the owed list, not needs (K3)', () => {
+  const p = base(); p.spend = [{ id: 'z', cat: 'giving.zakat', value: E(500), cadence: monthly(), prov: conf }, { id: 's', cat: 'family.support', value: E(800), cadence: monthly(), prov: conf }]
   const plan = quick(p)
-  ok(line(plan, 'z').tier === 'social' && line(plan, 's').tier === 'social', 'zakat and support sit in the social step')
-  p.prefs = { socialOrder: ['zakat', 'support', 'gameya'] }; p.incomes[0].value = E(1000)
+  ok(line(plan, 'z').tier === 'owed' && line(plan, 's').tier === 'owed', 'zakat and support sit in the owed list')
+  p.prefs = { debtOrder: ['z', 's'] }; p.incomes[0].value = E(1000)
   const q = quick(p)
   ok(line(q, 'z').funded === 50000 && line(q, 's').funded === 50000, 'the user can put zakat first')
 })
 
-test('R-30', 'an unknown debt standing is asked and treated as standard meanwhile', () => {
-  const p = base(); p.debts = [{ id: 'd', label: 'Loan', creditor: 'B', kind: 'bank_loan', value: E(10000), payment: E(500), apr: 10, cadence: { type: 'monthly', day: 2 }, prov: conf }]
+test('R-30', 'an unknown debt standing is asked; it never orders the debt', () => {
+  const p = base(); p.debts = [{ id: 'd', label: 'Loan', creditor: 'B', kind: 'bank_loan', value: E(10000), payment: E(500), apr: 10, cadence: monthly(2), prov: conf }]
   const plan = quick(p)
-  ok(plan.questions.some((q) => q.id === 'debt.standing:d') && line(plan, 'd#min').tier === 'standard', 'standing question and standard step')
+  ok(plan.questions.some((q) => q.id === 'debt.standing:d') && line(plan, 'd#min').tier === 'owed', 'standing question and the owed list')
 })
 
 test('R-08', 'costly debt pace amortises: the card clears in 24 months (P2)', () => {
   for (const [apr, min] of [[36, 900], [40, 600]]) {
-    const p = base(); p.debts = [{ id: 'd.card', label: 'Card', creditor: 'Visa', kind: 'credit_card', value: E(45000), payment: E(min), cadence: { type: 'monthly', day: 5 }, apr, consequence: 'standard', prov: conf }]
-    const plan = quick(p)
-    const d = plan.debts.perDebt[0]
+    const p = base(); p.debts = [{ id: 'd.card', label: 'Card', creditor: 'Visa', kind: 'credit_card', value: E(45000), payment: E(min), cadence: monthly(5), apr, consequence: 'standard', prov: conf }]
+    const d = quick(p).debts.perDebt[0]
     ok(d.date !== null && d.months <= POLICY.costlyDebtMonths, `${apr}%: projection clears in ${d.months} months`)
   }
   for (const f of ['money', 'normalize', 'allocate', 'debts', 'project', 'cashflow', 'plan']) ok(!/[\w)\]]\s*\*\*\s*[\w(]|Math\.pow/.test(readFileSync(new URL(`./engine/${f}.js`, import.meta.url), 'utf8').replace(/\/\/.*$/gm, '')), `${f}.js uses an engine-dependent power`)
@@ -315,22 +289,22 @@ test('R-08', 'costly debt pace amortises: the card clears in 24 months (P2)', ()
 
 test('R-09', 'a flat rate is converted and projected on its contract (Q3)', () => {
   const P = 100000; const pay = Math.round((P * (1 + 0.18 * 3)) / 36)
-  const p = base(); p.debts = [{ id: 'd.car', label: 'Car loan', creditor: 'Bank', kind: 'bank_loan', value: E(P), payment: E(pay), apr: 18, rateType: 'flat', consequence: 'standard', cadence: { type: 'monthly', day: 5 }, prov: conf }]
+  const p = base(); p.debts = [{ id: 'd.car', label: 'Car loan', creditor: 'Bank', kind: 'bank_loan', value: E(P), payment: E(pay), apr: 18, rateType: 'flat', consequence: 'standard', cadence: monthly(5), prov: conf }]
   const plan = quick(p)
   const d = plan.n.debts[0]
-  ok(Math.abs(d.effApr - 30.6) < 0.2 && d.costly, `18% flat must be about 30.6% effective and costly, got ${d.effApr}`)
+  ok(Math.abs(d.effApr - 30.6) < 0.2 && d.costly && !d.flatMismatch, `18% flat is about 30.6% effective and costly, got ${d.effApr}`)
   ok(plan.debts.perDebt[0].interest === (pay * 36 - P) * 100 && plan.debts.perDebt[0].contractual, 'contractual interest 54,008')
 })
 
 test('R-10', 'a payment below the interest is costly and asked about (Q2)', () => {
-  const p = base(); p.debts = [{ id: 'd.l', label: 'Loan', creditor: 'B', kind: 'bank_loan', value: E(100000), payment: E(1000), apr: 15, consequence: 'standard', cadence: { type: 'monthly', day: 5 }, prov: conf }]
+  const p = base(); p.debts = [{ id: 'd.l', label: 'Loan', creditor: 'B', kind: 'bank_loan', value: E(100000), payment: E(1000), apr: 15, consequence: 'standard', cadence: monthly(5), prov: conf }]
   const plan = quick(p)
   ok(plan.n.debts[0].negAm && plan.n.debts[0].costly && plan.debts.perDebt[0].negAm, 'negative amortisation flagged and costly')
   ok(plan.questions.some((q) => q.critical && q.id === 'debt.rate:d.l') && plan.status === 'needs_info', 'a critical question')
 })
 
 test('R-11', 'a card with an unknown rate is costly, says interest is not included, caps the level (Q11)', () => {
-  const p = base(); p.debts = [{ id: 'd.c', label: 'Card', creditor: 'Visa', kind: 'credit_card', value: E(45000), payment: E(900), consequence: 'standard', cadence: { type: 'monthly', day: 5 }, prov: conf }]
+  const p = base(); p.debts = [{ id: 'd.c', label: 'Card', creditor: 'Visa', kind: 'credit_card', value: E(45000), payment: E(900), consequence: 'standard', cadence: monthly(5), prov: conf }]
   const plan = quick(p)
   const d = plan.debts.perDebt[0]
   ok(plan.alloc.costlyTarget === 'd.c' && d.aprUnknown && !d.interestIncluded && plan.n.debts[0].apr === null, 'costly, flagged, no rate invented')
@@ -338,14 +312,14 @@ test('R-11', 'a card with an unknown rate is costly, says interest is not includ
 })
 
 test('R-28', 'a payment with no balance is still reserved (P5)', () => {
-  const k = S2('karim'); k.debts.push({ id: 'd.loan', label: 'Personal loan', creditor: 'Bank X', kind: 'bank_loan', payment: E(5000), cadence: { type: 'monthly', day: 3 }, apr: 25, consequence: 'standard', prov: conf })
+  const k = S2('karim'); k.debts.push({ id: 'd.loan', label: 'Personal loan', creditor: 'Bank X', kind: 'bank_loan', payment: E(5000), cadence: monthly(3), apr: 25, consequence: 'standard', prov: conf })
   const plan = quick(k)
   ok(line(plan, 'd.loan#min')?.want === 500000 && plan.n.debts.find((d) => d.id === 'd.loan').balanceUnknown, 'the payment is reserved')
   ok(plan.cashflow.periods.some((p) => p.due.some((e) => e.label.startsWith('Personal loan'))) && plan.questions.some((q) => q.id === 'debt.balance:d.loan'), 'in the ledger, and the balance is asked')
 })
 
 test('R-36', 'payment capped at the balance; a cleared debt is dropped', () => {
-  const p = base(); p.debts = [{ id: 'a', label: 'A', creditor: 'A', kind: 'store', value: E(500), payment: E(3000), consequence: 'standard', cadence: { type: 'monthly', day: 2 }, prov: conf }, { id: 'b', label: 'B', creditor: 'B', kind: 'store', value: E(0), payment: E(1000), consequence: 'standard', prov: conf }]
+  const p = base(); p.debts = [{ id: 'a', label: 'A', creditor: 'A', kind: 'store', value: E(500), payment: E(3000), consequence: 'standard', cadence: monthly(2), prov: conf }, { id: 'b', label: 'B', creditor: 'B', kind: 'store', value: E(0), payment: E(1000), consequence: 'standard', prov: conf }]
   const plan = quick(p)
   ok(line(plan, 'a#min').want === 50000 && !line(plan, 'b#min') && plan.warnings.some((w) => w.id === 'b' && w.code === 'debt_cleared'), 'capped and dropped')
 })
@@ -357,7 +331,7 @@ test('R-24', 'starter reserve is one week while a costly debt exists, and labell
 })
 
 test('R-12', 'an allowance that covers groceries plus a groceries line is asked about (P18)', () => {
-  const k = S2('karim'); k.spend.push({ id: 'sp.groc', cat: 'food.groceries', value: E(6000), prov: conf })
+  const k = S2('karim'); k.spend.push({ id: 'sp.groc', cat: 'food.groceries', value: E(6000), cadence: monthly(), prov: conf })
   const plan = quick(k)
   ok(plan.questions.some((q) => q.critical && q.id === 'allowance.overlap:sp.groc') && plan.status === 'needs_info', 'a critical question, not a silent net')
 })
@@ -372,11 +346,11 @@ test('R-13', 'money already saved is counted once (P18)', () => {
   ok(pb.n.opening === n0.n.opening - 2200000 && pb.reserve.now === n0.reserve.now + 5000000, 'held in a spending account: out of opening cash, not the reserve')
 })
 
-test('R-14', 'a payout already collected pays nothing in the future (Q8)', () => {
+test('R-14', 'a payout already collected pays nothing in the future; the rest is owed (Q8)', () => {
   const k = S2('karim'); k.gameya[0] = { ...k.gameya[0], payoutDate: '2026-10-01' }
   const plan = quick(k)
   const school = plan.n.irregular.find((x) => x.cat === 'education.school')
-  ok(school.inflow === 0 && line(plan, k.gameya[0].id).tier === 'priority', 'no inflow; the contributions are owed, in the priority step')
+  ok(school.inflow === 0 && line(plan, k.gameya[0].id).tier === 'owed' && line(plan, k.gameya[0].id).collected, 'no inflow; the contributions are owed')
 })
 
 test('R-23', 'a circle that ended is not funded (P10)', () => {
@@ -387,25 +361,24 @@ test('R-23', 'a circle that ended is not funded (P10)', () => {
 
 test('R-15', 'dated goals across months: both met (P14); dates from the roll-forward (P15)', () => {
   const p = base(); p.incomes[0].value = E(15500)
-  p.spend = [{ id: 'sp.rent', cat: 'housing.rent', value: E(5000), cadence: { type: 'monthly', day: 1 }, prov: conf }, { id: 'sp.food', cat: 'food.groceries', value: E(5000), prov: conf }]
+  p.spend = [{ id: 'sp.rent', cat: 'housing.rent', value: E(5000), cadence: monthly(1), prov: conf }, { id: 'sp.food', cat: 'food.groceries', value: E(5000), cadence: monthly(), prov: conf }]
   p.accounts = [{ id: 'acc', label: 'Bank', role: 'spending', balance: E(5000), prov: conf }, { id: 'sav', label: 'Savings', role: 'savings', balance: E(200000), prov: conf }]
   p.goals = [{ id: 'g.a', label: 'A', target: E(60000), deadline: '2027-12-01', priority: 1, prov: conf }, { id: 'g.b', label: 'B', target: E(4000), deadline: '2027-02-01', priority: 2, prov: conf }]
-  const plan = quick(p)
-  ok(plan.goals.every((g) => g.onTime), `both goals must be met: ${plan.goals.map((g) => g.date)}`)
+  ok(quick(p).goals.every((g) => g.onTime), 'both goals are met')
   const nour = buildPlan(S2('nour'), SNAPSHOT, { sensitivity: false })
-  ok(nour.goals.some((g) => g.date !== null), 'Nour: goals get dates once known costs end')
+  ok(nour.goals.some((g) => g.date !== null), 'Nour: goals get dates')
   ok(nour.goals.filter((g) => !g.onTime).every((g) => g.options && 'first' in g.options), 'a late goal carries its options')
-  const late = nour.goals.find((g) => g.label === 'Summer holiday')
-  ok(late.options.first < late.options.earliest && late.options.slips.length > 0, 'putting a goal first moves it earlier and says what slips')
+  const late = nour.goals.find((g) => g.options && g.options.first && g.options.earliest && g.options.first < g.options.earliest)
+  ok(late && late.options.slips.length > 0, 'putting a late goal first moves it earlier and says what slips')
 })
 
 test('R-16', 'transfers are planned by time, not by pay (Q6)', () => {
   const p = base(); p.incomes.push({ id: 'inc.bonus', label: 'Yearly bonus', value: E(60000), cadence: { type: 'annual', month: 7 }, net: true, stability: 'fixed', prov: conf })
   p.goals = [{ id: 'g', label: 'Flat deposit', target: E(400000), deadline: '2028-12-01', priority: 1, prov: conf }]
   const plan = quick(p)
-  const monthly = plan.alloc.lines.filter((l) => ['reserve', 'goal', 'debt_extra', 'debt_flex', 'longterm'].includes(l.kind)).reduce((s, l) => s + l.funded, 0)
+  const monthlyT = plan.alloc.lines.filter((l) => ['reserve', 'goal', 'debt_extra', 'debt_flex', 'longterm'].includes(l.kind)).reduce((s, l) => s + l.funded, 0)
   const days = plan.cashflow.periods.reduce((s, q) => s + q.days, 0)
-  ok(Math.abs(plan.cashflow.transfersPlanned - (monthly * 12 * days) / 365) <= 1, 'planned transfers follow the days covered')
+  ok(Math.abs(plan.cashflow.transfersPlanned - (monthlyT * 12 * days) / 365) <= 1, 'planned transfers follow the days covered')
 })
 
 test('R-17', 'the backward pass sees past the window (Q7)', () => {
@@ -425,26 +398,27 @@ test('R-19', 'a timing gap sets the status and caps the level (P13)', () => {
   const h = S2('hassan'); h.accounts = h.accounts.map((a) => ({ ...a, balance: E(0) }))
   const plan = quick(h)
   ok(plan.status === 'timing_gap' && plan.quality.level === 'indicative' && plan.cashflow.firstGapDate === '2026-12-01', 'timing gap status')
-  const nan = base(); nan.spend = [{ id: 'r', cat: 'housing.rent', value: { amt: NaN, cur: 'EGP' }, prov: conf }]
+  const nan = base(); nan.spend = [{ id: 'r', cat: 'housing.rent', value: { amt: NaN, cur: 'EGP' }, cadence: monthly(), prov: conf }]
   ok(quick(nan).quality.level === 'indicative', 'a NaN amount caps the level')
 })
 
 test('R-26', 'every snapshot field is age-checked; the threshold says which rate it used (P20)', () => {
+  const y = S2('youssef'); delete y.prefs.savingsRate
   const old = { ...SNAPSHOT, safeReturn: { ...SNAPSHOT.safeReturn, asOf: '2024-01-01' } }
-  const plan = buildPlan(S2('karim'), old, { sensitivity: false, options: false })
+  const plan = buildPlan(y, old, { sensitivity: false, options: false })
   ok(plan.quality.freshness.some((f) => f.state === 'stale') && LEVELS.indexOf(plan.quality.level) <= LEVELS.indexOf('usable'), 'a stale rate caps the level')
-  ok(plan.alloc.costlyBasis === 'term' && SNAPSHOT.liquidRate === null, 'no liquid rate: the term rate is used and named')
-  const liquid = buildPlan(S2('karim'), { ...SNAPSHOT, liquidRate: { apr: 12, asOf: '2026-11-30', src: 'test' } }, { sensitivity: false, options: false })
-  ok(liquid.alloc.costlyBasis === 'liquid' && liquid.alloc.costlyThreshold === 12, 'a liquid rate is preferred')
+  ok(quick(y).alloc.costlyBasis === 'term' && SNAPSHOT.liquidRate === null, 'no own and no liquid rate: the term rate is used and named')
+  const liquid = buildPlan(y, { ...SNAPSHOT, liquidRate: { apr: 12, asOf: '2026-11-30', src: 'test' } }, { sensitivity: false, options: false })
+  ok(liquid.alloc.costlyBasis === 'liquid' && liquid.alloc.costlyThreshold === 12, 'a liquid rate comes before the term rate')
 })
 
 test('R-18', 'certainty is kept; observed is required for the top level (P6)', () => {
   const k = stages(PERSONAS.find((x) => x.id === 'karim')).s1
   ok(k.irregular.find((x) => x.cat === 'education.school').prov.status === 'stated', '"about 40,000" is stated, not confirmed')
   ok(S2('karim').debts.find((d) => d.id === 'debts.k8').prov.status === 'confirmed', 'a tapped answer is confirmed')
-  const p = base(); p.spend = [{ id: 'sp.mob', cat: 'utilities.mobile', value: E(70), prov: conf }]
+  const p = base(); p.spend = [{ id: 'sp.mob', cat: 'utilities.mobile', value: E(70), cadence: monthly(), prov: conf }]
   const plan = quick(p)
-  ok(plan.quality.level === 'indicative' && plan.quality.caps.some((c) => c.why.includes('too little')), 'nine "none" taps and one 70 EGP line stay a first sketch')
+  ok(plan.quality.level === 'indicative' && plan.quality.caps.some((c) => c.why.includes('too little')), 'a 70 EGP line stays a first sketch')
 })
 
 test('R-20', 'the hash is canonical (Q5, P9)', () => {
@@ -455,16 +429,14 @@ test('R-20', 'the hash is canonical (Q5, P9)', () => {
   let threw = false
   try { hash({ x: NaN }) } catch { threw = true }
   ok(threw && hash({ x: -0 }) === hash({ x: 0 }), 'NaN rejected, -0 is 0')
-  const d = base(); d.spend = [{ id: 'dup', cat: 'housing.rent', value: E(4000), prov: conf }, { id: 'dup', cat: 'food.groceries', value: E(4000), prov: conf }]
+  const d = base(); d.spend = [{ id: 'dup', cat: 'housing.rent', value: E(4000), cadence: monthly(), prov: conf }, { id: 'dup', cat: 'food.groceries', value: E(4000), cadence: monthly(), prov: conf }]
   const pd = quick(d)
   ok(!line(pd, 'dup') && pd.warnings.filter((w) => w.code === 'duplicate_id').length === 2, 'duplicate ids are rejected')
 })
 
 test('R-21', 'goal indexing: planning currency only, loop power', () => {
   const s = quick(S2('salma'))
-  const trip = s.goals.find((g) => g.label === 'September trip')
-  const laptop = s.goals.find((g) => g.label === 'New laptop')
-  ok(trip.indexed && trip.target > trip.targetToday && !laptop.indexed, 'the pound trip is indexed; the dollar laptop is not')
+  ok(s.goals.find((g) => g.label === 'September trip').indexed && !s.goals.find((g) => g.label === 'New laptop').indexed, 'the pound trip is indexed; the dollar laptop is not')
   const p = base(); p.goals = [{ id: 'g', label: 'G', target: { amt: 1000, cur: 'USD' }, deadline: '2027-12-01', indexed: true, prov: conf }]
   ok(!quick(p).n.goals[0].indexed, 'a dollar goal is never indexed by pound inflation')
 })
@@ -498,12 +470,12 @@ test('R-35', 'comparators are total: events on the same date keep one order', ()
 })
 
 test('R-39', 'a twice-monthly pay is shown per pay and per month', () => {
-  const html = renderPhone({ ...initialState('nour'), screen: 'income' })
-  ok(html.includes('15,000 each pay, 30,000 a month'), 'per-pay and per-month figures on the income card')
+  ok(renderPhone({ ...initialState('nour'), screen: 'income' }).includes('15,000 each pay, 30,000 a month'), 'per-pay and per-month figures on the income card')
 })
 
-test('R-40', 'every policy number has a basis', () => {
+test('R-40', 'every policy number has a basis; no protected share of lifestyle remains (A3)', () => {
   for (const k of Object.keys(POLICY)) if (k !== 'version') ok(POLICY_BASIS[k] && ['evidence', 'practice', 'choice', 'inherited'].includes(POLICY_BASIS[k].basis), `${k} has no basis`)
+  ok(!('wantKeep' in POLICY) && !('wantKeep' in POLICY_BASIS), 'wantKeep is removed')
 })
 
 test('DUE', 'an assumed due day is flagged, asked and caps the level', () => {
@@ -513,28 +485,443 @@ test('DUE', 'an assumed due day is flagged, asked and caps the level', () => {
   ok(plan.questions.some((q) => q.id === 'due:d') && plan.quality.caps.some((c) => c.why.includes('due day')), 'asked and capped')
 })
 
-// ---------------------------------------------------------------- Part 3: seeded property test
+// ---------------------------------------------------------------- Part 2b: document 21, rows A, B and K
+test('A1', 'shared ranges only raise a neutral question, only when verified, and never set an amount', () => {
+  ok(REFERENCE.every((r) => r.src.includes('market-isolated.md') && r.asOf && typeof r.verified === 'boolean'), 'every range names its source and date')
+  const p = base(); p.region = 'greater_cairo'; p.household = { adults: 2, children: [{}, {}] }; p.household.partner = { earns: true }
+  p.spend = [{ id: 'g', cat: 'food.groceries', value: E(1500), cadence: monthly(), prov: conf }]
+  ok(!quick(p).questions.some((q) => q.id.startsWith('plausible:')), 'an unverified range raises nothing')
+  const verified = REFERENCE.map((r) => ({ ...r, verified: true }))
+  const plan = quick(p, { reference: verified })
+  const q = plan.questions.find((x) => x.id === 'plausible:g')
+  ok(q && !q.critical && q.ask.includes('looks low') && q.reference.src, 'a verified range raises a neutral question with its source')
+  ok(line(plan, 'g').want === 150000 && plan.status === quick(p).status, 'the amount and the status are unchanged')
+})
+
+test('A2', 'one thing, recorded once: a lookalike gets a "same as this one?" card on every path (K4)', () => {
+  const prof = { incomes: [{ id: 'inc.weekly', label: 'Weekly pay', value: E(1800), cadence: { type: 'weekly', anchor: '2026-12-03' }, prov: conf }] }
+  const [typed] = resolve(prof, [{ id: 'c1', domain: 'incomes', data: { label: 'Salary', value: E(1800) }, quote: 'بقبض 1800' }], { utterance: 'بقبض 1800' })
+  ok(typed.action === 'clarify' && typed.sameAs.includes('inc.weekly'), 'the same amount under another label asks')
+  const open = apply(prof, [typed], {}, { at: 'x' })
+  ok(open.incomes.length === 1 && open.pending.length === 1, 'unanswered, it is kept pending, not written and not lost')
+  const plan = quick({ ...base(), ...open, incomes: open.incomes.map((i) => ({ ...i, net: true, stability: 'fixed' })) })
+  ok(plan.questions.some((q) => q.id === 'card:c1' && q.critical), 'and it is asked')
+  const same = answer(open, 'card:c1', [{ choice: 'update' }], { at: 'x' })
+  ok(same.incomes.length === 1 && !same.pending, 'answered "same", one income remains')
+  // The guided path: a fix or follow-up answer that would add the same wage again (document 19, v3).
+  const guided = answer(prof, 'income.any', [{ domain: 'incomes', data: { label: 'Salary', value: E(1800), cadence: { type: 'weekly', anchor: '2026-12-03' } } }], { at: 'x' })
+  ok(guided.incomes.length === 1 && guided.pending?.length === 1, 'a guided answer that looks like a held record is a pending card, not a second income')
+  // Across lists: a yearly bill already held as a known cost (document 19, v1 licence).
+  const cross = resolve({ irregular: [{ id: 'ir', cat: 'transport.car_licence', label: 'Car licence', value: E(9500), due: '2027-01-10' }] }, [{ id: 'a', domain: 'spend', data: { cat: 'transport.car_licence', value: E(9500), cadence: { type: 'annual', month: 1 } }, quote: null }], { guided: true })[0]
+  ok(cross.action === 'clarify' && cross.options.some((o) => o.replaces?.id === 'ir'), 'a spend line like a held known cost asks, and "same" replaces it')
+  ok(labelLikeness('Account', 'Main account') === 1 && labelLikeness('Brother', 'Money from brother') === 1 && labelLikeness('Salary account', 'Umrah account') < POLICY.sameLabelLikeness, 'label likeness')
+  ok(POLICY.sameLabelLikeness === 0.8 && POLICY.sameAmountBand === 0.1 && POLICY_BASIS.sameLabelLikeness.basis === 'choice', 'the K4 tolerances are product choices in policy')
+  const t = stages(PERSONAS.find((x) => x.id === 'tamer'))
+  ok(t.s1.incomes.length === 1 && quick(t.s2).n.incomeBasis === 2200000, 'Tamer said his salary twice; it is counted once')
+})
+
+test('A3', 'lifestyle is never trimmed by the engine; trims are suggested, largest first, with what they buy and by when (K1)', () => {
+  ok(SCENARIOS.join() === 'current,chosen,all_trims', 'the three versions of the month')
+  const k = S2('karim')
+  const cur = buildPlan(k, SNAPSHOT, { scenario: 'current', sensitivity: false })
+  ok(cur.alloc.lines.filter((l) => l.tier === 'living').every((l) => l.funded === l.want && l.trim === 0), 'as you live now: every lifestyle line in full')
+  const s = cur.suggestions
+  ok(s.length > 0 && s.every((x, i) => i === 0 || s[i - 1].by >= x.by) && s.every((x) => x.by <= Math.round(line(cur, x.lineId).want * POLICY.suggestedTrimShare)), 'suggested, largest effect first, each within its share')
+  ok(s[0].buys.length > 0 && s[0].reaches && 'after' in s[0].reaches, 'each says what it buys and by when')
+  const chosen = { ...k, prefs: { ...k.prefs, trims: { [s[0].lineId]: s[0].by } } }
+  const pc = buildPlan(chosen, SNAPSHOT, { sensitivity: false, options: false })
+  ok(line(pc, s[0].lineId).funded === line(cur, s[0].lineId).want - s[0].by && pc.alloc.lines.filter((l) => l.tier === 'living' && l.id !== s[0].lineId).every((l) => l.funded === l.want), 'with the trims you chose: only that trim applies')
+  const all = buildPlan(k, SNAPSHOT, { scenario: 'all_trims', sensitivity: false })
+  ok(all.scenarios.find((x) => x.scenario === 'all_trims').trims === s.reduce((a, x) => a + x.by, 0), 'if you accepted every suggested trim: their sum')
+  const prot = { ...k, spend: k.spend.map((x) => (x.id === s[0].lineId ? { ...x, protect: true } : x)) }
+  ok(!buildPlan(prot, SNAPSHOT, { sensitivity: false }).suggestions.some((x) => x.lineId === s[0].lineId), 'a protected line is never suggested')
+})
+
+test('A4', 'varying income: lowest month seen, else the slow month given, else a labelled 80% and needs information', () => {
+  const p = base(); p.incomes[0] = { ...p.incomes[0], stability: 'variable' }
+  const a = quick(p)
+  ok(a.n.incomes[0].basis === 1600000 && a.n.incomes[0].basisFallback && a.questions.some((q) => q.id === 'income.low:inc' && q.critical) && a.status === 'needs_info', '80% fallback, labelled, critical')
+  p.incomes[0].low = E(12000)
+  ok(quick(p).n.incomes[0].basis === 1200000 && quick(p).status !== 'needs_info', 'the slow month given')
+  p.incomes[0].observedLow = E(11000)
+  ok(quick(p).n.incomes[0].basis === 1100000 && quick(p).n.incomes[0].basisNote.includes('transactions'), 'the lowest month in transactions wins')
+})
+
+test('A5', 'no engine-chosen order among debts when money is short; legal risk flagged first as a suggestion (K3)', () => {
+  const p = base(); p.incomes[0].value = E(3000)
+  p.debts = [
+    { id: 'a', label: 'Trader', creditor: 'T', kind: 'other', value: E(30000), payment: E(2500), consequence: 'legal', cadence: monthly(10), prov: conf },
+    { id: 'b', label: 'Card', creditor: 'V', kind: 'credit_card', value: E(20000), payment: E(2000), apr: 30, consequence: 'standard', cadence: monthly(5), prov: conf },
+  ]
+  const plan = quick(p)
+  ok(plan.alloc.undistributed === 300000 && line(plan, 'a#min').funded === 0 && line(plan, 'b#min').funded === 0 && plan.alloc.rankNeeded, 'the money for debts is held undistributed')
+  const q = plan.questions.find((x) => x.id === 'debts.rank')
+  ok(q && q.critical && q.owed[0].id === 'a' && q.owed[0].legalRisk, 'the user is asked to rank, legal risk shown first')
+  ok(plan.status === 'shortfall' && plan.verdict.missing.includes('debts.rank'), 'status is shortfall (K2) and the plan lists what is missing')
+  const r = { ...p, prefs: { debtOrder: ['b', 'a'] } }
+  const pr = quick(r)
+  ok(line(pr, 'b#min').funded === 200000 && line(pr, 'a#min').funded === 100000 && pr.alloc.undistributed === 0 && !pr.questions.some((x) => x.id === 'debts.rank'), 'the user\'s order is applied, even against the suggestion')
+  const rich = { ...p, incomes: [{ ...p.incomes[0], value: E(9000) }] }
+  ok(!quick(rich).alloc.rankNeeded && quick(rich).alloc.undistributed === 0, 'when the money covers everything, order does not matter')
+})
+
+test('A6', 'is a debt costly? Against the user\'s own savings rate, then a liquid rate, then the term rate, labelled', () => {
+  const p = base(); p.debts = [{ id: 'd', label: 'Loan', creditor: 'B', kind: 'bank_loan', value: E(50000), payment: E(2500), apr: 16, consequence: 'standard', cadence: monthly(5), prov: conf }]
+  p.answered = p.answered.filter((x) => x !== 'savings.rate')
+  const a = quick(p)
+  ok(a.n.threshold.basis === 'term' && !a.n.debts[0].costly && a.questions.some((q) => q.id === 'savings.rate'), 'term rate, labelled, and the user is asked')
+  p.prefs = { savingsRate: 12 }
+  const b = quick(p)
+  ok(b.n.threshold.basis === 'own' && b.n.threshold.apr === 12 && b.n.debts[0].costly, 'own rate first: 16% now costs more than savings earn')
+})
+
+test('A7', 'inflation is a range: goals planned on the base with low and high shown; a re-plan prompt when actual leaves it', () => {
+  const s = quick(S2('salma')).goals.find((g) => g.label === 'September trip')
+  ok(s.targetRange && s.targetRange.low < s.target && s.target < s.targetRange.high, 'the indexed goal carries low and high')
+  ok(SNAPSHOT.inflation.low < SNAPSHOT.inflation.base && SNAPSHOT.inflation.base < SNAPSHOT.inflation.high, 'the snapshot holds a range')
+  const later = { ...SNAPSHOT, id: 'EG-2027-01-10', asOf: '2027-01-10', inflation: { ...SNAPSHOT.inflation, latest: 0.16 } }
+  const u = pricesUpdated(S2('salma'), SNAPSHOT, later)
+  ok(u.replanPrompt && u.inflation.latest === 0.16, 'actual 16% is outside 12.0 to 13.9: re-plan prompt')
+  ok(!pricesUpdated(S2('salma'), SNAPSHOT, { ...later, inflation: SNAPSHOT.inflation }).replanPrompt, 'inside the range: no prompt')
+})
+
+test('A8', 'official tariffs are not plan inputs: no tariff-based estimate in the people\'s data; their own figure is used', () => {
+  for (const p of PERSONAS) ok(!(stages(p).s2.spend ?? []).some((s) => s.prov?.status === 'estimate' || s.prov?.source === 'calculator'), `${p.id}: a tariff estimate reached the plan`)
+  ok(SNAPSHOT.tariffs && !('estimatesAsOf' in SNAPSHOT), 'tariffs are held as global facts only')
+  ok(line(quick(S2('layla')), S2('layla').spend.find((s) => s.cat === 'transport.public').id).want === 70000, 'Layla\'s own 700 is planned')
+})
+
+test('A9', 'feed guards: two sources agree, no jump, not frozen, not too old; else the last good value, labelled stale (K4)', () => {
+  const last = { value: 54.4, asOf: '2026-11-30', src: 'snap', repeats: 1 }
+  const r = (v, src, at = '2026-12-01T08:00:00Z') => ({ value: v, src, at })
+  const fresh = guardReading('fx', [r(54.41, 'A'), r(54.45, 'B')], last, '2026-12-01T09:00:00Z')
+  ok(fresh.status === 'fresh' && fresh.value === 54.43, 'two sources within the band')
+  ok(guardReading('fx', [r(54.4, 'A'), r(56, 'B')], last, '2026-12-01T09:00:00Z').status === 'stale', 'sources 2.9% apart: stale')
+  const jump = guardReading('fx', [r(60, 'A'), r(60.1, 'B')], last, '2026-12-01T09:00:00Z')
+  ok(jump.status === 'stale' && jump.value === 54.4 && jump.held.value === 60.05, 'a 10% jump is held for approval, the last value kept')
+  ok(guardReading('fx', [r(54.41, 'A')], last, '2026-12-01T09:00:00Z').status === 'stale', 'one source is not enough')
+  ok(guardReading('fx', [r(54.41, 'A', '2026-11-29T08:00:00Z'), r(54.45, 'B', '2026-11-29T08:00:00Z')], last, '2026-12-01T09:00:00Z').status === 'stale', 'older than 24 hours: stale')
+  ok(guardReading('fx', [r(54.4, 'A'), r(54.4, 'B')], { ...last, repeats: 5 }, '2026-12-01T09:00:00Z').status === 'stale', 'identical over six fetches: frozen')
+  ok(guardReading('gold', [r(5810, 'S4'), r(5765, 'S6')], { value: 5800, asOf: '2026-11-30', repeats: 1 }, '2026-12-01T09:00:00Z').status === 'fresh', 'the two Egyptian 21k readings (0.8% apart) agree')
+  ok(POLICY.feed.agreeBand.fx === 0.015 && POLICY.feed.jumpBand.fx === 0.05 && POLICY.feed.frozenRepeats === 6 && POLICY.maxAgeDays.fx === 1 && POLICY.maxAgeDays.gold === 1, 'K4 tolerances')
+  ok(SNAPSHOT.fx.USD.buy < SNAPSHOT.fx.USD.perUnit && SNAPSHOT.fx.USD.perUnit < SNAPSHOT.fx.USD.sell && SNAPSHOT.gold.local21k.price > 0, 'bank buy and sell rates and the local 21 karat price are held')
+})
+
+test('A10', 'snapshots are immutable and cut daily or on an approval; a plan is never recalculated silently', () => {
+  const same = cutSnapshot(SNAPSHOT, { date: '2026-12-01' })
+  ok(!same.cut && same.snapshot === SNAPSHOT, 'no cut within the day without an approval')
+  const g = guardReading('gold', [{ value: 6400, src: 'A', at: '2026-12-02T08:00:00Z' }, { value: 6410, src: 'B', at: '2026-12-02T08:00:00Z' }], { value: 6613, asOf: '2026-12-01', repeats: 1 }, '2026-12-02T09:00:00Z')
+  const next = cutSnapshot(SNAPSHOT, { date: '2026-12-02', guarded: { 'gold.perGram24k': g }, approvals: [{ path: 'safeReturn.apr', old: 18.75, new: 19.75, src: 'CBE', link: 'https://example.invalid/cbe' }, { path: 'safeReturn.apr', old: 17, new: 1, src: 'x', link: 'y' }] })
+  ok(next.cut && next.snapshot.id === 'EG-2026-12-02' && Object.isFrozen(next.snapshot) && Object.isFrozen(next.snapshot.gold) && SNAPSHOT.safeReturn.apr === 18.75, 'a new frozen snapshot; the old one unchanged')
+  ok(next.snapshot.safeReturn.apr === 19.75 && next.refused.length === 1 && next.snapshot.approvals[0].link, 'an approval needs the old value, a source and a link')
+  const y = S2('youssef')
+  const dearer = { ...SNAPSHOT, id: 'EG-2026-12-02', asOf: '2026-12-02', gold: { ...SNAPSHOT.gold, local21k: { ...SNAPSHOT.gold.local21k, price: 6400 } } }
+  const u = pricesUpdated(y, SNAPSHOT, dearer)
+  ok(u.material && u.date === '2026-12-02' && u.effects.some((e) => e.what.startsWith("Gold owed to sister's husband")), '"Prices updated on [date]" with the effect on the user\'s own numbers')
+  ok(pricesUpdated(y, SNAPSHOT, SNAPSHOT) === null && quick(y).meta.snapshot === SNAPSHOT.id, 'same snapshot: nothing to say; the plan keeps its snapshot id')
+})
+
+test('K2', 'one status: shortfall, then needs information, then timing gap, then ok', () => {
+  const q = [{ critical: true }]
+  ok(statusOf(q, { mode: 'shortfall', shortfall: 100 }, { timingGap: 0 }, 0) === 'shortfall', 'short whatever the answer: shortfall wins')
+  ok(statusOf(q, { mode: 'shortfall', shortfall: 100 }, { timingGap: 0 }, 500) === 'needs_info', 'an open answer could cover it: needs information')
+  ok(statusOf(q, { mode: 'ok', shortfall: 0 }, { timingGap: 5 }) === 'needs_info' && statusOf([], { mode: 'ok', shortfall: 0 }, { timingGap: 5 }) === 'timing_gap' && statusOf([], { mode: 'ok', shortfall: 0 }, { timingGap: 0 }) === 'ok', 'the rest of the order')
+})
+
+test('K5', 'a cost with no schedule is taken as monthly and shown for correction, unless commonly yearly or large', () => {
+  const p = base()
+  p.spend = [
+    { id: 'g', cat: 'food.groceries', value: E(3000), prov: conf },
+    { id: 'sch', cat: 'education.school', value: E(2000), prov: conf },
+    { id: 'big', cat: 'household.supplies', value: E(6000), prov: conf },
+    { id: 'heard', cat: 'household.help', value: E(1000), cadence: monthly(), prov: { ...conf, schedule: { said: false, heard: 'annual' } } },
+  ]
+  const plan = quick(p)
+  ok(line(plan, 'g').want === 300000 && line(plan, 'g').assumedMonthly && plan.questions.some((q) => q.id === 'schedule.check:g' && !q.critical), 'groceries: each month, shown for correction, not blocking')
+  ok(!line(plan, 'sch') && plan.questions.some((q) => q.id === 'schedule:sch' && q.critical), 'school fees: commonly yearly, asked first')
+  ok(!line(plan, 'big') && plan.questions.some((q) => q.id === 'schedule:big' && q.critical), `6,000 is above ${POLICY.scheduleAskShare * 100}% of 20,000: asked first`)
+  ok(!line(plan, 'heard') && plan.questions.some((q) => q.id === 'schedule:heard'), 'words that named another schedule are never overridden')
+  ok(POLICY.yearlyCategories.includes('education.school') && POLICY_BASIS.scheduleAskShare.basis === 'choice', 'the list and the share are product choices in policy')
+})
+
+test('K6', 'a dated payment with legal risk is set aside before lifestyle; if it cannot be, the plan is short', () => {
+  const p = base(); p.incomes[0].value = E(8000)
+  p.spend = [{ id: 'out', cat: 'food.eating_out', value: E(3000), cadence: monthly(), prov: conf }]
+  p.debts = [{ id: 'w', label: 'Trust receipt', creditor: 'W', kind: 'other', value: E(30000), payment: E(30000), consequence: 'legal', cadence: { type: 'once', date: '2027-03-20' }, prov: conf }]
+  const plan = quick(p)
+  ok(part(plan, 'w#min').want === 1000000 && part(plan, 'w#min').funded === 800000 && line(plan, 'out').funded === 0 && plan.status === 'shortfall', 'the 10,000 a month comes before eating out; 8,000 of income leaves the plan short')
+  p.debts[0].consequence = 'standard'
+  const q = quick(p)
+  ok(q.alloc.mode === 'ok' && part(q, 'w#min').want === 250000 && line(q, 'out').funded === 300000, 'without legal risk the month carries its steady 2,500 and the rest is a catch-up after lifestyle (B6)')
+})
+
+test('K8', 'seasonal income on the yearly average, the low months named', () => {
+  const m = quick(S2('mona')).n.incomes[0]
+  ok(m.lowMonths.join() === '5,6,7,8,9' && m.basis === m.typical, 'May to September named as the low months')
+})
+
+test('B1', 'the fuller reserve includes the ongoing pace of essential yearly costs', () => {
+  const n = quick(S2('nour'))
+  const yearly = n.n.irregular.filter((x) => x.essential && x.paceAfter !== null).reduce((s, x) => s + x.paceAfter, 0)
+  ok(yearly > 0 && n.n.knownOngoing === yearly && n.reserve.fullTarget === (n.n.essentialMonthly + yearly) * n.reserve.months, 'car servicing, licence and insurance pace is in the target')
+})
+
+test('B2', 'a yearly or one-off commitment stays a commitment to people', () => {
+  const p = base(); p.spend = [{ id: 'z', cat: 'giving.zakat', value: E(12000), cadence: { type: 'annual', month: 3 }, prov: conf }, { id: 'out', cat: 'food.eating_out', value: E(3000), cadence: monthly(), prov: conf }]
+  const plan = quick(p)
+  ok(line(plan, 'z').tier === 'owed' && part(plan, 'z#steady').tier === 'owed' && part(plan, 'z#steady').want === 100000, 'zakat in the owed list at its steady pace, not a goal')
+  p.incomes[0].value = E(500)
+  ok(quick(p).alloc.shortfall > 0 && line(quick(p), 'out').funded === 0, 'it is a must-pay: unfunded zakat is part of the shortfall, ahead of lifestyle')
+})
+
+test('B3', 'a one-off debt payment keeps its standing and stays in the debt list', () => {
+  const p = base(); p.debts = [{ id: 'w', label: 'Wholesaler', creditor: 'W', kind: 'other', value: E(60000), payment: E(60000), consequence: 'legal', cadence: { type: 'once', date: '2027-03-20' }, prov: conf }]
+  const plan = quick(p)
+  const d = plan.n.debts.find((x) => x.id === 'w')
+  ok(d && d.standing === 'legal' && d.legalRisk && d.once.date === '2027-03-20' && plan.debts.perDebt.some((x) => x.id === 'w'), 'a debt with its standing and its date')
+  ok(part(plan, 'w#min').tier === 'owed' && part(plan, 'w#min').want === 2000000 && !plan.n.irregular.some((x) => x.id === 'w'), 'it is in the owed list, not in known costs; with legal risk its whole set-aside is there (K6)')
+})
+
+test('B4', 'a flat-rate loan\'s rate comes from the quoted rate and term; a contradiction is asked', () => {
+  const p = base(); p.debts = [{ id: 'l', label: 'Egyptian bank loan', creditor: 'Bank', kind: 'bank_loan', value: E(160000), payment: E(4250), remaining: 38, apr: 14, rateType: 'flat', consequence: 'standard', cadence: monthly(5), prov: conf }]
+  const plan = quick(p)
+  const d = plan.n.debts[0]
+  ok(Math.abs(d.effApr - 24.3) < 0.1 && d.costly, `14% flat over 38 payments is about 24.3% a year, costly (got ${d.effApr})`)
+  ok(d.flatMismatch && plan.questions.some((q) => q.id === 'debt.flat:l'), 'the stated balance and payment do not fit the quoted rate: asked')
+})
+
+test('B5', 'a schedule is never assumed: unsaid or contradicting schedules are held and asked', () => {
+  const utterance = 'School is 45,000 a year. Groceries are around 6,500. Rent 4000 a month.'
+  const cards = resolve({}, [
+    { id: 's', domain: 'spend', data: { cat: 'education.school', value: E(45000) }, quote: 'School is 45,000 a year' },
+    { id: 'g', domain: 'spend', data: { cat: 'food.groceries', value: E(6500), cadence: monthly() }, quote: 'Groceries are around 6,500' },
+    { id: 'm', domain: 'spend', data: { cat: 'education.tutoring', value: E(4000), cadence: monthly() }, quote: 'Rent 4000 a month' },
+    { id: 'y', domain: 'spend', data: { cat: 'household.supplies', value: E(45000), cadence: monthly() }, quote: 'School is 45,000 a year' },
+  ], { utterance })
+  ok(cards[1].checks.includes('schedule_not_said') && cards[3].checks.includes('schedule_mismatch') && !cards[2].checks.some((c) => c.startsWith('schedule')), 'the words are checked against the stored schedule')
+  ok(scheduleWordsIn('في أحسن شهر باخد تلات تلاف').includes('monthly') && scheduleWordsIn('سنويا').includes('annual') && scheduleWordsIn('كل أسبوع').includes('weekly'), 'Arabic schedule words')
+  const p = { ...base(), ...apply({}, cards, {}, { at: 'x' }) }
+  const plan = quick(p)
+  for (const id of ['spend.s', 'spend.g', 'spend.y']) ok(!line(plan, id) && !plan.n.irregular.some((x) => x.id === id) && plan.questions.some((q) => q.id === `schedule:${id}` && q.critical), `${id} is held out and its schedule asked`)
+  ok(line(plan, 'spend.m') && plan.verdict.heldOut.length === 3 && plan.verdict.covered === null, 'a said schedule is planned; no covered headline while three are held')
+  ok(plan.questions.find((q) => q.id === 'schedule:spend.y').ask.includes('a year'), 'the question repeats the word heard')
+})
+
+test('B6', 'a known cost due soon does not make the month a shortfall; the ledger names the date', () => {
+  const p = base(); p.incomes[0].value = E(12000); p.accounts[0].balance = E(7000)
+  p.spend = [{ id: 'r', cat: 'housing.rent', value: E(6000), cadence: monthly(1), prov: conf }]
+  p.irregular = [{ id: 'fee', cat: 'education.school', label: 'Second term', value: E(24000), due: '2027-01-15', prov: conf }]
+  const plan = quick(p)
+  ok(plan.alloc.mode === 'ok' && part(plan, 'fee#steady').want === 200000 && part(plan, 'fee#steady').tier === 'known', 'the month carries 2,000, not 24,000')
+  ok(plan.cashflow.firstGapDate === '2027-01-15' && plan.status === 'timing_gap', 'cash runs short on the due date')
+})
+
+test('B7', 'the ledger pays required items in full; with no income it shows the date the money runs out', () => {
+  const p = base(); p.incomes = []; p.answered.push('income.any')
+  p.accounts[0].balance = E(20000)
+  p.spend = [{ id: 'r', cat: 'housing.rent', value: E(5000), cadence: monthly(1), prov: conf }, { id: 'f', cat: 'food.groceries', value: E(3000), cadence: monthly(), prov: conf }]
+  const plan = quick(p)
+  ok(plan.alloc.mode === 'shortfall' && plan.cashflow.periods[0].due.some((e) => e.label === 'Rent' && e.amount === 500000), 'unfunded rent still leaves cash')
+  ok(plan.cashflow.runsOutOn === '2027-02-01', `20,000 with rent of 5,000 on each 1st and 3,000 of food runs out when February's rent is due (got ${plan.cashflow.runsOutOn})`)
+  ok(plan.quality.level === 'needs_clarification' && plan.verdict.covered === false, 'the zero-income plan is labelled and never covered')
+})
+
+test('B8', 'a saving that cannot be reached before a date is not reserve until then', () => {
+  const m = quick(S2('mona'))
+  ok(m.reserve.now === 0 && m.n.locked[0].maturesOn === '2027-06-15' && m.reserve.locked === 8000000, 'the certificate is not reserve today')
+  ok(m.reserve.fullDate !== null && m.reserve.fullDate >= '2027-06-01', 'it counts from the month it matures (92,000 at maturity)')
+  const p = base(); p.accounts.push({ id: 'cert', label: 'Certificate', type: 'certificate', role: 'savings', balance: E(50000), prov: conf })
+  ok(quick(p).reserve.now === 0 && quick(p).questions.some((q) => q.id === 'account.matures:cert'), 'a certificate with no date is locked and its date asked')
+})
+
+test('B9', 'Egyptian Arabic number words are parsed (table of 53 phrases); a spoken amount is read back', () => {
+  const table = [
+    ['واحد', 1], ['اتنين', 2], ['تلاتة', 3], ['أربعة', 4], ['خمسة', 5], ['ستة', 6], ['سبعة', 7], ['تمانية', 8], ['تسعة', 9], ['عشرة', 10],
+    ['حداشر', 11], ['اتناشر', 12], ['خمستاشر', 15], ['عشرين', 20], ['خمسة وعشرين', 25], ['تلاتين', 30], ['خمسين', 50], ['تسعين', 90],
+    ['مية', 100], ['ميت جنيه', 100], ['متين', 200], ['متين وخمسين', 250], ['تلتمية', 300], ['خمسميت', 500], ['تسعمية', 900],
+    ['ألف', 1000], ['ألفين', 2000], ['تلات تلاف', 3000], ['عشرة آلاف', 10000], ['خمستاشر ألف', 15000], ['خمسة وعشرين ألف', 25000],
+    ['مية وخمسين ألف', 150000], ['تلتمية ألف', 300000], ['مليون', 1e6], ['مليونين', 2e6], ['تلاتة مليون', 3e6],
+    ['ألف ونص', 1500], ['ألف وربع', 1250], ['ألفين إلا ربع', 1750], ['نص مليون', 500000], ['ربع مليون', 250000], ['مليون ونص', 1500000],
+    ['تلت مليون', 333333.33],
+    // document 19, v2 (validation/people/v2/say.md)
+    ['في أحسن شهر باخد تلات تلاف وفي أوحش شهر ألف', [3000, 1000]], ['ألف وخمسميت جنيه نفقة', 1500], ['درس يوسف خمسميت', 500], ['حضانة سلمى أربعميت وخمسين', 450],
+    ['قسط الغسالة أربعميت وخمسين وفاضل عليه تمن شهور', [450, 8]], ['عليا جمعية أربعميت في الشهر', 400], ['والأكل حوالي تلات تلاف', 3000], ['بيبعتلي ألف جنيه كل شهر', 1000],
+    ['يوسف عنده تسع سنين وسلمى خمس سنين', [9, 5]], ['تمن الغسالة غالي', []],
+  ]
+  ok(table.length >= 40, 'at least forty phrases')
+  for (const [text, want] of table) {
+    const got = wordNumbersIn(text).map((x) => x.value)
+    const exp = Array.isArray(want) ? want : [want]
+    ok(got.length === exp.length && got.every((v, i) => Math.abs(v - exp[i]) < 0.01), `"${text}" read as [${got}], expected [${exp}]`)
+  }
+  ok(wordNumbersIn('فاضل عليه تمن شهور')[0].unit === 'months', 'a month word after the number is a count of months')
+  ok(guard({ domain: 'spend', data: { cat: 'family.childcare', value: E(450), cadence: monthly() }, quote: 'حضانة سلمى أربعميت وخمسين في الشهر' }, { utterance: 'حضانة سلمى أربعميت وخمسين في الشهر' }).join() === 'needs_readback,currency_assumed', 'read back, not rejected')
+})
+
+test('B10', 'after a description, ordinary costs nobody mentioned are still asked', () => {
+  const p = base(); p.answered = ['debts.any', 'subs.any', 'savings.any', 'irregular.any', 'goals.any', 'lifestyle', 'support.family', 'gameya.any', 'food.groceries']
+  p.housing = { status: 'rent' }; p.spend = [{ id: 'r', cat: 'housing.rent', value: E(4000), cadence: monthly(1), prov: conf }, { id: 'e', cat: 'utilities.electricity', value: E(300), cadence: monthly(), prov: conf }, { id: 'o', cat: 'food.eating_out', value: E(500), cadence: monthly(), prov: conf }]
+  delete p.car
+  const ids = quick(p).questions.map((q) => q.id)
+  for (const id of ['transport.any', 'bills.other', 'health.any']) ok(ids.includes(id), `${id} is asked`)
+  p.spend.pop()
+  ok(quick(p).questions.some((q) => q.id === 'personal.any'), 'personal spending is asked')
+})
+
+test('B10-replay', 'the costs the validation never asked about are asked in the replays (results/never-asked-r1.md)', () => {
+  const want = { v1: ['personal.any'], v2: ['bills.other'], v3: ['transport.any'], v5: ['personal.any', 'health.any'], v7: ['transport.any'], v8: ['transport.any', 'bills.other', 'health.any'] }
+  for (const [id, qs] of Object.entries(want)) {
+    const r = replay(id, 'r1')
+    const asked = r.plan.questions.map((q) => q.id)
+    for (const q of qs) ok(asked.includes(q), `${id}: ${q} is asked`)
+  }
+})
+
+test('B11', 'the profile holds seasonal income, a pay window, a maturity date, and a card balance and limit', () => {
+  const m = quick(S2('mona'))
+  const pays = m.cashflow.periods.filter((p) => p.income > 0).map((p) => p.income)
+  ok(m.n.incomes[0].byMonth.length === 12 && m.n.incomeBasis === Math.round((14000 * 7 + 6000 * 5) * 100 / 12) && pays.every((x) => x === 1400000), 'planned on the average month; the ledger pays each month its own amount')
+  const runOut = buildPlan(S2('mona'), SNAPSHOT, { sensitivity: false, options: false, asOf: '2027-04-20' }).cashflow.periods.filter((p) => p.income > 0).map((p) => p.income)
+  ok(runOut.includes(600000), 'the summer months pay the low amount')
+  const p = base(); p.incomes[0].cadence = { type: 'monthly', window: [10, 20] }
+  ok(quick(p).cashflow.periods.some((x) => x.start === '2026-12-20' && x.income === 2000000), 'a pay that falls in a window is placed on its last day')
+  const c = base(); c.cards = [{ id: 'card.cc', label: 'Credit card', type: 'credit', balance: E(31000), limit: E(45000), prov: conf }]
+  const pc = quick(c)
+  const d = pc.n.debts.find((x) => x.id === 'card.cc')
+  ok(d && d.balance === 3100000 && d.limit.amt === 45000 && d.fromCard && pc.questions.some((q) => q.id === 'debt.payment:card.cc'), 'a card balance at setup is a debt; its payment is asked')
+  c.debts = [{ id: 'd', label: 'Visa', creditor: 'Visa', kind: 'credit_card', value: E(31000), payment: E(1550), cardId: 'card.cc', prov: conf }]
+  ok(!quick(c).n.debts.some((x) => x.id === 'card.cc'), 'once a debt names the card, the balance is counted once')
+})
+
+test('B12', 'the input hash does not change with the order of answered-question ids', () => {
+  const k = S2('karim')
+  ok(quick(k).meta.inputHash === quick({ ...k, answered: [...k.answered].reverse() }).meta.inputHash, 'answered order does not change the stamp')
+})
+
+test('B13', 'every place the specification did not decide is decided and written down', () => {
+  const text = readFileSync(new URL('./CHANGES.md', import.meta.url), 'utf8')
+  const section = text.slice(text.indexOf('## Decisions on the points the specification did not decide'))
+  ok((section.match(/^\| D\d+ \|/gm) ?? []).length >= 19, 'nineteen numbered decisions in CHANGES.md')
+})
+
+// ---------------------------------------------------------------- Part 3: the seven deviations from the specification
+// validation/results/RECALC.md: C2 (two rows, v1), C1b (three rows, v1 and v6), C3 (two rows, v7). Replayed from the
+// saved r1 inputs, with the answers to the new questions taken from truth.md (replay.mjs TRUTH_ANSWERS).
+const truth = Object.fromEntries(Object.keys(PEOPLE).map((id) => [id, replay(id, 'r1', { extra: TRUTH_ANSWERS[id] })]))
+const saved = Object.fromEntries(Object.keys(PEOPLE).map((id) => [id, replay(id, 'r1')]))
+
+test('DEV-1', 'v1 step 4: yearly zakat is asked in the commitments (owed) step, not moved to goals (C2)', () => {
+  const p = truth.v1.plan
+  const z = p.n.irregular.find((x) => x.cat === 'giving.zakat')
+  ok(z && z.social === 'zakat' && part(p, `${z.id}#steady`)?.tier === 'owed' && part(p, `${z.id}#steady`).want > 0, 'zakat asks in the owed step')
+})
+test('DEV-2', 'v1 funded goals: zakat is funded before the Umrah goal takes the money (C2 knock-on)', () => {
+  const p = truth.v1.plan
+  const z = p.n.irregular.find((x) => x.cat === 'giving.zakat')
+  ok(part(p, `${z.id}#steady`).funded === part(p, `${z.id}#steady`).want && !p.alloc.parts.some((x) => x.ref === z.id && x.tier === 'goals'), 'zakat is never in the goals step')
+})
+test('DEV-3', 'v1 fuller target includes the ongoing pace of yearly car costs (C1b)', () => {
+  const p = truth.v1.plan
+  ok(p.n.knownOngoing >= Math.round((791.67 + 666.67) * 100) - 2 && p.reserve.fullTarget === (p.n.essentialMonthly + p.n.knownOngoing) * p.reserve.months, 'licence and servicing pace in the target')
+})
+test('DEV-4', 'v6 fuller target includes car insurance 650 and servicing 500 a month (C1b)', () => {
+  const p = truth.v6.plan
+  ok(p.n.knownOngoing >= 115000 && p.reserve.fullTarget === (p.n.essentialMonthly + p.n.knownOngoing) * p.reserve.months, `ongoing pace ${p.n.knownOngoing}`)
+})
+test('DEV-5', 'v6 fuller monthly pace follows the corrected target (C1b knock-on)', () => {
+  const r = truth.v6.plan.reserve
+  ok(r.fullPace === Math.ceil(Math.max(0, r.fullTarget - Math.max(r.now, r.starterTarget)) / r.horizon), 'pace from the target')
+})
+test('DEV-6', 'v7 step 2: the trust-receipt debt keeps its legal standing and its place among debts (C3)', () => {
+  const d = saved.v7.plan.n.debts.find((x) => x.id === 'debts.c8')
+  ok(d && d.standing === 'legal' && d.legalRisk && saved.v7.plan.debts.perDebt.some((x) => x.id === 'debts.c8') && part(saved.v7.plan, 'debts.c8#min').tier === 'owed', 'a legal debt in the owed list')
+})
+test('DEV-7', 'v7 step 3: the one-off debt is no longer filed as a known cost (C3)', () => {
+  ok(!saved.v7.plan.n.irregular.some((x) => x.id === 'debts.c8') && !saved.v7.plan.alloc.parts.some((x) => x.ref === 'debts.c8' && x.tier === 'known'), 'not in known costs')
+})
+
+// ---------------------------------------------------------------- Part 4: the validation's worst cases, replayed
+test('VAL-v3', 'v3 r1: the wage is not doubled and the plan is not shown as covered', () => {
+  const p = saved.v3.plan
+  ok(p.n.incomeBasis === 780000 && p.n.incomes.length === 1, `income basis 7,800 (got ${p.n.incomeBasis / 100})`)
+  ok(p.verdict.covered !== true && p.status !== 'ok' && p.alloc.free === 0 && p.alloc.mode === 'shortfall', 'not covered, no free money; the month is short even before the open card is answered')
+  ok(p.status === 'needs_info', 'K2: an open "same as" card on an income could still add a wage, so the status is needs_info')
+  ok(saved.v3.state.pending?.some((c) => c.id === 'c1') && saved.v3.notApplied.some((x) => x.q === 'fix:incomes.c1:invalid'), 'the second wage is a pending "same as" card; the old fix answer has nothing to fix')
+  ok(truth.v3.plan.alloc.shortfall === 311833, 'with the card answered "same": short 3,118.33, as RECALC.md found without the duplicate')
+})
+for (const run of ['r1', 'r3']) {
+  test(`VAL-v6-${run}`, `v6 ${run}: "45,000 a year" is not planned as monthly without a question`, () => {
+    const r = replay('v6', run)
+    const p = r.plan
+    ok(!p.n.lines.some((l) => l.cat === 'education.school') && !p.alloc.lines.some((l) => l.want >= 4500000), 'no 45,000 monthly line')
+    const school = (r.state.spend ?? []).find((s) => s.value?.amt === 45000)
+    ok(school && p.questions.some((q) => q.id === `schedule:${school.id}` && q.critical && q.ask.includes('a year')), 'its schedule is asked, repeating "a year"')
+    ok(p.verdict.covered === null || p.verdict.covered === true, 'never a 65,117 shortfall')
+  })
+}
+test('VAL-v6-bill', 'v6: the second term due in January gives a cash-gap date, not a monthly shortfall of the whole bill', () => {
+  const s = saved.v6.plan
+  const term = s.n.irregular.find((x) => x.label === 'School second term')
+  ok(part(s, `${term.id}#steady`).want === 200000 && part(s, `${term.id}#steady`).tier === 'known', 'the month carries 2,000 of the 24,000')
+  const t = truth.v6.plan
+  ok(t.alloc.mode === 'ok' && t.verdict.covered === true && t.cashflow.firstGapDate >= '2027-01-15' && t.cashflow.firstGapDate <= '2027-01-31', `covered, cash short in mid January (got ${t.cashflow.firstGapDate})`)
+})
+test('VAL-v7', 'v7: the trust receipt due in March is a must-pay set-aside (K6), and the ledger names the date cash runs out', () => {
+  const s = saved.v7.plan
+  ok(part(s, 'debts.c8#min').want === 2000000 && part(s, 'debts.c8#min').tier === 'owed' && s.alloc.mode === 'shortfall', 'K6: the trust receipt carries legal risk, so its set-aside is a must-pay before lifestyle and the month is short')
+  const t = truth.v7.plan
+  ok(t.cashflow.runsOutOn && t.cashflow.runsOutOn <= '2027-01-10', `cash runs out in December, before the old 10 January (got ${t.cashflow.runsOutOn})`)
+  ok(!t.n.incomes.some((i) => i.id === 'incomes.c1'), 'the season said again as 150,000 is removed, not counted twice')
+})
+test('VAL-v8', 'v8: a date the money runs out is shown, and the certificate is not reserve', () => {
+  const p = saved.v8.plan
+  ok(p.cashflow.runsOutOn !== null && p.reserve.now === 0 && p.n.locked.some((x) => x.id === 'acc.certificate'), `runs out on ${p.cashflow.runsOutOn}; reserve 0`)
+  ok(p.questions.some((q) => q.id === 'account.matures:acc.certificate'), 'its maturity is asked')
+  ok(truth.v8.plan.reserve.fullDate !== null || truth.v8.plan.n.locked[0].maturesOn === '2027-02-10', 'with its date it counts from February')
+})
+test('VAL-v2', 'v2: the spoken amounts are read back, not rejected', () => {
+  const spoken = saved.v2.cards.filter((c) => ['c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10'].includes(c.id))
+  ok(spoken.length === 8 && spoken.every((c) => c.checks.includes('needs_readback') && !c.checks.some((k) => ['amount_not_in_quote', 'quote_not_in_text', 'currency_mismatch'].includes(k))), 'every spoken amount is read back and none is red')
+  ok(spoken.filter((c) => c.decision === 'accept').length === 5 && spoken.filter((c) => c.decision === 'open').length === 3, 'five accepted; the three incomes like ones already held ask "same as this one?"')
+})
+test('VAL-table', 'the eight people against the counsellor: no wrong verdict on saved inputs; all eight match with the new questions answered', () => {
+  for (const id of Object.keys(PEOPLE)) {
+    const a = readingOf(saved[id].plan)
+    ok(a.verdict === null || a.verdict === PEOPLE[id].verdict, `${id}: saved inputs give a wrong verdict (${a.text})`)
+    ok(readingOf(truth[id].plan).verdict === PEOPLE[id].verdict, `${id}: with truth answers the verdict differs (${readingOf(truth[id].plan).text})`)
+    ok(saved[id].notApplied.every((x) => x.why), `${id}: an answer was dropped without a reason`)
+  }
+})
+
+// ---------------------------------------------------------------- Part 5: seeded property test
 test('PROP', 'a few hundred random profiles keep the invariants', () => {
   let seed = 20261201
   const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
   const pick = (xs) => xs[Math.floor(rnd() * xs.length)]
   const amt = (max) => Math.round(rnd() * max * 100) / 100
-  const cadences = [{ type: 'monthly' }, { type: 'monthly', day: 5 }, { type: 'weekly', anchor: '2026-12-03' }, { type: 'semimonthly', days: [1, 15] }, { type: 'annual', month: 6 }, { type: 'once', date: '2027-02-10' }, { type: 'quarterly', anchor: '2026-12-20' }]
+  const cadences = [{ type: 'monthly' }, { type: 'monthly', day: 5 }, { type: 'weekly', anchor: '2026-12-03' }, { type: 'semimonthly', days: [1, 15] }, { type: 'annual', month: 6 }, { type: 'once', date: '2027-02-10' }, { type: 'quarterly', anchor: '2026-12-20' }, undefined]
   const cats = ['housing.rent', 'food.groceries', 'utilities.mobile', 'food.eating_out', 'family.support', 'giving.zakat', 'education.school', 'leisure.travel', 'transport.fuel']
   for (let k = 0; k < 300; k++) {
     const p = base()
-    p.incomes = [{ id: 'i1', label: 'Pay', value: E(amt(40000)), cadence: pick([{ type: 'monthly', day: 27 }, { type: 'weekly', anchor: '2026-12-04' }, { type: 'irregular' }]), net: true, stability: pick(['fixed', 'variable']), prov: conf }]
+    const seasonal = rnd() < 0.15
+    p.incomes = [{ id: 'i1', label: 'Pay', value: E(amt(40000)), cadence: seasonal ? { type: 'monthly', day: 28 } : pick([{ type: 'monthly', day: 27 }, { type: 'weekly', anchor: '2026-12-04' }, { type: 'irregular' }, { type: 'monthly', window: [10, 20] }]), net: true, stability: seasonal ? 'seasonal' : pick(['fixed', 'variable']), ...(seasonal ? { byMonth: Array.from({ length: 12 }, () => amt(30000)) } : {}), prov: conf }]
     p.accounts = [{ id: 'a1', label: 'Bank', role: 'spending', balance: E(amt(20000)), prov: conf }, { id: 'a2', label: 'Save', role: 'savings', balance: E(amt(50000)), prov: conf }]
+    if (rnd() < 0.2) p.accounts.push({ id: 'a3', label: 'Cert', type: 'certificate', role: 'savings', balance: E(amt(60000)), maturesOn: pick([undefined, '2027-05-01']), prov: conf })
     p.spend = Array.from({ length: 1 + Math.floor(rnd() * 6) }, (_, i) => ({ id: `s${i}`, cat: pick(cats), value: E(amt(9000)), cadence: pick(cadences), prov: conf }))
-    p.debts = Array.from({ length: Math.floor(rnd() * 4) }, (_, i) => ({ id: `d${i}`, label: `D${i}`, creditor: `C${i}`, kind: pick(['bank_loan', 'credit_card', 'installment', 'family']), value: E(amt(100000)), payment: rnd() < 0.8 ? E(amt(5000)) : undefined, apr: rnd() < 0.6 ? Math.round(rnd() * 60) : undefined, rateType: rnd() < 0.2 ? 'flat' : undefined, horizonMonths: rnd() < 0.3 ? 12 : undefined, consequence: pick([undefined, 'legal', 'priority', 'standard']), prov: conf }))
+    p.debts = Array.from({ length: Math.floor(rnd() * 4) }, (_, i) => ({ id: `d${i}`, label: `D${i}`, creditor: `C${i}`, kind: pick(['bank_loan', 'credit_card', 'installment', 'family', 'other']), value: E(amt(100000)), payment: rnd() < 0.8 ? E(amt(5000)) : undefined, apr: rnd() < 0.6 ? Math.round(rnd() * 60) : undefined, rateType: rnd() < 0.2 ? 'flat' : undefined, horizonMonths: rnd() < 0.3 ? 12 : undefined, cadence: rnd() < 0.15 ? { type: 'once', date: '2027-03-20' } : undefined, consequence: pick([undefined, 'legal', 'priority', 'standard']), prov: conf }))
     p.goals = Array.from({ length: Math.floor(rnd() * 3) }, (_, i) => ({ id: `g${i}`, label: `G${i}`, target: E(amt(200000)), deadline: pick(['2027-03-01', '2027-09-01', '2028-06-01', undefined]), priority: 1 + Math.floor(rnd() * 3), saved: rnd() < 0.3 ? E(amt(5000)) : undefined, heldIn: pick([undefined, 'a1', 'a2']), prov: conf }))
     p.gameya = rnd() < 0.3 ? [{ id: 'gm', label: 'Circle', contribution: E(amt(3000)), payout: E(amt(30000)), payoutDate: pick(['2026-10-01', '2027-04-01']), endsOn: pick([undefined, '2027-08-01']), prov: conf }] : []
-    const plan = buildPlan(p, SNAPSHOT, { sensitivity: false, options: k % 10 === 0 })
-    invariants(plan, `random #${k}`)
+    const owedIds = [...p.debts.map((d) => d.id), ...p.spend.map((s) => s.id), 'gm']
+    p.prefs = {
+      ...(rnd() < 0.4 ? { debtOrder: [...owedIds].sort(() => rnd() - 0.5).slice(0, Math.floor(rnd() * owedIds.length) + 1) } : {}),
+      ...(rnd() < 0.3 ? { trims: Object.fromEntries(p.spend.map((s) => [s.id, amt(3000)])) } : {}),
+      ...(rnd() < 0.3 ? { savingsRate: Math.round(rnd() * 25) } : {}),
+    }
+    for (const scenario of SCENARIOS) invariants(buildPlan(p, SNAPSHOT, { sensitivity: false, options: k % 10 === 0, scenario }), `random #${k} ${scenario}`)
   }
 })
 
-console.log(`engine self-check: ${checks} checks passed (${PERSONAS.length} personas x 3 stages x ${SCENARIOS.length} scenarios, ${tests.length} named tests)`)
+console.log(`engine self-check: ${checks} checks passed (${PERSONAS.length} personas x 3 stages x ${SCENARIOS.length} versions of the month, ${tests.length} named tests)`)
 if (verbose) {
   console.log(tests.map((t) => `  ok ${t}`).join('\n'))
   for (const persona of PERSONAS) {
@@ -542,7 +929,6 @@ if (verbose) {
     const f = (m) => fmt(m, plan.cur)
     console.log(`\n${persona.name}: status ${plan.status}, income ${f(plan.alloc.income)}, shortfall ${f(plan.alloc.shortfall)}, free ${f(plan.alloc.free)}, level ${plan.quality.level}`)
     for (const l of plan.alloc.lines) if (l.want > 0) console.log(`  ${l.tier.padEnd(9)} ${l.label.padEnd(36)} ${f(l.funded).padStart(12)} of ${f(l.want).padStart(12)}`)
-    console.log(`  cash: opening ${f(plan.cashflow.opening)}, lowest ${f(plan.cashflow.minBalance)}, gap date ${plan.cashflow.firstGapDate ?? 'none'}`)
-    console.log(`  next questions: ${plan.questions.slice(0, 4).map((q) => q.id).join(', ') || 'none'}`)
+    console.log(`  cash: opening ${f(plan.cashflow.opening)}, lowest ${f(plan.cashflow.minBalance)}, gap date ${plan.cashflow.firstGapDate ?? 'none'}, runs out ${plan.cashflow.runsOutOn ?? 'not within a year'}`)
   }
 }

@@ -30,7 +30,7 @@ The lead's position was written down before the other voices were heard.
 
 - **Consensus.** The deterministic engine, the rule that the model never originates a number, honest readiness, and accepting a plan in shortfall. All four voices.
 - **Where the lead was overruled.** (a) Scope: approve in stages, engine and review first, measured on the testers' real profiles, before the fact store, the new onboarding or voice. (b) Evidence: "confirmed" is not the top class when transaction history already exists.
-- **Strongest dissent, kept visible.** The Critic holds that the 85% share of a need treated as essential, the 50% of lifestyle protected, and the 80% basis for varying income are fixed ratios under another name, meeting the owner's rule S4 in letter and not in spirit. The engine review then showed the first of these was harmful in shortfall, and it has been removed: needs are funded in full. For the other two the lead's answer is that they are shares of the user's own line, not of income, shown as a choice, and the third only applies until a slow month is given. That answer may not satisfy the owner, so it is put to them as open item O2.
+- **Strongest dissent, kept visible.** The Critic holds that the 85% share of a need treated as essential, the 50% of lifestyle protected, and the 80% basis for varying income are fixed ratios under another name, meeting the owner's rule S4 in letter and not in spirit. The engine review then showed the first of these was harmful in shortfall, and it has been removed: needs are funded in full. For the other two the lead's answer is that they are shares of the user's own line, not of income, shown as a choice, and the third only applies until a slow month is given. That answer may not satisfy the owner, so it is put to them as open item O2. **Resolved on 2026-12-01 in the Critic's favour:** D24 removes the 50% protected share and D25 makes the 80% a labelled fallback that sets the plan to "needs information".
 - **Premise check.** The Skeptic challenged the premise itself: is the builder's architecture the bottleneck, or has that been assumed? The package cannot answer; there is no usage data in it and the owner's report is missing. The staged approval is the response.
 - **What the others would have missed.** The Skeptic: the app already sends financial text to a model today (chat and the current opener), so the data-protection questions are not a future feature's problem. The Critic: in Egypt a debt secured by a trust receipt or post-dated cheques carries criminal exposure and must outrank everything but survival. The Pragmatist: the 60 testers are the cheapest validation there is, and the plan treated them as an audience.
 
@@ -148,7 +148,7 @@ Two things the review found that are bigger than the engine:
 
 | # | Item |
 |---|---|
-These are recorded in `DECISIONS.md` as O2 to O6.
+These are recorded in `DECISIONS.md` as O2 to O6. Their status after 2026-12-01: O2, O3, O4 (as to method) and O6 are resolved by the owner's adoption (D24, D25, D16 as amended, D32, D26); O1 and O5 remain; O7 and O8 are new. See part 4.
 
 | # | Item |
 |---|---|
@@ -157,3 +157,56 @@ These are recorded in `DECISIONS.md` as O2 to O6.
 | O4 | Who reviews market tables, and who writes the Arabic financial copy? |
 | O5 | The legal and store questions may already apply to the live app. A lawyer now, whatever is decided here |
 | O6 | Who reviews the shortfall order and wording against Egyptian debt practice? |
+
+## Part 4. After validation and the second council (2026-12-01)
+
+Documents 19 (validation), 20 (council verdicts) and 21 (adopted changes) came after parts 1 to 3 above. Parts 1 to 3 are kept as the record of those reviews; where they differ from the decisions below, `DECISIONS.md` D22 to D33 govern. Two statements in part 2 are corrected here: "Fixed in the design and prototype" for the blockers was wider than the proof (the prototype's own change list marks R-06 partly fixed and R-25 and R-27 not addressed, and says invariant 9 cannot hold for competing dated goals), and the validation then found the prototype wrong for two of eight people while its own suite passed.
+
+### What was adopted
+
+| Item | Decision |
+|---|---|
+| Three levels of information: global, shared by similar households, personal | D22 |
+| One thing recorded once ("same as this one?"), stage A and stage B's exit gate | D23 (amends D16, D19) |
+| "Recommended" trims nothing; named trims accepted one by one; the 50% protected share removed | D24 (O2 resolved) |
+| Varying income on the lowest month seen, else the slow month; 80% only as a labelled fallback with status "needs information" | D25 (O2 resolved) |
+| No engine-chosen order among debts when money is short; the user ranks them; legal-risk flag | D26 (amends D18; O6 resolved) |
+| "Is a debt costly?" against the user's own saving rate, then a verified liquid rate, then the term rate; flat rate converted | D27 |
+| Inflation as a range | D28 |
+| Official tariffs and calculators are not plan inputs in the first version | D29 |
+| Feed guards; local 21-karat gold; bank buy and sell beside mid-market | D30 |
+| Immutable daily snapshots; "Prices updated" | D31 |
+| Slow values by approval only | D32 (O4 resolved as to method) |
+| Validation findings as acceptance tests; the harness as the release gate; a read-only run before stage B | D33 |
+| Fixes B1 to B13 applied to the specification (`08-planning-engine.md`) and the intake (`04`, `07`, `10`) | Document 21 section B; document 14, Theme 15 |
+| Documents 04, 09, 11, 14 reconciled and their "decisions govern" banners removed; pseudocode and the ten-criteria comparison of methods added to 08 | Document 21 section C |
+| Lawyer now; proceed without the testing report | O5 (action for the owner), O1 |
+
+### What remains open
+
+| Item | Where |
+|---|---|
+| The prototype and the simulation page still follow the earlier rulings in places; a separate pass is bringing them into line. Until then `08-planning-engine.md` governs | Document 16 |
+| (Closed by K1 to K4 in document 21: the three versions, the status order, the shortfall list and the matching and guard tolerances are decided; see `CONSISTENCY.md` section 2a) | `08` sections 5.1 to 5.3, 13 |
+| The reading chosen for each of the eleven places the specification did not decide (the editor's, from the recalculation) awaits confirmation by the prototype's author | `08` section 4.2 |
+| Two review findings still not addressed: inflating the reserve target over its own horizon; the reserve target rising when a small varying income is added | `08` section 12 |
+| The owner's confirmation of rows B01 to B30 (gates only B12 and B22) | O1 |
+| Q-P2-12 (subscription catalogue by country) | Document 14 Part 4 |
+| Brief items left out and not added here: behavioural personas, "investigate" card order from user comprehension, category merging and migration, and any content on insurance and protection beyond recording premiums (kept out of scope, part 3) | Coverage audit, gap 9 |
+| A process record (git state, worktrees, skills inventory) | Coverage audit, gap 10 |
+| No "before" screenshots; the "after" screens exist only on the simulation page | `12` section "On before"; needs the owner's word for a dev-site run |
+
+### What needs a person
+
+| Who | For what |
+|---|---|
+| A lawyer (Egyptian data protection, the live app's current use of AI) | O5: the data-protection licence and cross-border permit, the AI providers' terms, Apple 5.1.2(i) read at source and its status reconciled (document 02), whether a count of children needs a consent step |
+| A local debt adviser (someone with Egyptian debt expertise) | O7: the shortfall wording, the legal-risk flag, the ranking screen; cheques and trust receipts; flat-rate quoting and hardship practice; whether to name a debt-advice body |
+| A native Arabic financial writer | The copy table; moments E05, E07, E10, E11, E18, E20 and E21 do not ship before |
+| An approver of slow global values | About ten approvals a year (D32) |
+| A person with browser access | The named foundational research that was recalled, not read (Lusardi and Mitchell, OECD, the four books, CFP Board, NFCC and others), CBE and CAPMAS pages, the monthly IMF series and a local 21-karat gold feed (O8) |
+| The owner | Rows B01 to B30; any "before" screenshots from the dev site; the approvals this package asks for |
+
+### What this editing pass did not do
+
+It edited documents only. It did not run the prototype, the harness or any check, and it quotes no new figure. The eleven readings in `08` section 4.2 and the severity of the validation rows in document 14 are the editor's and are listed in `CONSISTENCY.md`.

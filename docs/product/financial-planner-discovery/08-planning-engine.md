@@ -1,10 +1,12 @@
 # 08. Planning engine specification
 
-Status: proposal for owner approval, **revised after independent review**. The prototype passes 10,148 checks, including a regression test for each review finding it fixes. The first version of this document and prototype was challenged by an Opus review (`17-adversarial-review-engine.md`), which returned "build after the listed changes" with seven blockers. This version incorporates the lead's ruling on each finding; `simulation/CHANGES.md` records what the prototype now does for every finding, and `18-review-and-rulings.md` part 2 the disposition.
+Status: proposal for owner approval, **revised after independent review (document 17), after validation (document 19) and after the owner's adoption of the council verdicts (documents 20 and 21; decisions D22 to D33 in `DECISIONS.md`)**. This document is the specification. The prototype in `simulation/` is being brought into line with it by a separate pass; where the two differ, this document governs and the difference is a defect in the prototype. Test counts are not quoted here because they change with the prototype; `simulation/check.mjs` prints the current ones.
 
 ```bash
 node docs/product/financial-planner-discovery/simulation/check.mjs -v
 ```
+
+The validation (document 19) found the arithmetic of the core sound and every large error upstream of it: in matching what was said to what is held, in the schedule a cost was given, and in the shape of the profile. This version therefore specifies those steps as carefully as the arithmetic, and section 13 gives pseudocode for the risky ones.
 
 ## 1. What the engine is, and is not
 
@@ -14,33 +16,52 @@ The engine is a pure function:
 plan = buildPlan(profile, snapshot, policy, asOf, scenario)
 ```
 
-- `profile`: the user's confirmed, stated and estimated facts (document 06).
-- `snapshot`: dated market data, each value with its source (document 09).
+- `profile`: the user's own facts (document 06): confirmed, stated and estimated, plus observed money from transactions.
+- `snapshot`: dated global market data, each value with its source, immutable (document 09).
 - `policy`: every judgement number and every ordering rule, in one file, with its basis.
 - `asOf`: the planning date. The engine never reads the clock.
 
-No model call, no network, no randomness. The same inputs give the same plan whatever order the records arrive in, and the plan carries a hash of the canonical inputs, the engine version, the policy version and the snapshot id.
+No model call, no network, no randomness. The same inputs give the same plan whatever order the records arrive in, and the plan carries a hash of the canonical inputs, the engine version, the policy version and the snapshot id. The hash does not change with the order of the answered-question ids (B12).
 
-Inputs are validated at the boundary. A record with an amount that is not a finite, non-negative number, a date that is not a real date, or a schedule missing a field it needs is **left out, reported, and turned into a question**; it never reaches the arithmetic. The first prototype did not do this and could rate a plan containing `NaN` as complete (review R-03, R-04).
+Inputs are validated at the boundary. A record with an amount that is not a finite, non-negative number, a date that is not a real date, or a schedule missing a field it needs is **left out, reported, and turned into a question**; it never reaches the arithmetic.
 
 The language model never appears in this document. Upstream it proposes facts the user confirms; downstream it explains a plan from the plan's own trace.
 
+### 1.1 Three levels of information (D22)
+
+| Level | What it is | Where it lives | How the engine uses it |
+|---|---|---|---|
+| Global | The same for everyone: exchange rates, gold, the inflation range, official tariffs | The snapshot | Converts and values; never asked from a user |
+| Shared by people in similar conditions | A typical range for a cost by city group and household size | A verified, dated range (document 09, section 10), not part of the plan's inputs | Never enters a plan amount. Used only by the intake check "this looks low for a household like yours" and as context beside a figure, with source and date |
+| Personal | The person's own amounts, bills, debts, rates | The profile | Always wins. Nothing at the other two levels replaces, lowers or caps it |
+
 ## 2. Method, and what is and is not claimed
 
-| Method | Verdict |
-|---|---|
-| Fixed ratios (50/30/20, engine v2's shares of slack) | Rejected (owner S4) |
-| Linear programming with one weighted objective | Rejected: weights between unlike things mean nothing a user can check |
-| **Lexicographic goal programming, solved by a priority fill** | **Chosen for the monthly allocation** |
-| Mixed-integer programming | Not used. Either/or choices are computed as named options the user picks |
-| Robust or stochastic optimisation | Replaced by named what-if runs of the same engine |
-
-The claims, stated as narrowly as the review showed they must be:
+### 2.1 The claims, stated as narrowly as the review showed they must be
 
 1. **Monthly allocation.** Given a list of demands in priority order, each with an amount it asks for this month, and one pool of income, the priority fill is the exact lexicographic optimum. This is true and close to trivial: the hard decisions are in how each ask is set, and those are rules in the policy file, not optimisation.
 2. **Dates.** Whether a goal is met by its deadline cannot be read from one month's allocation, because asks change as costs are paid off and instalments end. Dates therefore come from a **month-by-month roll-forward** of the same allocation over 36 months, not from dividing a balance by this month's funding. Within the goals step, money is given earliest deadline first, after protecting any higher-priority goal that would otherwise become unreachable. The review's counter-example (two goals a level pace cannot both meet, but a deadline-ordered schedule can) is a regression test.
-3. **Timing.** With two classes of outflow, those that must be paid on a date and transfers that can wait, a backward pass (cash that must be held) and a forward pass (transfer only what is spare) is exact. The first prototype put known yearly costs in neither class, so a bill due before the next pay never appeared. They are now must-pays on their due date.
+3. **Timing.** With two classes of outflow, those that must be paid on a date and transfers that can wait, a backward pass (cash that must be held) and a forward pass (transfer only what is spare) is exact. Known costs are must-pays on their due date.
 4. **No solver.** Nothing above needs one. A real optimisation sub-problem exists in early settlement of instalment plans with fees; it is out of scope and listed as a limit.
+
+### 2.2 Candidate methods on the brief's ten criteria
+
+Short cells; each judges the method for this engine, not in general. "Priority fill" is lexicographic goal programming solved by filling demands in order.
+
+| Criterion | Fixed ratios | One weighted linear programme | Priority fill (lexicographic goal programming) | Mixed-integer programming | Constraint programming | Multi-period linear programming | Robust or stochastic optimisation | Scenario analysis |
+|---|---|---|---|---|---|---|---|---|
+| Financial correctness | Poor: ignores dues and debts | Good if weights are right; they cannot be | Good: respects order of consequence | Good | Good | Good | Good in theory; needs input distributions we lack | Good as a check on another method |
+| Explainability | High but wrong | Low: a weight has no plain meaning | High: "this step ran out of money here" | Low | Low | Low | Low | High |
+| Computational complexity | Trivial | Low | Linear in records and months | High in the worst case | High in the worst case | Moderate | High | Low (a few re-runs) |
+| Predictability | Total, but ignores the case | Small input changes can move the answer abruptly | Total and monotone within a step | Can jump between optima | Can return any feasible plan | Can jump between optima | Depends on sampling | Total |
+| Incomplete information | Ignores it | Needs every input | Missing input becomes a question; the step is left open | Needs every input | Needs every input | Needs every input | Needs distributions | Shows what changes if a value is assumed |
+| Uncertain prices and income | Ignores it | Point estimates only | Planned on the low month; prices from an immutable snapshot | Point estimates | Point estimates | Point estimates | The method's purpose | Direct: low income, dearer gold, weaker currency |
+| Ease of testing | Easy | Hard: many equal optima | Easy: exact expected values by hand | Hard | Hard | Hard | Hard: needs statistics | Easy |
+| Different countries | Needs new ratios | New weights per country | New policy and tables only; code unchanged | New model per country | New model per country | New model per country | New distributions | Unchanged |
+| User transparency | Opaque | Opaque | The user sees the order and can change it | Opaque | Opaque | Opaque | Opaque | The user sees results side by side |
+| Maintainability | Easy, but wrong | Needs a solver library and tuning | A short function and a policy file | A solver and a modelling expert | A solver and a modelling expert | A solver library | A statistician | Easy |
+
+**Conclusion.** The priority fill is used for the monthly allocation, with a month-by-month roll-forward for dates and a dated ledger for timing, because it is the only candidate that is exact where the claim is made, explains each number in words, and can be tested by hand. Fixed ratios are rejected by owner decision S4. A weighted programme is rejected because weights between unlike things (rent against a holiday) mean nothing a user can check. Mixed-integer choices are computed as named options the user picks. Robust and stochastic optimisation is replaced by named what-if runs of the same engine (scenario analysis), which is the part of that family a user can follow. A solver is added only if a stated constraint cannot be met by the fill.
 
 ## 3. Money
 
@@ -52,62 +73,118 @@ The claims, stated as narrowly as the review showed they must be:
 - Recurring amounts become monthly with exact yearly counts (weekly x 52/12, every two weeks x 26/12, twice a month x 2).
 - No floating-point power function is used (results can differ between JavaScript engines); compound growth is a loop.
 
+### 3.1 Snapshot, feed guards and daily cut (D30, D31, D32)
+
+The snapshot is built outside the engine and passed in (document 09, sections 4 and 5). The engine's part is small and strict.
+
+- **A plan keeps its snapshot id.** It is never recalculated silently. On next open, when a value the plan used has changed materially, the plan shows "Prices updated on [date]" and the effect on the user's own numbers (for example, a goal priced in dollars), and the user may make a new version with one tap.
+- **Guards.** A fetched exchange rate or gold price enters a snapshot only if it passes the four checks in section 13.10. Otherwise the last good value is kept and labelled stale, and the engine's market-data age field says so.
+- **Gold** is the local 21-karat price for the side the person pays. Bank buy and sell rates are held beside the mid-market rate; a plan names the rate it used.
+- **Cut.** A snapshot is cut daily or on an approved change, not on every feed tick.
+- **Slow values** (tables of tariffs, policy rates) change only by approval, never by an unattended write.
+- **Inflation** is a range (low, base, high). A re-plan prompt appears when actual inflation leaves the range.
+
 ## 4. Step 1: normalise
 
 | Input | Becomes | Rules |
 |---|---|---|
-| Income source | `typical` and `basis` per month, pay dates | Fixed: basis = typical. Varying: basis = the slow month the user gave, else typical x `variableIncomeBasis` and a question. Undated income is placed on the last day of the month and flagged |
-| Spending line | A need, a commitment, or lifestyle | A need is funded in full and never trimmed by the engine. Lifestyle has a protected part (`wantKeep`) and a part a scenario may offer as a trim. Family support and zakat are commitments, ranked by the user |
-| Yearly, quarterly or one-off bill | A known cost with a due date | Pace = (amount - saved - payout on its way) / months to the due date. The plan shows the catch-up pace and the pace afterwards |
-| Debt | balance, required payment, standing, effective rate | "X a month, N left" gives a balance of X x N, computed here. A flat rate is converted to an effective yearly rate before any comparison. Standing: `legal` (signed cheques or a trust receipt), `priority` (loss of home, transport or a service), `standard`, `relational` (family and friends). A relational debt with an agreed schedule is a required payment; one with only an expected date is funded ahead of goals and flagged if late. A payment with no balance is still reserved. A required payment is capped at the balance |
+| Income source | `typical` and `basis` per month, pay dates | **Fixed:** basis = typical. **Varying (D25):** basis = the lowest month seen in transactions; else the slow month the user gave; with neither, `variableIncomeFallback` (80%) of typical, labelled "an assumption", and the plan's status is `needs_info`. **Seasonal (B11):** the income may hold an amount per month; the basis is then the lowest month in the year. **Pay day in a window (B11):** an income may carry a window of days instead of one day; the ledger places it on the first day of the window and says so. Undated income is placed on the last day of the month and flagged. Weekend and holiday pay dates follow the same function as the Paydays page (ruling in document 18, part 3) |
+| Spending line | A need, a commitment, or lifestyle | A need is funded in full and never trimmed by the engine. **Lifestyle is funded in full (D24)**; the engine trims nothing by itself. Family support and zakat are commitments, ranked by the user |
+| Cost with a schedule word | Cadence | **A cost with no schedule in the user's words is not assumed monthly (B5): the schedule is asked.** A schedule word in the quote ("a year", "a month", "a week", and the Arabic equivalents) must agree with the stored schedule or the card is flagged (intake rule, document 10) |
+| Yearly, quarterly or one-off bill | A known cost with a due date | Pace = (amount - saved - payout on its way) / months to the due date. The plan shows the catch-up pace and the pace afterwards. A yearly or one-off **commitment to people** (zakat, support) stays a commitment (B2); it is not demoted to a goal or to a known cost |
+| Debt | balance, required payment, standing, effective rate | "X a month, N left" gives a balance of X x N, computed here. **A flat rate is converted from the quoted rate and term to an effective yearly rate (B4, D27); the rate is never derived from the balance and the payments left.** If the quoted rate, the balance and the payments left contradict each other, the engine does not choose: it raises a question. Standing: `legal` (signed cheques or a trust receipt), `priority` (loss of home, transport or a service), `standard`, `relational` (family and friends). **A one-off debt payment keeps its standing and stays in the debt list (B3).** A relational debt with an agreed schedule is a required payment; one with only an expected date is funded ahead of goals and flagged if late. A payment with no balance is still reserved. A required payment is capped at the balance. A credit card may carry a balance and a limit entered at setup (B11) |
 | Savings circle | A commitment and a dated payout | Before the payout is collected it is a commitment; after, it is a debt to the members. Only payouts on or after today count. An ended circle is not funded |
-| Goal | target, saved, months | Indexed by the snapshot's inflation rate only when the user asks and the goal is priced in the planning currency. A deadline in the past raises a question |
+| Goal | target, saved, months | Projected with the snapshot's inflation **range** (D28) only when the user asks and the goal is priced in the planning currency; the plan shows the low, base and high dates, never one precise figure. A deadline in the past raises a question |
 | Accounts | opening cash, reserve | Spending and cash accounts open the ledger. Savings accounts are the reserve. Money already set aside for a goal or a cost is taken out of whichever account holds it; with no account named it comes out of the reserve and a question is raised |
+| Locked saving | A dated release | **A saving that cannot be reached before a date (a certificate) is not counted as reserve until that date (B8).** It enters the ledger as an inflow on its maturity date (B11 gives the profile the date) and is listed under money that frees up later |
 
-Reserve targets: the starter is `starterWeeksWithCostlyDebt` (1) week of needs and required payments while any costly debt exists and `starterWeeks` (3) otherwise. The fuller target is that monthly figure, including the ongoing pace of essential known costs, times a number of months built from stated reasons, or the user's own figure. The review shows it as a convention.
+### 4.1 Reserve targets
+
+The starter is `starterWeeksWithCostlyDebt` (1) week of needs and required payments while any costly debt exists and `starterWeeks` (3) otherwise. The fuller target is the monthly figure of needs and required payments, **including the ongoing pace of essential known costs (B1)**, times a number of months built from stated reasons, or the user's own figure. The review shows it as a convention.
+
+### 4.2 Places the specification did not decide (B13)
+
+The independent recalculation (`validation/results/RECALC.md`) found eleven quantities where the first specification was silent and the prototype chose for itself. Each is decided here. These are the editor's readings of the recalculation's own findings; the prototype's author confirms them when the prototype is updated, and the owner may change any of them.
+
+| Place | Decision | Why |
+|---|---|---|
+| What "needs and required payments" means in a reserve target | Needs, plus every required payment in steps 2, 4 and 5 expressed per month (so family support and zakat count), plus the ongoing pace of essential known costs (B1). A single one-off payment due once is not spread into the monthly base; it is a must-pay on its date in the ledger | The recalculation's reading for commitments; its own note that spreading one 60,000 payment over six months inflates the target |
+| Yearly zakat | A commitment (B2), counted in the reserve base at its monthly pace | Specification section on commitments |
+| A one-off debt payment | A debt with its standing (B3); a must-pay on its date | RECALC C3 |
+| Flat rate | Effective rate from the quoted flat rate and term (B4); a contradiction between quoted rate, balance and payments left is a question, not a silent choice | RECALC C4 |
+| Rounding of paces | Each pace is rounded up to the minor unit once, at the end of its own calculation, and never computed from an already-rounded figure | RECALC: two rounding causes, 11 rows, at most two minor units |
+| Variable-income basis rounding | The basis is computed from the exact monthly amount, then rounded once | Same |
 
 ## 5. Step 2: the ladder
 
-Fixed order. Every sharing rule is by amount or balance, never by record name.
+Fixed order. Every sharing rule is by amount or balance, never by record name. There is no protected share of lifestyle and the engine chooses no order among debts.
 
 | Step | Funds | When short |
 |---|---|---|
 | 1 Needs | Home, utilities, food and the household allowance, medication and medical, children and school, transport, basic communications: in full | By survival rank; lines of equal rank share in proportion |
-| 2 Priority payments | Debts with legal exposure, then debts whose non-payment loses the home, transport or a service; a savings circle already collected | Shared in proportion to the payment due, within each standing |
-| 3 Known costs | The pace of each essential dated cost | Earliest due first |
-| 4 Commitments to people | Savings-circle contribution not yet collected; committed family support; zakat | In the user's order |
-| 5 Other required payments | Contract debts (bank, card, shop), then family and friend debts with an agreed schedule | Contract debts first, shared in proportion to **balance owed**; agreed family debts share what is then left |
-| 6 Protected lifestyle | The kept part of lifestyle lines | Most valued first |
+| 2 Essential known costs | The pace of each essential dated cost (school fees, licence, insurance) | Earliest due first |
+| 3 Everything else that is owed (K3) | **One list:** debts of every standing, a savings circle already collected, savings-circle contributions, committed support, zakat | **See "When money is short" below.** When income covers steps 1 to 3 they are all funded in full and their order does not matter |
+| 4 Lifestyle | **All of it, in full (D24)** | Nothing below this step is funded |
 
-Then, in the order the scenario sets:
+Then, in the order the pace chosen sets:
 
 | Step | Funds | Pace |
 |---|---|---|
 | Starter reserve | Gap to the starter target | Over `starterFundMonths` |
-| Costly debt | Extra on debts whose effective rate is above the snapshot's saving rate, on any debt whose payment does not cover its interest, and on a card whose rate is unknown | An amortising payment that clears it in `costlyDebtMonths`, less the minimum; one debt at a time |
-| Rest of lifestyle | The trimmable part | In full |
+| Costly debt | Extra on debts that are costly (section 5.4), on any debt whose payment does not cover its interest, and on a card whose rate is unknown | An amortising payment that clears it in `costlyDebtMonths`, less the minimum; one debt at a time |
 | Fuller reserve | Gap to the fuller target | Over the user's horizon |
-| Goals and flexible debts | Family and friend debts with no agreed schedule come first here, at the pace of the date the user said they are expected, and are flagged late if the plan cannot keep it. Then goals: see section 2, claim 2 | By deadline, protecting priority |
+| Goals and flexible debts | Family and friend debts with no agreed schedule come first here, at the pace of the date the user said they are expected, and are flagged late if the plan cannot keep it. Then goals: section 2, claim 2 | By deadline, protecting priority |
 | Long term | What the user already puts into investing or retirement | As stated |
 
-Scenarios (as you live now, recommended, ambitious) differ only in where "rest of lifestyle" sits. The engine recommends no investing amount.
+The engine recommends no investing amount. A "no interest" preference (ruling in document 18, part 3) removes rate-based comparisons and interest wording; debts are then ordered only by the user's own ranking.
 
-**Status.** A plan has one status: `needs_info` (something the plan cannot be right without is missing), `shortfall` (steps 1 to 5 cannot all be funded), `timing_gap` (the month adds up but cash runs out on a date), or `ok`. Only `ok` may be described as "everything is covered".
+### 5.1 Suggested trims (D24)
 
-**Shortfall.** The plan states the gap, the first payment not met, and each lower step at zero. It then offers options computed by the same engine. The sharing rule between lenders is how the plan divides what there is; it is not an instruction to pay lenders that way, and the wording must be reviewed by someone who knows Egyptian debt practice before it ships (council condition).
+"Recommended" trims nothing by itself. For each step of the second table that is not fully funded or reached late, the plan shows what it still needs. It then offers **named trims**: a reduction of one lifestyle line by a stated amount, with the effect computed by re-running the roll-forward ("trim eating out by 600 and the starter reserve is reached in March"). The user accepts a trim one at a time; an accepted trim is stored as the user's own planned amount for that line and the plan re-runs. A declined trim is remembered for the plan and not offered again. The engine never lowers a need, and never lowers a user's actual bill (S8).
+
+**The three versions of the month (K1)** are: **as you live now** (no trims); **with the trims you chose** (the trims the user has accepted); and **if you accepted every suggested trim**. A suggested trim is computed from what a step still needs, largest effect first, and each says what it buys and by when. They replace "as you live now, recommended, ambitious" (D5, amended).
+
+### 5.2 When money is short (D26)
+
+1. Needs are funded first, by survival rank, then essential known costs, earliest due first (K3).
+2. Everything else that is owed (debts of every standing, savings-circle contributions, committed support, zakat) is **one list**. The engine **chooses no order within it**. The money left is shown **undistributed** until the user ranks that list. Items with legal risk (standing `legal`: signed cheques or a trust receipt) are flagged and **shown first as a suggestion, never applied without the user**.
+3. Once the user has ranked the list, the money left is applied down their ranking, and the plan names the first payment not met in full. The plan stays a `shortfall` plan throughout (section 5.3); it lists the unranked list as something missing.
+4. When the money covers everything on the list, order does not matter and no ranking is asked.
+5. The wording, the flag and the ranking screen must be reviewed by someone with Egyptian debt expertise before they ship (O7). Until then they are for testers only.
+
+### 5.3 Status
+
+A plan has one status, chosen in this order (K2): `shortfall` (what must be paid is more than the income, whatever a missing answer turns out to be), then `needs_info` (the plan may or may not be covered until an answer is given, including the varying-income fallback of section 4), then `timing_gap` (the month adds up but cash runs out on a date), then `ok`. A shortfall plan still lists what is missing, including an unranked list in section 5.2. Only `ok` may be described as "everything is covered".
+
+**The month is judged on what the month must pay (B6).** A known cost that falls due once does not make the month a shortfall by itself: the catch-up part of its pace is not counted in the month's shortfall test. The bill is judged in the dated ledger, where the result is "cash runs short on [date]" and the status is `timing_gap`.
+
+### 5.4 Is a debt costly? (D27)
+
+A debt is costly when its effective yearly rate is above the **comparison rate**, in this order of preference:
+
+1. the rate the user says their own savings earn;
+2. else a verified liquid saving rate in the snapshot (none is verified yet);
+3. else the term rate (a three-year certificate), and the plan says so on screen.
+
+A flat rate is converted to an effective yearly rate from the quoted rate and term before any comparison (B4). The unknown-rate card rule and the rule for a payment that does not cover its interest are unchanged.
+
+### 5.5 Debts in shortfall
+
+See section 5.2. A debt in shortfall is never ranked by the engine.
 
 ## 6. Step 3: the dated ledger
 
 Runs over `horizonDays` plus a look-ahead so that bills just past the window are still provided for.
 
-- Income on its pay dates. Must-pays on their due dates: dated bills, required debt payments, commitments, **and known costs**. Everyday spending spread per day. A due day nobody gave is assumed to be the 1st, flagged, and asked.
+- Income on its pay dates. Must-pays on their due dates: dated bills, required debt payments, commitments, and known costs. Everyday spending spread per day. A due day nobody gave is assumed to be the 1st, flagged, and asked.
+- **Required items are paid in full in the ledger whether or not the plan could fund them (B7).** A plan with no income therefore shows the date the money runs out.
 - Transfers (reserve, goals, extra debt) are planned in proportion to time and made only from cash that is not needed.
 
 1. **Backward pass.** `required[i] = must-pays and daily spending in period i + max(0, required[i+1] - income[i+1])`.
 2. **Forward pass.** After each pay, transfer only what is above `required[i]`; defer the rest and report it.
-3. If cash goes below zero the ledger names the date, the status becomes `timing_gap`, and the readiness level is capped.
+3. If cash goes below zero the ledger names the date, the status becomes `timing_gap` (or `shortfall` where the month itself does not add up), and the readiness level is capped.
 
-Output per period: income, what is due and when, the daily amount, what to move to savings and goals, what was deferred, how much to hold for bills after the next pay.
+Locked savings enter on their release date (section 4). Output per period: income, what is due and when, the daily amount, what to move to savings and goals, what was deferred, how much to hold for bills after the next pay.
 
 ## 7. Step 4: outlooks
 
@@ -116,11 +193,11 @@ All dates come from the roll-forward (section 2, claim 2).
 | Outlook | Content |
 |---|---|
 | Debts | Month each debt clears and interest paid, for the chosen order, for minimums only, and for both orders. A flat-rate loan follows its contract. A debt whose payment does not cover its interest is said to never clear. A card with no known rate says interest is not included |
-| Goals | Date reached; on time or late. For a late or unfunded goal: the earliest date on this plan, and the date if it were put first, with which other goals slip |
+| Goals | Date reached, with the inflation range (low, base, high); on time or late. For a late or unfunded goal: the earliest date on this plan, and the date if it were put first, with which other goals slip |
 | Reserve | Weeks covered now; date the starter and the fuller target are reached |
 | Known costs | Whether the money will be there on the due date; how much of the pace is first-year catch-up |
-| Freed money | When an instalment plan or a savings circle ends, and what that releases |
-| Sensitivity | The engine re-run with income lower, gold dearer, a foreign income currency weaker |
+| Freed money | When an instalment plan, a savings circle or a locked saving ends or matures, and what that releases |
+| Sensitivity | The engine re-run with income lower, gold dearer, a foreign income currency weaker, inflation at the top of its range |
 
 ## 8. Step 5: readiness
 
@@ -128,7 +205,7 @@ No accuracy score.
 
 - **Checklist** per part of the picture: confirmed, estimated, a question left, needed, nothing here.
 - **Money by evidence**, four classes: **observed** (matched to real transactions over several cycles), **confirmed** (the user accepted an explicit figure), **stated** (approximate, implied, or carried from before), **estimated** (a calculator or table). "Confirmed" means the user said so; it does not mean true. People underestimate their own variable spending (research 02).
-- **Estimates** with source, date and calculation. **Market data** with the age of every field used.
+- **Estimates** with source, date and calculation. **Market data** with the age of every field used, and the snapshot id.
 - **Exposure**: income in another currency; anything owed in gold.
 - **Feasibility** in four parts (day to day, absorbing a shock, goals, room to choose), reported apart.
 - **Level**, named for what it is:
@@ -140,11 +217,11 @@ No accuracy score.
 | `usable` | Most of your money is in the picture | No critical question; no dropped value; no timing gap; core parts closed; at least `usableShare` of outgoings confirmed; planned outgoings at least `unexplainedShare` of income |
 | `detailed` | Checked against your real spending | All of the above, every part closed, no estimate, no unknown card or loan rate, no assumed due day, no stale market value, **and observed data** |
 
-The first prototype let income plus nine "none" answers reach the top level (review, section G). Now the top level cannot be reached without transaction history, and a plan that leaves most of the income unexplained stays a first sketch and says why.
+The top level cannot be reached without transaction history, and a plan that leaves most of the income unexplained stays a first sketch and says why. A first sketch that shows money left over to a household that is short can still mislead (document 19 section 8); the status line, not only the level, carries that.
 
 ## 9. Step 6: what to ask next
 
-A question exists only while its answer is missing and its condition holds (document 07). Order: gaps the plan cannot be right without; then the money the answer could move, where a question that unlocks others carries their weight; then id. Ordering weights are in the policy file and never shown.
+A question exists only while its answer is missing and its condition holds (document 07). Order: gaps the plan cannot be right without; then the money the answer could move, where a question that unlocks others carries their weight; then id. Ordering weights are in the policy file and never shown. After a description, the engine still asks about any ordinary cost nobody mentioned (transport, personal spending, small bills) (B10).
 
 ## 10. Policy
 
@@ -152,32 +229,34 @@ Everything below is in `simulation/engine/policy.js` with its basis.
 
 | Parameter | Default | Basis | User can change |
 |---|---|---|---|
-| Ladder order and sharing rules | Section 5 | Practice (UK money advice), adapted; Egyptian practice unverified | Order of commitments to people |
+| Ladder order and sharing rules | Section 5 | Practice (UK money advice), adapted; Egyptian practice unverified | Order of commitments to people; the ranking of their own debts |
 | Survival ranks | Home and utilities, food and medication, children, transport, the rest | Product choice | No |
-| `wantKeep` | 50% of a lifestyle line is protected in "recommended" | Product choice, shown as a trade-off (open item O2) | Per line |
-| `variableIncomeBasis` | 80% when no slow month is given | Inherited from engine v2; a question is raised | By giving a slow month |
+| `variableIncomeFallback` | 80% of typical, used only when neither transactions nor the user give a slow month; labelled; sets the plan to `needs_info` | Inherited from engine v2; owner decision D25 | By giving a slow month |
 | `starterWeeks`, `starterWeeksWithCostlyDebt` | 3, 1 | Product choice informed by research 01 (a small buffer first; the cited figures are weeks of income in US data) | Yes |
 | `starterFundMonths`, `reserveHorizonMonths`, `costlyDebtMonths` | 6, 24, 24 | Product choice (paces) | Yes |
 | Reserve months | 3 plus stated reasons, cap 9 | Convention; no primary source found | Yes |
-| Costly threshold | The snapshot's liquid saving rate; until one is verified, the term rate, and the plan says so | Reasoning | No |
+| Costly comparison rate | Order in section 5.4 | Owner decision D27 | By stating their own saving rate |
 | `informalHorizonMonths` | 12 | Asked per debt | Yes |
 | `usableShare`, `unexplainedShare` | 60%, 50% | Product choice | No |
-| Snapshot maximum ages | Rates and gold 3 days; others by their review date | Product choice | No |
+| Snapshot maximum ages | Rates and gold 24 hours (K4, replacing 3 days); others by their review date | Product choice | No |
+| Feed guards (K4) | Two sources within 1.5%; a move of more than 5% from the last snapshot is held; identical to the last digit over six fetches is frozen; maximum age 24 hours for exchange rates and gold | Product choices | No |
+| Matching (K4) | Same kind, and labels at least 80% alike or amounts within 10%, raises "same as this one?" | Product choice | No |
+| Inflation range | Low, base and high from the snapshot | D28 | No |
 | Question-ordering weights | In the file | Product choice; ordering only | No |
 
-The share of a need treated as essential (85% in the first version) is gone: needs are funded in full. Engine v2's thirty-odd shares and caps are all removed.
+`wantKeep` (the 50% protected share of lifestyle) is **removed** (D24). The share of a need treated as essential (85% in the first version) is gone: needs are funded in full. Engine v2's thirty-odd shares and caps are all removed.
 
 ## 11. Invariants and tests
 
 1. Funded lines plus free money equal income, exactly.
 2. No line is funded above its ask or below zero.
-3. In shortfall, nothing below step 5 is funded and free money is zero.
+3. In shortfall, nothing below required payments is funded and free money is zero; money left for debts is undistributed until the user ranks them.
 4. A need is never cut unless income cannot cover the needs.
 5. Money set aside for a purpose is never also counted as reserve or as spendable cash.
 6. The ledger never moves more to savings than planned, and never from cash that is needed.
-7. A second run, and a run with records in another order, give an identical plan and an identical hash.
-8. Adding confirmed information never lowers the readiness level, unless it reveals a problem (a shortfall, a gap, a double count).
-9. More of the same income never lowers a funded line by more than rounding, except among goals with competing dates, where money is given by deadline and one goal's share can fall as another becomes reachable.
+7. A second run, and a run with records in another order, or with answered-question ids in another order, give an identical plan and an identical hash.
+8. As answers close the open questions, the level does not fall, unless the answer reveals a problem (a shortfall, a gap, a double count).
+9. More of the same income never lowers a funded line by more than rounding, except among goals with competing dates, where money is given by deadline and one goal's share can fall as another becomes reachable. (The prototype's author found this cannot be stated more strongly; the test is scoped to profiles without competing dated goals.)
 10. A gold debt keeps its grams and purity; its value follows the price exactly.
 11. A value that cannot be converted is left out, reported, and caps the level.
 12. A payout on its way is counted toward its purpose once, and only if it is still to come.
@@ -186,12 +265,26 @@ The share of a need treated as essential (85% in the first version) is gone: nee
 15. Every funded dated line has an event in the ledger within one cycle.
 16. No value in a plan is `NaN`, infinite or negative where it cannot be.
 
-Plus a regression test for every finding of the review, and a seeded property test over random profiles.
+Added by the validation (document 19) and the owner's adoption; each is also an acceptance test in `14-traceability-matrix.md`:
+
+17. Something said twice is counted once: a wage entered at setup and mentioned again in a description is one income (A2, D23).
+18. A cost with no schedule is never planned as monthly; a schedule word in the quote that disagrees with the stored schedule flags the card (B5).
+19. A known cost due soon never turns a month that adds up into a shortfall by itself; it appears as a cash gap on its date (B6).
+20. A plan with no income shows the date the money runs out (B7).
+21. A saving locked until a date is not in the reserve before that date (B8).
+22. A flat-rate loan's effective rate comes from the quoted rate and term (B4).
+23. A one-off debt payment keeps its standing and stays in the debt list (B3); a yearly commitment stays a commitment (B2).
+24. The reserve target includes the ongoing pace of essential yearly costs (B1).
+25. The engine funds no lifestyle line below its amount and trims nothing without the user's acceptance (D24).
+26. The engine chooses no order among debts when money is short (D26).
+27. A feed value enters a snapshot only through the guards; an immutable snapshot is never edited; a plan keeps its snapshot id (D30, D31).
+
+Plus a regression test for every finding of the review and of the validation, and a seeded property test over random profiles. Independent acceptance, written by someone other than the engine's author, is the release gate (D33).
 
 ## 12. Known limits
 
-- **Egyptian debt practice is unverified.** Standing, the legal weight of cheques and trust receipts, hardship arrangements, flat-rate quoting and early-settlement pricing all need local expertise before the shortfall mode ships.
-- **No verified liquid saving rate** in the snapshot; the costly-debt comparison uses a three-year certificate rate and says so. That understates how many debts are costly.
+- **Egyptian debt practice is unverified.** Standing, the legal weight of cheques and trust receipts, hardship arrangements, flat-rate quoting and early-settlement pricing all need local expertise before the shortfall mode ships (DECISIONS O7).
+- **No verified liquid saving rate** in the snapshot; unless the user states their own saving rate, the costly-debt comparison uses the term rate and says so. That understates how many debts are costly.
 - Gross-to-net pay is not calculated; take-home pay is asked.
 - Recurring bills are not inflated over the reserve and goal horizons; reserves earn nothing in the model. Both are stated on screen.
 - Lunar-calendar costs (Ramadan, the two Eids, zakat's year) are entered as dates; they drift about eleven days a year against the calendar and the app must re-date them.
@@ -199,3 +292,235 @@ Plus a regression test for every finding of the review, and a seeded property te
 - No minimum cash cushion: a weekly earner's plan can run cash to zero the day before pay. An owner decision; one parameter.
 - Early settlement of instalment plans with fees is not modelled.
 - Arabic output is a copy table to be written, not engine work.
+- Two things the review found that are not addressed: inflating the reserve target over its own horizon; the reserve target rising when a small varying income is added (`simulation/CHANGES.md`).
+- Whether a monthly IMF inflation series and a local 21-karat gold feed exist is not verified (DECISIONS O8).
+
+## 13. Pseudocode
+
+Language-neutral. `money` values are integer minor units. `round_up(x)` rounds up to the next minor unit. A name followed by `?` is a yes-or-no test. Loops, never a power function.
+
+### 13.1 Normalise
+
+```
+function normalise(profile, snapshot, policy, asOf):
+    out = empty plan input
+    for each record r in profile (sorted by id, so order never matters):
+        problem = validate(r)                    # finite, non-negative, real date, schedule complete
+        if problem:
+            out.excluded.add(r, problem)
+            out.questions.add(question_for(problem, r), critical = true)
+            continue
+        if r.currency != planning currency:
+            rate = snapshot.rate(r.currency)
+            if rate is missing:
+                out.excluded.add(r, "no rate"); out.cap_level = true; continue
+            r = convert(r, rate)                 # keep orig and via beside the converted value
+        if r is income:        out.income.add(income_basis(r))
+        else if r is spend:    out.spend.add(classify(r))              # need | commitment | lifestyle
+        else if r is debt:     out.debts.add(debt_record(r))           # 13.5
+        else if r is dated_cost: out.known_costs.add(known_cost(r))    # 13.4
+        else if r is account:  out.accounts.add(account(r))            # 13.3
+        else if r is goal:     out.goals.add(goal(r))
+    return out
+
+function income_basis(src):
+    if src.stability == fixed:        return src.typical
+    if src.stability == seasonal:     return min over months of src.month_amount
+    low = lowest month seen in transactions for src
+    if low exists:                    return low
+    if src.slow_month exists:         return src.slow_month
+    out.status_needs_info = true
+    return round_once(src.typical * policy.variable_income_fallback)   # labelled "assumption"
+
+function cadence_of(cost):
+    if cost.schedule is missing:  ask schedule; return unknown          # never assume monthly (B5)
+    if cost.quote has a schedule word and word != cost.schedule: flag card
+    return cost.schedule
+```
+
+### 13.2 Matching a new fact to existing records (D23)
+
+```
+function match(new_fact, held_records):
+    candidates = []
+    for each h in held_records where h.kind == new_fact.kind:
+        label_similar  = label_likeness(h.label, new_fact.label) >= 0.80     # normalised text, either language (K4)
+        amount_similar = h.amount != null and new_fact.amount != null
+                         and abs(h.amount - new_fact.amount) <= 0.10 * h.amount   # K4
+        if label_similar or amount_similar:
+            candidates.add(h)
+    if new_fact.answers_a_question_about(record R):  return UPDATE(R)       # guided answer
+    if candidates is empty:                          return NEW(new_fact)
+    if user already said "same one" for (new_fact, h): return UPDATE(h)
+    return CARD("same as this one?", options = candidates + ["a different one"])   # never write silently
+```
+
+Nothing is written until the user decides. The 80% label likeness and the 10% amount tolerance are policy values (K4), tested on the validation set; the rule's purpose is that the same wage entered twice can never be counted twice. Duplicate-free writing is stage B's exit gate.
+
+### 13.3 The ladder fill
+
+```
+function ladder(n, income_pool, scenario):
+    pool = income_pool
+    for step in [needs, essential_known_costs, owed_list, lifestyle]:   # lifestyle in full (D24); owed_list is one list (K3)
+        ask = sum of asks in step
+        if pool >= ask:  fund every line in full; pool -= ask
+        else if step in [needs, essential_known_costs]:
+            share_by_survival_rank_or_earliest_due(pool, step.lines); pool = 0; mark shortfall
+        else:                                                           # owed list short (5.2)
+            mark shortfall                                              # status stays shortfall (K2)
+            flag legal-risk items and suggest them first (never applied)
+            if user_ranking(step.lines) is missing:
+                leave pool undistributed; add "unranked list" to what is missing
+            else apply pool down the ranking; name the first payment not met
+            pool = 0
+    for step in [starter_reserve, costly_debt, fuller_reserve, goals_and_flexible, long_term]:
+        give = min(pool, step.ask()); fund; pool -= give           # the versions differ only by accepted trims (K1)
+    free = pool
+    return funded lines, free
+```
+
+Invariant: funded lines plus free money equal income.
+
+### 13.4 Suggested trims and pacing
+
+```
+function pace_dated_cost(cost, asOf):
+    months = max(1, whole months from asOf to cost.due)
+    need   = cost.amount - cost.saved - cost.payout_on_its_way          # never below 0
+    catch_up = round_up(need / months)
+    steady   = round_up(cost.amount / cost.months_in_cycle)
+    return { catch_up, steady }          # the plan shows both; only `steady` counts in the month's shortfall test
+
+function pace_goal(goal, asOf, inflation_range):
+    for each rate in [low, base, high] (only if the user asked for indexing):
+        target = grow(goal.target, rate, months_to(goal.deadline))      # loop, not power
+    need = target - goal.saved
+    return round_up(need / months_to(goal.deadline))                    # one pace per rate
+
+function suggest_trims(plan):
+    out = []
+    for each step S in plan.unmet_or_late_steps:
+        shortage = S.ask - S.funded
+        for each lifestyle line L:
+            amount = min(L.planned, shortage)
+            effect = roll_forward(plan with L reduced by amount)        # re-run, compare dates
+            if effect improves S: out.add({ line: L, by: amount, effect, buys: S, by_date: effect.date })
+    sort out by size of effect, largest first (K1)
+    return out            # offered one by one; the engine applies none itself
+
+function three_versions(plan):                                           # K1
+    return [ plan as it is (no trims),
+             roll_forward(plan with the user's accepted trims),
+             roll_forward(plan with every suggested trim accepted) ]
+```
+
+### 13.5 Debt handling, including the flat-rate conversion and the shortfall case
+
+```
+function debt_record(d):
+    rec = { balance, payment, standing = d.standing, rate = effective_rate(d), cadence = d.cadence }
+    if d.cadence == once: rec.must_pay_on = d.due_date              # keeps standing and stays in the list (B3)
+    if d.says_payments_left: rec.balance = d.payment * d.payments_left     # computed here, not by the model
+    rec.payment = min(rec.payment, rec.balance)
+    return rec
+
+function effective_rate(d):
+    if d.rate_type == flat:
+        n = d.term_months
+        pay = (d.principal + d.principal * d.flat_rate * n / 12) / n        # quoted rate and term (B4)
+        i = solve_monthly_rate(principal = d.principal, payment = pay, n = n)   # bisection on a loop
+        return yearly_from_monthly(i)                                   # product of twelve factors
+    if d.rate_type == reducing: return d.rate
+    return unknown                                                      # asked; card unknown = costly
+
+function contradicts(d):        # quoted flat rate, balance and payments left cannot all hold
+    return abs(expected_payment_from(d.balance, d.flat_rate, d.term) - d.payment) > tolerance
+    # when true, ask; never pick silently
+
+function is_costly(d, snapshot, profile):
+    compare = profile.own_saving_rate ?? snapshot.liquid_rate ?? snapshot.term_rate   # D27
+    if d.rate == unknown and d.kind == card: return true
+    if d.payment <= monthly_interest(d):     return true
+    return d.rate > compare
+
+function owed_when_short(pool, owed_list, user_rank):                    # K3: debts, circle contributions, support, zakat
+    flagged_first = items with standing legal, listed first as a suggestion only
+    if user_rank is missing: return { undistributed: pool, suggestion: flagged_first, status: shortfall, missing: "ranking" }
+    for d in user_rank order: pay = min(pool, d.payment); pool -= pay
+    return { first_unmet: first d not paid in full, status: shortfall }
+```
+
+### 13.6 The dated ledger: backward and forward passes
+
+```
+function ledger(periods, must_pays, daily, transfers, opening_cash):
+    # required items are paid in full whether or not the plan funded them (B7)
+    for i from last period down to first:
+        required[i] = must_pays[i] + daily[i] + max(0, required[i+1] - income[i+1])
+    cash = opening_cash
+    for i from first period to last:
+        cash += income[i] + releases[i]                                 # releases: locked savings, payouts
+        cash -= must_pays[i] + daily[i]
+        if cash < 0 and first_gap is unset: first_gap = date of i      # "cash runs short on [date]"
+        spare = max(0, cash - required_after[i])
+        move = min(transfers[i], spare); cash -= move
+        deferred[i] = transfers[i] - move
+    return { first_gap, deferred, hold_for_bills = required }
+```
+
+### 13.7 Month-by-month roll-forward
+
+```
+function roll_forward(plan, months = 36):
+    state = starting balances (debts, reserve, goals, known costs, locked savings)
+    for m in 1..months:
+        apply scheduled changes to asks: instalment ends, circle pays out, locked saving matures
+        funded = ladder(state.asks, income_for_month(m), plan.scenario)       # same fill as 13.3
+        update balances; record the month each goal, debt, reserve target and cost is reached
+        if an ask changed because something ended: re-order goals by deadline,
+            protecting any higher-priority goal that would otherwise become unreachable
+    return dates, interest paid, "never clears" flags
+```
+
+### 13.8 Readiness level
+
+```
+function readiness(plan):
+    if no income:                                       return needs_clarification
+    level = indicative
+    if no critical question and no dropped value and plan.status != timing_gap
+       and core parts closed and confirmed_share >= usable_share
+       and planned_outgoings >= unexplained_share * income:   level = usable
+    if level == usable and every part closed and no estimate and no unknown rate
+       and no assumed due day and no stale market value and has_observed_data:  level = detailed
+    if plan.cap_level: level = min(level, policy.cap_level)       # a dropped value or a timing gap caps the level
+    return level
+```
+
+### 13.9 Input hash
+
+```
+function input_hash(inputs):
+    canonical = sort every list by id; sort answered-question ids; fixed key order; integers only
+    return hash(canonical + engine_version + policy_version + snapshot_id)
+```
+
+### 13.10 Snapshot guard and daily cut
+
+```
+function admit(feed, last_snapshot, now, policy):
+    a, b = value from source A, value from source B
+    if abs(a - b) > 0.015 * a:                                return KEEP_LAST("disagree")   # K4: 1.5%
+    if abs(a - last_snapshot[feed]) > 0.05 * last_snapshot[feed]: return KEEP_LAST("jump")   # K4: 5%
+    if identical_to_last_digit over 6 fetches:                return KEEP_LAST("frozen")     # K4: six
+    if now - fetched_at(a) > 24 hours:                        return KEEP_LAST("old")        # K4: rates and gold
+    return ACCEPT(a)
+# KEEP_LAST keeps the last good value with its true date, labels it stale, and raises an alert.
+
+function cut_snapshot(today, accepted_values, approved_changes, last):
+    if approved_changes or today != last.cut_date:    write a new immutable snapshot with a new id
+    else:                                             return last
+    # a snapshot is never edited; a plan keeps its snapshot id (D31)
+```
+

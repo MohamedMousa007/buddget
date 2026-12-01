@@ -27,8 +27,8 @@ Readiness at exit is a level, not a gate (document 08, section 8). A user may ac
 |---|---|---|---|
 | Name, country, language | Onboarding 1 | Profile | Never asked |
 | Planning currency | Onboarding 1, shown as an editable choice with the country's currency preselected | Setting; system Cash follows it through the existing switch logic | Never asked |
-| Each income: amount, currency, how often, when, into which account, take-home or not, steady or varying | Onboarding 3, on the one income sheet | `income_sources` | Read. A missing detail (a slow month for varying income) is the only thing it may ask |
-| Accounts and cards | Onboarding 4 | `payment_methods` | Read. Savings elsewhere (certificates, cash at home, gold) asked once if nothing is recorded |
+| Each income: amount, currency, how often, when (a day, or a window of days), into which account, take-home or not, steady, varying or seasonal (an amount by month) | Onboarding 3, on the one income sheet | `income_sources` | Read. A missing detail (a slow month for varying income) is the only thing it may ask |
+| Accounts and cards (a card's balance and limit may be entered with it) | Onboarding 4 | `payment_methods` | Read. Savings elsewhere (certificates, with their maturity date; cash at home; gold) asked once if nothing is recorded |
 | Home: rented, owned, with family, provided by work | Onboarding 5 | Fact | Asks cost and due day if missing; "paid or still paying" if owned |
 | People who depend on the user; a partner | Onboarding 5 | Facts | Asks the follow-ups those unlock |
 | Whether money is owed to anyone | Onboarding 5 (yes, no, later) | Fact, or a first debt record | Each debt's payment, rate, schedule, standing; "anyone else?" |
@@ -54,9 +54,11 @@ A user who talks for a minute on screen 2 may find screens 3 to 5 already filled
 ## 5. The builder screens
 
 1. **What Buddgy knows.** The checklist by part of life, the money-by-evidence bar, the level, "what you told me".
-2. **Questions.** Open ones only, a few at a time, most important first, each with why. "None", "not sure", "later" on every one.
-3. **Your plan.** The review (document 12, screen 8).
+2. **Questions.** Open ones only, a few at a time, most important first, each with why. "None", "not sure", "later" on every one. Before a new record is written, anything held that could be the same thing shows a "same as this one?" card (D23). A figure far below the verified range for a household like theirs raises "this looks low for a household like yours; is that right?" (D22); the user's figure is never changed by it. After a description, ordinary costs nobody mentioned (transport, personal spending, small bills) are still asked.
+3. **Your plan.** The review (document 12, screen 8). Nothing the user spends is trimmed by the plan; where a step still needs money the review offers named **suggested trims** the user accepts one at a time (D24). The review shows **three versions of the month** (K1): as you live now (no trims), with the trims you chose, and if you accepted every suggested trim; each trim says what it buys and by when. In shortfall the review shows needs and essential known costs paid first and **one ranking of everything else that is owed** (D26, K3), with legal-risk items flagged and suggested first; until the user ranks, the money left is shown as not yet shared out and the status stays "shortfall" (K2).
 4. **Pay dates.** The same plan on real dates.
+
+When a plan is opened after prices changed materially, a notice at the top reads "Prices updated on [date]" with the effect on the user's own numbers and a one-tap new version (D31). The plan is never recalculated silently.
 
 Manual building is the same four screens with the question step replaced by the category library (document 12): the user picks lines and types amounts, and the same engine tells them what the month can bear, with the same warnings. There is no separate manual engine.
 
@@ -89,3 +91,7 @@ They never see onboarding. The plan page shows the checklist; facts carried from
 6. Leaving at any screen and returning on another device opens on the checklist with every answer intact.
 7. The SMS screen has one primary action and one real "Not now"; neither is preselected; declining shows no system dialog.
 8. Pay-day and bill reminders are separate switches.
+9. A wage entered in onboarding and mentioned again in a description is one income, after a "same as this one?" card (D23).
+10. "Recommended" changes none of the user's spending; every trim is named and accepted by the user (D24).
+11. In shortfall, the engine chooses no order within what is owed after needs and essential known costs; the user's ranking decides, and items with cheques or a trust receipt are flagged and suggested first (D26, K3).
+12. A plan keeps its snapshot; an update shows "Prices updated on [date]" and waits for the user (D31).

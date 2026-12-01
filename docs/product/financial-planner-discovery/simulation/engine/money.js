@@ -90,31 +90,48 @@ export function shareCapped(total, caps, weights) {
   return out
 }
 
+/** The price of a gram of gold at this purity, for the side the person deals on: the local 21 karat price when the
+ * snapshot has one (A9), else the 24 karat price scaled by purity. `side` is 'in' (the person holds or receives it: a
+ * dealer buys) or 'out' (the person must pay it: a dealer sells). */
+export function goldPerGram(snap, purity, side) {
+  const local = snap.gold.local21k
+  if (purity === 875 && local) {
+    const sided = side === 'out' ? local.sell : side === 'in' ? local.buy : null
+    return { price: sided ?? local.price, karat: '21k', sideKnown: sided != null, asOf: local.asOf, src: local.src }
+  }
+  return { price: (purity / 1000) * snap.gold.perGram24k, karat: '24k', sideKnown: false, asOf: snap.gold.asOf, src: snap.gold.src }
+}
+
 /**
  * value is { amt, cur } in major units, or { mg, purity } for gold (purity in parts per thousand, 875 = 21 karat).
  * Returns { minor, orig, via? } in the planning currency, or { error } when the snapshot has no rate.
  * A missing rate is an error on purpose: two currencies are never added without a dated conversion.
+ * `side` picks the bank's buy rate for money coming in ('in') and its sell rate for money going out ('out'), when the
+ * snapshot holds them and one side of the conversion is the snapshot's base currency; otherwise the mid rate.
  */
-export function convert(value, snap, planCur) {
+export function convert(value, snap, planCur, side) {
   const fxOf = (cur) => (cur === snap.base ? { perUnit: 1, asOf: snap.asOf, src: 'base' } : snap.fx[cur])
   const out = fxOf(planCur)
   if (!out) return { error: `no rate for ${planCur}` }
   if (value.mg !== undefined) {
     if (!snap.gold) return { error: 'no gold price' }
-    const base = (value.mg / 1000) * (value.purity / 1000) * snap.gold.perGram24k
+    const g = goldPerGram(snap, value.purity, side)
+    const base = (value.mg / 1000) * g.price
     return {
       minor: Math.round((base / out.perUnit) * 100),
       orig: value,
-      via: { kind: 'gold', price: snap.gold.perGram24k, asOf: snap.gold.asOf, src: snap.gold.src },
+      via: { kind: 'gold', price: g.price, karat: g.karat, side: side ?? null, sideKnown: g.sideKnown, asOf: g.asOf, src: g.src },
     }
   }
   if (value.cur === planCur) return { minor: toMinor(value.amt), orig: value }
   const inn = fxOf(value.cur)
   if (!inn) return { error: `no rate for ${value.cur}` }
+  const sided = planCur === snap.base && side ? (side === 'in' ? inn.buy : inn.sell) : null
+  const rate = sided ?? inn.perUnit
   return {
-    minor: Math.round(((value.amt * inn.perUnit) / out.perUnit) * 100),
+    minor: Math.round(((value.amt * rate) / out.perUnit) * 100),
     orig: value,
-    via: { kind: 'fx', rate: inn.perUnit / out.perUnit, asOf: inn.asOf, src: inn.src },
+    via: { kind: 'fx', rate: rate / out.perUnit, side: sided != null ? side : 'mid', asOf: inn.asOf, src: inn.src },
   }
 }
 
