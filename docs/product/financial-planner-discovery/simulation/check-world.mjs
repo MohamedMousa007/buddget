@@ -144,7 +144,7 @@ export async function runWorld(t) {
     const eg = quick(person('USD', 'EG'))
     ok(eg.status === 'ok' || eg.status === 'needs_info', `EG/USD ${eg.status}`)
     const sa = quick(person('SAR', 'SA'))
-    ok((sa.status === 'ok' || sa.status === 'needs_info') && sa.warnings.some((w) => w.code === 'no_local_prices'), `SA/SAR ${sa.status}`)
+    ok((sa.status === 'ok' || sa.status === 'needs_info') && sa.warnings.some((w) => w.code === 'not_held'), `SA/SAR ${sa.status}: inflation held since the second check; saving rates and gold reported as not held`)
   })
 
   await test('CTRY-LEAK', 'a non-Egypt, non-EGP person through every question: nothing Egyptian is used, defaults included', async () => {

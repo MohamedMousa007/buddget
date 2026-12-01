@@ -275,6 +275,16 @@ export function buildPlan(profile, snap, opts = {}) {
   const n = normalize(profile, snap, policy, asOf)
   const keyWarnings = () => { const names = namesOf(profile); for (const w of n.warnings) w.strings = keyed(`warning.${w.code}`, `${w.what}: ${w.detail}`, names) }
   if (mkt.facts.noLocalPrices) n.warnings.push({ code: 'no_local_prices', id: null, what: 'local prices', detail: 'no local prices held for where you live; the plan uses only your own numbers and the exchange rates held', drops: false })
+  // Held in part: name the local items not held, never borrow them from another country.
+  const notHeld = mkt.facts.noLocalPrices ? [] : [mkt.facts.noLocalRates && 'saving rates', mkt.facts.noLocalGold && 'gold prices'].filter(Boolean)
+  if (notHeld.length) n.warnings.push({ code: 'not_held', id: null, what: 'local prices', detail: `${notHeld.join(' and ')} are not held for where you live; the plan uses only your own numbers for them`, drops: false })
+  // Gold is valued at one market price (no buy and sell pair): every gold line says so.
+  const GOLD_NOTE = "Valued at one market price; a dealer's buying price is lower."
+  const goldRecords = ['accounts', 'stores', 'locked', 'debts', 'goals', 'longterm'].flatMap((k) => n[k] ?? []).filter((x) => JSON.stringify(x.conv ?? x.orig ?? null).includes('"kind":"gold"') && !(x.conv?.via?.sideKnown))
+  if (goldRecords.length) {
+    n.goldNote = { text: GOLD_NOTE, strings: keyed('gold.onePrice', GOLD_NOTE) }
+    for (const x of goldRecords) x.goldNote = n.goldNote
+  }
   for (const d of broken) n.warnings.push({ code: 'not_a_list', id: null, what: `the ${d} on file`, detail: 'it is not a list, so it was set aside', drops: true })
   keyWarnings()
   // Suggestions are worked out against the trims the user already chose.

@@ -42,6 +42,7 @@ Read in this order. Each step says what to take from it; when two documents diff
 | 20 | `20-council-verdicts.md` | Three councils: the eight pending decisions; keeping market values current; and transcript edits, Arabic and countries (D36 to D38) |
 | 21 | `21-adopted-changes.md` | What the owner adopted on 2026-12-01: rulings A1 to A13, fixes B1 to B13, document and interface instructions |
 | 22 | `22-design-review.md` | Design review of the journey: making it fun, clear and educational inside the design system; where existing pickers apply; new components for approval |
+| 23 | `23-legal-and-arabic-review-pack.md` | For the lawyer and the native Arabic writer: 14 legal questions, every held text with a proposed Arabic wording to correct, a 63-term glossary |
 | | `research/05-country-values.md` | Live two-source exchange rates for 142 currencies, values for Saudi Arabia, UAE, Kuwait and the United States, and the two Egypt sources of open item O8 |
 | | `CONSISTENCY.md` | Every edit made to reconcile the package, and the contradictions left |
 | | `DECISIONS.md` | The decision log: S1-S9, D1-D35, clarifications and rulings K1-K8, open items O1-O8 |

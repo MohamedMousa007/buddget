@@ -273,7 +273,7 @@ export function normalize(profile, snap, policy, asOf) {
   const threshold = typeof own === 'number' && own >= 0 ? { apr: own, basis: 'own', src: 'what you said your savings earn' }
     : snap.liquidRate?.apr != null ? { apr: snap.liquidRate.apr, basis: 'liquid', src: snap.liquidRate.src }
     : snap.safeReturn?.apr != null ? { apr: snap.safeReturn.apr, basis: 'term', src: snap.safeReturn.src }
-    : market.noLocalPrices ? { apr: null, basis: 'none', src: 'no local saving rate is held for where you live' }
+    : market.noLocalPrices || market.noLocalRates ? { apr: null, basis: 'none', src: 'no local saving rate is held for where you live' }
     : { apr: policy.costlyAprFallback, basis: 'fallback', src: 'policy' }
   const debts = []
   const debtCheck = (d) =>

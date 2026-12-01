@@ -1,0 +1,44 @@
+{
+ "asOf": "2026-12-01",
+ "inflation": {
+  "low": 1.7, "base": 1.8, "high": 1.9, "unit": "percent yoy",
+  "months": [
+   {"month": "2026-10", "value": 1.7, "url": "https://tradingeconomics.com/saudi-arabia/inflation-cpi"},
+   {"month": "2026-10", "value": 1.7, "url": "https://www.argaam.com/en/reports/inflation-report/63478"},
+   {"month": "2026-09", "value": 1.9, "url": "https://www.arabnews.pk/business/saudi-annual-inflation-edges-up-to-19-in-september-as-housing-costs-rise-3004222"},
+   {"month": "2026-09", "value": 1.87, "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/SAU.CPI._T.YOY_PCH_PA_PT.M?lastNObservations=4"},
+   {"month": "2026-08", "value": 1.8, "url": "https://www.argaam.com/en/reports/inflation-report/61578"},
+   {"month": "2026-08", "value": 1.82, "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/SAU.CPI._T.YOY_PCH_PA_PT.M?lastNObservations=4"}
+  ],
+  "verdict": "CONFIRMED",
+  "note": "Latest Oct 2026 = 1.7 (Argaam and Trading Economics, both citing GASTAT; GASTAT PDF timed out). Base = rounded mean of Aug-Oct."
+ },
+ "policyRate": {
+  "repo": 4.5, "reverseRepo": 4.0, "unit": "percent",
+  "date": "2026-09-17",
+  "urls": ["https://www.arabnews.com/finance/saudi-arabia-gulf-peers-raise-interest-rates-after-us-fed-hike-3002050", "https://tradingeconomics.com/saudi-arabia/interest-rate"],
+  "verdict": "CONFIRMED",
+  "note": "Announcement date 2026-09-17 (Arab News); Trading Economics dates the news 2026-09-16. No SAMA primary page readable; effective date taken as announcement date. TE shows rate held in Oct 2026."
+ },
+ "peg": {
+  "perUsd": 3.75,
+  "urls": ["https://open.er-api.com/v6/latest/USD", "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json"],
+  "observed": [3.75, 3.75], "maxDiffPct": 0.0,
+  "verdict": "CONFIRMED",
+  "note": "Both mid-market sources 2026-12-01 and 2026-11-30 show 3.75. SAMA exchange-rate page rejected the fetch."
+ },
+ "weekend": {
+  "days": ["Friday", "Saturday"],
+  "urls": ["https://www.crowell.com/en/insights/client-alerts/saudi-arabia-changes-weekend-to-friday-saturday-from-29-june-2013", "https://www.arabnews.com/news/455923"],
+  "verdict": "CONFIRMED",
+  "note": "Royal Order of 2013-06-23, effective 2013-06-29. Read from search-result summaries; pages not fetched in full. Private sector may differ."
+ },
+ "liquidRate": null,
+ "termRate": null,
+ "gold": null,
+ "notVerifiedNotes": {
+  "liquidRate": "No primary or named-bank savings rate found.",
+  "termRate": "Trading Economics (secondary, SAMA) lists a 1-year cash deposit rate 5.43 percent for 2026-10; above repo and definition unclear, so not an ordinary saver rate. SAB lists a 4.41 percent AER commodity account dated Oct 2025 (stale, single product).",
+  "gold": "Only aggregator sites (converted spot) found; no named Saudi retailer price with date."
+ }
+}

@@ -5,7 +5,7 @@
     "snapshot": "EG-2026-12-01",
     "asOf": "2026-12-01",
     "scenario": "chosen",
-    "inputHash": "db5a6358"
+    "inputHash": "55dacd46"
   },
   "status": "ok",
   "verdict": {
@@ -28,6 +28,40 @@
       "country": "EG",
       "pack": "approved",
       "noLocalPrices": false,
+      "noLocalRates": false,
+      "noLocalGold": false,
+      "items": [
+        {
+          "item": "inflation",
+          "held": true,
+          "source": "data/snapshot.js (validation/market-isolated.md) A6: urban Oct 12.7%, nationwide Oct 12.0%, urban Sep 13.9%; October confirmed by the IMF monthly series https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/EGY.CPI._T.*.M?startPeriod=2024-10 (research/05 O8)",
+          "date": "2026-11-10"
+        },
+        {
+          "item": "liquidRate",
+          "held": false,
+          "source": "validation/market-isolated.md A4: not found as a trusted figure",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "termRate",
+          "held": true,
+          "source": "data/snapshot.js (validation/market-isolated.md) A4 S9: NBE and Banque Misr 3-year certificate",
+          "date": "2026-11-08"
+        },
+        {
+          "item": "gold",
+          "held": true,
+          "source": "the app's price table `asset_prices`, symbols XAU_24K, XAU_21K, XAU_18K; prototype snapshot of XAU_21K (data/snapshot.js (validation/market-isolated.md) A2 S4)",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "weekend",
+          "held": false,
+          "source": "Egyptian public-sector working week; not read in this research",
+          "date": "2026-12-01"
+        }
+      ],
       "legalRisk": true,
       "yearlyCategories": [
         "education.school",
@@ -81,6 +115,8 @@
         "liquidRate": null,
         "termRate": 18.75,
         "gold21k": 5810,
+        "gold24k": 6640,
+        "gold18k": 4980,
         "weekend": null,
         "yearlyCategories": [
           "education.school",
@@ -1375,7 +1411,16 @@
         "maturesOn": null,
         "overdraftLimit": null,
         "overdraftLimitMinor": 0,
-        "overdraftApr": null
+        "overdraftApr": null,
+        "goldNote": {
+          "text": "Valued at one market price; a dealer's buying price is lower.",
+          "strings": {
+            "key": "gold.onePrice.5bbbf26f",
+            "template": "Valued at one market price; a dealer's buying price is lower.",
+            "params": {},
+            "text": "Valued at one market price; a dealer's buying price is lower."
+          }
+        }
       },
       {
         "id": "accounts.c18",
@@ -1463,6 +1508,15 @@
             "asOf": "2026-12-01",
             "src": "validation/market-isolated.md A2 S4 (Youm7, 1 Dec 2026); one source, indicative"
           }
+        },
+        "goldNote": {
+          "text": "Valued at one market price; a dealer's buying price is lower.",
+          "strings": {
+            "key": "gold.onePrice.5bbbf26f",
+            "template": "Valued at one market price; a dealer's buying price is lower.",
+            "params": {},
+            "text": "Valued at one market price; a dealer's buying price is lower."
+          }
         }
       }
     ],
@@ -1513,6 +1567,15 @@
       "starterPace": 0,
       "fullPace": 60313,
       "horizon": 24
+    },
+    "goldNote": {
+      "text": "Valued at one market price; a dealer's buying price is lower.",
+      "strings": {
+        "key": "gold.onePrice.5bbbf26f",
+        "template": "Valued at one market price; a dealer's buying price is lower.",
+        "params": {},
+        "text": "Valued at one market price; a dealer's buying price is lower."
+      }
     }
   },
   "alloc": {

@@ -110,9 +110,11 @@ export function shareCapped(total, caps, weights) {
  * dealer buys) or 'out' (the person must pay it: a dealer sells). */
 export function goldPerGram(snap, purity, side) {
   const local = snap.gold.local21k
-  if (purity === 875 && local) {
-    const sided = side === 'out' ? local.sell : side === 'in' ? local.buy : null
-    return { price: sided ?? local.price, karat: '21k', sideKnown: sided != null, asOf: local.asOf, src: local.src }
+  if (local) {
+    // One local per-gram base: 24, 21 and 18 karat (and any purity) are the 21 karat price scaled by purity.
+    const sided = purity === 875 ? (side === 'out' ? local.sell : side === 'in' ? local.buy : null) : null
+    const karat = purity >= 995 ? '24k' : purity === 875 ? '21k' : purity === 750 ? '18k' : `${purity}/1000`
+    return { price: sided ?? (local.price * purity) / 875, karat, sideKnown: sided != null, derived: purity !== 875, asOf: local.asOf, src: local.src }
   }
   return { price: (purity / 1000) * snap.gold.perGram24k, karat: '24k', sideKnown: false, asOf: snap.gold.asOf, src: snap.gold.src }
 }
@@ -131,7 +133,7 @@ export function convert(value, snap, planCur, side) {
   const out = fxOf(planCur)
   if (!out) return { error: `no rate for ${planCur}` }
   if (value.mg !== undefined) {
-    if (!snap.gold || !snap.gold.perGram24k && !(value.purity === 875 && snap.gold.local21k)) return { error: 'no gold price' }
+    if (!snap.gold || !snap.gold.perGram24k && !snap.gold.local21k) return { error: 'no local gold price held for where you live' }
     const g = goldPerGram(snap, value.purity, side)
     const base = (value.mg / 1000) * g.price
     return {

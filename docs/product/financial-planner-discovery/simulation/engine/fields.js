@@ -88,7 +88,8 @@ export function specOf(q, profile) {
   const qid = q.id
   const cur = profile.planCur
   // Example words come from the country of residence; elsewhere they name no country's things.
-  const ex = packFor(profile.country).examples
+  const pack = packFor(profile.country)
+  const ex = pack.examples
   const SAVINGS_KINDS = ex.savingsKinds
   const t = targetOf(profile, qid)
   const family = qid.split(':')[0]
@@ -97,7 +98,8 @@ export function specOf(q, profile) {
   const cardField = { value: 'balance' }
   const tgt = (data) => [{ domain: t.domain, data: t.domain === 'cards' ? Object.fromEntries(Object.entries(data).map(([k, x]) => [cardField[k] ?? k, x])) : data }]
   const options = (labels) => q.options ?? labels
-  const S = (fields, build) => ({ fields, build })
+  const KARAT_PURITY = { 24: 1000, 21: 875, 18: 750 }
+const S = (fields, build) => ({ fields, build })
 
   // Choices on cards and other option questions go through the answer boundary as { choice }.
   if (family === 'card') {
@@ -182,11 +184,11 @@ export function specOf(q, profile) {
   if (qid === 'owed.to.you') return S([list('people', 'Who owes you', [text('name', 'Who'), amount('amount', 'How much', cur), opt(date('when', 'When you expect it', { future: true }))], [])], (v) => v.people.map((r) => ({ domain: 'accounts', data: { label: `Owed by ${r.name}`, type: 'receivable', role: 'store', balance: r.amount, owedBy: r.name, ...(r.when ? { expectedBy: r.when } : {}) } })))
   if (qid === 'stock.any') return S([amount('amount', 'What the goods would sell for', cur)], (v) => [{ domain: 'accounts', data: { label: 'Goods for sale', type: 'stock', role: 'store', balance: v.amount } }])
   if (qid === 'savings.any') {
-    return S([list('savings', 'Money put aside', [choice('kind', 'Kind', SAVINGS_KINDS), opt(text('name', 'Name')), amount('amount', 'Amount', cur, { help: 'For gold, the number of grams' })], [])],
+    return S([list('savings', 'Money put aside', [choice('kind', 'Kind', SAVINGS_KINDS), opt(text('name', 'Name')), amount('amount', 'Amount', cur, { help: 'For gold, the number of grams' }), ...(pack.noLocalGold ? [] : [opt(choice('karat', 'Karat, for gold', ['24 karat', '21 karat', '18 karat'], { when: { key: 'kind', is: [SAVINGS_KINDS[3]] } }))])], [])],
       (v) => v.savings.map((r, i) => {
         const k = r.kind.index
         const label = r.name || SAVINGS_KINDS[k]
-        if (k === 3) return { domain: 'accounts', data: { label, type: 'gold', role: 'store', balance: { mg: Math.round(r.amount.amt * 1000), purity: ex.goldPurity } } }
+        if (k === 3) return { domain: 'accounts', data: { label, type: 'gold', role: 'store', balance: { mg: Math.round(r.amount.amt * 1000), purity: r.karat ? KARAT_PURITY[parseInt(r.karat.label, 10)] : ex.goldPurity } } }
         return { domain: 'accounts', data: { label, type: ['savings', 'certificate', 'cash'][k], role: k === 2 ? 'spending' : 'savings', balance: r.amount } }
       }))
   }

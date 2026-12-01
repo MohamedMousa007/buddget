@@ -12,10 +12,16 @@ export function packFor(country, packs = COUNTRIES) {
   const pack = packs[country] ?? null
   const values = pack ? Object.fromEntries(Object.entries(pack).filter(([k]) => k !== 'name').map(([k, x]) => [k, approved(x)])) : {}
   const local = Boolean(values.inflation || values.termRate || values.liquidRate || values.gold21k)
+  // Which local items are held and which are not, so the page can say "inflation held; saving rates and gold not held".
+  const ITEMS = { inflation: ['inflation'], liquidRate: ['liquidRate'], termRate: ['termRate'], gold: ['gold21k'], weekend: ['weekend'] }
+  const items = pack ? Object.entries(ITEMS).map(([item, [k]]) => ({ item, held: values[k] != null, source: pack[k]?.source ?? null, date: pack[k]?.date ?? null })) : []
   return {
     country: country ?? null,
     pack: pack ? (Object.values(pack).some((x) => x?.status === 'approved' && x.value !== null) ? 'approved' : 'proposed') : 'none',
     noLocalPrices: !local,
+    noLocalRates: values.termRate == null && values.liquidRate == null,
+    noLocalGold: values.gold21k == null,
+    items,
     legalRisk: Boolean(values.legalRisk?.cheques || values.legalRisk?.trustReceipt),
     yearlyCategories: values.yearlyCategories ?? POLICY.yearlyCategories,
     weekend: values.weekend ?? null,

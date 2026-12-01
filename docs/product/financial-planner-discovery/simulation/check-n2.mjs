@@ -8,6 +8,26 @@ const conf = { source: 'question', status: 'confirmed', at: '2026-12-01' }
 const monthly = (day) => (day ? { type: 'monthly', day } : { type: 'monthly' })
 const imp = (p) => import(new URL(p, import.meta.url))
 
+
+const TEXT_KEYS = new Set(['text', 'ask', 'why', 'detail', 'what', 'reason', 'note', 'template', 'title', 'label', 'basisNote', 'help'])
+/** Every user-facing engine string in a plan, and the explain paragraphs for every topic, that shows null, undefined or NaN. */
+export async function brokenTexts(plan, profile) {
+  const { topicsFor, explain } = await import(new URL('./engine/explain.js', import.meta.url))
+  const bad = []
+  const BAD = /\bnull\b|\bundefined\b|\bNaN\b/
+  const walk = (x, path, depth) => {
+    if (depth > 8 || x === null || typeof x !== 'object') return
+    for (const [k, v] of Object.entries(x)) {
+      if (k === 'n' && path === '') { walk({ incomes: v.incomes, lean: v.lean, warnings: v.warnings, threshold: v.threshold }, 'n', depth + 1); continue }
+      if (typeof v === 'string' && TEXT_KEYS.has(k) && BAD.test(v)) bad.push(`${path}.${k}: ${v}`)
+      else if (v && typeof v === 'object') walk(v, `${path}.${k}`, depth + 1)
+    }
+  }
+  walk({ ...plan, projection: undefined, sensitivity: undefined }, '', 0)
+  for (const t of topicsFor(plan)) for (const para of explain(plan, profile, t.id)?.paragraphs ?? []) if (BAD.test(para)) bad.push(`explain ${t.id}: ${para}`)
+  return bad
+}
+
 export async function runN2(t) {
   const { ok, test } = t
   const { buildPlan } = await imp('./engine/plan.js')
@@ -259,6 +279,46 @@ export async function runN2(t) {
     const byMonth = [1000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000]
     const soon = quick(person({ incomes: [{ id: 'farm', label: 'Farm', value: E(1900), byMonth, cadence: monthly(28), net: true, stability: 'variable', prov: conf }], spend: [{ id: 'r', cat: 'housing.rent', value: E(1600), cadence: monthly(1), prov: conf }] }))
     ok(soon.status === 'timing_gap' && soon.verdict.lean.holdBackPossible === false && /January/.test(soon.verdict.lean.text), JSON.stringify(soon.verdict.lean))
+  })
+
+  // Data round: the Saudi pack from the second check, the gold source, and no null in any sentence.
+  const sa = (extra = {}) => person({ country: 'SA', planCur: 'SAR', incomes: [{ id: 'inc', label: 'Pay', value: E(9000, 'SAR'), cadence: monthly(27), net: true, stability: 'fixed', prov: conf }], accounts: [{ id: 'acc', label: 'Bank', type: 'bank', role: 'spending', balance: E(6000, 'SAR'), prov: conf }], spend: [{ id: 'r', cat: 'housing.rent', value: E(3000, 'SAR'), cadence: monthly(1), prov: conf }], ...extra })
+
+  await test('DATA-SA', 'a Saudi resident: the Saudi inflation range, nothing Egyptian, and items not held reported rather than borrowed', async () => {
+    const plan = quick(sa({ goals: [{ id: 'g', label: 'Car', target: E(40000, 'SAR'), deadline: '2028-12-01', indexed: true, prov: conf }] }))
+    const m = plan.n.market
+    ok(m.pack === 'approved' && m.values.inflation?.base === 0.018 && m.values.weekend?.join() === 'fri,sat' && m.values.currency === 'SAR', JSON.stringify(m.values))
+    const held = Object.fromEntries((m.items ?? []).map((x) => [x.item, x.held]))
+    ok(held.inflation === true && held.liquidRate === false && held.termRate === false && held.gold === false, JSON.stringify(m.items))
+    ok(plan.n.inflationRange?.low === 0.017 && plan.n.inflationRange?.high === 0.019 && plan.n.goals[0].indexed, JSON.stringify(plan.n.inflationRange))
+    ok(plan.n.threshold.basis === 'none' && plan.n.threshold.apr === null, `no local saver rate: ${JSON.stringify(plan.n.threshold)}`)
+    ok(plan.warnings.some((w) => w.code === 'not_held' && /saving rate/.test(w.detail) && /gold/.test(w.detail)), 'saving rates and gold reported as not held')
+    ok(!/EGP|Egypt|12\.7|18\.75|5,?810/.test(JSON.stringify({ w: plan.warnings, q: plan.questions, t: plan.n.threshold, m: m.values })), 'nothing Egyptian')
+    const COUNTRIES = (await imp('./data/countries.js')).COUNTRIES
+    ok(COUNTRIES.SA.policyRate?.status === 'information' && /owner/.test(COUNTRIES.SA.inflation.note ?? ''), 'policy rate is information only; the approval note is kept')
+  })
+
+  await test('DATA-GOLD', 'gold: 24, 21 and 18 karat from the one 21 karat price, with the one-price note; a Saudi resident gets "no local gold price held"', async () => {
+    const g = (mg, purity) => quick(person({ country: 'EG', planCur: 'EGP', incomes: [{ id: 'inc', label: 'Pay', value: E(20000, 'EGP'), cadence: monthly(27), net: true, stability: 'fixed', prov: conf }], spend: [{ id: 'r', cat: 'housing.rent', value: E(5000, 'EGP'), cadence: monthly(1), prov: conf }], accounts: [{ id: 'acc', label: 'Bank', type: 'bank', role: 'spending', balance: E(9000, 'EGP'), prov: conf }, { id: 'gold', label: 'Gold', type: 'gold', role: 'store', balance: { mg, purity }, prov: conf }] }))
+    const val = (p) => p.n.stores.find((x) => x.id === 'gold')?.minor
+    ok(val(g(10000, 875)) === 5810000 && val(g(10000, 750)) === 4980000 && val(g(10000, 1000)) === 6640000, `${val(g(10000, 875))} ${val(g(10000, 750))} ${val(g(10000, 1000))}`)
+    const p = g(10000, 750)
+    ok(p.n.goldNote?.text === "Valued at one market price; a dealer's buying price is lower." && p.n.goldNote.strings?.key, JSON.stringify(p.n.goldNote))
+    const COUNTRIES = (await imp('./data/countries.js')).COUNTRIES
+    ok(/asset_prices/.test(COUNTRIES.EG.gold21k.source) && COUNTRIES.EG.gold24k?.value === 6640 && COUNTRIES.EG.gold18k?.value === 4980 && /derived/.test(COUNTRIES.EG.gold18k.source), 'the Egypt pack names the app\'s price table and the derived karats')
+    const s = quick(sa({ accounts: [{ id: 'acc', label: 'Bank', type: 'bank', role: 'spending', balance: E(6000, 'SAR'), prov: conf }, { id: 'gold', label: 'Gold', type: 'gold', role: 'store', balance: { mg: 10000, purity: 875 }, prov: conf }] }))
+    ok(s.warnings.some((w) => w.id === 'gold' && /no local gold price held/.test(w.detail)) && !s.n.stores.some((x) => x.id === 'gold'), JSON.stringify(s.warnings.map((w) => w.detail)))
+    const F = await imp('./engine/fields.js')
+    const out = A.answerFromFields(person({ country: 'EG', planCur: 'EGP', answered: [] }), 'savings.any', { savings: [{ kind: 'Gold (grams of 21 karat)', amount: '10', karat: '18 karat' }] }, '2026-12-01')
+    ok(out.result === 'applied' && out.profile.accounts.some((a) => a.balance?.purity === 750 && a.balance.mg === 10000), `18 karat accepted in an answer: ${out.reason ?? ''}`)
+    ok(F, 'fields loaded')
+  })
+
+  await test('NULLTEXT', 'no engine sentence shows null, undefined or NaN (lean month with no cash date)', async () => {
+    const lean = together(three({}, 2500), 'yes')
+    const plan = quick(lean)
+    const bad = await brokenTexts(plan, lean)
+    ok(bad.length === 0, bad.join(' | '))
   })
 }
 

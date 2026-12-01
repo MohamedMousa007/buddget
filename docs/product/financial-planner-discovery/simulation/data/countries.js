@@ -2,12 +2,11 @@
 // separate inputs (profile.country, profile.planCur). Every value carries its source, date and status; only an
 // `approved` value is used. A country with no pack, or a null value, means "no local prices held": the plan uses only
 // the person's own numbers and the held exchange rates (document 21, council amendment A).
-// Egypt is the only full pack. Saudi Arabia is `proposed` and empty until research/05-country-values.json is ingested
-// (market/packs.js ingestCountryValues).
+// Egypt is the full pack. Saudi Arabia holds the items a second check confirmed (research/06); the rest stay null.
 
-import { PROPOSED } from './held-rates.js'
+import { PROPOSED, APPROVED } from './held-rates.js'
 
-const v = (value, source, date, status = 'approved') => ({ value, source, date, status })
+const v = (value, source, date, status = 'approved', note) => ({ value, source, date, status, ...(note ? { note } : {}) })
 const SNAP = 'data/snapshot.js (validation/market-isolated.md)'
 
 export const COUNTRIES = {
@@ -17,7 +16,12 @@ export const COUNTRIES = {
     inflation: v({ low: 0.12, base: 0.127, high: 0.139 }, `${SNAP} A6: urban Oct 12.7%, nationwide Oct 12.0%, urban Sep 13.9%; October confirmed by the IMF monthly series https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/EGY.CPI._T.*.M?startPeriod=2024-10 (research/05 O8)`, '2026-11-10'),
     liquidRate: v(null, 'validation/market-isolated.md A4: not found as a trusted figure', '2026-12-01'),
     termRate: v(18.75, `${SNAP} A4 S9: NBE and Banque Misr 3-year certificate`, '2026-11-08'),
-    gold21k: v(5810, `${SNAP} A2 S4: local 21 karat per gram; one source, indicative (research/05 O8: Banky buy 5,740 sell 5,790, one named source)`, '2026-12-01'),
+    // Gold: the app's own price job writes 24, 21 and 18 karat in EGP per gram (international spot times a local-market
+    // dollar rate agreed across three Egyptian sites within 1.5%, times purity): one price, no buy and sell pair. The
+    // prototype keeps a dated snapshot of the 21 karat row; 24 and 18 karat come from the same per-gram base by purity.
+    gold21k: v(5810, "the app's price table `asset_prices`, symbols XAU_24K, XAU_21K, XAU_18K; prototype snapshot of XAU_21K (" + `${SNAP} A2 S4)`, '2026-12-01', 'approved', 'one price, no buy and sell pair: valued at one market price; a dealer\'s buying price is lower'),
+    gold24k: v(6640, "derived from the XAU_21K snapshot by purity (5,810 x 24/21); the app's price table `asset_prices` holds it as XAU_24K", '2026-12-01'),
+    gold18k: v(4980, "derived from the XAU_21K snapshot by purity (5,810 x 18/21); the app's price table `asset_prices` holds it as XAU_18K", '2026-12-01'),
     weekend: v(['fri', 'sat'], 'Egyptian public-sector working week; not read in this research', '2026-12-01', 'proposed'),
     yearlyCategories: v(['education.school', 'education.courses', 'transport.car_insurance', 'transport.car_licence', 'health.insurance', 'leisure.travel', 'housing.property_fees', 'giving.zakat'], 'document 21, K5 (validation people v1, v6)', '2026-12-01'),
     // Signed cheques and trust receipts can mean criminal exposure (document 17, C5; to verify with counsel).
@@ -32,12 +36,13 @@ export const COUNTRIES = {
     // Savings circles (gam'eya) are common enough to ask about.
     features: v({ savingsCircle: true }, 'document 04, domain savings', '2026-12-01'),
   },
-  // Proposed from research/05-country-values.json (market/ingest.mjs): only values two sources agree on; nothing is used
-  // until approved, so Saudi residents plan with "no local prices held" for now.
+  // Approved from the second, independent check (research/06-saudi-verification.json, market/ingest.mjs) on the owner's
+  // instruction of 2026-12-01: currency and peg, inflation range, weekend. Saver rates and gold were not verified and are
+  // held as null (`not_held`), so those items plan as "no local prices held". The policy rate is information only.
   SA: {
     name: 'Saudi Arabia',
-    currency: v('SAR', 'ISO 4217', '2026-12-01'),
     ...Object.fromEntries(Object.entries(PROPOSED.SA ?? {}).map(([k, x]) => [k, v(x.value, x.source, x.date, 'proposed')])),
+    ...Object.fromEntries(Object.entries(APPROVED.SA ?? {}).map(([k, x]) => [k, v(x.value, x.source, x.date, x.status, x.note)])),
     yearlyCategories: v(null, 'not decided', null, 'proposed'),
     legalRisk: v(null, 'not researched', null, 'proposed'),
     examples: v(null, 'not written', null, 'proposed'),

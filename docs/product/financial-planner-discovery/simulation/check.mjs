@@ -29,6 +29,8 @@ let VIEW = null
 try { VIEW = await import('./view.js') } catch (e) { pageNotes.push(`the page did not load (${e.message})`) }
 const ok = (cond, msg) => { checks++; assert.ok(cond, msg) }
 const test = (id, name, fn) => { fn(); tests.push(`${id} ${name}`) }
+const testAsync = async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) }
+const { brokenTexts } = await import('./check-n2.mjs')
 const shuffle = (xs) => [...(xs ?? [])].reverse()
 const E = (amt) => ({ amt, cur: 'EGP' })
 const conf = { source: 'question', status: 'confirmed', at: '2026-12-01' }
@@ -95,6 +97,12 @@ for (const persona of PERSONAS) {
       const mixed = { ...profile, spend: shuffle(profile.spend), debts: shuffle(profile.debts), incomes: shuffle(profile.incomes), goals: shuffle(profile.goals), accounts: shuffle(profile.accounts), irregular: shuffle(profile.irregular), answered: shuffle(profile.answered) }
       ok(stable(buildPlan(mixed, SNAPSHOT, { scenario })) === stable(plan), `${tag}: record order changed the plan`)
       if (scenario === 'chosen') levels.push(plan.quality.level)
+      // No engine sentence shows null, undefined or NaN, here and as a resident of another country in another currency.
+      for (const [country, planCur] of [[profile.country, profile.planCur], ['SA', 'SAR'], ['FR', 'USD']]) {
+        const other = { ...profile, country, planCur }
+        const bad = await brokenTexts(country === profile.country && planCur === profile.planCur ? plan : buildPlan(other, SNAPSHOT, { scenario, sensitivity: false }), other)
+        ok(bad.length === 0, `${tag} ${country}/${planCur}: ${bad[0]}`)
+      }
     }
   }
   // 8. As a person's answers close the open questions, the level does not fall.
@@ -1110,7 +1118,7 @@ test('QSUMMARY', 'the plan says how many questions are needed and how many only 
 })
 
 // ---------------------------------------------------------------- Part 5: seeded property test
-test('PROP', 'a few hundred random profiles keep the invariants', () => {
+await testAsync('PROP', 'a few hundred random profiles keep the invariants, and no engine sentence shows null, undefined or NaN', async () => {
   let seed = 20261201
   const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
   const pick = (xs) => xs[Math.floor(rnd() * xs.length)]
@@ -1136,7 +1144,12 @@ test('PROP', 'a few hundred random profiles keep the invariants', () => {
     // Any plan currency the snapshot holds (or none), any country (with a pack, a proposed one, or none).
     p.planCur = pick(['EGP', 'EGP', 'USD', 'KWD', 'JPY', 'SAR', 'EUR', 'AFN'])
     p.country = pick(['EG', 'EG', 'SA', 'FR', 'US'])
-    for (const scenario of SCENARIOS) invariants(buildPlan(p, SNAPSHOT, { sensitivity: false, options: k % 10 === 0, scenario }), `random #${k} ${scenario}`)
+    for (const scenario of SCENARIOS) {
+      const plan = buildPlan(p, SNAPSHOT, { sensitivity: false, options: k % 10 === 0, scenario })
+      invariants(plan, `random #${k} ${scenario}`)
+      const bad = await brokenTexts(plan, p)
+      ok(bad.length === 0, `random #${k} ${scenario} ${p.country}/${p.planCur}: ${bad[0]}`)
+    }
     // Every list rebuilt in a shuffled order (answered and removed records with the same id included): the same plan
     // and the same hash. Order inside a record (a ranking, twelve months) is meaning and is kept.
     if (rnd() < 0.3) p.incomes.push({ id: 'i2', label: 'Side work', value: E(amt(9000)), low: E(amt(2000)), cadence: { type: 'monthly', day: 15 }, net: true, stability: 'variable', prov: conf })
