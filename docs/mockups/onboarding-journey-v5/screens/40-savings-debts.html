@@ -1,0 +1,254 @@
+<section class="scr" data-id="go-savings" data-tour="savings" data-group="Guide · Savings &amp; debts" data-title="Go: Savings tab">
+  <x-status></x-status>
+  <x-header title-en="Subscriptions" title-ar="الاشتراكات"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[32px] font-semibold leading-none">615</span><span class="mb-1 text-[0.8125rem] text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="mt-2 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Next: WE Home Internet on 3 Dec</span><span class="t-ar">القادم: WE Home Internet في 3 ديسمبر</span></div>
+      </div>
+    </section>
+    <div class="mt-3 divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]">
+      <div class="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-elevated)] text-[0.8125rem] font-bold text-[var(--color-brand-primary-ink)]">WE</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold">WE Home Internet</span><span class="mt-1 block text-xs font-medium text-[var(--color-brand-text-muted)]"><span class="t-en">3 Dec</span><span class="t-ar">3 ديسمبر</span></span></span>
+        <span class="num shrink-0 text-[0.9375rem] font-medium">−450 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+      <div class="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-elevated)] text-[0.8125rem] font-bold text-[var(--color-brand-primary-ink)]">N</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold">Netflix</span><span class="mt-1 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]"><span class="t-en">9 Dec · CIB ••7302</span><span class="t-ar">9 ديسمبر · CIB ••7302</span></span></span>
+        <span class="num shrink-0 text-[0.9375rem] font-medium">−165 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+    </div>
+  </main>
+  <x-say pos="high" lx="1" ly="1" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Money you set aside.</span><span class="t-ar">المال الذي تضعه جانبًا.</span></p>
+    <p class="ob-g-text"><span class="t-en">Tap <b>Savings</b>.</span><span class="t-ar">اضغط <b>المدخرات</b>.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="savings-arrive"><span class="t-en">Take me there</span><span class="t-ar">خذني إليها</span></span></div>
+  </x-say>
+  <x-nav active="none" spot="wealth"></x-nav>
+  <template data-notes>
+    <p><b>Go beat.</b> The Subscriptions page the user just filled in. The real <b>Savings</b> tab (70% across the nav) is ringed after the page shows; the bubble sits under the header so it never covers the tab.</p>
+    <ul><li>"Take me there" or tapping the tab goes to Savings. Skipping the step lives in the tour bar.</li>
+      <li>Savings is the tab labelled "Savings" (internal route: wealth).</li>
+      <li>Pocket rule (set up in the next screens): a pocket is an earmark inside a bank account, counted once.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="savings-arrive" data-tour="savings" data-group="Guide · Savings &amp; debts" data-title="Arrive: Savings (empty)">
+  <x-status></x-status>
+  <x-header title-en="Savings" title-ar="المدخرات"></x-header>
+  <main class="ob-main">
+    <div class="ob-shift" style="--s320:-150px">
+      <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-5 py-6 text-center">
+        <span class="flex size-14 items-center justify-center rounded-[18px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="coins" size="28" sw="1.8"></x-icon></span>
+        <p class="mt-3 text-[1.0625rem] font-bold"><span class="t-en">Put money aside</span><span class="t-ar">ضع مالًا جانبًا</span></p>
+        <p class="mt-1 max-w-[32ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">Keep it in your bank, or track what you own outside it.</span><span class="t-ar">أبقه في بنكك، أو تتبّع ما تملكه خارجه.</span></p>
+        <div class="mt-4 grid w-full grid-cols-2 gap-2 text-start">
+          <div class="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-2.5 py-1.5">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="layers" size="18"></x-icon></span>
+            <span class="min-w-0 flex-1"><span class="block truncate text-[0.8125rem] font-semibold"><span class="t-en">Pocket</span><span class="t-ar">جيب</span></span></span>
+          </div>
+          <div class="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-2.5 py-1.5">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="coins" size="18"></x-icon></span>
+            <span class="min-w-0 flex-1"><span class="block truncate text-[0.8125rem] font-semibold"><span class="t-en">Gold</span><span class="t-ar">ذهب</span></span><span class="block truncate text-[0.6875rem] text-[var(--color-brand-text-muted)]"><span class="t-en">Live price</span><span class="t-ar">بسعر لحظي</span></span></span>
+          </div>
+          <div class="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-2.5 py-1.5">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="trending-up" size="18"></x-icon></span>
+            <span class="min-w-0 flex-1"><span class="block truncate text-[0.8125rem] font-semibold"><span class="t-en">Stocks &amp; funds</span><span class="t-ar">أسهم وصناديق</span></span><span class="block truncate text-[0.6875rem] text-[var(--color-brand-text-muted)]"><span class="t-en">Live price</span><span class="t-ar">بسعر لحظي</span></span></span>
+          </div>
+          <div class="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-2.5 py-1.5">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="house" size="18"></x-icon></span>
+            <span class="min-w-0 flex-1"><span class="block truncate text-[0.8125rem] font-semibold"><span class="t-en">Property</span><span class="t-ar">عقار</span></span></span>
+          </div>
+          <div class="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-2.5 py-1.5">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"/></svg></span>
+            <span class="min-w-0 flex-1"><span class="block truncate text-[0.8125rem] font-semibold"><span class="t-en">Crypto</span><span class="t-ar">عملات رقمية</span></span><span class="block truncate text-[0.6875rem] text-[var(--color-brand-text-muted)]"><span class="t-en">Live price</span><span class="t-ar">بسعر لحظي</span></span></span>
+          </div>
+          <div class="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-2.5 py-1.5">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="18"></x-icon></span>
+            <span class="min-w-0 flex-1"><span class="block truncate text-[0.8125rem] font-semibold"><span class="t-en">Certificates</span><span class="t-ar">شهادات</span></span></span>
+          </div>
+        </div>
+        <span class="ob-spot btn btn-primary btn-block btn-touch mt-4" data-go="savings-sheet"><span class="t-en">Add savings</span><span class="t-ar">أضف مدخرات</span></span>
+      </div>
+    </div>
+  </main>
+  <x-say pos="low" class="fixed" instant moods="talking,awake" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Savings is money set aside.</span><span class="t-ar">المدخرات مال تضعه جانبًا.</span></p>
+    <p class="ob-g-text"><span class="t-en">In the bank, gold, property, stocks and funds, or crypto. Gold, stocks and crypto follow live prices. Have any?</span><span class="t-ar">في البنك، أو ذهب، أو عقار، أو أسهم وصناديق، أو عملات رقمية. الذهب والأسهم والعملات الرقمية بأسعار لحظية. هل لديك شيء منها؟</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="savings-sheet"><span class="t-en">Add savings</span><span class="t-ar">أضف مدخرات</span></span><span class="btn btn-ghost" data-go="go-debts"><span class="t-en">I don't have any</span><span class="t-ar">ليس لدي</span></span></div>
+  </x-say>
+  <x-nav active="wealth"></x-nav>
+  <template data-notes>
+    <p><b>Arrive beat.</b> The real empty Savings page: no example data. The empty state lists the real savings types (<code>AddHoldingSheet</code> assets: gold, crypto, stocks, property; plus pocket and certificates). The Goal tile is gone: goals have their own step.</p>
+    <ul><li>Buddgy explains what savings are so the user can decide: bank pockets, gold, property, stocks and funds, crypto. Gold, stocks and crypto track at live prices.</li>
+      <li>"Add savings" opens the add flow straight away (the pocket sheet next). "I don't have any" counts as done (none) and goes on to Debts.</li>
+      <li>The ring is on the Add savings button, the first real next action.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="savings-sheet" data-tour="savings" data-group="Guide · Savings &amp; debts" data-title="Pocket sheet">
+  <x-status></x-status>
+  <x-header title-en="Savings" title-ar="المدخرات"></x-header>
+  <main class="ob-main">
+    <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-6 py-8 text-center">
+      <span class="flex size-14 items-center justify-center rounded-[18px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="coins" size="28" sw="1.8"></x-icon></span>
+      <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">Put money aside</span><span class="t-ar">ضع مالًا جانبًا</span></p>
+    </div>
+  </main>
+  <x-nav active="wealth"></x-nav>
+  <x-say pos="sheet" instant moods="talking,awake">
+    <p class="ob-g-title"><span class="t-en">It stays in CIB, counted once.</span><span class="t-ar">يبقى في CIB ويُحسب مرة واحدة.</span></p>
+  </x-say>
+  <x-sheet title-en="New emergency" title-ar="جيب طوارئ جديد">
+    <div class="ob-hide-320 flex items-center gap-3 rounded-2xl border p-3" style="border-color:color-mix(in srgb,var(--color-cat-3) 35%,transparent);background:color-mix(in srgb,var(--color-cat-3) 6%,transparent)">
+      <span class="flex size-11 items-center justify-center rounded-xl text-[var(--color-cat-3)]" style="background:color-mix(in srgb,var(--color-cat-3) 16%,transparent)"><x-icon n="shield-check" size="20"></x-icon></span>
+      <span class="min-w-0"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Emergency</span><span class="t-ar">الطوارئ</span></span><span class="block text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Linked</span><span class="t-ar">مرتبط</span></span></span>
+    </div>
+    <div>
+      <p class="ob-label"><span class="t-en">Provider</span><span class="t-ar">الجهة</span></p>
+      <div class="mt-1.5 flex h-12 items-center gap-2 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-4 text-sm font-medium"><span>CIB</span><span class="num text-[var(--color-brand-text-muted)]">••7302</span></div>
+    </div>
+    <div>
+      <p class="ob-label"><span class="t-en">Pocket name</span><span class="t-ar">اسم الجيب</span></p>
+      <div class="mt-1.5 flex h-12 items-center rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-4 text-[0.9375rem]"><span class="t-en">Emergency</span><span class="t-ar">الطوارئ</span></div>
+    </div>
+    <div class="flex gap-3">
+      <div class="flex-1">
+        <p class="ob-label"><span class="t-en">What's in it now</span><span class="t-ar">المبلغ الحالي</span></p>
+        <div class="mt-1.5 flex h-12 items-center rounded-xl border border-[var(--color-brand-primary)] bg-[var(--color-brand-elevated)] px-3"><span class="num text-[0.9375rem] font-semibold">15,000</span><span class="ob-caret"></span></div>
+      </div>
+      <div class="w-[104px]">
+        <p class="ob-label"><span class="t-en">Currency</span><span class="t-ar">العملة</span></p>
+        <div class="mt-1.5 flex h-12 items-center rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-3 text-sm font-semibold opacity-70">EGP</div>
+      </div>
+    </div>
+    <div class="ob-hide-320">
+      <p class="ob-label"><span class="t-en">Colour</span><span class="t-ar">اللون</span></p>
+      <div class="mt-1.5 flex gap-3">
+        <span class="size-7 rounded-full bg-[var(--color-cat-1)]"></span><span class="size-7 rounded-full bg-[var(--color-cat-2)]"></span><span class="size-7 rounded-full bg-[var(--color-cat-3)] ring-2 ring-[var(--color-brand-text-primary)] ring-offset-2 ring-offset-[var(--color-brand-card)]"></span><span class="size-7 rounded-full bg-[var(--color-cat-4)]"></span><span class="size-7 rounded-full bg-[var(--color-cat-5)]"></span>
+      </div>
+    </div>
+    <span class="btn btn-primary btn-block btn-touch" data-go="savings-see"><span class="t-en">Create pocket</span><span class="t-ar">إنشاء الجيب</span></span>
+  </x-sheet>
+  <template data-notes>
+    <p><b>Sheet beat.</b> The real <code>PocketFormSheet</code> opened from CIB: provider locked to CIB ••7302, name Emergency, 15,000 in it now, currency locked to the account's. No coach box inside the sheet; Buddgy speaks in one line above it.</p>
+    <ul><li>Created with <code>heldInPaymentMethodId</code> = CIB. It cannot exceed what is free in CIB (the real sheet warns).</li>
+      <li>Counted once: CIB still shows 44,134; free to spend becomes 44,134 − 15,000 = 29,134.</li>
+      <li>Preview card and colour row hide on 320 px so the button stays visible.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="savings-see" data-tour="savings" data-group="Guide · Savings &amp; debts" data-title="See: set aside">
+  <x-status></x-status>
+  <x-header title-en="Savings" title-ar="المدخرات"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Set aside</span><span class="t-ar">مخصص</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num ob-count text-[32px] font-semibold leading-none">15,000</span><span class="mb-1 text-[0.8125rem] text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="mt-2.5 grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-[var(--flow-band-mix)] px-3 py-1.5"><span class="block text-[0.6875rem] text-[var(--flow-band-fg-2)]"><span class="t-en">In CIB</span><span class="t-ar">في CIB</span></span><span class="num block text-sm font-bold">44,134</span></div>
+          <div class="rounded-xl bg-[var(--flow-band-mix)] px-3 py-1.5"><span class="block text-[0.6875rem] text-[var(--flow-band-fg-2)]"><span class="t-en">Free to spend</span><span class="t-ar">المتاح للإنفاق</span></span><span class="num block text-sm font-bold">29,134</span></div>
+        </div>
+      </div>
+    </section>
+    <div class="mt-4 mb-2 px-1"><span class="ob-label"><span class="t-en">Pockets · 1</span><span class="t-ar">الجيوب · 1</span></span></div>
+    <div class="ob-new flex min-h-[64px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="layers" size="20"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Emergency</span><span class="t-ar">الطوارئ</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Inside CIB</span><span class="t-ar">داخل CIB</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold ">15,000 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+  </main>
+  <x-saved text-en="Pocket created" text-ar="أُنشئ الجيب"></x-saved>
+  <x-say pos="low" instant moods="done,happy" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">15,000 set aside, still in CIB.</span><span class="t-ar">15,000 جانبًا، وما زالت في CIB.</span></p>
+    <p class="ob-g-text"><span class="t-en">It's counted once, inside CIB's balance, and held back from free to spend.</span><span class="t-ar">تُحسب مرة واحدة داخل رصيد CIB، ومحجوزة عن المتاح للإنفاق.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="go-debts"><span class="t-en">Continue</span><span class="t-ar">متابعة</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span><span class="btn btn-ghost"><span class="t-en">Add gold</span><span class="t-ar">أضف ذهبًا</span></span></div>
+  </x-say>
+  <x-nav active="wealth"></x-nav>
+  <template data-notes>
+    <p><b>See beat.</b> Savings after the first pocket: 15,000 set aside, CIB 44,134, free to spend 29,134. Buddgy shows the check, then hops happily. The new pocket row pops in (ob-new) and the total settles in; with reduced motion both appear without animation.</p>
+    <ul><li>The pocket does not add 15,000 to net worth. Free to spend = 44,134 − 15,000 = 29,134.</li>
+      <li>"Add gold" (20 g) is optional: it counts once in net worth, outside accounts, and never reduces free to spend.</li>
+      <li>An emergency pocket also satisfies the emergency-fund goal template: Goals offers to link it.</li>
+      <li>Done when a non-vault savings account exists.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="go-debts" data-tour="debts" data-group="Guide · Savings &amp; debts" data-title="Go: Debts tab">
+  <x-status></x-status>
+  <x-header title-en="Savings" title-ar="المدخرات"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Set aside</span><span class="t-ar">مخصص</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[32px] font-semibold leading-none">15,000</span><span class="mb-1 text-[0.8125rem] text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="mt-2.5 grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-[var(--flow-band-mix)] px-3 py-1.5"><span class="block text-[0.6875rem] text-[var(--flow-band-fg-2)]"><span class="t-en">In CIB</span><span class="t-ar">في CIB</span></span><span class="num block text-sm font-bold">44,134</span></div>
+          <div class="rounded-xl bg-[var(--flow-band-mix)] px-3 py-1.5"><span class="block text-[0.6875rem] text-[var(--flow-band-fg-2)]"><span class="t-en">Free to spend</span><span class="t-ar">المتاح للإنفاق</span></span><span class="num block text-sm font-bold">29,134</span></div>
+        </div>
+      </div>
+    </section>
+    <div class="mt-4 mb-2 px-1"><span class="ob-label"><span class="t-en">Pockets · 1</span><span class="t-ar">الجيوب · 1</span></span></div>
+    <div class=" flex min-h-[64px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="layers" size="20"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Emergency</span><span class="t-ar">الطوارئ</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Inside CIB</span><span class="t-ar">داخل CIB</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold ">15,000 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+  </main>
+  <x-say pos="high" lx="1" ly="1" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Your debts are already here.</span><span class="t-ar">ديونك موجودة هنا بالفعل.</span></p>
+    <p class="ob-g-text"><span class="t-en">Tap <b>Debts</b>.</span><span class="t-ar">اضغط <b>الديون</b>.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="debts-see"><span class="t-en">Take me there</span><span class="t-ar">خذني إليها</span></span><span class="btn btn-ghost" data-go="menu-goals"><span class="t-en">No debts</span><span class="t-ar">لا ديون</span></span></div>
+  </x-say>
+  <x-nav active="none" spot="debts"></x-nav>
+  <template data-notes>
+    <p><b>Go beat.</b> The Savings page; the real <b>Debts</b> tab (90% across the nav) is ringed. The user added debts at the start, so this beat says they are already here.</p>
+    <ul><li>"No debts" goes straight on to Goals (<code>menu-goals</code>); there is no "nothing here" screen. It counts as done (none).</li>
+      <li>Skipping the step lives in the tour bar.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="debts-see" data-tour="debts" data-group="Guide · Savings &amp; debts" data-title="See: debts">
+  <x-status></x-status>
+  <x-header title-en="Debts" title-ar="الديون"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">You owe</span><span class="t-ar">عليك</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[32px] font-semibold leading-none">12,000</span><span class="mb-1 text-[0.8125rem] text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div><div class="mt-2 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Next payment: 1,000 on 5 Dec</span><span class="t-ar">الدفعة القادمة: 1,000 في 5 ديسمبر</span></div>
+      </div>
+    </section>
+    <p class="mb-2 mt-4 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]"><span class="t-en">You owe</span><span class="t-ar">عليك</span></p>
+    <div class="flex min-h-[64px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4 py-2.5">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl text-[var(--cat-shopping-fg)]" style="background:var(--cat-shopping-bg)"><x-icon n="smartphone" size="18"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold"><span class="t-en">Phone · valU</span><span class="t-ar">موبايل · valU</span></span><span class="mt-1 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]"><span class="t-en">1,000 a month · due on the 5th</span><span class="t-ar">1,000 في الشهر · يستحق يوم 5</span></span></span>
+      <span class="num shrink-0 text-[0.9375rem] font-medium">12,000 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+    <p class="mt-4 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]"><span class="t-en">Owed to you</span><span class="t-ar">مستحق لك</span></p>
+    <p class="mb-2 mt-1 text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Not part of You owe. It shows what others owe you.</span><span class="t-ar">ليس ضمن «عليك». يوضح ما يدين لك به الآخرون.</span></p>
+    <div class="flex min-h-[64px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4 py-2.5">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="hand-coins" size="18"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold"><span class="t-en">Ahmed</span><span class="t-ar">أحمد</span></span><span class="mt-1 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]"><span class="t-en">Owes you</span><span class="t-ar">مدين لك</span></span></span>
+      <span class="num shrink-0 text-[0.9375rem] font-medium text-[var(--color-brand-green)]">2,000 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+  </main>
+  <x-say pos="low" instant moods="happy" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Everything you owe, and what you're owed.</span><span class="t-ar">كل ما عليك، وكل ما يُستحق لك.</span></p>
+    <p class="ob-g-text"><span class="t-en">Pay something and it shrinks here. Bank messages can match payments for you.</span><span class="t-ar">حين تدفع شيئًا ينقص هنا. ويمكن لرسائل البنك مطابقة الدفعات عنك.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="menu-goals"><span class="t-en">Continue</span><span class="t-ar">متابعة</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span><span class="btn btn-ghost"><span class="t-en">Add another</span><span class="t-ar">أضف دينًا آخر</span></span></div>
+  </x-say>
+  <x-nav active="debts"></x-nav>
+  <template data-notes>
+    <p><b>See beat.</b> The real Debts page with the debts added at the start: valU (12,000 left, 1,000 a month, due on the 5th) under "You owe", and Ahmed (owes you 2,000) under "Owed to you". Nothing is added here; no callouts. Continue goes to the Goals step (<code>menu-goals</code>); "Add another" opens the add-debt form (not drawn).</p>
+    <ul><li>"Owed to you" is not part of "You owe" or of net debt; lending Ahmed did not reduce CIB.</li>
+      <li>The valU plan is one debt; its 1,000 monthly payment is a budget fixed cost, not a subscription.</li>
+      <li>No credit card in this persona; a card added in Accounts would show here as its own row.</li>
+      <li>Copy says bank messages "can" match payments; never promise it for every payment.</li></ul>
+  </template>
+</section>
+
