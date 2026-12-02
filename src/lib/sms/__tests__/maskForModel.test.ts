@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { maskForModel, maskForParse } from '../maskForModel'
+import { generaliseStandIns, maskForModel, maskForParse } from '../maskForModel'
 import { maskTemplateSample, remaskTemplateRow } from '../templateSample'
 import { redactSample } from '../exportTemplates'
 import { sweepMaskedStores } from '../remaskStores'
@@ -154,5 +154,31 @@ describe('maskForParse (QA-36): what the main AI parse sees', () => {
     const standIn = view.message.match(/to (.+?) with reference/)![1]!
     expect(view.restore(`Transfer to ${standIn}`)).toBe('Transfer to SALMA SAMY ELSAYED')
     expect(view.restore(null)).toBeNull()
+  })
+})
+
+describe('generaliseStandIns (audit 2026-12-02: regexes written from the masked view never matched the real message)', () => {
+  /** What the model does when told to keep literals: escapes the view and loosens only the numbers. */
+  const literalRegexFrom = (view: string): string =>
+    view.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\d+/g, '\\d+').replace(/[ \t]+/g, '\\s+').replace(/\n/g, '\\n')
+
+  it.each([
+    ['Outward Internal transfer\nAmount:200SR\nTo:N KHAN\nAcc:042\nAt:26/11/26 06:44', 'instant_transfer_out', 200],
+    ['تم تنفيذ تحويل لحظي من بطاقتكم رقم xxx1234 بمبلغ 500 جم إلى SAMPLE PERSON رقم مرجعي 123456789012 يوم 2026-11-28', 'instant_transfer_out', 500],
+  ])('a literal regex from the view matches the real message once stand-ins are generalised: %s', (raw, kind, amount) => {
+    const view = maskForModel(raw, { merchant: null, kind, amount })
+    const regex = literalRegexFrom(view.message)
+    expect(new RegExp(regex).test(raw)).toBe(false) // the bug: stand-ins replaced real wording
+    expect(new RegExp(generaliseStandIns(regex)).test(raw)).toBe(true)
+  })
+
+  it('keeps line breaks inside a masked name slot', () => {
+    const raw = 'Outward Internal transfer\nTo:N KHAN\nAcc:042'
+    expect(maskForModel(raw, { merchant: null, kind: 'instant_transfer_out', amount: 1 }).message.split('\n')).toHaveLength(3)
+  })
+
+  it('leaves real words, and a stand-in inside a longer word, untouched', () => {
+    expect(generaliseStandIns('Purchase\\s+at\\s+Elmwood\\s+(\\S+)')).toBe('Purchase\\s+at\\s+Elmwood\\s+(\\S+)')
+    expect(generaliseStandIns('To:\\bALDER\\s+Birch\\s+on')).toBe('To:\\b\\S+\\s+\\S+\\s+on')
   })
 })

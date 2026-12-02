@@ -64,11 +64,14 @@ export function maskForModel(
   const standIn = (original: string, script: 'latin' | 'arabic'): string => {
     const pool = script === 'arabic' ? ARABIC_STANDINS : LATIN_STANDINS
     const upper = script === 'latin' && original === original.toUpperCase() && /[A-Z]/.test(original)
-    const words = original.split(/\s+/).filter(Boolean).map(() => {
+    // Word for word, keeping the original separators: a slot that runs over a line break ("To:N KHAN\nAcc:042") must
+    // keep the break, or the regex written from this view cannot match the real message.
+    const words = original.trim().split(/(\s+)/).map((part) => {
+      if (/^\s+$/.test(part)) return part
       const w = pool[nth++ % pool.length]!
       return upper ? w.toUpperCase() : w
     })
-    seen.push([original, words.join(' ')])
+    seen.push([original, words.join('')])
     // A marker, not the stand-in itself: a Title-Case stand-in would be masked again by the next name detector.
     return `${MARK_OPEN}${seen.length - 1}${MARK_CLOSE}`
   }
@@ -139,4 +142,19 @@ export function maskForParse(rawMessage: string): ParseView {
   const restore = (value: string | null): string | null =>
     value == null ? value : names.reduce((acc, [standIn, original]) => acc.split(standIn).join(original), value)
   return { message, restore }
+}
+
+const STAND_IN_WORDS = [...LATIN_STANDINS, ...LATIN_STANDINS.map((w) => w.toUpperCase()), ...ARABIC_STANDINS]
+/** A stand-in written as a literal: not after a letter (a `\b` escape is fine) and not before one. */
+const STAND_IN_LITERAL_RE = new RegExp(`(?<=^|[^A-Za-z\u0600-\u06FF]|\\\\[A-Za-z])(?:${STAND_IN_WORDS.join('|')})(?![A-Za-z\u0600-\u06FF])`, 'g')
+
+/**
+ * The name masker also catches ordinary words ("Outward Internal transfer", an Arabic word after من), and the model is told
+ * to keep literals, so it writes the stand-in into the regex and the regex can never match the real message (audit
+ * 2026-12-02: the top repeating AI shapes failed learning three times and were dropped for good). Any stand-in left in a
+ * learned regex becomes one non-space token. ponytail: a real word spelled exactly like a stand-in loses its literal;
+ * the pools are invented words for that reason.
+ */
+export function generaliseStandIns(regex: string): string {
+  return regex.replace(STAND_IN_LITERAL_RE, '\\S+')
 }

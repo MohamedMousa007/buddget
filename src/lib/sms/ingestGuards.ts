@@ -5,6 +5,7 @@ import { Constants } from '@/lib/supabase/database.types'
 import type { Database } from '@/lib/supabase/database.types'
 import type { ServiceClient } from '@/lib/supabase/service'
 import { ALL_PATTERN_SETS } from '@/lib/sms/patterns'
+import { PAYMENT_BRANDS, normalizeBrandToken } from '@/lib/payment/paymentMethodDefaults'
 import type { SmsTxResult } from '@/lib/sms/dispatch'
 
 type CurrencyCode = Database['public']['Enums']['currency_code']
@@ -200,8 +201,11 @@ export type SenderCheck = 'ok' | 'mismatch' | 'absent'
  * not a known sender id is held for the user (the existing awaiting_confirmation path). "Known" is the matched bank's own
  * ids; a bank with none of its own (the generic Bank / Credit Card / Transfer / Currency Exchange sets, or a bank only
  * a template or the AI knows) falls back to every known bank sender id, so a real bank's sender is never held but an
- * arbitrary spoofed one is. An empty sender (iOS never sends one) is reported as 'absent' so the caller only counts it:
- * it never changes how the SMS is booked.
+ * arbitrary spoofed one is. A sender that IS, in full, the name of a bank or wallet in the brand catalogue ("AlRajhiBank",
+ * "Banque Misr", "ADIB EGYPT") is a real institution too: without it every credit from a bank no code pattern covers was
+ * held, and so was a bank whose wording another bank's pattern happens to match. Whole-sender equality only, never
+ * containment, so "AlRajhiBank-Gift" is still held. An empty sender (iOS never sends one) is reported as 'absent' so the
+ * caller only counts it: it never changes how the SMS is booked.
  */
 export function checkCreditSender(bank: string | null | undefined, kind: string | null | undefined, sender: string | null | undefined): SenderCheck {
   if (!kind || !CREDIT_KINDS.has(kind)) return 'ok'
@@ -213,8 +217,19 @@ export function checkCreditSender(bank: string | null | undefined, kind: string 
   // A real sender id often carries a suffix or prefix ("CIB-EG", "HSBC EG"): match on whole tokens, never substrings.
   const tokens = given.split(/[\s\-_.:]+/).filter(Boolean)
   const squashed = given.replace(/[^A-Z0-9\u0600-\u06FF]/g, '')
-  return known.some((id) => id === given || id.replace(/[^A-Z0-9\u0600-\u06FF]/g, '') === squashed || tokens.includes(id)) ? 'ok' : 'mismatch'
+  if (known.some((id) => id === given || id.replace(/[^A-Z0-9\u0600-\u06FF]/g, '') === squashed || tokens.includes(id))) return 'ok'
+  return CREDIT_SENDER_BRANDS.has(normalizeBrandToken(given)) ? 'ok' : 'mismatch'
 }
+
+/** Every spelling of a bank, wallet or prepaid brand, normalised: the institutions that send money-in messages. */
+const CREDIT_SENDER_BRANDS: ReadonlySet<string> = new Set(
+  Object.values(PAYMENT_BRANDS)
+    .filter((b) => b.type === 'bank_account' || b.type === 'wallet' || b.type === 'prepaid_card')
+    .flatMap((b) => [b.id, b.name, b.full, ...(b.aliases ?? [])])
+    .filter((t): t is string => Boolean(t))
+    .map(normalizeBrandToken)
+    .filter((t) => t.length >= 3),
+)
 
 /** The dispatcher outcome for a credit held for confirmation: nothing posted, the row stays claimable by /confirm. */
 export function heldForConfirmation(kind: SmsTxResult['kind']): SmsTxResult {
@@ -238,7 +253,8 @@ const MONEY_IN_WORDING =
 export function aiReadingGrounded(amount: number, kind: string | null | undefined, message: string): boolean {
   const body = normalizeDigits(message)
   if (MODEL_OUTPUT_SYNTAX.test(body)) return false
-  const printed = [...body.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => Number(m[0].replace(/,/g, '')))
+  // "USD .50": some banks drop the leading zero; a bare ".07" inside "6,757.07" is never read on its own.
+  const printed = [...body.matchAll(/\d[\d,]*(?:\.\d+)?|(?<![\d,.])\.\d+/g)].map((m) => Number(m[0].replace(/,/g, '')))
   if (!printed.some((n) => Math.abs(n - amount) < 0.005)) return false
   if (kind && CREDIT_KINDS.has(kind)) {
     if (/\d[\d,]*(?:\.\d+)?-(?!\d)/.test(body) && !/\d\+/.test(body)) return false

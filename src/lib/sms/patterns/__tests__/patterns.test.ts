@@ -382,6 +382,13 @@ describe('pre-filter (non-transaction rejector)', () => {
     // Pure balance inquiry with Gulf phrasing → rejected.
     expect(isNonTransaction('الرصيد المتاح SAR 12,450.00')).toBe('balance_only')
   })
+
+  it('a debit in "جم" that ends with an available-balance line is a transaction (audit 2026-12-02: rejected as balance_only)', () => {
+    expect(isNonTransaction('خصم 120.50 جم من حساب ***12345 فى 1/12 MY STORE الرصيد المتاح جم 900.25 يمكنك متابعة معاملات بطاقتك من خلال Bank Mobile')).toBeNull()
+    // A balance alone, in the same currency word, is still only a balance.
+    expect(isNonTransaction('الرصيد المتاح 900.25 جم')).toBe('balance_only')
+    expect(isNonTransaction('الرصيد المتاح جم 900.25')).toBe('balance_only')
+  })
 })
 
 // --- Movement patterns (CC payoff / own transfer / FX) ----------------------

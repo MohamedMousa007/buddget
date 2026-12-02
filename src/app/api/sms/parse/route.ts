@@ -37,7 +37,7 @@ import { applyMappingRules, type MappingRules } from '@/lib/sms/templateApply'
 import { isSmsExpenseKind } from '@/lib/sms/smsKinds'
 import { namesUntrackedAccount, type SmsExpenseKind } from '@/lib/sms/createSmsExpense'
 import { guardWordsIn, storedGuardWords, wordingGuardDiverts, WORDING_GUARD_ENFORCED } from '@/lib/sms/wordingGuard'
-import { maskForModel, maskForParse, type ModelView } from '@/lib/sms/maskForModel'
+import { generaliseStandIns, maskForModel, maskForParse, type ModelView } from '@/lib/sms/maskForModel'
 import { maskTemplateSample } from '@/lib/sms/templateSample'
 import { execBounded } from '@/lib/sms/boundedRegex'
 import { isSafeRegexPattern, MAX_TEMPLATE_INPUT_CHARS } from '@/lib/sms/safeRegex'
@@ -457,6 +457,7 @@ async function generateMatchingRegex(
   if (!learned.regex_pattern || !learned.mapping_rules?.amount) {
     return { ok: false, status: 'no_regex_or_amount' }
   }
+  learned.regex_pattern = generaliseStandIns(learned.regex_pattern)
   if (!isSafeRegexPattern(learned.regex_pattern)) {
     return { ok: false, status: 'regex_unsafe' }
   }
@@ -472,7 +473,8 @@ async function generateMatchingRegex(
     return { ok: false, status: 'regex_timeout' }
   }
   if (!hit) {
-    return { ok: false, status: 'regex_no_match' }
+    // The regex was written from the masked view, so it names no person; it is the only clue to why it missed.
+    return { ok: false, status: `regex_no_match: ${learned.regex_pattern}`.slice(0, 180) }
   }
 
   // Matching is not enough. A regex can match its own sample while its capture groups point at
@@ -632,7 +634,7 @@ Rules:
 - Use numbered capture groups (NOT named groups)
 - Escape ALL literal special regex chars: . * ( ) [ ] { } + ? ^ $ |
 - Replace EVERY run of whitespace with \\s+ (SMS spacing is irregular — double spaces, tabs, RTL marks between words)
-- Replace masked account/card numbers ENTIRELY with ${MASKED_ACCOUNT_CLASS} — a mask may contain hyphens as well as stars and digits (507803******6685, 103-104***-110). Never use a class without the hyphen: it cannot match a hyphenated account and the regex then fails against its own sample.
+- Replace masked account/card numbers ENTIRELY with ${MASKED_ACCOUNT_CLASS} — a mask may contain hyphens and X letters as well as stars and digits (507803******6685, 103-104***-110, XXX001, xxx1234). Never use a narrower class: it cannot match such an account and the regex then fails against its own sample.
 - Use [\\d,]+\\.?\\d* for amounts that may contain comma separators
 - Replace transaction-specific values (names, amounts, reference numbers, dates, times) with flexible patterns like \\S+, .+?, or \\d+
 - Do NOT use ^ or $ anchors
