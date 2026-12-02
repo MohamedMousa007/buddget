@@ -1,0 +1,6 @@
+skipped  goal.earmark:goals.c10 [unknown]
+applied  bills.other [none]
+skipped  savings.rate [unknown]
+
+status ok / usable; remaining open questions: 0, set aside (unknown or declined): 2
+[]

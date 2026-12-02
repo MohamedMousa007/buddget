@@ -1,0 +1,24 @@
+skipped  income.low:inc.seasonal.02 [unknown]
+skipped  income.low:inc.seasonal.03 [unknown]
+skipped  income.low:inc.seasonal.01 [unknown]
+applied  income.low:inc.seasonal.04
+applied  income.low:inc.seasonal.05
+applied  income.low:inc.seasonal.06
+applied  income.low:inc.seasonal.07
+applied  income.low:inc.seasonal.08
+applied  income.low:inc.seasonal.09
+applied  income.low:inc.seasonal.10
+applied  income.low:inc.seasonal.11
+applied  income.low:inc.seasonal.12
+applied  utilities.bills
+
+status shortfall / indicative; remaining open questions: 1, set aside (unknown or declined): 3
+[
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

@@ -1,0 +1,5 @@
+[
+  { "q": "goal.earmark:goals.c10", "response": "unknown", "facts": [] },
+  { "q": "bills.other", "facts": [] },
+  { "q": "savings.rate", "response": "unknown", "facts": [] }
+]

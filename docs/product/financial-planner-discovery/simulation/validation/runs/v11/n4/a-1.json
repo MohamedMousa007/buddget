@@ -1,0 +1,23 @@
+[
+  { "q": "account.overdraft:acc.giro", "facts": [ { "domain": "accounts", "data": { "label": "Girokonto", "overdraftLimit": { "amt": 1500, "cur": "EUR" }, "overdraftApr": 12.5 } } ] },
+  { "q": "card.balance:card.credit", "facts": [ { "domain": "cards", "data": { "balance": { "amt": 2700, "cur": "EUR" }, "limit": { "amt": 3000, "cur": "EUR" }, "apr": 17.9 } } ] },
+  { "q": "card:c1", "facts": [ { "choice": "Same as \"Warehouse pay\": keep what I have" } ] },
+  { "q": "card:c10", "facts": [ { "choice": "Same as \"Credit card, in debt\": keep what I have" } ] },
+  { "q": "card:c2", "facts": [ { "choice": "Same as \"Saturday cleaning\": keep what I have" } ] },
+  { "q": "fix:spend.c4:invalid", "facts": [ { "domain": "spend", "data": { "cat": "transport.public", "label": "Deutschlandticket", "value": { "amt": 63, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 1 } } } ] },
+  { "q": "housing.status", "facts": [ { "domain": "set", "path": "housing", "data": { "status": "rent" } } ] },
+  { "q": "schedule:spend.c3", "facts": [ { "choice": "Every month", "day": 1 } ] },
+  { "q": "food.groceries", "facts": [ { "domain": "spend", "data": { "cat": "food.groceries", "value": { "amt": 360, "cur": "EUR" } } } ] },
+  { "q": "car.owned", "facts": [ { "domain": "set", "path": "car", "data": { "owned": false } } ] },
+  { "q": "debts.any", "facts": [ { "domain": "debts", "data": { "label": "Credit card", "creditor": "Credit card", "kind": "credit_card", "value": { "amt": 2700, "cur": "EUR" }, "payment": { "amt": 90, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 20 }, "apr": 17.9 } } ] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "savings.any", "facts": [] },
+  { "q": "support.covers:spend.c7", "facts": [ { "choice": ["None of these"] } ] },
+  { "q": "lifestyle", "facts": [ { "domain": "spend", "data": { "cat": "household.personal_care", "value": { "amt": 120, "cur": "EUR" } } } ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "irregular.any", "facts": [ { "domain": "irregular", "data": { "cat": "health.insurance", "label": "Insurance (liability, contents, legal)", "value": { "amt": 420, "cur": "EUR" }, "due": "2027-02-10" } } ] },
+  { "q": "personal.any", "facts": [ { "domain": "spend", "data": { "cat": "household.personal_care", "value": { "amt": 120, "cur": "EUR" } } } ] },
+  { "q": "health.any", "facts": [] },
+  { "q": "subs.any", "facts": [] },
+  { "q": "goals.any", "facts": [] }
+]

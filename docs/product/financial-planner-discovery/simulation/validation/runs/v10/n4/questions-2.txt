@@ -1,0 +1,136 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 7,
+  "unanswered": 5,
+  "questions": [
+    {
+      "id": "card:debts.any.0",
+      "domain": "debts",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"USD credit card, laptop instalment plan\": update it",
+        "Same as \"USD credit card, laptop instalment plan\": keep what I have",
+        "Another payment of \"USD credit card, laptop instalment plan\": keep both",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "goal.earmark:goals.c10",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"Car\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "Savings"
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "car.owned",
+      "domain": "transport",
+      "ask": "Do you have a car?",
+      "why": "A car brings fuel, servicing, licence and insurance costs.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "debt.standing:card.credit",
+      "domain": "debts",
+      "ask": "If USD credit card, laptop instalment plan is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I signed cheques or a trust receipt for it",
+        "I could lose the car, the home or a service",
+        "Neither"
+      ]
+    },
+    {
+      "id": "utilities.bills",
+      "domain": "utilities",
+      "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+      "why": "Real bills are better than a typical figure; a rough amount is fine.",
+      "critical": false
+    },
+    {
+      "id": "due:card.credit",
+      "domain": "debts",
+      "ask": "Which day of the month is the payment on USD credit card, laptop instalment plan due?",
+      "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+      "critical": false
+    },
+    {
+      "id": "savings.rate",
+      "domain": "savings",
+      "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
+      "why": "A debt is costly when it charges more than your savings earn. Until you say, the term certificate rate of 18.75% is used.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "USD current",
+        "role": "spending"
+      },
+      {
+        "label": "Savings",
+        "role": "savings"
+      },
+      {
+        "label": "Cairo current",
+        "role": "spending"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.ride_hailing",
+        "label": "Uber"
+      },
+      {
+        "cat": "education.school",
+        "label": "School fees"
+      },
+      {
+        "cat": "family.children",
+        "label": "School bus"
+      },
+      {
+        "cat": "food.eating_out",
+        "label": "Eating out and personal"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Software and streaming"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "leisure.hobbies",
+        "label": "Club membership"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Car"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

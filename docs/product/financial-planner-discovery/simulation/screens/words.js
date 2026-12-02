@@ -90,7 +90,7 @@ function factCard(p, c) {
     ${red.length && !off_ ? `<p class="fine">${red.includes('amount_not_in_quote') ? `${t('words.i_wrote_a_but_i', { a: esc(said(p.data[f])) })}` : red.includes('quote_not_in_text') ? t('words.i_cannot_find_these_words') : t('words.the_currency_here_does_not')}</p>` : ''}
     ${p.options ? `<div class="pick">${p.options.map((o) => choice(o.label, 'factChoose', { id: p.id, key: o.key }, d?.answer === o.key)).join('')}</div>${recorded?.answer ? `<p class="fine reviewer">${t('words.a_chose_b', { a: esc(persona.name), b: esc(p.options.find((o) => o.key === recorded.answer)?.label ?? '') })}</p>` : ''}` : ''}
     ${s.editing === p.id && f ? field({ id: `f-fact-${p.id}`, label: `${t('words.the_amount_in_a', { a: (edited ?? p.data)[f].cur })}`, type: 'factAmt', params: { id: p.id }, value: (edited ?? p.data)[f].amt, err }) : ''}
-    <div class="meta" role="status">${esc(state)}</div>
+    <div class="meta">${esc(state)}</div>
     ${p.action === 'duplicate' ? '' : `<div class="row">${off_ ? btn(t('words.put_it_back'), 'factPut', { id: p.id }, { cls: 'tiny' }) : `${needsTap && !tapped && !p.options ? btn(red.length ? t('words.keep_it_anyway') : t('words.yes_that_is_right'), 'factKeep', { id: p.id }, { cls: 'tiny' }) : ''}${f && !p.options ? btn(s.editing === p.id ? t('words.done') : t('words.change_the_amount'), 'factEdit', { id: p.id }, { cls: 'tiny' }) : ''}${btn(t('words.remove'), 'factRemove', { id: p.id }, { cls: 'tiny' })}`}</div>`}</div>`
 }
 

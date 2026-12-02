@@ -1,0 +1,31 @@
+[
+  { "q": "card:c4", "facts": [ { "choice": "Gold I borrowed from my uncle Gamal and owe back" } ] },
+  { "q": "housing.paid", "facts": [ { "domain": "set", "path": "housing", "data": { "status": "own_paid" } } ] },
+  { "q": "schedule:spend.c3", "facts": [ { "choice": "Every month" } ] },
+  { "q": "car.owned", "facts": [ { "domain": "set", "path": "car", "data": { "owned": false } } ] },
+  { "q": "debts.any", "facts": [ { "domain": "debts", "data": { "label": "Gold owed to uncle Gamal", "creditor": "Gamal", "kind": "family", "value": { "mg": 15000, "purity": 875 } } } ] },
+  { "q": "owed.to.you", "response": "none", "facts": [] },
+  { "q": "savings.any", "facts": [
+    { "domain": "accounts", "data": { "label": "Post office account", "type": "bank", "role": "spending", "balance": { "amt": 4800, "cur": "EGP" } } },
+    { "domain": "accounts", "data": { "label": "Cash at home", "type": "cash", "role": "spending", "balance": { "amt": 25000, "cur": "EGP" } } },
+    { "domain": "accounts", "data": { "label": "Wife's gold", "type": "gold", "role": "store", "balance": { "mg": 40000, "purity": 875 } } }
+  ] },
+  { "q": "transport.any", "facts": [ { "domain": "spend", "data": { "cat": "transport.public", "value": { "amt": 150, "cur": "EGP" } } } ] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "label": "Electricity and water", "value": { "amt": 300, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.gas", "value": { "amt": 200, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 80, "cur": "EGP" } } }
+  ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "gameya.any", "response": "none", "facts": [] },
+  { "q": "irregular.any", "response": "none", "facts": [] },
+  { "q": "personal.any", "facts": [
+    { "domain": "spend", "data": { "cat": "family.children", "label": "Pocket money", "value": { "amt": 200, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "family.gifts", "label": "Weddings and condolences", "value": { "amt": 250, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "household.personal_care", "label": "Miscellaneous", "value": { "amt": 150, "cur": "EGP" } } }
+  ] },
+  { "q": "support.family", "response": "none", "facts": [] },
+  { "q": "health.any", "facts": [ { "domain": "spend", "data": { "cat": "health.medication", "label": "Medicine", "value": { "amt": 800, "cur": "EGP" } } } ] },
+  { "q": "subs.any", "response": "none", "facts": [] },
+  { "q": "goal.details:goals.c5", "facts": [ { "domain": "goals", "data": { "label": "Umrah with my wife", "target": { "amt": 140000, "cur": "EGP" } } } ] }
+]

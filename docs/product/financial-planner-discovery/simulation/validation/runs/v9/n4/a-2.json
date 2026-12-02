@@ -1,0 +1,8 @@
+[
+  { "q": "support.overlap:spend.c8", "facts": [ { "choice": "Extra, on top of what I send" } ] },
+  { "q": "debt.standing:debts.c6", "response": "unknown", "facts": [] },
+  { "q": "bills.other", "facts": [] },
+  { "q": "car.car_service", "response": "unknown", "facts": [] },
+  { "q": "health.any", "response": "unknown", "facts": [] },
+  { "q": "subs.any", "response": "unknown", "facts": [] }
+]

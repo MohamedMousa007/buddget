@@ -1,0 +1,27 @@
+[
+  { "q": "card.balance:card.credit", "facts": [ { "domain": "cards", "data": { "label": "Credit card", "balance": {"amt":0,"cur":"AED"}, "limit": {"amt":10000,"cur":"AED"} } } ] },
+  { "q": "debt.balance:debts.c5", "facts": [ { "domain": "debts", "data": { "creditor": "Egyptian bank", "kind": "bank_loan", "value": {"amt":160000,"cur":"EGP"} } } ] },
+  { "q": "debt.balance:debts.c6", "facts": [ { "domain": "debts", "data": { "creditor": "Wael", "kind": "friend", "value": {"amt":3000,"cur":"AED"} } } ] },
+  { "q": "debt.payment:debts.c5", "facts": [ { "domain": "debts", "data": { "creditor": "Egyptian bank", "kind": "bank_loan", "payment": {"amt":4250,"cur":"EGP"}, "cadence": {"type":"monthly","day":5} } } ] },
+  { "q": "fix:accounts.c8:invalid", "facts": [ { "domain": "accounts", "remove": true } ] },
+  { "q": "fix:debts.c5:debt_no_balance", "facts": [ { "domain": "debts", "data": { "creditor": "Egyptian bank", "kind": "bank_loan", "value": {"amt":160000,"cur":"EGP"}, "payment": {"amt":4250,"cur":"EGP"}, "remaining": 38 } } ] },
+  { "q": "food.groceries", "facts": [ { "domain": "spend", "data": { "cat": "food.groceries", "value": {"amt":1200,"cur":"AED"} } } ] },
+  { "q": "goal.earmark:goals.c7", "facts": [ { "domain": "goals", "data": { "label": "Wedding", "saved": {"amt":52000,"cur":"EGP"}, "heldIn": "Egypt account (wedding fund)" } } ] },
+  { "q": "car.owned", "facts": [ { "domain": "set", "path": "car", "data": { "owned": false } } ] },
+  { "q": "schedule.check:spend.c4", "facts": [ { "choice": "Every month", "day": 29 } ] },
+  { "q": "debts.more:2", "facts": [] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "support.covers:spend.c4", "facts": [ { "choice": ["Medicine or doctors", "A loan or instalment"] } ] },
+  { "q": "lifestyle", "facts": [ { "domain": "spend", "data": { "cat": "food.eating_out", "label": "Going out and personal", "value": {"amt":900,"cur":"AED"} } } ] },
+  { "q": "transport.any", "facts": [ { "domain": "spend", "data": { "cat": "transport.public", "value": {"amt":450,"cur":"AED"} } } ] },
+  { "q": "utilities.bills", "facts": [ { "domain": "spend", "data": { "cat": "utilities.mobile", "label": "Phone and internet", "value": {"amt":300,"cur":"AED"} } } ] },
+  { "q": "events.coming", "facts": [ { "choice": ["A wedding"] } ] },
+  { "q": "irregular.any", "facts": [
+    { "domain": "irregular", "data": { "cat": "leisure.travel", "label": "Flight home for Eid", "value": {"amt":1800,"cur":"AED"}, "due": "2027-04-10" } },
+    { "domain": "irregular", "data": { "cat": "leisure.travel", "label": "Flight home for wedding trip", "value": {"amt":1800,"cur":"AED"}, "due": "2027-08-15" } }
+  ] },
+  { "q": "personal.any", "facts": [] },
+  { "q": "health.any", "facts": [ { "domain": "spend", "data": { "cat": "health.medication", "label": "Father's medicine", "value": {"amt":3150,"cur":"EGP"}, "cadence": {"type":"monthly"} } } ] },
+  { "q": "subs.any", "facts": [ { "domain": "spend", "data": { "cat": "subscriptions.item", "label": "Subscriptions", "value": {"amt":120,"cur":"AED"}, "cadence": {"type":"monthly"} } } ] },
+  { "q": "debt.expectation:debts.c6", "facts": [ { "domain": "debts", "data": { "creditor": "Wael", "kind": "friend", "agreed": true, "payment": {"amt":500,"cur":"AED"}, "cadence": {"type":"monthly","day":5} } } ] }
+]

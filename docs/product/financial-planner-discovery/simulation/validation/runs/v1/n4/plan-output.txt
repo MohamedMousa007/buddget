@@ -1,0 +1,45 @@
+PLAN v1/n4 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: ok   level: usable
+income basis: EGP 49,833 a month (typical EGP 49,833)
+steps (asked / funded):
+  needs     EGP 22,200 / EGP 22,200
+  known     EGP 1,583 / EGP 1,583
+  owed      EGP 1,167 / EGP 1,167
+  living    EGP 10,100 / EGP 10,100
+  catchup   EGP 23,250 / EGP 14,783
+  starter   EGP 2,562 / EGP 0
+  reserve   EGP 2,379 / EGP 0
+  goals     EGP 36,113 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Utilities, internet and mobile: EGP 2,000 / EGP 2,000
+  [living] Subscriptions (gym, streaming): EGP 1,600 / EGP 1,600
+  [living] Mosque and charity: EGP 1,000 / EGP 1,000
+  [needs] Rent: EGP 11,000 / EGP 11,000
+  [needs] Fuel: EGP 3,200 / EGP 3,200
+  [needs] Groceries: EGP 6,000 / EGP 6,000
+  [living] Eating out: EGP 3,500 / EGP 3,500
+  [living] Personal, clothes, gifts, outings: EGP 4,000 / EGP 4,000
+  [known] Car servicing, licence and insurance (due 2027-01-01): EGP 9,500 / EGP 9,500
+  [owed] Zakat (due 2027-02-01): EGP 1,167 / EGP 7,000
+  [known] Licence and insurance (due 2027-01-10): EGP 6,867 / EGP 9,500
+  [starter] Starter reserve: EGP 0 / EGP 2,562
+  [reserve] Full reserve: EGP 0 / EGP 2,379
+  [goals] Umrah: EGP 0 / EGP 17,500
+  [goals] House deposit: EGP 0 / EGP 18,613
+shortfall: EGP 0 (ok); first missed: none
+cash gap: EGP 0
+reserve: now EGP 0; starter target EGP 15,369 (reached 2027-05-01); full target EGP 72,475 (reached 2028-04-01)
+debts:
+  none
+goals:
+  Umrah: needs EGP 17,500/month, funded EGP 0; reached 2027-06-01; deadline 2027-02-01; LATE
+  House deposit: needs EGP 18,613/month, funded EGP 0; reached 2029-06-01; deadline 2028-07-01; LATE
+known costs:
+  Car servicing, licence and insurance EGP 9,500 due 2027-01-01: set aside EGP 9,500/month; short on the day EGP 0
+  Zakat EGP 14,000 due 2027-02-01: set aside EGP 1,167/month; short on the day EGP 0
+  Licence and insurance EGP 9,500 due 2027-01-10: set aside EGP 6,867/month; short on the day EGP 0
+warnings: none
+stale data: none
+open questions (1): events.coming   (* critical)
+input hash: 135562d3

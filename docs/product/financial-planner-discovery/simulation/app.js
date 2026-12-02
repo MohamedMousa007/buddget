@@ -1,5 +1,5 @@
 // Page glue only: turns clicks and changes into actions, hands them to reduce(), renders. No logic lives here.
-import { renderPhone, renderLab, renderNav } from './view.js'
+import { renderPhone, renderLab, renderNav, announce } from './view.js'
 import { initialState, reduce, actionFrom } from './state.js'
 
 let state = initialState()
@@ -15,19 +15,25 @@ function render(prev) {
   const top = moved ? 0 : phone.scrollTop
   const focusKey = keyOf(document.activeElement?.dataset)
   const focusIn = document.activeElement?.closest?.('#phone, #lab, #nav')?.id
+  const hadSheet = Boolean(phone.querySelector('.sheet'))
   phone.innerHTML = renderPhone(state)
+  // The page's language and direction follow the interface language; the reviewer parts are pinned to English.
+  document.documentElement.lang = state.lang
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr'
   $('lab').innerHTML = renderLab(state)
   $('nav').innerHTML = renderNav(state)
   phone.scrollTop = top
   if (state.theme === 'auto') delete document.documentElement.dataset.theme
   else document.documentElement.dataset.theme = state.theme
-  const opened = state.sheet && (!prev || prev.sheet !== state.sheet)
-  const closed = prev?.sheet && !state.sheet
+  // Any sheet, the cheer included, is found in the page: focus moves in on opening and returns on closing.
+  const hasSheet = Boolean(phone.querySelector('.sheet'))
+  const opened = hasSheet && (!hadSheet || prev?.sheet !== state.sheet)
+  const closed = hadSheet && !hasSheet
   if (opened) opener = focusKey
   const target = opened ? phone.querySelector('.sheet [data-act]') : moved && prev ? phone.querySelector('h2') : focusKey && focusIn ? [...$(focusIn).querySelectorAll('[data-act]')].find((el) => keyOf(el.dataset) === focusKey) : null
   const back = closed && opener ? [...document.querySelectorAll('[data-act]')].find((el) => keyOf(el.dataset) === opener) : null
   if (closed) opener = null
-  ;(back ?? target)?.focus({ preventScroll: !moved && !opened })
+  ;(back ?? target ?? (closed ? phone.querySelector('h2') : null))?.focus({ preventScroll: !moved && !opened })
   // Keep the current step in view in the step list, without scrolling the page itself.
   if (moved) {
     const nav = $('nav')
@@ -39,7 +45,10 @@ function render(prev) {
 function dispatch(action) {
   const prev = state
   state = reduce(state, action)
-  if (state !== prev) render(prev)
+  if (state === prev) return
+  render(prev)
+  const say = announce(prev, state, action)
+  if (say) { $('live').textContent = ''; requestAnimationFrame(() => { $('live').textContent = say }) }
 }
 
 // Tapping a button while a field has focus fires the field's change first. That re-render replaces the button before
@@ -70,7 +79,9 @@ document.addEventListener('click', (e) => {
   if (t && !t.disabled) dispatch(actionFrom(t.dataset))
 })
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.sheet) dispatch({ type: 'sheetClose' })
+  if (e.key !== 'Escape') return
+  if (state.sheet) dispatch({ type: 'sheetClose' })
+  else if ($('phone').querySelector('.sheet.cheer')) dispatch({ type: 'cheer' })
 })
 // Touch and pen: the grip drags with pointer events (HTML drag and drop does not fire on touch). Same result: rankMove.
 let pdrag = null

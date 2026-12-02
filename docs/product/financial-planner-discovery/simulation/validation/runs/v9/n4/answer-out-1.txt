@@ -1,0 +1,41 @@
+applied  goal.earmark:goals.c9
+skipped  debt.standing:debts.c6 [unknown]
+applied  schedule.check:spend.c3
+applied  due:debts.c6
+applied  debts.more:1 [none]
+applied  owed.to.you [none]
+applied  support.covers:spend.c5
+applied  car.fuel
+applied  lifestyle
+rejected transport.any [none] (not an open question at this point (answers are applied in order, after the ones above it))
+applied  utilities.bills
+applied  events.coming
+applied  irregular.any
+rejected personal.any [unknown] (not an open question at this point (answers are applied in order, after the ones above it))
+rejected car.car_insurance (not an open question at this point (answers are applied in order, after the ones above it))
+applied  car.car_licence [none]
+skipped  car.car_service [unknown]
+skipped  health.any [unknown]
+skipped  subs.any [unknown]
+
+status needs_info / indicative; remaining open questions: 2, set aside (unknown or declined): 4
+[
+  {
+    "id": "support.overlap:spend.c8",
+    "domain": "household",
+    "ask": "Food is listed, and Family in Mansoura pays for that kind of cost. Are these the same money?",
+    "why": "Otherwise the same money is planned twice.",
+    "critical": true,
+    "options": [
+      "Extra, on top of what I send",
+      "Already paid out of what I send"
+    ]
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile, internet, water, heating?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

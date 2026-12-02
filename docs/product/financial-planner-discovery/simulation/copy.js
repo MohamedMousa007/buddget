@@ -28,7 +28,9 @@ export const setLang = (l) => { LANG = l === 'ar' ? 'ar' : 'en'; DIR = LANG === 
 export const isArabic = () => LANG === 'ar'
 const fill = (s, params) => s.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m))
 /** A held text (legal, consent, disclaimer): English, kept left to right, with the note that it awaits review. */
-const held = (en) => `⁦${en}⁩ (${HELD_NOTE})`
+const held = (en) => `${EN}${en}${END} (${HELD_NOTE})`
+/** Markers for a run in the other language; view.js turns them into <span lang dir> in text and isolates in attributes. */
+export const EN = '\uE000', AR_RUN = '\uE002', END = '\uE001'
 export function t(key, params = {}) {
   const s = STR[key]
   if (s === undefined) throw new Error(`copy: no string "${key}"`)
@@ -114,6 +116,7 @@ add({
   'you.another_country': 'Another country',
   'you.pick_country': 'Choose your country',
   'you.pack.held': 'Your plan uses local prices held for {country}: inflation, saving rates and gold, dated {date}.',
+  'you.pack.partial': 'Inflation is held for {country}; saving rates and gold are not, so those parts use your own numbers.',
   'you.pack.proposed': 'Local prices for {country} are proposed and waiting for approval, so your plan uses your own numbers and exchange rates only.',
   'you.pack.none': 'No local prices are held for {country}: your plan uses your own numbers and exchange rates only.',
   'you.cur': 'The currency your plan is in',
@@ -345,9 +348,9 @@ add({
   "build.legal_risk": "Legal risk",
   "build.marked_and_shown_first_as": "Marked and shown first as a suggestion only, because cheques or a trust receipt are involved: that can carry legal risk, and it is worth speaking to the lender early. Not legal advice.",
   "build.move_up": "Move up",
-  "build.move_a_up": "Move {a} up",
+  "build.move_a_up": "Move up: {a}",
   "build.move_down": "Move down",
-  "build.move_a_down": "Move {a} down",
+  "build.move_a_down": "Move down: {a}",
   "build.this_month_there_is_enough": "This month there is enough for everything you owe, so the order does not matter.",
   "build.you_do_not_owe_anything": "You do not owe anything in this plan, so there is nothing to put in order.",
   "build.what_you_need_to_live": "What you need to live",
@@ -778,7 +781,7 @@ add({
   "trims.with_trim": "With this trim",
   "learn.trims_line": "Every trim buys something specific, by a date.",
   "learn.trims_why": "Nothing in your spending is changed unless you say so. Each trim shows what the money would go to and when that is reached; you can decline, and it is not offered again.",
-  "cur.change_label": "Change the currency, now {cur}",
+  "cur.change_label": "In {cur}: change the currency",
   "fields.choose_a_number": "Choose a number",
   "fields.choose_a_date": "Choose a date",
   "fields.choose_one": "Choose one",
@@ -890,6 +893,7 @@ add({
   'head.short.title': 'What you must pay this month is {a} more than what comes in.', 'head.short.text': 'What you need to live on is paid first, in full. {rest}{run} Below is what can be paid, and what would help.',
   'head.info.title': 'One thing is still needed before I can say if this plan works.', 'head.info.left': ' Until then, {n} left out.', 'head.info.one': 'item is', 'head.info.many': 'items are',
   'head.gap.title': 'The month adds up, but cash runs short on {a}.', 'head.gap.title_nodate': 'The month adds up, but cash runs short before a pay day.', 'head.gap.text': 'You would be {a} short before your next pay. Holding a little back from an earlier pay, or moving a due date, would close it.',
+  'head.lean.title': 'Covered in a usual month. In a slow month you would be short by {a} on what you need.', 'head.lean.hold': 'Holding back {a} from usual months would cover it.', 'head.lean.nohold': 'A usual month does not leave room to hold that back in time.', 'head.lean.second': ' In a slow month you would be short by {a} on what you need.',
   'head.ok.title': 'Everything you must pay is covered.', 'head.ok.free': '{a} is money left over, with no job yet.', 'head.ok.every': 'Every pound has a job this month.',
 })
 
@@ -901,6 +905,7 @@ add({
 add({ 'build.knows_title': 'What Buddgy knows', 'build.parts_of_money': 'Each part of your money', 'fields.choose_a_month': 'Choose a month', 'pick.month_title': 'Which month' })
 
 add({
+  'live.moved': 'Moved to position {n}.', 'onboard.month_income': '{m} income',
   'you.language': 'Language', 'frame.draft': 'Draft for review',
   'words.cards_need': '{n} cards need', 'words.these_cards': 'these {n} cards', 'how.chose_this': '{name} chose this', 'onboard.savings_role': 'savings',
   'plan.first_net_when': 'A first safety net: {a}', 'plan.short_amount': '{a} short',
@@ -1031,13 +1036,18 @@ export function headline(plan) {
   const a = plan.alloc
   const f = (x) => money(x, plan.cur)
   const crit = plan.questions.find((q) => q.critical)
+  // D39: the slow month. Covered in a usual month but short in a slow one: its own headline; otherwise a second line.
+  const lean = plan.verdict.lean
+  const leanShort = lean?.shortOnNeeds > 0
+  const second = leanShort ? t('head.lean.second', { a: f(lean.shortOnNeeds) }) : ''
   if (a.income === 0) return { tone: 'warn', title: t('head.none.title'), text: t('head.none.text'), next: 'income' }
   if (plan.status === 'shortfall') {
     const rest = a.rankNeeded ? t('head.short.held', { a: f(a.undistributed) }) : a.firstMissed ? t('head.short.first', { a: labelText(a.firstMissed) }) : ''
     const run = plan.cashflow.runsOutOn ? t('head.short.run', { a: dayY(plan.cashflow.runsOutOn) }) : ''
-    return { tone: 'warn', title: t('head.short.title', { a: f(a.shortfall) }), text: t('head.short.text', { rest, run }), next: a.rankNeeded ? 'rank' : 'trims' }
+    return { tone: 'warn', title: t('head.short.title', { a: f(a.shortfall) }), text: t('head.short.text', { rest, run }) + second, next: a.rankNeeded ? 'rank' : 'trims' }
   }
   if (plan.status === 'needs_info') return { tone: 'warn', title: t('head.info.title'), text: `${crit ? eng(crit.strings?.ask, crit.ask) : ''}${plan.verdict.heldOut.length ? t('head.info.left', { n: plural(plan.verdict.heldOut.length, t('head.info.one'), t('head.info.many')) }) : ''}`, next: 'questions' }
-  if (plan.status === 'timing_gap') return { tone: 'warn', title: plan.cashflow.firstGapDate ? t('head.gap.title', { a: dayY(plan.cashflow.firstGapDate) }) : t('head.gap.title_nodate'), text: t('head.gap.text', { a: f(plan.cashflow.timingGap) }), next: 'dates' }
+  if (plan.status === 'timing_gap' && leanShort && !plan.cashflow.firstGapDate) return { tone: 'warn', lean: true, title: t('head.lean.title', { a: f(lean.shortOnNeeds) }), text: lean.holdBackPossible ? t('head.lean.hold', { a: f(lean.holdBack) }) : t('head.lean.nohold'), next: 'dates' }
+  if (plan.status === 'timing_gap') return { tone: 'warn', title: plan.cashflow.firstGapDate ? t('head.gap.title', { a: dayY(plan.cashflow.firstGapDate) }) : t('head.gap.title_nodate'), text: t('head.gap.text', { a: f(plan.cashflow.timingGap) }) + second, next: 'dates' }
   return { tone: 'good', title: t('head.ok.title'), text: a.free > 0 ? t('head.ok.free', { a: f(a.free) }) : t('head.ok.every'), next: null }
 }

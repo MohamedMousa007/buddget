@@ -1,0 +1,47 @@
+applied  card:c1
+applied  debt.balance:debts.c4
+applied  debt.balance:debts.c6
+applied  debt.payment:debts.c6
+rejected fix:debts.c6:debt_no_balance (not an open question at this point (answers are applied in order, after the ones above it))
+applied  schedule:spend.c2
+applied  schedule.check:spend.c5
+applied  car.owned
+rejected debts.more:2 [none] (not an open question at this point (answers are applied in order, after the ones above it))
+skipped  owed.to.you [unknown]
+applied  savings.any
+skipped  lifestyle [unknown]
+applied  transport.any
+applied  utilities.bills
+applied  events.coming
+skipped  gameya.any [unknown]
+skipped  irregular.any [unknown]
+skipped  personal.any [unknown]
+skipped  support.family [unknown]
+applied  health.any
+skipped  subs.any [unknown]
+applied  goals.any [none]
+
+status shortfall / indicative; remaining open questions: 3, set aside (unknown or declined): 7
+[
+  {
+    "id": "event.details:baby",
+    "domain": "irregular",
+    "ask": "For the baby: roughly what will the birth and the first things cost, and when is it due?",
+    "why": "It becomes a dated line in the plan.",
+    "critical": true
+  },
+  {
+    "id": "debts.more:1",
+    "domain": "debts",
+    "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+    "why": "Debts are often remembered one at a time.",
+    "critical": false
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

@@ -1,0 +1,107 @@
+{
+  "status": "ok",
+  "level": "usable",
+  "open": 3,
+  "unanswered": 1,
+  "questions": [
+    {
+      "id": "goal.earmark:goals.c10",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"Car\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "Savings"
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    },
+    {
+      "id": "savings.rate",
+      "domain": "savings",
+      "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
+      "why": "A debt is costly when it charges more than your savings earn. Until you say, the term certificate rate of 18.75% is used.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "USD current",
+        "role": "spending"
+      },
+      {
+        "label": "Savings",
+        "role": "savings"
+      },
+      {
+        "label": "Cairo current",
+        "role": "spending"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.ride_hailing",
+        "label": "Uber"
+      },
+      {
+        "cat": "education.school",
+        "label": "School fees"
+      },
+      {
+        "cat": "family.children",
+        "label": "School bus"
+      },
+      {
+        "cat": "food.eating_out",
+        "label": "Eating out and personal"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Software and streaming"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Electricity, water, gas"
+      },
+      {
+        "cat": "utilities.internet"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "leisure.hobbies",
+        "label": "Club membership"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Car"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

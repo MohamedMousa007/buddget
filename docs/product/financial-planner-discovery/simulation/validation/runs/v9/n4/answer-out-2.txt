@@ -1,0 +1,9 @@
+applied  support.overlap:spend.c8
+skipped  debt.standing:debts.c6 [unknown]
+applied  bills.other [none]
+skipped  car.car_service [unknown]
+skipped  health.any [unknown]
+skipped  subs.any [unknown]
+
+status ok / indicative; remaining open questions: 0, set aside (unknown or declined): 4
+[]

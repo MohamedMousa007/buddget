@@ -1,0 +1,21 @@
+[
+  { "q": "card.balance:card.credit", "facts": [ { "domain": "cards", "data": { "balance": { "amt": 760, "cur": "USD" }, "apr": 0 } } ] },
+  { "q": "card:c8", "facts": [ { "choice": "Same as \"USD credit card, laptop instalment plan\": update it" } ] },
+  { "q": "card:c9", "facts": [ { "choice": "Same as \"USD savings\": update it" } ] },
+  { "q": "fix:spend.c5:invalid", "facts": [ { "domain": "spend", "data": { "cat": "education.school", "label": "School fees", "value": { "amt": 96000, "cur": "EGP" }, "cadence": { "type": "annual", "month": 2, "day": 1 } } } ] },
+  { "q": "housing.status", "facts": [ { "domain": "set", "path": "housing", "data": { "status": "rent" } } ] },
+  { "q": "goal.earmark:goals.c10", "response": "unknown", "facts": [] },
+  { "q": "car.owned", "response": "unknown", "facts": [] },
+  { "q": "schedule.check:spend.c2", "facts": [ { "choice": "Every month", "day": 1 } ] },
+  { "q": "debts.any", "facts": [ { "domain": "debts", "data": { "label": "Laptop instalment", "creditor": "USD credit card", "kind": "installment", "value": { "amt": 760, "cur": "USD" }, "payment": { "amt": 95, "cur": "USD" }, "remaining": 8, "cadence": { "type": "monthly", "day": 15 }, "apr": 0 } } ] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "schedule.check:spend.c3", "facts": [ { "choice": "Every month" } ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "gameya.any", "facts": [] },
+  { "q": "irregular.any", "facts": [ { "domain": "irregular", "data": { "cat": "leisure.hobbies", "label": "Club membership", "value": { "amt": 12000, "cur": "EGP" }, "due": "2027-01-20" } } ] },
+  { "q": "personal.any", "facts": [ { "domain": "spend", "data": { "cat": "food.eating_out", "label": "Eating out and personal", "value": { "amt": 15000, "cur": "EGP" } } } ] },
+  { "q": "support.family", "facts": [] },
+  { "q": "schedule.check:spend.c4", "facts": [ { "choice": "Every month" } ] },
+  { "q": "health.any", "facts": [] },
+  { "q": "subs.any", "facts": [ { "domain": "spend", "data": { "cat": "subscriptions.item", "label": "Software and streaming", "value": { "amt": 25, "cur": "USD" }, "cadence": { "type": "monthly" } } } ] }
+]

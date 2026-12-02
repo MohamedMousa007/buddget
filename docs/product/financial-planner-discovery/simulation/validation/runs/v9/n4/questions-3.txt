@@ -1,0 +1,112 @@
+{
+  "status": "ok",
+  "level": "indicative",
+  "open": 4,
+  "unanswered": 0,
+  "questions": [
+    {
+      "id": "debt.standing:debts.c6",
+      "domain": "debts",
+      "ask": "If Car instalment is not paid, could you lose the car, the home or something you own?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I could lose the car, the home or a service",
+        "Neither"
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "car.car_service",
+      "domain": "transport",
+      "ask": "What does the car cost you for servicing and repairs in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for each month?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Housing allowance"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Riyadh current",
+        "role": "spending"
+      },
+      {
+        "label": "Egypt account (flat fund)",
+        "role": "savings"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Car instalment",
+        "kind": "installment",
+        "label": "Car instalment"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent",
+        "label": "Room rent"
+      },
+      {
+        "cat": "family.support",
+        "label": "Family in Mansoura"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Personal and clothes"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_insurance",
+        "label": "Car insurance and registration"
+      },
+      {
+        "cat": "leisure.travel",
+        "label": "Flight home"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Flat in Egypt"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

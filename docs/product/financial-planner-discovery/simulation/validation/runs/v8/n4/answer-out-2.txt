@@ -1,0 +1,26 @@
+applied  debt.payment:card.credit
+applied  debts.rank
+applied  gameya.payout:gameya.gameya.any.0
+applied  debt.standing:debts.debts.any.0
+skipped  debt.apr:card.credit [unknown]
+applied  debt.standing:card.credit
+applied  bills.other
+applied  debts.more:1 [none]
+skipped  food.groceries [unknown]
+applied  support.covers:spend.support.family.0
+
+status shortfall / needs_clarification; remaining open questions: 1, set aside (unknown or declined): 2
+[
+  {
+    "id": "card:debt.payment-6875b96f.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Credit card\": update it",
+      "Same as \"Credit card\": keep what I have",
+      "A different one: add it"
+    ]
+  }
+]

@@ -6,6 +6,13 @@ import { useArabic } from './copy.js'
 
 export const STR_AR = {
   "you.language": "اللغة",
+  "live.moved": "نُقل إلى المركز: {n}.",
+  "onboard.month_income": "{m}: الدخل",
+  "you.pack.partial": "التضخم محفوظ لـ{country}؛ أما أسعار الادخار والذهب فلا، فتستخدم تلك الأجزاء أرقامك أنت.",
+  "head.lean.title": "مغطى في الشهر المعتاد. في الشهر الضعيف سينقصك {a} مما تحتاجه.",
+  "head.lean.hold": "الاحتفاظ بـ{a} من الشهور المعتادة يغطي ذلك.",
+  "head.lean.nohold": "الشهر المعتاد لا يترك مجالًا للاحتفاظ بهذا المبلغ في الوقت المناسب.",
+  "head.lean.second": " في الشهر الضعيف سينقصك {a} مما تحتاجه.",
   "frame.draft": "مسودة للمراجعة",
   "words.these_cards": "هذه البطاقات ({n})",
   "words.cards_need": "{n} بطاقات تحتاج",
@@ -41,7 +48,6 @@ export const STR_AR = {
   "answered.debt": "الدين",
   "ask.open": "اسأل بادجي",
   "ask.title": "اسأل بادجي عن خطتك",
-  "ask.honest": "يجيب بادجي من أرقام خطتك نفسها، ولا يخترع رقمًا.",
   "ask.type": "اكتب سؤالك",
   "ask.miss": "أستطيع أن أجيب عن هذه الأسئلة عن خطتك:",
   "ask.other": "اسأل عن شيء آخر",
@@ -99,9 +105,6 @@ export const STR_AR = {
   "onboard.a_few_sentences_is_plenty": "بضع جمل تكفي.",
   "onboard.just_ask_me": "اسألني أنت",
   "onboard.short_questions_one_at_a": "أسئلة قصيرة، سؤال في كل مرة. لا حاجة إلى الكتابة.",
-  "onboard.agree_and_continue": "أوافق وأتابع",
-  "onboard.not_now_ask_me_instead": "ليس الآن، اسألني بدلًا من ذلك",
-  "onboard.before_i_read_your_words": "قبل أن أقرأ كلامك",
   "onboard.continue": "متابعة",
   "onboard.how_would_you_like_to": "كيف تحب أن تخبرني عن أموالك؟",
   "onboard.thanks_a_whichever_is_easiest": "شكرًا يا {a}. اختر الأسهل لك. لا يُحفظ شيء حتى ترى ما كتبته لك.",
@@ -202,7 +205,6 @@ export const STR_AR = {
   "words.check_the_words_before_i": "راجِع الكلام قبل أن أقرأه.",
   "words.i_read_this_next_and": "سأقرأ هذا ثم أكتب لك ما فهمته.",
   "words.for_the_reviewer_not_shown": "للمراجِع، لا يظهر للمستخدم:",
-  "words.voice_note_the_sound_is": "رسالة صوتية: لا يُحفظ الصوت، يُحفظ الكلام",
   "words.typed": "مكتوب",
   "words.kept_open_it_again_from": "محفوظ: افتحه مرة أخرى من «ما يعرفه بادجي»",
   "words.read_my_words": "اقرأ كلامي",
@@ -283,7 +285,6 @@ export const STR_AR = {
   "build.build_my_plan": "ابنِ خطتي",
   "build.ask_me_those_again": "اسألني عنها مرة أخرى",
   "build.a_left": "(المتبقي: {a})",
-  "build.households_like_yours_usually_spend": "البيوت المشابهة لبيتك تصرف عادةً على هذا من {a} {b} إلى {c} شهريًا ({d}، {e}). رقمك يبقى كما أعطيته؛ أسأل فقط تحسبًا لرقم ناقص أو لمدة مختلفة.",
   "build.that_answer_could_not_be": "لم يمكن استخدام هذه الإجابة، فيبقى السؤال مفتوحًا.",
   "build.try_another_answer_or_not": "جرّب إجابة أخرى، أو «لست متأكدًا» لتعود إليه.",
   "build.choose_the_order_on_its": "اختر الترتيب في صفحته",
@@ -304,23 +305,20 @@ export const STR_AR = {
   "build.not_fully_covered": "غير مغطى بالكامل",
   "build.a_of_b": "{a} من {b}",
   "build.of_a": "من {a}",
-  "build.legal_risk": "خطر قانوني",
   "build.move_up": "لأعلى",
-  "build.move_a_up": "حرّك {a} لأعلى",
+  "build.move_a_up": "لأعلى: {a}",
   "build.move_down": "لأسفل",
-  "build.move_a_down": "حرّك {a} لأسفل",
+  "build.move_a_down": "لأسفل: {a}",
   "build.this_month_there_is_enough": "هذا الشهر يكفي المال لكل ما عليك، فالترتيب لا يهم.",
   "build.you_do_not_owe_anything": "ليس عليك أي دين في هذه الخطة، فلا يوجد ما يُرتَّب.",
   "build.what_you_need_to_live": "ما تحتاجه للعيش",
   "build.continue": "متابعة",
   "build.when_money_is_short": "حين لا يكفي المال",
   "build.a_if_money_gets_short": "{a} وإذا قلّ المال لاحقًا، فهنا تختار من يُدفع له أولًا.",
-  "build.until_you_choose_a_is": "حتى تختار، يبقى {a} محجوزًا ولا يُوزَّع. لا يتغير شيء حتى تختار.",
   "build.the_first_payment_that_cannot": "أول دفعة لا يمكن سدادها بالكامل هي {a}.",
   "build.done_the_plan_pays_in": "تم: الخطة تدفع بهذا الترتيب. حرّك أي بند وتتحدث الخطة.{a}",
   "build.use_this_order": "استخدم هذا الترتيب",
   "build.which_would_you_pay_first": "أيّها تدفع أولًا؟",
-  "build.what_you_must_pay_this": "ما يجب أن تدفعه هذا الشهر أكثر من دخلك. ما تحتاجه للعيش يُدفع أولًا. بعد ذلك يبقى {a} لكل ما عليك من ديون، والترتيب اختيارك أنت لا اختياري.",
   "build.everything_else_you_owe_in": "كل ما عليك غير ذلك، بترتيبك",
   "build.a_line": "بند",
   "build.no_trims": "بلا تخفيضات",
@@ -382,10 +380,8 @@ export const STR_AR = {
   "plan.the_a_you_collect_on": "الـ{a} التي تقبضها في {b} تُحسب مرة واحدة، لما خُصصت له.",
   "plan.tell_me_how_much_you": " أخبرني كم تقبض ومتى، حتى أحسبه.",
   "plan.your_payment_to_the_savings": "قسطك في الجمعية.{a}",
-  "plan.missing_it_could_cost_you": ". التأخر فيه قد يُفقدك ما يدفع ثمنه",
   "plan.it_is_paid_in_one": "يُدفع مرة واحدة في {a}؛ وكل شهر يحمل جزءًا منه.",
   "plan.i_took_the_st_as": " اعتبرت يوم 1 موعد السداد حتى تخبرني.",
-  "plan.there_is_not_enough_this": "لا يكفي المال هذا الشهر لكل ما عليك، فيحصل هذا على {a} من {b}، بالترتيب الذي اخترته. التحدث مع الدائن قبل الموعد يساعد.",
   "plan.the_payment_you_agreed_to": "القسط الذي اتفقت عليه{a}.{b}{c}{d}",
   "plan.the_interest_rate_on_this": "سعر الفائدة على هذه البطاقة غير معروف بعد، فتُعامل كدين مكلف.",
   "plan.the_payment_does_not_cover": "القسط لا يغطي الفائدة، فيزيد ما عليك.",
@@ -468,7 +464,6 @@ export const STR_AR = {
   "plan.a_the_last_date_shown": "{a}؛ آخر موعد ظاهر {b}",
   "plan.a_about": "{a}، أي نحو",
   "plan.amount_not_known": "المبلغ غير معروف",
-  "plan.legal_risk": "، خطر قانوني",
   "plan.not_cleared_within_three_years": "لا يُسدد خلال ثلاث سنوات",
   "plan.expected_back_by_a_b": "ينتظرون استرداده بحلول {a}؛ {b}",
   "plan.payment_needed": "القسط مطلوب",
@@ -546,18 +541,10 @@ export const STR_AR = {
   "plan.these_later_prices_are_invented": "هذه الأسعار اللاحقة مخترعة لهذا العرض التجريبي.",
   "after.continue": "متابعة",
   "after.not_now": "ليس الآن",
-  "after.track_bank_messages_automatically": "تتبع رسائل البنك تلقائيًا",
-  "after.what_is_read": "ما الذي يُقرأ",
-  "after.where_it_goes": "أين تذهب",
-  "after.how_long_it_is_kept": "مدة الحفظ",
-  "after.turning_it_off": "الإيقاف",
   "after.you_chose_to_continue_in": "اخترت المتابعة. في التطبيق الحقيقي يسألك هاتفك الآن سؤاله الخاص؛ والعرض التجريبي يتوقف هنا.",
   "after.not_now_you_can_turn": "ليس الآن. يمكنك تشغيله لاحقًا من الإعدادات. كل شيء آخر يعمل بدونه.",
   "after.change_this_choice": "غيّر هذا الاختيار",
   "after.bank_messages": "رسائل البنك",
-  "after.pay_day_what_to_set": "يوم القبض: ما تدّخره",
-  "after.a_bill_is_due_in": "فاتورة مستحقة بعد ثلاثة أيام",
-  "after.a_line_is_running_over": "بند تجاوز حده",
   "after.reminders": "التذكيرات",
   "after.pay_day": "يوم القبض",
   "after.bills_due": "الفواتير المستحقة",
@@ -719,7 +706,7 @@ export const STR_AR = {
   "trims.with_trim": "مع هذا التخفيض",
   "learn.trims_line": "كل تخفيض يشتري شيئًا محددًا بحلول تاريخ.",
   "learn.trims_why": "لا يتغير شيء من مصروفاتك إلا إذا قلت ذلك. كل تخفيض يوضح أين يذهب المال ومتى يتحقق ذلك؛ يمكنك الرفض، ولن يُعرض مرة أخرى.",
-  "cur.change_label": "غيّر العملة، الحالية {cur}",
+  "cur.change_label": "العملة {cur}: تغيير العملة",
   "fields.choose_a_number": "اختر عددًا",
   "fields.choose_a_date": "اختر تاريخًا",
   "fields.choose_one": "اختر واحدًا",
@@ -886,7 +873,6 @@ export const STR_AR = {
   "standing.priority": "قد تفقد السيارة أو البيت",
   "standing.standard": "لا توقيع ولا خطر",
   "standing.relational": "لعائلة أو صديق",
-  "standing.legal_neutral": "فيه خطر قانوني",
   "home.rent": "إيجار",
   "home.own": "ملكك",
   "home.own_paying": "ملكك، وما زلت تسدد",
@@ -1116,6 +1102,11 @@ export const ENGINE_AR = {
   'In a slow month, what does {pa} bring in?': 'في الشهر الضعيف، كم يأتيك من {pa}؟',
   'The plan is built on a month you can count on; until then it uses a guess and says so.': 'تُبنى الخطة على شهر تعتمد عليه؛ وحتى ذلك الحين تستخدم تقديرًا وتقول ذلك.',
   'In a slow month': 'في الشهر الضعيف',
+  'Do your slow months usually come at the same time?': 'هل تأتي شهورك الضعيفة عادةً في الوقت نفسه؟',
+  'Do your slow months come at the same time?': 'هل تأتي شهورك الضعيفة في الوقت نفسه؟',
+  'The plan is sized on a usual month; this sets how lean a slow month can get, so it can say what to hold back.': 'الخطة مبنية على شهر معتاد؛ وهذا يحدد إلى أي حد قد يضعف الشهر، لتقول الخطة ما الذي تحتفظ به.',
+  'Not sure': 'لست متأكدًا',
+  "Valued at one market price; a dealer's buying price is lower.": 'مُقيَّم بسعر سوق واحد؛ وسعر شراء التاجر أقل.',
   'Do you regularly support parents or other relatives, and how much a month?': 'هل تساعد والديك أو أقارب آخرين بانتظام، وكم في الشهر؟',
   'Regular support is planned as a commitment, not as leftover money.': 'المساعدة المنتظمة تُخطَّط كالتزام، لا كمال متبقٍ.',
   'Who you support': 'من تساعد',
@@ -1235,7 +1226,27 @@ export function lab(x) {
   if (/^spend\.\w+$/.test(s)) return 'هذا البند'
   return s
 }
+const MONTH_AR = { January: 'يناير', February: 'فبراير', March: 'مارس', April: 'أبريل', May: 'مايو', June: 'يونيو', July: 'يوليو', August: 'أغسطس', September: 'سبتمبر', October: 'أكتوبر', November: 'نوفمبر', December: 'ديسمبر' }
+/** D39: the engine's name for the slow month, with its optional fallback tail. */
+function slowLabel(x) {
+  const [head, tail] = String(x).split('; ')
+  const t = tail?.match(/^a slow month taken as (\d+)% of the usual one until you give it$/)
+  const h = head === 'your lowest month of the year' ? 'أدنى شهر لك في السنة' : head === 'if one income has a slow month' ? 'إذا مرّ أحد الدخلين بشهر ضعيف'
+    : head.match(/^if (.+) has a slow month$/) ? `إذا مرّ ${lab(head.match(/^if (.+) has a slow month$/)[1])} بشهر ضعيف` : head
+  return t ? `${h}؛ مع اعتبار الشهر الضعيف ${t[1]}% من المعتاد حتى تعطيني رقمه` : h
+}
 const PATTERNS = [
+  [/^In a slow month \((.+)\) cash would run short by (.+) from (.+)\.$/, (m) => `في الشهر الضعيف (${slowLabel(m[1])}) ينقص النقد بمقدار ${m[2]} ابتداءً من ${m[3]}.`],
+  [/^In a slow month \((.+)\) what you need is still paid\.$/, (m) => `في الشهر الضعيف (${slowLabel(m[1])}) يظل ما تحتاجه مدفوعًا.`],
+  [/^In a slow month \((.+)\) (.+) comes in, (.+) short of what you need\.$/, (m) => `في الشهر الضعيف (${slowLabel(m[1])}) يأتيك ${m[2]}، أي أقل مما تحتاجه بمقدار ${m[3]}.`],
+  [/^In a slow month \((.+)\) (.+) comes in\.$/, (m) => `في الشهر الضعيف (${slowLabel(m[1])}) يأتيك ${m[2]}.`],
+  [/^Covered in a usual month\. In a slow month you would be short by (.+) on what you need\.(.*)$/, (m) => {
+    const tail = m[2].trim()
+    const hold = tail.match(/^Holding back (.+) from usual months would cover it\.$/)
+    const ahead = tail.match(/^Your slow months start in (\w+), before that can be held back\.$/)
+    const rest = !tail ? '' : hold ? ` الاحتفاظ بـ${hold[1]} من الشهور المعتادة يغطي ذلك.` : ahead ? ` شهورك الضعيفة تبدأ في ${MONTH_AR[ahead[1]] ?? ahead[1]}، قبل أن يمكن الاحتفاظ بذلك.` : tail === 'A usual month has no room to hold that back.' ? ' الشهر المعتاد لا يترك مجالًا للاحتفاظ بذلك.' : null
+    return rest === null ? null : `مغطى في الشهر المعتاد. في الشهر الضعيف سينقصك ${m[1]} مما تحتاجه.${rest}`
+  }],
   [/^(.+) \(cheques or a trust receipt: legal risk\)$/, null],
   [/^Same as "(.+)": keep what I have$/, (m) => `نفس «${lab(m[1])}»: أبقِ ما لديّ`],
   [/^Same as "(.+)": update it$/, (m) => `نفس «${lab(m[1])}»: حدّثه`],
@@ -1269,7 +1280,7 @@ const PATTERNS = [
   [/^(balance of|debt) (.+): (.+)$/, (m) => `${what(`${m[1]} ${m[2]}`)}: ${reason(m[3])}`],
 ]
 const what = (s) => String(s).replace(/^balance of (.+)$/, 'رصيد $1').replace(/^debt (.+)$/, 'الدين $1')
-const reason = (s) => ({ 'no gold price': 'لا يوجد سعر للذهب', 'nothing is owed': 'لا شيء متبقٍ' }[s] ?? s)
+const reason = (s) => ({ 'no gold price': 'لا يوجد سعر للذهب', 'nothing is owed': 'لا شيء متبقٍ', 'no local gold price held for where you live': 'لا يوجد سعر محلي للذهب لبلد إقامتك' }[s] ?? s)
 
 /** Held texts: legal-risk wording, consent and disclosure, the advice disclaimer (open items O5 and O7). */
 export const HELD = new Set([
@@ -1278,6 +1289,28 @@ export const HELD = new Set([
   'after.choose_what_you_want_to', 'after.continue_opens_your_phone_s',
   'plan.figures_are_for_planning_buddgy',
   'build.marked_and_shown_first_as', 'plan.you_signed_cheques_or_a', 'standing.legal',
+  // Part B3 of document 23: consent, disclosure and legal-risk texts that had a draft; held until the reviewers answer.
+  'build.legal_risk',
+  'plan.legal_risk',
+  'standing.legal_neutral',
+  'plan.there_is_not_enough_this',
+  'plan.missing_it_could_cost_you',
+  'build.what_you_must_pay_this',
+  'build.until_you_choose_a_is',
+  'build.households_like_yours_usually_spend',
+  'onboard.before_i_read_your_words',
+  'onboard.agree_and_continue',
+  'onboard.not_now_ask_me_instead',
+  'after.track_bank_messages_automatically',
+  'after.what_is_read',
+  'after.where_it_goes',
+  'after.how_long_it_is_kept',
+  'after.turning_it_off',
+  'after.pay_day_what_to_set',
+  'after.a_bill_is_due_in',
+  'after.a_line_is_running_over',
+  'words.voice_note_the_sound_is',
+  'ask.honest',
 ])
 /** Engine text that is legal-risk wording is held the same way, by what it says. */
 export const HELD_TEXT = /cheque|trust receipt|legal risk/i

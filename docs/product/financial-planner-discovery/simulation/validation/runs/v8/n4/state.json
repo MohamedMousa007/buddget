@@ -33,8 +33,14 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
-      }
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "maturesOn": "2027-02-10"
     },
     {
       "id": "acc.cash",
@@ -72,8 +78,334 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "balance": {
+        "amt": 31000,
+        "cur": "EGP"
+      },
+      "limit": {
+        "amt": 45000,
+        "cur": "EGP"
+      },
+      "consequence": "standard",
+      "payment": {
+        "amt": 1550,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 20
       }
     }
-  ]
+  ],
+  "rejected": [],
+  "provenance": {
+    "housing": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "car": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "prefs.debtOrder": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "answered": [
+    "card.balance:card.credit",
+    "housing.status",
+    "income.any",
+    "account.matures:acc.certificate",
+    "goals.any",
+    "car.owned",
+    "debts.any",
+    "events.coming",
+    "gameya.any",
+    "health.any",
+    "irregular.any",
+    "owed.to.you",
+    "personal.any",
+    "subs.any",
+    "support.family",
+    "transport.any",
+    "debt.payment:card.credit",
+    "debts.rank",
+    "gameya.payout:gameya.gameya.any.0",
+    "debt.standing:debts.debts.any.0",
+    "debt.standing:card.credit",
+    "bills.other",
+    "debts.more:1",
+    "debts.more:no",
+    "support.covers:spend.support.family.0",
+    "card:debt.payment-6875b96f.0"
+  ],
+  "housing": {
+    "status": "family"
+  },
+  "car": {
+    "owned": false
+  },
+  "debts": [
+    {
+      "id": "debts.debts.any.0",
+      "label": "Laptop instalment",
+      "creditor": "Laptop instalment",
+      "kind": "installment",
+      "value": {
+        "amt": 13300,
+        "cur": "EGP"
+      },
+      "payment": {
+        "amt": 1900,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 12
+      },
+      "remaining": 7,
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "consequence": "standard"
+    }
+  ],
+  "gameya": [
+    {
+      "id": "gameya.gameya.any.0",
+      "label": "Gam'eya",
+      "contribution": {
+        "amt": 1500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "payout": {
+        "amt": 15000,
+        "cur": "EGP"
+      },
+      "endsOn": "2027-04-01",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "payoutDate": "2026-09-01"
+    }
+  ],
+  "spend": [
+    {
+      "id": "spend.health.any.0",
+      "cat": "health.medication",
+      "label": "Asthma inhaler",
+      "value": {
+        "amt": 280,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.personal.any.0",
+      "cat": "household.personal_care",
+      "value": {
+        "amt": 1000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.subs.any.0",
+      "cat": "subscriptions.item",
+      "label": "Netflix",
+      "value": {
+        "amt": 150,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.subs.any.1",
+      "cat": "subscriptions.item",
+      "label": "Spotify",
+      "value": {
+        "amt": 90,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.subs.any.2",
+      "cat": "subscriptions.item",
+      "label": "Canva",
+      "value": {
+        "amt": 160,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.support.family.0",
+      "cat": "family.support",
+      "label": "Support to parents",
+      "value": {
+        "amt": 2500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "covers": []
+    },
+    {
+      "id": "spend.transport.any.0",
+      "cat": "transport.public",
+      "value": {
+        "amt": 900,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.bills.other.0",
+      "cat": "utilities.mobile",
+      "value": {
+        "amt": 250,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "prefs": {
+    "debtOrder": [
+      "card.credit",
+      "debts.debts.any.0",
+      "gameya.gameya.any.0",
+      "spend.support.family.0"
+    ]
+  }
 }

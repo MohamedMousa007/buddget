@@ -1,0 +1,35 @@
+applied  card:c13
+applied  card:c7
+applied  household.partner
+applied  housing.cost [none]
+applied  schedule.check:spend.c9
+applied  debt.standing:debts.c11
+applied  debts.more:1 [none]
+applied  owed.to.you [none]
+applied  savings.any [none]
+applied  schedule.check:spend.c10
+applied  due:debts.c11
+applied  utilities.bills
+applied  events.coming
+applied  gameya.any [none]
+rejected irregular.any (not an open question at this point (answers are applied in order, after the ones above it))
+applied  personal.any
+applied  support.family [none]
+applied  schedule.check:spend.c12
+applied  car.car_insurance
+applied  car.car_licence [none]
+applied  car.car_service
+applied  health.any [none]
+applied  car.instalment
+applied  goals.any [none]
+
+status timing_gap / indicative; remaining open questions: 1, set aside (unknown or declined): 0
+[
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

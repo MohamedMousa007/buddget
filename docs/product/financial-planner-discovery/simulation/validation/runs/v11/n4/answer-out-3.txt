@@ -1,0 +1,6 @@
+no_effect card:c8 (nothing on file changed; the question stays open)
+applied  bills.other [none]
+applied  savings.rate [none]
+
+status needs_info / indicative; remaining open questions: 0, set aside (unknown or declined): 1
+[]

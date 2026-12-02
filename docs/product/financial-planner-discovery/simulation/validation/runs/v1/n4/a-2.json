@@ -1,0 +1,5 @@
+[
+  { "q": "card:car.car_insurance.0", "facts": [ { "choice": "A different one: add it" } ] },
+  { "q": "goal.earmark:goals.c19", "facts": [ { "domain": "goals", "data": { "label": "Umrah", "saved": { "amt": 60000, "cur": "EGP" }, "heldIn": "Umrah account" } } ] },
+  { "q": "events.coming", "response": "declined", "facts": [] }
+]

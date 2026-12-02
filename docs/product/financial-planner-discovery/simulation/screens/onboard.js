@@ -1,6 +1,6 @@
 // Screens 1 to 5: who you are, how you want to tell me, money in, where it lives, the big fixed things.
 import { esc, btn, tap, choice, field, chip } from '../ui.js'
-import { DAYS, MONTHS_LONG, day, dayY, weekday, ord, money, plural, said, schedule, t } from '../copy.js'
+import { DAYS, MONTHS_LONG, day, dayY, weekday, ord, money, plural, said, schedule, t, isArabic, EN, AR_RUN, END } from '../copy.js'
 import { AT, addDays } from '../model.js'
 import { curPicker } from './fields.js'
 import { countryName, curName, packOf, packDate } from '../places.js'
@@ -9,15 +9,17 @@ import { pickerRow, segmented, tiles } from './kit.js'
 const errFor = (s, key) => (s.err?.key === key ? t(s.err.text) : null)
 
 export function sYou(c) {
-  const { s, start, persona } = c
+  const { s, start, persona, plan } = c
   const here = start.country
-  const pack = packOf(here)
+  const mk = plan.n.market
+  // Held in part (Saudi Arabia: inflation yes, saving rates and gold no): say which parts use the person's own numbers.
+  const pack = packOf(here) === 'held' && mk?.values?.inflation && mk.noLocalRates && mk.noLocalGold ? 'partial' : packOf(here)
   const words = s.how === 'voice' || s.how === 'typed'
   const ways = [['voice', t('onboard.talk_to_me'), 'mic'], ['typed', t('onboard.type_it_out'), 'keyboard'], ['ask', t('onboard.just_ask_me'), 'chat']]
   return `<h2 tabindex="-1">${t('you.title')}</h2>
   <p class="lead">${t('you.lead_short')}</p>
-  <div class="lang-toggle">${segmented(t('you.language'), [['en', 'English'], ['ar', 'العربية']], s.lang, 'setLang', (v) => ({ id: v }))}</div>
-  ${field({ id: 'f-name', label: t('you.name'), type: 'setName', value: s.name, mode: 'text' })}
+  <div class="lang-toggle">${segmented(t('you.language'), [['en', `${EN}English${END}`], ['ar', `${AR_RUN}العربية${END}`]], s.lang, 'setLang', (v) => ({ id: v }))}</div>
+  ${field({ id: 'f-name', label: t('you.name'), type: 'setName', value: s.name, mode: 'text', autocomplete: 'given-name' })}
   <div class="rows">${pickerRow(t('you.where'), countryName(here), 'country|you')}${pickerRow(t('you.cur'), curName(start.planCur), 'plancur|you')}</div>
   <p class="fine">${t(`you.pack.${pack}`, { country: esc(countryName(here)), date: packDate(here) ? dayY(packDate(here)) : '' })}</p>
   <div class="label">${t('you.how_label')}</div>
@@ -55,13 +57,13 @@ function picker(i, c) {
   const cd = i.cadence ?? { type: 'monthly' }
   if (cd.type === 'weekly') return `<div class="sublabel">${t('onboard.which_day_are_you_paid')}</div>${segmented(t('onboard.which_day_are_you_paid'), DAYS.map((d, n) => [n, d.slice(0, 3)]), DAYS.indexOf(weekday(cd.anchor)), 'incWeekday', (n) => ({ id: i.id, n }))}`
   if (cd.type === 'biweekly') return pickerRow(t('onboard.your_next_pay_day'), `${weekday(cd.anchor)} ${dayY(cd.anchor)}`, `date|inc|${i.id}`, { icon: 'calendar' })
-  if (cd.type === 'semimonthly') return `${[0, 1].map((k) => pickerRow(k ? t('onboard.second_pay_day') : t('onboard.first_pay_day'), t('onboard.the_a', { a: ord(cd.days[k]) }), `day|semi|${i.id}|${k}`)).join('')}${errFor(s, `days:${i.id}`) ? `<small class="err" role="alert">${esc(errFor(s, `days:${i.id}`))}</small>` : ''}`
+  if (cd.type === 'semimonthly') return `${[0, 1].map((k) => pickerRow(k ? t('onboard.second_pay_day') : t('onboard.first_pay_day'), t('onboard.the_a', { a: ord(cd.days[k]) }), `day|semi|${i.id}|${k}`)).join('')}${errFor(s, `days:${i.id}`) ? `<small class="err">${esc(errFor(s, `days:${i.id}`))}</small>` : ''}`
   if (cd.type === 'monthly') {
     const daySel = pickerRow(t('onboard.day_of_the_month_you'), t('onboard.the_a', { a: ord(cd.day ?? 1) }), `day|inc|${i.id}`)
     if (!i.byMonth) return daySel
     const low = c.plan.n.incomes.find((x) => x.id === i.id)?.lowMonths ?? []
     return `${daySel}<div class="sublabel">${t('onboard.it_changes_by_season_what')}</div>
-      <div class="months">${i.byMonth.map((v, m) => field({ id: `f-m${m}-${i.id}`, label: MONTHS_LONG[m].slice(0, 3), type: 'incMonth', params: { id: i.id, n: m }, value: v, err: errFor(s, `m${m}:${i.id}`) })).join('')}</div>
+      <div class="months">${i.byMonth.map((v, m) => field({ id: `f-m${m}-${i.id}`, label: isArabic() ? MONTHS_LONG[m] : MONTHS_LONG[m].slice(0, 3), name: t('onboard.month_income', { m: MONTHS_LONG[m] }), type: 'incMonth', params: { id: i.id, n: m }, value: v, err: errFor(s, `m${m}:${i.id}`) })).join('')}</div>
       ${low.length ? `<p class="fine">${t('onboard.the_plan_uses_your_average', { a: low.map((m) => MONTHS_LONG[m - 1]).join(', ') })}</p>` : ''}`
   }
   return `${field({ id: `f-low-${i.id}`, label: t('onboard.what_a_slow_month_brings'), type: 'incLow', params: { id: i.id }, value: i.low?.amt ?? '', hint: t('onboard.the_plan_is_built_on'), err: errFor(s, `low:${i.id}`) })}`

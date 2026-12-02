@@ -1,0 +1,101 @@
+{
+  "status": "timing_gap",
+  "level": "indicative",
+  "open": 1,
+  "unanswered": 0,
+  "questions": [
+    {
+      "id": "savings.rate",
+      "domain": "savings",
+      "ask": "If you put money aside, what rate does it earn (a savings account, a fixed deposit)?",
+      "why": "A debt is costly when it charges more than your savings earn. Until you say, no debt is called costly by its rate.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Dubai current",
+        "role": "spending"
+      },
+      {
+        "label": "Dubai savings",
+        "role": "savings"
+      },
+      {
+        "label": "Egypt account (wedding fund)",
+        "role": "savings"
+      },
+      {
+        "label": "Cash",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Egyptian bank",
+        "kind": "bank_loan",
+        "label": "Loan from Egyptian bank"
+      },
+      {
+        "creditor": "Wael",
+        "kind": "friend",
+        "label": "Owed to Wael"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "family.support",
+        "label": "Support to family in Tanta"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "food.eating_out",
+        "label": "Going out and personal"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "utilities.mobile",
+        "label": "Phone and internet"
+      },
+      {
+        "cat": "health.medication",
+        "label": "Father's medicine"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "leisure.travel",
+        "label": "Flight home for Eid"
+      },
+      {
+        "cat": "leisure.travel",
+        "label": "Flight home for wedding trip"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Wedding"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 19,
+  "unanswered": 19,
+  "questions": [
+    {
+      "id": "card.balance:card.credit",
+      "domain": "debts",
+      "ask": "How much is owed on USD credit card, laptop instalment plan now, what is its limit, and what rate does it charge?",
+      "why": "Money owed on a card is planned like any debt.",
+      "critical": true
+    },
+    {
+      "id": "card:c8",
+      "domain": "debts",
+      "ask": "You told me about \"paying off a laptop, 95 dollars a month\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"USD credit card, laptop instalment plan\": update it",
+        "Same as \"USD credit card, laptop instalment plan\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "card:c9",
+      "domain": "savings",
+      "ask": "You told me about \"savings in dollars, 9,500\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"USD savings\": update it",
+        "Same as \"USD savings\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "fix:spend.c5:invalid",
+      "domain": "household",
+      "ask": "Something in \"School fees\" could not be used: a yearly schedule needs its month. Can you check it?",
+      "why": "Until it is fixed, that money is left out of the plan.",
+      "critical": true
+    },
+    {
+      "id": "housing.status",
+      "domain": "housing",
+      "ask": "Where do you live: rented, your own home, with family, or provided by work?",
+      "why": "Housing is usually the largest fixed cost.",
+      "critical": true
+    },
+    {
+      "id": "goal.earmark:goals.c10",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"Car\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "USD savings"
+      ]
+    },
+    {
+      "id": "car.owned",
+      "domain": "transport",
+      "ask": "Do you have a car?",
+      "why": "A car brings fuel, servicing, licence and insurance costs.",
+      "critical": false
+    },
+    {
+      "id": "schedule.check:spend.c2",
+      "domain": "housing",
+      "ask": "I took Rent (404.34) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "debts.any",
+      "domain": "debts",
+      "ask": "Do you owe money to anyone: a bank, a card, a shop, family or friends?",
+      "why": "Required payments come out before anything else.",
+      "critical": false
+    },
+    {
+      "id": "owed.to.you",
+      "domain": "savings",
+      "ask": "Does anyone owe you money? Who, how much, and when do you expect it?",
+      "why": "Money owed to you is counted only when it arrives, but it is part of the picture.",
+      "critical": false
+    },
+    {
+      "id": "schedule.check:spend.c3",
+      "domain": "food",
+      "ask": "I took Groceries (257.31) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ]
+    },
+    {
+      "id": "gameya.any",
+      "domain": "savings",
+      "ask": "Are you in a gam'eya (savings circle)?",
+      "why": "The contribution is a commitment and the payout is money already on its way.",
+      "critical": false
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car licence, Eid, insurance.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives, and how much a month?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false
+    },
+    {
+      "id": "schedule.check:spend.c4",
+      "domain": "transport",
+      "ask": "I took Uber (110.27) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ]
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for each month?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "USD current",
+        "role": "spending"
+      },
+      {
+        "label": "USD savings",
+        "role": "savings"
+      },
+      {
+        "label": "Cairo current",
+        "role": "spending"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.ride_hailing",
+        "label": "Uber"
+      },
+      {
+        "cat": "education.school",
+        "label": "School fees"
+      },
+      {
+        "cat": "family.children",
+        "label": "School bus"
+      }
+    ],
+    "irregular": [],
+    "goals": [
+      {
+        "label": "Car"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

@@ -160,6 +160,7 @@ export const HANDLERS = {
   go: (s, a) => go(s, a.to),
   back: (s) => {
     if (s.sheet) return { ...s, sheet: null }
+    if (s.screen === 'plan' && !s.cheered && compute(s).plan.status === 'ok') return { ...s, cheered: true } // the cheer sheet
     if (s.history.length) return { ...s, screen: s.history[s.history.length - 1], history: s.history.slice(0, -1), editing: null, err: null, welcome: false }
     const i = idx(s.screen)
     return i > 0 ? { ...s, screen: JOURNEY[i - 1][0], editing: null, err: null, welcome: false } : { ...s, sheet: 'leave' }
@@ -420,9 +421,9 @@ export const HANDLERS = {
   retry: (s) => ({ ...s, saved: true }),
 
   // Reviewer panel
-  persona: (s, a) => (personOf(a.id).id === a.id ? { ...initialState(a.id), tab: s.tab, theme: s.theme } : s),
-  restart: (s) => ({ ...initialState(s.pid), tab: s.tab, theme: s.theme }),
-  finish: (s) => finishedState(s.pid, { tab: s.tab, theme: s.theme }),
+  persona: (s, a) => (personOf(a.id).id === a.id ? { ...initialState(a.id), tab: s.tab, theme: s.theme, lang: s.lang } : s),
+  restart: (s) => ({ ...initialState(s.pid), tab: s.tab, theme: s.theme, lang: s.lang }),
+  finish: (s) => finishedState(s.pid, { tab: s.tab, theme: s.theme, lang: s.lang }),
   tab: (s, a) => (['engine', 'before', 'about'].includes(a.id) ? { ...s, tab: a.id } : s),
   theme: (s, a) => (['auto', 'light', 'dark'].includes(a.id) ? { ...s, theme: a.id } : s),
   income: (s, a) => { const d = Number(a.n); return Number.isFinite(d) && d !== 0 ? { ...s, edits: { ...s.edits, income: s.edits.income + d } } : s },

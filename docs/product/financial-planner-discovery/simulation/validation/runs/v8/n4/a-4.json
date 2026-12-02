@@ -1,0 +1,5 @@
+[
+  { "q": "debts.rank", "facts": [ { "choice": [ "Credit card payment", "Laptop instalment payment", "Gam'eya", "Support to parents" ] } ] },
+  { "q": "debt.apr:card.credit", "response": "unknown", "facts": [] },
+  { "q": "food.groceries", "response": "unknown", "facts": [] }
+]

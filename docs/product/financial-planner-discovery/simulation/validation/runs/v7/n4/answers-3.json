@@ -1,0 +1,6 @@
+[
+  { "q": "income.low:inc.seasonal.02", "response": "unknown", "facts": [] },
+  { "q": "income.low:inc.seasonal.03", "response": "unknown", "facts": [] },
+  { "q": "income.low:inc.seasonal.01", "response": "unknown", "facts": [] },
+  { "q": "bills.other", "facts": [] }
+]

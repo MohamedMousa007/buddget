@@ -1,0 +1,19 @@
+[
+  { "q": "event.details:baby", "facts": [
+    { "domain": "irregular", "data": { "cat": "health.medical", "label": "Delivery at private clinic", "value": {"amt":8000,"cur":"EGP"}, "due": "2027-04-05" } },
+    { "domain": "irregular", "data": { "cat": "family.children", "label": "Baby items", "value": {"amt":3000,"cur":"EGP"}, "due": "2027-03-31" } }
+  ] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "owed.to.you", "response": "unknown", "facts": [] },
+  { "q": "lifestyle", "response": "unknown", "facts": [] },
+  { "q": "bills.other", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.gas", "value": {"amt":225,"cur":"EGP"} } },
+    { "domain": "spend", "data": { "cat": "utilities.water", "value": {"amt":60,"cur":"EGP"} } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": {"amt":150,"cur":"EGP"} } }
+  ] },
+  { "q": "gameya.any", "response": "unknown", "facts": [] },
+  { "q": "irregular.any", "response": "unknown", "facts": [] },
+  { "q": "personal.any", "response": "unknown", "facts": [] },
+  { "q": "support.family", "response": "unknown", "facts": [] },
+  { "q": "subs.any", "response": "unknown", "facts": [] }
+]

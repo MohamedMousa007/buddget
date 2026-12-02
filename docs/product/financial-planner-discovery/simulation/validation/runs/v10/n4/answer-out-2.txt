@@ -1,0 +1,18 @@
+applied  card:debts.any.0
+skipped  goal.earmark:goals.c10 [unknown]
+applied  car.owned
+applied  debt.standing:card.credit
+applied  utilities.bills
+rejected due:card.credit (not an open question at this point (answers are applied in order, after the ones above it))
+skipped  savings.rate [unknown]
+
+status ok / usable; remaining open questions: 1, set aside (unknown or declined): 2
+[
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

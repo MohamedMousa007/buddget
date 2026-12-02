@@ -7,7 +7,7 @@ import { questionForm, curPicker } from './fields.js'
 import { capsule, learningNote, stepParts, icon } from './kit.js'
 import { CATS } from '../engine/catalog.js'
 
-const banner = (h, extra = '') => `<div class="banner ${h.tone}" role="status"><b>${esc(h.title)}</b>${h.text ? `<span>${esc(h.text)}</span>` : ''}${extra}</div>`
+const banner = (h, extra = '') => `<div class="banner ${h.tone}"><b>${esc(h.title)}</b>${h.text ? `<span>${esc(h.text)}</span>` : ''}${extra}</div>`
 
 /** What the money rests on, as words and amounts. No bar and no score (document 11, section 6). */
 function restsOn(c) {
@@ -26,7 +26,7 @@ export function sPicture(c) {
   const f = (x) => money(x, plan.cur)
   const must = a.parts.filter((p) => ['needs', 'known', 'owed'].includes(p.tier)).reduce((tx, p) => tx + p.want, 0)
   const sum = plan.questionSummary ?? { needed: 0, sharpen: 0 }
-  return `${s.welcome ? `<div class="banner good" role="status"><b>${t('build.welcome_back_a', { a: esc(s.name) })}</b><span>${t('build.everything_you_told_me_is')}</span></div>` : ''}
+  return `${s.welcome ? `<div class="banner good"><b>${t('build.welcome_back_a', { a: esc(s.name) })}</b><span>${t('build.everything_you_told_me_is')}</span></div>` : ''}
   <h2 tabindex="-1">${t('build.knows_title')}</h2>
   ${a.income ? capsule({ left: leftOf(plan), cur: plan.cur, fmt: money, parts: stepParts(plan), move: s.move }) : ''}
   ${learningNote(s, 'first', t('learn.first_line'), t('learn.first_why'))}
@@ -89,10 +89,10 @@ export function sQuestions(c) {
   <p class="lead">${esc(eng(q.strings?.why, q.why))}</p>
   ${note}
   ${looksOff && q.reference ? `<p class="fine">${t('build.households_like_yours_usually_spend', { a: esc(q.reference.low.cur), b: q.reference.low.amt.toLocaleString('en-US'), c: q.reference.high.amt.toLocaleString('en-US'), d: esc(q.reference.src.split(':')[0]), e: dayY(q.reference.asOf) })}</p>` : ''}
-  ${refused && lastResult.q === q.id ? `<div class="banner warn" role="status"><b>${t('build.that_answer_could_not_be')}</b><span>${t('build.try_another_answer_or_not')}</span></div>` : ''}
+  ${refused && lastResult.q === q.id ? `<div class="banner warn"><b>${t('build.that_answer_could_not_be')}</b><span>${t('build.try_another_answer_or_not')}</span></div>` : ''}
   ${q.id === 'debts.rank' ? `<div class="row">${btn(t('build.choose_the_order_on_its'), 'go', { to: 'rank' }, { cls: 'ghost' })}</div>` : ''}
   <div class="card form">${questionForm(q, s.form[q.id], fe?.errors ?? [], s)}
-    ${fe?.reason ? `<small class="err" role="alert">${esc(t(fe.reason))}</small>` : ''}
+    ${fe?.reason ? `<small class="err">${esc(t(fe.reason))}</small>` : ''}
     <div class="row">${btn(t('build.save_my_answer'), 'fSave', { id: q.id }, { cls: anyNeeded || mine ? 'primary' : 'ghost' })}${looksOff ? btn(t('build.yes_it_is_right'), 'qKeep', { id: q.id }, { cls: 'ghost' }) : ''}${q.id.startsWith('fix:') ? btn(t('build.leave_it_out_of_the'), 'qRemove', { id: q.id }, { cls: 'ghost' }) : ''}</div></div>
   ${mine ? `<div class="card sim"><div class="label">${t('build.simulation_a_s_own_answer', { a: esc(persona.name) })}</div><div class="meta">${mine.facts.filter((x) => x.domain !== 'answered').length ? mine.facts.filter((x) => x.domain !== 'answered').map((x) => esc(describe(x, { cheques: plan.n.market.legalRisk }))).join('<br>') : t('build.none')}</div>${btn(`${t('build.answer_as_a', { a: persona.name })}`, 'qPersona', { id: q.id }, { cls: 'ghost' })}</div>` : ''}
   <div class="pick">${hasNone ? '' : btn(t('build.none_2'), 'qNone', { id: q.id }, { cls: 'pill' })}${btn(t('build.not_sure'), 'qUnsure', { id: q.id }, { cls: 'pill' })}${btn(t('build.later'), 'qLater', { id: q.id }, { cls: 'pill' })}</div>
@@ -114,7 +114,7 @@ export function sRank(c) {
   const needed = a.rankNeeded || (a.ranked && a.ranked.length)
   const rows = owed.map((o, i) => dragRow(`<div class="top"><span class="grip" aria-hidden="true">${icon('grip', 18)}</span><b>${ltr(i + 1)}. ${esc(labelText(o.label))}</b><span class="num">${s.debtOrder || !a.rankNeeded ? `${f(fundedOf(o))}<small> ${t('build.of_a', { a: f(o.want) })}</small>` : f(o.want)}</span></div>
     ${o.legalRisk ? `<div class="row">${chip(t('build.legal_risk'), 'warn')}</div><p class="fine">${t('build.marked_and_shown_first_as')}</p>` : ''}
-    <div class="row">${i > 0 ? btn(t('build.move_up'), 'rankUp', { id: o.id }, { cls: 'tiny', label: `${t('build.move_a_up', { a: o.label })}` }) : ''}${i < owed.length - 1 ? btn(t('build.move_down'), 'rankDown', { id: o.id }, { cls: 'tiny', label: `${t('build.move_a_down', { a: o.label })}` }) : ''}</div>`, o.id, i)).join('')
+    <div class="row">${i > 0 ? btn(t('build.move_up'), 'rankUp', { id: o.id }, { cls: 'tiny', label: `${t('build.move_a_up', { a: labelText(o.label) })}` }) : ''}${i < owed.length - 1 ? btn(t('build.move_down'), 'rankDown', { id: o.id }, { cls: 'tiny', label: `${t('build.move_a_down', { a: labelText(o.label) })}` }) : ''}</div>`, o.id, i)).join('')
   if (!needed) {
     return `<h2 tabindex="-1">${t('build.when_money_is_short')}</h2>
     <p class="lead">${t('build.a_if_money_gets_short', { a: a.owed.length ? t('build.this_month_there_is_enough') : t('build.you_do_not_owe_anything') })}</p>
@@ -124,7 +124,7 @@ export function sRank(c) {
   return `<h2 tabindex="-1">${t('build.which_would_you_pay_first')}</h2>
   <p class="lead">${t('build.what_you_must_pay_this', { a: f(a.undistributed + owed.reduce((tx, o) => tx + fundedOf(o), 0)) })}</p>
   <div class="label">${t('build.what_you_need_to_live')}</div><div class="card">${needRows || `<p class="fine">${t('build.html_no_needs_entered_yet')}</p>`}</div>
-  <div class="label">${t('build.everything_else_you_owe_in')}</div>${rows}
+  <div class="label" id="owed-label">${t('build.everything_else_you_owe_in')}</div><ol class="rank-list" aria-labelledby="owed-label">${rows}</ol>
   ${a.rankNeeded ? `<p class="fine">${t('build.until_you_choose_a_is', { a: f(a.undistributed) })}</p>` : `<p class="fine">${t('build.done_the_plan_pays_in', { a: a.firstMissed ? ` ${t('build.the_first_payment_that_cannot', { a: esc(labelText(a.firstMissed)) })}` : '' })}</p>`}
   <div class="row">${a.rankNeeded ? btn(t('build.use_this_order'), 'rankUse', {}, { cls: 'primary' }) : btn(t('build.continue'), 'go', { to: plan.suggestions.length ? 'trims' : 'plan' }, { cls: 'primary' })}</div>`
 }

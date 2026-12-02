@@ -1,0 +1,13 @@
+[
+  { "q": "card:debts.any.0", "facts": [ { "choice": "Same as \"USD credit card, laptop instalment plan\": update it" } ] },
+  { "q": "goal.earmark:goals.c10", "response": "unknown", "facts": [] },
+  { "q": "car.owned", "facts": [ { "domain": "set", "path": "car", "data": { "owned": false } } ] },
+  { "q": "debt.standing:card.credit", "facts": [ { "choice": "Neither" } ] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "label": "Electricity, water, gas", "value": { "amt": 1800, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.internet", "value": { "amt": 600, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 400, "cur": "EGP" } } }
+  ] },
+  { "q": "due:card.credit", "facts": [ { "domain": "debts", "data": { "creditor": "USD credit card", "kind": "credit_card", "cadence": { "type": "monthly", "day": 15 } } } ] },
+  { "q": "savings.rate", "response": "unknown", "facts": [] }
+]

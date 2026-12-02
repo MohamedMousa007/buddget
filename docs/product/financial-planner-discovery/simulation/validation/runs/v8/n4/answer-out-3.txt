@@ -1,0 +1,42 @@
+applied  card:debt.payment-6875b96f.0
+skipped  debt.apr:card.credit [unknown]
+skipped  food.groceries [unknown]
+
+status shortfall / needs_clarification; remaining open questions: 1, set aside (unknown or declined): 2
+[
+  {
+    "id": "debts.rank",
+    "domain": "debts",
+    "ask": "There is not enough to pay everything you owe this month. In what order do you want to pay them?",
+    "why": "The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.",
+    "critical": true,
+    "options": [
+      "Credit card payment",
+      "Laptop instalment payment",
+      "Gam'eya",
+      "Support to parents"
+    ],
+    "owed": [
+      {
+        "id": "card.credit",
+        "label": "Credit card payment",
+        "legalRisk": false
+      },
+      {
+        "id": "debts.debts.any.0",
+        "label": "Laptop instalment payment",
+        "legalRisk": false
+      },
+      {
+        "id": "gameya.gameya.any.0",
+        "label": "Gam'eya",
+        "legalRisk": false
+      },
+      {
+        "id": "spend.support.family.0",
+        "label": "Support to parents",
+        "legalRisk": false
+      }
+    ]
+  }
+]

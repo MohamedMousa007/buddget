@@ -1,0 +1,2649 @@
+{
+  "meta": {
+    "engine": "sim-0.4",
+    "policy": "p0.4",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "chosen",
+    "inputHash": "abcb736b"
+  },
+  "status": "needs_info",
+  "verdict": {
+    "covered": null,
+    "lean": null,
+    "shortBy": null,
+    "undistributed": 0,
+    "rankNeeded": false,
+    "cashShortOn": "2026-12-03",
+    "runsOutOn": "2026-12-03",
+    "heldOut": [],
+    "missing": [
+      "card:c8"
+    ]
+  },
+  "cur": "EUR",
+  "n": {
+    "lean": null,
+    "planCur": "EUR",
+    "asOf": "2026-12-01",
+    "market": {
+      "country": "DE",
+      "pack": "none",
+      "noLocalPrices": true,
+      "noLocalRates": true,
+      "noLocalGold": true,
+      "items": [],
+      "legalRisk": false,
+      "yearlyCategories": [
+        "education.school",
+        "education.courses",
+        "transport.car_insurance",
+        "transport.car_licence",
+        "health.insurance",
+        "leisure.travel",
+        "housing.property_fees"
+      ],
+      "weekend": null,
+      "examples": {
+        "transport": [
+          "Bus",
+          "Train",
+          "Taxi",
+          "Fuel"
+        ],
+        "transportAsk": "bus, train, taxi",
+        "irregular": [
+          "School fees",
+          "Car tax and insurance",
+          "Holidays"
+        ],
+        "irregularAsk": "School fees, car tax, insurance, holidays",
+        "savingsAsk": "a savings account, a deposit, cash at home, gold",
+        "rateAsk": "a savings account, a fixed deposit",
+        "billsAsk": "mobile, internet, water, heating",
+        "savingsKinds": [
+          "Savings account",
+          "Fixed deposit",
+          "Cash at home",
+          "Gold (grams)"
+        ],
+        "goldPurity": 999,
+        "place": "where you live"
+      },
+      "features": {
+        "savingsCircle": false
+      },
+      "currency": null,
+      "values": {}
+    },
+    "warnings": [
+      {
+        "code": "no_local_prices",
+        "id": null,
+        "what": "local prices",
+        "detail": "no local prices held for where you live; the plan uses only your own numbers and the exchange rates held",
+        "drops": false,
+        "strings": {
+          "key": "warning.no_local_prices.d37e4d97",
+          "template": "local prices: no local prices held for where you live; the plan uses only your own numbers and the exchange rates held",
+          "params": {},
+          "text": "local prices: no local prices held for where you live; the plan uses only your own numbers and the exchange rates held"
+        }
+      }
+    ],
+    "heldOut": [],
+    "clean": {
+      "incomes": [
+        {
+          "id": "inc.cleaning",
+          "label": "Saturday cleaning",
+          "value": {
+            "amt": 75,
+            "cur": "EUR"
+          },
+          "cadence": {
+            "type": "weekly",
+            "anchor": "2026-12-05"
+          },
+          "net": true,
+          "accountId": "acc.cash",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.warehouse",
+          "label": "Warehouse pay",
+          "value": {
+            "amt": 1720,
+            "cur": "EUR"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 28
+          },
+          "net": true,
+          "accountId": "acc.giro",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc.cash",
+          "label": "Cash in hand",
+          "type": "cash",
+          "role": "spending",
+          "balance": {
+            "amt": 45,
+            "cur": "EUR"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "acc.giro",
+          "label": "Girokonto",
+          "type": "bank",
+          "role": "spending",
+          "balance": {
+            "amt": -480,
+            "cur": "EUR"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "overdraftLimit": {
+            "amt": 1500,
+            "cur": "EUR"
+          },
+          "overdraftApr": 12.5
+        }
+      ],
+      "gameya": [],
+      "spend": [
+        {
+          "id": "spend.c3",
+          "cat": "housing.rent",
+          "value": {
+            "amt": 920,
+            "cur": "EUR"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "Rent is 920 warm"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 1
+          }
+        },
+        {
+          "id": "spend.c4",
+          "cat": "transport.public",
+          "label": "Deutschlandticket",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "I pay for the Deutschlandticket"
+          },
+          "value": {
+            "amt": 63,
+            "cur": "EUR"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 1
+          }
+        },
+        {
+          "id": "spend.c5",
+          "cat": "family.children",
+          "label": "Child support",
+          "value": {
+            "amt": 360,
+            "cur": "EUR"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 3
+          },
+          "prov": {
+            "source": "typed",
+            "status": "stated",
+            "certainty": "implied",
+            "at": "2026-12-01",
+            "quote": "360 child support on the 3rd",
+            "utterance": "v11.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.c7",
+          "cat": "family.support",
+          "label": "Money to mum",
+          "value": {
+            "amt": 340,
+            "cur": "TND"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "340 dinars every month"
+          },
+          "covers": []
+        },
+        {
+          "id": "spend.food.groceries.0",
+          "cat": "food.groceries",
+          "value": {
+            "amt": 360,
+            "cur": "EUR"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.lifestyle.0",
+          "cat": "household.personal_care",
+          "value": {
+            "amt": 120,
+            "cur": "EUR"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.0",
+          "cat": "utilities.electricity",
+          "value": {
+            "amt": 60,
+            "cur": "EUR"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 10
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.1",
+          "cat": "utilities.mobile",
+          "value": {
+            "amt": 15,
+            "cur": "EUR"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 10
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "debts": [
+        {
+          "id": "card.credit",
+          "label": "Credit card, in debt",
+          "creditor": "Credit card, in debt",
+          "kind": "credit_card",
+          "value": {
+            "amt": 2700,
+            "cur": "EUR"
+          },
+          "limit": {
+            "amt": 3000,
+            "cur": "EUR"
+          },
+          "apr": 17.9,
+          "payment": {
+            "amt": 90,
+            "cur": "EUR"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 20
+          },
+          "consequence": "standard",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "fromCard": true
+        }
+      ],
+      "irregular": [
+        {
+          "id": "irregular.irregular.any.0",
+          "cat": "health.insurance",
+          "label": "Insurance (liability, contents, legal)",
+          "value": {
+            "amt": 420,
+            "cur": "EUR"
+          },
+          "due": "2027-02-10",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "goals": [],
+      "longterm": []
+    },
+    "incomes": [
+      {
+        "id": "inc.cleaning",
+        "label": "Saturday cleaning",
+        "typical": 32500,
+        "basis": 32500,
+        "basisNote": null,
+        "basisFallback": false,
+        "varying": false,
+        "slow": null,
+        "perOcc": 7500,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "weekly",
+          "anchor": "2026-12-05"
+        },
+        "undated": false,
+        "accountId": "acc.cash",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 7500,
+          "orig": {
+            "amt": 75,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "inc.warehouse",
+        "label": "Warehouse pay",
+        "typical": 172000,
+        "basis": 172000,
+        "basisNote": null,
+        "basisFallback": false,
+        "varying": false,
+        "slow": null,
+        "perOcc": 172000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "monthly",
+          "day": 28
+        },
+        "undated": false,
+        "accountId": "acc.giro",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 172000,
+          "orig": {
+            "amt": 1720,
+            "cur": "EUR"
+          }
+        }
+      }
+    ],
+    "lines": [
+      {
+        "id": "spend.c3",
+        "cat": "housing.rent",
+        "group": "housing",
+        "label": "Rent",
+        "key": "housing.rent|",
+        "monthly": 92000,
+        "perOcc": 92000,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "dated": true,
+        "need": "fixed",
+        "social": null,
+        "base": 92000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 1,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "Rent is 920 warm"
+        },
+        "conv": {
+          "minor": 92000,
+          "orig": {
+            "amt": 920,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.c4",
+        "cat": "transport.public",
+        "group": "transport",
+        "label": "Deutschlandticket",
+        "key": "transport.public|deutschlandticket",
+        "monthly": 6300,
+        "perOcc": 6300,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "dated": true,
+        "need": "flexneed",
+        "social": null,
+        "base": 6300,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 4,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "I pay for the Deutschlandticket"
+        },
+        "conv": {
+          "minor": 6300,
+          "orig": {
+            "amt": 63,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.c5",
+        "cat": "family.children",
+        "group": "family",
+        "label": "Child support",
+        "key": "family.children|child support",
+        "monthly": 36000,
+        "perOcc": 36000,
+        "cadence": {
+          "type": "monthly",
+          "day": 3
+        },
+        "dated": true,
+        "need": "flexneed",
+        "social": null,
+        "base": 36000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 4,
+        "cutIdx": 999,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "implied",
+          "at": "2026-12-01",
+          "quote": "360 child support on the 3rd",
+          "utterance": "v11.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 36000,
+          "orig": {
+            "amt": 360,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.c7",
+        "cat": "family.support",
+        "group": "family",
+        "label": "Money to mum",
+        "key": "family.support|money to mum",
+        "monthly": 10168,
+        "perOcc": 10168,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "commitment",
+        "social": "support",
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "340 dinars every month"
+        },
+        "conv": {
+          "minor": 10168,
+          "orig": {
+            "amt": 340,
+            "cur": "TND"
+          },
+          "via": {
+            "kind": "fx",
+            "rate": 0.29906025996535746,
+            "side": "mid",
+            "asOf": "2026-12-01",
+            "src": "https://open.er-api.com/v6/latest/USD + https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json"
+          }
+        }
+      },
+      {
+        "id": "spend.food.groceries.0",
+        "cat": "food.groceries",
+        "group": "food",
+        "label": "Groceries",
+        "key": "food.groceries|",
+        "monthly": 36000,
+        "perOcc": 36000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 36000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 36000,
+          "orig": {
+            "amt": 360,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.lifestyle.0",
+        "cat": "household.personal_care",
+        "group": "household",
+        "label": "Personal care",
+        "key": "household.personal_care|",
+        "monthly": 12000,
+        "perOcc": 12000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 9,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 12000,
+          "orig": {
+            "amt": 120,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "cat": "utilities.electricity",
+        "group": "utilities",
+        "label": "Electricity",
+        "key": "utilities.electricity|",
+        "monthly": 6000,
+        "perOcc": 6000,
+        "cadence": {
+          "type": "monthly",
+          "day": 10
+        },
+        "dated": true,
+        "need": "fixed",
+        "social": null,
+        "base": 6000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 6000,
+          "orig": {
+            "amt": 60,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.1",
+        "cat": "utilities.mobile",
+        "group": "utilities",
+        "label": "Mobile",
+        "key": "utilities.mobile|",
+        "monthly": 1500,
+        "perOcc": 1500,
+        "cadence": {
+          "type": "monthly",
+          "day": 10
+        },
+        "dated": true,
+        "need": "fixed",
+        "social": null,
+        "base": 1500,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 1500,
+          "orig": {
+            "amt": 15,
+            "cur": "EUR"
+          }
+        }
+      }
+    ],
+    "debts": [
+      {
+        "id": "card.credit",
+        "label": "Credit card, in debt",
+        "creditor": "Credit card, in debt",
+        "kind": "credit_card",
+        "standing": "standard",
+        "legalRisk": false,
+        "standingAsked": false,
+        "limit": {
+          "amt": 3000,
+          "cur": "EUR"
+        },
+        "fromCard": true,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "balance": 270000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 2700,
+          "cur": "EUR"
+        },
+        "conv": {
+          "minor": 270000,
+          "orig": {
+            "amt": 2700,
+            "cur": "EUR"
+          }
+        },
+        "remaining": null,
+        "apr": 17.9,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": 17.9,
+        "r": 0.014916666666666665,
+        "flat": null,
+        "flatMismatch": false,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 9000,
+        "catchUp": 0,
+        "perOcc": 9000,
+        "cadence": {
+          "type": "monthly",
+          "day": 20
+        },
+        "once": null,
+        "dueAssumed": false,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1
+      },
+      {
+        "id": "acc.giro.overdraft",
+        "label": "Girokonto overdraft",
+        "creditor": "Girokonto",
+        "kind": "overdraft",
+        "standing": "standard",
+        "legalRisk": false,
+        "standingAsked": false,
+        "limit": {
+          "amt": 1500,
+          "cur": "EUR"
+        },
+        "fromCard": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "balance": 48000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": -480,
+          "cur": "EUR"
+        },
+        "conv": {
+          "minor": -48000,
+          "orig": {
+            "amt": -480,
+            "cur": "EUR"
+          }
+        },
+        "remaining": null,
+        "apr": 12.5,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": 12.5,
+        "r": 0,
+        "flat": null,
+        "flatMismatch": false,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 0,
+        "catchUp": 0,
+        "perOcc": 0,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "once": null,
+        "dueAssumed": false,
+        "scheduled": false,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1,
+        "overdraft": true
+      }
+    ],
+    "commitments": [],
+    "payouts": [],
+    "pastPayouts": [],
+    "irregular": [
+      {
+        "id": "irregular.irregular.any.0",
+        "cat": "health.insurance",
+        "group": "health",
+        "label": "Insurance (liability, contents, legal)",
+        "amount": 42000,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "due": "2027-02-10",
+        "months": 2,
+        "past": false,
+        "fromCash": 42000,
+        "pace": 21000,
+        "steady": 3500,
+        "catchUp": 17500,
+        "paceAfter": null,
+        "cadence": {
+          "type": "once",
+          "date": "2027-02-10"
+        },
+        "social": null,
+        "essential": true,
+        "priority": 3,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 42000,
+          "orig": {
+            "amt": 420,
+            "cur": "EUR"
+          }
+        }
+      }
+    ],
+    "goals": [],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.cash",
+        "label": "Cash in hand",
+        "type": "cash",
+        "role": "spending",
+        "minor": 4500,
+        "conv": {
+          "minor": 4500,
+          "orig": {
+            "amt": 45,
+            "cur": "EUR"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      },
+      {
+        "id": "acc.giro",
+        "label": "Girokonto",
+        "type": "bank",
+        "role": "spending",
+        "minor": -48000,
+        "conv": {
+          "minor": -48000,
+          "orig": {
+            "amt": -480,
+            "cur": "EUR"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": {
+          "amt": 1500,
+          "cur": "EUR"
+        },
+        "overdraftLimitMinor": 150000,
+        "overdraftApr": 12.5
+      }
+    ],
+    "locked": [],
+    "stores": [],
+    "opening": -43500,
+    "overdraftLimit": 150000,
+    "savings": 0,
+    "earmarked": 0,
+    "incomeTypical": 204500,
+    "incomeBasis": 204500,
+    "essentialMonthly": 196968,
+    "knownOngoing": 0,
+    "threshold": {
+      "apr": null,
+      "basis": "none",
+      "src": "no local saving rate is held for where you live"
+    },
+    "anyCostly": false,
+    "inflation": 0,
+    "inflationRange": null,
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "supportOverlap": [],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": [],
+      "unknownMaturity": []
+    },
+    "reserve": {
+      "now": 0,
+      "starterTarget": 136362,
+      "fullTarget": 787872,
+      "starterWeeks": 3,
+      "months": 4,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        },
+        {
+          "months": 1,
+          "why": "other people depend on this income"
+        }
+      ],
+      "locked": 0,
+      "starterPace": 22727,
+      "fullPace": 27147,
+      "horizon": 24
+    }
+  },
+  "alloc": {
+    "scenario": "chosen",
+    "income": 204500,
+    "lines": [
+      {
+        "id": "spend.c3",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "housing",
+        "cat": "housing.rent",
+        "label": "Rent",
+        "want": 92000,
+        "funded": 92000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": true,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "Rent is 920 warm"
+        },
+        "conv": {
+          "minor": 92000,
+          "orig": {
+            "amt": 920,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.c4",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "transport",
+        "cat": "transport.public",
+        "label": "Deutschlandticket",
+        "want": 6300,
+        "funded": 6300,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": true,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "I pay for the Deutschlandticket"
+        },
+        "conv": {
+          "minor": 6300,
+          "orig": {
+            "amt": 63,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.c5",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "family",
+        "cat": "family.children",
+        "label": "Child support",
+        "want": 36000,
+        "funded": 36000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": true,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "implied",
+          "at": "2026-12-01",
+          "quote": "360 child support on the 3rd",
+          "utterance": "v11.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 36000,
+          "orig": {
+            "amt": 360,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.c7",
+        "kind": "spend",
+        "tier": "owed",
+        "group": "family",
+        "cat": "family.support",
+        "label": "Money to mum",
+        "want": 10168,
+        "funded": 10168,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "commitment",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "340 dinars every month"
+        },
+        "conv": {
+          "minor": 10168,
+          "orig": {
+            "amt": 340,
+            "cur": "TND"
+          },
+          "via": {
+            "kind": "fx",
+            "rate": 0.29906025996535746,
+            "side": "mid",
+            "asOf": "2026-12-01",
+            "src": "https://open.er-api.com/v6/latest/USD + https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json"
+          }
+        }
+      },
+      {
+        "id": "spend.food.groceries.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "food",
+        "cat": "food.groceries",
+        "label": "Groceries",
+        "want": 36000,
+        "funded": 36000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 36000,
+          "orig": {
+            "amt": 360,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.lifestyle.0",
+        "kind": "spend",
+        "tier": "living",
+        "group": "household",
+        "cat": "household.personal_care",
+        "label": "Personal care",
+        "want": 12000,
+        "funded": 4032,
+        "trim": 0,
+        "unfunded": 7968,
+        "need": "want",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 12000,
+          "orig": {
+            "amt": 120,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.electricity",
+        "label": "Electricity",
+        "want": 6000,
+        "funded": 6000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": true,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 6000,
+          "orig": {
+            "amt": 60,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.1",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.mobile",
+        "label": "Mobile",
+        "want": 1500,
+        "funded": 1500,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": true,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 1500,
+          "orig": {
+            "amt": 15,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "irregular.irregular.any.0",
+        "kind": "known",
+        "tier": "known",
+        "group": "health",
+        "label": "Insurance (liability, contents, legal) (due 2027-02-10)",
+        "ref": "irregular.irregular.any.0",
+        "want": 21000,
+        "funded": 3500,
+        "steady": 3500,
+        "trim": 0,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 42000,
+          "orig": {
+            "amt": 420,
+            "cur": "EUR"
+          }
+        }
+      },
+      {
+        "id": "card.credit#min",
+        "kind": "debt_min",
+        "tier": "owed",
+        "group": "debts",
+        "label": "Credit card, in debt payment",
+        "ref": "card.credit",
+        "want": 9000,
+        "funded": 9000,
+        "steady": 9000,
+        "trim": 0,
+        "legalRisk": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 270000,
+          "orig": {
+            "amt": 2700,
+            "cur": "EUR"
+          }
+        },
+        "dated": true
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 22727,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 27147,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      }
+    ],
+    "parts": [
+      {
+        "id": "spend.c3#base",
+        "ref": "spend.c3",
+        "kind": "spend",
+        "want": 92000,
+        "tier": "needs",
+        "funded": 92000
+      },
+      {
+        "id": "spend.food.groceries.0#base",
+        "ref": "spend.food.groceries.0",
+        "kind": "spend",
+        "want": 36000,
+        "tier": "needs",
+        "funded": 36000
+      },
+      {
+        "id": "spend.utilities.bills.0#base",
+        "ref": "spend.utilities.bills.0",
+        "kind": "spend",
+        "want": 6000,
+        "tier": "needs",
+        "funded": 6000
+      },
+      {
+        "id": "spend.c4#base",
+        "ref": "spend.c4",
+        "kind": "spend",
+        "want": 6300,
+        "tier": "needs",
+        "funded": 6300
+      },
+      {
+        "id": "spend.c5#base",
+        "ref": "spend.c5",
+        "kind": "spend",
+        "want": 36000,
+        "tier": "needs",
+        "funded": 36000
+      },
+      {
+        "id": "spend.utilities.bills.1#base",
+        "ref": "spend.utilities.bills.1",
+        "kind": "spend",
+        "want": 1500,
+        "tier": "needs",
+        "funded": 1500
+      },
+      {
+        "id": "irregular.irregular.any.0#steady",
+        "ref": "irregular.irregular.any.0",
+        "kind": "known",
+        "want": 3500,
+        "due": "2027-02-10",
+        "tier": "known",
+        "funded": 3500
+      },
+      {
+        "id": "card.credit#min",
+        "ref": "card.credit",
+        "kind": "debt_min",
+        "want": 9000,
+        "legalRisk": false,
+        "tier": "owed",
+        "funded": 9000
+      },
+      {
+        "id": "spend.c7#base",
+        "ref": "spend.c7",
+        "kind": "spend",
+        "want": 10168,
+        "legalRisk": false,
+        "tier": "owed",
+        "funded": 10168
+      },
+      {
+        "id": "spend.lifestyle.0#base",
+        "ref": "spend.lifestyle.0",
+        "kind": "spend",
+        "want": 12000,
+        "tier": "living",
+        "funded": 4032
+      },
+      {
+        "id": "irregular.irregular.any.0#catchup",
+        "ref": "irregular.irregular.any.0",
+        "kind": "known",
+        "want": 17500,
+        "due": "2027-02-10",
+        "tier": "catchup",
+        "funded": 0
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 22727,
+        "tier": "starter",
+        "funded": 0
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 27147,
+        "tier": "reserve",
+        "funded": 0
+      }
+    ],
+    "free": 0,
+    "undistributed": 0,
+    "shortfall": 0,
+    "mode": "ok",
+    "owed": [
+      {
+        "id": "card.credit",
+        "part": "card.credit#min",
+        "label": "Credit card, in debt payment",
+        "want": 9000,
+        "legalRisk": false
+      },
+      {
+        "id": "spend.c7",
+        "part": "spend.c7#base",
+        "label": "Money to mum",
+        "want": 10168,
+        "legalRisk": false
+      }
+    ],
+    "rankNeeded": false,
+    "ranked": null,
+    "firstMissed": null,
+    "costlyTarget": null,
+    "costlyThreshold": null,
+    "costlyBasis": "none",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": -43500,
+    "overdraftLimit": 150000,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2026-12-05",
+        "days": 4,
+        "income": 0,
+        "incomeLabels": [],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2026-12-01",
+            "amount": 6300,
+            "label": "Deutschlandticket"
+          },
+          {
+            "date": "2026-12-01",
+            "amount": 92000,
+            "label": "Rent"
+          },
+          {
+            "date": "2026-12-03",
+            "amount": 36000,
+            "label": "Child support"
+          }
+        ],
+        "dueTotal": 134300,
+        "spread": 6602,
+        "perDay": 1651,
+        "planned": 0,
+        "holdForNext": 64734,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -184402
+      },
+      {
+        "start": "2026-12-05",
+        "end": "2026-12-12",
+        "days": 7,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2026-12-10",
+            "amount": 6000,
+            "label": "Electricity"
+          },
+          {
+            "date": "2026-12-10",
+            "amount": 1500,
+            "label": "Mobile"
+          }
+        ],
+        "dueTotal": 7500,
+        "spread": 11553,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 53181,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -195955
+      },
+      {
+        "start": "2026-12-12",
+        "end": "2026-12-19",
+        "days": 7,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 11552,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 49129,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -200007
+      },
+      {
+        "start": "2026-12-19",
+        "end": "2026-12-26",
+        "days": 7,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2026-12-20",
+            "amount": 9000,
+            "label": "Credit card, in debt payment"
+          }
+        ],
+        "dueTotal": 9000,
+        "spread": 11553,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 36076,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -213060
+      },
+      {
+        "start": "2026-12-26",
+        "end": "2026-12-28",
+        "days": 2,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 3301,
+        "perDay": 1651,
+        "planned": 0,
+        "holdForNext": 40275,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -208861
+      },
+      {
+        "start": "2026-12-28",
+        "end": "2027-01-02",
+        "days": 5,
+        "income": 172000,
+        "incomeLabels": [
+          "Warehouse pay"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-01-01",
+            "amount": 6300,
+            "label": "Deutschlandticket"
+          },
+          {
+            "date": "2027-01-01",
+            "amount": 92000,
+            "label": "Rent"
+          }
+        ],
+        "dueTotal": 98300,
+        "spread": 8252,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 105723,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -143413
+      },
+      {
+        "start": "2027-01-02",
+        "end": "2027-01-09",
+        "days": 7,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-01-03",
+            "amount": 36000,
+            "label": "Child support"
+          }
+        ],
+        "dueTotal": 36000,
+        "spread": 11553,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 65670,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -183466
+      },
+      {
+        "start": "2027-01-09",
+        "end": "2027-01-16",
+        "days": 7,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-01-10",
+            "amount": 6000,
+            "label": "Electricity"
+          },
+          {
+            "date": "2027-01-10",
+            "amount": 1500,
+            "label": "Mobile"
+          }
+        ],
+        "dueTotal": 7500,
+        "spread": 11553,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 54117,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -195019
+      },
+      {
+        "start": "2027-01-16",
+        "end": "2027-01-23",
+        "days": 7,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-01-20",
+            "amount": 9000,
+            "label": "Credit card, in debt payment"
+          }
+        ],
+        "dueTotal": 9000,
+        "spread": 11553,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 41064,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -208072
+      },
+      {
+        "start": "2027-01-23",
+        "end": "2027-01-28",
+        "days": 5,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 8252,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 40312,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -208824
+      },
+      {
+        "start": "2027-01-28",
+        "end": "2027-01-30",
+        "days": 2,
+        "income": 172000,
+        "incomeLabels": [
+          "Warehouse pay"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 3301,
+        "perDay": 1651,
+        "planned": 0,
+        "holdForNext": 209011,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -40125
+      },
+      {
+        "start": "2027-01-30",
+        "end": "2027-02-06",
+        "days": 7,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-02-01",
+            "amount": 6300,
+            "label": "Deutschlandticket"
+          },
+          {
+            "date": "2027-02-01",
+            "amount": 92000,
+            "label": "Rent"
+          },
+          {
+            "date": "2027-02-03",
+            "amount": 36000,
+            "label": "Child support"
+          }
+        ],
+        "dueTotal": 134300,
+        "spread": 11553,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 70658,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -178478
+      },
+      {
+        "start": "2027-02-06",
+        "end": "2027-02-13",
+        "days": 7,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-02-10",
+            "amount": 6000,
+            "label": "Electricity"
+          },
+          {
+            "date": "2027-02-10",
+            "amount": 42000,
+            "label": "Insurance (liability, contents, legal)",
+            "known": true
+          },
+          {
+            "date": "2027-02-10",
+            "amount": 1500,
+            "label": "Mobile"
+          }
+        ],
+        "dueTotal": 49500,
+        "spread": 11552,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 17106,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -232030
+      },
+      {
+        "start": "2027-02-13",
+        "end": "2027-02-20",
+        "days": 7,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 11553,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 13053,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -236083
+      },
+      {
+        "start": "2027-02-20",
+        "end": "2027-02-27",
+        "days": 7,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-02-20",
+            "amount": 9000,
+            "label": "Credit card, in debt payment"
+          }
+        ],
+        "dueTotal": 9000,
+        "spread": 11553,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -249136
+      },
+      {
+        "start": "2027-02-27",
+        "end": "2027-02-28",
+        "days": 1,
+        "income": 7500,
+        "incomeLabels": [
+          "Saturday cleaning"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 1651,
+        "perDay": 1651,
+        "planned": 0,
+        "holdForNext": 861,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -243287
+      },
+      {
+        "start": "2027-02-28",
+        "end": "2027-03-06",
+        "days": 6,
+        "income": 172000,
+        "incomeLabels": [
+          "Warehouse pay"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-03-01",
+            "amount": 6300,
+            "label": "Deutschlandticket"
+          },
+          {
+            "date": "2027-03-01",
+            "amount": 92000,
+            "label": "Rent"
+          },
+          {
+            "date": "2027-03-03",
+            "amount": 36000,
+            "label": "Child support"
+          }
+        ],
+        "dueTotal": 134300,
+        "spread": 9902,
+        "perDay": 1650,
+        "planned": 0,
+        "holdForNext": 28659,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -215489
+      }
+    ],
+    "minBalance": -249136,
+    "timingGap": 99136,
+    "firstGapDate": "2026-12-03",
+    "runsOutOn": "2026-12-03",
+    "runsOutBasis": "current",
+    "runOutHorizon": "2027-12-01",
+    "transfersPlanned": 0,
+    "transfersMade": 0,
+    "backlog": 0,
+    "undatedIncome": false,
+    "dueAssumed": false,
+    "payouts": [],
+    "lean": null
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [],
+    "debts": [
+      {
+        "id": "card.credit",
+        "date": null
+      },
+      {
+        "id": "acc.giro.overdraft",
+        "date": null
+      }
+    ],
+    "known": [
+      {
+        "id": "irregular.irregular.any.0",
+        "due": "2027-02-10",
+        "short": 32350
+      }
+    ],
+    "reserve": {
+      "starterDate": null,
+      "fullDate": null
+    },
+    "freed": []
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "card.credit",
+          "months": 41,
+          "interest": 90640,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        },
+        {
+          "id": "acc.giro.overdraft",
+          "months": 47,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 47,
+      "totalInterest": 90640,
+      "interestComplete": true,
+      "firstWinMonths": 41
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "card.credit",
+          "months": 41,
+          "interest": 90640,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        },
+        {
+          "id": "acc.giro.overdraft",
+          "months": 47,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 47,
+      "totalInterest": 90640,
+      "interestComplete": true,
+      "firstWinMonths": 41
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "card.credit",
+          "months": 41,
+          "interest": 90640,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        },
+        {
+          "id": "acc.giro.overdraft",
+          "months": 47,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 47,
+      "totalInterest": 90640,
+      "interestComplete": true,
+      "firstWinMonths": 41
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [
+        {
+          "id": "card.credit",
+          "months": 41,
+          "interest": 90640,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        },
+        {
+          "id": "acc.giro.overdraft",
+          "months": 47,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 47,
+      "totalInterest": 90640,
+      "interestComplete": true,
+      "firstWinMonths": 41
+    },
+    "perDebt": [
+      {
+        "id": "card.credit",
+        "label": "Credit card, in debt",
+        "creditor": "Credit card, in debt",
+        "kind": "credit_card",
+        "standing": "standard",
+        "balance": 270000,
+        "orig": {
+          "amt": 2700,
+          "cur": "EUR"
+        },
+        "conv": {
+          "minor": 270000,
+          "orig": {
+            "amt": 2700,
+            "cur": "EUR"
+          }
+        },
+        "apr": 17.9,
+        "effApr": 17.9,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 9000,
+        "date": null,
+        "months": 41,
+        "beyondProjection": true,
+        "interest": 90640,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": false,
+        "paymentUnknown": false,
+        "legalRisk": false,
+        "once": null,
+        "flatMismatch": false,
+        "limit": {
+          "amt": 3000,
+          "cur": "EUR"
+        },
+        "fromCard": true,
+        "expectedBy": null,
+        "late": false
+      },
+      {
+        "id": "acc.giro.overdraft",
+        "label": "Girokonto overdraft",
+        "creditor": "Girokonto",
+        "kind": "overdraft",
+        "standing": "standard",
+        "balance": 48000,
+        "orig": {
+          "amt": -480,
+          "cur": "EUR"
+        },
+        "conv": {
+          "minor": -48000,
+          "orig": {
+            "amt": -480,
+            "cur": "EUR"
+          }
+        },
+        "apr": 12.5,
+        "effApr": 12.5,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 0,
+        "date": null,
+        "months": 47,
+        "beyondProjection": true,
+        "interest": 0,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": false,
+        "paymentUnknown": false,
+        "legalRisk": false,
+        "once": null,
+        "flatMismatch": false,
+        "limit": {
+          "amt": 1500,
+          "cur": "EUR"
+        },
+        "fromCard": false,
+        "expectedBy": null,
+        "late": false
+      }
+    ]
+  },
+  "goals": [],
+  "reserve": {
+    "now": 0,
+    "starterTarget": 136362,
+    "fullTarget": 787872,
+    "starterWeeks": 3,
+    "months": 4,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      },
+      {
+        "months": 1,
+        "why": "other people depend on this income"
+      }
+    ],
+    "locked": 0,
+    "starterPace": 22727,
+    "fullPace": 27147,
+    "horizon": 24,
+    "starterFunded": 0,
+    "fullFunded": 0,
+    "starterDate": null,
+    "fullDate": null,
+    "starterMonths": null,
+    "fullMonths": null
+  },
+  "sinking": [
+    {
+      "id": "irregular.irregular.any.0",
+      "label": "Insurance (liability, contents, legal)",
+      "amount": 42000,
+      "due": "2027-02-10",
+      "past": false,
+      "saved": 0,
+      "inflow": 0,
+      "fromCash": 42000,
+      "pace": 21000,
+      "steady": 3500,
+      "catchUp": 0,
+      "paceAfter": null,
+      "funded": 3500,
+      "shortAtDue": 32350
+    }
+  ],
+  "questions": [
+    {
+      "id": "card:c8",
+      "domain": "irregular",
+      "ask": "Which did you mean by \"insurance bill comes in February, 420 I think\"?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "stake": 0,
+      "options": [
+        "Health insurance",
+        "Car insurance"
+      ],
+      "strings": {
+        "ask": {
+          "key": "question.card.ask.5f86f416",
+          "template": "Which did you mean by {pa}?",
+          "params": {
+            "pa": "\"insurance bill comes in February, 420 I think\""
+          },
+          "text": "Which did you mean by \"insurance bill comes in February, 420 I think\"?"
+        },
+        "why": {
+          "key": "question.card.why.d3986599",
+          "template": "One thing is recorded once; until you say, it is left out.",
+          "params": {},
+          "text": "One thing is recorded once; until you say, it is left out."
+        }
+      },
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Which is right?",
+          "options": [
+            "Health insurance",
+            "Car insurance"
+          ],
+          "multi": false,
+          "optional": false,
+          "strings": {
+            "label": {
+              "key": "field.label.5c4ebe89",
+              "template": "Which is right?",
+              "params": {},
+              "text": "Which is right?"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "quality": {
+    "level": "indicative",
+    "caps": [
+      {
+        "level": "indicative",
+        "why": "a question that changes the plan is open"
+      },
+      {
+        "level": "indicative",
+        "why": "cash runs short before a pay day"
+      }
+    ],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "children",
+        "label": "Children",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "needed",
+        "open": [
+          "card:c8"
+        ]
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "nothing",
+        "open": []
+      }
+    ],
+    "outgo": {
+      "confirmed": 193968,
+      "stated": 36000,
+      "estimate": 0,
+      "observed": 0,
+      "total": 229968,
+      "confirmedShare": 0.8434564809016907,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 204500,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 204500,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 1,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Gold price",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 1,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation range",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [
+      "card:c8"
+    ],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 0
+    },
+    "improve": [
+      {
+        "id": "card:c8",
+        "ask": "Which did you mean by \"insurance bill comes in February, 420 I think\"?",
+        "stake": 0
+      }
+    ],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": false,
+        "shortfall": 0,
+        "timingGap": 99136,
+        "firstGapDate": "2026-12-03"
+      },
+      "shock": {
+        "reserveNow": 0,
+        "weeksCovered": 0,
+        "starterTarget": 136362
+      },
+      "goals": {
+        "funded": 0,
+        "total": 0
+      },
+      "room": {
+        "free": 0,
+        "lifestyleKept": 4032,
+        "lifestyleWanted": 12000
+      }
+    }
+  },
+  "freeing": [],
+  "suggestions": [
+    {
+      "id": "trim:spend.lifestyle.0",
+      "lineId": "spend.lifestyle.0",
+      "label": "Personal care",
+      "by": 1008,
+      "buys": [],
+      "part": null
+    }
+  ],
+  "questionSummary": {
+    "needed": 1,
+    "sharpen": 0
+  },
+  "scenarios": [
+    {
+      "scenario": "current",
+      "label": "As you live now",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "chosen",
+      "label": "With the trims you chose",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "all_trims",
+      "label": "If you accepted every suggested trim",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 1008,
+      "trimmed": [
+        {
+          "id": "spend.lifestyle.0",
+          "label": "Personal care",
+          "by": 1008
+        }
+      ]
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "shortfall",
+      "shortfall": 16418,
+      "free": 0,
+      "undistributed": 2750,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "owed",
+        "living"
+      ],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "shortfall",
+      "shortfall": 36868,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "needs",
+        "known",
+        "owed",
+        "living"
+      ],
+      "debtChange": 0
+    }
+  ],
+  "warnings": [
+    {
+      "code": "no_local_prices",
+      "id": null,
+      "what": "local prices",
+      "detail": "no local prices held for where you live; the plan uses only your own numbers and the exchange rates held",
+      "drops": false,
+      "strings": {
+        "key": "warning.no_local_prices.d37e4d97",
+        "template": "local prices: no local prices held for where you live; the plan uses only your own numbers and the exchange rates held",
+        "params": {},
+        "text": "local prices: no local prices held for where you live; the plan uses only your own numbers and the exchange rates held"
+      }
+    }
+  ]
+}

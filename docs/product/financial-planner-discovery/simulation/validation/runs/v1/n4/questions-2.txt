@@ -1,0 +1,133 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 3,
+  "unanswered": 2,
+  "questions": [
+    {
+      "id": "card:car.car_insurance.0",
+      "domain": "household",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Car servicing, licence and insurance\": update it",
+        "Same as \"Car servicing, licence and insurance\": keep what I have",
+        "A different one: add it"
+      ]
+    },
+    {
+      "id": "goal.earmark:goals.c19",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"Umrah\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "Bank certificate",
+        "Umrah account"
+      ]
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ],
+      "skipped": "declined"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Bonus"
+      },
+      {
+        "label": "Certificate interest"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Current account",
+        "role": "spending"
+      },
+      {
+        "label": "Umrah account",
+        "role": "savings"
+      },
+      {
+        "label": "Bank certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash wallet",
+        "role": "spending"
+      },
+      {
+        "label": "Gold",
+        "role": "store"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "food.eating_out"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Utilities, internet and mobile"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions (gym, streaming)"
+      },
+      {
+        "cat": "giving.charity",
+        "label": "Mosque and charity"
+      },
+      {
+        "cat": "giving.zakat",
+        "label": "Zakat"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Personal, clothes, gifts, outings"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_service",
+        "label": "Car servicing, licence and insurance"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Umrah"
+      },
+      {
+        "label": "House deposit"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

@@ -1,0 +1,5 @@
+[
+  { "q": "card:c8", "facts": [ { "domain": "irregular", "data": { "cat": "health.insurance", "label": "Insurance (liability, contents, legal)", "value": {"amt":420,"cur":"EUR"}, "due": "2027-02-10" } } ] },
+  { "q": "bills.other", "facts": [] },
+  { "q": "savings.rate", "response": "none", "facts": [] }
+]

@@ -1,0 +1,2476 @@
+{
+  "meta": {
+    "engine": "sim-0.4",
+    "policy": "p0.4",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "chosen",
+    "inputHash": "390f3573"
+  },
+  "status": "ok",
+  "verdict": {
+    "covered": true,
+    "lean": null,
+    "shortBy": null,
+    "undistributed": 0,
+    "rankNeeded": false,
+    "cashShortOn": null,
+    "runsOutOn": null,
+    "heldOut": [],
+    "missing": []
+  },
+  "cur": "SAR",
+  "n": {
+    "lean": null,
+    "planCur": "SAR",
+    "asOf": "2026-12-01",
+    "market": {
+      "country": "SA",
+      "pack": "approved",
+      "noLocalPrices": false,
+      "noLocalRates": true,
+      "noLocalGold": true,
+      "items": [
+        {
+          "item": "inflation",
+          "held": true,
+          "source": "2026-08, 2026-09, 2026-10 year on year: 2026-10 1.7% https://tradingeconomics.com/saudi-arabia/inflation-cpi ; 2026-10 1.7% https://www.argaam.com/en/reports/inflation-report/63478 ; 2026-09 1.9% https://www.arabnews.pk/business/saudi-annual-inflation-edges-up-to-19-in-september-as-housing-costs-rise-3004222 ; 2026-09 1.87% https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/SAU.CPI._T.YOY_PCH_PA_PT.M?lastNObservations=4 ; 2026-08 1.8% https://www.argaam.com/en/reports/inflation-report/61578 ; 2026-08 1.82% https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/SAU.CPI._T.YOY_PCH_PA_PT.M?lastNObservations=4",
+          "date": "2026-10-31"
+        },
+        {
+          "item": "liquidRate",
+          "held": false,
+          "source": "not verified: No primary or named-bank savings rate found.",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "termRate",
+          "held": false,
+          "source": "not verified: Trading Economics (secondary, SAMA) lists a 1-year cash deposit rate 5.43 percent for 2026-10; above repo and definition unclear, so not an ordinary saver rate. SAB lists a 4.41 percent AER commodity account dated Oct 2025 (stale, single product).",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "gold",
+          "held": false,
+          "source": "not verified: Only aggregator sites (converted spot) found; no named Saudi retailer price with date.",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "weekend",
+          "held": true,
+          "source": "Friday and Saturday: https://www.crowell.com/en/insights/client-alerts/saudi-arabia-changes-weekend-to-friday-saturday-from-29-june-2013 ; https://www.arabnews.com/news/455923",
+          "date": "2026-12-01"
+        }
+      ],
+      "legalRisk": false,
+      "yearlyCategories": [
+        "education.school",
+        "education.courses",
+        "transport.car_insurance",
+        "transport.car_licence",
+        "health.insurance",
+        "leisure.travel",
+        "housing.property_fees"
+      ],
+      "weekend": [
+        "fri",
+        "sat"
+      ],
+      "examples": {
+        "transport": [
+          "Bus",
+          "Train",
+          "Taxi",
+          "Fuel"
+        ],
+        "transportAsk": "bus, train, taxi",
+        "irregular": [
+          "School fees",
+          "Car tax and insurance",
+          "Holidays"
+        ],
+        "irregularAsk": "School fees, car tax, insurance, holidays",
+        "savingsAsk": "a savings account, a deposit, cash at home, gold",
+        "rateAsk": "a savings account, a fixed deposit",
+        "billsAsk": "mobile, internet, water, heating",
+        "savingsKinds": [
+          "Savings account",
+          "Fixed deposit",
+          "Cash at home",
+          "Gold (grams)"
+        ],
+        "goldPurity": 999,
+        "place": "where you live"
+      },
+      "features": {
+        "savingsCircle": false
+      },
+      "currency": "SAR",
+      "values": {
+        "inflation": {
+          "low": 0.017,
+          "base": 0.018,
+          "high": 0.019
+        },
+        "liquidRate": null,
+        "termRate": null,
+        "gold21k": null,
+        "weekend": [
+          "fri",
+          "sat"
+        ],
+        "peg": {
+          "to": "USD",
+          "rate": 3.75
+        },
+        "currency": "SAR",
+        "policyRate": null,
+        "yearlyCategories": null,
+        "legalRisk": null,
+        "examples": null,
+        "features": null
+      }
+    },
+    "warnings": [
+      {
+        "code": "not_held",
+        "id": null,
+        "what": "local prices",
+        "detail": "saving rates and gold prices are not held for where you live; the plan uses only your own numbers for them",
+        "drops": false,
+        "strings": {
+          "key": "warning.not_held.2206dff4",
+          "template": "local prices: saving rates and gold prices are not held for where you live; the plan uses only your own numbers for them",
+          "params": {},
+          "text": "local prices: saving rates and gold prices are not held for where you live; the plan uses only your own numbers for them"
+        }
+      }
+    ],
+    "heldOut": [],
+    "clean": {
+      "incomes": [
+        {
+          "id": "inc.housing",
+          "label": "Housing allowance",
+          "value": {
+            "amt": 1500,
+            "cur": "SAR"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 27
+          },
+          "net": true,
+          "accountId": "acc.riyadh",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "inc.salary",
+          "label": "Salary",
+          "value": {
+            "amt": 5400,
+            "cur": "SAR"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 27
+          },
+          "net": true,
+          "accountId": "acc.riyadh",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc.egypt",
+          "label": "Egypt account (flat fund)",
+          "type": "bank",
+          "role": "savings",
+          "balance": {
+            "amt": 180000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "acc.riyadh",
+          "label": "Riyadh current",
+          "type": "bank",
+          "role": "spending",
+          "balance": {
+            "amt": 6400,
+            "cur": "SAR"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "gameya": [],
+      "spend": [
+        {
+          "id": "spend.c3",
+          "cat": "housing.rent",
+          "label": "Room rent",
+          "value": {
+            "amt": 1500,
+            "cur": "SAR"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "إيجار الأوضة ألف وخمسميت"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 1
+          }
+        },
+        {
+          "id": "spend.c5",
+          "cat": "family.support",
+          "label": "Family in Mansoura",
+          "value": {
+            "amt": 14500,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "بحوّل لأهلي في المنصورة ١٤٥٠٠ جنيه كل شهر"
+          },
+          "covers": [
+            "school",
+            "food"
+          ]
+        },
+        {
+          "id": "spend.c8",
+          "cat": "food.groceries",
+          "label": "Food",
+          "value": {
+            "amt": 1100,
+            "cur": "SAR"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "stated",
+            "certainty": "approximate",
+            "at": "2026-12-01",
+            "quote": "الأكل تقريبا ١١٠٠ في الشهر",
+            "utterance": "v9.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.car.fuel.0",
+          "cat": "transport.fuel",
+          "value": {
+            "amt": 250,
+            "cur": "SAR"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.lifestyle.0",
+          "cat": "household.clothing",
+          "label": "Personal and clothes",
+          "value": {
+            "amt": 600,
+            "cur": "SAR"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.0",
+          "cat": "utilities.mobile",
+          "value": {
+            "amt": 130,
+            "cur": "SAR"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "debts": [
+        {
+          "id": "debts.c6",
+          "label": "Car instalment",
+          "creditor": "Car instalment",
+          "kind": "installment",
+          "payment": {
+            "amt": 1350,
+            "cur": "SAR"
+          },
+          "remaining": 20,
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "قسط العربية ١٣٥٠ ريال وفاضل حوالي عشرين قسط"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 14
+          }
+        }
+      ],
+      "irregular": [
+        {
+          "id": "irregular.irregular.any.0",
+          "cat": "transport.car_insurance",
+          "label": "Car insurance and registration",
+          "value": {
+            "amt": 2100,
+            "cur": "SAR"
+          },
+          "due": "2027-03-10",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "irregular.irregular.any.1",
+          "cat": "leisure.travel",
+          "label": "Flight home",
+          "value": {
+            "amt": 2400,
+            "cur": "SAR"
+          },
+          "due": "2027-07-15",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "goals": [
+        {
+          "id": "goals.c9",
+          "label": "Flat in Egypt",
+          "target": {
+            "amt": 1500000,
+            "cur": "EGP"
+          },
+          "deadline": "2029-01-01",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "بمليون ونص جنيه وأدفع نصها كاش سنة ٢٠٢٩"
+          },
+          "saved": {
+            "amt": 180000,
+            "cur": "EGP"
+          },
+          "heldIn": "acc.egypt"
+        }
+      ],
+      "longterm": []
+    },
+    "incomes": [
+      {
+        "id": "inc.housing",
+        "label": "Housing allowance",
+        "typical": 150000,
+        "basis": 150000,
+        "basisNote": null,
+        "basisFallback": false,
+        "varying": false,
+        "slow": null,
+        "perOcc": 150000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "monthly",
+          "day": 27
+        },
+        "undated": false,
+        "accountId": "acc.riyadh",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "inc.salary",
+        "label": "Salary",
+        "typical": 540000,
+        "basis": 540000,
+        "basisNote": null,
+        "basisFallback": false,
+        "varying": false,
+        "slow": null,
+        "perOcc": 540000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "monthly",
+          "day": 27
+        },
+        "undated": false,
+        "accountId": "acc.riyadh",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "conv": {
+          "minor": 540000,
+          "orig": {
+            "amt": 5400,
+            "cur": "SAR"
+          }
+        }
+      }
+    ],
+    "lines": [
+      {
+        "id": "spend.c3",
+        "cat": "housing.rent",
+        "group": "housing",
+        "label": "Room rent",
+        "key": "housing.rent|room rent",
+        "monthly": 150000,
+        "perOcc": 150000,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "dated": true,
+        "need": "fixed",
+        "social": null,
+        "base": 150000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 1,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "إيجار الأوضة ألف وخمسميت"
+        },
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "spend.c5",
+        "cat": "family.support",
+        "group": "family",
+        "label": "Family in Mansoura",
+        "key": "family.support|family in mansoura",
+        "monthly": 99723,
+        "perOcc": 99723,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "commitment",
+        "social": "support",
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "بحوّل لأهلي في المنصورة ١٤٥٠٠ جنيه كل شهر"
+        },
+        "conv": {
+          "minor": 99723,
+          "orig": {
+            "amt": 14500,
+            "cur": "EGP"
+          },
+          "via": {
+            "kind": "fx",
+            "rate": 0.06877454692532041,
+            "side": "mid",
+            "asOf": "2026-12-01",
+            "src": "base"
+          }
+        }
+      },
+      {
+        "id": "spend.c8",
+        "cat": "food.groceries",
+        "group": "food",
+        "label": "Food",
+        "key": "food.groceries|food",
+        "monthly": 110000,
+        "perOcc": 110000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 110000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "الأكل تقريبا ١١٠٠ في الشهر",
+          "utterance": "v9.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 110000,
+          "orig": {
+            "amt": 1100,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "spend.car.fuel.0",
+        "cat": "transport.fuel",
+        "group": "transport",
+        "label": "Fuel",
+        "key": "transport.fuel|",
+        "monthly": 25000,
+        "perOcc": 25000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 25000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 4,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 25000,
+          "orig": {
+            "amt": 250,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "spend.lifestyle.0",
+        "cat": "household.clothing",
+        "group": "household",
+        "label": "Personal and clothes",
+        "key": "household.clothing|personal and clothes",
+        "monthly": 60000,
+        "perOcc": 60000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 4,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 60000,
+          "orig": {
+            "amt": 600,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "cat": "utilities.mobile",
+        "group": "utilities",
+        "label": "Mobile",
+        "key": "utilities.mobile|",
+        "monthly": 13000,
+        "perOcc": 13000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 13000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 13000,
+          "orig": {
+            "amt": 130,
+            "cur": "SAR"
+          }
+        }
+      }
+    ],
+    "debts": [
+      {
+        "id": "debts.c6",
+        "label": "Car instalment",
+        "creditor": "Car instalment",
+        "kind": "installment",
+        "standing": "standard",
+        "legalRisk": false,
+        "standingAsked": true,
+        "limit": null,
+        "fromCard": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "قسط العربية ١٣٥٠ ريال وفاضل حوالي عشرين قسط"
+        },
+        "balance": 2700000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 27000,
+          "cur": "SAR"
+        },
+        "conv": {
+          "minor": 2700000,
+          "orig": {
+            "amt": 27000,
+            "cur": "SAR"
+          }
+        },
+        "remaining": 20,
+        "apr": null,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "flatMismatch": false,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 135000,
+        "catchUp": 0,
+        "perOcc": 135000,
+        "cadence": {
+          "type": "monthly",
+          "day": 14
+        },
+        "once": null,
+        "dueAssumed": false,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1
+      }
+    ],
+    "commitments": [],
+    "payouts": [],
+    "pastPayouts": [],
+    "irregular": [
+      {
+        "id": "irregular.irregular.any.0",
+        "cat": "transport.car_insurance",
+        "group": "transport",
+        "label": "Car insurance and registration",
+        "amount": 210000,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "due": "2027-03-10",
+        "months": 3,
+        "past": false,
+        "fromCash": 210000,
+        "pace": 70000,
+        "steady": 17500,
+        "catchUp": 52500,
+        "paceAfter": null,
+        "cadence": {
+          "type": "once",
+          "date": "2027-03-10"
+        },
+        "social": null,
+        "essential": true,
+        "priority": 3,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 210000,
+          "orig": {
+            "amt": 2100,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "irregular.irregular.any.1",
+        "cat": "leisure.travel",
+        "group": "leisure",
+        "label": "Flight home",
+        "amount": 240000,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "due": "2027-07-15",
+        "months": 7,
+        "past": false,
+        "fromCash": 240000,
+        "pace": 34286,
+        "steady": 20000,
+        "catchUp": 14286,
+        "paceAfter": null,
+        "cadence": {
+          "type": "once",
+          "date": "2027-07-15"
+        },
+        "social": null,
+        "essential": true,
+        "priority": 3,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 240000,
+          "orig": {
+            "amt": 2400,
+            "cur": "SAR"
+          }
+        }
+      }
+    ],
+    "goals": [
+      {
+        "id": "goals.c9",
+        "label": "Flat in Egypt",
+        "targetToday": 10316182,
+        "target": 10316182,
+        "indexed": false,
+        "targetRange": null,
+        "saved": 1237942,
+        "heldIn": "acc.egypt",
+        "inflow": 0,
+        "remaining": 9078240,
+        "deadline": "2029-01-01",
+        "months": 25,
+        "past": false,
+        "pace": 363130,
+        "priority": 2,
+        "priorityGiven": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "بمليون ونص جنيه وأدفع نصها كاش سنة ٢٠٢٩"
+        }
+      }
+    ],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.egypt",
+        "label": "Egypt account (flat fund)",
+        "type": "bank",
+        "role": "savings",
+        "minor": 1237942,
+        "conv": {
+          "minor": 1237942,
+          "orig": {
+            "amt": 180000,
+            "cur": "EGP"
+          },
+          "via": {
+            "kind": "fx",
+            "rate": 0.06877454692532041,
+            "side": "mid",
+            "asOf": "2026-12-01",
+            "src": "base"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      },
+      {
+        "id": "acc.riyadh",
+        "label": "Riyadh current",
+        "type": "bank",
+        "role": "spending",
+        "minor": 640000,
+        "conv": {
+          "minor": 640000,
+          "orig": {
+            "amt": 6400,
+            "cur": "SAR"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      }
+    ],
+    "locked": [],
+    "stores": [],
+    "opening": 640000,
+    "overdraftLimit": 0,
+    "savings": 1237942,
+    "earmarked": 1237942,
+    "incomeTypical": 690000,
+    "incomeBasis": 690000,
+    "essentialMonthly": 532723,
+    "knownOngoing": 0,
+    "threshold": {
+      "apr": null,
+      "basis": "none",
+      "src": "no local saving rate is held for where you live"
+    },
+    "anyCostly": false,
+    "inflation": 0.018,
+    "inflationRange": {
+      "low": 0.017,
+      "base": 0.018,
+      "high": 0.019
+    },
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "supportOverlap": [
+        {
+          "id": "spend.c8",
+          "supportId": "spend.c5",
+          "kind": "spend"
+        }
+      ],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": [],
+      "unknownMaturity": []
+    },
+    "reserve": {
+      "now": 0,
+      "starterTarget": 368808,
+      "fullTarget": 2130892,
+      "starterWeeks": 3,
+      "months": 4,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        },
+        {
+          "months": 1,
+          "why": "other people depend on this income"
+        }
+      ],
+      "locked": 0,
+      "starterPace": 61468,
+      "fullPace": 73421,
+      "horizon": 24
+    }
+  },
+  "alloc": {
+    "scenario": "chosen",
+    "income": 690000,
+    "lines": [
+      {
+        "id": "spend.c3",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "housing",
+        "cat": "housing.rent",
+        "label": "Room rent",
+        "want": 150000,
+        "funded": 150000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": true,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "إيجار الأوضة ألف وخمسميت"
+        },
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "spend.c5",
+        "kind": "spend",
+        "tier": "owed",
+        "group": "family",
+        "cat": "family.support",
+        "label": "Family in Mansoura",
+        "want": 99723,
+        "funded": 99723,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "commitment",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "بحوّل لأهلي في المنصورة ١٤٥٠٠ جنيه كل شهر"
+        },
+        "conv": {
+          "minor": 99723,
+          "orig": {
+            "amt": 14500,
+            "cur": "EGP"
+          },
+          "via": {
+            "kind": "fx",
+            "rate": 0.06877454692532041,
+            "side": "mid",
+            "asOf": "2026-12-01",
+            "src": "base"
+          }
+        }
+      },
+      {
+        "id": "spend.c8",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "food",
+        "cat": "food.groceries",
+        "label": "Food",
+        "want": 110000,
+        "funded": 110000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "typed",
+          "status": "stated",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "الأكل تقريبا ١١٠٠ في الشهر",
+          "utterance": "v9.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 110000,
+          "orig": {
+            "amt": 1100,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "spend.car.fuel.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "transport",
+        "cat": "transport.fuel",
+        "label": "Fuel",
+        "want": 25000,
+        "funded": 25000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 25000,
+          "orig": {
+            "amt": 250,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "spend.lifestyle.0",
+        "kind": "spend",
+        "tier": "living",
+        "group": "household",
+        "cat": "household.clothing",
+        "label": "Personal and clothes",
+        "want": 60000,
+        "funded": 60000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "want",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 60000,
+          "orig": {
+            "amt": 600,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.mobile",
+        "label": "Mobile",
+        "want": 13000,
+        "funded": 13000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 13000,
+          "orig": {
+            "amt": 130,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "irregular.irregular.any.0",
+        "kind": "known",
+        "tier": "known",
+        "group": "transport",
+        "label": "Car insurance and registration (due 2027-03-10)",
+        "ref": "irregular.irregular.any.0",
+        "want": 70000,
+        "funded": 70000,
+        "steady": 17500,
+        "trim": 0,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 210000,
+          "orig": {
+            "amt": 2100,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "irregular.irregular.any.1",
+        "kind": "known",
+        "tier": "known",
+        "group": "leisure",
+        "label": "Flight home (due 2027-07-15)",
+        "ref": "irregular.irregular.any.1",
+        "want": 34286,
+        "funded": 27277,
+        "steady": 20000,
+        "trim": 0,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 240000,
+          "orig": {
+            "amt": 2400,
+            "cur": "SAR"
+          }
+        }
+      },
+      {
+        "id": "debts.c6#min",
+        "kind": "debt_min",
+        "tier": "owed",
+        "group": "debts",
+        "label": "Car instalment payment",
+        "ref": "debts.c6",
+        "want": 135000,
+        "funded": 135000,
+        "steady": 135000,
+        "trim": 0,
+        "legalRisk": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "قسط العربية ١٣٥٠ ريال وفاضل حوالي عشرين قسط"
+        },
+        "conv": {
+          "minor": 2700000,
+          "orig": {
+            "amt": 27000,
+            "cur": "SAR"
+          }
+        },
+        "dated": true
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 61468,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 73421,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      },
+      {
+        "id": "goals.c9",
+        "kind": "goal",
+        "tier": "goals",
+        "want": 363130,
+        "funded": 0,
+        "trim": 0,
+        "group": "goals",
+        "label": "Flat in Egypt",
+        "ref": "goals.c9",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "بمليون ونص جنيه وأدفع نصها كاش سنة ٢٠٢٩"
+        }
+      }
+    ],
+    "parts": [
+      {
+        "id": "spend.c3#base",
+        "ref": "spend.c3",
+        "kind": "spend",
+        "want": 150000,
+        "tier": "needs",
+        "funded": 150000
+      },
+      {
+        "id": "spend.c8#base",
+        "ref": "spend.c8",
+        "kind": "spend",
+        "want": 110000,
+        "tier": "needs",
+        "funded": 110000
+      },
+      {
+        "id": "spend.car.fuel.0#base",
+        "ref": "spend.car.fuel.0",
+        "kind": "spend",
+        "want": 25000,
+        "tier": "needs",
+        "funded": 25000
+      },
+      {
+        "id": "spend.utilities.bills.0#base",
+        "ref": "spend.utilities.bills.0",
+        "kind": "spend",
+        "want": 13000,
+        "tier": "needs",
+        "funded": 13000
+      },
+      {
+        "id": "irregular.irregular.any.0#steady",
+        "ref": "irregular.irregular.any.0",
+        "kind": "known",
+        "want": 17500,
+        "due": "2027-03-10",
+        "tier": "known",
+        "funded": 17500
+      },
+      {
+        "id": "irregular.irregular.any.1#steady",
+        "ref": "irregular.irregular.any.1",
+        "kind": "known",
+        "want": 20000,
+        "due": "2027-07-15",
+        "tier": "known",
+        "funded": 20000
+      },
+      {
+        "id": "debts.c6#min",
+        "ref": "debts.c6",
+        "kind": "debt_min",
+        "want": 135000,
+        "legalRisk": false,
+        "tier": "owed",
+        "funded": 135000
+      },
+      {
+        "id": "spend.c5#base",
+        "ref": "spend.c5",
+        "kind": "spend",
+        "want": 99723,
+        "legalRisk": false,
+        "tier": "owed",
+        "funded": 99723
+      },
+      {
+        "id": "spend.lifestyle.0#base",
+        "ref": "spend.lifestyle.0",
+        "kind": "spend",
+        "want": 60000,
+        "tier": "living",
+        "funded": 60000
+      },
+      {
+        "id": "irregular.irregular.any.0#catchup",
+        "ref": "irregular.irregular.any.0",
+        "kind": "known",
+        "want": 52500,
+        "due": "2027-03-10",
+        "tier": "catchup",
+        "funded": 52500
+      },
+      {
+        "id": "irregular.irregular.any.1#catchup",
+        "ref": "irregular.irregular.any.1",
+        "kind": "known",
+        "want": 14286,
+        "due": "2027-07-15",
+        "tier": "catchup",
+        "funded": 7277
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 61468,
+        "tier": "starter",
+        "funded": 0
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 73421,
+        "tier": "reserve",
+        "funded": 0
+      },
+      {
+        "id": "goals.c9",
+        "ref": "goals.c9",
+        "kind": "goal",
+        "want": 363130,
+        "rem": 9078240,
+        "months": 25,
+        "deadline": "2029-01-01",
+        "priority": 2,
+        "tier": "goals",
+        "funded": 0
+      }
+    ],
+    "free": 0,
+    "undistributed": 0,
+    "shortfall": 0,
+    "mode": "ok",
+    "owed": [
+      {
+        "id": "debts.c6",
+        "part": "debts.c6#min",
+        "label": "Car instalment payment",
+        "want": 135000,
+        "legalRisk": false
+      },
+      {
+        "id": "spend.c5",
+        "part": "spend.c5#base",
+        "label": "Family in Mansoura",
+        "want": 99723,
+        "legalRisk": false
+      }
+    ],
+    "rankNeeded": false,
+    "ranked": null,
+    "firstMissed": null,
+    "costlyTarget": null,
+    "costlyThreshold": null,
+    "costlyBasis": "none",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": 640000,
+    "overdraftLimit": 0,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2026-12-27",
+        "days": 26,
+        "income": 0,
+        "incomeLabels": [],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2026-12-01",
+            "amount": 150000,
+            "label": "Room rent"
+          },
+          {
+            "date": "2026-12-14",
+            "amount": 135000,
+            "label": "Car instalment payment"
+          }
+        ],
+        "dueTotal": 285000,
+        "spread": 263040,
+        "perDay": 10117,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 91960
+      },
+      {
+        "start": "2026-12-27",
+        "end": "2027-01-27",
+        "days": 31,
+        "income": 690000,
+        "incomeLabels": [
+          "Housing allowance",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-01-01",
+            "amount": 150000,
+            "label": "Room rent"
+          },
+          {
+            "date": "2027-01-14",
+            "amount": 135000,
+            "label": "Car instalment payment"
+          }
+        ],
+        "dueTotal": 285000,
+        "spread": 313624,
+        "perDay": 10117,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 183336
+      },
+      {
+        "start": "2027-01-27",
+        "end": "2027-02-27",
+        "days": 31,
+        "income": 690000,
+        "incomeLabels": [
+          "Housing allowance",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-02-01",
+            "amount": 150000,
+            "label": "Room rent"
+          },
+          {
+            "date": "2027-02-14",
+            "amount": 135000,
+            "label": "Car instalment payment"
+          }
+        ],
+        "dueTotal": 285000,
+        "spread": 313625,
+        "perDay": 10117,
+        "planned": 0,
+        "holdForNext": 88274,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 274711
+      },
+      {
+        "start": "2027-02-27",
+        "end": "2027-03-27",
+        "days": 28,
+        "income": 690000,
+        "incomeLabels": [
+          "Housing allowance",
+          "Salary"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-03-01",
+            "amount": 150000,
+            "label": "Room rent"
+          },
+          {
+            "date": "2027-03-10",
+            "amount": 210000,
+            "label": "Car insurance and registration",
+            "known": true
+          },
+          {
+            "date": "2027-03-14",
+            "amount": 135000,
+            "label": "Car instalment payment"
+          }
+        ],
+        "dueTotal": 495000,
+        "spread": 283274,
+        "perDay": 10117,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 186437
+      }
+    ],
+    "minBalance": 91960,
+    "timingGap": 0,
+    "firstGapDate": null,
+    "runsOutOn": null,
+    "runsOutBasis": "current",
+    "runOutHorizon": "2027-12-01",
+    "transfersPlanned": 0,
+    "transfersMade": 0,
+    "backlog": 0,
+    "undatedIncome": false,
+    "dueAssumed": false,
+    "payouts": [],
+    "lean": null
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [
+      {
+        "id": "goals.c9",
+        "date": null
+      }
+    ],
+    "debts": [
+      {
+        "id": "debts.c6",
+        "date": "2028-08-01"
+      }
+    ],
+    "known": [
+      {
+        "id": "irregular.irregular.any.0",
+        "due": "2027-03-10",
+        "short": 0
+      },
+      {
+        "id": "irregular.irregular.any.1",
+        "due": "2027-07-15",
+        "short": 0
+      }
+    ],
+    "reserve": {
+      "starterDate": "2027-09-01",
+      "fullDate": "2028-12-01"
+    },
+    "freed": [
+      {
+        "id": "debts.c6",
+        "date": "2028-08-01",
+        "label": "Car instalment ends",
+        "amount": 135000
+      }
+    ]
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c6",
+          "months": 20,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 20,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 20
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c6",
+          "months": 20,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 20,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 20
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c6",
+          "months": 20,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 20,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 20
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [
+        {
+          "id": "debts.c6",
+          "months": 20,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 20,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 20
+    },
+    "perDebt": [
+      {
+        "id": "debts.c6",
+        "label": "Car instalment",
+        "creditor": "Car instalment",
+        "kind": "installment",
+        "standing": "standard",
+        "balance": 2700000,
+        "orig": {
+          "amt": 27000,
+          "cur": "SAR"
+        },
+        "conv": {
+          "minor": 2700000,
+          "orig": {
+            "amt": 27000,
+            "cur": "SAR"
+          }
+        },
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 135000,
+        "date": "2028-08-01",
+        "months": 20,
+        "beyondProjection": false,
+        "interest": 0,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": false,
+        "paymentUnknown": false,
+        "legalRisk": false,
+        "once": null,
+        "flatMismatch": false,
+        "limit": null,
+        "fromCard": false,
+        "expectedBy": null,
+        "late": false
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "goals.c9",
+      "label": "Flat in Egypt",
+      "targetToday": 10316182,
+      "target": 10316182,
+      "indexed": false,
+      "saved": 1237942,
+      "inflow": 0,
+      "remaining": 9078240,
+      "deadline": "2029-01-01",
+      "past": false,
+      "needed": 363130,
+      "targetRange": null,
+      "funded": 0,
+      "shortBy": 363130,
+      "date": null,
+      "months": null,
+      "onTime": false,
+      "options": {
+        "earliest": null,
+        "first": null,
+        "slips": [],
+        "until": "2029-12-01"
+      }
+    }
+  ],
+  "reserve": {
+    "now": 0,
+    "starterTarget": 368808,
+    "fullTarget": 2130892,
+    "starterWeeks": 3,
+    "months": 4,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      },
+      {
+        "months": 1,
+        "why": "other people depend on this income"
+      }
+    ],
+    "locked": 0,
+    "starterPace": 61468,
+    "fullPace": 73421,
+    "horizon": 24,
+    "starterFunded": 0,
+    "fullFunded": 0,
+    "starterDate": "2027-09-01",
+    "fullDate": "2028-12-01",
+    "starterMonths": 9,
+    "fullMonths": 24
+  },
+  "sinking": [
+    {
+      "id": "irregular.irregular.any.0",
+      "label": "Car insurance and registration",
+      "amount": 210000,
+      "due": "2027-03-10",
+      "past": false,
+      "saved": 0,
+      "inflow": 0,
+      "fromCash": 210000,
+      "pace": 70000,
+      "steady": 17500,
+      "catchUp": 0,
+      "paceAfter": null,
+      "funded": 70000,
+      "shortAtDue": 0
+    },
+    {
+      "id": "irregular.irregular.any.1",
+      "label": "Flight home",
+      "amount": 240000,
+      "due": "2027-07-15",
+      "past": false,
+      "saved": 0,
+      "inflow": 0,
+      "fromCash": 240000,
+      "pace": 34286,
+      "steady": 20000,
+      "catchUp": 0,
+      "paceAfter": null,
+      "funded": 27277,
+      "shortAtDue": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "debt.standing:debts.c6",
+      "domain": "debts",
+      "ask": "If Car instalment is not paid, could you lose the car, the home or something you own?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "stake": 405000,
+      "options": [
+        "I could lose the car, the home or a service",
+        "Neither"
+      ],
+      "strings": {
+        "ask": {
+          "key": "question.debt.standing.ask.28c04fd9",
+          "template": "If {pa} is not paid, could you lose the car, the home or something you own?",
+          "params": {
+            "pa": "Car instalment"
+          },
+          "text": "If Car instalment is not paid, could you lose the car, the home or something you own?"
+        },
+        "why": {
+          "key": "question.debt.standing.why.349f6b84",
+          "template": "It is shown beside the debt when you choose what to pay first.",
+          "params": {},
+          "text": "It is shown beside the debt when you choose what to pay first."
+        }
+      },
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What could happen if it is not paid?",
+          "options": [
+            "I could lose the car, the home or a service",
+            "Neither"
+          ],
+          "multi": true,
+          "optional": false,
+          "help": "Choose every one that is true",
+          "strings": {
+            "label": {
+              "key": "field.label.653b2fd6",
+              "template": "What could happen if it is not paid?",
+              "params": {},
+              "text": "What could happen if it is not paid?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "car.car_service",
+      "domain": "transport",
+      "ask": "What does the car cost you for servicing and repairs in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false,
+      "stake": 22080,
+      "strings": {
+        "ask": {
+          "key": "question.car.car_service.ask.0c345655",
+          "template": "What does the car cost you for servicing and repairs in a year?",
+          "params": {},
+          "text": "What does the car cost you for servicing and repairs in a year?"
+        },
+        "why": {
+          "key": "question.car.car_service.why.f1894683",
+          "template": "Car costs come in lumps; planning them monthly avoids a shock.",
+          "params": {},
+          "text": "Car costs come in lumps; planning them monthly avoids a shock."
+        }
+      },
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Cost each year",
+          "cur": "SAR",
+          "optional": false,
+          "strings": {
+            "label": {
+              "key": "field.label.c1d1919c",
+              "template": "Cost each year",
+              "params": {},
+              "text": "Cost each year"
+            }
+          }
+        },
+        {
+          "key": "due",
+          "kind": "date",
+          "label": "When it is next due",
+          "optional": false,
+          "future": true,
+          "strings": {
+            "label": {
+              "key": "field.label.e596b99d",
+              "template": "When it is next due",
+              "params": {},
+              "text": "When it is next due"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false,
+      "stake": 20700,
+      "strings": {
+        "ask": {
+          "key": "question.health.any.ask.8170334a",
+          "template": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+          "params": {},
+          "text": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?"
+        },
+        "why": {
+          "key": "question.health.any.why.ac9d3de0",
+          "template": "Medicine is paid before most other things.",
+          "params": {},
+          "text": "Medicine is paid before most other things."
+        }
+      },
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Medicine and doctors each month",
+          "cur": "SAR",
+          "optional": false,
+          "strings": {
+            "label": {
+              "key": "field.label.5e0062b7",
+              "template": "Medicine and doctors each month",
+              "params": {},
+              "text": "Medicine and doctors each month"
+            }
+          }
+        },
+        {
+          "key": "name",
+          "kind": "text",
+          "label": "What it is for",
+          "optional": true,
+          "strings": {
+            "label": {
+              "key": "field.label.7ee99cd7",
+              "template": "What it is for",
+              "params": {},
+              "text": "What it is for"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for each month?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false,
+      "stake": 13800,
+      "strings": {
+        "ask": {
+          "key": "question.subs.any.ask.04433493",
+          "template": "Which subscriptions do you pay for each month?",
+          "params": {},
+          "text": "Which subscriptions do you pay for each month?"
+        },
+        "why": {
+          "key": "question.subs.any.why.9ab932a5",
+          "template": "Small monthly charges add up and are easy to forget.",
+          "params": {},
+          "text": "Small monthly charges add up and are easy to forget."
+        }
+      },
+      "fields": [
+        {
+          "key": "subs",
+          "kind": "list",
+          "label": "Your subscriptions",
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Subscription",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount each month",
+              "cur": "SAR",
+              "optional": false
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true,
+              "help": "A three-letter code such as USD"
+            }
+          ],
+          "suggest": [
+            "Video streaming",
+            "Music",
+            "Gym",
+            "Cloud storage"
+          ],
+          "optional": false,
+          "strings": {
+            "label": {
+              "key": "field.label.76fe7be6",
+              "template": "Your subscriptions",
+              "params": {},
+              "text": "Your subscriptions"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "quality": {
+    "level": "indicative",
+    "caps": [],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "question",
+        "open": [
+          "health.any"
+        ]
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "question",
+        "open": [
+          "car.car_service"
+        ]
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "question",
+        "open": [
+          "debt.standing:debts.c6"
+        ]
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "question",
+        "open": [
+          "subs.any"
+        ]
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "confirmed",
+        "open": []
+      }
+    ],
+    "outgo": {
+      "confirmed": 587009,
+      "stated": 110000,
+      "estimate": 0,
+      "observed": 0,
+      "total": 697009,
+      "confirmedShare": 0.8421828125605265,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 690000,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 690000,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 1,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Gold price",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 1,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation range",
+        "asOf": "2026-10-31",
+        "ageDays": 31,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 0
+    },
+    "improve": [
+      {
+        "id": "debt.standing:debts.c6",
+        "ask": "If Car instalment is not paid, could you lose the car, the home or something you own?",
+        "stake": 405000
+      },
+      {
+        "id": "car.car_service",
+        "ask": "What does the car cost you for servicing and repairs in a year?",
+        "stake": 22080
+      },
+      {
+        "id": "health.any",
+        "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+        "stake": 20700
+      }
+    ],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": true,
+        "shortfall": 0,
+        "timingGap": 0,
+        "firstGapDate": null
+      },
+      "shock": {
+        "reserveNow": 0,
+        "weeksCovered": 0,
+        "starterTarget": 368808
+      },
+      "goals": {
+        "funded": 0,
+        "total": 1
+      },
+      "room": {
+        "free": 0,
+        "lifestyleKept": 60000,
+        "lifestyleWanted": 60000
+      }
+    }
+  },
+  "freeing": [
+    {
+      "id": "debts.c6",
+      "date": "2028-08-01",
+      "label": "Car instalment ends",
+      "amount": 135000
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "trim:spend.lifestyle.0",
+      "lineId": "spend.lifestyle.0",
+      "label": "Personal and clothes",
+      "by": 15000,
+      "buys": [
+        {
+          "id": "irregular.irregular.any.1#catchup",
+          "tier": "catchup",
+          "kind": "known",
+          "ref": "irregular.irregular.any.1",
+          "label": "Flight home (due 2027-07-15)",
+          "amount": 7009
+        },
+        {
+          "id": "reserve.starter",
+          "tier": "starter",
+          "kind": "reserve",
+          "ref": null,
+          "label": "Starter reserve",
+          "amount": 7991
+        }
+      ],
+      "part": {
+        "id": "irregular.irregular.any.1#catchup",
+        "tier": "catchup",
+        "kind": "known",
+        "ref": "irregular.irregular.any.1",
+        "label": "Flight home (due 2027-07-15)",
+        "amount": 7009
+      },
+      "reaches": {
+        "what": "Flight home (due 2027-07-15)",
+        "due": "2027-07-15",
+        "shortBefore": 0,
+        "shortAfter": 0
+      }
+    }
+  ],
+  "questionSummary": {
+    "needed": 0,
+    "sharpen": 4
+  },
+  "scenarios": [
+    {
+      "scenario": "current",
+      "label": "As you live now",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "chosen",
+      "label": "With the trims you chose",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "all_trims",
+      "label": "If you accepted every suggested trim",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 15000,
+      "trimmed": [
+        {
+          "id": "spend.lifestyle.0",
+          "label": "Personal and clothes",
+          "by": 15000
+        }
+      ]
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "living",
+        "catchup"
+      ],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "shortfall",
+      "shortfall": 18223,
+      "free": 0,
+      "undistributed": 216500,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "owed",
+        "living",
+        "catchup"
+      ],
+      "debtChange": 0
+    }
+  ],
+  "warnings": [
+    {
+      "code": "not_held",
+      "id": null,
+      "what": "local prices",
+      "detail": "saving rates and gold prices are not held for where you live; the plan uses only your own numbers for them",
+      "drops": false,
+      "strings": {
+        "key": "warning.not_held.2206dff4",
+        "template": "local prices: saving rates and gold prices are not held for where you live; the plan uses only your own numbers for them",
+        "params": {},
+        "text": "local prices: saving rates and gold prices are not held for where you live; the plan uses only your own numbers for them"
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+applied  card:c17
+applied  card:c18
+applied  fix:accounts.c16:invalid
+applied  fix:spend.c13:invalid
+applied  account.matures:acc.certificate
+applied  goals.order
+applied  goal.earmark:goals.c20
+rejected goal.earmark:goals.c19 (heldIn "Umrah savings account" matches no accounts record by id or label)
+applied  schedule.check:spend.c8
+applied  owed.to.you [none]
+applied  schedule.check:spend.c6
+applied  bills.other [none]
+skipped  events.coming [declined]
+applied  gameya.any [none]
+applied  personal.any
+applied  support.family [none]
+applied  goal.indexed:goals.c19
+applied  schedule.check:spend.c10
+applied  schedule.check:spend.c11
+applied  car.car_insurance
+applied  car.car_licence [none]
+applied  health.any [none]
+
+status needs_info / indicative; remaining open questions: 2, set aside (unknown or declined): 1
+[
+  {
+    "id": "card:car.car_insurance.0",
+    "domain": "household",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Car servicing, licence and insurance\": update it",
+      "Same as \"Car servicing, licence and insurance\": keep what I have",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "goal.earmark:goals.c19",
+    "domain": "goals",
+    "ask": "Is any of your savings already put aside for \"Umrah\"? How much, and in which account?",
+    "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+    "critical": false,
+    "options": [
+      "Bank certificate",
+      "Umrah account"
+    ]
+  }
+]

@@ -19,10 +19,16 @@
       "net": true,
       "accountId": "acc.salary",
       "prov": {
-        "source": "question",
+        "source": "typed",
         "status": "confirmed",
-        "at": "2026-12-01"
-      }
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "My salary is 38,000 EGP net, it hits my account on the 27th of every month",
+        "utterance": "v1.u1",
+        "edited": false,
+        "firstQuote": null
+      },
+      "stability": "fixed"
     },
     {
       "id": "inc.bonus",
@@ -33,15 +39,19 @@
       },
       "cadence": {
         "type": "annual",
-        "month": 3,
-        "day": 15
+        "month": 3
       },
       "net": true,
       "accountId": "acc.salary",
       "prov": {
-        "source": "question",
-        "status": "confirmed",
-        "at": "2026-12-01"
+        "source": "typed",
+        "status": "stated",
+        "certainty": "implied",
+        "at": "2026-12-01",
+        "quote": "I normally get a bonus of two months' salary in March",
+        "utterance": "v1.u1",
+        "edited": false,
+        "firstQuote": null
       }
     },
     {
@@ -67,7 +77,7 @@
   "accounts": [
     {
       "id": "acc.salary",
-      "label": "Salary account",
+      "label": "Current account",
       "type": "bank",
       "role": "spending",
       "balance": {
@@ -77,13 +87,18 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": "approximate",
+        "at": "2026-12-01",
+        "quote": "about 85,000 in my current account",
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
       }
     },
     {
       "id": "acc.umrah",
-      "label": "Umrah savings account",
-      "type": "savings",
+      "label": "Umrah account",
+      "type": "bank",
       "role": "savings",
       "balance": {
         "amt": 60000,
@@ -92,7 +107,12 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "60,000 in a separate account for Umrah",
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
       }
     },
     {
@@ -107,8 +127,14 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
-      }
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "maturesOn": "2028-03-10"
     },
     {
       "id": "acc.cash",
@@ -124,6 +150,26 @@
         "status": "confirmed",
         "at": "2026-12-01"
       }
+    },
+    {
+      "id": "accounts.c16",
+      "label": "Gold",
+      "type": "gold",
+      "role": "store",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "5 gold pounds"
+      },
+      "balance": {
+        "mg": 40000,
+        "purity": 875
+      }
     }
   ],
   "cards": [
@@ -138,5 +184,361 @@
         "at": "2026-12-01"
       }
     }
-  ]
+  ],
+  "rejected": [],
+  "provenance": {
+    "housing": {
+      "source": "typed",
+      "status": "confirmed",
+      "certainty": "explicit",
+      "at": "2026-12-01",
+      "quote": "rented flat",
+      "utterance": "v1.u1",
+      "edited": false
+    },
+    "car": {
+      "source": "typed",
+      "status": "confirmed",
+      "certainty": "explicit",
+      "at": "2026-12-01",
+      "quote": "I have a car that's fully paid off",
+      "utterance": "v1.u1",
+      "edited": false
+    },
+    "household.adults": {
+      "source": "typed",
+      "status": "stated",
+      "certainty": "implied",
+      "at": "2026-12-01",
+      "quote": "single, living alone",
+      "utterance": "v1.u1",
+      "edited": false
+    }
+  },
+  "housing": {
+    "status": "rent"
+  },
+  "spend": [
+    {
+      "id": "spend.c4",
+      "cat": "housing.rent",
+      "value": {
+        "amt": 11000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "Rent is 11,000 on the 1st",
+        "utterance": "v1.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.c6",
+      "cat": "transport.fuel",
+      "value": {
+        "amt": 3200,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "I spend about 3,200 on fuel"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.c8",
+      "cat": "food.groceries",
+      "value": {
+        "amt": 6000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "Groceries are about 6,000"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.c9",
+      "cat": "food.eating_out",
+      "value": {
+        "amt": 3500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "stated",
+        "certainty": "approximate",
+        "at": "2026-12-01",
+        "quote": "I eat out maybe 3,500 a month",
+        "utterance": "v1.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.c10",
+      "cat": "utilities.electricity",
+      "label": "Utilities, internet and mobile",
+      "value": {
+        "amt": 2000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "Utilities, internet and mobile come to around 2,000 in total"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.c11",
+      "cat": "subscriptions.item",
+      "label": "Subscriptions (gym, streaming)",
+      "value": {
+        "amt": 1600,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "I pay about 1,600 across subscriptions"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.c12",
+      "cat": "giving.charity",
+      "label": "Mosque and charity",
+      "value": {
+        "amt": 1000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "I give 1,000 a month to my local mosque and a charity",
+        "utterance": "v1.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.c13",
+      "cat": "giving.zakat",
+      "label": "Zakat",
+      "cadence": {
+        "type": "annual",
+        "month": 2
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "I pay zakat once a year at Ramadan"
+      },
+      "value": {
+        "amt": 14000,
+        "cur": "EGP"
+      }
+    },
+    {
+      "id": "spend.personal.any.0",
+      "cat": "household.clothing",
+      "label": "Personal, clothes, gifts, outings",
+      "value": {
+        "amt": 4000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.car.car_insurance.0",
+      "cat": "transport.car_insurance",
+      "label": "Licence and insurance",
+      "value": {
+        "amt": 9500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "annual",
+        "month": 1,
+        "day": 10
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "car": {
+    "owned": true,
+    "financed": false
+  },
+  "irregular": [
+    {
+      "id": "irregular.c7",
+      "cat": "transport.car_service",
+      "label": "Car servicing, licence and insurance",
+      "value": {
+        "amt": 9500,
+        "cur": "EGP"
+      },
+      "due": "2027-01-01",
+      "prov": {
+        "source": "typed",
+        "status": "stated",
+        "certainty": "approximate",
+        "at": "2026-12-01",
+        "quote": "which I think is around 9,500 and falls due in January",
+        "utterance": "v1.u1",
+        "edited": false
+      }
+    }
+  ],
+  "answered": [
+    "debts.any",
+    "card:c17",
+    "card:c18",
+    "fix:accounts.c16:invalid",
+    "fix:spend.c13:invalid",
+    "account.matures:acc.certificate",
+    "goals.order",
+    "goal.earmark:goals.c20",
+    "schedule.check:spend.c8",
+    "owed.to.you",
+    "schedule.check:spend.c6",
+    "bills.other",
+    "gameya.any",
+    "personal.any",
+    "support.family",
+    "goal.indexed:goals.c19",
+    "schedule.check:spend.c10",
+    "schedule.check:spend.c11",
+    "car.car_insurance",
+    "car.car_licence",
+    "health.any",
+    "card:car.car_insurance.0",
+    "goal.earmark:goals.c19"
+  ],
+  "goals": [
+    {
+      "id": "goals.c19",
+      "label": "Umrah",
+      "target": {
+        "amt": 95000,
+        "cur": "EGP"
+      },
+      "deadline": "2027-02-01",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "Umrah in Ramadan, which will cost around 95,000"
+      },
+      "priority": 1,
+      "indexed": false,
+      "saved": {
+        "amt": 60000,
+        "cur": "EGP"
+      },
+      "heldIn": "acc.umrah"
+    },
+    {
+      "id": "goals.c20",
+      "label": "House deposit",
+      "target": {
+        "amt": 12000,
+        "cur": "USD"
+      },
+      "deadline": "2028-07-01",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "house deposit of about 12,000 dollars by mid-2028"
+      },
+      "priority": 2,
+      "saved": {
+        "amt": 300000,
+        "cur": "EGP"
+      },
+      "heldIn": "acc.certificate"
+    }
+  ],
+  "household": {
+    "adults": 1
+  }
 }

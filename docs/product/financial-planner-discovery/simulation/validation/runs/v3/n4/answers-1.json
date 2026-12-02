@@ -1,0 +1,29 @@
+[
+  { "q": "card:c1", "facts": [ { "choice": "Same as \"Weekly pay\": keep what I have" } ] },
+  { "q": "debt.balance:debts.c4", "facts": [ { "domain": "debts", "remove": true } ] },
+  { "q": "debt.balance:debts.c6", "facts": [ { "domain": "debts", "data": { "creditor": "Trader", "kind": "other", "value": { "amt": 35000, "cur": "EGP" } } } ] },
+  { "q": "debt.payment:debts.c6", "facts": [ { "domain": "debts", "data": { "creditor": "Trader", "kind": "other", "payment": { "amt": 2500, "cur": "EGP" }, "cadence": { "type": "monthly", "day": 10 } } } ] },
+  { "q": "fix:debts.c6:debt_no_balance", "facts": [ { "domain": "debts", "data": { "creditor": "Trader", "kind": "other", "value": { "amt": 35000, "cur": "EGP" }, "payment": { "amt": 2500, "cur": "EGP" }, "remaining": 14, "cadence": { "type": "monthly", "day": 10 } } } ] },
+  { "q": "schedule:spend.c2", "facts": [ { "choice": "Every month", "day": 1 } ] },
+  { "q": "schedule.check:spend.c5", "facts": [ { "domain": "spend", "data": { "cat": "food.groceries", "value": { "amt": 700, "cur": "EGP" }, "cadence": { "type": "weekly", "anchor": "2026-12-03" } } } ] },
+  { "q": "car.owned", "facts": [ { "domain": "set", "path": "car", "data": { "owned": false } } ] },
+  { "q": "debts.more:2", "facts": [] },
+  { "q": "owed.to.you", "response": "unknown", "facts": [] },
+  { "q": "savings.any", "facts": [ { "domain": "accounts", "data": { "label": "Cash in hand", "type": "cash", "role": "spending", "balance": { "amt": 600, "cur": "EGP" } } } ] },
+  { "q": "lifestyle", "response": "unknown", "facts": [] },
+  { "q": "transport.any", "facts": [ { "domain": "spend", "data": { "cat": "transport.public", "value": { "amt": 650, "cur": "EGP" } } } ] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "value": { "amt": 250, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.water", "value": { "amt": 60, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.gas", "value": { "amt": 225, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 150, "cur": "EGP" } } }
+  ] },
+  { "q": "events.coming", "facts": [ { "choice": ["A baby"] } ] },
+  { "q": "gameya.any", "response": "unknown", "facts": [] },
+  { "q": "irregular.any", "response": "unknown", "facts": [] },
+  { "q": "personal.any", "response": "unknown", "facts": [] },
+  { "q": "support.family", "response": "unknown", "facts": [] },
+  { "q": "health.any", "facts": [ { "domain": "spend", "data": { "cat": "health.medical", "label": "Prenatal checks", "value": { "amt": 400, "cur": "EGP" } } } ] },
+  { "q": "subs.any", "response": "unknown", "facts": [] },
+  { "q": "goals.any", "facts": [] }
+]

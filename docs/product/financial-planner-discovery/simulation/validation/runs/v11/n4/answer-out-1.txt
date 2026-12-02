@@ -1,0 +1,80 @@
+applied  account.overdraft:acc.giro
+applied  card.balance:card.credit
+applied  card:c1
+applied  card:c10
+applied  card:c2
+applied  fix:spend.c4:invalid
+applied  housing.status
+applied  schedule:spend.c3
+applied  food.groceries
+applied  car.owned
+applied  debts.any
+applied  owed.to.you [none]
+applied  savings.any [none]
+applied  support.covers:spend.c7
+applied  lifestyle
+applied  events.coming
+applied  irregular.any
+rejected personal.any (not an open question at this point (answers are applied in order, after the ones above it))
+rejected health.any [none] (not an open question at this point (answers are applied in order, after the ones above it))
+applied  subs.any [none]
+applied  goals.any [none]
+
+status needs_info / indicative; remaining open questions: 6, set aside (unknown or declined): 0
+[
+  {
+    "id": "card:c8",
+    "domain": "irregular",
+    "ask": "Which did you mean by \"insurance bill comes in February, 420 I think\"?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Health insurance",
+      "Car insurance"
+    ]
+  },
+  {
+    "id": "card:debts.any.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Credit card, in debt\": update it",
+      "Same as \"Credit card, in debt\": keep what I have",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "debt.payment:card.credit",
+    "domain": "debts",
+    "ask": "What is the monthly payment on Credit card, in debt, and when is it due?",
+    "why": "Without it the plan cannot reserve the payment.",
+    "critical": true
+  },
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false
+  },
+  {
+    "id": "debt.standing:card.credit",
+    "domain": "debts",
+    "ask": "If Credit card, in debt is not paid, could you lose the car, the home or something you own?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I could lose the car, the home or a service",
+      "Neither"
+    ]
+  },
+  {
+    "id": "savings.rate",
+    "domain": "savings",
+    "ask": "If you put money aside, what rate does it earn (a savings account, a fixed deposit)?",
+    "why": "A debt is costly when it charges more than your savings earn. Until you say, no debt is called costly by its rate.",
+    "critical": false
+  }
+]

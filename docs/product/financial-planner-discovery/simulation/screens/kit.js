@@ -100,7 +100,7 @@ export function heroBand({ label, chip, big, unit, parts = [], cells = [] }) {
 export function capsule({ left, cur, fmt, parts, move }) {
   const tone = left < 0 ? 'bad' : left === 0 ? 'warn' : 'good'
   const word = left < 0 ? t('capsule.short') : left === 0 ? t('capsule.nothing_left') : t('capsule.left')
-  return `<div class="capsule ${tone}" role="status" data-left="${left}"><div class="cap-top"><div><small>${esc(word)}</small><b class="num">${esc(fmt(Math.abs(left), cur))}</b></div>
+  return `<div class="capsule ${tone}" data-left="${left}"><div class="cap-top"><div><small>${esc(word)}</small><b class="num">${esc(fmt(Math.abs(left), cur))}</b></div>
     ${move ? `<span class="cap-move" data-was="${move.was}" data-now="${move.now}">${esc(t('capsule.was_now', { was: fmt(move.was, cur), now: fmt(move.now, cur) }))}</span>` : ''}</div>
     <div class="cap-bar" aria-hidden="true">${parts.map((p) => `<span style="inline-size:${p.share * 100}%;background:var(${p.color})"></span>`).join('')}</div></div>`
 }
@@ -112,11 +112,11 @@ export function learningNote(s, id, line, why) {
 }
 
 // ---- PickerRow: a label and its value in a divided card, opening a picker sheet ----
-export const pickerRow = (label, value, id, o = {}) => tap(`<span class="pr-label">${o.icon ? icon(o.icon, 18) : ''}${esc(label)}</span><span class="pr-value">${esc(value)}${icon('next', 16)}</span>`, 'pickOpen', { id }, { cls: 'picker-row', label: `${label}: ${value}` })
+export const pickerRow = (label, value, id, o = {}) => tap(`<span class="pr-label">${o.icon ? icon(o.icon, 18) : ''}${esc(label)}</span><span class="pr-value">${esc(value)}${icon('next', 16)}</span>`, 'pickOpen', { id }, { cls: 'picker-row', label: `${label}: ${value}`, describedby: o.describedby || undefined })
 
 // ---- SegmentedControl: two to five choices in one row ----
 export function segmented(name, options, value, type, params) {
-  return `<div class="segmented" role="radiogroup" aria-label="${esc(name)}">${options.map(([v, l]) => tap(esc(l), type, { ...params(v) }, { cls: `seg-b ${String(v) === String(value) ? 'on' : ''}`, pressed: String(v) === String(value) })).join('')}</div>`
+  return `<div class="segmented" role="group" aria-label="${esc(name)}">${options.map(([v, l]) => tap(esc(l), type, { ...params(v) }, { cls: `seg-b ${String(v) === String(value) ? 'on' : ''}`, pressed: String(v) === String(value) })).join('')}</div>`
 }
 
 // ---- SelectableCard tiles with a Lucide icon and the tick ----
@@ -128,7 +128,7 @@ export function tiles(options, isOn, type, params) {
 export const fillBar = (share, left, right) => `<div class="fill" role="img" aria-label="${esc(`${left}, ${right}`)}"><div class="fill-track"><span style="inline-size:${Math.max(0, Math.min(100, Math.round(share * 100)))}%"></span></div><div class="fill-labels"><small>${esc(left)}</small><small>${esc(right)}</small></div></div>`
 
 // ---- ActionToast: one line after a part is complete ----
-export const toast = (text) => `<div class="toast" role="status">${icon('check', 16)}<span>${esc(text)}</span>${btn(t('toast.dismiss'), 'toastClose', {}, { cls: 'ghost tiny' })}</div>`
+export const toast = (text) => `<div class="toast">${icon('check', 16)}<span>${esc(text)}</span>${btn(t('toast.dismiss'), 'toastClose', {}, { cls: 'ghost tiny' })}</div>`
 
 // ---- EmptyState with Buddgy in the illustration slot ----
 export const emptyState = (mood, title, body) => `<div class="empty">${buddgyHead(mood, 72)}<b>${esc(title)}</b><p class="fine">${esc(body)}</p></div>`

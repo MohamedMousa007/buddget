@@ -1,0 +1,122 @@
+{
+  "status": "shortfall",
+  "level": "needs_clarification",
+  "open": 3,
+  "unanswered": 1,
+  "questions": [
+    {
+      "id": "debts.rank",
+      "domain": "debts",
+      "ask": "There is not enough to pay everything you owe this month. In what order do you want to pay them?",
+      "why": "The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.",
+      "critical": true,
+      "options": [
+        "Credit card payment",
+        "Laptop instalment payment",
+        "Gam'eya",
+        "Support to parents"
+      ],
+      "owed": [
+        {
+          "id": "card.credit",
+          "label": "Credit card payment",
+          "legalRisk": false
+        },
+        {
+          "id": "debts.debts.any.0",
+          "label": "Laptop instalment payment",
+          "legalRisk": false
+        },
+        {
+          "id": "gameya.gameya.any.0",
+          "label": "Gam'eya",
+          "legalRisk": false
+        },
+        {
+          "id": "spend.support.family.0",
+          "label": "Support to parents",
+          "legalRisk": false
+        }
+      ]
+    },
+    {
+      "id": "debt.apr:card.credit",
+      "domain": "debts",
+      "ask": "Do you know the interest rate on Credit card, and is it quoted as flat or on the reducing balance?",
+      "why": "Until then the card is treated as costly and its interest is not included in the projection.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "food.groceries",
+      "domain": "food",
+      "ask": "Roughly how much goes on food and groceries in a month?",
+      "why": "Food is the largest flexible cost for most households.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [],
+    "accounts": [
+      {
+        "label": "Current account",
+        "role": "spending"
+      },
+      {
+        "label": "Certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Laptop instalment",
+        "kind": "installment",
+        "label": "Laptop instalment"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "health.medication",
+        "label": "Asthma inhaler"
+      },
+      {
+        "cat": "household.personal_care"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Netflix"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Spotify"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Canva"
+      },
+      {
+        "cat": "family.support",
+        "label": "Support to parents"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [
+      {
+        "label": "Gam'eya"
+      }
+    ],
+    "longterm": []
+  }
+}

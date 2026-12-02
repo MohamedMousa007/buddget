@@ -1,0 +1,6 @@
+applied  debts.rank
+skipped  debt.apr:card.credit [unknown]
+skipped  food.groceries [unknown]
+
+status shortfall / needs_clarification; remaining open questions: 0, set aside (unknown or declined): 2
+[]

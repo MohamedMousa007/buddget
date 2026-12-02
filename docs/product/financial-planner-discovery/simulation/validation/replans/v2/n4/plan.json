@@ -1,0 +1,2642 @@
+{
+  "meta": {
+    "engine": "sim-0.4",
+    "policy": "p0.4",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "chosen",
+    "inputHash": "fd5ac909"
+  },
+  "status": "shortfall",
+  "verdict": {
+    "covered": false,
+    "lean": {
+      "income": 200000,
+      "usual": 550000,
+      "basis": "all_slow",
+      "label": "if every income is slow at once",
+      "labelStrings": {
+        "key": "lean.label.0322803b",
+        "template": "if every income is slow at once",
+        "params": {},
+        "text": "if every income is slow at once"
+      },
+      "fallback": false,
+      "shortOnNeeds": 300000,
+      "holdBack": null,
+      "holdBackPossible": false,
+      "text": "In a slow month (if every income is slow at once) EGP 2,000 comes in, EGP 3,000 short of what you need.",
+      "strings": {
+        "key": "verdict.lean.ec8336c2",
+        "template": "In a slow month (if every income is slow at once) {pa} comes in, {pb} short of what you need.",
+        "params": {
+          "pa": "EGP 2,000",
+          "pb": "EGP 3,000"
+        },
+        "text": "In a slow month (if every income is slow at once) EGP 2,000 comes in, EGP 3,000 short of what you need."
+      }
+    },
+    "shortBy": 35000,
+    "undistributed": 0,
+    "rankNeeded": false,
+    "cashShortOn": "2026-12-20",
+    "runsOutOn": "2026-12-19",
+    "heldOut": [],
+    "missing": []
+  },
+  "cur": "EGP",
+  "n": {
+    "lean": {
+      "income": 200000,
+      "oneSlow": 350000,
+      "usual": 550000,
+      "basis": "all_slow",
+      "label": "if every income is slow at once",
+      "fallback": false,
+      "atIncome": {
+        "inc.irregular": 100000,
+        "inc.support": 0
+      },
+      "months": null,
+      "totals": null,
+      "asked": true
+    },
+    "planCur": "EGP",
+    "asOf": "2026-12-01",
+    "market": {
+      "country": "EG",
+      "pack": "approved",
+      "noLocalPrices": false,
+      "noLocalRates": false,
+      "noLocalGold": false,
+      "items": [
+        {
+          "item": "inflation",
+          "held": true,
+          "source": "data/snapshot.js (validation/market-isolated.md) A6: urban Oct 12.7%, nationwide Oct 12.0%, urban Sep 13.9%; October confirmed by the IMF monthly series https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/EGY.CPI._T.*.M?startPeriod=2024-10 (research/05 O8)",
+          "date": "2026-11-10"
+        },
+        {
+          "item": "liquidRate",
+          "held": false,
+          "source": "validation/market-isolated.md A4: not found as a trusted figure",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "termRate",
+          "held": true,
+          "source": "data/snapshot.js (validation/market-isolated.md) A4 S9: NBE and Banque Misr 3-year certificate",
+          "date": "2026-11-08"
+        },
+        {
+          "item": "gold",
+          "held": true,
+          "source": "the app's price table `asset_prices`, symbols XAU_24K, XAU_21K, XAU_18K; prototype snapshot of XAU_21K (data/snapshot.js (validation/market-isolated.md) A2 S4)",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "weekend",
+          "held": false,
+          "source": "Egyptian public-sector working week; not read in this research",
+          "date": "2026-12-01"
+        }
+      ],
+      "legalRisk": true,
+      "yearlyCategories": [
+        "education.school",
+        "education.courses",
+        "transport.car_insurance",
+        "transport.car_licence",
+        "health.insurance",
+        "leisure.travel",
+        "housing.property_fees",
+        "giving.zakat"
+      ],
+      "weekend": null,
+      "examples": {
+        "transport": [
+          "Bus",
+          "Metro",
+          "Microbus",
+          "Tuk-tuk",
+          "Taxi"
+        ],
+        "transportAsk": "bus, metro, microbus, tuk-tuk, taxi",
+        "irregular": [
+          "School fees",
+          "Car licence",
+          "Eid"
+        ],
+        "irregularAsk": "School fees, car licence, Eid, insurance",
+        "savingsAsk": "a savings account, certificates, cash at home, gold",
+        "rateAsk": "a savings account, a certificate",
+        "billsAsk": "mobile credit, a gas cylinder, internet, water",
+        "savingsKinds": [
+          "Savings account",
+          "Certificate",
+          "Cash at home",
+          "Gold (grams of 21 karat)"
+        ],
+        "goldPurity": 875,
+        "place": "in Egypt"
+      },
+      "features": {
+        "savingsCircle": true
+      },
+      "currency": "EGP",
+      "values": {
+        "currency": "EGP",
+        "inflation": {
+          "low": 0.12,
+          "base": 0.127,
+          "high": 0.139
+        },
+        "liquidRate": null,
+        "termRate": 18.75,
+        "gold21k": 5810,
+        "gold24k": 6640,
+        "gold18k": 4980,
+        "weekend": null,
+        "yearlyCategories": [
+          "education.school",
+          "education.courses",
+          "transport.car_insurance",
+          "transport.car_licence",
+          "health.insurance",
+          "leisure.travel",
+          "housing.property_fees",
+          "giving.zakat"
+        ],
+        "legalRisk": {
+          "cheques": true,
+          "trustReceipt": true
+        },
+        "examples": {
+          "transport": [
+            "Bus",
+            "Metro",
+            "Microbus",
+            "Tuk-tuk",
+            "Taxi"
+          ],
+          "transportAsk": "bus, metro, microbus, tuk-tuk, taxi",
+          "irregular": [
+            "School fees",
+            "Car licence",
+            "Eid"
+          ],
+          "irregularAsk": "School fees, car licence, Eid, insurance",
+          "savingsAsk": "a savings account, certificates, cash at home, gold",
+          "rateAsk": "a savings account, a certificate",
+          "billsAsk": "mobile credit, a gas cylinder, internet, water",
+          "savingsKinds": [
+            "Savings account",
+            "Certificate",
+            "Cash at home",
+            "Gold (grams of 21 karat)"
+          ],
+          "goldPurity": 875,
+          "place": "in Egypt"
+        },
+        "features": {
+          "savingsCircle": true
+        }
+      }
+    },
+    "warnings": [],
+    "heldOut": [],
+    "clean": {
+      "incomes": [
+        {
+          "id": "inc.brother",
+          "label": "Money from brother",
+          "value": {
+            "amt": 1000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "net": true,
+          "accountId": "acc.wallet",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": "explicit",
+            "at": "2026-12-01",
+            "quote": "أخويا في القاهرة بيبعتلي ألف جنيه كل شهر",
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "stability": "fixed"
+        },
+        {
+          "id": "inc.irregular",
+          "label": "Day work (sewing and cleaning)",
+          "value": {
+            "amt": 3000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "irregular"
+          },
+          "net": true,
+          "stability": "variable",
+          "accountId": "acc.cash",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": "approximate",
+            "at": "2026-12-01",
+            "quote": "في أحسن شهر باخد تلات تلاف وفي أوحش شهر ألف",
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "low": {
+            "amt": 1000,
+            "cur": "EGP"
+          }
+        },
+        {
+          "id": "inc.support",
+          "label": "Child support from ex-husband",
+          "value": {
+            "amt": 1500,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 1
+          },
+          "net": true,
+          "accountId": "acc.wallet",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "طليقي المفروض يبعت ألف وخمسميت جنيه نفقة"
+          },
+          "stability": "variable",
+          "low": {
+            "amt": 0,
+            "cur": "EGP"
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc.cash",
+          "label": "Cash at home",
+          "type": "cash",
+          "role": "spending",
+          "balance": {
+            "amt": 1200,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "acc.wallet",
+          "label": "Mobile wallet",
+          "type": "wallet",
+          "role": "spending",
+          "balance": {
+            "amt": 300,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "gameya": [
+        {
+          "id": "gameya.c9",
+          "label": "Gam'eya",
+          "contribution": {
+            "amt": 400,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 1
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "جمعية أربعميت في الشهر"
+          },
+          "payout": {
+            "amt": 4800,
+            "cur": "EGP"
+          },
+          "payoutDate": "2027-03-01"
+        }
+      ],
+      "spend": [
+        {
+          "id": "spend.bills.other.0",
+          "cat": "utilities.gas",
+          "label": "Gas cylinder",
+          "value": {
+            "amt": 200,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.bills.other.1",
+          "cat": "utilities.mobile",
+          "label": "Mobile credit and internet",
+          "value": {
+            "amt": 150,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.c10",
+          "cat": "food.groceries",
+          "label": "Food",
+          "value": {
+            "amt": 3000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "الأكل حوالي تلات تلاف"
+          },
+          "cadence": {
+            "type": "monthly"
+          }
+        },
+        {
+          "id": "spend.c6",
+          "cat": "education.tutoring",
+          "label": "Youssef's lesson",
+          "value": {
+            "amt": 500,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "درس يوسف خمسميت"
+          },
+          "cadence": {
+            "type": "monthly"
+          }
+        },
+        {
+          "id": "spend.c7",
+          "cat": "family.childcare",
+          "label": "Salma's nursery",
+          "value": {
+            "amt": 450,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "حضانة سلمى أربعميت وخمسين"
+          },
+          "cadence": {
+            "type": "monthly"
+          }
+        },
+        {
+          "id": "spend.health.any.0",
+          "cat": "health.medication",
+          "label": "Children's pharmacy",
+          "value": {
+            "amt": 150,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.lifestyle.0",
+          "cat": "household.clothing",
+          "label": "Children's clothes",
+          "value": {
+            "amt": 300,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.transport.any.0",
+          "cat": "transport.public",
+          "label": "Tuk-tuk to school",
+          "value": {
+            "amt": 400,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "debts": [
+        {
+          "id": "debts.c8",
+          "label": "Washing machine instalment",
+          "creditor": "Washing machine shop",
+          "kind": "installment",
+          "payment": {
+            "amt": 450,
+            "cur": "EGP"
+          },
+          "remaining": 8,
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "قسط الغسالة أربعميت وخمسين وفاضل عليه تمن شهور"
+          },
+          "consequence": "priority",
+          "cadence": {
+            "type": "monthly",
+            "day": 10
+          }
+        },
+        {
+          "id": "debts.debts.more-6455c621.0",
+          "creditor": "Uncle Fathy",
+          "kind": "family",
+          "label": "Uncle Fathy",
+          "value": {
+            "amt": 6000,
+            "cur": "EGP"
+          },
+          "consequence": "standard",
+          "agreed": false,
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "irregular": [
+        {
+          "id": "irregular.irregular.any.0",
+          "cat": "education.school",
+          "label": "Youssef's school fees",
+          "value": {
+            "amt": 1800,
+            "cur": "EGP"
+          },
+          "due": "2027-01-25",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "goals": [],
+      "longterm": []
+    },
+    "incomes": [
+      {
+        "id": "inc.brother",
+        "label": "Money from brother",
+        "typical": 100000,
+        "basis": 100000,
+        "basisNote": null,
+        "basisFallback": false,
+        "varying": false,
+        "slow": null,
+        "perOcc": 100000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "monthly"
+        },
+        "undated": false,
+        "accountId": "acc.wallet",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "أخويا في القاهرة بيبعتلي ألف جنيه كل شهر",
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 100000,
+          "orig": {
+            "amt": 1000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.irregular",
+        "label": "Day work (sewing and cleaning)",
+        "typical": 300000,
+        "basis": 300000,
+        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisFallback": false,
+        "varying": true,
+        "slow": 100000,
+        "perOcc": 300000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "irregular"
+        },
+        "undated": true,
+        "accountId": "acc.cash",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": "approximate",
+          "at": "2026-12-01",
+          "quote": "في أحسن شهر باخد تلات تلاف وفي أوحش شهر ألف",
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 300000,
+          "orig": {
+            "amt": 3000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "inc.support",
+        "label": "Child support from ex-husband",
+        "typical": 150000,
+        "basis": 150000,
+        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisFallback": false,
+        "varying": true,
+        "slow": 0,
+        "perOcc": 150000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "undated": false,
+        "accountId": "acc.wallet",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "طليقي المفروض يبعت ألف وخمسميت جنيه نفقة"
+        },
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "lines": [
+      {
+        "id": "spend.bills.other.0",
+        "cat": "utilities.gas",
+        "group": "utilities",
+        "label": "Gas cylinder",
+        "key": "utilities.gas|gas cylinder",
+        "monthly": 20000,
+        "perOcc": 20000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 20000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 20000,
+          "orig": {
+            "amt": 200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.bills.other.1",
+        "cat": "utilities.mobile",
+        "group": "utilities",
+        "label": "Mobile credit and internet",
+        "key": "utilities.mobile|mobile credit and internet",
+        "monthly": 15000,
+        "perOcc": 15000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 15000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c10",
+        "cat": "food.groceries",
+        "group": "food",
+        "label": "Food",
+        "key": "food.groceries|food",
+        "monthly": 300000,
+        "perOcc": 300000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 300000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "الأكل حوالي تلات تلاف"
+        },
+        "conv": {
+          "minor": 300000,
+          "orig": {
+            "amt": 3000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c6",
+        "cat": "education.tutoring",
+        "group": "education",
+        "label": "Youssef's lesson",
+        "key": "education.tutoring|youssef's lesson",
+        "monthly": 50000,
+        "perOcc": 50000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 50000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "درس يوسف خمسميت"
+        },
+        "conv": {
+          "minor": 50000,
+          "orig": {
+            "amt": 500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c7",
+        "cat": "family.childcare",
+        "group": "family",
+        "label": "Salma's nursery",
+        "key": "family.childcare|salma's nursery",
+        "monthly": 45000,
+        "perOcc": 45000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 45000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 3,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "حضانة سلمى أربعميت وخمسين"
+        },
+        "conv": {
+          "minor": 45000,
+          "orig": {
+            "amt": 450,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.health.any.0",
+        "cat": "health.medication",
+        "group": "health",
+        "label": "Children's pharmacy",
+        "key": "health.medication|children's pharmacy",
+        "monthly": 15000,
+        "perOcc": 15000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 15000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.lifestyle.0",
+        "cat": "household.clothing",
+        "group": "household",
+        "label": "Children's clothes",
+        "key": "household.clothing|children's clothes",
+        "monthly": 30000,
+        "perOcc": 30000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 4,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 30000,
+          "orig": {
+            "amt": 300,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.transport.any.0",
+        "cat": "transport.public",
+        "group": "transport",
+        "label": "Tuk-tuk to school",
+        "key": "transport.public|tuk-tuk to school",
+        "monthly": 40000,
+        "perOcc": 40000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 40000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 4,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 40000,
+          "orig": {
+            "amt": 400,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "debts": [
+      {
+        "id": "debts.c8",
+        "label": "Washing machine instalment",
+        "creditor": "Washing machine shop",
+        "kind": "installment",
+        "standing": "priority",
+        "legalRisk": false,
+        "standingAsked": false,
+        "limit": null,
+        "fromCard": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "قسط الغسالة أربعميت وخمسين وفاضل عليه تمن شهور"
+        },
+        "balance": 360000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 3600,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 360000,
+          "orig": {
+            "amt": 3600,
+            "cur": "EGP"
+          }
+        },
+        "remaining": 8,
+        "apr": null,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "flatMismatch": false,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 45000,
+        "catchUp": 0,
+        "perOcc": 45000,
+        "cadence": {
+          "type": "monthly",
+          "day": 10
+        },
+        "once": null,
+        "dueAssumed": false,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1
+      },
+      {
+        "id": "debts.debts.more-6455c621.0",
+        "label": "Uncle Fathy",
+        "creditor": "Uncle Fathy",
+        "kind": "family",
+        "standing": "relational",
+        "legalRisk": false,
+        "standingAsked": false,
+        "limit": null,
+        "fromCard": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "balance": 600000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 6000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 600000,
+          "orig": {
+            "amt": 6000,
+            "cur": "EGP"
+          }
+        },
+        "remaining": null,
+        "apr": null,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "flatMismatch": false,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 0,
+        "catchUp": 0,
+        "perOcc": 0,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "once": null,
+        "dueAssumed": false,
+        "scheduled": false,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1
+      }
+    ],
+    "commitments": [
+      {
+        "id": "gameya.c9",
+        "label": "Gam'eya",
+        "monthly": 40000,
+        "perOcc": 40000,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "dueAssumed": false,
+        "endsOn": null,
+        "collected": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "جمعية أربعميت في الشهر"
+        },
+        "conv": {
+          "minor": 40000,
+          "orig": {
+            "amt": 400,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "payouts": [
+      {
+        "id": "gameya.c9.payout",
+        "label": "Gam'eya payout",
+        "date": "2027-03-01",
+        "amount": 480000,
+        "goalId": null
+      }
+    ],
+    "pastPayouts": [],
+    "irregular": [
+      {
+        "id": "irregular.irregular.any.0",
+        "cat": "education.school",
+        "group": "education",
+        "label": "Youssef's school fees",
+        "amount": 180000,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "due": "2027-01-25",
+        "months": 1,
+        "past": false,
+        "fromCash": 180000,
+        "pace": 180000,
+        "steady": 15000,
+        "catchUp": 165000,
+        "paceAfter": null,
+        "cadence": {
+          "type": "once",
+          "date": "2027-01-25"
+        },
+        "social": null,
+        "essential": true,
+        "priority": 3,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 180000,
+          "orig": {
+            "amt": 1800,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "goals": [],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.cash",
+        "label": "Cash at home",
+        "type": "cash",
+        "role": "spending",
+        "minor": 120000,
+        "conv": {
+          "minor": 120000,
+          "orig": {
+            "amt": 1200,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      },
+      {
+        "id": "acc.wallet",
+        "label": "Mobile wallet",
+        "type": "wallet",
+        "role": "spending",
+        "minor": 30000,
+        "conv": {
+          "minor": 30000,
+          "orig": {
+            "amt": 300,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      }
+    ],
+    "locked": [],
+    "stores": [],
+    "opening": 150000,
+    "overdraftLimit": 0,
+    "savings": 0,
+    "earmarked": 0,
+    "incomeTypical": 550000,
+    "incomeBasis": 550000,
+    "essentialMonthly": 570000,
+    "knownOngoing": 0,
+    "threshold": {
+      "apr": 18.75,
+      "basis": "term",
+      "src": "validation/market-isolated.md A4 S9 (NBE Platinum and Banque Misr Al-Qimma 3-year, effective 8 Nov 2026)"
+    },
+    "anyCostly": false,
+    "inflation": 0.127,
+    "inflationRange": {
+      "low": 0.12,
+      "base": 0.127,
+      "high": 0.139
+    },
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "supportOverlap": [],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": [],
+      "unknownMaturity": []
+    },
+    "reserve": {
+      "now": 0,
+      "starterTarget": 394615,
+      "fullTarget": 3420000,
+      "starterWeeks": 3,
+      "months": 6,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        },
+        {
+          "months": 2,
+          "why": "income varies from month to month"
+        },
+        {
+          "months": 1,
+          "why": "other people depend on this income"
+        }
+      ],
+      "locked": 0,
+      "starterPace": 65770,
+      "fullPace": 126058,
+      "horizon": 24
+    }
+  },
+  "alloc": {
+    "scenario": "chosen",
+    "income": 550000,
+    "lines": [
+      {
+        "id": "spend.bills.other.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.gas",
+        "label": "Gas cylinder",
+        "want": 20000,
+        "funded": 20000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 20000,
+          "orig": {
+            "amt": 200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.bills.other.1",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.mobile",
+        "label": "Mobile credit and internet",
+        "want": 15000,
+        "funded": 15000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c10",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "food",
+        "cat": "food.groceries",
+        "label": "Food",
+        "want": 300000,
+        "funded": 300000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "الأكل حوالي تلات تلاف"
+        },
+        "conv": {
+          "minor": 300000,
+          "orig": {
+            "amt": 3000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c6",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "education",
+        "cat": "education.tutoring",
+        "label": "Youssef's lesson",
+        "want": 50000,
+        "funded": 50000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "درس يوسف خمسميت"
+        },
+        "conv": {
+          "minor": 50000,
+          "orig": {
+            "amt": 500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.c7",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "family",
+        "cat": "family.childcare",
+        "label": "Salma's nursery",
+        "want": 45000,
+        "funded": 45000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "حضانة سلمى أربعميت وخمسين"
+        },
+        "conv": {
+          "minor": 45000,
+          "orig": {
+            "amt": 450,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.health.any.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "health",
+        "cat": "health.medication",
+        "label": "Children's pharmacy",
+        "want": 15000,
+        "funded": 15000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.lifestyle.0",
+        "kind": "spend",
+        "tier": "living",
+        "group": "household",
+        "cat": "household.clothing",
+        "label": "Children's clothes",
+        "want": 30000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 30000,
+        "need": "want",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 30000,
+          "orig": {
+            "amt": 300,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.transport.any.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "transport",
+        "cat": "transport.public",
+        "label": "Tuk-tuk to school",
+        "want": 40000,
+        "funded": 40000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 40000,
+          "orig": {
+            "amt": 400,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "irregular.irregular.any.0",
+        "kind": "known",
+        "tier": "known",
+        "group": "education",
+        "label": "Youssef's school fees (due 2027-01-25)",
+        "ref": "irregular.irregular.any.0",
+        "want": 180000,
+        "funded": 15000,
+        "steady": 15000,
+        "trim": 0,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 180000,
+          "orig": {
+            "amt": 1800,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "debts.c8#min",
+        "kind": "debt_min",
+        "tier": "owed",
+        "group": "debts",
+        "label": "Washing machine instalment payment",
+        "ref": "debts.c8",
+        "want": 45000,
+        "funded": 10000,
+        "steady": 45000,
+        "trim": 0,
+        "legalRisk": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "قسط الغسالة أربعميت وخمسين وفاضل عليه تمن شهور"
+        },
+        "conv": {
+          "minor": 360000,
+          "orig": {
+            "amt": 3600,
+            "cur": "EGP"
+          }
+        },
+        "dated": true
+      },
+      {
+        "id": "gameya.c9",
+        "kind": "commitment",
+        "tier": "owed",
+        "want": 40000,
+        "funded": 40000,
+        "trim": 0,
+        "group": "commitments",
+        "label": "Gam'eya",
+        "ref": "gameya.c9",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "جمعية أربعميت في الشهر"
+        },
+        "conv": {
+          "minor": 40000,
+          "orig": {
+            "amt": 400,
+            "cur": "EGP"
+          }
+        },
+        "dated": true,
+        "collected": false
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 65770,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 126058,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      },
+      {
+        "id": "debts.debts.more-6455c621.0#flex",
+        "kind": "debt_flex",
+        "tier": "goals",
+        "want": 50000,
+        "funded": 0,
+        "trim": 0,
+        "group": "debts",
+        "label": "Repay Uncle Fathy",
+        "ref": "debts.debts.more-6455c621.0",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 600000,
+          "orig": {
+            "amt": 6000,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "parts": [
+      {
+        "id": "spend.bills.other.0#base",
+        "ref": "spend.bills.other.0",
+        "kind": "spend",
+        "want": 20000,
+        "tier": "needs",
+        "funded": 20000
+      },
+      {
+        "id": "spend.c10#base",
+        "ref": "spend.c10",
+        "kind": "spend",
+        "want": 300000,
+        "tier": "needs",
+        "funded": 300000
+      },
+      {
+        "id": "spend.health.any.0#base",
+        "ref": "spend.health.any.0",
+        "kind": "spend",
+        "want": 15000,
+        "tier": "needs",
+        "funded": 15000
+      },
+      {
+        "id": "spend.c7#base",
+        "ref": "spend.c7",
+        "kind": "spend",
+        "want": 45000,
+        "tier": "needs",
+        "funded": 45000
+      },
+      {
+        "id": "spend.transport.any.0#base",
+        "ref": "spend.transport.any.0",
+        "kind": "spend",
+        "want": 40000,
+        "tier": "needs",
+        "funded": 40000
+      },
+      {
+        "id": "spend.bills.other.1#base",
+        "ref": "spend.bills.other.1",
+        "kind": "spend",
+        "want": 15000,
+        "tier": "needs",
+        "funded": 15000
+      },
+      {
+        "id": "spend.c6#base",
+        "ref": "spend.c6",
+        "kind": "spend",
+        "want": 50000,
+        "tier": "needs",
+        "funded": 50000
+      },
+      {
+        "id": "irregular.irregular.any.0#steady",
+        "ref": "irregular.irregular.any.0",
+        "kind": "known",
+        "want": 15000,
+        "due": "2027-01-25",
+        "tier": "known",
+        "funded": 15000
+      },
+      {
+        "id": "debts.c8#min",
+        "ref": "debts.c8",
+        "kind": "debt_min",
+        "want": 45000,
+        "legalRisk": false,
+        "tier": "owed",
+        "funded": 10000
+      },
+      {
+        "id": "gameya.c9",
+        "ref": "gameya.c9",
+        "kind": "commitment",
+        "want": 40000,
+        "legalRisk": false,
+        "tier": "owed",
+        "funded": 40000
+      },
+      {
+        "id": "spend.lifestyle.0#base",
+        "ref": "spend.lifestyle.0",
+        "kind": "spend",
+        "want": 30000,
+        "tier": "living",
+        "funded": 0
+      },
+      {
+        "id": "irregular.irregular.any.0#catchup",
+        "ref": "irregular.irregular.any.0",
+        "kind": "known",
+        "want": 165000,
+        "due": "2027-01-25",
+        "tier": "catchup",
+        "funded": 0
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 65770,
+        "tier": "starter",
+        "funded": 0
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 126058,
+        "tier": "reserve",
+        "funded": 0
+      },
+      {
+        "id": "debts.debts.more-6455c621.0#flex",
+        "ref": "debts.debts.more-6455c621.0",
+        "kind": "debt_flex",
+        "want": 50000,
+        "priority": 1,
+        "tier": "goals",
+        "funded": 0
+      }
+    ],
+    "free": 0,
+    "undistributed": 0,
+    "shortfall": 35000,
+    "mode": "shortfall",
+    "owed": [
+      {
+        "id": "debts.c8",
+        "part": "debts.c8#min",
+        "label": "Washing machine instalment payment",
+        "want": 45000,
+        "legalRisk": false
+      },
+      {
+        "id": "gameya.c9",
+        "part": "gameya.c9",
+        "label": "Gam'eya",
+        "want": 40000,
+        "legalRisk": false
+      }
+    ],
+    "rankNeeded": false,
+    "ranked": [
+      "gameya.c9",
+      "debts.c8"
+    ],
+    "firstMissed": "Washing machine instalment payment",
+    "costlyTarget": null,
+    "costlyThreshold": 18.75,
+    "costlyBasis": "term",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": 150000,
+    "overdraftLimit": 0,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2026-12-31",
+        "days": 30,
+        "income": 250000,
+        "incomeLabels": [
+          "Money from brother",
+          "Child support from ex-husband"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2026-12-01",
+            "amount": 40000,
+            "label": "Gam'eya"
+          },
+          {
+            "date": "2026-12-10",
+            "amount": 45000,
+            "label": "Washing machine instalment payment"
+          }
+        ],
+        "dueTotal": 85000,
+        "spread": 478356,
+        "perDay": 15945,
+        "planned": 0,
+        "holdForNext": 233425,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -163356
+      },
+      {
+        "start": "2026-12-31",
+        "end": "2027-01-01",
+        "days": 1,
+        "income": 300000,
+        "incomeLabels": [
+          "Day work (sewing and cleaning)"
+        ],
+        "undatedIncome": true,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 15945,
+        "perDay": 15945,
+        "planned": 0,
+        "holdForNext": 517480,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 120699
+      },
+      {
+        "start": "2027-01-01",
+        "end": "2027-01-31",
+        "days": 30,
+        "income": 250000,
+        "incomeLabels": [
+          "Money from brother",
+          "Child support from ex-husband"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-01-01",
+            "amount": 40000,
+            "label": "Gam'eya"
+          },
+          {
+            "date": "2027-01-10",
+            "amount": 45000,
+            "label": "Washing machine instalment payment"
+          },
+          {
+            "date": "2027-01-25",
+            "amount": 180000,
+            "label": "Youssef's school fees",
+            "known": true
+          }
+        ],
+        "dueTotal": 265000,
+        "spread": 478357,
+        "perDay": 15945,
+        "planned": 0,
+        "holdForNext": 24123,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -372658
+      },
+      {
+        "start": "2027-01-31",
+        "end": "2027-02-01",
+        "days": 1,
+        "income": 300000,
+        "incomeLabels": [
+          "Day work (sewing and cleaning)"
+        ],
+        "undatedIncome": true,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 15945,
+        "perDay": 15945,
+        "planned": 0,
+        "holdForNext": 308178,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -88603
+      },
+      {
+        "start": "2027-02-01",
+        "end": "2027-02-28",
+        "days": 27,
+        "income": 250000,
+        "incomeLabels": [
+          "Money from brother",
+          "Child support from ex-husband"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-02-01",
+            "amount": 40000,
+            "label": "Gam'eya"
+          },
+          {
+            "date": "2027-02-10",
+            "amount": 45000,
+            "label": "Washing machine instalment payment"
+          }
+        ],
+        "dueTotal": 85000,
+        "spread": 430520,
+        "perDay": 15945,
+        "planned": 0,
+        "holdForNext": 42658,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -354123
+      },
+      {
+        "start": "2027-02-28",
+        "end": "2027-03-01",
+        "days": 1,
+        "income": 300000,
+        "incomeLabels": [
+          "Day work (sewing and cleaning)"
+        ],
+        "undatedIncome": true,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 15945,
+        "perDay": 15945,
+        "planned": 0,
+        "holdForNext": 326713,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -70068
+      },
+      {
+        "start": "2027-03-01",
+        "end": "2027-03-31",
+        "days": 30,
+        "income": 250000,
+        "incomeLabels": [
+          "Money from brother",
+          "Child support from ex-husband"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2027-03-01",
+            "amount": 40000,
+            "label": "Gam'eya"
+          },
+          {
+            "date": "2027-03-10",
+            "amount": 45000,
+            "label": "Washing machine instalment payment"
+          }
+        ],
+        "dueTotal": 85000,
+        "spread": 478357,
+        "perDay": 15945,
+        "planned": 0,
+        "holdForNext": 13356,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": -383425
+      }
+    ],
+    "minBalance": -383425,
+    "timingGap": 383425,
+    "firstGapDate": "2026-12-20",
+    "runsOutOn": "2026-12-19",
+    "runsOutBasis": "current",
+    "runOutHorizon": "2027-12-01",
+    "transfersPlanned": 0,
+    "transfersMade": 0,
+    "backlog": 0,
+    "undatedIncome": true,
+    "dueAssumed": false,
+    "payouts": [
+      {
+        "id": "gameya.c9.payout",
+        "label": "Gam'eya payout",
+        "date": "2027-03-01",
+        "amount": 480000,
+        "goalId": null
+      }
+    ],
+    "lean": {
+      "firstGapDate": "2026-12-11",
+      "amount": 1583425,
+      "basis": "all_slow",
+      "label": "if every income is slow at once",
+      "text": "In a slow month (if every income is slow at once) cash would run short by EGP 15,834 from 2026-12-11.",
+      "strings": {
+        "key": "cashflow.lean.f4c02c98",
+        "template": "In a slow month (if every income is slow at once) cash would run short by {pb} from {pa}.",
+        "params": {
+          "pa": "2026-12-11",
+          "pb": "EGP 15,834"
+        },
+        "text": "In a slow month (if every income is slow at once) cash would run short by EGP 15,834 from 2026-12-11."
+      }
+    }
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [],
+    "debts": [
+      {
+        "id": "debts.c8",
+        "date": "2028-04-01"
+      },
+      {
+        "id": "debts.debts.more-6455c621.0",
+        "date": null
+      }
+    ],
+    "known": [
+      {
+        "id": "irregular.irregular.any.0",
+        "due": "2027-01-25",
+        "short": 151250
+      }
+    ],
+    "reserve": {
+      "starterDate": null,
+      "fullDate": null
+    },
+    "freed": [
+      {
+        "id": "debts.c8",
+        "date": "2028-04-01",
+        "label": "Washing machine instalment ends",
+        "amount": 10000
+      }
+    ]
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c8",
+          "months": 36,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        },
+        {
+          "id": "debts.debts.more-6455c621.0",
+          "months": 96,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 96,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 36
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c8",
+          "months": 36,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        },
+        {
+          "id": "debts.debts.more-6455c621.0",
+          "months": 96,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 96,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 36
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.c8",
+          "months": 36,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        },
+        {
+          "id": "debts.debts.more-6455c621.0",
+          "months": 96,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 96,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 36
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [
+        {
+          "id": "debts.c8",
+          "months": 36,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        },
+        {
+          "id": "debts.debts.more-6455c621.0",
+          "months": 96,
+          "interest": 0,
+          "never": false,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": 96,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": 36
+    },
+    "perDebt": [
+      {
+        "id": "debts.c8",
+        "label": "Washing machine instalment",
+        "creditor": "Washing machine shop",
+        "kind": "installment",
+        "standing": "priority",
+        "balance": 360000,
+        "orig": {
+          "amt": 3600,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 360000,
+          "orig": {
+            "amt": 3600,
+            "cur": "EGP"
+          }
+        },
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 10000,
+        "date": "2028-04-01",
+        "months": 16,
+        "beyondProjection": false,
+        "interest": 0,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": false,
+        "paymentUnknown": false,
+        "legalRisk": false,
+        "once": null,
+        "flatMismatch": false,
+        "limit": null,
+        "fromCard": false,
+        "expectedBy": null,
+        "late": false
+      },
+      {
+        "id": "debts.debts.more-6455c621.0",
+        "label": "Uncle Fathy",
+        "creditor": "Uncle Fathy",
+        "kind": "family",
+        "standing": "relational",
+        "balance": 600000,
+        "orig": {
+          "amt": 6000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 600000,
+          "orig": {
+            "amt": 6000,
+            "cur": "EGP"
+          }
+        },
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 0,
+        "date": null,
+        "months": 96,
+        "beyondProjection": true,
+        "interest": 0,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": false,
+        "paymentUnknown": false,
+        "legalRisk": false,
+        "once": null,
+        "flatMismatch": false,
+        "limit": null,
+        "fromCard": false,
+        "expectedBy": null,
+        "late": false
+      }
+    ]
+  },
+  "goals": [],
+  "reserve": {
+    "now": 0,
+    "starterTarget": 394615,
+    "fullTarget": 3420000,
+    "starterWeeks": 3,
+    "months": 6,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      },
+      {
+        "months": 2,
+        "why": "income varies from month to month"
+      },
+      {
+        "months": 1,
+        "why": "other people depend on this income"
+      }
+    ],
+    "locked": 0,
+    "starterPace": 65770,
+    "fullPace": 126058,
+    "horizon": 24,
+    "starterFunded": 0,
+    "fullFunded": 0,
+    "starterDate": null,
+    "fullDate": null,
+    "starterMonths": null,
+    "fullMonths": null
+  },
+  "sinking": [
+    {
+      "id": "irregular.irregular.any.0",
+      "label": "Youssef's school fees",
+      "amount": 180000,
+      "due": "2027-01-25",
+      "past": false,
+      "saved": 0,
+      "inflow": 0,
+      "fromCash": 180000,
+      "pace": 180000,
+      "steady": 15000,
+      "catchUp": 0,
+      "paceAfter": null,
+      "funded": 15000,
+      "shortAtDue": 151250
+    }
+  ],
+  "questions": [],
+  "quality": {
+    "level": "indicative",
+    "caps": [
+      {
+        "level": "indicative",
+        "why": "cash runs short before a pay day"
+      }
+    ],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "children",
+        "label": "Children",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "nothing",
+        "open": []
+      }
+    ],
+    "outgo": {
+      "confirmed": 830000,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 830000,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 550000,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 550000,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 1,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Gold price",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 1,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": "2026-11-08",
+        "ageDays": 23,
+        "maxAgeDays": 92,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation range",
+        "asOf": "2026-11-10",
+        "ageDays": 21,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 0
+    },
+    "improve": [],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": false,
+        "shortfall": 35000,
+        "timingGap": 383425,
+        "firstGapDate": "2026-12-20"
+      },
+      "shock": {
+        "reserveNow": 0,
+        "weeksCovered": 0,
+        "starterTarget": 394615
+      },
+      "goals": {
+        "funded": 0,
+        "total": 0
+      },
+      "room": {
+        "free": 0,
+        "lifestyleKept": 0,
+        "lifestyleWanted": 30000
+      }
+    }
+  },
+  "freeing": [
+    {
+      "id": "debts.c8",
+      "date": "2028-04-01",
+      "label": "Washing machine instalment ends",
+      "amount": 10000
+    }
+  ],
+  "suggestions": [],
+  "questionSummary": {
+    "needed": 0,
+    "sharpen": 0
+  },
+  "scenarios": [
+    {
+      "scenario": "current",
+      "label": "As you live now",
+      "mode": "shortfall",
+      "shortfall": 35000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "chosen",
+      "label": "With the trims you chose",
+      "mode": "shortfall",
+      "shortfall": 35000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "all_trims",
+      "label": "If you accepted every suggested trim",
+      "mode": "shortfall",
+      "shortfall": 35000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "shortfall",
+      "shortfall": 90000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "known",
+        "owed"
+      ],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "shortfall",
+      "shortfall": 145000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "needs",
+        "known",
+        "owed"
+      ],
+      "debtChange": 0
+    }
+  ],
+  "warnings": []
+}

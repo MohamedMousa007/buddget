@@ -8,7 +8,7 @@ import { pickerRow, segmented, tiles, iconFor } from './kit.js'
 export const curPicker = (s, target, cur) => btn(t('cur.button', { cur }), 'pickOpen', { id: `cur|${target}` }, { cls: 'ghost tiny unit-b', label: t('cur.change_label', { cur }) })
 
 const idOf = (q, key) => `q-${q.id}-${key}`.replace(/[^\w-]/g, '_')
-const errOf = (err) => (err ? `<small class="err" role="alert">${esc(err)}</small>` : '')
+const errOf = (err, id) => (err ? `<small class="err" id="${id}-err">${esc(err)}</small>` : '')
 
 function control(q, f, key, value, errs, s, form, single) {
   const err = errs.filter((e) => e.key === key || e.key === f.key && !String(key).includes('.')).map((e) => engPlain(e.message)).join(' ') || null
@@ -23,19 +23,19 @@ function control(q, f, key, value, errs, s, form, single) {
     return `<div class="amount-field">${field({ id: idOf(q, key), label: `${label} (${cur})`, type: 'fSet', params, value: value ?? '', mode: 'decimal', hint: f.help ? engPlain(f.help) : undefined, err })}${s && !String(key).includes('.') ? curPicker(s, `q|${q.id}|${f.key}`, cur) : ''}</div>`
   }
   if (f.kind === 'rate') return field({ id: idOf(q, key), label: `${label} (${t('field.rate_unit')})`, type: 'fSet', params, value: value ?? '', mode: 'decimal', hint: f.help ? engPlain(f.help) : undefined, err })
-  if (f.kind === 'count' && f.key === 'month') return `${pickerRow(label, value ? MONTHS_LONG[Number(value) - 1] ?? String(value) : t('fields.choose_a_month'), `month|${target}`, { icon: 'calendar' })}${errOf(err)}`
-  if (f.kind === 'count') return `${pickerRow(label, value === undefined || value === '' ? t('fields.choose_a_number') : String(value), `number|${target}`)}${errOf(err)}`
-  if (f.kind === 'day') return `${pickerRow(label, value ? t('fields.the_a', { a: ord(Number(value)) }) : t('fields.choose_a_day'), `day|${target}`)}${f.help ? `<small class="fine">${esc(engPlain(f.help))}</small>` : ''}${errOf(err)}`
-  if (f.kind === 'date') return `${pickerRow(label, value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? dayY(value) : t('fields.choose_a_date'), `date|${target}`, { icon: 'calendar' })}${errOf(err)}`
+  if (f.kind === 'count' && f.key === 'month') return `${pickerRow(label, value ? MONTHS_LONG[Number(value) - 1] ?? String(value) : t('fields.choose_a_month'), `month|${target}`, { icon: 'calendar', describedby: err && `${idOf(q, key)}-err` })}${errOf(err, idOf(q, key))}`
+  if (f.kind === 'count') return `${pickerRow(label, value === undefined || value === '' ? t('fields.choose_a_number') : String(value), `number|${target}`, { describedby: err && `${idOf(q, key)}-err` })}${errOf(err, idOf(q, key))}`
+  if (f.kind === 'day') return `${pickerRow(label, value ? t('fields.the_a', { a: ord(Number(value)) }) : t('fields.choose_a_day'), `day|${target}`, { describedby: [f.help && `${idOf(q, key)}-hint`, err && `${idOf(q, key)}-err`].filter(Boolean).join(' ') })}${f.help ? `<small class="fine" id="${idOf(q, key)}-hint">${esc(engPlain(f.help))}</small>` : ''}${errOf(err, idOf(q, key))}`
+  if (f.kind === 'date') return `${pickerRow(label, value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? dayY(value) : t('fields.choose_a_date'), `date|${target}`, { icon: 'calendar', describedby: err && `${idOf(q, key)}-err` })}${errOf(err, idOf(q, key))}`
   if (f.kind === 'text') return field({ id: idOf(q, key), label, type: 'fSet', params, value: value ?? '', mode: 'text', hint: f.help ? engPlain(f.help) : undefined, err })
   if (f.kind === 'choice') {
     const on = (o) => (Array.isArray(value) ? value.includes(o) : value === o)
-    const head = `<span>${esc(label)}${f.multi ? t('fields.choose_all_that_apply') : ''}</span>`
+    const head = `<span id="${idOf(q, key)}-label">${esc(label)}${f.multi ? t('fields.choose_all_that_apply') : ''}</span>`
     // SelectableCard tiles for several; SegmentedControl for two to four; OptionSheet beyond that.
     const ctl = f.multi ? tiles(f.options.map((o) => ({ label: engPlain(o), raw: o, icon: iconFor(o) })), (o) => on(o.raw), 'fPick', (o, n) => ({ ...params, n }))
       : f.options.length <= 4 ? segmented(label, f.options.map((o, n) => [n, engPlain(o)]), f.options.indexOf(value), 'fPick', (n) => ({ ...params, n }))
       : pickerRow(label, value ? engPlain(value) : t('fields.choose_one'), `opt|${target}`)
-    return `<div class="fld">${head}${ctl}${f.help ? `<small>${esc(engPlain(f.help))}</small>` : ''}${errOf(err)}</div>`
+    return `<div class="fld" role="group" aria-labelledby="${idOf(q, key)}-label"${[f.help && `${idOf(q, key)}-hint`, err && `${idOf(q, key)}-err`].filter(Boolean).length ? ` aria-describedby="${[f.help && `${idOf(q, key)}-hint`, err && `${idOf(q, key)}-err`].filter(Boolean).join(' ')}"` : ''}>${head}${ctl}${f.help ? `<small id="${idOf(q, key)}-hint">${esc(engPlain(f.help))}</small>` : ''}${errOf(err, idOf(q, key))}</div>`
   }
   return ''
 }
@@ -56,8 +56,8 @@ export function questionForm(q, form = {}, errs = [], s = null) {
       ${(f.suggest ?? []).some((x) => !taken.has(x)) ? `<div class="pick">${(f.suggest ?? []).map((x, n) => (taken.has(x) ? '' : btn(`+ ${x}`, 'fRowAdd', { id: q.id, key: f.key, n }, { cls: 'pill' }))).join('')}</div>` : ''}
       ${s && f.rows.some((r) => r.kind === 'amount') ? curPicker(s, `q|${q.id}|${f.key}`, form[`${f.key}@cur`] ?? f.rows.find((r) => r.kind === 'amount').cur) : ''}
       ${btn(rows.length ? t('fields.add_another') : t('fields.add_one'), 'fRowAdd', { id: q.id, key: f.key }, { cls: 'ghost tiny' })}
-      ${err ? `<small class="err" role="alert">${esc(err)}</small>` : ''}</div>`
+      ${err ? `<small class="err">${esc(err)}</small>` : ''}</div>`
   })
   const loose = errs.filter((e) => !e.key || !q.fields.some((f) => String(e.key).split('.')[0] === f.key))
-  return `${parts.join('')}${loose.length ? `<small class="err" role="alert">${esc(loose.map((e) => engPlain(e.message)).join(' '))}</small>` : ''}`
+  return `${parts.join('')}${loose.length ? `<small class="err">${esc(loose.map((e) => engPlain(e.message)).join(' '))}</small>` : ''}`
 }

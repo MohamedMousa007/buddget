@@ -128,16 +128,57 @@ Polish round: one chapter name under the segments; the income reveal shows nothi
 
 - **Language toggle.** The app's `LanguageToggle` (a two-option segmented control) on the first screen and in the reviewer panel. `state.lang` is display only: it is not part of the plan key and never reaches the engine; the smoke test checks the input hash is the same in both languages for every person at every stage, and that the engine gives the same plan with the page's language set to Arabic.
 - **Right to left.** `dir="rtl"` and `lang="ar"` on the phone frame; logical properties only (checked); chevrons mirrored; the segmented progress, the stacked bar and the timeline follow the frame's direction; amounts, codes and percentages are isolated left to right (U+2066 to U+2069) with Western digits; IBM Plex Sans Arabic by `lang`. The person's own words are shown exactly as said. The step list and the reviewer panel stay in English.
-- **Draft.** `copy.ar.js` holds a DRAFT in simple Modern Standard Arabic for every interface key (964 strings), every engine template the people produce (193, by template, which is what the key hashes), and the plain engine strings with no key (options, help lines, checklist parts, Ask Buddgy titles, category and group names, answer-check messages; about 210 by exact text plus about 30 patterns for sentences that carry a name). Counts are written so no agreement is needed ("المتبقي: 3"). Every Arabic screen carries the chip "مسودة للمراجعة" in the top bar. English in `copy.js` is unchanged except where the polish items changed it.
-- **Held (O5, O7), not drafted:** 13 interface keys listed in `HELD` in `copy.ar.js` (the AI consent line; the message-tracking disclosure; the reminders lines; the advice disclaimer; the legal-risk sentences on the ranking screen, in a debt's sheet and in a debt's description) and any engine text that names cheques, a trust receipt or legal risk (the standing question, its options, the ranking question's why line, an explanation paragraph). In Arabic they show in English, left to right, followed by "هذا النص ينتظر مراجعة قانونية قبل ترجمته". The smoke test asserts no held key or held engine text has an Arabic string.
+- **Draft.** `copy.ar.js` holds a DRAFT in simple Modern Standard Arabic for every interface key that is not held (943 strings), every engine template the people produce (193, by template, which is what the key hashes), and the plain engine strings with no key (options, help lines, checklist parts, Ask Buddgy titles, category and group names, answer-check messages; about 215 by exact text plus about 35 patterns for sentences that carry a name or a slow-month label). Counts are written so no agreement is needed ("المتبقي: 3"). Every Arabic screen carries the chip "مسودة للمراجعة" in the top bar. English in `copy.js` is unchanged except where the polish items changed it.
+- **Held (O5, O7), not drafted:** 34 interface keys listed in `HELD` in `copy.ar.js`: the first 13 (the AI consent line; the message-tracking disclosure; the reminders lines; the advice disclaimer; the legal-risk sentences on the ranking screen, in a debt's sheet and in a debt's description) and the 21 of document 23, Part B3 (the legal-risk chip and tags, the "speak to the lender" and consequence wording, the shortfall and ranking leads, the shared-ranges sentence, the AI consent card's title and buttons, the message-tracking headings, the three reminder labels, the voice-note retention line and Ask Buddgy's promise), and any engine text that names cheques, a trust receipt or legal risk (the standing question, its options, the ranking question's why line, an explanation paragraph). In Arabic they show in English inside `<span lang="en" dir="ltr">`, followed by "هذا النص ينتظر مراجعة قانونية قبل ترجمته". The smoke test asserts no held key or held engine text has an Arabic string.
 - **A missing string is listed, never hidden.** `t()` and `eng()` record every key rendered in Arabic with no draft (`MISSING`); the smoke test renders every screen for every person in three states and every sheet in Arabic, and fails with the list. Two new engine paragraphs from the engine's fix round were caught this way and drafted.
 - **Native writer first:** the question and explanation texts (council 3), then the rest. Egyptian colloquial versus Modern Standard Arabic is still a product decision.
 
+## Accessibility (WCAG 2.1 AA, from the static audit)
+
+All seventeen items are done; the smoke test asserts 1, 4, 5, 6, 8, 10, 12, 13 and 17 on every rendered page (24,715 pages).
+
+1. `app.js` sets `document.documentElement.lang` and `dir` on every render; the header, step list and reviewer panel are pinned with `lang="en" dir="ltr"`. A held English text in Arabic is a `<span lang="en" dir="ltr">`; the word العربية in the English language row is a `<span lang="ar" dir="rtl">` (copy.js marks the run, view.js writes the span in text and an isolate in attributes).
+2. `--border-strong` (3:1 or more in both themes, table below) on inputs, selects, text areas, the segmented track and every unselected selectable control (chips, tiles, option cards, the scenario, category, provider and person cards, picker rows, switches); the "free" bar segment and its dot are outlined.
+3. The band's second text colour and the chip background are changed (table); every 11 px text is now 12 px (`.hero-chip`, `.hero-cells small`, `.cap-top small`, `.fill-labels small`, `.dow`, `.trim-bars small`, `.draft-chip`, `.tag`).
+4. One `<div id="live" role="status" aria-live="polite">` after the page, written by `app.js` with `announce(prev, state, action)` from `view.js` (pure, tested): the capsule's "was, now", a toast, "Moved to position n.", and a refused answer's first error. No `role="status"` or field `role="alert"` is re-created in the phone.
+5. The first-plan cheer is found as a sheet: focus moves in, Escape and Back close it (Back sets `cheered`), focus returns to the screen's title.
+6. While any sheet is open the top bar and the screen are `inert`.
+7. The stacked bar is a picture (`role="img"` naming every part); the rows under it open the step sheets, now including "kept aside" and "left over".
+8, 9. One pattern: `role="group"` around `aria-pressed` buttons (language, how often, segmented controls, both day grids, choice fields); a chosen segment shows the tick; segments are 44 px tall.
+10. Hints and errors sit outside the `<label>`, with ids, tied by `aria-describedby` (inputs, picker rows, choice groups); a refused field has `aria-invalid="true"`.
+11. `autocomplete="given-name"` on the name; month inputs are named "January income" (Arabic "يناير: الدخل"), Arabic shows the full month name.
+12. Every `aria-label` starts with the visible text: "Move up: Bank loan", "In EGP: change the currency", a calendar day "5, 5 December 2026"; checked in both languages.
+13. The owed list on "Which would you pay first?" is an `<ol>`.
+14. The chapter name may wrap; month grids use `repeat(auto-fill, minmax(88px, 1fr))`.
+15. `.btn.off` was unused and is removed.
+16. Buddgy's idle loops run three times and rest; confetti falls once.
+17. `aria-haspopup="dialog"` is set in `ui.js` for every action that opens a sheet; the phone is in a `<main id="main">` with a skip link to it.
+
+### Token fixes proposed to the design system
+
+| Token | Theme | Before | After | Contrast before | Contrast after |
+|---|---|---|---|---|---|
+| `--border-strong` (new, the app's `border-strong`) | light | `--border` #DDE6E4 | #788B88 | 1.27:1 on card, 1.18:1 on page | 3.59:1 on card, 3.33:1 on page, 3.15:1 on elevated |
+| `--border-strong` | dark | `--border` #25302E | #627572 | 1.31:1 on card | 3.66:1 on card, 3.94:1 on page, 3.37:1 on elevated |
+| `--flow-band-fg-2` | light | #CDEDE8 | #D6F2ED | 4.49:1 on the band | 4.73:1 |
+| `--flow-band-mix` (hero chip) | light | #2C8A7F | #257F75 | 4.16:1 (white text, 11 px) | 4.80:1 (12 px) |
+
+Dark values of the band were already above 4.5:1 (6.58:1 and 10.64:1).
+
+## Final interface round: other changes
+
+- **Held texts (document 23, Part B3):** 21 more keys held; held list 34, Arabic interface strings 943.
+- **Slow month (D39):** covered in a usual month but short in a slow one: the headline "Covered in a usual month. In a slow month you would be short by Y on what you need." with the hold-back line when `holdBackPossible`, amber, Buddgy thinking, no cheer or confetti. A shortfall or a dated cash gap adds the slow-month figure as a second sentence. `cashflow.lean` shows as an amber banner on the pay-date screen. "Do your slow months usually come at the same time?" renders from its fields (checked with two varying incomes, both languages).
+- **Saudi Arabia:** the first screen says "Inflation is held for Saudi Arabia; saving rates and gold are not, so those parts use your own numbers." (from `plan.n.market`).
+- **Gold:** a gold line's sheet and the prices screen show the engine's note "Valued at one market price; a dealer's buying price is lower."
+- **Reviewer panel:** "Jump to the finished plan", "Start from the beginning" and changing person keep the language and theme.
+- **Engine "null":** the final engine prints no "null"; the page no longer hides any Ask Buddgy paragraph and the smoke test asserts it.
+
 ## Smoke test totals
 
-From the final run, `node smoke.mjs` then `node check.mjs` back to back, against the engine's state at the end of this round:
+From the final run, `node smoke.mjs` then `node check.mjs` back to back, against the engine's final state:
 
-- `node smoke.mjs`, about 38 seconds on this laptop (hard limit 55 seconds): 10,266 renders in the sweep; 203 questions answered through their fields, 69 bad values refused and shown; 351 Ask Buddgy answers checked figure by figure; word edits; a seeded random walk of 700 actions per person (6,300); 181 scripted presses; 80 picker sheets opened, chosen and closed; 32 teaching notes; 974 Arabic renders (every screen of every person in three states and three currency and place pairs, checked for English left except the person's own words, names, currency codes, held texts, sources and reviewer notes; every sheet, Ask Buddgy topic and picker checked for undrafted strings); 24,715 renders in all; all 18 screens; all 110 actions offered and used; nothing tagged "not part of this demo".
-- Design and polish checks as before, plus: the draft mark on every Arabic screen; the frame right to left; the same plan and input hash in both languages; no held text drafted; no rule fixing a width wider than a 320 px phone (a static check: Node cannot lay out the page, so the real 320 px check in a browser is still to do).
-- `node check.mjs`: 34,047 checks passed (136 named tests).
-- Known engine issue shown around, not fixed (engine not edited): an explanation paragraph can print "Cash runs short on null." when a short week has no date; the page leaves such a paragraph out, and the plan headline uses an undated sentence.
+- `node smoke.mjs`, about 37 seconds on this laptop (hard limit 55 seconds): 24,715 renders in all (10,266 in the sweep, a 6,300-step walk, 181 scripted presses, 203 questions answered through their fields with 69 bad values refused, 351 Ask Buddgy answers checked figure by figure, 80 picker sheets, 974 Arabic renders); all 18 screens and all 110 actions; accessibility checks on every rendered page; nothing tagged "not part of this demo".
+- The 320 px check is still a static CSS check (Node cannot lay out a page); the coordinator checked eight screens at 320 px in a browser.
+- `node check.mjs`: 35,177 checks passed (139 named tests).
+

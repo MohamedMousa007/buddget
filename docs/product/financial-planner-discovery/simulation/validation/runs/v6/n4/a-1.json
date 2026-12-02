@@ -1,0 +1,37 @@
+[
+  { "q": "card:c13", "facts": [ { "choice": "Same as \"Main account\": keep what I have" } ] },
+  { "q": "card:c7", "facts": [ { "choice": "Same as \"School fees\": update it" } ] },
+  { "q": "household.partner", "facts": [ { "choice": "Yes, kept separate" } ] },
+  { "q": "housing.cost", "facts": [] },
+  { "q": "schedule.check:spend.c9", "facts": [ { "choice": "Every month" } ] },
+  { "q": "debt.standing:debts.c11", "facts": [ { "choice": "I could lose the car, the home or a service" } ] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "savings.any", "facts": [] },
+  { "q": "schedule.check:spend.c10", "facts": [ { "choice": "Every month" } ] },
+  { "q": "due:debts.c11", "facts": [ { "domain": "debts", "data": { "creditor": "Phone shop", "kind": "installment", "cadence": { "type": "monthly", "day": 5 } } } ] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "label": "My share of utilities and internet", "value": { "amt": 1500, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 350, "cur": "EGP" } } }
+  ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "gameya.any", "facts": [] },
+  { "q": "irregular.any", "facts": [
+    { "domain": "irregular", "data": { "cat": "education.school", "label": "School fees", "value": { "amt": 24000, "cur": "EGP" }, "due": "2027-01-15" } }
+  ] },
+  { "q": "personal.any", "facts": [
+    { "domain": "spend", "data": { "cat": "household.personal_care", "value": { "amt": 2000, "cur": "EGP" } } }
+  ] },
+  { "q": "support.family", "facts": [] },
+  { "q": "schedule.check:spend.c12", "facts": [ { "choice": "Every month" } ] },
+  { "q": "car.car_insurance", "facts": [
+    { "domain": "spend", "data": { "cat": "transport.car_insurance", "label": "Car licence and insurance", "value": { "amt": 7800, "cur": "EGP" }, "cadence": { "type": "annual", "month": 2, "day": 20 } } }
+  ] },
+  { "q": "car.car_licence", "facts": [] },
+  { "q": "car.car_service", "facts": [
+    { "domain": "spend", "data": { "cat": "transport.car_service", "value": { "amt": 6000, "cur": "EGP" }, "cadence": { "type": "annual", "month": 9 } } }
+  ] },
+  { "q": "health.any", "facts": [] },
+  { "q": "car.instalment", "facts": [ { "domain": "set", "path": "car", "data": { "owned": true, "financed": false } } ] },
+  { "q": "goals.any", "facts": [] }
+]

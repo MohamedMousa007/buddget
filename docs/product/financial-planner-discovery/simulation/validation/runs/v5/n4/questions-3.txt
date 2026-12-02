@@ -1,0 +1,86 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 1,
+  "unanswered": 1,
+  "questions": [
+    {
+      "id": "card:c4",
+      "domain": "savings",
+      "ask": "Which did you mean by \"واخد من خالي جمال دهب 15 جرام\"?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Gold I hold (15 grams)",
+        "Gold I borrowed from my uncle Gamal and owe back"
+      ]
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Pension"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Post office account",
+        "role": "spending"
+      },
+      {
+        "label": "Cash at home",
+        "role": "spending"
+      },
+      {
+        "label": "Wife's gold",
+        "role": "store"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Gamal",
+        "kind": "family",
+        "label": "Gold owed to uncle Gamal"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "food.groceries",
+        "label": "Food, electricity and medicine"
+      },
+      {
+        "cat": "giving.charity",
+        "label": "Mosque"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "utilities.gas"
+      },
+      {
+        "cat": "utilities.mobile"
+      },
+      {
+        "cat": "family.children",
+        "label": "Pocket money"
+      },
+      {
+        "cat": "family.gifts",
+        "label": "Weddings and condolences"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Miscellaneous"
+      }
+    ],
+    "irregular": [],
+    "goals": [
+      {
+        "label": "Umrah with my wife"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

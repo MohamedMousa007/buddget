@@ -1,0 +1,24 @@
+[
+  { "q": "goal.earmark:goals.c9", "facts": [ { "domain": "goals", "data": { "label": "Flat in Egypt", "saved": {"amt":180000,"cur":"EGP"}, "heldIn": "Egypt account (flat fund)" } } ] },
+  { "q": "debt.standing:debts.c6", "response": "unknown", "facts": [] },
+  { "q": "schedule.check:spend.c3", "facts": [ { "choice": "Every month", "day": 1 } ] },
+  { "q": "due:debts.c6", "facts": [ { "domain": "debts", "data": { "creditor": "Car instalment", "kind": "installment", "cadence": {"type":"monthly","day":14} } } ] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "support.covers:spend.c5", "facts": [ { "choice": ["School", "Food"] } ] },
+  { "q": "car.fuel", "facts": [ { "domain": "spend", "data": { "cat": "transport.fuel", "value": {"amt":250,"cur":"SAR"} } } ] },
+  { "q": "lifestyle", "facts": [ { "domain": "spend", "data": { "cat": "household.clothing", "label": "Personal and clothes", "value": {"amt":600,"cur":"SAR"} } } ] },
+  { "q": "transport.any", "facts": [] },
+  { "q": "utilities.bills", "facts": [ { "domain": "spend", "data": { "cat": "utilities.mobile", "value": {"amt":130,"cur":"SAR"} } } ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "irregular.any", "facts": [
+    { "domain": "irregular", "data": { "cat": "transport.car_insurance", "label": "Car insurance and registration", "value": {"amt":2100,"cur":"SAR"}, "due": "2027-03-10" } },
+    { "domain": "irregular", "data": { "cat": "leisure.travel", "label": "Flight home", "value": {"amt":2400,"cur":"SAR"}, "due": "2027-07-15" } }
+  ] },
+  { "q": "personal.any", "response": "unknown", "facts": [] },
+  { "q": "car.car_insurance", "facts": [ { "domain": "spend", "data": { "cat": "transport.car_insurance", "value": {"amt":2100,"cur":"SAR"}, "cadence": {"type":"annual","month":3,"day":10} } } ] },
+  { "q": "car.car_licence", "facts": [] },
+  { "q": "car.car_service", "response": "unknown", "facts": [] },
+  { "q": "health.any", "response": "unknown", "facts": [] },
+  { "q": "subs.any", "response": "unknown", "facts": [] }
+]

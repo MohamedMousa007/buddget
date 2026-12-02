@@ -1,0 +1,11 @@
+[
+  { "q": "card:c4", "facts": [ { "choice": "Gold I borrowed from my uncle Gamal and owe back" } ] },
+  { "q": "card:health.any.0", "facts": [ { "choice": "Already in \"Food, electricity and medicine\": keep what I have" } ] },
+  { "q": "card:utilities.bills.0", "facts": [ { "choice": "Already in \"Food, electricity and medicine\": keep what I have" } ] },
+  { "q": "debt.expectation:debts.debts.any.0", "facts": [ { "domain": "debts", "data": { "creditor": "Gamal", "kind": "family", "agreed": false, "expectedBy": "2027-07-01" } } ] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "bills.other", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.gas", "value": { "amt": 200, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 80, "cur": "EGP" } } }
+  ] }
+]

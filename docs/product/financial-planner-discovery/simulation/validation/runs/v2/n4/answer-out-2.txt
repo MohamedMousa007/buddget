@@ -1,0 +1,7 @@
+applied  income.low:inc.support
+applied  debts.rank
+applied  income.slowTogether
+applied  debts.more:2 [none]
+
+status shortfall / indicative; remaining open questions: 0, set aside (unknown or declined): 0
+[]

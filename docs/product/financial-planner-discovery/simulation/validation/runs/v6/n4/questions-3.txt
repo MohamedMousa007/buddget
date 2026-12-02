@@ -1,0 +1,65 @@
+{
+  "status": "timing_gap",
+  "level": "indicative",
+  "open": 0,
+  "unanswered": 0,
+  "questions": [],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Main account",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Phone shop",
+        "kind": "installment",
+        "label": "Phone instalments"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "My share of utilities and internet"
+      },
+      {
+        "cat": "utilities.mobile"
+      },
+      {
+        "cat": "household.personal_care"
+      },
+      {
+        "cat": "transport.car_insurance",
+        "label": "Car licence and insurance"
+      },
+      {
+        "cat": "transport.car_service"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "education.school",
+        "label": "School second term"
+      }
+    ],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

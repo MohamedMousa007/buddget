@@ -1,0 +1,11 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Salary", "value": { "amt": 5400, "cur": "SAR" }, "cadence": { "type": "monthly", "day": 27 } }, "certainty": "implied", "assumed": ["currency"], "quote": "مرتبي ٥٤٠٠ ريال وبدل السكن ألف وخمسميت بيتحولوا يوم ٢٧" },
+  { "id": "c2", "domain": "incomes", "data": { "label": "Housing allowance", "value": { "amt": 1500, "cur": "SAR" }, "cadence": { "type": "monthly", "day": 27 } }, "certainty": "implied", "assumed": ["currency"], "quote": "بدل السكن ألف وخمسميت بيتحولوا يوم ٢٧" },
+  { "id": "c3", "domain": "spend", "data": { "cat": "housing.rent", "label": "Room rent", "value": { "amt": 1500, "cur": "SAR" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "إيجار الأوضة ألف وخمسميت" },
+  { "id": "c4", "domain": "set", "path": "housing", "data": { "status": "rent" }, "certainty": "explicit", "assumed": [], "quote": "بدفع إيجار الأوضة" },
+  { "id": "c5", "domain": "spend", "data": { "cat": "family.support", "label": "Family in Mansoura", "value": { "amt": 14500, "cur": "EGP" }, "cadence": { "type": "monthly" } }, "certainty": "explicit", "assumed": [], "quote": "بحوّل لأهلي في المنصورة ١٤٥٠٠ جنيه كل شهر" },
+  { "id": "c6", "domain": "debts", "data": { "label": "Car instalment", "creditor": "Car instalment", "kind": "installment", "payment": { "amt": 1350, "cur": "SAR" }, "remaining": 20 }, "certainty": "approximate", "assumed": [], "quote": "قسط العربية ١٣٥٠ ريال وفاضل حوالي عشرين قسط" },
+  { "id": "c7", "domain": "set", "path": "car", "data": { "owned": true, "financed": true }, "certainty": "implied", "assumed": [], "quote": "قسط العربية" },
+  { "id": "c8", "domain": "spend", "data": { "cat": "food.groceries", "label": "Food", "value": { "amt": 1100, "cur": "SAR" }, "cadence": { "type": "monthly" } }, "certainty": "approximate", "assumed": ["currency"], "quote": "الأكل تقريبا ١١٠٠ في الشهر" },
+  { "id": "c9", "domain": "goals", "data": { "label": "Flat in Egypt", "target": { "amt": 1500000, "cur": "EGP" }, "deadline": "2029-01-01" }, "certainty": "explicit", "assumed": ["date"], "quote": "بمليون ونص جنيه وأدفع نصها كاش سنة ٢٠٢٩" }
+]

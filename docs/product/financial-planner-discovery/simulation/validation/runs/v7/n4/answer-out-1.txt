@@ -1,0 +1,48 @@
+skipped  income.low:inc.seasonal.02 [unknown]
+skipped  income.low:inc.seasonal.03 [unknown]
+skipped  income.low:inc.seasonal.01 [unknown]
+skipped  income.low:inc.seasonal.04 [unknown]
+skipped  income.low:inc.seasonal.05 [unknown]
+skipped  income.low:inc.seasonal.06 [unknown]
+skipped  income.low:inc.seasonal.07 [unknown]
+skipped  income.low:inc.seasonal.08 [unknown]
+skipped  income.low:inc.seasonal.09 [unknown]
+skipped  income.low:inc.seasonal.10 [unknown]
+skipped  income.low:inc.seasonal.11 [unknown]
+skipped  income.low:inc.seasonal.12 [unknown]
+applied  card:c1
+applied  debt.balance:debts.c7
+applied  debt.payment:debts.c7
+rejected fix:debts.c7:debt_no_balance (not an open question at this point (answers are applied in order, after the ones above it))
+applied  housing.status
+applied  schedule:spend.c5
+applied  schedule.check:spend.c3
+applied  income.slowTogether
+applied  schedule.check:spend.c4
+applied  car.owned
+applied  debts.more:1 [none]
+applied  owed.to.you [none]
+applied  savings.any
+applied  stock.any
+applied  lifestyle [none]
+applied  transport.any
+applied  schedule.check:spend.c6
+applied  events.coming
+applied  gameya.any [none]
+applied  irregular.any [none]
+applied  personal.any [none]
+applied  support.family [none]
+applied  health.any [none]
+applied  subs.any [none]
+applied  goals.any [none]
+
+status shortfall / indicative; remaining open questions: 1, set aside (unknown or declined): 12
+[
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false
+  }
+]

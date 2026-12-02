@@ -1,0 +1,69 @@
+applied  card.balance:card.credit
+applied  card:c8
+applied  card:c9
+applied  fix:spend.c5:invalid
+applied  housing.status
+skipped  goal.earmark:goals.c10 [unknown]
+skipped  car.owned [unknown]
+applied  schedule.check:spend.c2
+applied  debts.any
+applied  owed.to.you [none]
+applied  schedule.check:spend.c3
+applied  events.coming
+applied  gameya.any [none]
+applied  irregular.any
+applied  personal.any
+applied  support.family [none]
+applied  schedule.check:spend.c4
+applied  health.any [none]
+applied  subs.any
+
+status needs_info / indicative; remaining open questions: 5, set aside (unknown or declined): 2
+[
+  {
+    "id": "card:debts.any.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"USD credit card, laptop instalment plan\": update it",
+      "Same as \"USD credit card, laptop instalment plan\": keep what I have",
+      "Another payment of \"USD credit card, laptop instalment plan\": keep both",
+      "A different one: add it"
+    ]
+  },
+  {
+    "id": "debt.standing:card.credit",
+    "domain": "debts",
+    "ask": "If USD credit card, laptop instalment plan is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I signed cheques or a trust receipt for it",
+      "I could lose the car, the home or a service",
+      "Neither"
+    ]
+  },
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false
+  },
+  {
+    "id": "due:card.credit",
+    "domain": "debts",
+    "ask": "Which day of the month is the payment on USD credit card, laptop instalment plan due?",
+    "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+    "critical": false
+  },
+  {
+    "id": "savings.rate",
+    "domain": "savings",
+    "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
+    "why": "A debt is costly when it charges more than your savings earn. Until you say, the term certificate rate of 18.75% is used.",
+    "critical": false
+  }
+]

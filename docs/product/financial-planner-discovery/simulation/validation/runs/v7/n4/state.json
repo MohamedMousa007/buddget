@@ -82,7 +82,16 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "low": {
+        "amt": 2000,
+        "cur": "EGP"
       }
     },
     {
@@ -102,7 +111,16 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "low": {
+        "amt": 2000,
+        "cur": "EGP"
       }
     },
     {
@@ -122,7 +140,16 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "low": {
+        "amt": 2000,
+        "cur": "EGP"
       }
     },
     {
@@ -142,7 +169,16 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "low": {
+        "amt": 2000,
+        "cur": "EGP"
       }
     },
     {
@@ -162,7 +198,16 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "low": {
+        "amt": 2000,
+        "cur": "EGP"
       }
     },
     {
@@ -182,7 +227,16 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "low": {
+        "amt": 2000,
+        "cur": "EGP"
       }
     },
     {
@@ -202,7 +256,16 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "low": {
+        "amt": 2000,
+        "cur": "EGP"
       }
     },
     {
@@ -222,7 +285,16 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "low": {
+        "amt": 2000,
+        "cur": "EGP"
       }
     },
     {
@@ -242,7 +314,16 @@
       "prov": {
         "source": "question",
         "status": "confirmed",
-        "at": "2026-12-01"
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "low": {
+        "amt": 2000,
+        "cur": "EGP"
       }
     }
   ],
@@ -261,7 +342,321 @@
         "status": "confirmed",
         "at": "2026-12-01"
       }
+    },
+    {
+      "id": "accounts.savings.any.0",
+      "label": "Wife's gold",
+      "type": "gold",
+      "role": "store",
+      "balance": {
+        "mg": 16000,
+        "purity": 875
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "accounts.stock.any.0",
+      "label": "Unsold stock",
+      "type": "stock",
+      "role": "store",
+      "balance": {
+        "amt": 85000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
     }
   ],
-  "cards": []
+  "cards": [],
+  "rejected": [],
+  "provenance": {
+    "household.children": {
+      "source": "typed",
+      "status": "confirmed",
+      "certainty": "explicit",
+      "at": "2026-12-01",
+      "quote": "عندي 3 عيال",
+      "utterance": "v7.u1",
+      "edited": false
+    },
+    "housing": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "household.slowTogether": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "car": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "household": {
+    "children": [
+      {},
+      {},
+      {}
+    ],
+    "slowTogether": "yes"
+  },
+  "spend": [
+    {
+      "id": "spend.c3",
+      "cat": "housing.rent",
+      "label": "House rent",
+      "value": {
+        "amt": 3000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "إيجار البيت 3000"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      }
+    },
+    {
+      "id": "spend.c4",
+      "cat": "housing.rent",
+      "label": "Shop rent",
+      "value": {
+        "amt": 2500,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "إيجار المحل 2500"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 5
+      }
+    },
+    {
+      "id": "spend.c5",
+      "cat": "food.groceries",
+      "label": "Home food",
+      "value": {
+        "amt": 5000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "الأكل بتاع البيت حوالي 5000"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.c6",
+      "cat": "education.tutoring",
+      "label": "Children's lessons",
+      "value": {
+        "amt": 1000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "الدروس للعيال 1000"
+      },
+      "cadence": {
+        "type": "monthly"
+      }
+    },
+    {
+      "id": "spend.transport.any.0",
+      "cat": "transport.public",
+      "value": {
+        "amt": 500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.0",
+      "cat": "utilities.electricity",
+      "label": "Utilities",
+      "value": {
+        "amt": 700,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.1",
+      "cat": "utilities.mobile",
+      "value": {
+        "amt": 250,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "debts": [
+    {
+      "id": "debts.c7",
+      "label": "Goods from wholesaler",
+      "creditor": "Wholesaler",
+      "kind": "other",
+      "consequence": "legal",
+      "expectedBy": "2027-03-20",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "إيصال أمانة لحد 20 مارس"
+      },
+      "value": {
+        "amt": 60000,
+        "cur": "EGP"
+      },
+      "payment": {
+        "amt": 60000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "once",
+        "date": "2027-03-20"
+      }
+    }
+  ],
+  "answered": [
+    "card:c1",
+    "debt.balance:debts.c7",
+    "debt.payment:debts.c7",
+    "housing.status",
+    "schedule:spend.c5",
+    "schedule.check:spend.c3",
+    "income.slowTogether",
+    "schedule.check:spend.c4",
+    "car.owned",
+    "debts.more:1",
+    "debts.more:no",
+    "owed.to.you",
+    "savings.any",
+    "stock.any",
+    "lifestyle",
+    "transport.any",
+    "schedule.check:spend.c6",
+    "events.coming",
+    "gameya.any",
+    "irregular.any",
+    "personal.any",
+    "support.family",
+    "health.any",
+    "subs.any",
+    "goals.any",
+    "income.low:inc.seasonal.04",
+    "income.low:inc.seasonal.05",
+    "income.low:inc.seasonal.06",
+    "income.low:inc.seasonal.07",
+    "income.low:inc.seasonal.08",
+    "income.low:inc.seasonal.09",
+    "income.low:inc.seasonal.10",
+    "income.low:inc.seasonal.11",
+    "income.low:inc.seasonal.12",
+    "utilities.bills",
+    "bills.other"
+  ],
+  "housing": {
+    "status": "rent"
+  },
+  "car": {
+    "owned": false
+  }
 }

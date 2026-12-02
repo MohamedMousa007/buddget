@@ -1,0 +1,11 @@
+[
+  { "q": "card:c8", "response": "unknown", "facts": [] },
+  { "q": "card:debts.any.0", "facts": [ { "choice": "Same as \"Credit card, in debt\": update it" } ] },
+  { "q": "debt.payment:card.credit", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "label": "Credit card, in debt", "payment": { "amt": 90, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 20 } } } ] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "value": { "amt": 60, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 10 } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 15, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 10 } } }
+  ] },
+  { "q": "debt.standing:card.credit", "facts": [ { "choice": "Neither" } ] },
+  { "q": "savings.rate", "response": "unknown", "facts": [] }
+]

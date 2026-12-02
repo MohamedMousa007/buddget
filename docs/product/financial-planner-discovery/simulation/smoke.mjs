@@ -3,12 +3,15 @@
 //   node docs/product/financial-planner-discovery/simulation/smoke.mjs        (STEPS=3000 per person by default)
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { SCREENS, renderPhone, renderLab, renderNav } from './view.js'
+import { SCREENS, renderPhone, renderLab, renderNav, announce } from './view.js'
 import { initialState, finishedState, reduce, actionFrom, rereadOf, HANDLED, SCREEN_IDS, STATE_VIEWS } from './state.js'
 import { compute, manualPlan, queueOf, fullPlan, mustOf, leftOf, personaAnswer, rankOrder } from './model.js'
 import { topicsFor, explain } from './engine/explain.js'
 import { fmt } from './engine/money.js'
-import { dayY, STR } from './copy.js'
+import { dayY, STR, setLang, MISSING } from './copy.js'
+import { questionForm } from './screens/fields.js'
+import { buildPlan } from './engine/plan.js'
+import { SNAPSHOT } from './data/snapshot.js'
 import { OTHER_CURRENCIES } from './places.js'
 import { PEOPLE } from './demo-people.js'
 import { SCENARIOS } from './engine/allocate.js'
@@ -25,6 +28,11 @@ const inTime = (where) => { if (Date.now() > DEADLINE) assert.fail(`smoke ran pa
 // One helper writes every control: no raw button, input, select or data-act outside ui.js.
 const sources = ['view.js', 'lab.js', 'places.js', 'state.js', 'model.js', 'copy.js', 'app.js', ...readdirSync(new URL('screens/', here)).map((f) => `screens/${f}`)]
 for (const f of sources) assert.ok(!/<button|<input|<select|<textarea|data-act=/.test(read(f)), `${f}: writes a control without the ui.js helpers`)
+// A11y 1 and 17: app.js keeps the page language and direction; a main landmark with a skip link; one live region outside the phone.
+assert.ok(/document\.documentElement\.lang = state\.lang/.test(read('app.js')) && /document\.documentElement\.dir =/.test(read('app.js')), 'app.js sets the page language and direction')
+assert.ok(/<a class="skip" href="#main"/.test(read('index.html')) && /<main [^>]*id="main"[^>]*>\s*<div id="phone">/.test(read('index.html')), 'a main landmark around the phone, with a skip link')
+assert.ok(/<div id="live"[^>]*role="status" aria-live="polite"/.test(read('index.html')) && read('index.html').indexOf('id="live"') > read('index.html').indexOf('id="phone"'), 'one live region, outside the phone')
+assert.ok(/<div class="wrap" lang="en" dir="ltr">/.test(read('index.html')), 'the reviewer parts are pinned to English')
 // Tokens only: no colour literal in any rule outside the :root token blocks.
 const css = read('index.html').match(/<style>([\s\S]*)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '')
 const outside = css.replace(/:root[^{]*\{[^{}]*\}/g, '')
@@ -116,7 +124,36 @@ function checkPage(state, tag) {
   assert.equal(a.lines.reduce((s, l) => s + l.funded, 0) + a.undistributed + a.free, a.income, `${tag}: funded + held + not assigned is not the income`)
   if (state.screen === 'manual') { const m = manualPlan(state).plan.alloc; assert.equal(m.lines.reduce((s, l) => s + l.funded, 0) + m.undistributed + m.free, m.income, `${tag}: manual plan does not add up`) }
   if (phone.includes('data-drag=')) seenActs.add('rankMove') // a dragged row becomes rankMove in app.js
+  a11y(phone, tag)
   return [...controls(nav, 'nav'), ...controls(phone, 'phone'), ...controls(lab, 'lab')]
+}
+
+/** The WCAG 2.1 AA audit's checks that can be read from the rendered phone (items 1, 4, 6, 8, 10, 12, 13 and 17). */
+const norm = (x) => unescape(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+let a11yPages = 0
+function a11y(phone, tag) {
+  a11yPages++
+  // 4: one live region, outside the phone; nothing in the phone re-creates one. 8: groups of pressed buttons, no radiogroup.
+  if (/role="(status|radiogroup|radio)"|aria-live/.test(phone)) assert.fail(`${tag}: a live node or a radiogroup inside the phone: ${phone.match(/.{0,60}(role="(status|radiogroup|radio)"|aria-live).{0,30}/)?.[0]}`)
+  // 1: every run in the other language is marked (no marker left over).
+  if (/[\uE000-\uE002]/.test(phone)) assert.fail(`${tag}: a language marker left in the page`)
+  // 6: while a sheet is open, the top bar and the screen behind it are inert, and only then.
+  const sheetOpen = phone.includes('<div class="sheet')
+  assert.equal(/<div class="appbar" inert/.test(phone) && /class="screen" data-screen="[^"]*" inert/.test(phone), sheetOpen, `${tag}: inert behind a sheet`)
+  if (!sheetOpen) assert.ok(!/ inert[ >]/.test(phone), `${tag}: inert with no sheet open`)
+  // 10: hints and errors outside the label, tied by aria-describedby to ids that exist; a refused field is aria-invalid.
+  if (/<label[^>]*>(?:(?!<\/label>)[\s\S])*<(small|input|select|textarea)/.test(phone)) assert.fail(`${tag}: a control, hint or error inside its label`)
+  for (const m of phone.matchAll(/aria-describedby="([^"]+)"/g)) for (const id of m[1].split(' ')) if (!phone.includes(`id="${id}"`)) assert.fail(`${tag}: aria-describedby names a missing id ${id}`)
+  for (const m of phone.matchAll(/<input[^>]*aria-invalid="true"[^>]*>/g)) assert.ok(/aria-describedby="[^"]*-err/.test(m[0]), `${tag}: a refused field is not tied to its error`)
+  // 12: an aria-label starts with the visible text. 17: a control that opens a sheet says so.
+  for (const m of phone.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g)) {
+    const lab = m[1].match(/aria-label="([^"]*)"/)?.[1]
+    const seen = norm(text(m[2].replace(/<svg[\s\S]*?<\/svg>/g, '')))
+    if (lab && seen && !norm(lab).startsWith(seen)) assert.fail(`${tag}: the name "${lab}" does not start with the visible "${seen}"`)
+    if (/data-act="(pickOpen|sheet|askOpen|close)"/.test(m[1]) && !m[1].includes('aria-haspopup="dialog"')) assert.fail(`${tag}: a control opening a sheet has no aria-haspopup`)
+  }
+  // 13: the owed list is an ordered list.
+  if (phone.includes('data-drag=')) assert.ok(/<ol class="rank-list"[^>]*>\s*<li class="card rank"/.test(phone), `${tag}: the owed list is not an ol`)
 }
 
 // ---------- 1. every screen, every person, every step and version ----------
@@ -169,7 +206,8 @@ for (const p of PEOPLE) for (const combo of [COMBOS[0], COMBOS[2]]) {
     const shown = unescape(text(html.split(/<div class="sheet/)[1] ?? ''))
     const ans = explain(plan, compute(s1).profile, tp.id)
     assert.ok(ans, `${p.id}: topic ${tp.id} has no answer`)
-    // An engine paragraph that would print a missing value ("on null") is not shown; its figure is not checked.
+    // The final engine prints no missing value: no sentence says "null" (the page no longer hides any paragraph).
+    assert.ok(!ans.paragraphs.some((x) => /\bnull\b/.test(x)) && !/\bnull\b/.test(ans.title), `${p.id} ${tp.id}: an engine sentence says null`)
     for (const n of ans.numbers.filter((x) => x.value !== null && x.value !== undefined)) {
       // The page writes dates as "1 Aug 2027", inside a sentence too; the same figure must still be there.
       const want = String(n.text).replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => dayY(d))
@@ -474,8 +512,17 @@ let notes = 0
     assert.ok(planHtml.includes('data-reveal="1"'), `${p.id}: the plan opens with its reveal`)
     // Buddgy's mood follows the status, never happy when short.
     const mood = attr(planHtml, 'data-mood')[0]
-    const st = compute(f0).plan.status
-    assert.equal(mood, st === 'ok' ? 'happy' : st === 'needs_info' ? 'thinking' : 'worried', `${p.id}: Buddgy's mood on the plan`)
+    const fp = compute(f0).plan
+    const st = fp.status
+    const leanOnly = st === 'timing_gap' && fp.verdict.lean?.shortOnNeeds > 0 && !fp.cashflow.firstGapDate
+    assert.equal(mood, st === 'ok' ? 'happy' : st === 'needs_info' || leanOnly ? 'thinking' : 'worried', `${p.id}: Buddgy's mood on the plan`)
+    // D39: short only in a slow month: the lean headline in amber, the hold-back line when possible, no cheer or confetti.
+    if (leanOnly) {
+      assert.ok(text(planHtml).includes('Covered in a usual month. In a slow month you would be short by'), `${p.id}: the lean headline`)
+      assert.ok(/banner warn[^>]*><b>Covered in a usual month/.test(planHtml), `${p.id}: the lean headline is amber`)
+      if (fp.verdict.lean.holdBackPossible) assert.ok(text(planHtml).includes('from usual months would cover it'), `${p.id}: the hold-back line`)
+      assert.ok(!planHtml.includes('data-confetti') && !planHtml.includes('cheer-title'), `${p.id}: no cheer when short in a slow month`)
+    }
     for (const k of COMBOS) { const x = { ...f0, ...k, cheered: true }; if (compute(x).plan.status === 'shortfall') assert.notEqual(attr(renderPhone(x), 'data-mood')[0], 'happy', `${p.id}: happy on a shortfall`) }
     // The stacked bar adds up to the income, and every segment opens its sheet.
     const plan = compute(f0).plan
@@ -546,6 +593,33 @@ let notes = 0
   assert.ok(k.toast, 'a part that closes shows a toast'); k = press(k, 'toastClose'); assert.equal(k.toast, null, 'and it can be dismissed')
   const ok = PEOPLE.map((p) => finishedState(p.id)).find((x) => compute(x).plan.status === 'ok')
   let ch = press(ok, 'cheer'); assert.ok(ch.cheered && !renderPhone(ch).includes('cheer-title'), 'the first plan is cheered once')
+  // A11y 5: the cheer is a sheet: Back closes it (Escape does the same in app.js), and the screen behind is inert.
+  assert.ok(/class="screen"[^>]*inert/.test(renderPhone(ok)) && renderPhone(ok).includes('cheer-title'), 'the cheer is a sheet over an inert screen')
+  const bk = reduce(ok, { type: 'back' }); assert.ok(bk.cheered && bk.screen === 'plan' && !renderPhone(bk).includes('cheer-title'), 'Back closes the cheer and stays on the plan')
+  // A11y 4: the live region's words: a toast, the capsule's was and now, a reorder, a refused answer's first error.
+  assert.ok(announce({ ...k, toast: null }, { ...k, toast: { part: 'Money in' } }).includes('Money in'), 'a toast is announced')
+  assert.ok(/was .* now /i.test(announce({ ...k, move: null }, { ...k, move: { was: 100000, now: 50000 } })), 'the capsule move is announced')
+  { const y0 = { ...finishedState('youssef'), screen: 'rank' }; const id = rankOrder(compute(y0), y0)[1]; const y1 = reduce(y0, { type: 'rankUp', id })
+    assert.equal(announce(y0, y1, { type: 'rankUp', id }), 'Moved to position 1.', 'a reorder is announced') }
+  { const q = compute(k).plan.questions.find((x) => x.fields.some((f) => f.kind === 'amount' && !f.optional))
+    if (q) { const f0 = q.fields.find((f) => f.kind === 'amount' && !f.optional); const bad = reduce({ ...k, form: { ...k.form, [q.id]: { [f0.key]: '-5' } } }, { type: 'fSave', id: q.id })
+      if (bad.formErr[q.id]) assert.ok(announce(k, bad).length > 0, 'a refused answer is announced') } }
+  // D: the reviewer's jump and restart keep the chosen language and theme.
+  for (const a of [{ type: 'finish' }, { type: 'restart' }, { type: 'persona', id: 'salma' }]) {
+    const r = reduce({ ...initialState('karim'), lang: 'ar', theme: 'dark' }, a); assert.ok(r.lang === 'ar' && r.theme === 'dark', `${a.type} keeps the language and theme`)
+  }
+  // C: Saudi Arabia says which parts use the person's own numbers; gold lines carry the one-price note.
+  assert.ok(text(renderPhone({ ...initialState('karim'), country: 'SA' })).includes('Inflation is held for Saudi Arabia; saving rates and gold are not, so those parts use your own numbers.'), 'the Saudi note on the first screen')
+  { const y = finishedState('youssef'); const g = compute(y).plan.alloc.lines.find((l) => l.conv?.via?.kind === 'gold')
+    assert.ok(g && renderPhone({ ...y, sheet: `line:${g.id}` }).includes("Valued at one market price; a dealer&#39;s buying price is lower.") || renderPhone({ ...y, sheet: `line:${g.id}` }).includes("Valued at one market price; a dealer's buying price is lower."), 'a gold line says it is valued at one market price') }
+  // C: the slow-months question renders from its fields, in both languages, with nothing undrafted.
+  { const { profile } = compute(finishedState('mona')); const v = profile.incomes[0]
+    const two = { ...profile, incomes: [{ ...v, stability: 'variable', byMonth: undefined }, { ...v, id: `${v.id}x`, label: 'Second job', stability: 'variable', byMonth: undefined }] }
+    const q = buildPlan(two, SNAPSHOT).questions.find((x) => x.id === 'income.slowTogether')
+    assert.ok(q && q.ask === 'Do your slow months usually come at the same time?', 'the slow-months question is asked for two varying incomes')
+    assert.ok(text(questionForm(q, {}, [], null)).includes('Not sure') && questionForm(q, {}, [], null).includes('role="group"'), 'it renders from its fields')
+    setLang('ar'); const before = MISSING.size; const ar = questionForm(q, {}, [], null); setLang('en')
+    assert.equal(MISSING.size, before, 'the slow-months question is drafted in Arabic'); assert.ok(!/[A-Za-z]{3}/.test(text(ar).replace(/\u2066[^\u2069]*\u2069/g, '')), 'and shows no English') }
   let m = { ...finishedState('karim'), screen: 'manual' }
   m = press(m, 'manEdit', () => true, '7600'); assert.ok(compute(m).profile.spend.some((x) => x.value?.amt === 7600), 'a held line changed in Build it yourself is the same record')
 }
@@ -561,6 +635,11 @@ let arRenders = 0
   const { DEMO_REFERENCE } = await import('./demo-people.js')
   // Held texts are never drafted.
   for (const k of A.HELD) assert.ok(!(k in A.STR_AR), `held key ${k} has an Arabic string`)
+  assert.equal(A.HELD.size, 34, 'the held list: 13 keys plus the 21 of document 23, Part B3')
+  // A11y 1: a held text in an Arabic page is marked English; the Arabic word in the English language row is marked Arabic.
+  { const y = { ...finishedState('youssef'), log: finishedState('youssef').log.filter((e) => e.q !== 'debts.rank'), screen: 'rank', lang: 'ar' }
+    assert.ok(/<span lang="en" dir="ltr">[^<]+<\/span> \(هذا النص ينتظر/.test(renderPhone(y)), 'a held text is marked lang="en" in Arabic') }
+  assert.ok(renderPhone(initialState('karim')).includes('<span lang="ar" dir="rtl">العربية</span>'), 'the Arabic word is marked lang="ar" in English')
   for (const tpl of Object.keys(A.ENGINE_AR)) assert.ok(!A.HELD_TEXT.test(tpl), `held engine text drafted: ${tpl}`)
   const sources = [...Object.values(SNAPSHOT.fx).map((v) => v.src), ...[...REFERENCE, ...DEMO_REFERENCE].map((r) => r.src.split(':')[0]), SNAPSHOT.gold?.src, SNAPSHOT.gold?.local21k?.src].filter(Boolean)
   C.MISSING.clear()
@@ -587,7 +666,7 @@ let arRenders = 0
       const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (['label', 'creditor', 'quote', 'name'].includes(k) && typeof v === 'string' && v) own.push(v); else walk(v) } }
       walk([c.profile, c.start, c.proposals]); own.push(p.name, s.name); if (p.narrative?.text) own.push(p.narrative.text)
       own.forEach((o) => ownAll.add(o))
-      let w = unescape(text(html.replace(/<(p|span|small|div) class="[^"]*(reviewer|initial|lang-toggle)[^"]*"[^>]*>[\s\S]*?<\/\1>/g, ' '))).replace(/⁦[^⁩]*⁩/g, ' ')
+      let w = unescape(text(html.replace(/<span lang="en" dir="ltr">[\s\S]*?<\/span>/g, ' ').replace(/<(p|span|small|div) class="[^"]*(reviewer|initial|lang-toggle)[^"]*"[^>]*>[\s\S]*?<\/\1>/g, ' '))).replace(/⁦[^⁩]*⁩/g, ' ')
       for (const o of [...own, ...sources].sort((a, b) => b.length - a.length)) w = w.split(o).join(' ')
       w = w.replace(/\b[A-Z]{3}\b/g, ' ')
       const latin = w.match(/[A-Za-z][A-Za-z'’ ,.-]*/)
@@ -620,4 +699,4 @@ assert.equal(demoOff.size, 0, `controls tagged "not part of this demo": ${[...de
 const unseen = [...HANDLED].filter((h) => !seenActs.has(h))
 assert.deepEqual(unseen, [], `handlers no rendered screen offers: ${unseen.join(', ')}`)
 
-console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; ${pickers} picker sheets opened, chosen and closed; ${notes} teaching notes found where they apply; ${arRenders} Arabic renders (every screen of every person checked for English left; every sheet checked for undrafted strings), the same plan in both languages; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)
+console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; ${pickers} picker sheets opened, chosen and closed; ${notes} teaching notes found where they apply; ${arRenders} Arabic renders (every screen of every person checked for English left; every sheet checked for undrafted strings), the same plan in both languages; accessibility checks on ${a11yPages} rendered pages; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)

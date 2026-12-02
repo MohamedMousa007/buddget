@@ -1,0 +1,126 @@
+applied  card.balance:card.credit
+applied  housing.status
+applied  income.any [none]
+applied  account.matures:acc.certificate
+applied  goals.any [none]
+applied  car.owned
+applied  debts.any
+applied  events.coming
+skipped  food.groceries [unknown]
+applied  gameya.any
+applied  health.any
+applied  irregular.any [none]
+skipped  lifestyle [unknown]
+applied  owed.to.you [none]
+applied  personal.any
+applied  subs.any
+applied  support.family
+applied  transport.any
+
+status shortfall / needs_clarification; remaining open questions: 9, set aside (unknown or declined): 1
+[
+  {
+    "id": "debt.payment:card.credit",
+    "domain": "debts",
+    "ask": "What is the monthly payment on Credit card, and when is it due?",
+    "why": "Without it the plan cannot reserve the payment.",
+    "critical": true
+  },
+  {
+    "id": "debts.rank",
+    "domain": "debts",
+    "ask": "There is not enough to pay everything you owe this month. In what order do you want to pay them?",
+    "why": "The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.",
+    "critical": true,
+    "options": [
+      "Laptop instalment payment",
+      "Gam'eya",
+      "Support to parents"
+    ],
+    "owed": [
+      {
+        "id": "debts.debts.any.0",
+        "label": "Laptop instalment payment",
+        "legalRisk": false
+      },
+      {
+        "id": "gameya.gameya.any.0",
+        "label": "Gam'eya",
+        "legalRisk": false
+      },
+      {
+        "id": "spend.support.family.0",
+        "label": "Support to parents",
+        "legalRisk": false
+      }
+    ]
+  },
+  {
+    "id": "gameya.payout:gameya.gameya.any.0",
+    "domain": "savings",
+    "ask": "How much will you collect from Gam'eya, when, and what is it for?",
+    "why": "A payout still to come counts toward the thing it is meant for; one already collected means the rest is owed.",
+    "critical": false
+  },
+  {
+    "id": "debt.standing:debts.debts.any.0",
+    "domain": "debts",
+    "ask": "If Laptop instalment is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I signed cheques or a trust receipt for it",
+      "I could lose the car, the home or a service",
+      "Neither"
+    ]
+  },
+  {
+    "id": "debt.apr:card.credit",
+    "domain": "debts",
+    "ask": "Do you know the interest rate on Credit card, and is it quoted as flat or on the reducing balance?",
+    "why": "Until then the card is treated as costly and its interest is not included in the projection.",
+    "critical": false
+  },
+  {
+    "id": "debt.standing:card.credit",
+    "domain": "debts",
+    "ask": "If Credit card is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I signed cheques or a trust receipt for it",
+      "I could lose the car, the home or a service",
+      "Neither"
+    ]
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  },
+  {
+    "id": "debts.more:1",
+    "domain": "debts",
+    "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+    "why": "Debts are often remembered one at a time.",
+    "critical": false
+  },
+  {
+    "id": "support.covers:spend.support.family.0",
+    "domain": "household",
+    "ask": "Does the money for Support to parents also pay for anything on this list?",
+    "why": "If it already pays a bill or an instalment, that bill is not planned a second time.",
+    "critical": false,
+    "options": [
+      "Medicine or doctors",
+      "A loan or instalment",
+      "School",
+      "Rent",
+      "Bills",
+      "Food",
+      "None of these"
+    ]
+  }
+]

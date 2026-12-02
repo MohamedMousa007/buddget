@@ -14,14 +14,14 @@ export function sKeep(c) {
       <div class="kv"><span>${t('after.turning_it_off')}</span><span>${t('after.any_time_in_settings')}</span></div>
       <div class="row">${btn(t('after.continue'), 'smsOn', {}, { cls: 'primary' })}${btn(t('after.not_now'), 'smsOff', {}, { cls: 'ghost' })}</div>
       <p class="fine">${t('after.nothing_is_switched_on_until')}</p></div>`
-    : `<div class="card"><b>${t('after.bank_messages')}</b><div class="meta" role="status">${s.sms === 'on' ? t('after.you_chose_to_continue_in') : t('after.not_now_you_can_turn')}</div>${btn(t('after.change_this_choice'), 'smsAgain', {}, { cls: 'ghost tiny' })}</div>`
+    : `<div class="card"><b>${t('after.bank_messages')}</b><div class="meta">${s.sms === 'on' ? t('after.you_chose_to_continue_in') : t('after.not_now_you_can_turn')}</div>${btn(t('after.change_this_choice'), 'smsAgain', {}, { cls: 'ghost tiny' })}</div>`
   const rem = s.sms === null ? '' : !s.remindersDone
     ? `<div class="card"><b>${t('after.reminders')}</b><div class="meta">${t('after.choose_what_you_want_to')}</div>
       ${toggle(t('after.pay_day_what_to_set'), s.reminders.payday, 'remind', { id: 'payday' })}${toggle(t('after.a_bill_is_due_in'), s.reminders.bill, 'remind', { id: 'bill' })}${toggle(t('after.a_line_is_running_over'), s.reminders.over, 'remind', { id: 'over' })}
       <div class="row">${btn(t('after.continue'), 'remindDone', {}, { cls: 'primary' })}</div><p class="fine">${t('after.continue_opens_your_phone_s')}</p></div>`
-    : `<div class="card"><b>${t('after.reminders')}</b><div class="meta" role="status">${Object.values(s.reminders).some(Boolean) ? `${t('after.reminders_on')} ${[['payday', t('after.pay_day')], ['bill', t('after.bills_due')], ['over', t('after.lines_running_over')]].filter(([k]) => s.reminders[k]).map(([, l]) => l).join(', ')}.` : t('after.all_off_you_can_turn')}</div></div>
+    : `<div class="card"><b>${t('after.reminders')}</b><div class="meta">${Object.values(s.reminders).some(Boolean) ? `${t('after.reminders_on')} ${[['payday', t('after.pay_day')], ['bill', t('after.bills_due')], ['over', t('after.lines_running_over')]].filter(([k]) => s.reminders[k]).map(([, l]) => l).join(', ')}.` : t('after.all_off_you_can_turn')}</div></div>
       <div class="row">${btn(t('after.go_to_my_plan'), 'go', { to: 'plan' }, { cls: 'primary' })}</div>`
-  return `${s.confetti ? confetti() : ''}${s.confetti ? `<div class="banner good" role="status"><b>${t('keep.accepted')}</b></div>` : ''}<h2 tabindex="-1">${t('after.two_things_that_keep_the')}</h2>
+  return `${s.confetti ? confetti() : ''}${s.confetti ? `<div class="banner good"><b>${t('keep.accepted')}</b></div>` : ''}<h2 tabindex="-1">${t('after.two_things_that_keep_the')}</h2>
   <p class="lead">${t('after.asked_now_after_your_first')}</p>
   ${sms}${rem}`
 }
@@ -39,19 +39,19 @@ export function sStates(c) {
   const pick = `<div class="pick">${Object.entries(VIEW_LABEL()).map(([id, l]) => choice(l, 'statesShow', { id }, s.view === id)).join('')}</div>`
   let body
   if (s.view === 'loading') {
-    body = `${emptyState('thinking', t('state.loading_title'), t('state.loading_body'))}<div aria-busy="true"><h3>${t('after.your_plan')}</h3><div class="skel"></div><div class="skel short"></div><h3>${t('after.where_your_money_goes_this')}</h3><div class="skel"></div><div class="skel"></div><div class="skel short"></div><p class="fine" role="status">${t('after.working_out_your_plan_on')}</p></div>`
+    body = `${emptyState('thinking', t('state.loading_title'), t('state.loading_body'))}<div aria-busy="true"><h3>${t('after.your_plan')}</h3><div class="skel"></div><div class="skel short"></div><h3>${t('after.where_your_money_goes_this')}</h3><div class="skel"></div><div class="skel"></div><div class="skel short"></div><p class="fine">${t('after.working_out_your_plan_on')}</p></div>`
   } else if (s.view === 'offline') {
     const h = headline(plan)
-    body = `${emptyState('offline', t('after.you_are_offline'), t('state.offline_body'))}<div class="banner warn" role="status"><b>${t('after.you_are_offline')}</b><span>${t('after.your_plan_and_the_questions')}</span></div>
+    body = `${emptyState('offline', t('after.you_are_offline'), t('state.offline_body'))}<div class="banner warn"><b>${t('after.you_are_offline')}</b><span>${t('after.your_plan_and_the_questions')}</span></div>
     <h3>${t('after.your_plan')}</h3><div class="banner ${h.tone}"><b>${esc(h.title)}</b></div><div class="line total"><span>${t('after.money_left_over_with_no')}</span><span class="num">${f(plan.alloc.free)}</span></div>`
   } else if (s.view === 'error') {
     body = `<h3>${t('after.which_day_of_the_month')}</h3><div class="pick"><span class="pill on">${t('after.the_st')}</span></div>
-    ${s.saved ? `<div class="banner good" role="status"><b>${t('after.saved')}</b><span>${t('after.html_your_answer_is_in_the')}</span></div><div class="row">` + btn(t('after.show_the_error_again'), 'statesShow', { id: 'error' }, { cls: 'ghost' }) + '</div>' : `<div class="banner bad" role="alert"><b>${t('after.could_not_save_try_again')}</b><span>${t('after.your_answer_is_still_here')}</span></div><div class="row">${btn(t('after.try_again'), 'retry', {}, { cls: 'primary' })}</div>`}`
+    ${s.saved ? `<div class="banner good"><b>${t('after.saved')}</b><span>${t('after.html_your_answer_is_in_the')}</span></div><div class="row">` + btn(t('after.show_the_error_again'), 'statesShow', { id: 'error' }, { cls: 'ghost' }) + '</div>' : `<div class="banner bad" role="alert"><b>${t('after.could_not_save_try_again')}</b><span>${t('after.your_answer_is_still_here')}</span></div><div class="row">${btn(t('after.try_again'), 'retry', {}, { cls: 'primary' })}</div>`}`
   } else {
     const e = emptyPlan(s)
     const h = headline(e)
     body = `${emptyState('sleepy', t('state.empty_title'), t('state.empty_body'))}<h3>${t('after.what_buddgy_knows')}</h3><div class="level"><b>${esc(LEVEL[e.quality.level][0])}</b><span>${esc(LEVEL[e.quality.level][1])}</span></div>
-    <div class="banner ${h.tone}" role="status"><b>${esc(h.title)}</b><span>${esc(h.text)}</span></div>
+    <div class="banner ${h.tone}"><b>${esc(h.title)}</b><span>${esc(h.text)}</span></div>
     <p class="fine">${t('after.the_first_question_is_a', { a: esc(e.questions[0]?.ask ?? t('after.what_money_comes_in')) })}</p>`
   }
   const primary = s.view === 'error' && !s.saved ? '' : btn(t('after.back'), 'back', {}, { cls: 'primary' })

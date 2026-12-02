@@ -15,7 +15,7 @@ function body(c, p) {
   const { s } = c
   if (p.kind === 'day') {
     return `<p class="pick-big num">${esc(t('pick.day_big', { day: ord(Number(p.value) || 1) }))}</p><p class="fine center">${t('pick.of_each_month')}</p>
-    <div class="daygrid" role="radiogroup" aria-label="${esc(t('pick.day_title'))}" dir="ltr">${Array.from({ length: 31 }, (_, i) => tap(String(i + 1), 'pickSet', { n: i + 1 }, { cls: `day ${Number(p.value) === i + 1 ? 'on' : ''}`, pressed: Number(p.value) === i + 1 })).join('')}</div>`
+    <div class="daygrid" role="group" aria-label="${esc(t('pick.day_title'))}" dir="ltr">${Array.from({ length: 31 }, (_, i) => tap(String(i + 1), 'pickSet', { n: i + 1 }, { cls: `day ${Number(p.value) === i + 1 ? 'on' : ''}`, pressed: Number(p.value) === i + 1 })).join('')}</div>`
   }
   if (p.kind === 'date') {
     const view = p.view ?? String(p.value ?? c.s.pick?.value ?? '2026-12-01').slice(0, 7)
@@ -24,7 +24,7 @@ function body(c, p) {
     const days = new Date(Date.UTC(y, m, 0)).getUTCDate()
     const iso = (d) => `${view}-${String(d).padStart(2, '0')}`
     return `<div class="cal-head">${btn(t('pick.prev_month'), 'pickNav', { n: -1 }, { cls: 'ghost tiny', label: t('pick.prev_month') })}<b>${esc(`${MONTHS_LONG[m - 1]} ${y}`)}</b>${btn(t('pick.next_month'), 'pickNav', { n: 1 }, { cls: 'ghost tiny', label: t('pick.next_month') })}</div>
-    <div class="daygrid" dir="ltr">${DAYS.map((d) => `<small class="dow" aria-hidden="true">${esc(d.slice(0, 2))}</small>`).join('')}${'<span></span>'.repeat(first)}${Array.from({ length: days }, (_, i) => tap(String(i + 1), 'pickSet', { key: iso(i + 1) }, { cls: `day ${p.value === iso(i + 1) ? 'on' : ''}`, pressed: p.value === iso(i + 1), label: iso(i + 1) })).join('')}</div>`
+    <div class="daygrid" dir="ltr">${DAYS.map((d) => `<small class="dow" aria-hidden="true">${esc(d.slice(0, 2))}</small>`).join('')}${'<span></span>'.repeat(first)}${Array.from({ length: days }, (_, i) => tap(String(i + 1), 'pickSet', { key: iso(i + 1) }, { cls: `day ${p.value === iso(i + 1) ? 'on' : ''}`, pressed: p.value === iso(i + 1), label: `${i + 1}, ${i + 1} ${MONTHS_LONG[m - 1]} ${y}` })).join('')}</div>`
   }
   if (p.kind === 'month') {
     // UnifiedDatePicker's month-only mode: for an answer where only the month is known.

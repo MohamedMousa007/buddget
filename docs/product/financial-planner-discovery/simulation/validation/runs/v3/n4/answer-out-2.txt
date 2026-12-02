@@ -1,0 +1,13 @@
+applied  event.details:baby
+applied  debts.more:1 [none]
+skipped  owed.to.you [unknown]
+skipped  lifestyle [unknown]
+applied  bills.other
+skipped  gameya.any [unknown]
+rejected irregular.any [unknown] (not an open question at this point (answers are applied in order, after the ones above it))
+skipped  personal.any [unknown]
+skipped  support.family [unknown]
+skipped  subs.any [unknown]
+
+status shortfall / indicative; remaining open questions: 0, set aside (unknown or declined): 6
+[]

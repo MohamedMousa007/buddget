@@ -1,0 +1,6 @@
+applied  card:car.car_insurance.0
+applied  goal.earmark:goals.c19
+skipped  events.coming [declined]
+
+status ok / usable; remaining open questions: 0, set aside (unknown or declined): 1
+[]
