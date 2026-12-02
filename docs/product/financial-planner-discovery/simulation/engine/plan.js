@@ -7,6 +7,7 @@ import { project } from './project.js'
 import { readiness } from './readiness.js'
 import { REFERENCE } from './reference.js'
 import { nextQuestions, mentioned } from './questions.js'
+import { cardOutlook } from './cards.js'
 import { hash, unitOf, convert, fmt } from './money.js'
 import { marketFor } from '../market/packs.js'
 import { keyed, namesOf } from './keys.js'
@@ -54,7 +55,7 @@ function debtOutlook(n, alloc, proj, policy) {
       return {
         id: d.id, label: d.label, creditor: d.creditor, kind: d.kind, standing: d.standing, balance: d.balance, orig: d.orig, conv: d.conv,
         apr: d.apr, effApr: d.effApr, rateType: d.rateType, aprUnknown: d.aprUnknown, balanceUnknown: d.balanceUnknown, negAm: d.negAm, costly: d.costly,
-        monthly: own ? d.ownMonthly : monthlyOf(d), paidFrom: d.paidFrom ?? null, date, months: own ? own.months : date ? monthsTo(n.asOf, date) : o?.months ?? null, beyondProjection: !date && Boolean(o?.months),
+        monthly: own ? d.ownMonthly : monthlyOf(d), paidFrom: d.paidFrom ?? null, cardSpend: d.cardSpend ?? 0, date, months: d.cardSpend && !date ? null : own ? own.months : date ? monthsTo(n.asOf, date) : o?.months ?? null, beyondProjection: !date && Boolean(o?.months),
         // A debt the payment never clears has no interest total: it would be a figure for a debt that never ends.
         interest: o?.never ? null : o?.interest ?? 0, interestIncluded: !d.aprUnknown, contractual: Boolean(d.flat), never: d.balanceUnknown ? false : o?.never ?? false,
         paymentUnknown: d.paymentUnknown, legalRisk: d.legalRisk, once: d.once, flatMismatch: d.flatMismatch, limit: d.limit, fromCard: d.fromCard,
@@ -309,6 +310,8 @@ export function buildPlan(profile, snap, opts = {}) {
   }
   // n4: what a rejected or dropped card carried stays visible until the person answers or dismisses it.
   for (const r of mentioned(profile)) n.warnings.push({ code: 'mentioned_not_planned', id: r.id, what: `"${r.quote}"`, detail: 'was not added to the plan; its amount is left out until you answer', drops: false })
+  // D40: costs that went on a card the person removed are planned as cash again; said once on the plan.
+  for (const r of (profile.rejected ?? []).filter((x) => x?.clearedLinks?.length)) n.warnings.push({ code: 'paid_by_cleared', id: r.id, what: `"${r.label ?? r.id}"`, detail: `was removed, so ${r.clearedLinks.length} cost${r.clearedLinks.length === 1 ? '' : 's'} that went on it ${r.clearedLinks.length === 1 ? 'is' : 'are'} planned as paid in cash`, drops: false })
   for (const d of broken) n.warnings.push({ code: 'not_a_list', id: null, what: `the ${d} on file`, detail: 'it is not a list, so it was set aside', drops: true })
   keyWarnings()
   // Suggestions are worked out against the trims the user already chose.
@@ -379,6 +382,10 @@ export function buildPlan(profile, snap, opts = {}) {
     scenarios: SCENARIOS.map((s) => ({ scenario: s, label: SCENARIO_LABEL[s], ...summarise(n, s === scenario ? alloc : s === 'chosen' ? chosenAlloc : allocate(n, policy, snap, s, prefsFor(s, userPrefs, suggestions))) })),
     sensitivity: opts.sensitivity === false ? [] : sensitivity(profile, snap, policy, asOf, scenario, prefs, { n, alloc }),
     warnings: n.warnings,
+    // Answers that matched no open question when they were sent (n5): kept with their figures, shown first.
+    notApplied: profile.notApplied ?? [],
+    // D40: each credit card, how it works in this plan.
+    cards: cardOutlook(n),
   }
 }
 

@@ -64,6 +64,9 @@ function invariants(plan, tag) {
   }
   ok((alloc.shortfall > 0) === (alloc.mode === 'shortfall'), `${tag}: mode and shortfall disagree`)
   ok(alloc.undistributed === 0 || alloc.rankNeeded, `${tag}: money held without a ranking question`)
+  // D40: no debt points at a card that does not exist; a card's year never counts money twice.
+  ok(n.debts.every((d) => !d.cardId || (n.cards ?? []).some((c) => c.id === d.cardId)), `${tag}: a debt points at a missing card`)
+  ok((plan.cards ?? []).every((c) => c.year.cashOut === c.year.spending + c.year.interest - c.year.balanceChange), `${tag}: a card counts money twice`)
   ok(plan.status !== 'ok' || (alloc.mode === 'ok' && (cf.timingGap === 0 || (cf.note && cf.note.amount === cf.timingGap)) && !plan.questions.some((q) => q.critical)), `${tag}: status ok while something is wrong (a short week is ok only with the savings note, n4 item 8)`)
   ok(plan.status !== 'shortfall' || alloc.mode === 'shortfall', `${tag}: status shortfall without a shortfall`)
   // The plain verdict never says covered while something is held out or a critical question is open.
@@ -1153,6 +1156,12 @@ await testAsync('PROP', 'a few hundred random profiles keep the invariants, and 
     // Every list rebuilt in a shuffled order (answered and removed records with the same id included): the same plan
     // and the same hash. Order inside a record (a ranking, twelve months) is meaning and is kept.
     if (rnd() < 0.3) p.incomes.push({ id: 'i2', label: 'Side work', value: E(amt(9000)), low: E(amt(2000)), cadence: { type: 'monthly', day: 15 }, net: true, stability: 'variable', prov: conf })
+    // D40: a credit card sometimes, paid in full or not, with costs on it, and a debt that may name a card that is gone.
+    if (rnd() < 0.35) {
+      p.cards = [{ id: 'k1', label: 'Card', type: 'credit', balance: E(amt(20000)), limit: E(amt(60000)), apr: Math.round(rnd() * 40), payment: E(amt(3000)), paysInFull: pick(['yes', 'no', 'not_sure', undefined]), dueDay: pick([undefined, 5, 20]), prov: conf }]
+      for (const x of p.spend) if (rnd() < 0.4) x.paidBy = 'k1'
+      if (rnd() < 0.3) p.debts.push({ id: 'dk', label: 'Card debt', creditor: 'Bank', kind: 'credit_card', value: E(amt(9000)), payment: E(amt(900)), cardId: pick(['k1', 'k9']), prov: conf })
+    }
     p.answered = ['debts.any', 'goals.any', 'subs.any', ...(rnd() < 0.5 ? ['income.slowTogether'] : [])]
     p.rejected = [{ id: 'debts.x.0', quote: null, at: null, removedBy: 'q:a' }, { id: 'debts.x.0', quote: null, at: null, removedBy: 'q:b' }, { id: 'c1', quote: 'z' }]
     const one = buildPlan(p, SNAPSHOT, { sensitivity: false, options: false })
@@ -1172,6 +1181,9 @@ await runN2({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} 
 
 const { runN4 } = await import('./check-n4.mjs')
 await runN4({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) } })
+
+const { runN5 } = await import('./check-n5.mjs')
+await runN5({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) } })
 
 for (const note of pageNotes) console.log(`NOTE ${note}`)
 console.log(`engine self-check: ${checks} checks passed (${PERSONAS.length} personas x 3 stages x ${SCENARIOS.length} versions of the month, ${tests.length} named tests)`)

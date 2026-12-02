@@ -1,8 +1,33 @@
 # Changes for the adopted rulings (document 21)
 
-**Final totals: `node check.mjs` 35,412 checks passed (150 named tests, including the 300-profile seeded property test with the shuffle rebuild and the no-null sentence check); `check-n2.mjs` and `check-n4.mjs` (64 checks) are part of it; `node validation/harness.mjs determinism` identical 200/200 and 50/50 shuffled on v8 and v11 (n2) and v1, v5, v6, v11 (n4); `node validation/harness.mjs plan v1 r1` runs clean and `runs/v1/r1/plan.json` is unchanged (MD5 78ccd16f6039fe622936fa68ec587617).**
+**Final totals: `node check.mjs` 38,422 checks passed (158 named tests, including the 300-profile seeded property test, which now also draws credit cards and checks that no debt points at a missing card and no card counts money twice); `check-n2`, `check-n4` and `check-n5` (37 checks) are part of it; `node validation/harness.mjs determinism` identical 200/200 and 50/50 shuffled on v8 and v11 (n2) and v6, v8, v10, v11 (n5); `node validation/harness.mjs plan v1 r1` runs clean and `runs/v1/r1/plan.json` is unchanged (MD5 78ccd16f6039fe622936fa68ec587617).**
 
 Scope: everything in `simulation/` except `review/`. Nothing under `validation/runs/`, `people/`, `personas/` or `results/` was changed. `validation/harness.mjs` changed in two places only: `plan` writes to `validation/replans/` instead of over the frozen `runs/*/plan.json`, and `answer` accepts a card choice (`{ choice }`) and a removal (`{ domain, remove: true }`). The whole harness flow (`init`, `apply`, `questions`, `answer`, `determinism`, `plan`) was run on a copy of this folder in a scratch directory, never in `runs/`. New files: `engine/reference.js`, `intake/numbers.js`, `market/guard.js`, `replay.mjs` (replays a saved validation run in memory, with the harness's card rule), `PLAN_SHAPE.md` (for the designer).
+
+## Round 11: fixes after the fourth run (n5), and credit cards (D40)
+
+Only `validation/runs/<id>/n5/` files were read. Tests in `check-n5.mjs`, synthetic, wired into `check.mjs`. All failed first:
+
+```
+FAILED N5-1: applied {"id":"card.credit",... no payment ...}
+FAILED N5-2: A.answerBatch is not a function
+FAILED N5-3: questionsView is not a function
+FAILED D40-4 / D40-5/6 / D40-7 / D40-8 / D40-9 (no card questions, no plan.cards, Groceries taken from cash, no removal handling, no topics)
+```
+
+| # | Item | Where | Test |
+|---|---|---|---|
+| 1 | Cause in v8 n5: the answer to `debt.payment:card.credit` came as a debt fact, so it became a new debt record, which raised a "same as" card against the card; "Keep what I have" then wrote nothing and the 1,550 was lost. Now an answer to a question about a card that carries a debt fact writes the card itself (`cardData`), and "Keep what I have" fills every figure the held record lacks from the new one (never overwriting, never its name) | `intake/answers.js`, `intake/resolve.js` (`keep` carries `fill`) | N5-1 |
+| 2 | `answerBatch`: answers applied in order and again after each one; an answer that still matches no open question is kept in `profile.notApplied` with its figures, tried first next time, carried as `plan.notApplied`, and shown first by `harness questions` (`questionsView`). The harness `answer` command uses it | `intake/answers.js`, `engine/plan.js`, `validation/harness.mjs` | N5-2 |
+| 3 | The harness `questions` output lists each question's `fields`; a refused choice answer gives the reason, the fields the question takes and an answer in that exact shape (`{ "choice": "One payment of several", "count": 2, "months": "2, 9" }`) | `intake/answers.js`, `validation/harness.mjs`, `validation/ANSWERER.md` | N5-3 |
+| 4 | Cards hold `statementDay`, `dueDay`, `paysInFull` (`yes`, `no`, `not_sure`), `payment`, `accountId`; `spend[].paidBy`. Asked once per card: `card.inFull:<id>` ("Do you usually pay this card in full each month?", Yes / No / Not sure, with the payment when No), `card.costs:<id>` ("Which of your costs go on this card?", the person's spending lines), `card.due:<id>` ("Which day is the card's payment due?") | `engine/questions.js`, `engine/fields.js` (a `link` fact names the record it changes), `intake/answers.js`, `intake/resolve.js` | D40-4 |
+| 5 | A cost with `paidBy` stays a spending line of its month but is not cash on its own day; `plan.cards[]` reports `available` = limit − balance | `engine/cashflow.js`, `engine/normalize.js` (`n.cards`), `engine/cards.js` | D40-5/6 |
+| 6 | Pays in full: no card debt, no interest; the ledger takes the card payment on the due day, each the statement before it, and the month counts the money once (as the spending lines). Carries a balance: the stated payment is the debt's service; the card spending is added to its balance in the projection with interest (`d.cardSpend`), so it does not clear while it grows; `growthText` and `limitText` say so. Not sure: treated as carrying a balance, `assumed: true`, and `card.inFull` stays a critical question, so the status is not `ok` on that basis alone | `engine/cards.js`, `engine/cashflow.js`, `engine/project.js`, `engine/plan.js`, `engine/questions.js` | D40-5/6 |
+| 7 | Never counted twice: for a full payer and a carrier, a year's cash out equals spending plus interest minus the change in balance, to the minor unit, and the ledger's card payments equal the card's months; the identity is also an invariant over every persona and random profile | `engine/cards.js`, `check.mjs` | D40-7, invariants, PROP |
+| 8 | Removing a card clears `paidBy` on its costs (warning `paid_by_cleared`) and raises `card:removed.<id>` ("Keep it as a plain debt" / "Remove its debt too"); removing a card's debt record while the card stays clears the card's balance and reopens `card.balance:<id>`, so nothing is re-created silently; a debt naming a missing card is kept as a plain debt with warning `card_missing` (invariant in the property test) | `intake/resolve.js`, `engine/normalize.js`, `engine/plan.js` | D40-8, invariants |
+| 9 | Topics `card:<id>` ("How does my card work in this plan?") and `paidby:<lineId>` ("Why is this cost not taken from my cash on its day?") | `engine/explain.js` | D40-9 |
+
+Choices made here: a card with no due day is paid on the 28th in the ledger, marked `dueAssumed`, until `card.due` is answered; the payments question takes the months named over the count when they disagree (as before); `card.costs` lists the spending lines in id order.
 
 ## Round 10: fixes after the third independent run (n4)
 

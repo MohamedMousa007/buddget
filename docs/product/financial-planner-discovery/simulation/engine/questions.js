@@ -58,6 +58,10 @@ const RULES = [
   (p) => (p.irregular ?? []).filter((x) => x?.id && (x.prov?.dateAssumed || x.monthsAssumed) && !answered(p, `date.when:${x.id}`)).map((x) => q(`date.when:${x.id}`, 'irregular', `When is ${x.label ?? 'it'} due?`, 'The date was not in your words, so the plan does not rely on it until you say.', { critical: true })),
   (p) => (p.goals ?? []).filter((g) => g?.id && g.prov?.dateAssumed && !answered(p, `goal.when:${g.id}`)).map((g) => q(`goal.when:${g.id}`, 'goals', `By when do you want ${g.label ?? 'it'}?`, 'The date was not in your words, so the plan does not rely on it until you say.', { critical: true })),
   (p) => (p.goals ?? []).filter((g) => g?.id && g.target && g.prov?.quote && !g.price && !answered(p, `goal.price:${g.id}`)).map((g) => q(`goal.price:${g.id}`, 'goals', `Is ${valueText(g.target)} the full price, or what you need to save?`, 'A down payment or a part paid later changes what is saved each month.', { options: ['What I need to save', 'The full price'] })),
+  // D40: each credit card, once: paid in full or not, which costs go on it, and its due day. "Not sure" stays needed.
+  (p) => (p.cards ?? []).filter((k) => k?.id && k.type === 'credit' && (k.paysInFull === 'not_sure' || (k.paysInFull === undefined && !answered(p, `card.inFull:${k.id}`)))).map((k) => q(`card.inFull:${k.id}`, 'debts', 'Do you usually pay this card in full each month?', 'Paid in full, a card costs no interest and its payment is last month\'s spending; otherwise what is left grows with interest.', { options: ['Yes', 'No', 'Not sure'], critical: k.paysInFull === 'not_sure', reask: k.paysInFull === 'not_sure' })),
+  (p) => (p.cards ?? []).filter((k) => k?.id && k.type === 'credit' && (p.spend ?? []).some((x) => x?.id) && !answered(p, `card.costs:${k.id}`)).map((k) => q(`card.costs:${k.id}`, 'debts', 'Which of your costs go on this card?', 'What goes on the card is spending in its month, but cash leaves when the card is paid.', { options: [...(p.spend ?? []).filter((x) => x?.id).sort((a, b) => (a.id < b.id ? -1 : 1)).map((x) => x.label ?? x.cat), 'None of them'] })),
+  (p) => (p.cards ?? []).filter((k) => k?.id && k.type === 'credit' && !Number.isInteger(k.dueDay) && !answered(p, `card.due:${k.id}`)).map((k) => q(`card.due:${k.id}`, 'debts', "Which day is the card's payment due?", 'Cash leaves for the card on that day.')),
   (p) => !p.housing && q('housing.status', 'housing', 'Where do you live: rented, your own home, with family, or provided by work?', 'Housing is usually the largest fixed cost.', { critical: true }),
   (p) => p.housing?.status === 'own' && q('housing.paid', 'housing', 'Is the home fully paid, or are there instalments left?', 'An instalment is a fixed payment; a paid home is not.', { critical: true }),
   (p) => ['rent', 'own_paying'].includes(p.housing?.status) && !spendHas(p, (s) => s.cat === 'housing.rent' || s.cat === 'housing.mortgage') && q('housing.cost', 'housing', p.housing.status === 'rent' ? 'How much is the rent, and when is it due?' : 'How much is the home instalment, and when is it due?', 'It is paid before anything else.', { critical: true }),
@@ -143,7 +147,7 @@ const RULES = [
 export function nextQuestions(profile, n, alloc, policy, reference) {
   const seen = new Set()
   return RULES.flatMap((r) => r(profile, n, alloc, policy, reference) || [])
-    .filter((x) => x && (x.id === 'debts.rank' || !answered(profile, x.id)) && !seen.has(x.id) && seen.add(x.id))
+    .filter((x) => x && (x.id === 'debts.rank' || x.reask || !answered(profile, x.id)) && !seen.has(x.id) && seen.add(x.id))
     .sort((a, b) => Number(b.critical) - Number(a.critical) || b.stake - a.stake || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     // What the person fills in, so any page can render any question (engine/fields.js).
     .map((x) => {

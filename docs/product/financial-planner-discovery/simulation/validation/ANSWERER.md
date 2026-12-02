@@ -86,6 +86,9 @@ The question `id` starts with one of these (after the colon comes a record id th
 - `income.net:<id>` (is it after tax?): `[ { "domain": "incomes", "data": { "label": "<label from known>", "net": true } } ]` (`false` if not).
 - `income.low:<id>` (what does it bring in a slow month?): `[ { "domain": "incomes", "data": { "label": "<label>", "low": {"amt":12000,"cur":"EGP"} } } ]`
 - `income.slowTogether` (do your slow months usually come at the same time?): `[ { "choice": "Yes" } ]`, `"No"` or `"Not sure"`.
+- `payments:<id>` (whole year or one payment of several?): `[ { "choice": "One payment of several", "count": 2, "months": "2, 9" } ]` (the `questions` output lists each question's `fields`; a choice may carry them).
+- `card.inFull:<id>`: `[ { "choice": "No", "payment": "1500" } ]` (or `"Yes"`, `"Not sure"`). `card.costs:<id>`: `[ { "choice": ["Groceries", "Fuel"] } ]`. `card.due:<id>`: `[ { "domain": "cards", "data": { "dueDay": 5 } } ]`.
+- Answers are applied in order and again after each one, so order inside a batch does not matter; an answer that still matches no open question is kept (`notApplied`, shown first by `questions`) and tried again next time.
 
 **Home**
 

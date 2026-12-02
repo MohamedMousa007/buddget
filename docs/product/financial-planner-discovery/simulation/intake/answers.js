@@ -1,6 +1,7 @@
 // The boundary for answers. Every answer, card choice and ranking is checked here before anything is written: a
 // malformed one is rejected with a plain reason and changes nothing; a well-formed one that changes nothing is reported
 // as "no effect"; nothing here throws. Formats are documented, with run examples, in validation/ANSWERER.md.
+import { cardData } from './resolve.js'
 import { POLICY } from '../engine/policy.js'
 import { SCHEDULE_OPTIONS, STANDING_OPTIONS, SUPPORT_OPTIONS, EVENT_OPTIONS } from '../engine/options.js'
 import { owedRefs, factsFromFields, specOf } from '../engine/fields.js'
@@ -12,14 +13,14 @@ const norm = (s) => fold(String(s ?? '')).trim().toLowerCase().replace(/\s+/g, '
 /** The fields each kind of record may carry. Anything else is a typo or an unknown idea, and is refused. */
 export const FIELDS = {
   incomes: ['label', 'value', 'cadence', 'net', 'stability', 'low', 'observedLow', 'byMonth', 'accountId', 'priority'],
-  spend: ['cat', 'label', 'value', 'cadence', 'need', 'protect', 'covers', 'paidFrom', 'partOf'],
+  spend: ['cat', 'label', 'value', 'cadence', 'need', 'protect', 'covers', 'paidFrom', 'partOf', 'paidBy'],
   irregular: ['cat', 'label', 'value', 'due', 'saved', 'heldIn', 'priority', 'partOf', 'payments', 'monthsAssumed'],
   debts: ['label', 'creditor', 'kind', 'value', 'payment', 'remaining', 'apr', 'rateType', 'cadence', 'consequence', 'agreed', 'horizonMonths', 'expectedBy', 'priority', 'cardId', 'limit', 'paidFrom'],
   gameya: ['label', 'contribution', 'cadence', 'payout', 'payoutDate', 'payoutTo', 'endsOn'],
   goals: ['label', 'target', 'deadline', 'saved', 'heldIn', 'priority', 'indexed', 'monthly', 'price'],
   longterm: ['label', 'value'],
   accounts: ['label', 'type', 'role', 'balance', 'maturesOn', 'maturityValue', 'owedBy', 'expectedBy', 'overdraftLimit', 'overdraftApr'],
-  cards: ['label', 'type', 'accountId', 'balance', 'limit', 'apr', 'payment', 'cadence', 'consequence', 'rateType', 'remaining'],
+  cards: ['label', 'type', 'accountId', 'balance', 'limit', 'apr', 'payment', 'cadence', 'consequence', 'rateType', 'remaining', 'statementDay', 'dueDay', 'paysInFull'],
 }
 const SET_ROOTS = ['household', 'housing', 'car', 'prefs', 'hints', 'upcoming']
 const CHOICE_QUESTIONS = /^(card:|schedule:|schedule\.check:|debts\.rank$|debt\.standing:|debt\.security:|saved\.where:|events\.coming$|support\.covers:|support\.overlap:)/
@@ -91,6 +92,7 @@ function checkFact(f, target) {
     if (f.path === 'prefs.debtOrder' && !(Array.isArray(f.data) && f.data.every((x) => typeof x === 'string'))) return 'prefs.debtOrder is a list of ids'
     return null
   }
+  if (f.link !== undefined && (typeof f.link !== 'string' || !FIELDS[f.domain])) return 'a linked fact names the record it changes: { "domain", "link": "<id>", "data" }'
   if (!FIELDS[f.domain]) return `unknown domain "${f.domain}"; use one of ${Object.keys(FIELDS).join(', ')}, set or answered`
   if (!f.data || typeof f.data !== 'object' || Array.isArray(f.data)) return `a ${f.domain} fact needs a data object`
   const extra = Object.keys(f.data).filter((k) => !FIELDS[f.domain].includes(k))
@@ -112,7 +114,14 @@ function expandChoices(profile, qid, facts, target) {
     const field = spec.fields.find((f) => f.kind === 'choice')
     if (!field || others.length) return { error: 'this question is answered with facts, not a choice' }
     const built = factsFromFields({ id: qid }, profile, { [field.key]: choices[0].choice, ...Object.fromEntries(Object.entries(choices[0]).filter(([k]) => k !== 'choice')) }, '2026-12-01')
-    if (built.errors) return { error: built.errors.map((e) => (e.key && e.key !== field.key ? `this answer needs ${e.message.replace(/^Fill in /, '')} as well` : e.message)).join('; ') }
+    if (built.errors) {
+      // The reason, plus the exact fields this question takes and an answer in that shape (n5).
+      const example = (f) => (f.kind === 'choice' ? (f.key === field.key ? choices[0].choice : f.options?.[0]) : f.kind === 'count' ? 2 : f.kind === 'day' ? 5 : f.kind === 'date' ? '2027-03-01' : f.kind === 'amount' ? '1000' : f.kind === 'rate' ? 10 : (String(f.label).match(/for example ([^)]+)\)/)?.[1] ?? 'text'))
+      const fields = spec.fields.filter((f) => f.kind !== 'list')
+      const want = fields.map((f) => `"${f.key === field.key ? 'choice' : f.key}" (${f.kind}${f.optional ? ', optional' : ''})`).join(', ')
+      const shape = `{ ${fields.map((f) => `"${f.key === field.key ? 'choice' : f.key}": ${JSON.stringify(example(f))}`).join(', ')} }`
+      return { error: `${built.errors.map((e) => (e.key && e.key !== field.key ? `this answer needs ${e.message.replace(/^Fill in /, '')} as well` : e.message)).join('; ')}. This question takes ${want}, for example ${shape}` }
+    }
     return { facts: built.facts }
   }
   // A schedule choice may come with the amount in the same answer ("700 a week"): both apply to the record, or neither.
@@ -222,6 +231,9 @@ export function answerChecked(profile, questionId, facts, meta = {}) {
       const next = { ...profile, answered: [...new Set([...(profile.answered ?? []), questionId])] }
       return { profile: next, result: 'applied' }
     }
+    // A question about a card answered with a debt fact (its payment, its rate) writes the card itself, so the figure
+    // is never parked on a "same as" card that "Keep what I have" could drop (n5).
+    if (target?.domain === 'cards') ex.facts = ex.facts.map((f) => (f?.domain === 'debts' && f.data && !f.remove ? { domain: 'cards', data: cardData(f.data) } : f))
     // A link to an account, goal or known cost may name it by id, its label or an alias (n4 item 9).
     const LINKS = [['heldIn', ['accounts']], ['accountId', ['accounts']], ['payoutTo', ['goals', 'irregular']]]
     ex.facts = ex.facts.map((f) => {
@@ -247,6 +259,38 @@ export function answerChecked(profile, questionId, facts, meta = {}) {
   } catch (e) {
     return reject(`could not be applied: ${e.message}`)
   }
+}
+
+/**
+ * A batch of answers (n5). Applied in order and again after each answer, so an answer for a question that an earlier
+ * answer in the same batch opens is accepted wherever it sits. An answer that still matches no open question is kept in
+ * `profile.notApplied` with its figures (never lost) and tried first in the next batch. `meta.openOf(profile)` gives the
+ * open question ids; `meta.applyOne(profile, answer)` may replace the per-answer check (the harness adds its own).
+ */
+export function answerBatch(profile, answers, meta = {}) {
+  const openOf = meta.openOf
+  const one = meta.applyOne ?? ((p, a) => answerChecked(p, a.q, a.facts, meta))
+  const queue = [...(profile.notApplied ?? []).map((a) => ({ q: a.q, facts: a.facts, held: true })), ...answers]
+  const results = queue.map((a) => ({ q: a?.q ?? null, ...(a?.held ? { from: 'kept' } : {}) }))
+  let state = { ...profile }
+  delete state.notApplied
+  const waiting = new Set(queue.map((_, i) => i))
+  for (let progress = true; progress;) {
+    progress = false
+    for (const i of [...waiting]) {
+      const a = queue[i]
+      if (!a || typeof a.q !== 'string' || !Array.isArray(a.facts)) { Object.assign(results[i], { result: 'rejected', reason: 'each answer is { q, facts }' }); waiting.delete(i); continue }
+      if (a.q !== 'prefs' && !openOf(state).includes(a.q)) continue
+      const out = one(state, a)
+      waiting.delete(i)
+      Object.assign(results[i], { result: out.result, ...(out.reason ? { reason: out.reason } : {}) })
+      if (out.result === 'applied' || out.result === 'skipped') { state = out.profile ?? state; progress = true }
+    }
+  }
+  const kept = [...waiting].map((i) => ({ q: queue[i].q, facts: queue[i].facts, why: 'not an open question yet: kept, and tried again with the next answers' }))
+  for (const i of waiting) Object.assign(results[i], { result: 'held', reason: kept[0].why })
+  if (kept.length) state = { ...state, notApplied: kept }
+  return { profile: state, results }
 }
 
 /** The same, returning only the profile (unchanged when the answer is rejected or has no effect). */

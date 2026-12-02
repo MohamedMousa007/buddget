@@ -48,6 +48,8 @@ export function topicsFor(plan) {
   plan.debts.perDebt.forEach((d) => out.push({ id: `debt:${d.id}`, ask: `Why does ${d.label} get what it gets?` }))
   if (plan.sensitivity.length) out.push({ id: 'income.drop', ask: 'What happens if my income drops?' })
   plan.alloc.lines.forEach((l) => { if (l.want > 0) out.push({ id: `line:${l.id}`, ask: `Why is ${l.label} this amount?` }) })
+  ;(plan.cards ?? []).forEach((c) => out.push({ id: `card:${c.id}`, ask: 'How does my card work in this plan?' }))
+  ;(plan.cards ?? []).forEach((c) => c.lineIds.forEach((id) => out.push({ id: `paidby:${id}`, ask: 'Why is this cost not taken from my cash on its day?' })))
   for (const cur of fxCurrencies(plan)) out.push({ id: `fx:${cur}`, ask: `Where does the ${cur} rate come from?` })
   return out
 }
@@ -112,6 +114,26 @@ export function explain(plan, profile, topicId) {
   if (id === 'income.drop') {
     const p = plan.sensitivity.map((s, i) => (s.mode === 'shortfall' ? `${w.text(`sensitivity.${i}.label`)}: the month would be short by ${w.money(`sensitivity.${i}.shortfall`)}.` : `${w.text(`sensitivity.${i}.label`)}: everything that must be paid would still be paid.`))
     return done(w, 'What happens if your income drops', p)
+  }
+  if (id.startsWith('card:')) {
+    const i = (plan.cards ?? []).findIndex((c) => c.id === id.slice(5))
+    if (i < 0) return null
+    const c = plan.cards[i]
+    const p = [w.text(`cards.${i}.modeText.text`)]
+    if (c.available !== null) p.push(`Its limit is ${w.money(`cards.${i}.limit`)}; ${w.money(`cards.${i}.balance`)} is used, so ${w.money(`cards.${i}.available`)} is available.`)
+    if (c.spendMonthly > 0) p.push(`${w.money(`cards.${i}.spendMonthly`)} of your monthly costs go on it: they count as spending in their month, and cash leaves when the card is paid.`)
+    if (c.growthText) p.push(w.text(`cards.${i}.growthText.text`))
+    if (c.limitText) p.push(w.text(`cards.${i}.limitText.text`))
+    return done(w, 'How does my card work in this plan?', p)
+  }
+  if (id.startsWith('paidby:')) {
+    const li = plan.alloc.lines.findIndex((l) => l.id === id.slice(7))
+    const c = (plan.cards ?? []).find((x) => x.lineIds.includes(id.slice(7)))
+    if (li < 0 || !c) return null
+    const ci = plan.cards.indexOf(c)
+    const p = [`${w.text(`alloc.lines.${li}.label`)} goes on ${w.text(`cards.${ci}.label`)}: it is spending in its month, but the cash leaves when the card is paid.`,
+      c.mode === 'full' ? `You pay the card in full, so it leaves your cash with the card payment of the month after, on day ${c.dueDay ?? 28}.` : 'The card carries a balance, so it is added to what you owe on the card, and only the card payment leaves your cash.']
+    return done(w, 'Why is this cost not taken from my cash on its day?', p)
   }
   if (id.startsWith('line:')) {
     const i = plan.alloc.lines.findIndex((l) => l.id === id.slice(5))

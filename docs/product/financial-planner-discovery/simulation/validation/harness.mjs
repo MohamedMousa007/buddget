@@ -8,6 +8,7 @@ import { normalize } from '../engine/normalize.js'
 import { POLICY } from '../engine/policy.js'
 import { stable } from '../engine/money.js'
 import { resolve, apply, answerChecked, RED_CHECKS } from '../intake/resolve.js'
+import { answerBatch } from '../intake/answers.js'
 import { SNAPSHOT_PACKAGE, SNAPSHOT_VALIDATION } from './snapshot.js'
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
@@ -75,7 +76,8 @@ function skippedOf(log) {
   return skipped
 }
 
-const shownQuestion = (q, skipped) => ({ id: q.id, domain: q.domain, ask: q.ask, why: q.why, critical: q.critical, ...(q.options ? { options: q.options } : {}), ...(q.owed ? { owed: q.owed.map((o) => ({ id: o.id, label: o.label, legalRisk: o.legalRisk })) } : {}), ...(skipped[q.id] ? { skipped: skipped[q.id] } : {}) })
+const fieldOf = (f) => ({ key: f.key, kind: f.kind, label: f.label, optional: f.optional, ...(f.options ? { options: f.options } : {}), ...(f.multi ? { multi: true } : {}), ...(f.rows ? { rows: f.rows.map(fieldOf) } : {}) })
+const shownQuestion = (q, skipped) => ({ id: q.id, domain: q.domain, ask: q.ask, why: q.why, critical: q.critical, ...(q.options ? { options: q.options } : {}), ...(q.fields ? { fields: q.fields.map(fieldOf) } : {}), ...(q.owed ? { owed: q.owed.map((o) => ({ id: o.id, label: o.label, legalRisk: o.legalRisk })) } : {}), ...(skipped[q.id] ? { skipped: skipped[q.id] } : {}) })
 
 function openQuestions(state, log, snap) {
   const plan = quick(state, snap)
@@ -157,16 +159,21 @@ function cmdApply(id, run, flags) {
 
 // ---- questions ----
 const levelOf = (plan) => `${plan.status} / ${plan.quality.level}`
-function cmdQuestions(id, run, flags) {
-  const { state, log } = loadRun(id, run)
-  const { snap } = snapOf(flags)
+/** What `questions` prints: answers kept from earlier batches first (with their figures), then the open questions. */
+export function questionsView(state, snap, log = []) {
   const { plan, questions } = openQuestions(state, log, snap)
   const pick = (domain, fields) => (state[domain] ?? []).map((r) => Object.fromEntries(fields.filter((f) => r[f] !== undefined).map((f) => [f, r[f]])))
   const known = {
     incomes: pick('incomes', ['label']), accounts: pick('accounts', ['label', 'role']), debts: pick('debts', ['creditor', 'kind', 'label']),
     spend: pick('spend', ['cat', 'label']), irregular: pick('irregular', ['cat', 'label']), goals: pick('goals', ['label']), gameya: pick('gameya', ['label']), longterm: pick('longterm', ['label']),
   }
-  console.log(JSON.stringify({ status: plan.status, level: plan.quality.level, open: questions.length, unanswered: questions.filter((q) => !q.skipped).length, questions, known }, null, 2))
+  return { notApplied: state.notApplied ?? [], status: plan.status, level: plan.quality.level, open: questions.length, unanswered: questions.filter((q) => !q.skipped).length, questions, known }
+}
+
+function cmdQuestions(id, run, flags) {
+  const { state, log } = loadRun(id, run)
+  const { snap } = snapOf(flags)
+  console.log(JSON.stringify(questionsView(state, snap, log), null, 2))
 }
 
 // ---- answer ----
@@ -196,38 +203,38 @@ function cmdAnswer(id, run, file, flags) {
   const round = log.filter((e) => e.cmd === 'answer').length + 1
   const copy = `${p.dir}/answers-${round}.json`
   if (resolvePath(file) !== resolvePath(copy)) writeFileSync(copy, readFileSync(file))
-  let state = start
-  const results = []
+  // Applied in order and again after each answer (answerBatch): an answer whose question an earlier answer opens is
+  // accepted; one that still matches nothing is kept in state.notApplied with its figures and shown first next time.
+  const pre = []
+  const valid = []
   for (const a of answers) {
     const res = { q: a?.q ?? null }
-    results.push(res)
-    const reject = (why) => { res.result = 'rejected'; res.reason = why }
-    if (!isObj(a) || typeof a.q !== 'string' || !a.q) { reject('each answer needs a question id "q"'); continue }
-    if (a.choice !== undefined && a.facts === undefined) { reject('put the choice inside facts: "facts": [{ "choice": ... }]'); continue }
-    if (!Array.isArray(a.facts)) { reject('"facts" must be a list (empty for none)'); continue }
-    if (a.response !== undefined && !RESPONSES.includes(a.response)) { reject(`response must be one of ${RESPONSES.join(', ')}`); continue }
+    const why = !isObj(a) || typeof a.q !== 'string' || !a.q ? 'each answer needs a question id "q"'
+      : a.choice !== undefined && a.facts === undefined ? 'put the choice inside facts: "facts": [{ "choice": ... }]'
+        : !Array.isArray(a.facts) ? '"facts" must be a list (empty for none)'
+          : a.response !== undefined && !RESPONSES.includes(a.response) ? `response must be one of ${RESPONSES.join(', ')}`
+            : a.q === 'prefs' && !a.facts.every((f) => f?.domain === 'set' && String(f.path).startsWith('prefs.')) ? '"prefs" takes only { "domain": "set", "path": "prefs.<name>", "data": ... } facts' : null
+    if (why) { pre.push({ ...res, result: 'rejected', reason: why }); continue }
+    valid.push(a)
+  }
+  const applyOne = (state, a) => {
     const response = a.response ?? (a.facts.length ? 'answered' : 'none')
-    res.response = response
-    // "prefs" is not a question: it carries the person's own preferences (trims, the order of goals), as "set" facts.
-    if (a.q === 'prefs' && !a.facts.every((f) => f?.domain === 'set' && String(f.path).startsWith('prefs.'))) { reject('"prefs" takes only { "domain": "set", "path": "prefs.<name>", "data": ... } facts'); continue }
-    const open = a.q === 'prefs' ? ['prefs'] : quick(state, snap).questions.map((q) => q.id)
-    if (!open.includes(a.q)) { reject('not an open question at this point (answers are applied in order, after the ones above it)'); continue }
-    if ((response === 'unknown' || response === 'declined') && a.facts.length) { reject(`"${response}" cannot carry facts`); continue }
-    if (response === 'none' && a.facts.length) { reject('"none" cannot carry facts'); continue }
-    if (response === 'unknown' || response === 'declined') { res.result = 'skipped'; continue }
+    if ((response === 'unknown' || response === 'declined') && a.facts.length) return { result: 'rejected', reason: `"${response}" cannot carry facts` }
+    if (response === 'none' && a.facts.length) return { result: 'rejected', reason: '"none" cannot carry facts' }
+    if (response === 'unknown' || response === 'declined') return { result: 'skipped', profile: state }
     const facts = structuredClone(a.facts)
     const badLink = facts.map((f) => linkIds(f, state)).find(Boolean)
-    if (badLink) { reject(badLink); continue }
-    // The intake checks the answer at its boundary: rejected with a reason, "no effect", or applied. It never throws.
+    if (badLink) return { result: 'rejected', reason: badLink }
     const before = new Set(dropWarnings(state, snap).map(warnKey))
     const out = answerChecked(state, a.q, facts, { at: AT })
-    if (out.result === 'rejected') { reject(out.reason); continue }
-    if (out.result === 'no_effect') { res.result = 'no_effect'; res.reason = out.reason; continue }
+    if (out.result !== 'applied') return out
     const fresh = dropWarnings(out.profile, snap).filter((w) => !before.has(warnKey(w)) && w.code !== 'no_schedule' && w.code !== 'schedule_unconfirmed')
-    if (fresh.length) { reject(`the engine could not use it: ${fresh.map((w) => `${w.what}: ${w.detail}`).join('; ')}`); continue }
-    res.result = 'applied'
-    state = out.profile
+    if (fresh.length) return { result: 'rejected', reason: `the engine could not use it: ${fresh.map((w) => `${w.what}: ${w.detail}`).join('; ')}` }
+    return out
   }
+  const batch = answerBatch(start, valid, { at: AT, applyOne, openOf: (st) => quick(st, snap).questions.map((q) => q.id) })
+  let state = batch.profile
+  const results = [...pre, ...batch.results.map((r, k) => ({ ...r, ...(valid[k - (batch.results.length - valid.length)]?.response ? { response: valid[k - (batch.results.length - valid.length)].response } : {}) }))]
   writeJSON(p.state, state)
   append(p, log, { cmd: 'answer', file: `answers-${round}.json`, answers: results })
   for (const r of results) {

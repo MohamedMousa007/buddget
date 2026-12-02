@@ -1,4 +1,5 @@
 import { addDays, addMonths, daysBetween, occurrences } from './schedule.js'
+import { cardMonths } from './cards.js'
 
 // Money that can wait for spare cash. A known cost is not here: what is set aside for it stays in cash, and the bill
 // leaves cash on its due date like any other must-pay.
@@ -30,7 +31,15 @@ function events(n, alloc, from, to, asLived = false) {
   }
   // As lived: lifestyle leaves cash in full too (the "as you live now" version, used for the run-out date).
   const required = (l) => asLived || l.base > 0 || Boolean(l.social)
-  for (const l of n.lines) if (l.dated) add(l.cadence, l.perOcc, required(l) ? 1 : ratio(line(l.id)), l.label)
+  // D40: a cost on a card is not cash on its own day. A card paid in full leaves cash on its due day: each payment is the
+  // statement before it. A card that carries a balance leaves cash through its debt payment below.
+  const onCard = (l) => Boolean(l.paidBy) && (n.cards ?? []).some((c) => c.id === l.paidBy)
+  for (const c of n.cards ?? []) {
+    if (c.mode !== 'full') continue
+    const rows = cardMonths(c, 24)
+    occurrences({ type: 'monthly', day: c.dueDay ?? 28 }, from, to).forEach((date, k) => { if (rows[k]?.payment > 0) dated.push({ date, amount: rows[k].payment, label: `${c.label} payment`, ...(c.dueDay === null ? { dueAssumed: true } : {}) }) })
+  }
+  for (const l of n.lines) if (l.dated && !onCard(l)) add(l.cadence, l.perOcc, required(l) ? 1 : ratio(line(l.id)), l.label)
   for (const c of n.commitments) add(c.cadence, c.perOcc, 1, c.label, { endsOn: c.endsOn, dueAssumed: c.dueAssumed })
   for (const d of n.debts) {
     if (d.once) { if (!d.once.past) add({ type: 'once', date: d.once.date }, d.once.amount, 1, `${d.label} payment`, { known: true }); continue }
@@ -45,7 +54,7 @@ function events(n, alloc, from, to, asLived = false) {
   }
   dated.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.label < b.label ? -1 : a.label > b.label ? 1 : a.amount - b.amount))
   // Undated everyday spending is spread evenly: needs and commitments in full, lifestyle as funded.
-  const spreadMonthly = n.lines.filter((l) => !l.dated).reduce((s, l) => s + (required(l) ? l.monthly : line(l.id)?.funded ?? 0), 0)
+  const spreadMonthly = n.lines.filter((l) => !l.dated && !onCard(l)).reduce((s, l) => s + (required(l) ? l.monthly : line(l.id)?.funded ?? 0), 0)
   return { incomeEvents, dated, spreadMonthly }
 }
 

@@ -84,9 +84,17 @@ export function normalize(profile, snap, policy, asOf) {
   }
 
   // A credit card whose balance was entered at setup is a debt until a debt record names it (B11).
-  const cardDebts = (profile.cards ?? []).filter((k) => k && k.type === 'credit' && k.balance && !(profile.debts ?? []).some((d) => d?.cardId === k.id))
-    .map((k) => ({ id: k.id, label: k.label, creditor: k.label, kind: 'credit_card', value: k.balance, limit: k.limit ?? null, ...(k.apr != null ? { apr: k.apr } : {}), ...Object.fromEntries(['payment', 'cadence', 'consequence', 'rateType', 'remaining'].filter((f) => k[f] !== undefined).map((f) => [f, k[f]])), prov: k.prov, fromCard: true }))
+  // D40: a card paid in full each month is not a debt (its statement is paid on the due day as cash); a debt that names a
+  // card that no longer exists is kept as a plain debt, with a warning; a cost said to go on a missing card is cash.
+  const cardIds = new Set((profile.cards ?? []).filter((k) => k?.id).map((k) => k.id))
+  const danglingDebts = (profile.debts ?? []).filter((d) => d?.cardId && !cardIds.has(d.cardId))
+  const danglingSpend = (profile.spend ?? []).filter((x) => x?.paidBy && !cardIds.has(x.paidBy))
+  if (danglingDebts.length || danglingSpend.length) profile = { ...profile, debts: (profile.debts ?? []).map((d) => (danglingDebts.includes(d) ? { ...d, cardId: undefined } : d)), spend: (profile.spend ?? []).map((x) => (danglingSpend.includes(x) ? { ...x, paidBy: undefined } : x)) }
+  const cardDebts = (profile.cards ?? []).filter((k) => k && k.type === 'credit' && k.balance && k.paysInFull !== 'yes' && !(profile.debts ?? []).some((d) => d?.cardId === k.id))
+    .map((k) => ({ id: k.id, label: k.label, creditor: k.label, kind: 'credit_card', value: k.balance, limit: k.limit ?? null, ...(k.apr != null ? { apr: k.apr } : {}), ...Object.fromEntries(['payment', 'cadence', 'consequence', 'rateType', 'remaining'].filter((f) => k[f] !== undefined).map((f) => [f, k[f]])), ...(k.cadence === undefined && Number.isInteger(k.dueDay) && k.payment ? { cadence: { type: 'monthly', day: k.dueDay } } : {}), prov: k.prov, fromCard: true }))
   const input = { ...profile, debts: [...(profile.debts ?? []), ...cardDebts] }
+  for (const d of danglingDebts) warn('card_missing', d.id, `"${d.label ?? d.creditor}"`, 'it named a card that is no longer on file, so it is kept as a plain debt', false)
+  for (const x of danglingSpend) warn('card_missing', x.id, `"${x.label ?? x.cat}"`, 'it was said to go on a card that is no longer on file, so it is planned as paid in cash', false)
 
   // Duplicate ids make every downstream lookup ambiguous and order-dependent, so all copies are left out.
   const seen = new Map()
@@ -242,7 +250,7 @@ export function normalize(profile, snap, policy, asOf) {
     rawLines.push({
       id: s.id, cat: s.cat, group: groupOf(s.cat), label, key: `${s.cat}|${norm(s.label)}`, monthly, perOcc: c.minor, cadence,
       dated: isDated(cadence), need, social, base: isNeed ? monthly : 0, protect: Boolean(s.protect), assumedMonthly: Boolean(s.assumedMonthly), rank: policy.survivalRank[s.cat] ?? 9,
-      cutIdx: idx === -1 ? 999 : idx, prov: s.prov, conv: c,
+      cutIdx: idx === -1 ? 999 : idx, prov: s.prov, conv: c, ...(s.paidBy ? { paidBy: s.paidBy } : {}),
     })
   }
   // One line per category unless labelled apart: a tracked bill and an estimate of the same thing never both count.
@@ -259,6 +267,14 @@ export function normalize(profile, snap, policy, asOf) {
     warn('duplicate_line', dropped.id, `"${dropped.label}"`, `the same line as "${kept.label}"; only one is counted`, false)
     if (rank(kept) > 1 && rank(dropped) > 1) twice.push({ kept: kept.id, dropped: dropped.id, label: kept.label })
   }
+  // D40: each credit card as the plan uses it. A cost on a card is spending in its month; cash leaves on the due day.
+  const money = (v) => { const r = v ? convert(v, snap, cur, 'out') : null; return r && !r.error ? r.minor : null }
+  const cards = (profile.cards ?? []).filter((k) => k?.id && k.type === 'credit').sort(byId).map((k) => ({
+    id: k.id, label: k.label ?? 'Card', limit: money(k.limit), balance: money(k.balance) ?? 0, apr: typeof k.apr === 'number' ? k.apr : null,
+    paysInFull: k.paysInFull ?? null, mode: k.paysInFull === 'yes' ? 'full' : 'carry', assumed: k.paysInFull !== 'yes' && k.paysInFull !== 'no',
+    payment: money(k.payment), dueDay: Number.isInteger(k.dueDay) ? k.dueDay : null, statementDay: Number.isInteger(k.statementDay) ? k.statementDay : null, accountId: k.accountId ?? null,
+    spend: lines.filter((l) => l.paidBy === k.id).reduce((t, l) => t + l.monthly, 0), lineIds: lines.filter((l) => l.paidBy === k.id).map((l) => l.id),
+  }))
   // An allowance that covers groceries, plus a groceries line, would pay for food twice. Asked, never netted silently.
   const covers = profile.household?.allowanceCovers ?? []
   // Money sent to family that already pays for some of the household's bills: the same pattern as the allowance.
@@ -380,6 +396,8 @@ export function normalize(profile, snap, policy, asOf) {
     })
   }
   // A payment made out of money already sent to family is inside that money: tracked, not planned again.
+  // D40: what goes on a card that carries a balance is added to what is owed on it each month.
+  for (const d of debts) { const r = clean.debts.find((x) => x.id === d.id); const k = cards.find((c) => c.id === d.id || c.id === r?.cardId); if (k && k.mode === 'carry' && k.spend > 0) { d.cardSpend = k.spend; d.cardId = k.id } }
   for (const d of debts) { const r = clean.debts.find((x) => x.id === d.id); if (r?.paidFrom) { d.paidFrom = r.paidFrom; d.ownMonthly = d.minMonthly; d.scheduled = false; d.minMonthly = 0; d.dueAssumed = false } }
 
   // ---- known costs ----
@@ -486,7 +504,7 @@ export function normalize(profile, snap, policy, asOf) {
   const heldOut = warnings.filter((w) => w.drops).map((w) => ({ id: w.id, code: w.code, what: w.what, detail: w.detail, value: (() => { const r = w.id && recordOf(w.id); const v = r ? r.value ?? r.balance ?? r.payment ?? r.target ?? r.contribution ?? null : null; return v && !amountError(v) ? v : null })() }))
 
   return {
-    lean,
+    lean, cards,
     planCur: cur, asOf, market, warnings, heldOut, clean, incomes, lines, debts, commitments, payouts, pastPayouts, irregular, goals, longterm, accounts, locked, stores,
     opening, overdraftLimit, savings, earmarked, incomeTypical, incomeBasis, essentialMonthly, knownOngoing, threshold, anyCostly, inflation: infl?.base ?? 0, inflationRange: infl ? { low: infl.low, base: infl.base, high: infl.high } : null,
     flags: { twice, overlap, supportOverlap, unplaced: setAside.unplaced, pastDue, pastGoals, unknownMaturity: locked.filter((x) => !x.maturesOn).map((x) => x.id) },

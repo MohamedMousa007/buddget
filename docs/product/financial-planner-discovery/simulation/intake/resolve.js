@@ -314,7 +314,7 @@ function containsOther(rec, c) {
 }
 // What a debt named in the words adds to the card or the overdrawn account it is the same as.
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]))
-const cardData = (d) => ({ ...(d.value ? { balance: d.value } : {}), ...pick(d, ['payment', 'cadence', 'consequence', 'apr', 'rateType', 'limit']) })
+export const cardData = (d) => ({ ...(d.value ? { balance: d.value } : {}), ...pick(d, ['payment', 'cadence', 'consequence', 'apr', 'rateType', 'limit']) })
 const overdraftData = (d) => ({ ...(d.value ? { balance: { amt: -d.value.amt, cur: d.value.cur } } : {}), ...(d.apr != null ? { overdraftApr: d.apr } : {}), ...(d.limit ? { overdraftLimit: d.limit } : {}) })
 // Words that make a thing recur (a date such as "in September" alone does not).
 const RECURRING = /\b(every|each) (year|month)\b|\ba year\b|\byearly\b|\bannual(ly)?\b|كل سنه|سنويا|كل شهر|في السنه/
@@ -403,7 +403,7 @@ function sameAsOptions(c, alike) {
   const target = ({ domain, rec }) => (domain === c.domain ? { targetId: rec.id } : domain === 'cards' ? { domain: 'cards', targetId: rec.id, data: cardData(c.data) } : domain === 'accounts' ? { domain: 'accounts', targetId: rec.id, data: overdraftData(c.data) } : { replaces: { domain, id: rec.id }, create: true })
   const container = alike.find((a) => a.bundle || a.contains)
   const out = [
-    { key: 'keep', label: 'Keep what I have', data: null, aliases: [`Same as "${labelOf(first)}": keep what I have`, `Same as ${labelOf(first)}: keep what I have`] },
+    { key: 'keep', label: 'Keep what I have', data: null, ...(one && !alike[0].season ? { fill: { domain: alike[0].domain, id: first.id, data: alike[0].domain === 'cards' ? cardData(c.data) : c.data } } : {}), aliases: [`Same as "${labelOf(first)}": keep what I have`, `Same as ${labelOf(first)}: keep what I have`] },
     ...alike.filter((a) => !a.season).map((a) => ({ key: one ? 'update' : `update:${a.rec.id}`, label: `Use the new one${one ? '' : ` for "${labelOf(a.rec)}"`}${dropNote(a.rec, a.domain, c.data)}`, data: c.data, aliases: [`Same as "${labelOf(a.rec)}": update it`], ...target(a) })),
     { key: 'add', label: 'They are two different things: keep both', data: c.data, create: true, aliases: ['A different one: add it', 'A different income: add it', 'A separate bill: add it'] },
     ...(container ? [
@@ -472,6 +472,16 @@ export function apply(profile, proposals, decisions = {}, meta = {}) {
         continue
       }
       next.pending = next.pending.filter((x) => x.id !== p.id)
+      // "Keep what I have" keeps every figure on file: the held record keeps its own and gains the ones it lacked (n5).
+      if (opt.fill) {
+        const list = (next[opt.fill.domain] = [...(next[opt.fill.domain] ?? [])])
+        const at = list.findIndex((e) => e.id === opt.fill.id)
+        if (at >= 0) {
+          const gaps = Object.fromEntries(Object.entries(opt.fill.data ?? {}).filter(([k, x]) => x !== undefined && x !== null && list[at][k] === undefined && k !== 'label' && k !== 'creditor' && k !== 'kind'))
+          if (Object.keys(gaps).length) list[at] = { ...list[at], ...gaps }
+        }
+        continue
+      }
       if (opt.removes) {
         next[opt.removes.domain] = (next[opt.removes.domain] ?? []).filter((e) => e.id !== opt.removes.id)
         next.rejected.push({ id: opt.removes.id, at: meta.at ?? null, removedBy: `card:${p.id}` })
@@ -603,7 +613,38 @@ export function answerRaw(profile, questionId, facts, meta = {}) {
     const next = structuredClone(profile)
     const gone = (next[target.domain] ?? []).find((e) => e.id === target.id)
     next[target.domain] = next[target.domain].filter((e) => e.id !== target.id)
-    next.rejected = [...(next.rejected ?? []), { id: target.id, quote: gone?.prov?.quote ?? null, at: meta.at ?? null, removedBy: questionId }]
+    const entry = { id: target.id, quote: gone?.prov?.quote ?? null, at: meta.at ?? null, removedBy: questionId }
+    // D40: removing a card clears what went on it (with a warning) and asks what to do with what it carries.
+    if (target.domain === 'cards' && gone) {
+      const links = (next.spend ?? []).filter((x) => x?.paidBy === gone.id).map((x) => x.id)
+      next.spend = (next.spend ?? []).map((x) => (x?.paidBy === gone.id ? (({ paidBy, ...rest }) => rest)(x) : x))
+      if (links.length) entry.clearedLinks = links
+      entry.label = gone.label ?? null
+      const debt = (next.debts ?? []).find((d) => d?.cardId === gone.id)
+      const plain = gone.balance ? { label: gone.label ?? 'Card', creditor: gone.label ?? 'Card', kind: 'credit_card', value: gone.balance, ...pick(gone, ['payment', 'cadence', 'apr', 'rateType', 'consequence', 'limit']) } : null
+      if (debt || plain) {
+        next.pending = [...(next.pending ?? []), { id: `removed.${gone.id}`, domain: 'debts', quote: null, certainty: null, checks: [], sameAs: null, source: 'question', at: meta.at ?? null,
+          options: [
+            debt ? { key: 'keep', label: 'Keep it as a plain debt', domain: 'debts', targetId: debt.id, data: { cardId: null } } : { key: 'keep', label: 'Keep it as a plain debt', domain: 'debts', data: plain, create: true },
+            debt ? { key: 'remove', label: 'Remove its debt too', removes: { domain: 'debts', id: debt.id } } : { key: 'remove', label: 'Remove its debt too', data: null },
+          ].map(opt) }]
+      }
+    }
+    // Removing a card's debt while the card stays: nothing is re-created from the card silently; its balance is asked again.
+    if (target.domain === 'debts' && gone?.cardId) {
+      next.cards = (next.cards ?? []).map((k) => (k.id === gone.cardId ? (({ balance, ...rest }) => rest)(k) : k))
+      next.answered = (next.answered ?? []).filter((x) => x !== `card.balance:${gone.cardId}`)
+    }
+    next.rejected = [...(next.rejected ?? []), entry]
+    next.answered = [...new Set([...(next.answered ?? []), questionId])]
+    return next
+  }
+  // A fact that names the record it changes (`link`): that record is updated directly (D40: which costs go on a card).
+  if (facts.some((f) => f?.link)) {
+    let next = structuredClone(profile)
+    for (const f of facts.filter((x) => x?.link)) next[f.domain] = (next[f.domain] ?? []).map((e) => (e.id === f.link ? Object.fromEntries(Object.entries({ ...e, ...f.data }).filter(([, x]) => x !== null)) : e))
+    const rest = facts.filter((x) => !x?.link)
+    if (rest.length) next = answerRaw(next, questionId, rest, meta)
     next.answered = [...new Set([...(next.answered ?? []), questionId])]
     return next
   }

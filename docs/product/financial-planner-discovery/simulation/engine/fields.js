@@ -178,6 +178,16 @@ const S = (fields, build) => ({ fields, build })
       return tgt({ payments, ...(said.length ? {} : { monthsAssumed: true }) })
     })
   }
+  if (family === 'card.inFull') return S([choice('choice', 'Paid in full each month?', ['Yes', 'No', 'Not sure']), opt(amount('payment', 'What you pay on it each month', cur, { when: { key: 'choice', is: ['No'] } }))], (v) => tgt({ paysInFull: ['yes', 'no', 'not_sure'][v.choice.index], ...(v.payment && v.choice.index === 1 ? { payment: v.payment } : {}) }))
+  if (family === 'card.costs') {
+    const rows = (profile.spend ?? []).filter((x) => x?.id).sort((a, b) => (a.id < b.id ? -1 : 1))
+    const labels = [...rows.map((x) => x.label ?? x.cat), 'None of them']
+    return S([choice('choice', 'Costs that go on this card', labels, { multi: true })], (v) => {
+      const picked = v.choice.filter((o) => o.index < rows.length).map((o) => rows[o.index].id)
+      return [...rows.filter((x) => picked.includes(x.id) || x.paidBy === t.id).map((x) => ({ domain: 'spend', link: x.id, data: { paidBy: picked.includes(x.id) ? t.id : null } })), { domain: 'answered', data: qid }]
+    })
+  }
+  if (family === 'card.due') return S([day('day', 'Day the payment is due')], (v) => tgt({ dueDay: v.day }))
   if (family === 'mentioned') {
     const r = (profile.rejected ?? []).find((x) => x.id === qid.slice(10))
     const gold = r?.data && Object.values(r.data).some((x) => x && typeof x === 'object' && typeof x.mg === 'number')

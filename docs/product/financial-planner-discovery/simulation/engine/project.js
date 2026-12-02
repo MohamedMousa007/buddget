@@ -88,10 +88,11 @@ export function project(n, policy, snap, scenario, prefs, months = policy.projec
     }
     // Debts amortise; a cleared debt frees its payment.
     for (const d of s.debts) {
-      if (d.balanceUnknown || d.bal <= 0) continue
+      if (d.balanceUnknown || (d.bal <= 0 && !d.cardSpend)) continue
       const paid = fundedIn(a, `${d.id}#min`) + fundedIn(a, `${d.id}#extra`) + fundedIn(a, `${d.id}#flex`)
       const interest = d.flat || d.kind === 'installment' ? 0 : Math.round(d.bal * d.r)
-      d.bal = Math.max(0, d.bal + interest - paid)
+      // D40: what goes on a card that carries a balance is added to it each month.
+      d.bal = Math.max(0, d.bal + interest - paid + (d.cardSpend ?? 0))
       if (d.bal === 0 && !debtDate[d.id]) {
         debtDate[d.id] = next
         if (d.scheduled && d.minMonthly > 0) freed.push({ id: d.id, date: next, label: `${d.label} ends`, amount: fundedIn(first[0], `${d.id}#min`) || d.minMonthly })
