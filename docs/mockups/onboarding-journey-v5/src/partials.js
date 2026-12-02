@@ -201,8 +201,9 @@
     const actions = bubble.querySelector('.ob-g-actions'); bubble.insertBefore(ol, actions || null);
   }
   // v5: the tour's stops. One list drives the tour bar, the bubble's step label and Finish setup progress.
-  const TOUR = [['flow', 'Flow', 'المعاملات'], ['accounts', 'Accounts', 'الحسابات'], ['sms', 'Bank messages', 'رسائل البنك'], ['income', 'Income', 'الدخل'],
-    ['subs', 'Subscriptions', 'الاشتراكات'], ['savings', 'Savings', 'المدخرات'], ['debts', 'Debts', 'الديون'], ['goals', 'Goals', 'الأهداف'], ['budget', 'Budget', 'الميزانية']];
+  // [stop, EN, AR, first screen]. The bar's n/9 is the stop you are on; Finish setup counts stops done (see V5_RULES).
+  const TOUR = [['flow', 'Flow', 'المعاملات', 'flow-intro'], ['accounts', 'Accounts', 'الحسابات', 'go-accounts'], ['sms', 'Bank messages', 'رسائل البنك', 'msg-pop-android'], ['income', 'Income', 'الدخل', 'income-menu'],
+    ['subs', 'Subscriptions', 'الاشتراكات', 'go-subs'], ['savings', 'Savings', 'المدخرات', 'go-savings'], ['debts', 'Debts', 'الديون', 'go-debts'], ['goals', 'Goals', 'الأهداف', 'menu-goals'], ['budget', 'Budget', 'الميزانية', 'go-budget']];
   const geo = (dev, el) => { const d = dev.getBoundingClientRect(), r = el.getBoundingClientRect(), k = d.width / dev.offsetWidth || 1;
     return { l: (r.left - d.left) / k, t: (r.top - d.top) / k, w: r.width / k, h: r.height / k, H: dev.offsetHeight }; };
   // v5: one measured spotlight: uniform dim, a ring a little larger than the target, a slow pulse. The bubble sits next to the target.
@@ -233,7 +234,7 @@
     const bar = document.createElement('div'); bar.className = 'ob-tourbar';
     bar.innerHTML = `<span class="ob-tb-buddy">${buddgy({ mood: 'awake', size: 20, alive: false })}</span><span class="ob-tb-ch">${t(en, ar)} <b class="num">${st}/${tot}</b></span>
       <span class="ob-tb-prog"><i style="width:${Math.round((st / tot) * 100)}%"></i></span>
-      <span class="ob-tb-btn">${t('Skip', 'تخطَّ')}</span><span class="ob-tb-btn x" data-go="${close}" aria-label="Exit tour">${icon('x', 14, 2.4)}</span>`;
+      <span class="ob-tb-btn" data-go="${TOUR[i + 1]?.[3] || 'notify-why'}">${t('Skip', 'تخطَّ')}</span><span class="ob-tb-btn x" data-go="${close}" aria-label="Exit tour">${icon('x', 14, 2.4)}</span>`;
     root.prepend(bar); root.classList.add('has-tourbar');
     const bub = root.querySelector('.ob-say .ob-say-bub');
     if (bub && !bub.querySelector('.ob-say-top')) bub.insertAdjacentHTML('afterbegin', `<div class="ob-say-top"><span class="ob-chapter">${t(en, ar)}</span><span class="ob-step num">${st}/${tot}</span><span class="ob-bubble-x" data-go="${close}" aria-label="Exit tour">${icon('x', 14, 2.2)}</span></div>`);

@@ -28,26 +28,11 @@
       </div>
 
       <div>
-        <p class="ob-label mb-1.5"><span class="t-en">Language</span><span class="t-ar">اللغة</span></p>
-        <div class="flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
-          <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm">English</span>
-          <span class="flex flex-1 justify-center">العربية</span>
-        </div>
-      </div>
-
-      <div>
         <p class="ob-label mb-1.5"><span class="t-en">Look</span><span class="t-ar">المظهر</span></p>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
           <div class="flex flex-col items-center gap-1.5 rounded-2xl border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] py-2.5">
-            <span class="flex h-[84px] w-[56px] overflow-hidden rounded-xl border border-[var(--color-brand-border-strong)]">
-              <span class="flex-1" style="background:#F4F7F6"><span class="mt-1.5 block h-1.5 w-full" style="background:#FFFFFF"></span><span class="mx-1 mt-2 block h-1.5 rounded-full" style="background:#ECF1F0"></span><span class="mx-1 mt-1 block h-1.5 rounded-full" style="background:#ECF1F0"></span></span>
-              <span class="flex-1" style="background:#0A100F"><span class="mt-1.5 block h-1.5 w-full" style="background:#111917"></span><span class="mx-1 mt-2 block h-1.5 rounded-full" style="background:#18211F"></span><span class="mx-1 mt-1 block h-1.5 rounded-full" style="background:#18211F"></span></span>
-            </span>
-            <span class="text-[13px] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">System</span><span class="t-ar">النظام</span></span>
-          </div>
-          <div class="flex flex-col items-center gap-1.5 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] py-2.5">
             <span class="block h-[84px] w-[56px] overflow-hidden rounded-xl border border-[var(--color-brand-border-strong)]" style="background:#F4F7F6"><span class="mt-1.5 block h-1.5 w-full" style="background:#FFFFFF"></span><span class="mx-1.5 mt-2 block h-1.5 rounded-full" style="background:#ECF1F0"></span><span class="mx-1.5 mt-1 block h-1.5 rounded-full" style="background:#ECF1F0"></span></span>
-            <span class="text-[13px] font-semibold"><span class="t-en">Light</span><span class="t-ar">فاتح</span></span>
+            <span class="text-[13px] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">Light</span><span class="t-ar">فاتح</span></span>
           </div>
           <div class="flex flex-col items-center gap-1.5 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] py-2.5">
             <span class="block h-[84px] w-[56px] overflow-hidden rounded-xl border border-[var(--color-brand-border-strong)]" style="background:#0A100F"><span class="mt-1.5 block h-1.5 w-full" style="background:#111917"></span><span class="mx-1.5 mt-2 block h-1.5 rounded-full" style="background:#18211F"></span><span class="mx-1.5 mt-1 block h-1.5 rounded-full" style="background:#18211F"></span></span>
@@ -69,9 +54,9 @@
     <p>The same single preferences screen as the phone (a-prefs), on a centred 520 px card over the page background. No sidebar: the app shell is not shown until setup hands over to Flow.</p>
     <h4>Behaviour</h4>
     <ul><li>Buddgy perches on a short speech bubble beside the card, outside the column. No dim, no ring. One column, same order and copy as mobile, so there is one design to maintain.</li>
-      <li>Country and currency open the same country sheet, shown as a centred dialog on desktop. Language switches instantly; "System" look follows the OS.</li>
+      <li>Country and currency open the same country sheet, shown as a centred dialog on desktop. Look is Light or Dark only; there is no language question.</li>
       <li>Continue is part of the card. Enter submits when focus is not in a field. The theme previews are the one place literal values are allowed, because each swatch shows a theme other than the current one.</li></ul>
-    <h4>Data</h4><p>Same as mobile: name to profile; country, currency, extra currencies, language and theme to settings.</p>
+    <h4>Data</h4><p>Same as mobile: name to profile; country, currency, extra currencies and theme to settings.</p>
   </template>
 </section>
 
@@ -133,7 +118,7 @@
   <template data-notes>
     <p>Desktop shell (<code>Sidebar</code>, 11 rem, and the 48 px <code>DesktopHeaderBar</code>) with the real Accounts empty state centred in the main column (max width 448 px, like the real page).</p>
     <h4>Behaviour</h4>
-    <ul><li>The speech bubble (Buddgy perched on its edge) sits to the right of the main column, 32 px from the edge, 360 px wide. Nothing is dimmed; the add control wears a soft ring. The sidebar orb dock stays empty while the tour runs.</li>
+    <ul><li>The speech bubble (Buddgy perched on its edge) sits to the right of the main column, 32 px from the edge, 360 px wide. Nothing is dimmed; the add control wears a ring. The sidebar orb dock stays empty while the tour runs.</li>
       <li>Sheets (Add account) open as the app's centred dialog on desktop; Buddgy steps aside while a sheet is open and returns for the See beat.</li>
       <li>Keyboard: Tab reaches the bubble's buttons after the focused page control; Esc asks "Pause setup?".</li></ul>
     <h4>Done when</h4><p>Same rule as mobile: <code>paymentMethods.some(isSetUpAccount)</code> becomes true.</p>

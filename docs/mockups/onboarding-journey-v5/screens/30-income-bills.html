@@ -25,7 +25,7 @@
     </div>
   </main>
   <div class="ob-menu-open absolute z-[70] w-[19rem] overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[var(--shadow-md)]" style="right:12px;top:calc(var(--st) + 57px + 8px)" role="menu">
-    <div class="flex min-h-11 w-full items-center gap-3 bg-[var(--color-brand-primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-primary-ink)]" role="menuitem"><span class="shrink-0"><span class="t-en">Finish setup</span><span class="t-ar">أكمل الإعداد</span></span><span aria-hidden="true" class="h-1 flex-1 overflow-hidden rounded-full bg-[var(--color-brand-sunken)]"><span class="block h-full rounded-full bg-[var(--color-brand-primary-bright)]" style="width:33%"></span></span><span class="num text-xs">3/9</span></div>
+    <div class="flex min-h-11 w-full items-center gap-3 bg-[var(--color-brand-primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-primary-ink)]" role="menuitem"><span class="shrink-0"><span class="t-en">Finish setup</span><span class="t-ar">أكمل الإعداد</span></span><span aria-hidden="true" class="h-1 flex-1 overflow-hidden rounded-full bg-[var(--color-brand-sunken)]"><span class="block h-full rounded-full bg-[var(--color-brand-primary-bright)]" style="width:33%"></span></span><span class="num text-xs"><span class="t-en">3 of 9 done</span><span class="t-ar">3 من 9 مكتمل</span></span></div>
     <div class="border-t border-[var(--color-brand-border)]"></div>
     <div class="relative flex items-center gap-3 px-4 py-3">
       <span class="relative mb-1 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="user" size="20"></x-icon></span>
@@ -37,7 +37,7 @@
     </div>
     <div class="flex min-h-11 w-full items-center gap-3 border-t border-[var(--color-brand-border)] px-4 py-2" role="menuitem">
       <span dir="ltr" class="inline-flex h-[26px] shrink-0 items-center gap-1 rounded-lg bg-[var(--color-brand-text-primary)] px-1.5 text-[0.625rem] font-bold text-[var(--color-brand-bg)]">b<span class="text-[var(--color-brand-gold)]">PRO</span></span>
-      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold leading-tight"><span class="t-en">Pro trial</span><span class="t-ar">تجربة برو</span></span><span class="block truncate text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">Ends in 30 days</span><span class="t-ar">ينتهي خلال 30 يومًا</span></span></span>
+      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold leading-tight"><span class="t-en">Pro trial</span><span class="t-ar">تجربة برو</span></span><span class="block truncate text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">Member · Pro trial until 1 Jan 2027</span><span class="t-ar">عضو · تجربة برو حتى 1 يناير 2027</span></span></span>
       <x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
     </div>
     <div class="border-t border-[var(--color-brand-border)]"></div>
@@ -196,7 +196,7 @@
   <x-say pos="low" instant close-go="leave-confirm">
     <p class="ob-g-title"><span class="t-en">Payday is Thursday 24 December.</span><span class="t-ar">يوم القبض هو الخميس 24 ديسمبر.</span></p>
     <p class="ob-g-text"><span class="t-en">The 25th is a Friday, so I'll expect it the day before.</span><span class="t-ar">يوافق 25 ديسمبر يوم جمعة، لذا سأتوقعه قبله بيوم.</span></p>
-    <div class="ob-g-actions"><span class="btn btn-primary" data-go="go-subs"><span class="t-en">Next: bills</span><span class="t-ar">التالي: الفواتير</span></span></div>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="go-subs"><span class="t-en">Next: subscriptions</span><span class="t-ar">التالي: الاشتراكات</span></span></div>
   </x-say>
   <x-nav active="none"></x-nav>
   <template data-notes>
@@ -238,7 +238,7 @@
   </x-say>
   <template data-notes>
     <h4>No regular income</h4>
-    <ul><li>Choice sheet for people without a fixed payday (freelance, cash, irregular), untouched.</li><li>Buddgy speaks from outside the sheet.</li><li>Continue stores the choice; no income source is created.</li><li>Reached from the secondary action on the Do screen.</li></ul>
+    <ul><li>NEW sheet, a build item: "What's your income like?" does not exist in <code>src/</code> yet. It is a choice sheet for people without a fixed payday (freelance, cash, irregular) and must be designed and built, not reused.</li><li>Buddgy speaks from outside the sheet.</li><li>Continue stores the choice; no income source is created.</li><li>Reached from the secondary action on the Do screen.</li></ul>
   </template>
 </section>
 
@@ -272,30 +272,24 @@
     <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
       <div class="px-[18px] pb-3 pt-2.5">
         <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
-        <div class="mt-1.5 flex items-end gap-1.5"><span class="num  text-[32px] font-semibold leading-none">65</span><span class="mb-1 text-[0.8125rem] text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num  text-[32px] font-semibold leading-none">0</span><span class="mb-1 text-[0.8125rem] text-[var(--flow-band-fg-2)]">EGP</span></div>
         <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
-        <div class="mt-2 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">1 entry this month</span><span class="t-ar">عملية واحدة هذا الشهر</span></div>
+        <div class="mt-2 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
       </div>
     </section>
     <div class="mt-3 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
       <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span><span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
     </div>
-    <div class="mt-3 flex min-h-[60px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4 py-2.5">
-      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-elevated)] text-[var(--color-brand-primary-ink)]"><x-icon n="utensils-crossed" size="18" class=""></x-icon></span>
-      <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="mt-1 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]"><span class="t-en">Food · CIB ••7302</span><span class="t-ar">طعام · CIB ••7302</span></span></span>
-      <span class="num shrink-0 text-[0.9375rem] font-medium">−65 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
-    </div>
   </main>
   <div class="ob-menu-open absolute end-4 z-[70] w-[19rem] max-w-[calc(100%-24px)] overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[0_24px_50px_-16px_rgba(0,0,0,0.7)]" style="top:calc(var(--st) + 64px)" role="menu">
-    <div class="flex min-h-11 w-full items-center gap-3 bg-[var(--color-brand-primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-primary-ink)]" role="menuitem"><span class="shrink-0"><span class="t-en">Finish setup</span><span class="t-ar">أكمل الإعداد</span></span><span aria-hidden="true" class="h-1 flex-1 overflow-hidden rounded-full bg-[var(--color-brand-sunken)]"><span class="block h-full rounded-full bg-[var(--color-brand-primary-bright)]" style="width:44%"></span></span><span class="num text-xs">4/9</span></div>
+    <div class="flex min-h-11 w-full items-center gap-3 bg-[var(--color-brand-primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-primary-ink)]" role="menuitem"><span class="shrink-0"><span class="t-en">Finish setup</span><span class="t-ar">أكمل الإعداد</span></span><span aria-hidden="true" class="h-1 flex-1 overflow-hidden rounded-full bg-[var(--color-brand-sunken)]"><span class="block h-full rounded-full bg-[var(--color-brand-primary-bright)]" style="width:44%"></span></span><span class="num text-xs"><span class="t-en">4 of 9 done</span><span class="t-ar">4 من 9 مكتمل</span></span></div>
     <div class="border-t border-[var(--color-brand-border)]"></div>
     <div class="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
       <span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-brand-primary)] text-[var(--color-brand-text-secondary)]"><x-icon n="user" size="18" class=""></x-icon></span>
-      <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold">Mohamed</span><span class="block truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Member</span><span class="t-ar">عضو</span></span></span>
+      <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold">Mohamed</span><span class="block truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Member · Pro trial until 1 Jan 2027</span><span class="t-ar">عضو · تجربة برو حتى 1 يناير 2027</span></span></span>
       <span class="relative flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--color-brand-text-secondary)]"><x-icon n="bell" size="20" class=""></x-icon></span>
     </div>
-    <div class="border-t border-[var(--color-brand-border)]"></div>
-    <div class="flex min-h-11 items-center gap-3 bg-[var(--color-brand-primary-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-primary-ink)]"><x-icon n="crown" size="18" class=""></x-icon><span class="min-w-0 flex-1 truncate"><span class="t-en">Pro · free until 1 Jan 2027</span><span class="t-ar">برو · مجاني حتى 1 يناير 2027</span></span></div>
+    
     <div class="border-t border-[var(--color-brand-border)]"></div>
     <div class="grid grid-cols-3 gap-1.5 p-2.5">
       <span class="flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]" role="menuitem"><x-icon n="target" size="18" class=""></x-icon><span><span class="t-en">Goals</span><span class="t-ar">الأهداف</span></span></span><span class="flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]" role="menuitem"><x-icon n="calendar-clock" size="18" class=""></x-icon><span><span class="t-en">Income</span><span class="t-ar">الدخل</span></span></span><span class="ob-spot flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]" data-go="subs-arrive" role="menuitem"><x-icon n="repeat" size="18" class=""></x-icon><span><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></span></span><span class="flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]" role="menuitem"><x-icon n="chart-no-axes-column" size="18" class=""></x-icon><span><span class="t-en">Insights</span><span class="t-ar">تحليلات</span></span></span><span class="flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]" role="menuitem"><x-icon n="settings" size="18" class=""></x-icon><span><span class="t-en">Settings</span><span class="t-ar">الإعدادات</span></span></span>
@@ -461,9 +455,9 @@
     <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
       <div class="px-[18px] pb-3 pt-2.5">
         <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></span></div>
-        <div class="mt-1.5 flex items-end gap-1.5"><span class="num ob-count text-[32px] font-semibold leading-none">615</span><span class="mb-1 text-[0.8125rem] text-[var(--flow-band-fg-2)]"><span class="t-en">EGP a month</span><span class="t-ar">جنيه في الشهر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num ob-count text-[32px] font-semibold leading-none">165</span><span class="mb-1 text-[0.8125rem] text-[var(--flow-band-fg-2)]"><span class="t-en">EGP a month</span><span class="t-ar">جنيه في الشهر</span></span></div>
         <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
-        <div class="mt-2 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Next: WE Home Internet on 3 Dec</span><span class="t-ar">القادم: WE Home Internet في 3 ديسمبر</span></div>
+        <div class="mt-2 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Next: Netflix on 9 Dec</span><span class="t-ar">القادم: نتفليكس في 9 ديسمبر</span></div>
       </div>
     </section>
     <div class="mt-3 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
@@ -471,11 +465,6 @@
       <span class="flex flex-1 justify-center"><span class="t-en">All</span><span class="t-ar">الكل</span></span><span class="flex flex-1 justify-center"><span class="t-en">Ended</span><span class="t-ar">المنتهية</span></span>
     </div>
     <div class="mt-3 divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]">
-      <div class="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
-        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-elevated)] text-[0.8125rem] font-bold text-[var(--color-brand-primary-ink)]">WE</span>
-        <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold">WE Home Internet</span><span class="mt-1 flex items-center gap-1.5 text-xs font-medium text-[var(--color-brand-text-muted)]"><span><span class="t-en">3 Dec</span><span class="t-ar">3 ديسمبر</span></span><span class="inline-flex items-center rounded-full bg-[var(--color-brand-amber-soft,var(--color-brand-elevated))] px-2 py-0.5 text-[0.6875rem] font-semibold text-[var(--color-brand-text-primary)]"><span class="t-en">Tomorrow</span><span class="t-ar">غدًا</span></span></span></span>
-        <span class="num shrink-0 text-[0.9375rem] font-medium">−450 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
-      </div>
       <div class="ob-new flex min-h-[60px] items-center gap-3 px-4 py-2.5">
         <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-elevated)] text-[0.8125rem] font-bold text-[var(--color-brand-primary-ink)]">N</span>
         <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold">Netflix</span><span class="mt-1 flex items-center gap-1.5 text-xs font-medium text-[var(--color-brand-text-muted)]"><span class="truncate"><span class="t-en">9 Dec · CIB ••7302</span><span class="t-ar">9 ديسمبر · CIB ••7302</span></span></span></span>
@@ -486,13 +475,13 @@
   </main>
   <x-saved text-en="Netflix added" text-ar="أُضيف نتفليكس"></x-saved>
   <x-say pos="low" instant close-go="leave-confirm">
-    <p class="ob-g-title"><span class="t-en">Two bills, 615 EGP a month.</span><span class="t-ar">فاتورتان، 615 جنيهًا في الشهر.</span></p>
-    <p class="ob-g-text"><span class="t-en">Netflix and WE Internet are in. Tap one to see or change it.</span><span class="t-ar">نتفليكس وWE Internet أُضيفتا. اضغط على واحدة لعرضها أو تعديلها.</span></p>
-    <div class="ob-g-actions"><span class="btn btn-primary" data-go="go-savings"><span class="t-en">Next: savings</span><span class="t-ar">التالي: المدخرات</span></span><span class="btn btn-ghost" data-go="subs-sheet"><span class="t-en">Add another</span><span class="t-ar">أضف آخر</span></span></div>
+    <p class="ob-g-title"><span class="t-en">One subscription, 165 EGP a month.</span><span class="t-ar">اشتراك واحد، 165 جنيهًا في الشهر.</span></p>
+    <p class="ob-g-text"><span class="t-en">Netflix is in. Tap it to see or change it.</span><span class="t-ar">نتفليكس أُضيف. اضغط عليه لعرضه أو تعديله.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="go-savings"><span class="t-en">Next: savings</span><span class="t-ar">التالي: المدخرات</span></span><span class="btn btn-ghost" data-go="subs-catalog"><span class="t-en">Add another</span><span class="t-ar">أضف آخر</span></span></div>
   </x-say>
   <x-nav active="none"></x-nav>
   <template data-notes>
     <h4>See: subscriptions</h4>
-    <ul><li>Netflix (165, the 9th) pops in beside WE Home Internet (450, the 3rd): 615 a month.</li><li>Bill reminders exist today: 3 days before and on the day.</li><li>Completion signal: at least one recurring bill saved, or none.</li></ul>
+    <ul><li>Netflix (165, the 9th) pops in as the only subscription: 165 a month. Nothing else exists until the user adds it. Add another opens the catalog.</li><li>Bill reminders exist today: 3 days before and on the day.</li><li>Completion signal: at least one recurring bill saved, or none.</li></ul>
   </template>
 </section>

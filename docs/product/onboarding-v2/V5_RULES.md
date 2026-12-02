@@ -50,3 +50,29 @@ These rules add to `V4_RULES.md`, which still applies. Prototype: `docs/mockups/
 - Real markup only. Copy class strings from the real components in `src/components/**`. Use tokens only, with touch targets of at least 44 px.
 - Persona and figures: `docs/mockups/onboarding-v2/BUILDER_GUIDE.md`.
 - Never edit `src/` of the mockup kit, other screen files, or `index.html`. The lead builds.
+
+## Decisions from the v5 critical review (2026-12-03)
+- **Two numbers, two meanings.**
+  - The tour bar's `n/9` is the stop you are on (Income = 4/9).
+  - Finish setup counts stops done, written "3 of 9 done".
+  - On web the Bank messages stop does not exist, so it is out of 8.
+- **When a stop counts as done.** Each stop stores `done | none | skipped` in the onboarding record.
+  - `none` means the user said they have none (no savings, no debts, irregular income). It counts as done.
+  - `skipped` means "Later" or Skip. It does not count; the row shows "Later" and resumes there.
+  - Flow is done once the tour passed it.
+  - Budget is done only when a plan is approved; "Later" leaves it skipped.
+- **Pause returns to where you were.** "Keep going" returns to the step the user paused on, never a fixed screen. In the prototype the pause is drawn after the account is saved, so it reads 2 of 9 done.
+- **v5 figures. Only what the tour enters exists.**
+  - CIB Current 44,199 (no manual first expense; the voice practice saves nothing).
+  - Netflix 165 a month (one subscription).
+  - Emergency pocket 15,000 inside CIB, so free to spend is 29,199.
+  - valU 12,000 left; Ahmed owes 2,000; Dahab 15,000 by Jul 2027.
+  - No gold, no WE Internet, no Fayrouz.
+- **Reminder topics match the app.**
+  - Bills & subscriptions: 3 days before and on the day (7 and 1 for yearly).
+  - Debt payments: the day before.
+  - Goals: at 25, 50, 75 and 100%.
+  - Behind plan: only when you slip.
+- **Live prices** cover gold, stocks and crypto, not funds.
+- **The finish lands on Flow** with the user's real data, not the explore screen.
+- **The tour bar is the decision, not a variation.** The Bar off toggle stays only for comparison. Skip goes to the next stop's first screen; ✕ always opens the pause confirm.

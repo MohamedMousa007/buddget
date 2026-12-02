@@ -286,3 +286,25 @@ v1 and v2 stay as they were. v3: prototype `docs/mockups/onboarding-journey-v3/i
 
 # Design v4 (owner round 4)
 Rules distilled from the feedback: `V4_RULES.md`; spec `SCREENS_SPEC_V4.md`; council `council/round4-*.md`; prototype `docs/mockups/onboarding-journey-v4/index.html` (viewer has a "Bar on / Bar off" toggle to compare the tour-bar variation). v1–v3 unchanged.
+
+## Design v5 (owner round 5, 2026-12-03)
+- **Prototype:** `docs/mockups/onboarding-journey-v5/` (80 screens; v1 to v4 kept).
+- **Rules:** `V5_RULES.md` (16 rules, plus the decisions from the critical review).
+- **Build plan:** `BUILD_PLAN_V5.md`. It lists every component as reuse, variant or new; only 7 pieces are new. It also covers duplications to settle, approvals needed, six phases, and the hand-over to the budget builder.
+- **What changed:**
+  - Kit:
+    - Bubbles fit their text and sit beside their target, or on a sheet's top edge.
+    - The ring sits a little larger than its target and pulses.
+    - The tour bar is teal and merges with the status bar.
+  - Steps are labelled by the 9 stops.
+  - Voice:
+    - Voice practice starts with the ring on +.
+    - The voice result uses the current sheet design.
+  - The + menu names receipt scan, card and voice.
+  - Removed filler: show-around, open-the-menu steps, budget pop-up, Nothing-here screens, Rewards in the guide.
+  - Subscriptions has no scan option (flag `SUBS_SMS_SCAN`).
+  - Savings opens on its types, explained, and goes straight into the real chooser.
+  - Debts gets "No debts".
+  - Compact reminders card with the app's real timings.
+  - Pausing is Finish setup, shown as the Flow card and a menu row with "n of 9 done".
+  - The finish lands on Flow.
