@@ -64,7 +64,7 @@ function invariants(plan, tag) {
   }
   ok((alloc.shortfall > 0) === (alloc.mode === 'shortfall'), `${tag}: mode and shortfall disagree`)
   ok(alloc.undistributed === 0 || alloc.rankNeeded, `${tag}: money held without a ranking question`)
-  ok(plan.status !== 'ok' || (alloc.mode === 'ok' && cf.timingGap === 0 && !plan.questions.some((q) => q.critical)), `${tag}: status ok while something is wrong`)
+  ok(plan.status !== 'ok' || (alloc.mode === 'ok' && (cf.timingGap === 0 || (cf.note && cf.note.amount === cf.timingGap)) && !plan.questions.some((q) => q.critical)), `${tag}: status ok while something is wrong (a short week is ok only with the savings note, n4 item 8)`)
   ok(plan.status !== 'shortfall' || alloc.mode === 'shortfall', `${tag}: status shortfall without a shortfall`)
   // The plain verdict never says covered while something is held out or a critical question is open.
   ok(plan.verdict.covered !== true || (plan.verdict.heldOut.length === 0 && plan.verdict.missing.length === 0), `${tag}: covered while information is missing`)
@@ -208,7 +208,7 @@ test('R-05', 'a new fact never overwrites a different record (P19, P4b)', () => 
     { id: 'n3', domain: 'spend', data: { cat: 'food.groceries', value: E(5000), cadence: monthly() }, quote: 'Groceries are 5000 pounds a month', certainty: 'explicit' },
   ], { utterance })
   ok(props[0].action === 'create' && props[1].action === 'create', 'a different label and kind creates a new record')
-  ok(props[2].action === 'clarify' && props[2].options.map((o) => o.key).join() === 'update,keep,add', 'same key, no labels, different amount asks')
+  ok(props[2].action === 'clarify' && props[2].options.map((o) => o.key).join() === 'keep,update,add,none', 'same key, no labels, different amount asks (n4 order: keep first, a way out last)')
   const acc = apply(prof, props, { n3: { answer: 'add' } }, { at: 'x' })
   ok(acc.spend.length === 4 && acc.spend.find((s) => s.id === 's1').value.amt === 3000 && acc.debts.length === 2, 'accepting keeps both records')
   const upd = apply(prof, props, { n1: 'reject', n2: 'reject', n3: { answer: 'update' } }, { at: 'x' })
@@ -972,9 +972,9 @@ test('N1-ASKED', 'the questions the testers said were never asked are asked in t
 test('N1-SAME', 'the remaining duplicates are asked about: v3 instalment, v6 school, v7 season, v1 and v5 bundles', () => {
   ok(n1.v3.state.pending?.some((c) => c.id === 'merge.debts.c5' && c.options.some((o) => o.removes?.id === 'debts.c3')), 'v3: the payment added later makes the trader loan look like the "Instalment": asked, and "merge" removes it')
   ok(n1.v6.state.pending?.some((c) => c.id === 'c6' && c.sameAs.includes('spend.c5')), 'v6: "the second term" is compared with "45,000 a year" from the same message')
-  ok(n1.v7.state.pending?.some((c) => c.id === 'c1' && c.options.map((o) => o.key).join() === 'keep,add'), 'v7: the season total is asked against the season held month by month')
-  ok(n1.v5.state.pending?.some((c) => c.options[0].key === 'keep' && c.options[0].label.includes('Food, electricity and medicine')), 'v5: electricity asked later is inside the bundle: keep or add, never written over it')
-  ok(n1.v1.state.pending?.filter((c) => c.options[0].label.includes('Utilities, internet and mobile')).length === 2, 'v1: internet and mobile are inside the utilities bundle')
+  ok(n1.v7.state.pending?.some((c) => c.id === 'c1' && c.options.map((o) => o.key).join() === 'keep,add,none'), 'v7: the season total is asked against the season held month by month (keep, add, and the way out)')
+  ok(n1.v5.state.pending?.some((c) => c.options[0].key === 'keep' && c.options.some((o) => o.key === 'inside' && o.label.includes('Food, electricity and medicine'))), 'v5: electricity asked later is inside the bundle: keep, already inside, or separate, never written over it')
+  ok(n1.v1.state.pending?.filter((c) => c.options.some((o) => o.key === 'inside' && o.label.includes('Utilities, internet and mobile'))).length === 2, 'v1: internet and mobile are inside the utilities bundle')
 })
 
 test('N1-v8', 'a certificate that matures inside the window pays into cash on its date', () => {
@@ -1169,6 +1169,9 @@ await runWorld({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${i
 
 const { runN2 } = await import('./check-n2.mjs')
 await runN2({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) } })
+
+const { runN4 } = await import('./check-n4.mjs')
+await runN4({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) } })
 
 for (const note of pageNotes) console.log(`NOTE ${note}`)
 console.log(`engine self-check: ${checks} checks passed (${PERSONAS.length} personas x 3 stages x ${SCENARIOS.length} versions of the month, ${tests.length} named tests)`)

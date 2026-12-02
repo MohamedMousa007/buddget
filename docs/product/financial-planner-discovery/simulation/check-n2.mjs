@@ -66,7 +66,7 @@ export async function runN2(t) {
     ], { utterance: words })
     ok(props[0].action === 'clarify' && props[0].sameAs.includes('card.credit'), 'the card debt in the words is asked against the card tapped at setup')
     ok(props[1].action === 'clarify' && props[1].sameAs.includes('acc'), 'the overdraft in the words is asked against the overdrawn account')
-    let st = R.apply(base, props, { c1: { answer: props[0].options[0].key }, c2: { answer: props[1].options[0].key } }, { at: 'x' })
+    let st = R.apply(base, props, { c1: { answer: 'update' }, c2: { answer: 'update' } }, { at: 'x' })
     const plan = quick(st)
     ok(plan.debts.perDebt.filter((d) => d.kind === 'credit_card').length === 1 && plan.debts.perDebt.filter((d) => d.kind === 'overdraft').length === 1, `one card debt and one overdraft (${plan.debts.perDebt.map((d) => d.kind)})`)
     const pay = plan.alloc.lines.filter((l) => l.kind === 'debt_min').reduce((a, l) => a + l.want, 0)

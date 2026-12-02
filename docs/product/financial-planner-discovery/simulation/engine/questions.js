@@ -8,6 +8,8 @@ import { keyed, namesOf } from './keys.js'
 
 // What needs and essential known costs ask this month: whether a slow month still pays them (D39).
 const needsKnown = (a) => a.parts.filter((x) => x.tier === 'needs' || x.tier === 'known').reduce((s, x) => s + x.want, 0)
+/** Rejected or dropped cards that carried an amount and are not yet answered or dismissed. */
+export const mentioned = (p) => (p.rejected ?? []).filter((r) => r?.domain && r.data && r.quote && !(p.answered ?? []).includes(`mentioned:${r.id}`))
 const q = (id, domain, ask, why, extra = {}) => ({ id, domain, ask, why, critical: false, stake: 0, ...extra })
 const spendHas = (p, pred) => (p.spend ?? []).some(pred) || (p.irregular ?? []).some(pred)
 const answered = (p, id) => (p.answered ?? []).includes(id)
@@ -17,6 +19,7 @@ import { STANDING_OPTIONS, SECURED_OPTIONS, SCHEDULE_OPTIONS, SUPPORT_OPTIONS, E
 export { STANDING_OPTIONS, SECURED_OPTIONS, SCHEDULE_OPTIONS, SUPPORT_OPTIONS, EVENTS, EVENT_OPTIONS }
 const SCHEDULE_CODES = new Set(['no_schedule', 'schedule_unconfirmed'])
 const money = (minor, cur) => fmtAmount(minor, cur)
+const PARTS = /\b(term|semester|instal+ments?|part|first|second|third|half)\b|قسط|ترم|دفعة|الترم/i
 const valueText = (v) => (!v ? '' : v.mg !== undefined ? `${v.mg / 1000} g of gold` : `${v.cur} ${Number(v.amt).toLocaleString('en-US')}`)
 /** Questions whose own words give the schedule ("in a month", "a bill"): an answer to them carries it (B5). */
 export const QUESTION_CADENCE = {
@@ -47,6 +50,14 @@ const RULES = [
   (p, n) => n.incomes.filter((i) => i.basisFallback).map((i) => q(`income.low:${i.id}`, 'income', `In a slow month, what does ${i.label} bring in?`, 'The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so.', { critical: true, stake: i.typical - i.slow })),
   // D39: two or more varying incomes: whether their slow months come together sets the lean month. Asked once.
   (p, n, a) => n.incomes.filter((i) => i.varying).length > 1 && !(n.lean?.basis === 'household_low') && p.household?.slowTogether === undefined && !answered(p, 'income.slowTogether') && q('income.slowTogether', 'income', 'Do your slow months usually come at the same time?', 'The plan is sized on a usual month; this sets how lean a slow month can get, so it can say what to hold back.', { options: ['Yes', 'No', 'Not sure'], stake: n.lean.usual - n.lean.income, critical: needsKnown(a) > n.lean.income && needsKnown(a) <= n.lean.oneSlow }),
+  // n4: a card rejected or dropped that carried an amount is asked about until answered or dismissed by the person.
+  (p) => mentioned(p).map((r) => q(`mentioned:${r.id}`, RECORD_DOMAIN[r.domain] ?? 'household', `You mentioned "${r.quote}". What is the amount, and how often?`, 'It was not added to the plan, so its money is left out until you say.', { critical: true, options: ['Yes, add it', 'No, leave it out'] })),
+  // n4 item 4: a known cost said in words with a term or part may be one payment of several in a year.
+  (p) => (p.irregular ?? []).filter((x) => x?.id && x.value && !x.payments && x.prov?.quote && (PARTS.test(`${x.label ?? ''} ${x.prov.quote}`) || String(x.cat).startsWith('education.')) && !answered(p, `payments:${x.id}`)).map((x) => q(`payments:${x.id}`, 'irregular', `Is ${valueText(x.value)} the whole year or one payment of several?`, 'Each payment is set aside for by its own date, and the year is their total.', { options: ['The whole year', 'One payment of several'] })),
+  // n4 item 5: a date not in the words is asked before the plan relies on it; a goal from words asks what its amount is.
+  (p) => (p.irregular ?? []).filter((x) => x?.id && (x.prov?.dateAssumed || x.monthsAssumed) && !answered(p, `date.when:${x.id}`)).map((x) => q(`date.when:${x.id}`, 'irregular', `When is ${x.label ?? 'it'} due?`, 'The date was not in your words, so the plan does not rely on it until you say.', { critical: true })),
+  (p) => (p.goals ?? []).filter((g) => g?.id && g.prov?.dateAssumed && !answered(p, `goal.when:${g.id}`)).map((g) => q(`goal.when:${g.id}`, 'goals', `By when do you want ${g.label ?? 'it'}?`, 'The date was not in your words, so the plan does not rely on it until you say.', { critical: true })),
+  (p) => (p.goals ?? []).filter((g) => g?.id && g.target && g.prov?.quote && !g.price && !answered(p, `goal.price:${g.id}`)).map((g) => q(`goal.price:${g.id}`, 'goals', `Is ${valueText(g.target)} the full price, or what you need to save?`, 'A down payment or a part paid later changes what is saved each month.', { options: ['What I need to save', 'The full price'] })),
   (p) => !p.housing && q('housing.status', 'housing', 'Where do you live: rented, your own home, with family, or provided by work?', 'Housing is usually the largest fixed cost.', { critical: true }),
   (p) => p.housing?.status === 'own' && q('housing.paid', 'housing', 'Is the home fully paid, or are there instalments left?', 'An instalment is a fixed payment; a paid home is not.', { critical: true }),
   (p) => ['rent', 'own_paying'].includes(p.housing?.status) && !spendHas(p, (s) => s.cat === 'housing.rent' || s.cat === 'housing.mortgage') && q('housing.cost', 'housing', p.housing.status === 'rent' ? 'How much is the rent, and when is it due?' : 'How much is the home instalment, and when is it due?', 'It is paid before anything else.', { critical: true }),

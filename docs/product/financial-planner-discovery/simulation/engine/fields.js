@@ -106,7 +106,11 @@ const S = (fields, build) => ({ fields, build })
     const card = (profile.pending ?? []).find((c) => c.id === qid.slice(5))
     const AMOUNT = { debts: 'value', accounts: 'balance', goals: 'target', spend: 'value', irregular: 'value', incomes: 'value', gameya: 'contribution' }
     const needs = (card?.options ?? []).some((o) => o.data && AMOUNT[o.domain ?? card.domain] && !(o.data[AMOUNT[o.domain ?? card.domain]] || o.data.payment))
-    return S([choice('choice', 'Which is right?', card ? card.options.map((o) => o.label) : options([])), ...(needs ? [opt(amount('amount', 'Amount, if your answer needs one', cur))] : [])], (v) => [{ choice: v.choice.label, ...(v.amount ? { amount: v.amount } : {}) }])
+    // Whatever an option needs comes in the same answer: an amount, the karat of gold given in grams, a due date.
+    const goldNoKarat = (card?.options ?? []).some((o) => o.data && Object.values(o.data).some((x) => x && typeof x === 'object' && typeof x.mg === 'number' && !x.purity))
+    const needsDue = (card?.options ?? []).some((o) => o.data && (o.domain ?? card.domain) === 'irregular' && !o.data.due)
+    return S([choice('choice', 'Which is right?', card ? card.options.map((o) => o.label) : options([])), ...(needs ? [opt(amount('amount', 'Amount, if your answer needs one', cur))] : []), ...(goldNoKarat ? [opt(choice('karat', 'Karat of the gold', ['24 karat', '21 karat', '18 karat']))] : []), ...(needsDue ? [opt(date('due', 'When it is due'))] : [])],
+      (v) => [{ choice: v.choice.label, ...(v.amount ? { amount: v.amount } : {}), ...(v.karat ? { karat: v.karat.label } : {}), ...(v.due ? { due: v.due } : {}) }])
   }
   if (family === 'schedule' || family === 'schedule.check') {
     return S([choice('choice', 'How often is it paid?', SCHEDULE_OPTIONS), opt(day('day', 'Day it is paid', { when: { key: 'choice', is: ['Every month', 'Once a year'] } })), opt(count('month', 'Month it is paid', { help: '1 for January to 12 for December', when: { key: 'choice', is: ['Once a year'] } })), opt(date('date', 'Date it is paid', { when: { key: 'choice', is: ['Just once'] } })), opt(date('anchor', 'Date of one payment', { when: { key: 'choice', is: ['Every week'] } }))],
@@ -148,6 +152,43 @@ const S = (fields, build) => ({ fields, build })
     const labels = ['Rented', 'My own home, fully paid', 'My own home, still paying', 'With family', 'Provided by work']
     const keys = ['rent', 'own_paid', 'own_paying', 'family', 'work']
     return S([choice('choice', 'Where you live', labels)], (v) => [{ domain: 'set', path: 'housing', data: { status: keys[v.choice.index] } }])
+  }
+  if (family === 'date.when' || family === 'goal.when') {
+    const key = family === 'goal.when' ? 'deadline' : 'due'
+    return S([date('date', family === 'goal.when' ? 'By when' : 'When it is due', { future: true })], (v) => [...tgt({ [key]: v.date }), { domain: 'answered', data: qid }])
+  }
+  if (family === 'goal.price') {
+    return S([choice('choice', 'What is the amount?', ['What I need to save', 'The full price']), opt(amount('amount', 'What you need to save toward it', cur, { when: { key: 'choice', is: ['The full price'] } }))],
+      (v) => (v.choice.index === 1 && v.amount ? [...tgt({ target: v.amount, price: t.rec?.target }), { domain: 'answered', data: qid }] : [{ domain: 'answered', data: qid }]))
+  }
+  if (family === 'payments') {
+    const rec = t.rec
+    return S([choice('choice', 'Is it the whole year?', ['The whole year', 'One payment of several']), count('count', 'How many payments in a year'), opt(text('months', 'Months they are paid, as numbers (for example 2, 9)'))], (v, errors) => {
+      const [y, m0, d] = String(rec?.due ?? '').split('-').map(Number)
+      const said = [...new Set(String(v.months ?? '').split(/[^0-9]+/).filter(Boolean).map(Number))].filter((m) => m >= 1 && m <= 12).sort((a, b) => a - b)
+      // Months not given: spaced evenly from the month already held, and the record is marked so the dates are asked.
+      const months = said.length ? said : Array.from({ length: Math.max(1, Math.min(12, v.count)) }, (_, k) => ((m0 - 1 + Math.round((k * 12) / v.count)) % 12) + 1).sort((a, b) => a - b)
+      // The months named are the payments, when they disagree with the count given.
+      if (!rec?.value || !rec.due || months.length === 0) { errors?.push({ key: 'months', message: 'Give one month (1 to 12) for each payment' }); return [] }
+      const dueOf = (m) => `${m >= m0 ? y : y + 1}-${String(m).padStart(2, '0')}-${String(Math.min(d, 28 + (m === 2 ? 0 : 2))).padStart(2, '0')}`
+      // Whole year: the total split evenly (in hundredths, the rest on the first); one of several: each pays the amount.
+      const cents = Math.round(rec.value.amt * 100)
+      const each = (k) => (v.choice.index === 1 ? rec.value.amt : (Math.floor(cents / months.length) + (k === 0 ? cents % months.length : 0)) / 100)
+      const payments = months.map((m, k) => ({ due: dueOf(m), value: { amt: each(k), cur: rec.value.cur } })).sort((a, b) => a.due.localeCompare(b.due))
+      return tgt({ payments, ...(said.length ? {} : { monthsAssumed: true }) })
+    })
+  }
+  if (family === 'mentioned') {
+    const r = (profile.rejected ?? []).find((x) => x.id === qid.slice(10))
+    const gold = r?.data && Object.values(r.data).some((x) => x && typeof x === 'object' && typeof x.mg === 'number')
+    const AMT = { incomes: 'value', spend: 'value', irregular: 'value', debts: 'value', goals: 'target', accounts: 'balance', gameya: 'contribution' }[r?.domain] ?? 'value'
+    const timed = ['incomes', 'spend'].includes(r?.domain)
+    return S([choice('choice', 'Is it part of your money?', ['Yes, add it', 'No, leave it out']), opt(amount('amount', gold ? 'Grams' : 'Amount', cur, { when: { key: 'choice', is: ['Yes, add it'] } })), ...(timed ? [opt(choice('often', 'How often', ['Every month', 'Once a year'], { when: { key: 'choice', is: ['Yes, add it'] } })), opt(count('month', 'Month, if once a year', { help: '1 for January to 12 for December', when: { key: 'often', is: ['Once a year'] } }))] : [])], (v) => {
+      if (v.choice.index === 1 || !r) return [{ domain: 'answered', data: qid }]
+      const value = v.amount ? (gold ? { ...r.data[AMT], mg: Math.round(v.amount.amt * 1000) } : v.amount) : r.data[AMT]
+      const cadence = !timed ? undefined : v.often?.index === 1 ? { type: 'annual', ...(v.month ? { month: v.month } : {}) } : v.often ? { type: 'monthly' } : r.data.cadence
+      return [{ domain: r.domain, data: { ...r.data, [AMT]: value, ...(cadence ? { cadence } : {}) } }, { domain: 'answered', data: qid }]
+    })
   }
   if (qid === 'income.slowTogether') return S([choice('choice', 'Do your slow months come at the same time?', ['Yes', 'No', 'Not sure'])], (v) => [{ domain: 'set', path: 'household.slowTogether', data: ['yes', 'no', 'not_sure'][v.choice.index] }])
   if (qid === 'housing.paid') return S([choice('choice', 'Is it paid?', ['Fully paid', 'Instalments left'])], (v) => [{ domain: 'set', path: 'housing', data: { status: v.choice.index === 0 ? 'own_paid' : 'own_paying' } }])

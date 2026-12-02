@@ -19,6 +19,7 @@ const TIER_WHY = {
 const STATUS = {
   ok: 'Everything that must be paid this month is covered, and cash does not run short before a pay day.',
   timing_gap: 'The month adds up, but cash runs short before a pay day.',
+  ok_savings: 'Everything that must be paid this month is covered; a short week before a pay day is covered from your own savings.',
   timing_gap_lean: 'A usual month adds up, but a slow month does not pay everything you need.',
   needs_info: 'Some answers are still needed before the plan can say whether the month is covered.',
   shortfall: 'What must be paid this month is more than the income the plan counts on.',
@@ -70,7 +71,8 @@ export function explain(plan, profile, topicId) {
   const id = String(topicId)
   if (id === 'status') {
     const lean = plan.verdict.lean?.shortOnNeeds > 0 && plan.status === 'timing_gap'
-    const p = [STATUS[lean && !plan.cashflow.firstGapDate ? 'timing_gap_lean' : plan.status]]
+    const p = [STATUS[lean && !plan.cashflow.firstGapDate ? 'timing_gap_lean' : plan.status === 'ok' && plan.cashflow.note ? 'ok_savings' : plan.status]]
+    if (plan.status === 'ok' && plan.cashflow.note) p.push(w.text('cashflow.note.text'))
     if (plan.status === 'shortfall') p.push(`The gap is ${w.money('alloc.shortfall')} against an income of ${w.money('alloc.income')}.`)
     if (plan.status === 'timing_gap' && plan.cashflow.firstGapDate) p.push(`Cash runs short on ${w.date('cashflow.firstGapDate')}.`)
     if (lean) p.push(w.text('verdict.lean.text'))
@@ -90,7 +92,7 @@ export function explain(plan, profile, topicId) {
     return done(w, 'Why your safety net target is what it is', p)
   }
   if (id === 'debts.when') {
-    const p = plan.debts.perDebt.map((d, i) => (d.date ? `${w.text(`debts.perDebt.${i}.label`)} clears on ${w.date(`debts.perDebt.${i}.date`)}.` : `${w.text(`debts.perDebt.${i}.label`)} does not clear within the years this plan looks ahead.`))
+    const p = plan.debts.perDebt.map((d, i) => d.setAside ? `${w.text(`debts.perDebt.${i}.label`)}: ${w.text(`debts.perDebt.${i}.setAside.dateText`)}` : (d.date ? `${w.text(`debts.perDebt.${i}.label`)} clears on ${w.date(`debts.perDebt.${i}.date`)}.` : `${w.text(`debts.perDebt.${i}.label`)} does not clear within the years this plan looks ahead.`))
     return done(w, 'When each debt is cleared', p)
   }
   if (id.startsWith('debt:')) {
@@ -103,7 +105,8 @@ export function explain(plan, profile, topicId) {
     if (d.legalRisk) p.push('It is marked as carrying legal risk, so it was suggested first when money is short.')
     if (d.costly) p.push('It costs more than your savings would earn, so it is paid down faster once the starter safety net is in place.')
     if (d.standing === 'relational') p.push('It is owed to family or a friend, so it follows what was agreed.')
-    p.push(d.date ? `On this plan it clears on ${w.date(`debts.perDebt.${i}.date`)}.` : 'On this plan it does not clear within the years looked ahead.')
+    if (d.setAside) p.push(w.text(`debts.perDebt.${i}.setAside.text`), w.text(`debts.perDebt.${i}.setAside.dateText`))
+    else p.push(d.date ? `On this plan it clears on ${w.date(`debts.perDebt.${i}.date`)}.` : 'On this plan it does not clear within the years looked ahead.')
     return done(w, `Why ${d.label} gets what it gets`, p)
   }
   if (id === 'income.drop') {
@@ -115,6 +118,7 @@ export function explain(plan, profile, topicId) {
     if (i < 0) return null
     const l = plan.alloc.lines[i]
     const p = [`${w.text(`alloc.lines.${i}.label`)} asks ${w.money(`alloc.lines.${i}.want`)} and gets ${w.money(`alloc.lines.${i}.funded`)} this month.`, TIER_WHY[l.tier] ?? '']
+    if (l.why) p.push(w.text(`alloc.lines.${i}.why.text`))
     if (l.trim > 0) p.push(`You chose to trim it by ${w.money(`alloc.lines.${i}.trim`)}.`)
     return done(w, `Why ${l.label} is this amount`, p.filter(Boolean))
   }

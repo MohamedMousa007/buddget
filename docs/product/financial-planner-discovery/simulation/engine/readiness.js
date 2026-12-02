@@ -85,7 +85,7 @@ export function readiness(profile, n, alloc, cf, snap, questions, policy) {
   const capAt = (lvl, why, when) => when && caps.push({ level: lvl, why })
   capAt('indicative', 'some money was left out', n.warnings.some((w) => w.drops))
   capAt('indicative', 'a question that changes the plan is open', critical.length > 0)
-  capAt('indicative', 'cash runs short before a pay day', cf.timingGap > 0)
+  capAt('indicative', 'cash runs short before a pay day', cf.timingGap > 0 && !cf.note)
   capAt('indicative', 'the plan explains too little of the income', asked < policy.unexplainedShare * n.incomeBasis)
   capAt('usable', 'an interest rate is unknown', n.debts.some((d) => d.aprUnknown))
   capAt('usable', 'a due day is assumed', n.debts.some((d) => d.dueAssumed) || n.commitments.some((c) => c.dueAssumed))

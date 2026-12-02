@@ -3,6 +3,7 @@
 // number against the quote, matching against what the profile already holds, and writing a record only once the user
 // has accepted it. One thing is recorded once: anything already held that could be the same thing gets a
 // "same as this one?" card before a second record is written, on the typed, spoken and guided paths alike.
+import { keyed } from '../engine/keys.js'
 import { POLICY } from '../engine/policy.js'
 import { hash } from '../engine/money.js'
 import { wordNumbersIn, fold } from './numbers.js'
@@ -142,6 +143,8 @@ export function guard(c, { utterance, guided = false } = {}) {
   const quote = normText(c.quote)
   if (!guided && (utterance == null || !normText(utterance).includes(quote))) checks.push('quote_not_in_text')
   if (c.assumed?.includes('date')) checks.push('date_assumed')
+  // n4 item 5: a date the words do not give is held as assumed and asked, never relied on (not a red check).
+  else if (c.data && typeof c.data === 'object' && Object.entries(c.data).some(([k, x]) => DATE_KEYS.has(k) && typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && !dateInQuote(c.quote, x))) checks.push('date_not_in_quote')
   const heard = scheduleWordsIn(c.quote)
   const cadence = c.data?.cadence
   if (cadence && heard.length && !heard.some((w) => AGREES[w].includes(cadence.type))) checks.push('schedule_mismatch')
@@ -159,18 +162,23 @@ export function guard(c, { utterance, guided = false } = {}) {
   // words name. Read back to the person, never silent.
   const fq = fold(quote)
   const fractions = [[/(^|[^a-z؀-ۿ])(نصها|نصه|نصهم|نص|نصف|half)(?![a-z])/, 0.5], [/(^|[^a-z؀-ۿ])(ربعها|ربعه|ربع|quarter)(?![a-z])/, 0.25], [/(^|[^a-z؀-ۿ])(تلتها|تلته|تلت|ثلث|third)(?![a-z])/, 1 / 3]].filter(([re]) => re.test(fq)).map(([, x]) => x)
+  const unread = new Set()
   for (const f of fields) {
     let i = nums.findIndex((t) => fits(f, t))
     if (i === -1 && f.what === 'amount') {
       const k = nums.findIndex((t) => t.unit === 'plain' && fractions.some((x) => cents(t.value * x) === cents(f.value)))
       if (k !== -1) { used.add(k); spoken = true; continue }
     }
-    if (i === -1) missing = true
+    if (i === -1) unread.add(f)
     else {
       if (nums[i].words) spoken = true
       nums.forEach((t, j) => fits(f, t) && used.add(j))
     }
   }
+  // Judged option by option (n4): the card's own figure must be in the words; an option whose figure is not is marked on
+  // its own (`optionChecks`) instead of sinking the whole card. With no figure of its own, a card needs one option that reads.
+  const reads = (d) => fieldsOf(d).fields.every((f) => ![...unread].some((u) => u.what === f.what && u.value === f.value && u.purity === f.purity))
+  missing = c.data && fieldsOf(c.data).fields.length ? !reads(c.data) : unread.size > 0 && !(c.options ?? []).some((o) => (o.data ?? o.set?.value) && fieldsOf(o.data ?? o.set?.value).fields.length && reads(o.data ?? o.set?.value))
   nums.forEach((t, j) => (t.unit === 'year' || dateNums.includes(t.value)) && used.add(j))
   if (missing) checks.push('amount_not_in_quote')
   if (spoken && !missing) checks.push('needs_readback')
@@ -180,6 +188,34 @@ export function guard(c, { utterance, guided = false } = {}) {
   if (curs.length && said.length === 0) checks.push('currency_assumed')
   else if (curs.some((x) => !said.includes(x))) checks.push('currency_mismatch')
   return checks
+}
+
+/** Each option of a card with its own checks: an option whose figure is not in the words carries amount_not_in_quote. */
+export function optionChecks(c) {
+  if (!c.options || c.quote == null) return c.options
+  return c.options.map((o) => {
+    const d = o.data ?? o.set?.value
+    if (!d || !fieldsOf(d).fields.length) return o
+    const own = guard({ id: c.id, domain: o.domain ?? c.domain, data: d, quote: c.quote }, { guided: true })
+    return own.includes('amount_not_in_quote') ? { ...o, checks: ['amount_not_in_quote'] } : o
+  })
+}
+
+// Months and relative dates as people say them (English, Arabic and Egyptian forms).
+const MONTH_NAMES = [
+  ['january', 'jan', 'يناير', 'كانون الثاني'], ['february', 'feb', 'فبراير', 'شباط'], ['march', 'mar', 'مارس', 'اذار'], ['april', 'apr', 'ابريل', 'نيسان'],
+  ['may', 'مايو', 'ايار'], ['june', 'jun', 'يونيو', 'حزيران'], ['july', 'jul', 'يوليو', 'تموز'], ['august', 'aug', 'اغسطس', 'اب'],
+  ['september', 'sep', 'sept', 'سبتمبر', 'ايلول'], ['october', 'oct', 'اكتوبر', 'تشرين الاول'], ['november', 'nov', 'نوفمبر', 'تشرين الثاني'], ['december', 'dec', 'ديسمبر', 'كانون الاول'],
+]
+const RELATIVE_DATE = /\b(next|this|coming) (month|year|week)\b|\bin \d+ (months?|weeks?|years?)\b|\b(tomorrow|today|soon|end of the month|beginning of the month)\b|الشهر الجاي|الشهر الجاى|الشهر ده|الشهر القادم|السنه الجايه|السنة الجاية|السنه الجاية|بعد \S+ (شهور|اشهر|سنين)|اخر الشهر|اول الشهر/
+/** Whether the words name the month (or a relative date, a numeric date, or the year) of a date the card carries. */
+export function dateInQuote(quote, iso) {
+  const q = fold(normText(quote))
+  const [y, m] = iso.split('-').map(Number)
+  if (RELATIVE_DATE.test(q)) return true
+  if (MONTH_NAMES[m - 1].some((w) => new RegExp(`(^|[^a-z؀-ۿ])${fold(w)}(?![a-z؀-ۿ])`).test(q))) return true
+  if (new RegExp(`(^|\\D)${y}(\\D|$)`).test(q)) return true
+  return new RegExp(`(^|\\D)\\d{1,2}\\s*[/.-]\\s*0?${m}(\\D|$)`).test(q)
 }
 
 export const RED_CHECKS = new Set(['quote_not_in_text', 'amount_not_in_quote', 'currency_mismatch'])
@@ -262,10 +298,19 @@ export function lookalikes(profile, domain, c, policy) {
       // Two yearly or one-off costs of the same category are rarely two things (v6: "45,000 a year" and "the second term").
       const sameYearly = (domain === 'spend' || domain === 'irregular') && rec.cat === c.cat && lumpy(c) && lumpy(rec)
       if (bundles(rec, c.cat) && rec.cat !== c.cat && !sameKind(domain, c, rec)) out.push({ domain: d, rec, bundle: true })
-      else if (bothUnlabelled || sameYearly || labelLikeness(rec.label ?? rec.creditor, c.label ?? c.creditor) >= policy.sameLabelLikeness || amountsAlike(c, rec, policy.sameAmountBand)) out.push({ domain: d, rec })
+      // One that may contain the other: a larger amount whose words name several things, or the same category on another schedule.
+      else if (containsOther(rec, c)) out.push({ domain: d, rec, contains: true })
+      else if (bothUnlabelled || sameYearly || Math.max(...[rec.label ?? rec.creditor, ...(rec.aliases ?? [])].map((x) => labelLikeness(x, c.label ?? c.creditor))) >= policy.sameLabelLikeness || amountsAlike(c, rec, policy.sameAmountBand)) out.push({ domain: d, rec })
     }
   }
   return out
+}
+const amt = (r) => (r.value ?? r.balance ?? r.target)?.amt
+const SEVERAL = /,|\band\b|&| و/i
+function containsOther(rec, c) {
+  if (!rec.cat || rec.cat !== c.cat) return false
+  const bigger = amt(rec) > amt(c) && (rec.value ?? rec.balance)?.cur === (c.value ?? c.balance)?.cur
+  return (bigger && SEVERAL.test(`${rec.label ?? ''} ${rec.prov?.quote ?? ''}`)) || (rec.cadence?.type && c.cadence?.type && rec.cadence.type !== c.cadence.type)
 }
 // What a debt named in the words adds to the card or the overdrawn account it is the same as.
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]))
@@ -301,7 +346,15 @@ function resolveOne(profile, c, opts, policy, original) {
   {
     const known = opts.target && (original[c.domain] ?? []).find((e) => e.id === opts.target)
     const checks = guard({ ...c, targetKnown: Boolean(known) }, opts)
-    if (c.options) return { ...c, action: 'clarify', checks }
+    if (c.options) {
+      // An option that lacks the figure the card itself carries from the words ("15 grams") takes it, so it is usable as offered.
+      const own = c.data ? (c.data.value ?? c.data.balance ?? c.data.target ?? null) : null
+      const filled = optionChecks(c).filter((o) => o.key !== 'none').map((o) => {
+        const k = AMOUNT_OF[o.domain ?? c.domain]
+        return own && o.data && k && !(o.data[k] || o.data.payment) ? { ...o, data: { ...o.data, [k]: own }, inherited: k } : o
+      })
+      return { ...c, action: 'clarify', checks, options: [...filled, opt(NONE_OPTION)] }
+    }
     // A "goal" said with a recurring schedule ("every year") may be a cost the person pays: they choose which.
     if (c.domain === 'goals' && !c.options && !opts.guided && c.data?.target && RECURRING.test(fold(normText(c.quote ?? '')))) {
       const month = c.data.deadline ? Number(c.data.deadline.slice(5, 7)) : null
@@ -319,26 +372,49 @@ function resolveOne(profile, c, opts, policy, original) {
     if (!match) {
       const alike = lookalikes(profile, c.domain, c.data, policy)
       if (alike.length) {
-        const options = [
-          ...alike.map(({ domain, rec }) => ({
-            key: alike.length === 1 ? 'update' : `update:${rec.id}`, label: `Same as "${labelOf(rec)}": update it`, data: c.data,
-            ...(domain === c.domain ? { targetId: rec.id } : domain === 'cards' ? { domain: 'cards', targetId: rec.id, data: cardData(c.data) } : domain === 'accounts' ? { domain: 'accounts', targetId: rec.id, data: overdraftData(c.data) } : { replaces: { domain, id: rec.id }, create: true }),
-          })),
-          ...(alike.length === 1 ? [{ key: 'keep', label: `Same as "${labelOf(alike[0].rec)}": keep what I have`, data: null }] : []),
-          // A cost named with a term, an instalment or a part may be another payment of the same thing: both are kept.
-          ...(PART_WORDS.test(`${c.data.label ?? ''} ${c.quote ?? ''}`) && alike.length === 1 ? [{ key: 'another', label: `Another payment of "${labelOf(alike[0].rec)}": keep both`, data: { ...c.data, partOf: alike[0].rec.id }, create: true }] : []),
-          { key: 'add', label: 'A different one: add it', data: c.data, create: true },
-        ]
-        const season = alike.some((a) => a.season)
-        // A bill already inside a bundle ("food, electricity and medicine") is kept or added, never written over the bundle.
-        if (alike.every((a) => a.bundle)) return { ...c, action: 'clarify', checks, options: [{ key: 'keep', label: `Already in "${labelOf(alike[0].rec)}": keep what I have`, data: null }, { key: 'add', label: 'A separate bill: add it', data: c.data, create: true }], sameAs: alike.map(({ rec }) => rec.id) }
-        return { ...c, action: 'clarify', checks, options: season ? [{ key: 'keep', label: `Same as ${labelOf(alike[0].rec)}: keep what I have`, data: null }, { key: 'add', label: 'A different income: add it', data: c.data, create: true }] : options, sameAs: alike.map(({ rec }) => rec.id) }
+        return { ...c, action: 'clarify', checks, options: sameAsOptions(c, alike), sameAs: alike.map(({ rec }) => rec.id) }
       }
       return { ...c, action: 'create', checks }
     }
     const changes = Object.keys(c.data).filter((k) => !same(c.data[k], match[k]))
     return { ...c, action: changes.length ? 'update' : 'duplicate', targetId: match.id, changes, checks }
   }
+}
+
+const KARAT_PURITY = { 24: 1000, 21: 875, 18: 750 }
+const figure = (v) => (v?.amt != null ? v.amt.toLocaleString('en-US') : v?.mg != null ? `${v.mg / 1000} grams` : null)
+const AMOUNT_OF = { incomes: 'value', spend: 'value', irregular: 'value', debts: 'value', goals: 'target', accounts: 'balance', gameya: 'contribution', cards: 'balance', longterm: 'value' }
+/** Says so when a choice would discard a figure the person gave explicitly. */
+const dropNote = (rec, domain, next) => {
+  const v = rec[AMOUNT_OF[domain]] ?? rec.value ?? rec.balance
+  const given = rec.prov && (rec.prov.certainty === 'explicit' || rec.prov.status === 'confirmed')
+  return given && figure(v) && JSON.stringify(v) !== JSON.stringify(next?.[AMOUNT_OF[domain]] ?? next?.value) ? ` (this drops your ${figure(v)} for ${labelOf(rec)})` : ''
+}
+const opt = (o) => ({ ...o, strings: keyed(`card.option.${o.key.split(':')[0]}`, o.label) })
+export const NONE_OPTION = { key: 'none', label: 'None of these: I will add it myself', data: null, dismiss: true }
+/**
+ * The "same as this one?" card, always in this order: keep what I have; use the new one (saying what it drops); two
+ * different things; when one may contain the other, already inside it or replace it with separate amounts; another
+ * payment of the same cost; and a way out. Older labels stay as aliases so earlier answers still pick the same option.
+ */
+function sameAsOptions(c, alike) {
+  const one = alike.length === 1
+  const first = alike[0].rec
+  const target = ({ domain, rec }) => (domain === c.domain ? { targetId: rec.id } : domain === 'cards' ? { domain: 'cards', targetId: rec.id, data: cardData(c.data) } : domain === 'accounts' ? { domain: 'accounts', targetId: rec.id, data: overdraftData(c.data) } : { replaces: { domain, id: rec.id }, create: true })
+  const container = alike.find((a) => a.bundle || a.contains)
+  const out = [
+    { key: 'keep', label: 'Keep what I have', data: null, aliases: [`Same as "${labelOf(first)}": keep what I have`, `Same as ${labelOf(first)}: keep what I have`] },
+    ...alike.filter((a) => !a.season).map((a) => ({ key: one ? 'update' : `update:${a.rec.id}`, label: `Use the new one${one ? '' : ` for "${labelOf(a.rec)}"`}${dropNote(a.rec, a.domain, c.data)}`, data: c.data, aliases: [`Same as "${labelOf(a.rec)}": update it`], ...target(a) })),
+    { key: 'add', label: 'They are two different things: keep both', data: c.data, create: true, aliases: ['A different one: add it', 'A different income: add it', 'A separate bill: add it'] },
+    ...(container ? [
+      { key: 'inside', label: `The new one is already inside "${labelOf(container.rec)}"`, data: null, aliases: [`Already in "${labelOf(container.rec)}": keep what I have`] },
+      { key: 'split', label: `Replace "${labelOf(container.rec)}" with separate amounts`, data: c.data, create: true, adjust: { domain: container.domain, id: container.rec.id } },
+    ] : []),
+    // A cost named with a term, an instalment or a part may be another dated payment of the same cost (n4 item 4).
+    ...(one && (c.domain === 'irregular' || c.domain === 'spend') && PART_WORDS.test(`${c.data.label ?? ''} ${c.quote ?? ''}`) ? [{ key: 'another', label: `Another payment of "${labelOf(first)}": one cost paid more than once a year`, payments: { domain: alike[0].domain, id: first.id, due: c.data.due ?? null, value: c.data.value ?? null }, data: null, aliases: [`Another payment of "${labelOf(first)}": keep both`] }] : []),
+    NONE_OPTION,
+  ]
+  return out.map(opt)
 }
 
 function setPath(obj, path, value) {
@@ -365,14 +441,21 @@ export function apply(profile, proposals, decisions = {}, meta = {}) {
   next.pending = [...(next.pending ?? [])]
   for (const p of proposals) {
     const d = decisions[p.id]
+    // A card rejected or dropped never loses its figure silently: what it carried is kept, so the plan asks about it and
+    // warns until the person answers or dismisses it (n4).
+    const carried = (why) => {
+      const data = p.data ?? p.options?.find((o) => o.data && fieldsOf(o.data).fields.some((f) => f.what === 'amount' || f.what === 'grams'))?.data ?? null
+      const amount = data && fieldsOf(data).fields.some((f) => f.what === 'amount' || f.what === 'grams')
+      return { id: p.id, quote: p.quote ?? null, at: meta.at ?? null, ...(amount && RECORD_LISTS.has(p.domain) ? { domain: p.domain, data, why } : {}) }
+    }
     if (d === 'reject') {
-      next.rejected.push({ id: p.id, quote: p.quote, at: meta.at })
+      next.rejected.push(carried('rejected'))
       continue
     }
-    if (p.action === 'rejected') continue
+    if (p.action === 'rejected') { if (p.quote != null && p.data) next.rejected.push(carried('refused')); continue }
     const ownTap = d === 'accept' || Boolean(d?.edit) || Boolean(d?.answer)
     // A "which one?" card with no answer is kept, even if it also needs reading back: it is asked, never lost.
-    if (!ownTap && p.action !== 'clarify' && p.checks.some((x) => RED_CHECKS.has(x) || x === 'needs_readback')) continue
+    if (!ownTap && p.action !== 'clarify' && p.checks.some((x) => RED_CHECKS.has(x) || x === 'needs_readback')) { next.rejected.push(carried('unconfirmed')); continue }
     let data = d?.edit ?? p.data
     let domain = p.domain
     let targetId = p.targetId ?? null
@@ -381,6 +464,7 @@ export function apply(profile, proposals, decisions = {}, meta = {}) {
     const heard = scheduleWordsIn(p.quote ?? '')
     // A schedule the words did not give (or contradict) is held; words heard on a record with no schedule hold a new one.
     let prov = { source: meta.source ?? 'typed', status: statusOf(p, meta), certainty: p.certainty ?? null, at: meta.at, quote: p.quote, utterance: meta.utterance ?? null, edited: Boolean(d?.edit) }
+    if ((p.checks ?? []).includes('date_not_in_quote') && !d?.edit) prov = { ...prov, dateAssumed: true }
     if (p.action === 'clarify') {
       const opt = p.options.find((o) => o.key === d?.answer)
       if (!opt) {
@@ -398,8 +482,27 @@ export function apply(profile, proposals, decisions = {}, meta = {}) {
         next.provenance[opt.set.path] = { ...prov, status: 'confirmed' }
         continue
       }
-      if (!opt.data) continue
-      data = opt.data
+      // Another dated payment of a known cost already held: one record, one more payment (n4 item 4).
+      if (opt.payments) {
+        const list = (next[opt.payments.domain] = [...(next[opt.payments.domain] ?? [])])
+        const at = list.findIndex((e) => e.id === opt.payments.id)
+        if (at >= 0 && opt.payments.domain === 'irregular') {
+          const rec = list[at]
+          const payments = [...(rec.payments ?? [{ due: rec.due, value: rec.value }]), { due: opt.payments.due, value: opt.payments.value }].sort((a, b) => String(a.due).localeCompare(String(b.due)))
+          list[at] = { ...rec, payments, prov: { ...rec.prov, firstQuote: rec.prov?.firstQuote ?? rec.prov?.quote ?? null, quote: p.quote ?? null } }
+          continue
+        }
+        data = { label: labelOf(list[at] ?? {}), value: opt.payments.value, due: opt.payments.due, partOf: opt.payments.id }
+      } else if (!opt.data) continue
+      // Replacing a bundle with separate amounts: the bundle keeps the rest, so nothing is counted twice or lost.
+      if (opt.adjust) {
+        const list = (next[opt.adjust.domain] = [...(next[opt.adjust.domain] ?? [])])
+        const at = list.findIndex((e) => e.id === opt.adjust.id)
+        const k = AMOUNT_OF[opt.adjust.domain]
+        const by = opt.data?.[AMOUNT_OF[domain] ?? 'value']
+        if (at >= 0 && list[at][k] && by && list[at][k].cur === by.cur) list[at] = { ...list[at], [k]: { ...list[at][k], amt: Math.max(0, list[at][k].amt - by.amt) } }
+      }
+      data = opt.payments ? data : opt.data
       domain = opt.domain ?? p.domain
       targetId = opt.targetId ?? null
       replaces = opt.replaces ?? null
@@ -426,6 +529,11 @@ export function apply(profile, proposals, decisions = {}, meta = {}) {
     // Provenance is kept per record: the latest source wins, the first words the user said are kept with it.
     // An update whose schedule the words did not give keeps the schedule already held.
     if (at >= 0 && !holds && p.checks.includes('schedule_not_said') && data?.cadence) { const { cadence, ...rest } = data; data = rest }
+    // An update never renames a record the person named: the other wording is kept as an alias (sorted, once).
+    if (at >= 0 && list[at].label && data?.label && norm(data.label) !== norm(list[at].label)) {
+      const aliases = [...new Set([...(list[at].aliases ?? []), data.label])].filter((x) => norm(x) !== norm(list[at].label)).sort()
+      data = { ...data, label: list[at].label, aliases }
+    }
     if (at >= 0) list[at] = { ...list[at], ...data, prov: { ...prov, firstQuote: list[at].prov?.firstQuote ?? list[at].prov?.quote ?? null } }
     else list.push({ id: `${domain}.${p.id}`, ...data, prov })
   }
@@ -453,14 +561,23 @@ export function answerRaw(profile, questionId, facts, meta = {}) {
     const id = questionId.slice(5)
     const card = (profile.pending ?? []).find((x) => x.id === id)
     const choice = facts.find((f) => f.choice)?.choice
-    const opt0 = card?.options.find((o) => o.key === choice)
+    let opt0 = card?.options.find((o) => o.key === choice)
+    // Grams taken from the card's words still need their karat: without one in the answer, the option is as it was offered.
+    const karat0 = facts.find((f) => f.karat)?.karat
+    if (opt0?.inherited && opt0.data?.[opt0.inherited]?.mg !== undefined && !opt0.data[opt0.inherited].purity && !karat0) { const { [opt0.inherited]: _drop, ...rest } = opt0.data; opt0 = { ...opt0, data: rest } }
     if (!card || !opt0) return profile
     // An option that needs an amount takes it from the answer; one whose thing is already on file closes the card.
     const AMOUNT = { debts: 'value', accounts: 'balance', goals: 'target', spend: 'value', irregular: 'value', incomes: 'value', gameya: 'contribution' }
     const optDomain = opt0.domain ?? card.domain
     const given = facts.find((f) => f.amount)?.amount
     const lacks = opt0.data && AMOUNT[optDomain] && !(opt0.data[AMOUNT[optDomain]] || opt0.data.payment)
-    const opt = given && lacks ? { ...opt0, data: { ...opt0.data, [AMOUNT[optDomain]]: given } } : opt0
+    let opt = given && lacks ? { ...opt0, data: { ...opt0.data, [AMOUNT[optDomain]]: given } } : opt0
+    // A karat or a due date the option needs comes in the same answer (n4 item 3).
+    const karat = facts.find((f) => f.karat)?.karat
+    const due = facts.find((f) => f.due)?.due
+    const goldKey = opt.data && Object.keys(opt.data).find((k) => opt.data[k] && typeof opt.data[k] === 'object' && typeof opt.data[k].mg === 'number')
+    if (karat && goldKey) opt = { ...opt, data: { ...opt.data, [goldKey]: { ...opt.data[goldKey], purity: KARAT_PURITY[parseInt(karat, 10)] ?? opt.data[goldKey].purity } } }
+    if (due && opt.data && optDomain === 'irregular') opt = { ...opt, data: { ...opt.data, due } }
     if (lacks && !given) {
       const held = opt0.data && lookalikes(profile, optDomain, opt0.data, { ...POLICY, ...(meta.policy ?? {}) }).filter((a) => a.domain === optDomain)
       const closed = { ...profile, pending: (profile.pending ?? []).filter((x) => x.id !== id), answered: [...new Set([...(profile.answered ?? []), questionId])] }

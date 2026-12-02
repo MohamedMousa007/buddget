@@ -143,3 +143,16 @@ Status: covered in a usual month but short on needs in the lean month is `timing
 - Gold: every record valued in gold carries `goldNote` (`text`, `strings`, key `gold.onePrice`): "Valued at one market price; a dealer's buying price is lower." `n.goldNote` is set when the plan holds any gold. `conv.via.karat` is `24k`, `21k`, `18k` or `<purity>/1000`, and `conv.via.derived` is true when the price was derived from the 21 karat base by purity.
 - The `savings.any` list rows have an optional `karat` choice ("24 karat", "21 karat", "18 karat") shown for gold only where a local gold price is held.
 - No engine string contains null, undefined or NaN; a `timing_gap` with no cash date explains itself with `verdict.lean.text`.
+
+## Cards, dropped figures, payments, dates (Round 10)
+
+- Proposal card options (`options[]`): `key`, `label`, `strings` (key per option family `card.option.<key>`), `aliases` (older labels that still pick it), `checks` (an option whose figure is not in the words carries `amount_not_in_quote`), `inherited` (the field it took from the card's words). "Same as" order: `keep`, `update` (or `update:<id>` per lookalike), `add`, then `inside` and `split` when one may contain the other, `another` for a term or part, and always `none` ("None of these: I will add it myself") last. Which-one cards also end with `none`.
+- A card's `fields` can carry `amount`, `karat` (gold in grams with no karat) and `due` (a known cost with no date) next to `choice`.
+- `profile.rejected[]` entries that carried an amount hold `domain`, `data`, `why` (`rejected`, `refused`, `unconfirmed`). The plan then has question `mentioned:<id>` (options "Yes, add it" / "No, leave it out", fields amount, how often, month) and warning `mentioned_not_planned`.
+- Known costs: `irregular[].payments: [{ due, value }]` (several dated payments of one cost); `n.irregular` then holds one item per payment (`id` `<id>.p<k>`, label "… (payment k of N)", `paymentOf`). Question `payments:<id>`.
+- Dates: `prov.dateAssumed` on a record whose date was not in the words; questions `date.when:<id>`, `goal.when:<id>` (critical) and `goal.price:<id>`; a goal may hold `price` (the full price) next to `target` (what is saved).
+- Records may hold `aliases` (other wording for the same thing; the person's own `label` is never replaced by an update).
+- `debts.perDebt[].paidFrom`: paid out of money sent to that person; `monthly` and `date` come from the debt's own payment and schedule.
+- `n.incomes[].monthVec`: the twelve monthly amounts when known (a seasonal income, or an income paid once a year in a named month).
+- `cashflow.note`: a short week the person's own un-earmarked savings cover (`accountId`, `amount`, `date`, `text`, `strings`); status is then `ok`.
+- `debts.perDebt[].setAside` (a dated payment funded under K6): `amount`, `due`, `months`, `perMonth`, `fullBy`, `fullByText`, `text`/`strings` (the arithmetic), `dateText`/`dateStrings` ("Set aside in full by …; paid on …"); show `dateText` instead of a "clears" date. The matching `alloc.lines[]` row has `why` (`text`, `strings`).

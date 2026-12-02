@@ -180,7 +180,7 @@ function linkIds(fact, state) {
   for (const [field, domains] of links) {
     if (data[field] === undefined || data[field] === null) continue
     const pool = domains.flatMap((d) => state[d] ?? [])
-    const hit = pool.find((r) => r.id === data[field]) ?? pool.find((r) => normLabel(r.label) === normLabel(data[field]))
+    const hit = pool.find((r) => r.id === data[field]) ?? pool.find((r) => [r.label, ...(r.aliases ?? [])].some((x) => normLabel(x) === normLabel(data[field])))
     if (!hit) return `${field} "${data[field]}" matches no ${domains.join(' or ')} record by id or label`
     data[field] = hit.id
   }
@@ -242,7 +242,7 @@ function cmdAnswer(id, run, file, flags) {
 // ---- plan ----
 const money = (minor, cur) => `${cur} ${Math.round(minor / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`
 
-function summarise(plan, label) {
+export function summarise(plan, label) {
   const cur = plan.cur
   const m = (x) => money(x, cur)
   const out = []
@@ -258,13 +258,16 @@ function summarise(plan, label) {
   say(`  free     ${m(alloc.free)}`)
   say('funded lines (funded / asked):')
   for (const l of alloc.lines.filter((x) => x.want > 0 || x.funded > 0)) say(`  [${l.tier}] ${l.label}: ${m(l.funded)} / ${m(l.want)}`)
-  say(`shortfall: ${m(alloc.shortfall)} (${alloc.mode}); first missed: ${alloc.firstMissed ?? 'none'}`)
-  say(`cash gap: ${m(cf.timingGap)}${cf.firstGapDate ? ` on ${cf.firstGapDate}` : ''}`)
+  // The plan's own status and verdict, never one recomputed here.
+  const v = plan.verdict
+  say(`verdict: ${plan.status}; covered: ${v.covered === null ? 'not said (an answer is still needed)' : v.covered ? 'yes' : 'no'}${v.shortBy !== null ? `; short by ${m(v.shortBy)}` : ''}${v.lean?.shortOnNeeds ? `; slow month: ${v.lean.text}` : ''}; first missed: ${alloc.firstMissed ?? 'none'}`)
+  say(`cash gap: ${m(cf.timingGap)}${cf.firstGapDate ? ` on ${cf.firstGapDate}` : ''}${cf.note ? ` (${cf.note.text})` : ''}`)
+  say(`runs out: ${v.runsOutOn ?? `not within ${plan.cashflow.runOutHorizon ? `the year to ${plan.cashflow.runOutHorizon}` : 'a year'}`} (as you live now: lifestyle in full, nothing moved to savings)`)
   const r = plan.reserve
   say(`reserve: now ${m(r.now)}; starter target ${m(r.starterTarget)}${r.starterDate ? ` (reached ${r.starterDate})` : ' (not reached in projection)'}; full target ${m(r.fullTarget)}${r.fullDate ? ` (reached ${r.fullDate})` : ' (not reached in projection)'}`)
   say('debts:')
   if (!plan.debts.perDebt.length) say('  none')
-  for (const d of plan.debts.perDebt) say(`  ${d.label}: owed ${d.balance === null ? 'unknown' : m(d.balance)}; pays ${m(d.monthly)}/month; clears ${d.date ?? (d.never ? 'never' : d.beyondProjection ? `after the projection (about ${d.months} months)` : 'not known')}; interest ${d.interest === null ? 'none printed: at this payment it never clears' : m(d.interest)}${d.late ? '; LATE for the date expected' : ''}`)
+  for (const d of plan.debts.perDebt) say(`  ${d.label}: owed ${d.balance === null ? 'unknown' : m(d.balance)}; pays ${m(d.monthly)}/month${d.paidFrom ? ` (paid from the money sent to ${d.paidFrom})` : ''}; clears ${d.date ?? (d.never ? 'never' : d.beyondProjection ? `after the projection (about ${d.months} months)` : 'not known')}; interest ${d.interest === null ? 'none printed: at this payment it never clears' : m(d.interest)}${d.late ? '; LATE for the date expected' : ''}`)
   say('goals:')
   if (!plan.goals.length) say('  none')
   for (const g of plan.goals) say(`  ${g.label}: needs ${m(g.needed)}/month, funded ${m(g.funded)}; reached ${g.date ?? 'not in projection'}; deadline ${g.deadline ?? 'none'}${g.onTime === null ? '' : g.onTime ? '; on time' : '; LATE'}`)
@@ -357,7 +360,8 @@ function cmdDeterminism(id, run, flags) {
   if (same !== 200 || sameHash !== 200 || sSame !== 50 || sHash !== 50) process.exitCode = 1
 }
 
-// ---- main ----
+// ---- main ---- (only when run as a command, so summarise can be tested)
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
 const { pos, flags } = parseArgs(process.argv.slice(2))
 const [cmd, id, run, file] = pos
 const need = () => { if (!id || !run) die('usage: node validation/harness.mjs <init|apply|questions|answer|plan|determinism> <id> <run> [file] [--snapshot=package|validation] [--scenario=current|recommended|ambitious]') }
@@ -369,4 +373,5 @@ switch (cmd) {
   case 'plan': need(); cmdPlan(id, run, flags); break
   case 'determinism': need(); cmdDeterminism(id, run, flags); break
   default: die('commands: init, apply, questions, answer, plan, determinism')
+}
 }

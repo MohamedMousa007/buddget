@@ -6,7 +6,7 @@ import { payoffPlan } from './debts.js'
 import { project } from './project.js'
 import { readiness } from './readiness.js'
 import { REFERENCE } from './reference.js'
-import { nextQuestions } from './questions.js'
+import { nextQuestions, mentioned } from './questions.js'
 import { hash, unitOf, convert, fmt } from './money.js'
 import { marketFor } from '../market/packs.js'
 import { keyed, namesOf } from './keys.js'
@@ -16,6 +16,25 @@ export const ENGINE_VERSION = 'sim-0.4'
 
 const fundedOf = (alloc, id) => alloc.lines.find((l) => l.id === id)?.funded ?? 0
 const monthsTo = (asOf, date) => (date === null ? null : date <= asOf ? 0 : monthsUntil(asOf, date))
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const dayText = (iso) => (iso ? `${Number(iso.slice(8, 10))} ${MON[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : null)
+/** A dated payment funded under K6: the arithmetic in one sentence, and its two dates named for what they are. */
+function setAsideOf(n, alloc, d, fullBy) {
+  if (!d.once || d.once.past || !d.legalRisk) return null
+  const line = alloc.lines.find((l) => l.id === `${d.id}#min`)
+  if (!line) return null
+  const months = monthsUntil(n.asOf, d.once.date)
+  const text = `${fmt(d.once.amount, n.planCur)} is due on ${dayText(d.once.date)}, in ${months} month${months === 1 ? '' : 's'}, so ${fmt(line.want, n.planCur)} a month is set aside.`
+  const fullByText = dayText(fullBy)
+  const dateText = fullBy ? `Set aside in full by ${fullByText}; paid on ${dayText(d.once.date)}.` : `Paid on ${dayText(d.once.date)}; not set aside in full before then on this plan.`
+  return { amount: d.once.amount, due: d.once.date, months, perMonth: line.want, fullBy, fullByText, text, strings: keyed('debt.setAside', text), dateText, dateStrings: keyed('debt.setAside.dates', dateText) }
+}
+
+function withSetAside(out, alloc) {
+  for (const d of out.perDebt) if (d.setAside) { const l = alloc.lines.find((x) => x.id === `${d.id}#min`); if (l) l.why = { text: d.setAside.text, strings: d.setAside.strings } }
+  return out
+}
 
 function debtOutlook(n, alloc, proj, policy) {
   const monthlyOf = (d) => (d.scheduled ? fundedOf(alloc, `${d.id}#min`) : fundedOf(alloc, `${d.id}#flex`))
@@ -28,18 +47,21 @@ function debtOutlook(n, alloc, proj, policy) {
     extra, chosen, minimumOnly: run(0, alloc.strategy), avalanche: run(extra, 'avalanche'), snowball: run(extra, 'snowball'),
     perDebt: n.debts.map((d) => {
       // Inside the projection the date comes from the roll-forward; beyond it, from the payoff run at today's funding.
-      const date = proj.debts.find((x) => x.id === d.id)?.date ?? null
-      const o = of(d.id)
+      // A debt paid out of money the person sends to family is paid: its own payment and schedule give its date.
+      const own = d.paidFrom && d.ownMonthly > 0 ? payoffPlan([{ ...d, monthly: d.ownMonthly }], 0, alloc.strategy, policy.payoffMaxMonths).debts[0] : null
+      const date = own ? (own.months !== null && !own.never ? addMonths(n.asOf, own.months) : null) : proj.debts.find((x) => x.id === d.id)?.date ?? null
+      const o = own ?? of(d.id)
       return {
         id: d.id, label: d.label, creditor: d.creditor, kind: d.kind, standing: d.standing, balance: d.balance, orig: d.orig, conv: d.conv,
         apr: d.apr, effApr: d.effApr, rateType: d.rateType, aprUnknown: d.aprUnknown, balanceUnknown: d.balanceUnknown, negAm: d.negAm, costly: d.costly,
-        monthly: monthlyOf(d), date, months: date ? monthsTo(n.asOf, date) : o?.months ?? null, beyondProjection: !date && Boolean(o?.months),
+        monthly: own ? d.ownMonthly : monthlyOf(d), paidFrom: d.paidFrom ?? null, date, months: own ? own.months : date ? monthsTo(n.asOf, date) : o?.months ?? null, beyondProjection: !date && Boolean(o?.months),
         // A debt the payment never clears has no interest total: it would be a figure for a debt that never ends.
         interest: o?.never ? null : o?.interest ?? 0, interestIncluded: !d.aprUnknown, contractual: Boolean(d.flat), never: d.balanceUnknown ? false : o?.never ?? false,
         paymentUnknown: d.paymentUnknown, legalRisk: d.legalRisk, once: d.once, flatMismatch: d.flatMismatch, limit: d.limit, fromCard: d.fromCard,
         // A family debt the lender expects back by a date: late when the plan clears it after that date, or not at all.
         expectedBy: d.expected ? addMonths(n.asOf, d.expectMonths) : null,
         late: d.expected && (date === null || date > addMonths(n.asOf, d.expectMonths)),
+        setAside: setAsideOf(n, alloc, d, date),
       }
     }),
   }
@@ -285,6 +307,8 @@ export function buildPlan(profile, snap, opts = {}) {
     n.goldNote = { text: GOLD_NOTE, strings: keyed('gold.onePrice', GOLD_NOTE) }
     for (const x of goldRecords) x.goldNote = n.goldNote
   }
+  // n4: what a rejected or dropped card carried stays visible until the person answers or dismisses it.
+  for (const r of mentioned(profile)) n.warnings.push({ code: 'mentioned_not_planned', id: r.id, what: `"${r.quote}"`, detail: 'was not added to the plan; its amount is left out until you answer', drops: false })
   for (const d of broken) n.warnings.push({ code: 'not_a_list', id: null, what: `the ${d} on file`, detail: 'it is not a list, so it was set aside', drops: true })
   keyWarnings()
   // Suggestions are worked out against the trims the user already chose.
@@ -300,6 +324,13 @@ export function buildPlan(profile, snap, opts = {}) {
     const pool = n.accounts.filter((x) => x.role === 'savings' && !x.locked && x.minor >= cf.timingGap)
       .sort((x, y) => Number(Boolean(goalOf(x.id))) - Number(Boolean(goalOf(y.id))) || (x.id < y.id ? -1 : 1))
     const from = pool[0]
+    // Money in the account not put aside for a goal or a known cost: a gap it covers is not a cash problem.
+    const earmarkedIn = (accId) => [...n.goals, ...n.irregular].filter((x) => x.heldIn === accId).reduce((t, x) => t + (x.saved ?? 0), 0)
+    const free = n.accounts.filter((x) => x.role === 'savings' && !x.locked && x.minor - earmarkedIn(x.id) >= cf.timingGap)
+    if (free.length) {
+      const text = `Your savings cover a short week of ${fmt(cf.timingGap, n.planCur)} on ${cf.firstGapDate}.`
+      cf.note = { accountId: free[0].id, amount: cf.timingGap, date: cf.firstGapDate, text, strings: keyed('cashflow.note.savingsCover', text, namesOf(profile)) }
+    }
     if (from) {
       const g = goalOf(from.id)
       const perWeek = g ? ((alloc.lines.find((l) => l.id === g.id)?.funded ?? 0) * 12) / 52 : 0
@@ -316,7 +347,9 @@ export function buildPlan(profile, snap, opts = {}) {
   // D39: covered only when needs and essential known costs are paid in the lean month too.
   const leanShort = (lean.verdict?.shortOnNeeds ?? 0) > 0
   const base = statusOf(questions, alloc, cf, incomeUpside(profile, n, policy, snap))
-  const status = base === 'ok' && leanShort ? 'timing_gap' : base
+  // A short week the person's own un-earmarked savings cover is ok, with the note; timing_gap is for a gap nothing covers.
+  const covered = base === 'timing_gap' && Boolean(cf.note) ? 'ok' : base
+  const status = covered === 'ok' && leanShort ? 'timing_gap' : covered
   const critical = questions.filter((q) => q.critical)
   // B12: the answered-question list is a set; its order never changes the stamp.
   const stamped = { ...profile, ...n.clean, ...(profile.answered ? { answered: [...profile.answered].sort() } : {}) }
@@ -338,7 +371,7 @@ export function buildPlan(profile, snap, opts = {}) {
       heldOut: n.heldOut, missing: critical.map((q) => q.id),
     },
     cur: n.planCur, n, alloc, cashflow: cf, projection: proj,
-    debts: debtOutlook(n, alloc, proj, policy), goals: goalOutlook(n, alloc, proj, options), reserve: reserveOutlook(n, alloc, proj), sinking: sinkingOutlook(n, alloc, proj),
+    debts: withSetAside(debtOutlook(n, alloc, proj, policy), alloc), goals: goalOutlook(n, alloc, proj, options), reserve: reserveOutlook(n, alloc, proj), sinking: sinkingOutlook(n, alloc, proj),
     questions, quality: readiness(profile, n, alloc, cf, snap, questions, policy), freeing: proj.freed,
     suggestions,
     // "3 needed, the rest make it sharper": counts of open questions, critical and not.

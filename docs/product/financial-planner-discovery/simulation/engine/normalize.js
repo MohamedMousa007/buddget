@@ -42,16 +42,18 @@ const byMonthError = (i) => (i.byMonth === undefined ? null : !(Array.isArray(i.
  * follow the answer to "do your slow months come at the same time?": yes or not sure (and until asked) every income
  * slow at once, no the usual month less the single biggest drop. `atIncome` is each income's amount in that month.
  */
+const paymentsError = (ps) => (ps === undefined ? null : !Array.isArray(ps) || ps.some((p) => !p || !isDate(p.due) || amountError(p.value)) ? 'each payment needs a valid date and amount' : null)
+
 export function leanMonth(incomes, together, policy) {
   const vary = incomes.filter((i) => i.varying && i.typical > 0)
   const usual = incomes.reduce((s, i) => s + i.typical, 0)
   if (!vary.length) return null
   const fallback = vary.some((i) => i.basisFallback)
   const tail = fallback ? `; a slow month taken as ${Math.round(policy.variableIncomeBasis * 100)}% of the usual one until you give it` : ''
-  if (vary.every((i) => i.byMonth)) {
-    const totals = Array.from({ length: 12 }, (_, k) => incomes.reduce((s, i) => s + (i.byMonth ? i.byMonth[k] : i.typical), 0))
+  if (vary.every((i) => i.monthVec)) {
+    const totals = Array.from({ length: 12 }, (_, k) => incomes.reduce((s, i) => s + (i.monthVec ? i.monthVec[k] : i.typical), 0))
     const low = Math.min(...totals)
-    const atIncome = Object.fromEntries(vary.map((i) => [i.id, i.byMonth[totals.indexOf(low)]]))
+    const atIncome = Object.fromEntries(vary.map((i) => [i.id, i.monthVec[totals.indexOf(low)]]))
     return { income: low, usual, basis: 'household_low', label: 'your lowest month of the year', fallback, atIncome, months: totals.map((t, k) => (t < usual ? k + 1 : null)).filter(Boolean), totals }
   }
   const drop = (i) => i.typical - i.slow
@@ -124,7 +126,11 @@ export function normalize(profile, snap, policy, asOf) {
     let basisFallback = false
     let slow = byMonth ? Math.min(...byMonth) : null
     const varying = Boolean(byMonth) || i.stability === 'variable'
-    if (i.stability === 'variable' && !byMonth) {
+    // An income paid once a year in a named month is a month-by-month figure: it is that month's money, and nothing in
+    // the others. Its slow and usual months are known, so no fallback is guessed.
+    const yearly = !byMonth && i.cadence.type === 'annual' && Number.isInteger(i.cadence.month) ? Array.from({ length: 12 }, (_, k) => (k + 1 === i.cadence.month ? c.minor : 0)) : null
+    if (yearly) slow = 0
+    if (i.stability === 'variable' && !byMonth && !yearly) {
       // The lowest month seen in transactions, else the slow month the user gave, else a labelled fallback. A zero
       // seen in records is no record at all, so it is asked about, never assumed.
       const seen = i.observedLow?.amt > 0 ? conv(i.observedLow, i.id, `lowest month seen for "${i.label}"`, 'in') : null
@@ -137,7 +143,7 @@ export function normalize(profile, snap, policy, asOf) {
     }
     // K8: the months of a season that pay less than the average are named on the review.
     const lowMonths = byMonth ? byMonth.map((x, k) => (x < typical ? k + 1 : null)).filter(Boolean) : null
-    incomes.push({ id: i.id, label: i.label, typical, basis, basisNote, basisFallback, varying, slow: varying ? slow : null, perOcc: c.minor, byMonth, lowMonths, cadence: i.cadence, undated, accountId: i.accountId ?? null, prov: i.prov, conv: c })
+    incomes.push({ id: i.id, label: i.label, typical, basis, basisNote, basisFallback, varying: varying || (Boolean(yearly) && i.stability === 'variable'), slow: varying || yearly ? slow : null, monthVec: byMonth ?? yearly, perOcc: c.minor, byMonth, lowMonths, cadence: i.cadence, undated, accountId: i.accountId ?? null, prov: i.prov, conv: c })
   }
 
   // K5: a cost with no schedule in the words is taken as monthly and flagged for correction, unless its category is
@@ -374,13 +380,15 @@ export function normalize(profile, snap, policy, asOf) {
     })
   }
   // A payment made out of money already sent to family is inside that money: tracked, not planned again.
-  for (const d of debts) { const r = clean.debts.find((x) => x.id === d.id); if (r?.paidFrom) { d.paidFrom = r.paidFrom; d.scheduled = false; d.minMonthly = 0; d.dueAssumed = false } }
+  for (const d of debts) { const r = clean.debts.find((x) => x.id === d.id); if (r?.paidFrom) { d.paidFrom = r.paidFrom; d.ownMonthly = d.minMonthly; d.scheduled = false; d.minMonthly = 0; d.dueAssumed = false } }
 
   // ---- known costs ----
   const irregular = []
   const pastDue = []
   const known = [
-    ...sorted('irregular', (x) => (!CATS[x.cat] ? `unknown category "${x.cat}"` : null) ?? amountError(x.value) ?? amountIf(x.saved) ?? (isDate(x.due) ? null : 'the due date is not a valid date')).map((x) => ({ ...x, cadence: { type: 'once', date: x.due }, social: CATS[x.cat].need === 'commitment' ? SOCIAL_KIND[x.cat] ?? 'support' : null })),
+    ...sorted('irregular', (x) => (!CATS[x.cat] ? `unknown category "${x.cat}"` : null) ?? amountError(x.value) ?? amountIf(x.saved) ?? (isDate(x.due) ? null : 'the due date is not a valid date') ?? paymentsError(x.payments))
+      // Several dated payments of one known cost (n4 item 4): each is set aside for by its own date; the year is their sum.
+      .flatMap((x) => (Array.isArray(x.payments) && x.payments.length ? x.payments.map((p, k) => ({ ...x, id: `${x.id}.p${k + 1}`, label: `${x.label} (payment ${k + 1} of ${x.payments.length})`, value: p.value, due: p.due, saved: k === 0 ? x.saved : undefined, paymentOf: x.id })) : [x])).map((x) => ({ ...x, cadence: { type: 'once', date: x.due }, social: CATS[x.cat].need === 'commitment' ? SOCIAL_KIND[x.cat] ?? 'support' : null })),
     ...lumpy,
   ].sort(byId)
   for (const x of known) {

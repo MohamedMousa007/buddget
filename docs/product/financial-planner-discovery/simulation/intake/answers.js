@@ -13,10 +13,10 @@ const norm = (s) => fold(String(s ?? '')).trim().toLowerCase().replace(/\s+/g, '
 export const FIELDS = {
   incomes: ['label', 'value', 'cadence', 'net', 'stability', 'low', 'observedLow', 'byMonth', 'accountId', 'priority'],
   spend: ['cat', 'label', 'value', 'cadence', 'need', 'protect', 'covers', 'paidFrom', 'partOf'],
-  irregular: ['cat', 'label', 'value', 'due', 'saved', 'heldIn', 'priority', 'partOf'],
+  irregular: ['cat', 'label', 'value', 'due', 'saved', 'heldIn', 'priority', 'partOf', 'payments', 'monthsAssumed'],
   debts: ['label', 'creditor', 'kind', 'value', 'payment', 'remaining', 'apr', 'rateType', 'cadence', 'consequence', 'agreed', 'horizonMonths', 'expectedBy', 'priority', 'cardId', 'limit', 'paidFrom'],
   gameya: ['label', 'contribution', 'cadence', 'payout', 'payoutDate', 'payoutTo', 'endsOn'],
-  goals: ['label', 'target', 'deadline', 'saved', 'heldIn', 'priority', 'indexed', 'monthly'],
+  goals: ['label', 'target', 'deadline', 'saved', 'heldIn', 'priority', 'indexed', 'monthly', 'price'],
   longterm: ['label', 'value'],
   accounts: ['label', 'type', 'role', 'balance', 'maturesOn', 'maturityValue', 'owedBy', 'expectedBy', 'overdraftLimit', 'overdraftApr'],
   cards: ['label', 'type', 'accountId', 'balance', 'limit', 'apr', 'payment', 'cadence', 'consequence', 'rateType', 'remaining'],
@@ -31,7 +31,7 @@ function pick(options, ref) {
   const r = norm(ref)
   if (!r) return null
   if (/^\d+$/.test(r)) return options[Number(r) - 1] ?? null
-  const exact = options.find((o) => norm(o.key) === r || norm(o.label) === r)
+  const exact = options.find((o) => norm(o.key) === r || norm(o.label) === r || (o.aliases ?? []).some((a) => norm(a) === r))
   if (exact) return exact
   const close = options.map((o) => ({ o, x: labelLikeness(norm(o.label), r) })).filter((c) => c.x >= POLICY.sameLabelLikeness)
   return close.length === 1 ? close[0].o : null
@@ -124,7 +124,7 @@ function expandChoices(profile, qid, facts, target) {
     const AMOUNT = { debts: 'value', accounts: 'balance', goals: 'target', spend: 'value', irregular: 'value', incomes: 'value', gameya: 'contribution' }
     const d = opt?.domain ?? card.domain
     if (opt?.data && AMOUNT[d] && !(opt.data[AMOUNT[d]] || opt.data.payment) && !choices[0].amount && !lookalikes(profile, d, opt.data, POLICY).some((a) => a.domain === d)) return { error: 'this answer needs the amount as well: add "amount"' }
-    return opt ? { facts: [{ choice: opt.key, ...(choices[0].amount ? { amount: choices[0].amount } : {}) }] } : { error: `"${choices[0].choice}" is not one of this card's answers: ${listOf(card.options)}` }
+    return opt ? { facts: [{ choice: opt.key, ...(choices[0].amount ? { amount: choices[0].amount } : {}), ...(choices[0].karat ? { karat: choices[0].karat } : {}), ...(choices[0].due ? { due: choices[0].due } : {}) }] } : { error: `"${choices[0].choice}" is not one of this card's answers: ${listOf(card.options)}` }
   }
   // Several options at once: upcoming events, what a remittance covers.
   const many = (opts) => {
@@ -222,11 +222,26 @@ export function answerChecked(profile, questionId, facts, meta = {}) {
       const next = { ...profile, answered: [...new Set([...(profile.answered ?? []), questionId])] }
       return { profile: next, result: 'applied' }
     }
+    // A link to an account, goal or known cost may name it by id, its label or an alias (n4 item 9).
+    const LINKS = [['heldIn', ['accounts']], ['accountId', ['accounts']], ['payoutTo', ['goals', 'irregular']]]
+    ex.facts = ex.facts.map((f) => {
+      if (!f?.data || typeof f.data !== 'object' || Array.isArray(f.data)) return f
+      let data = f.data
+      for (const [k, doms] of LINKS) {
+        if (typeof data[k] !== 'string') continue
+        const pool = doms.flatMap((d) => profile[d] ?? [])
+        const hit = pool.find((r) => r?.id === data[k]) ?? pool.find((r) => [r?.label, ...(r?.aliases ?? [])].some((x) => x && norm(x) === norm(data[k])))
+        if (hit) data = { ...data, [k]: hit.id }
+      }
+      return data === f.data ? f : { ...f, data }
+    })
     let next = answerRaw(profile, questionId, ex.facts, meta)
     // "No one else" ends the "do you owe anyone else?" question for good.
     if (/^debts\.more:\d+$/.test(questionId) && facts.length === 0) next = { ...next, answered: [...new Set([...(next.answered ?? []), 'debts.more:no'])] }
     const strip = (p) => stable({ ...p, answered: null, provenance: null })
-    if (facts.length > 0 && strip(next) === strip(profile)) return { profile, result: 'no_effect', reason: 'nothing on file changed; the question stays open' }
+    // An explicit dismissal (a fact closing the question itself) is an effect even though no record changes.
+    const closes = ex.facts.some((f) => f?.domain === 'answered' && f.data === questionId) && !(profile.answered ?? []).includes(questionId)
+    if (facts.length > 0 && !closes && strip(next) === strip(profile)) return { profile, result: 'no_effect', reason: 'nothing on file changed; the question stays open' }
     next = mergeCheck(profile, next, target, policy)
     return { profile: next, result: 'applied' }
   } catch (e) {
