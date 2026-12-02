@@ -1,0 +1,72 @@
+applied  account.overdraft:acc.giro
+applied  card.balance:card.credit
+applied  card:c1
+applied  card:c11
+applied  card:c2
+applied  card:c9
+applied  fix:accounts.c10:invalid
+applied  fix:spend.c5:invalid
+applied  schedule:spend.c3
+applied  food.groceries
+applied  car.owned
+applied  debts.any
+applied  owed.to.you [none]
+applied  savings.any [none]
+applied  support.covers:spend.c8
+applied  lifestyle
+applied  utilities.bills
+applied  events.coming
+applied  irregular.any
+rejected personal.any (not an open question at this point (answers are applied in order, after the ones above it))
+rejected health.any [none] (not an open question at this point (answers are applied in order, after the ones above it))
+applied  subs.any [none]
+applied  goals.any [none]
+
+status needs_info / indicative; remaining open questions: 5, set aside (unknown or declined): 0
+[
+  {
+    "id": "card:debts.any.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Keep what I have",
+      "Use the new one",
+      "They are two different things: keep both",
+      "None of these: I will add it myself"
+    ]
+  },
+  {
+    "id": "debt.payment:card.credit",
+    "domain": "debts",
+    "ask": "What is the monthly payment on Credit card, in debt, and when is it due?",
+    "why": "Without it the plan cannot reserve the payment.",
+    "critical": true
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile, internet, water, heating?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  },
+  {
+    "id": "debt.standing:card.credit",
+    "domain": "debts",
+    "ask": "If Credit card, in debt is not paid, could you lose the car, the home or something you own?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I could lose the car, the home or a service",
+      "Neither"
+    ]
+  },
+  {
+    "id": "savings.rate",
+    "domain": "savings",
+    "ask": "If you put money aside, what rate does it earn (a savings account, a fixed deposit)?",
+    "why": "A debt is costly when it charges more than your savings earn. Until you say, no debt is called costly by its rate.",
+    "critical": false
+  }
+]

@@ -1,0 +1,49 @@
+applied  card:c18
+applied  card:c19
+applied  card:c2
+applied  fix:accounts.c17:invalid
+applied  fix:irregular.c14:invalid
+applied  account.matures:acc.certificate
+applied  saved.where:goals.c20
+applied  goal.earmark:goals.c21
+applied  goals.order
+applied  schedule.check:spend.c9
+applied  owed.to.you [none]
+applied  schedule.check:spend.c7
+applied  bills.other [none]
+applied  events.coming
+applied  gameya.any [none]
+applied  personal.any
+applied  support.family [none]
+applied  schedule.check:spend.c11
+applied  schedule.check:spend.c12
+applied  car.car_insurance
+applied  car.car_licence [none]
+applied  health.any [none]
+applied  goal.details:goals.c20
+rejected goal.price:goals.c20 (not an open question at this point (answers are applied in order, after the ones above it))
+rejected goal.price:goals.c21 (not an open question at this point (answers are applied in order, after the ones above it))
+
+status needs_info / indicative; remaining open questions: 2, set aside (unknown or declined): 0
+[
+  {
+    "id": "card:car.car_insurance.0",
+    "domain": "household",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Keep what I have",
+      "Use the new one",
+      "They are two different things: keep both",
+      "None of these: I will add it myself"
+    ]
+  },
+  {
+    "id": "goal.indexed:goals.c20",
+    "domain": "goals",
+    "ask": "Will the price of \"Umrah\" rise with prices in Egypt, or is it fixed?",
+    "why": "A price that rises is planned at its expected price on the day.",
+    "critical": false
+  }
+]

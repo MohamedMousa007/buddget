@@ -1,0 +1,78 @@
+{
+  "status": "timing_gap",
+  "level": "indicative",
+  "open": 1,
+  "unanswered": 1,
+  "questions": [
+    {
+      "id": "payments:irregular.c10",
+      "domain": "irregular",
+      "ask": "Is EGP 24,000 the whole year or one payment of several?",
+      "why": "Each payment is set aside for by its own date, and the year is their total.",
+      "critical": false,
+      "options": [
+        "The whole year",
+        "One payment of several"
+      ]
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Main account",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Phone seller",
+        "kind": "installment",
+        "label": "Phone instalments"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "household.help",
+        "label": "Nanny"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "My share of utilities and internet"
+      },
+      {
+        "cat": "utilities.mobile"
+      },
+      {
+        "cat": "household.personal_care"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "education.school",
+        "label": "School second term"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Next year's school"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

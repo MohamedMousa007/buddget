@@ -1,0 +1,106 @@
+applied  card:c1
+applied  card:c3
+applied  debt.balance:debts.c5
+applied  debt.payment:debts.c5
+rejected fix:debts.c5:debt_no_balance (not an open question at this point (answers are applied in order, after the ones above it))
+applied  housing.status
+applied  schedule:spend.c2
+applied  schedule.check:spend.c4
+applied  car.owned
+rejected debts.more:1 [none] (not an open question at this point (answers are applied in order, after the ones above it))
+applied  owed.to.you [none]
+applied  lifestyle [none]
+applied  transport.any
+applied  events.coming
+applied  gameya.any [none]
+applied  irregular.any [none]
+applied  personal.any [none]
+applied  support.family [none]
+applied  health.any
+applied  subs.any [none]
+applied  goals.any [none]
+
+status shortfall / indicative; remaining open questions: 8, set aside (unknown or declined): 0
+[
+  {
+    "id": "event.details:baby",
+    "domain": "irregular",
+    "ask": "For the baby: roughly what will the birth and the first things cost, and when is it due?",
+    "why": "It becomes a dated line in the plan.",
+    "critical": true
+  },
+  {
+    "id": "card:merge.debts.c5",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Same as \"Instalment\": they are one, keep \"Cheques to the trader\"",
+      "Different: keep both"
+    ]
+  },
+  {
+    "id": "debt.balance:debts.c3",
+    "domain": "debts",
+    "ask": "How much is still owed to Shop?",
+    "why": "A debt with no amount cannot be projected; its payment is kept in the plan meanwhile.",
+    "critical": true
+  },
+  {
+    "id": "debts.rank",
+    "domain": "debts",
+    "ask": "There is not enough to pay everything you owe this month. In what order do you want to pay them?",
+    "why": "The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.",
+    "critical": true,
+    "options": [
+      "Cheques to the trader payment (cheques or a trust receipt: legal risk)",
+      "Instalment payment"
+    ],
+    "owed": [
+      {
+        "id": "debts.c5",
+        "label": "Cheques to the trader payment",
+        "legalRisk": true
+      },
+      {
+        "id": "debts.c3",
+        "label": "Instalment payment",
+        "legalRisk": false
+      }
+    ]
+  },
+  {
+    "id": "debt.standing:debts.c3",
+    "domain": "debts",
+    "ask": "If Instalment is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I signed cheques or a trust receipt for it",
+      "I could lose the car, the home or a service",
+      "Neither"
+    ]
+  },
+  {
+    "id": "due:debts.c3",
+    "domain": "debts",
+    "ask": "Which day of the month is the payment on Instalment due?",
+    "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+    "critical": false
+  },
+  {
+    "id": "debts.more:2",
+    "domain": "debts",
+    "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+    "why": "Debts are often remembered one at a time.",
+    "critical": false
+  },
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false
+  }
+]

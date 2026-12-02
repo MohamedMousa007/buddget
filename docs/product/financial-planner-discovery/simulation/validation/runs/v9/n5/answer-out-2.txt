@@ -1,0 +1,16 @@
+applied  support.overlap:spend.c7
+applied  goal.earmark:goals.c8
+applied  utilities.bills
+skipped  car.car_service [unknown]
+rejected goal.price:goals.c8 (not an open question at this point (answers are applied in order, after the ones above it))
+
+status ok / usable; remaining open questions: 1, set aside (unknown or declined): 1
+[
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile, internet, water, heating?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

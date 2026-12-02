@@ -1,0 +1,84 @@
+{
+  "status": "ok",
+  "level": "usable",
+  "open": 1,
+  "unanswered": 0,
+  "questions": [
+    {
+      "id": "car.car_service",
+      "domain": "transport",
+      "ask": "What does the car cost you for servicing and repairs in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Housing allowance"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Riyadh current",
+        "role": "spending"
+      },
+      {
+        "label": "Egypt account (flat fund)",
+        "role": "savings"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Car financer",
+        "kind": "installment",
+        "label": "Car instalment"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent",
+        "label": "Room rent"
+      },
+      {
+        "cat": "family.support",
+        "label": "Money to family in Mansoura"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Personal and clothes"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_insurance",
+        "label": "Car insurance and registration"
+      },
+      {
+        "cat": "leisure.travel",
+        "label": "Flight home"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Flat in Egypt (cash half)"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

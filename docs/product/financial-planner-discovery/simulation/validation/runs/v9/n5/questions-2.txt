@@ -1,0 +1,120 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 5,
+  "unanswered": 4,
+  "questions": [
+    {
+      "id": "support.overlap:spend.c7",
+      "domain": "household",
+      "ask": "Food is listed, and Money to family in Mansoura pays for that kind of cost. Are these the same money?",
+      "why": "Otherwise the same money is planned twice.",
+      "critical": true,
+      "options": [
+        "Extra, on top of what I send",
+        "Already paid out of what I send"
+      ]
+    },
+    {
+      "id": "goal.earmark:goals.c8",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"Flat in Egypt (cash half)\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "Egypt account (flat fund)"
+      ]
+    },
+    {
+      "id": "utilities.bills",
+      "domain": "utilities",
+      "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+      "why": "Real bills are better than a typical figure; a rough amount is fine.",
+      "critical": false
+    },
+    {
+      "id": "car.car_service",
+      "domain": "transport",
+      "ask": "What does the car cost you for servicing and repairs in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "goal.price:goals.c8",
+      "domain": "goals",
+      "ask": "Is EGP 750,000 the full price, or what you need to save?",
+      "why": "A down payment or a part paid later changes what is saved each month.",
+      "critical": false,
+      "options": [
+        "What I need to save",
+        "The full price"
+      ]
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Housing allowance"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Riyadh current",
+        "role": "spending"
+      },
+      {
+        "label": "Egypt account (flat fund)",
+        "role": "savings"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Car financer",
+        "kind": "installment",
+        "label": "Car instalment"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent",
+        "label": "Room rent"
+      },
+      {
+        "cat": "family.support",
+        "label": "Money to family in Mansoura"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Personal and clothes"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_insurance",
+        "label": "Car insurance and registration"
+      },
+      {
+        "cat": "leisure.travel",
+        "label": "Flight home"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Flat in Egypt (cash half)"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

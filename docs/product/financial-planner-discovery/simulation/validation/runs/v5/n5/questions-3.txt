@@ -1,0 +1,81 @@
+{
+  "status": "ok",
+  "level": "usable",
+  "open": 0,
+  "unanswered": 0,
+  "questions": [],
+  "known": {
+    "incomes": [
+      {
+        "label": "Pension"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Post office account",
+        "role": "spending"
+      },
+      {
+        "label": "Cash at home",
+        "role": "spending"
+      },
+      {
+        "label": "Wife's gold",
+        "role": "store"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Gamal",
+        "kind": "family",
+        "label": "Gold owed to uncle Gamal"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "giving.charity",
+        "label": "Mosque"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Electricity and water"
+      },
+      {
+        "cat": "utilities.gas",
+        "label": "Gas cylinder"
+      },
+      {
+        "cat": "utilities.mobile"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Pocket money"
+      },
+      {
+        "cat": "household.supplies",
+        "label": "Miscellaneous"
+      },
+      {
+        "cat": "family.gifts",
+        "label": "Weddings and condolences"
+      },
+      {
+        "cat": "health.medication"
+      }
+    ],
+    "irregular": [],
+    "goals": [
+      {
+        "label": "Umrah with my wife"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

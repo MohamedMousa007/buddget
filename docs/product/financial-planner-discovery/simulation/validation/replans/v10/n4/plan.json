@@ -543,6 +543,7 @@
         "basisFallback": false,
         "varying": false,
         "slow": null,
+        "monthVec": null,
         "perOcc": 260000,
         "byMonth": null,
         "lowMonths": null,
@@ -2238,6 +2239,7 @@
         "negAm": false,
         "costly": false,
         "monthly": 9500,
+        "paidFrom": null,
         "date": "2027-08-01",
         "months": 8,
         "beyondProjection": false,
@@ -2447,6 +2449,76 @@
           }
         }
       ]
+    },
+    {
+      "id": "goal.price:goals.c10",
+      "domain": "goals",
+      "ask": "Is EGP 650,000 the full price, or what you need to save?",
+      "why": "A down payment or a part paid later changes what is saved each month.",
+      "critical": false,
+      "stake": 0,
+      "options": [
+        "What I need to save",
+        "The full price"
+      ],
+      "strings": {
+        "ask": {
+          "key": "question.goal.price.ask.b52c56ee",
+          "template": "Is {pa} the full price, or what you need to save?",
+          "params": {
+            "pa": "EGP 650,000"
+          },
+          "text": "Is EGP 650,000 the full price, or what you need to save?"
+        },
+        "why": {
+          "key": "question.goal.price.why.6ef272b2",
+          "template": "A down payment or a part paid later changes what is saved each month.",
+          "params": {},
+          "text": "A down payment or a part paid later changes what is saved each month."
+        }
+      },
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What is the amount?",
+          "options": [
+            "What I need to save",
+            "The full price"
+          ],
+          "multi": false,
+          "optional": false,
+          "strings": {
+            "label": {
+              "key": "field.label.00c07367",
+              "template": "What is the amount?",
+              "params": {},
+              "text": "What is the amount?"
+            }
+          }
+        },
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "What you need to save toward it",
+          "cur": "USD",
+          "optional": true,
+          "when": {
+            "key": "choice",
+            "is": [
+              "The full price"
+            ]
+          },
+          "strings": {
+            "label": {
+              "key": "field.label.ed9930d0",
+              "template": "What you need to save toward it",
+              "params": {},
+              "text": "What you need to save toward it"
+            }
+          }
+        }
+      ]
     }
   ],
   "quality": {
@@ -2532,7 +2604,8 @@
         "label": "Goals",
         "status": "question",
         "open": [
-          "goal.earmark:goals.c10"
+          "goal.earmark:goals.c10",
+          "goal.price:goals.c10"
         ]
       }
     ],
@@ -2615,6 +2688,11 @@
         "id": "savings.rate",
         "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
         "stake": 1
+      },
+      {
+        "id": "goal.price:goals.c10",
+        "ask": "Is EGP 650,000 the full price, or what you need to save?",
+        "stake": 0
       }
     ],
     "wellbeing": {
@@ -2739,7 +2817,7 @@
   ],
   "questionSummary": {
     "needed": 0,
-    "sharpen": 2
+    "sharpen": 3
   },
   "scenarios": [
     {

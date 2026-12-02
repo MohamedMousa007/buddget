@@ -1,0 +1,6 @@
+[
+  { "q": "income.slowTogether", "response": "unknown", "facts": [] },
+  { "q": "card:merge.incomes.c3", "facts": [ { "choice": "Same as \"Irregular income\": they are one, keep \"Day work (sewing and cleaning)\"" } ] },
+  { "q": "debts.more:2", "facts": [ { "domain": "debts", "data": { "creditor": "Uncle Fathy", "kind": "family", "value": { "amt": 6000, "cur": "EGP" } } } ] },
+  { "q": "debt.expectation:debts.debts.more-6455c621.0", "facts": [ { "domain": "debts", "data": { "creditor": "Uncle Fathy", "kind": "family", "agreed": false } } ] }
+]

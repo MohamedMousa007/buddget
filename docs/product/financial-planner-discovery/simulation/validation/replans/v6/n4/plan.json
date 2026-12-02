@@ -442,6 +442,7 @@
         "basisFallback": false,
         "varying": false,
         "slow": null,
+        "monthVec": null,
         "perOcc": 1300000,
         "byMonth": null,
         "lowMonths": null,
@@ -1778,6 +1779,7 @@
         "negAm": false,
         "costly": false,
         "monthly": 200000,
+        "paidFrom": null,
         "date": "2027-05-01",
         "months": 5,
         "beyondProjection": false,
@@ -1874,7 +1876,88 @@
       "shortAtDue": 0
     }
   ],
-  "questions": [],
+  "questions": [
+    {
+      "id": "payments:irregular.c7",
+      "domain": "irregular",
+      "ask": "Is EGP 24,000 the whole year or one payment of several?",
+      "why": "Each payment is set aside for by its own date, and the year is their total.",
+      "critical": false,
+      "stake": 0,
+      "options": [
+        "The whole year",
+        "One payment of several"
+      ],
+      "strings": {
+        "ask": {
+          "key": "question.payments.ask.4502ebd2",
+          "template": "Is {pa} the whole year or one payment of several?",
+          "params": {
+            "pa": "EGP 24,000"
+          },
+          "text": "Is EGP 24,000 the whole year or one payment of several?"
+        },
+        "why": {
+          "key": "question.payments.why.ac7deec3",
+          "template": "Each payment is set aside for by its own date, and the year is their total.",
+          "params": {},
+          "text": "Each payment is set aside for by its own date, and the year is their total."
+        }
+      },
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Is it the whole year?",
+          "options": [
+            "The whole year",
+            "One payment of several"
+          ],
+          "multi": false,
+          "optional": false,
+          "strings": {
+            "label": {
+              "key": "field.label.4f738ff2",
+              "template": "Is it the whole year?",
+              "params": {},
+              "text": "Is it the whole year?"
+            }
+          }
+        },
+        {
+          "key": "count",
+          "kind": "count",
+          "label": "How many payments in a year",
+          "optional": false,
+          "strings": {
+            "label": {
+              "key": "field.label.f1852dec",
+              "template": "How many payments in a year",
+              "params": {},
+              "text": "How many payments in a year"
+            }
+          }
+        },
+        {
+          "key": "months",
+          "kind": "text",
+          "label": "Months they are paid, as numbers (for example 2, 9)",
+          "optional": true,
+          "strings": {
+            "label": {
+              "key": "field.label.43cc4ac5",
+              "template": "Months they are paid, as numbers (for example {pa} {pb})",
+              "params": {
+                "pa": "2,",
+                "pb": "9"
+              },
+              "text": "Months they are paid, as numbers (for example 2, 9)"
+            }
+          }
+        }
+      ]
+    }
+  ],
   "quality": {
     "level": "indicative",
     "caps": [
@@ -1947,8 +2030,10 @@
       {
         "id": "irregular",
         "label": "Yearly costs",
-        "status": "confirmed",
-        "open": []
+        "status": "question",
+        "open": [
+          "payments:irregular.c7"
+        ]
       },
       {
         "id": "lifestyle",
@@ -2032,7 +2117,13 @@
       "fxIncomeShare": 0,
       "goldDebt": 0
     },
-    "improve": [],
+    "improve": [
+      {
+        "id": "payments:irregular.c7",
+        "ask": "Is EGP 24,000 the whole year or one payment of several?",
+        "stake": 0
+      }
+    ],
     "wellbeing": {
       "dayToDay": {
         "covered": false,
@@ -2128,7 +2219,7 @@
   ],
   "questionSummary": {
     "needed": 0,
-    "sharpen": 0
+    "sharpen": 1
   },
   "scenarios": [
     {

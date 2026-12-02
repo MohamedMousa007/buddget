@@ -1,0 +1,341 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v2/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "voice",
+    "utteranceChars": 576,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "set",
+        "path": "housing",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "قاعدة في بيت أبويا",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "domain": "set",
+        "path": "household.children",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "عندي ولدين",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "incomes",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback",
+          "check_which_number",
+          "currency_assumed"
+        ],
+        "quote": "في أحسن شهر باخد تلات تلاف وفي أوحش شهر ألف",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "domain": "incomes",
+        "action": "clarify",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback"
+        ],
+        "quote": "يبعت ألف وخمسميت جنيه نفقة",
+        "decision": "open",
+        "reason": "4 options, left open"
+      },
+      {
+        "id": "c5",
+        "domain": "incomes",
+        "action": "clarify",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback"
+        ],
+        "quote": "بيبعتلي ألف جنيه كل شهر",
+        "decision": "open",
+        "reason": "4 options, left open"
+      },
+      {
+        "id": "c6",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback",
+          "currency_assumed"
+        ],
+        "quote": "درس يوسف خمسميت",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c7",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback",
+          "currency_assumed"
+        ],
+        "quote": "حضانة سلمى أربعميت وخمسين",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c8",
+        "domain": "debts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback",
+          "currency_assumed"
+        ],
+        "quote": "قسط الغسالة أربعميت وخمسين وفاضل عليه تمن شهور",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c9",
+        "domain": "gameya",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback",
+          "currency_assumed"
+        ],
+        "quote": "عليا جمعية أربعميت في الشهر",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c10",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback",
+          "currency_assumed"
+        ],
+        "quote": "الأكل حوالي تلات تلاف",
+        "decision": "accept",
+        "reason": null
+      }
+    ],
+    "dropWarnings": [
+      {
+        "code": "invalid",
+        "id": "incomes.c3",
+        "what": "\"Day work (sewing and cleaning)\"",
+        "detail": "no amount given"
+      },
+      {
+        "code": "no_schedule",
+        "id": "spend.c10",
+        "what": "\"Food\"",
+        "detail": "no schedule given"
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "cmd": "answer",
+    "file": "answers-1.json",
+    "answers": [
+      {
+        "q": "income.low:inc.irregular",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "card:c4",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "card:c5",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "fix:incomes.c3:invalid",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "schedule:spend.c10",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "gameya.payout:gameya.c9",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.standing:debts.c8",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "car.owned",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "schedule.check:spend.c6",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.more:1",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "owed.to.you",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "savings.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "due:debts.c8",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "schedule.check:spend.c7",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "due:gameya.c9",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "lifestyle",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "transport.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "bills.other",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "events.coming",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "irregular.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "personal.any",
+        "response": "none",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      },
+      {
+        "q": "support.family",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "health.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "subs.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "goals.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "income.net:incomes.c3",
+        "response": "answered",
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "cmd": "answer",
+    "file": "answers-2.json",
+    "answers": [
+      {
+        "q": "income.slowTogether",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "card:merge.incomes.c3",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.more:2",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.expectation:debts.debts.more-6455c621.0",
+        "response": "answered",
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "cmd": "answer",
+    "file": "answers-3.json",
+    "answers": [
+      {
+        "q": "debts.rank",
+        "response": "answered",
+        "result": "applied"
+      }
+    ]
+  }
+]

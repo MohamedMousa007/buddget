@@ -1,0 +1,4 @@
+applied  card:debt.payment-6875b96f.0
+
+status timing_gap / indicative; remaining open questions: 0, set aside (unknown or declined): 0
+[]

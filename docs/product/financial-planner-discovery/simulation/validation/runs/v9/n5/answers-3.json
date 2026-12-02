@@ -1,0 +1,4 @@
+[
+  { "q": "bills.other", "facts": [ { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 130, "cur": "SAR" } } } ] },
+  { "q": "car.car_service", "response": "unknown", "facts": [] }
+]

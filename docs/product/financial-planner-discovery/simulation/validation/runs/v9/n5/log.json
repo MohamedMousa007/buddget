@@ -1,0 +1,280 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v9/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 319,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "incomes",
+        "action": "duplicate",
+        "targetId": "inc.salary",
+        "changes": [],
+        "checks": [],
+        "quote": "مرتبي ٥٤٠٠ ريال",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "domain": "incomes",
+        "action": "duplicate",
+        "targetId": "inc.housing",
+        "changes": [],
+        "checks": [
+          "schedule_not_said",
+          "needs_readback",
+          "currency_assumed"
+        ],
+        "quote": "بدل السكن ألف وخمسميت بيتحولوا يوم ٢٧",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback",
+          "currency_assumed"
+        ],
+        "quote": "بدفع إيجار الأوضة ألف وخمسميت",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "بحوّل لأهلي في المنصورة ١٤٥٠٠ جنيه كل شهر",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c5",
+        "domain": "debts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "needs_readback"
+        ],
+        "quote": "قسط العربية ١٣٥٠ ريال وفاضل حوالي عشرين قسط",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c6",
+        "domain": "set",
+        "path": "car",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "قسط العربية ١٣٥٠ ريال",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c7",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "الأكل تقريبا ١١٠٠ في الشهر",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c8",
+        "domain": "goals",
+        "action": "clarify",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "date_assumed",
+          "needs_readback"
+        ],
+        "quote": "بمليون ونص جنيه وأدفع نصها كاش سنة ٢٠٢٩",
+        "decision": "open",
+        "reason": "3 options, left open"
+      }
+    ],
+    "dropWarnings": []
+  },
+  {
+    "n": 3,
+    "cmd": "answer",
+    "file": "answers-1.json",
+    "answers": [
+      {
+        "q": "card:c8",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "housing.status",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.standing:debts.c5",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "schedule.check:spend.c3",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "due:debts.c5",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.more:1",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "owed.to.you",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "support.covers:spend.c4",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "car.fuel",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "lifestyle",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "transport.any",
+        "response": "answered",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      },
+      {
+        "q": "events.coming",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "irregular.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "personal.any",
+        "response": "answered",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      },
+      {
+        "q": "car.car_insurance",
+        "response": "answered",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      },
+      {
+        "q": "car.car_licence",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "car.car_service",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "health.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "subs.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "goals.any",
+        "response": "answered",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "cmd": "answer",
+    "file": "answers-2.json",
+    "answers": [
+      {
+        "q": "support.overlap:spend.c7",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "goal.earmark:goals.c8",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "utilities.bills",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "car.car_service",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "goal.price:goals.c8",
+        "response": "answered",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "cmd": "answer",
+    "file": "answers-3.json",
+    "answers": [
+      {
+        "q": "bills.other",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "car.car_service",
+        "response": "unknown",
+        "result": "skipped"
+      }
+    ]
+  }
+]

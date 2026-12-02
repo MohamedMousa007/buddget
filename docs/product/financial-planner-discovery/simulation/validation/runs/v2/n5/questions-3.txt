@@ -1,0 +1,113 @@
+{
+  "status": "shortfall",
+  "level": "indicative",
+  "open": 1,
+  "unanswered": 1,
+  "questions": [
+    {
+      "id": "debts.rank",
+      "domain": "debts",
+      "ask": "There is not enough to pay everything you owe this month. In what order do you want to pay them?",
+      "why": "The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.",
+      "critical": true,
+      "options": [
+        "Washing machine instalment payment",
+        "Gam'eya"
+      ],
+      "owed": [
+        {
+          "id": "debts.c8",
+          "label": "Washing machine instalment payment",
+          "legalRisk": false
+        },
+        {
+          "id": "gameya.c9",
+          "label": "Gam'eya",
+          "legalRisk": false
+        }
+      ]
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Ex-husband support"
+      },
+      {
+        "label": "Brother"
+      },
+      {
+        "label": "Day work (sewing and cleaning)"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash at home",
+        "role": "spending"
+      },
+      {
+        "label": "Mobile wallet",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Washing machine shop",
+        "kind": "installment",
+        "label": "Washing machine instalment"
+      },
+      {
+        "creditor": "Uncle Fathy",
+        "kind": "family",
+        "label": "Uncle Fathy"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "education.tutoring",
+        "label": "Youssef's lessons"
+      },
+      {
+        "cat": "family.childcare",
+        "label": "Salma's nursery"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Children's clothes"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Tuk-tuk to school"
+      },
+      {
+        "cat": "utilities.mobile",
+        "label": "Mobile credit and internet"
+      },
+      {
+        "cat": "utilities.gas",
+        "label": "Gas cylinder"
+      },
+      {
+        "cat": "health.medication",
+        "label": "Children's pharmacy"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "education.school",
+        "label": "School fees"
+      }
+    ],
+    "goals": [],
+    "gameya": [
+      {
+        "label": "Gam'eya"
+      }
+    ],
+    "longterm": []
+  }
+}

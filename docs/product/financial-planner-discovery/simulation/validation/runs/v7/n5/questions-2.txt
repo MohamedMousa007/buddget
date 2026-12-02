@@ -1,0 +1,165 @@
+{
+  "status": "shortfall",
+  "level": "indicative",
+  "open": 8,
+  "unanswered": 1,
+  "questions": [
+    {
+      "id": "lifestyle",
+      "domain": "lifestyle",
+      "ask": "What do you usually spend in a month on going out, clothes and the things you enjoy?",
+      "why": "A plan with nothing for living is a plan nobody keeps.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "utilities.bills",
+      "domain": "utilities",
+      "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+      "why": "Real bills are better than a typical figure; a rough amount is fine.",
+      "critical": false
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "gameya.any",
+      "domain": "savings",
+      "ask": "Are you in a gam'eya (savings circle)?",
+      "why": "The contribution is a commitment and the payout is money already on its way.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car licence, Eid, insurance.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives, and how much a month?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false,
+      "skipped": "unknown"
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false,
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Shop income Jan"
+      },
+      {
+        "label": "Shop income Feb"
+      },
+      {
+        "label": "Shop income Mar"
+      },
+      {
+        "label": "Shop income Apr"
+      },
+      {
+        "label": "Shop income May"
+      },
+      {
+        "label": "Shop income Jun"
+      },
+      {
+        "label": "Shop income Jul"
+      },
+      {
+        "label": "Shop income Aug"
+      },
+      {
+        "label": "Shop income Sep"
+      },
+      {
+        "label": "Shop income Oct"
+      },
+      {
+        "label": "Shop income Nov"
+      },
+      {
+        "label": "Shop income Dec"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash in the shop till",
+        "role": "spending"
+      },
+      {
+        "label": "Wife's gold",
+        "role": "store"
+      },
+      {
+        "label": "Unsold stock",
+        "role": "store"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Wholesaler",
+        "kind": "other",
+        "label": "Wholesaler goods"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "housing.rent",
+        "label": "House rent"
+      },
+      {
+        "cat": "housing.rent",
+        "label": "Shop rent"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Home food"
+      },
+      {
+        "cat": "education.tutoring",
+        "label": "Children's lessons"
+      },
+      {
+        "cat": "transport.public"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

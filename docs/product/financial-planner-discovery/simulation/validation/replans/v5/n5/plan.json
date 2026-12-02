@@ -1,0 +1,2378 @@
+{
+  "meta": {
+    "engine": "sim-0.4",
+    "policy": "p0.4",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "chosen",
+    "inputHash": "e3541dd1"
+  },
+  "status": "ok",
+  "verdict": {
+    "covered": true,
+    "lean": null,
+    "shortBy": null,
+    "undistributed": 0,
+    "rankNeeded": false,
+    "cashShortOn": null,
+    "runsOutOn": null,
+    "heldOut": [],
+    "missing": []
+  },
+  "cur": "EGP",
+  "n": {
+    "lean": null,
+    "planCur": "EGP",
+    "asOf": "2026-12-01",
+    "market": {
+      "country": "EG",
+      "pack": "approved",
+      "noLocalPrices": false,
+      "noLocalRates": false,
+      "noLocalGold": false,
+      "items": [
+        {
+          "item": "inflation",
+          "held": true,
+          "source": "data/snapshot.js (validation/market-isolated.md) A6: urban Oct 12.7%, nationwide Oct 12.0%, urban Sep 13.9%; October confirmed by the IMF monthly series https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/EGY.CPI._T.*.M?startPeriod=2024-10 (research/05 O8)",
+          "date": "2026-11-10"
+        },
+        {
+          "item": "liquidRate",
+          "held": false,
+          "source": "validation/market-isolated.md A4: not found as a trusted figure",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "termRate",
+          "held": true,
+          "source": "data/snapshot.js (validation/market-isolated.md) A4 S9: NBE and Banque Misr 3-year certificate",
+          "date": "2026-11-08"
+        },
+        {
+          "item": "gold",
+          "held": true,
+          "source": "the app's price table `asset_prices`, symbols XAU_24K, XAU_21K, XAU_18K; prototype snapshot of XAU_21K (data/snapshot.js (validation/market-isolated.md) A2 S4)",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "weekend",
+          "held": false,
+          "source": "Egyptian public-sector working week; not read in this research",
+          "date": "2026-12-01"
+        }
+      ],
+      "legalRisk": true,
+      "yearlyCategories": [
+        "education.school",
+        "education.courses",
+        "transport.car_insurance",
+        "transport.car_licence",
+        "health.insurance",
+        "leisure.travel",
+        "housing.property_fees",
+        "giving.zakat"
+      ],
+      "weekend": null,
+      "examples": {
+        "transport": [
+          "Bus",
+          "Metro",
+          "Microbus",
+          "Tuk-tuk",
+          "Taxi"
+        ],
+        "transportAsk": "bus, metro, microbus, tuk-tuk, taxi",
+        "irregular": [
+          "School fees",
+          "Car licence",
+          "Eid"
+        ],
+        "irregularAsk": "School fees, car licence, Eid, insurance",
+        "savingsAsk": "a savings account, certificates, cash at home, gold",
+        "rateAsk": "a savings account, a certificate",
+        "billsAsk": "mobile credit, a gas cylinder, internet, water",
+        "savingsKinds": [
+          "Savings account",
+          "Certificate",
+          "Cash at home",
+          "Gold (grams of 21 karat)"
+        ],
+        "goldPurity": 875,
+        "place": "in Egypt"
+      },
+      "features": {
+        "savingsCircle": true
+      },
+      "currency": "EGP",
+      "values": {
+        "currency": "EGP",
+        "inflation": {
+          "low": 0.12,
+          "base": 0.127,
+          "high": 0.139
+        },
+        "liquidRate": null,
+        "termRate": 18.75,
+        "gold21k": 5810,
+        "gold24k": 6640,
+        "gold18k": 4980,
+        "weekend": null,
+        "yearlyCategories": [
+          "education.school",
+          "education.courses",
+          "transport.car_insurance",
+          "transport.car_licence",
+          "health.insurance",
+          "leisure.travel",
+          "housing.property_fees",
+          "giving.zakat"
+        ],
+        "legalRisk": {
+          "cheques": true,
+          "trustReceipt": true
+        },
+        "examples": {
+          "transport": [
+            "Bus",
+            "Metro",
+            "Microbus",
+            "Tuk-tuk",
+            "Taxi"
+          ],
+          "transportAsk": "bus, metro, microbus, tuk-tuk, taxi",
+          "irregular": [
+            "School fees",
+            "Car licence",
+            "Eid"
+          ],
+          "irregularAsk": "School fees, car licence, Eid, insurance",
+          "savingsAsk": "a savings account, certificates, cash at home, gold",
+          "rateAsk": "a savings account, a certificate",
+          "billsAsk": "mobile credit, a gas cylinder, internet, water",
+          "savingsKinds": [
+            "Savings account",
+            "Certificate",
+            "Cash at home",
+            "Gold (grams of 21 karat)"
+          ],
+          "goldPurity": 875,
+          "place": "in Egypt"
+        },
+        "features": {
+          "savingsCircle": true
+        }
+      }
+    },
+    "warnings": [],
+    "heldOut": [],
+    "clean": {
+      "incomes": [
+        {
+          "id": "inc.pension",
+          "label": "Pension",
+          "value": {
+            "amt": 4800,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 1
+          },
+          "net": true,
+          "accountId": "acc.post",
+          "prov": {
+            "source": "typed",
+            "status": "confirmed",
+            "certainty": "explicit",
+            "at": "2026-12-01",
+            "quote": "المعاش 4800 بياخدوه من البوسطة اول الشهر",
+            "utterance": "v5.u1",
+            "edited": false,
+            "firstQuote": null
+          },
+          "stability": "fixed"
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc.cash",
+          "label": "Cash at home",
+          "type": "cash",
+          "role": "spending",
+          "balance": {
+            "amt": 25000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          }
+        },
+        {
+          "id": "acc.post",
+          "label": "Post office account",
+          "type": "bank",
+          "role": "spending",
+          "balance": {
+            "amt": 4800,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "accounts.savings.any.1",
+          "label": "Wife's gold",
+          "type": "gold",
+          "role": "store",
+          "balance": {
+            "mg": 40000,
+            "purity": 875
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "gameya": [],
+      "spend": [
+        {
+          "id": "spend.c7",
+          "cat": "giving.charity",
+          "label": "Mosque",
+          "value": {
+            "amt": 200,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "typed",
+            "status": "confirmed",
+            "certainty": "explicit",
+            "at": "2026-12-01",
+            "quote": "بدفع للجامع 200 كل شهر",
+            "utterance": "v5.u1",
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.food.groceries.0",
+          "cat": "food.groceries",
+          "value": {
+            "amt": 2400,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.health.any.0",
+          "cat": "health.medication",
+          "value": {
+            "amt": 800,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.personal.any.0",
+          "cat": "household.personal_care",
+          "label": "Pocket money",
+          "value": {
+            "amt": 200,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.personal.any.1",
+          "cat": "household.supplies",
+          "label": "Miscellaneous",
+          "value": {
+            "amt": 150,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.personal.any.2",
+          "cat": "family.gifts",
+          "label": "Weddings and condolences",
+          "value": {
+            "amt": 250,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.transport.any.0",
+          "cat": "transport.public",
+          "value": {
+            "amt": 150,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.0",
+          "cat": "utilities.electricity",
+          "label": "Electricity and water",
+          "value": {
+            "amt": 300,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.utilities.bills.1",
+          "cat": "utilities.gas",
+          "label": "Gas cylinder",
+          "value": {
+            "amt": 200,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          }
+        },
+        {
+          "id": "spend.utilities.bills.2",
+          "cat": "utilities.mobile",
+          "value": {
+            "amt": 80,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          }
+        }
+      ],
+      "debts": [
+        {
+          "id": "debts.debts.any.0",
+          "label": "Gold owed to uncle Gamal",
+          "creditor": "Gamal",
+          "kind": "family",
+          "value": {
+            "mg": 15000,
+            "purity": 875
+          },
+          "agreed": false,
+          "expectedBy": "2027-07-01",
+          "consequence": "standard",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "irregular": [],
+      "goals": [
+        {
+          "id": "goals.c5",
+          "label": "Umrah with my wife",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": "عايز اعمل عمرة انا والحاجة"
+          },
+          "target": {
+            "amt": 140000,
+            "cur": "EGP"
+          }
+        }
+      ],
+      "longterm": []
+    },
+    "incomes": [
+      {
+        "id": "inc.pension",
+        "label": "Pension",
+        "typical": 480000,
+        "basis": 480000,
+        "basisNote": null,
+        "basisFallback": false,
+        "varying": false,
+        "slow": null,
+        "monthVec": null,
+        "perOcc": 480000,
+        "byMonth": null,
+        "lowMonths": null,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "undated": false,
+        "accountId": "acc.post",
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "المعاش 4800 بياخدوه من البوسطة اول الشهر",
+          "utterance": "v5.u1",
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 480000,
+          "orig": {
+            "amt": 4800,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "lines": [
+      {
+        "id": "spend.c7",
+        "cat": "giving.charity",
+        "group": "giving",
+        "label": "Mosque",
+        "key": "giving.charity|mosque",
+        "monthly": 20000,
+        "perOcc": 20000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 12,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "بدفع للجامع 200 كل شهر",
+          "utterance": "v5.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 20000,
+          "orig": {
+            "amt": 200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.food.groceries.0",
+        "cat": "food.groceries",
+        "group": "food",
+        "label": "Groceries",
+        "key": "food.groceries|",
+        "monthly": 240000,
+        "perOcc": 240000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 240000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 240000,
+          "orig": {
+            "amt": 2400,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.health.any.0",
+        "cat": "health.medication",
+        "group": "health",
+        "label": "Regular medication",
+        "key": "health.medication|",
+        "monthly": 80000,
+        "perOcc": 80000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 80000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 80000,
+          "orig": {
+            "amt": 800,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.personal.any.0",
+        "cat": "household.personal_care",
+        "group": "household",
+        "label": "Pocket money",
+        "key": "household.personal_care|pocket money",
+        "monthly": 20000,
+        "perOcc": 20000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 9,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 20000,
+          "orig": {
+            "amt": 200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.personal.any.1",
+        "cat": "household.supplies",
+        "group": "household",
+        "label": "Miscellaneous",
+        "key": "household.supplies|miscellaneous",
+        "monthly": 15000,
+        "perOcc": 15000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 15000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 4,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.personal.any.2",
+        "cat": "family.gifts",
+        "group": "family",
+        "label": "Weddings and condolences",
+        "key": "family.gifts|weddings and condolences",
+        "monthly": 25000,
+        "perOcc": 25000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 10,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 25000,
+          "orig": {
+            "amt": 250,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.transport.any.0",
+        "cat": "transport.public",
+        "group": "transport",
+        "label": "Public transport",
+        "key": "transport.public|",
+        "monthly": 15000,
+        "perOcc": 15000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 15000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 4,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "cat": "utilities.electricity",
+        "group": "utilities",
+        "label": "Electricity and water",
+        "key": "utilities.electricity|electricity and water",
+        "monthly": 30000,
+        "perOcc": 30000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 30000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 30000,
+          "orig": {
+            "amt": 300,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.1",
+        "cat": "utilities.gas",
+        "group": "utilities",
+        "label": "Gas cylinder",
+        "key": "utilities.gas|gas cylinder",
+        "monthly": 20000,
+        "perOcc": 20000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 20000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 20000,
+          "orig": {
+            "amt": 200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.2",
+        "cat": "utilities.mobile",
+        "group": "utilities",
+        "label": "Mobile",
+        "key": "utilities.mobile|",
+        "monthly": 8000,
+        "perOcc": 8000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 8000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 8000,
+          "orig": {
+            "amt": 80,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "debts": [
+      {
+        "id": "debts.debts.any.0",
+        "label": "Gold owed to uncle Gamal",
+        "creditor": "Gamal",
+        "kind": "family",
+        "standing": "relational",
+        "legalRisk": false,
+        "standingAsked": false,
+        "limit": null,
+        "fromCard": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "balance": 8715000,
+        "balanceUnknown": false,
+        "orig": {
+          "mg": 15000,
+          "purity": 875
+        },
+        "conv": {
+          "minor": 8715000,
+          "orig": {
+            "mg": 15000,
+            "purity": 875
+          },
+          "via": {
+            "kind": "gold",
+            "price": 5810,
+            "karat": "21k",
+            "side": "out",
+            "sideKnown": false,
+            "asOf": "2026-12-01",
+            "src": "validation/market-isolated.md A2 S4 (Youm7, 1 Dec 2026); one source, indicative"
+          }
+        },
+        "remaining": null,
+        "apr": null,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "flatMismatch": false,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 1245000,
+        "catchUp": 0,
+        "perOcc": 0,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "once": null,
+        "dueAssumed": false,
+        "scheduled": false,
+        "expectMonths": 7,
+        "expected": true,
+        "paymentUnknown": false,
+        "priority": 1,
+        "goldNote": {
+          "text": "Valued at one market price; a dealer's buying price is lower.",
+          "strings": {
+            "key": "gold.onePrice.5bbbf26f",
+            "template": "Valued at one market price; a dealer's buying price is lower.",
+            "params": {},
+            "text": "Valued at one market price; a dealer's buying price is lower."
+          }
+        }
+      }
+    ],
+    "commitments": [],
+    "payouts": [],
+    "pastPayouts": [],
+    "irregular": [],
+    "goals": [
+      {
+        "id": "goals.c5",
+        "label": "Umrah with my wife",
+        "targetToday": 14000000,
+        "target": 14000000,
+        "indexed": false,
+        "targetRange": null,
+        "saved": 0,
+        "heldIn": null,
+        "inflow": 0,
+        "remaining": 14000000,
+        "deadline": null,
+        "months": null,
+        "past": false,
+        "pace": 0,
+        "priority": 2,
+        "priorityGiven": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": "عايز اعمل عمرة انا والحاجة"
+        }
+      }
+    ],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.cash",
+        "label": "Cash at home",
+        "type": "cash",
+        "role": "spending",
+        "minor": 2500000,
+        "conv": {
+          "minor": 2500000,
+          "orig": {
+            "amt": 25000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      },
+      {
+        "id": "acc.post",
+        "label": "Post office account",
+        "type": "bank",
+        "role": "spending",
+        "minor": 480000,
+        "conv": {
+          "minor": 480000,
+          "orig": {
+            "amt": 4800,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      },
+      {
+        "id": "accounts.savings.any.1",
+        "label": "Wife's gold",
+        "type": "gold",
+        "role": "store",
+        "minor": 23240000,
+        "conv": {
+          "minor": 23240000,
+          "orig": {
+            "mg": 40000,
+            "purity": 875
+          },
+          "via": {
+            "kind": "gold",
+            "price": 5810,
+            "karat": "21k",
+            "side": "in",
+            "sideKnown": false,
+            "asOf": "2026-12-01",
+            "src": "validation/market-isolated.md A2 S4 (Youm7, 1 Dec 2026); one source, indicative"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null,
+        "goldNote": {
+          "text": "Valued at one market price; a dealer's buying price is lower.",
+          "strings": {
+            "key": "gold.onePrice.5bbbf26f",
+            "template": "Valued at one market price; a dealer's buying price is lower.",
+            "params": {},
+            "text": "Valued at one market price; a dealer's buying price is lower."
+          }
+        }
+      }
+    ],
+    "locked": [],
+    "stores": [
+      {
+        "id": "accounts.savings.any.1",
+        "label": "Wife's gold",
+        "minor": 23240000,
+        "conv": {
+          "minor": 23240000,
+          "orig": {
+            "mg": 40000,
+            "purity": 875
+          },
+          "via": {
+            "kind": "gold",
+            "price": 5810,
+            "karat": "21k",
+            "side": "in",
+            "sideKnown": false,
+            "asOf": "2026-12-01",
+            "src": "validation/market-isolated.md A2 S4 (Youm7, 1 Dec 2026); one source, indicative"
+          }
+        },
+        "goldNote": {
+          "text": "Valued at one market price; a dealer's buying price is lower.",
+          "strings": {
+            "key": "gold.onePrice.5bbbf26f",
+            "template": "Valued at one market price; a dealer's buying price is lower.",
+            "params": {},
+            "text": "Valued at one market price; a dealer's buying price is lower."
+          }
+        }
+      }
+    ],
+    "opening": 2980000,
+    "overdraftLimit": 0,
+    "savings": 0,
+    "earmarked": 0,
+    "incomeTypical": 480000,
+    "incomeBasis": 480000,
+    "essentialMonthly": 408000,
+    "knownOngoing": 0,
+    "threshold": {
+      "apr": 18.75,
+      "basis": "term",
+      "src": "validation/market-isolated.md A4 S9 (NBE Platinum and Banque Misr Al-Qimma 3-year, effective 8 Nov 2026)"
+    },
+    "anyCostly": false,
+    "inflation": 0.127,
+    "inflationRange": {
+      "low": 0.12,
+      "base": 0.127,
+      "high": 0.139
+    },
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "supportOverlap": [],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": [],
+      "unknownMaturity": []
+    },
+    "reserve": {
+      "now": 0,
+      "starterTarget": 282462,
+      "fullTarget": 1224000,
+      "starterWeeks": 3,
+      "months": 3,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        }
+      ],
+      "locked": 0,
+      "starterPace": 47077,
+      "fullPace": 39231,
+      "horizon": 24
+    },
+    "goldNote": {
+      "text": "Valued at one market price; a dealer's buying price is lower.",
+      "strings": {
+        "key": "gold.onePrice.5bbbf26f",
+        "template": "Valued at one market price; a dealer's buying price is lower.",
+        "params": {},
+        "text": "Valued at one market price; a dealer's buying price is lower."
+      }
+    }
+  },
+  "alloc": {
+    "scenario": "chosen",
+    "income": 480000,
+    "lines": [
+      {
+        "id": "spend.c7",
+        "kind": "spend",
+        "tier": "living",
+        "group": "giving",
+        "cat": "giving.charity",
+        "label": "Mosque",
+        "want": 20000,
+        "funded": 20000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "want",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "typed",
+          "status": "confirmed",
+          "certainty": "explicit",
+          "at": "2026-12-01",
+          "quote": "بدفع للجامع 200 كل شهر",
+          "utterance": "v5.u1",
+          "edited": false
+        },
+        "conv": {
+          "minor": 20000,
+          "orig": {
+            "amt": 200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.food.groceries.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "food",
+        "cat": "food.groceries",
+        "label": "Groceries",
+        "want": 240000,
+        "funded": 240000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 240000,
+          "orig": {
+            "amt": 2400,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.health.any.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "health",
+        "cat": "health.medication",
+        "label": "Regular medication",
+        "want": 80000,
+        "funded": 80000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 80000,
+          "orig": {
+            "amt": 800,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.personal.any.0",
+        "kind": "spend",
+        "tier": "living",
+        "group": "household",
+        "cat": "household.personal_care",
+        "label": "Pocket money",
+        "want": 20000,
+        "funded": 20000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "want",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 20000,
+          "orig": {
+            "amt": 200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.personal.any.1",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "household",
+        "cat": "household.supplies",
+        "label": "Miscellaneous",
+        "want": 15000,
+        "funded": 15000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.personal.any.2",
+        "kind": "spend",
+        "tier": "living",
+        "group": "family",
+        "cat": "family.gifts",
+        "label": "Weddings and condolences",
+        "want": 25000,
+        "funded": 25000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "want",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 25000,
+          "orig": {
+            "amt": 250,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.transport.any.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "transport",
+        "cat": "transport.public",
+        "label": "Public transport",
+        "want": 15000,
+        "funded": 15000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.electricity",
+        "label": "Electricity and water",
+        "want": 30000,
+        "funded": 30000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 30000,
+          "orig": {
+            "amt": 300,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.1",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.gas",
+        "label": "Gas cylinder",
+        "want": 20000,
+        "funded": 20000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 20000,
+          "orig": {
+            "amt": 200,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.utilities.bills.2",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.mobile",
+        "label": "Mobile",
+        "want": 8000,
+        "funded": 8000,
+        "trim": 0,
+        "unfunded": 0,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 8000,
+          "orig": {
+            "amt": 80,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 47077,
+        "funded": 7000,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 39231,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      },
+      {
+        "id": "debts.debts.any.0#flex",
+        "kind": "debt_flex",
+        "tier": "goals",
+        "want": 1245000,
+        "funded": 0,
+        "trim": 0,
+        "group": "debts",
+        "label": "Repay Gold owed to uncle Gamal",
+        "ref": "debts.debts.any.0",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 8715000,
+          "orig": {
+            "mg": 15000,
+            "purity": 875
+          },
+          "via": {
+            "kind": "gold",
+            "price": 5810,
+            "karat": "21k",
+            "side": "out",
+            "sideKnown": false,
+            "asOf": "2026-12-01",
+            "src": "validation/market-isolated.md A2 S4 (Youm7, 1 Dec 2026); one source, indicative"
+          }
+        }
+      }
+    ],
+    "parts": [
+      {
+        "id": "spend.food.groceries.0#base",
+        "ref": "spend.food.groceries.0",
+        "kind": "spend",
+        "want": 240000,
+        "tier": "needs",
+        "funded": 240000
+      },
+      {
+        "id": "spend.health.any.0#base",
+        "ref": "spend.health.any.0",
+        "kind": "spend",
+        "want": 80000,
+        "tier": "needs",
+        "funded": 80000
+      },
+      {
+        "id": "spend.utilities.bills.0#base",
+        "ref": "spend.utilities.bills.0",
+        "kind": "spend",
+        "want": 30000,
+        "tier": "needs",
+        "funded": 30000
+      },
+      {
+        "id": "spend.utilities.bills.1#base",
+        "ref": "spend.utilities.bills.1",
+        "kind": "spend",
+        "want": 20000,
+        "tier": "needs",
+        "funded": 20000
+      },
+      {
+        "id": "spend.personal.any.1#base",
+        "ref": "spend.personal.any.1",
+        "kind": "spend",
+        "want": 15000,
+        "tier": "needs",
+        "funded": 15000
+      },
+      {
+        "id": "spend.transport.any.0#base",
+        "ref": "spend.transport.any.0",
+        "kind": "spend",
+        "want": 15000,
+        "tier": "needs",
+        "funded": 15000
+      },
+      {
+        "id": "spend.utilities.bills.2#base",
+        "ref": "spend.utilities.bills.2",
+        "kind": "spend",
+        "want": 8000,
+        "tier": "needs",
+        "funded": 8000
+      },
+      {
+        "id": "spend.c7#base",
+        "ref": "spend.c7",
+        "kind": "spend",
+        "want": 20000,
+        "tier": "living",
+        "funded": 20000
+      },
+      {
+        "id": "spend.personal.any.2#base",
+        "ref": "spend.personal.any.2",
+        "kind": "spend",
+        "want": 25000,
+        "tier": "living",
+        "funded": 25000
+      },
+      {
+        "id": "spend.personal.any.0#base",
+        "ref": "spend.personal.any.0",
+        "kind": "spend",
+        "want": 20000,
+        "tier": "living",
+        "funded": 20000
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 47077,
+        "tier": "starter",
+        "funded": 7000
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 39231,
+        "tier": "reserve",
+        "funded": 0
+      },
+      {
+        "id": "debts.debts.any.0#flex",
+        "ref": "debts.debts.any.0",
+        "kind": "debt_flex",
+        "want": 1245000,
+        "priority": 1,
+        "tier": "goals",
+        "funded": 0
+      }
+    ],
+    "free": 0,
+    "undistributed": 0,
+    "shortfall": 0,
+    "mode": "ok",
+    "owed": [],
+    "rankNeeded": false,
+    "ranked": null,
+    "firstMissed": null,
+    "costlyTarget": null,
+    "costlyThreshold": 18.75,
+    "costlyBasis": "term",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": 2980000,
+    "overdraftLimit": 0,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2027-01-01",
+        "days": 31,
+        "income": 480000,
+        "incomeLabels": [
+          "Pension"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 482071,
+        "perDay": 15551,
+        "planned": 7134,
+        "holdForNext": 2071,
+        "transfer": 7134,
+        "deferred": 0,
+        "endBalance": 2970795
+      },
+      {
+        "start": "2027-01-01",
+        "end": "2027-02-01",
+        "days": 31,
+        "income": 480000,
+        "incomeLabels": [
+          "Pension"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 482071,
+        "perDay": 15551,
+        "planned": 7134,
+        "holdForNext": 0,
+        "transfer": 7134,
+        "deferred": 0,
+        "endBalance": 2961590
+      },
+      {
+        "start": "2027-02-01",
+        "end": "2027-03-01",
+        "days": 28,
+        "income": 480000,
+        "incomeLabels": [
+          "Pension"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 435420,
+        "perDay": 15551,
+        "planned": 6444,
+        "holdForNext": 2071,
+        "transfer": 6444,
+        "deferred": 0,
+        "endBalance": 2999726
+      },
+      {
+        "start": "2027-03-01",
+        "end": "2027-04-01",
+        "days": 31,
+        "income": 480000,
+        "incomeLabels": [
+          "Pension"
+        ],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [],
+        "dueTotal": 0,
+        "spread": 482071,
+        "perDay": 15551,
+        "planned": 7135,
+        "holdForNext": 0,
+        "transfer": 7135,
+        "deferred": 0,
+        "endBalance": 2990520
+      }
+    ],
+    "minBalance": 2961590,
+    "timingGap": 0,
+    "firstGapDate": null,
+    "runsOutOn": null,
+    "runsOutBasis": "current",
+    "runOutHorizon": "2027-12-01",
+    "transfersPlanned": 27847,
+    "transfersMade": 27847,
+    "backlog": 0,
+    "undatedIncome": false,
+    "dueAssumed": false,
+    "payouts": [],
+    "lean": null
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [
+      {
+        "id": "goals.c5",
+        "date": null
+      }
+    ],
+    "debts": [
+      {
+        "id": "debts.debts.any.0",
+        "date": null
+      }
+    ],
+    "known": [],
+    "reserve": {
+      "starterDate": null,
+      "fullDate": null
+    },
+    "freed": []
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.debts.any.0",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.debts.any.0",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "debts.debts.any.0",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [
+        {
+          "id": "debts.debts.any.0",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": true,
+      "firstWinMonths": null
+    },
+    "perDebt": [
+      {
+        "id": "debts.debts.any.0",
+        "label": "Gold owed to uncle Gamal",
+        "creditor": "Gamal",
+        "kind": "family",
+        "standing": "relational",
+        "balance": 8715000,
+        "orig": {
+          "mg": 15000,
+          "purity": 875
+        },
+        "conv": {
+          "minor": 8715000,
+          "orig": {
+            "mg": 15000,
+            "purity": 875
+          },
+          "via": {
+            "kind": "gold",
+            "price": 5810,
+            "karat": "21k",
+            "side": "out",
+            "sideKnown": false,
+            "asOf": "2026-12-01",
+            "src": "validation/market-isolated.md A2 S4 (Youm7, 1 Dec 2026); one source, indicative"
+          }
+        },
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 0,
+        "paidFrom": null,
+        "date": null,
+        "months": null,
+        "beyondProjection": false,
+        "interest": null,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": true,
+        "paymentUnknown": false,
+        "legalRisk": false,
+        "once": null,
+        "flatMismatch": false,
+        "limit": null,
+        "fromCard": false,
+        "expectedBy": "2027-07-01",
+        "late": true,
+        "setAside": null
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "goals.c5",
+      "label": "Umrah with my wife",
+      "targetToday": 14000000,
+      "target": 14000000,
+      "indexed": false,
+      "saved": 0,
+      "inflow": 0,
+      "remaining": 14000000,
+      "deadline": null,
+      "past": false,
+      "needed": 0,
+      "targetRange": null,
+      "funded": 0,
+      "shortBy": 0,
+      "date": null,
+      "months": null,
+      "onTime": null,
+      "options": {
+        "earliest": null,
+        "first": null,
+        "slips": [],
+        "until": "2029-12-01"
+      }
+    }
+  ],
+  "reserve": {
+    "now": 0,
+    "starterTarget": 282462,
+    "fullTarget": 1224000,
+    "starterWeeks": 3,
+    "months": 3,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      }
+    ],
+    "locked": 0,
+    "starterPace": 47077,
+    "fullPace": 39231,
+    "horizon": 24,
+    "starterFunded": 7000,
+    "fullFunded": 0,
+    "starterDate": null,
+    "fullDate": null,
+    "starterMonths": null,
+    "fullMonths": null
+  },
+  "sinking": [],
+  "questions": [],
+  "quality": {
+    "level": "usable",
+    "caps": [],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "confirmed",
+        "open": []
+      }
+    ],
+    "outgo": {
+      "confirmed": 1718000,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 1718000,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 480000,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 480000,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 1,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Gold price",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 1,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": "2026-11-08",
+        "ageDays": 23,
+        "maxAgeDays": 92,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation range",
+        "asOf": "2026-11-10",
+        "ageDays": 21,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 8715000
+    },
+    "improve": [],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": true,
+        "shortfall": 0,
+        "timingGap": 0,
+        "firstGapDate": null
+      },
+      "shock": {
+        "reserveNow": 0,
+        "weeksCovered": 0,
+        "starterTarget": 282462
+      },
+      "goals": {
+        "funded": 0,
+        "total": 0
+      },
+      "room": {
+        "free": 0,
+        "lifestyleKept": 65000,
+        "lifestyleWanted": 65000
+      }
+    }
+  },
+  "freeing": [],
+  "suggestions": [
+    {
+      "id": "trim:spend.personal.any.2",
+      "lineId": "spend.personal.any.2",
+      "label": "Weddings and condolences",
+      "by": 6250,
+      "buys": [
+        {
+          "id": "reserve.starter",
+          "tier": "starter",
+          "kind": "reserve",
+          "ref": null,
+          "label": "Starter reserve",
+          "amount": 6250
+        }
+      ],
+      "part": {
+        "id": "reserve.starter",
+        "tier": "starter",
+        "kind": "reserve",
+        "ref": null,
+        "label": "Starter reserve",
+        "amount": 6250
+      },
+      "reaches": {
+        "what": "Starter reserve",
+        "before": null,
+        "after": "2028-10-01"
+      }
+    },
+    {
+      "id": "trim:spend.c7",
+      "lineId": "spend.c7",
+      "label": "Mosque",
+      "by": 5000,
+      "buys": [
+        {
+          "id": "reserve.starter",
+          "tier": "starter",
+          "kind": "reserve",
+          "ref": null,
+          "label": "Starter reserve",
+          "amount": 5000
+        }
+      ],
+      "part": {
+        "id": "reserve.starter",
+        "tier": "starter",
+        "kind": "reserve",
+        "ref": null,
+        "label": "Starter reserve",
+        "amount": 5000
+      },
+      "reaches": {
+        "what": "Starter reserve",
+        "before": null,
+        "after": "2028-12-01"
+      }
+    },
+    {
+      "id": "trim:spend.personal.any.0",
+      "lineId": "spend.personal.any.0",
+      "label": "Pocket money",
+      "by": 5000,
+      "buys": [
+        {
+          "id": "reserve.starter",
+          "tier": "starter",
+          "kind": "reserve",
+          "ref": null,
+          "label": "Starter reserve",
+          "amount": 5000
+        }
+      ],
+      "part": {
+        "id": "reserve.starter",
+        "tier": "starter",
+        "kind": "reserve",
+        "ref": null,
+        "label": "Starter reserve",
+        "amount": 5000
+      },
+      "reaches": {
+        "what": "Starter reserve",
+        "before": null,
+        "after": "2028-12-01"
+      }
+    }
+  ],
+  "questionSummary": {
+    "needed": 0,
+    "sharpen": 0
+  },
+  "scenarios": [
+    {
+      "scenario": "current",
+      "label": "As you live now",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "chosen",
+      "label": "With the trims you chose",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "all_trims",
+      "label": "If you accepted every suggested trim",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 16250,
+      "trimmed": [
+        {
+          "id": "spend.c7",
+          "label": "Mosque",
+          "by": 5000
+        },
+        {
+          "id": "spend.personal.any.0",
+          "label": "Pocket money",
+          "by": 5000
+        },
+        {
+          "id": "spend.personal.any.2",
+          "label": "Weddings and condolences",
+          "by": 6250
+        }
+      ]
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "living",
+        "starter"
+      ],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "shortfall",
+      "shortfall": 24000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [
+        "needs",
+        "living",
+        "starter"
+      ],
+      "debtChange": 0
+    },
+    {
+      "id": "gold+10",
+      "label": "Gold 10% dearer",
+      "mode": "ok",
+      "shortfall": 0,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [],
+      "debtChange": 871500
+    }
+  ],
+  "warnings": []
+}

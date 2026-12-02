@@ -1,0 +1,11 @@
+[
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "savings.any", "facts": [
+    { "domain": "accounts", "data": { "label": "Cash at home", "type": "cash", "balance": { "amt": 25000, "cur": "EGP" } } },
+    { "domain": "accounts", "data": { "label": "Wife's gold", "type": "gold", "role": "store", "balance": { "mg": 40000, "purity": 875 } } }
+  ] },
+  { "q": "bills.other", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.gas", "label": "Gas cylinder", "value": { "amt": 200, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 80, "cur": "EGP" } } }
+  ] }
+]

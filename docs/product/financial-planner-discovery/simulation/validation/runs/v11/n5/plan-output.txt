@@ -1,0 +1,40 @@
+PLAN v11/n5 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: timing_gap   level: indicative   caps: indicative (cash runs short before a pay day)
+income basis: EUR 2,045 a month (typical EUR 2,045)
+steps (asked / funded):
+  needs     EUR 1,778 / EUR 1,778
+  known     EUR 35 / EUR 35
+  owed      EUR 102 / EUR 102
+  living    EUR 120 / EUR 120
+  catchup   EUR 175 / EUR 10
+  starter   EUR 217 / EUR 0
+  reserve   EUR 259 / EUR 0
+  free     EUR 0
+funded lines (funded / asked):
+  [needs] Rent: EUR 920 / EUR 920
+  [needs] Deutschlandticket: EUR 63 / EUR 63
+  [needs] Child support: EUR 360 / EUR 360
+  [owed] Money to mum in Tunisia: EUR 102 / EUR 102
+  [needs] Groceries: EUR 360 / EUR 360
+  [living] Personal care: EUR 120 / EUR 120
+  [needs] Electricity: EUR 60 / EUR 60
+  [needs] Mobile: EUR 15 / EUR 15
+  [known] Insurance (liability, contents, legal) (due 2027-02-10): EUR 45 / EUR 210
+  [starter] Starter reserve: EUR 0 / EUR 217
+  [reserve] Full reserve: EUR 0 / EUR 259
+verdict: timing_gap; covered: yes; first missed: none
+cash gap: EUR 952 on 2026-12-03
+runs out: 2026-12-03 (as you live now: lifestyle in full, nothing moved to savings)
+reserve: now EUR 0; starter target EUR 1,301 (reached 2029-08-01); full target EUR 7,519 (not reached in projection)
+debts:
+  Credit card, in debt: owed EUR 2,700; pays EUR 0/month; clears never; interest none printed: at this payment it never clears
+  Girokonto overdraft: owed EUR 480; pays EUR 0/month; clears never; interest none printed: at this payment it never clears
+goals:
+  none
+known costs:
+  Insurance (liability, contents, legal) EUR 420 due 2027-02-10: set aside EUR 45/month; short on the day EUR 284
+warnings: 
+  no_local_prices: local prices: no local prices held for where you live; the plan uses only your own numbers and the exchange rates held
+stale data: none
+open questions (0): none   (* critical)
+input hash: 8290e94a

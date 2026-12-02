@@ -1,0 +1,97 @@
+{
+  "status": "ok",
+  "level": "usable",
+  "open": 0,
+  "unanswered": 0,
+  "questions": [],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Bonus"
+      },
+      {
+        "label": "Certificate interest"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Salary account",
+        "role": "spending"
+      },
+      {
+        "label": "Umrah savings account",
+        "role": "savings"
+      },
+      {
+        "label": "Bank certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash wallet",
+        "role": "spending"
+      },
+      {
+        "label": "Gold pounds",
+        "role": "store"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "food.eating_out"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Utilities, internet and mobile"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions (gym, streaming)"
+      },
+      {
+        "cat": "giving.charity",
+        "label": "Mosque and charity"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Personal, clothes, gifts, outings"
+      },
+      {
+        "cat": "transport.car_insurance",
+        "label": "Licence and insurance"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_service",
+        "label": "Servicing, yearly licence and insurance"
+      },
+      {
+        "cat": "giving.zakat",
+        "label": "Zakat"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Umrah"
+      },
+      {
+        "label": "House deposit"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

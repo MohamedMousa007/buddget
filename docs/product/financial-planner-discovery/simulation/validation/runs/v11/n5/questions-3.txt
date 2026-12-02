@@ -1,0 +1,80 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 1,
+  "unanswered": 1,
+  "questions": [
+    {
+      "id": "card:debt.payment-6875b96f.0",
+      "domain": "debts",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Keep what I have",
+        "Use the new one (this drops your 2,700 for Credit card, in debt)",
+        "They are two different things: keep both",
+        "None of these: I will add it myself"
+      ]
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Warehouse pay"
+      },
+      {
+        "label": "Saturday cleaning"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Girokonto",
+        "role": "spending"
+      },
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Deutschlandticket"
+      },
+      {
+        "cat": "family.children",
+        "label": "Child support"
+      },
+      {
+        "cat": "family.support",
+        "label": "Money to mum in Tunisia"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "household.personal_care"
+      },
+      {
+        "cat": "utilities.electricity"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "health.insurance",
+        "label": "Insurance (liability, contents, legal)"
+      }
+    ],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

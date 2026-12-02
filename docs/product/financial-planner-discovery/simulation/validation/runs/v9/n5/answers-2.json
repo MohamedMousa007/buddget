@@ -1,0 +1,7 @@
+[
+  { "q": "support.overlap:spend.c7", "facts": [ { "choice": "Extra, on top of what I send" } ] },
+  { "q": "goal.earmark:goals.c8", "facts": [ { "domain": "goals", "data": { "label": "Flat in Egypt (cash half)", "saved": { "amt": 180000, "cur": "EGP" }, "heldIn": "Egypt account (flat fund)" } } ] },
+  { "q": "utilities.bills", "facts": [ { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 130, "cur": "SAR" } } } ] },
+  { "q": "car.car_service", "response": "unknown", "facts": [] },
+  { "q": "goal.price:goals.c8", "facts": [ { "choice": "What I need to save" } ] }
+]

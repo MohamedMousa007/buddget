@@ -1,0 +1,114 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 2,
+  "unanswered": 2,
+  "questions": [
+    {
+      "id": "card:car.car_insurance.0",
+      "domain": "household",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Keep what I have",
+        "Use the new one",
+        "They are two different things: keep both",
+        "None of these: I will add it myself"
+      ]
+    },
+    {
+      "id": "goal.indexed:goals.c20",
+      "domain": "goals",
+      "ask": "Will the price of \"Umrah\" rise with prices in Egypt, or is it fixed?",
+      "why": "A price that rises is planned at its expected price on the day.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Bonus"
+      },
+      {
+        "label": "Certificate interest"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Salary account",
+        "role": "spending"
+      },
+      {
+        "label": "Umrah savings account",
+        "role": "savings"
+      },
+      {
+        "label": "Bank certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash wallet",
+        "role": "spending"
+      },
+      {
+        "label": "Gold pounds",
+        "role": "store"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "food.eating_out"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Utilities, internet and mobile"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions (gym, streaming)"
+      },
+      {
+        "cat": "giving.charity",
+        "label": "Mosque and charity"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Personal, clothes, gifts, outings"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_service",
+        "label": "Servicing, yearly licence and insurance"
+      },
+      {
+        "cat": "giving.zakat",
+        "label": "Zakat"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Umrah"
+      },
+      {
+        "label": "House deposit"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

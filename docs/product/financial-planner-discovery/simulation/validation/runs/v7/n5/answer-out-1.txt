@@ -1,0 +1,35 @@
+applied  card:c1
+applied  debt.balance:debts.c7
+applied  debt.payment:debts.c7
+rejected fix:debts.c7:debt_no_balance (not an open question at this point (answers are applied in order, after the ones above it))
+applied  housing.status
+applied  schedule:spend.c5
+applied  schedule.check:spend.c3
+applied  schedule.check:spend.c4
+applied  car.owned
+applied  debts.more:1 [none]
+applied  owed.to.you [none]
+applied  savings.any
+applied  stock.any
+skipped  lifestyle [unknown]
+applied  transport.any
+applied  schedule.check:spend.c6
+skipped  events.coming [unknown]
+skipped  gameya.any [unknown]
+skipped  irregular.any [unknown]
+skipped  personal.any [unknown]
+skipped  support.family [unknown]
+skipped  health.any [unknown]
+applied  subs.any [none]
+applied  goals.any [none]
+
+status shortfall / indicative; remaining open questions: 1, set aside (unknown or declined): 7
+[
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false
+  }
+]

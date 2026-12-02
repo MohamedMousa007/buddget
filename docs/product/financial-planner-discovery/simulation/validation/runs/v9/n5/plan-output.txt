@@ -1,0 +1,42 @@
+PLAN v9/n5 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: ok   level: usable
+income basis: SAR 6,900 a month (typical SAR 6,900)
+steps (asked / funded):
+  needs     SAR 2,980 / SAR 2,980
+  known     SAR 375 / SAR 375
+  owed      SAR 2,347 / SAR 2,347
+  living    SAR 600 / SAR 600
+  catchup   SAR 668 / SAR 598
+  starter   SAR 615 / SAR 0
+  reserve   SAR 734 / SAR 0
+  goals     SAR 1,568 / SAR 0
+  free     SAR 0
+funded lines (funded / asked):
+  [needs] Room rent: SAR 1,500 / SAR 1,500
+  [owed] Money to family in Mansoura: SAR 997 / SAR 997
+  [needs] Food: SAR 1,100 / SAR 1,100
+  [needs] Fuel: SAR 250 / SAR 250
+  [living] Personal and clothes: SAR 600 / SAR 600
+  [needs] Mobile: SAR 130 / SAR 130
+  [known] Car insurance and registration (due 2027-03-10): SAR 700 / SAR 700
+  [known] Flight home (due 2027-07-15): SAR 273 / SAR 343
+  [owed] Car instalment payment: SAR 1,350 / SAR 1,350
+  [starter] Starter reserve: SAR 0 / SAR 615
+  [reserve] Full reserve: SAR 0 / SAR 734
+  [goals] Flat in Egypt (cash half): SAR 0 / SAR 1,568
+verdict: ok; covered: yes; first missed: none
+cash gap: SAR 0
+runs out: not within the year to 2027-12-01 (as you live now: lifestyle in full, nothing moved to savings)
+reserve: now SAR 0; starter target SAR 3,688 (reached 2027-09-01); full target SAR 21,309 (reached 2028-12-01)
+debts:
+  Car instalment: owed SAR 27,000; pays SAR 1,350/month; clears 2028-08-01; interest SAR 0
+goals:
+  Flat in Egypt (cash half): needs SAR 1,568/month, funded SAR 0; reached not in projection; deadline 2029-01-01; LATE
+known costs:
+  Car insurance and registration SAR 2,100 due 2027-03-10: set aside SAR 700/month; short on the day SAR 0
+  Flight home SAR 2,400 due 2027-07-15: set aside SAR 273/month; short on the day SAR 0
+warnings: 
+  not_held: local prices: saving rates and gold prices are not held for where you live; the plan uses only your own numbers for them
+stale data: none
+open questions (1): car.car_service   (* critical)
+input hash: e097e765

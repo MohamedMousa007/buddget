@@ -1,0 +1,13 @@
+[
+  { "q": "lifestyle", "facts": [] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "label": "Utilities", "value": {"amt":700,"cur":"EGP"}, "cadence": {"type":"monthly"} } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": {"amt":250,"cur":"EGP"}, "cadence": {"type":"monthly"} } }
+  ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "gameya.any", "facts": [] },
+  { "q": "irregular.any", "facts": [] },
+  { "q": "personal.any", "facts": [] },
+  { "q": "support.family", "facts": [] },
+  { "q": "health.any", "facts": [] }
+]

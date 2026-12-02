@@ -1,0 +1,295 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v4/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 454,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "incomes",
+        "action": "update",
+        "targetId": "inc.salary",
+        "changes": [
+          "stability"
+        ],
+        "checks": [],
+        "quote": "net salary بتاعي 11,000 AED بيتحول آخر الشهر حوالي يوم 28",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "domain": "set",
+        "path": "housing",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "بسكن في shared flat",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "بدفع 2,800 rent أول كل شهر",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "schedule_not_said"
+        ],
+        "quote": "بحوّل لأهلي في طنطا حوالي 1,500 درهم",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c5",
+        "domain": "debts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "قسط loan عليا في بنك مصري flat 14%",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c6",
+        "domain": "debts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "باديله 500 كل شهر",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c7",
+        "domain": "goals",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "date_assumed",
+          "check_which_number"
+        ],
+        "quote": "أتجوز في September 2027 والـ wedding budget حوالي 450 ألف جنيه",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c8",
+        "domain": "accounts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "عندي savings في حساب هنا",
+        "decision": "accept",
+        "reason": null
+      }
+    ],
+    "dropWarnings": [
+      {
+        "code": "invalid",
+        "id": "accounts.c8",
+        "what": "\"Savings account\"",
+        "detail": "no amount given"
+      },
+      {
+        "code": "debt_no_balance",
+        "id": "debts.c5",
+        "what": "debt \"Loan from Egyptian bank\"",
+        "detail": "no balance and no payment given"
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "cmd": "answer",
+    "file": "answers-1.json",
+    "answers": [
+      {
+        "q": "card.balance:card.credit",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.balance:debts.c5",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.balance:debts.c6",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.payment:debts.c5",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "fix:accounts.c8:invalid",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "fix:debts.c5:debt_no_balance",
+        "response": "answered",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      },
+      {
+        "q": "food.groceries",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "goal.earmark:goals.c7",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "car.owned",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "schedule.check:spend.c4",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.more:2",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "owed.to.you",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "support.covers:spend.c4",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "lifestyle",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "transport.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "utilities.bills",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "events.coming",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "irregular.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "personal.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "health.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "subs.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.expectation:debts.c6",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "goal.price:goals.c7",
+        "response": "answered",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "cmd": "answer",
+    "file": "answers-2.json",
+    "answers": [
+      {
+        "q": "event.details:wedding",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "support.overlap:card.credit",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "support.overlap:debts.c5",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "support.overlap:spend.health.any.0",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.standing:debts.c5",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "bills.other",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "savings.rate",
+        "response": "unknown",
+        "result": "skipped"
+      }
+    ]
+  }
+]

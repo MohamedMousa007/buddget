@@ -1,0 +1,308 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v7/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 409,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "incomes",
+        "action": "clarify",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "schedule_not_said",
+          "check_which_number",
+          "currency_assumed"
+        ],
+        "quote": "الموسم اللي فات طلع لي حوالي 150 ألف صافي",
+        "decision": "open",
+        "reason": "3 options, left open"
+      },
+      {
+        "id": "c2",
+        "domain": "set",
+        "path": "household.children",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "عندي 3 عيال",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "إيجار البيت 3000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "إيجار المحل 2500",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c5",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "الأكل بتاع البيت حوالي 5000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c6",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "الدروس للعيال 1000",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c7",
+        "domain": "debts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "date_assumed"
+        ],
+        "quote": "بـ 85 ألف ودفعت منهم 25 ألف والباقي عليا إيصال أمانة لحد 20 مارس",
+        "decision": "accept",
+        "reason": null
+      }
+    ],
+    "dropWarnings": [
+      {
+        "code": "no_schedule",
+        "id": "spend.c5",
+        "what": "\"Home food\"",
+        "detail": "no schedule given"
+      },
+      {
+        "code": "debt_no_balance",
+        "id": "debts.c7",
+        "what": "debt \"Wholesaler goods\"",
+        "detail": "no balance and no payment given"
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "cmd": "answer",
+    "file": "answers-1.json",
+    "answers": [
+      {
+        "q": "card:c1",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.balance:debts.c7",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debt.payment:debts.c7",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "fix:debts.c7:debt_no_balance",
+        "response": "answered",
+        "result": "rejected",
+        "reason": "not an open question at this point (answers are applied in order, after the ones above it)"
+      },
+      {
+        "q": "housing.status",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "schedule:spend.c5",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "schedule.check:spend.c3",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "schedule.check:spend.c4",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "car.owned",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.more:1",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "owed.to.you",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "savings.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "stock.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "lifestyle",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "transport.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "schedule.check:spend.c6",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "events.coming",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "gameya.any",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "irregular.any",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "personal.any",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "support.family",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "health.any",
+        "response": "unknown",
+        "result": "skipped"
+      },
+      {
+        "q": "subs.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "goals.any",
+        "response": "none",
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "cmd": "answer",
+    "file": "answers-2.json",
+    "answers": [
+      {
+        "q": "lifestyle",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "utilities.bills",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "events.coming",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "gameya.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "irregular.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "personal.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "support.family",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "health.any",
+        "response": "none",
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "cmd": "answer",
+    "file": "answers-3.json",
+    "answers": [
+      {
+        "q": "bills.other",
+        "response": "none",
+        "result": "applied"
+      }
+    ]
+  }
+]

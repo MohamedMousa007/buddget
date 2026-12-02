@@ -1,0 +1,10 @@
+applied  event.details:wedding
+applied  support.overlap:card.credit
+applied  support.overlap:debts.c5
+applied  support.overlap:spend.health.any.0
+applied  debt.standing:debts.c5
+applied  bills.other [none]
+skipped  savings.rate [unknown]
+
+status ok / usable; remaining open questions: 0, set aside (unknown or declined): 1
+[]

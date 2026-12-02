@@ -1,0 +1,23 @@
+[
+  { "q": "card:c1", "facts": [ { "choice": "Keep what I have" } ] },
+  { "q": "card:c3", "facts": [ { "choice": "An instalment plan with a shop or trader" } ] },
+  { "q": "debt.balance:debts.c5", "facts": [ { "domain": "debts", "data": { "creditor": "Trader", "kind": "installment", "value": {"amt":35000,"cur":"EGP"} } } ] },
+  { "q": "debt.payment:debts.c5", "facts": [ { "domain": "debts", "data": { "creditor": "Trader", "kind": "installment", "payment": {"amt":2500,"cur":"EGP"}, "cadence": {"type":"monthly","day":10} } } ] },
+  { "q": "fix:debts.c5:debt_no_balance", "facts": [ { "domain": "debts", "data": { "creditor": "Trader", "kind": "installment", "value": {"amt":35000,"cur":"EGP"}, "payment": {"amt":2500,"cur":"EGP"}, "cadence": {"type":"monthly","day":10} } } ] },
+  { "q": "housing.status", "facts": [ { "domain": "set", "path": "housing", "data": { "status": "rent" } } ] },
+  { "q": "schedule:spend.c2", "facts": [ { "choice": "Every month", "day": 1 } ] },
+  { "q": "schedule.check:spend.c4", "facts": [ { "domain": "spend", "data": { "cat": "food.groceries", "value": {"amt":700,"cur":"EGP"}, "cadence": {"type":"weekly","anchor":"2026-12-03"} } } ] },
+  { "q": "car.owned", "facts": [ { "domain": "set", "path": "car", "data": { "owned": false } } ] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "lifestyle", "facts": [] },
+  { "q": "transport.any", "facts": [ { "domain": "spend", "data": { "cat": "transport.public", "value": {"amt":650,"cur":"EGP"} } } ] },
+  { "q": "events.coming", "facts": [ { "choice": ["A baby"] } ] },
+  { "q": "gameya.any", "facts": [] },
+  { "q": "irregular.any", "facts": [] },
+  { "q": "personal.any", "facts": [] },
+  { "q": "support.family", "facts": [] },
+  { "q": "health.any", "facts": [ { "domain": "spend", "data": { "cat": "health.medical", "label": "Prenatal checks", "value": {"amt":400,"cur":"EGP"} } } ] },
+  { "q": "subs.any", "facts": [] },
+  { "q": "goals.any", "facts": [] }
+]

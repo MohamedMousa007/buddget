@@ -1,0 +1,63 @@
+applied  card:c8
+applied  housing.status
+applied  debt.standing:debts.c5
+applied  schedule.check:spend.c3
+applied  due:debts.c5
+applied  debts.more:1 [none]
+applied  owed.to.you [none]
+applied  support.covers:spend.c4
+applied  car.fuel
+applied  lifestyle
+rejected transport.any (not an open question at this point (answers are applied in order, after the ones above it))
+applied  events.coming
+applied  irregular.any
+rejected personal.any (not an open question at this point (answers are applied in order, after the ones above it))
+rejected car.car_insurance (not an open question at this point (answers are applied in order, after the ones above it))
+applied  car.car_licence [none]
+skipped  car.car_service [unknown]
+applied  health.any [none]
+applied  subs.any [none]
+rejected goals.any (not an open question at this point (answers are applied in order, after the ones above it))
+
+status needs_info / indicative; remaining open questions: 4, set aside (unknown or declined): 1
+[
+  {
+    "id": "support.overlap:spend.c7",
+    "domain": "household",
+    "ask": "Food is listed, and Money to family in Mansoura pays for that kind of cost. Are these the same money?",
+    "why": "Otherwise the same money is planned twice.",
+    "critical": true,
+    "options": [
+      "Extra, on top of what I send",
+      "Already paid out of what I send"
+    ]
+  },
+  {
+    "id": "goal.earmark:goals.c8",
+    "domain": "goals",
+    "ask": "Is any of your savings already put aside for \"Flat in Egypt (cash half)\"? How much, and in which account?",
+    "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+    "critical": false,
+    "options": [
+      "Egypt account (flat fund)"
+    ]
+  },
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false
+  },
+  {
+    "id": "goal.price:goals.c8",
+    "domain": "goals",
+    "ask": "Is EGP 750,000 the full price, or what you need to save?",
+    "why": "A down payment or a part paid later changes what is saved each month.",
+    "critical": false,
+    "options": [
+      "What I need to save",
+      "The full price"
+    ]
+  }
+]

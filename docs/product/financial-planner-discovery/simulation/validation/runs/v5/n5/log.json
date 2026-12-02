@@ -1,0 +1,227 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v5/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 488,
+    "cards": [
+      {
+        "id": "c1",
+        "domain": "incomes",
+        "action": "update",
+        "targetId": "inc.pension",
+        "changes": [
+          "stability"
+        ],
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "المعاش 4800 بياخدوه من البوسطة اول الشهر",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "domain": "set",
+        "path": "housing",
+        "action": "set",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "عندي بيت ملك ومفيش ايجار",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "domain": "spend",
+        "action": "clarify",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "schedule_not_said",
+          "currency_assumed"
+        ],
+        "quote": "الاكل والكهربا والدوا حوالي 4000",
+        "decision": "open",
+        "reason": "2 options, left open"
+      },
+      {
+        "id": "c4",
+        "domain": "accounts",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "دهب 15 جرام",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c5",
+        "domain": "goals",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [],
+        "quote": "عايز اعمل عمرة انا والحاجة",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c6",
+        "domain": "accounts",
+        "action": "duplicate",
+        "targetId": "acc.cash",
+        "changes": [],
+        "checks": [
+          "check_which_number",
+          "currency_assumed"
+        ],
+        "quote": "فلوسي في البيت 25 الف",
+        "decision": "accept",
+        "reason": null
+      },
+      {
+        "id": "c7",
+        "domain": "spend",
+        "action": "create",
+        "targetId": null,
+        "changes": null,
+        "checks": [
+          "currency_assumed"
+        ],
+        "quote": "بدفع للجامع 200 كل شهر",
+        "decision": "accept",
+        "reason": null
+      }
+    ],
+    "dropWarnings": [
+      {
+        "code": "invalid",
+        "id": "accounts.c4",
+        "what": "\"Gold from uncle Gamal\"",
+        "detail": "the purity is not between 0 and 1000 parts per thousand"
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "cmd": "answer",
+    "file": "answers-1.json",
+    "answers": [
+      {
+        "q": "card:c3",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "fix:accounts.c4:invalid",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "housing.paid",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "food.groceries",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "car.owned",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "debts.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "owed.to.you",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "transport.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "utilities.bills",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "events.coming",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "gameya.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "irregular.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "personal.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "support.family",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "health.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "subs.any",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "goal.details:goals.c5",
+        "response": "answered",
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "cmd": "answer",
+    "file": "answers-2.json",
+    "answers": [
+      {
+        "q": "debts.more:1",
+        "response": "none",
+        "result": "applied"
+      },
+      {
+        "q": "savings.any",
+        "response": "answered",
+        "result": "applied"
+      },
+      {
+        "q": "bills.other",
+        "response": "answered",
+        "result": "applied"
+      }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+applied  lifestyle [none]
+applied  utilities.bills
+applied  events.coming
+applied  gameya.any [none]
+applied  irregular.any [none]
+applied  personal.any [none]
+applied  support.family [none]
+applied  health.any [none]
+
+status shortfall / indicative; remaining open questions: 1, set aside (unknown or declined): 0
+[
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

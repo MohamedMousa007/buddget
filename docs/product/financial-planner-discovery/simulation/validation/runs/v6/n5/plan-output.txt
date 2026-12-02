@@ -1,0 +1,40 @@
+PLAN v6/n5 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: timing_gap   level: indicative   caps: indicative (cash runs short before a pay day)
+income basis: EGP 26,000 a month (typical EGP 26,000)
+steps (asked / funded):
+  needs     EGP 10,550 / EGP 10,550
+  known     EGP 2,000 / EGP 2,000
+  owed      EGP 2,000 / EGP 2,000
+  living    EGP 7,900 / EGP 7,900
+  catchup   EGP 22,000 / EGP 3,550
+  starter   EGP 1,448 / EGP 0
+  reserve   EGP 1,730 / EGP 0
+  goals     EGP 3,342 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [living] Subscriptions: EGP 900 / EGP 900
+  [living] Nanny: EGP 5,000 / EGP 5,000
+  [needs] Groceries: EGP 6,500 / EGP 6,500
+  [needs] Fuel: EGP 2,200 / EGP 2,200
+  [living] Personal care: EGP 2,000 / EGP 2,000
+  [needs] My share of utilities and internet: EGP 1,500 / EGP 1,500
+  [needs] Mobile: EGP 350 / EGP 350
+  [known] School second term (due 2027-01-15): EGP 5,550 / EGP 24,000
+  [owed] Phone instalments payment: EGP 2,000 / EGP 2,000
+  [starter] Starter reserve: EGP 0 / EGP 1,448
+  [reserve] Full reserve: EGP 0 / EGP 1,730
+  [goals] Next year's school: EGP 0 / EGP 3,342
+verdict: timing_gap; covered: yes; first missed: none
+cash gap: EGP 11,395 on 2027-01-15
+runs out: 2027-01-15 (as you live now: lifestyle in full, nothing moved to savings)
+reserve: now EGP 0; starter target EGP 8,688 (reached 2027-05-01); full target EGP 50,200 (reached 2028-12-01)
+debts:
+  Phone instalments: owed EGP 10,000; pays EGP 2,000/month; clears 2027-05-01; interest EGP 0
+goals:
+  Next year's school: needs EGP 3,342/month, funded EGP 0; reached 2027-10-01; deadline 2027-09-10; LATE
+known costs:
+  School second term EGP 24,000 due 2027-01-15: set aside EGP 5,550/month; short on the day EGP 12,900
+warnings: none
+stale data: none
+open questions (1): payments:irregular.c10   (* critical)
+input hash: f2ca2cde

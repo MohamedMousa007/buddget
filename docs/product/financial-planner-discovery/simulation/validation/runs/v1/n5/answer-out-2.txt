@@ -1,0 +1,5 @@
+applied  card:car.car_insurance.0
+applied  goal.indexed:goals.c20
+
+status ok / usable; remaining open questions: 0, set aside (unknown or declined): 0
+[]

@@ -1,0 +1,46 @@
+PLAN v4/n5 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: ok   level: usable
+income basis: AED 11,000 a month (typical AED 11,000)
+steps (asked / funded):
+  needs     AED 4,750 / AED 4,750
+  known     AED 300 / AED 300
+  owed      AED 2,000 / AED 2,000
+  living    AED 1,220 / AED 1,220
+  catchup   AED 375 / AED 375
+  starter   AED 0 / AED 0
+  reserve   AED 125 / AED 125
+  goals     AED 2,979 / AED 2,230
+  free     AED 0
+funded lines (funded / asked):
+  [needs] Shared flat rent: AED 2,800 / AED 2,800
+  [owed] Money to family in Tanta: AED 1,500 / AED 1,500
+  [needs] Groceries: AED 1,200 / AED 1,200
+  [living] Entertainment: AED 900 / AED 900
+  [living] Subscriptions: AED 120 / AED 120
+  [living] Gym: AED 200 / AED 200
+  [needs] Public transport: AED 450 / AED 450
+  [needs] Phone and internet: AED 300 / AED 300
+  [known] Eid flight home (due 2027-04-10): AED 450 / AED 450
+  [known] Wedding trip flight (due 2027-08-15): AED 225 / AED 225
+  [owed] Owed to Wael payment: AED 500 / AED 500
+  [reserve] Full reserve: AED 125 / AED 125
+  [goals] Wedding: AED 2,230 / AED 2,979
+verdict: ok; covered: yes; first missed: none
+cash gap: AED 314 on 2026-12-24 (Your savings cover a short week of AED 314 on 2026-12-24.)
+runs out: 2026-12-24 (as you live now: lifestyle in full, nothing moved to savings)
+reserve: now AED 24,000; starter target AED 4,673 (reached 2026-12-01); full target AED 27,000 (reached 2028-12-01)
+debts:
+  Loan from Egyptian bank: owed AED 10,777; pays AED 286/month (paid from the money sent to Money to family in Tanta); clears 2032-07-01; interest AED 8,402
+  Owed to Wael: owed AED 3,000; pays AED 500/month; clears 2027-06-01; interest AED 0
+goals:
+  Wedding: needs AED 2,979/month, funded AED 2,230; reached 2027-10-01; deadline 2027-09-10; LATE
+known costs:
+  Eid flight home AED 1,800 due 2027-04-10: set aside AED 450/month; short on the day AED 0
+  Wedding trip flight AED 1,800 due 2027-08-15: set aside AED 225/month; short on the day AED 0
+warnings: 
+  paid_from: "Father's medicine": paid out of Money to family in Tanta
+  debt_cleared: debt "Credit card, paid in full": nothing is owed
+  no_local_prices: local prices: no local prices held for where you live; the plan uses only your own numbers and the exchange rates held
+stale data: none
+open questions (1): savings.rate   (* critical)
+input hash: bace89a3

@@ -1,0 +1,38 @@
+PLAN v5/n5 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: ok   level: usable
+income basis: EGP 4,800 a month (typical EGP 4,800)
+steps (asked / funded):
+  needs     EGP 4,080 / EGP 4,080
+  living    EGP 650 / EGP 650
+  starter   EGP 471 / EGP 70
+  reserve   EGP 392 / EGP 0
+  goals     EGP 12,450 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [living] Mosque: EGP 200 / EGP 200
+  [needs] Groceries: EGP 2,400 / EGP 2,400
+  [needs] Regular medication: EGP 800 / EGP 800
+  [living] Pocket money: EGP 200 / EGP 200
+  [needs] Miscellaneous: EGP 150 / EGP 150
+  [living] Weddings and condolences: EGP 250 / EGP 250
+  [needs] Public transport: EGP 150 / EGP 150
+  [needs] Electricity and water: EGP 300 / EGP 300
+  [needs] Gas cylinder: EGP 200 / EGP 200
+  [needs] Mobile: EGP 80 / EGP 80
+  [starter] Starter reserve: EGP 70 / EGP 471
+  [reserve] Full reserve: EGP 0 / EGP 392
+  [goals] Repay Gold owed to uncle Gamal: EGP 0 / EGP 12,450
+verdict: ok; covered: yes; first missed: none
+cash gap: EGP 0
+runs out: not within the year to 2027-12-01 (as you live now: lifestyle in full, nothing moved to savings)
+reserve: now EGP 0; starter target EGP 2,825 (not reached in projection); full target EGP 12,240 (not reached in projection)
+debts:
+  Gold owed to uncle Gamal: owed EGP 87,150; pays EGP 0/month; clears never; interest none printed: at this payment it never clears; LATE for the date expected
+goals:
+  Umrah with my wife: needs EGP 0/month, funded EGP 0; reached not in projection; deadline none
+known costs:
+  none
+warnings: none
+stale data: none
+open questions (0): none   (* critical)
+input hash: e3541dd1

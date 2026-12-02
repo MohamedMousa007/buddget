@@ -7,7 +7,7 @@
     "scenario": "chosen",
     "inputHash": "671c0b20"
   },
-  "status": "timing_gap",
+  "status": "ok",
   "verdict": {
     "covered": true,
     "lean": null,
@@ -549,6 +549,7 @@
         "basisFallback": false,
         "varying": false,
         "slow": null,
+        "monthVec": null,
         "perOcc": 1100000,
         "byMonth": null,
         "lowMonths": null,
@@ -899,7 +900,8 @@
         "expected": false,
         "paymentUnknown": false,
         "priority": 1,
-        "paidFrom": "Support to family in Tanta"
+        "paidFrom": "Support to family in Tanta",
+        "ownMonthly": 28625
       },
       {
         "id": "debts.c6",
@@ -1912,6 +1914,21 @@
     "undatedIncome": false,
     "dueAssumed": false,
     "payouts": [],
+    "note": {
+      "accountId": "acc.dubaisave",
+      "amount": 13638,
+      "date": "2026-12-26",
+      "text": "Your savings cover a short week of AED 136 on 2026-12-26.",
+      "strings": {
+        "key": "cashflow.note.savingsCover.f242319e",
+        "template": "Your savings cover a short week of {pb} on {pa}.",
+        "params": {
+          "pa": "2026-12-26",
+          "pb": "AED 136"
+        },
+        "text": "Your savings cover a short week of AED 136 on 2026-12-26."
+      }
+    },
     "closeGap": {
       "accountId": "acc.dubaisave",
       "label": "Dubai savings",
@@ -2111,14 +2128,15 @@
         "balanceUnknown": false,
         "negAm": false,
         "costly": false,
-        "monthly": 0,
-        "date": null,
-        "months": null,
+        "monthly": 28625,
+        "paidFrom": "Support to family in Tanta",
+        "date": "2032-07-01",
+        "months": 67,
         "beyondProjection": false,
-        "interest": null,
+        "interest": 840224,
         "interestIncluded": true,
         "contractual": true,
-        "never": true,
+        "never": false,
         "paymentUnknown": false,
         "legalRisk": false,
         "once": null,
@@ -2154,6 +2172,7 @@
         "negAm": false,
         "costly": false,
         "monthly": 50000,
+        "paidFrom": null,
         "date": "2027-06-01",
         "months": 6,
         "beyondProjection": false,
@@ -2302,13 +2321,8 @@
     }
   ],
   "quality": {
-    "level": "indicative",
-    "caps": [
-      {
-        "level": "indicative",
-        "why": "cash runs short before a pay day"
-      }
-    ],
+    "level": "usable",
+    "caps": [],
     "checklist": [
       {
         "id": "income",

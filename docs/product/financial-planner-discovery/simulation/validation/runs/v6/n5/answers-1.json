@@ -1,0 +1,33 @@
+[
+  { "q": "card:c10", "facts": [ { "choice": "Use the new one" } ] },
+  { "q": "card:c13", "facts": [ { "choice": "Keep what I have" } ] },
+  { "q": "fix:spend.c9:invalid", "facts": [ { "domain": "spend", "data": { "cat": "education.school", "label": "School fees", "value": {"amt":24000,"cur":"EGP"}, "cadence": {"type":"once","date":"2027-01-15"} } } ] },
+  { "q": "household.partner", "facts": [ { "choice": "Yes, kept separate" } ] },
+  { "q": "housing.cost", "facts": [ { "domain": "set", "path": "housing", "data": { "status": "own_paying" } } ] },
+  { "q": "schedule.check:spend.c7", "facts": [ { "choice": "Every month" } ] },
+  { "q": "debt.standing:debts.c11", "facts": [ { "domain": "debts", "data": { "creditor": "Phone seller", "kind": "installment", "consequence": "priority" } } ] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "savings.any", "facts": [] },
+  { "q": "schedule.check:spend.c8", "facts": [ { "choice": "Every month" } ] },
+  { "q": "due:debts.c11", "facts": [ { "domain": "debts", "data": { "creditor": "Phone seller", "kind": "installment", "cadence": {"type":"monthly","day":5} } } ] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "label": "My share of utilities and internet", "value": {"amt":1500,"cur":"EGP"} } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": {"amt":350,"cur":"EGP"} } }
+  ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "gameya.any", "facts": [] },
+  { "q": "irregular.any", "facts": [
+    { "domain": "irregular", "data": { "cat": "transport.car_licence", "label": "Car licence and insurance", "value": {"amt":7800,"cur":"EGP"}, "due": "2027-02-20" } },
+    { "domain": "irregular", "data": { "cat": "transport.car_service", "label": "Car servicing", "value": {"amt":6000,"cur":"EGP"}, "due": "2027-09-01" } }
+  ] },
+  { "q": "personal.any", "facts": [ { "domain": "spend", "data": { "cat": "household.personal_care", "value": {"amt":2000,"cur":"EGP"} } } ] },
+  { "q": "support.family", "facts": [] },
+  { "q": "schedule.check:spend.c12", "facts": [ { "choice": "Every month" } ] },
+  { "q": "car.car_insurance", "facts": [] },
+  { "q": "car.car_licence", "facts": [] },
+  { "q": "car.car_service", "facts": [] },
+  { "q": "health.any", "facts": [] },
+  { "q": "car.instalment", "facts": [ { "domain": "set", "path": "car", "data": { "owned": true, "financed": false } } ] },
+  { "q": "goals.any", "facts": [ { "domain": "goals", "data": { "label": "Next year's school", "target": {"amt":27500,"cur":"EGP"}, "deadline": "2027-09-10", "priority": 1, "indexed": true } } ] }
+]

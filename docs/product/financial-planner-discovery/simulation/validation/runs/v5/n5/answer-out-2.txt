@@ -1,0 +1,6 @@
+applied  debts.more:1 [none]
+applied  savings.any
+applied  bills.other
+
+status ok / usable; remaining open questions: 0, set aside (unknown or declined): 0
+[]

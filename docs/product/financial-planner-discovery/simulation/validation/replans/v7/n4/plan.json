@@ -11,32 +11,29 @@
   "verdict": {
     "covered": false,
     "lean": {
-      "income": 1150003,
+      "income": 200000,
       "usual": 1400003,
-      "basis": "all_slow",
-      "label": "if every income is slow at once; a slow month taken as 80% of the usual one until you give it",
+      "basis": "household_low",
+      "label": "your lowest month of the year",
       "labelStrings": {
-        "key": "lean.label.a2394541",
-        "template": "if every income is slow at once; a slow month taken as {pa} of the usual one until you give it",
-        "params": {
-          "pa": "80%"
-        },
-        "text": "if every income is slow at once; a slow month taken as 80% of the usual one until you give it"
+        "key": "lean.label.d0f7837d",
+        "template": "your lowest month of the year",
+        "params": {},
+        "text": "your lowest month of the year"
       },
-      "fallback": true,
-      "shortOnNeeds": 144997,
+      "fallback": false,
+      "shortOnNeeds": 1095000,
       "holdBack": null,
       "holdBackPossible": false,
-      "text": "In a slow month (if every income is slow at once; a slow month taken as 80% of the usual one until you give it) EGP 11,500 comes in, EGP 1,450 short of what you need.",
+      "text": "In a slow month (your lowest month of the year) EGP 2,000 comes in, EGP 10,950 short of what you need.",
       "strings": {
-        "key": "verdict.lean.2ded90b4",
-        "template": "In a slow month (if every income is slow at once; a slow month taken as {pc} of the usual one until you give it) {pa} comes in, {pb} short of what you need.",
+        "key": "verdict.lean.1efe152c",
+        "template": "In a slow month (your lowest month of the year) {pa} comes in, {pb} short of what you need.",
         "params": {
-          "pa": "EGP 11,500",
-          "pb": "EGP 1,450",
-          "pc": "80%"
+          "pa": "EGP 2,000",
+          "pb": "EGP 10,950"
         },
-        "text": "In a slow month (if every income is slow at once; a slow month taken as 80% of the usual one until you give it) EGP 11,500 comes in, EGP 1,450 short of what you need."
+        "text": "In a slow month (your lowest month of the year) EGP 2,000 comes in, EGP 10,950 short of what you need."
       }
     },
     "shortBy": 1894997,
@@ -45,38 +42,55 @@
     "cashShortOn": "2026-12-23",
     "runsOutOn": "2026-12-23",
     "heldOut": [],
-    "missing": [
-      "income.low:inc.seasonal.02",
-      "income.low:inc.seasonal.03",
-      "income.low:inc.seasonal.01"
-    ]
+    "missing": []
   },
   "cur": "EGP",
   "n": {
     "lean": {
-      "income": 1150003,
-      "oneSlow": 1266670,
+      "income": 200000,
       "usual": 1400003,
-      "basis": "all_slow",
-      "label": "if every income is slow at once; a slow month taken as 80% of the usual one until you give it",
-      "fallback": true,
+      "basis": "household_low",
+      "label": "your lowest month of the year",
+      "fallback": false,
       "atIncome": {
-        "inc.seasonal.01": 200000,
-        "inc.seasonal.02": 533334,
-        "inc.seasonal.03": 266666,
-        "inc.seasonal.04": 16667,
-        "inc.seasonal.05": 16667,
-        "inc.seasonal.06": 16667,
-        "inc.seasonal.07": 16667,
-        "inc.seasonal.08": 16667,
-        "inc.seasonal.09": 16667,
-        "inc.seasonal.10": 16667,
-        "inc.seasonal.11": 16667,
-        "inc.seasonal.12": 16667
+        "inc.seasonal.01": 0,
+        "inc.seasonal.02": 0,
+        "inc.seasonal.03": 0,
+        "inc.seasonal.04": 200000,
+        "inc.seasonal.05": 0,
+        "inc.seasonal.06": 0,
+        "inc.seasonal.07": 0,
+        "inc.seasonal.08": 0,
+        "inc.seasonal.09": 0,
+        "inc.seasonal.10": 0,
+        "inc.seasonal.11": 0,
+        "inc.seasonal.12": 0
       },
-      "months": null,
-      "totals": null,
-      "asked": true
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "totals": [
+        3000000,
+        8000000,
+        4000000,
+        200000,
+        200000,
+        200000,
+        200000,
+        200000,
+        200000,
+        200000,
+        200000,
+        200000
+      ]
     },
     "planCur": "EGP",
     "asOf": "2026-12-01",
@@ -797,10 +811,24 @@
         "label": "Shop income Jan",
         "typical": 250000,
         "basis": 250000,
-        "basisNote": "usual month planned; the slow month is taken as 80% of it until you give one",
-        "basisFallback": true,
+        "basisNote": null,
+        "basisFallback": false,
         "varying": true,
-        "slow": 200000,
+        "slow": 0,
+        "monthVec": [
+          3000000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "perOcc": 3000000,
         "byMonth": null,
         "lowMonths": null,
@@ -828,10 +856,24 @@
         "label": "Shop income Feb",
         "typical": 666667,
         "basis": 666667,
-        "basisNote": "usual month planned; the slow month is taken as 80% of it until you give one",
-        "basisFallback": true,
+        "basisNote": null,
+        "basisFallback": false,
         "varying": true,
-        "slow": 533334,
+        "slow": 0,
+        "monthVec": [
+          0,
+          8000000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "perOcc": 8000000,
         "byMonth": null,
         "lowMonths": null,
@@ -859,10 +901,24 @@
         "label": "Shop income Mar",
         "typical": 333333,
         "basis": 333333,
-        "basisNote": "usual month planned; the slow month is taken as 80% of it until you give one",
-        "basisFallback": true,
+        "basisNote": null,
+        "basisFallback": false,
         "varying": true,
-        "slow": 266666,
+        "slow": 0,
+        "monthVec": [
+          0,
+          0,
+          4000000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "perOcc": 4000000,
         "byMonth": null,
         "lowMonths": null,
@@ -890,10 +946,24 @@
         "label": "Shop income Apr",
         "typical": 16667,
         "basis": 16667,
-        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisNote": null,
         "basisFallback": false,
         "varying": true,
-        "slow": 16667,
+        "slow": 0,
+        "monthVec": [
+          0,
+          0,
+          0,
+          200000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "perOcc": 200000,
         "byMonth": null,
         "lowMonths": null,
@@ -926,10 +996,24 @@
         "label": "Shop income May",
         "typical": 16667,
         "basis": 16667,
-        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisNote": null,
         "basisFallback": false,
         "varying": true,
-        "slow": 16667,
+        "slow": 0,
+        "monthVec": [
+          0,
+          0,
+          0,
+          0,
+          200000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "perOcc": 200000,
         "byMonth": null,
         "lowMonths": null,
@@ -962,10 +1046,24 @@
         "label": "Shop income Jun",
         "typical": 16667,
         "basis": 16667,
-        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisNote": null,
         "basisFallback": false,
         "varying": true,
-        "slow": 16667,
+        "slow": 0,
+        "monthVec": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          200000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "perOcc": 200000,
         "byMonth": null,
         "lowMonths": null,
@@ -998,10 +1096,24 @@
         "label": "Shop income Jul",
         "typical": 16667,
         "basis": 16667,
-        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisNote": null,
         "basisFallback": false,
         "varying": true,
-        "slow": 16667,
+        "slow": 0,
+        "monthVec": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          200000,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "perOcc": 200000,
         "byMonth": null,
         "lowMonths": null,
@@ -1034,10 +1146,24 @@
         "label": "Shop income Aug",
         "typical": 16667,
         "basis": 16667,
-        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisNote": null,
         "basisFallback": false,
         "varying": true,
-        "slow": 16667,
+        "slow": 0,
+        "monthVec": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          200000,
+          0,
+          0,
+          0,
+          0
+        ],
         "perOcc": 200000,
         "byMonth": null,
         "lowMonths": null,
@@ -1070,10 +1196,24 @@
         "label": "Shop income Sep",
         "typical": 16667,
         "basis": 16667,
-        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisNote": null,
         "basisFallback": false,
         "varying": true,
-        "slow": 16667,
+        "slow": 0,
+        "monthVec": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          200000,
+          0,
+          0,
+          0
+        ],
         "perOcc": 200000,
         "byMonth": null,
         "lowMonths": null,
@@ -1106,10 +1246,24 @@
         "label": "Shop income Oct",
         "typical": 16667,
         "basis": 16667,
-        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisNote": null,
         "basisFallback": false,
         "varying": true,
-        "slow": 16667,
+        "slow": 0,
+        "monthVec": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          200000,
+          0,
+          0
+        ],
         "perOcc": 200000,
         "byMonth": null,
         "lowMonths": null,
@@ -1142,10 +1296,24 @@
         "label": "Shop income Nov",
         "typical": 16667,
         "basis": 16667,
-        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisNote": null,
         "basisFallback": false,
         "varying": true,
-        "slow": 16667,
+        "slow": 0,
+        "monthVec": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          200000,
+          0
+        ],
         "perOcc": 200000,
         "byMonth": null,
         "lowMonths": null,
@@ -1178,10 +1346,24 @@
         "label": "Shop income Dec",
         "typical": 16667,
         "basis": 16667,
-        "basisNote": "usual month planned; the slow month is the one you gave",
+        "basisNote": null,
         "basisFallback": false,
         "varying": true,
-        "slow": 16667,
+        "slow": 0,
+        "monthVec": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          200000
+        ],
         "perOcc": 200000,
         "byMonth": null,
         "lowMonths": null,
@@ -2288,20 +2470,19 @@
     "dueAssumed": false,
     "payouts": [],
     "lean": {
-      "firstGapDate": "2026-12-23",
-      "amount": 209288,
-      "basis": "all_slow",
-      "label": "if every income is slow at once; a slow month taken as 80% of the usual one until you give it",
-      "text": "In a slow month (if every income is slow at once; a slow month taken as 80% of the usual one until you give it) cash would run short by EGP 2,093 from 2026-12-23.",
+      "firstGapDate": "2026-12-15",
+      "amount": 10263671,
+      "basis": "household_low",
+      "label": "your lowest month of the year",
+      "text": "In a slow month (your lowest month of the year) cash would run short by EGP 102,637 from 2026-12-15.",
       "strings": {
-        "key": "cashflow.lean.d123cb7e",
-        "template": "In a slow month (if every income is slow at once; a slow month taken as {pc} of the usual one until you give it) cash would run short by {pb} from {pa}.",
+        "key": "cashflow.lean.f1c90c06",
+        "template": "In a slow month (your lowest month of the year) cash would run short by {pb} from {pa}.",
         "params": {
-          "pa": "2026-12-23",
-          "pb": "EGP 2,093",
-          "pc": "80%"
+          "pa": "2026-12-15",
+          "pb": "EGP 102,637"
         },
-        "text": "In a slow month (if every income is slow at once; a slow month taken as 80% of the usual one until you give it) cash would run short by EGP 2,093 from 2026-12-23."
+        "text": "In a slow month (your lowest month of the year) cash would run short by EGP 102,637 from 2026-12-15."
       }
     }
   },
@@ -2419,6 +2600,7 @@
         "negAm": false,
         "costly": false,
         "monthly": 105003,
+        "paidFrom": null,
         "date": null,
         "months": 58,
         "beyondProjection": true,
@@ -2475,138 +2657,10 @@
     "fullMonths": null
   },
   "sinking": [],
-  "questions": [
-    {
-      "id": "income.low:inc.seasonal.02",
-      "domain": "income",
-      "ask": "In a slow month, what does Shop income Feb bring in?",
-      "why": "The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so.",
-      "critical": true,
-      "stake": 133333,
-      "strings": {
-        "ask": {
-          "key": "question.income.low.ask.984ccb5a",
-          "template": "In a slow month, what does {pa} bring in?",
-          "params": {
-            "pa": "Shop income Feb"
-          },
-          "text": "In a slow month, what does Shop income Feb bring in?"
-        },
-        "why": {
-          "key": "question.income.low.why.e10eecd2",
-          "template": "The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so.",
-          "params": {},
-          "text": "The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so."
-        }
-      },
-      "fields": [
-        {
-          "key": "amount",
-          "kind": "amount",
-          "label": "In a slow month",
-          "cur": "EGP",
-          "optional": false,
-          "strings": {
-            "label": {
-              "key": "field.label.f360fb06",
-              "template": "In a slow month",
-              "params": {},
-              "text": "In a slow month"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "income.low:inc.seasonal.03",
-      "domain": "income",
-      "ask": "In a slow month, what does Shop income Mar bring in?",
-      "why": "The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so.",
-      "critical": true,
-      "stake": 66667,
-      "strings": {
-        "ask": {
-          "key": "question.income.low.ask.984ccb5a",
-          "template": "In a slow month, what does {pa} bring in?",
-          "params": {
-            "pa": "Shop income Mar"
-          },
-          "text": "In a slow month, what does Shop income Mar bring in?"
-        },
-        "why": {
-          "key": "question.income.low.why.e10eecd2",
-          "template": "The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so.",
-          "params": {},
-          "text": "The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so."
-        }
-      },
-      "fields": [
-        {
-          "key": "amount",
-          "kind": "amount",
-          "label": "In a slow month",
-          "cur": "EGP",
-          "optional": false,
-          "strings": {
-            "label": {
-              "key": "field.label.f360fb06",
-              "template": "In a slow month",
-              "params": {},
-              "text": "In a slow month"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "income.low:inc.seasonal.01",
-      "domain": "income",
-      "ask": "In a slow month, what does Shop income Jan bring in?",
-      "why": "The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so.",
-      "critical": true,
-      "stake": 50000,
-      "strings": {
-        "ask": {
-          "key": "question.income.low.ask.984ccb5a",
-          "template": "In a slow month, what does {pa} bring in?",
-          "params": {
-            "pa": "Shop income Jan"
-          },
-          "text": "In a slow month, what does Shop income Jan bring in?"
-        },
-        "why": {
-          "key": "question.income.low.why.e10eecd2",
-          "template": "The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so.",
-          "params": {},
-          "text": "The plan is sized on a usual month; the slow month shows whether what you need is still paid. Until then it uses a guess and says so."
-        }
-      },
-      "fields": [
-        {
-          "key": "amount",
-          "kind": "amount",
-          "label": "In a slow month",
-          "cur": "EGP",
-          "optional": false,
-          "strings": {
-            "label": {
-              "key": "field.label.f360fb06",
-              "template": "In a slow month",
-              "params": {},
-              "text": "In a slow month"
-            }
-          }
-        }
-      ]
-    }
-  ],
+  "questions": [],
   "quality": {
     "level": "indicative",
     "caps": [
-      {
-        "level": "indicative",
-        "why": "a question that changes the plan is open"
-      },
       {
         "level": "indicative",
         "why": "cash runs short before a pay day"
@@ -2616,12 +2670,8 @@
       {
         "id": "income",
         "label": "Income",
-        "status": "needed",
-        "open": [
-          "income.low:inc.seasonal.02",
-          "income.low:inc.seasonal.03",
-          "income.low:inc.seasonal.01"
-        ]
+        "status": "confirmed",
+        "open": []
       },
       {
         "id": "housing",
@@ -2759,33 +2809,13 @@
         "state": "not used"
       }
     ],
-    "critical": [
-      "income.low:inc.seasonal.02",
-      "income.low:inc.seasonal.03",
-      "income.low:inc.seasonal.01"
-    ],
+    "critical": [],
     "unknownPayments": 0,
     "exposure": {
       "fxIncomeShare": 0,
       "goldDebt": 0
     },
-    "improve": [
-      {
-        "id": "income.low:inc.seasonal.02",
-        "ask": "In a slow month, what does Shop income Feb bring in?",
-        "stake": 133333
-      },
-      {
-        "id": "income.low:inc.seasonal.03",
-        "ask": "In a slow month, what does Shop income Mar bring in?",
-        "stake": 66667
-      },
-      {
-        "id": "income.low:inc.seasonal.01",
-        "ask": "In a slow month, what does Shop income Jan bring in?",
-        "stake": 50000
-      }
-    ],
+    "improve": [],
     "wellbeing": {
       "dayToDay": {
         "covered": false,
@@ -2812,7 +2842,7 @@
   "freeing": [],
   "suggestions": [],
   "questionSummary": {
-    "needed": 3,
+    "needed": 0,
     "sharpen": 0
   },
   "scenarios": [

@@ -1,0 +1,18 @@
+[
+  { "q": "event.details:baby", "facts": [
+    { "domain": "irregular", "data": { "cat": "family.children", "label": "Baby: delivery", "value": {"amt":8000,"cur":"EGP"}, "due": "2027-04-05" } },
+    { "domain": "irregular", "data": { "cat": "family.children", "label": "Baby items", "value": {"amt":3000,"cur":"EGP"}, "due": "2027-03-31" } }
+  ] },
+  { "q": "card:merge.debts.c5", "facts": [ { "choice": "merge" } ] },
+  { "q": "debt.balance:debts.c3", "response": "unknown", "facts": [] },
+  { "q": "debts.rank", "facts": [ { "choice": [ "Cheques to the trader payment", "Instalment payment" ] } ] },
+  { "q": "debt.standing:debts.c3", "facts": [ { "domain": "debts", "data": { "creditor": "Trader", "kind": "installment", "consequence": "legal" } } ] },
+  { "q": "due:debts.c3", "facts": [ { "domain": "debts", "data": { "creditor": "Trader", "kind": "installment", "cadence": {"type":"monthly","day":10} } } ] },
+  { "q": "debts.more:2", "facts": [] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "value": {"amt":250,"cur":"EGP"} } },
+    { "domain": "spend", "data": { "cat": "utilities.water", "value": {"amt":60,"cur":"EGP"} } },
+    { "domain": "spend", "data": { "cat": "utilities.gas", "value": {"amt":225,"cur":"EGP"} } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": {"amt":150,"cur":"EGP"} } }
+  ] }
+]

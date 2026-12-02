@@ -1,0 +1,7 @@
+[
+  { "q": "card:debts.any.0", "facts": [ { "choice": "Keep what I have" } ] },
+  { "q": "debt.payment:card.credit", "facts": [ { "domain": "debts", "data": { "creditor": "Credit card", "kind": "credit_card", "payment": { "amt": 90, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 20 } } } ] },
+  { "q": "bills.other", "facts": [ { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 15, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 10 } } } ] },
+  { "q": "debt.standing:card.credit", "facts": [ { "choice": "Neither" } ] },
+  { "q": "savings.rate", "response": "none", "facts": [] }
+]

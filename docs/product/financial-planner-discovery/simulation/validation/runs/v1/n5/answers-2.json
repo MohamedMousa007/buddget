@@ -1,0 +1,4 @@
+[
+  { "q": "card:car.car_insurance.0", "facts": [ { "choice": "They are two different things: keep both" } ] },
+  { "q": "goal.indexed:goals.c20", "facts": [ { "domain": "goals", "data": { "label": "Umrah", "indexed": false } } ] }
+]

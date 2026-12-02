@@ -485,6 +485,7 @@
         "basisFallback": false,
         "varying": false,
         "slow": null,
+        "monthVec": null,
         "perOcc": 480000,
         "byMonth": null,
         "lowMonths": null,
@@ -1768,6 +1769,7 @@
         "negAm": false,
         "costly": false,
         "monthly": 0,
+        "paidFrom": null,
         "date": null,
         "months": null,
         "beyondProjection": false,
@@ -1897,6 +1899,26 @@
               "template": "Amount, if your answer needs one",
               "params": {},
               "text": "Amount, if your answer needs one"
+            }
+          }
+        },
+        {
+          "key": "karat",
+          "kind": "choice",
+          "label": "Karat of the gold",
+          "options": [
+            "24 karat",
+            "21 karat",
+            "18 karat"
+          ],
+          "multi": false,
+          "optional": true,
+          "strings": {
+            "label": {
+              "key": "field.label.5550c3f2",
+              "template": "Karat of the gold",
+              "params": {},
+              "text": "Karat of the gold"
             }
           }
         }

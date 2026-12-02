@@ -1,0 +1,11 @@
+[
+  { "q": "card:c8.same", "facts": [ { "choice": "The new one is already inside \"School fees\"" } ] },
+  { "q": "card:debts.any.0", "facts": [ { "choice": "Use the new one" } ] },
+  { "q": "debt.payment:card.credit", "facts": [ { "domain": "debts", "data": { "creditor": "USD credit card", "kind": "installment", "label": "Laptop instalment", "payment": {"amt":95,"cur":"USD"}, "cadence": {"type":"monthly","day":15} } } ] },
+  { "q": "goal.earmark:goals.c11", "response": "unknown", "facts": [] },
+  { "q": "schedule.check:spend.c4", "facts": [ { "choice": "Every month" } ] },
+  { "q": "bills.other", "facts": [] },
+  { "q": "schedule.check:spend.c5", "facts": [ { "choice": "Every month" } ] },
+  { "q": "debt.standing:card.credit", "facts": [ { "choice": "Neither" } ] },
+  { "q": "savings.rate", "response": "unknown", "facts": [] }
+]

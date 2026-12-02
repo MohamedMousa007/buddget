@@ -1,0 +1,22 @@
+applied  card:debts.any.0
+applied  debt.payment:card.credit
+applied  bills.other
+applied  debt.standing:card.credit
+applied  savings.rate [none]
+
+status needs_info / indicative; remaining open questions: 1, set aside (unknown or declined): 0
+[
+  {
+    "id": "card:debt.payment-6875b96f.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Keep what I have",
+      "Use the new one (this drops your 2,700 for Credit card, in debt)",
+      "They are two different things: keep both",
+      "None of these: I will add it myself"
+    ]
+  }
+]

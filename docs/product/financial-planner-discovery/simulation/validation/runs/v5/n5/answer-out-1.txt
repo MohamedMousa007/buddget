@@ -1,0 +1,42 @@
+applied  card:c3
+applied  fix:accounts.c4:invalid
+applied  housing.paid
+applied  food.groceries
+applied  car.owned
+applied  debts.any
+applied  owed.to.you [none]
+applied  transport.any
+applied  utilities.bills
+applied  events.coming
+applied  gameya.any [none]
+applied  irregular.any [none]
+applied  personal.any
+applied  support.family [none]
+applied  health.any
+applied  subs.any [none]
+applied  goal.details:goals.c5
+
+status ok / indicative; remaining open questions: 3, set aside (unknown or declined): 0
+[
+  {
+    "id": "debts.more:1",
+    "domain": "debts",
+    "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+    "why": "Debts are often remembered one at a time.",
+    "critical": false
+  },
+  {
+    "id": "savings.any",
+    "domain": "savings",
+    "ask": "Do you have any money put aside: a savings account, certificates, cash at home, gold?",
+    "why": "It decides how fast a safety net needs building.",
+    "critical": false
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  }
+]

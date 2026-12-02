@@ -1,0 +1,115 @@
+applied  card.balance:card.credit
+applied  card:c10
+applied  card:c4
+applied  card:c5
+applied  card:c8
+applied  card:c9
+applied  fix:spend.c7:invalid
+skipped  goal.earmark:goals.c11 [unknown]
+rejected food.groceries (not an open question at this point (answers are applied in order, after the ones above it))
+applied  car.owned
+applied  schedule.check:spend.c2
+applied  debts.any
+applied  owed.to.you [none]
+rejected lifestyle (not an open question at this point (answers are applied in order, after the ones above it))
+rejected transport.any (not an open question at this point (answers are applied in order, after the ones above it))
+applied  utilities.bills
+applied  events.coming
+applied  gameya.any [none]
+applied  irregular.any
+applied  personal.any [none]
+applied  support.family [none]
+applied  health.any [none]
+applied  subs.any
+applied  goal.price:goals.c11
+
+status needs_info / indicative; remaining open questions: 8, set aside (unknown or declined): 1
+[
+  {
+    "id": "card:c8.same",
+    "domain": "household",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Keep what I have",
+      "Use the new one (this drops your 96,000 for School fees)",
+      "They are two different things: keep both",
+      "The new one is already inside \"School fees\"",
+      "Replace \"School fees\" with separate amounts",
+      "None of these: I will add it myself"
+    ]
+  },
+  {
+    "id": "card:debts.any.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Keep what I have",
+      "Use the new one",
+      "They are two different things: keep both",
+      "None of these: I will add it myself"
+    ]
+  },
+  {
+    "id": "debt.payment:card.credit",
+    "domain": "debts",
+    "ask": "What is the monthly payment on USD credit card, laptop instalment plan, and when is it due?",
+    "why": "Without it the plan cannot reserve the payment.",
+    "critical": true
+  },
+  {
+    "id": "schedule.check:spend.c4",
+    "domain": "food",
+    "ask": "I took Groceries (257.31) as each month. Is that right?",
+    "why": "You did not say how often; if it is not monthly, the plan changes.",
+    "critical": false,
+    "options": [
+      "Every month",
+      "Every week",
+      "Once a year",
+      "Just once"
+    ]
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false
+  },
+  {
+    "id": "schedule.check:spend.c5",
+    "domain": "transport",
+    "ask": "I took Uber (110.27) as each month. Is that right?",
+    "why": "You did not say how often; if it is not monthly, the plan changes.",
+    "critical": false,
+    "options": [
+      "Every month",
+      "Every week",
+      "Once a year",
+      "Just once"
+    ]
+  },
+  {
+    "id": "debt.standing:card.credit",
+    "domain": "debts",
+    "ask": "If USD credit card, laptop instalment plan is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I signed cheques or a trust receipt for it",
+      "I could lose the car, the home or a service",
+      "Neither"
+    ]
+  },
+  {
+    "id": "savings.rate",
+    "domain": "savings",
+    "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
+    "why": "A debt is costly when it charges more than your savings earn. Until you say, the term certificate rate of 18.75% is used.",
+    "critical": false
+  }
+]

@@ -1,0 +1,31 @@
+[
+  { "q": "income.low:inc.irregular", "facts": [ { "domain": "incomes", "data": { "label": "Irregular income", "low": { "amt": 1000, "cur": "EGP" } } } ] },
+  { "q": "card:c4", "facts": [ { "choice": "Keep what I have" } ] },
+  { "q": "card:c5", "facts": [ { "choice": "Keep what I have" } ] },
+  { "q": "fix:incomes.c3:invalid", "facts": [ { "domain": "incomes", "data": { "label": "Day work (sewing and cleaning)", "value": { "amt": 2100, "cur": "EGP" }, "cadence": { "type": "monthly" }, "stability": "variable", "low": { "amt": 1000, "cur": "EGP" } } } ] },
+  { "q": "schedule:spend.c10", "facts": [ { "choice": "Every month" } ] },
+  { "q": "gameya.payout:gameya.c9", "facts": [ { "domain": "gameya", "data": { "label": "Gam'eya", "payout": { "amt": 4800, "cur": "EGP" }, "payoutDate": "2027-03-01" } } ] },
+  { "q": "debt.standing:debts.c8", "facts": [ { "choice": "I could lose the car, the home or a service" } ] },
+  { "q": "car.owned", "facts": [ { "domain": "set", "path": "car", "data": { "owned": false } } ] },
+  { "q": "schedule.check:spend.c6", "facts": [ { "choice": "Every month", "day": 1 } ] },
+  { "q": "debts.more:1", "facts": [ { "domain": "debts", "data": { "label": "Uncle Fathy", "creditor": "Uncle Fathy", "kind": "family", "value": { "amt": 6000, "cur": "EGP" }, "consequence": "standard" } } ] },
+  { "q": "owed.to.you", "response": "none", "facts": [] },
+  { "q": "savings.any", "response": "none", "facts": [] },
+  { "q": "due:debts.c8", "facts": [ { "domain": "debts", "data": { "creditor": "Washing machine shop", "kind": "installment", "cadence": { "type": "monthly", "day": 10 } } } ] },
+  { "q": "schedule.check:spend.c7", "facts": [ { "choice": "Every month", "day": 1 } ] },
+  { "q": "due:gameya.c9", "facts": [ { "domain": "gameya", "data": { "label": "Gam'eya", "cadence": { "type": "monthly", "day": 1 } } } ] },
+  { "q": "lifestyle", "facts": [ { "domain": "spend", "data": { "cat": "household.clothing", "label": "Children's clothes", "value": { "amt": 300, "cur": "EGP" } } } ] },
+  { "q": "transport.any", "facts": [ { "domain": "spend", "data": { "cat": "transport.public", "label": "Tuk-tuk to school", "value": { "amt": 400, "cur": "EGP" } } } ] },
+  { "q": "bills.other", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "label": "Mobile credit and internet", "value": { "amt": 150, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.gas", "label": "Gas cylinder", "value": { "amt": 200, "cur": "EGP" } } }
+  ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "irregular.any", "facts": [ { "domain": "irregular", "data": { "cat": "education.school", "label": "School fees", "value": { "amt": 1800, "cur": "EGP" }, "due": "2027-01-25" } } ] },
+  { "q": "personal.any", "response": "none", "facts": [] },
+  { "q": "support.family", "response": "none", "facts": [] },
+  { "q": "health.any", "facts": [ { "domain": "spend", "data": { "cat": "health.medication", "label": "Children's pharmacy", "value": { "amt": 150, "cur": "EGP" } } } ] },
+  { "q": "subs.any", "response": "none", "facts": [] },
+  { "q": "goals.any", "response": "none", "facts": [] },
+  { "q": "income.net:incomes.c3", "facts": [ { "domain": "incomes", "data": { "label": "Day work (sewing and cleaning)", "net": true } } ] }
+]

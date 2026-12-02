@@ -1,0 +1,5 @@
+[
+  { "q": "card:debt.payment-6875b96f.0", "facts": [ { "choice": "Keep what I have" } ] },
+  { "q": "debt.apr:card.credit", "response": "unknown", "facts": [] },
+  { "q": "food.groceries", "response": "none", "facts": [] }
+]

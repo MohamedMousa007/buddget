@@ -1,0 +1,6 @@
+applied  card:debt.payment-6875b96f.0
+skipped  debt.apr:card.credit [unknown]
+applied  food.groceries [none]
+
+status shortfall / needs_clarification; remaining open questions: 0, set aside (unknown or declined): 1
+[]

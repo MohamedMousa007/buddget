@@ -1,0 +1,99 @@
+{
+  "status": "ok",
+  "level": "indicative",
+  "open": 3,
+  "unanswered": 3,
+  "questions": [
+    {
+      "id": "debts.more:1",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "savings.any",
+      "domain": "savings",
+      "ask": "Do you have any money put aside: a savings account, certificates, cash at home, gold?",
+      "why": "It decides how fast a safety net needs building.",
+      "critical": false
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Pension"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Post office account",
+        "role": "spending"
+      },
+      {
+        "label": "Cash at home",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Gamal",
+        "kind": "family",
+        "label": "Gold owed to uncle Gamal"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "giving.charity",
+        "label": "Mosque"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.public"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Electricity and water"
+      },
+      {
+        "cat": "utilities.gas",
+        "label": "Gas cylinder"
+      },
+      {
+        "cat": "utilities.mobile"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Pocket money"
+      },
+      {
+        "cat": "household.supplies",
+        "label": "Miscellaneous"
+      },
+      {
+        "cat": "family.gifts",
+        "label": "Weddings and condolences"
+      },
+      {
+        "cat": "health.medication"
+      }
+    ],
+    "irregular": [],
+    "goals": [
+      {
+        "label": "Umrah with my wife"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

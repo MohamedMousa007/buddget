@@ -1,0 +1,40 @@
+PLAN v8/n5 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: shortfall   level: needs_clarification   caps: usable (an interest rate is unknown)
+income basis: EGP 0 a month (typical EGP 0)
+steps (asked / funded):
+  needs     EGP 1,430 / EGP 0
+  owed      EGP 5,900 / EGP 0
+  living    EGP 1,400 / EGP 0
+  starter   EGP 282 / EGP 0
+  costly    EGP 1,292 / EGP 0
+  reserve   EGP 1,151 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Mobile: EGP 0 / EGP 250
+  [needs] Asthma inhaler: EGP 0 / EGP 280
+  [living] Personal care: EGP 0 / EGP 1,000
+  [living] Netflix: EGP 0 / EGP 150
+  [living] Spotify: EGP 0 / EGP 90
+  [living] Canva: EGP 0 / EGP 160
+  [owed] Support to parents: EGP 0 / EGP 2,500
+  [needs] Public transport: EGP 0 / EGP 900
+  [owed] Laptop instalment payment: EGP 0 / EGP 1,900
+  [owed] Gam'eya: EGP 0 / EGP 1,500
+  [starter] Starter reserve: EGP 0 / EGP 282
+  [costly] Extra to Credit card: EGP 0 / EGP 1,292
+  [reserve] Full reserve: EGP 0 / EGP 1,151
+verdict: shortfall; covered: no; short by EGP 7,330; first missed: Asthma inhaler
+cash gap: EGP 0
+runs out: 2027-11-04 (as you live now: lifestyle in full, nothing moved to savings)
+reserve: now EGP 0; starter target EGP 1,692 (reached 2027-03-01); full target EGP 29,320 (reached 2027-03-01)
+debts:
+  Credit card: owed EGP 31,000; pays EGP 0/month; clears never; interest none printed: at this payment it never clears
+  Laptop instalment: owed EGP 13,300; pays EGP 0/month; clears never; interest none printed: at this payment it never clears
+goals:
+  none
+known costs:
+  none
+warnings: none
+stale data: none
+open questions (1): debt.apr:card.credit   (* critical)
+input hash: f46a00f9

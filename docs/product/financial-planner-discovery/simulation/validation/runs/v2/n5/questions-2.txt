@@ -1,0 +1,130 @@
+{
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 4,
+  "unanswered": 4,
+  "questions": [
+    {
+      "id": "income.slowTogether",
+      "domain": "income",
+      "ask": "Do your slow months usually come at the same time?",
+      "why": "The plan is sized on a usual month; this sets how lean a slow month can get, so it can say what to hold back.",
+      "critical": true,
+      "options": [
+        "Yes",
+        "No",
+        "Not sure"
+      ]
+    },
+    {
+      "id": "card:merge.incomes.c3",
+      "domain": "income",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Same as \"Irregular income\": they are one, keep \"Day work (sewing and cleaning)\"",
+        "Different: keep both"
+      ]
+    },
+    {
+      "id": "debts.more:2",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false
+    },
+    {
+      "id": "debt.expectation:debts.debts.more-6455c621.0",
+      "domain": "debts",
+      "ask": "When does Uncle Fathy expect the money back?",
+      "why": "Money owed to people close to you is planned around what was agreed, not around interest.",
+      "critical": false
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Irregular income"
+      },
+      {
+        "label": "Ex-husband support"
+      },
+      {
+        "label": "Brother"
+      },
+      {
+        "label": "Day work (sewing and cleaning)"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Cash at home",
+        "role": "spending"
+      },
+      {
+        "label": "Mobile wallet",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Washing machine shop",
+        "kind": "installment",
+        "label": "Washing machine instalment"
+      },
+      {
+        "creditor": "Uncle Fathy",
+        "kind": "family",
+        "label": "Uncle Fathy"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "education.tutoring",
+        "label": "Youssef's lessons"
+      },
+      {
+        "cat": "family.childcare",
+        "label": "Salma's nursery"
+      },
+      {
+        "cat": "food.groceries",
+        "label": "Food"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Children's clothes"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Tuk-tuk to school"
+      },
+      {
+        "cat": "utilities.mobile",
+        "label": "Mobile credit and internet"
+      },
+      {
+        "cat": "utilities.gas",
+        "label": "Gas cylinder"
+      },
+      {
+        "cat": "health.medication",
+        "label": "Children's pharmacy"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "education.school",
+        "label": "School fees"
+      }
+    ],
+    "goals": [],
+    "gameya": [
+      {
+        "label": "Gam'eya"
+      }
+    ],
+    "longterm": []
+  }
+}
