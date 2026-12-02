@@ -1,0 +1,141 @@
+<section class="scr" data-id="desk-prefs" data-group="Desktop" data-frame="desktop" data-title="Desktop: Make it yours">
+  <style>
+</style>
+  <div class="absolute inset-0 flex items-center justify-center overflow-hidden bg-[var(--color-brand-bg)]">
+    <div class="flex w-[520px] flex-col gap-3.5 rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-7 py-6 shadow-sm">
+      <div class="flex items-center gap-3">
+        <span class="flex size-11 items-center justify-center rounded-full text-[var(--color-brand-text-secondary)]"><x-icon n="chevron-left" size="20" sw="2"></x-icon></span>
+        <h2 class="text-lg font-bold"><span class="t-en">Make it yours</span><span class="t-ar">اجعله لك</span></h2>
+      </div>
+
+      <div>
+        <p class="ob-label mb-1.5"><span class="t-en">Your name</span><span class="t-ar">اسمك</span></p>
+        <div class="ob-field"><span class="ob-field-v flex-1">Mohamed</span><x-icon n="square-pen" size="16" class="text-[var(--color-brand-text-muted)]"></x-icon></div>
+      </div>
+
+      <div>
+        <p class="ob-label mb-1.5"><span class="t-en">Where you live</span><span class="t-ar">أين تعيش</span></p>
+        <div class="ob-group">
+          <div class="ob-field"><span class="min-w-0 flex-1"><span class="ob-field-l block"><span class="t-en">Country</span><span class="t-ar">الدولة</span></span><span class="ob-field-v block"><span class="t-en">🇪🇬 Egypt</span><span class="t-ar">🇪🇬 مصر</span></span></span><x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div>
+          <div class="ob-field"><span class="min-w-0 flex-1"><span class="ob-field-l block"><span class="t-en">Main currency</span><span class="t-ar">العملة الأساسية</span></span><span class="ob-field-v block"><span class="t-en">EGP · Egyptian pound</span><span class="t-ar">EGP · الجنيه المصري</span></span></span><x-icon n="chevron-down" size="16" class="text-[var(--color-brand-text-muted)]"></x-icon></div>
+        </div>
+        <p class="mt-1.5 text-xs leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">From your country. Pick the currency you're paid in; changing it later converts nothing.</span><span class="t-ar">تأتي من دولتك. اختر العملة التي يُدفع لك بها، وتغييرها لاحقًا لا يحوّل شيئًا.</span></p>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-[var(--color-brand-text-muted)]"><span class="t-en">Also use</span><span class="t-ar">استخدم أيضًا</span></span>
+          <span class="ob-chip sel">USD <x-icon n="x" size="14" sw="2.2"></x-icon></span>
+          <span class="ob-chip"><x-icon n="plus" size="14" sw="2.2"></x-icon><span class="t-en">Add currency</span><span class="t-ar">أضف عملة</span></span>
+        </div>
+      </div>
+
+      <div>
+        <p class="ob-label mb-1.5"><span class="t-en">Language</span><span class="t-ar">اللغة</span></p>
+        <div class="flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+          <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm">English</span>
+          <span class="flex flex-1 justify-center">العربية</span>
+        </div>
+      </div>
+
+      <div>
+        <p class="ob-label mb-1.5"><span class="t-en">Look</span><span class="t-ar">المظهر</span></p>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="flex flex-col items-center gap-1.5 rounded-2xl border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] py-2.5">
+            <span class="flex h-[84px] w-[56px] overflow-hidden rounded-xl border border-[var(--color-brand-border-strong)]">
+              <span class="flex-1" style="background:#F4F7F6"><span class="mt-1.5 block h-1.5 w-full" style="background:#FFFFFF"></span><span class="mx-1 mt-2 block h-1.5 rounded-full" style="background:#ECF1F0"></span><span class="mx-1 mt-1 block h-1.5 rounded-full" style="background:#ECF1F0"></span></span>
+              <span class="flex-1" style="background:#0A100F"><span class="mt-1.5 block h-1.5 w-full" style="background:#111917"></span><span class="mx-1 mt-2 block h-1.5 rounded-full" style="background:#18211F"></span><span class="mx-1 mt-1 block h-1.5 rounded-full" style="background:#18211F"></span></span>
+            </span>
+            <span class="text-[13px] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">System</span><span class="t-ar">النظام</span></span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] py-2.5">
+            <span class="block h-[84px] w-[56px] overflow-hidden rounded-xl border border-[var(--color-brand-border-strong)]" style="background:#F4F7F6"><span class="mt-1.5 block h-1.5 w-full" style="background:#FFFFFF"></span><span class="mx-1.5 mt-2 block h-1.5 rounded-full" style="background:#ECF1F0"></span><span class="mx-1.5 mt-1 block h-1.5 rounded-full" style="background:#ECF1F0"></span></span>
+            <span class="text-[13px] font-semibold"><span class="t-en">Light</span><span class="t-ar">فاتح</span></span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] py-2.5">
+            <span class="block h-[84px] w-[56px] overflow-hidden rounded-xl border border-[var(--color-brand-border-strong)]" style="background:#0A100F"><span class="mt-1.5 block h-1.5 w-full" style="background:#111917"></span><span class="mx-1.5 mt-2 block h-1.5 rounded-full" style="background:#18211F"></span><span class="mx-1.5 mt-1 block h-1.5 rounded-full" style="background:#18211F"></span></span>
+            <span class="text-[13px] font-semibold"><span class="t-en">Dark</span><span class="t-ar">داكن</span></span>
+          </div>
+        </div>
+      </div>
+
+      <p class="flex items-center gap-2 text-xs text-[var(--color-brand-text-secondary)]"><x-icon n="lock" size="14"></x-icon><span class="t-en">Security, notifications and bank messages come later, when they're useful.</span><span class="t-ar">الأمان والإشعارات ورسائل البنك تأتي لاحقًا، عندما تفيدك.</span></p>
+      <span class="btn btn-primary btn-block" data-go="a-vision"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span>
+    </div>
+  </div>
+  
+  <x-say pos="mid" instant no-close moods="talking,wink" style="left:auto;right:32px;width:360px">
+    <p class="ob-g-title"><span class="t-en">Make it yours.</span><span class="t-ar">اجعله لك.</span></p>
+    <p class="ob-g-text"><span class="t-en">Your name, country and look. You can change any of it later in Settings.</span><span class="t-ar">اسمك ودولتك والمظهر. يمكنك تغيير أي منها لاحقًا من الإعدادات.</span></p>
+  </x-say>
+  <template data-notes>
+    <p>The same single preferences screen as the phone (a-prefs), on a centred 520 px card over the page background. No sidebar: the app shell is not shown until setup hands over to Flow.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Buddgy perches on a short speech bubble beside the card, outside the column. No dim, no ring. One column, same order and copy as mobile, so there is one design to maintain.</li>
+      <li>Country and currency open the same country sheet, shown as a centred dialog on desktop. Language switches instantly; "System" look follows the OS.</li>
+      <li>Continue is part of the card. Enter submits when focus is not in a field. The theme previews are the one place literal values are allowed, because each swatch shows a theme other than the current one.</li></ul>
+    <h4>Data</h4><p>Same as mobile: name to profile; country, currency, extra currencies, language and theme to settings.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="desk-accounts" data-group="Desktop" data-frame="desktop" data-title="Desktop: Buddgy on Accounts">
+  <style>
+.dx-b{left:auto!important;right:32px!important;width:340px}
+</style>
+  <aside class="absolute z-40 flex flex-col border-e border-[var(--color-brand-border)] bg-[var(--color-brand-card)]" style="left:0;top:0;bottom:0;width:11rem">
+    <div class="p-4"><x-wordmark h="24"></x-wordmark></div>
+    <nav class="flex-1 space-y-1 px-3 pb-3 text-sm font-medium">
+      <div class="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[var(--color-brand-text-secondary)]"><x-icon n="flow-tab" size="20"></x-icon><span class="t-en">Flow</span><span class="t-ar">المعاملات</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[var(--color-brand-text-secondary)]"><x-icon n="sliders-horizontal" size="20"></x-icon><span class="t-en">Budget</span><span class="t-ar">الميزانية</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl bg-[var(--color-brand-primary)] px-3 py-1.5 text-[var(--color-brand-on-primary)]"><x-icon n="wallet" size="20"></x-icon><span class="t-en">Accounts</span><span class="t-ar">الحسابات</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[var(--color-brand-text-secondary)]"><x-icon n="hand-coins" size="20"></x-icon><span class="t-en">Savings</span><span class="t-ar">المدخرات</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[var(--color-brand-text-secondary)]"><x-icon n="landmark" size="20"></x-icon><span class="t-en">Debts</span><span class="t-ar">الديون</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[var(--color-brand-text-secondary)]"><x-icon n="chart-no-axes-column" size="20"></x-icon><span class="t-en">Insights</span><span class="t-ar">تحليلات</span></div>
+      <p class="px-3 pb-1 pt-4 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-brand-text-muted)]"><span class="t-en">More</span><span class="t-ar">المزيد</span></p>
+      <div class="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[var(--color-brand-text-secondary)]"><x-icon n="calendar" size="20"></x-icon><span class="t-en">Income</span><span class="t-ar">الدخل</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[var(--color-brand-text-secondary)]"><x-icon n="target" size="20"></x-icon><span class="t-en">Goals</span><span class="t-ar">الأهداف</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[var(--color-brand-text-secondary)]"><x-icon n="repeat" size="20"></x-icon><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[var(--color-brand-text-secondary)]"><x-icon n="bell" size="20"></x-icon><span class="t-en">Notifications</span><span class="t-ar">الإشعارات</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[var(--color-brand-text-secondary)]"><x-icon n="settings" size="20"></x-icon><span class="t-en">Settings</span><span class="t-ar">الإعدادات</span></div>
+    </nav>
+    <div class="h-[72px] shrink-0"></div>
+  </aside>
+  <header class="absolute z-40 flex items-center justify-between border-b border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-6" style="left:11rem;right:0;top:0;height:48px">
+    <h1 class="text-base font-semibold"><span class="t-en">Accounts</span><span class="t-ar">الحسابات</span></h1>
+    <span class="flex size-9 items-center justify-center rounded-full border-2 border-[var(--color-brand-primary)] text-[var(--color-brand-text-secondary)]"><x-icon n="user" size="16"></x-icon></span>
+  </header>
+  <main class="absolute overflow-hidden bg-[var(--color-brand-bg)]" style="left:11rem;right:0;top:48px;bottom:0">
+    <div class="mx-auto mt-6 flex max-w-md flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-8 py-8 text-center">
+      <span class="flex size-14 items-center justify-center rounded-[18px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="28" sw="1.8"></x-icon></span>
+      <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">See what you can really spend</span><span class="t-ar">اعرف كم يمكنك إنفاقه فعلًا</span></p>
+      <p class="mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">Start with the account your salary lands in. buddget keeps it up to date from your bank messages.</span><span class="t-ar">ابدأ بالحساب الذي ينزل فيه راتبك. يحدّثه buddget من رسائل البنك.</span></p>
+      <div class="mt-5 flex w-full flex-col gap-2 text-start">
+        <div class="ob-spot flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3" data-go="acc-sheet">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Bank account</span><span class="t-ar">حساب بنكي</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Current or savings, with its cards</span><span class="t-ar">جاري أو توفير، مع بطاقاته</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="credit-card" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Card</span><span class="t-ar">بطاقة</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Debit, credit or prepaid</span><span class="t-ar">خصم أو ائتمان أو مسبقة الدفع</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="wallet" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Wallet</span><span class="t-ar">محفظة</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">InstaPay, Vodafone Cash, Fawry</span><span class="t-ar">إنستاباي، فودافون كاش، فوري</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+      </div>
+    </div>
+  </main>
+  <x-say pos="mid" chapter-en="Your money" chapter-ar="أموالك" step="1" total="4" close-go="leave-confirm" moods="talking,curious" style="left:auto;right:32px;width:360px">
+    <p class="ob-g-title"><span class="t-en">Where does your money live?</span><span class="t-ar">أين تحتفظ بأموالك؟</span></p>
+    <p class="ob-g-text"><span class="t-en">Add the account your salary lands in, with today's balance. Cards come next.</span><span class="t-ar">أضف الحساب الذي ينزل فيه راتبك، مع رصيد اليوم. البطاقات تأتي بعده.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-soft" data-go="acc-sheet"><span class="t-en">Add bank account</span><span class="t-ar">أضف حسابًا بنكيًا</span></span><span class="btn btn-ghost" data-go="go-income"><span class="t-en">Cash only</span><span class="t-ar">نقدي فقط</span></span></div>
+  </x-say>
+  <template data-notes>
+    <p>Desktop shell (<code>Sidebar</code>, 11 rem, and the 48 px <code>DesktopHeaderBar</code>) with the real Accounts empty state centred in the main column (max width 448 px, like the real page).</p>
+    <h4>Behaviour</h4>
+    <ul><li>The speech bubble (Buddgy perched on its edge) sits to the right of the main column, 32 px from the edge, 360 px wide. Nothing is dimmed; the add control wears a soft ring. The sidebar orb dock stays empty while the tour runs.</li>
+      <li>Sheets (Add account) open as the app's centred dialog on desktop; Buddgy steps aside while a sheet is open and returns for the See beat.</li>
+      <li>Keyboard: Tab reaches the bubble's buttons after the focused page control; Esc asks "Pause setup?".</li></ul>
+    <h4>Done when</h4><p>Same rule as mobile: <code>paymentMethods.some(isSetUpAccount)</code> becomes true.</p>
+  </template>
+</section>

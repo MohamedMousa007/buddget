@@ -263,3 +263,21 @@ v1 stays as it was (`docs/mockups/onboarding-v2/`, artifact v1). v2 is a duplica
 | 10b | Ask for notifications at the end | Last step of Ch.4 with a why-screen; only real reminder topics promised |
 | 11 | Loyalty not explained | Ch.4 "Menu & rewards": levels, points, weekly streak and invites explained on the real menu and Rewards page |
 | 12 | More modern, minimal | Speech bubble with soft glass, pill buttons, larger type, no dim, no docked card, airy layouts |
+
+---
+
+# Design v3 (owner round 3, 2026-12-02)
+
+v1 and v2 stay as they were. v3: prototype `docs/mockups/onboarding-journey-v3/index.html`, spec `SCREENS_SPEC_V3.md`, council `council/round3-*.md`.
+
+| Owner feedback | v3 answer |
+|---|---|
+| Remove the numbers and their meanings | Gone (no markers, no legend) |
+| Remove arrows; highlight with a light dim, but show the full page first | Staged highlight: full page ~1 s, then a light dim (≈30% light / ≈52% dark) and a soft ring on the target, then Buddgy's bubble; reduced motion shows it at once |
+| "Loans" → "Debts", ask clearly with examples; replace the chip screen | Chip screen removed. New start: **Before we start** (vision: reach your goals, stay steady, grow) → **Your goal** (trip, car, home, wedding…; tell Buddgy or add it yourself, same as the real goal flow) → **Your debts** (installments, credit cards, borrowed or lent money; aim: debt-free) — each with "Not right now / No debts" |
+| Guide order | Flow (home + ways to log via +) → Accounts & card → Bank messages → **Add the rest** → Income → Subscriptions & bills (council: right after income) → Savings → Debts (already filled from the start) → Profile menu: Goals & rewards → Meet Buddgy → Budget bridge → Notifications → Done → Pro card |
+| No "SMS on" card on Accounts | Removed; Buddgy says it lives in Settings |
+| No forced first expense | Flow explains the + and its options instead |
+| Free space to add more accounts/cards | "Add the rest?" after bank messages (council), with found/suggested accounts; primary "That's all for now"; a Flow card catches the rest |
+| Smooth, branded budget bridge | Two calm screens: personal ("Your Dahab trip needs about 2,143 EGP a month…"), one gentle diet line, then equal "Build now / Later" |
+| Buddgy and bubble placement | 3 templates (bubble low / high / hero), Buddgy perched on the bubble edge facing the target, bubble never covers the target, ≤ 40% height, 44 pt Buddgy (36 on small screens) |
