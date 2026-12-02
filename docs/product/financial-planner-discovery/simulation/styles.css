@@ -302,7 +302,8 @@ td:nth-child(2) { color: var(--text2); }
 .pill.on, .btn.pill[aria-pressed="true"], .tile.on, .opt.on, .scen-b.on, .cat-tile.on, .prov.on, .persona.on { border-color: var(--primary); }
 .fld label { color: var(--text2); }
 .segmented { border: 1px solid var(--border-strong); }
-.seg-b { min-block-size: 44px; }
+.seg-b { min-block-size: 44px; white-space: nowrap; }
+.menu-row .segmented { inline-size: 100%; }
 .seg-b[aria-pressed="true"]::before { content: "\2713\00a0"; }
 .seg-part { display: block; block-size: 100%; }
 .seg-part.free, .dot.free { outline: 1px solid var(--border-strong); outline-offset: -1px; background: var(--color-brand-sunken); }
@@ -352,7 +353,12 @@ td:nth-child(2) { color: var(--text2); }
 
 @media (max-width: 900px) {
   .bench { grid-template-columns: minmax(0, 1fr); }
-  .device { position: static; inline-size: auto; border: 1px solid var(--border); border-radius: var(--r2); box-shadow: none; }
+  .device { position: static; margin-inline: auto; }
+}
+/* Only a real touch phone drops the frame and lets the journey fill the screen. A narrow desktop window keeps the
+   phone-sized frame, scaled in proportion (app.js fitDevice), so the screen never takes the window's shape. */
+@media (max-width: 900px) and (pointer: coarse) {
+  .device { inline-size: auto; margin-inline: 0; border: 1px solid var(--border); border-radius: var(--r2); box-shadow: none; }
   #phone { height: auto; max-height: none; overflow: visible; }
   .sheet { position: fixed; inset-inline: 0; inset-block-end: 0; max-height: 75vh; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
 }
@@ -378,7 +384,7 @@ td:nth-child(2) { color: var(--text2); }
 .who-card .who { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-inline-size: 0; }
 .who-card small { color: var(--text2); font-size: 13px; }
 .menu-row { display: flex; flex-direction: column; gap: 4px; }
-@media (max-width: 520px) {
+@media (max-width: 520px) and (pointer: coarse) {
   .app-shell { display: block; background: var(--bg); }
   .app-shell .device { inline-size: 100%; border: 0; border-radius: 0; box-shadow: none; }
   .app-shell #phone { block-size: 100dvh; padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
