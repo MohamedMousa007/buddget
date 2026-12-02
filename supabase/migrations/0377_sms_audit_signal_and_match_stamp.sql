@@ -1,4 +1,4 @@
--- 0376: SMS queue audit (2026-12-02). Written, NOT applied: the owner applies it.
+-- 0377: SMS queue audit (2026-12-02). Written, NOT applied: the owner applies it.
 --
 -- 1. record_sms_template_signal: an account set on a transaction that had none (payment_method_id NULL -> X) is the
 --    user (or the app's re-attribution) placing an unassigned SMS on an account, not a correction of what the
