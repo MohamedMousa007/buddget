@@ -1,4 +1,5 @@
--- 0376 Credit-card debt repair (data only, no schema). NOT APPLIED: waits for the owner's confirmation.
+-- 0376 Credit-card debt repair (data only, no schema). Applied on live 2026-12-02 with the owner's OK (execute_sql);
+-- post-check: 1 debtless card left (provisional), 0 cards with two debts, 0 unlinked card debts.
 --
 -- A credit card's owed amount, limit and due day live on its card debt (debts.debt_type = 'credit_card',
 -- linked_payment_method_id = the card). Live cards without one count their purchases as spending and as cash out,
