@@ -318,6 +318,19 @@ function withCardDebt(debts: Debt[], pm: PaymentMethod): Debt[] {
   return [...debts, { ...row, id: generateId(), createdAt: new Date().toISOString() }]
 }
 
+/**
+ * A method that stops being a credit card (an SMS guess the user corrects) loses its card debt while that debt has no
+ * history of its own; otherwise its spending would be owed as well. A card debt with a balance, payments, a schedule or a
+ * plan stays (and keeps counting) until the user removes the card.
+ */
+function withoutIdleCardDebt(state: Pick<FinanceStore, 'debts' | 'debtPayments' | 'recurringDebtPayments'>, debts: Debt[], pm: PaymentMethod): Debt[] {
+  if (pm.type === 'credit_card') return debts
+  const idle = (d: Debt) => d.debtType === 'credit_card' && d.linkedPaymentMethodId === pm.id && d.startingBalance <= 0
+    && !state.debtPayments.some((p) => p.debtId === d.id) && !state.recurringDebtPayments.some((r) => r.debtId === d.id)
+    && !state.debts.some((x) => x.linkedCreditCardDebtId === d.id)
+  return debts.some(idle) ? debts.filter((d) => !idle(d)) : debts
+}
+
 /** Card plans stop pointing at card debts that are gone (they are then owed on their own, as `cardPlansOf` already reads them). */
 function unlinkCardPlans(debts: Debt[], removed: ReadonlySet<string>): Debt[] {
   const at = new Date().toISOString()
@@ -786,7 +799,7 @@ export const useFinanceStore = create<FinanceStore>()(
                 : m
           )
           const updated = paymentMethods.find((m) => m.id === id)
-          const debts = updated ? withCardDebt(state.debts, updated) : state.debts
+          const debts = updated ? withoutIdleCardDebt(state, withCardDebt(state.debts, updated), updated) : state.debts
           return {
             paymentMethods,
             ...(debts === state.debts ? {} : { debts }),

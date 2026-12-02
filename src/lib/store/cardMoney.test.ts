@@ -121,6 +121,23 @@ describe('every confirmed credit card has its card debt (the reported bug)', () 
     expect(s().debts.filter((d) => d.linkedPaymentMethodId === pm)).toHaveLength(1)
   })
 
+  it('an SMS-guessed card corrected to another type drops its untouched card debt, so its spending is never owed as well', () => {
+    useFinanceStore.setState((st) => ({ paymentMethods: [...st.paymentMethods, { id: 'p3', name: 'Z', type: 'credit_card', currency: base(), isDefault: false, provisional: true } as PaymentMethod] }))
+    confirmProvisional('p3')
+    buy('p3', 700)
+    s().updatePaymentMethod('p3', { type: 'prepaid_card' })
+    expect(cardDebt('p3')).toBeUndefined()
+    expect(stats().debtRemainingTotal).toBe(0)
+  })
+
+  it('a card with payments keeps its debt when retyped (history is never dropped)', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    pay(pm, 200)
+    s().updatePaymentMethod(pm, { type: 'other' })
+    expect(cardDebt(pm)).toBeDefined()
+  })
+
   it('a provisional card waits for the user (no debt until confirmed); a rejected one never gets one', () => {
     useFinanceStore.setState((st) => ({ paymentMethods: [...st.paymentMethods, { id: 'p1', name: 'X', type: 'credit_card', currency: base(), isDefault: false, provisional: true } as PaymentMethod] }))
     s().updatePaymentMethod('p1', { trackSms: true })

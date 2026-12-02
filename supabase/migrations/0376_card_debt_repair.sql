@@ -8,7 +8,9 @@
 --     payments deleted with it (part 2);
 --   * 1 provisional card (still waiting for the user's answer) -> left alone; the app creates its debt on confirm.
 -- Re-run the pre-counts below before applying. Both parts are idempotent and only touch cards that still have no
--- live card debt, so a debt the app created in the meantime is never doubled.
+-- live card debt, so a debt the app created in the meantime is never doubled. Checked 2026-12-02: both debts in part 1
+-- have starting balance 0 (linking adds no charge twice); the restore is a service-role write, which the tombstone
+-- trigger (0319/0331) lets through.
 -- Backfill rule (LOGIC_SPEC §3.1): bump updated_at only, never edited_at, so no pending offline edit is rejected.
 --
 -- Pre-counts (expect 2 and 3):
@@ -28,6 +30,7 @@ with debtless as (
   select pm.id, pm.user_id, pm.currency::text as currency
   from payment_methods pm
   where pm.type = 'credit_card' and pm.deleted_at is null and not pm.provisional
+    and not (pm.closed_at is not null and pm.excluded)  -- a card the user rejected ("Not mine")
     and not exists (select 1 from debts d where d.linked_payment_method_id = pm.id and d.debt_type = 'credit_card' and d.deleted_at is null)
 ), pairs as (
   select (array_agg(c.id))[1] as card_id, (array_agg(d.id))[1] as debt_id
@@ -48,6 +51,7 @@ with restore as (
   from payment_methods pm
   join debts d on d.linked_payment_method_id = pm.id and d.debt_type = 'credit_card' and d.deleted_at is not null
   where pm.type = 'credit_card' and pm.deleted_at is null and not pm.provisional
+    and not (pm.closed_at is not null and pm.excluded)  -- a card the user rejected ("Not mine")
     and not exists (select 1 from debts x where x.linked_payment_method_id = pm.id and x.debt_type = 'credit_card' and x.deleted_at is null)
   order by pm.id, d.deleted_at desc
 ), payments as (
