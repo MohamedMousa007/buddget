@@ -93,8 +93,8 @@ export function normalize(profile, snap, policy, asOf) {
   const cardDebts = (profile.cards ?? []).filter((k) => k && k.type === 'credit' && k.balance && k.paysInFull !== 'yes' && !(profile.debts ?? []).some((d) => d?.cardId === k.id))
     .map((k) => ({ id: k.id, label: k.label, creditor: k.label, kind: 'credit_card', value: k.balance, limit: k.limit ?? null, ...(k.apr != null ? { apr: k.apr } : {}), ...Object.fromEntries(['payment', 'cadence', 'consequence', 'rateType', 'remaining'].filter((f) => k[f] !== undefined).map((f) => [f, k[f]])), ...(k.cadence === undefined && Number.isInteger(k.dueDay) && k.payment ? { cadence: { type: 'monthly', day: k.dueDay } } : {}), prov: k.prov, fromCard: true }))
   const input = { ...profile, debts: [...(profile.debts ?? []), ...cardDebts] }
-  for (const d of danglingDebts) warn('card_missing', d.id, `"${d.label ?? d.creditor}"`, 'it named a card that is no longer on file, so it is kept as a plain debt', false)
-  for (const x of danglingSpend) warn('card_missing', x.id, `"${x.label ?? x.cat}"`, 'it was said to go on a card that is no longer on file, so it is planned as paid in cash', false)
+  for (const d of danglingDebts) warn('card_missing', d.id, `"${d.label ?? d.creditor ?? 'A debt'}"`, 'it named a card that is no longer on file, so it is kept as a plain debt', false)
+  for (const x of danglingSpend) warn('card_missing', x.id, `"${x.label ?? CATS[x.cat]?.label ?? 'A cost'}"`, 'it was said to go on a card that is no longer on file, so it is planned as paid in cash', false)
 
   // Duplicate ids make every downstream lookup ambiguous and order-dependent, so all copies are left out.
   const seen = new Map()

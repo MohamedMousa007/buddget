@@ -624,9 +624,9 @@ export function answerRaw(profile, questionId, facts, meta = {}) {
       if (links.length) entry.clearedLinks = links
       entry.label = gone.label ?? null
       const debt = (next.debts ?? []).find((d) => d?.cardId === gone.id)
-      const plain = gone.balance ? { label: gone.label ?? 'Card', creditor: gone.label ?? 'Card', kind: 'credit_card', value: gone.balance, ...pick(gone, ['payment', 'cadence', 'apr', 'rateType', 'consequence', 'limit']) } : null
+      const plain = gone.balance ? { label: gone.label ?? 'Credit card', creditor: gone.label ?? 'Credit card', kind: 'credit_card', value: gone.balance, ...pick(gone, ['payment', 'cadence', 'apr', 'rateType', 'consequence', 'limit']) } : null
       if (debt || plain) {
-        next.pending = [...(next.pending ?? []), { id: `removed.${gone.id}`, domain: 'debts', quote: null, certainty: null, checks: [], sameAs: null, source: 'question', at: meta.at ?? null,
+        next.pending = [...(next.pending ?? []), { id: `removed.${gone.id}`, domain: 'debts', quote: null, certainty: null, checks: [], sameAs: null, source: 'question', at: meta.at ?? null, ask: `What should happen to what ${gone.label ?? 'this card'} carries?`,
           options: [
             debt ? { key: 'keep', label: 'Keep it as a plain debt', domain: 'debts', targetId: debt.id, data: { cardId: null } } : { key: 'keep', label: 'Keep it as a plain debt', domain: 'debts', data: plain, create: true },
             debt ? { key: 'remove', label: 'Remove its debt too', removes: { domain: 'debts', id: debt.id } } : { key: 'remove', label: 'Remove its debt too', data: null },

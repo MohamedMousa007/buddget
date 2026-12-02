@@ -31,7 +31,7 @@ const ok = (cond, msg) => { checks++; assert.ok(cond, msg) }
 const test = (id, name, fn) => { fn(); tests.push(`${id} ${name}`) }
 const testAsync = async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) }
 const { brokenTexts } = await import('./check-n2.mjs')
-const { cardsResolve, rawKeys } = await import('./check-n6.mjs')
+const { cardsResolve, rawKeys, edgeStates } = await import('./check-n6.mjs')
 const shuffle = (xs) => [...(xs ?? [])].reverse()
 const E = (amt) => ({ amt, cur: 'EGP' })
 const conf = { source: 'question', status: 'confirmed', at: '2026-12-01' }
@@ -1159,6 +1159,13 @@ await testAsync('PROP', 'a few hundred random profiles keep the invariants, and 
       const raw = await rawKeys(plan, p)
       ok(raw.length === 0, `random #${k} ${scenario}: a raw key is shown: ${raw[0]}`)
       ok(bad.length === 0, `random #${k} ${scenario} ${p.country}/${p.planCur}: ${bad[0]}`)
+    }
+    // n6: the states that reach the rarer strings (a removed unnamed card, an overlap on an unnamed record, a cost whose
+    // card is gone), in this profile's country and currency: no null, no raw key, no record id.
+    for (const [name, st] of Object.entries(await edgeStates(p))) {
+      const ep = buildPlan(st, SNAPSHOT, { sensitivity: false, options: false })
+      const bad = [...await brokenTexts(ep, st), ...await rawKeys(ep, st)]
+      ok(bad.length === 0, `random #${k} ${name} ${p.country}/${p.planCur}: ${bad[0]}`)
     }
     // Every list rebuilt in a shuffled order (answered and removed records with the same id included): the same plan
     // and the same hash. Order inside a record (a ranking, twelve months) is meaning and is kept.

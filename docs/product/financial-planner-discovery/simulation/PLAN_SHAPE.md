@@ -171,3 +171,4 @@ Status: covered in a usual month but short on needs in the lean month is `timing
 - `verdict.livingText` (`text`, `strings`, key `verdict.livingShort`): "What you must pay is covered. Your everyday spending as you live now is X more than what is left." Shown when `livingShort` is above zero and the plan is not a shortfall.
 - `verdict.fits`: one answer to "does this month fit as the person lives?": false when `shortBy`, the slow-month short or `livingShort` is above zero; null while a needed answer is open and nothing is short; else true. `verdict.covered` keeps meaning "what must be paid is covered".
 - Option labels and question texts never show a category key: a record with no label is named by its category's name.
+- A pending card may carry `ask` (its own question text, for example the removed-card question); the `card:` question uses it.

@@ -48,6 +48,20 @@ export async function rawKeys(plan, profile) {
   return bad
 }
 
+
+/** States that reach the rarer engine strings: a removed unnamed card with costs on it, a support overlap on an unnamed
+ * record, and a cost whose card is gone. Built from any profile, in its own country and currency. */
+export async function edgeStates(base) {
+  const A = await imp('./intake/answers.js')
+  const cur = base.planCur
+  const money = (amt) => ({ amt, cur })
+  const withCard = { ...base, cards: [{ id: 'cards.k7', type: 'credit', balance: money(900), payment: money(100), paysInFull: 'no' }], spend: [...(base.spend ?? []), { id: 'spend.food0', cat: 'food.groceries', value: money(400), cadence: { type: 'monthly' }, paidBy: 'cards.k7' }] }
+  const removed = A.answerChecked(withCard, 'card.due:cards.k7', [{ domain: 'cards', remove: true }]).profile
+  const overlap = { ...base, spend: [...(base.spend ?? []), { id: 'spend.rent0', cat: 'housing.rent', value: money(700), cadence: { type: 'monthly', day: 1 } }, { id: 'spend.send0', cat: 'family.support', value: money(500), cadence: { type: 'monthly' }, covers: ['rent'] }] }
+  const gone = { ...base, spend: [...(base.spend ?? []), { id: 'spend.ins0', cat: 'transport.car_insurance', value: money(300), cadence: { type: 'monthly' }, paidBy: 'cards.gone' }] }
+  return { removed, overlap, gone }
+}
+
 export async function runN6(t) {
   const { ok, test } = t
   const { buildPlan } = await imp('./engine/plan.js')
@@ -91,6 +105,23 @@ export async function runN6(t) {
     ok(fine.verdict.livingShort === 0 && fine.verdict.fits === true && !fine.verdict.livingText, 'fits when it does')
     const { readingOf } = await imp('./replay.mjs')
     ok(readingOf(plan).verdict === 'short', 'the comparison reads it as short')
+  })
+
+  await test('N6-4', 'the removed-card question, the support-overlap question and the missing-card warning name things, never null, an id or a key', async () => {
+    const { brokenTexts } = await imp('./check-n2.mjs')
+    const st = await edgeStates(person())
+    const q = quick(st.removed).questions.find((x) => x.id === 'card:removed.cards.k7')
+    ok(q && q.ask === 'What should happen to what this card carries?', JSON.stringify(q?.ask))
+    const named = await edgeStates(person())
+    const o = quick(st.overlap).questions.find((x) => x.id === 'support.overlap:spend.rent0')
+    ok(o && /^Rent is listed, and Family support pays/.test(o.ask), JSON.stringify(o?.ask))
+    const w = quick(st.gone).warnings.find((x) => x.code === 'card_missing')
+    ok(w && w.what === '"Car insurance"', JSON.stringify(w))
+    for (const [k, p] of Object.entries(named)) {
+      const plan = quick(p)
+      const bad = [...await brokenTexts(plan, p), ...await rawKeys(plan, p)]
+      ok(bad.length === 0, `${k}: ${bad.join(' | ')}`)
+    }
   })
 }
 
