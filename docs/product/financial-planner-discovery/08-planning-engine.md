@@ -1,6 +1,6 @@
 # 08. Planning engine specification
 
-Status: proposal for owner approval, **revised after independent review (document 17), after validation (document 19), after the owner's adoption of the council verdicts (documents 20 and 21; decisions D22 to D33 in `DECISIONS.md`) and after the engine round (rulings K1 to K8; `simulation/CHANGES.md`)**. This document is the specification. The prototype in `simulation/` now implements it. Current totals, from `simulation/CHANGES.md`: `node check.mjs` passes 27,402 checks (84 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` runs 8,122 renders with no crash and no broken value. Rows that CHANGES.md marks "partly" or "not done" are listed in section 12. Where the prototype and this document differ, this document governs, except in section 4.2, where the decisions recorded in CHANGES.md govern.
+Status: proposal for owner approval, **revised after independent review (document 17), after validation (document 19), after the owner's adoption of the council verdicts (documents 20 and 21; decisions D22 to D33 in `DECISIONS.md`) and after the engine round (rulings K1 to K8; `simulation/CHANGES.md`)**. This document is the specification. The prototype in `simulation/` now implements it. Current totals (rerun on 2026-12-02): `node check.mjs` passes 40,326 checks (162 named tests, including a 300-profile seeded property test run in all three versions of the month); `node smoke.mjs` runs 26,170 renders with no crash, no broken value and no dead control. Rounds 6 to 12 of `simulation/CHANGES.md` (any currency, country packs, varying income D39, credit cards D40, several payments of one cost, the honest headline) are summarised in the new section 14; the engine is frozen after Round 12. Rows that CHANGES.md marks "partly" or "not done" are listed in section 12. Where the prototype and this document differ, this document governs, except in section 4.2, where the decisions recorded in CHANGES.md govern.
 
 ```bash
 node docs/product/financial-planner-discovery/simulation/check.mjs -v
@@ -326,9 +326,9 @@ Plus a regression test for every finding of the review and of the validation, an
 - A partner's share of a shared cost is a per-line field the prototype does not have.
 - No minimum cash cushion: a weekly earner's plan can run cash to zero the day before pay. An owner decision; one parameter.
 - Early settlement of instalment plans with fees is not modelled.
-- Arabic output is a copy table to be written, not engine work.
+- Arabic output is a copy table, not engine work: a draft exists for the interface and questions; legal-risk, consent and disclaimer texts are held for review (D37, O5, O7; section 14.8).
 - Two things the review found that are not addressed: inflating the reserve target over its own horizon; the reserve target rising when a small varying income is added (`simulation/CHANGES.md`).
-- Whether a monthly IMF inflation series and a local 21-karat gold feed exist is not verified (DECISIONS O8).
+- O8 was checked at source on 2026-12-01 (DECISIONS O8; `09`): the IMF monthly series is readable; the local gold price is the app's one price, with no buy and sell and a daily job against a six-hour staleness rule. The approver and the Arabic writer are still to be named.
 - **Rows the prototype marks as not finished** (`simulation/CHANGES.md`): A2 is partly done (two records split from one sentence in the same message are not caught when the amount arrives later in an answer: a targeted answer is not rechecked); A11 is partly done (the snapshot cut takes approvals with old value, source and link, but there is no approval queue); A12 and A13 are outside the engine (the release gate and the lawyer); B10 does not cover one-off events nobody mentions (a birth, a medical test).
 - **The shared-range table is empty (K7).** The prototype holds one unverified range, so the "looks low" question never appears until a range is verified.
 - **The schedule rule is safe but asks a lot.** After K5, seven of eight saved validation runs still end at `needs_info`, stopped by "same as this one?" cards and large or yearly costs. A single "are these all monthly?" card for the held lines would ask less (CHANGES.md); it is not built.
@@ -566,3 +566,38 @@ function cut_snapshot(today, accepted_values, approved_changes, last):
     # a snapshot is never edited; a plan keeps its snapshot id (D31)
 ```
 
+## 14. Added after the engine rounds 6 to 12 (D36 to D40)
+
+Short statements of what the specification now includes; the field shapes are in `simulation/PLAN_SHAPE.md` and the round-by-round record, with the test that failed first, is in `simulation/CHANGES.md`. Where this section and CHANGES.md differ, CHANGES.md governs.
+
+### 14.1 Any plan currency, per-currency decimals
+
+The plan currency is any currency the snapshot holds a two-source rate for (141 are held, `09`); money already in the plan currency needs no rate, and money in a currency with no held rate is left out and reported (warning `no_conversion`), never added at face value. Minor units follow ISO 4217 (2 for most, 0 for JPY-like, 3 for KWD, BHD, OMR, JOD, TND); no money constant is absolute any more. Display digits are a separate, fixed-at-ingest choice: the currency's own decimals when one unit is worth at least half a US dollar at the held rate, else whole units; the plan's own figures are never rounded. Rates are kept to 6 decimals. Tests: CUR-1, CUR-NORATE, CUR-SAME, CUR-DEC, DISPLAY, LIST-CUR.
+
+### 14.2 Country packs and "no local prices held" (D38)
+
+Residence country and plan currency are separate inputs. A pack (`data/countries.js`) holds each value with source, date and status; only approved values are used. Egypt is approved. Saudi Arabia is approved for inflation (low 1.7, base 1.8, high 1.9 percent, August to October 2026) and the Friday and Saturday weekend, and its saving rates and gold are `not_held`; the plan says which items are held (`n.market.items[]`). Every other country runs as "no local prices held" (warning `no_local_prices`): the person's own numbers and held exchange rates only, no inflation range, no saving-rate comparison (the costly-debt threshold has basis `none` unless the person gives their own rate), no local gold price and no cheque or trust-receipt wording. Egyptian defaults (transport and yearly-cost examples, cheque questions, zakat as commonly yearly, the savings-circle question, the 21-karat price) now come from the pack. The weekend is held but moves no date. Tests: CTRY-LEAK, CUR-RESIDENTS, DATA-SA, RATES-HELD.
+
+### 14.3 Varying income: the usual month and the lean month (D39)
+
+The plan and any shortfall are sized on the usual month (typical figure; a seasonal income at its year's average). The lean month is a second figure: the lowest household month when every varying income has month figures; otherwise one question, "Do your slow months usually come at the same time?" (yes or not sure, and until asked: all slow at once; no: the usual month less the single biggest drop). The plan may say "covered" only when needs and essential known costs are also paid in the lean month; otherwise it is `timing_gap`, "covered in a usual month; in a slow month you would be short by Y on what you need", with a hold-back amount only when the usual month has room (`policy.leanHoldBackMonths`, six). With no slow figure the labelled 80% fallback stays and the status is `needs_info`. This replaces section 4's "lowest month seen" basis for varying income. Tests: D39-1 to D39-7.
+
+### 14.4 Credit cards as a way to pay (D40)
+
+A card is a way to pay as well as a balance owed. A cost with `paidBy` stays spending in its category for the month but is not cash on its own day; it lowers the available limit (limit minus balance) and raises what is owed. A person who pays in full pays last statement's spending on the due day, with no interest; a person who carries a balance pays the stated payment and the projection adds new card spending and interest; "not sure" is treated as carrying and keeps `card.inFull` a critical question. A card with no due day is paid on the 28th and marked assumed. Nothing is counted twice: a year's cash out equals spending plus interest minus the change in balance, an invariant over every person and random profile. Removing a card clears `paidBy` on its costs (warning `paid_by_cleared`) and asks what happens to what it carried; a debt naming a missing card is kept as a plain debt (warning `card_missing`). Questions: `card.inFull`, `card.costs`, `card.due`, `card:removed`; topics `card:<id>`, `paidby:<lineId>`. Tests: D40-4 to D40-9, N5-1.
+
+### 14.5 Several dated payments of one cost
+
+A known cost may hold several dated payments a year (`irregular[].payments`); each is planned and set aside for by its own date and the year is their sum. The question `payments:<id>` asks whether an amount is the whole year or one payment of several, with the count and months; "another payment of ..." adds a dated payment to the one record, not a second record. Test: N4-4 (and N6-1 for the option's category).
+
+### 14.6 The honest headline
+
+`verdict.covered` means what must be paid is covered (null while a critical question is open). `verdict.fits` answers "does this month fit as the person lives": false when the shortfall, the slow-month short or `livingShort` is above zero, null while a needed answer is open and nothing is short, else true. `verdict.lean` carries the slow-month sentence. `verdict.livingShort` is the lifestyle as lived that the "as you live now" month cannot fund, with `livingText` shown when the plan is not a shortfall. Test: N6-3.
+
+### 14.7 Re-reading edited words (D36)
+
+No model is called from the page. After an edit, `reread` checks every card against the new words and reports it as unchanged, amount changed (offer to update, never applied) or words gone (keep, change or remove). A number in a new sentence becomes a card with no category that the person names; a category is suggested only when its name is in the sentence; a sentence with no number is listed as not read. Nothing saved changes without a tap. Test: REREAD.
+
+### 14.8 Explanations from the plan
+
+`explain(plan, profile, topic)` builds each paragraph from the plan's own trace and lists every figure with the plan path it was read from (a number guard). Every engine string has a key and parameters; the engine takes no locale and the plan is identical in both languages (D37). No sentence shows null, undefined, NaN or a raw category key (tests EXPLAIN, KEYS, NULLTEXT, `rawKeys`). Answers that match no open question are kept in `plan.notApplied` and shown, not dropped (N5-2).

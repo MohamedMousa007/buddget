@@ -18,11 +18,25 @@ node docs/product/financial-planner-discovery/simulation/smoke.mjs
 
 The first runs the engine's own checks (the invariants on every person, stage and scenario, named regression tests built from the independent review's probes and the validation findings, and a seeded property test over random profiles) and prints each person's plan. The second renders every screen of the page for every person at every step and fails on a crash or a broken value.
 
-**Current totals** (from `simulation/CHANGES.md`): `check.mjs` passes 29,360 checks in 101 named tests, including a 300-profile seeded property test run in all three versions of the month; `smoke.mjs` runs 50,204 renders (every screen for every person, an 18,000-step random walk that types into fields, and 199 questions answered through their own fields, 66 bad values refused) with no crash, no broken value and no dead control; `node validation/harness.mjs plan v1 r1` runs clean and writes its plan to `validation/replans/`, never over a frozen run. `simulation/CHANGES.md` lists every row of document 21 with its status, the test that covers it and the decisions taken on points the specification left open; document 08 section 4.2 carries those decisions.
+**Current totals** (both rerun on 2026-12-02): `check.mjs` passes 40,326 checks (8 personas x 3 stages x 3 versions of the month, 162 named tests, including the 300-profile seeded property test); `smoke.mjs` runs 26,170 renders in all (an 11,006-render sweep, a 6,300-step random walk over 9 people, 218 scripted presses, 214 questions answered through their own fields with 74 bad values refused, 365 Ask Buddgy answers checked figure by figure, 1,272 Arabic renders, and 558 pages of the app mockup) with no crash, no broken value and no dead control; the engine is frozen after Round 12 of `simulation/CHANGES.md`; `node validation/harness.mjs plan v1 r1` runs clean and writes its plan to `validation/replans/`, never over a frozen run. `simulation/CHANGES.md` lists every row of document 21 with its status, the test that covers it and the decisions taken on points the specification left open; document 08 section 4.2 carries those decisions.
 
 **The page was rebuilt for beginners** after the rulings of document 21. The screen list and the notes on what each screen shows are in `simulation/UI_NOTES.md`; this document does not repeat them.
 
 Passing its own checks did not make the prototype right: the independent validation (document 19) found the first prototype wrong for two of eight people while its own suite passed, which is why the validation harness is the release gate (D33). The engine round was also checked against the eight validation people (see "Replay of the validation people" below), with an honest limit stated there.
+
+## The two pages, how to run them, what to try
+
+**What they are.** The app mockup shows the journey as it would look in the app: https://claude.ai/artifact/CMdEfrxVDEGLnt7bCUkRJk (source `simulation/mockup.html`). The reviewer lab shows the same journey, the same engine and the same state beside a reviewer panel with the step list and "Under the hood": https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv (source `simulation/index.html`). Neither calls a model (document 10, section 9).
+
+**How to run them.** Open the links, or serve the folder (`python3 -m http.server 4176` in `simulation/`) and open `mockup.html` or `index.html`. The checks above need only Node. The links show the page as last published and may lag the folder.
+
+**What to try, in the app mockup.**
+- **The person chooser.** Pick one of the invented people (Karim, Salma, Hassan, Nour, Youssef, Layla, Mona, Tamer, Dina, Faisal in Riyadh planning in riyals, Lena in Berlin planning in euros with no local prices held), or press **Start empty** and type your own numbers; with Start empty there are no test helpers and the words box starts empty, so a typed number becomes a card you name.
+- **The Test menu** (a 44 px button above the primary button): switch person, restart, jump to a stage (About you, Your money, Questions, Your plan, Pay dates, Keeping it true, Build it yourself), change language, theme and plan currency, move the first income 2,000 up or down, and change where the person lives.
+- **Both languages.** Switch to Arabic: right to left, a draft mark on every screen, held texts in English; the plan must be the same in both.
+- **Plan currency and country.** Choose any of the 141 held currencies; choose Saudi Arabia (inflation held, saving rates and gold not) or any other country ("no local prices held": your own numbers and held exchange rates only).
+- **Credit cards.** Nour pays her card in full (groceries and fuel on it, due on the 25th); Karim carries a balance, which grows and shows in amber. Open "Your cards" on the plan and the pay dates to see the card payment on its due day, not on the day of each purchase; answer the card questions; remove a card.
+- **Edit your words** and press "Check my changes" (D36); rank what is owed (Youssef); accept a trim; try "a change".
 
 ## What is in it
 
@@ -98,11 +112,32 @@ Passing its own checks did not make the prototype right: the independent validat
 - **Invented:** the people and their amounts, which are plausible, not sourced. Mona's and Tamer's opening balances were set by hand so each story is about its own point.
 - **Sourced:** the global values in the snapshot (exchange rate, gold, saving rate, inflation range), each with its row in research 03. The 21-karat gold price uses one price and says so, because the dealer's two sides were not found; inflation is held as a range (low, base, high).
 - **The table of shared ranges starts empty.** The prototype holds one range, from the market research, marked unverified. **Nothing is shown from this table until a range is verified (K7),** so no "this looks low for a household like yours" question appears in any demonstration. A test (A1) shows the question works once a range is verified.
-- **Not built:** Arabic interface text, real voice capture, saving to any database, the consent screens' system dialogs, an approval queue for slow global values (A11), the release gate itself (A12).
+- **Not built:** real voice capture, a reviewed Arabic text (the interface and question texts are a machine-style draft in Modern Standard Arabic with a draft mark; 34 legal, consent and disclaimer keys are held in English until reviewed, D37), saving to any database, the consent screens' system dialogs, an approval queue for slow global values (A11), the release gate itself (A12).
 
 ## Replay of the validation people
 
 `node replay.mjs` runs each of the eight validation people (v1 to v8) through the new intake and engine from their saved r1 inputs. On saved inputs, records held out fall from 19 to 7; one person of eight (v8) gets a verdict and none gets a wrong one; the other seven stop at "needs information" because of "same as this one?" cards and large or yearly costs, not ordinary monthly bills. With one answer written for each new question, all eight match the counsellor's verdict. **The limit:** those answers were written by the engine's author, not by an independent player, and the figures still differ from the counsellor's (v3 short 3,118 against 1,668; v7 short 21,617 against 3,950, because K6 puts the whole 20,000 a month for the trust receipt before lifestyle and the counsellor spread it over a year; v2 short 1,450 against 1,950). The run should be repeated by an independent person before it counts as evidence. The full before and after is in `simulation/CHANGES.md`.
+
+## Validation history, and how to read it
+
+Each run used independent testers who read a persona, wrote a description and answered the engine's questions, and an independent grader who compared the plan with a counsellor's answer written from the person's truth file (`simulation/validation/results/`). **Gap** means: the plan's like-for-like surplus or short (income basis less what the plan asks for needs, known costs, owed and living, catch-up left out) minus the counsellor's covered-or-short, as a share of the counsellor's income (for the person with no income, of must-pay). **Verdict** means: the plan and the counsellor agree on covered or short.
+
+| Run | People | Verdict same as the counsellor | Mean gap, share of income | Worst gap |
+|---|---|---|---|---|
+| Frozen package (r1, `ACCURACY.md`, document 19) | 8 | 6 of 8 | 67.3% (7 people; median 6.0%) | 255.4% (v6) |
+| n1 (`REVALIDATION.md`) | 8 | 7 of 8 | 27.2% (7 people; median 17.7%) | 71.7% (v7) |
+| n2 (`REVALIDATION-2.md`) | 11 | 11 of 11 | 30.5% (10 people; original seven 42.1%) | 153.6% (v7) |
+| n4 (`REVALIDATION-3.md`) | 11 | 10 of 11 | 20.3% (10 people) | 107.1% (v7) |
+| n5 (`REVALIDATION-4.md`) | 11 | 10 of 11 | 17.3% (10 people; median 10.2%) | 107.1% (v7) |
+| n6 (`REVALIDATION-4.md`, last section) | 5 (v1, v6, v8, v10, v11) | 3 of 5 | 3.4% (5 people) | 14.25% (v1) |
+
+**An honest reading.**
+- The rows are not like for like. The set of people and the set counted in the mean change from row to row (7, then 10, then 5), and n6 reran only five people after fixes aimed at them, so 3.4% must not be compared with 17.3%. A falling mean also hid worse individual results more than once: in n1 the mean fell while v1, v2 and v5 each got worse because their cancelling errors were removed first. Part of n4's improvement over n2 was only a change of basis for two people.
+- What improved: no crash, no wrongly rejected card in n6, determinism identical in every run (200 of 200 builds and 50 of 50 with records shuffled), and the answer path (no answer rejected for ordering in n6, a card payment no longer lost).
+- What is still wrong, from the last grading: v6's school fee in n6 (the "Another payment" option was rejected, leaving no verdict; the engine fix N6-1 landed after that run and has not been rerun by anyone independent); v1's 9,500 insurance bundle counted twice and a missing 8,000; v11 printed as covered where the counsellor says short by 117.78; v10's car goal flipped to late; v10's school fees still one lump; and v7's 107%, which is a rule decision (K6 sets 60,000 aside over three months, the counsellor spread it over the year) and not a fault.
+- **The counsellor is one person's judgement, not the truth.** Gaps of the size of v1's 14.25% come from scope (the counsellor leaves a yearly bonus out; the engine averages it in), and the grader says so for v1 and v3. A gap is therefore a prompt to look, not a measure of error.
+- The testers and graders are agents working from files (README, "Who did what"). The replay below used answers written by the engine's author and counts as no evidence.
+- A fifth run of all eleven people after the last engine round has not been made. The next one should be run by someone who has not read `CHANGES.md`.
 
 ## Known gaps in the prototype
 

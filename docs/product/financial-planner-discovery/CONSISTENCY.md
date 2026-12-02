@@ -148,3 +148,64 @@ Contradictions this pass fixed: `08` 4.2 (the editor's readings against the prot
 | The first watched decision against D16 (item 10 above) and the gaps in item 13 above | Unchanged |
 | Pseudocode in `08` section 13 and the hand-recomputed counts in `14` | Not run and not recounted. This pass added a status table and four criteria to `14`; neither changes its row counts |
 
+## 7. Pass 4, 2026-12-02: final document alignment for the planner package
+
+Sources of truth read: `DECISIONS.md` (D35 to D40, O1, O5, O7, O8), `20-council-verdicts.md` (councils 3 to 5), `21`, `22`, `23` (first section), `simulation/CHANGES.md`, `PLAN_SHAPE.md`, `UI_NOTES.md`, `REVALIDATION-2`, `-3`, `-4`, `research/05` and `06`. Totals were rerun from `simulation/`: `node check.mjs` 40,326 checks (162 named tests); `node smoke.mjs` 26,170 renders. Only Markdown was edited; each change is an added or corrected paragraph or row.
+
+| Document | What changed | Why |
+|---|---|---|
+| `README.md` | Both page links (app mockup and reviewer lab); decision range to D40 and councils to five; current totals; added `research/06`; new sections "Validation history" (frozen package, n1, n2, n4, n5, n6) and "What is done, and what is open" | Index and totals were from before Rounds 6 to 12; O1 closed; the mockup page existed |
+| `16-simulation.md` | Current totals; new section on the two pages, how to run them and what to try; validation history table with an honest reading; the "Arabic interface text not built" line corrected | Totals stale; the app mockup, Start empty, Test menu, countries and cards were undocumented; the validation runs n1 to n6 were unrecorded |
+| `08-planning-engine.md` | Header totals; new section 14 (any plan currency and decimals, country packs, usual and lean month D39, cards D40, several payments, honest headline fields, re-read D36, explanations); two "known limits" lines corrected (Arabic, O8) | D36 to D40 and Rounds 6 to 12 were not in the specification |
+| `09-currency-and-market-data.md` | New section 13 (141 held rates and what happens to one not held, Egypt's gold source, Saudi Arabia, O8); open-point rows 9 and 10, the gold paragraph and one table row corrected | O8 was checked at source; Saudi values and rates were ingested |
+| `07-questionnaire-spec.md` | New section 9.1 (slow months together, card questions, several payments, card options, a rejected figure always leaves a question, a date not in the words is asked, the not-applied list) | Questions added in rounds 8 to 12 |
+| `12-journey-and-mockups.md` | Header links; new section 6 (the journey as now built) pointing to `22` and `UI_NOTES.md` | The journey was rebuilt after document 22 |
+| `05-onboarding-vs-builder.md` | New section 9 and acceptance rows 15 to 17 | Same |
+| `10-ai-architecture.md` | New section 9: no model on the page, deterministic edits (D36), explanations from the plan with a number guard | D36 and D37 |
+| `14-traceability-matrix.md` | Decisions line extended to D40; acceptance criteria 39 to 55 with tests; open-points rows 11 to 14; row 1 marked closed | D36 to D40 and the defects fixed after criterion 38 |
+| `15-roadmap.md` | Section 6 step 1 names the review pack; new section 7 (O1 closed, D38, D39 and D40, the pack as the first-week hand-off, #130 and #131 as context only) | Status on 2026-12-02 |
+| `13-technical-blueprint.md` | New section 12 (per-currency decimals, packs, a cards module, payments, aliases, not-applied list, string keys) | New fields and modules production would need |
+| `06-data-and-memory-architecture.md` | Nine rows added to the section 4 field table (card fields, `paid_by`, `payments`, overdraft, goal `price`, `aliases`, `date_assumed`, `not_applied`, `country` and `plan_currency`) | Same |
+
+Documents not edited: `00` to `04`, `11`, `17` to `23`, `DECISIONS.md`, and all of `simulation/` and `research/`.
+
+## 8. Still open after pass 4
+
+Disagreements between sources, not resolved here (two sources disagree; no choice was made):
+
+| # | Disagreement | Sources |
+|---|---|---|
+| 1 | Currencies passing the two-source check: 142 against 141 held. Neither source says which currency is dropped between them (166 in the first source, 24 refused, would leave 142) | `research/05-country-values.md` (142) against `CHANGES.md` Round 6 and `PLAN_SHAPE.md` (141 held after the guards) |
+| 2 | Saudi Arabia is "proposed, awaiting approval" in D38 and "proposed (empty in use)" in `PLAN_SHAPE.md`; Round 9 of `CHANGES.md` records it as approved for inflation and weekend on the owner's instruction of 2026-12-01 conditional on the second check. `08` and `09` now follow Round 9 | `DECISIONS.md` D38 and `PLAN_SHAPE.md` against `CHANGES.md` Round 9 |
+| 3 | How late the IMF monthly series runs: about a month (DECISIONS O8) against about three weeks (research 05, section C) | `DECISIONS.md` against `research/05-country-values.md` |
+| 4 | Maximum age of a gold price: 24 hours in the guards (K4, A9) against the app's own six-hour staleness rule with a once-a-day job (O8) | `21-adopted-changes.md` K4 against `DECISIONS.md` O8 |
+| 5 | Smoke and check totals in `UI_NOTES.md` (25,698 renders; 39,420 checks, 161 tests) are older than the reruns (26,170; 40,326, 162); `UI_NOTES.md` was not edited | `UI_NOTES.md` against the 2026-12-02 rerun |
+| 6 | Round 7 of `CHANGES.md` says the engine was frozen after it; Rounds 8 to 12 followed and the final totals say it is frozen after Round 12 | `CHANGES.md` |
+| 7 | Document 22 is a proposal for owner approval and no approval is recorded, while `UI_NOTES.md` records it built; `05`, `12` and `16` describe the built page and say so | `22-design-review.md` against `UI_NOTES.md` |
+
+Other items:
+
+| Item | Why it is open |
+|---|---|
+| O5 (lawyer), O7 (local debt-practice reviewer), the approver of slow values and the native Arabic writer (O4, O8) | Owner and outside people |
+| O1 | Closed as a gate; the owner's report and the build tested remain welcome |
+| An independent rerun after Round 12 | The n6 fixes (N6-1 to N6-4) are tested only by the engine's own checks; known faults are listed in `16-simulation.md` |
+| Sections 1 and 2 of `12` | Still the sixteen-step version; section 6 says how the journey is built now; not rewritten |
+| `08` section 4 (the income row) and documents `03`, `04`, `11`, `17` to `19` | Not rechecked against D36 to D40; where they describe the varying-income basis as the lowest month seen, D39 governs |
+| `14` Parts 2 and 3 | New criteria 39 to 55 were added without recounting the coverage summary |
+| `PLAN_SHAPE.md` line on Saudi Arabia | Stale against Round 9 (disagreement 2); the simulation folder was not edited in this pass |
+| Pull requests #130 (credit card logic in the live app) and #131 (SMS queue audit) | Open and unmerged; mentioned as context only |
+| Earlier open rows (A2 partly, A11 partly, A12 and A13 outside the engine, B10, range table empty, D34 and D35) | Unchanged from section 6 |
+
+### Resolved by the lead after pass 4 (2026-12-02)
+
+- **142 against 141 currencies:** both are right. 142 passed the two-source check; 141 are held after the other guards. Said in D38.
+- **Saudi Arabia "proposed" against "approved":** approved for inflation, weekend and peg on the owner's instruction after the second check; saving rates and gold not held. D38 and `PLAN_SHAPE.md` now say so.
+- **IMF series lag:** the October 2026 value was read on 1 December 2026, so "about a month" stands; "three weeks" is the publication delay after month end, a different measure.
+- **Gold maximum age, 24 hours against 6 hours:** different things. 24 hours is the planner's rule for a value entering a daily snapshot (K4); 6 hours is the live app's display freshness for gold. The app's price job runs once a day, so the app's own gold is often past its 6-hour window: a finding for the price job, recorded in O8.
+- **`UI_NOTES.md` totals:** updated to the last run (26,170 renders; 40,326 checks, 162 tests).
+- **"Engine frozen" in round 7 of `CHANGES.md`:** true when written; rounds 8 to 12 followed the independent re-runs. The engine is frozen as of commit `6d3b880b`.
+- **Document 22 "proposal":** its status line now says it is built in the prototype and what still needs approval.
+
+Not done in pass 4 and still open: sections 1 and 2 of document 12 were not rewritten; D36 to D40 were not checked against documents 03, 04, 11 and 17 to 19 (17 to 19 are historical records and are not updated); the coverage counts in document 14 were not recounted.
+

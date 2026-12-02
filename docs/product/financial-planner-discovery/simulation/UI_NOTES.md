@@ -241,7 +241,7 @@ A second entry page that shows only the journey, like the app. It uses the same 
 
 From the final run, `node smoke.mjs` then `node check.mjs` back to back, against the engine's final state:
 
-- `node smoke.mjs`, about 43 seconds on this laptop (hard limit 55 seconds): 25,698 renders in all, including 534 app-mockup pages (10,620 in the sweep, a 6,300-step walk, 181 scripted presses, 203 questions answered through their fields with 69 bad values refused, 351 Ask Buddgy answers checked figure by figure, 80 picker sheets, 1,253 Arabic renders); all 113 actions; accessibility checks on every rendered page; nothing tagged "not part of this demo".
+- `node smoke.mjs`, about 43 seconds on this laptop (hard limit 55 seconds): 26,170 renders in all (the count at the last run; the breakdown that follows is from the run before the card screens), including 534 app-mockup pages (10,620 in the sweep, a 6,300-step walk, 181 scripted presses, 203 questions answered through their fields with 69 bad values refused, 351 Ask Buddgy answers checked figure by figure, 80 picker sheets, 1,253 Arabic renders); all 113 actions; accessibility checks on every rendered page; nothing tagged "not part of this demo".
 - The 320 px check is still a static CSS check (Node cannot lay out a page); the coordinator checked eight screens at 320 px in a browser.
-- `node check.mjs`: 39,420 checks passed (161 named tests).
+- `node check.mjs`: 40,326 checks passed (162 named tests).
 

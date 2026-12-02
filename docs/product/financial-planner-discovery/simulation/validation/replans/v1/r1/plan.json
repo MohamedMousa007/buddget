@@ -11,6 +11,9 @@
   "verdict": {
     "covered": true,
     "lean": null,
+    "livingShort": 0,
+    "livingText": null,
+    "fits": true,
     "shortBy": null,
     "undistributed": 0,
     "rankNeeded": false,

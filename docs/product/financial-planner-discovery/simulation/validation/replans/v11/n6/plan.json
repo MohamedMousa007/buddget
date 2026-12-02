@@ -11,6 +11,19 @@
   "verdict": {
     "covered": true,
     "lean": null,
+    "livingShort": 7968,
+    "livingText": {
+      "text": "What you must pay is covered. Your everyday spending as you live now is EUR 79.68 more than what is left.",
+      "strings": {
+        "key": "verdict.livingShort.8e26dea4",
+        "template": "What you must pay is covered. Your everyday spending as you live now is {pa} more than what is left.",
+        "params": {
+          "pa": "EUR 79.68"
+        },
+        "text": "What you must pay is covered. Your everyday spending as you live now is EUR 79.68 more than what is left."
+      }
+    },
+    "fits": false,
     "shortBy": null,
     "undistributed": 0,
     "rankNeeded": false,

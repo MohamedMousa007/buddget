@@ -2,7 +2,7 @@
 
 Status: proposal for owner approval, reconciled on 2026-12-01 with `DECISIONS.md` and documents 19, 20 and 21. Research and design only (DECISIONS S5): nothing here changes `src/`, a migration or the live onboarding or builder.
 
-Decisions referred to: S1-S9 (settled by the owner), D1-D21 (proposed by the lead and amended after review) and D22-D33 (adopted by the owner on 2026-12-01), all in `DECISIONS.md`. Engine sections are sections of `08-planning-engine.md` (written "08 §n"). Where a row below names a decision that a later decision amended, the later one governs (for example D18 by D26, D19 by D23).
+Decisions referred to: S1-S9 (settled by the owner), D1-D21 (proposed by the lead and amended after review), D22-D33 (adopted by the owner on 2026-12-01) and D34-D40 (product choices and councils 3 and 4, and the credit-card ruling), all in `DECISIONS.md`. Engine sections are sections of `08-planning-engine.md` (written "08 §n"). Where a row below names a decision that a later decision amended, the later one governs (for example D18 by D26, D19 by D23).
 
 ## Part 1. Sources and honesty note
 
@@ -402,13 +402,33 @@ Added by the validation (document 19) and the owner's adoption; each is a releas
 37. [ ] Given any open question for any person, when the person types their own answer in the fields the question describes, then it is accepted and the question closes or opens its follow-up; a bad value is refused with a message under its field and nothing typed is lost (tests FIELDS, FIELDS-BAD, FIELDS-WHEN; `smoke.mjs` answers 199 questions this way).
 38. [ ] Given a person who built part of a plan with guidance, when they switch to "Build it yourself", then every saved record is already there as a line: one profile, two ways to edit it.
 
+Added after criterion 38 (decisions D36 to D40 and the defects found by the independent re-runs n2, n4, n5 and n6; tests are named as in `simulation/CHANGES.md`; all are release gates through the harness, D33).
+
+39. [ ] Given words edited after the cards were made, when "Check my changes" runs, then each card is reported unchanged, amount changed or words gone, a new number becomes a card the person names, a sentence with no number is listed as not read, no model is called and nothing saved changes without a tap (D36; test REREAD).
+40. [ ] Given the same person, when the page is in Arabic or English, then the plan and its input hash are identical, digits in any script read to the same amount, no Arabic screen shows an undrafted string, and the held legal, consent and disclaimer texts show in English with a note (D37; tests NUM-TYPED, KEYS and the Arabic sweep in `smoke.mjs`).
+41. [ ] Given any plan currency with a held rate, when the plan builds, then amounts use that currency's own minor units and display digits, a value in a currency with no held rate is left out and reported (never added at face value), and two plan currencies give the same status within the coarser currency's unit (tests CUR-1, CUR-NORATE, CUR-SAME, CUR-DEC, DISPLAY, LIST-CUR).
+42. [ ] Given a resident of a country with no approved pack, when any question or sentence is produced, then no Egyptian price, cheque wording, zakat default, circle question or 21-karat price appears and the plan says "no local prices held"; given a Saudi resident, inflation is held and saving rates and gold are reported as not held (D38; tests CTRY-LEAK, CUR-RESIDENTS, DATA-SA, DATA-GOLD, RATES-HELD).
+43. [ ] Given varying incomes, when the plan builds, then it is sized on the usual month, the lean month decides whether it may say "covered", a hold-back is shown only when the usual month has room, and the question about slow months together is critical only when its answer decides whether needs are paid (D39; tests D39-1 to D39-7).
+44. [ ] Given a cost paid by credit card, when the plan builds, then it is spending in its month but not cash on its own day, a full payer pays last statement's spending on the due day, a carrier's balance grows with new spending and interest, a year's cash out equals spending plus interest minus the change in balance, and removing a card clears its paid-by links with a warning (D40; tests D40-4 to D40-9, N5-1).
+45. [ ] Given the same records in any order, including removal entries that share an id, when the engine runs, then the plan and hash are identical (test N2-1; determinism 200/200 and 50/50 in every re-run).
+46. [ ] Given a spoken card debt that matches a card tapped at setup, when the cards show, then it is one thing asked once as an update of the card, with no chained ids and no second card payment (test N2-2).
+47. [ ] Given a debt whose balance never falls, when the plan builds, then no interest total is printed (test N2-3); given a short week the person's own un-earmarked savings cover, then the status is `ok` with a note and not `timing_gap` (test N4-8).
+48. [ ] Given any option a card or question offers, when the person picks it, then it applies as offered: the card's own figure is checked per option against the words, an option lacking a figure takes it from the card or says what is missing, and every option of every open card names an existing category and leaves no money out (tests N2-5, N2-6, N4-1, N4-3, N6-1 and the `cardsResolve` property check).
+49. [ ] Given "same as this one?", when the card shows, then it offers in order Keep what I have, Use the new one, keep both, "already inside" and "replace" where one may contain the other, "another payment" for a term, and always "None of these: I will add it myself", and a rename keeps the person's own label (tests N4-2, N4-9, N2-7).
+50. [ ] Given a card rejected or left untapped that carried an amount, when the plan builds, then it asks what the amount is and warns until answered, and a date that is not in the words is asked (tests N4-1, N4-5).
+51. [ ] Given a cost paid several times a year, when the plan builds, then each dated payment is planned and set aside for by its own date and the year is their sum (test N4-4); given a payment that is one of several, the option carries its category and label (test N6-1).
+52. [ ] Given a slow month above the usual amount, when it is answered, then it is refused with a question back (test N2-8); given a yearly cost said with yearly words, then it is a known cost and not a goal (test N2-9).
+53. [ ] Given an answer that matches no open question, when it is sent, then it is kept with its figures, shown to the person and tried first next time, never dropped (test N5-2).
+54. [ ] Given any plan, when its sentences, options, warnings and explanations are read, then none shows null, undefined, NaN or a raw category key, including after a removed unnamed card, an overlap on an unnamed record and a cost whose card is gone (tests NULLTEXT, N6-2, N6-4, the `rawKeys` check).
+55. [ ] Given lifestyle the "as you live now" month cannot fund, when the plan is not a shortfall, then the headline says what is short, `verdict.fits` is false and `covered` stays about what must be paid (test N6-3).
+
 ## Open points, and how each was ruled
 
-Rulings are in `18-review-and-rulings.md`, part 3, and `DECISIONS.md` D12 to D35 and K1 to K8.
+Rulings are in `18-review-and-rulings.md`, part 3, and `DECISIONS.md` D12 to D40 and K1 to K8.
 
 | # | Point | Status |
 |---|---|---|
-| 1 | The owner's report and screenshots are missing (O1) | **Remains.** The owner proceeds without the report and confirms rows B01 to B30 when convenient; that confirmation gates only B12 and B22, which the code does not reproduce |
+| 1 | The owner's report and screenshots are missing (O1) | **Closed as a gate (row 11).** Earlier wording: remains. The owner proceeds without the report and confirms rows B01 to B30 when convenient; that confirmation gates only B12 and B22, which the code does not reproduce |
 | 2 | Navigation, back button, resume and double tap | **Ruled: D12** |
 | 3 | Manual mode (B26) screen specification | **Ruled: D14**; content in document 12 section 3 |
 | 4 | No weekend or bank-holiday payday rule in 08 | Ruled: the ledger uses the same pay-date function as the Paydays page (document 18, part 3; 08 §4) |
@@ -418,6 +438,10 @@ Rulings are in `18-review-and-rulings.md`, part 3, and `DECISIONS.md` D12 to D35
 | 8 | Subscription catalogue by country (Q-P2-12) | Open: belongs with market data (W4) |
 | 9 | Shared-cost share (partner pays half) | Ruled: a per-line share; listed as a known limit of the prototype (08 §12) |
 | 10 | Severity of B08, B22 and B29 as blockers | Ruled: kept as blockers |
+| 11 | O1: the testing report and rows B01 to B30 | **Closed as a gate by council 5 (2026-12-01).** 18 confirmed in code, 8 partly, 2 not reproduced (B12, B22; kept as tests), 2 need a device run (B06, B20). The report stays welcome; row 1 above is superseded |
+| 12 | O5 (lawyer) and O7 (local debt-practice reviewer) | Open: owner and outside people; the questions and drafts are in `23-legal-and-arabic-review-pack.md` |
+| 13 | O8: monthly inflation series and local gold source | (a) verified 2026-12-01 (IMF monthly series, October 2026 at 12.70%); (b) closed on the owner's word: the app's price table, one price, no buy and sell (`09` section 13). The approver of slow values and the Arabic writer are still to be named |
+| 14 | D40 credit cards | Applied to the prototype in Round 11; the live app's card logic is a separate production pull request (#130), outside this package |
 | 11 | Five QA-plan bugs on screens the redesign replaces | Ruled: retested on the new screens during release QA; not carried forward silently |
 | 12 | The "not re-verified" qa rows rest on the QA report alone | Open: no discovery audit checked them |
 | 13 | **New.** Severity of the validation rows (V-01 to V-04 as blockers) | The editor's rating; the owner may change it |

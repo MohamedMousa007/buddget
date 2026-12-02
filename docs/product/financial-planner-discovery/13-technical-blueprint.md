@@ -124,3 +124,18 @@ The simulation's `check.mjs` assertions (101 named tests and 29,360 checks at th
 | A local debt-practice reviewer | The shortfall wording, the legal-risk flag and the ranking screen must be read by someone who knows Egyptian debt practice before they ship (DECISIONS O7) | Name a person |
 | Unverified market facts | A monthly IMF inflation series; a local 21-karat gold feed (DECISIONS O8) | Confirm at source |
 | Arabic financial copy | Terms are unsourced | A native writer |
+
+## 12. Added requirements from the engine rounds 6 to 12 (D36 to D40)
+
+What production needs beyond sections 1 to 11, taken from `simulation/CHANGES.md` and `simulation/PLAN_SHAPE.md`; each is a requirement on the planner modules and the fields of `06` section 4, not an implementation.
+
+- **`planner/money`: per-currency decimals and display digits.** Minor units follow ISO 4217 (0, 2 or 3 decimals) with no money constant that assumes two; display digits are a separate table fixed when rates are ingested (the currency's own decimals when a unit is worth at least half a US dollar, else whole units); the plan's own figures are never rounded. Rates are kept to 6 decimals.
+- **`planner/market`: country packs.** A pack holds each value with source, date and status (approved or proposed); only approved values are used; a country with none runs as "no local prices held". The Egyptian defaults (examples, cheque and trust-receipt wording, zakat as commonly yearly, savings-circle question, 21-karat gold) are pack fields, not code. The held rates are ingested through the guards; a currency without a held rate is excluded and reported.
+- **`planner/cards` (new module).** Pays-in-full and carrying modes, the dated card payment on the due day, the identity that a year's cash out equals spending plus interest minus the change in balance, and the removal rules; it needs `paid_by` and the card fields in `06` section 4.
+- **`planner/schedule` and `normalize`: several dated payments of one cost**, and a short week covered by the person's own un-earmarked savings.
+- **`planner/match`: aliases** for record names, so an update never renames what the person named and a saved answer still finds the record.
+- **`planner/intake`: the "not applied" list** (answers that matched no open question, kept with their figures and tried first), and an answer batch applied in order and again after each answer.
+- **`planner/explain` and string keys.** Every question, field label, warning and explanation paragraph has a key with parameters and one English template; the engine takes no locale; translations are keyed by template. The Arabic catalogue marks held keys (consent, disclosure, disclaimer, legal-risk) that show in English until reviewed.
+- **`planner/intake/reread`: deterministic re-reading of edited words** (D36), nothing written until a tap; **`intake/typed`: one reader for typed numbers in any script.**
+- **Tests to port** (section 9): the 162 named tests of `check.mjs` including `cardsResolve`, `rawKeys` and the 300-profile property test over random country and currency.
+

@@ -97,3 +97,11 @@ They never see onboarding. The plan page shows the checklist; facts carried from
 12. A plan keeps its snapshot; an update shows "Prices updated on [date]" and waits for the user (D31).
 13. A cost with no schedule in the user's words is shown as "each month" and can be corrected in one tap; a school fee or a very large cost asks first (K5).
 14. A dated payment with legal risk that the month cannot fund makes the plan a shortfall; lifestyle is not funded ahead of it (K6).
+
+## 9. The journey as now built
+
+The prototype presents onboarding and the builder as four chapters (About you, Your money, A few questions, Your plan) with Buddgy, three reveals, a pinned capsule, a money bar and "your next three moves", credit cards as a way to pay (D40), and an Arabic draft with the consent, disclosure, disclaimer and legal-risk texts held. The division of work in this document does not change. The screens are in `12-journey-and-mockups.md` section 6, `22-design-review.md` and `simulation/UI_NOTES.md`; the pages are linked from `16-simulation.md`. Added acceptance, from the engine rounds:
+
+15. A cost paid by credit card is spending in its category for the month but is not cash on its own day; the card's payment leaves on its due day, once (D40).
+16. A person with a slow month is never told "covered" alone when needs would go unpaid in it (D39).
+17. Edited words in the description are re-read without a model; nothing saved changes without a tap (D36).

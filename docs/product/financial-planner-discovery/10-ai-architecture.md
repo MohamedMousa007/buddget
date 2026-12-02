@@ -175,3 +175,10 @@ Extraction quality is measured on a fixed set of invented descriptions in both l
 ## 8. Cost and placement
 
 One extraction call per description, on the existing `smart` tier through the existing quota and rate limits. No model call is needed to build, rebuild or explain a plan from templates, so the plan works offline and costs nothing per edit. Chat keeps its current gateway.
+
+## 9. What the prototype page does and does not call (decisions D36, D37)
+
+- **No model is called from the prototype page.** The model's reading of each description is a recorded output; everything after it is computed live (`16-simulation.md`). Council 3 was unanimous that no live model should be on a public link.
+- **Transcript edits are deterministic (D36).** After an edit, `reread` checks every card against the new words and reports it as unchanged, amount changed or words gone; a new number becomes a card the person names; a sentence with no number is listed as not read; nothing saved changes without a tap. No model and no keyword reader guesses a meaning.
+- **"Ask Buddgy" answers come from the plan.** `explain` builds each paragraph from the plan's own trace and lists every figure with the plan path it was read from, so a number guard applies to each answer; the page's smoke test checks 365 Ask Buddgy answers figure by figure. A fixed set of English keywords (`matchTopic`) picks the topic; no model rephrases in the prototype.
+- **The engine takes no locale** and every string has a key; the plan is identical in Arabic and English (D37). The Arabic is a draft; the held texts wait for review (O5, O7).

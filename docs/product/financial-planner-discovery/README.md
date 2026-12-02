@@ -9,11 +9,11 @@ Branch `claude/buddget-financial-planning-arch-d0a0d2`.
 Read in this order. Each step says what to take from it; when two documents differ, `DECISIONS.md` governs, then `21-adopted-changes.md`, then the numbered documents.
 
 1. `00-owner-brief.md`: the brief, unedited.
-2. `DECISIONS.md`: what the owner settled (S1-S9), what the lead proposed (D1-D21), what the owner adopted on 2026-12-01 (D22-D33, with clarifications K1-K8), two product choices with their values (D34, D35), and what is still open (O1, O5, O7, O8).
+2. `DECISIONS.md`: what the owner settled (S1-S9), what the lead proposed (D1-D21), what the owner adopted on 2026-12-01 (D22-D33, with clarifications K1-K8), two product choices with their values (D34, D35), the three councils' rulings (D36 to D39), the credit-card ruling (D40), and what is still open (O5, O7, O8; O1 is closed as a gate).
 3. `21-adopted-changes.md`: the single list of rulings (A1-A13), engine and intake fixes (B1-B13) and document changes (C) that every document now follows.
 4. `20-council-verdicts.md` and `19-validation-report.md`: the evidence behind those rulings. Read 19 section 1 and section 5.
 5. `18-review-and-rulings.md` (part 4 is the status after validation) and `17-adversarial-review-engine.md`: what the earlier reviews found and what was done.
-6. The simulation: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv (shared by link; version 3, the rebuilt interface), and `16-simulation.md` for what to try. The prototype now implements the adopted rulings; `simulation/CHANGES.md` lists every row with its status and test, and `simulation/UI_NOTES.md` lists the screens of the page, which was rebuilt for beginners. The link is to the page as last published and may not show the rebuilt version.
+6. The simulation, two pages: the app mockup (the journey as it would look in the app, with a person chooser and "Start empty"): https://claude.ai/artifact/CMdEfrxVDEGLnt7bCUkRJk, and the reviewer lab (the same journey beside a reviewer panel): https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv. `16-simulation.md` says how to run them and what to try. The prototype implements the adopted rulings and D36 to D40; `simulation/CHANGES.md` lists every row with its status and test, `simulation/PLAN_SHAPE.md` the plan object, and `simulation/UI_NOTES.md` the screens. The links show the pages as last published and may lag the folder.
 7. `CONSISTENCY.md`: every edit made to bring the package into agreement, and the contradictions that could not be resolved.
 
 ## The package
@@ -39,13 +39,14 @@ Read in this order. Each step says what to take from it; when two documents diff
 | 17 | `17-adversarial-review-engine.md` | Independent challenge of the engine |
 | 18 | `18-review-and-rulings.md` | Council verdict, what changed after review, the lead's rulings on every open point, and (part 4) the status after validation and the second council |
 | 19 | `19-validation-report.md` | Independent validation of the frozen package: determinism, accuracy against people, market values, coverage of the brief. Report only |
-| 20 | `20-council-verdicts.md` | Three councils: the eight pending decisions; keeping market values current; and transcript edits, Arabic and countries (D36 to D38) |
+| 20 | `20-council-verdicts.md` | Five councils: the eight pending decisions; keeping market values current; transcript edits, Arabic and countries (D36 to D38); varying income (D39); and the thirty findings without the owner's report (O1) |
 | 21 | `21-adopted-changes.md` | What the owner adopted on 2026-12-01: rulings A1 to A13, fixes B1 to B13, document and interface instructions |
 | 22 | `22-design-review.md` | Design review of the journey: making it fun, clear and educational inside the design system; where existing pickers apply; new components for approval |
 | 23 | `23-legal-and-arabic-review-pack.md` | For the lawyer and the native Arabic writer: 14 legal questions, every held text with a proposed Arabic wording to correct, a 63-term glossary |
-| | `research/05-country-values.md` | Live two-source exchange rates for 142 currencies, values for Saudi Arabia, UAE, Kuwait and the United States, and the two Egypt sources of open item O8 |
+| | `research/06-saudi-verification.md` | The second check of Saudi Arabia's values: inflation, weekend and peg confirmed; saving rates and local gold not verified |
+| | `research/05-country-values.md` | Live two-source exchange rates (142 passed the check; 141 are held in the prototype), values for Saudi Arabia, UAE, Kuwait and the United States, and the two Egypt sources of open item O8 |
 | | `CONSISTENCY.md` | Every edit made to reconcile the package, and the contradictions left |
-| | `DECISIONS.md` | The decision log: S1-S9, D1-D35, clarifications and rulings K1-K8, open items O1-O8 |
+| | `DECISIONS.md` | The decision log: S1-S9, D1-D40, clarifications and rulings K1-K8, open items O1-O8 |
 | | `audit/00` to `02` | Findings from the brief; code audits of onboarding and of the builder, engine and AI |
 
 ## Who did what
@@ -72,7 +73,7 @@ node docs/product/financial-planner-discovery/simulation/check.mjs -v
 node docs/product/financial-planner-discovery/simulation/smoke.mjs
 ```
 
-Current totals (from `simulation/CHANGES.md`): the first passes 29,360 checks in 101 named tests, including a 300-profile seeded property test run in all three versions of the month; the second runs 50,204 renders (every screen for every person, an 18,000-step random walk that types into fields, and 199 questions answered through their own fields, 66 bad values refused) with no crash, no broken value and no dead control. The lead reran both on 2026-12-01 and walked the page in a browser (typed answers, a refused answer, phone width, dark theme).
+Current totals (both rerun on 2026-12-02 from `simulation/`): `node check.mjs` passes 40,326 checks (8 personas x 3 stages x 3 versions of the month, 162 named tests, including a 300-profile seeded property test); `node smoke.mjs` runs 26,170 renders in all, with an 11,006-render sweep, a 6,300-step random walk, 214 questions answered through their own fields (74 bad values refused), 365 Ask Buddgy answers checked figure by figure, 1,272 Arabic renders and 558 pages of the app mockup, with no crash, no broken value and no dead control. The engine is frozen after Round 12 of `CHANGES.md`.
 
 ## Limits the reader should know
 
@@ -84,3 +85,29 @@ Current totals (from `simulation/CHANGES.md`): the first passes 29,360 checks in
 - The replay of the eight validation people with the new questions answered used answers written by the engine's author from each person's truth file, not by an independent player. On saved inputs only one of eight (v8) gets a verdict and none a wrong one; the rest stop at "needs information". It should be repeated by someone else (`simulation/CHANGES.md`).
 - The table of shared ranges starts empty; nothing is shown from it until a range is verified (K7). Two product values are proposals the owner can change: the minimum group size of 30 and the 1%-of-income rule for "Prices updated" (D34, D35).
 - Rows `simulation/CHANGES.md` marks partly done or not done: A2 (a duplicate split across a sentence and a later answer), A11 (no approval queue), A12 and A13 (outside the engine), and one-off events nobody mentions (B10).
+
+## Validation history
+
+Independent testers and graders, compared with a counsellor's answer for each person (details and an honest reading in `16-simulation.md`; the gap is the difference from the counsellor as a share of the counsellor's income, and the sets of people differ from row to row).
+
+| Run | People | Verdict same as the counsellor | Mean gap | Worst gap |
+|---|---|---|---|---|
+| Frozen package | 8 | 6 of 8 | 67.3% | 255.4% |
+| n1 | 8 | 7 of 8 | 27.2% | 71.7% |
+| n2 | 11 | 11 of 11 | 30.5% | 153.6% |
+| n4 | 11 | 10 of 11 | 20.3% | 107.1% |
+| n5 | 11 | 10 of 11 | 17.3% | 107.1% |
+| n6 | 5 | 3 of 5 | 3.4% | 14.25% |
+
+## What is done, and what is open (2026-12-02)
+
+**Done:** the research and design documents 01 to 23; the engine and the two pages, including any plan currency with per-currency decimals, country packs and "no local prices held", varying income on the usual month with the lean month (D39), credit cards as a way to pay (D40), several payments of one cost, deterministic re-reading of edited words (D36), an Arabic draft (D37), the legal and Arabic review pack (23); O1 closed as a gate; the engine frozen after Round 12.
+
+**Open:**
+- O5, a lawyer, and O7, the local debt-practice reviewer: owner and outside people; `23-legal-and-arabic-review-pack.md` is the hand-off.
+- O8: the person who approves slow values and the native Arabic financial writer are still to be named; the IMF monthly series and the gold source are settled (`09`, section 13).
+- An independent rerun after Round 12: the "Another payment" fix (N6-1) and the card fixes have been checked only by the engine's own tests; remaining known faults are listed in `16-simulation.md`.
+- Rows `CHANGES.md` marks partly or not done (the last bullet under "Limits the reader should know" above); the shared-range table is empty (K7).
+- Two production pull requests are open and unmerged, listed as context only: #130 (credit card money logic in the live app) and #131 (SMS queue audit). This package changes nothing under `src/` (S5).
+- Disagreements between sources that were not resolved are in `CONSISTENCY.md`, section 8.
+

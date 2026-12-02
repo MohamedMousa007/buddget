@@ -90,9 +90,17 @@ Gross-to-net pay; official tariff tables and calculators as plan inputs (held, D
 
 ## 6. First week after approval
 
-1. Open the legal, store and local-expertise prerequisites; they have the longest lead time.
+1. Open the legal, store and local-expertise prerequisites; they have the longest lead time. The hand-off is `23-legal-and-arabic-review-pack.md`: 14 questions for the lawyer, every held text with a proposed Arabic wording for the native writer to correct, and a 63-term glossary; the reviewer for the legal-risk rows (O7) is still to be named.
 2. Stage A as one small pull request per fix, with the "same as this one?" card among the first.
 3. W0: freeze the engine's contracts; port `simulation/check.mjs`, including the review's regression cases, into the repository's test runner as failing tests. Have someone other than the engine's author repeat the replay of the eight validation people with the new questions answered (`simulation/CHANGES.md` says the author wrote those answers).
 4. Start W2 (engine v3) and the adapter.
 5. Name the approver for slow values, the local debt-practice reviewer and the Arabic writer.
 6. Turn the validation findings into failing acceptance tests (document 14, Theme 15) and set the harness up as the gate; engage the lawyer (O5).
+
+## 7. Status on 2026-12-02 (context, not a change of plan)
+
+- **O1 is closed as a gate** (council 5): the plan no longer waits for the owner's testing report. B06 and B20 need a device run; the report stays welcome (`DECISIONS.md`, O1).
+- **Countries (D38)** change "local price tables for countries beyond Egypt" in section 5: any country plans as "no local prices held" and any held currency can be the plan currency; Egypt is the full pack, and Saudi Arabia has inflation and the weekend approved with saving rates and gold not held (`09` section 13). UAE, Kuwait and the United States have no pack. What stays later is the approved local pack for any other country.
+- **Credit cards (D40) and varying income (D39)** are in the prototype (`08` section 14); port them with the engine in W2, not before.
+- **The legal and Arabic review pack is the first-week hand-off** (section 6, step 1); O5 and O7 remain owner actions.
+- **Two production pull requests are open and unmerged, listed as context only; nothing in this package depends on them and they are not part of this roadmap's staging:** #130, credit card money logic in the live app, and #131, an audit of the SMS queue. If #130 merges, the card model in W2 should be compared with it before the engine is ported.

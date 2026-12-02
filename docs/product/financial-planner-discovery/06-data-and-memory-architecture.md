@@ -120,6 +120,15 @@ All three tables: RLS on, nothing for `anon`, grants to `authenticated` through 
 | `goals` | `indexed` (bool) | Whether the target grows with inflation |
 | `budget_plans` | `engine_version`, `policy_version`, `snapshot_id` (an immutable snapshot, D31), `input_hash` (independent of the order of answered-question ids, B12), `scenario`, `trace` (jsonb), `readiness` (jsonb) | A plan must be reproducible and explain itself, and is never recalculated silently |
 | `expenses` | `category_key` (optional, alongside the existing enum) | Lets a transaction land on a library category later; no change to the 22 ledger values now |
+| Cards (the card record or `payment_methods`, whichever holds it) | `statement_day`, `due_day`, `pays_in_full` (`yes`, `no`, `not_sure`), `payment` (what a carrier pays each month), `account_id` (the account the payment leaves), with the existing balance, limit and rate | A card is a way to pay as well as a balance owed (D40); the plan needs the due day and how it is paid, and `not_sure` keeps a critical question open |
+| Spending lines (`recurring_expenses`) | `paid_by` (a card id, null for cash or an account) | A cost paid by card is spending in its month but not cash on its own day (D40); removing the card clears it with a warning |
+| Known costs (`recurring_expenses` with `cadence` `annual`) | `payments` (rows of `due_on` and `amount`, for several dated payments of one cost) | The year is the sum of the payments, each set aside for by its own date |
+| Accounts | `overdraft_limit`, `overdraft_apr`; a balance may be negative down to the limit | Cash runs short only below minus the limit; the overdrawn amount is owed |
+| Goals | `price` (the full price, beside `target`, the amount to save) | A goal from words asks whether the figure is the full price or the saving |
+| Any record | `aliases` (other wordings of the same thing; the person's own label is never replaced) | An update keeps the person's name and still lets a saved answer find the record |
+| Provenance | `date_assumed` (true when the date was not in the person's words) | An assumed date is asked, not trusted |
+| Profile | `not_applied` (answers that matched no open question, with their figures) | Kept and tried first next time, never dropped |
+| Profile | `country` (residence) and `plan_currency`, separate | Country decides which local values are used; currency decides the units (D38) |
 
 Gold is already supported on debts (`XAU` with karat) and savings. The change is that grams and purity are kept beside every converted value and never replaced by it.
 

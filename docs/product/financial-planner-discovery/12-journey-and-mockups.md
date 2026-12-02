@@ -1,6 +1,6 @@
 # 12. Journey and mockups
 
-Status: proposal for owner approval. The mockups are live in the simulation: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv (shared by link; version 3, the rebuilt interface). Source: `simulation/index.html`, `view.js`. Each proposed screen there is filled by the prototype engine from an invented person. The page was rebuilt for beginners after the rulings of document 21; its screen list is in `simulation/UI_NOTES.md`, and where it and this document differ, this document governs.
+Status: proposal for owner approval. The mockups are live in two pages. The app mockup shows the journey as it would look in the app, with a person chooser and "Start empty": https://claude.ai/artifact/CMdEfrxVDEGLnt7bCUkRJk (source `simulation/mockup.html`). The reviewer lab shows the same journey beside a reviewer panel: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv (source `simulation/index.html`, `view.js`). Both links are in `16-simulation.md`; the screen list in sections 1 and 2 below is the earlier sixteen-step version, and section 6 says how the journey is now built. Each proposed screen there is filled by the prototype engine from an invented person. The page was rebuilt for beginners after the rulings of document 21; its screen list is in `simulation/UI_NOTES.md`, and where it and this document differ, this document governs.
 
 **On "before".** "Before" screenshots of today's app were not taken, and none are described here. They need signed-in browser runs on the dev site (dev.buddget.app), which this project runs only on the owner's word; and the owner's own screenshots were not supplied (DECISIONS O1). The "today" column below is how the current code behaves, read from source in the two audits, not seen on a screen. The simulation's "Today and proposed" tab carries the same table. A set of before screenshots is a named step for when the owner asks for a dev-site run; until then no "before" image exists and the "after" screens exist only on the simulation page (the coverage audit lists this as gap 8).
 
@@ -103,3 +103,18 @@ In manual mode the user sees, as they add lines: the running total against incom
 7. Pick **Layla**, start from the beginning: no description, her own transport cost asked (no fare estimate is used), a first-sketch plan.
    Pick **Mona**: seasonal pay planned on the year's average month, the low months named, a certificate counted only from June (K8, B8). Pick **Tamer**: his pay was said twice and a "same as Salary?" card keeps it to one; his yearly club fee has its schedule checked.
 8. In "Try a change", lower the first income by 2,000 a few times and watch which steps lose funding first.
+
+## 6. The journey as now built (after the design review, document 22)
+
+The prototype was rebuilt after `22-design-review.md`, which remains a proposal for owner approval; the screen-by-screen record is `simulation/UI_NOTES.md`. This section lists only what changed and does not repeat either file.
+
+- **Four chapters, not sixteen steps.** The app's journey frame shows four segments: About you, Your money, A few questions, Your plan. The step count survives only in the reviewer's step list.
+- **Buddgy on every screen**, with a mood that follows the screen and, on the plan, the status: happy only when everything fits, worried when short, never alarmed.
+- **Three reveals**: the per-day figure after income, the first picture after the cards are saved, and the status at the top of the plan.
+- **The capsule** ("left after what you must pay") is pinned on the first picture, on Questions and on Build it yourself, and shows the old and new figure when an answer moves it.
+- **The money bar and the next three moves**: a stacked bar of where the money goes, each segment opening the same sheet as its row, then three moves read from the dated ledger.
+- **Cards (D40)**: a card shows its limit, what is owed, what is available and how it is paid; costs paid by card carry an "on [card]" tag; "Build it yourself" has a "Paid with" picker; the plan has a "Your cards" block. Answers the engine could not place are shown as "I could not place this yet" with a way to add them by hand.
+- **Start empty and the Test menu** (app mockup only): a person chooser with "Start empty: use my own numbers"; a Test menu to switch person, jump to a stage, change language, theme, plan currency, the first income or the country.
+- **Arabic draft with held texts (D37)**: right to left, a draft mark on every Arabic screen, the interface and question texts drafted; 34 interface keys (consent, disclosure, disclaimer and legal-risk wording) are held in English until the lawyer and the native writer have reviewed them (`23-legal-and-arabic-review-pack.md`, O5, O7).
+- **Slow-month and "fits as lived" headlines (D39, Round 12)**: amber, with Buddgy thinking, no cheer and no confetti unless the status is `ok` and the month fits.
+- **Where the design review and the build differ**: the currency sheet has no gold or second currency, and Buddgy's line on a screen is the screen's existing lead sentence, not a new line per screen (`UI_NOTES.md`).
