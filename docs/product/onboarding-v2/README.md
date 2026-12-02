@@ -281,3 +281,8 @@ v1 and v2 stay as they were. v3: prototype `docs/mockups/onboarding-journey-v3/i
 | Free space to add more accounts/cards | "Add the rest?" after bank messages (council), with found/suggested accounts; primary "That's all for now"; a Flow card catches the rest |
 | Smooth, branded budget bridge | Two calm screens: personal ("Your Dahab trip needs about 2,143 EGP a month…"), one gentle diet line, then equal "Build now / Later" |
 | Buddgy and bubble placement | 3 templates (bubble low / high / hero), Buddgy perched on the bubble edge facing the target, bubble never covers the target, ≤ 40% height, 44 pt Buddgy (36 on small screens) |
+
+---
+
+# Design v4 (owner round 4)
+Rules distilled from the feedback: `V4_RULES.md`; spec `SCREENS_SPEC_V4.md`; council `council/round4-*.md`; prototype `docs/mockups/onboarding-journey-v4/index.html` (viewer has a "Bar on / Bar off" toggle to compare the tour-bar variation). v1–v3 unchanged.
