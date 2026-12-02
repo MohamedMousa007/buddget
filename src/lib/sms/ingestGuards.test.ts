@@ -206,6 +206,19 @@ describe('N8/N12/N18/N3 ingest guards (masked fixtures)', () => {
     expect(checkCreditSender('Bank', 'income', '')).toBe('absent')
     expect(checkCreditSender('Bank', 'purchase', 'SPOOF-X')).toBe('ok')
   })
+  it('credit sender: a bank or wallet named in full by the brand catalogue is a real sender, even with no code pattern (audit 2026-12-02)', () => {
+    // The held rows' real (bank, kind, sender) triples: banks no code pattern covers, and an SNB pattern matching an Al Rajhi message.
+    expect(checkCreditSender('Al Rajhi', 'instant_transfer_in', 'AlRajhiBank')).toBe('ok')
+    expect(checkCreditSender('SNB AlAhli', 'instant_transfer_in', 'AlRajhiBank')).toBe('ok')
+    expect(checkCreditSender('ADIB Egypt', 'income', 'ADIB EGYPT')).toBe('ok')
+    expect(checkCreditSender('Banque Misr', 'instant_transfer_in', 'Banque Misr')).toBe('ok')
+    expect(checkCreditSender(null, 'instant_transfer_in', 'STC Pay')).toBe('ok')
+    // Containment never counts, and generic words are no institution.
+    expect(checkCreditSender('Al Rajhi', 'instant_transfer_in', 'AlRajhiBank-Gift')).toBe('mismatch')
+    for (const spoof of ['Bank', 'Cash', 'Wallet', 'Pay', 'FREE-GIFT']) expect(checkCreditSender(null, 'income', spoof)).toBe('mismatch')
+    // Telecom and retail senders seen on live send bonus credits, never money: a wallet's parent name is not its sender.
+    for (const notABank of ['Vodafone', 'Etisalat', 'etisalat EG', 'We Bonus', 'Coins', 'Emerald', 'Breadfast']) expect(checkCreditSender(null, 'income', notABank)).toBe('mismatch')
+  })
   it('held credit posts nothing', () => {
     expect(heldForConfirmation('income')).toMatchObject({ outcome: 'awaiting_confirmation', expenseId: null, incomeId: null })
   })
@@ -242,6 +255,12 @@ describe('aiReadingGrounded (QA-14)', () => {
   })
   it('a debit only needs its amount printed', () => {
     expect(aiReadingGrounded(120.5, 'purchase', 'Purchase of 120.50 EGP at Test Shop card ending 1234')).toBe(true)
+  })
+  it('an amount printed without its leading zero is printed (audit 2026-12-02: "USD .NN" was held as unverified)', () => {
+    expect(aiReadingGrounded(0.75, 'online_purchase', 'Your credit card #1234 was charged for USD .75 at TEST SHOP on 03/10/26 at 08:15. Available limit is 9000.00')).toBe(true)
+    // The cents of a larger number are never a number on their own, and a currency glued to the amount keeps the integer.
+    expect(aiReadingGrounded(0.09, 'purchase', 'Purchase of EGP 4,321.09 at TEST SHOP')).toBe(false)
+    expect(aiReadingGrounded(250, 'purchase', 'Purchase of LE.250 at TEST SHOP')).toBe(true)
   })
 })
 
