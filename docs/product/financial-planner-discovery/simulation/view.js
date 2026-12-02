@@ -12,13 +12,14 @@ import { sPicture, sQuestions, sRank, sTrims, sManual } from './screens/build.js
 import { sPlan, sDates, sPrices, lineSheet, stepSheet, whatIfSheet, askSheet } from './screens/plan.js'
 import { sKeep, sStates, leaveSheet, sReveal, cheerSheet } from './screens/after.js'
 import { pickerSheet } from './screens/pickers.js'
+import { sStart, testMenuSheet } from './screens/tester.js'
 import './copy.ar.js'
 import { journeyFrame, buddgyHead, toast } from './screens/kit.js'
 
 export { initialState, compute }
 export const SCREENS = [...JOURNEY, ...EXTRA_SCREENS]
 
-const RENDER = { reveal: sReveal, you: sYou, how: sHow, income: sIncome, accounts: sAccounts, fixed: sFixed, words: sWords, understood: sUnderstood, picture: sPicture, questions: sQuestions, rank: sRank, trims: sTrims, plan: sPlan, dates: sDates, prices: sPrices, keep: sKeep, manual: sManual, states: sStates }
+const RENDER = { reveal: sReveal, you: sYou, how: sHow, income: sIncome, accounts: sAccounts, fixed: sFixed, words: sWords, understood: sUnderstood, picture: sPicture, questions: sQuestions, rank: sRank, trims: sTrims, plan: sPlan, dates: sDates, prices: sPrices, keep: sKeep, manual: sManual, states: sStates, start: sStart }
 
 function sheetOf(c, sheet) {
   if (!sheet) return ''
@@ -28,11 +29,12 @@ function sheetOf(c, sheet) {
   if (sheet.startsWith('step:')) return stepSheet(c, sheet.slice(5))
   if (sheet.startsWith('whatif:')) return whatIfSheet(c, sheet.slice(7))
   if (sheet === 'pick') return pickerSheet(c)
+  if (sheet === 'test' && c.s.mode === 'app') return testMenuSheet(c)
   return ''
 }
 
 /** The chapter each screen belongs to (JourneyFrame with four named parts). */
-const CHAPTER = { you: 'about', how: 'about', income: 'money', accounts: 'money', fixed: 'money', words: 'money', understood: 'money', reveal: 'money', picture: 'questions', questions: 'questions', rank: 'questions', trims: 'questions', plan: 'plan', dates: 'plan', prices: 'plan', keep: 'plan', manual: 'plan', states: 'plan' }
+const CHAPTER = { you: 'about', how: 'about', income: 'money', accounts: 'money', fixed: 'money', words: 'money', understood: 'money', reveal: 'money', start: 'about', picture: 'questions', questions: 'questions', rank: 'questions', trims: 'questions', plan: 'plan', dates: 'plan', prices: 'plan', keep: 'plan', manual: 'plan', states: 'plan' }
 /** Buddgy's mood: it follows the screen, and on the plan the status; never happy when money is short. */
 export function moodOf(c) {
   const { s, plan } = c
@@ -57,7 +59,11 @@ export function renderPhone(state) {
   const sheet = sheetOf(c, state.sheet) + cheer
   // While a sheet is open, the screen and the top bar behind it are inert (no focus, no taps, hidden from readers).
   const inert = sheet ? ' inert' : ''
-  const html = `<div class="frame" dir="${dir}" lang="${state.lang}">${bar.replace('<div class="appbar"', `<div class="appbar"${inert}`)}<div class="screen" data-screen="${state.screen}"${inert}>${body}</div>${state.toast ? toast(t('toast.part_done', { part: state.toast.part })) : ''}${sheet}</div>`
+  const app = state.mode === 'app'
+  // The app mockup: no top bar on the person chooser; the Test menu button sits above the primary button area.
+  const top = app && state.screen === 'start' ? '' : bar.replace('<div class="appbar"', `<div class="appbar"${inert}`)
+  const menu = app ? `<div class="test-fab"${inert}>${btn(t('menu.open'), 'sheet', { id: 'test' }, { cls: 'fab-b' })}</div>` : ''
+  const html = `<div class="frame" dir="${dir}" lang="${state.lang}"${app ? ' data-mode="app"' : ''}>${top}<div class="screen" data-screen="${state.screen}"${inert}>${body}</div>${state.toast ? toast(t('toast.part_done', { part: state.toast.part })) : ''}${menu}${sheet}</div>`
   // Engine text can carry dates as YYYY-MM-DD; a person reads "1 Aug 2027". Only text between tags is changed.
   // A run in the other language (held English in Arabic, the word العربية in English) gets its own lang and dir.
   const runs = (tx) => tx.replaceAll(EN, '<span lang="en" dir="ltr">').replaceAll(AR_RUN, '<span lang="ar" dir="rtl">').replaceAll(END, '</span>')

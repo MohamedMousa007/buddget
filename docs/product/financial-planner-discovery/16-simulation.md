@@ -1,6 +1,8 @@
 # 16. Proof of concept and simulation
 
-Live page: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv. Shared by link; updated on 2026-12-01 to the rebuilt interface (version 3) on the owner's word. To run it locally, serve `simulation/` (`python3 -m http.server 4176` in that folder).
+App mockup (the journey exactly as it would look in the app, with a person chooser and "Start empty"; source `simulation/mockup.html`): https://claude.ai/artifact/CMdEfrxVDEGLnt7bCUkRJk (private to the owner until shared).
+
+Reviewer lab (the same journey beside a reviewer panel; source `simulation/index.html`): https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv. Shared by link; updated on 2026-12-01 to the rebuilt interface (version 3) on the owner's word. To run it locally, serve `simulation/` (`python3 -m http.server 4176` in that folder).
 
 Everything is under `simulation/`. Plain JavaScript modules, no dependencies, nothing imported from `src/`. All people and amounts are invented.
 

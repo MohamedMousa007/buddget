@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { SCREENS, renderPhone, renderLab, renderNav, announce } from './view.js'
-import { initialState, finishedState, reduce, actionFrom, rereadOf, HANDLED, SCREEN_IDS, STATE_VIEWS } from './state.js'
-import { compute, manualPlan, queueOf, fullPlan, mustOf, leftOf, personaAnswer, rankOrder } from './model.js'
+import { initialState, finishedState, reduce, actionFrom, rereadOf, HANDLED, SCREEN_IDS, STATE_VIEWS, JOURNEY } from './state.js'
+import { compute, manualPlan, queueOf, fullPlan, mustOf, leftOf, personaAnswer, rankOrder, personOf } from './model.js'
 import { topicsFor, explain } from './engine/explain.js'
 import { fmt } from './engine/money.js'
 import { dayY, STR, setLang, MISSING } from './copy.js'
@@ -13,7 +13,7 @@ import { questionForm } from './screens/fields.js'
 import { buildPlan } from './engine/plan.js'
 import { SNAPSHOT } from './data/snapshot.js'
 import { OTHER_CURRENCIES } from './places.js'
-import { PEOPLE } from './demo-people.js'
+import { PEOPLE, APP_PEOPLE, EMPTY } from './demo-people.js'
 import { SCENARIOS } from './engine/allocate.js'
 
 const here = new URL('.', import.meta.url)
@@ -34,7 +34,7 @@ assert.ok(/<a class="skip" href="#main"/.test(read('index.html')) && /<main [^>]
 assert.ok(/<div id="live"[^>]*role="status" aria-live="polite"/.test(read('index.html')) && read('index.html').indexOf('id="live"') > read('index.html').indexOf('id="phone"'), 'one live region, outside the phone')
 assert.ok(/<div class="wrap" lang="en" dir="ltr">/.test(read('index.html')), 'the reviewer parts are pinned to English')
 // Tokens only: no colour literal in any rule outside the :root token blocks.
-const css = read('index.html').match(/<style>([\s\S]*)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '')
+const css = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '')
 const outside = css.replace(/:root[^{]*\{[^{}]*\}/g, '')
 assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(outside), 'index.html: a colour literal outside the :root tokens')
 // Right to left ready: logical properties only, no left or right in a rule.
@@ -131,6 +131,7 @@ function checkPage(state, tag) {
 /** The WCAG 2.1 AA audit's checks that can be read from the rendered phone (items 1, 4, 6, 8, 10, 12, 13 and 17). */
 const norm = (x) => unescape(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 let a11yPages = 0
+let appPages = 0
 function a11y(phone, tag) {
   a11yPages++
   // 4: one live region, outside the phone; nothing in the phone re-creates one. 8: groups of pressed buttons, no radiogroup.
@@ -644,6 +645,19 @@ let arRenders = 0
   const sources = [...Object.values(SNAPSHOT.fx).map((v) => v.src), ...[...REFERENCE, ...DEMO_REFERENCE].map((r) => r.src.split(':')[0]), SNAPSHOT.gold?.src, SNAPSHOT.gold?.local21k?.src].filter(Boolean)
   C.MISSING.clear()
   const ownAll = new Set()
+  const arScan = (s, p, html, tag) => {
+  // No Latin letters except the person's own words and names, currency codes, held texts (isolated), sources, and reviewer notes.
+    const c = compute(s)
+    const own = []
+    const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (['label', 'creditor', 'quote', 'name'].includes(k) && typeof v === 'string' && v) own.push(v); else walk(v) } }
+    walk([c.profile, c.start, c.proposals]); own.push(p.name, s.name); if (p.narrative?.text) own.push(p.narrative.text)
+    own.forEach((o) => ownAll.add(o))
+    let w = unescape(text(html.replace(/<span lang="en" dir="ltr">[\s\S]*?<\/span>/g, ' ').replace(/<(p|span|small|div) class="[^"]*(reviewer|initial|lang-toggle)[^"]*"[^>]*>[\s\S]*?<\/\1>/g, ' '))).replace(/⁦[^⁩]*⁩/g, ' ')
+    for (const o of [...own, ...sources].filter(Boolean).sort((a, b) => b.length - a.length)) w = w.split(o).join(' ')
+    w = w.replace(/\b[A-Z]{3}\b/g, ' ')
+    const latin = w.match(/[A-Za-z][A-Za-z'’ ,.-]*/)
+    if (latin) assert.fail(`${tag}: English left in the Arabic page: "${latin[0].trim()}" in …${w.slice(Math.max(0, latin.index - 40), latin.index + 40).replace(/\s+/g, ' ')}…`)
+  }
   for (const p of PEOPLE) {
     const stages = [{ ...initialState(p.id), how: 'ask' }, { ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates), decisions: { ...(p.decisions ?? {}) } }, finishedState(p.id)]
     for (const st of stages) {
@@ -660,17 +674,7 @@ let arRenders = 0
       const html = renderPhone(s)
       assert.ok(html.includes('data-draft="1"'), `${p.id} ar ${screen}: no draft mark`)
       assert.ok(html.startsWith('<div class="frame" dir="rtl" lang="ar">'), `${p.id} ar ${screen}: the frame is not right to left`)
-      // No Latin letters except the person's own words and names, currency codes, held texts (isolated), sources, and reviewer notes.
-      const c = compute(s)
-      const own = []
-      const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (['label', 'creditor', 'quote', 'name'].includes(k) && typeof v === 'string' && v) own.push(v); else walk(v) } }
-      walk([c.profile, c.start, c.proposals]); own.push(p.name, s.name); if (p.narrative?.text) own.push(p.narrative.text)
-      own.forEach((o) => ownAll.add(o))
-      let w = unescape(text(html.replace(/<span lang="en" dir="ltr">[\s\S]*?<\/span>/g, ' ').replace(/<(p|span|small|div) class="[^"]*(reviewer|initial|lang-toggle)[^"]*"[^>]*>[\s\S]*?<\/\1>/g, ' '))).replace(/⁦[^⁩]*⁩/g, ' ')
-      for (const o of [...own, ...sources].sort((a, b) => b.length - a.length)) w = w.split(o).join(' ')
-      w = w.replace(/\b[A-Z]{3}\b/g, ' ')
-      const latin = w.match(/[A-Za-z][A-Za-z'’ ,.-]*/)
-      if (latin) assert.fail(`${p.id} ar ${screen}: English left in the Arabic page: "${latin[0].trim()}" in …${w.slice(Math.max(0, latin.index - 40), latin.index + 40).replace(/\s+/g, ' ')}…`)
+      arScan(s, p, html, `${p.id} ar ${screen}`)
     }
   }
   // Sheets in Arabic: every line and step, every Ask Buddgy topic, every picker on the first screens, the what-ifs.
@@ -683,6 +687,101 @@ let arRenders = 0
     checkPage({ ...f, sheet: 'ask' }, `${p.id} ar ask list`); arRenders++
     for (const st of [{ ...f, screen: 'you' }, { ...f, screen: 'income' }, { ...f, screen: 'accounts' }, { ...f, screen: 'fixed' }]) for (const c of checkPage(st, `${p.id} ar pickers`).filter((x) => x.data.act === 'pickOpen')) { checkPage(reduce(st, actionFrom(c.data)), `${p.id} ar sheet ${c.data.id}`); arRenders++ }
   }
+  // ---------- 6. The app mockup (mockup.html, state.mode 'app') ----------
+  const REVIEWER = /For the reviewer|Under the hood|SIMULATION:|Simulation:|class="[^"]*reviewer|data-draft-gloss/i
+  const LAB_ONLY = new Set(['persona', 'finish', 'restart', 'labCur', 'labCountry', 'income', 'theme', 'chooser', 'jump', 'strategy', 'horizon', 'labReset', 'states', 'tab'])
+  const app0 = { ...initialState(), mode: 'app', screen: 'start' }
+  const appPage = (st, p, tag) => {
+    const ctls = checkPage(st, tag)
+    const html = renderPhone(st)
+    appPages++
+    if (REVIEWER.test(html)) assert.fail(`${tag}: reviewer-only text in the app: ${html.match(new RegExp(`.{0,40}(${REVIEWER.source}).{0,40}`, 'i'))?.[0]}`)
+    // Inside the journey the only non-product control is the dashed test helper; the Test menu sits outside the screen.
+    const screen = html.split('<div class="screen"')[1]?.split(/<div class="test-fab"|<div class="sheet/)[0] ?? ''
+    for (const m of screen.matchAll(/<button([^>]*)>/g)) {
+      const act = m[1].match(/data-act="([^"]+)"/)?.[1]
+      if (/class="btn helper"/.test(m[1])) assert.ok(['qPersona', 'wRecorded'].includes(act), `${tag}: a helper chip that is not a test helper`)
+      else if (LAB_ONLY.has(act) && st.screen !== 'start') assert.fail(`${tag}: a tester control (${act}) inside the journey`)
+    }
+    if (p?.empty) assert.ok(!html.includes('btn helper'), `${tag}: a test helper for Start empty`)
+    assert.ok(html.includes('data-act="sheet" data-id="test"'), `${tag}: no Test menu`)
+    if (st.lang === 'ar' && p) { arScan(st, p, html, tag); arRenders++ }
+    return ctls
+  }
+  for (const lang of ['en', 'ar']) {
+    const st = { ...app0, lang }
+    appPage(st, null, `app chooser ${lang}`)
+    const html = renderPhone(st)
+    for (const p of [...APP_PEOPLE, EMPTY]) assert.ok(html.includes(`data-act="persona" data-id="${p.id}"`), `the chooser offers ${p.id}`)
+    assert.ok(!html.includes('class="appbar"'), 'the chooser has no journey top bar')
+    if (lang === 'ar') { const w = unescape(text(html.replace(/<span lang="en" dir="ltr">[\s\S]*?<\/span>/g, ' '))).replace(/\b[A-Z]{3}\b/g, ' '); assert.ok(!/[A-Za-z]{2}/.test(w), `the chooser in Arabic shows English: ${w.match(/.{0,30}[A-Za-z]{2}.{0,30}/)?.[0]}`) }
+  }
+  // Every person, both languages: every journey screen, and the later stages from the Test menu's jump.
+  for (const p of [...APP_PEOPLE, EMPTY]) for (const lang of ['en', 'ar']) {
+    const st = reduce({ ...app0, lang }, { type: 'persona', id: p.id })
+    assert.ok(st.mode === 'app' && st.screen === 'you' && st.lang === lang, `${p.id}: choosing a person starts the journey in app mode`)
+    for (const [id] of JOURNEY) appPage({ ...st, screen: id, how: p.narrative?.mode ?? 'ask', revealKind: 'day', revealNext: 'accounts' }, p, `app ${p.id} ${lang} ${id}`)
+    const late = reduce(st, { type: 'jump', to: 'plan' })
+    for (const id of ['plan', 'dates', 'prices', 'keep', 'manual']) appPage({ ...late, screen: id }, p, `app ${p.id} ${lang} late ${id}`)
+  }
+  used.add('persona'); used.add('jump')
+  // The test helpers: a recorded answer and the recorded words, each one tap.
+  { let k = reduce(app0, { type: 'persona', id: 'karim' }); k = { ...k, how: 'voice', screen: 'words' }
+    assert.ok(renderPhone(k).includes('btn helper') && !renderPhone(k).includes('class="note"'), 'the words screen starts on the person\'s own words, with the helper')
+    k = press(k, 'wRecorded'); assert.ok(renderPhone(k).includes('class="note"'), 'the helper fills the recorded words')
+    k = { ...k, told: true, decisions: { ...personOf('karim').decisions }, screen: 'questions' }
+    const before = k.log.length; k = press(k, 'qPersona'); assert.ok(k.log.length > before, 'the helper fills the recorded answer') }
+  // The Test menu opens and each control acts, in both languages.
+  for (const lang of ['en', 'ar']) {
+    let m = reduce(reduce({ ...app0, lang }, { type: 'persona', id: 'youssef' }), { type: 'jump', to: 'plan' })
+    m = press(m, 'sheet', (c) => c.data.id === 'test'); assert.equal(m.sheet, 'test', 'the Test menu opens')
+    const open = (x) => (x.sheet === 'test' ? x : { ...x, sheet: 'test' })
+    const acts = checkPage(m, `app menu ${lang}`).filter((c) => renderPhone(m).split('<div class="sheet')[1]?.includes(`data-act="${c.data.act}"`))
+    for (const c of acts) {
+      const next = reduce(m, actionFrom(c.data))
+      if (c.data.act === 'persona') assert.ok(next.pid === c.data.id && next.mode === 'app' && next.lang === lang, 'switch person keeps app mode and language')
+      else if (c.data.act === 'jump') assert.equal(next.screen, c.data.to, `jump to ${c.data.to}`)
+      else if (c.data.act === 'restart') assert.ok(next.screen === 'you' && next.mode === 'app', 'restart this person')
+      else if (c.data.act === 'chooser') assert.equal(next.screen, 'start', 'back to the people')
+      else if (c.data.act === 'labCur' && c.data.id !== compute(m).plan.cur) assert.equal(compute(next).plan.cur, c.data.id, `plan currency ${c.data.id}`)
+      else if (c.data.act === 'labCountry' && c.data.id !== compute(m).start.country) assert.equal(compute(next).start.country, c.data.id, `country ${c.data.id}`)
+      else if (c.data.act === 'income') assert.notEqual(compute(next).plan.alloc.income, compute(m).plan.alloc.income, 'income up or down')
+      else if (c.data.act === 'theme' || c.data.act === 'setLang') assert.ok(next.theme === (c.data.act === 'theme' ? c.data.id : m.theme) && next.lang === (c.data.act === 'setLang' ? c.data.id : lang), `${c.data.act} ${c.data.id}`)
+      else if (c.data.act === 'sheetClose') assert.equal(next.sheet, null, 'the menu closes')
+      if (next !== m) appPage(open(next).screen === 'start' ? next : open(next), null, `app menu ${lang} after ${c.data.act}`)
+      used.add(c.data.act)
+    }
+  }
+  // Start empty, start to finish with typed values: name, an income, the big things, typed words named into cards,
+  // the first picture, every question answered through its fields, the plan and the screens after it, leaving and back.
+  { let e = reduce(app0, { type: 'persona', id: 'empty' })
+    e = press(e, 'setName', () => true, 'Sam'); e = press(e, 'pickHow', (c) => c.data.id === 'typed'); e = press(e, 'agree')
+    e = press(e, 'incAdd'); e = press(e, 'incLabel', () => true, 'Salary'); e = press(e, 'incAmt', () => true, '15000'); e = press(e, 'incFreq', (c) => c.data.key === 'monthly')
+    e = press(e, 'pickOpen', (c) => c.data.id.startsWith('day|inc')); e = press(e, 'pickSet', (c) => c.data.n === '25'); e = press(e, 'pickDone')
+    e = press(e, 'reveal'); e = press(e, 'go', (c) => c.data.to === 'accounts'); e = press(e, 'go', (c) => c.data.to === 'fixed')
+    e = press(e, 'home', (c) => c.data.id === 'rent'); e = press(e, 'support', (c) => c.data.id === 'no'); e = press(e, 'owe', (c) => c.data.id === 'no')
+    e = press(e, 'go', (c) => c.data.to === 'words'); assert.ok(e.wedit && e.wedit.text === '', 'Start empty opens the words on an empty box')
+    e = press(e, 'wText', () => true, 'My rent is 4000 a month and food is about 3000 a month. I pay 500 for the phone and internet.'); e = press(e, 'wCheck')
+    assert.equal(rereadOf(e).found.length, 3, 'each typed number becomes a card to name')
+    e = press(e, 'wPick', (c) => c.data.id === 'found:0' && c.data.key === 'housing.rent'); e = press(e, 'pickOpen', (c) => c.data.id === 'category|found|1')
+    e = press(e, 'pickSet', (c) => c.data.key === 'food.groceries'); if (e.sheet) e = press(e, 'pickDone'); e = press(e, 'wPick', (c) => c.data.id === 'found:2' && c.data.key === 'utilities.internet')
+    e = press(e, 'wUse'); e = press(e, 'go', (c) => c.data.to === 'understood'); e = press(e, 'save')
+    assert.deepEqual(compute(e).profile.spend.map((x) => [x.cat, x.value.amt]), [['housing.rent', 4000], ['food.groceries', 3000], ['utilities.internet', 500]], 'the named cards are the typed amounts')
+    e = { ...e, screen: 'questions' }
+    for (let round = 0; round < 60; round++) {
+      const q = queueOf(compute(e), e)[0]
+      if (!q) break
+      const form = {}
+      for (const f of q.fields) form[f.key] = f.kind === 'list' ? [Object.fromEntries(f.rows.map((r) => [r.key, synth(r, round)]))] : synth(f, round)
+      e = reduce({ ...e, form: { ...e.form, [q.id]: form } }, { type: 'fSave', id: q.id })
+      if (e.formErr[q.id]) e = reduce(e, { type: 'qNone', id: q.id })
+      appPage(e, EMPTY, `app empty question ${round}`)
+    }
+    assert.ok(compute(e).plan.status !== 'needs_info', `Start empty reaches a plan (${compute(e).plan.status})`)
+    for (const id of ['rank', 'trims', 'plan', 'dates', 'prices', 'keep', 'manual']) appPage({ ...e, screen: id, cheered: true }, EMPTY, `app empty ${id}`)
+    const away = reduce(reduce({ ...e, screen: 'plan', cheered: true }, { type: 'close' }), { type: 'leave' })
+    assert.ok(away.screen === 'picture' && away.welcome && compute(away).plan.meta.inputHash === compute(e).plan.meta.inputHash, 'leaving and coming back keeps everything') }
+  used.add('chooser'); used.add('wRecorded')
   // Every string that rendered in Arabic has a draft or is held; a missing one is listed, never hidden.
   const missing = [...C.MISSING].filter((m) => !(m.startsWith('plain: ') && ownAll.has(m.slice(7))))
   if (missing.length) assert.fail(`strings with no Arabic draft (${missing.length}):\n${missing.join('\n')}`)
@@ -699,4 +798,4 @@ assert.equal(demoOff.size, 0, `controls tagged "not part of this demo": ${[...de
 const unseen = [...HANDLED].filter((h) => !seenActs.has(h))
 assert.deepEqual(unseen, [], `handlers no rendered screen offers: ${unseen.join(', ')}`)
 
-console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; ${pickers} picker sheets opened, chosen and closed; ${notes} teaching notes found where they apply; ${arRenders} Arabic renders (every screen of every person checked for English left; every sheet checked for undrafted strings), the same plan in both languages; accessibility checks on ${a11yPages} rendered pages; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)
+console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; ${pickers} picker sheets opened, chosen and closed; ${notes} teaching notes found where they apply; ${arRenders} Arabic renders (every screen of every person checked for English left; every sheet checked for undrafted strings), the same plan in both languages; accessibility checks on ${a11yPages} rendered pages; app mockup: ${appPages} pages, the chooser, Start empty walked to a plan, the Test menu in both languages; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)

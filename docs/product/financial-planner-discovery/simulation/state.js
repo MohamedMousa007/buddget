@@ -16,7 +16,9 @@ export const JOURNEY = [
   ['prices', t('state.prices_updated')], ['keep', t('state.keeping_it_true')], ['manual', t('state.build_it_yourself')],
 ]
 /** Screens outside the journey: reached from the reviewer panel. */
-export const EXTRA_SCREENS = [['states', t('state.screen_states')], ['reveal', t('state.reveal_screen')]]
+export const EXTRA_SCREENS = [['states', t('state.screen_states')], ['reveal', t('state.reveal_screen')], ['start', t('state.who_to_test')]]
+/** The app mockup's Test menu stages: [label key, screen]. Later stages start from the person's finished answers. */
+export const STAGES = [['chapter.about', 'you'], ['chapter.money', 'income'], ['chapter.questions', 'questions'], ['chapter.plan', 'plan'], ['state.pay_dates', 'dates'], ['state.keeping_it_true', 'keep'], ['state.build_it_yourself', 'manual']]
 export const SCREEN_IDS = new Set([...JOURNEY, ...EXTRA_SCREENS].map(([id]) => id))
 export const STATE_VIEWS = ['loading', 'offline', 'error', 'empty']
 export const DEBT_ORDERS = ['avalanche', 'snowball']
@@ -24,7 +26,7 @@ export const HORIZONS = [12, 24, 36]
 
 export function initialState(pid = 'karim') {
   return {
-    pid, screen: 'you', history: [], sheet: null, welcome: false,
+    pid, mode: 'lab', screen: 'you', history: [], sheet: null, welcome: false,
     name: personOf(pid).name, lang: 'en',
     how: null, consent: false,
     inc: {}, extraInc: [], extraAcc: [], extraCards: [], fixed: {},
@@ -37,7 +39,7 @@ export function initialState(pid = 'karim') {
     edits: { income: 0, strategy: null, horizon: null },
     tab: 'engine', theme: 'auto',
     cur: null, country: null, suggestCur: null, open: null, pick: null, learn: [], toast: null, move: null, cheered: false, confetti: false, revealKind: null, revealNext: null,
-    words: { text: null, edits: {}, extra: [] }, wedit: null,
+    words: { text: null, edits: {}, extra: [], rec: false }, wedit: null,
     ask: { topic: null, text: '', miss: false },
   }
 }
@@ -157,7 +159,20 @@ const OPS = {
 /** One handler per action name. The element helper refuses any name that is not a key here. */
 export const HANDLERS = {
   // Moving around
-  go: (s, a) => go(s, a.to),
+  go: (s, a) => {
+    const next = go(s, a.to)
+    // Start empty: the words screen opens on an empty box to type in (the re-read turns each number into a card).
+    return a.to === 'words' && personOf(s.pid).empty && next.words.text === null && !next.wedit ? { ...next, wedit: { text: '', checked: false, pick: {} } } : next
+  },
+  // The app mockup: the person chooser, the Test menu's jump to a stage, and the recorded words as a tester's helper.
+  chooser: (s) => ({ ...s, screen: 'start', sheet: null }),
+  jump: (s, a) => {
+    const to = STAGES.find(([, x]) => x === a.to)?.[1]
+    if (!to) return s
+    const late = ['plan', 'dates', 'keep', 'manual'].includes(to) && !personOf(s.pid).empty
+    return late ? { ...finishedState(s.pid, { tab: s.tab, theme: s.theme, lang: s.lang, mode: s.mode, cur: s.cur, country: s.country }), screen: to, cheered: true } : { ...go(s, to), sheet: null }
+  },
+  wRecorded: (s) => (personOf(s.pid).narrative?.text ? { ...s, words: { ...s.words, rec: true } } : s),
   back: (s) => {
     if (s.sheet) return { ...s, sheet: null }
     if (s.screen === 'plan' && !s.cheered && compute(s).plan.status === 'ok') return { ...s, cheered: true } // the cheer sheet
@@ -421,9 +436,9 @@ export const HANDLERS = {
   retry: (s) => ({ ...s, saved: true }),
 
   // Reviewer panel
-  persona: (s, a) => (personOf(a.id).id === a.id ? { ...initialState(a.id), tab: s.tab, theme: s.theme, lang: s.lang } : s),
-  restart: (s) => ({ ...initialState(s.pid), tab: s.tab, theme: s.theme, lang: s.lang }),
-  finish: (s) => finishedState(s.pid, { tab: s.tab, theme: s.theme, lang: s.lang }),
+  persona: (s, a) => (personOf(a.id).id === a.id ? { ...initialState(a.id), tab: s.tab, theme: s.theme, lang: s.lang, mode: s.mode } : s),
+  restart: (s) => ({ ...initialState(s.pid), tab: s.tab, theme: s.theme, lang: s.lang, mode: s.mode }),
+  finish: (s) => finishedState(s.pid, { tab: s.tab, theme: s.theme, lang: s.lang, mode: s.mode }),
   tab: (s, a) => (['engine', 'before', 'about'].includes(a.id) ? { ...s, tab: a.id } : s),
   theme: (s, a) => (['auto', 'light', 'dark'].includes(a.id) ? { ...s, theme: a.id } : s),
   income: (s, a) => { const d = Number(a.n); return Number.isFinite(d) && d !== 0 ? { ...s, edits: { ...s.edits, income: s.edits.income + d } } : s },

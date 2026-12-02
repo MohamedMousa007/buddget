@@ -24,7 +24,7 @@ export function sYou(c) {
   <p class="fine">${t(`you.pack.${pack}`, { country: esc(countryName(here)), date: packDate(here) ? dayY(packDate(here)) : '' })}</p>
   <div class="label">${t('you.how_label')}</div>
   ${tiles(ways.map(([id, label, ic]) => ({ id, label, icon: ic })), (o) => s.how === o.id, 'pickHow', (o) => ({ id: o.id }))}
-  ${persona.narrative ? `<p class="fine reviewer">${t('you.persona_chose', { name: esc(persona.name), way: ways.find((w) => w[0] === persona.narrative.mode)?.[1] ?? '' })}</p>` : ''}
+  ${persona.narrative && s.mode !== 'app' ? `<p class="fine reviewer">${t('you.persona_chose', { name: esc(persona.name), way: ways.find((w) => w[0] === persona.narrative.mode)?.[1] ?? '' })}</p>` : ''}
   ${words ? `<div class="card consent"><b>${t('onboard.before_i_read_your_words')}</b><p class="fine">${t('onboard.to_understand_what_you_say')}</p></div>
   <div class="row">${btn(t('onboard.agree_and_continue'), 'agree', {}, { cls: 'primary' })}${btn(t('onboard.not_now_ask_me_instead'), 'askInstead', {}, { cls: 'ghost' })}</div>`
   : `<div class="row">${s.how === 'ask' ? btn(t('common.continue'), 'go', { to: 'income' }, { cls: 'primary' }) : `<p class="fine wait">${t('onboard.html_pick_one_of_the_three')}</p>`}</div>`}`

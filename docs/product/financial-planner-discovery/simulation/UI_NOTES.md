@@ -174,11 +174,49 @@ Dark values of the band were already above 4.5:1 (6.58:1 and 10.64:1).
 - **Reviewer panel:** "Jump to the finished plan", "Start from the beginning" and changing person keep the language and theme.
 - **Engine "null":** the final engine prints no "null"; the page no longer hides any Ask Buddgy paragraph and the smoke test asserts it.
 
+## The app mockup (`mockup.html`)
+
+A second entry page that shows only the journey, like the app. It uses the same modules, state and engine as the lab; the difference is `state.mode: 'app'`, set by `app.js` when the page has `[data-app]`. `index.html` (the reviewer lab) is unchanged apart from loading its styles from `styles.css`, which both pages share.
+
+- **Layout:** on a phone (520 px or narrower) the journey fills the screen edge to edge, with safe-area insets on the top bar and on the sticky primary button area. Sheets rise from the bottom. On a wide screen it is one phone-sized frame on a quiet background. There is no lab title, step list, reviewer panel or "Under the hood".
+- **"Who would you like to test as?"** comes first:
+  - "Start empty: use my own numbers" (the screen's primary button);
+  - a card per person, each with a one-line description and a tag (both languages);
+  - the language toggle.
+- **People offered:** Karim, Salma, Hassan, Nour, Youssef, Layla, Mona, Tamer, Dina, and two new invented people in `demo-people.js`:
+  - Faisal, who lives in Riyadh and plans in riyals;
+  - Lena, who lives in Berlin and plans in euros, with no local prices held.
+
+  The new people and the empty start are in `APP_PEOPLE` and `EMPTY`; the lab still lists `PEOPLE`.
+- **Inside the journey:** the reviewer lines are gone in this mode: the "You chose" line, the gloss of the Arabic words, the "X chose Y" note and the "Simulation" card. The recorded answers remain only as dashed "Test helper" chips:
+  - "Test helper: fill with [name]'s answer" under a question;
+  - "Test helper: use [name]'s recorded words" on the words screen, which otherwise starts on the person's own words.
+
+  With Start empty there are no helpers. The words screen opens on an empty box, and the re-read (D36) turns each typed number into a card the person names.
+- **Test menu:** a labelled 44 px button that sits above the primary button area. It opens a sheet with:
+  - switch person, restart, and back to the list of people;
+  - jump to a stage (About you, Your money, Questions, Your plan, Pay dates, Keeping it true, Build it yourself); stages from Your plan on start from the person's recorded answers;
+  - language, theme, and plan currency;
+  - first income 2,000 lower or higher, and where they live.
+
+  Everything in it is in both languages.
+- **Leaving and coming back:** state is kept in memory for the tab's life. Leaving resumes on "What Buddgy knows".
+- **Files `mockup.html` loads:** `styles.css` and `app.js`, plus the modules it imports:
+  - `view.js`, `state.js`, `model.js`, `ui.js`, `lab.js`;
+  - `copy.js`, `copy.ar.js`, `places.js`, `demo-people.js`, `demo-market.js`;
+  - `screens/` (after, build, fields, kit, onboard, pickers, plan, tester, words);
+  - `engine/` (allocate, cashflow, catalog, debts, explain, fields, keys, money, normalize, options, plan, policy, project, questions, readiness, reference, schedule);
+  - `intake/` (answers, numbers, reread, resolve, typed);
+  - `market/` (guard, packs);
+  - `data/` (countries, held-rates, personas, snapshot).
+
+  `index.html` now also loads `styles.css`.
+
 ## Smoke test totals
 
 From the final run, `node smoke.mjs` then `node check.mjs` back to back, against the engine's final state:
 
-- `node smoke.mjs`, about 37 seconds on this laptop (hard limit 55 seconds): 24,715 renders in all (10,266 in the sweep, a 6,300-step walk, 181 scripted presses, 203 questions answered through their fields with 69 bad values refused, 351 Ask Buddgy answers checked figure by figure, 80 picker sheets, 974 Arabic renders); all 18 screens and all 110 actions; accessibility checks on every rendered page; nothing tagged "not part of this demo".
+- `node smoke.mjs`, about 42 seconds on this laptop (hard limit 55 seconds): 25,698 renders in all, including 534 app-mockup pages (10,620 in the sweep, a 6,300-step walk, 181 scripted presses, 203 questions answered through their fields with 69 bad values refused, 351 Ask Buddgy answers checked figure by figure, 80 picker sheets, 1,253 Arabic renders); all 113 actions; accessibility checks on every rendered page; nothing tagged "not part of this demo".
 - The 320 px check is still a static CSS check (Node cannot lay out a page); the coordinator checked eight screens at 320 px in a browser.
-- `node check.mjs`: 35,177 checks passed (139 named tests).
+- `node check.mjs`: 35,413 checks passed (150 named tests).
 

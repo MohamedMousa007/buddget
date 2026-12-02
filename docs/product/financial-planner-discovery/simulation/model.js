@@ -5,11 +5,11 @@ import { resolve, apply, answerChecked, answerFromFields, questionTarget } from 
 import { CATS, GROUPS } from './engine/catalog.js'
 import { SNAPSHOT } from './data/snapshot.js'
 import { LATER_PRICES } from './demo-market.js'
-import { PEOPLE } from './demo-people.js'
+import { PEOPLE, ALL_PEOPLE } from './demo-people.js'
 import { readNumber } from './intake/typed.js'
 
 export const AT = '2026-12-01'
-export const personOf = (pid) => PEOPLE.find((p) => p.id === pid) ?? PEOPLE[0]
+export const personOf = (pid) => ALL_PEOPLE.find((p) => p.id === pid) ?? PEOPLE[0]
 const tapped = { source: 'question', status: 'confirmed', at: AT }
 
 /** Adds days to an ISO date. */

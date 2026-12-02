@@ -1,6 +1,7 @@
 // Screens 8 to 11 and 16: the first picture, questions one at a time, ranking what is owed, suggested trims, and
 // building the plan by hand from the category library.
 import { esc, btn, tap, choice, field, chip, dragRow } from '../ui.js'
+import { helper } from './tester.js'
 import { LEVEL, STATUS, STEP, money, plural, dayY, describe, headline, GROUP_LABEL, said, reachText, t, eng, engPlain, labelText, lineLabel, ltr, isArabic } from '../copy.js'
 import { queueOf, personaAnswer, rankOrder, manualPlan, LIBRARY, leftOf, compute } from '../model.js'
 import { questionForm, curPicker } from './fields.js'
@@ -94,7 +95,8 @@ export function sQuestions(c) {
   <div class="card form">${questionForm(q, s.form[q.id], fe?.errors ?? [], s)}
     ${fe?.reason ? `<small class="err">${esc(t(fe.reason))}</small>` : ''}
     <div class="row">${btn(t('build.save_my_answer'), 'fSave', { id: q.id }, { cls: anyNeeded || mine ? 'primary' : 'ghost' })}${looksOff ? btn(t('build.yes_it_is_right'), 'qKeep', { id: q.id }, { cls: 'ghost' }) : ''}${q.id.startsWith('fix:') ? btn(t('build.leave_it_out_of_the'), 'qRemove', { id: q.id }, { cls: 'ghost' }) : ''}</div></div>
-  ${mine ? `<div class="card sim"><div class="label">${t('build.simulation_a_s_own_answer', { a: esc(persona.name) })}</div><div class="meta">${mine.facts.filter((x) => x.domain !== 'answered').length ? mine.facts.filter((x) => x.domain !== 'answered').map((x) => esc(describe(x, { cheques: plan.n.market.legalRisk }))).join('<br>') : t('build.none')}</div>${btn(`${t('build.answer_as_a', { a: persona.name })}`, 'qPersona', { id: q.id }, { cls: 'ghost' })}</div>` : ''}
+  ${mine && s.mode === 'app' ? helper(t('helper.answer', { a: persona.name }), 'qPersona', { id: q.id }) : ''}
+  ${mine && s.mode !== 'app' ? `<div class="card sim"><div class="label">${t('build.simulation_a_s_own_answer', { a: esc(persona.name) })}</div><div class="meta">${mine.facts.filter((x) => x.domain !== 'answered').length ? mine.facts.filter((x) => x.domain !== 'answered').map((x) => esc(describe(x, { cheques: plan.n.market.legalRisk }))).join('<br>') : t('build.none')}</div>${btn(`${t('build.answer_as_a', { a: persona.name })}`, 'qPersona', { id: q.id }, { cls: 'ghost' })}</div>` : ''}
   <div class="pick">${hasNone ? '' : btn(t('build.none_2'), 'qNone', { id: q.id }, { cls: 'pill' })}${btn(t('build.not_sure'), 'qUnsure', { id: q.id }, { cls: 'pill' })}${btn(t('build.later'), 'qLater', { id: q.id }, { cls: 'pill' })}</div>
   <p class="fine">${q.id === 'debts.rank' ? t('build.none_and_not_sure_keep') : q.id.startsWith('card:') ? t('build.none_leaves_it_out_nothing') : t('build.none_means_it_does_not')}</p>
   ${left ? `<p class="fine">${t('build.a_after_this', { a: plural(left, t('build.more_question')) })}</p>` : `<p class="fine">${t('build.html_this_is_the_last_open')}</p>`}

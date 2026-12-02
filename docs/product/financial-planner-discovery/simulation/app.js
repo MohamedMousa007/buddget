@@ -2,7 +2,9 @@
 import { renderPhone, renderLab, renderNav, announce } from './view.js'
 import { initialState, reduce, actionFrom } from './state.js'
 
-let state = initialState()
+// mockup.html is the app alone (state.mode 'app'): it opens on the person chooser. index.html is the reviewer lab.
+const APP = Boolean(document.querySelector('[data-app]'))
+let state = APP ? { ...initialState(), mode: 'app', screen: 'start' } : initialState()
 let opener = null // the control that opened the sheet now open, to return focus to it
 const $ = (id) => document.getElementById(id)
 
@@ -20,8 +22,7 @@ function render(prev) {
   // The page's language and direction follow the interface language; the reviewer parts are pinned to English.
   document.documentElement.lang = state.lang
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr'
-  $('lab').innerHTML = renderLab(state)
-  $('nav').innerHTML = renderNav(state)
+  if (!APP) { $('lab').innerHTML = renderLab(state); $('nav').innerHTML = renderNav(state) }
   phone.scrollTop = top
   if (state.theme === 'auto') delete document.documentElement.dataset.theme
   else document.documentElement.dataset.theme = state.theme
@@ -35,7 +36,7 @@ function render(prev) {
   if (closed) opener = null
   ;(back ?? target ?? (closed ? phone.querySelector('h2') : null))?.focus({ preventScroll: !moved && !opened })
   // Keep the current step in view in the step list, without scrolling the page itself.
-  if (moved) {
+  if (moved && !APP) {
     const nav = $('nav')
     const on = nav.querySelector('[aria-current="step"]')
     if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + on.clientWidth / 2

@@ -5,6 +5,7 @@ import { wordsOf, LIBRARY } from '../model.js'
 import { rereadOf } from '../state.js'
 import { CATS } from '../engine/catalog.js'
 import { pickerRow } from './kit.js'
+import { helper } from './tester.js'
 import { curName } from '../places.js'
 import { CHECK, RED, DOMAIN, describe, said } from '../copy.js'
 
@@ -20,12 +21,18 @@ export function sWords(c) {
     <div class="row">${btn(t('words.continue'), 'go', { to: 'picture' }, { cls: 'primary' })}${n ? btn(t('words.tell_me_in_my_own'), 'go', { to: 'how' }, { cls: 'ghost' }) : ''}</div>`
   }
   if (s.wedit) return editWords(c)
+  if (s.mode === 'app' && n.text && !s.words.rec && s.words.text === null) {
+    return `<h2 tabindex="-1">${t('words.app_title')}</h2>
+    <p class="lead">${t('words.app_lead')}</p>
+    ${helper(t('helper.words', { a: persona.name }), 'wRecorded', {})}
+    <div class="row">${btn(t('words.answer_questions_instead'), 'go', { to: 'picture' }, { cls: 'primary' })}</div>`
+  }
   const text = wordsOf(s, persona)
   return `<h2 tabindex="-1">${n.mode === 'voice' ? t('words.here_is_what_i_heard') : t('words.here_is_what_you_wrote')}</h2>
   <p class="lead">${n.mode === 'voice' ? t('words.check_the_words_before_i') : t('words.i_read_this_next_and')}</p>
   <div class="note" dir="${rtl(n.lang)}" lang="${esc(n.lang)}">${esc(text)}</div>
   ${s.words.text !== null ? `<p class="fine">${t('words.edited')}</p>` : ''}
-  ${n.gloss ? `<p class="fine reviewer"><b>${t('words.for_the_reviewer_not_shown')}</b> ${esc(n.gloss)}</p>` : ''}
+  ${n.gloss && s.mode !== 'app' ? `<p class="fine reviewer"><b>${t('words.for_the_reviewer_not_shown')}</b> ${esc(n.gloss)}</p>` : ''}
   <div class="row">${chip(n.mode === 'voice' ? t('words.voice_note_the_sound_is') : t('words.typed'))}${chip(t('words.kept_open_it_again_from'))}</div>
   ${s.told ? `<p class="fine">${t('words.html_you_saved_what_i_understood')}</p>` : ''}
   <div class="row">${btn(t('words.read_my_words'), 'go', { to: 'understood' }, { cls: 'primary' })}${btn(t('words.edit'), 'wEdit', {}, { cls: 'ghost' })}</div>`
@@ -88,7 +95,7 @@ function factCard(p, c) {
     ${p.checks.some((k) => k !== 'currency_assumed') || p.certainty !== 'explicit' ? `<div class="row">${p.certainty === 'approximate' ? chip(t('words.you_said_about')) : ''}${p.certainty === 'implied' ? chip(t('words.implied_please_confirm'), 'warn') : ''}${p.checks.filter((k) => k !== 'currency_assumed').map((k) => (CHECK[k] ? chip(...CHECK[k]) : '')).join('')}</div>` : ''}
     ${p.checks.includes('needs_readback') && !off_ ? `<p class="fine">${t('words.you_said_this_amount_in', { a: esc(said((edited ?? p.data)[f])) })}</p>` : ''}
     ${red.length && !off_ ? `<p class="fine">${red.includes('amount_not_in_quote') ? `${t('words.i_wrote_a_but_i', { a: esc(said(p.data[f])) })}` : red.includes('quote_not_in_text') ? t('words.i_cannot_find_these_words') : t('words.the_currency_here_does_not')}</p>` : ''}
-    ${p.options ? `<div class="pick">${p.options.map((o) => choice(o.label, 'factChoose', { id: p.id, key: o.key }, d?.answer === o.key)).join('')}</div>${recorded?.answer ? `<p class="fine reviewer">${t('words.a_chose_b', { a: esc(persona.name), b: esc(p.options.find((o) => o.key === recorded.answer)?.label ?? '') })}</p>` : ''}` : ''}
+    ${p.options ? `<div class="pick">${p.options.map((o) => choice(o.label, 'factChoose', { id: p.id, key: o.key }, d?.answer === o.key)).join('')}</div>${recorded?.answer && s.mode !== 'app' ? `<p class="fine reviewer">${t('words.a_chose_b', { a: esc(persona.name), b: esc(p.options.find((o) => o.key === recorded.answer)?.label ?? '') })}</p>` : ''}` : ''}
     ${s.editing === p.id && f ? field({ id: `f-fact-${p.id}`, label: `${t('words.the_amount_in_a', { a: (edited ?? p.data)[f].cur })}`, type: 'factAmt', params: { id: p.id }, value: (edited ?? p.data)[f].amt, err }) : ''}
     <div class="meta">${esc(state)}</div>
     ${p.action === 'duplicate' ? '' : `<div class="row">${off_ ? btn(t('words.put_it_back'), 'factPut', { id: p.id }, { cls: 'tiny' }) : `${needsTap && !tapped && !p.options ? btn(red.length ? t('words.keep_it_anyway') : t('words.yes_that_is_right'), 'factKeep', { id: p.id }, { cls: 'tiny' }) : ''}${f && !p.options ? btn(s.editing === p.id ? t('words.done') : t('words.change_the_amount'), 'factEdit', { id: p.id }, { cls: 'tiny' }) : ''}${btn(t('words.remove'), 'factRemove', { id: p.id }, { cls: 'tiny' })}`}</div>`}</div>`
