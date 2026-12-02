@@ -1,0 +1,270 @@
+<section class="scr" data-id="a-welcome" data-group="Stage A · Make it yours" data-title="Welcome" data-before="before-about">
+  <x-status></x-status>
+  <main class="ob-main full nonav" style="padding:0">
+    <div class="flex h-full flex-col px-6" style="padding-top:calc(var(--st) + 10px);padding-bottom:calc(var(--sb) + 16px)">
+      <div class="flex h-11 items-center justify-between">
+        <x-wordmark h="22"></x-wordmark>
+        <div role="radiogroup" aria-label="Language" class="inline-flex h-9 items-center gap-0.5 rounded-full bg-[var(--color-brand-elevated)] p-[3px] text-[13px] font-semibold">
+          <span role="radio" aria-checked="true" class="flex h-full items-center rounded-full bg-[var(--color-brand-card)] px-3.5 text-[var(--color-brand-text-primary)] shadow-sm">EN</span>
+          <span role="radio" aria-checked="false" class="flex h-full items-center px-3.5 text-[var(--color-brand-text-muted)]">عربي</span>
+        </div>
+      </div>
+      <div class="flex flex-1 flex-col items-center justify-center text-center">
+        <div class="relative h-[150px] w-[150px]">
+          <x-companion x="50%" y="50%" size="128" moods="happy,wink,awake"></x-companion>
+        </div>
+        <h1 class="mt-12 text-[32px] font-bold leading-[1.08] tracking-[-0.035em] text-balance" style="animation:ob-fade-up .5s ease-out .5s both"><span class="t-en">Hi Mohamed,<br>I'm Buddgy.</span><span class="t-ar">أهلًا محمد،<br>أنا بادجي.</span></h1>
+        <p class="mt-3 max-w-[30ch] text-[15px] leading-[1.5] text-[var(--color-brand-text-secondary)] text-balance" style="animation:ob-fade-up .5s ease-out .62s both"><span class="t-en">Let's set buddget up around your real money. About 4 minutes; skip anything you don't have.</span><span class="t-ar">لنُعدّ buddget حول أموالك الحقيقية. نحو 4 دقائق، وتخطَّ ما لا ينطبق عليك.</span></p>
+      </div>
+      <div class="flex flex-col gap-2" style="animation:ob-fade-up .5s ease-out .74s both">
+        <span class="btn btn-primary btn-block" style="border-radius:999px;height:54px;font-size:16px" data-go="a-prefs"><span class="t-en">Let's go</span><span class="t-ar">لنبدأ</span></span>
+        <span class="btn btn-ghost btn-block" data-go="skip-explore"><span class="t-en">I'll explore on my own</span><span class="t-ar">سأستكشف بنفسي</span></span>
+      </div>
+    </div>
+  </main>
+  <template data-notes>
+    <p><b>Owner round 2:</b> wordmark added top-start (council: balances the language switch, safe-area aware); no circle behind Buddgy; Buddgy stands on a soft ground shadow.</p>
+    <h4>Buddgy is alive</h4>
+    <ul><li>Arrives with a <code>happy</code> hop, then <code>wink</code>, then settles to <code>awake</code> with a blink and a slow breath. One pass, then still (no endless loop).</li>
+      <li>Eyes follow your finger or pointer (move over the phone). Any tap makes Buddgy hop; switching language makes it tilt <code>curious</code>.</li>
+      <li>Reduced motion: the face changes, nothing moves.</li></ul>
+    <h4>Language</h4><p>Chosen here once (read from storage, then the device). It is not asked again on the next screen.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="a-prefs" data-group="Stage A · Make it yours" data-title="Make it yours" data-before="before-about">
+  <x-status></x-status>
+  <div class="absolute inset-x-0 z-40 flex h-12 items-center px-2" style="top:var(--st)">
+    <span class="flex size-11 items-center justify-center text-[var(--color-brand-text-secondary)]" data-go="a-welcome"><x-icon n="chevron-left" size="22" sw="2" class="rtl:rotate-180"></x-icon></span>
+  </div>
+  <x-companion x="30px" y="calc(var(--st) + 66px)" size="40" moods="talking,awake"></x-companion>
+  <main class="ob-main full nonav" style="padding:0">
+    <div class="flex h-full flex-col">
+      <div class="flex-1 overflow-hidden px-6" style="padding-top:calc(var(--st) + 52px)">
+        <div class="flex items-center gap-3 pl-[52px] pr-2" style="min-height:44px">
+          <p class="text-[15px] font-semibold leading-snug text-balance"><span class="t-en">A few basics. You can change all of this later.</span><span class="t-ar">بعض الأساسيات. يمكنك تغيير كل ذلك لاحقًا.</span></p>
+        </div>
+        <div class="ob-shift mt-6 flex flex-col gap-6" style="--s320:-60px">
+          <div>
+            <p class="ob-label mb-2"><span class="t-en">Your name</span><span class="t-ar">اسمك</span></p>
+            <div class="flex h-14 items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4">
+              <span class="flex-1 text-[17px] font-semibold">Mohamed</span>
+              <x-icon n="pencil" size="16" class="text-[var(--color-brand-text-muted)]"></x-icon>
+            </div>
+          </div>
+          <div>
+            <p class="ob-label mb-2"><span class="t-en">Where you live</span><span class="t-ar">أين تعيش</span></p>
+            <div class="flex flex-col overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]">
+              <div class="flex h-14 items-center gap-3 px-4" data-go="a-country">
+                <span class="text-xl leading-none">🇪🇬</span>
+                <span class="flex-1 text-[16px] font-semibold"><span class="t-en">Egypt</span><span class="t-ar">مصر</span></span>
+                <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+              </div>
+              <div class="h-px bg-[var(--color-brand-border)]"></div>
+              <div class="flex min-h-14 flex-col justify-center px-4 py-2.5">
+                <div class="flex items-center gap-3">
+                  <span class="flex-1 text-[16px] font-semibold"><span class="t-en">EGP · Egyptian pound</span><span class="t-ar">EGP · الجنيه المصري</span></span>
+                  <span class="text-xs font-semibold text-[var(--color-brand-text-muted)]"><span class="t-en">Main</span><span class="t-ar">الأساسية</span></span>
+                </div>
+                <p class="mt-0.5 text-xs leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">From your country. Pick the currency you're paid in.</span><span class="t-ar">من بلدك. اختر العملة التي يُدفع لك بها.</span></p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p class="ob-label mb-2"><span class="t-en">Secondary currency</span><span class="t-ar">عملة ثانوية</span></p>
+            <div class="flex flex-wrap gap-2">
+              <span class="inline-flex h-11 items-center gap-1.5 rounded-full border border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] pl-4 pr-3 text-[15px] font-semibold text-[var(--color-brand-primary-ink)]">USD<x-icon n="x" size="15" sw="2.4"></x-icon></span>
+              <span class="inline-flex h-11 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-brand-border-strong)] px-4 text-[15px] font-semibold text-[var(--color-brand-text-secondary)]"><x-icon n="plus" size="15" sw="2.4"></x-icon><span class="t-en">Add</span><span class="t-ar">إضافة</span></span>
+            </div>
+          </div>
+          <div>
+            <p class="ob-label mb-2"><span class="t-en">Look</span><span class="t-ar">المظهر</span></p>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="flex flex-col items-center gap-2.5 rounded-2xl border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] p-3">
+                <div class="relative h-[76px] w-full overflow-hidden rounded-xl" style="background:#F6F7F6;border:1px solid rgba(0,0,0,.08)">
+                  <span class="absolute left-2 top-2 h-1.5 w-8 rounded-full" style="background:#C9CFCB"></span>
+                  <span class="absolute left-2 right-2 top-5 h-7 rounded-lg" style="background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.08)"></span>
+                  <span class="absolute left-2 top-[52px] h-1.5 w-12 rounded-full" style="background:#C9CFCB"></span>
+                  <span class="absolute bottom-2 right-2 h-3 w-8 rounded-full" style="background:#0F9D8A"></span>
+                </div>
+                <span class="flex items-center gap-1.5 text-[15px] font-semibold text-[var(--color-brand-primary-ink)]"><x-icon n="sun" size="16"></x-icon><span class="t-en">Light</span><span class="t-ar">فاتح</span><x-icon n="check" size="16" sw="2.6"></x-icon></span>
+              </div>
+              <div class="flex flex-col items-center gap-2.5 rounded-2xl border-2 border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+                <div class="relative h-[76px] w-full overflow-hidden rounded-xl" style="background:#101413;border:1px solid rgba(255,255,255,.1)">
+                  <span class="absolute left-2 top-2 h-1.5 w-8 rounded-full" style="background:#3A4340"></span>
+                  <span class="absolute left-2 right-2 top-5 h-7 rounded-lg" style="background:#1A201E"></span>
+                  <span class="absolute left-2 top-[52px] h-1.5 w-12 rounded-full" style="background:#3A4340"></span>
+                  <span class="absolute bottom-2 right-2 h-3 w-8 rounded-full" style="background:#2FC7B0"></span>
+                </div>
+                <span class="flex items-center gap-1.5 text-[15px] font-semibold text-[var(--color-brand-text-primary)]"><x-icon n="moon" size="16"></x-icon><span class="t-en">Dark</span><span class="t-ar">داكن</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 pt-3" style="padding-bottom:calc(var(--sb) + 16px);background:linear-gradient(to top,var(--color-brand-bg) 70%,transparent)">
+        <span class="btn btn-primary btn-block" style="border-radius:999px;height:54px;font-size:16px" data-go="a-have"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span>
+      </div>
+    </div>
+  </main>
+  <template data-notes>
+    <h4>Make it yours</h4>
+    <ul><li>One short form, no nav. Name is prefilled from sign-in. Country opens the picker; the main currency follows the country, with a line saying so.</li>
+      <li>Secondary currency is optional (USD preselected for Egypt). No language row: it was chosen on Welcome. Look is Light or Dark, no System option.</li>
+      <li>Nothing is saved until Continue. Light and Dark previews use literal colours on purpose (they show the other theme).</li>
+      <li>Buddgy is small and quiet here: a one-line caption, then it settles.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="a-country" data-group="Stage A · Make it yours" data-title="Country picker">
+  <x-status></x-status>
+  <div class="absolute inset-x-0 z-40 flex h-12 items-center px-2" style="top:var(--st)">
+    <span class="flex size-11 items-center justify-center text-[var(--color-brand-text-secondary)]"><x-icon n="chevron-left" size="22" sw="2" class="rtl:rotate-180"></x-icon></span>
+  </div>
+  <main class="ob-main full nonav" style="padding:0 24px;padding-top:calc(var(--st) + 64px)">
+    <p class="ob-label mb-2"><span class="t-en">Where you live</span><span class="t-ar">أين تعيش</span></p>
+    <div class="flex h-14 items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4"><span class="text-xl leading-none">🇪🇬</span><span class="flex-1 text-[16px] font-semibold"><span class="t-en">Egypt</span><span class="t-ar">مصر</span></span></div>
+  </main>
+  <x-sheet title-en="Where do you live?" title-ar="أين تعيش؟">
+    <div class="flex h-12 shrink-0 items-center gap-2.5 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-3.5 text-base"><x-icon n="search" size="18" class="text-[var(--color-brand-text-muted)]"></x-icon><span class="text-[var(--color-brand-text-muted)]"><span class="t-en">Search countries</span><span class="t-ar">ابحث عن بلد</span></span></div>
+    <div class="relative min-h-0 flex-1 overflow-hidden ob-fade-bottom">
+      <p class="ob-label mb-1"><span class="t-en">Suggested</span><span class="t-ar">مقترحة</span></p>
+      <div class="flex flex-col">
+        <div class="flex min-h-12 items-center gap-3 rounded-xl border border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] px-3"><span class="text-xl leading-none">🇪🇬</span><span class="flex-1 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">Egypt</span><span class="t-ar">مصر</span></span><span class="num text-xs font-semibold text-[var(--color-brand-text-muted)]">EGP</span><x-icon n="check" size="18" sw="2.5" class="text-[var(--color-brand-primary)]"></x-icon></div>
+        <div class="flex min-h-12 items-center gap-3 px-3" data-go="a-mismatch"><span class="text-xl leading-none">🇸🇦</span><span class="flex-1 text-[0.9375rem] font-medium"><span class="t-en">Saudi Arabia</span><span class="t-ar">السعودية</span></span><span class="num text-xs font-semibold text-[var(--color-brand-text-muted)]">SAR</span></div>
+        <div class="flex min-h-12 items-center gap-3 px-3"><span class="text-xl leading-none">🇦🇪</span><span class="flex-1 text-[0.9375rem] font-medium"><span class="t-en">United Arab Emirates</span><span class="t-ar">الإمارات</span></span><span class="num text-xs font-semibold text-[var(--color-brand-text-muted)]">AED</span></div>
+        <div class="flex min-h-12 items-center gap-3 px-3"><span class="text-xl leading-none">🇰🇼</span><span class="flex-1 text-[0.9375rem] font-medium"><span class="t-en">Kuwait</span><span class="t-ar">الكويت</span></span><span class="num text-xs font-semibold text-[var(--color-brand-text-muted)]">KWD</span></div>
+        <div class="flex min-h-12 items-center gap-3 px-3"><span class="text-xl leading-none">🇶🇦</span><span class="flex-1 text-[0.9375rem] font-medium"><span class="t-en">Qatar</span><span class="t-ar">قطر</span></span><span class="num text-xs font-semibold text-[var(--color-brand-text-muted)]">QAR</span></div>
+        <div class="flex min-h-12 items-center gap-3 px-3"><span class="text-xl leading-none">🇯🇴</span><span class="flex-1 text-[0.9375rem] font-medium"><span class="t-en">Jordan</span><span class="t-ar">الأردن</span></span><span class="num text-xs font-semibold text-[var(--color-brand-text-muted)]">JOD</span></div>
+      </div>
+      <p class="ob-label mb-1 mt-4"><span class="t-en">All countries</span><span class="t-ar">كل البلدان</span></p>
+      <div class="flex flex-col">
+        <div class="flex min-h-12 items-center gap-3 px-3"><span class="text-xl leading-none">🇦🇫</span><span class="flex-1 text-[0.9375rem] font-medium"><span class="t-en">Afghanistan</span><span class="t-ar">أفغانستان</span></span><span class="num text-xs font-semibold text-[var(--color-brand-text-muted)]">AFN</span></div>
+        <div class="flex min-h-12 items-center gap-3 px-3"><span class="text-xl leading-none">🇦🇱</span><span class="flex-1 text-[0.9375rem] font-medium"><span class="t-en">Albania</span><span class="t-ar">ألبانيا</span></span><span class="num text-xs font-semibold text-[var(--color-brand-text-muted)]">ALL</span></div>
+        <div class="flex min-h-12 items-center gap-3 px-3"><span class="text-xl leading-none">🇩🇿</span><span class="flex-1 text-[0.9375rem] font-medium"><span class="t-en">Algeria</span><span class="t-ar">الجزائر</span></span><span class="num text-xs font-semibold text-[var(--color-brand-text-muted)]">DZD</span></div>
+      </div>
+    </div>
+  </x-sheet>
+  <template data-notes>
+    <p>The real country list in a sheet. Names follow the device region names; the currency code sits at the end of each row.</p>
+    <ul><li>Suggested countries are the ones buddget supports best. Search filters both lists as you type.</li>
+      <li>Tapping a country sets it and closes the sheet. Its currency becomes the main currency, unless that would change a currency already chosen: then the currency check opens (try Saudi Arabia).</li>
+      <li>If a country's currency is not supported, the country is still saved and the main currency is chosen from the supported list (default USD), with one line saying why.</li>
+      <li>Nothing is saved until Continue on the previous screen.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="a-mismatch" data-group="Stage A · Make it yours" data-title="Currency check">
+  <x-status></x-status>
+  <div class="absolute inset-x-0 z-40 flex h-12 items-center px-2" style="top:var(--st)">
+    <span class="flex size-11 items-center justify-center text-[var(--color-brand-text-secondary)]"><x-icon n="chevron-left" size="22" sw="2" class="rtl:rotate-180"></x-icon></span>
+  </div>
+  <main class="ob-main full nonav" style="padding:0 24px;padding-top:calc(var(--st) + 64px)">
+    <p class="ob-label mb-2"><span class="t-en">Where you live</span><span class="t-ar">أين تعيش</span></p>
+    <div class="flex h-14 items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4"><span class="text-xl leading-none">🇸🇦</span><span class="flex-1 text-[16px] font-semibold"><span class="t-en">Saudi Arabia</span><span class="t-ar">السعودية</span></span></div>
+  </main>
+  <x-sheet dialog>
+    <div class="flex flex-col items-center gap-3 pb-1 text-center">
+      <div class="relative h-[84px] w-[84px]"><x-companion x="50%" y="50%" size="64" moods="curious"></x-companion></div>
+      <h2 class="text-xl font-bold leading-snug tracking-[-0.02em] text-balance"><span class="t-en">Saudi Arabia, but paid in EGP?</span><span class="t-ar">السعودية، لكن راتبك بالجنيه؟</span></h2>
+      <p class="max-w-[34ch] text-[0.9375rem] leading-snug text-[var(--color-brand-text-secondary)] text-balance"><span class="t-en">That's fine if your salary is in pounds. Your main currency is what totals and budgets use.</span><span class="t-ar">لا مشكلة إن كان راتبك بالجنيه. العملة الأساسية هي التي تستخدمها الإجماليات والميزانيات.</span></p>
+      <div class="mt-2 flex w-full flex-col gap-2">
+        <span class="btn btn-primary btn-block" style="border-radius:999px;height:50px" data-go="a-prefs"><span class="t-en">Keep EGP</span><span class="t-ar">أبقِ الجنيه</span></span>
+        <span class="btn btn-outline btn-block" style="border-radius:999px;height:50px" data-go="a-prefs"><span class="t-en">Switch to SAR</span><span class="t-ar">غيّر إلى الريال</span></span>
+      </div>
+    </div>
+  </x-sheet>
+  <template data-notes>
+    <p>Shown when the chosen country's currency differs from the current main currency.</p>
+    <ul><li>Fixes the country and currency mismatch bug: today the app silently swaps the currency. Now it asks.</li>
+      <li>"Keep EGP" keeps the country and the currency as they are. "Switch to SAR" changes the main currency; no amount is converted.</li>
+      <li>Either answer returns to the form with the country set. Nothing is saved until Continue.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="a-have" data-group="Stage A · Make it yours" data-title="What's part of your money?" data-before="before-about">
+  <x-status></x-status>
+  <div class="absolute inset-x-0 z-40 flex h-12 items-center px-2" style="top:var(--st)">
+    <span class="flex size-11 items-center justify-center text-[var(--color-brand-text-secondary)]" data-go="a-prefs"><x-icon n="chevron-left" size="22" sw="2" class="rtl:rotate-180"></x-icon></span>
+  </div>
+  <main class="ob-main full nonav" style="padding:0">
+    <div class="flex h-full flex-col">
+      <div class="flex-1 overflow-hidden px-6" style="padding-top:calc(var(--st) + 52px)">
+        <div class="relative mx-auto h-[72px] w-[72px]"><x-companion x="50%" y="50%" size="64" moods="curious,happy"></x-companion></div>
+        <h1 class="mt-4 text-center text-[28px] font-bold leading-[1.1] tracking-[-0.03em] text-balance"><span class="t-en">What's part of your money?</span><span class="t-ar">ما الذي يشكّل أموالك؟</span></h1>
+        <p class="mx-auto mt-2 max-w-[32ch] text-center text-[15px] leading-[1.45] text-[var(--color-brand-text-secondary)] text-balance"><span class="t-en">I'll only show the steps you need. Goals and Buddgy are always in.</span><span class="t-ar">سأعرض لك الخطوات التي تحتاجها فقط. الأهداف وبادجي حاضران دائمًا.</span></p>
+        <div class="ob-shift mt-6" style="--s320:-70px">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="relative flex min-h-[92px] flex-col justify-between rounded-2xl border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] p-3.5 text-[var(--color-brand-primary-ink)]">
+              <x-icon n="briefcase" size="22"></x-icon><span class="text-[15px] font-semibold leading-tight"><span class="t-en">Salary</span><span class="t-ar">راتب</span></span>
+              <span class="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-white"><x-icon n="check" size="12" sw="3"></x-icon></span>
+            </div>
+            <div class="relative flex min-h-[92px] flex-col justify-between rounded-2xl border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] p-3.5 text-[var(--color-brand-primary-ink)]">
+              <x-icon n="credit-card" size="22"></x-icon><span class="text-[15px] font-semibold leading-tight"><span class="t-en">Cards</span><span class="t-ar">بطاقات</span></span>
+              <span class="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-white"><x-icon n="check" size="12" sw="3"></x-icon></span>
+            </div>
+            <div class="relative flex min-h-[92px] flex-col justify-between rounded-2xl border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] p-3.5 text-[var(--color-brand-primary-ink)]">
+              <x-icon n="repeat" size="22"></x-icon><span class="text-[15px] font-semibold leading-tight"><span class="t-en">Subscriptions &amp; bills</span><span class="t-ar">اشتراكات وفواتير</span></span>
+              <span class="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-white"><x-icon n="check" size="12" sw="3"></x-icon></span>
+            </div>
+            <div class="relative flex min-h-[92px] flex-col justify-between rounded-2xl border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] p-3.5 text-[var(--color-brand-primary-ink)]">
+              <x-icon n="landmark" size="22"></x-icon><span class="text-[15px] font-semibold leading-tight"><span class="t-en">Loans &amp; installments</span><span class="t-ar">قروض وأقساط</span></span>
+              <span class="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-white"><x-icon n="check" size="12" sw="3"></x-icon></span>
+            </div>
+            <div class="relative flex min-h-[92px] flex-col justify-between rounded-2xl border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] p-3.5 text-[var(--color-brand-primary-ink)]">
+              <x-icon n="coins" size="22"></x-icon><span class="text-[15px] font-semibold leading-tight"><span class="t-en">Savings &amp; gold</span><span class="t-ar">مدخرات وذهب</span></span>
+              <span class="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-white"><x-icon n="check" size="12" sw="3"></x-icon></span>
+            </div>
+            <div class="flex min-h-[92px] items-center justify-center rounded-2xl border-2 border-dashed border-[var(--color-brand-border-strong)] p-3.5 text-center text-[15px] font-semibold text-[var(--color-brand-text-muted)]"><span class="t-en">Not sure yet</span><span class="t-ar">لست متأكدًا بعد</span></div>
+          </div>
+          <p class="mt-4 text-center text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">You can add a skipped part back anytime.</span><span class="t-ar">يمكنك إعادة إضافة أي جزء تخطيته في أي وقت.</span></p>
+        </div>
+      </div>
+      <div class="px-6 pt-3" style="padding-bottom:calc(var(--sb) + 16px);background:linear-gradient(to top,var(--color-brand-bg) 70%,transparent)">
+        <span class="btn btn-primary btn-block" style="border-radius:999px;height:54px;font-size:16px" data-go="a-to-flow"><span class="t-en">Build my tour</span><span class="t-ar">ابنِ جولتي</span></span>
+      </div>
+    </div>
+  </main>
+  <template data-notes>
+    <h4>What's part of your money?</h4>
+    <ul><li>Multi-select; all five start selected. Each one the user turns off removes its stops from the tour (Salary, Cards, Subscriptions &amp; bills, Loans &amp; installments, Savings &amp; gold).</li>
+      <li>"Not sure yet" keeps every step and lets the user skip inside it. Goals and Buddgy are always in the tour.</li>
+      <li>Saved as the tour plan on Build my tour. A skipped part can be added back later from the app.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="a-to-flow" data-group="Stage A · Make it yours" data-title="Into the app">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
+      </div>
+    </section>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Your timeline</span><span class="t-ar">خطك الزمني</span></p>
+    <div class="flex flex-col gap-2 opacity-70">
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-28 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-20 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-12 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+    </div>
+  </main>
+  <x-bubble x="14%" b="calc(var(--sb) + 64px + 104px)" side="top" no-close>
+    <p class="mb-1 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]"><span class="t-en">4 short chapters · about 4 min</span><span class="t-ar">4 فصول قصيرة · نحو 4 دقائق</span></p>
+    <p class="ob-g-title"><span class="t-en">Welcome home, Mohamed.</span><span class="t-ar">أهلًا بك في بيتك يا محمد.</span></p>
+    <p class="ob-g-text"><span class="t-en">This is <b>Flow</b>: every pound in and out lands here. Let's fill it with your real money.</span><span class="t-ar">هذه <b>المعاملات</b>: كل جنيه يدخل ويخرج يظهر هنا. لنملأها بأموالك الحقيقية.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="go-accounts"><span class="t-en">Start</span><span class="t-ar">ابدأ</span></span><span class="btn btn-ghost" data-go="return-later"><span class="t-en">Later</span><span class="t-ar">لاحقًا</span></span></div>
+  </x-bubble>
+  <x-companion fx="50%" fy="30%" x="14%" b="calc(var(--sb) + 104px)" size="48" moods="happy,awake"></x-companion>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <ul><li>Buddgy hops from the middle of Flow down to its dock above the nav, and the bubble opens. Nothing is ringed and nothing is dimmed.</li>
+      <li>"Start" begins chapter 1 (Accounts). "Later" closes the tour; it can be resumed from the Pro and resume card.</li>
+      <li>The chapter count and the time come from the parts chosen on the previous screen.</li></ul>
+  </template>
+</section>

@@ -1,0 +1,387 @@
+<section class="scr" data-id="go-menu" data-group="Ch.4 Your app" data-title="Menu &amp; rewards">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Next payday: Thu 24 Dec</span><span class="t-ar">الراتب القادم: الخميس 24 ديسمبر</span></div>
+      </div>
+    </section>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Today</span><span class="t-ar">اليوم</span></p>
+    <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="utensils-crossed" size="18"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Food · CIB ••7302</span><span class="t-ar">طعام · CIB ••7302</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold">−65 <span class="text-xs font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <div role="menu" class="absolute overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[0_24px_50px_-16px_rgba(0,0,0,0.7)]" style="z-index:60;top:calc(var(--st) + 65px);right:20px;width:19rem;max-width:calc(100% - 24px);animation:ob-fade-up .3s ease-out both">
+    <div class="relative flex items-center gap-3 px-4 py-3">
+      <span class="relative mb-1 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="user" size="20"></x-icon><span class="absolute -bottom-1 start-1/2 -translate-x-1/2 rounded-full bg-[var(--color-brand-gold)] px-1 text-[0.4375rem] font-extrabold leading-[10px] text-[var(--color-brand-on-primary)]">PRO</span></span>
+      <span class="relative min-w-0 flex-1"><span dir="auto" class="block truncate text-sm font-bold"><span class="t-en">Mohamed</span><span class="t-ar">محمد</span></span>
+        <span class="flex min-h-[18px] items-center gap-1.5"><span class="inline-flex h-[18px] shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-elevated)] px-1.5 text-[0.625rem] font-semibold text-[var(--color-brand-text-secondary)]"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l7.8 4.5v9.8L12 21.4 4.2 16.9V7.1z" fill="var(--color-brand-sunken)" stroke="var(--color-brand-border-strong)" stroke-width="1.4"/><path d="M8 13.5l4-3.5 4 3.5" fill="none" stroke="var(--color-brand-text-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t-en">Silver</span><span class="t-ar">الفضي</span></span><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" class="-rotate-90"><circle cx="11" cy="11" r="8.5" fill="none" stroke-width="3" style="stroke:var(--color-brand-primary)" stroke-dasharray="15.4 38.01" stroke-dashoffset="-1.2"/><circle cx="11" cy="11" r="8.5" fill="none" stroke-width="3" style="stroke:var(--color-brand-border-strong)" stroke-dasharray="15.4 38.01" stroke-dashoffset="-19"/><circle cx="11" cy="11" r="8.5" fill="none" stroke-width="3" style="stroke:var(--color-brand-border-strong)" stroke-dasharray="15.4 38.01" stroke-dashoffset="-36.8"/></svg></span></span>
+      <span class="flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--color-brand-text-secondary)]"><x-icon n="bell" size="20"></x-icon></span>
+    </div>
+    <div class="flex min-h-11 w-full items-center gap-3 border-t border-[var(--color-brand-border)] px-4 py-2 text-start"><span dir="ltr" aria-hidden="true" class="flex size-[26px] shrink-0 items-center justify-center rounded-lg border border-[var(--color-brand-gold)] bg-[var(--color-brand-elevated)] text-[0.5rem] font-extrabold tracking-wider text-[var(--color-brand-gold)]">PRO</span>
+      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold leading-tight"><span class="t-en">Pro trial</span><span class="t-ar">تجربة برو</span></span><span class="block truncate text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">Ends in 30 days</span><span class="t-ar">ينتهي خلال 30 يومًا</span></span></span><x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div>
+    <div class="border-t border-[var(--color-brand-border)]"></div>
+    <div class="grid grid-cols-3 gap-1.5 p-2.5"><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="target" size="19"></x-icon></span><span><span class="t-en">Goals</span><span class="t-ar">الأهداف</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="calendar-clock" size="19"></x-icon></span><span><span class="t-en">Income</span><span class="t-ar">الدخل</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="repeat" size="19"></x-icon></span><span><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="chart-no-axes-column" size="19"></x-icon></span><span><span class="t-en">Insights</span><span class="t-ar">تحليلات</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="settings" size="19"></x-icon></span><span><span class="t-en">Settings</span><span class="t-ar">الإعدادات</span></span></span></div>
+  </div>
+  <x-callout n="1" x="calc(100% - 193px)" y="calc(var(--st) + 108px)" side="right" delay="500" label-en="Your level and weekly streak" label-ar="مستواك وسلسلتك الأسبوعية"></x-callout>
+  <x-callout n="2" x="calc(100% - 158px)" y="calc(var(--st) + 158px)" side="right" delay="700" label-en="Your plan" label-ar="خطتك"></x-callout>
+  <x-callout n="3" x="calc(100% - 293px)" y="calc(var(--st) + 342px)" side="right" delay="900" label-en="Goals, Income, Subscriptions, Insights" label-ar="الأهداف، الدخل، الاشتراكات، تحليلات"></x-callout>
+  <x-callout n="4" x="calc(100% - 172px)" y="calc(var(--st) + 378px)" side="left" delay="1100" label-en="Currency, look, security, alerts" label-ar="العملة، المظهر، الأمان، التنبيهات"></x-callout>
+  <x-companion x="36px" y="calc(var(--st) + 318px)" size="44" moods="talking,curious" lx="1" ly="-1"></x-companion>
+  <x-bubble chapter-en="Your app" chapter-ar="تطبيقك" step="1" total="4" x="36px" y="calc(var(--st) + 352px)" side="bottom" close-go="leave-confirm" >
+    <p class="ob-g-title"><span class="t-en">Everything else lives in this menu.</span><span class="t-ar">كل شيء آخر في هذه القائمة.</span></p>
+    <p class="ob-g-text"><span class="t-en">Tap your picture any time. Your level, your plan and the pages you use less often are one tap away.</span><span class="t-ar">اضغط على صورتك في أي وقت. مستواك وخطتك والصفحات الأقل استخدامًا على بعد ضغطة.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="rewards"><span class="t-en">What are levels?</span><span class="t-ar">ما هي المستويات؟</span></span><span class="btn btn-ghost" data-go="buddgy-meet"><span class="t-en">Next</span><span class="t-ar">التالي</span></span></div>
+  </x-bubble>
+  <template data-notes>
+    <p><b>Menu beat.</b> The real profile menu (<code>ProfileDropdown</code>): member head with tier and weekly ring, Pro row, then the tiles. Nothing is dimmed; four labels name the parts.</p>
+    <ul><li>Member head: Mohamed, Silver tier (everyone starts there), the 3-segment week ring (1 of 3 records so far) and the bell. Tapping the head opens the profile; the ring opens Rewards.</li>
+      <li>Pro row: "Pro trial, ends in 30 days" (trial ends 1 Jan 2027, no card). Tiles: Goals, Income, Subscriptions, Insights, Settings.</li>
+      <li>The setup-progress row that the live menu shows while setup is incomplete is left out; the tour is the setup.</li>
+      <li>"What are levels?" opens Rewards; "Next" skips to Buddgy. Nothing is saved.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="rewards" data-group="Ch.4 Your app" data-title="Rewards explained">
+  <x-status></x-status>
+  <x-header title-en="Rewards" title-ar="المكافآت"></x-header>
+  <main class="ob-main">
+    <section class="rounded-3xl border border-[var(--color-brand-border-strong)] p-3.5" style="background:linear-gradient(135deg,var(--color-brand-elevated) 0%,var(--color-brand-sunken) 100%);height:124px">
+      <div class="flex h-7 items-center gap-2"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l7.8 4.5v9.8L12 21.4 4.2 16.9V7.1z" fill="var(--color-brand-sunken)" stroke="var(--color-brand-border-strong)" stroke-width="1.4"/><path d="M8 13.5l4-3.5 4 3.5" fill="none" stroke="var(--color-brand-text-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="text-xl font-bold tracking-[-0.02em]"><span class="t-en">Silver</span><span class="t-ar">الفضي</span></span><span class="num ms-auto text-sm font-semibold text-[var(--color-brand-text-secondary)]"><span class="t-en">0 pts</span><span class="t-ar">0 نقطة</span></span></div>
+      <p dir="auto" class="mt-1 text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Mohamed</span><span class="t-ar">محمد</span></p>
+      <div class="mt-4 h-1.5 rounded-full bg-[var(--color-brand-border)]"><div class="h-full w-[3%] rounded-full bg-[var(--color-brand-primary)]"></div></div>
+      <div class="mt-2 flex items-center justify-between text-xs text-[var(--color-brand-text-secondary)]"><span class="num"><span class="t-en">300 pts to Emerald</span><span class="t-ar">300 نقطة للوصول إلى الزمردي</span></span><span class="num"><span class="t-en">Tier 1 of 5</span><span class="t-ar">المستوى 1 من 5</span></span></div>
+    </section>
+    <section class="mt-2 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-3.5 py-3" style="height:92px">
+      <div class="flex h-[22px] items-center gap-2"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="zap" size="18"></x-icon></span><span class="text-[0.9375rem] font-bold"><span class="t-en">0-week streak</span><span class="t-ar">سلسلة من 0 أسابيع</span></span></div>
+      <div class="mt-2 flex gap-1" aria-hidden="true"><span class="h-5 flex-1 rounded-md border border-[var(--color-brand-primary)] bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span><span class="h-5 flex-1 rounded-md  bg-[var(--color-brand-sunken)]"></span></div>
+      <p class="mt-2 text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Next bonus at 4 weeks · x1.5</span><span class="t-ar">المكافأة التالية عند 4 أسابيع · x1.5</span></p>
+    </section>
+    <div class="mt-2 flex items-center gap-3 rounded-2xl bg-[var(--color-brand-primary-soft)] px-3.5 text-[var(--color-brand-primary-ink)]" style="height:56px">
+      <x-icon n="gift" size="20"></x-icon>
+      <span class="min-w-0 flex-1"><span class="block text-[0.8125rem] font-bold leading-tight"><span class="t-en">Give 37 days of Pro, get a week</span><span class="t-ar">أهدِ 37 يومًا من برو واحصل على أسبوع</span></span><span class="block truncate text-[0.6875rem] leading-snug"><span class="t-en">For every friend who sticks with buddget</span><span class="t-ar">عن كل صديق يستمر مع buddget</span></span></span>
+      <span class="inline-flex shrink-0 items-center text-xs font-semibold"><span class="t-en">Invite</span><span class="t-ar">ادعُ</span><x-icon n="chevron-right" size="14" class="rtl:rotate-180"></x-icon></span>
+    </div>
+  </main>
+  <x-callout n="1" x="140" y="calc(var(--st) + 101px)" side="right" delay="400" label-en="Your tier" label-ar="مستواك"></x-callout>
+  <x-callout n="2" x="165" y="calc(var(--st) + 179px)" side="right" delay="600" label-en="Points to go" label-ar="النقاط المتبقية"></x-callout>
+  <x-callout n="3" x="190" y="calc(var(--st) + 228px)" side="right" delay="800" label-en="Weekly streak" label-ar="سلسلتك الأسبوعية"></x-callout>
+  <x-callout n="4" x="60" y="calc(var(--st) + 361px)" side="right" delay="1000" label-en="Friend gets 37 days of Pro, you get a week" label-ar="صديقك يحصل على 37 يومًا من برو وأنت على أسبوع"></x-callout>
+  <x-nav active="none"></x-nav>
+  <x-companion x="14%" b="calc(var(--sb) + 64px + 40px)" size="48" moods="talking,happy"></x-companion>
+  <x-bubble chapter-en="Your app" chapter-ar="تطبيقك" step="1" total="4" x="14%" b="calc(var(--sb) + 64px + 104px)" side="top" close-go="leave-confirm" >
+    <p class="ob-g-title"><span class="t-en">Keep a streak, earn points.</span><span class="t-ar">حافظ على سلسلتك واكسب النقاط.</span></p>
+    <p class="ob-g-text"><span class="t-en">Log 3 records a week to keep your streak and earn points. Points lift you through 5 tiers, from Silver to Elite at 1,500.</span><span class="t-ar">سجّل 3 عمليات في الأسبوع لتحافظ على سلسلتك وتكسب النقاط. ترفعك النقاط عبر 5 مستويات، من الفضي إلى النخبة عند 1,500.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="buddgy-meet"><span class="t-en">Got it</span><span class="t-ar">فهمت</span></span><span class="btn btn-ghost" data-go="buddgy-meet"><span class="t-en">Skip</span><span class="t-ar">تخطَّ</span></span></div>
+  </x-bubble>
+  <template data-notes>
+    <p><b>Rewards in one breath.</b> The real Rewards page (<code>RewardsView</code>), top section only: tier card, streak card, invite banner. A new account is Silver with 0 points and no streak yet.</p>
+    <h4>The program, with the real numbers</h4>
+    <ul><li>A kept week needs 3 reviewed records: +10 points (x1.5 from week 4, x2 from week 8). Setting a budget +10 a month; tracking a full month +40.</li>
+      <li>Tiers by lifetime points: Silver 0, Emerald 300, Diamond 800, Elite 1,500. Elite also needs active Pro (the trial counts).</li>
+      <li>Invites: the friend gets 37 days of Pro on a new account, no card. You get a week of Pro per friend who sticks with it, or 500 Sparks if you pay for Pro. The bubble keeps to points and tiers; the invite numbers sit in callout 4 and the banner.</li></ul>
+    <h4>Details</h4><p>The streak card shows "0-week streak" until the first kept week. "Got it" and "Skip" both go to Buddgy. Nothing is saved.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="buddgy-meet" data-group="Ch.4 Your app" data-title="Meet Buddgy">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Next payday: Thu 24 Dec</span><span class="t-ar">الراتب القادم: الخميس 24 ديسمبر</span></div>
+      </div>
+    </section>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Today</span><span class="t-ar">اليوم</span></p>
+    <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="utensils-crossed" size="18"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Food · CIB ••7302</span><span class="t-ar">طعام · CIB ••7302</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold">−65 <span class="text-xs font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <div class="ob-scrim"></div>
+  <div role="dialog" aria-modal="true" class="absolute flex flex-col overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)]" style="z-index:101;left:12px;right:12px;bottom:calc(var(--sb) + 76px);height:min(600px,calc(100% - var(--st) - 150px));animation:ob-fade-up .4s ease-out both">
+    <div class="flex items-center gap-3 border-b border-[var(--color-brand-border)] p-4">
+      <span class="flex size-11 shrink-0 items-center justify-center"><x-buddgy mood="wink" size="40" stroke="1.75"></x-buddgy></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5"><h3 class="text-lg font-extrabold"><span class="t-en">Buddgy</span><span class="t-ar">بادجي</span></h3><p class="truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Your money assistant · ask anything</span><span class="t-ar">مساعدك المالي · اسأل أي شيء</span></p></div>
+      <span class="-m-1.5 flex size-11 items-center justify-center"><span class="flex size-8 items-center justify-center rounded-full bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="messages-square" size="16" sw="2.2"></x-icon></span></span>
+      <span class="-m-1.5 flex size-11 items-center justify-center"><span class="flex size-8 items-center justify-center rounded-full bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="x" size="16" sw="2.2"></x-icon></span></span>
+    </div>
+    <div class="min-h-0 flex-1 overflow-hidden p-4">
+      <div class="flex items-center gap-2.5 mb-3"><span class="ob-chapter"><span class="t-en">Your app</span><span class="t-ar">تطبيقك</span></span><span class="ob-dots" style="margin-left:0"><i class="done"></i><i class="now"></i><i class=""></i><i class=""></i></span></div>
+      <div class="flex items-end gap-2">
+        <span class="mb-0.5 shrink-0 self-start"><x-buddgy mood="talking" size="26" stroke="1.75"></x-buddgy></span>
+        <div class="flex min-w-0 max-w-[92%] flex-1 flex-col items-start gap-2.5">
+          <div class="max-w-full rounded-2xl rounded-es-md bg-[var(--color-brand-elevated)] px-4 py-2.5 text-sm"><span class="t-en">I'm Buddgy. I answer questions about your money, add things for you, and help you plan.</span><span class="t-ar">أنا بادجي. أجيب عن أسئلتك حول أموالك، وأضيف الأشياء بدلًا منك، وأساعدك في التخطيط.</span></div>
+          <div class="w-full rounded-2xl border border-[var(--color-brand-border)] p-3">
+            <div class="flex items-center gap-2"><span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="brain" size="15"></x-icon></span><p class="text-[0.8125rem] font-semibold"><span class="t-en">What I remember</span><span class="t-ar">ما أتذكره</span></p></div>
+            <p class="mt-1.5 text-[0.8125rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">Things you ask me to remember, like a payday rule. <span class="ob-hide-320">Your accounts and transactions stay in your records, not in my memory. </span>You can see or delete my memory in Settings.</span><span class="t-ar">ما تطلب مني أن أتذكره، مثل قاعدة يوم الراتب. <span class="ob-hide-320">حساباتك ومعاملاتك تبقى في سجلاتك، لا في ذاكرتي. </span>يمكنك رؤية ذاكرتي أو حذفها من الإعدادات.</span></p>
+            <p class="mt-1 inline-flex min-h-8 items-center gap-1 text-[0.8125rem] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">Memory settings</span><span class="t-ar">إعدادات الذاكرة</span><x-icon n="chevron-right" size="14" class="rtl:rotate-180"></x-icon></p>
+          </div>
+          <div class="flex w-full flex-col gap-2">
+            <div class=" flex min-h-11 w-full items-center gap-3 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-3.5 py-3 text-start" data-go="buddgy-answer"><span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="wallet" size="16"></x-icon></span><span class="text-sm font-semibold"><span class="t-en">How much can I spend today?</span><span class="t-ar">كم يمكنني أن أنفق اليوم؟</span></span></div>
+            <div class=" flex min-h-11 w-full items-center gap-3 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-3.5 py-3 text-start" ><span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="calendar" size="16"></x-icon></span><span class="text-sm font-semibold"><span class="t-en">When is my next bill?</span><span class="t-ar">متى فاتورتي القادمة؟</span></span></div>
+            <div class="ob-hide-320 flex min-h-11 w-full items-center gap-3 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-3.5 py-3 text-start" ><span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="receipt" size="16"></x-icon></span><span class="text-sm font-semibold"><span class="t-en">What did I spend this week?</span><span class="t-ar">ماذا أنفقت هذا الأسبوع؟</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-[var(--color-brand-border)] p-3"><div class="flex items-end gap-2">
+        <div class="flex min-h-11 min-w-0 flex-1 items-center rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-3 text-sm text-[var(--color-brand-text-muted)]"><span class="t-en">Ask or tell Buddgy…</span><span class="t-ar">اسأل بادجي أو قله…</span></div>
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-secondary)]"><x-icon n="mic" size="20"></x-icon></span>
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-muted)] opacity-50"><x-icon n="send" size="20" class="rtl:-scale-x-100"></x-icon></span>
+      </div></div>
+  </div>
+  <template data-notes>
+    <p><b>Meet Buddgy.</b> The real chat panel (<code>AIChat</code>) opened from the orb, 2 of 4 in "Your app". The first message and the "What I remember" card are new; the three questions are the live suggestion rows.</p>
+    <ul><li>Tapping "How much can I spend today?" sends it and shows the answer on the next screen. Memory settings opens <code>/settings/memory</code>.</li>
+      <li>Nothing is saved. Closing the panel returns to the tour where it left off. The step dots sit inside the panel because nothing may float over it.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="buddgy-answer" data-group="Ch.4 Your app" data-title="Buddgy answers with your data">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Next payday: Thu 24 Dec</span><span class="t-ar">الراتب القادم: الخميس 24 ديسمبر</span></div>
+      </div>
+    </section>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Today</span><span class="t-ar">اليوم</span></p>
+    <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="utensils-crossed" size="18"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Food · CIB ••7302</span><span class="t-ar">طعام · CIB ••7302</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold">−65 <span class="text-xs font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <div class="ob-scrim"></div>
+  <div role="dialog" aria-modal="true" class="absolute flex flex-col overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)]" style="z-index:101;left:12px;right:12px;bottom:calc(var(--sb) + 76px);height:min(600px,calc(100% - var(--st) - 150px))">
+    <div class="flex items-center gap-3 border-b border-[var(--color-brand-border)] p-4">
+      <span class="flex size-11 shrink-0 items-center justify-center"><x-buddgy mood="talking" size="40" stroke="1.75"></x-buddgy></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5"><h3 class="text-lg font-extrabold"><span class="t-en">Buddgy</span><span class="t-ar">بادجي</span></h3><p class="truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Your money assistant · ask anything</span><span class="t-ar">مساعدك المالي · اسأل أي شيء</span></p></div>
+      <span class="-m-1.5 flex size-11 items-center justify-center"><span class="flex size-8 items-center justify-center rounded-full bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="messages-square" size="16" sw="2.2"></x-icon></span></span>
+      <span class="-m-1.5 flex size-11 items-center justify-center"><span class="flex size-8 items-center justify-center rounded-full bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="x" size="16" sw="2.2"></x-icon></span></span>
+    </div>
+    <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4">
+      <div class="flex items-center gap-2.5 "><span class="ob-chapter"><span class="t-en">Your app</span><span class="t-ar">تطبيقك</span></span><span class="ob-dots" style="margin-left:0"><i class="done"></i><i class="now"></i><i class=""></i><i class=""></i></span></div>
+      <div class="flex justify-end"><p class="max-w-[85%] rounded-2xl rounded-ee-md bg-[var(--color-brand-primary)] px-4 py-2.5 text-sm text-[var(--color-brand-on-primary)]"><span class="t-en">How much can I spend today?</span><span class="t-ar">كم يمكنني أن أنفق اليوم؟</span></p></div>
+      <div class="flex items-end gap-2">
+        <span class="mb-0.5 shrink-0 self-start"><x-buddgy mood="talking" size="26" stroke="1.75"></x-buddgy></span>
+        <div class="flex min-w-0 max-w-[92%] flex-1 flex-col items-start gap-2">
+          <div class="max-w-full rounded-2xl rounded-es-md bg-[var(--color-brand-elevated)] px-4 py-2.5 text-sm leading-relaxed"><span class="t-en">You have <b class="num">29,134 EGP</b> free to spend. Two bills (615 EGP) are due before payday on Thu 24 Dec.</span><span class="t-ar">لديك <b class="num">29,134 جنيهًا</b> متاحة للإنفاق. هناك فاتورتان (615 جنيهًا) مستحقتان قبل يوم الراتب الخميس 24 ديسمبر.</span></div>
+          <p dir="auto" class="flex items-center gap-1 px-1 text-[0.6875rem] text-[var(--color-brand-text-muted)]"><span class="t-en">Quick · Checked: Accounts, Bills, Paydays</span><span class="t-ar">سريع · راجعت: الحسابات، الفواتير، أيام القبض</span></p>
+        </div>
+      </div>
+      <p class="ob-hide-320 mt-auto inline-flex items-center gap-2 self-start rounded-full bg-[var(--color-brand-primary-soft)] px-3 py-1.5 text-xs font-medium text-[var(--color-brand-primary-ink)]"><x-icon n="mic" size="14"></x-icon><span class="t-en">Tip: tap the mic and just say it.</span><span class="t-ar">نصيحة: اضغط على الميكروفون وقلها بصوتك.</span></p>
+      <span class="btn btn-soft btn-block" data-go="budget-offer"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span>
+    </div>
+    <div class="border-t border-[var(--color-brand-border)] p-3"><div class="flex items-end gap-2">
+        <div class="flex min-h-11 min-w-0 flex-1 items-center rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-3 text-sm text-[var(--color-brand-text-muted)]"><span class="t-en">Ask or tell Buddgy…</span><span class="t-ar">اسأل بادجي أو قله…</span></div>
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-secondary)]"><x-icon n="mic" size="20"></x-icon></span>
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-muted)] opacity-50"><x-icon n="send" size="20" class="rtl:-scale-x-100"></x-icon></span>
+      </div></div>
+  </div>
+  <template data-notes>
+    <p>Buddgy answers from the person's own records and names the records it checked. This is the "aha" moment, so the number must be one the person can verify.</p>
+    <h4>Where the number comes from</h4>
+    <ul><li>29,134 = CIB 44,134 (after the 65 EGP expense on 2 Dec) minus the 15,000 emergency pocket (a set-aside, still inside the balance).</li>
+      <li>Two bills (Netflix 165 and WE Internet 450 = 615) fall due before payday on Thu 24 Dec. Ahmed's 2,000 is not counted: it is not in hand yet.</li>
+      <li>No per-day figure: that appears only once a budget exists.</li></ul>
+    <p>Nothing is saved. "Continue" closes the chat and moves to the budget offer (3 of 4).</p>
+  </template>
+</section>
+
+<section class="scr" data-id="budget-offer" data-group="Ch.4 Your app" data-title="Budget plan: now or later">
+  <x-status></x-status>
+  <x-header title-en="Budget" title-ar="الميزانية"></x-header>
+  <main class="ob-main">
+    <div class="ob-shift" style="--s320:-150px">
+      <div class="flex items-center gap-2.5 mb-3"><span class="ob-chapter"><span class="t-en">Your app</span><span class="t-ar">تطبيقك</span></span><span class="ob-dots" style="margin-left:0"><i class="done"></i><i class="done"></i><i class="now"></i><i class=""></i></span></div>
+      <div class="flex items-end gap-3">
+        <x-buddgy mood="curious" size="52"></x-buddgy>
+        <div class="flex min-w-0 flex-col gap-1 pb-1"><span class="text-[0.625rem] font-semibold uppercase tracking-[.08em] text-[var(--color-brand-text-muted)]"><span class="t-en">Budget builder</span><span class="t-ar">منشئ الميزانية</span></span><h2 class="text-xl font-bold leading-tight tracking-[-0.02em]"><span class="t-en">Build your budget</span><span class="t-ar">ابنِ ميزانيتك</span></h2></div>
+      </div>
+      <p class="ob-hide-320 mt-2 text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">I already know most of what I need, so I will only ask what I cannot see.</span><span class="t-ar">أعرف معظم ما أحتاجه، لذلك لن أسأل إلا عمّا لا أراه.</span></p>
+      <section class="mt-3 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]" aria-label="What I know">
+        <div class="flex items-center justify-between gap-2 px-4 pb-2 pt-2.5"><div class="min-w-0"><p class="text-[0.9375rem] font-bold"><span class="t-en">What I know</span><span class="t-ar">ما أعرفه</span></p><p class="text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Each line shows where it came from.</span><span class="t-ar">كل سطر يوضح مصدره.</span></p></div>
+          <span class="num inline-flex h-6 shrink-0 items-center rounded-full bg-[var(--color-brand-primary-soft)] px-2.5 text-[0.6875rem] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">5 facts</span><span class="t-ar">5 معلومات</span></span></div>
+        <div class="divide-y divide-[var(--color-brand-border)] border-t border-[var(--color-brand-border)]">
+          <div class="flex min-h-10 items-center gap-3 px-4 py-1.5"><span class="w-[62px] shrink-0 text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Income</span><span class="t-ar">الدخل</span></span><span class="min-w-0 flex-1 text-[0.875rem] font-semibold leading-snug"><span class="num">32,000</span> <span class="t-en">monthly, 25th</span><span class="t-ar">شهريًا، يوم 25</span></span><span class="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-elevated)] px-2 text-[0.6875rem] font-medium text-[var(--color-brand-text-secondary)]"><x-icon n="check" size="11" sw="2.5"></x-icon><span class="t-en">You added</span><span class="t-ar">أضفته أنت</span></span></div>
+          <div class="flex min-h-10 items-center gap-3 px-4 py-1.5"><span class="w-[62px] shrink-0 text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Accounts</span><span class="t-ar">الحسابات</span></span><span class="min-w-0 flex-1 text-[0.875rem] font-semibold leading-snug"><span class="num">CIB 44,134</span> · <span class="num">15,000</span> <span class="t-en">set aside</span><span class="t-ar">مخصصة</span></span><span class="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-elevated)] px-2 text-[0.6875rem] font-medium text-[var(--color-brand-text-secondary)]"><x-icon n="check" size="11" sw="2.5"></x-icon><span class="t-en">You added</span><span class="t-ar">أضفته أنت</span></span></div>
+          <div class="flex min-h-10 items-center gap-3 px-4 py-1.5"><span class="w-[62px] shrink-0 text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Bills</span><span class="t-ar">الفواتير</span></span><span class="min-w-0 flex-1 text-[0.875rem] font-semibold leading-snug"><span class="num">615</span> <span class="t-en">a month</span><span class="t-ar">في الشهر</span></span><span class="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-elevated)] px-2 text-[0.6875rem] font-medium text-[var(--color-brand-text-secondary)]"><x-icon n="check" size="11" sw="2.5"></x-icon><span class="t-en">You added</span><span class="t-ar">أضفته أنت</span></span></div>
+          <div class="flex min-h-10 items-center gap-3 px-4 py-1.5"><span class="w-[62px] shrink-0 text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Debts</span><span class="t-ar">الديون</span></span><span class="min-w-0 flex-1 text-[0.875rem] font-semibold leading-snug">valU <span class="num">1,000</span> <span class="t-en">a month</span><span class="t-ar">في الشهر</span></span><span class="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-elevated)] px-2 text-[0.6875rem] font-medium text-[var(--color-brand-text-secondary)]"><x-icon n="check" size="11" sw="2.5"></x-icon><span class="t-en">You added</span><span class="t-ar">أضفته أنت</span></span></div>
+          <div class="flex min-h-10 items-center gap-3 px-4 py-1.5"><span class="w-[62px] shrink-0 text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Goal</span><span class="t-ar">الهدف</span></span><span class="min-w-0 flex-1 text-[0.875rem] font-semibold leading-snug"><span class="t-en">Dahab <span class="num">15,000</span> by Jul</span><span class="t-ar">دهب <span class="num">15,000</span> بحلول يوليو</span></span><span class="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-elevated)] px-2 text-[0.6875rem] font-medium text-[var(--color-brand-text-secondary)]"><x-icon n="check" size="11" sw="2.5"></x-icon><span class="t-en">You approved</span><span class="t-ar">وافقتَ عليه</span></span></div>
+        </div>
+      </section>
+      <section class="mt-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] px-4 py-2.5" aria-label="Still needed">
+        <p class="ob-label"><span class="t-en">Still needed · I'll ask a few questions</span><span class="t-ar">ما زلت أحتاجه · سأطرح بضعة أسئلة</span></p>
+        <div class="mt-1 flex min-h-10 items-center gap-3"><span class="flex size-8 shrink-0 items-center justify-center text-[var(--color-brand-text-muted)]"><x-icon n="circle" size="16"></x-icon></span><span class="min-w-0 flex-1 text-[0.875rem] font-semibold"><span class="t-en">Rent or housing</span><span class="t-ar">الإيجار أو السكن</span></span><span class="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-primary-soft)] px-2 text-[0.6875rem] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">I'll ask</span><span class="t-ar">سأسأل</span></span></div>
+        <div class="mt-1 flex min-h-10 items-center gap-3"><span class="flex size-8 shrink-0 items-center justify-center text-[var(--color-brand-text-muted)]"><x-icon n="circle" size="16"></x-icon></span><span class="min-w-0 flex-1 text-[0.875rem] font-semibold"><span class="t-en">Household size</span><span class="t-ar">عدد أفراد الأسرة</span></span><span class="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-primary-soft)] px-2 text-[0.6875rem] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">I'll ask</span><span class="t-ar">سأسأل</span></span></div>
+      </section>
+    </div>
+  </main>
+  <div class="absolute inset-x-0 bg-[var(--color-brand-bg)] px-4 pb-3 pt-2" style="z-index:45;bottom:calc(var(--sb) + 64px)">
+    <div class="pointer-events-none absolute inset-x-0 -top-6 h-6" style="background:linear-gradient(transparent,var(--color-brand-bg))"></div>
+    <span class="btn btn-primary btn-block" data-go="budget-studio"><span class="t-en">Build my plan · about 2 min</span><span class="t-ar">ابنِ خطتي · حوالي دقيقتين</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span>
+    <span class="btn btn-ghost btn-touch btn-block mt-1" data-go="notify-why"><span class="t-en">Later</span><span class="t-ar">لاحقًا</span></span>
+  </div>
+  <x-nav active="none"></x-nav>
+  <template data-notes>
+    <p><b>Budget: now or later</b> (3 of 4). Heading and Buddgy mark are the real <code>CreateChooser</code> ones; the "What I know" card is new. Every fact carries a source chip: four say "You added", the goal says "You approved".</p>
+    <ul><li>Build my plan opens the builder with these answers pre-filled; it asks only what no record can answer (housing, household size). Nothing is saved here; the plan goes live only on approval.</li>
+      <li>Later leaves a plain tracker and moves on to notifications. The budget stays one tap away from the Budget button in the header.</li>
+      <li>Figures: income 32,000 on the 25th; CIB 44,134 with 15,000 set aside; bills 165 + 450 = 615; valU 1,000 a month; Dahab 15,000 by Jul 2027.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="budget-studio" data-group="Ch.4 Your app" data-title="Budget: only what is missing">
+  <x-status></x-status>
+  <x-header title-en="Budget" title-ar="الميزانية"></x-header>
+  <main class="ob-main">
+    <div class="ob-shift" style="--s320:-40px">
+      <div class="flex items-center gap-2">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[var(--color-brand-border)]" aria-label="Close" data-go="notify-why"><x-icon n="x" size="18"></x-icon></span>
+        <div class="min-w-0 flex-1"><p class="text-[0.625rem] font-semibold uppercase tracking-[.08em] text-[var(--color-brand-text-muted)]"><span class="t-en">Home</span><span class="t-ar">السكن</span></p><div class="mt-1 flex gap-1" aria-hidden="true"><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-primary)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-primary)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-elevated)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-elevated)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-elevated)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-elevated)]"></span></div></div>
+        <span class="num shrink-0 text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">78% known</span><span class="t-ar">78% معروف</span></span>
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[var(--color-brand-border)]" aria-label="What I know"><x-icon n="list-checks" size="18"></x-icon></span>
+      </div>
+      <div class="mt-5 flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-end gap-3"><x-buddgy mood="curious" size="44"></x-buddgy><p class="pb-1 text-[0.625rem] font-semibold uppercase tracking-[.08em] text-[var(--color-brand-text-muted)]"><span class="t-en">A few questions</span><span class="t-ar">بضعة أسئلة</span></p></div>
+          <h2 class="text-[22px] font-bold leading-tight tracking-[-0.02em]"><span class="t-en">Where do you live?</span><span class="t-ar">أين تسكن؟</span></h2>
+          <p class="ob-hide-320 text-[0.84375rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Why I ask: Housing is usually the biggest line.</span><span class="t-ar">لماذا أسأل: السكن عادةً أكبر بند.</span></p>
+        </div>
+        <div class="flex flex-wrap gap-2"><span class="relative inline-flex h-10 items-center rounded-full border border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)] px-3.5 text-[0.8125rem] font-medium"><span class="t-en">I rent</span><span class="t-ar">أستأجر</span></span><span class="relative inline-flex h-10 items-center rounded-full border border-[var(--color-brand-border)] text-[var(--color-brand-text-secondary)] px-3.5 text-[0.8125rem] font-medium"><span class="t-en">I own</span><span class="t-ar">أمتلك</span></span><span class="relative inline-flex h-10 items-center rounded-full border border-[var(--color-brand-border)] text-[var(--color-brand-text-secondary)] px-3.5 text-[0.8125rem] font-medium"><span class="t-en">With family</span><span class="t-ar">مع العائلة</span></span><span class="relative inline-flex h-10 items-center rounded-full border border-[var(--color-brand-border)] text-[var(--color-brand-text-secondary)] px-3.5 text-[0.8125rem] font-medium"><span class="t-en">Company housing</span><span class="t-ar">سكن الشركة</span></span></div>
+        <div class="flex flex-col gap-3">
+          <p class="text-[0.9375rem] font-semibold"><span class="t-en">What is your rent?</span><span class="t-ar">كم إيجارك؟</span></p>
+          <div class="ob-field ob-spot soft rounded-2xl" style="min-height:56px"><span class="ob-field-v num flex-1 text-lg"><span class="ob-caret"></span></span><span class="num text-base font-semibold text-[var(--color-brand-text-muted)]">EGP</span></div>
+          <span class="inline-flex h-10 items-center gap-1.5 self-start rounded-full border border-[var(--color-brand-border)] px-3.5 text-[0.8125rem] font-medium text-[var(--color-brand-text-secondary)]"><x-icon n="sparkles" size="14"></x-icon><span class="t-en">Not sure, let Buddgy estimate</span><span class="t-ar">لست متأكدًا، دع بادجي يقدّر</span></span>
+        </div>
+        <span class="btn btn-primary btn-block" data-go="notify-why"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span>
+      </div>
+    </div>
+  </main>
+  <x-nav active="none"></x-nav>
+  <template data-notes>
+    <p>The real Studio card (<code>StudioPage</code>): stage bar, "% known", Buddgy mark, question, why-line, controls. Housing is two questions on one card: where you live, then the rent once "I rent" is chosen.</p>
+    <ul><li>Only missing questions are asked (housing, then household size). Everything in "What I know" is pre-filled and never re-asked, so the bar starts at 78%.</li>
+      <li>Continue stays off until the amount is filled or "Not sure, let Buddgy estimate" is chosen; an estimate is saved and labelled as one. In the prototype Continue and Close both jump on to notifications, standing in for the rest of the plan and its review.</li>
+      <li>Answers save to the profile as given. The plan goes live only on approval, so leaving costs nothing.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="notify-why" data-group="Ch.4 Your app" data-title="Notifications: why">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Next payday: Thu 24 Dec</span><span class="t-ar">الراتب القادم: الخميس 24 ديسمبر</span></div>
+      </div>
+    </section>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Today</span><span class="t-ar">اليوم</span></p>
+    <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="utensils-crossed" size="18"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Food · CIB ••7302</span><span class="t-ar">طعام · CIB ••7302</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold">−65 <span class="text-xs font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <x-sheet title-en="Reminders that matter" title-ar="تذكيرات تهمّك" sub-en="A nudge when it matters, never spam" sub-ar="تنبيه عندما يهم، بلا إزعاج">
+    <div class="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-2xl border border-[var(--color-brand-border)]"><div class="flex min-h-[52px] items-center gap-3 px-3 py-2"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,var(--color-brand-card))"><x-icon n="receipt" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Bills</span><span class="t-ar">الفواتير</span></span><span class="mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">3 days before and on the day</span><span class="t-ar">قبل 3 أيام وفي اليوم نفسه</span></span></span></div><div class="flex min-h-[52px] items-center gap-3 px-3 py-2"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,var(--color-brand-card))"><x-icon n="repeat" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></span><span class="mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">The day before a renewal, and when a price changes</span><span class="t-ar">قبل التجديد بيوم، وعند تغيّر السعر</span></span></span></div><div class="flex min-h-[52px] items-center gap-3 px-3 py-2"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,var(--color-brand-card))"><x-icon n="target" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Goal milestones</span><span class="t-ar">محطات الأهداف</span></span><span class="mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">At 25, 50, 75 and 100%</span><span class="t-ar">عند 25 و50 و75 و100٪</span></span></span></div><div class="flex min-h-[52px] items-center gap-3 px-3 py-2"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,var(--color-brand-card))"><x-icon n="bell" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Behind-plan alerts</span><span class="t-ar">تنبيهات التأخر عن الخطة</span></span><span class="mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">Only when you slip, never nagging</span><span class="t-ar">فقط عند التأخر، دون إزعاج</span></span></span></div></div>
+    <div class="flex flex-col gap-2">
+      <span class="btn btn-primary btn-block" style="border-radius:999px;height:52px" data-go="notify-os"><span class="t-en">Allow reminders</span><span class="t-ar">اسمح بالتذكيرات</span></span>
+      <span class="btn btn-ghost btn-touch btn-block" data-go="tour-done"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span>
+    </div>
+  </x-sheet>
+  <x-companion x="50%" b="calc(var(--sb) + 454px)" size="48" moods="curious,awake" style="z-index:102"></x-companion>
+  <div class="absolute flex items-center gap-2.5" style="z-index:102;left:calc(50% + 40px);bottom:calc(var(--sb) + 454px + 18px)"><span class="ob-chapter"><span class="t-en">Your app</span><span class="t-ar">تطبيقك</span></span><span class="ob-dots" style="margin-left:0"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i></span></div>
+  
+  <template data-notes>
+    <p><b>Notifications: why</b> (4 of 4). The real <code>PushPrePromptSheet</code>, with Buddgy sitting on its edge. The list names only reminders that exist today; nothing about payday is promised.</p>
+    <ul><li>Bills: reminded 3 days before and on the day. Subscriptions: the day before a renewal, and when a price changes or a trial ends. Goals: at 25, 50, 75 and 100%. Behind-plan alerts: only when you slip.</li>
+      <li>The real sheet's title today says "Payday and bill reminders"; it should change to this wording, or the list above it must not claim payday.</li>
+      <li>Allow reminders raises the system dialog next. Not now is remembered and asked again after a month; the tour moves on either way. Each topic stays switchable in Settings, Notifications.</li></ul></template>
+</section>
+
+<section class="scr" data-id="notify-os" data-group="Ch.4 Your app" data-title="Notifications: system dialog">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Next payday: Thu 24 Dec</span><span class="t-ar">الراتب القادم: الخميس 24 ديسمبر</span></div>
+      </div>
+    </section>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Today</span><span class="t-ar">اليوم</span></p>
+    <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="utensils-crossed" size="18"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Food · CIB ••7302</span><span class="t-ar">طعام · CIB ••7302</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold">−65 <span class="text-xs font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <x-sheet title-en="Reminders that matter" title-ar="تذكيرات تهمّك" sub-en="A nudge when it matters, never spam" sub-ar="تنبيه عندما يهم، بلا إزعاج">
+    <div class="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-2xl border border-[var(--color-brand-border)]"><div class="flex min-h-[52px] items-center gap-3 px-3 py-2"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,var(--color-brand-card))"><x-icon n="receipt" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Bills</span><span class="t-ar">الفواتير</span></span><span class="mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">3 days before and on the day</span><span class="t-ar">قبل 3 أيام وفي اليوم نفسه</span></span></span></div><div class="flex min-h-[52px] items-center gap-3 px-3 py-2"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,var(--color-brand-card))"><x-icon n="repeat" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></span><span class="mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">The day before a renewal, and when a price changes</span><span class="t-ar">قبل التجديد بيوم، وعند تغيّر السعر</span></span></span></div><div class="flex min-h-[52px] items-center gap-3 px-3 py-2"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,var(--color-brand-card))"><x-icon n="target" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Goal milestones</span><span class="t-ar">محطات الأهداف</span></span><span class="mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">At 25, 50, 75 and 100%</span><span class="t-ar">عند 25 و50 و75 و100٪</span></span></span></div><div class="flex min-h-[52px] items-center gap-3 px-3 py-2"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,var(--color-brand-card))"><x-icon n="bell" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Behind-plan alerts</span><span class="t-ar">تنبيهات التأخر عن الخطة</span></span><span class="mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">Only when you slip, never nagging</span><span class="t-ar">فقط عند التأخر، دون إزعاج</span></span></span></div></div>
+    <div class="flex flex-col gap-2">
+      <span class="btn btn-primary btn-block" style="border-radius:999px;height:52px" data-go="tour-done"><span class="t-en">Allow reminders</span><span class="t-ar">اسمح بالتذكيرات</span></span>
+      <span class="btn btn-ghost btn-touch btn-block" data-go="tour-done"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span>
+    </div>
+  </x-sheet>
+  
+  <x-ios-alert title-en="“buddget” Would Like to Send You Notifications" title-ar="«buddget» يريد إرسال إشعارات إليك" body-en="Notifications may include alerts and icon badges. You can change this in Settings." body-ar="قد تتضمن الإشعارات تنبيهات وشارات على الأيقونة. يمكنك تغيير ذلك من الإعدادات." allow-en="Allow" allow-ar="سماح" deny-en="Don’t Allow" deny-ar="عدم السماح" go="tour-done" deny-go="tour-done"></x-ios-alert>
+  <template data-notes>
+    <p>The iOS permission dialog over the same sheet. Allow registers this phone for notifications; Don't Allow leaves them off. Both continue to the finish.</p>
+    <ul><li>If the user denies, the sheet is not shown again this session; the switch in Settings, Notifications says "Blocked in your device settings" and explains how to turn it on.</li>
+      <li>On Android 13 and later the equivalent system dialog appears; older Android needs no prompt.</li></ul></template>
+</section>
+
+<section class="scr" data-id="tour-done" data-group="Ch.4 Your app" data-title="You're set up">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات"></x-header>
+  <main class="ob-main">
+    <div class="ob-shift flex h-full flex-col" style="--s320:-60px">
+      <div style="height:104px;flex:none"></div>
+      <h1 class="text-center text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-balance"><span class="t-en">You're set up, Mohamed.</span><span class="t-ar">أنت جاهز يا محمد.</span></h1>
+      <p class="ob-hide-320 mx-auto mt-2 max-w-[30ch] text-center text-[0.9375rem] leading-snug text-[var(--color-brand-text-secondary)] text-balance"><span class="t-en">Everything you added is already working for you.</span><span class="t-ar">كل ما أضفته يعمل لأجلك الآن.</span></p>
+      <div class="mt-5 divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]">
+        <div class="flex min-h-[52px] items-center gap-3 px-3.5 py-2"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="15" sw="2.6"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Your money</span><span class="t-ar">أموالك</span></span><span class="block truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">CIB, salary, bank messages, first entry</span><span class="t-ar">CIB، الراتب، رسائل البنك، أول عملية</span></span></span></div>
+        <div class="flex min-h-[52px] items-center gap-3 px-3.5 py-2"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="15" sw="2.6"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">What's committed</span><span class="t-ar">ما التزمت به</span></span><span class="block truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Netflix, WE Internet, valU, Ahmed</span><span class="t-ar">نتفليكس، WE للإنترنت، valU، أحمد</span></span></span></div>
+        <div class="flex min-h-[52px] items-center gap-3 px-3.5 py-2"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="15" sw="2.6"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Your future</span><span class="t-ar">مستقبلك</span></span><span class="block truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Emergency pocket, Gold, Dahab trip</span><span class="t-ar">صندوق الطوارئ، الذهب، رحلة دهب</span></span></span></div>
+        <div class="flex min-h-[52px] items-center gap-3 px-3.5 py-2"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="15" sw="2.6"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Your app</span><span class="t-ar">تطبيقك</span></span><span class="block truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Menu, Buddgy, budget, reminders</span><span class="t-ar">القائمة، بادجي، الميزانية، التذكيرات</span></span></span></div>
+      </div>
+    </div>
+  </main>
+  <div class="absolute inset-x-0 px-4" style="z-index:45;bottom:calc(var(--sb) + 64px + 12px)"><span class="btn btn-primary btn-block" style="border-radius:999px;height:54px;font-size:16px" data-go="pro-reveal"><span class="t-en">Start using buddget</span><span class="t-ar">ابدأ استخدام buddget</span></span></div>
+  <x-nav active="flow"></x-nav>
+  <x-companion x="50%" y="calc(var(--st) + 57px + 16px + 48px)" size="96" moods="happy,wink,done"></x-companion>
+  <template data-notes>
+    <h4>Finish line</h4>
+    <ul><li>Buddgy plays <code>happy</code>, <code>wink</code>, then <code>done</code> (the check draws) and settles. One celebration, no confetti.</li>
+      <li>Four rows, one per chapter, each with a green check and what it holds. A chapter the user skipped shows a muted dashed circle and "Skipped · add anytime" instead; nothing is lost, every page stays reachable.</li>
+      <li>"Start using buddget" opens the Pro card (the trial ends 1 Jan 2027, no card on file). Prototype drawn as the all-done path; the Flow band is left out so the list has room on small phones.</li></ul>
+  </template>
+</section>

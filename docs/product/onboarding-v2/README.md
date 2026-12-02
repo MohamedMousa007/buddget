@@ -241,3 +241,25 @@ An independent Opus review (`review/opus-skeptic.md`) checked the design against
 | C7 | "Connected and checked" needs native health checks | Success = token saved; the first real message is the confirmation |
 
 Should-fix items S1–S17 are folded into sections 5–14 above (input guard, "Accounts so far" instead of net worth on day 1, credit-card owed fields, SMS trust wording, one record schema, mandatory RPC, rollout flag, boot-push suppression, trial states, honest "a few questions", source chips, one progress source, unsupported currencies, 44 px hit areas, Arabic direction, keyboard collapse, cash-only copy, fuller phase plan).
+
+---
+
+# Design v2 (owner round 2, 2026-12-02)
+
+v1 stays as it was (`docs/mockups/onboarding-v2/`, artifact v1). v2 is a duplicate with the owner's changes: prototype `docs/mockups/onboarding-journey-v2/index.html`, spec `SCREENS_SPEC_V2.md`, council `council/round2-*.md`, extra audit `audit/F-pro-sms-loyalty-notify.md`.
+
+| # | Owner feedback | v2 answer |
+|---|---|---|
+| 1 | Language asked twice; no "system" theme; "Also use" | Language only on Welcome; Look = Light / Dark; label "Secondary currency" |
+| 2 | Welcome: add the logo, no circle, Buddgy alive | Wordmark top-start (council), language top-end; Buddgy free-floating on a ground shadow; arrives happy → wink → awake, eyes follow the finger, hops on taps |
+| 3 | No navigation shown | Every stop starts with **Go**: Buddgy hops next to the real entry (nav tab, avatar menu tile, + button), an arrow draws itself to it, the entry wears a ring |
+| 4 | First look is a dimmed highlight | No dim anywhere; **Arrive** shows the whole page first, then **Do** rings the control |
+| 5 | Buddgy not alive; ring around its face; should move | No ring; Buddgy hops between fixed zones with a landing squash; mood changes per beat; eyes follow taps/pointer; reacts to taps |
+| 6 | Adding a card never explained | Coach line in the add-account sheet's Cards section; card-type coach; **See** callout on the Accounts card slot "Add another card here anytime" |
+| 7 | No guidance inside sheets | `x-coach` lines (max 2 per sheet) on the confusing fields |
+| 8 | Money map compacts valuable parts | Money map removed; 4 chapters with every part as a real step: Your money (accounts, bank messages, income, first expense) · What's committed (subscriptions & bills, debts) · Your future (savings, goals) · Your app (menu & rewards, Buddgy, budget, notifications). A "What's part of your money?" chip screen skips what the user doesn't have (goals always in) |
+| 9 | Pro after accounts is wrong; use the flip card | One Pro moment at exit (pause or finish): the real premium Pro card (flip to benefits) with "You have Pro until 1 Jan 2027" and the honest details below |
+| 10 | SMS permission hidden; make it a branded step; iPhone guide | Its own step (Ch.1 step 2, right after the first account: council moved it from "first" because Android's permission is close to one-shot); the real branded setup; iPhone Shortcut guide |
+| 10b | Ask for notifications at the end | Last step of Ch.4 with a why-screen; only real reminder topics promised |
+| 11 | Loyalty not explained | Ch.4 "Menu & rewards": levels, points, weekly streak and invites explained on the real menu and Rewards page |
+| 12 | More modern, minimal | Speech bubble with soft glass, pill buttons, larger type, no dim, no docked card, airy layouts |
