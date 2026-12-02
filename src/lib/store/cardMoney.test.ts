@@ -1,0 +1,255 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { useFinanceStore } from '@/lib/store/useFinanceStore'
+import { computeBalances } from '@/lib/accounts/balance'
+import { accountsBasisFor } from '@/lib/accounts/netWorthBasis'
+import { setOpeningBalance } from '@/lib/accounts/actions'
+import { availableCredit, cardDetails } from '@/lib/accounts/cardDetails'
+import { confirmProvisional } from '@/lib/accounts/provisional'
+import { computeNetWorth } from '@/lib/savings/netWorth'
+import { computeMonthlyStats } from '@/lib/utils/monthlyStats'
+import { cycleKeyFor } from '@/lib/settings/payCycle'
+import { localTodayISO } from '@/lib/utils/localDate'
+import type { Currency, DebtCurrency, PaymentMethod } from '@/lib/store/types'
+
+/**
+ * Credit card money, end to end through the store's own write paths (LOGIC_SPEC §4.1, §4.3, §4.10): a purchase is spending in its
+ * category (accrual) and raises what the card owes; it is not cash out. Paying the bill is the cash out and lowers what is owed.
+ */
+const DAY = 86_400_000
+const START = 20_000
+const s = () => useFinanceStore.getState()
+const base = () => s().settings.baseCurrency
+const ledger = () => ({
+  paymentMethods: s().paymentMethods, expenses: s().expenses, incomeEvents: s().incomeEvents, debts: s().debts, debtPayments: s().debtPayments,
+  savingsTransactions: s().savingsTransactions, savingsAccounts: s().savingsAccounts, adjustments: s().accountAdjustments,
+  convert: (a: number, f: string, t: string) => (f === t ? a : null),
+})
+const stats = () => {
+  const st = s()
+  return computeMonthlyStats({
+    expenses: st.expenses, incomeSources: st.incomeSources, incomeEvents: st.incomeEvents, budgetCategories: st.budgetCategories,
+    budgetPlans: st.budgetPlans, budgetPlanActivations: st.budgetPlanActivations, activeBudgetPlanId: st.activeBudgetPlanId,
+    savingsHoldings: st.savingsHoldings, savingsAccounts: st.savingsAccounts, savingsTransactions: st.savingsTransactions,
+    debts: st.debts, debtPayments: st.debtPayments, settings: st.settings, exchangeRates: st.exchangeRates,
+    goldPricePerGram: 0, goldPriceAvailable: false, monthFilter: cycleKeyFor(new Date(), st.settings.monthStartDay), trustLocalFinance: true,
+  })
+}
+const netWorth = () => {
+  const st = s()
+  return computeNetWorth({
+    ...accountsBasisFor(ledger(), base()), savingsAccounts: [], investmentHoldings: [], debts: st.debts, settings: st.settings,
+    exchangeRates: st.exchangeRates, goldPricePerGram: 0, goldPriceAvailable: false, lookup: () => null, debtRemaining: stats().debtRemainingTotal,
+  } as never).netWorth
+}
+
+let cib = ''
+const bal = () => computeBalances(ledger()).get(cib)!
+const cardDebt = (pm: string) => s().debts.find((d) => d.debtType === 'credit_card' && d.linkedPaymentMethodId === pm)
+const card = (pm: string) => {
+  const c = cardDetails(s().paymentMethods.find((m) => m.id === pm)!, s().debts, s().expenses, s().debtPayments, s().exchangeRates)
+  if (c.kind !== 'credit') throw new Error('not a credit card')
+  return { owed: c.outstanding, available: availableCredit(c.limit, c.outstanding) }
+}
+/** The figures one money event moves. */
+const figures = (pm: string) => {
+  const m = stats()
+  return { spend: m.totalSpentExcludingSavings, cashOut: m.cashOutflow, debts: m.debtRemainingTotal, owed: card(pm).owed, cib: bal().balance, free: bal().free, nw: netWorth() }
+}
+const buy = (pm: string, amount: number, extra: Record<string, unknown> = {}) => {
+  s().addExpense({
+    date: localTodayISO(), occurredAt: new Date().toISOString(), description: 'Shop', category: 'Shopping', amount,
+    currency: base() as Currency, paymentMethodId: pm, isRecurring: false, ...extra,
+  } as never)
+  return s().expenses.at(-1)!.id
+}
+/** The Pay card sheet's write: one debt payment from the funding account, no expense. */
+const pay = (pm: string, amount: number) => {
+  s().addDebtPayment({ debtId: cardDebt(pm)!.id, date: localTodayISO(), occurredAt: new Date().toISOString(), amountPaid: amount, originalAmount: amount, paymentCurrency: base(), paymentMethodId: cib })
+  return s().debtPayments.at(-1)!.id
+}
+const addCard = (limit = 10_000) => {
+  const pm = s().addPaymentMethod({ name: 'NBE Visa', type: 'credit_card', currency: base(), isDefault: false, parentId: cib } as Omit<PaymentMethod, 'id'>)
+  s().updateDebt(cardDebt(pm)!.id, { creditLimit: limit })
+  return pm
+}
+
+beforeEach(() => {
+  s().reset()
+  cib = s().addPaymentMethod({ name: 'CIB', type: 'bank_account', currency: base(), isDefault: true })
+  setOpeningBalance(cib, START, new Date(Date.now() - 10 * DAY))
+})
+
+describe('every confirmed credit card has its card debt (the reported bug)', () => {
+  it('a card the server created from a bank SMS, once confirmed, owes its purchases instead of counting them as cash out', () => {
+    // The SMS route inserts the provisional card on the server; it reaches the store through sync, never addPaymentMethod.
+    const pm = 'sms-card'
+    useFinanceStore.setState((st) => ({
+      paymentMethods: [...st.paymentMethods, { id: pm, name: 'NBE ••1234', type: 'credit_card', currency: base(), last4: '1234', isDefault: false, provisional: true, trackSms: true } as PaymentMethod],
+    }))
+    s().upsertServerExpense({
+      id: 'sms-purchase', date: localTodayISO(), occurredAt: new Date().toISOString(), description: 'Carrefour', category: 'Groceries', amount: 1000,
+      currency: base() as Currency, paymentMethodId: pm, isRecurring: false, smsLogId: 'log-1', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    } as never)
+    confirmProvisional(pm)
+    expect(cardDebt(pm)).toBeDefined()
+    const f = figures(pm)
+    expect(f.spend).toBe(1000)
+    expect(f.cashOut).toBe(0)
+    expect(f.debts).toBe(1000)
+    expect(f.owed).toBe(1000)
+    expect(f.cib).toBe(START)
+    expect(f.nw).toBe(START - 1000)
+  })
+
+  it('Undo of the confirm takes the card back to provisional and removes the card debt it created, and only that', () => {
+    useFinanceStore.setState((st) => ({ paymentMethods: [...st.paymentMethods, { id: 'p2', name: 'Y', type: 'credit_card', currency: base(), isDefault: false, provisional: true } as PaymentMethod] }))
+    const other = addCard()
+    const undo = confirmProvisional('p2')
+    expect(cardDebt('p2')).toBeDefined()
+    undo()
+    expect(cardDebt('p2')).toBeUndefined()
+    expect(s().paymentMethods.find((m) => m.id === 'p2')?.provisional).toBe(true)
+    expect(cardDebt(other)).toBeDefined()
+  })
+
+  it('an account changed to a credit card gets its card debt', () => {
+    const pm = s().addPaymentMethod({ name: 'Mystery', type: 'other', currency: base(), isDefault: false })
+    expect(cardDebt(pm)).toBeUndefined()
+    s().updatePaymentMethod(pm, { type: 'credit_card' })
+    expect(cardDebt(pm)).toBeDefined()
+    s().updatePaymentMethod(pm, { name: 'Renamed' })
+    expect(s().debts.filter((d) => d.linkedPaymentMethodId === pm)).toHaveLength(1)
+  })
+
+  it('a provisional card waits for the user (no debt until confirmed); a rejected one never gets one', () => {
+    useFinanceStore.setState((st) => ({ paymentMethods: [...st.paymentMethods, { id: 'p1', name: 'X', type: 'credit_card', currency: base(), isDefault: false, provisional: true } as PaymentMethod] }))
+    s().updatePaymentMethod('p1', { trackSms: true })
+    expect(cardDebt('p1')).toBeUndefined()
+    s().updatePaymentMethod('p1', { provisional: false, excluded: true, closedAt: new Date().toISOString() })
+    expect(cardDebt('p1')).toBeUndefined()
+  })
+})
+
+describe('purchase, payment, refund on a card', () => {
+  it('a purchase is spending and debt, not cash out; available limit drops; the paying account keeps its balance but not its free money', () => {
+    const pm = addCard()
+    const before = figures(pm)
+    buy(pm, 2400)
+    const after = figures(pm)
+    expect(after.spend - before.spend).toBe(2400)
+    expect(after.cashOut).toBe(before.cashOut)
+    expect(after.debts - before.debts).toBe(2400)
+    expect(after.cib).toBe(before.cib)
+    expect(after.free).toBe(before.free - 2400)
+    expect(after.nw).toBe(before.nw - 2400)
+    expect(card(pm).available).toBe(10_000 - 2400)
+  })
+
+  it('paying the bill (partial, then the rest) is cash out and lowers the debt; never spending; net worth unchanged', () => {
+    const pm = addCard()
+    buy(pm, 2400)
+    const bought = figures(pm)
+    pay(pm, 400)
+    let f = figures(pm)
+    expect(f.spend).toBe(bought.spend)
+    expect(f.cashOut).toBe(bought.cashOut + 400)
+    expect(f.owed).toBe(2000)
+    expect(f.cib).toBe(START - 400)
+    expect(f.free).toBe(bought.free)
+    expect(f.nw).toBe(bought.nw)
+    pay(pm, 2000)
+    f = figures(pm)
+    expect(f.owed).toBe(0)
+    expect(f.debts).toBe(0)
+    expect(f.cib).toBe(START - 2400)
+    expect(f.nw).toBe(START - 2400)
+    expect(card(pm).available).toBe(10_000)
+  })
+
+  it('a full refund reverses both the spending and the debt; a partial one the refunded part', () => {
+    const pm = addCard()
+    const a = buy(pm, 1000)
+    const b = buy(pm, 600)
+    s().updateExpense(a, { refundKind: 'refunded', refundedAt: localTodayISO() })
+    s().updateExpense(b, { refundedAmount: 100 })
+    const f = figures(pm)
+    expect(f.owed).toBe(500)
+    expect(f.spend).toBe(500)
+    expect(f.nw).toBe(START - 500)
+  })
+
+  it('a cash advance on the card moves money to Cash and is neither spending nor owed (accepted residual, memory 2026-07-17)', () => {
+    const pm = addCard()
+    s().addExpense({ date: localTodayISO(), description: 'ATM', category: 'ATM Cash Withdrawal', amount: 500, currency: base() as Currency, paymentMethodId: pm, isRecurring: false } as never)
+    const f = figures(pm)
+    expect(f.spend).toBe(0)
+    expect(f.owed).toBe(0)
+  })
+
+  it('changing the limit changes only the available credit', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    const before = figures(pm)
+    s().updateDebt(cardDebt(pm)!.id, { creditLimit: 3000 })
+    expect(figures(pm)).toEqual(before)
+    expect(card(pm).available).toBe(2000)
+  })
+})
+
+describe('edits and deletions', () => {
+  it('deleting a purchase restores the limit and the debt; deleting a payment restores the debt and the cash', () => {
+    const pm = addCard()
+    const e = buy(pm, 1000)
+    const p = pay(pm, 300)
+    s().deleteDebtPayment(p)
+    expect(figures(pm)).toMatchObject({ owed: 1000, cib: START })
+    s().deleteExpense(e)
+    expect(figures(pm)).toMatchObject({ owed: 0, spend: 0, cib: START, nw: START })
+    expect(card(pm).available).toBe(10_000)
+  })
+
+  it('moving a purchase off the card moves the debt with it', () => {
+    const pm = addCard()
+    const e = buy(pm, 1000)
+    s().updateExpense(e, { paymentMethodId: cib })
+    expect(figures(pm)).toMatchObject({ owed: 0, spend: 1000, cib: START - 1000, nw: START - 1000 })
+  })
+
+  it('deleting the debt of a used card closes the card and keeps what is owed, its payments and the bank history', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    pay(pm, 300)
+    const before = figures(pm)
+    s().deleteDebt(cardDebt(pm)!.id)
+    expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
+    expect(cardDebt(pm)).toBeDefined()
+    expect(s().debtPayments).toHaveLength(1)
+    expect(figures(pm)).toEqual(before)
+  })
+
+  it('deleting the debt of an unused card removes the card and its debt together', () => {
+    const pm = addCard()
+    s().deleteDebt(cardDebt(pm)!.id)
+    expect(s().paymentMethods.find((m) => m.id === pm)).toBeUndefined()
+    expect(cardDebt(pm)).toBeUndefined()
+  })
+
+  it('deleting a card with a balance closes it; the debt and net worth stay', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    const before = figures(pm)
+    s().deletePaymentMethod(pm)
+    expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
+    expect(figures(pm)).toEqual(before)
+  })
+
+  it('a plan linked to a card debt that is deleted no longer points at it', () => {
+    const cardId = s().addDebt({ name: 'Old card', person: '', startingBalance: 500, currency: base() as DebtCurrency, isGold: false, debtType: 'credit_card', direction: 'i_owe', status: 'active' } as never)
+    const plan = s().addDebt({
+      name: 'TV', person: '', startingBalance: 1200, currency: base() as DebtCurrency, isGold: false, debtType: 'installment', direction: 'i_owe', status: 'active',
+      installmentProvider: 'credit_card', linkedCreditCardDebtId: cardId, installmentCount: 6,
+    } as never)
+    s().deleteDebt(cardId)
+    expect(s().debts.find((d) => d.id === plan)?.linkedCreditCardDebtId).toBeUndefined()
+  })
+})

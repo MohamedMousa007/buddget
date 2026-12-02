@@ -111,6 +111,15 @@ export function commitFlowEntities(state: FlowState, store: Actions, base: Curre
   if (store.debts.length === 0) {
     for (const d of answeredDebts(a).filter((x: FactDebt) => x.balance > 0 && !done[`debt:${x.id}`])) {
       const payment = debtMonthlyPayment(d)
+      // A card balance is a revolving card debt (paid down by card payments, its minimum a share of what is owed), never an
+      // instalment plan: as a plan the card's bill could not reduce it, and a paid balance would stay owed.
+      if (d.kind === 'credit_card') {
+        created[`debt:${d.id}`] = store.addDebt({
+          name: names.debt(d.id), person: '', startingBalance: d.balance, currency: base, isGold: false, direction: 'i_owe', status: 'active',
+          debtType: 'credit_card', receivedVia: 'card', minimumPaymentPercent: Math.round((payment / d.balance) * 1000) / 10,
+        })
+        continue
+      }
       created[`debt:${d.id}`] = store.addDebt({
         name: names.debt(d.id), person: '', startingBalance: d.balance, currency: base, isGold: false, direction: 'i_owe',
         debtType: 'installment', installmentCount: Math.max(1, Math.ceil(d.balance / payment)), installmentFrequency: 'monthly',

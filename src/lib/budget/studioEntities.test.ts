@@ -45,6 +45,14 @@ describe('commitFlowEntities', () => {
     expect(store.addGoal).toHaveBeenCalledWith(expect.objectContaining({ name: 'goal:car', category: 'car', targetAmount: 120000, monthlyContribution: 5000, targetDate: '2028-10-19' }))
   })
 
+  it('an answered card balance becomes a revolving card debt, not an instalment plan', () => {
+    const store = fakeStore()
+    const created = commitFlowEntities(answered({ debtKinds: ['card'], cardBalance: 6000, cardMin: 300 }), store as never, 'EGP', names, NOW)
+    expect(created['debt:answered-card']).toBeDefined()
+    expect(store.addDebt).toHaveBeenCalledWith(expect.objectContaining({ debtType: 'credit_card', startingBalance: 6000, minimumPaymentPercent: 5, direction: 'i_owe' }))
+    expect((store.addDebt.mock.calls as unknown as [Record<string, unknown>][])[0][0]).not.toHaveProperty('installmentCount')
+  })
+
   it('a weekly or biweekly payer gets a source of that frequency, per-paycheck amount and derived paydays (BUD4)', () => {
     const weekly = fakeStore()
     commitFlowEntities(answered({ income: 20000, incomeType: 'salary', payFrequency: 'weekly' }), weekly as never, 'EGP', names, NOW)
