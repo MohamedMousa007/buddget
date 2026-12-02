@@ -57,6 +57,10 @@ function body(c, p) {
     return `${eg ? `<div class="label">${t('pick.banks')}</div><div class="prov-list">${EG_BANKS.map(tileOf).join('')}</div><div class="label">${t('pick.wallets')}</div><div class="prov-list">${WALLETS.map(tileOf).join('')}</div>` : ''}
     ${field({ id: 'f-pick-name', label: eg ? t('pick.other_bank') : t('pick.type_bank'), type: 'pickName', value: p.name, mode: 'text' })}`
   }
+  if (p.kind === 'paidwith') {
+    const cards = (c.profile.cards ?? []).filter((k) => k.type === 'credit')
+    return `${opt(t('man.cash_or_account'), 'cash', p.value === 'cash')}${cards.map((k) => opt(k.label, k.id, p.value === k.id)).join('')}`
+  }
   if (p.kind === 'account') {
     const card = p.target.startsWith('card|')
     return `${(c.start.accounts ?? []).map((a) => opt(a.label, a.id, p.value === a.id)).join('')}${card ? opt(t('pick.stands_alone'), 'none', p.value === 'none') : ''}`
@@ -70,7 +74,7 @@ function body(c, p) {
   return ''
 }
 
-const TITLE = { month: 'pick.month_title', day: 'pick.day_title', date: 'pick.date_title', number: 'pick.number_title', country: 'pick.country_title', plancur: 'pick.plancur_title', cur: 'pick.cur_title', category: 'pick.category_title', provider: 'pick.provider_title', account: 'pick.account_title', opt: 'pick.opt_title' }
+const TITLE = { paidwith: 'man.paid_with', month: 'pick.month_title', day: 'pick.day_title', date: 'pick.date_title', number: 'pick.number_title', country: 'pick.country_title', plancur: 'pick.plancur_title', cur: 'pick.cur_title', category: 'pick.category_title', provider: 'pick.provider_title', account: 'pick.account_title', opt: 'pick.opt_title' }
 
 /** The open picker sheet. */
 export function pickerSheet(c) {

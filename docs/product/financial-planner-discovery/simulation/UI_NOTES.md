@@ -212,11 +212,36 @@ A second entry page that shows only the journey, like the app. It uses the same 
 
   `index.html` now also loads `styles.css`.
 
+## Credit cards (D40), what could not be placed, Start empty wording, living short
+
+- **Cards:**
+  - **"Where it lives":** a credit card row shows its limit, what is owed, what is available, and how it is paid (`modeText`, with an "Assumed" chip when the engine assumed it).
+  - **Card questions:** `card.inFull:`, `card.costs:` and `card.due:` render from their fields. The costs are a multi-choice of the person's own lines, shown by category name, never a key. `card:removed.` is worded by the page ("You removed a card that still carried a balance…") because the engine's sentence names a card it no longer has (it printed "null").
+  - **"on [card]" tag:** a line paid by a card carries it in the plan lines, step sheets, its line sheet and Build it yourself. The line sheet says when the money leaves.
+  - **Build it yourself:** a "Paid with" picker sheet (cash or account, or a credit card) writes `paidBy`.
+  - **"Your cards" on the plan:** limit, owed, available, how it is paid, and the costs on it. `growthText` and `limitText` are amber, red only on a shortfall plan.
+  - **Pay dates:** the engine's ledger, so card-paid costs never leave cash on their own day and the card payment sits on its due day (smoke checks both).
+  - **Teaching note** (`cards`) where a card is first shown.
+  - **Ask Buddgy:** the two card topics are drafted in Arabic.
+- **Demo people with cards** (display-only answers appended in `demo-people.js`):
+  - Nour pays her card in full: groceries and fuel on it, due on the 25th, limit EGP 60,000.
+  - Karim carries a balance: eating out and video streaming on it, EGP 2,250 a month, due on the 5th; the balance grows, shown amber.
+- **Not placed:** `plan.notApplied[]`, `paid_by_cleared` and `card_missing` show on "What Buddgy knows" and the plan as "I could not place this yet: …", with "Add it to my plan" (to Build it yourself). Lena carries one such answer (fuel, EUR 90).
+- **Card options:** "Keep what I have", "already inside", "replace with separate amounts", "None of these" and "another payment" are drafted in Arabic, keyed by template. An option that needs an amount shows its field inline (smoke stub). The "whole year or several payments" question renders its count and months.
+- **Start empty:**
+  - The lead says what can be changed.
+  - "Whichever is easiest" appears without a name; "chose this" is hidden.
+  - Money in shows "Add your income" and "Your income"; accounts show "Where your money lives" and "Add your first account".
+  - Words invite typing.
+- **Living short:** when `verdict.livingShort` > 0 on an `ok` plan, the headline uses the engine's `livingText`, in amber, with Buddgy thinking and a link to the trims.
+  - The happy state, the cheer and the confetti follow `verdict.fits`, and also need status `ok`. A dated cash gap arrives with `fits` true (Hassan, Faisal), and a happy face over "cash runs short on…" would contradict the headline.
+- **Leaked record ids:** an engine sentence that falls back to a record id ("spend.food.groceries.0 is listed…", `support.overlap`) shows the category's name instead. Smoke fails on any raw category key in visible text.
+
 ## Smoke test totals
 
 From the final run, `node smoke.mjs` then `node check.mjs` back to back, against the engine's final state:
 
-- `node smoke.mjs`, about 42 seconds on this laptop (hard limit 55 seconds): 25,698 renders in all, including 534 app-mockup pages (10,620 in the sweep, a 6,300-step walk, 181 scripted presses, 203 questions answered through their fields with 69 bad values refused, 351 Ask Buddgy answers checked figure by figure, 80 picker sheets, 1,253 Arabic renders); all 113 actions; accessibility checks on every rendered page; nothing tagged "not part of this demo".
+- `node smoke.mjs`, about 43 seconds on this laptop (hard limit 55 seconds): 25,698 renders in all, including 534 app-mockup pages (10,620 in the sweep, a 6,300-step walk, 181 scripted presses, 203 questions answered through their fields with 69 bad values refused, 351 Ask Buddgy answers checked figure by figure, 80 picker sheets, 1,253 Arabic renders); all 113 actions; accessibility checks on every rendered page; nothing tagged "not part of this demo".
 - The 320 px check is still a static CSS check (Node cannot lay out a page); the coordinator checked eight screens at 320 px in a browser.
-- `node check.mjs`: 35,413 checks passed (150 named tests).
+- `node check.mjs`: 39,420 checks passed (161 named tests).
 

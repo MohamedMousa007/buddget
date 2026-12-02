@@ -512,6 +512,7 @@ add({
   "plan.a_about": "{a}, about",
   "plan.amount_not_known": "amount not known",
   "plan.legal_risk": ", legal risk",
+  "plan.cleared_by": "cleared by {a}", "plan.cleared_in": "cleared in {a}",
   "plan.not_cleared_within_three_years": "not cleared within three years",
   "plan.expected_back_by_a_b": "expected back by {a}; {b}",
   "plan.payment_needed": "payment needed",
@@ -969,6 +970,35 @@ add({
   "people.dina.name": "Dina",
   "people.faisal.name": "Faisal",
   "people.lena.name": "Lena",
+  "card.on": "on {a}",
+  "card.line_note": "Counted as this month's spending. The money leaves your account when the card is paid on the {a}.",
+  "card.line_note_nodue": "Counted as this month's spending. The money leaves your account when the card is paid.",
+  "card.limit": "Limit",
+  "card.owed": "Owed",
+  "card.available": "Available",
+  "card.not_known": "Not known yet",
+  "card.assumed": "Assumed",
+  "card.costs_on_it": "On this card: {a}",
+  "card.not_placed": "I could not place this yet: {a}",
+  "card.answer_it": "Add it to my plan",
+  "card.your_cards": "Your cards",
+  "card.full_short": "paid in full",
+  "card.carry_short": "carries a balance",
+  "learn.cards_line": "Buying on a card is spending, but the cash leaves later, when you pay the card.",
+  "learn.cards_why": "Paying in full each month costs nothing extra; carrying a balance costs interest.",
+  "man.paid_with": "Paid with",
+  "man.cash_or_account": "Cash or account",
+  "card.removed_ask": "You removed a card that still carried a balance. What should happen to it?",
+  "you.lead_empty": "Your name, and how you would like to tell me. Where you live and the currency of your plan can be changed below.",
+  "onboard.whichever_is_easiest": "Whichever is easiest. Nothing is saved until you have seen it written back.",
+  "onboard.your_income": "Your income",
+  "onboard.add_your_income": "Add your income",
+  "onboard.where_your_money_lives": "Where your money lives",
+  "onboard.add_your_first_account": "Add your first account",
+  "words.type_them": "Type your words",
+  "head.living.title": "What you must pay is covered. Your everyday spending as you live now is {a} more than what is left.", "head.living.text": "The suggested trims show what would close the gap; nothing changes unless you choose it.",
+  "plan.told_on": ", on {a}",
+  "plan.in_cur": "in {a}",
   'live.moved': 'Moved to position {n}.', 'onboard.month_income': '{m} income',
   'you.language': 'Language', 'frame.draft': 'Draft for review',
   'words.cards_need': '{n} cards need', 'words.these_cards': 'these {n} cards', 'how.chose_this': '{name} chose this', 'onboard.savings_role': 'savings',
@@ -1096,6 +1126,11 @@ export function describe(c, o = {}) {
  * The plan's headline from its status, in the order of document 21, K2. Returns { tone, title, text, next }. Red is
  * for errors only (design system), so a shortfall, a short week and a missing answer all use the amber tone.
  */
+/** A question's words. A removed card's question is worded here (the engine's sentence names the card it no longer has). */
+export const askText = (q) => (String(q.id).startsWith('card:removed.') ? t('card.removed_ask') : unId(eng(q.strings?.ask, q.ask)))
+/** An engine sentence that fell back to a record id (a cost with no name, "spend.food.groceries.0") shows the category's name. */
+const unId = (x) => String(x).replace(/\b(?:spend|irregular)\.([a-z]+\.[a-z_]+)\.\d+\b/g, (m, cat) => (CATS[cat] ? labelText(CATS[cat].label) : m))
+
 export function headline(plan) {
   const a = plan.alloc
   const f = (x) => money(x, plan.cur)
@@ -1110,8 +1145,10 @@ export function headline(plan) {
     const run = plan.cashflow.runsOutOn ? t('head.short.run', { a: dayY(plan.cashflow.runsOutOn) }) : ''
     return { tone: 'warn', title: t('head.short.title', { a: f(a.shortfall) }), text: t('head.short.text', { rest, run }) + second, next: a.rankNeeded ? 'rank' : 'trims' }
   }
-  if (plan.status === 'needs_info') return { tone: 'warn', title: t('head.info.title'), text: `${crit ? eng(crit.strings?.ask, crit.ask) : ''}${plan.verdict.heldOut.length ? t('head.info.left', { n: plural(plan.verdict.heldOut.length, t('head.info.one'), t('head.info.many')) }) : ''}`, next: 'questions' }
+  if (plan.status === 'needs_info') return { tone: 'warn', title: t('head.info.title'), text: `${crit ? askText(crit) : ''}${plan.verdict.heldOut.length ? t('head.info.left', { n: plural(plan.verdict.heldOut.length, t('head.info.one'), t('head.info.many')) }) : ''}`, next: 'questions' }
   if (plan.status === 'timing_gap' && leanShort && !plan.cashflow.firstGapDate) return { tone: 'warn', lean: true, title: t('head.lean.title', { a: f(lean.shortOnNeeds) }), text: lean.holdBackPossible ? t('head.lean.hold', { a: f(lean.holdBack) }) : t('head.lean.nohold'), next: 'dates' }
   if (plan.status === 'timing_gap') return { tone: 'warn', title: plan.cashflow.firstGapDate ? t('head.gap.title', { a: dayY(plan.cashflow.firstGapDate) }) : t('head.gap.title_nodate'), text: t('head.gap.text', { a: f(plan.cashflow.timingGap) }) + second, next: 'dates' }
+  // Must-pay covered, but everyday spending as lived does not fit in what is left (verdict.livingShort): amber, thoughtful.
+  if (plan.status === 'ok' && plan.verdict?.livingShort > 0) return { tone: 'warn', living: true, title: plan.verdict.livingText ? eng(plan.verdict.livingText.strings, plan.verdict.livingText.text) : t('head.living.title', { a: f(plan.verdict.livingShort) }), text: t('head.living.text'), next: 'trims' }
   return { tone: 'good', title: t('head.ok.title'), text: a.free > 0 ? t('head.ok.free', { a: f(a.free) }) : t('head.ok.every'), next: null }
 }

@@ -4,7 +4,8 @@ import { DAYS, MONTHS_LONG, day, dayY, weekday, ord, money, plural, said, schedu
 import { AT, addDays } from '../model.js'
 import { curPicker } from './fields.js'
 import { countryName, curName, packOf, packDate } from '../places.js'
-import { pickerRow, segmented, tiles } from './kit.js'
+import { pickerRow, segmented, tiles, learningNote } from './kit.js'
+import { cardSummary } from './cards.js'
 
 const errFor = (s, key) => (s.err?.key === key ? t(s.err.text) : null)
 
@@ -17,7 +18,7 @@ export function sYou(c) {
   const words = s.how === 'voice' || s.how === 'typed'
   const ways = [['voice', t('onboard.talk_to_me'), 'mic'], ['typed', t('onboard.type_it_out'), 'keyboard'], ['ask', t('onboard.just_ask_me'), 'chat']]
   return `<h2 tabindex="-1">${t('you.title')}</h2>
-  <p class="lead">${t('you.lead_short')}</p>
+  <p class="lead">${persona.empty ? t('you.lead_empty') : t('you.lead_short')}</p>
   <div class="lang-toggle">${segmented(t('you.language'), [['en', `${EN}English${END}`], ['ar', `${AR_RUN}العربية${END}`]], s.lang, 'setLang', (v) => ({ id: v }))}</div>
   ${field({ id: 'f-name', label: t('you.name'), type: 'setName', value: s.name, mode: 'text', autocomplete: 'given-name' })}
   <div class="rows">${pickerRow(t('you.where'), countryName(here), 'country|you')}${pickerRow(t('you.cur'), curName(start.planCur), 'plancur|you')}</div>
@@ -32,10 +33,10 @@ export function sYou(c) {
 
 export function sHow(c) {
   const { s, persona } = c
-  const opt = (id, title, text) => tap(`<b>${title}</b><span>${text}</span>${persona.narrative?.mode === id ? chip(t('how.chose_this', { name: esc(persona.name) }), 'brand') : ''}`, 'pickHow', { id }, { cls: `opt ${s.how === id ? 'on' : ''}`, pressed: s.how === id })
+  const opt = (id, title, text) => tap(`<b>${title}</b><span>${text}</span>${persona.narrative?.mode === id && s.mode !== 'app' && !persona.empty ? chip(t('how.chose_this', { name: esc(persona.name) }), 'brand') : ''}`, 'pickHow', { id }, { cls: `opt ${s.how === id ? 'on' : ''}`, pressed: s.how === id })
   const words = s.how === 'voice' || s.how === 'typed'
   return `<h2 tabindex="-1">${t('onboard.how_would_you_like_to')}</h2>
-  <p class="lead">${t('onboard.thanks_a_whichever_is_easiest', { a: esc(s.name) })}</p>
+  <p class="lead">${s.name.trim() ? t('onboard.thanks_a_whichever_is_easiest', { a: esc(s.name) }) : t('onboard.whichever_is_easiest')}</p>
   ${opt('voice', t('onboard.talk_to_me'), t('onboard.say_it_in_your_own'))}${opt('typed', t('onboard.type_it_out'), t('onboard.a_few_sentences_is_plenty'))}${opt('ask', t('onboard.just_ask_me'), t('onboard.short_questions_one_at_a'))}
   ${words ? `<div class="card consent"><b>${t('onboard.before_i_read_your_words')}</b><p class="fine">${t('onboard.to_understand_what_you_say')}</p></div>
   <div class="row">${btn(t('onboard.agree_and_continue'), 'agree', {}, { cls: 'primary' })}${btn(t('onboard.not_now_ask_me_instead'), 'askInstead', {}, { cls: 'ghost' })}</div>`
@@ -76,7 +77,7 @@ export function sIncome(c) {
   const added = new Set(s.extraInc.map((x) => x.id))
   const card = (i) => {
     const amt = s.inc[i.id]?.amt ?? i.value?.amt ?? 0
-    return `<div class="card"><div class="top"><b>${esc(i.label || t('onboard.another_income'))}</b><span class="num">${i.value?.amt ? esc(perPay(i, c)) : t('onboard.no_amount_yet')}</span></div>
+    return `<div class="card"><div class="top"><b>${esc(i.label || (list.length === 1 ? t('onboard.your_income') : t('onboard.another_income')))}</b><span class="num">${i.value?.amt ? esc(perPay(i, c)) : t('onboard.no_amount_yet')}</span></div>
     ${c.plan.warnings.some((w) => w.id === i.id && w.code === 'no_conversion') ? `<div class="row">${chip(t('cur.left_out'), 'warn')}</div>` : ''}
     <div class="meta">${esc(schedule(i.cadence))}${i.accountId && acc(i.accountId) ? ` ${t('onboard.into_a', { a: esc(acc(i.accountId)) })}` : ''} · ${i.net === false ? t('onboard.before_deductions') : t('onboard.what_reaches_you')}</div>
     ${added.has(i.id) ? field({ id: `f-label-${i.id}`, label: t('onboard.what_is_it_called'), type: 'incLabel', params: { id: i.id }, value: s.extraInc.find((x) => x.id === i.id)?.label ?? '', mode: 'text' }) : ''}
@@ -88,7 +89,7 @@ export function sIncome(c) {
   }
   return `<h2 tabindex="-1">${t('onboard.money_in')}</h2><p class="lead">${t('onboard.every_income_each_with_its')}</p>
   ${list.map(card).join('')}
-  <div class="row">${btn(`${t('onboard.add_another_income_a_so', { a: list.length })}`, 'incAdd', {}, { cls: 'ghost' })}</div>
+  <div class="row">${btn(list.length ? t('onboard.add_another_income_a_so', { a: list.length }) : t('onboard.add_your_income'), 'incAdd', {}, { cls: 'ghost' })}</div>
   <div class="row">${btn(t('onboard.continue'), 'reveal', { key: 'day', to: 'accounts' }, { cls: 'primary' })}</div>`
 }
 
@@ -102,7 +103,8 @@ export function sAccounts(c) {
   const extraA = new Set(s.extraAcc.map((x) => x.id))
   const extraC = new Set(s.extraCards.map((x) => x.id))
   const cardRow = (k) => {
-    if (!extraC.has(k.id)) return `<div class="sub">${esc(k.label)} · ${k.type === 'credit' ? t('onboard.credit_card') : t('onboard.debit_card')}${k.accountId ? t('onboard.on_this_account') : ''}</div>`
+    const pc = k.type === 'credit' ? (c.plan.cards ?? []).find((x) => x.id === k.id) : null
+    if (!extraC.has(k.id)) return `<div class="sub${pc ? ' stack' : ''}"><span>${esc(k.label)} · ${k.type === 'credit' ? t('onboard.credit_card') : t('onboard.debit_card')}${k.accountId ? t('onboard.on_this_account') : ''}</span>${pc ? cardSummary(c.plan, pc) : ''}</div>`
     const x = s.extraCards.find((y) => y.id === k.id)
     return `<div class="sub stack">${field({ id: `f-cl-${k.id}`, label: t('onboard.card_name'), type: 'cardLabel', params: { id: k.id }, value: x.label, mode: 'text' })}
       ${segmented(t('onboard.card_name'), [['debit', t('onboard.debit')], ['credit', t('onboard.credit')]], x.type, 'cardType', (v) => ({ id: k.id, key: v }))}
@@ -122,11 +124,12 @@ export function sAccounts(c) {
     ${cards.filter((k) => k.accountId === a.id).map(cardRow).join('')}</div>`
   }
   const alone = cards.filter((k) => !k.accountId)
-  return `<h2 tabindex="-1">${t('onboard.where_your_money_lives_a', { a: plural(accounts.length, t('word.account')), b: plural(cards.length, t('word.card')) })}</h2>
+  return `<h2 tabindex="-1">${accounts.length || cards.length ? t('onboard.where_your_money_lives_a', { a: plural(accounts.length, t('word.account')), b: plural(cards.length, t('word.card')) }) : t('onboard.where_your_money_lives')}</h2>
   <p class="lead">${t('onboard.add_every_place_you_keep')}</p>
+  ${(c.plan.cards ?? []).length ? learningNote(s, 'cards', t('learn.cards_line'), t('learn.cards_why')) : ''}
   ${accounts.map(accCard).join('')}
   ${alone.map((k) => `<div class="card"><div class="top"><b>${esc(k.label || t('onboard.card'))}</b>${chip(t('onboard.stands_alone'))}</div>${extraC.has(k.id) ? cardRow(k) : `<div class="meta">${t('onboard.a_not_tied_to_an', { a: k.type === 'credit' ? t('onboard.credit_card_2') : t('onboard.debit_card_2') })}</div>`}</div>`).join('')}
-  <div class="row">${btn(t('onboard.add_another_account'), 'pickOpen', { id: 'provider|acc' }, { cls: 'ghost' })}${btn(t('onboard.add_a_card'), 'cardAdd', {}, { cls: 'ghost' })}</div>
+  <div class="row">${btn(accounts.length ? t('onboard.add_another_account') : t('onboard.add_your_first_account'), 'pickOpen', { id: 'provider|acc' }, { cls: 'ghost' })}${btn(t('onboard.add_a_card'), 'cardAdd', {}, { cls: 'ghost' })}</div>
   <p class="fine">${t('onboard.only_a_name_a_type')}</p>
   <div class="row">${btn(t('onboard.continue'), 'go', { to: 'fixed' }, { cls: 'primary' })}</div>`
 }

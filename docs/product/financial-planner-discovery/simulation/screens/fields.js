@@ -1,8 +1,12 @@
 // A question's answer form, drawn from its `fields` alone (PLAN_SHAPE.md): the page needs no knowledge of the
 // question family. One labelled control per field; a list field is rows of sub-fields with the engine's suggestions.
 import { esc, btn, field } from '../ui.js'
-import { ord, t, eng, dayY, engPlain, MONTHS_LONG } from '../copy.js'
+import { ord, t, eng, dayY, engPlain, labelText, MONTHS_LONG } from '../copy.js'
 import { pickerRow, segmented, tiles, iconFor } from './kit.js'
+import { CATS } from '../engine/catalog.js'
+
+/** An option that is a spending category code (a card's costs) is shown by the category's name. */
+const optLabel = (o) => (CATS[o] ? labelText(CATS[o].label) : engPlain(o))
 
 /** The currency of one amount: the unit beside the amount, opening the currency sheet (CurrencyField). */
 export const curPicker = (s, target, cur) => btn(t('cur.button', { cur }), 'pickOpen', { id: `cur|${target}` }, { cls: 'ghost tiny unit-b', label: t('cur.change_label', { cur }) })
@@ -32,9 +36,9 @@ function control(q, f, key, value, errs, s, form, single) {
     const on = (o) => (Array.isArray(value) ? value.includes(o) : value === o)
     const head = `<span id="${idOf(q, key)}-label">${esc(label)}${f.multi ? t('fields.choose_all_that_apply') : ''}</span>`
     // SelectableCard tiles for several; SegmentedControl for two to four; OptionSheet beyond that.
-    const ctl = f.multi ? tiles(f.options.map((o) => ({ label: engPlain(o), raw: o, icon: iconFor(o) })), (o) => on(o.raw), 'fPick', (o, n) => ({ ...params, n }))
-      : f.options.length <= 4 ? segmented(label, f.options.map((o, n) => [n, engPlain(o)]), f.options.indexOf(value), 'fPick', (n) => ({ ...params, n }))
-      : pickerRow(label, value ? engPlain(value) : t('fields.choose_one'), `opt|${target}`)
+    const ctl = f.multi ? tiles(f.options.map((o) => ({ label: optLabel(o), raw: o, icon: iconFor(o) })), (o) => on(o.raw), 'fPick', (o, n) => ({ ...params, n }))
+      : f.options.length <= 4 ? segmented(label, f.options.map((o, n) => [n, optLabel(o)]), f.options.indexOf(value), 'fPick', (n) => ({ ...params, n }))
+      : pickerRow(label, value ? optLabel(value) : t('fields.choose_one'), `opt|${target}`)
     return `<div class="fld" role="group" aria-labelledby="${idOf(q, key)}-label"${[f.help && `${idOf(q, key)}-hint`, err && `${idOf(q, key)}-err`].filter(Boolean).length ? ` aria-describedby="${[f.help && `${idOf(q, key)}-hint`, err && `${idOf(q, key)}-err`].filter(Boolean).join(' ')}"` : ''}>${head}${ctl}${f.help ? `<small id="${idOf(q, key)}-hint">${esc(engPlain(f.help))}</small>` : ''}${errOf(err, idOf(q, key))}</div>`
   }
   return ''

@@ -1,7 +1,7 @@
 // Pure rendering: state in, HTML strings out. No DOM access, so every screen renders in Node (smoke.mjs). Every
 // figure comes from the engine's plan object through model.js; every control comes from ui.js.
 import { JOURNEY, EXTRA_SCREENS, initialState, DEBT_ORDERS, HORIZONS } from './state.js'
-import { compute } from './model.js'
+import { compute, fitsOf, livingShortOf } from './model.js'
 import { esc, btn, tap, choice } from './ui.js'
 import { money, dayY, t, setLang, engPlain, EN, AR_RUN, END } from './copy.js'
 import { PEOPLE } from './demo-people.js'
@@ -40,9 +40,9 @@ export function moodOf(c) {
   const { s, plan } = c
   // Short only in a slow month: thoughtful, not worried and never happy.
   const leanOnly = plan.status === 'timing_gap' && plan.verdict.lean?.shortOnNeeds > 0 && !plan.cashflow.firstGapDate
-  const byStatus = plan.status === 'ok' ? 'happy' : plan.status === 'needs_info' || leanOnly ? 'thinking' : 'worried'
+  const byStatus = fitsOf(plan) ? 'happy' : plan.status === 'needs_info' || leanOnly || livingShortOf(plan) ? 'thinking' : 'worried'
   if (s.screen === 'plan') return byStatus
-  if (s.screen === 'picture') return plan.status === 'ok' ? 'happy' : plan.status === 'needs_info' ? 'curious' : leanOnly ? 'thinking' : 'worried'
+  if (s.screen === 'picture') return fitsOf(plan) ? 'happy' : plan.status === 'needs_info' ? 'curious' : leanOnly || livingShortOf(plan) ? 'thinking' : 'worried'
   if (s.screen === 'states') return { loading: 'thinking', offline: 'offline', error: 'worried', empty: 'sleepy' }[s.view] ?? 'thinking'
   return { you: 'awake', how: 'awake', income: 'curious', accounts: 'curious', fixed: 'curious', words: s.wedit ? 'thinking' : 'listening', understood: 'thinking', reveal: 'done', questions: 'curious', rank: 'worried', trims: plan.status === 'shortfall' ? 'worried' : 'wink', dates: 'thinking', prices: 'thinking', keep: 'awake', manual: 'curious' }[s.screen] ?? 'awake'
 }
@@ -74,7 +74,7 @@ export function renderPhone(state) {
 }
 
 /** The first covered plan is cheered once, as a sheet (Escape and Back close it, like any sheet). */
-export const cheerShown = (state, plan) => state.screen === 'plan' && !state.cheered && !state.sheet && plan.status === 'ok'
+export const cheerShown = (state, plan) => state.screen === 'plan' && !state.cheered && !state.sheet && fitsOf(plan)
 
 /** What the live region outside the phone says after an action: the capsule's "was, now", a toast, a reorder, or a
  * refused answer's first error. Pure, so the smoke test reads it; app.js only writes it. */

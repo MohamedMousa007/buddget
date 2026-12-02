@@ -63,7 +63,21 @@ const dina = {
   ],
 }
 
-export const PEOPLE = [...BASE, dina]
+// D40, credit cards, so both ways of paying a card can be seen without typing (display-only answers, appended so the
+// recorded answers keep their places): Nour pays her card in full with two costs on it; Karim carries a balance.
+const CARD_ANSWERS = {
+  nour: [
+    { q: 'card.inFull:card.cc', facts: [{ domain: 'cards', data: { paysInFull: 'yes', limit: E(60000) } }] },
+    { q: 'card.costs:card.cc', facts: [{ domain: 'spend', link: 'spend.food.groceries.0', data: { paidBy: 'card.cc' } }, { domain: 'spend', link: 'spend.car.fuel.0', data: { paidBy: 'card.cc' } }, { domain: 'answered', data: 'card.costs:card.cc' }] },
+    { q: 'card.due:card.cc', facts: [{ domain: 'cards', data: { dueDay: 25 } }] },
+  ],
+  karim: [
+    { q: 'card.inFull:card.credit', facts: [{ domain: 'cards', data: { paysInFull: 'no', payment: E(2250), limit: E(60000) } }] },
+    { q: 'card.costs:card.credit', facts: [{ domain: 'spend', link: 'spend.lifestyle.0', data: { paidBy: 'card.credit' } }, { domain: 'spend', link: 'spend.subs.any.0', data: { paidBy: 'card.credit' } }, { domain: 'answered', data: 'card.costs:card.credit' }] },
+    { q: 'card.due:card.credit', facts: [{ domain: 'cards', data: { dueDay: 5 } }] },
+  ],
+}
+export const PEOPLE = [...BASE.map((p) => (CARD_ANSWERS[p.id] ? { ...p, answers: [...p.answers, ...CARD_ANSWERS[p.id]] } : p)), dina]
 
 // ---- For the app mockup (mockup.html) only: two more invented people and an empty start. The reviewer lab lists PEOPLE. ----
 const tap = (amt, cur) => ({ amt, cur })
@@ -115,6 +129,8 @@ const lena = {
     accounts: [{ id: 'acc.bank', label: 'Bank account', type: 'bank', role: 'spending', balance: EU(1800), prov: tapped }],
     cards: [{ id: 'card.debit', label: 'Debit card', type: 'debit', accountId: 'acc.bank', prov: tapped }],
     car: { owned: false }, answered: ['gameya.any'],
+    // An answer that matched no open question when it was sent (plan.notApplied): kept with its figure, shown, never lost.
+    notApplied: [{ q: 'car.fuel', facts: [spendIn('transport.fuel', EU(90))], why: 'not an open question yet: kept, and tried again with the next answers' }],
   },
   answers: [
     { q: 'housing.cost', facts: [spendIn('housing.rent', EU(780), monthly(1))] },

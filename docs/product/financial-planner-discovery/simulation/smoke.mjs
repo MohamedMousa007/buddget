@@ -5,10 +5,10 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { SCREENS, renderPhone, renderLab, renderNav, announce } from './view.js'
 import { initialState, finishedState, reduce, actionFrom, rereadOf, HANDLED, SCREEN_IDS, STATE_VIEWS, JOURNEY } from './state.js'
-import { compute, manualPlan, queueOf, fullPlan, mustOf, leftOf, personaAnswer, rankOrder, personOf } from './model.js'
+import { compute, manualPlan, queueOf, fullPlan, mustOf, leftOf, personaAnswer, rankOrder, personOf, fitsOf } from './model.js'
 import { topicsFor, explain } from './engine/explain.js'
 import { fmt } from './engine/money.js'
-import { dayY, STR, setLang, MISSING } from './copy.js'
+import { dayY, STR, setLang, MISSING, headline, t as tr } from './copy.js'
 import { questionForm } from './screens/fields.js'
 import { buildPlan } from './engine/plan.js'
 import { SNAPSHOT } from './data/snapshot.js'
@@ -98,6 +98,7 @@ function checkPage(state, tag) {
     if (/undefined|NaN|\bnull\b|\[object Object\]/.test(html)) assert.fail(`${tag} ${part}: a broken value reached the page: ${html.match(/.{0,60}(undefined|NaN|\bnull\b|\[object Object\]).{0,40}/)?.[0]}`)
     assert.ok(!/<!--/.test(html), `${tag} ${part}: an HTML comment`)
   }
+  { const raw = text(phone).match(/(?<![\w.])(housing|utilities|food|transport|family|health|education|household|leisure|subscriptions|giving|debts)\.[a-z_]+\b/); if (raw) assert.fail(`${tag}: a raw category key reached the page: ${text(phone).slice(Math.max(0, raw.index - 120), raw.index + 40).replace(/\s+/g, ' ')}`) }
   if (BANNED.test(phone)) assert.fail(`${tag}: a word the interface does not use: ${phone.match(new RegExp(`.{0,40}(${BANNED.source}).{0,30}`, 'i'))?.[0]}`)
   const words = text(phone)
   if (words.includes('!')) assert.fail(`${tag}: an exclamation mark: ${words.match(/.{0,40}!.{0,20}/)?.[0]}`)
@@ -516,7 +517,8 @@ let notes = 0
     const fp = compute(f0).plan
     const st = fp.status
     const leanOnly = st === 'timing_gap' && fp.verdict.lean?.shortOnNeeds > 0 && !fp.cashflow.firstGapDate
-    assert.equal(mood, st === 'ok' ? 'happy' : st === 'needs_info' || leanOnly ? 'thinking' : 'worried', `${p.id}: Buddgy's mood on the plan`)
+    const living = st === 'ok' && fp.verdict.livingShort > 0
+    assert.equal(mood, fitsOf(fp) ? 'happy' : st === 'needs_info' || leanOnly || living ? 'thinking' : 'worried', `${p.id}: Buddgy's mood on the plan`)
     // D39: short only in a slow month: the lean headline in amber, the hold-back line when possible, no cheer or confetti.
     if (leanOnly) {
       assert.ok(text(planHtml).includes('Covered in a usual month. In a slow month you would be short by'), `${p.id}: the lean headline`)
@@ -567,7 +569,7 @@ let notes = 0
     assert.ok(!renderPhone({ ...f0, screen: 'keep' }).includes('data-confetti'), `${p.id}: confetti before the plan is used`)
     for (const k of [COMBOS[0], COMBOS[2]]) {
       const used0 = reduce({ ...f0, ...k, cheered: true }, { type: 'usePlan' })
-      assert.equal(renderPhone(used0).includes('data-confetti'), compute(used0).plan.status === 'ok', `${p.id} ${k.cur}: confetti only on a covered plan`)
+      assert.equal(renderPhone(used0).includes('data-confetti'), fitsOf(compute(used0).plan), `${p.id} ${k.cur}: confetti only on a plan that fits`)
     }
     // Every picker sheet opens, selects and closes, for every person.
     const starts = [{ ...initialState(p.id), screen: 'you' }, { ...f0, screen: 'income' }, { ...f0, screen: 'accounts', extraCards: [{ id: 'card.added.9', label: '', type: 'debit', on: null }] }, { ...f0, screen: 'fixed' }]
@@ -649,7 +651,7 @@ let arRenders = 0
   // No Latin letters except the person's own words and names, currency codes, held texts (isolated), sources, and reviewer notes.
     const c = compute(s)
     const own = []
-    const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (['label', 'creditor', 'quote', 'name'].includes(k) && typeof v === 'string' && v) own.push(v); else walk(v) } }
+    const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'options') continue; if (['label', 'creditor', 'quote', 'name'].includes(k) && typeof v === 'string' && v) own.push(v); else walk(v) } }
     walk([c.profile, c.start, c.proposals]); own.push(p.name, s.name); if (p.narrative?.text) own.push(p.narrative.text)
     own.forEach((o) => ownAll.add(o))
     let w = unescape(text(html.replace(/<span lang="en" dir="ltr">[\s\S]*?<\/span>/g, ' ').replace(/<(p|span|small|div) class="[^"]*(reviewer|initial|lang-toggle)[^"]*"[^>]*>[\s\S]*?<\/\1>/g, ' '))).replace(/⁦[^⁩]*⁩/g, ' ')
@@ -782,6 +784,83 @@ let arRenders = 0
     const away = reduce(reduce({ ...e, screen: 'plan', cheered: true }, { type: 'close' }), { type: 'leave' })
     assert.ok(away.screen === 'picture' && away.welcome && compute(away).plan.meta.inputHash === compute(e).plan.meta.inputHash, 'leaving and coming back keeps everything') }
   used.add('chooser'); used.add('wRecorded')
+  // ---------- 7. Credit cards (D40), what could not be placed, Start empty wording, living short ----------
+  const pageIn = (st, p, tag) => (st.mode === 'app' ? appPage(st, p, tag) : (checkPage(st, tag), st.lang === 'ar' && arScan(st, p, renderPhone(st), tag)))
+  for (const [pid, mode] of [['nour', 'full'], ['karim', 'carry']]) for (const lang of ['en', 'ar']) for (const m of ['lab', 'app']) {
+    const f = { ...finishedState(pid), lang, mode: m, cheered: true }
+    const plan = compute(f).plan
+    const k = plan.cards.find((x) => x.mode === mode && x.lineIds.length >= 2)
+    assert.ok(k && !k.assumed, `${pid}: a card ${mode === 'full' ? 'paid in full' : 'carrying a balance'} with two costs on it`)
+    const tag = `${pid} card ${lang} ${m}`
+    const pages = { plan: { ...f, screen: 'plan', fold: ['cards', 'lines'] }, sheet: { ...f, screen: 'plan', sheet: `line:${k.lineIds[0]}` }, manual: { ...f, screen: 'manual' }, dates: { ...f, screen: 'dates' }, accounts: { ...f, screen: 'accounts' } }
+    for (const [n, st] of Object.entries(pages)) pageIn(st, personOf(pid), `${tag} ${n}`)
+    const h = Object.fromEntries(Object.entries(pages).map(([n, st]) => [n, renderPhone(st)]))
+    assert.ok(h.plan.includes(`data-card="${k.id}"`) && h.plan.includes(`data-card-mode="${mode}"`), `${tag}: Your cards shows the card and how it is paid`)
+    assert.ok(h.plan.includes('data-learn="cards"'), `${tag}: the card teaching note`)
+    if (k.growthText) assert.ok(new RegExp(`banner ${plan.status === 'shortfall' ? 'bad' : 'warn'}" data-card-warn`).test(h.plan), `${tag}: a growing balance is amber`)
+    if (lang === 'en') {
+      assert.ok(text(h.plan).includes(`on ${k.label}`), `${tag}: a line on the card carries the tag`)
+      for (const x of ['Limit', 'Owed', 'Available']) assert.ok(text(h.plan).includes(x), `${tag}: ${x}`)
+      assert.ok(text(h.sheet).includes("Counted as this month's spending. The money leaves your account when the card is paid"), `${tag}: the line sheet says when the money leaves`)
+    }
+    assert.ok(h.sheet.includes(`data-on-card="${k.id}"`) && h.manual.includes('paidwith|man|'), `${tag}: the line sheet and Build it yourself`)
+    // Pay dates: a cost on the card never leaves cash on its own day; the card payment is on its due day.
+    const due = plan.cashflow.periods.flatMap((p) => p.due)
+    for (const id of k.lineIds) { const l = plan.alloc.lines.find((x) => x.id === id); assert.ok(!due.some((d) => d.label === l.label), `${tag}: ${l.label} shown as cash on its own day`) }
+    assert.ok(due.some((d) => d.label.startsWith(k.label) && (!k.dueDay || Number(d.date.slice(8)) === k.dueDay)), `${tag}: the card payment on its due day`)
+  }
+  // Build it yourself: "paid with" a card, and back to cash or account.
+  { let w = { ...finishedState('nour'), screen: 'manual', cheered: true }
+    const id = 'spend.lifestyle.1'
+    w = press(w, 'pickOpen', (c) => c.data.id === `paidwith|man|${id}`); w = press(w, 'pickSet', (c) => c.data.key === 'card.cc'); w = press(w, 'pickDone')
+    assert.ok(compute(w).plan.cards[0].lineIds.includes(id), 'paid with the card in Build it yourself')
+    w = press(w, 'pickOpen', (c) => c.data.id === `paidwith|man|${id}`); w = press(w, 'pickSet', (c) => c.data.key === 'cash'); w = press(w, 'pickDone')
+    assert.ok(!compute(w).plan.cards[0].lineIds.includes(id), 'and back to cash or account') }
+  // Card questions answered tapped and typed: in full or not, the costs on it (category names, never keys), the due day.
+  { let q = { ...finishedState('youssef'), screen: 'questions', cheered: true }
+    const ids = compute(q).plan.questions.filter((x) => /^card\.(inFull|costs|due):/.test(x.id)).map((x) => x.id)
+    assert.equal(ids.length, 3, 'Youssef has the three card questions')
+    q = reduce({ ...q, form: { ...q.form, [ids.find((x) => x.startsWith('card.inFull'))]: { choice: 'No', payment: '1500' } } }, { type: 'fSave', id: ids.find((x) => x.startsWith('card.inFull')) })
+    const costs = compute(q).plan.questions.find((x) => x.id.startsWith('card.costs'))
+    pageIn({ ...q, log: q.log, skip: {} }, personOf('youssef'), 'card costs question')
+    q = reduce({ ...q, form: { ...q.form, [costs.id]: { choice: [costs.fields[0].options[0]] } } }, { type: 'fSave', id: costs.id })
+    q = reduce({ ...q, form: { ...q.form, [ids.find((x) => x.startsWith('card.due'))]: { day: '12' } } }, { type: 'fSave', id: ids.find((x) => x.startsWith('card.due')) })
+    const k = compute(q).plan.cards[0]
+    assert.ok(k.mode === 'carry' && !k.assumed && k.lineIds.length === 1 && k.dueDay === 12, `the card questions are applied: ${JSON.stringify([k.mode, k.assumed, k.lineIds, k.dueDay])}`) }
+  // A removed card: its costs go back to cash (paid_by_cleared, shown), and what it carried is asked, worded by the page.
+  for (const lang of ['en', 'ar']) {
+    const f = finishedState('karim'); let r = { ...f, lang, log: [...f.log, { q: 'card.balance:card.credit', by: 'remove' }], cheered: true }
+    const q = compute(r).plan.questions.find((x) => x.id.startsWith('card:removed.'))
+    assert.ok(q && compute(r).plan.warnings.some((w) => w.code === 'paid_by_cleared'), 'a removed card asks about what it carried and says its costs are cash now')
+    for (const scr of ['picture', 'plan']) { pageIn({ ...r, screen: scr }, personOf('karim'), `removed card ${lang} ${scr}`); assert.ok(renderPhone({ ...r, screen: scr }).includes('data-not-placed'), `removed card ${scr}: shown, never hidden`) }
+    const qs = { ...r, screen: 'questions' }; pageIn(qs, personOf('karim'), `removed card question ${lang}`)
+    r = reduce({ ...r, form: { ...r.form, [q.id]: { choice: q.fields[0].options[0] } } }, { type: 'fSave', id: q.id })
+    assert.ok(!compute(r).plan.questions.some((x) => x.id === q.id), 'the removed card question can be answered')
+  }
+  // What could not be placed (plan.notApplied): on What Buddgy knows and the plan, both languages, both pages.
+  for (const lang of ['en', 'ar']) for (const m of ['lab', 'app']) for (const scr of ['picture', 'plan']) {
+    const st = { ...finishedState('lena'), lang, mode: m, screen: scr, cheered: true }
+    pageIn(st, personOf('lena'), `not placed ${lang} ${m} ${scr}`)
+    assert.ok(renderPhone(st).includes('data-not-placed="1"'), `lena ${scr}: what could not be placed is shown`)
+    if (lang === 'en') assert.ok(text(renderPhone(st)).includes('I could not place this yet: Fuel'), 'with what the person said')
+  }
+  // Start empty: no wording that assumes something already exists.
+  { const e0 = reduce(app0, { type: 'persona', id: 'empty' })
+    for (const [id] of JOURNEY) { const w = text(renderPhone({ ...e0, screen: id, how: 'typed' })); const bad = w.match(/0 so far|Another income|Add another account|: 0 accounts|Thanks, \.|already filled in|Here is what you wrote/); if (bad) assert.fail(`Start empty ${id}: "${bad[0]}"`) }
+    assert.ok(text(renderPhone(reduce({ ...e0, screen: 'income' }, { type: 'incAdd' }))).includes('Your income'), 'the first income is "Your income"') }
+  // Round 10 card options on screen: keep, already inside, replace with separate amounts, none; the amount shows inline.
+  { const opts = ['Keep what I have', 'The new one is already inside "Internet bundle"', 'Replace "Internet bundle" with separate amounts', 'None of these: I will add it myself']
+    const q = { id: 'card:demo', fields: [{ key: 'choice', kind: 'choice', label: 'Which is right?', options: opts }, { key: 'amount', kind: 'amount', label: 'Amount', cur: 'EGP', optional: true, when: { key: 'choice', is: [opts[2]] } }] }
+    assert.ok(!questionForm(q, { choice: opts[0] }, [], null).includes('<input') && questionForm(q, { choice: opts[2] }, [], null).includes('<input'), 'an option that needs an amount shows its field inline')
+    for (const o of opts) assert.ok(text(questionForm(q, {}, [], null)).includes(o.replace(/"/g, '&quot;')) || unescape(text(questionForm(q, {}, [], null))).includes(o), `option shown: ${o}`)
+    setLang('ar'); const before = MISSING.size; const ar = unescape(text(questionForm(q, { choice: opts[2] }, [], null))); setLang('en')
+    assert.equal(MISSING.size, before, 'the card options are drafted in Arabic'); assert.ok(!/[A-Za-z]{3}/.test(ar.replace(/"[^"]*"|\b[A-Z]{3}\b/g, '')), `and show no English: ${ar}`) }
+  // Living short (verdict.livingShort): must-pay covered, everyday spending as lived does not fit: amber, no cheer.
+  { const f = finishedState('salma'); const pl = compute(f).plan
+    const stub = { ...pl, status: 'ok', verdict: { ...pl.verdict, fits: false, livingShort: 123400 } }
+    const h = headline(stub)
+    assert.ok(h.tone === 'warn' && h.living && h.title.startsWith('What you must pay is covered. Your everyday spending as you live now is') && h.next === 'trims', 'the living-short headline')
+    assert.ok(!fitsOf(stub) && fitsOf({ ...stub, verdict: { ...stub.verdict, fits: true } }), 'fits decides the happy state') }
   // Every string that rendered in Arabic has a draft or is held; a missing one is listed, never hidden.
   const missing = [...C.MISSING].filter((m) => !(m.startsWith('plain: ') && ownAll.has(m.slice(7))))
   if (missing.length) assert.fail(`strings with no Arabic draft (${missing.length}):\n${missing.join('\n')}`)

@@ -2,10 +2,11 @@
 // building the plan by hand from the category library.
 import { esc, btn, tap, choice, field, chip, dragRow } from '../ui.js'
 import { helper } from './tester.js'
-import { LEVEL, STATUS, STEP, money, plural, dayY, describe, headline, GROUP_LABEL, said, reachText, t, eng, engPlain, labelText, lineLabel, ltr, isArabic } from '../copy.js'
+import { LEVEL, STATUS, STEP, money, plural, dayY, describe, headline, GROUP_LABEL, said, reachText, t, eng, engPlain, labelText, lineLabel, ltr, isArabic, askText } from '../copy.js'
 import { queueOf, personaAnswer, rankOrder, manualPlan, LIBRARY, leftOf, compute } from '../model.js'
 import { questionForm, curPicker } from './fields.js'
-import { capsule, learningNote, stepParts, icon } from './kit.js'
+import { capsule, learningNote, stepParts, icon, pickerRow } from './kit.js'
+import { onCard, notPlaced } from './cards.js'
 import { CATS } from '../engine/catalog.js'
 
 const banner = (h, extra = '') => `<div class="banner ${h.tone}"><b>${esc(h.title)}</b>${h.text ? `<span>${esc(h.text)}</span>` : ''}${extra}</div>`
@@ -29,6 +30,7 @@ export function sPicture(c) {
   const sum = plan.questionSummary ?? { needed: 0, sharpen: 0 }
   return `${s.welcome ? `<div class="banner good"><b>${t('build.welcome_back_a', { a: esc(s.name) })}</b><span>${t('build.everything_you_told_me_is')}</span></div>` : ''}
   <h2 tabindex="-1">${t('build.knows_title')}</h2>
+  ${notPlaced(c)}
   ${a.income ? capsule({ left: leftOf(plan), cur: plan.cur, fmt: money, parts: stepParts(plan), move: s.move }) : ''}
   ${learningNote(s, 'first', t('learn.first_line'), t('learn.first_why'))}
   ${a.income ? `<div class="card"><div class="kv"><span>${t('build.what_comes_in_in_a')}</span><span>${f(a.income)}</span></div>
@@ -67,7 +69,7 @@ export function sQuestions(c) {
   if (!q) {
     return `<h2 tabindex="-1">${plan.questions.length ? t('build.nothing_more_to_ask_right') : t('build.nothing_left_to_ask')}</h2>
     <p class="lead">${plan.questions.length ? `${t('build.a_open_because_you_said', { a: plural(skipped.length, t('build.question_stays'), t('build.questions_stay')) })}` : t('build.every_part_of_your_picture')}</p>
-    ${skipped.map((x) => `<div class="line"><span>${esc(eng(x.strings?.ask, x.ask))}</span>${chip(String(s.skip[x.id]).startsWith('later') ? t('build.later') : t('build.not_sure'), x.critical ? 'warn' : '')}</div>`).join('')}
+    ${skipped.map((x) => `<div class="line"><span>${esc(askText(x))}</span>${chip(String(s.skip[x.id]).startsWith('later') ? t('build.later') : t('build.not_sure'), x.critical ? 'warn' : '')}</div>`).join('')}
     <div class="row">${btn(t('build.build_my_plan'), 'go', { to: plan.alloc.rankNeeded ? 'rank' : 'plan' }, { cls: 'primary' })}${skipped.length ? btn(t('build.ask_me_those_again'), 'qAgain', {}, { cls: 'ghost' }) : ''}${undo}</div>`
   }
   const mine = personaAnswer(persona, s, q.id)
@@ -86,7 +88,7 @@ export function sQuestions(c) {
   return `${plan.alloc.income ? capsule({ left: leftOf(plan), cur: plan.cur, fmt: money, parts: stepParts(plan), move: s.move }) : ''}
   <p class="step-note">${q.critical ? t('questions.needed_progress', { n: Math.min(pr.done + 1, pr.total), total: pr.total }) : t('questions.optional_progress')}${!q.critical && pr.sharpen > 1 ? ` ${t('build.a_left', { a: pr.sharpen })}` : ''}</p>
   <p class="opener">${esc(opener)}</p>
-  <h2 tabindex="-1">${esc(eng(q.strings?.ask, q.ask))}</h2>
+  <h2 tabindex="-1">${esc(askText(q))}</h2>
   <p class="lead">${esc(eng(q.strings?.why, q.why))}</p>
   ${note}
   ${looksOff && q.reference ? `<p class="fine">${t('build.households_like_yours_usually_spend', { a: esc(q.reference.low.cur), b: q.reference.low.amt.toLocaleString('en-US'), c: q.reference.high.amt.toLocaleString('en-US'), d: esc(q.reference.src.split(':')[0]), e: dayY(q.reference.asOf) })}</p>` : ''}
@@ -169,13 +171,16 @@ export function sManual(c) {
   // Everything already saved, from the words, the answers and onboarding: the same records the guided plan uses.
   const held = [...(profile.spend ?? []), ...(profile.irregular ?? [])].filter((x) => !String(x.id).startsWith('sp.man.') && x.value?.amt !== undefined)
   const err = (k) => (s.err?.key === k ? t(s.err.text) : null)
+  // What a line is paid with (D40), only when there is a credit card to choose: cash or account, or the card.
+  const credit = (profile.cards ?? []).filter((k) => k.type === 'credit')
+  const paidWith = (id) => (credit.length ? pickerRow(t('man.paid_with'), credit.find((k) => k.id === (id in s.man.paid ? s.man.paid[id] : (profile.spend ?? []).find((x) => x.id === id)?.paidBy))?.label ?? t('man.cash_or_account'), `paidwith|man|${id}`, { icon: 'wallet' }) : '')
   return `<h2 tabindex="-1">${t('build.build_it_yourself')}</h2>
   <p class="lead">${t('build.your_plan_so_far_line')}</p>
   ${a.income ? capsule({ left: leftOf(plan), cur: plan.cur, fmt: money, parts: stepParts(plan), move: s.move }) : ''}
   ${banner(headline(plan))}
   <div class="card"><div class="kv"><span>${t('build.comes_in')}</span><span>${f(a.income)}</span></div><div class="kv"><span>${t('build.you_have_planned')}</span><span>${f(planned)}</span></div><div class="kv"><span>${a.income - planned < 0 ? t('build.more_than_comes_in_by') : t('build.left_over')}</span><span class="${a.income - planned < 0 ? 'neg' : ''}">${f(Math.abs(a.income - planned))}</span></div></div>
-  ${held.length ? `<div class="label">${t('build.already_in_your_plan')}</div>${held.map((x) => field({ id: `f-held-${x.id}`, label: `${x.label ?? labelText(CATS[x.cat]?.label) ?? t('build.a_cost')} (${x.value.cur}${x.due ? `${t('build.due_a', { a: dayY(x.due) })}` : x.cadence?.type === 'annual' ? t('build.each_year') : t('build.each_month')})`, type: 'manEdit', params: { id: x.id }, value: x.value.amt, err: err(`edit:${x.id}`) })).join('')}` : `<p class="fine">${t('build.html_nothing_is_in_your_plan')}</p>`}
-  ${s.man.lines.length ? `<div class="label">${t('build.lines_you_added')}</div>${s.man.lines.map((l) => `<div class="card">${field({ id: `f-man-${l.id}`, label: `${t('build.a_b_each_month_c', { a: l.label, b: l.custom ? ` ${t('build.in_a', { a: l.custom })}` : '', c: l.cur ?? c.start.planCur })}`, type: 'manAmt', params: { id: l.id }, value: l.amt || '', err: err(`man:${l.id}`) })}${curPicker(s, `man|${l.id}`, l.cur ?? c.start.planCur)}${btn(t('build.remove'), 'manDel', { id: l.id }, { cls: 'ghost tiny' })}</div>`).join('')}` : ''}
+  ${held.length ? `<div class="label">${t('build.already_in_your_plan')}</div>${held.map((x) => `${field({ id: `f-held-${x.id}`, label: `${x.label ?? labelText(CATS[x.cat]?.label) ?? t('build.a_cost')} (${x.value.cur}${x.due ? `${t('build.due_a', { a: dayY(x.due) })}` : x.cadence?.type === 'annual' ? t('build.each_year') : t('build.each_month')})`, type: 'manEdit', params: { id: x.id }, value: x.value.amt, err: err(`edit:${x.id}`) })}${onCard(plan, x.id)}${(profile.spend ?? []).includes(x) ? paidWith(x.id) : ''}`).join('')}` : `<p class="fine">${t('build.html_nothing_is_in_your_plan')}</p>`}
+  ${s.man.lines.length ? `<div class="label">${t('build.lines_you_added')}</div>${s.man.lines.map((l) => `<div class="card">${field({ id: `f-man-${l.id}`, label: `${t('build.a_b_each_month_c', { a: l.label, b: l.custom ? ` ${t('build.in_a', { a: l.custom })}` : '', c: l.cur ?? c.start.planCur })}`, type: 'manAmt', params: { id: l.id }, value: l.amt || '', err: err(`man:${l.id}`) })}${curPicker(s, `man|${l.id}`, l.cur ?? c.start.planCur)}${paidWith(`sp.man.${l.id}`)}${btn(t('build.remove'), 'manDel', { id: l.id }, { cls: 'ghost tiny' })}</div>`).join('')}` : ''}
   <div class="label">${t('build.add_a_line')}</div>${lib}
   <div class="card"><b>${t('build.something_not_in_the_list')}</b>${field({ id: 'f-cname', label: t('build.what_is_it_called'), type: 'customName', value: s.man.cname, mode: 'text' })}
     <div class="fld"><span>${t('build.which_group_does_it_belong')}</span><div class="pick">${LIBRARY.map((g) => choice(engPlain(g.label), 'customGroup', { id: g.g }, s.man.cgroup === g.g)).join('')}</div></div>

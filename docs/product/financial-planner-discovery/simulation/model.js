@@ -9,6 +9,10 @@ import { PEOPLE, ALL_PEOPLE } from './demo-people.js'
 import { readNumber } from './intake/typed.js'
 
 export const AT = '2026-12-01'
+/** The happy state (cheer, confetti, Buddgy happy): everything fits, everyday spending as lived included (verdict.fits). */
+// A dated cash gap (timing_gap) can still "fit" by the month (verdict.fits true): the happy state also needs status ok.
+export const fitsOf = (plan) => (plan.verdict?.fits === undefined || plan.verdict.fits === true) && plan.status === 'ok'
+export const livingShortOf = (plan) => (plan.status === 'ok' && plan.verdict?.livingShort > 0 ? plan.verdict.livingShort : 0)
 export const personOf = (pid) => ALL_PEOPLE.find((p) => p.id === pid) ?? PEOPLE[0]
 const tapped = { source: 'question', status: 'confirmed', at: AT }
 
@@ -115,7 +119,7 @@ const remember = (key, make) => {
 }
 
 /** The inputs that change the plan; screen, sheet and panel choices do not. */
-const planKey = (s) => JSON.stringify([s.cur, s.country, s.words, s.pid, s.told, s.decisions, s.log, s.inc, s.extraInc, s.extraAcc, s.extraCards, s.man.lines, s.man.edits, s.edits, s.debtOrder, s.trims, s.scenario, s.snap])
+const planKey = (s) => JSON.stringify([s.cur, s.country, s.words, s.pid, s.told, s.decisions, s.log, s.inc, s.extraInc, s.extraAcc, s.extraCards, s.man.lines, s.man.edits, s.man.paid, s.edits, s.debtOrder, s.trims, s.scenario, s.snap])
 
 export function compute(state) {
   return remember(`plan:${planKey(state)}`, () => {
@@ -127,7 +131,9 @@ export function compute(state) {
     profile = structuredClone(logged.profile)
     // Building it yourself writes into the same profile: changed amounts on lines already held, and lines from the library.
     for (const list of [profile.spend ?? [], profile.irregular ?? []]) for (const r of list) if (state.man.edits[r.id] !== undefined && r.value?.amt !== undefined) r.value = { ...r.value, amt: state.man.edits[r.id] }
-    const added = state.man.lines.filter((l) => l.amt > 0).map((l) => ({ id: `sp.man.${l.id}`, cat: l.cat, label: l.label, value: { amt: l.amt, cur: l.cur ?? profile.planCur }, cadence: { type: 'monthly' }, prov: tapped }))
+    // What a line is paid with, chosen in Build it yourself (D40): a credit card id, or cash and account.
+    for (const r of profile.spend ?? []) if (state.man.paid && r.id in state.man.paid) { if (state.man.paid[r.id]) r.paidBy = state.man.paid[r.id]; else delete r.paidBy }
+    const added = state.man.lines.filter((l) => l.amt > 0).map((l) => ({ id: `sp.man.${l.id}`, cat: l.cat, label: l.label, value: { amt: l.amt, cur: l.cur ?? profile.planCur }, cadence: { type: 'monthly' }, prov: tapped, ...(state.man.paid?.[`sp.man.${l.id}`] ? { paidBy: state.man.paid[`sp.man.${l.id}`] } : {}) }))
     if (added.length) profile.spend = [...(profile.spend ?? []), ...added]
     const e = state.edits
     if (e.income && profile.incomes[0]) profile.incomes[0].value.amt = Math.max(0, profile.incomes[0].value.amt + e.income)

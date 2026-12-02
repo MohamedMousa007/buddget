@@ -5,7 +5,7 @@ import { reread } from './intake/reread.js'
 import { matchTopic } from './engine/explain.js'
 import { canPlanIn, usualCurrency, ALL_COUNTRIES, PLAN_CURRENCIES, OTHER_CURRENCIES, WALLETS } from './places.js'
 import { fullPlan, wordsOf, candidatesOf, leftOf } from './model.js'
-import { compute, personOf, parseAmount, cadenceFor, nextWeekday, personaAnswer, rankOrder, AT, LIBRARY } from './model.js'
+import { compute, fitsOf, personOf, parseAmount, cadenceFor, nextWeekday, personaAnswer, rankOrder, AT, LIBRARY } from './model.js'
 import { t } from './copy.js'
 
 /** The journey, in order. The step list, Back and Continue all read this. */
@@ -34,7 +34,7 @@ export function initialState(pid = 'karim') {
     log: [], skip: {}, form: {}, formErr: {}, fold: [],
     debtOrder: null, trims: {}, declined: [], scenario: 'chosen', snap: 'now',
     sms: null, reminders: { payday: true, bill: true, over: false }, remindersDone: false,
-    man: { lines: [], edits: {}, open: null, cname: '', cgroup: null, n: 0 },
+    man: { lines: [], edits: {}, paid: {}, open: null, cname: '', cgroup: null, n: 0 },
     view: 'loading', saved: false, seq: 0,
     edits: { income: 0, strategy: null, horizon: null },
     tab: 'engine', theme: 'auto',
@@ -175,7 +175,7 @@ export const HANDLERS = {
   wRecorded: (s) => (personOf(s.pid).narrative?.text ? { ...s, words: { ...s.words, rec: true } } : s),
   back: (s) => {
     if (s.sheet) return { ...s, sheet: null }
-    if (s.screen === 'plan' && !s.cheered && compute(s).plan.status === 'ok') return { ...s, cheered: true } // the cheer sheet
+    if (s.screen === 'plan' && !s.cheered && fitsOf(compute(s).plan)) return { ...s, cheered: true } // the cheer sheet
     if (s.history.length) return { ...s, screen: s.history[s.history.length - 1], history: s.history.slice(0, -1), editing: null, err: null, welcome: false }
     const i = idx(s.screen)
     return i > 0 ? { ...s, screen: JOURNEY[i - 1][0], editing: null, err: null, welcome: false } : { ...s, sheet: 'leave' }
@@ -266,6 +266,8 @@ export const HANDLERS = {
     if (['day', 'date', 'number', 'month'].includes(p.kind) && a === 'q') return HANDLERS.fSet(closed, { id: b, key: c2, value: String(v) })
     if (p.kind === 'opt' && a === 'q') return HANDLERS.fPick(closed, { id: b, key: c2, n: v })
     if (p.kind === 'number' && a === 'kids') return OPS.kids(closed, { n: v })
+    // Build it yourself: what a line is paid with (cash or account, or a credit card).
+    if (p.kind === 'paidwith' && a === 'man') return { ...closed, man: { ...closed.man, paid: { ...(closed.man.paid ?? {}), [b]: v === 'cash' ? null : v } } }
     if (p.kind === 'category' && a === 'found') return HANDLERS.wPick(closed, { id: `found:${b}`, value: v })
     if (p.kind === 'provider') {
       const name = String(v).startsWith('custom:') ? String(v).slice(7) : v
@@ -400,7 +402,7 @@ export const HANDLERS = {
 
   // Screens 12 to 14
   // Confetti only when the plan accepted is covered; the first plan built is cheered once, never a shortfall.
-  usePlan: (s) => go({ ...s, confetti: compute(s).plan.status === 'ok' }, 'keep'),
+  usePlan: (s) => go({ ...s, confetti: fitsOf(compute(s).plan) }, 'keep'),
   cheer: (s) => ({ ...s, cheered: true, sheet: null }),
   pricesNew: (s) => go({ ...s, snap: 'later' }, 'plan'),
   pricesOld: (s) => ({ ...s, snap: 'now' }),
@@ -452,7 +454,7 @@ export const HANDLERS = {
 
 export const HANDLED = new Set(Object.keys(HANDLERS))
 
-export const PICK_KINDS = new Set(['month', 'country', 'plancur', 'cur', 'day', 'date', 'number', 'opt', 'category', 'provider', 'account'])
+export const PICK_KINDS = new Set(['month', 'country', 'plancur', 'cur', 'day', 'date', 'number', 'opt', 'category', 'provider', 'account', 'paidwith'])
 const shiftMonth = (ym, d) => { const [y, m] = ym.split('-').map(Number); const k = y * 12 + (m - 1) + d; return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}` }
 /** What a picker shows as chosen when it opens: the value already held. */
 function currentPick(s, kind, target) {
@@ -469,6 +471,7 @@ function currentPick(s, kind, target) {
   if (kind === 'number' && a === 'kids') return c.profile.household?.children?.length ?? 0
   if (kind === 'account' && a === 'inc') return inc?.accountId ?? null
   if (kind === 'account' && a === 'card') return s.extraCards.find((x) => x.id === b)?.on ?? 'none'
+  if (kind === 'paidwith') return (b in (s.man.paid ?? {}) ? s.man.paid[b] : [...(c.profile.spend ?? [])].find((x) => x.id === b)?.paidBy) ?? 'cash'
   return null
 }
 
