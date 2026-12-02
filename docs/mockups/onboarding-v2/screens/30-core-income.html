@@ -1,0 +1,267 @@
+<section class="scr" data-id="inc-spot" data-group="Core 2 · How money comes in" data-title="Paydays: focus ring on Salary" data-before="before-income">
+  <x-status></x-status>
+  <x-header title-en="Paydays" title-ar="أيام القبض"></x-header>
+  <main class="ob-main">
+    <div class="ob-shift" style="--s320:-70px">
+      <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-5 py-6 text-center">
+        <span class="flex size-14 items-center justify-center rounded-[18px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="hand-coins" size="28" sw="1.8"></x-icon></span>
+        <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">Tell buddget when you get paid</span><span class="t-ar">أخبر بادجت متى تقبض</span></p>
+        <p class="mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">buddget expects each payday, flags a late salary and matches bank messages to it.</span><span class="t-ar">يتوقع بادجت كل يوم قبض، وينبهك لتأخر الراتب، ويطابق رسائل البنك معه.</span></p>
+        <div class="mt-5 flex w-full flex-col gap-2 text-start"><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start ob-spot" data-go="inc-sheet"><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="briefcase" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Monthly or twice a month</span><span class="t-ar">شهريًا أو مرتين في الشهر</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="building-2" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Rental income</span><span class="t-ar">دخل الإيجار</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">From a tenant, usually monthly</span><span class="t-ar">من مستأجر، غالبًا شهريًا</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="trending-up" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Dividends</span><span class="t-ar">الأرباح</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Quarterly or yearly payouts</span><span class="t-ar">دفعات ربع سنوية أو سنوية</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div></div>
+        <span class="mt-4 flex min-h-11 items-center px-3 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">Something else</span><span class="t-ar">مصدر آخر</span></span>
+      </div>
+    </div>
+  </main>
+  <x-guide eyebrow-en="How money comes in" eyebrow-ar="كيف تدخل الأموال" step="2" total="3" mood="talking" close-go="leave-confirm" ly="-1">
+    <p class="ob-g-title"><span class="t-en">When do you get paid?</span><span class="t-ar">متى تقبض راتبك؟</span></p>
+    <p class="ob-g-text"><span class="t-en">Tell me your salary and payday. I'll expect it, flag it if it's late, and match your bank message to it.</span><span class="t-ar">أخبرني براتبك وموعده. سأتوقعه، وأنبهك إن تأخر، وأطابق رسالة البنك معه.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="inc-sheet"><span class="t-en">Add my salary</span><span class="t-ar">أضف راتبي</span></span><span class="btn btn-ghost" data-go="inc-none"><span class="t-en">No regular income</span><span class="t-ar">لا دخل منتظم</span></span></div><div class="ob-g-links"><span data-go="inc-chat"><x-icon n="message-square-text" size="14"></x-icon><span class="t-en">Tell Buddgy instead</span><span class="t-ar">أخبر بادجي بدلًا من ذلك</span></span></div>
+  </x-guide>
+  <x-nav active="none"></x-nav>
+  <template data-notes>
+    <p>Buddgy opens the real Paydays page (<code>/paydays</code>), which is the page's own first-run state, and rings the real Salary starter card.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Ring target <code>data-tour="income.starterSalary"</code>. Tapping the card, "Add my salary" or the card button all open the real <code>IncomeSheetForm</code> with Salary prefilled.</li>
+      <li>"No regular income" is a valid answer, not a skip: it leads to the income-style sheet.</li>
+      <li>"Tell Buddgy instead" opens the real chat panel with a first question seeded.</li>
+      <li>On small screens the page scrolls the card above the guide first (try width 320).</li></ul>
+    <h4>Done when</h4><p><code>incomeSources.some(i =&gt; i.isRecurring)</code>, or an irregular answer is saved.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="inc-sheet" data-group="Core 2 · How money comes in" data-title="Income sheet (real)" data-before="before-income">
+  <x-status></x-status>
+  <x-header title-en="Paydays" title-ar="أيام القبض"></x-header>
+  <main class="ob-main">
+    <div class="ob-shift" style="--s320:-60px">
+      <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-5 py-6 text-center">
+        <span class="flex size-14 items-center justify-center rounded-[18px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="hand-coins" size="28" sw="1.8"></x-icon></span>
+        <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">Tell buddget when you get paid</span><span class="t-ar">أخبر بادجت متى تقبض</span></p>
+        <p class="mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">buddget expects each payday, flags a late salary and matches bank messages to it.</span><span class="t-ar">يتوقع بادجت كل يوم قبض، وينبهك لتأخر الراتب، ويطابق رسائل البنك معه.</span></p>
+        <div class="mt-5 flex w-full flex-col gap-2 text-start"><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="briefcase" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Monthly or twice a month</span><span class="t-ar">شهريًا أو مرتين في الشهر</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="building-2" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Rental income</span><span class="t-ar">دخل الإيجار</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">From a tenant, usually monthly</span><span class="t-ar">من مستأجر، غالبًا شهريًا</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="trending-up" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Dividends</span><span class="t-ar">الأرباح</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Quarterly or yearly payouts</span><span class="t-ar">دفعات ربع سنوية أو سنوية</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div></div>
+        <span class="mt-4 flex min-h-11 items-center px-3 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">Something else</span><span class="t-ar">مصدر آخر</span></span>
+      </div>
+    </div>
+  </main>
+  <x-nav active="none"></x-nav>
+  <x-sheet title-en="Add income source" title-ar="إضافة مصدر دخل">
+    <div class="flex gap-2 overflow-hidden"><span class="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="briefcase" size="16"></x-icon><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span><span class="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="sparkles" size="16"></x-icon><span class="t-en">Freelance</span><span class="t-ar">عمل حر</span></span><span class="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="building-2" size="16"></x-icon><span class="t-en">Business</span><span class="t-ar">أعمال</span></span><span class="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="house" size="16"></x-icon><span class="t-en">Rental</span><span class="t-ar">إيجار</span></span><span class="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="ellipsis" size="16"></x-icon><span class="t-en">Other</span><span class="t-ar">أخرى</span></span></div>
+    <div class="flex flex-col items-center pt-1">
+      <span class="flex size-16 items-center justify-center rounded-[19px] bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="briefcase" size="28"></x-icon></span>
+      <span class="mt-1 flex h-11 w-full items-center justify-center text-[1.0625rem] font-semibold"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span>
+      <div dir="ltr" class="flex items-baseline justify-center gap-1.5"><span class="num text-[2.75rem] font-bold leading-none">32,000<span class="ob-caret"></span></span><span class="inline-flex items-center gap-0.5 text-lg font-semibold text-[var(--color-brand-text-secondary)]">EGP<x-icon n="chevron-down" size="18"></x-icon></span></div>
+      <p class="mt-2 text-[0.8125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">About <span class="num">32,000</span> EGP a month</span><span class="t-ar">حوالي <span class="num">32,000</span> جنيه شهريًا</span></p>
+    </div>
+    <div>
+      <h3 class="ob-label mb-2 px-1"><span class="t-en">How often</span><span class="t-ar">التكرار</span></h3>
+      <div class="flex gap-0.5 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-[3px]"><span class="flex h-9 min-w-0 flex-1 items-center justify-center truncate rounded-[9px] px-1 text-[0.78125rem] font-semibold bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-[var(--shadow-sm)]"><span class="t-en">Monthly</span><span class="t-ar">شهري</span></span><span class="flex h-9 min-w-0 flex-1 items-center justify-center truncate rounded-[9px] px-1 text-[0.78125rem] font-semibold text-[var(--color-brand-text-secondary)]"><span class="t-en">Twice a month</span><span class="t-ar">مرتين شهريًا</span></span><span class="flex h-9 min-w-0 flex-1 items-center justify-center truncate rounded-[9px] px-1 text-[0.78125rem] font-semibold text-[var(--color-brand-text-secondary)]"><span class="t-en">Weekly</span><span class="t-ar">أسبوعي</span></span><span class="flex h-9 min-w-0 flex-1 items-center justify-center truncate rounded-[9px] px-1 text-[0.78125rem] font-semibold text-[var(--color-brand-text-secondary)]"><span class="t-en">Irregular</span><span class="t-ar">غير منتظم</span></span></div>
+    </div>
+    <div class="overflow-hidden rounded-2xl bg-[var(--color-brand-elevated)] divide-y divide-[var(--color-brand-border)]">
+      <div class="flex min-h-[52px] items-center justify-between gap-3 px-4 py-2"><span class="text-[0.9375rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Payday</span><span class="t-ar">يوم القبض</span></span><span class="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-[var(--color-brand-sunken)] px-3 text-[0.875rem] font-medium text-[var(--color-brand-text-primary)]"><x-icon n="calendar" size="16" class="text-[var(--color-brand-text-secondary)]"></x-icon><span><span class="t-en">25th</span><span class="t-ar">يوم 25</span></span></span></div>
+      <div class="flex min-h-[52px] items-center justify-between gap-3 px-4 py-2"><span class="text-[0.9375rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Received in</span><span class="t-ar">تصل إلى</span></span><span class="flex min-w-0 items-center gap-2 text-[0.9375rem] font-medium"><span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="14"></x-icon></span><span class="truncate">CIB Current ••7302</span><x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></span></div>
+    </div>
+    <p class="ob-hide-320 px-1 text-xs leading-relaxed text-[var(--color-brand-text-secondary)]"><span class="t-en">If the 25th falls on a Friday, I'll expect it the Thursday before.</span><span class="t-ar">إن وافق يوم 25 يوم جمعة، سأتوقعه يوم الخميس السابق.</span></p>
+    <span class="btn btn-primary btn-block" data-go="inc-saved"><span class="t-en">Add income source</span><span class="t-ar">إضافة مصدر دخل</span></span>
+  </x-sheet>
+  <template data-notes>
+    <p>The real <code>IncomeSheetForm mode="payday"</code> with <code>PaydayFormBody</code>, opened with Salary prefilled. Nothing here is new; only the values are filled for the persona.</p>
+    <h4>Data written</h4>
+    <ul><li><code>addIncomeSource({ isRecurring: true, amount: 32000, currency: "EGP", recurringFrequency: "monthly", paydayDays: [25], paymentMethodId: CIB })</code>.</li>
+      <li>"Received in" defaults to the account just added. Only accounts are offered, never cards.</li>
+      <li>The weekend rule line is the app's existing weekend-first logic, said in plain words.</li></ul>
+    <h4>Edge</h4><p>The amount cannot be 0; the button stays disabled until it is above 0. Twice a month and Weekly show a day grid instead of the single day row.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="inc-saved" data-group="Core 2 · How money comes in" data-title="Salary saved + payday nudge offer" data-before="before-income">
+  <x-status></x-status>
+  <x-header title-en="Paydays" title-ar="أيام القبض"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3.5 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Income · December</span><span class="t-ar">الدخل · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end justify-between gap-3"><span class="flex items-end gap-1.5"><span class="num ob-count text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]"><span class="t-en">EGP received</span><span class="t-ar">EGP مستلم</span></span></span><span class="text-end"><span class="num block text-lg font-bold leading-tight">32,000</span><span class="block text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">expected</span><span class="t-ar">متوقع</span></span></span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs font-semibold text-[var(--flow-band-fg-2)]"><span class="t-en">0 of 1 sources in</span><span class="t-ar">0 من 1 مصادر وصلت</span></div>
+        <div class="mt-1 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Next <b class="text-[var(--flow-band-fg)]">Salary</b> on Thu 24 Dec</span><span class="t-ar"><b class="text-[var(--flow-band-fg)]">الراتب</b> القادم الخميس 24 ديسمبر</span></div>
+      </div>
+    </section>
+    <div class="mt-5 flex items-center justify-between px-1"><span class="text-[0.9375rem] font-bold"><span class="t-en">Sources</span><span class="t-ar">المصادر</span> <span class="ms-1 text-[var(--color-brand-text-muted)]">1</span></span><span class="inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><x-icon n="plus" size="18" sw="2"></x-icon><span class="t-en">Add income</span><span class="t-ar">إضافة دخل</span></span></div>
+    <div class="ob-new flex min-h-[72px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3.5">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="briefcase" size="20"></x-icon></span>
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span><span class="truncate text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Monthly · next Dec 24</span><span class="t-ar">شهري · التالي 24 ديسمبر</span></span></span>
+      <span class="flex shrink-0 flex-col items-end gap-0.5"><span class="num text-[0.9375rem] font-bold">32,000 <span class="text-[0.6875rem] font-medium text-[var(--color-brand-text-muted)]">EGP</span></span><span class="text-xs font-medium text-[var(--color-brand-text-secondary)]"><span class="t-en">Due Dec 24</span><span class="t-ar">مستحق 24 ديسمبر</span></span></span>
+      <x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+    </div>
+    <span class="mt-2 inline-flex min-h-11 items-center gap-1.5 px-1 text-[0.8125rem] font-semibold text-[var(--color-brand-text-secondary)]"><x-icon n="calendar" size="16"></x-icon><span class="t-en">Pay cycle and order</span><span class="t-ar">دورة الراتب والترتيب</span><x-icon n="chevron-right" size="16" class="rtl:rotate-180"></x-icon></span>
+  </main>
+  <x-saved text-en="Salary added" text-ar="أُضيف الراتب"></x-saved>
+  <x-guide eyebrow-en="How money comes in" eyebrow-ar="كيف تدخل الأموال" step="2" total="3" mood="done" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Payday is Thursday 24 December.</span><span class="t-ar">يوم القبض هو الخميس 24 ديسمبر.</span></p>
+    <p class="ob-g-text"><span class="t-en">Want a nudge that morning, and a heads-up if it's late?</span><span class="t-ar">تريد تنبيهًا صباح ذلك اليوم، وتنبيهًا إن تأخر؟</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="inc-push"><span class="t-en">Turn on payday nudges</span><span class="t-ar">فعّل تنبيهات يوم القبض</span></span><span class="btn btn-ghost" data-go="flow-spot"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span></div>
+  </x-guide>
+  <x-nav active="none"></x-nav>
+  <template data-notes>
+    <p>The real Paydays page with its first source, as in the store shot (hero band, Sources row). The row pops once (<code>ob-new</code>). The guide's face does the green check.</p>
+    <h4>Behaviour</h4>
+    <ul><li>The hero says 0 received, 32,000 expected: nothing has arrived yet, and the screen does not pretend otherwise.</li>
+      <li>"Turn on payday nudges" asks for notification permission only after this tap (next screen).</li>
+      <li>The date in the guide comes from the payday engine (weekend rule applied), not typed text.</li></ul>
+    <h4>Done when</h4><p>The recurring source exists. Core step 2 is complete whichever nudge answer is given.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="inc-push" data-group="Core 2 · How money comes in" data-title="iOS notification permission" data-before="before-income">
+  <x-status></x-status>
+  <x-header title-en="Paydays" title-ar="أيام القبض"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3.5 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Income · December</span><span class="t-ar">الدخل · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end justify-between gap-3"><span class="flex items-end gap-1.5"><span class="num ob-count text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]"><span class="t-en">EGP received</span><span class="t-ar">EGP مستلم</span></span></span><span class="text-end"><span class="num block text-lg font-bold leading-tight">32,000</span><span class="block text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">expected</span><span class="t-ar">متوقع</span></span></span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs font-semibold text-[var(--flow-band-fg-2)]"><span class="t-en">0 of 1 sources in</span><span class="t-ar">0 من 1 مصادر وصلت</span></div>
+        <div class="mt-1 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Next <b class="text-[var(--flow-band-fg)]">Salary</b> on Thu 24 Dec</span><span class="t-ar"><b class="text-[var(--flow-band-fg)]">الراتب</b> القادم الخميس 24 ديسمبر</span></div>
+      </div>
+    </section>
+    <div class="mt-5 flex items-center justify-between px-1"><span class="text-[0.9375rem] font-bold"><span class="t-en">Sources</span><span class="t-ar">المصادر</span> <span class="ms-1 text-[var(--color-brand-text-muted)]">1</span></span><span class="inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><x-icon n="plus" size="18" sw="2"></x-icon><span class="t-en">Add income</span><span class="t-ar">إضافة دخل</span></span></div>
+    <div class="ob-new flex min-h-[72px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3.5">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="briefcase" size="20"></x-icon></span>
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span><span class="truncate text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Monthly · next Dec 24</span><span class="t-ar">شهري · التالي 24 ديسمبر</span></span></span>
+      <span class="flex shrink-0 flex-col items-end gap-0.5"><span class="num text-[0.9375rem] font-bold">32,000 <span class="text-[0.6875rem] font-medium text-[var(--color-brand-text-muted)]">EGP</span></span><span class="text-xs font-medium text-[var(--color-brand-text-secondary)]"><span class="t-en">Due Dec 24</span><span class="t-ar">مستحق 24 ديسمبر</span></span></span>
+      <x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+    </div>
+    <span class="mt-2 inline-flex min-h-11 items-center gap-1.5 px-1 text-[0.8125rem] font-semibold text-[var(--color-brand-text-secondary)]"><x-icon n="calendar" size="16"></x-icon><span class="t-en">Pay cycle and order</span><span class="t-ar">دورة الراتب والترتيب</span><x-icon n="chevron-right" size="16" class="rtl:rotate-180"></x-icon></span>
+  </main>
+  <x-guide eyebrow-en="How money comes in" eyebrow-ar="كيف تدخل الأموال" step="2" total="3" mood="done" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Payday is Thursday 24 December.</span><span class="t-ar">يوم القبض هو الخميس 24 ديسمبر.</span></p>
+    <p class="ob-g-text"><span class="t-en">Want a nudge that morning, and a heads-up if it's late?</span><span class="t-ar">تريد تنبيهًا صباح ذلك اليوم، وتنبيهًا إن تأخر؟</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="inc-push"><span class="t-en">Turn on payday nudges</span><span class="t-ar">فعّل تنبيهات يوم القبض</span></span><span class="btn btn-ghost" data-go="flow-spot"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span></div>
+  </x-guide>
+  <x-nav active="none"></x-nav>
+  <x-ios-alert title-en="“buddget” Would Like to Send You Notifications" title-ar="يرغب “buddget” في إرسال إشعارات إليك" body-en="Notifications may include alerts, sounds and icon badges. These can be configured in Settings." body-ar="قد تتضمن الإشعارات تنبيهات وأصواتًا وشارات على الأيقونة. يمكن ضبطها من الإعدادات." deny-en="Don't Allow" deny-ar="عدم السماح" allow-en="Allow" allow-ar="سماح" deny-go="declined-push" go="flow-spot"></x-ios-alert>
+  <template data-notes>
+    <p>The system dialog over the same screen. It appears only after the user taps our button, never on its own.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Allow: the push token is registered and payday nudges are on. Flow continues.</li>
+      <li>Don't Allow: the decline is recorded once and never asked again in the flow (see "declined-push"). Settings can still turn it on later.</li>
+      <li>Android 13+ shows its own notification dialog at the same moment. Older Android needs no dialog.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="inc-none" data-group="Core 2 · How money comes in" data-title="No regular income" data-before="before-income">
+  <x-status></x-status>
+  <x-header title-en="Paydays" title-ar="أيام القبض"></x-header>
+  <main class="ob-main">
+    <div class="ob-shift" style="--s320:-60px">
+      <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-5 py-6 text-center">
+        <span class="flex size-14 items-center justify-center rounded-[18px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="hand-coins" size="28" sw="1.8"></x-icon></span>
+        <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">Tell buddget when you get paid</span><span class="t-ar">أخبر بادجت متى تقبض</span></p>
+        <p class="mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">buddget expects each payday, flags a late salary and matches bank messages to it.</span><span class="t-ar">يتوقع بادجت كل يوم قبض، وينبهك لتأخر الراتب، ويطابق رسائل البنك معه.</span></p>
+        <div class="mt-5 flex w-full flex-col gap-2 text-start"><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="briefcase" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Monthly or twice a month</span><span class="t-ar">شهريًا أو مرتين في الشهر</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="building-2" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Rental income</span><span class="t-ar">دخل الإيجار</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">From a tenant, usually monthly</span><span class="t-ar">من مستأجر، غالبًا شهريًا</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="trending-up" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Dividends</span><span class="t-ar">الأرباح</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Quarterly or yearly payouts</span><span class="t-ar">دفعات ربع سنوية أو سنوية</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div></div>
+        <span class="mt-4 flex min-h-11 items-center px-3 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">Something else</span><span class="t-ar">مصدر آخر</span></span>
+      </div>
+    </div>
+  </main>
+  <x-nav active="none"></x-nav>
+  <x-sheet title-en="What's your income like?" title-ar="كيف هو دخلك؟">
+    <div class="flex flex-col gap-2">
+      <div class="flex min-h-[64px] w-full items-center gap-3 rounded-2xl border p-3 text-start border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)]"><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-card)] text-[var(--color-brand-primary-ink)]"><x-icon n="trending-up" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-semibold"><span class="t-en">It changes month to month</span><span class="t-ar">يتغير من شهر لآخر</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Freelance, commissions, business</span><span class="t-ar">عمل حر، عمولات، تجارة</span></span></span><span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="12" sw="3"></x-icon></span></div>
+      <div class="flex min-h-[64px] w-full items-center gap-3 rounded-2xl border p-3 text-start border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)]"><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-card)] text-[var(--color-brand-text-secondary)]"><x-icon n="pause" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-semibold"><span class="t-en">I'm not earning right now</span><span class="t-ar">لا أحقق دخلًا حاليًا</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Nothing to expect for now</span><span class="t-ar">لا شيء متوقع حاليًا</span></span></span><span class="size-5 shrink-0 rounded-full border-2 border-[var(--color-brand-border-strong)]"></span></div>
+      <div class="flex min-h-[64px] w-full items-center gap-3 rounded-2xl border p-3 text-start border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)]"><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-card)] text-[var(--color-brand-text-secondary)]"><x-icon n="gift" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-semibold"><span class="t-en">Someone supports me</span><span class="t-ar">يعولني شخص ما</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Allowance, family</span><span class="t-ar">مصروف، أسرة</span></span></span><span class="size-5 shrink-0 rounded-full border-2 border-[var(--color-brand-border-strong)]"></span></div>
+    </div>
+    <div>
+      <p class="ob-label mb-2 px-1"><span class="t-en">Rough monthly average (optional)</span><span class="t-ar">متوسط شهري تقريبي (اختياري)</span></p>
+      <div class="ob-field"><span class="ob-field-v ph flex-1"><span class="t-en">e.g. 8,000</span><span class="t-ar">مثلًا 8,000</span><span class="ob-caret"></span></span><span class="text-sm font-semibold text-[var(--color-brand-text-secondary)]">EGP</span></div>
+      <span class="mt-1 inline-flex min-h-11 items-center px-1 text-[0.875rem] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">I'd rather not say</span><span class="t-ar">أفضّل ألا أقول</span></span>
+    </div>
+    <span class="btn btn-primary btn-block" data-go="inc-none-done"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span>
+  </x-sheet>
+  <template data-notes>
+    <p>A normal bottom sheet from "No regular income". Three one-of-many cards (<code>SelectableCard</code>, radio). The first is selected, which opens the optional average.</p>
+    <h4>Data written</h4>
+    <ul><li><code>incomeType: "irregular" | "none" | "supported"</code>. The optional average is saved only if typed.</li>
+      <li>The Budget Builder later receives this value, never "unknown".</li>
+      <li>No fake income record is created for any of the three.</li></ul>
+    <p>Only the first option shows the average field. "I'd rather not say" clears it.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="inc-none-done" data-group="Core 2 · How money comes in" data-title="Irregular income saved" data-before="before-income">
+  <x-status></x-status>
+  <x-header title-en="Paydays" title-ar="أيام القبض"></x-header>
+  <main class="ob-main">
+    <div class="ob-new flex items-center gap-3 rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-4">
+      <span class="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="trending-up" size="20"></x-icon></span>
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold"><span class="t-en">Income varies</span><span class="t-ar">الدخل يتغير</span></span><span class="text-[0.8125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">I'll learn from what comes in</span><span class="t-ar">سأتعلم مما يصلك</span></span></span>
+    </div>
+    <p class="ob-label mb-2 mt-5 px-1"><span class="t-en">Add a source when one becomes regular</span><span class="t-ar">أضف مصدرًا عندما يصبح منتظمًا</span></p>
+    <div class="flex flex-col gap-2 opacity-50"><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="briefcase" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Monthly or twice a month</span><span class="t-ar">شهريًا أو مرتين في الشهر</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="building-2" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Rental income</span><span class="t-ar">دخل الإيجار</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">From a tenant, usually monthly</span><span class="t-ar">من مستأجر، غالبًا شهريًا</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div></div>
+  </main>
+  <x-guide eyebrow-en="How money comes in" eyebrow-ar="كيف تدخل الأموال" step="2" total="3" mood="happy" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Got it. No fixed payday.</span><span class="t-ar">حسنًا. بلا يوم قبض ثابت.</span></p>
+    <p class="ob-g-text"><span class="t-en">When money comes in, add it from Flow and I'll learn your rhythm. Your budget can work from your spending instead.</span><span class="t-ar">عندما تصلك أموال، أضفها من صفحة المعاملات وسأتعلم إيقاعك. يمكن لميزانيتك أن تعتمد على مصروفاتك بدلًا من ذلك.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="flow-spot"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span><span class="btn btn-ghost" data-go="inc-none"><span class="t-en">Change</span><span class="t-ar">تغيير</span></span></div>
+  </x-guide>
+  <x-nav active="none"></x-nav>
+  <template data-notes>
+    <p>Paydays with no recurring source. The quiet card replaces the "Tell buddget when you get paid" prompt, so the page stops asking. Starter cards stay, dimmed, for when income becomes regular.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Buddgy's mood is <code>happy</code>, never worried: no fixed income is a normal answer.</li>
+      <li>The "Change" link reopens the income-style sheet. Nothing is lost.</li></ul>
+    <h4>Data</h4><p><code>incomeType</code> is saved as irregular, none or supported. No income record. Insights and budget work from spending until a source exists.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="inc-chat" data-group="Core 2 · How money comes in" data-title="Tell Buddgy instead" data-before="before-income">
+  <x-status></x-status>
+  <x-header title-en="Paydays" title-ar="أيام القبض"></x-header>
+  <main class="ob-main">
+    <div class="ob-shift" style="--s320:-60px">
+      <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-5 py-6 text-center">
+        <span class="flex size-14 items-center justify-center rounded-[18px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="hand-coins" size="28" sw="1.8"></x-icon></span>
+        <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">Tell buddget when you get paid</span><span class="t-ar">أخبر بادجت متى تقبض</span></p>
+        <p class="mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">buddget expects each payday, flags a late salary and matches bank messages to it.</span><span class="t-ar">يتوقع بادجت كل يوم قبض، وينبهك لتأخر الراتب، ويطابق رسائل البنك معه.</span></p>
+        <div class="mt-5 flex w-full flex-col gap-2 text-start"><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="briefcase" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Monthly or twice a month</span><span class="t-ar">شهريًا أو مرتين في الشهر</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="building-2" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Rental income</span><span class="t-ar">دخل الإيجار</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">From a tenant, usually monthly</span><span class="t-ar">من مستأجر، غالبًا شهريًا</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div><div class="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3.5 text-start " ><span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="trending-up" size="20"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]"><span class="t-en">Dividends</span><span class="t-ar">الأرباح</span></span><span class="text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Quarterly or yearly payouts</span><span class="t-ar">دفعات ربع سنوية أو سنوية</span></span></span><x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div></div>
+        <span class="mt-4 flex min-h-11 items-center px-3 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">Something else</span><span class="t-ar">مصدر آخر</span></span>
+      </div>
+    </div>
+  </main>
+  <x-nav active="none"></x-nav>
+  <div class="ob-scrim"></div>
+  <div class="absolute z-[101] flex flex-col overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-[var(--shadow-md)]" style="left:12px;right:12px;bottom:calc(var(--sb) + 84px);height:min(600px,calc(100% - var(--st) - 140px))" role="dialog" aria-label="Buddgy">
+    <div class="flex items-center gap-3 border-b border-[var(--color-brand-border)] p-4">
+      <span class="flex size-11 shrink-0 items-center justify-center"><x-buddgy mood="talking" size="40"></x-buddgy></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5"><h3 class="text-lg font-extrabold"><span class="t-en">Buddgy</span><span class="t-ar">بادجي</span></h3><p class="truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Your money assistant — ask anything</span><span class="t-ar">مساعدك المالي — اسأل أي شيء</span></p></div>
+      <span class="-m-1.5 flex size-11 items-center justify-center"><span class="flex size-8 items-center justify-center rounded-full bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-primary)]"><x-icon n="messages-square" size="16" sw="2.2"></x-icon></span></span><span class="-m-1.5 flex size-11 items-center justify-center"><span class="flex size-8 items-center justify-center rounded-full bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-primary)]"><x-icon n="square-pen" size="16" sw="2.2"></x-icon></span></span><span class="-m-1.5 flex size-11 items-center justify-center" data-go="inc-spot"><span class="flex size-8 items-center justify-center rounded-full bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-primary)]"><x-icon n="x" size="16" sw="2.2"></x-icon></span></span>
+    </div>
+    <div class="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-hidden p-4" role="log">
+      <div class="flex items-end gap-2"><span class="mb-0.5 shrink-0 self-start text-[var(--color-brand-text-primary)]"><x-buddgy mood="talking" size="26"></x-buddgy></span><div class="flex min-w-0 max-w-[92%] flex-1 flex-col items-start gap-2"><div class="max-w-full rounded-2xl rounded-es-md bg-[var(--color-brand-elevated)] px-4 py-2.5 text-sm"><span class="t-en">When do you get paid, and how much?</span><span class="t-ar">متى تقبض، وكم تقبض؟</span></div></div></div>
+      <div class="flex justify-end"><p class="max-w-[85%] rounded-2xl rounded-ee-md bg-[var(--color-brand-primary)] px-4 py-2.5 text-sm text-[var(--color-brand-on-primary)]"><span class="t-en">32k on the 25th into CIB</span><span class="t-ar">32k يوم 25 في CIB</span></p></div>
+      <div class="flex items-end gap-2"><span class="mb-0.5 shrink-0 self-start text-[var(--color-brand-text-primary)]"><x-buddgy mood="talking" size="26"></x-buddgy></span><div class="flex min-w-0 max-w-[92%] flex-1 flex-col items-start gap-2"><div class="max-w-full rounded-2xl rounded-es-md bg-[var(--color-brand-elevated)] px-4 py-2.5 text-sm"><span class="t-en">Got it. Check this and tap Add it.</span><span class="t-ar">فهمت. راجع هذا ثم اضغط أضفه.</span></div>
+        <section class="w-full overflow-hidden rounded-[20px] border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] text-sm">
+          <header class="flex min-h-[52px] items-center gap-2.5 bg-[var(--color-brand-primary-soft)] px-3.5 py-2"><span class="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-card)] text-[var(--color-brand-primary-ink)]"><x-icon n="wallet" size="18"></x-icon></span><span class="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold"><span class="t-en">Add income</span><span class="t-ar">إضافة دخل</span></span><span class="num text-[0.8125rem] font-semibold text-[var(--color-brand-text-secondary)]">32,000 EGP</span></header>
+          <div class="flex flex-col gap-2 p-3.5">
+            <div class="divide-y divide-[var(--color-brand-border)]"><div class="flex items-center justify-between gap-3 py-1.5 text-[0.8125rem]"><span class="text-[var(--color-brand-text-secondary)]"><span class="t-en">Source</span><span class="t-ar">المصدر</span></span><span class="font-semibold text-end"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span></div><div class="flex items-center justify-between gap-3 py-1.5 text-[0.8125rem]"><span class="text-[var(--color-brand-text-secondary)]"><span class="t-en">How often</span><span class="t-ar">التكرار</span></span><span class="font-semibold text-end"><span class="t-en">Monthly on the 25th</span><span class="t-ar">شهريًا يوم 25</span></span></div><div class="flex items-center justify-between gap-3 py-1.5 text-[0.8125rem]"><span class="text-[var(--color-brand-text-secondary)]"><span class="t-en">Received in</span><span class="t-ar">تصل إلى</span></span><span class="font-semibold text-end">CIB Current</span></div></div>
+            <span class="btn btn-primary btn-block" data-go="inc-saved"><span class="t-en">Add it</span><span class="t-ar">أضفه</span></span>
+            <span class="btn btn-ghost btn-touch self-center"><span class="t-en">Edit</span><span class="t-ar">تعديل</span></span>
+          </div>
+        </section></div></div>
+    </div>
+    <div class="border-t border-[var(--color-brand-border)] p-3"><div class="flex items-end gap-2">
+      <span class="flex min-h-11 min-w-0 flex-1 items-center rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-3 text-sm text-[var(--color-brand-text-muted)]"><span class="t-en">Ask or tell Buddgy…</span><span class="t-ar">اسأل بادجي أو قله…</span></span>
+      <span class="flex size-11 shrink-0 items-center justify-center"><svg viewBox="0 0 20 20" width="24" height="24" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--color-brand-sunken)" stroke-width="2.5"/><circle cx="10" cy="10" r="8" fill="none" stroke="var(--color-brand-primary-bright)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 60" transform="rotate(-90 10 10)"/></svg></span>
+      <span class="flex size-11 shrink-0 items-center justify-center text-[var(--color-brand-text-secondary)]"><x-icon n="mic" size="20"></x-icon></span>
+      <span class="flex size-11 shrink-0 items-center justify-center text-[var(--color-brand-text-muted)]"><x-icon n="send" size="20" class="rtl:-scale-x-100"></x-icon></span>
+    </div></div>
+  </div>
+  <template data-notes>
+    <p>The real chat panel (a floating dialog, not a sheet), opened from "Tell Buddgy instead". Backdrop dim and blur, 12 px edge gap, up to 600 px tall, above the tab bar. Header, bubbles, proposal card and composer copy <code>AIChatHeader</code>, <code>AIChatMessageList</code>, <code>ProposalCard</code> and <code>AIChatComposer</code>.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Buddgy asks first (seeded by the guide). The reply is a normal proposal card: nothing is saved until "Add it".</li>
+      <li>"Add it" saves the same recurring source as the sheet, closes the chat and lands on the saved Paydays screen. "Edit" opens the card's own fields.</li>
+      <li>The guide is hidden while the chat is open. Closing with the X returns to the Paydays screen and the guide.</li></ul>
+    <h4>Cost</h4><p>This turn counts against the user's Buddgy quota like any chat turn; the quota wheel shows it.</p>
+  </template>
+</section>

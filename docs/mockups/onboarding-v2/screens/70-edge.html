@@ -1,0 +1,436 @@
+<section class="scr" data-id="leave-confirm" data-group="Exits, skips & edge cases" data-title="Pause setup?" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Accounts" title-ar="الحسابات"></x-header>
+  <main class="ob-main">
+    <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-5 pt-7 pb-5 text-center">
+      <span class="flex size-14 items-center justify-center rounded-2xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="28"></x-icon></span>
+      <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">See what you can really spend</span><span class="t-ar">اعرف كم يمكنك إنفاقه فعلًا</span></p>
+      <p class="mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">Start with the account your salary lands in. buddget keeps it up to date from your bank messages.</span><span class="t-ar">ابدأ بالحساب الذي ينزل فيه راتبك. يحدّثه buddget من رسائل البنك.</span></p>
+      <div class="mt-5 flex w-full flex-col gap-2 text-start">
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Bank account</span><span class="t-ar">حساب بنكي</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Current or savings, with its cards</span><span class="t-ar">جاري أو توفير، مع بطاقاته</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="credit-card" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Card</span><span class="t-ar">بطاقة</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Debit, credit or prepaid</span><span class="t-ar">خصم أو ائتمان أو مسبقة الدفع</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="wallet" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Wallet</span><span class="t-ar">محفظة</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">InstaPay, Vodafone Cash, Fawry</span><span class="t-ar">إنستاباي، فودافون كاش، فوري</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+      </div>
+    </div>
+  </main>
+  <x-nav active="accounts"></x-nav>
+  <x-sheet dialog>
+    <div class="flex flex-col items-center gap-3 px-1 pt-1 text-center">
+      <x-buddgy mood="awake" size="56"></x-buddgy>
+      <h2 class="text-lg font-bold leading-snug text-balance"><span class="t-en">Pause setup?</span><span class="t-ar">نوقف الإعداد مؤقتًا؟</span></h2>
+      <p class="max-w-[32ch] text-[13px] leading-snug text-[var(--color-brand-text-secondary)] text-balance"><span class="t-en">Everything you added is saved. I'll wait in the corner; tap me to pick up where you left off.</span><span class="t-ar">كل ما أضفته محفوظ. سأنتظرك في الزاوية، اضغط عليّ لنكمل من حيث توقفنا.</span></p>
+    </div>
+    <div class="flex flex-col gap-2">
+      <span class="btn btn-primary btn-block" data-go="acc-spot"><span class="t-en">Keep going</span><span class="t-ar">أكمل</span></span>
+      <span class="btn btn-outline btn-block" data-go="return-later"><span class="t-en">Pause</span><span class="t-ar">إيقاف مؤقت</span></span>
+    </div>
+  </x-sheet>
+  <template data-notes>
+    <p>Reached from the guide's ✕ on any step. A decision dialog (centred title, no close button), so the only exits are the two buttons or the system back gesture, which behaves like "Keep going".</p>
+    <h4>Behaviour</h4>
+    <ul><li>Asked once per session. After "Pause" the ✕ closes the guide with no further question.</li>
+      <li>"Pause" collapses the guide into the orb plus a progress pill (next screen). Nothing is deleted.</li>
+      <li>Buddgy stays <code>awake</code>, not worried: pausing is a normal choice.</li></ul>
+    <h4>Data</h4><p>Nothing new is saved. The onboarding record keeps <code>phase: "tour"</code> and the current step, plus <code>pausedAt</code>.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="return-later" data-group="Exits, skips & edge cases" data-title="Paused: the pill" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
+      </div>
+    </section>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Your timeline</span><span class="t-ar">خطك الزمني</span></p>
+    <div class="flex flex-col gap-2 opacity-70">
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-28 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-20 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-12 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-36 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-16 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-10 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+    </div>
+  </main>
+  <x-orb mood="awake"></x-orb>
+  <x-pill eyebrow-en="Setup · 1 of 3" eyebrow-ar="الإعداد · 1 من 3" label-en="Where your money lives" label-ar="أين تعيش أموالك" cta-en="Resume" cta-ar="تابع" pct="10" go="acc-spot"></x-pill>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>The guide collapses into the existing tip-bubble shape beside the orb (proposed <code>BuddgyGuidePill</code>, same classes as the orb's tip bubble). The orb is the normal orb, mood <code>awake</code>.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Tapping the pill or the orb reopens the guide on the step where it stopped. The eyes look toward the target when the ring returns.</li>
+      <li>The pill shows setup progress as a ring (10% here) and the step name. It does not nag: no timer, no badge.</li>
+      <li>The user can use the whole app while paused. The pill stays until setup is done or dismissed from Settings.</li></ul>
+    <h4>Data</h4><p><code>phase: "tour"</code>, <code>paused: true</code>, <code>at: "accounts"</code>. Cleared when the user resumes.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="resume" data-group="Exits, skips & edge cases" data-title="Welcome back (next launch)" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Accounts" title-ar="الحسابات"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-4 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Free to spend</span><span class="t-ar">المتاح للإنفاق</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">44,199</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="mt-2 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Net worth</span><span class="t-ar">صافي الثروة</span> <span class="num font-semibold">44,199</span></div>
+      </div>
+    </section>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Banks</span><span class="t-ar">البنوك</span></p>
+    <div class="flex min-h-[64px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 items-center justify-center rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] text-[0.8125rem] font-extrabold text-[var(--color-brand-primary-ink)]">CIB</span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">CIB Current</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Current · EGP</span><span class="t-ar">جاري · جنيه</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold">44,199</span>
+    </div>
+    <div class="mt-2 flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] text-sm font-medium text-[var(--color-brand-text-muted)]"><x-icon n="plus" size="16"></x-icon><span class="t-en">Add a card</span><span class="t-ar">أضف بطاقة</span></div>
+  </main>
+  <x-guide eyebrow-en="Welcome back" eyebrow-ar="أهلًا بعودتك" step="2" total="3" mood="wink" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Picking up where we stopped.</span><span class="t-ar">نكمل من حيث توقفنا.</span></p>
+    <p class="ob-g-text"><span class="t-en">Your CIB account is in. Next: <b>how money comes in</b>.</span><span class="t-ar">حساب CIB أصبح جاهزًا. التالي: <b>كيف يصلك المال</b>.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="inc-spot"><span class="t-en">Continue</span><span class="t-ar">تابع</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span><span class="btn btn-ghost" data-go="return-later"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span></div>
+  </x-guide>
+  <x-nav active="accounts"></x-nav>
+  <template data-notes>
+    <p>Shown on the next launch (or on a second device) when setup was paused or the app was closed mid-tour. Buddgy greets with <code>wink</code>, then settles to <code>talking</code>.</p>
+    <h4>Behaviour</h4>
+    <ul><li>The step comes from the synced onboarding record, checked against real data: CIB exists, so the accounts step counts as done and the guide moves on to income.</li>
+      <li>The guide lands on the page of the next step (here Accounts is still open as the user left it; "Continue" navigates to Income).</li>
+      <li>"Not now" collapses to the pill. Never shown to a returning old account.</li></ul>
+    <h4>Data</h4><p>Reads <code>onboarding.at</code> plus <code>paymentMethods.some(isSetUpAccount)</code>. Writes nothing until the user acts.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="declined-push" data-group="Exits, skips & edge cases" data-title="Notifications declined" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Income" title-ar="الدخل"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-4 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Next payday</span><span class="t-ar">الراتب القادم</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">32,000</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="mt-2 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Thu 24 Dec · in 22 days</span><span class="t-ar">الخميس 24 ديسمبر · بعد 22 يومًا</span></div>
+      </div>
+    </section>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Your income</span><span class="t-ar">دخلك</span></p>
+    <div class="flex min-h-[64px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="banknote" size="20"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Monthly · on the 25th · into CIB</span><span class="t-ar">شهريًا · يوم 25 · إلى CIB</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold">32,000</span>
+    </div>
+  </main>
+  <x-guide eyebrow-en="How money comes in" eyebrow-ar="كيف يصلك المال" step="2" total="3" mood="happy" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">No nudges, no problem.</span><span class="t-ar">بلا تنبيهات، لا مشكلة.</span></p>
+    <p class="ob-g-text"><span class="t-en">Turn them on in Settings › Notifications whenever you like.</span><span class="t-ar">فعّلها من الإعدادات › الإشعارات وقتما تشاء.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="flow-spot"><span class="t-en">Next: your first entry</span><span class="t-ar">التالي: أول عملية</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span></div>
+  </x-guide>
+  <x-nav active="none"></x-nav>
+  <template data-notes>
+    <p>After the payday is saved, Buddgy asks for notification permission. If the user taps "Don't Allow" on the system prompt, this is the reply. Buddgy goes <code>happy</code>, never worried.</p>
+    <h4>Behaviour</h4>
+    <ul><li>No second ask in this session. The setting stays "Off" and the Notifications row in Settings explains how to enable it (on iOS it opens the system settings).</li>
+      <li>The step still counts as done: income was saved. Declining changes nothing else.</li></ul>
+    <h4>Data</h4><p><code>notifications.permission: "denied"</code> stored once, so the app never re-prompts on its own.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="declined-sms" data-group="Exits, skips & edge cases" data-title="Bank messages declined" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">1 entry so far</span><span class="t-ar">عملية واحدة حتى الآن</span></div>
+      </div>
+    </section>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Today</span><span class="t-ar">اليوم</span></p>
+    <div class="ob-new flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="utensils-crossed" size="20"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Food · CIB ••7302</span><span class="t-ar">طعام · CIB ••7302</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold">−65</span>
+    </div>
+  </main>
+  <x-guide eyebrow-en="How money moves" eyebrow-ar="كيف يتحرك المال" step="3" total="3" mood="happy" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">That's fine. Add entries with + or by telling me.</span><span class="t-ar">لا بأس. أضف العمليات بزر + أو بإخباري.</span></p>
+    <p class="ob-g-text"><span class="t-en">Bank messages stay off. They're in Settings if you change your mind.</span><span class="t-ar">رسائل البنك تبقى متوقفة. ستجدها في الإعدادات إن غيّرت رأيك.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="core-done"><span class="t-en">Continue</span><span class="t-ar">تابع</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span></div>
+  </x-guide>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>The user saw the bank-messages offer and said no (or the system permission was denied). The first entry is already on screen, so the core steps are complete either way.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Buddgy <code>happy</code>. The two manual routes are named: the + button and talking to Buddgy.</li>
+      <li>Bank messages are never described as required. Settings keeps the "Bank messages" row with its normal setup.</li>
+      <li>On iOS this also covers "skipped the Shortcut". The map's "Auto-add from bank messages" row stays available.</li></ul>
+    <h4>Data</h4><p><code>sms.intent: "off"</code>. No tokens created, no device wired.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="none-subs" data-group="Exits, skips & edge cases" data-title="No subscriptions" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+      </div>
+    </section>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <x-saved text-en="Noted: no subscriptions" text-ar="سُجّل: لا اشتراكات"></x-saved>
+  <x-sheet full title-en="Your money map" title-ar="خريطة أموالك" sub-en="Finish your picture in any order. About a minute each." sub-ar="أكمل صورتك بأي ترتيب. دقيقة تقريبًا لكل خطوة.">
+    <div class="flex items-center gap-3 rounded-2xl bg-[var(--color-brand-elevated)] p-3">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--color-brand-sunken)" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--color-brand-primary-bright)" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.7 100.5" transform="rotate(-90 20 20)"/></svg>
+      <span class="text-[0.9375rem] font-semibold"><span class="num">4</span> <span class="t-en">of 9 done</span><span class="t-ar">من 9 مكتملة</span></span>
+    </div>
+    <div class="flex min-h-[44px] items-center gap-2 rounded-2xl border border-[var(--color-brand-border)] px-3 text-sm font-semibold text-[var(--color-brand-text-secondary)]">
+      <x-icon n="circle-check" size="18" class="text-[var(--color-brand-green)]"></x-icon><span class="t-en">Done · 3</span><span class="t-ar">مكتملة · 3</span>
+      <span class="ms-auto flex gap-1.5 text-[var(--color-brand-green)]"><x-icon n="check" size="14" sw="2.5"></x-icon><x-icon n="check" size="14" sw="2.5"></x-icon><x-icon n="check" size="14" sw="2.5"></x-icon></span>
+    </div>
+    <p class="ob-label -mb-1"><span class="t-en">Recommended next</span><span class="t-ar">الموصى به تاليًا</span></p>
+    <div class="flex flex-col gap-1.5">
+      <div class="ob-new flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-3 py-2">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="check" size="18" sw="2.25"></x-icon></span>
+        <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Bills & subscriptions</span><span class="t-ar">فواتير واشتراكات</span></span><span class="block truncate text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Nothing recurring for now</span><span class="t-ar">لا شيء متكرر حاليًا</span></span></span>
+        <span class="inline-flex h-7 items-center rounded-full bg-[var(--color-brand-elevated)] px-2.5 text-xs font-semibold text-[var(--color-brand-text-secondary)]"><span class="t-en">None</span><span class="t-ar">لا شيء</span></span>
+      </div>
+      <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-3 py-2">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="18"></x-icon></span>
+        <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Debts</span><span class="t-ar">الديون</span></span><span class="block truncate text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">What you owe, and who owes you</span><span class="t-ar">ما عليك وما لك عند الناس</span></span></span>
+        <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+      </div>
+      <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-3 py-2">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="coins" size="18"></x-icon></span>
+        <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Savings & wealth</span><span class="t-ar">المدخرات والثروة</span></span><span class="block truncate text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Money set aside, gold, investments</span><span class="t-ar">أموال مخصصة، ذهب، استثمارات</span></span></span>
+        <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+      </div>
+      <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-3 py-2">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="target" size="18"></x-icon></span>
+        <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Goals</span><span class="t-ar">الأهداف</span></span><span class="block truncate text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">What you're saving for</span><span class="t-ar">ما تدّخر من أجله</span></span></span>
+        <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+      </div>
+      <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-3 py-2">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="sparkles" size="18"></x-icon></span>
+        <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Meet Buddgy</span><span class="t-ar">تعرّف على بادجي</span></span><span class="block truncate text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Ask me one question</span><span class="t-ar">اسألني سؤالًا واحدًا</span></span></span>
+        <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+      </div>
+      <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-3 py-2">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="sliders-horizontal" size="18"></x-icon></span>
+        <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Your budget plan</span><span class="t-ar">خطة ميزانيتك</span></span><span class="block truncate text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Built from everything above</span><span class="t-ar">مبنية على كل ما سبق</span></span></span>
+        <span class="inline-flex h-7 items-center rounded-full bg-[var(--color-brand-primary-soft)] px-2.5 text-xs font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">Best last</span><span class="t-ar">الأفضل أخيرًا</span></span>
+      </div>
+    </div>
+    <p class="text-center text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Replay the tour from Settings anytime</span><span class="t-ar">أعد الجولة من الإعدادات في أي وقت</span></p>
+  </x-sheet>
+  <template data-notes>
+    <p>Result of "I don't have any" on the subscriptions step. The map sheet reopens with the Bills row done and a neutral "None" chip (grey, not green: it is an answer, not an achievement). The saved line confirms it for 1.6 s.</p>
+    <h4>Behaviour</h4>
+    <ul><li>"I don't have this" counts as complete: the ring moves from 3 to 4 of 9. Tapping the row again reopens the step so the answer can change.</li>
+      <li>The None row stays in place instead of moving into the collapsed Done group, so the user sees what they answered.</li>
+      <li>The sheet is the same map sheet as screen 34 (Done group, Recommended next, budget row marked "Best last"). The iOS bank-messages row is below the fold here.</li></ul>
+    <h4>Data</h4><p><code>map.bills: "none"</code>. It reaches the budget builder as zero bills, not as unknown.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="none-debts" data-group="Exits, skips & edge cases" data-title="No debts" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Debts" title-ar="الديون"></x-header>
+  <main class="ob-main">
+    <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-6 py-8 text-center">
+      <span class="flex size-14 items-center justify-center rounded-[18px] bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="shield-check" size="28" sw="1.8"></x-icon></span>
+      <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">Debt-free</span><span class="t-ar">بلا ديون</span></p>
+      <p class="mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">If that changes, add it here.</span><span class="t-ar">إن تغيّر ذلك، أضفه هنا.</span></p>
+      <div class="mt-5 flex w-full flex-col items-center gap-2.5"><span class="btn btn-primary btn-block"><span class="t-en">Add a debt</span><span class="t-ar">أضف دينًا</span></span></div>
+    </div>
+  </main>
+  <x-guide eyebrow-en="Debts" eyebrow-ar="الديون" mood="happy" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Zero debts. That makes planning easier.</span><span class="t-ar">لا ديون. هذا يسهّل التخطيط.</span></p>
+    <p class="ob-g-text"><span class="t-en">I'll plan your budget without loan payments.</span><span class="t-ar">سأبني ميزانيتك بلا أقساط.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="map-savings"><span class="t-en">Next: savings</span><span class="t-ar">التالي: المدخرات</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span></div>
+  </x-guide>
+  <x-nav active="debts"></x-nav>
+  <template data-notes>
+    <p>The real Debts empty state with the <code>positive</code> tone (<code>EmptyState</code> with <code>iconTone="positive"</code>, <code>shield-check</code>, card variant, page size). Only the copy changes for this answer: "Debt-free" instead of "No debts to track". A proposed copy variant, same component.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Reached from "Nothing to add" on the debts step. Buddgy <code>happy</code>: no debts is good news, never a gap to fix.</li>
+      <li>"Add a debt" stays in the card, so the user can change their mind without leaving.</li></ul>
+    <h4>Data</h4><p><code>map.debts: "none"</code>. Counts as done; the budget builder gets zero debt payments.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="none-savings" data-group="Exits, skips & edge cases" data-title="No savings yet" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Savings" title-ar="المدخرات"></x-header>
+  <main class="ob-main">
+    <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-5 pt-7 pb-5 text-center">
+      <span class="flex size-14 items-center justify-center rounded-[18px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="coins" size="28" sw="1.8"></x-icon></span>
+      <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">Put money aside</span><span class="t-ar">ضع مالًا جانبًا</span></p>
+      <p class="mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">Keep it in your bank and buddget holds it back from Free to spend.</span><span class="t-ar">أبقه في بنكك، ويحجزه بادجت عن المتاح للإنفاق.</span></p>
+      <div class="mt-5 flex w-full flex-col gap-2 text-start">
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="vault" size="20"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-bold"><span class="t-en">Pocket</span><span class="t-ar">جيب</span></span><span class="block text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Set aside inside your bank</span><span class="t-ar">مال محجوز داخل بنكك</span></span></span>
+          <x-icon n="chevron-right" size="18" class="text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+        </div>
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="target" size="20"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-bold"><span class="t-en">Goal</span><span class="t-ar">هدف</span></span><span class="block text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Save toward something</span><span class="t-ar">ادّخر لشيء محدد</span></span></span>
+          <x-icon n="chevron-right" size="18" class="text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+        </div>
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="gem" size="20"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-bold"><span class="t-en">Gold or investment</span><span class="t-ar">ذهب أو استثمار</span></span><span class="block text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Held outside your accounts</span><span class="t-ar">خارج حساباتك</span></span></span>
+          <x-icon n="chevron-right" size="18" class="text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+        </div>
+      </div>
+    </div>
+  </main>
+  <x-guide eyebrow-en="Savings & wealth" eyebrow-ar="المدخرات والثروة" mood="happy" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">No savings yet is a fine place to start.</span><span class="t-ar">البدء بلا مدخرات أمر طبيعي.</span></p>
+    <p class="ob-g-text ob-hide-320"><span class="t-en">When you're ready, a pocket in your bank is the easiest first step. Your budget plan can suggest an amount.</span><span class="t-ar">حين تكون مستعدًا، أسهل بداية هي جيب داخل بنكك. وخطة ميزانيتك تقترح المبلغ.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="map-goals"><span class="t-en">Next: goals</span><span class="t-ar">التالي: الأهداف</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span></div>
+  </x-guide>
+  <x-nav active="wealth"></x-nav>
+  <template data-notes>
+    <p>The real Wealth empty state (card, page size, three first-step rows) is unchanged. Only the guide answers "No savings yet".</p>
+    <h4>Behaviour</h4>
+    <ul><li>Buddgy <code>happy</code>: no pressure, no tone of "you should have". The budget plan is named as the place a saving amount is suggested.</li>
+      <li>The empty Wealth page stays usable: the three rows still open their sheets.</li>
+      <li>On small screens the second line hides so the rows stay visible.</li></ul>
+    <h4>Data</h4><p><code>map.savings: "none"</code>. Counts as done; free to spend is not reduced by any pocket.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="skip-budget" data-group="Exits, skips & edge cases" data-title="Budget skipped" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Tracking only, no budget set</span><span class="t-ar">تتبّع فقط، بلا ميزانية</span></div>
+      </div>
+    </section>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Today</span><span class="t-ar">اليوم</span></p>
+    <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="utensils-crossed" size="20"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Food · CIB ••7302</span><span class="t-ar">طعام · CIB ••7302</span></span></span>
+      <span class="num text-[0.9375rem] font-semibold">−65</span>
+    </div>
+  </main>
+  <x-orb mood="awake"></x-orb>
+  <x-pill eyebrow-en="Budget plan" eyebrow-ar="خطة الميزانية" label-en="When you're ready" label-ar="حين تكون مستعدًا" cta-en="Build" cta-ar="ابنِ" pct="0" go="budget-handoff"></x-pill>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>"Not now, just track" on the budget handoff. The header's Budget button keeps its teal dot, so the plan is one tap away from the real entry point.</p>
+    <h4>Behaviour</h4>
+    <ul><li>The pill is the quiet reminder, in the orb's tip-bubble shape. Dismissing it (long-press or Settings) removes it; the dot stays until a plan is activated.</li>
+      <li>Tracking works fully without a plan: Flow, Accounts, Income and Debts do not depend on it. Pace and budget insights simply stay hidden.</li></ul>
+    <h4>Data</h4><p><code>budget.plan: "skipped"</code>. "Build" reopens the handoff with the facts already collected.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="skip-explore" data-group="Exits, skips & edge cases" data-title="Explore on my own" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
+      </div>
+    </section>
+    <div class="mt-3 flex items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="list-checks" size="20"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Set up buddget</span><span class="t-ar">جهّز buddget</span></span><span class="mt-1 flex items-center gap-2"><span class="flex w-16 gap-1"><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span></span><span class="text-xs text-[var(--color-brand-text-secondary)]"><span class="num">0</span> <span class="t-en">of 3 done</span><span class="t-ar">من 3 مكتملة</span></span></span></span>
+      <span class="btn btn-soft btn-touch" data-go="map"><span class="t-en">Start</span><span class="t-ar">ابدأ</span></span>
+    </div>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Your timeline</span><span class="t-ar">خطك الزمني</span></p>
+    <div class="flex flex-col gap-2 opacity-70">
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-28 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-20 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-12 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+    </div>
+  </main>
+  <x-orb mood="awake"></x-orb>
+  <div role="status" class="absolute z-[56] flex max-w-[240px] items-center rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] py-1 ps-3 pe-1 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.45)]" style="left:68px;bottom:calc(var(--sb) + 64px + 22px)">
+    <span class="flex-1 text-sm leading-snug text-[var(--color-brand-text-primary)]"><span class="t-en">I'm here when you want help setting up.</span><span class="t-ar">أنا هنا متى أردت المساعدة في الإعداد.</span></span>
+    <span class="flex size-11 shrink-0 items-center justify-center text-[var(--color-brand-text-muted)]" aria-label="Dismiss tip"><x-icon n="x" size="14" sw="2.2"></x-icon></span>
+  </div>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>"I'll explore on my own" on Welcome. No guide card. Two quiet doors stay open: a slim setup card under the band and the orb's tip bubble (the existing <code>AIChatBubble</code> tip classes, 240 px max, X to dismiss).</p>
+    <h4>Behaviour</h4>
+    <ul><li>The card shows setup progress ("0 of 3 done"). "Start" opens the money map sheet, where the user picks any step. Nothing starts by itself.</li>
+      <li>The card disappears when the three core steps are done, or when dismissed from Settings. The tip bubble shows once and obeys the normal tip rules (dwell, daily cap, quiet hours).</li>
+      <li>Name, language and look were already saved on the preferences screen.</li></ul>
+    <h4>Data</h4><p><code>phase: "explore"</code>, <code>done: []</code>. No fake data on the page: the timeline rows are dashed shapes.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="existing-user" data-group="Exits, skips & edge cases" data-title="Existing user: optional tour" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">724</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">4 entries this month</span><span class="t-ar">4 عمليات هذا الشهر</span></div>
+      </div>
+    </section>
+    <div class="relative mt-3 flex items-start gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3 pe-12">
+      <x-buddgy mood="wink" size="32" class="mt-0.5 shrink-0"></x-buddgy>
+      <span class="min-w-0 flex-1">
+        <span class="block text-[0.9375rem] font-semibold leading-snug"><span class="t-en">New: a guided tour of buddget</span><span class="t-ar">جديد: جولة إرشادية في buddget</span></span>
+        <span class="mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">2 minutes. Shows you around, changes nothing.</span><span class="t-ar">دقيقتان. تعرّفك على التطبيق ولا تغيّر شيئًا.</span></span>
+        <span class="btn btn-soft btn-touch mt-2.5" data-go="flow-arrive"><span class="t-en">Take the tour</span><span class="t-ar">ابدأ الجولة</span></span>
+      </span>
+      <span class="absolute end-0 top-0 flex size-11 items-center justify-center text-[var(--color-brand-text-muted)]" aria-label="Dismiss"><x-icon n="x" size="16" sw="2.2"></x-icon></span>
+    </div>
+    <p class="mt-4 mb-2 ob-label"><span class="t-en">Today</span><span class="t-ar">اليوم</span></p>
+    <div class="flex flex-col gap-2">
+      <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3"><span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="utensils-crossed" size="20"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Food · CIB ••7302</span><span class="t-ar">طعام · CIB ••7302</span></span></span><span class="num text-[0.9375rem] font-semibold">−65</span></div>
+      <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3"><span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="shopping-cart" size="20"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">Carrefour</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Groceries · CIB ••7302</span><span class="t-ar">بقالة · CIB ••7302</span></span></span><span class="num text-[0.9375rem] font-semibold">−412</span></div>
+      <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3"><span class="flex size-10 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="smartphone" size="20"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold">Vodafone</span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Phone · Vodafone Cash</span><span class="t-ar">هاتف · فودافون كاش</span></span></span><span class="num text-[0.9375rem] font-semibold">−199</span></div>
+    </div>
+  </main>
+  <x-orb mood="awake"></x-orb>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>An account that already has data sees the normal app plus one dismissible card under the band. It is an invitation, never an interruption.</p>
+    <h4>Behaviour</h4>
+    <ul><li>The tour never auto-starts for existing users: no guide card, no ring, no dim. The ✕ (44 px target) removes the card for good; the tour stays in Settings as "Take the tour again".</li>
+      <li>"Take the tour" starts the guided steps on real data: each step checks what already exists and skips what is done, so nothing is asked twice or overwritten.</li>
+      <li>Shown once, only after the update reaches the account and the user has opened Flow at least twice.</li></ul>
+    <h4>Data</h4><p><code>tourOffer: "shown" | "dismissed" | "taken"</code> in the synced onboarding record, so a second device does not show it again.</p>
+  </template>
+</section>

@@ -1,0 +1,373 @@
+<section class="scr" data-id="flow-spot" data-group="Core 3 · How money moves" data-title="Flow: focus ring on +">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Next payday Thu 24 Dec · 32,000 expected</span><span class="t-ar">الراتب القادم الخميس 24 ديسمبر · المتوقع 32,000</span></div>
+      </div>
+    </section>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Your timeline</span><span class="t-ar">خطك الزمني</span></p>
+    <div class="flex flex-col gap-2 opacity-70">
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-28 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-20 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-12 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-36 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-16 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-10 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+    </div>
+  </main>
+  <x-guide pos="top" eyebrow-en="How money moves" eyebrow-ar="كيف يتحرك المال" step="3" total="3" mood="talking" ly="1" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Last one: log something you spent today.</span><span class="t-ar">الأخيرة: سجّل شيئًا صرفته اليوم.</span></p>
+    <p class="ob-g-text"><span class="t-en">Tap <b>+</b> any time. Coffee, groceries, a taxi: it takes five seconds.</span><span class="t-ar">اضغط <b>+</b> في أي وقت. قهوة، بقالة، تاكسي: تأخذ خمس ثوانٍ.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="flow-quickadd"><span class="t-en">Add an expense</span><span class="t-ar">أضف مصروفًا</span></span><span class="btn btn-ghost" data-go="core-done"><span class="t-en">Nothing today</span><span class="t-ar">لا شيء اليوم</span></span></div>
+  </x-guide>
+  <x-nav active="flow" spot="fab" fab-go="flow-quickadd"></x-nav>
+  <template data-notes>
+    <p>Step 3 of 3. Buddgy sits at the top so the + stays visible. The eyes look down toward it (<code>look</code> y +1).</p>
+    <h4>Behaviour</h4>
+    <ul><li>Focus ring on the real centre + button (<code>nav.quickAdd</code>), rest of the screen dimmed. Tapping the button or the card button opens the real Quick add sheet.</li>
+      <li>The band shows the next payday from the income step, so the page already feels personal.</li>
+      <li>"Nothing today" is a valid answer: it skips straight to the wrap-up, no fake entry.</li></ul>
+    <h4>Done when</h4><p><code>expenses.length + incomeEvents.length</code> becomes greater than 0, or the user picks "Nothing today".</p>
+  </template>
+</section>
+
+<section class="scr" data-id="flow-quickadd" data-group="Core 3 · How money moves" data-title="Quick add sheet (real)">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+      </div>
+    </section>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <x-sheet dialog title-en="Add" title-ar="إضافة">
+    <div class="grid min-w-0 grid-cols-2 gap-2">
+      <div class="ob-spot soft flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5" data-go="flow-expense">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="banknote" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Expense</span><span class="t-ar">مصروف</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">Cash or card</span><span class="t-ar">نقدًا أو بطاقة</span></span></span>
+      </div>
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="hand-coins" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Money in</span><span class="t-ar">دخل وارد</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">Gift, refund, sale</span><span class="t-ar">هدية، استرداد، بيع</span></span></span>
+      </div>
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px]" style="background:color-mix(in oklab,var(--color-cat-4) 15%,transparent);color:var(--color-cat-4)"><x-icon n="scan-line" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Receipt</span><span class="t-ar">مسح إيصال</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">Snap, we fill it</span><span class="t-ar">صوّره ونعبّئه لك</span></span></span>
+      </div>
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,transparent);color:var(--color-cat-5)"><x-icon n="credit-card" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Pay debt</span><span class="t-ar">سداد دين</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">Log a payment</span><span class="t-ar">تسجيل دفعة</span></span></span>
+      </div>
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px]" style="background:color-mix(in oklab,var(--color-brand-gold) 15%,transparent);color:var(--color-brand-gold)"><x-icon n="coins" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Savings</span><span class="t-ar">ادّخار</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">Put money aside</span><span class="t-ar">ضع مالًا جانبًا</span></span></span>
+      </div>
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="wallet" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Card</span><span class="t-ar">بطاقة</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">No account needed</span><span class="t-ar">بدون حساب</span></span></span>
+      </div>
+    </div>
+  </x-sheet>
+  <template data-notes>
+    <p>The real Quick add sheet (<code>QuickAddFAB</code>), unchanged. Buddgy's card steps aside while a sheet is open; the only guidance is the focus ring on the Expense tile.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Tapping Expense opens the real Add expense sheet. Other tiles work as usual and leave the tour paused on this step.</li>
+      <li>Closing the sheet brings the guide card back with the same question.</li>
+      <li>Holding the + for 0.6 s opens voice instead (not part of the tour).</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="flow-expense" data-group="Core 3 · How money moves" data-title="Add expense (real)">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+      </div>
+    </section>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <div class="ob-scrim"></div>
+  <div class="ob-sheet full" role="dialog" aria-modal="true">
+    <div class="flex justify-center pt-2 pb-2"><div class="h-1 w-9 rounded-full bg-[var(--color-brand-border-strong)]"></div></div>
+    <div class="flex items-center justify-between px-4 pb-1">
+      <span class="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-3 text-[0.8125rem] font-semibold text-[var(--color-brand-text-secondary)]"><x-icon n="calendar" size="16"></x-icon><span class="t-en">Today</span><span class="t-ar">اليوم</span></span>
+      <span class="-me-1.5 flex size-11 items-center justify-center"><span class="flex size-8 items-center justify-center rounded-full bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="x" size="16" sw="2.2"></x-icon></span></span>
+    </div>
+    <div class="min-h-0 flex-1 overflow-hidden">
+      <div class="ob-shift" style="--s320:-20px">
+        <div class="flex flex-col items-center px-5 pb-4 pt-2 text-center">
+          <span class="flex size-[52px] items-center justify-center rounded-[16px]" style="background:color-mix(in oklab,var(--color-cat-1) 15%,transparent);color:var(--color-cat-1)"><x-icon n="utensils-crossed" size="24"></x-icon></span>
+          <div dir="ltr" class="mt-2 flex items-baseline justify-center gap-1.5">
+            <span class="font-mono-numbers flex items-baseline text-[2.5rem] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--color-brand-text-primary)]">−<span>65</span><span class="ob-caret" style="height:34px"></span></span>
+            <span class="font-mono-numbers inline-flex items-center gap-0.5 text-[1.625rem] font-semibold leading-none tracking-[-0.03em] text-[var(--color-brand-text-muted)]">EGP<x-icon n="chevron-down" size="18"></x-icon></span>
+          </div>
+        </div>
+        <div class="flex flex-col items-center px-5 pb-4 text-center"><span dir="auto" class="text-[1.0625rem] font-semibold">Fayrouz Café</span></div>
+        <div class="mx-4 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]">
+          <div class="flex min-h-[52px] w-full items-center gap-3 px-4 text-start">
+            <span class="w-[112px] shrink-0 text-[0.84375rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Category</span><span class="t-ar">الفئة</span></span>
+            <span class="flex min-w-0 flex-1 items-center justify-end gap-2 text-[0.9375rem] font-medium">
+              <span class="flex size-6 items-center justify-center rounded-[7px]" style="background:color-mix(in oklab,var(--color-cat-1) 15%,transparent);color:var(--color-cat-1)"><x-icon n="utensils-crossed" size="14"></x-icon></span>
+              <span class="truncate"><span class="t-en">Food</span><span class="t-ar">طعام</span></span>
+              <x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+            </span>
+          </div>
+          <div class="flex min-h-[52px] w-full items-center gap-3 border-t border-[var(--color-brand-border)] px-4 text-start">
+            <span class="w-[112px] shrink-0 text-[0.84375rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Paid with</span><span class="t-ar">الدفع بـ</span></span>
+            <span class="flex min-w-0 flex-1 items-center justify-end gap-2 text-[0.9375rem] font-medium">
+              <span class="flex size-6 items-center justify-center rounded-[7px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="credit-card" size="14"></x-icon></span>
+              <span dir="auto" class="truncate">CIB Visa</span><span dir="ltr" class="num shrink-0 text-[var(--color-brand-text-muted)]">••7302</span>
+              <x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
+            </span>
+          </div>
+        </div>
+        <div class="ob-hide-320 mx-4 mt-3 flex min-h-12 items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4 py-3">
+          <x-icon n="square-pen" size="18" class="text-[var(--color-brand-text-muted)]"></x-icon>
+          <span class="text-[0.9375rem] text-[var(--color-brand-text-muted)]"><span class="t-en">Add a note</span><span class="t-ar">أضف ملاحظة</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="shrink-0 border-t border-[var(--color-brand-border)] px-4 pt-3" style="padding-bottom:calc(var(--sb) + 16px)">
+      <span class="btn btn-primary btn-block" style="height:52px" data-go="flow-first"><span class="t-en">Save expense</span><span class="t-ar">حفظ المصروف</span></span>
+    </div>
+  </div>
+  <template data-notes>
+    <p>The real Add expense sheet (<code>ExpenseSheetForm</code>), shown filled in with the persona's first expense. No tour overlay on it: Buddgy's card is hidden while the sheet is open.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Amount, description and category are required; "Paid with" defaults to the account set up earlier (CIB ••7302).</li>
+      <li>Date defaults to Today. The sheet is the normal one, so every field works as in the app.</li>
+      <li>Save writes one expense and closes the sheet.</li></ul>
+    <h4>Data</h4><p>One row in <code>expenses</code>: Fayrouz Café, 65 EGP, Food, paid with CIB ••7302, today. This is the completion signal for the step.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="flow-first" data-group="Core 3 · How money moves" data-title="First entry lands">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num ob-count text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">1 entry so far this month</span><span class="t-ar">عملية واحدة حتى الآن هذا الشهر</span></div>
+      </div>
+    </section>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <div class="mt-4 flex items-baseline justify-between px-1 pb-2">
+      <span class="flex items-baseline gap-2"><span class="text-[0.8125rem] font-bold"><span class="t-en">Today</span><span class="t-ar">اليوم</span></span><span class="font-mono-numbers text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Wed 2 Dec</span><span class="t-ar">الأربعاء 2 ديسمبر</span></span></span>
+      <span class="font-mono-numbers text-[0.78125rem] font-semibold text-[var(--color-brand-text-secondary)]">−65</span>
+    </div>
+    <div class="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[var(--shadow-sm)]">
+      <div class="ob-new flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex w-[54px] shrink-0 flex-col items-center gap-[5px]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-[11px]" style="background:color-mix(in oklab,var(--color-cat-1) 15%,transparent);color:var(--color-cat-1)"><x-icon n="utensils-crossed" size="20"></x-icon></span>
+          <span class="text-[0.59375rem] font-semibold leading-none" style="color:var(--color-cat-1)"><span class="t-en">Food</span><span class="t-ar">طعام</span></span>
+        </span>
+        <span class="min-w-0 flex-1"><span dir="auto" class="block truncate text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="font-mono-numbers mt-1.5 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]">CIB Visa ••7302</span></span>
+        <span class="shrink-0 text-end"><span class="num block text-[0.9375rem] font-medium">−65</span><span class="font-mono-numbers mt-[3px] block text-[0.71875rem] font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+    </div>
+  </main>
+  <x-saved text-en="Expense saved" text-ar="تم حفظ المصروف"></x-saved>
+  <x-guide eyebrow-en="How money moves" eyebrow-ar="كيف يتحرك المال" step="4" total="3" mood="happy" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Your first entry. That's the habit.</span><span class="t-ar">أول عملية لك. هذه هي العادة.</span></p>
+    <p class="ob-g-text"><span class="t-en">Each one sharpens your picture. On Android I can also add them from your bank messages.</span><span class="t-ar">كل عملية تجعل صورتك أدق. على أندرويد أستطيع إضافتها أيضًا من رسائل البنك.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="core-done"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span></div>
+    <div class="ob-g-links"><span data-go="flow-sms"><x-icon n="message-square-text" size="14"></x-icon><span class="t-en">Turn on bank messages (Android)</span><span class="t-ar">فعّل رسائل البنك (أندرويد)</span></span></div>
+  </x-guide>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>The sheet closes and the real Flow page shows the new row, popping once (<code>ob-new</code>). The band counts up to 65. All three progress segments are filled.</p>
+    <h4>Behaviour</h4>
+    <ul><li>The row is the app's shared <code>TransactionRow</code>: category chip, merchant, payment method, signed amount.</li>
+      <li>Buddgy hops (<code>happy</code>). A small "Expense saved" pill shows for 1.6 s.</li>
+      <li>The bank-messages link is shown only on Android. On iOS the card has just "Continue".</li></ul>
+    <h4>Done when</h4><p>Core step 3 is complete once <code>expenses.length + incomeEvents.length &gt; 0</code>.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="flow-sms" data-group="Core 3 · How money moves" data-title="Android: bank messages offer" data-before="before-automate">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+      </div>
+    </section>
+    <div class="mt-4 flex items-baseline justify-between px-1 pb-2">
+      <span class="flex items-baseline gap-2"><span class="text-[0.8125rem] font-bold"><span class="t-en">Today</span><span class="t-ar">اليوم</span></span><span class="font-mono-numbers text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Wed 2 Dec</span><span class="t-ar">الأربعاء 2 ديسمبر</span></span></span>
+      <span class="font-mono-numbers text-[0.78125rem] font-semibold text-[var(--color-brand-text-secondary)]">−65</span>
+    </div>
+    <div class="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[var(--shadow-sm)]">
+      <div class="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex w-[54px] shrink-0 flex-col items-center gap-[5px]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-[11px]" style="background:color-mix(in oklab,var(--color-cat-1) 15%,transparent);color:var(--color-cat-1)"><x-icon n="utensils-crossed" size="20"></x-icon></span>
+          <span class="text-[0.59375rem] font-semibold leading-none" style="color:var(--color-cat-1)"><span class="t-en">Food</span><span class="t-ar">طعام</span></span>
+        </span>
+        <span class="min-w-0 flex-1"><span dir="auto" class="block truncate text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="font-mono-numbers mt-1.5 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]">CIB Visa ••7302</span></span>
+        <span class="shrink-0 text-end"><span class="num block text-[0.9375rem] font-medium">−65</span><span class="font-mono-numbers mt-[3px] block text-[0.71875rem] font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+    </div>
+  </main>
+  <x-guide eyebrow-en="Android" eyebrow-ar="أندرويد" step="4" total="3" mood="curious" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Want me to add these for you?</span><span class="t-ar">تريدني أن أضيفها عنك؟</span></p>
+    <p class="ob-g-text"><span class="t-en">I read bank and wallet messages on this phone and add the transaction. Personal messages are ignored.</span><span class="t-ar">أقرأ رسائل البنوك والمحافظ على هذا الهاتف وأضيف العملية. الرسائل الشخصية أتجاهلها.</span></p>
+    <div class="ob-g-links"><span><x-icon n="lock" size="14"></x-icon><span class="t-en">Bank and wallet senders only</span><span class="t-ar">رسائل البنوك والمحافظ فقط</span></span><span><x-icon n="eye-off" size="14"></x-icon><span class="t-en">Personal messages never leave your phone</span><span class="t-ar">رسائلك الشخصية لا تغادر هاتفك</span></span></div>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="flow-sms-perm"><span class="t-en">Turn on</span><span class="t-ar">تفعيل</span></span><span class="btn btn-ghost" data-go="core-done"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span></div>
+  </x-guide>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>Shown on Android only, after the first entry (or from the link on the previous screen). It explains the value before the system asks for permission.</p>
+    <h4>Behaviour</h4>
+    <ul><li>"Turn on" starts the permission request. "Not now" goes to the wrap-up and the setting stays off; it remains in Settings.</li>
+      <li>Trust lines are plain statements the app already guarantees: only bank and wallet senders are read, nothing personal is uploaded.</li>
+      <li>iOS never sees this screen (no SMS access); iOS users get the Shortcuts guide later from the money map.</li></ul>
+    <h4>Data</h4><p>Nothing saved yet. The intent is recorded only after the permission and token succeed.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="flow-sms-perm" data-group="Core 3 · How money moves" data-title="Android SMS permission" data-before="before-automate">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+      </div>
+    </section>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <x-android-perm title-en="Allow buddget to send and view SMS messages?" title-ar="هل تسمح لـ buddget بإرسال رسائل SMS وعرضها؟" allow-en="Allow" allow-ar="سماح" deny-en="Don't allow" deny-ar="عدم السماح" go="flow-sms-wait" deny-go="declined-sms"></x-android-perm>
+  <template data-notes>
+    <p>The Android system dialog, drawn for context. It appears only after the user taps "Turn on". The app cannot change its wording.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Allow: the app registers this phone and stores a secure token, then moves to the waiting screen.</li>
+      <li>Don't allow: recorded once, shown the "That's fine" screen, never asked again inside the flow.</li>
+      <li>If Android has permanently blocked the permission, the card says so and points to Settings instead of showing this dialog.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="flow-sms-wait" data-group="Core 3 · How money moves" data-title="Connected, waiting for the first message" data-before="before-automate">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+      </div>
+    </section>
+    <div class="mt-4 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3.5 shadow-[var(--shadow-sm)]">
+      <div class="flex items-center gap-3">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)]"><x-buddgy mood="thinking" size="32"></x-buddgy></span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-[0.9375rem] font-semibold"><span class="t-en">Bank messages are on</span><span class="t-ar">رسائل البنك مفعّلة</span></span>
+          <span class="block text-xs leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">Waiting for your first one. It appears here within seconds.</span><span class="t-ar">أنتظر أول رسالة. ستظهر هنا خلال ثوانٍ.</span></span>
+        </span>
+      </div>
+      <div class="mt-3 h-1 overflow-hidden rounded-full bg-[var(--color-brand-sunken)]"><div class="h-full w-2/5 animate-pulse rounded-full bg-[var(--color-brand-primary-bright)]"></div></div>
+    </div>
+    <div class="mt-4 flex items-baseline justify-between px-1 pb-2">
+      <span class="flex items-baseline gap-2"><span class="text-[0.8125rem] font-bold"><span class="t-en">Today</span><span class="t-ar">اليوم</span></span><span class="font-mono-numbers text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Wed 2 Dec</span><span class="t-ar">الأربعاء 2 ديسمبر</span></span></span>
+      <span class="font-mono-numbers text-[0.78125rem] font-semibold text-[var(--color-brand-text-secondary)]">−65</span>
+    </div>
+    <div class="ob-hide-320 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[var(--shadow-sm)]">
+      <div class="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex w-[54px] shrink-0 flex-col items-center gap-[5px]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-[11px]" style="background:color-mix(in oklab,var(--color-cat-1) 15%,transparent);color:var(--color-cat-1)"><x-icon n="utensils-crossed" size="20"></x-icon></span>
+          <span class="text-[0.59375rem] font-semibold leading-none" style="color:var(--color-cat-1)"><span class="t-en">Food</span><span class="t-ar">طعام</span></span>
+        </span>
+        <span class="min-w-0 flex-1"><span dir="auto" class="block truncate text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="font-mono-numbers mt-1.5 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]">CIB Visa ••7302</span></span>
+        <span class="shrink-0 text-end"><span class="num block text-[0.9375rem] font-medium">−65</span><span class="font-mono-numbers mt-[3px] block text-[0.71875rem] font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+    </div>
+  </main>
+  <x-guide eyebrow-en="Android" eyebrow-ar="أندرويد" step="4" total="3" mood="done" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Connected and checked.</span><span class="t-ar">تم الربط والتحقق.</span></p>
+    <p class="ob-g-text"><span class="t-en">The secure link works. Your next bank message will appear here by itself.</span><span class="t-ar">الربط الآمن يعمل. ستظهر رسالة البنك القادمة هنا تلقائيًا.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="core-done"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span></div>
+  </x-guide>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>A calm status card sits at the top of the timeline until the first message arrives. Buddgy is in the <code>thinking</code> mood inside it; the guide card's own face shows the green check.</p>
+    <h4>Success rule</h4>
+    <ul><li>"Connected and checked" appears only after the ingest token is stored on the phone and a check call to the server succeeds. This fixes the old case where the screen said "on" but nothing was linked (ONB-07).</li>
+      <li>If the check fails the card says "I couldn't finish connecting. Try again" with a retry button, and nothing is claimed as working.</li></ul>
+    <h4>Behaviour</h4>
+    <ul><li>The user does not have to wait: "Continue" goes on. The first message lands in Flow whenever it comes.</li>
+      <li>The status card disappears once a message-sourced transaction exists.</li></ul>
+    <h4>Data</h4><p>Saves the SMS intent for this account and the token for this device only.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="core-done" data-group="Core 3 · How money moves" data-title="Core done: on to the money map">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">65</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+      </div>
+    </section>
+    <div class="mt-4 flex items-baseline justify-between px-1 pb-2">
+      <span class="flex items-baseline gap-2"><span class="text-[0.8125rem] font-bold"><span class="t-en">Today</span><span class="t-ar">اليوم</span></span><span class="font-mono-numbers text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Wed 2 Dec</span><span class="t-ar">الأربعاء 2 ديسمبر</span></span></span>
+      <span class="font-mono-numbers text-[0.78125rem] font-semibold text-[var(--color-brand-text-secondary)]">−65</span>
+    </div>
+    <div class="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[var(--shadow-sm)]">
+      <div class="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex w-[54px] shrink-0 flex-col items-center gap-[5px]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-[11px]" style="background:color-mix(in oklab,var(--color-cat-1) 15%,transparent);color:var(--color-cat-1)"><x-icon n="utensils-crossed" size="20"></x-icon></span>
+          <span class="text-[0.59375rem] font-semibold leading-none" style="color:var(--color-cat-1)"><span class="t-en">Food</span><span class="t-ar">طعام</span></span>
+        </span>
+        <span class="min-w-0 flex-1"><span dir="auto" class="block truncate text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="font-mono-numbers mt-1.5 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]">CIB Visa ••7302</span></span>
+        <span class="shrink-0 text-end"><span class="num block text-[0.9375rem] font-medium">−65</span><span class="font-mono-numbers mt-[3px] block text-[0.71875rem] font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+    </div>
+  </main>
+  <x-guide eyebrow-en="The basics · done" eyebrow-ar="الأساسيات · تمت" step="4" total="3" mood="happy" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">The basics are in.</span><span class="t-ar">الأساسيات جاهزة.</span></p>
+    <p class="ob-g-text"><span class="t-en">Want to finish your picture? Each part takes about a minute, in any order.</span><span class="t-ar">تريد إكمال الصورة؟ كل جزء يأخذ نحو دقيقة، بالترتيب الذي تحب.</span></p>
+    <div class="mt-3 overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)]">
+      <div class="flex h-9 items-center gap-2.5 px-3 text-[13px] font-semibold"><x-icon n="repeat" size="16" class="text-[var(--color-brand-primary-ink)]"></x-icon><span class="min-w-0 flex-1 truncate"><span class="t-en">Bills &amp; subscriptions</span><span class="t-ar">الفواتير والاشتراكات</span></span><span class="shrink-0 rounded-full bg-[var(--color-brand-primary-soft)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--color-brand-primary-ink)]"><span class="t-en">Recommended</span><span class="t-ar">موصى به</span></span></div>
+      <div class="flex h-9 items-center gap-2.5 border-t border-[var(--color-brand-border)] px-3 text-[13px] font-semibold"><x-icon n="landmark" size="16" class="text-[var(--color-brand-primary-ink)]"></x-icon><span class="min-w-0 flex-1 truncate"><span class="t-en">Debts</span><span class="t-ar">الديون</span></span></div>
+      <div class="flex h-9 items-center gap-2.5 border-t border-[var(--color-brand-border)] px-3 text-[13px] font-semibold"><x-icon n="coins" size="16" class="text-[var(--color-brand-primary-ink)]"></x-icon><span class="min-w-0 flex-1 truncate"><span class="t-en">Savings &amp; wealth</span><span class="t-ar">المدخرات والثروة</span></span></div>
+      <div class="ob-hide-320 flex h-8 items-center border-t border-[var(--color-brand-border)] px-3 text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">+3 more</span><span class="t-ar">+3 أخرى</span></div>
+    </div>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="map"><span class="t-en">Open my money map</span><span class="t-ar">افتح خريطة أموالي</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span><span class="btn btn-ghost" data-go="skip-explore"><span class="t-en">Later</span><span class="t-ar">لاحقًا</span></span></div>
+  </x-guide>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>The hand-off from the three core steps to the money map. The guide card shows all three segments filled and names the next place: the <b>money map</b>.</p>
+    <h4>Behaviour</h4>
+    <ul><li>The preview lists what the map holds (bills and subscriptions marked Recommended, debts, savings and wealth, plus three more). It is a preview only; rows are not tappable here.</li>
+      <li>"Open my money map" opens the map, where each part is a short, skippable guided step.</li>
+      <li>"Later" leaves the tour with the basics done; a slim "Set up buddget" card stays on Flow so the map is one tap away later.</li></ul>
+    <h4>Data</h4><p>Marks the core phase complete in the onboarding record (<code>phase: "map"</code> when the map is opened). Nothing else is written.</p>
+    <h4>Small screens</h4><p>At 320 the "+3 more" line is hidden so the buttons stay on screen.</p>
+  </template>
+</section>
