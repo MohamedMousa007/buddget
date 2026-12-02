@@ -31,6 +31,7 @@ const ok = (cond, msg) => { checks++; assert.ok(cond, msg) }
 const test = (id, name, fn) => { fn(); tests.push(`${id} ${name}`) }
 const testAsync = async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) }
 const { brokenTexts } = await import('./check-n2.mjs')
+const { cardsResolve, rawKeys } = await import('./check-n6.mjs')
 const shuffle = (xs) => [...(xs ?? [])].reverse()
 const E = (amt) => ({ amt, cur: 'EGP' })
 const conf = { source: 'question', status: 'confirmed', at: '2026-12-01' }
@@ -100,6 +101,10 @@ for (const persona of PERSONAS) {
       const mixed = { ...profile, spend: shuffle(profile.spend), debts: shuffle(profile.debts), incomes: shuffle(profile.incomes), goals: shuffle(profile.goals), accounts: shuffle(profile.accounts), irregular: shuffle(profile.irregular), answered: shuffle(profile.answered) }
       ok(stable(buildPlan(mixed, SNAPSHOT, { scenario })) === stable(plan), `${tag}: record order changed the plan`)
       if (scenario === 'chosen') levels.push(plan.quality.level)
+      // n6: no raw key is shown, and every option of every open card resolves before it is offered.
+      const raw = await rawKeys(plan, profile)
+      ok(raw.length === 0, `${tag}: a raw key is shown: ${raw[0]}`)
+      if (scenario === 'chosen') await cardsResolve(profile, ok, tag)
       // No engine sentence shows null, undefined or NaN, here and as a resident of another country in another currency.
       for (const [country, planCur] of [[profile.country, profile.planCur], ['SA', 'SAR'], ['FR', 'USD']]) {
         const other = { ...profile, country, planCur }
@@ -1151,6 +1156,8 @@ await testAsync('PROP', 'a few hundred random profiles keep the invariants, and 
       const plan = buildPlan(p, SNAPSHOT, { sensitivity: false, options: k % 10 === 0, scenario })
       invariants(plan, `random #${k} ${scenario}`)
       const bad = await brokenTexts(plan, p)
+      const raw = await rawKeys(plan, p)
+      ok(raw.length === 0, `random #${k} ${scenario}: a raw key is shown: ${raw[0]}`)
       ok(bad.length === 0, `random #${k} ${scenario} ${p.country}/${p.planCur}: ${bad[0]}`)
     }
     // Every list rebuilt in a shuffled order (answered and removed records with the same id included): the same plan
@@ -1184,6 +1191,9 @@ await runN4({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} 
 
 const { runN5 } = await import('./check-n5.mjs')
 await runN5({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) } })
+
+const { runN6 } = await import('./check-n6.mjs')
+await runN6({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) } })
 
 for (const note of pageNotes) console.log(`NOTE ${note}`)
 console.log(`engine self-check: ${checks} checks passed (${PERSONAS.length} personas x 3 stages x ${SCENARIOS.length} versions of the month, ${tests.length} named tests)`)

@@ -167,7 +167,8 @@ export function readingOf(plan) {
   const dates = [v.cashShortOn ? `cash short ${v.cashShortOn}` : null, v.runsOutOn ? `runs out ${v.runsOutOn}` : null].filter(Boolean).join('; ')
   // D39: covered in a usual month but short on needs in a slow month is not covered.
   const lean = v.lean?.shortOnNeeds > 0 ? `slow month short ${money(v.lean.shortOnNeeds)}` : null
-  const verdict = plan.status === 'shortfall' ? 'short' : plan.status === 'needs_info' ? null : v.covered === false ? 'short' : 'covered'
+  // n6: a month that does not fit as the person lives (lifestyle as lived not funded) reads as short.
+  const verdict = plan.status === 'shortfall' ? 'short' : plan.status === 'needs_info' ? null : v.covered === false || v.fits === false ? 'short' : 'covered'
   return { text: `${word}${lean ? `; ${lean}` : ''}${dates ? `; ${dates}` : ''}`, verdict }
 }
 

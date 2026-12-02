@@ -354,6 +354,11 @@ export function buildPlan(profile, snap, opts = {}) {
   const covered = base === 'timing_gap' && Boolean(cf.note) ? 'ok' : base
   const status = covered === 'ok' && leanShort ? 'timing_gap' : covered
   const critical = questions.filter((q) => q.critical)
+  // n6: does the month fit as the person lives? Lifestyle as lived that the "as you live now" month cannot fund.
+  const asLived = scenario === 'current' ? alloc : allocate(n, policy, snap, 'current', prefsFor('current', userPrefs, suggestions))
+  const livingShort = asLived.mode === 'shortfall' ? 0 : asLived.lines.filter((l) => l.tier === 'living').reduce((t, l) => t + Math.max(0, l.want - l.funded), 0)
+  const livingSay = livingShort > 0 && status !== 'shortfall' ? `What you must pay is covered. Your everyday spending as you live now is ${fmt(livingShort, n.planCur)} more than what is left.` : null
+  const shortSomewhere = (status === 'shortfall' ? alloc.shortfall : 0) > 0 || (lean.verdict?.shortOnNeeds ?? 0) > 0 || livingShort > 0
   // B12: the answered-question list is a set; its order never changes the stamp.
   const stamped = { ...profile, ...n.clean, ...(profile.answered ? { answered: [...profile.answered].sort() } : {}) }
   return {
@@ -368,6 +373,8 @@ export function buildPlan(profile, snap, opts = {}) {
     verdict: {
       covered: status === 'needs_info' ? null : status === 'shortfall' || leanShort ? false : true,
       lean: lean.verdict,
+      livingShort, livingText: livingSay ? { text: livingSay, strings: keyed('verdict.livingShort', livingSay, namesOf(profile)) } : null,
+      fits: shortSomewhere ? false : status === 'needs_info' ? null : true,
       shortBy: status === 'shortfall' ? alloc.shortfall : null,
       undistributed: alloc.undistributed, rankNeeded: alloc.rankNeeded,
       cashShortOn: cf.firstGapDate, runsOutOn: cf.runsOutOn,

@@ -164,3 +164,10 @@ Status: covered in a usual month but short on needs in the lean month is `timing
 - Questions: `card.inFull:<id>` (options Yes / No / Not sure, field `payment`), `card.costs:<id>` (multi-choice of spending lines, "None of them"), `card.due:<id>` (field `day`), `card:removed.<id>` (Keep it as a plain debt / Remove its debt too). Warnings: `paid_by_cleared`, `card_missing`. Topics: `card:<id>`, `paidby:<lineId>`.
 - `plan.notApplied[]`: answers that matched no open question when sent (`q`, `facts`, `why`); show them first, with their figures.
 - Records: `spend[].paidBy` (a card id); cards: `statementDay`, `dueDay`, `paysInFull`, `payment`, `accountId`.
+
+## Does the month fit as lived (Round 12)
+
+- `verdict.livingShort`: lifestyle as lived that the "as you live now" month cannot fund (0 when it fits).
+- `verdict.livingText` (`text`, `strings`, key `verdict.livingShort`): "What you must pay is covered. Your everyday spending as you live now is X more than what is left." Shown when `livingShort` is above zero and the plan is not a shortfall.
+- `verdict.fits`: one answer to "does this month fit as the person lives?": false when `shortBy`, the slow-month short or `livingShort` is above zero; null while a needed answer is open and nothing is short; else true. `verdict.covered` keeps meaning "what must be paid is covered".
+- Option labels and question texts never show a category key: a record with no label is named by its category's name.

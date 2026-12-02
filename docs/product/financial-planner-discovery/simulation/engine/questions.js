@@ -5,6 +5,7 @@ import { plausibility } from './reference.js'
 import { fmtAmount } from './money.js'
 import { fieldsFor } from './fields.js'
 import { keyed, namesOf } from './keys.js'
+import { CATS } from './catalog.js'
 
 // What needs and essential known costs ask this month: whether a slow month still pays them (D39).
 const needsKnown = (a) => a.parts.filter((x) => x.tier === 'needs' || x.tier === 'known').reduce((s, x) => s + x.want, 0)
@@ -60,7 +61,7 @@ const RULES = [
   (p) => (p.goals ?? []).filter((g) => g?.id && g.target && g.prov?.quote && !g.price && !answered(p, `goal.price:${g.id}`)).map((g) => q(`goal.price:${g.id}`, 'goals', `Is ${valueText(g.target)} the full price, or what you need to save?`, 'A down payment or a part paid later changes what is saved each month.', { options: ['What I need to save', 'The full price'] })),
   // D40: each credit card, once: paid in full or not, which costs go on it, and its due day. "Not sure" stays needed.
   (p) => (p.cards ?? []).filter((k) => k?.id && k.type === 'credit' && (k.paysInFull === 'not_sure' || (k.paysInFull === undefined && !answered(p, `card.inFull:${k.id}`)))).map((k) => q(`card.inFull:${k.id}`, 'debts', 'Do you usually pay this card in full each month?', 'Paid in full, a card costs no interest and its payment is last month\'s spending; otherwise what is left grows with interest.', { options: ['Yes', 'No', 'Not sure'], critical: k.paysInFull === 'not_sure', reask: k.paysInFull === 'not_sure' })),
-  (p) => (p.cards ?? []).filter((k) => k?.id && k.type === 'credit' && (p.spend ?? []).some((x) => x?.id) && !answered(p, `card.costs:${k.id}`)).map((k) => q(`card.costs:${k.id}`, 'debts', 'Which of your costs go on this card?', 'What goes on the card is spending in its month, but cash leaves when the card is paid.', { options: [...(p.spend ?? []).filter((x) => x?.id).sort((a, b) => (a.id < b.id ? -1 : 1)).map((x) => x.label ?? x.cat), 'None of them'] })),
+  (p) => (p.cards ?? []).filter((k) => k?.id && k.type === 'credit' && (p.spend ?? []).some((x) => x?.id) && !answered(p, `card.costs:${k.id}`)).map((k) => q(`card.costs:${k.id}`, 'debts', 'Which of your costs go on this card?', 'What goes on the card is spending in its month, but cash leaves when the card is paid.', { options: [...(p.spend ?? []).filter((x) => x?.id).sort((a, b) => (a.id < b.id ? -1 : 1)).map((x) => x.label ?? CATS[x.cat]?.label ?? x.cat), 'None of them'] })),
   (p) => (p.cards ?? []).filter((k) => k?.id && k.type === 'credit' && !Number.isInteger(k.dueDay) && !answered(p, `card.due:${k.id}`)).map((k) => q(`card.due:${k.id}`, 'debts', "Which day is the card's payment due?", 'Cash leaves for the card on that day.')),
   (p) => !p.housing && q('housing.status', 'housing', 'Where do you live: rented, your own home, with family, or provided by work?', 'Housing is usually the largest fixed cost.', { critical: true }),
   (p) => p.housing?.status === 'own' && q('housing.paid', 'housing', 'Is the home fully paid, or are there instalments left?', 'An instalment is a fixed payment; a paid home is not.', { critical: true }),

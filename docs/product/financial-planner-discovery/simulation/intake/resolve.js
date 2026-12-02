@@ -4,6 +4,7 @@
 // has accepted it. One thing is recorded once: anything already held that could be the same thing gets a
 // "same as this one?" card before a second record is written, on the typed, spoken and guided paths alike.
 import { keyed } from '../engine/keys.js'
+import { CATS } from '../engine/catalog.js'
 import { POLICY } from '../engine/policy.js'
 import { hash } from '../engine/money.js'
 import { wordNumbersIn, fold } from './numbers.js'
@@ -319,7 +320,8 @@ const overdraftData = (d) => ({ ...(d.value ? { balance: { amt: -d.value.amt, cu
 // Words that make a thing recur (a date such as "in September" alone does not).
 const RECURRING = /\b(every|each) (year|month)\b|\ba year\b|\byearly\b|\bannual(ly)?\b|كل سنه|سنويا|كل شهر|في السنه/
 const PART_WORDS = /\b(term|semester|instal+ments?|part|first|second|third|half)\b|قسط|ترم|دفعة|الترم|نص/i
-export const labelOf = (r) => r.label ?? r.creditor ?? r.cat ?? r.id
+// A record's name as the person sees it: its own label, else its category's name, never a raw key (n6).
+export const labelOf = (r) => r.label ?? r.creditor ?? (r.cat ? CATS[r.cat]?.label : null) ?? r.cat ?? r.id
 
 /**
  * candidates -> proposals: create, update (with the changed fields), duplicate, set, or clarify. Changes nothing.
@@ -411,7 +413,7 @@ function sameAsOptions(c, alike) {
       { key: 'split', label: `Replace "${labelOf(container.rec)}" with separate amounts`, data: c.data, create: true, adjust: { domain: container.domain, id: container.rec.id } },
     ] : []),
     // A cost named with a term, an instalment or a part may be another dated payment of the same cost (n4 item 4).
-    ...(one && (c.domain === 'irregular' || c.domain === 'spend') && PART_WORDS.test(`${c.data.label ?? ''} ${c.quote ?? ''}`) ? [{ key: 'another', label: `Another payment of "${labelOf(first)}": one cost paid more than once a year`, payments: { domain: alike[0].domain, id: first.id, due: c.data.due ?? null, value: c.data.value ?? null }, data: null, aliases: [`Another payment of "${labelOf(first)}": keep both`] }] : []),
+    ...(one && (c.domain === 'irregular' || c.domain === 'spend') && PART_WORDS.test(`${c.data.label ?? ''} ${c.quote ?? ''}`) ? [{ key: 'another', label: `Another payment of "${labelOf(first)}": one cost paid more than once a year`, payments: { domain: alike[0].domain, id: first.id, due: c.data.due ?? null, value: c.data.value ?? null, cat: c.data.cat ?? first.cat ?? null, label: c.data.label ?? null }, data: null, aliases: [`Another payment of "${labelOf(first)}": keep both`] }] : []),
     NONE_OPTION,
   ]
   return out.map(opt)
@@ -502,7 +504,8 @@ export function apply(profile, proposals, decisions = {}, meta = {}) {
           list[at] = { ...rec, payments, prov: { ...rec.prov, firstQuote: rec.prov?.firstQuote ?? rec.prov?.quote ?? null, quote: p.quote ?? null } }
           continue
         }
-        data = { label: labelOf(list[at] ?? {}), value: opt.payments.value, due: opt.payments.due, partOf: opt.payments.id }
+        // Another payment of a cost held as spending (a yearly line): a known cost of its own, in the same category.
+        data = { cat: opt.payments.cat ?? list[at]?.cat, label: opt.payments.label ?? labelOf(list[at] ?? {}), value: opt.payments.value, due: opt.payments.due, partOf: opt.payments.id }
       } else if (!opt.data) continue
       // Replacing a bundle with separate amounts: the bundle keeps the rest, so nothing is counted twice or lost.
       if (opt.adjust) {

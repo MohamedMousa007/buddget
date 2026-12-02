@@ -5,6 +5,7 @@
 // rows? and suggest? (list: the sub-fields of one row, and suggested row names) }.
 import { STANDING_OPTIONS as STANDING_OPTIONS_ALL, SECURED_OPTIONS as SECURED, SCHEDULE_OPTIONS, SUPPORT_OPTIONS, EVENTS, EVENT_OPTIONS } from './options.js'
 import { packFor } from '../market/packs.js'
+import { CATS } from './catalog.js'
 import { readNumber } from '../intake/typed.js'
 
 const RELATIONAL = new Set(['family', 'friend'])
@@ -181,7 +182,7 @@ const S = (fields, build) => ({ fields, build })
   if (family === 'card.inFull') return S([choice('choice', 'Paid in full each month?', ['Yes', 'No', 'Not sure']), opt(amount('payment', 'What you pay on it each month', cur, { when: { key: 'choice', is: ['No'] } }))], (v) => tgt({ paysInFull: ['yes', 'no', 'not_sure'][v.choice.index], ...(v.payment && v.choice.index === 1 ? { payment: v.payment } : {}) }))
   if (family === 'card.costs') {
     const rows = (profile.spend ?? []).filter((x) => x?.id).sort((a, b) => (a.id < b.id ? -1 : 1))
-    const labels = [...rows.map((x) => x.label ?? x.cat), 'None of them']
+    const labels = [...rows.map((x) => x.label ?? CATS[x.cat]?.label ?? x.cat), 'None of them']
     return S([choice('choice', 'Costs that go on this card', labels, { multi: true })], (v) => {
       const picked = v.choice.filter((o) => o.index < rows.length).map((o) => rows[o.index].id)
       return [...rows.filter((x) => picked.includes(x.id) || x.paidBy === t.id).map((x) => ({ domain: 'spend', link: x.id, data: { paidBy: picked.includes(x.id) ? t.id : null } })), { domain: 'answered', data: qid }]

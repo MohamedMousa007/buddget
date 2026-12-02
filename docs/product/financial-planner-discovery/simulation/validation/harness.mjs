@@ -267,7 +267,7 @@ export function summarise(plan, label) {
   for (const l of alloc.lines.filter((x) => x.want > 0 || x.funded > 0)) say(`  [${l.tier}] ${l.label}: ${m(l.funded)} / ${m(l.want)}`)
   // The plan's own status and verdict, never one recomputed here.
   const v = plan.verdict
-  say(`verdict: ${plan.status}; covered: ${v.covered === null ? 'not said (an answer is still needed)' : v.covered ? 'yes' : 'no'}${v.shortBy !== null ? `; short by ${m(v.shortBy)}` : ''}${v.lean?.shortOnNeeds ? `; slow month: ${v.lean.text}` : ''}; first missed: ${alloc.firstMissed ?? 'none'}`)
+  say(`verdict: ${plan.status}; covered: ${v.covered === null ? 'not said (an answer is still needed)' : v.covered ? 'yes' : 'no'}${v.shortBy !== null ? `; short by ${m(v.shortBy)}` : ''}${v.lean?.shortOnNeeds ? `; slow month: ${v.lean.text}` : ''}${v.livingText ? `; ${v.livingText.text}` : ''}; fits as lived: ${v.fits === null ? 'not said' : v.fits ? 'yes' : 'no'}; first missed: ${alloc.firstMissed ?? 'none'}`)
   say(`cash gap: ${m(cf.timingGap)}${cf.firstGapDate ? ` on ${cf.firstGapDate}` : ''}${cf.note ? ` (${cf.note.text})` : ''}`)
   say(`runs out: ${v.runsOutOn ?? `not within ${plan.cashflow.runOutHorizon ? `the year to ${plan.cashflow.runOutHorizon}` : 'a year'}`} (as you live now: lifestyle in full, nothing moved to savings)`)
   const r = plan.reserve
