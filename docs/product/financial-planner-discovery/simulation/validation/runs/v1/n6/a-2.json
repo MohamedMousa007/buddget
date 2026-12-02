@@ -1,0 +1,5 @@
+[
+  { "q": "card:car.car_insurance.0", "facts": [ { "choice": "They are two different things: keep both" } ] },
+  { "q": "events.coming", "response": "declined", "facts": [] },
+  { "q": "goal.indexed:goals.c18", "facts": [ { "choice": "The price is fixed" } ] }
+]

@@ -1,0 +1,870 @@
+{
+  "notApplied": [],
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 24,
+  "unanswered": 24,
+  "questions": [
+    {
+      "id": "card:c16",
+      "domain": "savings",
+      "ask": "You told me about \"about 85,000 in my current account\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Keep what I have",
+        "Use the new one",
+        "They are two different things: keep both",
+        "None of these: I will add it myself"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Which is right?",
+          "optional": false,
+          "options": [
+            "Keep what I have",
+            "Use the new one",
+            "They are two different things: keep both",
+            "None of these: I will add it myself"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "card:c17",
+      "domain": "savings",
+      "ask": "You told me about \"60,000 in a separate account for Umrah\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Keep what I have",
+        "Use the new one",
+        "They are two different things: keep both",
+        "None of these: I will add it myself"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Which is right?",
+          "optional": false,
+          "options": [
+            "Keep what I have",
+            "Use the new one",
+            "They are two different things: keep both",
+            "None of these: I will add it myself"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fix:accounts.c15:invalid",
+      "domain": "savings",
+      "ask": "Something in \"Gold pounds\" could not be used: no amount given. Can you check it?",
+      "why": "Until it is fixed, that money is left out of the plan.",
+      "critical": true,
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "The right amount",
+          "optional": true
+        },
+        {
+          "key": "remove",
+          "kind": "choice",
+          "label": "Or",
+          "optional": true,
+          "options": [
+            "It is already counted: remove it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fix:irregular.c12:invalid",
+      "domain": "irregular",
+      "ask": "Something in \"Zakat\" could not be used: no amount given. Can you check it?",
+      "why": "Until it is fixed, that money is left out of the plan.",
+      "critical": true,
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "The right amount",
+          "optional": true
+        },
+        {
+          "key": "remove",
+          "kind": "choice",
+          "label": "Or",
+          "optional": true,
+          "options": [
+            "It is already counted: remove it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "account.matures:acc.certificate",
+      "domain": "savings",
+      "ask": "When does Bank certificate mature, and what will it pay then?",
+      "why": "Money that cannot be reached before a date is not counted as a safety net until then.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "when",
+          "kind": "date",
+          "label": "When it matures",
+          "optional": false
+        },
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "What it pays then",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "goal.earmark:goals.c19",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"House deposit\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "Bank certificate",
+        "Umrah savings account"
+      ],
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Already put aside",
+          "optional": false
+        },
+        {
+          "key": "account",
+          "kind": "choice",
+          "label": "In which account",
+          "optional": false,
+          "options": [
+            "Bank certificate",
+            "Umrah savings account"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goals.order",
+      "domain": "goals",
+      "ask": "Which of your goals matters most? Put them in order.",
+      "why": "When there is not enough for all of them, the first gets its share first.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "order",
+          "kind": "choice",
+          "label": "Most important first",
+          "optional": false,
+          "options": [
+            "Umrah",
+            "House deposit"
+          ],
+          "multi": true
+        }
+      ]
+    },
+    {
+      "id": "goal.earmark:goals.c18",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"Umrah\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "Bank certificate",
+        "Umrah savings account"
+      ],
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Already put aside",
+          "optional": false
+        },
+        {
+          "key": "account",
+          "kind": "choice",
+          "label": "In which account",
+          "optional": false,
+          "options": [
+            "Bank certificate",
+            "Umrah savings account"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "schedule.check:spend.c7",
+      "domain": "food",
+      "ask": "I took Groceries (6,000) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "How often is it paid?",
+          "optional": false,
+          "options": [
+            "Every month",
+            "Every week",
+            "Once a year",
+            "Just once"
+          ]
+        },
+        {
+          "key": "day",
+          "kind": "day",
+          "label": "Day it is paid",
+          "optional": true
+        },
+        {
+          "key": "month",
+          "kind": "count",
+          "label": "Month it is paid",
+          "optional": true
+        },
+        {
+          "key": "date",
+          "kind": "date",
+          "label": "Date it is paid",
+          "optional": true
+        },
+        {
+          "key": "anchor",
+          "kind": "date",
+          "label": "Date of one payment",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "owed.to.you",
+      "domain": "savings",
+      "ask": "Does anyone owe you money? Who, how much, and when do you expect it?",
+      "why": "Money owed to you is counted only when it arrives, but it is part of the picture.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "people",
+          "kind": "list",
+          "label": "Who owes you",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Who",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "How much",
+              "optional": false
+            },
+            {
+              "key": "when",
+              "kind": "date",
+              "label": "When you expect it",
+              "optional": true
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "schedule.check:spend.c5",
+      "domain": "transport",
+      "ask": "I took Fuel (3,200) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "How often is it paid?",
+          "optional": false,
+          "options": [
+            "Every month",
+            "Every week",
+            "Once a year",
+            "Just once"
+          ]
+        },
+        {
+          "key": "day",
+          "kind": "day",
+          "label": "Day it is paid",
+          "optional": true
+        },
+        {
+          "key": "month",
+          "kind": "count",
+          "label": "Month it is paid",
+          "optional": true
+        },
+        {
+          "key": "date",
+          "kind": "date",
+          "label": "Date it is paid",
+          "optional": true
+        },
+        {
+          "key": "anchor",
+          "kind": "date",
+          "label": "Date of one payment",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "bills",
+          "kind": "list",
+          "label": "Your bills",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Bill",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount each month",
+              "optional": false
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What is coming up?",
+          "optional": false,
+          "options": [
+            "A baby",
+            "A wedding",
+            "A move",
+            "A new job",
+            "A child starting school"
+          ],
+          "multi": true
+        }
+      ]
+    },
+    {
+      "id": "gameya.any",
+      "domain": "savings",
+      "ask": "Are you in a gam'eya (savings circle)?",
+      "why": "The contribution is a commitment and the payout is money already on its way.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "contribution",
+          "kind": "amount",
+          "label": "What you pay in each month",
+          "optional": false
+        },
+        {
+          "key": "day",
+          "kind": "day",
+          "label": "Day you pay",
+          "optional": false
+        },
+        {
+          "key": "payout",
+          "kind": "amount",
+          "label": "What you will collect",
+          "optional": true
+        },
+        {
+          "key": "payoutDate",
+          "kind": "date",
+          "label": "When you collect",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "items",
+          "kind": "list",
+          "label": "What you spend on",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "What it is",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount",
+              "optional": false
+            },
+            {
+              "key": "often",
+              "kind": "choice",
+              "label": "How often",
+              "optional": true,
+              "options": [
+                "Each month",
+                "Each year"
+              ]
+            },
+            {
+              "key": "due",
+              "kind": "date",
+              "label": "Next due date",
+              "optional": true
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "support.family",
+      "domain": "household",
+      "ask": "Do you regularly support parents or other relatives, and how much a month?",
+      "why": "Regular support is planned as a commitment, not as leftover money.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "people",
+          "kind": "list",
+          "label": "Who you support",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Who",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount each month",
+              "optional": false
+            },
+            {
+              "key": "day",
+              "kind": "day",
+              "label": "Day you send it",
+              "optional": true
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "schedule.check:spend.c9",
+      "domain": "utilities",
+      "ask": "I took Utilities, internet and mobile (2,000) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "How often is it paid?",
+          "optional": false,
+          "options": [
+            "Every month",
+            "Every week",
+            "Once a year",
+            "Just once"
+          ]
+        },
+        {
+          "key": "day",
+          "kind": "day",
+          "label": "Day it is paid",
+          "optional": true
+        },
+        {
+          "key": "month",
+          "kind": "count",
+          "label": "Month it is paid",
+          "optional": true
+        },
+        {
+          "key": "date",
+          "kind": "date",
+          "label": "Date it is paid",
+          "optional": true
+        },
+        {
+          "key": "anchor",
+          "kind": "date",
+          "label": "Date of one payment",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "schedule.check:spend.c10",
+      "domain": "subscriptions",
+      "ask": "I took Subscriptions (gym, streaming) (1,600) as each month. Is that right?",
+      "why": "You did not say how often; if it is not monthly, the plan changes.",
+      "critical": false,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "How often is it paid?",
+          "optional": false,
+          "options": [
+            "Every month",
+            "Every week",
+            "Once a year",
+            "Just once"
+          ]
+        },
+        {
+          "key": "day",
+          "kind": "day",
+          "label": "Day it is paid",
+          "optional": true
+        },
+        {
+          "key": "month",
+          "kind": "count",
+          "label": "Month it is paid",
+          "optional": true
+        },
+        {
+          "key": "date",
+          "kind": "date",
+          "label": "Date it is paid",
+          "optional": true
+        },
+        {
+          "key": "anchor",
+          "kind": "date",
+          "label": "Date of one payment",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "car.car_insurance",
+      "domain": "transport",
+      "ask": "What does the car cost you for insurance in a year?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Cost each year",
+          "optional": false
+        },
+        {
+          "key": "due",
+          "kind": "date",
+          "label": "When it is next due",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "car.car_licence",
+      "domain": "transport",
+      "ask": "What does the car cost you for the licence renewal?",
+      "why": "Car costs come in lumps; planning them monthly avoids a shock.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Cost each year",
+          "optional": false
+        },
+        {
+          "key": "due",
+          "kind": "date",
+          "label": "When it is next due",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Medicine and doctors each month",
+          "optional": false
+        },
+        {
+          "key": "name",
+          "kind": "text",
+          "label": "What it is for",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "goal.details:goals.c18",
+      "domain": "goals",
+      "ask": "When would you like to reach \"Umrah\"?",
+      "why": "An amount and a date turn a wish into a monthly figure.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Roughly how much it needs",
+          "optional": true
+        },
+        {
+          "key": "by",
+          "kind": "date",
+          "label": "By when",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "goal.price:goals.c18",
+      "domain": "goals",
+      "ask": "Is EGP 95,000 the full price, or what you need to save?",
+      "why": "A down payment or a part paid later changes what is saved each month.",
+      "critical": false,
+      "options": [
+        "What I need to save",
+        "The full price"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What is the amount?",
+          "optional": false,
+          "options": [
+            "What I need to save",
+            "The full price"
+          ]
+        },
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "What you need to save toward it",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "goal.price:goals.c19",
+      "domain": "goals",
+      "ask": "Is USD 12,000 the full price, or what you need to save?",
+      "why": "A down payment or a part paid later changes what is saved each month.",
+      "critical": false,
+      "options": [
+        "What I need to save",
+        "The full price"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What is the amount?",
+          "optional": false,
+          "options": [
+            "What I need to save",
+            "The full price"
+          ]
+        },
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "What you need to save toward it",
+          "optional": true
+        }
+      ]
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Bonus"
+      },
+      {
+        "label": "Certificate interest"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Salary account",
+        "role": "spending"
+      },
+      {
+        "label": "Umrah savings account",
+        "role": "savings"
+      },
+      {
+        "label": "Bank certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash wallet",
+        "role": "spending"
+      },
+      {
+        "label": "Gold pounds",
+        "role": "store"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "food.eating_out"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Utilities, internet and mobile"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions (gym, streaming)"
+      },
+      {
+        "cat": "giving.charity",
+        "label": "Mosque and charity"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_service",
+        "label": "Servicing, licence and insurance"
+      },
+      {
+        "cat": "giving.zakat",
+        "label": "Zakat"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Umrah"
+      },
+      {
+        "label": "House deposit"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

@@ -1,0 +1,74 @@
+applied  card:c16
+applied  card:c17
+applied  fix:accounts.c15:invalid
+applied  fix:irregular.c12:invalid
+applied  account.matures:acc.certificate
+applied  goal.earmark:goals.c19
+applied  goals.order
+applied  goal.earmark:goals.c18
+applied  schedule.check:spend.c7
+applied  owed.to.you
+applied  schedule.check:spend.c5
+applied  bills.other
+skipped  events.coming [declined]
+applied  gameya.any
+applied  personal.any
+applied  support.family
+applied  schedule.check:spend.c9
+applied  schedule.check:spend.c10
+applied  car.car_insurance
+applied  car.car_licence
+applied  health.any
+applied  goal.details:goals.c18
+held     goal.price:goals.c18
+held     goal.price:goals.c19
+
+status needs_info / indicative; remaining open questions: 2, set aside (unknown or declined): 1
+[
+  {
+    "id": "card:car.car_insurance.0",
+    "domain": "household",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Keep what I have",
+      "Use the new one",
+      "They are two different things: keep both",
+      "None of these: I will add it myself"
+    ],
+    "fields": [
+      {
+        "key": "choice",
+        "kind": "choice",
+        "label": "Which is right?",
+        "optional": false,
+        "options": [
+          "Keep what I have",
+          "Use the new one",
+          "They are two different things: keep both",
+          "None of these: I will add it myself"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "goal.indexed:goals.c18",
+    "domain": "goals",
+    "ask": "Will the price of \"Umrah\" rise with prices in Egypt, or is it fixed?",
+    "why": "A price that rises is planned at its expected price on the day.",
+    "critical": false,
+    "fields": [
+      {
+        "key": "choice",
+        "kind": "choice",
+        "label": "Will the price rise?",
+        "optional": false,
+        "options": [
+          "It rises with prices",
+          "The price is fixed"
+        ]
+      }
+    ]
+  }
+]

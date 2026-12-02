@@ -1,0 +1,9 @@
+[
+  { "q": "card:c6", "facts": [ { "choice": "Another payment of \"School fees\": one cost paid more than once a year" } ] },
+  { "q": "housing.cost", "facts": [] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "label": "Utilities and internet share", "value": { "amt": 1500, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 350, "cur": "EGP" } } }
+  ] },
+  { "q": "car.car_licence", "response": "unknown", "facts": [] }
+]

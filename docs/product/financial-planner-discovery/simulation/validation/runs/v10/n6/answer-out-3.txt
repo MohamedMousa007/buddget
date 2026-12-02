@@ -1,0 +1,10 @@
+held     debt.standing:card.credit
+held     card.due:card.credit
+skipped  goal.earmark:goals.c9 [unknown]
+applied  debt.security:card.credit
+applied  bills.other
+skipped  savings.rate [unknown]
+skipped  card.inFull:card.credit [unknown]
+
+status ok / indicative; remaining open questions: 0, set aside (unknown or declined): 3
+[]

@@ -1,0 +1,26 @@
+[
+  { "q": "card.balance:card.credit", "facts": [ { "domain": "cards", "data": { "balance": {"amt":31000,"cur":"EGP"}, "limit": {"amt":45000,"cur":"EGP"} } } ] },
+  { "q": "housing.status", "facts": [ { "choice": "With family" } ] },
+  { "q": "income.any", "facts": [] },
+  { "q": "account.matures:acc.certificate", "facts": [ { "domain": "accounts", "data": { "label": "Certificate", "maturesOn": "2027-02-10" } } ] },
+  { "q": "goals.any", "facts": [] },
+  { "q": "car.owned", "facts": [ { "domain": "set", "path": "car", "data": { "owned": false } } ] },
+  { "q": "card.due:card.credit", "facts": [ { "domain": "cards", "data": { "dueDay": 20 } } ] },
+  { "q": "card.inFull:card.credit", "facts": [ { "choice": "No", "payment": "1550" } ] },
+  { "q": "debts.any", "facts": [ { "domain": "debts", "data": { "label": "Laptop", "creditor": "Laptop", "kind": "installment", "value": {"amt":13300,"cur":"EGP"}, "payment": {"amt":1900,"cur":"EGP"}, "remaining": 7, "cadence": {"type":"monthly","day":12} } } ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "food.groceries", "facts": [] },
+  { "q": "gameya.any", "facts": [ { "domain": "gameya", "data": { "label": "Gam'eya", "contribution": {"amt":1500,"cur":"EGP"}, "cadence": {"type":"monthly","day":1}, "endsOn": "2027-04-01" } } ] },
+  { "q": "health.any", "facts": [ { "domain": "spend", "data": { "cat": "health.medication", "label": "Asthma inhaler", "value": {"amt":280,"cur":"EGP"} } } ] },
+  { "q": "irregular.any", "facts": [] },
+  { "q": "lifestyle", "facts": [] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "personal.any", "facts": [ { "domain": "spend", "data": { "cat": "household.personal_care", "label": "Personal", "value": {"amt":1000,"cur":"EGP"} } } ] },
+  { "q": "subs.any", "facts": [
+    { "domain": "spend", "data": { "cat": "subscriptions.item", "label": "Netflix", "value": {"amt":150,"cur":"EGP"} } },
+    { "domain": "spend", "data": { "cat": "subscriptions.item", "label": "Spotify", "value": {"amt":90,"cur":"EGP"} } },
+    { "domain": "spend", "data": { "cat": "subscriptions.item", "label": "Canva", "value": {"amt":160,"cur":"EGP"} } }
+  ] },
+  { "q": "support.family", "facts": [ { "domain": "spend", "data": { "cat": "family.support", "label": "Contribution to parents", "value": {"amt":2500,"cur":"EGP"}, "cadence": {"type":"monthly","day":1} } } ] },
+  { "q": "transport.any", "facts": [ { "domain": "spend", "data": { "cat": "transport.public", "label": "Interviews and rides", "value": {"amt":900,"cur":"EGP"} } } ] }
+]

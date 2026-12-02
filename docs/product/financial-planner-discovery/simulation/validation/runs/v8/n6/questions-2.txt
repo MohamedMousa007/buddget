@@ -1,0 +1,383 @@
+{
+  "notApplied": [],
+  "status": "shortfall",
+  "level": "needs_clarification",
+  "open": 9,
+  "unanswered": 9,
+  "questions": [
+    {
+      "id": "debts.rank",
+      "domain": "debts",
+      "ask": "There is not enough to pay everything you owe this month. In what order do you want to pay them?",
+      "why": "The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.",
+      "critical": true,
+      "options": [
+        "Credit card payment",
+        "Laptop payment",
+        "Gam'eya",
+        "Contribution to parents"
+      ],
+      "fields": [
+        {
+          "key": "order",
+          "kind": "choice",
+          "label": "Put them in the order you want them paid, first to last",
+          "optional": false,
+          "options": [
+            "Credit card payment",
+            "Laptop payment",
+            "Gam'eya",
+            "Contribution to parents"
+          ],
+          "multi": true
+        }
+      ],
+      "owed": [
+        {
+          "id": "card.credit",
+          "label": "Credit card payment",
+          "legalRisk": false
+        },
+        {
+          "id": "debts.debts.any.0",
+          "label": "Laptop payment",
+          "legalRisk": false
+        },
+        {
+          "id": "gameya.gameya.any.0",
+          "label": "Gam'eya",
+          "legalRisk": false
+        },
+        {
+          "id": "spend.support.family.0",
+          "label": "Contribution to parents",
+          "legalRisk": false
+        }
+      ]
+    },
+    {
+      "id": "gameya.payout:gameya.gameya.any.0",
+      "domain": "savings",
+      "ask": "How much will you collect from Gam'eya, when, and what is it for?",
+      "why": "A payout still to come counts toward the thing it is meant for; one already collected means the rest is owed.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "payout",
+          "kind": "amount",
+          "label": "What you will collect",
+          "optional": false
+        },
+        {
+          "key": "when",
+          "kind": "date",
+          "label": "When you collect",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "debt.standing:debts.debts.any.0",
+      "domain": "debts",
+      "ask": "If Laptop is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I signed cheques or a trust receipt for it",
+        "I could lose the car, the home or a service",
+        "Neither"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What could happen if it is not paid?",
+          "optional": false,
+          "options": [
+            "I signed cheques or a trust receipt for it",
+            "I could lose the car, the home or a service",
+            "Neither"
+          ],
+          "multi": true
+        }
+      ]
+    },
+    {
+      "id": "debt.standing:card.credit",
+      "domain": "debts",
+      "ask": "If Credit card is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I signed cheques or a trust receipt for it",
+        "I could lose the car, the home or a service",
+        "Neither"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What could happen if it is not paid?",
+          "optional": false,
+          "options": [
+            "I signed cheques or a trust receipt for it",
+            "I could lose the car, the home or a service",
+            "Neither"
+          ],
+          "multi": true
+        }
+      ]
+    },
+    {
+      "id": "debt.apr:card.credit",
+      "domain": "debts",
+      "ask": "Do you know the interest rate on Credit card, and is it quoted as flat or on the reducing balance?",
+      "why": "Until then the card is treated as costly and its interest is not included in the projection.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "rate",
+          "kind": "rate",
+          "label": "Interest rate",
+          "optional": false
+        },
+        {
+          "key": "type",
+          "kind": "choice",
+          "label": "How it is quoted",
+          "optional": true,
+          "options": [
+            "On the balance left",
+            "Flat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bills.other",
+      "domain": "utilities",
+      "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+      "why": "Small bills are easy to forget and come every month.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "bills",
+          "kind": "list",
+          "label": "Your bills",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Bill",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount each month",
+              "optional": false
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "card.costs:card.credit",
+      "domain": "debts",
+      "ask": "Which of your costs go on this card?",
+      "why": "What goes on the card is spending in its month, but cash leaves when the card is paid.",
+      "critical": false,
+      "options": [
+        "Asthma inhaler",
+        "Personal",
+        "Netflix",
+        "Spotify",
+        "Canva",
+        "Contribution to parents",
+        "Interviews and rides",
+        "None of them"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Costs that go on this card",
+          "optional": false,
+          "options": [
+            "Asthma inhaler",
+            "Personal",
+            "Netflix",
+            "Spotify",
+            "Canva",
+            "Contribution to parents",
+            "Interviews and rides",
+            "None of them"
+          ],
+          "multi": true
+        }
+      ]
+    },
+    {
+      "id": "debts.more:1",
+      "domain": "debts",
+      "ask": "Do you owe anyone else: a bank, a card, a shop, family or friends?",
+      "why": "Debts are often remembered one at a time.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "debts",
+          "kind": "list",
+          "label": "Who you owe",
+          "optional": false,
+          "rows": [
+            {
+              "key": "who",
+              "kind": "choice",
+              "label": "Who it is",
+              "optional": false,
+              "options": [
+                "A bank",
+                "A card",
+                "A shop or instalment plan",
+                "Family or a friend",
+                "Someone else"
+              ]
+            },
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Name",
+              "optional": false
+            },
+            {
+              "key": "owed",
+              "kind": "amount",
+              "label": "How much is left to pay",
+              "optional": false
+            },
+            {
+              "key": "payment",
+              "kind": "amount",
+              "label": "Payment each month",
+              "optional": true
+            },
+            {
+              "key": "day",
+              "kind": "day",
+              "label": "Day it is due",
+              "optional": true
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "support.covers:spend.support.family.0",
+      "domain": "household",
+      "ask": "Does the money for Contribution to parents also pay for anything on this list?",
+      "why": "If it already pays a bill or an instalment, that bill is not planned a second time.",
+      "critical": false,
+      "options": [
+        "Medicine or doctors",
+        "A loan or instalment",
+        "School",
+        "Rent",
+        "Bills",
+        "Food",
+        "None of these"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What it pays for",
+          "optional": false,
+          "options": [
+            "Medicine or doctors",
+            "A loan or instalment",
+            "School",
+            "Rent",
+            "Bills",
+            "Food"
+          ],
+          "multi": true
+        }
+      ]
+    }
+  ],
+  "known": {
+    "incomes": [],
+    "accounts": [
+      {
+        "label": "Current account",
+        "role": "spending"
+      },
+      {
+        "label": "Certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Laptop",
+        "kind": "installment",
+        "label": "Laptop"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "health.medication",
+        "label": "Asthma inhaler"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Personal"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Netflix"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Spotify"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Canva"
+      },
+      {
+        "cat": "family.support",
+        "label": "Contribution to parents"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Interviews and rides"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [
+      {
+        "label": "Gam'eya"
+      }
+    ],
+    "longterm": []
+  }
+}

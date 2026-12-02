@@ -1,0 +1,12 @@
+[
+  {"id":"c1","domain":"incomes","data":{"label":"Salary","value":{"amt":2600,"cur":"USD"},"cadence":{"type":"monthly","day":28}},"certainty":"explicit","assumed":[],"quote":"2,600 dollars a month on the 28th"},
+  {"id":"c2","domain":"spend","data":{"cat":"housing.rent","value":{"amt":22000,"cur":"EGP"}},"certainty":"explicit","assumed":[],"quote":"Rent is 22 thousand pounds"},
+  {"id":"c3","domain":"spend","data":{"cat":"food.groceries","value":{"amt":14000,"cur":"EGP"}},"certainty":"approximate","assumed":[],"quote":"groceries about 14 thousand"},
+  {"id":"c4","domain":"spend","data":{"cat":"transport.ride_hailing","label":"Uber","value":{"amt":6000,"cur":"EGP"}},"certainty":"approximate","assumed":[],"quote":"Uber around 6 thousand"},
+  {"id":"c5","domain":"spend","data":{"cat":"education.school","label":"Adam's school fees","value":{"amt":96000,"cur":"EGP"}},"certainty":"explicit","assumed":[],"quote":"fees are 96 thousand pounds a year","missing":["month of each payment"]},
+  {"id":"c6","domain":"spend","data":{"cat":"education.school","label":"School bus","value":{"amt":2500,"cur":"EGP"},"cadence":{"type":"monthly"}},"certainty":"implied","assumed":[],"quote":"the bus at 2,500 a month"},
+  {"id":"c7","domain":"debts","data":{"label":"Laptop instalment","creditor":"Laptop seller","kind":"installment","payment":{"amt":95,"cur":"USD"},"cadence":{"type":"monthly"}},"certainty":"explicit","assumed":[],"quote":"a laptop, 95 dollars a month","missing":["payments left"]},
+  {"id":"c8","domain":"accounts","data":{"label":"Dollar savings","type":"savings","role":"savings","balance":{"amt":9500,"cur":"USD"}},"certainty":"explicit","assumed":[],"quote":"savings in dollars, 9,500"},
+  {"id":"c9","domain":"goals","data":{"label":"Car","target":{"amt":650000,"cur":"EGP"},"deadline":"2027-11-01"},"certainty":"approximate","assumed":["date"],"quote":"a car for about 650 thousand pounds by next November"},
+  {"id":"c10","domain":"set","path":"household.children","data":[{}],"certainty":"explicit","assumed":[],"quote":"My son Adam"}
+]

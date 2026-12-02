@@ -1,0 +1,139 @@
+{
+  "notApplied": [],
+  "status": "shortfall",
+  "level": "needs_clarification",
+  "open": 2,
+  "unanswered": 0,
+  "questions": [
+    {
+      "id": "debt.apr:card.credit",
+      "domain": "debts",
+      "ask": "Do you know the interest rate on Credit card, and is it quoted as flat or on the reducing balance?",
+      "why": "Until then the card is treated as costly and its interest is not included in the projection.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "rate",
+          "kind": "rate",
+          "label": "Interest rate",
+          "optional": false
+        },
+        {
+          "key": "type",
+          "kind": "choice",
+          "label": "How it is quoted",
+          "optional": true,
+          "options": [
+            "On the balance left",
+            "Flat"
+          ]
+        }
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "card.costs:card.credit",
+      "domain": "debts",
+      "ask": "Which of your costs go on this card?",
+      "why": "What goes on the card is spending in its month, but cash leaves when the card is paid.",
+      "critical": false,
+      "options": [
+        "utilities.mobile",
+        "Asthma inhaler",
+        "Personal",
+        "Netflix",
+        "Spotify",
+        "Canva",
+        "Contribution to parents",
+        "Interviews and rides",
+        "None of them"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Costs that go on this card",
+          "optional": false,
+          "options": [
+            "utilities.mobile",
+            "Asthma inhaler",
+            "Personal",
+            "Netflix",
+            "Spotify",
+            "Canva",
+            "Contribution to parents",
+            "Interviews and rides",
+            "None of them"
+          ],
+          "multi": true
+        }
+      ],
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [],
+    "accounts": [
+      {
+        "label": "Current account",
+        "role": "spending"
+      },
+      {
+        "label": "Certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Laptop",
+        "kind": "installment",
+        "label": "Laptop"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "health.medication",
+        "label": "Asthma inhaler"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Personal"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Netflix"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Spotify"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Canva"
+      },
+      {
+        "cat": "family.support",
+        "label": "Contribution to parents"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Interviews and rides"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [
+      {
+        "label": "Gam'eya"
+      }
+    ],
+    "longterm": []
+  }
+}

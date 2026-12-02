@@ -1,0 +1,12 @@
+applied  debts.rank
+applied  gameya.payout:gameya.gameya.any.0
+applied  debt.standing:debts.debts.any.0
+applied  debt.standing:card.credit
+skipped  debt.apr:card.credit [unknown]
+applied  bills.other
+skipped  card.costs:card.credit [unknown]
+applied  debts.more:1
+applied  support.covers:spend.support.family.0
+
+status shortfall / needs_clarification; remaining open questions: 0, set aside (unknown or declined): 2
+[]

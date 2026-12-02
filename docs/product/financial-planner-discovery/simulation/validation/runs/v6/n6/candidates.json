@@ -1,0 +1,14 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Salary", "value": { "amt": 13000, "cur": "EGP" }, "cadence": { "type": "semimonthly", "days": [15, 30] } }, "quote": "13,000 on the 15th and 13,000 on the 30th", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c2", "domain": "spend", "data": { "cat": "family.childcare", "label": "Nanny", "value": { "amt": 5000, "cur": "EGP" }, "cadence": { "type": "monthly" } }, "quote": "The nanny is 5,000 a month", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c3", "domain": "spend", "data": { "cat": "food.groceries", "value": { "amt": 6500, "cur": "EGP" } }, "quote": "Groceries are around 6,500", "certainty": "approximate", "assumed": ["currency"] },
+  { "id": "c4", "domain": "spend", "data": { "cat": "transport.fuel", "value": { "amt": 2200, "cur": "EGP" } }, "quote": "Fuel about 2,200", "certainty": "approximate", "assumed": ["currency"] },
+  { "id": "c5", "domain": "spend", "data": { "cat": "education.school", "label": "School fees", "value": { "amt": 45000, "cur": "EGP" }, "cadence": { "type": "annual", "month": 1 } }, "quote": "School is 45,000 a year", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c6", "domain": "irregular", "data": { "cat": "education.school", "label": "School second term", "value": { "amt": 24000, "cur": "EGP" }, "due": "2027-01-15" }, "quote": "the second term is 24,000 due on January 15th", "certainty": "explicit", "assumed": ["currency", "date"] },
+  { "id": "c7", "domain": "debts", "data": { "label": "Phone instalments", "creditor": "Phone instalment plan", "kind": "installment", "payment": { "amt": 2000, "cur": "EGP" }, "remaining": 5, "cadence": { "type": "monthly" } }, "quote": "paying off a phone in instalments, 2,000 a month for 5 more months", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c8", "domain": "spend", "data": { "cat": "subscriptions.item", "label": "Subscriptions", "value": { "amt": 900, "cur": "EGP" } }, "quote": "Subscriptions around 900", "certainty": "approximate", "assumed": ["currency"] },
+  { "id": "c9", "domain": "accounts", "data": { "label": "Account", "type": "bank", "role": "spending", "balance": { "amt": 14000, "cur": "EGP" } }, "quote": "I have 14,000 in my account right now", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c10", "domain": "set", "path": "car", "data": { "owned": true }, "quote": "my car", "certainty": "explicit", "assumed": [] },
+  { "id": "c11", "domain": "set", "path": "household.children", "data": [{}], "quote": "our son", "certainty": "explicit", "assumed": [] },
+  { "id": "c12", "domain": "set", "path": "household.adults", "data": 2, "quote": "my husband", "certainty": "implied", "assumed": [] }
+]

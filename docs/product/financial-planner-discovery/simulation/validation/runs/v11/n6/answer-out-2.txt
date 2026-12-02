@@ -1,0 +1,43 @@
+held     personal.any
+applied  debt.standing:card.credit
+applied  utilities.bills
+applied  savings.rate [none]
+
+status timing_gap / indicative; remaining open questions: 1, set aside (unknown or declined): 0
+[
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile, internet, water, heating?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false,
+    "fields": [
+      {
+        "key": "bills",
+        "kind": "list",
+        "label": "Your bills",
+        "optional": false,
+        "rows": [
+          {
+            "key": "name",
+            "kind": "text",
+            "label": "Bill",
+            "optional": false
+          },
+          {
+            "key": "amount",
+            "kind": "amount",
+            "label": "Amount each month",
+            "optional": false
+          },
+          {
+            "key": "cur",
+            "kind": "currency",
+            "label": "Currency, if different",
+            "optional": true
+          }
+        ]
+      }
+    ]
+  }
+]

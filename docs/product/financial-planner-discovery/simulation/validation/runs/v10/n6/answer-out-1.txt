@@ -1,0 +1,145 @@
+applied  card.balance:card.credit
+applied  card:c7
+applied  card:c8
+applied  housing.status
+applied  schedule:spend.c5
+skipped  goal.earmark:goals.c9 [unknown]
+applied  car.owned
+applied  schedule.check:spend.c2
+applied  debts.any
+applied  owed.to.you
+applied  schedule.check:spend.c3
+applied  events.coming
+applied  gameya.any
+applied  irregular.any
+applied  personal.any
+applied  support.family
+applied  schedule.check:spend.c4
+applied  health.any
+applied  subs.any
+applied  card.costs:card.credit
+skipped  card.due:card.credit [unknown]
+skipped  card.inFull:card.credit [unknown]
+applied  goal.price:goals.c9
+
+status needs_info / indicative; remaining open questions: 5, set aside (unknown or declined): 3
+[
+  {
+    "id": "card:debts.any.0",
+    "domain": "debts",
+    "ask": "You told me about something that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Keep what I have",
+      "Use the new one",
+      "They are two different things: keep both",
+      "None of these: I will add it myself"
+    ],
+    "fields": [
+      {
+        "key": "choice",
+        "kind": "choice",
+        "label": "Which is right?",
+        "optional": false,
+        "options": [
+          "Keep what I have",
+          "Use the new one",
+          "They are two different things: keep both",
+          "None of these: I will add it myself"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "debt.standing:card.credit",
+    "domain": "debts",
+    "ask": "If USD credit card, laptop instalment plan is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I signed cheques or a trust receipt for it",
+      "I could lose the car, the home or a service",
+      "Neither"
+    ],
+    "fields": [
+      {
+        "key": "choice",
+        "kind": "choice",
+        "label": "What could happen if it is not paid?",
+        "optional": false,
+        "options": [
+          "I signed cheques or a trust receipt for it",
+          "I could lose the car, the home or a service",
+          "Neither"
+        ],
+        "multi": true
+      }
+    ]
+  },
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false,
+    "fields": [
+      {
+        "key": "bills",
+        "kind": "list",
+        "label": "Your bills",
+        "optional": false,
+        "rows": [
+          {
+            "key": "name",
+            "kind": "text",
+            "label": "Bill",
+            "optional": false
+          },
+          {
+            "key": "amount",
+            "kind": "amount",
+            "label": "Amount each month",
+            "optional": false
+          },
+          {
+            "key": "cur",
+            "kind": "currency",
+            "label": "Currency, if different",
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "due:card.credit",
+    "domain": "debts",
+    "ask": "Which day of the month is the payment on USD credit card, laptop instalment plan due?",
+    "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+    "critical": false,
+    "fields": [
+      {
+        "key": "day",
+        "kind": "day",
+        "label": "Day USD credit card, laptop instalment plan is due",
+        "optional": false
+      }
+    ]
+  },
+  {
+    "id": "savings.rate",
+    "domain": "savings",
+    "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
+    "why": "A debt is costly when it charges more than your savings earn. Until you say, the term certificate rate of 18.75% is used.",
+    "critical": false,
+    "fields": [
+      {
+        "key": "rate",
+        "kind": "rate",
+        "label": "What your savings earn",
+        "optional": false
+      }
+    ]
+  }
+]

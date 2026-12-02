@@ -1,0 +1,42 @@
+PLAN v6/n6 [validation]  snapshot EG-2026-12-01  scenario chosen  as of 2026-12-01
+status: needs_info   level: indicative   caps: indicative (a question that changes the plan is open); indicative (cash runs short before a pay day)
+income basis: EGP 26,000 a month (typical EGP 26,000)
+steps (asked / funded):
+  needs     EGP 15,550 / EGP 15,550
+  known     EGP 4,900 / EGP 4,900
+  owed      EGP 2,000 / EGP 2,000
+  living    EGP 2,900 / EGP 2,900
+  catchup   EGP 44,667 / EGP 650
+  starter   EGP 2,025 / EGP 0
+  reserve   EGP 3,044 / EGP 0
+  free     EGP 0
+funded lines (funded / asked):
+  [needs] Nanny: EGP 5,000 / EGP 5,000
+  [needs] Groceries: EGP 6,500 / EGP 6,500
+  [needs] Fuel: EGP 2,200 / EGP 2,200
+  [living] Subscriptions: EGP 900 / EGP 900
+  [living] Clothes, coffee, beauty: EGP 2,000 / EGP 2,000
+  [needs] Utilities and internet share: EGP 1,500 / EGP 1,500
+  [needs] Mobile: EGP 350 / EGP 350
+  [known] Car licence and insurance (due 2027-02-20): EGP 650 / EGP 3,900
+  [known] Car servicing (due 2027-09-01): EGP 500 / EGP 667
+  [known] School fees (due 2027-01-01): EGP 4,400 / EGP 45,000
+  [owed] Phone instalments payment: EGP 2,000 / EGP 2,000
+  [starter] Starter reserve: EGP 0 / EGP 2,025
+  [reserve] Full reserve: EGP 0 / EGP 3,044
+verdict: needs_info; covered: not said (an answer is still needed); first missed: none
+cash gap: EGP 36,296 on 2027-01-01
+runs out: 2027-01-01 (as you live now: lifestyle in full, nothing moved to savings)
+reserve: now EGP 0; starter target EGP 12,150 (reached 2027-10-01); full target EGP 85,200 (reached 2029-05-01)
+debts:
+  Phone instalments: owed EGP 10,000; pays EGP 2,000/month; clears 2027-05-01; interest EGP 0
+goals:
+  none
+known costs:
+  Car licence and insurance EGP 7,800 due 2027-02-20: set aside EGP 650/month; short on the day EGP 5,174
+  Car servicing EGP 6,000 due 2027-09-01: set aside EGP 500/month; short on the day EGP 0
+  School fees EGP 45,000 due 2027-01-01: set aside EGP 4,400/month; short on the day EGP 36,104
+warnings: none
+stale data: none
+open questions (1): card:c6*   (* critical)
+input hash: bacfbdad

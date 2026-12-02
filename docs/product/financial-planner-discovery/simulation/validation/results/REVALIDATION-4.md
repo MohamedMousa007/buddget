@@ -206,3 +206,80 @@ All 11 runs: same input, 200 builds, whole plan and hash identical **200/200**. 
 ## 12. What an owner should conclude
 
 The engine is stable and honest on arithmetic: 10 of 11 verdicts match, nothing crashed, no card was wrongly rejected, the answer count never grew, and determinism holds 200/200 and 50/50 everywhere. Nine of the 23 earlier problems are fixed, five partly, five not, four not exercised. Most of the remaining money error comes from the answer path and not from extraction: an answer rejected for ordering can vanish with its figure (v6, v9, v10), and a card payment typed in answer to the payment question is dropped by the "same as" card it raises (v8, v11). One mismatch is the engine's own rule: v7's wholesaler debt paced over three months against a twelve-month income average (107%). Fix those two answer-path faults and the count field for yearly payments before the next round; the ten-person mean of 17.3% falls to about 7% without v7, which should be settled as a rule decision.
+
+---
+
+## n6 (five people)
+
+Independent grading, 2026-12-02. People: v1, v6, v8, v10, v11. I read the five personas, and for each `runs/<id>/n6/` the files `candidates.json`, `log.json`, `questions-N.txt`, `a-N.json`, `answers-N.json`, `answer-out-N.txt`, `state.json`, `plan-output.txt`, `determinism-output.txt`, `plan-err.txt`, plus `replans/<id>/n6/plan.json` (hash only) and the n5 run beside each. Counting rules are the ones above (step "asked" amounts; catch-up left out; share of the counsellor's income, v8 of must-pay; verdict covered when printed shortfall 0 or covered; date within 14 days; a plan with no verdict counts as a miss, as v11 n4 did). Each figure is n6 followed by [n5]. I did not read engine, intake, market, check.mjs or CHANGES.md. Rounds are as the conductor gave them: v1 2, v11 3, v8 2, v10 3, v6 3.
+
+### n6.1 Money, like for like
+
+| person | counsellor: income / must-pay / surplus (+) or short (-) | income basis n6 [n5] | outgo = needs + known + owed + living n6 [n5]; catch-up asked / funded | like-for-like surplus n6 [n5] | difference, share of income n6 [n5] |
+|---|---|---|---|---|---|
+| v1 | 43,500 / 35,149 / +8,351 | 49,833 [49,833] | 35,283 [35,283]; 24,417 / 14,550 [24,417 / 14,550] | +14,550 [+14,550] | +6,199, 14.25% [+6,199, 14.25%] |
+| v6 | 26,000 / 25,600 / +400 | 26,000 [26,000] | 25,350 [22,450]; 44,667 / 650 [22,000 / 3,550] | +650 [+3,550] | +250, 0.96% [+3,150, 12.1%] |
+| v8 | 0 / 10,280 / -10,280 | 0 [0] | 10,280 [8,730]; no catch-up line [none] | -10,280 [-8,730] | 0, 0.0% of must-pay [+1,550, 15.1%] |
+| v10 (USD) | 2,600 / 1,430.66 / +1,169.34 | 2,600 [2,600] | 1,430 [1,108]; 937 / 937 [937 / 937] | +1,170 [+1,492] | +0.66, 0.03% [+323, 12.4%] |
+| v11 (EUR) | 2,045 / 2,162.78 / -117.78 | 2,045 [2,045] | 2,125 [2,035]; 175 / 0 [175 / 10] | -80 [+10] | +37.78, 1.85% [+128, 6.2%] |
+
+Make-up n6 (needs / known / owed / living): v1 22,200 / 1,583 / 1,400 / 10,100; v6 15,550 / 4,900 / 2,000 / 2,900; v8 1,430 / none / 7,450 / 1,400; v10 759 / 165 / 95 / 411; v11 1,778 / 35 / 192 / 120. The split between steps changed for v6 (n5 10,550 / 2,000 / 2,000 / 7,900); only the sum is compared.
+
+v6's small figure hides a wrong record: the known step carries school fees as 45,000 a year (3,750 a month) against the counsellor's 48,000 (4,000), and the plan puts the whole 45,000 due on 2027-01-01. The outgo gap is -250 only because the car licence and insurance (650) and servicing (500) are back and the nanny, utilities and personal costs are all present.
+
+### n6.2 Printed verdict, cash gap, slow month, dates
+
+No plan prints a slow-month line (no variable income marked in these five), so the slow-month rule changes nothing.
+
+| person | printed status, covered, shortfall n6 [n5] | cash gap n6 [n5] | verdict match | date match |
+|---|---|---|---|---|
+| v1 | ok, covered, 0 [ok, covered, 0] | none [none] | yes | none named |
+| v6 | needs_info, "covered: not said (an answer is still needed)" [timing_gap, covered, 0] | 36,296 on 2027-01-01 [11,395 on 2027-01-15]; counsellor 4,958 on 2027-01-15 | **no**: no verdict (n5 yes) | 14 days early, which is inside the rule, but the amount is 7 times the counsellor's and comes from the 45,000 lump [0 days] |
+| v8 | shortfall, not covered, 8,880 [7,330] | none; runs out 2027-09-10 [2027-11-04]; counsellor about 2027-09-24 | yes | yes, 14 days early [no, 41 late] |
+| v10 | ok, covered, 0 [ok, covered, 0] | none [none] | yes | none named |
+| v11 | timing_gap, covered, 0 [timing_gap, covered, 0] | 991 on 2026-12-03 [952 on 2026-12-03] | **no**: plan says covered, counsellor short 117.78. The engine funds 40 of the 120 personal costs and counts the rest as living; the counsellor counts it as must-pay. Still missing: club 25, transfer fee 3.50, overdraft interest about 12 | yes, 0 days [0] |
+
+Other printed changes: v10 car goal now "needs 1,086, funded 232, reached 2027-12-01, deadline 2027-11-01, LATE" [funded 554, on time]; the counsellor has the car feasible by about 15,589 USD. The cause is the two figures that came back (276 and 46 a month); the deadline 2027-11-01 is the extractor's (truth 2027-11-30).
+
+### n6.3 Totals against n5 (same five people)
+
+- Verdict match **3 of 5** [4 of 5]. Misses: v6 (no verdict), v11 (covered against short).
+- Dates: 3 of 3 named matched [2 of 3]; v6 only on the letter of the 14-day rule.
+- Like-for-like gap, share of income (v8 of must-pay): n6 v1 14.25, v6 0.96, v8 0.0, v10 0.03, v11 1.85. Mean **3.4%** [12.0%], median **0.96%** [12.4%], worst **14.25% (v1)** [15.1% (v8)]. Without v1 (the counsellor leaves the 76,000 bonus out; the engine averages it in, +6,333) the other four average 0.7% [11.5%].
+- Rounds 13 [14]: v1 2 [2], v6 3 [4], v8 2 [3], v10 3 [2 by my count], v11 3 [3].
+
+### n6.4 Extraction, answers, crashes
+
+- Cards from the first listing: 53 [56], 43 accepted, 10 opened as "same as" questions, **0 rejected** (v1 21, v6 12, v8 0, v10 10, v11 10). Left out at extraction with a warning: v1 gold and zakat, v11 overdraft, rent schedule and ticket, v10 school fee schedule; each was asked and is in the final state (gold 40 g, zakat 16,800, ticket 63, rent 920, school fee February).
+- Answers sent 152 [150]: applied 127 [129], skipped 15 (unknown or declined; n5 7), held 7 (kept and retried; the new outcome), **rejected 3** [13], no_effect 0 [1]. All 3 rejections are v6 `card:c6` (below). **Rejected for ordering: 0** [13 among these five].
+- Crashes: **0**. All five `plan-err.txt` are empty; no error text in any answer-out, plan or determinism file.
+- Open at end: v1 1 (`events.coming`, declined), v6 1 (`card:c6`, critical, engine-rejected), v8 2 (`debt.apr`, `card.costs`, unknown), v10 3 (`goal.earmark`, `savings.rate`, `card.inFull`, unknown), v11 0. The open count never grew between rounds (v1 24, 3, 1; v11 26, 3, 1, 0; v8 20, 9, 2; v10 23, 8, 5, 3; v6 23, 4, 3, 1).
+- Dates the person did not give, still filled in: v1 Umrah 2027-01-15 is right, house deposit 2028-07-01 (truth 06-30); v10 car 2027-11-01 (truth 11-30); v1 bundle due 2027-01-01 (truth 2027-01-10).
+
+### n6.5 The n5 faults
+
+1. **"Keep what I have" dropped a card payment (v8 1,550, v11 90): gone.** The payment now travels in `card.inFull:card.credit` (field "What you pay on it each month"): v8 sent "No" plus 1,550, v11 "No" plus 90, both applied, both in the state (`paysInFull: no`, `payment`). v8 raised no "same as" card at all; v11's `card:c9` (credit card) was answered "Keep what I have" and the 90 survived (plan: "Credit card, in debt payment EUR 90"). v8 outgo is 10,280, the counsellor's figure to the pound; v8 owed step 7,450 holds 1,550, 1,900, 1,500 and 2,500.
+2. **Answers rejected for ordering lost figures (v6, v10; v9 style): not seen.** The batch is now held, not rejected. v6 `irregular.any` applied in round 1 with the car licence and insurance 7,800 (due 2027-02-20) and servicing 6,000 (due 2027-09-01); both are in the state and the plan. v10 `lifestyle` and `transport.any` are no longer needed: eating out 15,000 EGP (276 USD) and the school bus 2,500 EGP (46 USD) are in the state and the plan, and the bus-versus-school-fees false match did not recur (the cards were the laptop and the savings). **What the "not applied" list holds at the end, all with the figure already in the state through another answer:** v1 `goal.price` for Umrah and the house deposit ("The full price", the default); v6 `car.car_insurance` and `car.car_service` (7,800 and 6,000, same records as `irregular.any`); v10 `debt.standing:card.credit` ("Neither", equals the stored `consequence: standard`) and `card.due:card.credit` (day 15, `dueDay` 15 is on the card); v11 `personal.any` (120, same as `lifestyle`); v8 none. Nothing was lost. Risk: these stay on the list forever; if one reopened it could add a second copy.
+3. **v6 payments question and card:c6: not closed, and worse.** `payments:irregular.c10` never appeared. In its place `card:c6` ("second term is 24,000 due on January 15th") stayed open and critical for the whole run. The tester chose "Another payment of School fees: one cost paid more than once a year", the right option, in rounds 1, 2 and 3; each time the engine rejected it: `the engine could not use it: "School fees": unknown category "undefined"` (the candidate carries `cat: education.school`, so this is an engine fault, not a tester one). Result: school fee stays 45,000 a year in January, no 24,000 term, no count, status needs_info, cash gap 36,296 on 2027-01-01. The nanny 5,000 is correct.
+4. **v1 9,500 bundle counted twice: not fixed.** `irregular.c6` "Servicing, licence and insurance" 9,500 (due 2027-01-01) and `spend.car.car_insurance.0` 9,500 (annual, 10 January) are both in the plan (known 1,583, two lines). The "same as" card (`card:car.car_insurance.0`) still offers keep, use new, keep both, none; the tester chose "keep both". Servicing 8,000 still has no line.
+
+### n6.6 The new card questions
+
+- **Pay in full (`card.inFull`):** v8 "No" with 1,550; v11 "No" with 90; v10 "unknown", never closed (the card is a laptop plan at 0%; plan correct). Applied answers were not dropped later.
+- **Which costs go on it (`card.costs`):** v11 "None of them", v10 "None of them", v8 "unknown" (set aside). No cost was attached to a card, so nothing is counted twice or dropped because of it; the plan lines match the persona truth. Cosmetic: the option lists show raw category keys for records without a label (`housing.rent` in v11, `utilities.mobile` in v8 round 3).
+- **Due day (`card.due`):** v8 20, v11 20, v10 15 (via `due:card.credit`), all on the card record. v10's plan still prints "a due day is assumed"; I could not tell which one.
+- **Removed card:** no question about a removed card appeared in these five. The only removal answer was v11 `fix:accounts.c8:invalid` removing a stray "Overdraft" account; the overdraft is still carried through the Girokonto limit (plan: overdraft owed 480, interest 0).
+- Duplicates in final states: v1 one (the 9,500 bundle); v6, v8, v10, v11 none. Debt payments: v10 laptop 95 once (card record, 760 owed, clears 2027-08-01), v8 laptop 1,900 once.
+
+### n6.7 Determinism
+
+All five: same input, 200 builds, whole plan and hash identical **200/200**; every record array shuffled, 50 builds (each reordered something), identical **50/50**; the "answered" id list shuffled, 10 builds, identical **10/10**. Hash in `plan-output.txt` equals `meta.inputHash` in `replans/<id>/n6/plan.json` for all five.
+
+### n6.8 New problems and what is left
+
+1. **Engine fault on the "Another payment" option (v6):** rejected three times with "unknown category undefined"; leaves a critical question open, the school fee a 45,000 lump on 2027-01-01, and the verdict empty. This is the one regression against n5 (v6 went from timing_gap covered with the cash gap on the right date to no verdict).
+2. **v6 numbers look good and are wrong:** the like-for-like gap of 0.96% sits on a 45,000 fee against 48,000 and on a cash gap seven times too large.
+3. **v10 car goal flipped to LATE** now that the real costs are in; counsellor says feasible. Goal deadline is the extractor's 2027-11-01.
+4. **v10 school fees** are still one 96,000 lump in February; no count of payments is asked for a yearly spend line (same as n5).
+5. **v11:** club 25, transfer fee 3.50 and overdraft interest 12 are never asked; verdict stays covered against short. **v1:** bundle twice, servicing 8,000 missing, 14.25% against the counsellor's scope.
+6. Cosmetic: raw category keys in card option lists; held answers never leave the list.

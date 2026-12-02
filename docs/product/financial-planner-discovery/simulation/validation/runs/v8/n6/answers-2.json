@@ -1,0 +1,11 @@
+[
+  { "q": "debts.rank", "facts": [ { "choice": ["Credit card payment", "Laptop payment", "Gam'eya", "Contribution to parents"] } ] },
+  { "q": "gameya.payout:gameya.gameya.any.0", "facts": [ { "domain": "gameya", "data": { "label": "Gam'eya", "contribution": {"amt":1500,"cur":"EGP"}, "cadence": {"type":"monthly","day":1}, "payout": {"amt":15000,"cur":"EGP"}, "payoutDate": "2026-09-01", "endsOn": "2027-04-01" } } ] },
+  { "q": "debt.standing:debts.debts.any.0", "facts": [ { "choice": "Neither" } ] },
+  { "q": "debt.standing:card.credit", "facts": [ { "choice": "Neither" } ] },
+  { "q": "debt.apr:card.credit", "response": "unknown", "facts": [] },
+  { "q": "bills.other", "facts": [ { "domain": "spend", "data": { "cat": "utilities.mobile", "value": {"amt":250,"cur":"EGP"} } } ] },
+  { "q": "card.costs:card.credit", "response": "unknown", "facts": [] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "support.covers:spend.support.family.0", "facts": [ { "choice": ["None of these"] } ] }
+]

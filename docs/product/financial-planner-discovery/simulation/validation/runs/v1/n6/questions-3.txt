@@ -1,0 +1,149 @@
+{
+  "notApplied": [
+    {
+      "q": "goal.price:goals.c18",
+      "facts": [
+        {
+          "choice": "The full price"
+        }
+      ],
+      "why": "not an open question yet: kept, and tried again with the next answers"
+    },
+    {
+      "q": "goal.price:goals.c19",
+      "facts": [
+        {
+          "choice": "The full price"
+        }
+      ],
+      "why": "not an open question yet: kept, and tried again with the next answers"
+    }
+  ],
+  "status": "ok",
+  "level": "usable",
+  "open": 1,
+  "unanswered": 0,
+  "questions": [
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What is coming up?",
+          "optional": false,
+          "options": [
+            "A baby",
+            "A wedding",
+            "A move",
+            "A new job",
+            "A child starting school"
+          ],
+          "multi": true
+        }
+      ],
+      "skipped": "declined"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      },
+      {
+        "label": "Bonus"
+      },
+      {
+        "label": "Certificate interest"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Salary account",
+        "role": "spending"
+      },
+      {
+        "label": "Umrah savings account",
+        "role": "savings"
+      },
+      {
+        "label": "Bank certificate",
+        "role": "savings"
+      },
+      {
+        "label": "Cash wallet",
+        "role": "spending"
+      },
+      {
+        "label": "Gold pounds",
+        "role": "store"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "food.eating_out"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Utilities, internet and mobile"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions (gym, streaming)"
+      },
+      {
+        "cat": "giving.charity",
+        "label": "Mosque and charity"
+      },
+      {
+        "cat": "household.clothing",
+        "label": "Personal, clothes, gifts, outings"
+      },
+      {
+        "cat": "transport.car_insurance"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_service",
+        "label": "Servicing, licence and insurance"
+      },
+      {
+        "cat": "giving.zakat",
+        "label": "Zakat"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Umrah"
+      },
+      {
+        "label": "House deposit"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

@@ -1,0 +1,112 @@
+rejected card:c6 (the engine could not use it: "School fees": unknown category "undefined")
+applied  card:c9
+applied  household.partner
+applied  housing.status
+applied  schedule.check:spend.c3
+applied  debt.standing:debts.c7
+applied  debts.more:1
+applied  owed.to.you
+applied  savings.any
+applied  schedule.check:spend.c4
+applied  due:debts.c7
+applied  events.coming
+applied  gameya.any
+applied  irregular.any
+applied  personal.any
+applied  support.family
+applied  schedule.check:spend.c8
+held     car.car_insurance
+skipped  car.car_licence [unknown]
+held     car.car_service
+applied  health.any
+applied  car.instalment
+applied  goals.any
+
+status needs_info / indicative; remaining open questions: 3, set aside (unknown or declined): 1
+[
+  {
+    "id": "card:c6",
+    "domain": "irregular",
+    "ask": "You told me about \"the second term is 24,000 due on January 15th\" that looks like what I already have. Is it the same?",
+    "why": "One thing is recorded once; until you say, it is left out.",
+    "critical": true,
+    "options": [
+      "Keep what I have",
+      "Use the new one",
+      "They are two different things: keep both",
+      "Another payment of \"School fees\": one cost paid more than once a year",
+      "None of these: I will add it myself"
+    ],
+    "fields": [
+      {
+        "key": "choice",
+        "kind": "choice",
+        "label": "Which is right?",
+        "optional": false,
+        "options": [
+          "Keep what I have",
+          "Use the new one",
+          "They are two different things: keep both",
+          "Another payment of \"School fees\": one cost paid more than once a year",
+          "None of these: I will add it myself"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "housing.cost",
+    "domain": "housing",
+    "ask": "How much is the home instalment, and when is it due?",
+    "why": "It is paid before anything else.",
+    "critical": true,
+    "fields": [
+      {
+        "key": "amount",
+        "kind": "amount",
+        "label": "Home instalment each month",
+        "optional": false
+      },
+      {
+        "key": "day",
+        "kind": "day",
+        "label": "Day it is due",
+        "optional": false
+      }
+    ]
+  },
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false,
+    "fields": [
+      {
+        "key": "bills",
+        "kind": "list",
+        "label": "Your bills",
+        "optional": false,
+        "rows": [
+          {
+            "key": "name",
+            "kind": "text",
+            "label": "Bill",
+            "optional": false
+          },
+          {
+            "key": "amount",
+            "kind": "amount",
+            "label": "Amount each month",
+            "optional": false
+          },
+          {
+            "key": "cur",
+            "kind": "currency",
+            "label": "Currency, if different",
+            "optional": true
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+[
+  { "q": "card:debts.any.0", "facts": [ { "choice": "Keep what I have" } ] },
+  { "q": "goal.earmark:goals.c9", "response": "unknown", "facts": [] },
+  { "q": "debt.standing:card.credit", "facts": [ { "choice": "Neither" } ] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "label": "Electricity, water, gas", "value": { "amt": 1800, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.internet", "value": { "amt": 600, "cur": "EGP" } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 400, "cur": "EGP" } } }
+  ] },
+  { "q": "due:card.credit", "facts": [ { "domain": "cards", "data": { "label": "USD credit card", "dueDay": 15 } } ] },
+  { "q": "savings.rate", "response": "unknown", "facts": [] },
+  { "q": "card.due:card.credit", "facts": [ { "domain": "cards", "data": { "label": "USD credit card", "dueDay": 15 } } ] },
+  { "q": "card.inFull:card.credit", "response": "unknown", "facts": [] }
+]

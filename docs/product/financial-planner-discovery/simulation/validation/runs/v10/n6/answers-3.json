@@ -1,0 +1,7 @@
+[
+  { "q": "goal.earmark:goals.c9", "response": "unknown", "facts": [] },
+  { "q": "debt.security:card.credit", "facts": [ { "choice": "No" } ] },
+  { "q": "bills.other", "facts": [] },
+  { "q": "savings.rate", "response": "unknown", "facts": [] },
+  { "q": "card.inFull:card.credit", "response": "unknown", "facts": [] }
+]

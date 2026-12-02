@@ -1,0 +1,892 @@
+{
+  "notApplied": [],
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 26,
+  "unanswered": 26,
+  "questions": [
+    {
+      "id": "account.overdraft:acc.giro",
+      "domain": "savings",
+      "ask": "Girokonto is below zero. What is its overdraft limit, and what interest does it charge?",
+      "why": "Cash runs short only when the overdraft limit is passed.",
+      "critical": true,
+      "fields": [
+        {
+          "key": "limit",
+          "kind": "amount",
+          "label": "Overdraft limit",
+          "optional": false
+        },
+        {
+          "key": "rate",
+          "kind": "rate",
+          "label": "Interest on the overdraft",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "card.balance:card.credit",
+      "domain": "debts",
+      "ask": "How much is owed on Credit card, in debt now, what is its limit, and what rate does it charge?",
+      "why": "Money owed on a card is planned like any debt.",
+      "critical": true,
+      "fields": [
+        {
+          "key": "balance",
+          "kind": "amount",
+          "label": "Owed on it now",
+          "optional": false
+        },
+        {
+          "key": "limit",
+          "kind": "amount",
+          "label": "Its limit",
+          "optional": true
+        },
+        {
+          "key": "rate",
+          "kind": "rate",
+          "label": "Its interest rate",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "card:c1",
+      "domain": "income",
+      "ask": "You told me about \"1,720 comes into my bank account on the 28th\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Keep what I have",
+        "Use the new one",
+        "They are two different things: keep both",
+        "None of these: I will add it myself"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Which is right?",
+          "optional": false,
+          "options": [
+            "Keep what I have",
+            "Use the new one",
+            "They are two different things: keep both",
+            "None of these: I will add it myself"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "card:c2",
+      "domain": "income",
+      "ask": "You told me about \"75 in cash every week\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Keep what I have",
+        "Use the new one",
+        "They are two different things: keep both",
+        "None of these: I will add it myself"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Which is right?",
+          "optional": false,
+          "options": [
+            "Keep what I have",
+            "Use the new one",
+            "They are two different things: keep both",
+            "None of these: I will add it myself"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "card:c7",
+      "domain": "irregular",
+      "ask": "Which did you mean by \"February, 420 I think\"?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Health insurance",
+        "Car insurance",
+        "None of these: I will add it myself"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Which is right?",
+          "optional": false,
+          "options": [
+            "Health insurance",
+            "Car insurance",
+            "None of these: I will add it myself"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "card:c9",
+      "domain": "debts",
+      "ask": "You told me about \"a credit card I haven't paid off\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Keep what I have",
+        "Use the new one",
+        "They are two different things: keep both",
+        "None of these: I will add it myself"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Which is right?",
+          "optional": false,
+          "options": [
+            "Keep what I have",
+            "Use the new one",
+            "They are two different things: keep both",
+            "None of these: I will add it myself"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fix:accounts.c8:invalid",
+      "domain": "savings",
+      "ask": "Something in \"Overdraft\" could not be used: no amount given. Can you check it?",
+      "why": "Until it is fixed, that money is left out of the plan.",
+      "critical": true,
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "The right amount",
+          "optional": true
+        },
+        {
+          "key": "remove",
+          "kind": "choice",
+          "label": "Or",
+          "optional": true,
+          "options": [
+            "It is already counted: remove it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fix:spend.c4:invalid",
+      "domain": "household",
+      "ask": "Something in \"Deutschlandticket\" could not be used: no amount given. Can you check it?",
+      "why": "Until it is fixed, that money is left out of the plan.",
+      "critical": true,
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "The right amount",
+          "optional": true
+        },
+        {
+          "key": "remove",
+          "kind": "choice",
+          "label": "Or",
+          "optional": true,
+          "options": [
+            "It is already counted: remove it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "housing.status",
+      "domain": "housing",
+      "ask": "Where do you live: rented, your own home, with family, or provided by work?",
+      "why": "Housing is usually the largest fixed cost.",
+      "critical": true,
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Where you live",
+          "optional": false,
+          "options": [
+            "Rented",
+            "My own home, fully paid",
+            "My own home, still paying",
+            "With family",
+            "Provided by work"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "schedule:spend.c3",
+      "domain": "household",
+      "ask": "How often is \"Rent\" (EUR 920) paid?",
+      "why": "It is left out of the plan until the schedule is known, so a yearly cost is never planned as monthly.",
+      "critical": true,
+      "options": [
+        "Every month",
+        "Every week",
+        "Once a year",
+        "Just once"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "How often is it paid?",
+          "optional": false,
+          "options": [
+            "Every month",
+            "Every week",
+            "Once a year",
+            "Just once"
+          ]
+        },
+        {
+          "key": "day",
+          "kind": "day",
+          "label": "Day it is paid",
+          "optional": true
+        },
+        {
+          "key": "month",
+          "kind": "count",
+          "label": "Month it is paid",
+          "optional": true
+        },
+        {
+          "key": "date",
+          "kind": "date",
+          "label": "Date it is paid",
+          "optional": true
+        },
+        {
+          "key": "anchor",
+          "kind": "date",
+          "label": "Date of one payment",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "food.groceries",
+      "domain": "food",
+      "ask": "Roughly how much goes on food and groceries in a month?",
+      "why": "Food is the largest flexible cost for most households.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Food and groceries each month",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "car.owned",
+      "domain": "transport",
+      "ask": "Do you have a car?",
+      "why": "A car brings fuel, servicing, licence and insurance costs.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Do you have a car?",
+          "optional": false,
+          "options": [
+            "Yes",
+            "No"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "debts.any",
+      "domain": "debts",
+      "ask": "Do you owe money to anyone: a bank, a card, a shop, family or friends?",
+      "why": "Required payments come out before anything else.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "debts",
+          "kind": "list",
+          "label": "Who you owe",
+          "optional": false,
+          "rows": [
+            {
+              "key": "who",
+              "kind": "choice",
+              "label": "Who it is",
+              "optional": false,
+              "options": [
+                "A bank",
+                "A card",
+                "A shop or instalment plan",
+                "Family or a friend",
+                "Someone else"
+              ]
+            },
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Name",
+              "optional": false
+            },
+            {
+              "key": "owed",
+              "kind": "amount",
+              "label": "How much is left to pay",
+              "optional": false
+            },
+            {
+              "key": "payment",
+              "kind": "amount",
+              "label": "Payment each month",
+              "optional": true
+            },
+            {
+              "key": "day",
+              "kind": "day",
+              "label": "Day it is due",
+              "optional": true
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "owed.to.you",
+      "domain": "savings",
+      "ask": "Does anyone owe you money? Who, how much, and when do you expect it?",
+      "why": "Money owed to you is counted only when it arrives, but it is part of the picture.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "people",
+          "kind": "list",
+          "label": "Who owes you",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Who",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "How much",
+              "optional": false
+            },
+            {
+              "key": "when",
+              "kind": "date",
+              "label": "When you expect it",
+              "optional": true
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "savings.any",
+      "domain": "savings",
+      "ask": "Do you have any money put aside: a savings account, a deposit, cash at home, gold?",
+      "why": "It decides how fast a safety net needs building.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "savings",
+          "kind": "list",
+          "label": "Money put aside",
+          "optional": false,
+          "rows": [
+            {
+              "key": "kind",
+              "kind": "choice",
+              "label": "Kind",
+              "optional": false,
+              "options": [
+                "Savings account",
+                "Fixed deposit",
+                "Cash at home",
+                "Gold (grams)"
+              ]
+            },
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Name",
+              "optional": true
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount",
+              "optional": false
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "support.covers:spend.c6",
+      "domain": "household",
+      "ask": "Does the money for Money to mum also pay for anything on this list?",
+      "why": "If it already pays a bill or an instalment, that bill is not planned a second time.",
+      "critical": false,
+      "options": [
+        "Medicine or doctors",
+        "A loan or instalment",
+        "School",
+        "Rent",
+        "Bills",
+        "Food",
+        "None of these"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What it pays for",
+          "optional": false,
+          "options": [
+            "Medicine or doctors",
+            "A loan or instalment",
+            "School",
+            "Rent",
+            "Bills",
+            "Food"
+          ],
+          "multi": true
+        }
+      ]
+    },
+    {
+      "id": "lifestyle",
+      "domain": "lifestyle",
+      "ask": "What do you usually spend in a month on going out, clothes and the things you enjoy?",
+      "why": "A plan with nothing for living is a plan nobody keeps.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "items",
+          "kind": "list",
+          "label": "What you spend on",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "What it is",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount",
+              "optional": false
+            },
+            {
+              "key": "often",
+              "kind": "choice",
+              "label": "How often",
+              "optional": true,
+              "options": [
+                "Each month",
+                "Each year"
+              ]
+            },
+            {
+              "key": "due",
+              "kind": "date",
+              "label": "Next due date",
+              "optional": true
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "events.coming",
+      "domain": "irregular",
+      "ask": "Is anything big coming up in the next year: a baby, a wedding, a move, a new job, a child starting school?",
+      "why": "A big event is planned for by its date, not discovered on it.",
+      "critical": false,
+      "options": [
+        "A baby",
+        "A wedding",
+        "A move",
+        "A new job",
+        "A child starting school",
+        "None"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What is coming up?",
+          "optional": false,
+          "options": [
+            "A baby",
+            "A wedding",
+            "A move",
+            "A new job",
+            "A child starting school"
+          ],
+          "multi": true
+        }
+      ]
+    },
+    {
+      "id": "irregular.any",
+      "domain": "irregular",
+      "ask": "Any big costs that come once or twice a year? School fees, car tax, insurance, holidays.",
+      "why": "A monthly set-aside turns a shock into a line in the plan.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "costs",
+          "kind": "list",
+          "label": "Big costs once or twice a year",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "What it is",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount",
+              "optional": false
+            },
+            {
+              "key": "due",
+              "kind": "date",
+              "label": "When it is next due",
+              "optional": false
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personal.any",
+      "domain": "lifestyle",
+      "ask": "What goes on personal spending in a month: pocket money, clothes, a coffee out, things for yourself?",
+      "why": "Small spending adds up and is the first thing a plan misses.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "items",
+          "kind": "list",
+          "label": "What you spend on",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "What it is",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount",
+              "optional": false
+            },
+            {
+              "key": "often",
+              "kind": "choice",
+              "label": "How often",
+              "optional": true,
+              "options": [
+                "Each month",
+                "Each year"
+              ]
+            },
+            {
+              "key": "due",
+              "kind": "date",
+              "label": "Next due date",
+              "optional": true
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "health.any",
+      "domain": "household",
+      "ask": "Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?",
+      "why": "Medicine is paid before most other things.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Medicine and doctors each month",
+          "optional": false
+        },
+        {
+          "key": "name",
+          "kind": "text",
+          "label": "What it is for",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "subs.any",
+      "domain": "subscriptions",
+      "ask": "Which subscriptions do you pay for each month?",
+      "why": "Small monthly charges add up and are easy to forget.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "subs",
+          "kind": "list",
+          "label": "Your subscriptions",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Subscription",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount each month",
+              "optional": false
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goals.any",
+      "domain": "goals",
+      "ask": "Is there something you are saving toward, or would like to?",
+      "why": "A goal gets its own line and its own date.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "goals",
+          "kind": "list",
+          "label": "What you are saving toward",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Goal",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Roughly how much it needs",
+              "optional": false
+            },
+            {
+              "key": "by",
+              "kind": "date",
+              "label": "By when",
+              "optional": true
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "card.costs:card.credit",
+      "domain": "debts",
+      "ask": "Which of your costs go on this card?",
+      "why": "What goes on the card is spending in its month, but cash leaves when the card is paid.",
+      "critical": false,
+      "options": [
+        "housing.rent",
+        "Deutschlandticket",
+        "Child support",
+        "Money to mum",
+        "None of them"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Costs that go on this card",
+          "optional": false,
+          "options": [
+            "housing.rent",
+            "Deutschlandticket",
+            "Child support",
+            "Money to mum",
+            "None of them"
+          ],
+          "multi": true
+        }
+      ]
+    },
+    {
+      "id": "card.due:card.credit",
+      "domain": "debts",
+      "ask": "Which day is the card's payment due?",
+      "why": "Cash leaves for the card on that day.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "day",
+          "kind": "day",
+          "label": "Day the payment is due",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "card.inFull:card.credit",
+      "domain": "debts",
+      "ask": "Do you usually pay this card in full each month?",
+      "why": "Paid in full, a card costs no interest and its payment is last month's spending; otherwise what is left grows with interest.",
+      "critical": false,
+      "options": [
+        "Yes",
+        "No",
+        "Not sure"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Paid in full each month?",
+          "optional": false,
+          "options": [
+            "Yes",
+            "No",
+            "Not sure"
+          ]
+        },
+        {
+          "key": "payment",
+          "kind": "amount",
+          "label": "What you pay on it each month",
+          "optional": true
+        }
+      ]
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Warehouse pay"
+      },
+      {
+        "label": "Saturday cleaning"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Girokonto",
+        "role": "spending"
+      },
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      },
+      {
+        "label": "Overdraft",
+        "role": "spending"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Deutschlandticket"
+      },
+      {
+        "cat": "family.children",
+        "label": "Child support"
+      },
+      {
+        "cat": "family.support",
+        "label": "Money to mum"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

@@ -1,0 +1,70 @@
+applied  card:debts.any.0
+skipped  goal.earmark:goals.c9 [unknown]
+held     debt.standing:card.credit
+applied  utilities.bills
+applied  due:card.credit
+skipped  savings.rate [unknown]
+held     card.due:card.credit
+skipped  card.inFull:card.credit [unknown]
+
+status ok / indicative; remaining open questions: 2, set aside (unknown or declined): 3
+[
+  {
+    "id": "debt.security:card.credit",
+    "domain": "debts",
+    "ask": "Did you sign cheques or a trust receipt for USD credit card, laptop instalment plan?",
+    "why": "A debt backed by cheques or a trust receipt carries legal risk and is flagged when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "Yes, cheques or a trust receipt",
+      "No"
+    ],
+    "fields": [
+      {
+        "key": "choice",
+        "kind": "choice",
+        "label": "Cheques or a trust receipt?",
+        "optional": false,
+        "options": [
+          "Yes, cheques or a trust receipt",
+          "No"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bills.other",
+    "domain": "utilities",
+    "ask": "Any other small bills: mobile credit, a gas cylinder, internet, water?",
+    "why": "Small bills are easy to forget and come every month.",
+    "critical": false,
+    "fields": [
+      {
+        "key": "bills",
+        "kind": "list",
+        "label": "Your bills",
+        "optional": false,
+        "rows": [
+          {
+            "key": "name",
+            "kind": "text",
+            "label": "Bill",
+            "optional": false
+          },
+          {
+            "key": "amount",
+            "kind": "amount",
+            "label": "Amount each month",
+            "optional": false
+          },
+          {
+            "key": "cur",
+            "kind": "currency",
+            "label": "Currency, if different",
+            "optional": true
+          }
+        ]
+      }
+    ]
+  }
+]

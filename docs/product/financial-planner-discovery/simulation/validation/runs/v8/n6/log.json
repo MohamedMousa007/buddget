@@ -1,0 +1,147 @@
+[
+  {
+    "n": 1,
+    "cmd": "init",
+    "from": "people/v8/base.json"
+  },
+  {
+    "n": 2,
+    "cmd": "apply",
+    "mode": "typed",
+    "utteranceChars": 38,
+    "cards": [],
+    "dropWarnings": []
+  },
+  {
+    "n": 3,
+    "cmd": "answer",
+    "file": "answers-1.json",
+    "answers": [
+      {
+        "q": "card.balance:card.credit",
+        "result": "applied"
+      },
+      {
+        "q": "housing.status",
+        "result": "applied"
+      },
+      {
+        "q": "income.any",
+        "result": "applied"
+      },
+      {
+        "q": "account.matures:acc.certificate",
+        "result": "applied"
+      },
+      {
+        "q": "goals.any",
+        "result": "applied"
+      },
+      {
+        "q": "car.owned",
+        "result": "applied"
+      },
+      {
+        "q": "card.due:card.credit",
+        "result": "applied"
+      },
+      {
+        "q": "card.inFull:card.credit",
+        "result": "applied"
+      },
+      {
+        "q": "debts.any",
+        "result": "applied"
+      },
+      {
+        "q": "events.coming",
+        "result": "applied"
+      },
+      {
+        "q": "food.groceries",
+        "result": "applied"
+      },
+      {
+        "q": "gameya.any",
+        "result": "applied"
+      },
+      {
+        "q": "health.any",
+        "result": "applied"
+      },
+      {
+        "q": "irregular.any",
+        "result": "applied"
+      },
+      {
+        "q": "lifestyle",
+        "result": "applied"
+      },
+      {
+        "q": "owed.to.you",
+        "result": "applied"
+      },
+      {
+        "q": "personal.any",
+        "result": "applied"
+      },
+      {
+        "q": "subs.any",
+        "result": "applied"
+      },
+      {
+        "q": "support.family",
+        "result": "applied"
+      },
+      {
+        "q": "transport.any",
+        "result": "applied"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "cmd": "answer",
+    "file": "answers-2.json",
+    "answers": [
+      {
+        "q": "debts.rank",
+        "result": "applied"
+      },
+      {
+        "q": "gameya.payout:gameya.gameya.any.0",
+        "result": "applied"
+      },
+      {
+        "q": "debt.standing:debts.debts.any.0",
+        "result": "applied"
+      },
+      {
+        "q": "debt.standing:card.credit",
+        "result": "applied"
+      },
+      {
+        "q": "debt.apr:card.credit",
+        "result": "skipped",
+        "response": "unknown"
+      },
+      {
+        "q": "bills.other",
+        "result": "applied"
+      },
+      {
+        "q": "card.costs:card.credit",
+        "result": "skipped",
+        "response": "unknown"
+      },
+      {
+        "q": "debts.more:1",
+        "result": "applied"
+      },
+      {
+        "q": "support.covers:spend.support.family.0",
+        "result": "applied"
+      }
+    ]
+  }
+]

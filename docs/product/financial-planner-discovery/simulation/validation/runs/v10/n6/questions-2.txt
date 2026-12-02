@@ -1,0 +1,266 @@
+{
+  "notApplied": [],
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 8,
+  "unanswered": 5,
+  "questions": [
+    {
+      "id": "card:debts.any.0",
+      "domain": "debts",
+      "ask": "You told me about something that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Keep what I have",
+        "Use the new one",
+        "They are two different things: keep both",
+        "None of these: I will add it myself"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Which is right?",
+          "optional": false,
+          "options": [
+            "Keep what I have",
+            "Use the new one",
+            "They are two different things: keep both",
+            "None of these: I will add it myself"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goal.earmark:goals.c9",
+      "domain": "goals",
+      "ask": "Is any of your savings already put aside for \"Car\"? How much, and in which account?",
+      "why": "Money already set aside is counted for the goal, and not also as your safety net.",
+      "critical": false,
+      "options": [
+        "USD savings"
+      ],
+      "fields": [
+        {
+          "key": "amount",
+          "kind": "amount",
+          "label": "Already put aside",
+          "optional": false
+        },
+        {
+          "key": "account",
+          "kind": "choice",
+          "label": "In which account",
+          "optional": false,
+          "options": [
+            "USD savings"
+          ]
+        }
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "debt.standing:card.credit",
+      "domain": "debts",
+      "ask": "If USD credit card, laptop instalment plan is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I signed cheques or a trust receipt for it",
+        "I could lose the car, the home or a service",
+        "Neither"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What could happen if it is not paid?",
+          "optional": false,
+          "options": [
+            "I signed cheques or a trust receipt for it",
+            "I could lose the car, the home or a service",
+            "Neither"
+          ],
+          "multi": true
+        }
+      ]
+    },
+    {
+      "id": "utilities.bills",
+      "domain": "utilities",
+      "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+      "why": "Real bills are better than a typical figure; a rough amount is fine.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "bills",
+          "kind": "list",
+          "label": "Your bills",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Bill",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount each month",
+              "optional": false
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "due:card.credit",
+      "domain": "debts",
+      "ask": "Which day of the month is the payment on USD credit card, laptop instalment plan due?",
+      "why": "Until then the plan assumes the 1st, which can hide or invent a gap before pay day.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "day",
+          "kind": "day",
+          "label": "Day USD credit card, laptop instalment plan is due",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "savings.rate",
+      "domain": "savings",
+      "ask": "If you put money aside, what rate does it earn (a savings account, a certificate)?",
+      "why": "A debt is costly when it charges more than your savings earn. Until you say, the term certificate rate of 18.75% is used.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "rate",
+          "kind": "rate",
+          "label": "What your savings earn",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "card.due:card.credit",
+      "domain": "debts",
+      "ask": "Which day is the card's payment due?",
+      "why": "Cash leaves for the card on that day.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "day",
+          "kind": "day",
+          "label": "Day the payment is due",
+          "optional": false
+        }
+      ],
+      "skipped": "unknown"
+    },
+    {
+      "id": "card.inFull:card.credit",
+      "domain": "debts",
+      "ask": "Do you usually pay this card in full each month?",
+      "why": "Paid in full, a card costs no interest and its payment is last month's spending; otherwise what is left grows with interest.",
+      "critical": false,
+      "options": [
+        "Yes",
+        "No",
+        "Not sure"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Paid in full each month?",
+          "optional": false,
+          "options": [
+            "Yes",
+            "No",
+            "Not sure"
+          ]
+        },
+        {
+          "key": "payment",
+          "kind": "amount",
+          "label": "What you pay on it each month",
+          "optional": true
+        }
+      ],
+      "skipped": "unknown"
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "USD current",
+        "role": "spending"
+      },
+      {
+        "label": "USD savings",
+        "role": "savings"
+      },
+      {
+        "label": "Cairo current",
+        "role": "spending"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.ride_hailing",
+        "label": "Uber"
+      },
+      {
+        "cat": "education.school",
+        "label": "Adam's school fees"
+      },
+      {
+        "cat": "education.school",
+        "label": "School bus"
+      },
+      {
+        "cat": "food.eating_out",
+        "label": "Eating out and personal"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Software and streaming"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "leisure.hobbies",
+        "label": "Club membership"
+      }
+    ],
+    "goals": [
+      {
+        "label": "Car"
+      }
+    ],
+    "gameya": [],
+    "longterm": []
+  }
+}

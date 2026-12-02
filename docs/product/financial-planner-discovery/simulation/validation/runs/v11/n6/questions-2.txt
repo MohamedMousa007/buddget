@@ -1,0 +1,155 @@
+{
+  "notApplied": [
+    {
+      "q": "personal.any",
+      "facts": [
+        {
+          "domain": "spend",
+          "data": {
+            "cat": "household.personal_care",
+            "label": "Personal and clothes",
+            "value": {
+              "amt": 120,
+              "cur": "EUR"
+            }
+          }
+        }
+      ],
+      "why": "not an open question yet: kept, and tried again with the next answers"
+    }
+  ],
+  "status": "timing_gap",
+  "level": "indicative",
+  "open": 3,
+  "unanswered": 3,
+  "questions": [
+    {
+      "id": "debt.standing:card.credit",
+      "domain": "debts",
+      "ask": "If Credit card, in debt is not paid, could you lose the car, the home or something you own?",
+      "why": "It is shown beside the debt when you choose what to pay first.",
+      "critical": false,
+      "options": [
+        "I could lose the car, the home or a service",
+        "Neither"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "What could happen if it is not paid?",
+          "optional": false,
+          "options": [
+            "I could lose the car, the home or a service",
+            "Neither"
+          ],
+          "multi": true
+        }
+      ]
+    },
+    {
+      "id": "utilities.bills",
+      "domain": "utilities",
+      "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+      "why": "Real bills are better than a typical figure; a rough amount is fine.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "bills",
+          "kind": "list",
+          "label": "Your bills",
+          "optional": false,
+          "rows": [
+            {
+              "key": "name",
+              "kind": "text",
+              "label": "Bill",
+              "optional": false
+            },
+            {
+              "key": "amount",
+              "kind": "amount",
+              "label": "Amount each month",
+              "optional": false
+            },
+            {
+              "key": "cur",
+              "kind": "currency",
+              "label": "Currency, if different",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "savings.rate",
+      "domain": "savings",
+      "ask": "If you put money aside, what rate does it earn (a savings account, a fixed deposit)?",
+      "why": "A debt is costly when it charges more than your savings earn. Until you say, no debt is called costly by its rate.",
+      "critical": false,
+      "fields": [
+        {
+          "key": "rate",
+          "kind": "rate",
+          "label": "What your savings earn",
+          "optional": false
+        }
+      ]
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Warehouse pay"
+      },
+      {
+        "label": "Saturday cleaning"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Girokonto",
+        "role": "spending"
+      },
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Deutschlandticket"
+      },
+      {
+        "cat": "family.children",
+        "label": "Child support"
+      },
+      {
+        "cat": "family.support",
+        "label": "Money to mum"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Personal and clothes"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "housing.property_fees",
+        "label": "Insurance (liability, contents, legal)"
+      }
+    ],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

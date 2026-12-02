@@ -1,0 +1,2589 @@
+{
+  "meta": {
+    "engine": "sim-0.4",
+    "policy": "p0.4",
+    "snapshot": "EG-2026-12-01",
+    "asOf": "2026-12-01",
+    "scenario": "chosen",
+    "inputHash": "5c62b087"
+  },
+  "status": "shortfall",
+  "verdict": {
+    "covered": false,
+    "lean": null,
+    "shortBy": 888000,
+    "undistributed": 0,
+    "rankNeeded": false,
+    "cashShortOn": null,
+    "runsOutOn": "2027-09-10",
+    "heldOut": [],
+    "missing": []
+  },
+  "cur": "EGP",
+  "n": {
+    "lean": null,
+    "cards": [
+      {
+        "id": "card.credit",
+        "label": "Credit card",
+        "limit": 4500000,
+        "balance": 3100000,
+        "apr": null,
+        "paysInFull": "no",
+        "mode": "carry",
+        "assumed": false,
+        "payment": 155000,
+        "dueDay": 20,
+        "statementDay": null,
+        "accountId": null,
+        "spend": 0,
+        "lineIds": []
+      }
+    ],
+    "planCur": "EGP",
+    "asOf": "2026-12-01",
+    "market": {
+      "country": "EG",
+      "pack": "approved",
+      "noLocalPrices": false,
+      "noLocalRates": false,
+      "noLocalGold": false,
+      "items": [
+        {
+          "item": "inflation",
+          "held": true,
+          "source": "data/snapshot.js (validation/market-isolated.md) A6: urban Oct 12.7%, nationwide Oct 12.0%, urban Sep 13.9%; October confirmed by the IMF monthly series https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/EGY.CPI._T.*.M?startPeriod=2024-10 (research/05 O8)",
+          "date": "2026-11-10"
+        },
+        {
+          "item": "liquidRate",
+          "held": false,
+          "source": "validation/market-isolated.md A4: not found as a trusted figure",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "termRate",
+          "held": true,
+          "source": "data/snapshot.js (validation/market-isolated.md) A4 S9: NBE and Banque Misr 3-year certificate",
+          "date": "2026-11-08"
+        },
+        {
+          "item": "gold",
+          "held": true,
+          "source": "the app's price table `asset_prices`, symbols XAU_24K, XAU_21K, XAU_18K; prototype snapshot of XAU_21K (data/snapshot.js (validation/market-isolated.md) A2 S4)",
+          "date": "2026-12-01"
+        },
+        {
+          "item": "weekend",
+          "held": false,
+          "source": "Egyptian public-sector working week; not read in this research",
+          "date": "2026-12-01"
+        }
+      ],
+      "legalRisk": true,
+      "yearlyCategories": [
+        "education.school",
+        "education.courses",
+        "transport.car_insurance",
+        "transport.car_licence",
+        "health.insurance",
+        "leisure.travel",
+        "housing.property_fees",
+        "giving.zakat"
+      ],
+      "weekend": null,
+      "examples": {
+        "transport": [
+          "Bus",
+          "Metro",
+          "Microbus",
+          "Tuk-tuk",
+          "Taxi"
+        ],
+        "transportAsk": "bus, metro, microbus, tuk-tuk, taxi",
+        "irregular": [
+          "School fees",
+          "Car licence",
+          "Eid"
+        ],
+        "irregularAsk": "School fees, car licence, Eid, insurance",
+        "savingsAsk": "a savings account, certificates, cash at home, gold",
+        "rateAsk": "a savings account, a certificate",
+        "billsAsk": "mobile credit, a gas cylinder, internet, water",
+        "savingsKinds": [
+          "Savings account",
+          "Certificate",
+          "Cash at home",
+          "Gold (grams of 21 karat)"
+        ],
+        "goldPurity": 875,
+        "place": "in Egypt"
+      },
+      "features": {
+        "savingsCircle": true
+      },
+      "currency": "EGP",
+      "values": {
+        "currency": "EGP",
+        "inflation": {
+          "low": 0.12,
+          "base": 0.127,
+          "high": 0.139
+        },
+        "liquidRate": null,
+        "termRate": 18.75,
+        "gold21k": 5810,
+        "gold24k": 6640,
+        "gold18k": 4980,
+        "weekend": null,
+        "yearlyCategories": [
+          "education.school",
+          "education.courses",
+          "transport.car_insurance",
+          "transport.car_licence",
+          "health.insurance",
+          "leisure.travel",
+          "housing.property_fees",
+          "giving.zakat"
+        ],
+        "legalRisk": {
+          "cheques": true,
+          "trustReceipt": true
+        },
+        "examples": {
+          "transport": [
+            "Bus",
+            "Metro",
+            "Microbus",
+            "Tuk-tuk",
+            "Taxi"
+          ],
+          "transportAsk": "bus, metro, microbus, tuk-tuk, taxi",
+          "irregular": [
+            "School fees",
+            "Car licence",
+            "Eid"
+          ],
+          "irregularAsk": "School fees, car licence, Eid, insurance",
+          "savingsAsk": "a savings account, certificates, cash at home, gold",
+          "rateAsk": "a savings account, a certificate",
+          "billsAsk": "mobile credit, a gas cylinder, internet, water",
+          "savingsKinds": [
+            "Savings account",
+            "Certificate",
+            "Cash at home",
+            "Gold (grams of 21 karat)"
+          ],
+          "goldPurity": 875,
+          "place": "in Egypt"
+        },
+        "features": {
+          "savingsCircle": true
+        }
+      }
+    },
+    "warnings": [],
+    "heldOut": [],
+    "clean": {
+      "incomes": [],
+      "accounts": [
+        {
+          "id": "acc.cash",
+          "label": "Cash",
+          "type": "cash",
+          "role": "spending",
+          "balance": {
+            "amt": 1500,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        },
+        {
+          "id": "acc.certificate",
+          "label": "Certificate",
+          "type": "certificate",
+          "role": "savings",
+          "balance": {
+            "amt": 50000,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "maturesOn": "2027-02-10"
+        },
+        {
+          "id": "acc.current",
+          "label": "Current account",
+          "type": "bank",
+          "role": "spending",
+          "balance": {
+            "amt": 38400,
+            "cur": "EGP"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "at": "2026-12-01"
+          }
+        }
+      ],
+      "gameya": [
+        {
+          "id": "gameya.gameya.any.0",
+          "label": "Gam'eya",
+          "contribution": {
+            "amt": 1500,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 1
+          },
+          "endsOn": "2027-04-01",
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "payout": {
+            "amt": 15000,
+            "cur": "EGP"
+          },
+          "payoutDate": "2026-09-01"
+        }
+      ],
+      "spend": [
+        {
+          "id": "spend.bills.other.0",
+          "cat": "utilities.mobile",
+          "value": {
+            "amt": 250,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.health.any.0",
+          "cat": "health.medication",
+          "label": "Asthma inhaler",
+          "value": {
+            "amt": 280,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.personal.any.0",
+          "cat": "household.personal_care",
+          "label": "Personal",
+          "value": {
+            "amt": 1000,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.subs.any.0",
+          "cat": "subscriptions.item",
+          "label": "Netflix",
+          "value": {
+            "amt": 150,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.subs.any.1",
+          "cat": "subscriptions.item",
+          "label": "Spotify",
+          "value": {
+            "amt": 90,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.subs.any.2",
+          "cat": "subscriptions.item",
+          "label": "Canva",
+          "value": {
+            "amt": 160,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        },
+        {
+          "id": "spend.support.family.0",
+          "cat": "family.support",
+          "label": "Contribution to parents",
+          "value": {
+            "amt": 2500,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly",
+            "day": 1
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "covers": []
+        },
+        {
+          "id": "spend.transport.any.0",
+          "cat": "transport.public",
+          "label": "Interviews and rides",
+          "value": {
+            "amt": 900,
+            "cur": "EGP"
+          },
+          "cadence": {
+            "type": "monthly"
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false
+          }
+        }
+      ],
+      "debts": [
+        {
+          "id": "card.credit",
+          "label": "Credit card",
+          "creditor": "Credit card",
+          "kind": "credit_card",
+          "value": {
+            "amt": 31000,
+            "cur": "EGP"
+          },
+          "limit": {
+            "amt": 45000,
+            "cur": "EGP"
+          },
+          "payment": {
+            "amt": 1550,
+            "cur": "EGP"
+          },
+          "consequence": "standard",
+          "cadence": {
+            "type": "monthly",
+            "day": 20
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "fromCard": true
+        },
+        {
+          "id": "debts.debts.any.0",
+          "label": "Laptop",
+          "creditor": "Laptop",
+          "kind": "installment",
+          "value": {
+            "amt": 13300,
+            "cur": "EGP"
+          },
+          "payment": {
+            "amt": 1900,
+            "cur": "EGP"
+          },
+          "remaining": 7,
+          "cadence": {
+            "type": "monthly",
+            "day": 12
+          },
+          "prov": {
+            "source": "question",
+            "status": "confirmed",
+            "certainty": null,
+            "at": "2026-12-01",
+            "quote": null,
+            "utterance": null,
+            "edited": false,
+            "firstQuote": null
+          },
+          "consequence": "standard"
+        }
+      ],
+      "irregular": [],
+      "goals": [],
+      "longterm": []
+    },
+    "incomes": [],
+    "lines": [
+      {
+        "id": "spend.bills.other.0",
+        "cat": "utilities.mobile",
+        "group": "utilities",
+        "label": "Mobile",
+        "key": "utilities.mobile|",
+        "monthly": 25000,
+        "perOcc": 25000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 25000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 5,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 25000,
+          "orig": {
+            "amt": 250,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.health.any.0",
+        "cat": "health.medication",
+        "group": "health",
+        "label": "Asthma inhaler",
+        "key": "health.medication|asthma inhaler",
+        "monthly": 28000,
+        "perOcc": 28000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "fixed",
+        "social": null,
+        "base": 28000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 2,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 28000,
+          "orig": {
+            "amt": 280,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.personal.any.0",
+        "cat": "household.personal_care",
+        "group": "household",
+        "label": "Personal",
+        "key": "household.personal_care|personal",
+        "monthly": 100000,
+        "perOcc": 100000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 9,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 100000,
+          "orig": {
+            "amt": 1000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.subs.any.0",
+        "cat": "subscriptions.item",
+        "group": "subscriptions",
+        "label": "Netflix",
+        "key": "subscriptions.item|netflix",
+        "monthly": 15000,
+        "perOcc": 15000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 6,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.subs.any.1",
+        "cat": "subscriptions.item",
+        "group": "subscriptions",
+        "label": "Spotify",
+        "key": "subscriptions.item|spotify",
+        "monthly": 9000,
+        "perOcc": 9000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 6,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 9000,
+          "orig": {
+            "amt": 90,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.subs.any.2",
+        "cat": "subscriptions.item",
+        "group": "subscriptions",
+        "label": "Canva",
+        "key": "subscriptions.item|canva",
+        "monthly": 16000,
+        "perOcc": 16000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "want",
+        "social": null,
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 6,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 16000,
+          "orig": {
+            "amt": 160,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.support.family.0",
+        "cat": "family.support",
+        "group": "family",
+        "label": "Contribution to parents",
+        "key": "family.support|contribution to parents",
+        "monthly": 250000,
+        "perOcc": 250000,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "dated": true,
+        "need": "commitment",
+        "social": "support",
+        "base": 0,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 9,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 250000,
+          "orig": {
+            "amt": 2500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.transport.any.0",
+        "cat": "transport.public",
+        "group": "transport",
+        "label": "Interviews and rides",
+        "key": "transport.public|interviews and rides",
+        "monthly": 90000,
+        "perOcc": 90000,
+        "cadence": {
+          "type": "monthly"
+        },
+        "dated": false,
+        "need": "flexneed",
+        "social": null,
+        "base": 90000,
+        "protect": false,
+        "assumedMonthly": false,
+        "rank": 4,
+        "cutIdx": 999,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 90000,
+          "orig": {
+            "amt": 900,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "debts": [
+      {
+        "id": "card.credit",
+        "label": "Credit card",
+        "creditor": "Credit card",
+        "kind": "credit_card",
+        "standing": "standard",
+        "legalRisk": false,
+        "standingAsked": false,
+        "limit": {
+          "amt": 45000,
+          "cur": "EGP"
+        },
+        "fromCard": true,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "balance": 3100000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 31000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 3100000,
+          "orig": {
+            "amt": 31000,
+            "cur": "EGP"
+          }
+        },
+        "remaining": null,
+        "apr": null,
+        "aprUnknown": true,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "flatMismatch": false,
+        "negAm": false,
+        "costly": true,
+        "extraOk": true,
+        "minMonthly": 155000,
+        "catchUp": 0,
+        "perOcc": 155000,
+        "cadence": {
+          "type": "monthly",
+          "day": 20
+        },
+        "once": null,
+        "dueAssumed": false,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1
+      },
+      {
+        "id": "debts.debts.any.0",
+        "label": "Laptop",
+        "creditor": "Laptop",
+        "kind": "installment",
+        "standing": "standard",
+        "legalRisk": false,
+        "standingAsked": false,
+        "limit": null,
+        "fromCard": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "balance": 1330000,
+        "balanceUnknown": false,
+        "orig": {
+          "amt": 13300,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 1330000,
+          "orig": {
+            "amt": 13300,
+            "cur": "EGP"
+          }
+        },
+        "remaining": 7,
+        "apr": null,
+        "aprUnknown": false,
+        "rateType": "reducing",
+        "effApr": null,
+        "r": 0,
+        "flat": null,
+        "flatMismatch": false,
+        "negAm": false,
+        "costly": false,
+        "extraOk": false,
+        "minMonthly": 190000,
+        "catchUp": 0,
+        "perOcc": 190000,
+        "cadence": {
+          "type": "monthly",
+          "day": 12
+        },
+        "once": null,
+        "dueAssumed": false,
+        "scheduled": true,
+        "expectMonths": null,
+        "expected": false,
+        "paymentUnknown": false,
+        "priority": 1
+      }
+    ],
+    "commitments": [
+      {
+        "id": "gameya.gameya.any.0",
+        "label": "Gam'eya",
+        "monthly": 150000,
+        "perOcc": 150000,
+        "cadence": {
+          "type": "monthly",
+          "day": 1
+        },
+        "dueAssumed": false,
+        "endsOn": "2027-04-01",
+        "collected": true,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "EGP"
+          }
+        }
+      }
+    ],
+    "payouts": [],
+    "pastPayouts": [
+      {
+        "id": "gameya.gameya.any.0",
+        "date": "2026-09-01"
+      }
+    ],
+    "irregular": [],
+    "goals": [],
+    "longterm": [],
+    "accounts": [
+      {
+        "id": "acc.cash",
+        "label": "Cash",
+        "type": "cash",
+        "role": "spending",
+        "minor": 150000,
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      },
+      {
+        "id": "acc.certificate",
+        "label": "Certificate",
+        "type": "certificate",
+        "role": "savings",
+        "minor": 5000000,
+        "conv": {
+          "minor": 5000000,
+          "orig": {
+            "amt": 50000,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "locked": true,
+        "maturesOn": "2027-02-10",
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      },
+      {
+        "id": "acc.current",
+        "label": "Current account",
+        "type": "bank",
+        "role": "spending",
+        "minor": 3840000,
+        "conv": {
+          "minor": 3840000,
+          "orig": {
+            "amt": 38400,
+            "cur": "EGP"
+          }
+        },
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "at": "2026-12-01"
+        },
+        "locked": false,
+        "maturesOn": null,
+        "overdraftLimit": null,
+        "overdraftLimitMinor": 0,
+        "overdraftApr": null
+      }
+    ],
+    "locked": [
+      {
+        "id": "acc.certificate",
+        "label": "Certificate",
+        "minor": 5000000,
+        "atMaturity": 5000000,
+        "maturesOn": "2027-02-10"
+      }
+    ],
+    "stores": [],
+    "opening": 3990000,
+    "overdraftLimit": 0,
+    "savings": 0,
+    "earmarked": 0,
+    "incomeTypical": 0,
+    "incomeBasis": 0,
+    "essentialMonthly": 888000,
+    "knownOngoing": 0,
+    "threshold": {
+      "apr": 18.75,
+      "basis": "term",
+      "src": "validation/market-isolated.md A4 S9 (NBE Platinum and Banque Misr Al-Qimma 3-year, effective 8 Nov 2026)"
+    },
+    "anyCostly": true,
+    "inflation": 0.127,
+    "inflationRange": {
+      "low": 0.12,
+      "base": 0.127,
+      "high": 0.139
+    },
+    "flags": {
+      "twice": [],
+      "overlap": [],
+      "supportOverlap": [],
+      "unplaced": [],
+      "pastDue": [],
+      "pastGoals": [],
+      "unknownMaturity": []
+    },
+    "reserve": {
+      "now": 0,
+      "starterTarget": 204923,
+      "fullTarget": 3552000,
+      "starterWeeks": 1,
+      "months": 4,
+      "reasons": [
+        {
+          "months": 3,
+          "why": "starting point for one steady income"
+        },
+        {
+          "months": 1,
+          "why": "other people depend on this income"
+        }
+      ],
+      "locked": 5000000,
+      "starterPace": 34154,
+      "fullPace": 139462,
+      "horizon": 24
+    }
+  },
+  "alloc": {
+    "scenario": "chosen",
+    "income": 0,
+    "lines": [
+      {
+        "id": "spend.bills.other.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "utilities",
+        "cat": "utilities.mobile",
+        "label": "Mobile",
+        "want": 25000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 25000,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 25000,
+          "orig": {
+            "amt": 250,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.health.any.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "health",
+        "cat": "health.medication",
+        "label": "Asthma inhaler",
+        "want": 28000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 28000,
+        "need": "fixed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 28000,
+          "orig": {
+            "amt": 280,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.personal.any.0",
+        "kind": "spend",
+        "tier": "living",
+        "group": "household",
+        "cat": "household.personal_care",
+        "label": "Personal",
+        "want": 100000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 100000,
+        "need": "want",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 100000,
+          "orig": {
+            "amt": 1000,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.subs.any.0",
+        "kind": "spend",
+        "tier": "living",
+        "group": "subscriptions",
+        "cat": "subscriptions.item",
+        "label": "Netflix",
+        "want": 15000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 15000,
+        "need": "want",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 15000,
+          "orig": {
+            "amt": 150,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.subs.any.1",
+        "kind": "spend",
+        "tier": "living",
+        "group": "subscriptions",
+        "cat": "subscriptions.item",
+        "label": "Spotify",
+        "want": 9000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 9000,
+        "need": "want",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 9000,
+          "orig": {
+            "amt": 90,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.subs.any.2",
+        "kind": "spend",
+        "tier": "living",
+        "group": "subscriptions",
+        "cat": "subscriptions.item",
+        "label": "Canva",
+        "want": 16000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 16000,
+        "need": "want",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 16000,
+          "orig": {
+            "amt": 160,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.support.family.0",
+        "kind": "spend",
+        "tier": "owed",
+        "group": "family",
+        "cat": "family.support",
+        "label": "Contribution to parents",
+        "want": 250000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 250000,
+        "need": "commitment",
+        "dated": true,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 250000,
+          "orig": {
+            "amt": 2500,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "spend.transport.any.0",
+        "kind": "spend",
+        "tier": "needs",
+        "group": "transport",
+        "cat": "transport.public",
+        "label": "Interviews and rides",
+        "want": 90000,
+        "funded": 0,
+        "trim": 0,
+        "unfunded": 90000,
+        "need": "flexneed",
+        "dated": false,
+        "protect": false,
+        "assumedMonthly": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false
+        },
+        "conv": {
+          "minor": 90000,
+          "orig": {
+            "amt": 900,
+            "cur": "EGP"
+          }
+        }
+      },
+      {
+        "id": "card.credit#min",
+        "kind": "debt_min",
+        "tier": "owed",
+        "group": "debts",
+        "label": "Credit card payment",
+        "ref": "card.credit",
+        "want": 155000,
+        "funded": 0,
+        "steady": 155000,
+        "trim": 0,
+        "legalRisk": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 3100000,
+          "orig": {
+            "amt": 31000,
+            "cur": "EGP"
+          }
+        },
+        "dated": true
+      },
+      {
+        "id": "debts.debts.any.0#min",
+        "kind": "debt_min",
+        "tier": "owed",
+        "group": "debts",
+        "label": "Laptop payment",
+        "ref": "debts.debts.any.0",
+        "want": 190000,
+        "funded": 0,
+        "steady": 190000,
+        "trim": 0,
+        "legalRisk": false,
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 1330000,
+          "orig": {
+            "amt": 13300,
+            "cur": "EGP"
+          }
+        },
+        "dated": true
+      },
+      {
+        "id": "gameya.gameya.any.0",
+        "kind": "commitment",
+        "tier": "owed",
+        "want": 150000,
+        "funded": 0,
+        "trim": 0,
+        "group": "commitments",
+        "label": "Gam'eya",
+        "ref": "gameya.gameya.any.0",
+        "prov": {
+          "source": "question",
+          "status": "confirmed",
+          "certainty": null,
+          "at": "2026-12-01",
+          "quote": null,
+          "utterance": null,
+          "edited": false,
+          "firstQuote": null
+        },
+        "conv": {
+          "minor": 150000,
+          "orig": {
+            "amt": 1500,
+            "cur": "EGP"
+          }
+        },
+        "dated": true,
+        "collected": true
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "tier": "starter",
+        "want": 34154,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Starter reserve"
+      },
+      {
+        "id": "card.credit#extra",
+        "kind": "debt_extra",
+        "tier": "costly",
+        "want": 0,
+        "funded": 0,
+        "trim": 0,
+        "group": "debts",
+        "label": "Extra to Credit card",
+        "ref": "card.credit",
+        "strategy": "avalanche"
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "tier": "reserve",
+        "want": 139462,
+        "funded": 0,
+        "trim": 0,
+        "group": "reserve",
+        "label": "Full reserve"
+      }
+    ],
+    "parts": [
+      {
+        "id": "spend.health.any.0#base",
+        "ref": "spend.health.any.0",
+        "kind": "spend",
+        "want": 28000,
+        "tier": "needs",
+        "funded": 0
+      },
+      {
+        "id": "spend.transport.any.0#base",
+        "ref": "spend.transport.any.0",
+        "kind": "spend",
+        "want": 90000,
+        "tier": "needs",
+        "funded": 0
+      },
+      {
+        "id": "spend.bills.other.0#base",
+        "ref": "spend.bills.other.0",
+        "kind": "spend",
+        "want": 25000,
+        "tier": "needs",
+        "funded": 0
+      },
+      {
+        "id": "card.credit#min",
+        "ref": "card.credit",
+        "kind": "debt_min",
+        "want": 155000,
+        "legalRisk": false,
+        "tier": "owed",
+        "funded": 0
+      },
+      {
+        "id": "debts.debts.any.0#min",
+        "ref": "debts.debts.any.0",
+        "kind": "debt_min",
+        "want": 190000,
+        "legalRisk": false,
+        "tier": "owed",
+        "funded": 0
+      },
+      {
+        "id": "gameya.gameya.any.0",
+        "ref": "gameya.gameya.any.0",
+        "kind": "commitment",
+        "want": 150000,
+        "legalRisk": false,
+        "tier": "owed",
+        "funded": 0
+      },
+      {
+        "id": "spend.support.family.0#base",
+        "ref": "spend.support.family.0",
+        "kind": "spend",
+        "want": 250000,
+        "legalRisk": false,
+        "tier": "owed",
+        "funded": 0
+      },
+      {
+        "id": "spend.personal.any.0#base",
+        "ref": "spend.personal.any.0",
+        "kind": "spend",
+        "want": 100000,
+        "tier": "living",
+        "funded": 0
+      },
+      {
+        "id": "spend.subs.any.0#base",
+        "ref": "spend.subs.any.0",
+        "kind": "spend",
+        "want": 15000,
+        "tier": "living",
+        "funded": 0
+      },
+      {
+        "id": "spend.subs.any.1#base",
+        "ref": "spend.subs.any.1",
+        "kind": "spend",
+        "want": 9000,
+        "tier": "living",
+        "funded": 0
+      },
+      {
+        "id": "spend.subs.any.2#base",
+        "ref": "spend.subs.any.2",
+        "kind": "spend",
+        "want": 16000,
+        "tier": "living",
+        "funded": 0
+      },
+      {
+        "id": "reserve.starter",
+        "kind": "reserve",
+        "want": 34154,
+        "tier": "starter",
+        "funded": 0
+      },
+      {
+        "id": "card.credit#extra",
+        "ref": "card.credit",
+        "kind": "debt_extra",
+        "want": 0,
+        "tier": "costly",
+        "funded": 0
+      },
+      {
+        "id": "reserve.full",
+        "kind": "reserve",
+        "want": 139462,
+        "tier": "reserve",
+        "funded": 0
+      }
+    ],
+    "free": 0,
+    "undistributed": 0,
+    "shortfall": 888000,
+    "mode": "shortfall",
+    "owed": [
+      {
+        "id": "card.credit",
+        "part": "card.credit#min",
+        "label": "Credit card payment",
+        "want": 155000,
+        "legalRisk": false
+      },
+      {
+        "id": "debts.debts.any.0",
+        "part": "debts.debts.any.0#min",
+        "label": "Laptop payment",
+        "want": 190000,
+        "legalRisk": false
+      },
+      {
+        "id": "gameya.gameya.any.0",
+        "part": "gameya.gameya.any.0",
+        "label": "Gam'eya",
+        "want": 150000,
+        "legalRisk": false
+      },
+      {
+        "id": "spend.support.family.0",
+        "part": "spend.support.family.0#base",
+        "label": "Contribution to parents",
+        "want": 250000,
+        "legalRisk": false
+      }
+    ],
+    "rankNeeded": false,
+    "ranked": [
+      "card.credit",
+      "debts.debts.any.0",
+      "gameya.gameya.any.0",
+      "spend.support.family.0"
+    ],
+    "firstMissed": "Asthma inhaler",
+    "costlyTarget": "card.credit",
+    "costlyThreshold": 18.75,
+    "costlyBasis": "term",
+    "strategy": "avalanche"
+  },
+  "cashflow": {
+    "opening": 3990000,
+    "overdraftLimit": 0,
+    "from": "2026-12-01",
+    "to": "2027-03-03",
+    "runTo": "2027-05-04",
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2027-02-10",
+        "days": 71,
+        "income": 0,
+        "incomeLabels": [],
+        "undatedIncome": false,
+        "maturities": [],
+        "due": [
+          {
+            "date": "2026-12-01",
+            "amount": 250000,
+            "label": "Contribution to parents"
+          },
+          {
+            "date": "2026-12-01",
+            "amount": 150000,
+            "label": "Gam'eya"
+          },
+          {
+            "date": "2026-12-12",
+            "amount": 190000,
+            "label": "Laptop payment"
+          },
+          {
+            "date": "2026-12-20",
+            "amount": 155000,
+            "label": "Credit card payment"
+          },
+          {
+            "date": "2027-01-01",
+            "amount": 250000,
+            "label": "Contribution to parents"
+          },
+          {
+            "date": "2027-01-01",
+            "amount": 150000,
+            "label": "Gam'eya"
+          },
+          {
+            "date": "2027-01-12",
+            "amount": 190000,
+            "label": "Laptop payment"
+          },
+          {
+            "date": "2027-01-20",
+            "amount": 155000,
+            "label": "Credit card payment"
+          },
+          {
+            "date": "2027-02-01",
+            "amount": 250000,
+            "label": "Contribution to parents"
+          },
+          {
+            "date": "2027-02-01",
+            "amount": 150000,
+            "label": "Gam'eya"
+          }
+        ],
+        "dueTotal": 1890000,
+        "spread": 333797,
+        "perDay": 4701,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 1766203
+      },
+      {
+        "start": "2027-02-10",
+        "end": "2027-05-04",
+        "days": 83,
+        "income": 5000000,
+        "incomeLabels": [
+          "Certificate matures"
+        ],
+        "undatedIncome": false,
+        "maturities": [
+          {
+            "label": "Certificate matures",
+            "amount": 5000000
+          }
+        ],
+        "due": [
+          {
+            "date": "2027-02-12",
+            "amount": 190000,
+            "label": "Laptop payment"
+          },
+          {
+            "date": "2027-02-20",
+            "amount": 155000,
+            "label": "Credit card payment"
+          },
+          {
+            "date": "2027-03-01",
+            "amount": 250000,
+            "label": "Contribution to parents"
+          },
+          {
+            "date": "2027-03-01",
+            "amount": 150000,
+            "label": "Gam'eya"
+          },
+          {
+            "date": "2027-03-12",
+            "amount": 190000,
+            "label": "Laptop payment"
+          },
+          {
+            "date": "2027-03-20",
+            "amount": 155000,
+            "label": "Credit card payment"
+          },
+          {
+            "date": "2027-04-01",
+            "amount": 250000,
+            "label": "Contribution to parents"
+          },
+          {
+            "date": "2027-04-01",
+            "amount": 150000,
+            "label": "Gam'eya"
+          },
+          {
+            "date": "2027-04-12",
+            "amount": 190000,
+            "label": "Laptop payment"
+          },
+          {
+            "date": "2027-04-20",
+            "amount": 155000,
+            "label": "Credit card payment"
+          },
+          {
+            "date": "2027-05-01",
+            "amount": 250000,
+            "label": "Contribution to parents"
+          }
+        ],
+        "dueTotal": 2085000,
+        "spread": 390214,
+        "perDay": 4701,
+        "planned": 0,
+        "holdForNext": 0,
+        "transfer": 0,
+        "deferred": 0,
+        "endBalance": 4290989
+      }
+    ],
+    "minBalance": 1766203,
+    "timingGap": 0,
+    "firstGapDate": null,
+    "runsOutOn": "2027-09-10",
+    "runsOutBasis": "current",
+    "runOutHorizon": "2027-12-01",
+    "transfersPlanned": 0,
+    "transfersMade": 0,
+    "backlog": 0,
+    "undatedIncome": false,
+    "dueAssumed": false,
+    "payouts": [],
+    "lean": null
+  },
+  "projection": {
+    "months": 36,
+    "until": "2029-12-01",
+    "goals": [],
+    "debts": [
+      {
+        "id": "card.credit",
+        "date": null
+      },
+      {
+        "id": "debts.debts.any.0",
+        "date": null
+      }
+    ],
+    "known": [],
+    "reserve": {
+      "starterDate": "2027-03-01",
+      "fullDate": "2027-03-01"
+    },
+    "freed": [
+      {
+        "id": "gameya.gameya.any.0",
+        "date": "2027-04-01",
+        "label": "Gam'eya ends",
+        "amount": 150000
+      }
+    ]
+  },
+  "debts": {
+    "extra": 0,
+    "chosen": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "card.credit",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": false,
+          "contractual": false
+        },
+        {
+          "id": "debts.debts.any.0",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": false,
+      "firstWinMonths": null
+    },
+    "minimumOnly": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "card.credit",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": false,
+          "contractual": false
+        },
+        {
+          "id": "debts.debts.any.0",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": false,
+      "firstWinMonths": null
+    },
+    "avalanche": {
+      "strategy": "avalanche",
+      "debts": [
+        {
+          "id": "card.credit",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": false,
+          "contractual": false
+        },
+        {
+          "id": "debts.debts.any.0",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": false,
+      "firstWinMonths": null
+    },
+    "snowball": {
+      "strategy": "snowball",
+      "debts": [
+        {
+          "id": "card.credit",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": false,
+          "contractual": false
+        },
+        {
+          "id": "debts.debts.any.0",
+          "months": null,
+          "interest": 0,
+          "never": true,
+          "interestIncluded": true,
+          "contractual": false
+        }
+      ],
+      "debtFreeMonths": null,
+      "totalInterest": 0,
+      "interestComplete": false,
+      "firstWinMonths": null
+    },
+    "perDebt": [
+      {
+        "id": "card.credit",
+        "label": "Credit card",
+        "creditor": "Credit card",
+        "kind": "credit_card",
+        "standing": "standard",
+        "balance": 3100000,
+        "orig": {
+          "amt": 31000,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 3100000,
+          "orig": {
+            "amt": 31000,
+            "cur": "EGP"
+          }
+        },
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": true,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": true,
+        "monthly": 0,
+        "paidFrom": null,
+        "cardSpend": 0,
+        "date": null,
+        "months": null,
+        "beyondProjection": false,
+        "interest": null,
+        "interestIncluded": false,
+        "contractual": false,
+        "never": true,
+        "paymentUnknown": false,
+        "legalRisk": false,
+        "once": null,
+        "flatMismatch": false,
+        "limit": {
+          "amt": 45000,
+          "cur": "EGP"
+        },
+        "fromCard": true,
+        "expectedBy": null,
+        "late": false,
+        "setAside": null
+      },
+      {
+        "id": "debts.debts.any.0",
+        "label": "Laptop",
+        "creditor": "Laptop",
+        "kind": "installment",
+        "standing": "standard",
+        "balance": 1330000,
+        "orig": {
+          "amt": 13300,
+          "cur": "EGP"
+        },
+        "conv": {
+          "minor": 1330000,
+          "orig": {
+            "amt": 13300,
+            "cur": "EGP"
+          }
+        },
+        "apr": null,
+        "effApr": null,
+        "rateType": "reducing",
+        "aprUnknown": false,
+        "balanceUnknown": false,
+        "negAm": false,
+        "costly": false,
+        "monthly": 0,
+        "paidFrom": null,
+        "cardSpend": 0,
+        "date": null,
+        "months": null,
+        "beyondProjection": false,
+        "interest": null,
+        "interestIncluded": true,
+        "contractual": false,
+        "never": true,
+        "paymentUnknown": false,
+        "legalRisk": false,
+        "once": null,
+        "flatMismatch": false,
+        "limit": null,
+        "fromCard": false,
+        "expectedBy": null,
+        "late": false,
+        "setAside": null
+      }
+    ]
+  },
+  "goals": [],
+  "reserve": {
+    "now": 0,
+    "starterTarget": 204923,
+    "fullTarget": 3552000,
+    "starterWeeks": 1,
+    "months": 4,
+    "reasons": [
+      {
+        "months": 3,
+        "why": "starting point for one steady income"
+      },
+      {
+        "months": 1,
+        "why": "other people depend on this income"
+      }
+    ],
+    "locked": 5000000,
+    "starterPace": 34154,
+    "fullPace": 139462,
+    "horizon": 24,
+    "starterFunded": 0,
+    "fullFunded": 0,
+    "starterDate": "2027-03-01",
+    "fullDate": "2027-03-01",
+    "starterMonths": 3,
+    "fullMonths": 3
+  },
+  "sinking": [],
+  "questions": [
+    {
+      "id": "debt.apr:card.credit",
+      "domain": "debts",
+      "ask": "Do you know the interest rate on Credit card, and is it quoted as flat or on the reducing balance?",
+      "why": "Until then the card is treated as costly and its interest is not included in the projection.",
+      "critical": false,
+      "stake": 62000,
+      "strings": {
+        "ask": {
+          "key": "question.debt.apr.ask.8b86d083",
+          "template": "Do you know the interest rate on {pa}, and is it quoted as flat or on the reducing balance?",
+          "params": {
+            "pa": "Credit card"
+          },
+          "text": "Do you know the interest rate on Credit card, and is it quoted as flat or on the reducing balance?"
+        },
+        "why": {
+          "key": "question.debt.apr.why.e12c2d69",
+          "template": "Until then the card is treated as costly and its interest is not included in the projection.",
+          "params": {},
+          "text": "Until then the card is treated as costly and its interest is not included in the projection."
+        }
+      },
+      "fields": [
+        {
+          "key": "rate",
+          "kind": "rate",
+          "label": "Interest rate",
+          "optional": false,
+          "help": "Percent a year, for example 18",
+          "strings": {
+            "label": {
+              "key": "field.label.8b9ab59b",
+              "template": "Interest rate",
+              "params": {},
+              "text": "Interest rate"
+            }
+          }
+        },
+        {
+          "key": "type",
+          "kind": "choice",
+          "label": "How it is quoted",
+          "options": [
+            "On the balance left",
+            "Flat"
+          ],
+          "multi": false,
+          "optional": true,
+          "help": "A flat rate is charged on the whole loan for its whole life",
+          "strings": {
+            "label": {
+              "key": "field.label.c9fe9708",
+              "template": "How it is quoted",
+              "params": {},
+              "text": "How it is quoted"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "card.costs:card.credit",
+      "domain": "debts",
+      "ask": "Which of your costs go on this card?",
+      "why": "What goes on the card is spending in its month, but cash leaves when the card is paid.",
+      "critical": false,
+      "stake": 0,
+      "options": [
+        "utilities.mobile",
+        "Asthma inhaler",
+        "Personal",
+        "Netflix",
+        "Spotify",
+        "Canva",
+        "Contribution to parents",
+        "Interviews and rides",
+        "None of them"
+      ],
+      "strings": {
+        "ask": {
+          "key": "question.card.costs.ask.8b2725b4",
+          "template": "Which of your costs go on this card?",
+          "params": {},
+          "text": "Which of your costs go on this card?"
+        },
+        "why": {
+          "key": "question.card.costs.why.e6d861d9",
+          "template": "What goes on the card is spending in its month, but cash leaves when the card is paid.",
+          "params": {},
+          "text": "What goes on the card is spending in its month, but cash leaves when the card is paid."
+        }
+      },
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Costs that go on this card",
+          "options": [
+            "utilities.mobile",
+            "Asthma inhaler",
+            "Personal",
+            "Netflix",
+            "Spotify",
+            "Canva",
+            "Contribution to parents",
+            "Interviews and rides",
+            "None of them"
+          ],
+          "multi": true,
+          "optional": false,
+          "strings": {
+            "label": {
+              "key": "field.label.b97e5b4f",
+              "template": "Costs that go on this card",
+              "params": {},
+              "text": "Costs that go on this card"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "quality": {
+    "level": "needs_clarification",
+    "caps": [
+      {
+        "level": "usable",
+        "why": "an interest rate is unknown"
+      }
+    ],
+    "checklist": [
+      {
+        "id": "income",
+        "label": "Income",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "housing",
+        "label": "Home",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "household",
+        "label": "Household",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "utilities",
+        "label": "Bills and utilities",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "debts",
+        "label": "Debts",
+        "status": "question",
+        "open": [
+          "debt.apr:card.credit",
+          "card.costs:card.credit"
+        ]
+      },
+      {
+        "id": "subscriptions",
+        "label": "Subscriptions",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "savings",
+        "label": "Savings",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "irregular",
+        "label": "Yearly costs",
+        "status": "nothing",
+        "open": []
+      },
+      {
+        "id": "lifestyle",
+        "label": "Lifestyle",
+        "status": "confirmed",
+        "open": []
+      },
+      {
+        "id": "goals",
+        "label": "Goals",
+        "status": "nothing",
+        "open": []
+      }
+    ],
+    "outgo": {
+      "confirmed": 1028000,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 1028000,
+      "confirmedShare": 1,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "income": {
+      "confirmed": 0,
+      "stated": 0,
+      "estimate": 0,
+      "observed": 0,
+      "total": 0,
+      "confirmedShare": 0,
+      "estimateShare": 0,
+      "observedShare": 0
+    },
+    "estimates": [],
+    "freshness": [
+      {
+        "what": "Exchange rates",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 1,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Gold price",
+        "asOf": "2026-12-01",
+        "ageDays": 0,
+        "maxAgeDays": 1,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Saving rate (term)",
+        "asOf": "2026-11-08",
+        "ageDays": 23,
+        "maxAgeDays": 92,
+        "inUse": true,
+        "state": "fresh"
+      },
+      {
+        "what": "Saving rate (liquid)",
+        "asOf": null,
+        "ageDays": null,
+        "maxAgeDays": 92,
+        "inUse": false,
+        "state": "not used"
+      },
+      {
+        "what": "Inflation range",
+        "asOf": "2026-11-10",
+        "ageDays": 21,
+        "maxAgeDays": 62,
+        "inUse": false,
+        "state": "not used"
+      }
+    ],
+    "critical": [],
+    "unknownPayments": 0,
+    "exposure": {
+      "fxIncomeShare": 0,
+      "goldDebt": 0
+    },
+    "improve": [
+      {
+        "id": "debt.apr:card.credit",
+        "ask": "Do you know the interest rate on Credit card, and is it quoted as flat or on the reducing balance?",
+        "stake": 62000
+      },
+      {
+        "id": "card.costs:card.credit",
+        "ask": "Which of your costs go on this card?",
+        "stake": 0
+      }
+    ],
+    "wellbeing": {
+      "dayToDay": {
+        "covered": false,
+        "shortfall": 888000,
+        "timingGap": 0,
+        "firstGapDate": null
+      },
+      "shock": {
+        "reserveNow": 0,
+        "weeksCovered": 0,
+        "starterTarget": 204923
+      },
+      "goals": {
+        "funded": 0,
+        "total": 0
+      },
+      "room": {
+        "free": 0,
+        "lifestyleKept": 0,
+        "lifestyleWanted": 140000
+      }
+    }
+  },
+  "freeing": [
+    {
+      "id": "gameya.gameya.any.0",
+      "date": "2027-04-01",
+      "label": "Gam'eya ends",
+      "amount": 150000
+    }
+  ],
+  "suggestions": [],
+  "questionSummary": {
+    "needed": 0,
+    "sharpen": 2
+  },
+  "scenarios": [
+    {
+      "scenario": "current",
+      "label": "As you live now",
+      "mode": "shortfall",
+      "shortfall": 888000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "chosen",
+      "label": "With the trims you chose",
+      "mode": "shortfall",
+      "shortfall": 888000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    },
+    {
+      "scenario": "all_trims",
+      "label": "If you accepted every suggested trim",
+      "mode": "shortfall",
+      "shortfall": 888000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": []
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": "income-10",
+      "label": "Income 10% lower",
+      "mode": "shortfall",
+      "shortfall": 888000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [],
+      "debtChange": 0
+    },
+    {
+      "id": "income-20",
+      "label": "Income 20% lower",
+      "mode": "shortfall",
+      "shortfall": 888000,
+      "free": 0,
+      "undistributed": 0,
+      "trims": 0,
+      "trimmed": [],
+      "reduced": [],
+      "debtChange": 0
+    }
+  ],
+  "warnings": [],
+  "notApplied": [],
+  "cards": [
+    {
+      "id": "card.credit",
+      "label": "Credit card",
+      "mode": "carry",
+      "assumed": false,
+      "paysInFull": "no",
+      "limit": 4500000,
+      "balance": 3100000,
+      "available": 1400000,
+      "spendMonthly": 0,
+      "lineIds": [],
+      "payment": 155000,
+      "interestMonthly": 0,
+      "dueDay": 20,
+      "statementDay": null,
+      "accountId": null,
+      "growing": false,
+      "growthPerMonth": 0,
+      "limitReachedOn": null,
+      "months": [
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 2945000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 2790000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 2635000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 2480000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 2325000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 2170000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 2015000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 1860000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 1705000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 1550000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 1395000
+        },
+        {
+          "spend": 0,
+          "interest": 0,
+          "payment": 155000,
+          "balance": 1240000
+        }
+      ],
+      "year": {
+        "cashOut": 1860000,
+        "spending": 0,
+        "interest": 0,
+        "balanceChange": -1860000
+      },
+      "modeText": {
+        "text": "You pay EGP 1,550 a month on this card; interest is charged on what is left.",
+        "strings": {
+          "key": "card.mode.carry.42bf2138",
+          "template": "You pay {pa} a month on this card; interest is charged on what is left.",
+          "params": {
+            "pa": "EGP 1,550"
+          },
+          "text": "You pay EGP 1,550 a month on this card; interest is charged on what is left."
+        }
+      },
+      "growthText": null,
+      "limitText": null
+    }
+  ]
+}

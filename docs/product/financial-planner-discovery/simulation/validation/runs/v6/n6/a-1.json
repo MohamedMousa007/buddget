@@ -1,0 +1,28 @@
+[
+  { "q": "card:c6", "facts": [ { "choice": "Another payment of \"School fees\": one cost paid more than once a year" } ] },
+  { "q": "card:c9", "facts": [ { "choice": "Keep what I have" } ] },
+  { "q": "household.partner", "facts": [ { "choice": "Yes, kept separate" } ] },
+  { "q": "housing.status", "facts": [ { "choice": "My own home, still paying" } ] },
+  { "q": "schedule.check:spend.c3", "facts": [ { "choice": "Every month" } ] },
+  { "q": "debt.standing:debts.c7", "facts": [ { "choice": "I could lose the car, the home or a service" } ] },
+  { "q": "debts.more:1", "facts": [] },
+  { "q": "owed.to.you", "facts": [] },
+  { "q": "savings.any", "facts": [] },
+  { "q": "schedule.check:spend.c4", "facts": [ { "choice": "Every month" } ] },
+  { "q": "due:debts.c7", "facts": [ { "domain": "debts", "data": { "creditor": "Phone instalment plan", "kind": "installment", "cadence": { "type": "monthly", "day": 5 } } } ] },
+  { "q": "events.coming", "facts": [ { "choice": "None" } ] },
+  { "q": "gameya.any", "facts": [] },
+  { "q": "irregular.any", "facts": [
+    { "domain": "irregular", "data": { "cat": "transport.car_insurance", "label": "Car licence and insurance", "value": { "amt": 7800, "cur": "EGP" }, "due": "2027-02-20" } },
+    { "domain": "irregular", "data": { "cat": "transport.car_service", "label": "Car servicing", "value": { "amt": 6000, "cur": "EGP" }, "due": "2027-09-01" } }
+  ] },
+  { "q": "personal.any", "facts": [ { "domain": "spend", "data": { "cat": "household.personal_care", "label": "Clothes, coffee, beauty", "value": { "amt": 2000, "cur": "EGP" }, "cadence": { "type": "monthly" } } } ] },
+  { "q": "support.family", "facts": [] },
+  { "q": "schedule.check:spend.c8", "facts": [ { "choice": "Every month" } ] },
+  { "q": "car.car_insurance", "facts": [ { "domain": "irregular", "data": { "cat": "transport.car_insurance", "label": "Car licence and insurance", "value": { "amt": 7800, "cur": "EGP" }, "due": "2027-02-20" } } ] },
+  { "q": "car.car_licence", "response": "unknown", "facts": [] },
+  { "q": "car.car_service", "facts": [ { "domain": "irregular", "data": { "cat": "transport.car_service", "label": "Car servicing", "value": { "amt": 6000, "cur": "EGP" }, "due": "2027-09-01" } } ] },
+  { "q": "health.any", "facts": [] },
+  { "q": "car.instalment", "facts": [ { "domain": "set", "path": "car", "data": { "owned": true, "financed": false } } ] },
+  { "q": "goals.any", "facts": [] }
+]

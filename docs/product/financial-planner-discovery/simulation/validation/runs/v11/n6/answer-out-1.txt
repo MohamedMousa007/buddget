@@ -1,0 +1,104 @@
+applied  account.overdraft:acc.giro
+applied  card.balance:card.credit
+applied  card:c1
+applied  card:c2
+applied  card:c7
+applied  card:c9
+applied  fix:accounts.c8:invalid
+applied  fix:spend.c4:invalid
+applied  housing.status
+applied  schedule:spend.c3
+applied  food.groceries
+applied  car.owned
+applied  debts.any
+applied  owed.to.you
+applied  savings.any
+applied  support.covers:spend.c6
+applied  lifestyle
+applied  events.coming
+applied  irregular.any
+held     personal.any
+applied  health.any
+applied  subs.any
+applied  goals.any
+applied  card.costs:card.credit
+applied  card.due:card.credit
+applied  card.inFull:card.credit
+
+status timing_gap / indicative; remaining open questions: 3, set aside (unknown or declined): 0
+[
+  {
+    "id": "debt.standing:card.credit",
+    "domain": "debts",
+    "ask": "If Credit card, in debt is not paid, could you lose the car, the home or something you own?",
+    "why": "It is shown beside the debt when you choose what to pay first.",
+    "critical": false,
+    "options": [
+      "I could lose the car, the home or a service",
+      "Neither"
+    ],
+    "fields": [
+      {
+        "key": "choice",
+        "kind": "choice",
+        "label": "What could happen if it is not paid?",
+        "optional": false,
+        "options": [
+          "I could lose the car, the home or a service",
+          "Neither"
+        ],
+        "multi": true
+      }
+    ]
+  },
+  {
+    "id": "utilities.bills",
+    "domain": "utilities",
+    "ask": "What were your last electricity, water, gas, internet and mobile bills?",
+    "why": "Real bills are better than a typical figure; a rough amount is fine.",
+    "critical": false,
+    "fields": [
+      {
+        "key": "bills",
+        "kind": "list",
+        "label": "Your bills",
+        "optional": false,
+        "rows": [
+          {
+            "key": "name",
+            "kind": "text",
+            "label": "Bill",
+            "optional": false
+          },
+          {
+            "key": "amount",
+            "kind": "amount",
+            "label": "Amount each month",
+            "optional": false
+          },
+          {
+            "key": "cur",
+            "kind": "currency",
+            "label": "Currency, if different",
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "savings.rate",
+    "domain": "savings",
+    "ask": "If you put money aside, what rate does it earn (a savings account, a fixed deposit)?",
+    "why": "A debt is costly when it charges more than your savings earn. Until you say, no debt is called costly by its rate.",
+    "critical": false,
+    "fields": [
+      {
+        "key": "rate",
+        "kind": "rate",
+        "label": "What your savings earn",
+        "optional": false
+      }
+    ]
+  }
+]

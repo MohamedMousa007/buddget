@@ -1,0 +1,431 @@
+{
+  "id": "v11",
+  "name": "Marek",
+  "country": "DE",
+  "region": "dortmund",
+  "planCur": "EUR",
+  "incomes": [
+    {
+      "id": "inc.warehouse",
+      "label": "Warehouse pay",
+      "value": {
+        "amt": 1720,
+        "cur": "EUR"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 28
+      },
+      "net": true,
+      "accountId": "acc.giro",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.cleaning",
+      "label": "Saturday cleaning",
+      "value": {
+        "amt": 75,
+        "cur": "EUR"
+      },
+      "cadence": {
+        "type": "weekly",
+        "anchor": "2026-12-05"
+      },
+      "net": true,
+      "accountId": "acc.cash",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.giro",
+      "label": "Girokonto",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": -480,
+        "cur": "EUR"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "overdraftLimit": {
+        "amt": 1500,
+        "cur": "EUR"
+      },
+      "overdraftApr": 12.5
+    },
+    {
+      "id": "acc.cash",
+      "label": "Cash in hand",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 45,
+        "cur": "EUR"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.giro",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.credit",
+      "label": "Credit card, in debt",
+      "type": "credit",
+      "accountId": "acc.giro",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": null
+      },
+      "balance": {
+        "amt": 2700,
+        "cur": "EUR"
+      },
+      "limit": {
+        "amt": 3000,
+        "cur": "EUR"
+      },
+      "apr": 18,
+      "aliases": [
+        "Credit card"
+      ],
+      "dueDay": 20,
+      "paysInFull": "no",
+      "payment": {
+        "amt": 90,
+        "cur": "EUR"
+      },
+      "consequence": "standard"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "accounts.c8",
+      "quote": "I'm in the overdraft",
+      "at": "2026-12-01",
+      "removedBy": "fix:accounts.c8:invalid"
+    }
+  ],
+  "provenance": {
+    "household.children": {
+      "source": "typed",
+      "status": "stated",
+      "certainty": "implied",
+      "at": "2026-12-01",
+      "quote": "my daughter",
+      "utterance": "v11.u1",
+      "edited": false
+    },
+    "housing": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    },
+    "car": {
+      "source": "question",
+      "status": "confirmed",
+      "certainty": null,
+      "at": "2026-12-01",
+      "quote": null,
+      "utterance": null,
+      "edited": false
+    }
+  },
+  "spend": [
+    {
+      "id": "spend.c3",
+      "cat": "housing.rent",
+      "value": {
+        "amt": 920,
+        "cur": "EUR"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "Rent is 920 warm"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      }
+    },
+    {
+      "id": "spend.c4",
+      "cat": "transport.public",
+      "label": "Deutschlandticket",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "the Deutschlandticket"
+      },
+      "value": {
+        "amt": 63,
+        "cur": "EUR"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      }
+    },
+    {
+      "id": "spend.c5",
+      "cat": "family.children",
+      "label": "Child support",
+      "value": {
+        "amt": 360,
+        "cur": "EUR"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 3
+      },
+      "prov": {
+        "source": "typed",
+        "status": "confirmed",
+        "certainty": "explicit",
+        "at": "2026-12-01",
+        "quote": "360 child support on the 3rd",
+        "utterance": "v11.u1",
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.c6",
+      "cat": "family.support",
+      "label": "Money to mum",
+      "value": {
+        "amt": 340,
+        "cur": "TND"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false,
+        "firstQuote": "340 dinars every month"
+      },
+      "covers": []
+    },
+    {
+      "id": "spend.food.groceries.0",
+      "cat": "food.groceries",
+      "value": {
+        "amt": 360,
+        "cur": "EUR"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.lifestyle.0",
+      "cat": "household.personal_care",
+      "label": "Personal and clothes",
+      "value": {
+        "amt": 120,
+        "cur": "EUR"
+      },
+      "cadence": {
+        "type": "monthly"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.0",
+      "cat": "utilities.electricity",
+      "value": {
+        "amt": 60,
+        "cur": "EUR"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 10
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    },
+    {
+      "id": "spend.utilities.bills.1",
+      "cat": "utilities.mobile",
+      "value": {
+        "amt": 15,
+        "cur": "EUR"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 10
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "household": {
+    "children": [
+      {}
+    ]
+  },
+  "answered": [
+    "account.overdraft:acc.giro",
+    "card.balance:card.credit",
+    "card:c1",
+    "card:c2",
+    "card:c7",
+    "card:c9",
+    "fix:accounts.c8:invalid",
+    "fix:spend.c4:invalid",
+    "housing.status",
+    "schedule:spend.c3",
+    "food.groceries",
+    "car.owned",
+    "debts.any",
+    "owed.to.you",
+    "savings.any",
+    "support.covers:spend.c6",
+    "lifestyle",
+    "events.coming",
+    "irregular.any",
+    "health.any",
+    "subs.any",
+    "goals.any",
+    "card.costs:card.credit",
+    "card.due:card.credit",
+    "card.inFull:card.credit",
+    "debt.standing:card.credit",
+    "utilities.bills",
+    "savings.rate",
+    "bills.other"
+  ],
+  "housing": {
+    "status": "rent"
+  },
+  "car": {
+    "owned": false
+  },
+  "irregular": [
+    {
+      "id": "irregular.irregular.any.0",
+      "cat": "housing.property_fees",
+      "label": "Insurance (liability, contents, legal)",
+      "value": {
+        "amt": 420,
+        "cur": "EUR"
+      },
+      "due": "2027-02-10",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "certainty": null,
+        "at": "2026-12-01",
+        "quote": null,
+        "utterance": null,
+        "edited": false
+      }
+    }
+  ],
+  "notApplied": [
+    {
+      "q": "personal.any",
+      "facts": [
+        {
+          "domain": "spend",
+          "data": {
+            "cat": "household.personal_care",
+            "label": "Personal and clothes",
+            "value": {
+              "amt": 120,
+              "cur": "EUR"
+            }
+          }
+        }
+      ],
+      "why": "not an open question yet: kept, and tried again with the next answers"
+    }
+  ]
+}

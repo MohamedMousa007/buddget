@@ -1,0 +1,5 @@
+[
+  { "q": "card:c6", "facts": [ { "choice": "Another payment of \"School fees\": one cost paid more than once a year" } ] },
+  { "q": "bills.other", "facts": [] },
+  { "q": "car.car_licence", "facts": [] }
+]

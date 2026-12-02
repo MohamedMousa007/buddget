@@ -1,0 +1,8 @@
+held     goal.price:goals.c18
+held     goal.price:goals.c19
+applied  card:car.car_insurance.0
+skipped  events.coming [declined]
+applied  goal.indexed:goals.c18
+
+status ok / usable; remaining open questions: 0, set aside (unknown or declined): 1
+[]

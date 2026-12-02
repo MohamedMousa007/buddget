@@ -1,0 +1,139 @@
+{
+  "notApplied": [
+    {
+      "q": "car.car_insurance",
+      "facts": [
+        {
+          "domain": "irregular",
+          "data": {
+            "cat": "transport.car_insurance",
+            "label": "Car licence and insurance",
+            "value": {
+              "amt": 7800,
+              "cur": "EGP"
+            },
+            "due": "2027-02-20"
+          }
+        }
+      ],
+      "why": "not an open question yet: kept, and tried again with the next answers"
+    },
+    {
+      "q": "car.car_service",
+      "facts": [
+        {
+          "domain": "irregular",
+          "data": {
+            "cat": "transport.car_service",
+            "label": "Car servicing",
+            "value": {
+              "amt": 6000,
+              "cur": "EGP"
+            },
+            "due": "2027-09-01"
+          }
+        }
+      ],
+      "why": "not an open question yet: kept, and tried again with the next answers"
+    }
+  ],
+  "status": "needs_info",
+  "level": "indicative",
+  "open": 1,
+  "unanswered": 1,
+  "questions": [
+    {
+      "id": "card:c6",
+      "domain": "irregular",
+      "ask": "You told me about \"the second term is 24,000 due on January 15th\" that looks like what I already have. Is it the same?",
+      "why": "One thing is recorded once; until you say, it is left out.",
+      "critical": true,
+      "options": [
+        "Keep what I have",
+        "Use the new one",
+        "They are two different things: keep both",
+        "Another payment of \"School fees\": one cost paid more than once a year",
+        "None of these: I will add it myself"
+      ],
+      "fields": [
+        {
+          "key": "choice",
+          "kind": "choice",
+          "label": "Which is right?",
+          "optional": false,
+          "options": [
+            "Keep what I have",
+            "Use the new one",
+            "They are two different things: keep both",
+            "Another payment of \"School fees\": one cost paid more than once a year",
+            "None of these: I will add it myself"
+          ]
+        }
+      ]
+    }
+  ],
+  "known": {
+    "incomes": [
+      {
+        "label": "Salary"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Main account",
+        "role": "spending"
+      }
+    ],
+    "debts": [
+      {
+        "creditor": "Phone instalment plan",
+        "kind": "installment",
+        "label": "Phone instalments"
+      }
+    ],
+    "spend": [
+      {
+        "cat": "family.childcare",
+        "label": "Nanny"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "transport.fuel"
+      },
+      {
+        "cat": "education.school",
+        "label": "School fees"
+      },
+      {
+        "cat": "subscriptions.item",
+        "label": "Subscriptions"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Clothes, coffee, beauty"
+      },
+      {
+        "cat": "utilities.electricity",
+        "label": "Utilities and internet share"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "transport.car_insurance",
+        "label": "Car licence and insurance"
+      },
+      {
+        "cat": "transport.car_service",
+        "label": "Car servicing"
+      }
+    ],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

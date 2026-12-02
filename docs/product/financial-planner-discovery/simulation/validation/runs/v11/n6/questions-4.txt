@@ -1,0 +1,86 @@
+{
+  "notApplied": [
+    {
+      "q": "personal.any",
+      "facts": [
+        {
+          "domain": "spend",
+          "data": {
+            "cat": "household.personal_care",
+            "label": "Personal and clothes",
+            "value": {
+              "amt": 120,
+              "cur": "EUR"
+            }
+          }
+        }
+      ],
+      "why": "not an open question yet: kept, and tried again with the next answers"
+    }
+  ],
+  "status": "timing_gap",
+  "level": "indicative",
+  "open": 0,
+  "unanswered": 0,
+  "questions": [],
+  "known": {
+    "incomes": [
+      {
+        "label": "Warehouse pay"
+      },
+      {
+        "label": "Saturday cleaning"
+      }
+    ],
+    "accounts": [
+      {
+        "label": "Girokonto",
+        "role": "spending"
+      },
+      {
+        "label": "Cash in hand",
+        "role": "spending"
+      }
+    ],
+    "debts": [],
+    "spend": [
+      {
+        "cat": "housing.rent"
+      },
+      {
+        "cat": "transport.public",
+        "label": "Deutschlandticket"
+      },
+      {
+        "cat": "family.children",
+        "label": "Child support"
+      },
+      {
+        "cat": "family.support",
+        "label": "Money to mum"
+      },
+      {
+        "cat": "food.groceries"
+      },
+      {
+        "cat": "household.personal_care",
+        "label": "Personal and clothes"
+      },
+      {
+        "cat": "utilities.electricity"
+      },
+      {
+        "cat": "utilities.mobile"
+      }
+    ],
+    "irregular": [
+      {
+        "cat": "housing.property_fees",
+        "label": "Insurance (liability, contents, legal)"
+      }
+    ],
+    "goals": [],
+    "gameya": [],
+    "longterm": []
+  }
+}

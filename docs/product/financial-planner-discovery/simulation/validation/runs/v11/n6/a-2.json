@@ -1,0 +1,8 @@
+[
+  { "q": "debt.standing:card.credit", "facts": [ { "choice": "Neither" } ] },
+  { "q": "utilities.bills", "facts": [
+    { "domain": "spend", "data": { "cat": "utilities.electricity", "value": { "amt": 60, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 10 } } },
+    { "domain": "spend", "data": { "cat": "utilities.mobile", "value": { "amt": 15, "cur": "EUR" }, "cadence": { "type": "monthly", "day": 10 } } }
+  ] },
+  { "q": "savings.rate", "response": "none", "facts": [] }
+]
