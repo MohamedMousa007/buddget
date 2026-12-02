@@ -62,9 +62,9 @@ h2:focus { outline: none; }
 .btn.step { flex: none; min-height: 44px; border-radius: 999px; color: var(--text2); font-weight: 500; white-space: nowrap; }
 .btn.step.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 
-.bench { display: grid; grid-template-columns: 410px minmax(0, 1fr); gap: 28px; align-items: start; }
-.device { position: sticky; top: 12px; border: 10px solid var(--frame); border-radius: 44px; background: var(--bg); box-shadow: var(--shadow); overflow: hidden; }
-#phone { height: min(780px, calc(100vh - 60px)); overflow-y: auto; overscroll-behavior: contain; position: relative; overflow-wrap: anywhere; }
+.bench { display: grid; grid-template-columns: 413px minmax(0, 1fr); gap: 28px; align-items: start; }
+.device { position: sticky; top: 12px; inline-size: 413px; border: 10px solid var(--frame); border-radius: 44px; background: var(--bg); box-shadow: var(--shadow); overflow: hidden; }
+#phone { height: 852px; overflow-y: auto; overscroll-behavior: contain; position: relative; overflow-wrap: anywhere; }
 .appbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--bg); border-bottom: 1px solid var(--border); }
 .appbar .where { font-size: 12.5px; color: var(--text2); text-align: center; min-width: 0; }
 .screen { padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 10px; }
@@ -352,17 +352,20 @@ td:nth-child(2) { color: var(--text2); }
 
 @media (max-width: 900px) {
   .bench { grid-template-columns: minmax(0, 1fr); }
-  .device { position: static; border: 1px solid var(--border); border-radius: var(--r2); box-shadow: none; }
+  .device { position: static; inline-size: auto; border: 1px solid var(--border); border-radius: var(--r2); box-shadow: none; }
   #phone { height: auto; max-height: none; overflow: visible; }
   .sheet { position: fixed; inset-inline: 0; inset-block-end: 0; max-height: 75vh; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
 }
 @media (prefers-reduced-motion: no-preference) { .btn, .persona, .opt, .scen-b, .line.tap { transition: background-color .12s, border-color .12s; } }
 
+/* The phone frame is a real phone: a 393 by 852 screen (iPhone 15 and 16) inside a 10 px bezel, 413 by 872 in all.
+   On a window too short or narrow for it, app.js scales the whole frame down with `zoom`; it is never squashed or
+   cropped to another shape. At phone width the frame goes and the journey fills the screen. */
 /* ---- The app mockup (mockup.html): the journey alone, like the app. A phone fills the screen edge to edge with the
    safe-area insets; a wide screen shows one phone-sized frame on a quiet background. ---- */
 .app-shell { min-block-size: 100dvh; display: flex; justify-content: center; align-items: center; background: var(--elev); }
-.app-shell .device { position: relative; top: auto; inline-size: min(410px, 100%); border: 10px solid var(--frame); border-radius: 44px; box-shadow: var(--shadow); }
-.app-shell #phone { block-size: min(860px, calc(100dvh - 40px)); overflow-y: auto; }
+.app-shell .device { position: relative; top: auto; inline-size: 413px; flex: none; border: 10px solid var(--frame); border-radius: 44px; box-shadow: var(--shadow); }
+.app-shell #phone { block-size: 852px; overflow-y: auto; }
 .app-shell .sheet { position: sticky; inset-inline: auto; }
 [data-mode="app"] .appbar { padding-block-start: max(8px, env(safe-area-inset-top, 0px)); }
 [data-mode="app"] .screen > .row:has(> .btn.primary) { position: sticky; inset-block-end: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px max(10px, env(safe-area-inset-bottom, 0px)); background: var(--bg); border-block-start: 1px solid var(--border); }

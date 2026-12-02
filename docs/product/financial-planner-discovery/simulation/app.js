@@ -119,4 +119,17 @@ document.addEventListener('drop', (e) => {
   dragging = null
 })
 
+// The frame is a real phone size (413 by 872 with its bezel). When the window cannot hold it, the whole frame is scaled
+// down in proportion; it is never given another shape. Below phone width the frame is gone (see styles.css).
+const DEVICE = { w: 413, h: 872 }
+function fitDevice() {
+  const d = document.querySelector('.device')
+  if (!d) return
+  const app = Boolean(document.querySelector('.app-shell'))
+  const framed = app ? innerWidth > 520 : innerWidth > 900
+  d.style.zoom = framed ? String(Math.min(1, (innerHeight - 24) / DEVICE.h, (innerWidth - 24) / DEVICE.w).toFixed(3)) : ''
+}
+addEventListener('resize', fitDevice)
+fitDevice()
+
 render(null)
