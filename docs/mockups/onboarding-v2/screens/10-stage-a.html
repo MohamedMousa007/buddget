@@ -10,7 +10,7 @@
       </div>
       <div class="flex flex-1 flex-col items-center justify-center text-center">
         <div class="relative flex size-[168px] items-center justify-center rounded-full bg-[var(--color-brand-primary-soft)]" style="animation:ob-fade .6s ease-out both">
-          <span class="absolute -inset-5 rounded-full border border-[color-mix(in_srgb,var(--color-brand-primary)_16%,transparent)]"></span>
+          <span class="ob-ring"></span><span class="ob-ring r2"></span>
           <x-buddgy mood="wink" size="112"></x-buddgy>
         </div>
         <h1 class="mt-8 text-[26px] font-bold leading-[1.15] tracking-[-0.025em] text-[var(--color-brand-text-primary)] text-balance" style="animation:ob-fade-up .5s ease-out .12s both"><span class="t-en">Hi Mohamed, I'm Buddgy.</span><span class="t-ar">أهلًا محمد، أنا بادجي.</span></h1>
@@ -34,7 +34,7 @@
       <li>The name comes from the sign-in profile. If there is none, the title reads "Hi, I'm Buddgy."</li>
       <li>"I'll explore on my own" leaves setup; the guide can be restarted later from Settings.</li>
       <li>On the smallest phones the three promise rows are hidden so the buttons never leave the screen.</li></ul>
-    <h4>Data</h4><p>Nothing saved here except the language, if changed. Onboarding record starts at <code>phase: "stage-a"</code>.</p>
+    <h4>Data</h4><p>Nothing saved here except the language, if changed. Onboarding record starts at <code>phase: 'prefs'</code>.</p>
   </template>
 </section>
 
@@ -147,6 +147,7 @@
     <p>The real <code>CountrySelect</code> list in a sheet. Names are localised with the device's region names; the currency code sits at the end of each row.</p>
     <ul><li>Suggested countries are the ones buddget supports best. Search filters both lists as you type.</li>
       <li>Tapping a country sets it and closes the sheet. Its currency becomes the main currency, unless that would change a currency already chosen: then the currency check opens (try Saudi Arabia).</li>
+      <li>If a country's currency is not supported, the country is still saved and the main currency is chosen from the supported list (default USD), with one line saying why.</li>
       <li>Nothing is saved until Continue on the previous screen.</li></ul>
   </template>
 </section>
@@ -214,6 +215,6 @@
     <ul><li>The large Buddgy from Stage A shrinks and travels to the guide card's corner, becoming the guide face (shared-element transition). The form fades out under it.</li>
       <li>The "Preferences saved" pill shows for 1.6 s, then the guide card continues with the first core step.</li>
       <li>With reduced motion the change is a plain 150 ms fade.</li></ul>
-    <h4>Data</h4><p>Preferences were saved in the background when Continue was pressed. Onboarding record moves to <code>phase: "tour"</code>, <code>at: "accounts"</code>.</p>
+    <h4>Data</h4><p>Preferences were saved in the background when Continue was pressed. Onboarding record moves to <code>phase: 'tour'</code>, <code>at: 'accounts'</code>.</p>
   </template>
 </section>

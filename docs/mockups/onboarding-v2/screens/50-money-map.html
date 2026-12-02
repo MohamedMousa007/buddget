@@ -147,17 +147,60 @@
     <span class="mt-1 flex h-11 items-center px-1 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><x-icon n="plus" size="16" class="me-1.5"></x-icon><span class="t-en">Add subscription</span><span class="t-ar">أضف اشتراكًا</span></span>
   </main>
   <x-guide eyebrow-en="Bills &amp; subscriptions" eyebrow-ar="فواتير واشتراكات" total="0" mood="done" close-go="leave-confirm">
-    <p class="ob-g-title"><span class="t-en">Two bills, 615 EGP a month.</span><span class="t-ar">فاتورتان، 615 جنيهًا في الشهر.</span></p>
-    <p class="ob-g-text"><span class="t-en">I'll nudge you the day before each one. They'll also go into your budget.</span><span class="t-ar">سأنبّهك قبل كل واحدة بيوم. وستدخل أيضًا في ميزانيتك.</span></p>
+    <p class="ob-g-title"><span class="t-en">Both bills are in.</span><span class="t-ar">أُضيفت الفاتورتان.</span></p>
+    <p class="ob-g-text"><span class="t-en">Two bills, 615 EGP a month. They'll go into your budget too.</span><span class="t-ar">فاتورتان، 615 جنيهًا في الشهر. وستدخلان في ميزانيتك أيضًا.</span></p>
     <div class="ob-g-actions"><span class="btn btn-primary" data-go="map-debts"><span class="t-en">Next: debts</span><span class="t-ar">التالي: الديون</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span><span class="btn btn-ghost" data-go="map-subs"><span class="t-en">Add another</span><span class="t-ar">أضف آخر</span></span></div>
+    <div class="ob-g-links"><span data-go="subs-push"><x-icon n="bell" size="14"></x-icon><span class="t-en">Remind me before each bill</span><span class="t-ar">ذكّرني قبل كل فاتورة</span></span></div>
   </x-guide>
   <x-nav active="none"></x-nav>
   <template data-notes>
     <p>The real populated Subscriptions page: hero band (615 a month), segmented control, grouped rows. Netflix pops once (<code>ob-new</code>).</p>
     <h4>Data</h4>
     <ul><li>Netflix 165 EGP monthly on the 9th, paid with CIB ••7302. WE Home Internet 450 EGP monthly on the 3rd, shown with an amber "Tomorrow" chip.</li>
-      <li>Both are recurring templates, so they also feed the budget builder's fixed costs. They are not expenses until charged.</li></ul>
+      <li>Both are recurring templates, so they also feed the budget builder's fixed costs. They are not expenses until charged.</li>
+      <li>Reminders use the existing sender (3 days before and on the day). The permission is asked only from the "Remind me before each bill" link, never from the primary button of a card that appears when a sheet closes (double-tap guard, ONB-06).</li></ul>
     <h4>Done when</h4><p><code>subscriptions.length &gt; 0</code>. "Add another" returns to the catalog sheet.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="subs-push" data-group="Money map" data-title="Reminders permission (after bills)">
+  <x-status></x-status>
+  <x-header title-en="Subscriptions" title-ar="الاشتراكات"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num ob-count text-[32px] font-semibold leading-none">615</span><span class="mb-1 text-[0.8125rem] text-[var(--flow-band-fg-2)]"><span class="t-en">EGP a month</span><span class="t-ar">جنيه في الشهر</span></span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Next: WE Home Internet on 3 Dec</span><span class="t-ar">القادم: WE Home Internet في 3 ديسمبر</span></div>
+      </div>
+    </section>
+    <div class="mt-3 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">Upcoming</span><span class="t-ar">القادمة</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">All</span><span class="t-ar">الكل</span></span><span class="flex flex-1 justify-center"><span class="t-en">Ended</span><span class="t-ar">المنتهية</span></span>
+    </div>
+    <div class="mt-3 divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]">
+      <div class="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-elevated)] text-[0.8125rem] font-bold text-[var(--color-brand-primary-ink)]">WE</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold">WE Home Internet</span><span class="mt-1 flex items-center gap-1.5 text-xs font-medium text-[var(--color-brand-text-muted)]"><span><span class="t-en">3 Dec</span><span class="t-ar">3 ديسمبر</span></span><span class="inline-flex items-center rounded-full bg-[var(--color-brand-amber-soft,var(--color-brand-elevated))] px-2 py-0.5 text-[0.6875rem] font-semibold text-[var(--color-brand-text-primary)]"><span class="t-en">Tomorrow</span><span class="t-ar">غدًا</span></span></span></span>
+        <span class="num shrink-0 text-[0.9375rem] font-medium">−450 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+      <div class="ob-new flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-elevated)] text-[0.8125rem] font-bold text-[var(--color-brand-primary-ink)]">N</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold">Netflix</span><span class="mt-1 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]"><span class="t-en">9 Dec · CIB ••7302</span><span class="t-ar">9 ديسمبر · CIB ••7302</span></span></span>
+        <span class="num shrink-0 text-[0.9375rem] font-medium">−165 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+    </div>
+    <span class="mt-1 flex h-11 items-center px-1 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><x-icon n="plus" size="16" class="me-1.5"></x-icon><span class="t-en">Add subscription</span><span class="t-ar">أضف اشتراكًا</span></span>
+  </main>
+  <x-ios-alert title-en="“buddget” Would Like to Send You Notifications" title-ar="يرغب “buddget” في إرسال إشعارات إليك" body-en="Notifications may include alerts, sounds and icon badges. These can be configured in Settings." body-ar="قد تتضمن الإشعارات تنبيهات وأصواتًا وشارات على الأيقونة. يمكن ضبطها من الإعدادات." deny-en="Don't Allow" deny-ar="عدم السماح" allow-en="Allow" allow-ar="سماح" deny-go="declined-push" go="map-debts"></x-ios-alert>
+  <template data-notes>
+    <p>The system dialog over the subscriptions list. It appears only after the user taps "Remind me before each bill" on the previous card, never on its own.</p>
+    <h4>Behaviour</h4>
+    <ul><li>Allow: the push token is registered and bill reminders are on (the existing sender: 3 days before and on the day). Money map continues with debts.</li>
+      <li>Don't Allow: the decline is recorded once with the existing push policy (<code>push</code> / <code>pushLaterAt</code>) and never asked again in the flow (see "declined-push"). Settings can still turn it on later.</li>
+      <li>The permission action is never the primary button of a card that appears when a sheet closes (double-tap guard, ONB-06): the prior card's primary is "Next: debts", and the reminder is an optional link.</li>
+      <li>Android 13+ shows its own notification dialog at the same moment. Older Android needs no dialog.</li></ul>
   </template>
 </section>
 
@@ -188,7 +231,11 @@
     <ul><li>Credit card balances are never asked here. If the user added a credit card in Accounts, its balance already counts as a debt, so the guide says: "Your CIB credit card is already here, so its balance is counted. Anything else?"</li>
       <li>In the persona there is no credit card, so the card option is not mentioned.</li>
       <li>Installment plans (valU) count once as a debt. The plan's monthly payment feeds the budget as a fixed cost, never as a second debt.</li></ul>
-    <h4>Done when</h4><p><code>debts.length &gt; 0</code> (card path: <code>paymentMethods.length</code>), or "Nothing to add" (counts as done, none).</p>
+    <h4>Rules</h4>
+    <ul><li>Debts that existed before today must not move an account: the principal-leg question defaults to "No, before I started tracking".</li>
+      <li>Lent money (<code>they_owe</code>, Ahmed 2,000) must not take 2,000 out of CIB.</li>
+      <li>Debt rows auto-created by a card are excluded from completion.</li></ul>
+    <h4>Done when</h4><p>A user-added <code>debts.length &gt; 0</code> (rows auto-created by a card do not count), or "Nothing to add" (<code>answers.debts = 'none'</code>).</p>
   </template>
 </section>
 
@@ -290,7 +337,7 @@
       <div class="px-[18px] pb-3 pt-2.5">
         <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Set aside</span><span class="t-ar">مخصص</span></span></div>
         <div class="mt-1.5 flex items-end gap-1.5"><span class="num ob-count text-[34px] font-bold leading-none">15,000</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
-        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Free to spend is now <b>29,199</b> (was 44,199)</span><span class="t-ar">المتاح للإنفاق الآن <b>29,199</b> (كان 44,199)</span></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Free to spend is now <b>29,134</b> (was 44,134).</span><span class="t-ar">المتاح للإنفاق الآن <b>29,134</b> (كان 44,134).</span></div>
       </div>
     </section>
     <div class="mt-4 mb-2 flex items-center justify-between px-1"><span class="ob-label"><span class="t-en">Pockets · 1</span><span class="t-ar">الجيوب · 1</span></span></div>
@@ -302,14 +349,14 @@
   </main>
   <x-guide eyebrow-en="Savings &amp; wealth" eyebrow-ar="المدخرات والثروة" total="0" mood="done" close-go="leave-confirm">
     <p class="ob-g-title"><span class="t-en">15,000 set aside, still in CIB.</span><span class="t-ar">15,000 جانبًا، وما زالت في CIB.</span></p>
-    <p class="ob-g-text"><span class="t-en">It's counted once: inside CIB's balance, held back from what you can spend.</span><span class="t-ar">تُحسب مرة واحدة: داخل رصيد CIB، ومحجوزة عن المتاح للإنفاق.</span></p>
+    <p class="ob-g-text"><span class="t-en">It's counted once, inside CIB's balance, and held back from free to spend.</span><span class="t-ar">تُحسب مرة واحدة داخل رصيد CIB، ومحجوزة عن المتاح للإنفاق.</span></p>
     <div class="ob-g-actions"><span class="btn btn-primary" data-go="map-goals"><span class="t-en">Next: goals</span><span class="t-ar">التالي: الأهداف</span><x-icon n="arrow-right" size="18" class="rtl:rotate-180"></x-icon></span><span class="btn btn-ghost"><span class="t-en">Add gold</span><span class="t-ar">أضف ذهبًا</span></span></div>
   </x-guide>
   <x-nav active="wealth"></x-nav>
   <template data-notes>
     <p>Wealth after the first pocket. The hero shows what is set aside, and the line states the effect on free to spend.</p>
     <h4>Double-counting rule</h4>
-    <ul><li>CIB still shows 44,199. The pocket does not add 15,000 to net worth. Free to spend = 44,199 − 15,000 = 29,199.</li>
+    <ul><li>CIB still shows 44,134. The pocket does not add 15,000 to net worth. Free to spend = 44,134 − 15,000 = 29,134.</li>
       <li>Gold 20 g (investment) is added after "Add gold". It counts once in net worth, outside accounts, and never reduces free to spend.</li>
       <li>An emergency pocket here also satisfies the emergency-fund goal template: Goals offers to link it instead of creating a second pot.</li></ul>
     <h4>Done when</h4><p>A non-vault savings account exists.</p>

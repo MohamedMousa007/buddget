@@ -8,7 +8,7 @@
 .ph-device.dark { --ob-dim: rgba(0, 0, 0, .58); }
 html[data-locale='ar'] .ph-device { font-family: 'IBM Plex Sans Arabic', 'Geist', ui-sans-serif, system-ui, sans-serif; }
 .ph-device .num { font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
-html[data-locale='ar'] .ph-device .t-ar { text-align: start; }
+html[data-locale='ar'] .ph-device .t-ar { text-align: start; unicode-bidi: plaintext; } /* = dir="auto" per paragraph; layout stays LTR */
 html[data-locale='ar'] .ph-device .ar-end .t-ar { text-align: end; }
 
 /* ── Frame chrome ── */
@@ -79,9 +79,11 @@ html[data-locale='ar'] .ob-eyebrow { letter-spacing: 0; font-size: 12px; text-tr
 .ob-g-actions .btn { height: 44px; padding: 0 16px; }
 .ob-g-actions .btn-primary { flex: 1; }
 .ob-g-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 13px; font-weight: 500; color: var(--color-brand-primary-ink); }
-.ob-g-links span { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; }
+.ob-g-links span { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; }
+.ob-g-links span::before { content: ""; position: absolute; inset: -8px -6px; } /* 44 px hit area */
 .ob-g-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.ob-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--color-brand-border); background: var(--color-brand-elevated); font-size: 13px; font-weight: 500; color: var(--color-brand-text-primary); }
+.ob-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--color-brand-border); background: var(--color-brand-elevated); font-size: 13px; font-weight: 500; color: var(--color-brand-text-primary); }
+.ob-chip::before, .ob-pill-cta::before { content: ""; position: absolute; inset: -4px; } /* 44 px hit area */
 .ob-chip.sel { background: var(--color-brand-primary-soft); border-color: color-mix(in srgb, var(--color-brand-primary) 45%, transparent); color: var(--color-brand-primary-ink); }
 
 /* ── PROPOSED: focus ring on the real control (one rect, box-shadow dim, two soft pulses) ── */
@@ -94,7 +96,7 @@ html[data-locale='ar'] .ob-eyebrow { letter-spacing: 0; font-size: 12px; text-tr
   background: var(--color-brand-card); color: var(--color-brand-text-primary); box-shadow: 0 12px 32px -12px rgba(0,0,0,.45); bottom: calc(var(--sb) + 64px + 20px); animation: ob-pill-in .42s cubic-bezier(.34,1.56,.64,1) both; }
 .ob-pill.left { left: 68px; } .ob-pill.right { right: 68px; }
 .ob-pill-ring { flex: none; display: flex; }
-.ob-pill-cta { flex: none; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--color-brand-primary-soft); color: var(--color-brand-primary-ink); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; }
+.ob-pill-cta { position: relative; flex: none; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--color-brand-primary-soft); color: var(--color-brand-primary-ink); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; }
 
 /* ── PROPOSED: the saved line ── */
 .ob-saved { position: absolute; z-index: 75; left: 50%; top: calc(var(--st) + 8px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 9px 14px 9px 11px; border-radius: 99px;
@@ -149,6 +151,11 @@ html[data-locale='ar'] .ob-label { letter-spacing: 0; font-size: 11.5px; }
 .w320 .ob-g-links { font-size: 12px; margin-top: 6px; }
 .w320 .ob-hide-320 { display: none !important; }
 
+/* ── Welcome: two slow breathing rings around Buddgy (stopped under reduced motion) ── */
+.ob-ring { position: absolute; inset: -20px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--color-brand-primary) 22%, transparent); animation: ob-ring 3.6s ease-in-out infinite; pointer-events: none; }
+.ob-ring.r2 { inset: -46px; border-color: color-mix(in srgb, var(--color-brand-primary) 12%, transparent); animation-delay: 1.2s; }
+@keyframes ob-ring { 0%, 100% { transform: scale(.96); opacity: .55; } 50% { transform: scale(1.03); opacity: 1; } }
+
 /* ── Motion ── */
 @keyframes ob-guide-in { from { opacity: 0; transform: translateY(18px) scale(.9); } to { opacity: 1; transform: none; } }
 @keyframes ob-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -169,5 +176,6 @@ html[data-locale='ar'] .ob-label { letter-spacing: 0; font-size: 11.5px; }
 
 @media (prefers-reduced-motion: reduce) {
   .ob-guide, .ob-guide-body > *, .ob-pill, .ob-saved, .ob-sheet, .ob-orb, .ob-count, .ob-new { animation: ob-fade .15s both !important; }
+  .ob-spot::after, .ob-ring { animation: none !important; }
   .ob-spot::after { display: none; }
 }

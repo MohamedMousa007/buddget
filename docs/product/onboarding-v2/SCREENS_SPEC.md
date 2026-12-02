@@ -3,6 +3,8 @@
 Decisions behind this: `council/round1-verdict.md`. Persona and kit: `docs/mockups/onboarding-v2/BUILDER_GUIDE.md`.
 Each screen: **id** · title, then what it shows, the guide copy (EN; Arabic written by the builder), and where actions go. "→ id" means `data-go`.
 
+> After the critical review (README §17) some copy and two screens changed: the push permission moved from income to after bills (`subs-push`), figures after the first expense use 44,134 / 29,134, and several claims were corrected. The prototype is the source of truth for final copy.
+
 Shape: **Stage A** (Welcome, Make it yours) → **Core** 3 guided steps (accounts, income, first entry) → **Money map** the user drives (bills & subscriptions, debts, savings & wealth, goals, meet Buddgy, budget plan) → settings discovery. Insights arrives later on real data.
 
 ---

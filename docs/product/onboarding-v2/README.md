@@ -7,6 +7,7 @@ Status: **design for approval** (2026-12-02). No production UI has been changed.
 | `README.md` (this) | Recommendation, journey, architecture, data, permissions, trial, analytics, risks, plan |
 | `SCREENS_SPEC.md` | Every screen in order, its copy and where each action goes |
 | `council/round1-*.md` | The council brief, four positions and the verdict that shaped the journey |
+| `review/opus-skeptic.md` | Independent critical review; resolutions in §17 |
 | `audit/A–E` | Repo audits: onboarding core + settings + trial (A), screens + Buddgy assets (B), data + AI + budget inputs (C), QA reconcile (D), UX research (E) |
 | `docs/mockups/onboarding-v2/` | Clickable prototype, kit, builder guide |
 
@@ -46,7 +47,7 @@ Sign up ─► Welcome ─► Make it yours ─► Flow (home, Buddgy arrives)
               ┌───────────── Core (guided, 1 of 3 … 3 of 3) ─────────────┐
               │ Accounts: focus ring → real AddAccountSheet → saved → card │
               │   └─ first save ─► Pro disclosure (once)                   │
-              │ Paydays: ring → real income sheet → saved → push offer     │
+              │ Paydays: ring → real income sheet → saved → payday expected│
               │   └─ "No regular income" → irregular / none / supported    │
               │ Flow: ring on + → Quick add → expense → first entry        │
               │   └─ Android: bank messages offer → permission → verified  │
@@ -66,9 +67,9 @@ Exits at every point: ✕ on the card asks "Pause setup?" once; "Later" collapse
 |---|---|---|
 | Cash only, no bank | "Cash only" tracks the System Cash account; no fake bank | `answers.accounts = 'cashOnly'` |
 | No card | "No card" moves on | nothing |
-| No regular income | Choose varies / not earning / supported; optional rough average or "rather not say" | `answers.income`; builder gets `none`, never unknown |
-| Declines push | One calm line, Settings path, never re-asked in flow | `push: 'denied'` (existing push policy) |
-| Declines SMS (Android) | Manual entry and Buddgy remain | `sms: 'denied'` |
+| No regular income | Choose varies / not earning / supported; optional rough average or "rather not say" | A rough average becomes an irregular income source (`IncomeSource.irregular`, amount = monthly estimate); otherwise `answers.income` and no source. The builder gets `none`, never unknown |
+| Declines reminders | Offered after bills are added (the existing reminder sender: 3 days before and on the day); one calm line, Settings path, never re-asked in flow | existing push policy (`push`, `pushLaterAt`) |
+| Declines SMS (Android) | Manual entry and Buddgy remain | existing SMS intent (wired / intent / armed) |
 | iOS bank messages | Never inside the core; a money-map item for the Shortcut | — |
 | No subscriptions / debts / savings | "I don't have any" counts as complete, positive mood | `answers.<stop> = 'none'` |
 | Skips the budget | Tracking works fully; Budget button keeps its dot; map item stays | `later: ['budget']` |
@@ -87,11 +88,11 @@ Exits at every point: ✕ on the card asks "Pause setup?" once; "Later" collapse
 
 **Motion** (reuses `buddgy-motion.css` and the orb's springs): card rises from the orb spot (spring 520 ms), lines fade up 70 ms apart, face pops with `bg-face-in`. Moods: arrival `talking`, greeting `wink`, after a save `done` then `happy`, "I don't have this" `happy` (never worried), waiting `thinking`. Eyes look toward the target (`look`), the same mechanism the orb uses for taps. Reduced motion: crossfades only.
 
-**Rules:** no focus trap; the app stays usable; the card hides while any sheet is open and returns when a record is saved; Back collapses the card to the pill before it navigates; one card at a time; never covers its own target (placement flips to top when the target is low, e.g. the + button); 44 px targets; `role="dialog"` with a live region announcing each step; Arabic copy with the app's LTR layout rule.
+**Rules:** a 400 ms input guard after any ModalShell closes (the FAB ghost-click fix), and a permission request is never the primary button of a card that appears when a sheet closes (ONB-06); the card collapses to the pill while the keyboard is open (`visualViewport`) and is capped at 40% of the viewport with internal scroll for large text; no focus trap; the app stays usable; the card hides while any sheet is open and returns when a record is saved; Back collapses the card to the pill before it navigates; one card at a time; never covers its own target (placement flips to top when the target is low, e.g. the + button); 44 px targets; `role="dialog"` with a live region announcing each step; Arabic copy with the app's LTR layout rule.
 
 **Completion** comes only from saved records (`paymentMethods.some(isSetUpAccount)`, `incomeSources.some(isRecurring)`, `expenses + incomeEvents > 0`, `subscriptions`, `debts` (card path counts), non-vault `savingsAccounts` or `investmentHoldings`, `goals`, a Buddgy question asked, a live budget plan), never from a sheet closing.
 
-**Conversation as an input:** on income, debts, goals and savings, "Tell Buddgy instead" opens the chat seeded with the question; the existing proposal card creates the record after approval. Accounts and opening balances stay on the form (chat cannot create them today).
+**Conversation as an input:** on income, debts and goals (not savings: chat cannot create an earmark, so a pocket would double-count), "Tell Buddgy instead" opens the chat seeded with the question; the existing proposal card creates the record after approval. Accounts and opening balances stay on the form (chat cannot create them today).
 
 ## 7. Financial data capture → canonical entities (`audit/C`)
 
@@ -99,13 +100,13 @@ Exits at every point: ✕ on the card asks "Pause setup?" once; "Later" collapse
 |---|---|---|---|
 | Name | `updateProfile` | `profiles` | prefilled from sign-in |
 | Country, main currency, extra currencies, language, theme | `updateSettings` / `updateProfile` | `profiles`, `user_settings` | theme `system` needs the settings type and merge to accept it |
-| Account + balance today | `addPaymentMethod` (existing sheet) | `payment_methods` (`openingBalance` + `openingAt`) | balance optional; without it the account is untracked, so the copy says "I'll learn it from bank messages" |
-| Card | same sheet, card step, `parentId` | `payment_methods` | a credit card auto-creates its debt row: the Debts stop reads it and never re-asks |
+| Account + balance today | `addPaymentMethod` (existing sheet) | `payment_methods` (`openingBalance` + `openingAt`) | today an empty balance saves 0; Phase 3 makes empty mean untracked. The copy never promises bank messages will fill it |
+| Card | same sheet, card step, `parentId` | `payment_methods` | a credit card shows the real Owed now, Limit and Due day fields and auto-creates its debt row; the Debts stop reads it, asks "nothing owed?" when owed is 0, and its completion ignores auto-created card rows |
 | Salary + payday | `addIncomeSource` (existing sheet) | `income_sources` | currency of the income is the income's; receiving account is a separate field |
 | No regular income | onboarding record answer + `settings.noIncomeDeclared` | — | no fake source |
 | First expense | `addExpense` | `expenses` | |
 | Subscriptions / bills | `addSubscription` (creates its recurring expense) | `subscriptions`, `recurring_expenses` | |
-| Debts | `addDebt` / option sheet | `debts` (+ principal leg only when the user says the money landed in a tracked account) | interest rate never required |
+| Debts | `addDebt` / option sheet | `debts` | debts that existed before today never move an account: the principal-leg question defaults to "No, before I started tracking" (today's default would take a 2,000 loan to Ahmed out of CIB). Interest rate never required |
 | Pocket inside an account | `addSavingsAccount` with `heldInPaymentMethodId` | `savings_accounts` | an earmark, counted once inside the account |
 | Gold / investments | `addInvestmentHolding` | `savings_holdings` | |
 | Goal | goal flow / chat | `goals` | no allocation implied until funding is set |
@@ -113,7 +114,7 @@ Exits at every point: ✕ on the card asks "Pause setup?" once; "Later" collapse
 
 Buddgy memory stays for preferences and rules the user asks it to remember; amounts and records never go there (cap 40 × 280 chars).
 
-**Budget handoff:** reads the records above and shows each fact with its source ("You added"), then asks only what is missing (housing, household). Required builder changes: derive `incomeType`, `payFrequency`, `payday` in `knownFromStore` from income sources; take `none` from the record; match `studioEntities` per record instead of "only if none of that kind exists"; let a declared no-income user build without the housing gate. A full provenance registry (`profile_facts`, from the paused planner package) is **not** needed for v1: today every fact onboarding collects is a user-entered record, so "You added" is true by construction.
+**Budget handoff:** reads the records above and shows each fact with its source ("You added", or "You approved" for a Buddgy suggestion such as a goal target), derives the intent (debts → get out of debt, a goal → plan a big goal, else mixed), then asks "a few questions" (the Studio opener and per-plan questions still apply; Phase 5 prunes what records already answer). Required builder changes: derive `incomeType`, `payFrequency`, `payday` in `knownFromStore` from income sources; take `none` from the record; match `studioEntities` per record instead of "only if none of that kind exists"; let a declared no-income user build without the housing gate. A full provenance registry (`profile_facts`, from the paused planner package) is **not** needed for v1: facts are user-entered records, plus one proposal-source field on goals for "You approved".
 
 ## 8. Reuse map
 
@@ -136,6 +137,7 @@ Buddgy memory stays for preferences and rules the user asks it to remember; amou
 - **TourHost** (mounted once in `AppShell` beside the orb): reads the record and route; renders `BuddgyGuide` / `FocusRing` / `GuidePill`; navigates with the existing `navigate()`; registers a back guard while the card is open; hides while `activeModal` or any ModalShell layer is open; subscribes to the finance store and runs `done()` to celebrate and advance. Drives the orb mood through `useBuddgyMood*`.
 - **Anchors**: about 14 additive `data-tour="…"` attributes on existing controls (no component reshapes).
 - **Open intents**: a tiny store slice `tourIntent` that pages consume on mount to open their own sheet (Accounts add, Goals new flow); Subscriptions already has `subscriptionAddOpen`.
+- **One progress source**: `useJourneyProgress` drives every counter (core 3, map 9 incl. the core 3). `SetupChecklist` / `FlowSetupState` are hidden while v2 is active and retired after; "Later" and "explore" use one card design.
 - **Prompt stack**: register a `tour` source with the highest `PROMPT_PRIORITY` so other prompts never stack on the guide; Buddgy nudges stay suppressed while the tour is active.
 - **No external tour library**: the needs are one ring, one card and store subscriptions; a library would fight ModalShell, the in-memory router and RTL text.
 
@@ -150,22 +152,23 @@ financialProfile.onboarding = {
   later?: StopId[],
   paused?: boolean,
   trialSeenAt?: string,
-  push?: 'granted' | 'denied' | 'later', pushLaterAt?: string,
-  sms?: 'on' | 'denied' | 'later',
-  goals?: OnboardingGoal[],                             // kept from v1 for the budget intent (fixes ONB-01)
+  tourOffered?: boolean,                               // existing users
   startedAt: string, doneAt?: string, skippedAt?: string,
 }
 ```
 - Status of each stop is derived: done (record exists or `answers` set), deferred (`later`), not started; "needs attention" for a failed SMS link.
 - v1 → v2 migration in the reader: `step` maps to the nearest `at`; `doneAt` stays done.
-- Writes go through one `writeOnboardingRecord` that spreads over the previous record (it hard-codes `v:1` today: fix). Risk: `financial_profile` is replaced whole, so two devices can drop each other's keys. Mitigation for v1: write only the `onboarding` key through a small `jsonb_set` RPC (one migration), or accept and document; **owner decision** (see risks).
+- Push state stays in the existing push policy and SMS state in the existing SMS intent (one source of truth each). The budget intent is derived from records, so v1's `goals` field is dropped (ONB-01 fixed by derivation).
+- **Phase 1 (mandatory):** an `onboarding_patch(jsonb)` RPC that `jsonb_set`s only `financial_profile.onboarding` (grant `authenticated`, `(select auth.uid())`), because the profile is replaced whole and merge prefers the server copy, so a sync mid-tour or a second device would revert the position. The v1 reader treats `v >= 2` as done; `writeOnboardingRecord` stops hard-coding `v:1`.
+- **Rollout:** `onboarding_v2` flag (percentage, new accounts only) with rollback SQL; bump `min_app_version` at release so v1 native bundles never meet v2 records; fail toward showing onboarding for accounts younger than 24 h (a test).
+- The boot-time push ask is suppressed while `phase !== 'done'` and for accounts younger than 7 days, and the push path never writes `doneAt` (today `PushPrePromptSheet` does).
 
 ## 11. Permissions and trial
 
-- Push: offered after an income with a payday is saved ("Want a nudge that morning?"), OS dialog only after our button; reuses `pushPolicy` (30-day "later"); the boot-time ask stays suppressed while the tour is active.
-- SMS: Android only, inside core step 3, success only after the ingest token is stored and verified (fixes ONB-07), then "Waiting for your first bank message". iOS: Shortcut as a money-map item with a reopenable guide (fixes ONB-09). Web: not offered.
+- Push: offered after bills are added, because the reminder sender already exists (3 days before and on the day); there is no payday notification today, so none is promised. OS dialog only after our button; reuses `pushPolicy` (30-day "later").
+- SMS: Android only, inside core step 3. Success is shown only after the ingest token is saved (fixes ONB-07); the first real message is the confirmation ("Waiting for your first bank message"); no device health check is claimed. Trust copy matches the content-based filter: "Only messages that look like a bank or wallet transaction leave your phone." iOS: Shortcut as a money-map item with a reopenable guide (fixes ONB-09). Web: not offered.
 - Biometrics: offered on the second app open, never in the journey.
-- Trial: the existing server grant (30 days, no card, back to Free) is disclosed once after the first saved record: "Pro is on, on us. No card, nothing to cancel. Ends on {trialEndsAt}." Days left come from the entitlement. Never "earned", "unlocked", "reward" or "free trial"; nothing starts a store purchase. Repeated as one line in the finale and in Settings › Plan.
+- Trial: shown once on the first saved record of any kind, only when the entitlement status is trialing (other claim results show nothing): the existing server grant (30 days, no card, back to Free) is disclosed: "Pro is on, on us. No card, nothing to cancel. Ends on {trialEndsAt}." Days left come from the entitlement. Never "earned", "unlocked", "reward" or "free trial"; nothing starts a store purchase. Repeated as one line in the finale and in Settings › Plan.
 - **Owner decision:** keep the grant at first launch, or start it at the first saved record (fallback after 24 h) so drifting users don't burn it. Server change; not assumed.
 
 ## 12. Analytics
@@ -185,23 +188,56 @@ Extend the whitelisted events (step keys and booleans only; no amounts, no messa
 | Returning user treated as new before data loads | keep `eligibility.ts` server-hydration guard; new accounts only; fail open only for accounts < 24 h old |
 | Double counting (card debt, held pockets) | Debts stop reads cards first; pockets only as earmarks; copy says "counted once" |
 | Trial copy misleads | dates from the entitlement; wording rules above |
-| `financial_profile` whole-object writes | owner decision: small RPC vs accept |
+| `financial_profile` whole-object writes | `onboarding_patch` RPC in Phase 1 (mandatory) |
 | Users with nothing to enter | "none" answers count as complete and reach the builder |
 | Store review (trial wording) | no store offer involved; still check Apple 3.1.2 wording before release |
 
-**Owner decisions needed:** (1) approve the mockups; (2) trial grant timing; (3) `financial_profile` write RPC now or later; (4) proposed "Someone owes me" row in the debt type sheet; (5) whether the tour card is offered to existing users at all.
+**Owner decisions needed:** (1) approve the mockups; (2) trial grant timing (first launch today, or first saved record); (3) proposed "Someone owes me" row in the debt type sheet; (4) whether the tour card is offered to existing users; (5) the Studio opener on the tour path (STU-OPENER).
 
 ## 14. Work breakdown (after approval)
 
-| Phase | Work | Owner (model) | Files | Tests (repo risk rules) |
-|---|---|---|---|---|
-| 0 | QA prerequisites: blank `/start` skeleton + bounded wait, language read, country/currency, payday validation, double tap, keyboard/CTA, back, 320 px, SMS token | 2 Sonnet sessions split by files | onboarding/*, accounts sheet, sms/* | targeted tests per bug (deep items mandatory) |
-| 1 | Record v2 + migration, steps registry, `useJourneyProgress`, analytics keys + migration | Opus lead | `src/lib/onboarding/**` | unit: migration, derivation, eligibility unchanged |
-| 1 | `TourHost`, `BuddgyGuide`, `FocusRing`, `GuidePill`, back guard, prompt priority | Opus lead | `src/components/features/onboarding/tour/*`, AppShell mount | Playwright: ring position, back, sheet coexistence |
-| 2 | `PrefsScreen` (Stage A), theme `system` | Sonnet | onboarding, settings store | unit: settings merge |
-| 3 | Anchors + open intents on Accounts, Paydays, Flow; trial disclosure; push/SMS moments | Sonnet | pages + store slice | Playwright core journey on dev |
-| 4 | Money map sheet, map stops, Meet Buddgy intro, Settings replay | Sonnet | onboarding/map, ai-chat intro | targeted |
-| 5 | Budget handoff: `knownFromStore` derivation, `none` signal, per-record `studioEntities`, housing gate | Opus | `src/lib/budget/**` | unit (mandatory: financial logic) |
-| 6 | Polish, a11y, Arabic, native checks, docs | Sonnet + Opus review | — | native verification on devices |
+Most items are deep changes under the repo's risk rules (tests mandatory). Sessions run in parallel only where files do not overlap; one Opus lead integrates and reviews; every browser run targets dev.buddget.app; PRs to main for the owner.
 
-Parallel sessions only where files do not overlap (0a/0b, then 2/3/4 after 1 lands). One lead integrates and reviews; dev.buddget.app for every browser run; PRs to main for the owner to merge.
+| Phase | Work | Owner (model) | Tests |
+|---|---|---|---|
+| 0 | QA prerequisites, split by files: blank `/start` skeleton + bounded wait, language read (ONB-10), country/currency incl. unsupported currencies (ONB-02), payday validation (ONB-03), double tap (ONB-06), keyboard/CTA (UI-16, IOS-05), back (UI-19, UI-05), 320 px, SMS token saved before success (ONB-07), iOS guide reopen (ONB-09) | 3 Sonnet sessions | targeted test per bug |
+| 1 | Record v2 + reader migration (v1 treats v≥2 as done), `onboarding_patch` RPC migration, steps registry, `useJourneyProgress` (hides `SetupChecklist`), analytics keys + migration 0161 list, `onboarding_v2` flag + rollback SQL, boot-push suppression and no `doneAt` from the push path | Opus lead | unit + RPC tests, eligibility unchanged |
+| 1 | `TourHost`, `BuddgyGuide`, `FocusRing`, `GuidePill`, input guard, keyboard collapse, back guard, prompt priority | Opus lead | Playwright: ring position, back, sheet coexistence, double tap |
+| 2 | `PrefsScreen` (Stage A), theme `system` in settings type and merge | Sonnet | unit: settings merge |
+| 3 | Anchors + open intents on Accounts, Paydays, Flow; empty balance = untracked; credit-card owed fields in the card step; trial disclosure (trialing only); principal-leg default for pre-existing debts; irregular income source from the rough average | Sonnet + Opus review | unit (money logic) + Playwright core journey |
+| 4 | Money map sheet and stops, reminders offer after bills, Meet Buddgy intro, Settings replay row, second-open biometric offer (new flow), day-7 Insights tip rule | Sonnet | targeted |
+| 5 | Budget handoff: derive `incomeType`/`payFrequency`/`payday` in `knownFromStore`, `none` signal, intent from records, per-record `studioEntities`, prune carried questions, opener decision, "You approved" source on goals, housing gate for no-income | Opus | unit (mandatory: financial logic) |
+| 6 | Polish, a11y (screen reader, large text), Arabic MSA pass and `dir="auto"` paragraphs, docs | Sonnet + Opus review | — |
+| 7 | Owner-triggered native build (both platforms) and device checks: keyboard, back, SMS, permissions | owner + lead | Native verification required |
+
+## 15. Documentation that disagrees with the code (found during the audit)
+
+| Doc | Says | Code / live |
+|---|---|---|
+| `CLAUDE_CONTEXT.md` (Typography) | DM Sans is the body font | Geist everywhere since Light touch (`globals.css`, `docs/DESIGN_SYSTEM.md`) |
+| Owner brief | `dev` is 85 commits ahead of `main` | True by count, but all 85 are merge commits and QA evidence files; no source differs |
+| `ONBOARDING_PLAN.md` | `onboarding_v1` at 10% | 100% live |
+| `trialClaim.ts:4`, `trial/route.ts:11` comments | 14-day trial | `plans.trial_days = 30` (live), spec says 30 |
+| Pro rewards spec | Theme `dark | light | system`; existing users get no trial side effects | Settings type allows only `dark | light`; every verified account gets a trial on its first billing session |
+| Session memory note | an `onboardingComplete` local marker gates onboarding | Not in code; completion is `onboarding.doneAt` |
+| Server event whitelist | `onboarding_step_skip` exists | Allowed but never sent by the client |
+
+## 16. How to review the prototype
+
+Open `docs/mockups/onboarding-v2/index.html` in a browser (it is self-contained). Left rail = every screen in journey order; right panel = notes for the owner (behaviour, data written, completion rule). Top controls: **Journey** (tap inside the phone to move), **Before / after** (today's matching screen beside the new one), **Board** (a whole group at once); Light / Dark / Both; EN / AR; 393 / 360 / 320 widths. Arrow keys step through screens. To rebuild after edits: `node docs/mockups/onboarding-v2/build/build.mjs`.
+
+## 17. Critical review and what changed
+
+An independent Opus review (`review/opus-skeptic.md`) checked the design against the code before approval. All 7 critical items were real and are resolved in this version:
+
+| # | Finding | Resolution |
+|---|---|---|
+| C1 | "Leave the balance empty, I'll learn it from bank messages" is false (empty saves 0) | Copy asks for today's balance; Phase 3 makes empty mean untracked |
+| C2 | No sender exists for a payday nudge; bill reminders go 3 days before and on the day | Payday push removed; reminders offered after bills, with the real timing |
+| C3 | A pre-existing debt would move CIB's balance by default | Principal-leg question defaults to "before I started tracking" |
+| C4 | Chat on Savings cannot create an earmark (double count) | "Tell Buddgy instead" removed from Savings |
+| C5 | The irregular-income average was thrown away | Saved as an irregular income source |
+| C6 | Buddgy's per-day figure isn't computed by the app; figures ignored the first expense | Answer uses real figures (29,134 free to spend, 615 in bills before payday); per-day only with a budget |
+| C7 | "Connected and checked" needs native health checks | Success = token saved; the first real message is the confirmation |
+
+Should-fix items S1–S17 are folded into sections 5–14 above (input guard, "Accounts so far" instead of net worth on day 1, credit-card owed fields, SMS trust wording, one record schema, mandatory RPC, rollout flag, boot-push suppression, trial states, honest "a few questions", source chips, one progress source, unsupported currencies, 44 px hit areas, Arabic direction, keyboard collapse, cash-only copy, fuller phase plan).

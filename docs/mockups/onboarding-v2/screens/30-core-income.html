@@ -73,7 +73,7 @@
   </template>
 </section>
 
-<section class="scr" data-id="inc-saved" data-group="Core 2 · How money comes in" data-title="Salary saved + payday nudge offer" data-before="before-income">
+<section class="scr" data-id="inc-saved" data-group="Core 2 · How money comes in" data-title="Salary saved" data-before="before-income">
   <x-status></x-status>
   <x-header title-en="Paydays" title-ar="أيام القبض"></x-header>
   <main class="ob-main">
@@ -98,55 +98,17 @@
   <x-saved text-en="Salary added" text-ar="أُضيف الراتب"></x-saved>
   <x-guide eyebrow-en="How money comes in" eyebrow-ar="كيف تدخل الأموال" step="2" total="3" mood="done" close-go="leave-confirm">
     <p class="ob-g-title"><span class="t-en">Payday is Thursday 24 December.</span><span class="t-ar">يوم القبض هو الخميس 24 ديسمبر.</span></p>
-    <p class="ob-g-text"><span class="t-en">Want a nudge that morning, and a heads-up if it's late?</span><span class="t-ar">تريد تنبيهًا صباح ذلك اليوم، وتنبيهًا إن تأخر؟</span></p>
-    <div class="ob-g-actions"><span class="btn btn-primary" data-go="inc-push"><span class="t-en">Turn on payday nudges</span><span class="t-ar">فعّل تنبيهات يوم القبض</span></span><span class="btn btn-ghost" data-go="flow-spot"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span></div>
+    <p class="ob-g-text"><span class="t-en">The 25th is a Friday, so I'll expect it the day before and mark it here if it's late.</span><span class="t-ar">يوافق 25 ديسمبر يوم جمعة، لذا سأتوقعه قبله بيوم وأعلّم هنا إن تأخر.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="flow-spot"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span></div>
   </x-guide>
   <x-nav active="none"></x-nav>
   <template data-notes>
     <p>The real Paydays page with its first source, as in the store shot (hero band, Sources row). The row pops once (<code>ob-new</code>). The guide's face does the green check.</p>
     <h4>Behaviour</h4>
     <ul><li>The hero says 0 received, 32,000 expected: nothing has arrived yet, and the screen does not pretend otherwise.</li>
-      <li>"Turn on payday nudges" asks for notification permission only after this tap (next screen).</li>
+      <li>No notification is promised here; the late flag is in-app only. The reminders permission is asked later, after bills (Money map).</li>
       <li>The date in the guide comes from the payday engine (weekend rule applied), not typed text.</li></ul>
-    <h4>Done when</h4><p>The recurring source exists. Core step 2 is complete whichever nudge answer is given.</p>
-  </template>
-</section>
-
-<section class="scr" data-id="inc-push" data-group="Core 2 · How money comes in" data-title="iOS notification permission" data-before="before-income">
-  <x-status></x-status>
-  <x-header title-en="Paydays" title-ar="أيام القبض"></x-header>
-  <main class="ob-main">
-    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
-      <div class="px-[18px] pb-3.5 pt-2.5">
-        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Income · December</span><span class="t-ar">الدخل · ديسمبر</span></span></div>
-        <div class="mt-1.5 flex items-end justify-between gap-3"><span class="flex items-end gap-1.5"><span class="num ob-count text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]"><span class="t-en">EGP received</span><span class="t-ar">EGP مستلم</span></span></span><span class="text-end"><span class="num block text-lg font-bold leading-tight">32,000</span><span class="block text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">expected</span><span class="t-ar">متوقع</span></span></span></div>
-        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
-        <div class="mt-2 text-xs font-semibold text-[var(--flow-band-fg-2)]"><span class="t-en">0 of 1 sources in</span><span class="t-ar">0 من 1 مصادر وصلت</span></div>
-        <div class="mt-1 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Next <b class="text-[var(--flow-band-fg)]">Salary</b> on Thu 24 Dec</span><span class="t-ar"><b class="text-[var(--flow-band-fg)]">الراتب</b> القادم الخميس 24 ديسمبر</span></div>
-      </div>
-    </section>
-    <div class="mt-5 flex items-center justify-between px-1"><span class="text-[0.9375rem] font-bold"><span class="t-en">Sources</span><span class="t-ar">المصادر</span> <span class="ms-1 text-[var(--color-brand-text-muted)]">1</span></span><span class="inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><x-icon n="plus" size="18" sw="2"></x-icon><span class="t-en">Add income</span><span class="t-ar">إضافة دخل</span></span></div>
-    <div class="ob-new flex min-h-[72px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3.5">
-      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="briefcase" size="20"></x-icon></span>
-      <span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[0.9375rem] font-bold"><span class="t-en">Salary</span><span class="t-ar">الراتب</span></span><span class="truncate text-[0.78125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Monthly · next Dec 24</span><span class="t-ar">شهري · التالي 24 ديسمبر</span></span></span>
-      <span class="flex shrink-0 flex-col items-end gap-0.5"><span class="num text-[0.9375rem] font-bold">32,000 <span class="text-[0.6875rem] font-medium text-[var(--color-brand-text-muted)]">EGP</span></span><span class="text-xs font-medium text-[var(--color-brand-text-secondary)]"><span class="t-en">Due Dec 24</span><span class="t-ar">مستحق 24 ديسمبر</span></span></span>
-      <x-icon n="chevron-right" size="18" sw="2" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon>
-    </div>
-    <span class="mt-2 inline-flex min-h-11 items-center gap-1.5 px-1 text-[0.8125rem] font-semibold text-[var(--color-brand-text-secondary)]"><x-icon n="calendar" size="16"></x-icon><span class="t-en">Pay cycle and order</span><span class="t-ar">دورة الراتب والترتيب</span><x-icon n="chevron-right" size="16" class="rtl:rotate-180"></x-icon></span>
-  </main>
-  <x-guide eyebrow-en="How money comes in" eyebrow-ar="كيف تدخل الأموال" step="2" total="3" mood="done" close-go="leave-confirm">
-    <p class="ob-g-title"><span class="t-en">Payday is Thursday 24 December.</span><span class="t-ar">يوم القبض هو الخميس 24 ديسمبر.</span></p>
-    <p class="ob-g-text"><span class="t-en">Want a nudge that morning, and a heads-up if it's late?</span><span class="t-ar">تريد تنبيهًا صباح ذلك اليوم، وتنبيهًا إن تأخر؟</span></p>
-    <div class="ob-g-actions"><span class="btn btn-primary" data-go="inc-push"><span class="t-en">Turn on payday nudges</span><span class="t-ar">فعّل تنبيهات يوم القبض</span></span><span class="btn btn-ghost" data-go="flow-spot"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span></div>
-  </x-guide>
-  <x-nav active="none"></x-nav>
-  <x-ios-alert title-en="“buddget” Would Like to Send You Notifications" title-ar="يرغب “buddget” في إرسال إشعارات إليك" body-en="Notifications may include alerts, sounds and icon badges. These can be configured in Settings." body-ar="قد تتضمن الإشعارات تنبيهات وأصواتًا وشارات على الأيقونة. يمكن ضبطها من الإعدادات." deny-en="Don't Allow" deny-ar="عدم السماح" allow-en="Allow" allow-ar="سماح" deny-go="declined-push" go="flow-spot"></x-ios-alert>
-  <template data-notes>
-    <p>The system dialog over the same screen. It appears only after the user taps our button, never on its own.</p>
-    <h4>Behaviour</h4>
-    <ul><li>Allow: the push token is registered and payday nudges are on. Flow continues.</li>
-      <li>Don't Allow: the decline is recorded once and never asked again in the flow (see "declined-push"). Settings can still turn it on later.</li>
-      <li>Android 13+ shows its own notification dialog at the same moment. Older Android needs no dialog.</li></ul>
+    <h4>Done when</h4><p>The recurring source exists. Core step 2 is complete.</p>
   </template>
 </section>
 
@@ -181,9 +143,9 @@
   <template data-notes>
     <p>A normal bottom sheet from "No regular income". Three one-of-many cards (<code>SelectableCard</code>, radio). The first is selected, which opens the optional average.</p>
     <h4>Data written</h4>
-    <ul><li><code>incomeType: "irregular" | "none" | "supported"</code>. The optional average is saved only if typed.</li>
-      <li>The Budget Builder later receives this value, never "unknown".</li>
-      <li>No fake income record is created for any of the three.</li></ul>
+    <ul><li>A typed rough average is saved as an irregular income source (<code>IncomeSource.irregular</code>, amount = the monthly estimate). "I'd rather not say", "not earning" and "supported" save <code>answers.income</code> (<code>irregular</code> | <code>none</code> | <code>supported</code>) and no source.</li>
+      <li>The Budget Builder later receives the answer, never "unknown".</li>
+      <li>No income source is created for "not earning" or "supported".</li></ul>
     <p>Only the first option shows the average field. "I'd rather not say" clears it.</p>
   </template>
 </section>
@@ -201,7 +163,7 @@
   </main>
   <x-guide eyebrow-en="How money comes in" eyebrow-ar="كيف تدخل الأموال" step="2" total="3" mood="happy" close-go="leave-confirm">
     <p class="ob-g-title"><span class="t-en">Got it. No fixed payday.</span><span class="t-ar">حسنًا. بلا يوم قبض ثابت.</span></p>
-    <p class="ob-g-text"><span class="t-en">When money comes in, add it from Flow and I'll learn your rhythm. Your budget can work from your spending instead.</span><span class="t-ar">عندما تصلك أموال، أضفها من صفحة المعاملات وسأتعلم إيقاعك. يمكن لميزانيتك أن تعتمد على مصروفاتك بدلًا من ذلك.</span></p>
+    <p class="ob-g-text"><span class="t-en">When money comes in, add it from Flow and I'll learn your rhythm.</span><span class="t-ar">عندما تصلك أموال، أضفها من صفحة المعاملات وسأتعلم إيقاعك.</span></p>
     <div class="ob-g-actions"><span class="btn btn-primary" data-go="flow-spot"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span><span class="btn btn-ghost" data-go="inc-none"><span class="t-en">Change</span><span class="t-ar">تغيير</span></span></div>
   </x-guide>
   <x-nav active="none"></x-nav>
@@ -210,7 +172,7 @@
     <h4>Behaviour</h4>
     <ul><li>Buddgy's mood is <code>happy</code>, never worried: no fixed income is a normal answer.</li>
       <li>The "Change" link reopens the income-style sheet. Nothing is lost.</li></ul>
-    <h4>Data</h4><p><code>incomeType</code> is saved as irregular, none or supported. No income record. Insights and budget work from spending until a source exists.</p>
+    <h4>Data</h4><p>With a rough average: an irregular income source (<code>IncomeSource.irregular</code>, amount = monthly estimate). Without one (or "not earning", "supported"): <code>answers.income</code> only, no source. Insights and budget work from spending until a source exists.</p>
   </template>
 </section>
 

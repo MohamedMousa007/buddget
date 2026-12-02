@@ -232,7 +232,7 @@
   <x-guide eyebrow-en="Android" eyebrow-ar="أندرويد" step="4" total="3" mood="curious" close-go="leave-confirm">
     <p class="ob-g-title"><span class="t-en">Want me to add these for you?</span><span class="t-ar">تريدني أن أضيفها عنك؟</span></p>
     <p class="ob-g-text"><span class="t-en">I read bank and wallet messages on this phone and add the transaction. Personal messages are ignored.</span><span class="t-ar">أقرأ رسائل البنوك والمحافظ على هذا الهاتف وأضيف العملية. الرسائل الشخصية أتجاهلها.</span></p>
-    <div class="ob-g-links"><span><x-icon n="lock" size="14"></x-icon><span class="t-en">Bank and wallet senders only</span><span class="t-ar">رسائل البنوك والمحافظ فقط</span></span><span><x-icon n="eye-off" size="14"></x-icon><span class="t-en">Personal messages never leave your phone</span><span class="t-ar">رسائلك الشخصية لا تغادر هاتفك</span></span></div>
+    <div class="ob-g-links"><span><x-icon n="lock" size="14"></x-icon><span class="t-en">Only messages that look like a bank or wallet transaction leave your phone</span><span class="t-ar">فقط الرسائل التي تبدو كعملية بنكية أو محفظة تغادر هاتفك</span></span><span><x-icon n="eye-off" size="14"></x-icon><span class="t-en">Codes and other texts stay here</span><span class="t-ar">الرموز والرسائل الأخرى تبقى هنا</span></span></div>
     <div class="ob-g-actions"><span class="btn btn-primary" data-go="flow-sms-perm"><span class="t-en">Turn on</span><span class="t-ar">تفعيل</span></span><span class="btn btn-ghost" data-go="core-done"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span></div>
   </x-guide>
   <x-nav active="flow"></x-nav>
@@ -240,7 +240,7 @@
     <p>Shown on Android only, after the first entry (or from the link on the previous screen). It explains the value before the system asks for permission.</p>
     <h4>Behaviour</h4>
     <ul><li>"Turn on" starts the permission request. "Not now" goes to the wrap-up and the setting stays off; it remains in Settings.</li>
-      <li>Trust lines are plain statements the app already guarantees: only bank and wallet senders are read, nothing personal is uploaded.</li>
+      <li>Trust lines are plain statements the app already guarantees: only messages that look like a bank or wallet transaction are sent for parsing; codes and other texts stay on the phone.</li>
       <li>iOS never sees this screen (no SMS access); iOS users get the Shortcuts guide later from the money map.</li></ul>
     <h4>Data</h4><p>Nothing saved yet. The intent is recorded only after the permission and token succeed.</p>
   </template>
@@ -284,8 +284,8 @@
       <div class="flex items-center gap-3">
         <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)]"><x-buddgy mood="thinking" size="32"></x-buddgy></span>
         <span class="min-w-0 flex-1">
-          <span class="block text-[0.9375rem] font-semibold"><span class="t-en">Bank messages are on</span><span class="t-ar">رسائل البنك مفعّلة</span></span>
-          <span class="block text-xs leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">Waiting for your first one. It appears here within seconds.</span><span class="t-ar">أنتظر أول رسالة. ستظهر هنا خلال ثوانٍ.</span></span>
+          <span class="block text-[0.9375rem] font-semibold"><span class="t-en">Waiting for your first bank message</span><span class="t-ar">بانتظار أول رسالة بنكية</span></span>
+          <span class="block text-xs leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">It will appear here when it arrives.</span><span class="t-ar">ستظهر هنا حين تصل.</span></span>
         </span>
       </div>
       <div class="mt-3 h-1 overflow-hidden rounded-full bg-[var(--color-brand-sunken)]"><div class="h-full w-2/5 animate-pulse rounded-full bg-[var(--color-brand-primary-bright)]"></div></div>
@@ -306,16 +306,17 @@
     </div>
   </main>
   <x-guide eyebrow-en="Android" eyebrow-ar="أندرويد" step="4" total="3" mood="done" close-go="leave-confirm">
-    <p class="ob-g-title"><span class="t-en">Connected and checked.</span><span class="t-ar">تم الربط والتحقق.</span></p>
-    <p class="ob-g-text"><span class="t-en">The secure link works. Your next bank message will appear here by itself.</span><span class="t-ar">الربط الآمن يعمل. ستظهر رسالة البنك القادمة هنا تلقائيًا.</span></p>
+    <p class="ob-g-title"><span class="t-en">Bank messages are on.</span><span class="t-ar">رسائل البنك مفعّلة.</span></p>
+    <p class="ob-g-text"><span class="t-en">Your next bank message will show up here. If none arrives within a day, I'll help you check the setup.</span><span class="t-ar">ستظهر رسالة البنك القادمة هنا. وإن لم تصل أي رسالة خلال يوم، سأساعدك في مراجعة الإعداد.</span></p>
     <div class="ob-g-actions"><span class="btn btn-primary" data-go="core-done"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span></div>
   </x-guide>
   <x-nav active="flow"></x-nav>
   <template data-notes>
     <p>A calm status card sits at the top of the timeline until the first message arrives. Buddgy is in the <code>thinking</code> mood inside it; the guide card's own face shows the green check.</p>
     <h4>Success rule</h4>
-    <ul><li>"Connected and checked" appears only after the ingest token is stored on the phone and a check call to the server succeeds. This fixes the old case where the screen said "on" but nothing was linked (ONB-07).</li>
-      <li>If the check fails the card says "I couldn't finish connecting. Try again" with a retry button, and nothing is claimed as working.</li></ul>
+    <ul><li>Success is shown only after the ingest token is saved on the phone. This fixes the old case where the screen said "on" but nothing was linked (ONB-07).</li>
+      <li>The first real message is the confirmation. No device health check is claimed.</li>
+      <li>If saving the token fails the card says "I couldn't finish connecting. Try again" with a retry button, and nothing is claimed as working.</li></ul>
     <h4>Behaviour</h4>
     <ul><li>The user does not have to wait: "Continue" goes on. The first message lands in Flow whenever it comes.</li>
       <li>The status card disappears once a message-sourced transaction exists.</li></ul>
@@ -366,8 +367,8 @@
     <h4>Behaviour</h4>
     <ul><li>The preview lists what the map holds (bills and subscriptions marked Recommended, debts, savings and wealth, plus three more). It is a preview only; rows are not tappable here.</li>
       <li>"Open my money map" opens the map, where each part is a short, skippable guided step.</li>
-      <li>"Later" leaves the tour with the basics done; a slim "Set up buddget" card stays on Flow so the map is one tap away later.</li></ul>
-    <h4>Data</h4><p>Marks the core phase complete in the onboarding record (<code>phase: "map"</code> when the map is opened). Nothing else is written.</p>
+      <li>"Later" leaves the tour with the basics done and lands on the same slim "Set up buddget" card as the explore path (see "Explore on my own"), but reading "Basics done · 3 of 9" instead of 0 of 3. The map stays one tap away.</li></ul>
+    <h4>Data</h4><p>Marks the core phase complete in the onboarding record (<code>phase: 'map'</code> when the map is opened). Nothing else is written.</p>
     <h4>Small screens</h4><p>At 320 the "+3 more" line is hidden so the buttons stay on screen.</p>
   </template>
 </section>
