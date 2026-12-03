@@ -1,0 +1,207 @@
+{
+  "A-onboarding": {
+    "group": "A-onboarding",
+    "lanes": [
+      {
+        "key": "onb-steps",
+        "title": "Onboarding steps, gating and resume",
+        "scope": "src/lib/onboarding/**, src/components/features/onboarding/**, the /start route and the signed-in layout under src/app/(app)/**, OnboardingGate, useOnboarding, the onboarding_v1 flag in src/lib/flags/**",
+        "focus": "- Who is offered onboarding (new accounts only, the flag, accounts created before the rollout, accounts that already hold data)? Can an eligible user be skipped, or an existing user be trapped in it?\n- Can a user get stuck: Continue disabled forever, a step that cannot be left, a redirect loop between /start and /flow, a blank screen while flags or the session load?\n- Skip, Back, reload and resume on every step: is the right step restored, are typed values kept, is anything written twice?\n- The completion marker: local store versus the server record. Races on a slow network, two tabs, two devices, and signing out then in as another account on the same device (does the previous user's onboarding state leak?).\n- Double tap on Continue, Skip and the final buttons."
+      },
+      {
+        "key": "onb-handoff",
+        "title": "Onboarding data handoff: does every answer reach the store and the server",
+        "scope": "src/components/features/onboarding/**, src/lib/onboarding/**, the store actions they call in src/lib/store/**, the Supabase mappers in src/lib/supabase/**, and the hand-off into the budget Studio (src/components/features/budget/**, src/lib/budget/**)",
+        "focus": "- For each step, list exactly what is written (store action, table, column) and check that each write reaches the server: profile name, country, currency and language; goals and priorities; accounts (payment methods, the system Cash row, balances); the income source, its payday and its stability.\n- Failure cases: offline or a failed request mid-step, the app closed right after the last tap, the sync queue not flushed before navigation, Back then save again creating duplicates, values overwritten by a later pull from the server.\n- Does any reader depend on a field that the production write path never sets?\n- After \"Build my budget\" and after \"Maybe later\": what is passed to the Studio (income, accounts, goals, intent), and can it be stale, missing or from a previous account?\n- Which pages read these values afterwards (Flow, Budget, Goals, Income and Paydays, Accounts, Profile), and does each read the same source of truth?"
+      },
+      {
+        "key": "onb-inputs",
+        "title": "Onboarding inputs and maths",
+        "scope": "src/components/features/onboarding/**, src/lib/onboarding/** (payday, reveal maths), amount and number parsing helpers in src/lib/utils*, src/lib/i18n/**, currency and FX helpers in src/lib/prices/** and src/lib/market/**",
+        "focus": "- Amount parsing: Arabic-Indic digits, decimals, separators, 12 and 13 digits, paste, minus, exponent, zero, empty.\n- Payday chips and the custom day (0, 29 to 31, 32, cleared). Month-end clamps, February, time zones (Cairo and New York, around midnight), DST.\n- Reveal maths: days to payday, the daily amount, mixed-currency totals and FX (missing or stale rate), rounding and display.\n- Country and currency selection including Other, and a currency change after accounts exist."
+      },
+      {
+        "key": "onb-native",
+        "title": "Native-only onboarding step (SMS and push) and native resume",
+        "scope": "the Automate step in src/components/features/onboarding/**, src/lib/native/**, the SMS setup pieces in src/lib/sms/** and src/components/features/setup/**, push in src/lib/notifications/**",
+        "focus": "- Permission granted, denied and \"Not now\" for SMS and push, on iOS and Android. Plugin rejection. Step counts (5 on web, 6 on native).\n- The token contract: only the non-expiring ingest token may go into native storage, through one writer. Can the step be marked done without a token saved, or a JWT be stored instead?\n- Resume from native on web and from web on native. Can a native user be left stuck on this step, or skip it without it ever being offered again?\n- Anything here that the web build runs by mistake, or that a native build skips by mistake (platform checks)."
+      },
+      {
+        "key": "onb-i18n-a11y",
+        "title": "Onboarding and Studio: Arabic, accessibility and small screens",
+        "scope": "src/components/features/onboarding/**, src/components/features/budget/** (studio), the dictionaries in src/lib/i18n/**, shared primitives they use in src/components/ui/**",
+        "focus": "- English and Arabic parity: missing keys, hardcoded English, wrong plural or number formatting, strings built by concatenation that break in Arabic, direction decisions that contradict each other.\n- Accessibility: inputs and icon buttons without a label, focus order and focus trap in sheets, touch targets under 44 by 44 px, hardcoded colours instead of tokens, missing safe-area classes, layout at 320 px with the keyboard open.\n- Report only what a user will see or hear, and cite the component and line."
+      },
+      {
+        "key": "onb-errors",
+        "title": "Silent failures in onboarding and the Studio",
+        "scope": "src/components/features/onboarding/**, src/lib/onboarding/**, src/components/features/budget/**, src/lib/budget/**, and the store and API calls they make",
+        "focus": "- Swallowed catch blocks, promises that are not awaited, errors that leave a spinner forever, a toast that is never shown, state set after unmount.\n- Optimistic writes that are not rolled back, and fallbacks that hide a failed save from the user.\n- Falsy-zero bugs: 0 treated as missing on amounts, paydays, balances and counts.\n- Timeouts and retries: what does the user see after a failed or slow request at each step, and can they continue?"
+      }
+    ]
+  },
+  "C-entity-traces": {
+    "group": "C-entity-traces",
+    "lanes": [
+      {
+        "key": "trace-income",
+        "title": "Trace: the income entered in onboarding, from the step to every page that shows it",
+        "scope": "start at the income step in src/components/features/onboarding/**, then src/lib/income/** (incomeOccurrences.ts), the Income and Paydays pages, Flow's Money in, the budget Studio's income card, insights and monthly stats",
+        "focus": "Follow one value end to end: the amount, the payday (chips and custom day), Steady or It varies, and \"I don't have regular income\".\n- Where is it written (store action, table, column)? Which pages read it, and from which source?\n- Find any page that shows a different number or date than the one typed: a different table, a cached copy, an expected-versus-received mix-up, a time-zone shift of the payday, a missing occurrence for the current month, or nothing at all.\n- What does each page show for the no-income user, and for a payday of 29 to 31 in a short month?"
+      },
+      {
+        "key": "trace-accounts",
+        "title": "Trace: the accounts and balances entered in onboarding",
+        "scope": "start at the accounts step in src/components/features/onboarding/**, then src/lib/accounts/**, payment methods and the system Cash row (fixed id), the Accounts page, net worth, Flow, the balance engine",
+        "focus": "Follow each account type (bank, wallet, cash) with its opening balance and currency.\n- Where is it written, and is the opening balance stored as a balance, as a transaction, or both (a double count)?\n- The Accounts headline and net worth after onboarding versus the sum typed. Mixed currency. The system Cash row counted once and never duplicated. \"I'll add them later\".\n- Does an opening balance show up as income or as spending anywhere (Flow, insights, monthly stats)?\n- A cold sign-in: does the server alone rebuild the same balances?"
+      },
+      {
+        "key": "trace-goals",
+        "title": "Trace: the goals picked in onboarding",
+        "scope": "start at the goals step in src/components/features/onboarding/**, then priorities in the profile or settings, src/lib/goals/**, the Goals page, the budget Studio intent and its goal questions",
+        "focus": "Follow each goal option, each pair, and the none case.\n- What is actually stored: goal rows, priorities, or only a Studio intent? What does the Goals page show right after onboarding, and is that the designed result or an empty page the user would not expect?\n- Does the Studio pick the right intent from the goals (the known ONB-01 case is the debt goal staying mixed: look for others)?\n- Changing goals later: do the Studio and the Goals page follow?"
+      },
+      {
+        "key": "trace-profile",
+        "title": "Trace: name, country, currency and language from onboarding",
+        "scope": "start at the about step in src/components/features/onboarding/**, then src/lib/profile/**, src/lib/settings/**, user_settings, auth user metadata, the formatters in src/lib/i18n/** and src/lib/utils*, the Profile and Settings pages",
+        "focus": "- Where each value is written (local settings, user_settings, auth metadata) and which one wins on a pull from the server.\n- Country Other with a chosen currency (the known ONB-02 keeps the old country: look for what else reads country, such as market benchmarks, providers and bank lists).\n- Currency: every formatter and every money input after onboarding uses it. Find places that fall back to EGP or USD.\n- Language: Arabic chosen in step 1 persists across reload, sign-out and a new device.\n- The name: trimming, 40 characters, Arabic, emoji, and where it is shown."
+      },
+      {
+        "key": "trace-plan",
+        "title": "Trace: the budget plan from Studio review to every page",
+        "scope": "start at the Studio review and Activate in src/components/features/budget/**, then draftToPlan and the plan store in src/lib/budget/**, the Budget page, Flow's budget hints, insights, notifications and alerts that read the plan",
+        "focus": "- Every number on the review screen: follow it into the stored plan and onto the Budget page. Find any line that is dropped, renamed, re-rounded or recomputed differently.\n- Bills, debts and goals declared in the Studio: do they create subscription, debt or goal rows, or only plan lines? Is the result what the user would expect on the Subscriptions, Debts and Goals pages?\n- The active plan id on the store and the server, and what reads it.\n- A user who chose \"Maybe later\": what every page shows, and whether the offer to build comes back in the right place."
+      },
+      {
+        "key": "trace-first-run",
+        "title": "Trace: what a brand-new user sees on every page right after onboarding",
+        "scope": "the signed-in pages under src/app/(app)/** and their feature components: flow, budget, goals, subscriptions, income, accounts, debts, savings or wealth, insights, notifications, profile; the prompt-stack registry in src/lib/prompts/**; useMonthlyStats",
+        "focus": "For a user with only onboarding data (no expenses yet), go page by page:\n- Empty states: is there one, does its action work, does it fit a user who just finished onboarding?\n- Numbers computed from nothing: division by zero, NaN, negative zero, percentages over 100, \"0 days\", dates in 1970.\n- Cards and prompts that should not appear yet, or should: \"Continue setup\", the budget chooser, payday prompts, SMS setup on the web.\n- Anything that reads data before the first sync finishes and shows another state for a moment or for good."
+      }
+    ]
+  },
+  "B-budget-builder": {
+    "group": "B-budget-builder",
+    "lanes": [
+      {
+        "key": "stu-graph",
+        "title": "Budget Studio question graph",
+        "scope": "src/lib/budget/flow/** and its tests",
+        "focus": "- Reachability and branching by intent (the three intents) and by persona. Pruning under the stake floor. \"Not sure\" on skippable questions. Confirm cards (Right / Not right). Conflicts between typed text and tracked data. Resume at the same question after a reload. \"Build now\" at the readiness threshold.\n- Can any path dead-end, loop, ask a question twice, drop an answer, or reach review with a required fact missing?\n- Answers that contradict each other (for example \"Just me\" after couple answers, a paid-off home with a rent amount): which one wins, and is the stale data cleared?"
+      },
+      {
+        "key": "engine-math",
+        "title": "Budget engine maths",
+        "scope": "src/lib/budget/engine*.ts, benchmarks.ts, validate.ts, toFacts.ts, draftToPlan and the other files in src/lib/budget/** that turn facts into plan lines",
+        "focus": "- Do the category amounts always sum to the income or the stated basis? Rounding drift, negative, NaN or Infinity amounts.\n- Zero income (the ENG-21 fix), very low and very high income, debt burden above 36% and above 50%, floors and the shave logic, savings and goal lines.\n- Market differences (Egypt, UAE, Saudi, Other), currency, yearly and quarterly costs turned into monthly, couples and shared rent.\n- Any input a user can type in the Studio that makes the engine throw or return an invalid plan."
+      },
+      {
+        "key": "studio-ui",
+        "title": "Budget Studio screens and state",
+        "scope": "src/components/features/budget/** (studio, PlanFlow, review, plan deck, chooser) and the UI-settings store that holds the draft",
+        "focus": "- Draft persistence and resume. Leaving mid-build by tab, back or navigation (the STU-11 fix). Double tap on Continue, Build now and Activate. Build timeout and fallback. Two tabs.\n- Activation: is the active plan id set exactly once, on the store and the server? A second plan, replacing the active plan, editing after activation, deleting the active plan.\n- Entry points: from onboarding, from the Budget page, from Buddgy chat. Does each start with the right income, accounts and goals, and can a draft from a previous account or an old session leak in?\n- The \"Build your budget\" chooser appearing for a user who already has plans."
+      },
+      {
+        "key": "budget-ai",
+        "title": "Budget AI route and model output handling",
+        "scope": "src/app/api/budget/ai/**, src/lib/budget/budgetAi.ts, src/lib/buddgy/plan/**, the usage and Sparks accounting it calls in src/lib/usage/** and src/lib/ai/**",
+        "focus": "- Authentication on the route and input bounds.\n- When the model fails, times out or returns malformed or hostile output: is every number validated and bounded before it becomes a plan line? What does the user get?\n- Usage accounting: charged once per turn, not charged on failure, no way to get free or double-charged calls.\n- Prompt injection through the user's free text: can it change amounts beyond the validation bounds, leak the system prompt, or produce markup that is rendered unsafely?"
+      },
+      {
+        "key": "budget-landing",
+        "title": "After activation: the Budget page and its numbers",
+        "scope": "src/components/features/budget/** (the page outside the Studio), the readers in src/lib/budget/**, src/lib/monthEnd/**, and src/lib/spending/** where expenses map to plan lines",
+        "focus": "- Plan income and category amounts on the Budget page versus what the Studio review showed. Committed, spent versus planned, left to spend.\n- How expenses map to plan lines, uncategorised spending, transfers and non-spend categories.\n- Month roll-over, the income override and no-income plans, a plan activated mid-month, time zones at the month boundary.\n- Deleting or replacing the active plan, and what every page that reads the plan shows afterwards."
+      },
+      {
+        "key": "budget-sync",
+        "title": "Budget plan persistence and sync",
+        "scope": "the plan and draft tables and their mappers (src/lib/store/**, src/lib/supabase/**, src/lib/budget/**), and the migrations that define plan tables and their RLS in supabase/migrations/**",
+        "focus": "- Does an activated plan reach the server before the user can leave, and does a cold sign-in on another device rebuild the same plan and active plan id?\n- Conflicts between two devices, orphaned drafts, deletes that come back, duplicate plans after a retry.\n- RLS on plan tables: can a user read or write another user's plan, or set an active plan id that is not theirs?\n- Columns the code writes that the schema types (src/lib/supabase/database.types.ts) do not have, or the reverse."
+      }
+    ]
+  },
+  "D-security": {
+    "group": "D-security",
+    "lanes": [
+      {
+        "key": "api-authz",
+        "title": "API routes: authentication, authorization and input",
+        "scope": "src/app/api/** (about 123 route files) and the server helpers they share in src/lib/server/**",
+        "focus": "- For every route: is the caller authenticated, is the user id taken from the session and never from the body or query, is service-role access scoped to that user?\n- Cron and webhook routes: protected by a secret or signature, compared safely, not callable by a signed-in user.\n- Input validated and bounded. Errors that leak internals. Routes that return another user's row when given its id.\n- In covered, list the route groups you checked and name any route with no auth check."
+      },
+      {
+        "key": "rls-grants",
+        "title": "Database: RLS, grants and SECURITY DEFINER functions",
+        "scope": "supabase/migrations/** read as the final state (later files override earlier ones; 0315 and 0316 are the lockdown and grants baseline)",
+        "focus": "- Tables without RLS, policies on the wrong column, policies missing WITH CHECK.\n- The SECURITY DEFINER functions callable by signed-in users: add_debt_payment_with_expense, add_income_with_debt, add_subscription_with_recurring_expense, analytics_touch, balance_view, cancel_subscription, coming_soon_notify, correct_savings_balance and _v2, deposit_to_savings and _v2, withdraw_from_savings and _v2, the loyalty_* set, reactivate_subscription, referral_inviter_first_name (also anon), referral_my_summary, second_factor_status, sms_run_my_pending_discards, update_subscription_and_re. For each one: a fixed search_path, an auth.uid() ownership check on every row touched, and no jsonb parameter that lets the caller set user_id or another owner column.\n- EXECUTE granted to anon or PUBLIC, views that bypass RLS, storage policies."
+      },
+      {
+        "key": "sync-offline",
+        "title": "Sync, offline and local persistence",
+        "scope": "src/lib/store/**, the sync engine and pending queues, src/lib/storage/**, the offline and reconnect primitives (useNetworkStatus, usePendingAiJobs), conflict handling by edited_at",
+        "focus": "- Lost writes, duplicate rows after a retry, deletes that come back, a stale device overwriting newer data.\n- One account's data visible to the next account that signs in on the same device (store, caches, persisted settings, drafts).\n- Races at sign-in and at first sync. Corrupted or oversized persisted state. A schema change between app versions.\n- Money written twice when a request times out but succeeded on the server."
+      },
+      {
+        "key": "billing",
+        "title": "Billing, entitlements, AI usage and referrals",
+        "scope": "src/lib/billing/**, src/lib/entitlements/**, src/lib/usage/**, src/lib/loyalty/**, src/lib/referrals/**, and their routes under src/app/api/**",
+        "focus": "- Pro features that can be unlocked from the client. Entitlements cached past expiry.\n- Webhook replay and idempotency, sandbox purchases, a second trial.\n- AI turns or Sparks charged twice, not charged, or left reserved after a failure.\n- Invite and referral abuse, founder grants, points and shop purchases that can go negative or be bought twice."
+      },
+      {
+        "key": "client-security",
+        "title": "Client-side security",
+        "scope": "src/** client components, next.config*, the proxy or middleware file, src/lib/security/**, src/lib/auth/**, src/app/auth/**, the admin portal code in src/lib/admin/** and src/components/features/admin/**",
+        "focus": "- Secrets or service-role imports reachable from client code. Misuse of NEXT_PUBLIC_ variables. The dev auth bypass reachable in a production build.\n- dangerouslySetInnerHTML and markdown rendering of model or user text (Buddgy chat, notes, merchant names from SMS).\n- Open redirects (auth callback next or redirect parameters, invite links, deep links).\n- Security headers and CSP. Admin portal sessions kept apart from app sessions.\n- Tokens in localStorage, logs or URLs."
+      },
+      {
+        "key": "money-math",
+        "title": "Money maths: net worth, monthly stats and the balance engine",
+        "scope": "src/lib/accounts/**, src/lib/debt/**, src/lib/debts/**, src/lib/spending/**, src/lib/reports/**, src/lib/insights/**, useMonthlyStats",
+        "focus": "- Double counting of card or instalment purchases, sign errors, transfers counted as spending or income.\n- Currency conversion with a missing or stale rate. Rounding. Time-zone month boundaries.\n- Credit-card outstanding versus non-spend categories (top up, ATM, FX). Savings-funded payoffs. Money lent and repaid.\n- Any total on one page that cannot equal the same total on another page for the same data."
+      }
+    ]
+  },
+  "E-features": {
+    "group": "E-features",
+    "lanes": [
+      {
+        "key": "goals-savings",
+        "title": "Goals, savings and pockets",
+        "scope": "src/lib/goals/**, src/lib/savings/**, src/components/features/goals/**, savings-v3/**, wealth/**",
+        "focus": "- Create, fund, \"Already saved\", achieve and delete a goal. Pockets: allocate, withdraw, release, the cap at free money.\n- Net worth and Available now after each action. Month carry. Currency.\n- Double submit, negative or zero amounts, a goal funded from an account that is then closed."
+      },
+      {
+        "key": "subscriptions",
+        "title": "Subscriptions, recurring expenses and instalments",
+        "scope": "src/lib/subscriptions/**, the recurring expense code in src/lib/expenses/**, instalment and BNPL code in src/lib/payment/** and the debt engine, src/components/features/subscriptions/**",
+        "focus": "- Next charge dates: month end, February, DST, time zones, yearly and weekly cycles.\n- Cancel then re-subscribe, edit the amount or date, duplicates, the Flow rows each cycle creates, currency.\n- A subscription created offline, or twice by a double tap."
+      },
+      {
+        "key": "income-paydays",
+        "title": "Income and paydays engine",
+        "scope": "src/lib/income/** (incomeOccurrences.ts and the payday snap), src/components/features/income/**, the Paydays page",
+        "focus": "- Expected versus received per occurrence, dedupe by occurrence date, lateness, the drift window.\n- Several sources, \"It varies\", a source edited or deleted mid-month, a payday of 29 to 31, the first month after sign-up.\n- Income received from SMS versus typed by hand: counted once.\n- Time zones: a payday at midnight in Cairo and in New York."
+      },
+      {
+        "key": "flow-transactions",
+        "title": "Flow: expenses, transfers and quick add",
+        "scope": "src/lib/flow/**, src/lib/expenses/**, src/components/features/flow/**, expenses/**, quick add and voice capture",
+        "focus": "- Add, edit and delete an expense. The default payment method (the system Cash row; a NULL method means Cash only for non-SMS expenses).\n- Transfers and other rows marked not counted: never in Spent or Money in.\n- Filters and totals agreeing with the rows shown. Dates around midnight and month ends. Currency conversion.\n- Double submit and the pending capture queue."
+      },
+      {
+        "key": "profile-auth",
+        "title": "Profile, settings, sign-in and sign-out",
+        "scope": "src/components/features/profile/**, settings/**, auth-modal/**, src/lib/auth/**, src/lib/settings/**, src/app/auth/**, SecondFactorGate",
+        "focus": "- Sign-out: is every local store, cache and draft cleared so the next account on the device sees nothing?\n- Delete account. Language, theme and currency switches and what they rewrite.\n- Two-step sign-in on a new device (merged today in PR 112): the code screen, the trusted-device cookie, a wrong or expired code, resend limits, a user without 2-step never asked, and no lock-out path.\n- Session refresh, password reset, OAuth callback errors."
+      },
+      {
+        "key": "navigation-shell",
+        "title": "Navigation shell, modals and back handling",
+        "scope": "src/lib/navigation/** (backGuard), the app shell and tab bar, ModalShell and sheets in src/components/ui/**, src/app/(app)/layout*",
+        "focus": "- Browser back and Android back with a sheet, a nested sheet or the Studio open: closes the top layer only, never leaves the app or loses a form.\n- Deep links and reloads on every signed-in route: no blank shell, no missing tabs (the onboarding gate strips tabs if the marker is misread).\n- Ghost clicks on a fresh backdrop, double navigation, scroll lock left on after a sheet closes."
+      }
+    ]
+  }
+}
