@@ -27,6 +27,7 @@ import type { Currency, IncomeRecurringFrequency, IncomeSourceType, PaymentMetho
 import { convertCurrency } from '@/lib/utils/currency'
 import { formatWhole } from '@/lib/utils/formatters'
 import { paydaysPerMonth } from '@/lib/utils/paydaySchedule'
+import { HeroNameField } from '@/components/ui/HeroNameField'
 
 /** How often, as the form offers it: the three schedules, or Irregular (no fixed day, stored as `IncomeSource.irregular`). */
 export type FormFrequency = IncomeRecurringFrequency | 'irregular'
@@ -120,14 +121,7 @@ export function PaydayFormBody(p: PaydayFormBodyProps) {
                 </span>
               </button>
             ) : tile}
-            <input
-              value={p.name}
-              onChange={(e) => p.onName(e.target.value)}
-              placeholder={c.namePh}
-              aria-label={f.nameAria}
-              dir="auto"
-              className="mt-3 h-11 w-full bg-transparent text-center text-[1.0625rem] font-semibold text-[var(--color-brand-text-primary)] outline-none placeholder:text-[var(--color-brand-text-muted)]"
-            />
+            <HeroNameField value={p.name} onChange={(e) => p.onName(e.target.value)} aria-label={f.nameAria} containerClassName="mt-3" />
           </div>
         }
         line={line}

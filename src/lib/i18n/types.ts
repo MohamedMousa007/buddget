@@ -190,6 +190,7 @@ export interface Dictionary {
     ariaSwapCurrencies: string
     pressBackAgainToExit: string
     storageFull: string
+    typeNameHere: string
   }
 
   exclusion: {
@@ -1299,7 +1300,6 @@ export interface Dictionary {
     deleteDebtBody: string
     editCardAria: string
     deleteCardLabel: string
-    deleteCardBody: string
     editPlanAria: string
     deletePlanLabel: string
     deletePlanBody: string

@@ -19,6 +19,8 @@ import { isAppLockEnabled, unbindBiometricOnSignOut } from '@/lib/native/biometr
 import { isNativeFlowActive, shouldRelock } from '@/lib/native/appLockPolicy'
 import { attachPushListeners, unregisterPushToken } from '@/lib/native/pushNotifications'
 import { SecondFactorGate } from '@/components/auth/SecondFactorGate'
+import { useSecondFactorGate } from '@/lib/auth/secondFactorGate'
+import { runSecondFactorBootCheck, sessionIdOf } from '@/lib/auth/secondFactorBoot'
 import { AuthModal } from '@/components/features/auth-modal/AuthModal'
 import { LockScreen } from '@/components/auth/LockScreen'
 import { AuthContext, type AuthContextValue, type AuthMode, useAuth } from '@/components/auth/auth-context'
@@ -637,6 +639,22 @@ export function AuthProvider({ children, portalHost = false }: { children: React
   // homepage can never paint mid-splash (the latch only flips in a timeout).
   const showWelcomeScreen = mode === 'authenticated' && !isBypassRoute && !splashDone && !devBypass
 
+  // Email 2-step: nothing of the app (welcome, shell, sync, native bootstrap) mounts until this session is cleared by the
+  // boot check, and while the gate is open the code screen takes the whole screen. There is no way past it but the code.
+  const sessionId = sessionIdOf(session?.access_token)
+  const gateOpen = useSecondFactorGate((s) => s.open)
+  const gateChecked = useSecondFactorGate((s) => s.checked)
+  const secondFactorApplies = configured && !loading && user != null && !portalHost && !devBypass && sessionId != null
+  const secondFactorHold = secondFactorApplies && (gateOpen || gateChecked !== sessionId)
+  useEffect(() => {
+    if (!secondFactorApplies || sessionId == null || gateChecked === sessionId) return
+    void runSecondFactorBootCheck(sessionId)
+  }, [secondFactorApplies, sessionId, gateChecked])
+  // Signing out ("Use a different email") leaves the gate closed for whoever signs in next; their own check decides.
+  useEffect(() => {
+    if (user == null) useSecondFactorGate.setState({ open: false })
+  }, [user])
+
   // Minimum 1.5 s display so the welcome screen doesn't flash on fast connections.
   // setState lives inside the timeout callback (react-compiler rule).
   useEffect(() => {
@@ -696,6 +714,8 @@ export function AuthProvider({ children, portalHost = false }: { children: React
           <AuthLoadingSplash />
         ) : locked ? (
           <LockScreen />
+        ) : secondFactorHold ? (
+          gateOpen ? <SecondFactorGate /> : <AuthLoadingSplash />
         ) : showWelcomeScreen ? (
           <WelcomeScreen />
         ) : showLandingGate ? (
@@ -706,13 +726,12 @@ export function AuthProvider({ children, portalHost = false }: { children: React
           children
         )}
         {devBypass ? <DevAuthBypassSeed /> : null}
-        {configured && !loading && user && !portalHost ? (
+        {configured && !loading && user && !portalHost && !secondFactorHold ? (
           <>
             <SupabaseFinanceSync userId={user.id} />
             <AnalyticsHeartbeat userId={user.id} />
             <DeviceTimeZoneSync />
             <NativeBootstrap session={session} />
-            <SecondFactorGate />
           </>
         ) : null}
         {showAuthModal ? (

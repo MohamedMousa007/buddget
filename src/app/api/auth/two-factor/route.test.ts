@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const h = vi.hoisted(() => ({ identity: vi.fn(), user: vi.fn(), verify: vi.fn(), upsert: vi.fn(), rpc: vi.fn() }))
+const h = vi.hoisted(() => ({ identity: vi.fn(), user: vi.fn(), verify: vi.fn(), upsert: vi.fn(), rpc: vi.fn(), current: vi.fn() }))
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/supabase/resolveRouteUser', () => ({ resolveVerifiedIdentity: h.identity, resolveRouteUser: h.user }))
 vi.mock('@/lib/server/reauth', () => ({ verifyReauth: h.verify }))
-vi.mock('@/lib/supabase/service', () => ({ createServiceRoleClient: () => ({ from: () => ({ upsert: h.upsert }), rpc: h.rpc }) }))
+vi.mock('@/lib/supabase/service', () => ({
+  createServiceRoleClient: () => ({
+    from: () => ({ upsert: h.upsert, select: () => ({ eq: () => ({ maybeSingle: h.current }) }) }),
+    rpc: h.rpc,
+  }),
+}))
 
 import { POST } from './route'
 
@@ -17,6 +22,19 @@ describe('POST /api/auth/two-factor', () => {
     h.user.mockResolvedValue({ user: { id: 'u1' } })
     h.upsert.mockResolvedValue({ error: null })
     h.rpc.mockResolvedValue({ error: null })
+    h.current.mockResolvedValue({ data: { two_factor_email_enabled: false }, error: null })
+  })
+
+  it('turning it on when it is already on never marks the session verified (password-only bypass)', async () => {
+    h.current.mockResolvedValue({ data: { two_factor_email_enabled: true }, error: null })
+    expect((await call({ enabled: true })).status).toBe(200)
+    expect(h.rpc).not.toHaveBeenCalled()
+  })
+
+  it('turning it on refuses when the current setting cannot be read', async () => {
+    h.current.mockResolvedValue({ data: null, error: { message: 'down' } })
+    expect((await call({ enabled: true })).status).toBe(500)
+    expect(h.rpc).not.toHaveBeenCalled()
   })
 
   it('turning it off needs re-authentication', async () => {

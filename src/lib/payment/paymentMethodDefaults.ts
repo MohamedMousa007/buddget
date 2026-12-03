@@ -228,6 +228,7 @@ const CAT_RAW: Record<string, CatEntry> = {
   caeg: { name: 'Crédit Agricole', full: 'Crédit Agricole Egypt', type: 'bank_account', colors: ['#00795C', '#00492F'], country: 'EG', aliases: ['credit agricole', 'كريدي أجريكول'] },
   adibeg: { name: 'ADIB Egypt', type: 'bank_account', colors: ['#02B3EC', '#006A8E'], country: 'EG', aliases: ['abu dhabi islamic bank egypt'] },
   albarakaeg: { name: 'Al Baraka', type: 'bank_account', colors: ['#BF0C26', '#44474D'], country: 'EG', aliases: ['al baraka bank egypt'] },
+  creditagricoleeg: { name: 'Crédit Agricole Egypt', type: 'bank_account', colors: ['#00875A', '#005A3C'], country: 'EG', aliases: ['credit agricole', 'credit agricole egypt', 'ca egypt', 'كريدي أجريكول'] },
   hsbceg: { name: 'HSBC Egypt', type: 'bank_account', colors: ['#DB0011', '#83000A'], country: 'EG', aliases: ['hsbc'] },
   meeza: { name: 'Meeza', type: 'prepaid_card', colors: ['#C6A24E', '#7A6428'], country: 'EG', aliases: ['ميزة', 'meeza card'] },
   meezadebit: { name: 'Meeza (debit)', type: 'debit_card', colors: ['#C6A24E', '#7A6428'], country: 'EG', aliases: ['meeza debit'] },

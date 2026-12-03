@@ -83,8 +83,22 @@ function repoint(rows: MergePlan['rows'], to: string): void {
 
 /** Keep: the account becomes an ordinary one (the user can then rename it and set its balance). Returns Undo. */
 export function confirmProvisional(id: string): () => void {
+  const undoDebt = trackNewDebts()
   store().updatePaymentMethod(id, { provisional: false })
-  return () => store().updatePaymentMethod(id, { provisional: true })
+  const created = undoDebt()
+  return () => {
+    store().updatePaymentMethod(id, { provisional: true })
+    created()
+  }
+}
+
+/** Confirming a credit card creates its card debt (`updatePaymentMethod`); Undo removes that debt once the card is provisional again. */
+function trackNewDebts(): () => () => void {
+  const before = new Set(store().debts.map((d) => d.id))
+  return () => {
+    const added = store().debts.filter((d) => !before.has(d.id)).map((d) => d.id)
+    return () => added.forEach((d) => store().deleteDebt(d))
+  }
 }
 
 /** True when the account's provider is the bank-less placeholder or names no catalogue brand. */
@@ -99,13 +113,18 @@ export function confirmProvisionalWithBank(id: string, brandKey: string): (() =>
   const brand = PAYMENT_BRANDS[brandKey]
   if (!account?.provisional || !brand) return null
   const before = { name: account.name, color: account.color, type: account.type }
+  const undoDebt = trackNewDebts()
   store().updatePaymentMethod(id, {
     name: composePaymentMethodName(brand.name, { last4: account.last4 }),
     color: brand.colors[0],
     provisional: false,
     ...(brand.type === 'wallet' ? { type: 'wallet' as const } : {}),
   })
-  return () => store().updatePaymentMethod(id, { ...before, provisional: true })
+  const created = undoDebt()
+  return () => {
+    store().updatePaymentMethod(id, { ...before, provisional: true })
+    created()
+  }
 }
 
 /**

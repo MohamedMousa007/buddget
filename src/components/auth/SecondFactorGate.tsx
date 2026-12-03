@@ -10,25 +10,19 @@ import { useAuthSecurityCopy } from '@/lib/i18n/authSecurityCopy'
 import { useSecondFactorGate } from '@/lib/auth/secondFactorGate'
 import { checkThisDevice, startChallenge, trustThisDevice } from '@/lib/auth/deviceTrust'
 import { AuthVerifyStep } from '@/components/features/auth-modal/AuthVerifyStep'
-import { cardStyle } from '@/components/features/auth-modal/authModalTokens'
-import { Scrim } from '@/components/ui/Scrim'
+import { BuddgetWordmark } from '@/components/brand'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
-import { Button } from '@/components/ui/button'
 import { EMAIL_OTP_LENGTH } from '@/lib/auth/otp'
 import { toLatinDigits } from '@/lib/utils/formatters'
 
 /**
- * The only owner of email 2-step: opened by a server refusal (second_factor_required) or by sign-in on an untrusted
- * device (deviceTrust.applyDeviceTrust). It checks the device first, so a trusted one closes with no email. Reuses the email-OTP verify step:
- * the code upgrades this same session in place (no sign-out, local data untouched), the server is told, and the
- * interrupted sync resumes through the gate's resolve listeners. Dismissing silences the gate for a while.
+ * The only owner of email 2-step. AuthProvider renders it IN PLACE of the app while the gate is open (a server refusal,
+ * the boot check, or sign-in on an untrusted device): no shell, no sync, nothing of the account behind it, and no way past
+ * it except the code or "Use a different email" (sign out). It wears the sign-in screen's frame and card, so the code
+ * step looks the same as the one in sign-in. It checks the device first, so a trusted one closes with no email. The code
+ * upgrades this same sign-in (no local data touched), the server is told, and the app mounts.
  */
 export function SecondFactorGate() {
-  const open = useSecondFactorGate((s) => s.open)
-  return open ? <Challenge /> : null
-}
-
-function Challenge() {
   const t = useT()
   const sec = useAuthSecurityCopy()
   const { user, signOut } = useAuth()
@@ -97,34 +91,38 @@ function Challenge() {
   }
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4" role="presentation">
-      <Scrim label={sec.gateNotNow} onClick={() => useSecondFactorGate.getState().dismiss()} tone="light" />
-      <div
-        ref={panelRef}
-        tabIndex={-1}
-        className="relative z-10 w-full border p-5 sm:p-6 shadow-2xl space-y-4 outline-none"
-        style={cardStyle}
-        role="dialog"
-        aria-modal="true"
-      >
-        <p className="text-sm text-center text-[var(--color-brand-text-muted)]">{sec.gateIntro}</p>
-        <AuthVerifyStep
-          email={email}
-          otp={otp}
-          onOtpChange={setOtp}
-          loading={loading}
-          resendCooldown={cooldown}
-          purpose="2fa"
-          onVerify={verify}
-          onResend={send}
-          onUseDifferentEmail={() => void signOut()}
-        />
-        {error ? <p role="alert" className="text-sm text-center text-[var(--color-status-danger-fg)]">{error}</p> : null}
-        <div className="flex justify-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => useSecondFactorGate.getState().dismiss()}>{sec.gateNotNow}</Button>
-          <Button variant="ghost" size="sm" onClick={() => void signOut()}>{sec.gateSignOut}</Button>
+    <div className="dark lg-bg min-h-[100svh] flex items-start justify-center pt-[max(env(safe-area-inset-top),2rem)] pb-[max(env(safe-area-inset-bottom),2rem)] sm:items-center sm:pt-0 sm:pb-0">
+      <style>{`
+        .lg-bg {
+          background:
+            radial-gradient(120% 60% at 50% -6%, rgba(31,195,178,.26) 0%, rgba(31,195,178,.06) 38%, rgba(20,18,26,0) 62%),
+            var(--auth-floor) !important;
+        }
+      `}</style>
+      <main className="mx-auto w-full max-w-md px-4 py-4 sm:py-8">
+        <h1 className="flex justify-center mb-6 sm:mb-8">
+          <BuddgetWordmark className="h-auto w-[clamp(180px,52vw,240px)] sm:w-[clamp(240px,34vw,320px)]" />
+        </h1>
+        <div
+          ref={panelRef}
+          tabIndex={-1}
+          className="w-full border rounded-2xl p-5 sm:p-6 shadow-xl space-y-4 outline-none"
+          style={{ background: 'rgba(255,255,255,0.045)', borderColor: 'rgba(255,255,255,0.09)' }}
+        >
+          <AuthVerifyStep
+            email={email}
+            otp={otp}
+            onOtpChange={setOtp}
+            loading={loading}
+            resendCooldown={cooldown}
+            purpose="2fa"
+            onVerify={verify}
+            onResend={send}
+            onUseDifferentEmail={() => void signOut()}
+          />
+          {error ? <p role="alert" className="text-sm text-center text-[var(--color-status-danger-fg)]">{error}</p> : null}
         </div>
-      </div>
+      </main>
     </div>
   )
 }

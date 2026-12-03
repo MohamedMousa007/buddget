@@ -38,7 +38,7 @@ import { cacheOwnerMismatch } from '@/lib/auth/cacheOwnerCheck'
 import { clearBudgetData } from '@/lib/auth/clearBudgetData'
 import { markHydrated, markPulled } from '@/hooks/remote/hydrateGuard'
 import { ensureMarketDataFresh } from '@/lib/market/marketData'
-import { isSecondFactorBlocked, onSecondFactorResolved, useSecondFactorGate } from '@/lib/auth/secondFactorGate'
+import { isSecondFactorBlocked, onSecondFactorResolved } from '@/lib/auth/secondFactorGate'
 import { applyTheme } from '@/lib/theme/applyTheme'
 import { isOnline, networkReady, subscribeNetwork } from '@/hooks/useNetworkStatus'
 import type { Snapshot } from '@/lib/supabase/remote'
@@ -378,16 +378,6 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
     // Rows the server set aside in the last flush: they stay out of every baseline until a flush gets them through.
     let parkedNow: readonly ParkedRow[] = []
 
-    let gateTimer: ReturnType<typeof setTimeout> | null = null
-    const retryAfterSuppress = () => {
-      const { open, suppressUntil } = useSecondFactorGate.getState()
-      if (gateTimer || open) return
-      gateTimer = setTimeout(() => {
-        gateTimer = null
-        void flush()
-      }, Math.max(0, suppressUntil - Date.now()) + 50)
-    }
-
     const flushOnce = async (askedBeforeSuspend = false): Promise<boolean> => {
       if (!hydrated.current) return true
       // Offline: don't attempt a doomed flush that would raise the sync-failure
@@ -405,10 +395,7 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
       if (ownedByAnother(userId)) return true
       // The server wants the second factor: sending now would only be refused. Nothing is dropped
       // (prevSnap does not advance); the challenge resumes the sync when passed.
-      if (isSecondFactorBlocked()) {
-        retryAfterSuppress()
-        return false
-      }
+      if (isSecondFactorBlocked()) return false
       if (timer.current) {
         clearTimeout(timer.current)
         timer.current = null
@@ -695,7 +682,6 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
       if (timer.current) clearTimeout(timer.current)
       if (retryTimer) clearTimeout(retryTimer)
       cancelDeltaRetry()
-      if (gateTimer) clearTimeout(gateTimer)
       if (pendingFlush === flushAcked) pendingFlush = null
       pendingSync = null
     }

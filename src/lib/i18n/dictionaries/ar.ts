@@ -214,6 +214,7 @@ export const ar: Dictionary = {
   },
 
   common: {
+    typeNameHere: 'اكتب الاسم هنا',
     save: 'حفظ',
     logoAlt: (name) => `شعار ${name}`,
     saveAndSync: 'حفظ ومزامنة',
@@ -1423,7 +1424,6 @@ export const ar: Dictionary = {
     deleteDebtBody: 'سيُحذف الدين وسجل مدفوعاته. لا يمكن التراجع.',
     editCardAria: 'تعديل البطاقة',
     deleteCardLabel: 'حذف البطاقة',
-    deleteCardBody: 'سيُحذف دين البطاقة وسجله. لا يمكن التراجع.',
     editPlanAria: 'تعديل الخطة',
     deletePlanLabel: 'حذف الخطة',
     deletePlanBody: 'ستُحذف خطة الأقساط وسجلها. لا يمكن التراجع.',
