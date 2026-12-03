@@ -389,6 +389,15 @@ describe('clear_debt', () => {
     expect(st().recurringDebtPayments[0].isActive).toBe(true)
   })
 
+  it('money owed to the user is written off on a date (D43), and undo brings it back owed', () => {
+    useFinanceStore.setState({ debts: [debt(D_OWED, { name: 'Laptop', person: 'Sara', personName: 'Sara', startingBalance: 400, direction: 'they_owe' })], debtPayments: [payment({ debtId: D_OWED, amountPaid: 100 })] })
+    const { applied } = proposeApply('clear_debt', { debt: refOf(D_OWED) })
+    expect(st().debts[0]).toMatchObject({ status: 'cleared', writtenOffAmount: 300, writtenOffAt: expect.any(String) })
+    if (applied.ok) applied.undo?.()
+    expect(st().debts[0]).toMatchObject({ status: 'active' })
+    expect(st().debts[0].writtenOffAt).toBeUndefined()
+  })
+
   it('refuses cards and already-cleared debts', () => {
     useFinanceStore.setState({ debts: [debt(D_CARD, { debtType: 'credit_card', name: 'Card' }), debt(D_LOAN, { status: 'cleared' })] })
     expect(write('clear_debt').propose({ debt: refOf(D_CARD) }, ctx).ok).toBe(false)
@@ -397,6 +406,20 @@ describe('clear_debt', () => {
 })
 
 describe('delete_debt', () => {
+  it('money owed to the user keeps its repayments as account money in, and undo takes them back with the payments', () => {
+    useFinanceStore.setState({
+      debts: [debt(D_OWED, { name: 'Laptop', person: 'Sara', personName: 'Sara', startingBalance: 400, direction: 'they_owe' })],
+      debtPayments: [payment({ debtId: D_OWED, amountPaid: 100, paymentMethodId: CASH, originalAmount: 100, paymentCurrency: 'EGP' })],
+      accountAdjustments: [],
+    })
+    const { applied } = proposeApply('delete_debt', { debt: refOf(D_OWED) })
+    expect(st().debtPayments).toHaveLength(0)
+    expect(st().accountAdjustments).toEqual([expect.objectContaining({ paymentMethodId: CASH, delta: 100, reason: 'manual_update' })])
+    if (applied.ok) applied.undo?.()
+    expect(st().debtPayments).toHaveLength(1)
+    expect(st().accountAdjustments).toEqual([])
+  })
+
   it('is strong, cascades to payments, reminders and a debt-freedom goal, keeps expenses, and undo restores everything', () => {
     useFinanceStore.setState({
       debtPayments: [payment()],
