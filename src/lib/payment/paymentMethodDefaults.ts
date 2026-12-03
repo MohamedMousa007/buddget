@@ -225,7 +225,6 @@ const CAT_RAW: Record<string, CatEntry> = {
   banqueducaire: { name: 'Banque du Caire', type: 'bank_account', colors: ['#EE352A', '#3C3839'], country: 'EG', aliases: ['بنك القاهرة', 'bdc'] },
   aalex: { name: 'Bank of Alexandria', type: 'bank_account', colors: ['#046939', '#023F22'], country: 'EG', aliases: ['alexbank', 'بنك الاسكندرية'] },
   faisaleg: { name: 'Faisal Islamic Bank', type: 'bank_account', colors: ['#003C15', '#C47D15'], country: 'EG', aliases: ['faisal bank'] },
-  caeg: { name: 'Crédit Agricole', full: 'Crédit Agricole Egypt', type: 'bank_account', colors: ['#00795C', '#00492F'], country: 'EG', aliases: ['credit agricole', 'كريدي أجريكول'] },
   adibeg: { name: 'ADIB Egypt', type: 'bank_account', colors: ['#02B3EC', '#006A8E'], country: 'EG', aliases: ['abu dhabi islamic bank egypt'] },
   albarakaeg: { name: 'Al Baraka', type: 'bank_account', colors: ['#BF0C26', '#44474D'], country: 'EG', aliases: ['al baraka bank egypt'] },
   creditagricoleeg: { name: 'Crédit Agricole Egypt', type: 'bank_account', colors: ['#00875A', '#005A3C'], country: 'EG', aliases: ['credit agricole', 'credit agricole egypt', 'ca egypt', 'كريدي أجريكول'] },
@@ -369,7 +368,11 @@ const MIN_CONTAINMENT_TOKEN = 3
 const SHORT_TOKEN_MAX = 5
 
 /** A short token must land on a word boundary; a long one may match anywhere. */
-function textMentions(raw: string, norm: string, token: string): boolean {
+function textMentions(raw: string, norm: string, token: string, source: string): boolean {
+  // A name opening on a one or two letter word ("ca egypt") would otherwise be found inside any word ending in it
+  // ("Africa Egypt"), so it has to start a word.
+  const words = source.toLowerCase().split(/[\s-]+/)
+  if (words.length > 1 && words[0]!.length <= 2) return new RegExp(`\\b${words.map(normalizeBrandToken).join('[\\W_]*')}`, 'i').test(raw)
   if (token.length > SHORT_TOKEN_MAX || /[\u0600-\u06FF]/.test(token)) return norm.includes(token)
   return new RegExp(`\\b${token}\\b`, 'i').test(raw)
 }
@@ -397,7 +400,7 @@ export function resolvePaymentBrandKey(text: string | null | undefined): string 
 
   // Forward: the text mentions a brand token ("Emirates NBD purchase" → enbd).
   // Longest-first so the most specific brand wins.
-  for (const c of candidates) if (textMentions(text, norm, c.token)) return c.id
+  for (const c of candidates) if (textMentions(text, norm, c.token, c.raw)) return c.id
 
   // Reverse: the text is a word of a brand name. Load-bearing for short SMS
   // sender IDs ("NBD" → Emirates NBD, "MISR" → Banque Misr). Guarded twice: the

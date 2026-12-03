@@ -42,7 +42,8 @@ describe('shapes from the queue review', () => {
   })
 
   it('names the new banks and wallet senders', () => {
-    expect(resolvePaymentBrandKey('Crédit Agricole Egypt')).toBe('caeg')
+    expect(resolvePaymentBrandKey('Crédit Agricole Egypt')).toBe('creditagricoleeg')
+    expect(resolvePaymentBrandKey('CA-Egypt')).toBe('creditagricoleeg')
     expect(resolvePaymentBrandKey('etisalat money')).toBe('etisalatcash')
     // Ordinary account names must not be claimed by the new names.
     for (const own of ['Pocket money', 'Wallet money', 'Africa Egypt']) expect(resolvePaymentBrandKey(own)).toBeNull()

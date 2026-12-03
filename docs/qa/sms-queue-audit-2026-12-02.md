@@ -173,7 +173,7 @@ Held: 12 rows (`awaiting_confirmation`). Failed: 2 (superseded, section 3E). The
 
 Curated patterns are the "learning" for these shapes: they need no model call and work from the first message after deploy. Not covered because only one message or a working template exists: Al Rajhi card-to-account transfer, CIB and NBE card alerts.
 
-Catalogue: Crédit Agricole added as a bank; "et money" added as a name of e& Cash.
+Catalogue: Crédit Agricole comes from PR #128 on main; "etisalat money" added as a name of e& Cash.
 
 ### Data actions (none run)
 **I. Add the 14 rejected card purchases by hand (urgent).** There is no server-side re-parse. A rejected row's text is blanked at the first nightly retention run (00:50 UTC) after the 04:10 UTC harvest has learnt it, so the stored texts below can be gone within a day or two. The masked copy keeps the merchant but not the amount.
