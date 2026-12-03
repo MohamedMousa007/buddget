@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  SECOND_FACTOR_SUPPRESS_MS,
   isSecondFactorBlocked,
   isSecondFactorError,
   noteSecondFactorResponse,
@@ -15,7 +14,7 @@ const refusal = () =>
     headers: { 'X-Second-Factor-Required': 'true' },
   })
 
-beforeEach(() => useSecondFactorGate.setState({ open: false, suppressUntil: 0 }))
+beforeEach(() => useSecondFactorGate.setState({ open: false, checked: null }))
 afterEach(() => vi.unstubAllGlobals())
 
 describe('second factor detection', () => {
@@ -56,15 +55,10 @@ describe('no-loop guarantee', () => {
     expect(useSecondFactorGate.getState().open).toBe(true)
   })
 
-  it('a dismissed gate stays closed for the suppression window, then can reopen', () => {
-    const g = useSecondFactorGate.getState()
-    g.raise(1000)
-    g.dismiss(1000)
-    g.raise(1000 + 10)
-    expect(useSecondFactorGate.getState().open).toBe(false)
-    expect(isSecondFactorBlocked(1000 + 10)).toBe(true)
-    g.raise(1000 + SECOND_FACTOR_SUPPRESS_MS + 1)
-    expect(useSecondFactorGate.getState().open).toBe(true)
+  it('there is no way to close the gate but resolving it: no dismiss, no time-out', () => {
+    useSecondFactorGate.getState().raise()
+    expect('dismiss' in useSecondFactorGate.getState()).toBe(false)
+    expect(isSecondFactorBlocked()).toBe(true)
   })
 
   it('resolving clears the block and resumes listeners exactly once', () => {

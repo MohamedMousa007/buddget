@@ -7,7 +7,7 @@ import { expect, test, waitSynced } from '../lib/fixtures'
  * page with no code screen, because the login page ran the second step after SIGNED_IN had unmounted it and signed out.
  * The second step now belongs to SecondFactorGate alone (docs/fixes/2026-12-01-signin-second-factor.md).
  */
-const codeScreen = (page: Page) => page.getByRole('dialog').filter({ hasText: /confirm it is you/i })
+const codeScreen = (page: Page) => page.getByRole('main').filter({ hasText: /one more step/i })
 const signedIn = (page: Page) =>
   page.getByRole('button', { name: /^Profile menu/ }).or(page.getByRole('heading', { name: /What should I call you/ }))
 
@@ -33,6 +33,12 @@ test('T1 2-step account on a new device: code screen stays up, code signs in, de
       await page.waitForTimeout(4_000)
       await expect(codeScreen(page)).toBeVisible()
       await expect(page.getByRole('textbox', { name: 'Password' })).toHaveCount(0)
+      // Mandatory and in place of the app (owner, 2026-12-01): nothing of the account behind it, no way to skip it.
+      await expect(signedIn(page)).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Not now' })).toHaveCount(0)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await expect(codeScreen(page)).toBeVisible({ timeout: 30_000 })
+      await expect(signedIn(page)).toHaveCount(0)
     })
 
     await test.step('the emailed code signs in and the app loads', async () => {
