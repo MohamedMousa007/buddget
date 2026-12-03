@@ -1608,6 +1608,7 @@ export type Database = {
           credit_answered_at: string | null
           credit_auto: boolean
           credit_key: string | null
+          credit_pair_category: string | null
           credit_label: string | null
           currency: Database["public"]["Enums"]["currency_code"]
           debt_id: string
@@ -1635,6 +1636,7 @@ export type Database = {
           credit_answered_at?: string | null
           credit_auto?: boolean
           credit_key?: string | null
+          credit_pair_category?: string | null
           credit_label?: string | null
           currency?: Database["public"]["Enums"]["currency_code"]
           debt_id: string
@@ -1664,6 +1666,7 @@ export type Database = {
           credit_answered_at?: string | null
           credit_auto?: boolean
           credit_key?: string | null
+          credit_pair_category?: string | null
           credit_label?: string | null
           currency?: Database["public"]["Enums"]["currency_code"]
           debt_id?: string
