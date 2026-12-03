@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { addMonths, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { IncomeVariesSheet } from '@/components/features/income/IncomeVariesSheet'
 import { useWeekendFirstDay } from '@/hooks/useWeekStart'
@@ -19,6 +19,7 @@ import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import type { IncomeSource } from '@/lib/store/types'
 import { sourcePaydayDays } from '@/lib/utils/paydaySchedule'
 import { holeBox } from './geometry'
+import { popTarget } from './popTarget'
 import { TourBubble, type TourBubbleProps } from './TourBubble'
 import { TourSpotlight } from './TourSpotlight'
 import { useMenuGo } from './useMenuGo'
@@ -75,6 +76,12 @@ export function IncomeStop({ quiet }: { quiet: boolean }) {
   const payday = useNextPayday(source)
 
   useEffect(() => () => setArrived({ incomeArrived: false }), [setArrived])
+
+  const prevBeat = useRef(beat)
+  useEffect(() => {
+    if (beat === 'see' && prevBeat.current === 'sheet') popTarget('income-sources')
+    prevBeat.current = beat
+  }, [beat])
 
   useEffect(() => {
     if (beat !== 'arrive') return

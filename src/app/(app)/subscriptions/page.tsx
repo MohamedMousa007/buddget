@@ -129,7 +129,9 @@ export default function SubscriptionsPage() {
                         <AddSubscriptionLink onAdd={() => openAdd()} />
                       </div>
                     ) : (
-                      <SubscriptionGroups groups={groups} onOpen={setDetailId} onAdd={() => openAdd()} />
+                      <div data-tour-target="subs-list" className="flex flex-col gap-3.5">
+                        <SubscriptionGroups groups={groups} onOpen={setDetailId} onAdd={() => openAdd()} />
+                      </div>
                     )}
                   </>
                 )}

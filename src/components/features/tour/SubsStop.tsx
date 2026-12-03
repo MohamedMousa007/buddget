@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useSubscriptionsHome } from '@/hooks/useSubscriptionsHome'
 import { useTourCopy, type TourCopy } from '@/lib/i18n/tourCopy'
 import { navigate } from '@/lib/navigation/navigate'
@@ -12,6 +12,7 @@ import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import { formatFlex } from '@/lib/utils/formatters'
 import { holeBox } from './geometry'
+import { popTarget } from './popTarget'
 import { TourBubble, type TourBubbleProps } from './TourBubble'
 import { TourSpotlight } from './TourSpotlight'
 import { useMenuGo } from './useMenuGo'
@@ -49,6 +50,12 @@ export function SubsStop({ quiet }: { quiet: boolean }) {
   const hole = layout?.target ? holeBox(layout.target, 6, layout.vw, layout.vh) : null
 
   useEffect(() => () => setArrived({ subsArrived: false }), [setArrived])
+
+  const prevBeat = useRef(beat)
+  useEffect(() => {
+    if (beat === 'see' && prevBeat.current === 'sheet') popTarget('subs-list')
+    prevBeat.current = beat
+  }, [beat])
 
   useEffect(() => {
     if (beat !== 'arrive') return
