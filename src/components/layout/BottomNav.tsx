@@ -73,6 +73,7 @@ export function BottomNav() {
               <div key="fab" className="flex justify-center" style={{ touchAction: 'none' }}>
                 <button data-raw-button-ok="the centre FAB: one raised 54px circle, not a button style"
                   type="button"
+                  data-tour-target="fab"
                   {...fabHandlers}
                   // Pointer taps open it through the hold gesture; a keyboard or screen-reader activation arrives as a click with
                   // no pointer (detail 0) and would otherwise do nothing.
@@ -90,7 +91,7 @@ export function BottomNav() {
           const isActive = isTabActive(pathname, item.href)
           return (
             <div key={item.href} className="flex justify-center">
-              <Link href={item.href} aria-current={isActive ? 'page' : undefined} className={cn(TAB, isActive ? TAB_ON : TAB_OFF)}>
+              <Link href={item.href} data-tour-target={item.href.slice(1)} aria-current={isActive ? 'page' : undefined} className={cn(TAB, isActive ? TAB_ON : TAB_OFF)}>
                 <item.icon className={cn('size-6', isActive && 'text-[var(--color-brand-primary)]')} strokeWidth={1.75} />
                 <span className="text-[0.65625rem]">{t.nav[item.label as keyof Dictionary['nav']]}</span>
               </Link>

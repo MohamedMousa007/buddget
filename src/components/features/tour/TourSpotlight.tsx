@@ -1,0 +1,16 @@
+'use client'
+
+import type { HoleBox } from './geometry'
+
+/** Dims the whole screen evenly and leaves a pulsing hole over the target. Nothing renders without a target. */
+export function TourSpotlight({ hole }: { hole: HoleBox | null }) {
+  if (!hole) return null
+  return (
+    <div
+      aria-hidden
+      data-tour-hole
+      className="tour-hole"
+      style={{ left: hole.left, top: hole.top, width: hole.width, height: hole.height, borderRadius: hole.radius }}
+    />
+  )
+}

@@ -1,0 +1,27 @@
+/* The v2 guided tour. Above sheets and pickers, below dialogs, so a confirm still shows on top. */
+.tour-hole {
+  --tour-dim: rgb(9 16 15 / 0.3);
+  position: fixed;
+  z-index: calc(var(--z-picker) + 1);
+  pointer-events: none;
+  outline: 2px solid var(--color-brand-primary-bright);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 200vmax var(--tour-dim);
+  animation: tour-fade 0.6s ease-out both, tour-hole-pulse 2s 0.6s ease-out infinite;
+}
+.dark .tour-hole { --tour-dim: rgb(0 0 0 / 0.52); }
+.tour-say { z-index: calc(var(--z-picker) + 2); animation: tour-say-in 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+.tour-say[data-side='mid'] { animation-name: tour-fade; }
+.tour-bar { z-index: calc(var(--z-picker) + 3); }
+
+/* A slow ring, a little larger than the target: the add-account pulse, on every highlight. */
+@keyframes tour-hole-pulse {
+  0% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-brand-primary-bright) 55%, transparent), 0 0 0 200vmax var(--tour-dim); }
+  70%, 100% { box-shadow: 0 0 0 16px transparent, 0 0 0 200vmax var(--tour-dim); }
+}
+@keyframes tour-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tour-say-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-hole, .tour-say { animation: none; }
+}

@@ -522,6 +522,20 @@ export interface BudgetActivationUndo {
 /** What brings someone to the app; seeds the first budget priorities and the wording of the first card. */
 export type OnboardingGoal = 'see' | 'runout' | 'save' | 'debt' | 'budget'
 
+/** The guided tour's stops, in order. */
+export type TourStopId = 'flow' | 'accounts' | 'sms' | 'income' | 'subs' | 'savings' | 'debts' | 'goals' | 'budget'
+
+/** `none` = the user has none of it (counts as done); `skipped` = Later or Skip (does not count). */
+export type TourStopStatus = 'done' | 'none' | 'skipped'
+
+export type TourStatusMap = Partial<Record<TourStopId, TourStopStatus>>
+
+export interface TourRecord {
+  stop: TourStopId
+  paused: boolean
+  status: TourStatusMap
+}
+
 /** Where a new account is in the first-run journey. Lives on the profile so it resumes on any device. */
 export interface OnboardingRecord {
   v: 1
@@ -536,6 +550,8 @@ export interface OnboardingRecord {
   pushLaterAt?: string
   doneAt?: string
   skippedAt?: string
+  /** The v2 guided tour (flag `onboarding_v2`). */
+  tour?: TourRecord
 }
 
 /** Per budget line (`block:name`): the last close proposal and what the user did with it. */

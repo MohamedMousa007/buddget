@@ -1,0 +1,80 @@
+import { writeOnboardingRecord } from '@/components/features/onboarding/useOnboarding'
+import { isNative } from '@/lib/native/isNative'
+import { useFinanceStore } from '@/lib/store/useFinanceStore'
+import type { TourRecord, TourStopId, TourStopStatus } from '@/lib/store/types'
+
+export const TOUR_FLAG = 'onboarding_v2'
+
+export const TOUR_STOPS: readonly TourStopId[] = ['flow', 'accounts', 'sms', 'income', 'subs', 'savings', 'debts', 'goals', 'budget']
+
+/** The stops this platform runs: Bank messages only where SMS capture exists (the apps). */
+export function tourStops(smsAvailable: boolean): TourStopId[] {
+  return TOUR_STOPS.filter((s) => smsAvailable || s !== 'sms')
+}
+
+/** A stop this platform lacks (a synced `sms` read on the web) reads as the next one it has. */
+export function currentStop(stop: TourStopId, stops: readonly TourStopId[]): TourStopId {
+  if (stops.includes(stop)) return stop
+  return TOUR_STOPS.slice(TOUR_STOPS.indexOf(stop) + 1).find((s) => stops.includes(s)) ?? stops[stops.length - 1]
+}
+
+/** Null on the last stop. */
+export function nextStop(stop: TourStopId, stops: readonly TourStopId[]): TourStopId | null {
+  return stops[stops.indexOf(currentStop(stop, stops)) + 1] ?? null
+}
+
+export const newTour = (stops: readonly TourStopId[]): TourRecord => ({ stop: stops[0], paused: false, status: {} })
+
+export const movedTo = (t: TourRecord, stop: TourStopId, stops: readonly TourStopId[]): TourRecord => ({ ...t, stop: currentStop(stop, stops) })
+
+/** The last stop stays where it is: finishing is its own step. */
+export function advanced(t: TourRecord, stops: readonly TourStopId[]): TourRecord {
+  const next = nextStop(t.stop, stops)
+  return { ...t, stop: next ?? currentStop(t.stop, stops) }
+}
+
+export const withStatus = (t: TourRecord, stop: TourStopId, status: TourStopStatus): TourRecord => ({ ...t, status: { ...t.status, [stop]: status } })
+
+/** Skip never downgrades a stop the user already closed. */
+export function skipped(t: TourRecord, stops: readonly TourStopId[]): TourRecord {
+  const stop = currentStop(t.stop, stops)
+  const closed = t.status[stop] === 'done' || t.status[stop] === 'none'
+  return advanced(closed ? t : withStatus(t, stop, 'skipped'), stops)
+}
+
+export const markedNone = (t: TourRecord, stops: readonly TourStopId[]): TourRecord => advanced(withStatus(t, currentStop(t.stop, stops), 'none'), stops)
+
+export const pausedTour = (t: TourRecord): TourRecord => ({ ...t, paused: true })
+
+/** "Keep going": back to the stop the user paused on. */
+export const resumedTour = (t: TourRecord): TourRecord => ({ ...t, paused: false })
+
+const savedTour = () => useFinanceStore.getState().profile.financialProfile?.onboarding?.tour
+
+/** Every writer but `startTour` is a no-op without a tour, so callers such as the budget builder never create a record for a user who has none. */
+function update(change: (t: TourRecord, stops: readonly TourStopId[]) => TourRecord): TourRecord | undefined {
+  const t = savedTour()
+  if (!t) return undefined
+  const next = change(t, tourStops(isNative()))
+  writeOnboardingRecord({ tour: next })
+  return next
+}
+
+/** Starts the tour once; a tour already under way is kept. */
+export function startTour(): TourRecord {
+  const existing = savedTour()
+  if (existing) return existing
+  const t = newTour(tourStops(isNative()))
+  writeOnboardingRecord({ tour: t })
+  return t
+}
+
+export const goToTourStop = (stop: TourStopId) => update((t, stops) => movedTo(t, stop, stops))
+export const nextTourStop = () => update(advanced)
+export const skipTourStop = () => update(skipped)
+export const markTourStopNone = () => update(markedNone)
+export const pauseTour = () => update(pausedTour)
+export const resumeTour = () => update(resumedTour)
+
+/** The budget builder calls `setTourStopStatus('budget', 'done')` when a plan is approved. */
+export const setTourStopStatus = (stop: TourStopId, status: TourStopStatus) => update((t) => withStatus(t, stop, status))

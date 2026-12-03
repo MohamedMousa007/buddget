@@ -24,6 +24,7 @@ import { SubscriptionPlanChangeBanner } from '@/components/features/dashboard/Su
 import { ownsHeader } from '@/lib/navigation/ownsHeader'
 import { DesktopHeaderBar } from '@/components/layout/DesktopHeaderBar'
 import { OnboardingGate } from '@/components/features/onboarding/OnboardingGate'
+import { TourHost } from '@/components/features/tour/TourHost'
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { useRates } from '@/hooks/useRates'
 import { useCycleAwareMonth } from '@/hooks/useCycleAwareMonth'
@@ -366,6 +367,7 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
       <ModalProvider sidebar />
       <SmsStartupSync />
       <OnboardingGate />
+      <TourHost />
       <SmsNudgeSync />
       <SmsPushActionHandler />
       <AndroidBackHandler />
