@@ -1,7 +1,10 @@
 import { writeOnboardingRecord } from '@/components/features/onboarding/useOnboarding'
 import { isNative } from '@/lib/native/isNative'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
-import type { IncomeVaries, TourRecord, TourStopId, TourStopStatus } from '@/lib/store/types'
+import type { IncomeVaries, OnboardingRecord, TourRecord, TourStopId, TourStopStatus } from '@/lib/store/types'
+import { withStatus } from './tourStatus'
+
+export { withStatus }
 
 export const TOUR_FLAG = 'onboarding_v2'
 
@@ -33,8 +36,6 @@ export function advanced(t: TourRecord, stops: readonly TourStopId[]): TourRecor
   return { ...t, stop: next ?? currentStop(t.stop, stops) }
 }
 
-export const withStatus = (t: TourRecord, stop: TourStopId, status: TourStopStatus): TourRecord => ({ ...t, status: { ...t.status, [stop]: status } })
-
 /** Skip never downgrades a stop the user already closed. */
 export function skipped(t: TourRecord, stops: readonly TourStopId[]): TourRecord {
   const stop = currentStop(t.stop, stops)
@@ -48,6 +49,20 @@ export const pausedTour = (t: TourRecord): TourRecord => ({ ...t, paused: true }
 
 /** "Keep going": back to the stop the user paused on. */
 export const resumedTour = (t: TourRecord): TourRecord => ({ ...t, paused: false })
+
+/** The tour is on screen: started, not paused and not finished. */
+export const tourRunning = (r: OnboardingRecord | undefined): boolean => !!r?.tour && !r.tour.paused && !r.doneAt
+
+/** Budget is the last stop: once it is closed (an approved plan, Later or Skip) or a live plan exists, the finish begins. */
+export const atFinish = (t: TourRecord, stops: readonly TourStopId[], hasBudget: boolean): boolean =>
+  currentStop(t.stop, stops) === 'budget' && (t.status.budget !== undefined || hasBudget)
+
+/** Finishing stamps `doneAt`, so neither the tour nor the start screens ever open again; the stops keep their status. */
+export const finishedRecord = (t: TourRecord, now: Date): Pick<OnboardingRecord, 'tour' | 'doneAt' | 'skippedAt'> => ({
+  tour: { ...t, paused: false },
+  doneAt: now.toISOString(),
+  skippedAt: undefined,
+})
 
 const savedTour = () => useFinanceStore.getState().profile.financialProfile?.onboarding?.tour
 
@@ -76,7 +91,7 @@ export const markTourStopNone = () => update(markedNone)
 export const pauseTour = () => update(pausedTour)
 export const resumeTour = () => update(resumedTour)
 
-/** The budget builder calls `setTourStopStatus('budget', 'done')` when a plan is approved. */
+/** Budget's `done` is written by the store's `activateBudgetPlan`, the one path every plan goes live through. */
 export const setTourStopStatus = (stop: TourStopId, status: TourStopStatus) => update((t) => withStatus(t, stop, status))
 
 /**
@@ -105,3 +120,8 @@ export const saidNoDebts = (t: TourRecord, stops: readonly TourStopId[], hasDebt
   hasDebts ? advanced(t, stops) : markedNone(t, stops)
 
 export const noDebts = (hasDebts: boolean) => update((t, stops) => saidNoDebts(t, stops, hasDebts))
+
+export function finishTour(): OnboardingRecord | undefined {
+  const t = savedTour()
+  return t ? writeOnboardingRecord(finishedRecord(t, new Date())) : undefined
+}

@@ -7,7 +7,7 @@ import { effectivePlanCategoryAmount } from '@/lib/budget/budgetPlans'
 import { useSmsArmed } from '@/hooks/useSmsTracking'
 import { isSetUpAccount } from '@/lib/accounts/kinds'
 import { isNative } from '@/lib/native/isNative'
-import { TOUR_STOPS, tourStops } from '@/lib/onboarding/tour'
+import { TOUR_STOPS, currentStop, tourStops } from '@/lib/onboarding/tour'
 import type { BudgetPlan, FinanceStore, SavingsAccount, TourRecord, TourStatusMap, TourStopId } from '@/lib/store/types'
 
 export type SetupStepId = 'accounts' | 'sms' | 'payday' | 'budget' | 'expense'
@@ -139,4 +139,38 @@ export function useTourProgress(): TourProgress {
   const tour = useFinanceStore((s) => s.profile.financialProfile?.onboarding?.tour)
   const has = useFinanceStore(useShallow(tourRecords))
   return computeTourStops({ smsAvailable: isNative(), tour, has: { ...has, sms: smsArmed } })
+}
+
+/** A Finish setup row: `later` is a stop the user skipped (it never counts), `current` the one the tour resumes on. */
+export type TourRowState = 'done' | 'later' | 'current' | 'todo'
+
+export interface TourRow {
+  id: TourStopId
+  state: TourRowState
+}
+
+/** Rows for Finish setup: done beats Later, Later beats current; current is the paused stop, else the first open one. */
+export function tourRows(progress: TourProgress, tour: TourRecord | undefined): TourRow[] {
+  const open = (id: TourStopId) => !progress.steps.find((s) => s.id === id)?.done && tour?.status[id] !== 'skipped'
+  const stops = progress.steps.map((s) => s.id)
+  const paused = tour ? currentStop(tour.stop, stops) : undefined
+  const current = paused && open(paused) ? paused : stops.find(open)
+  return progress.steps.map((s) => ({
+    id: s.id,
+    state: s.done ? 'done' : tour?.status[s.id] === 'skipped' ? 'later' : s.id === current ? 'current' : 'todo',
+  }))
+}
+
+export interface FinishSetup {
+  /** The 9 tour stops (8 on the web) instead of the 5-step checklist. */
+  tour: boolean
+  doneCount: number
+  total: number
+  pct: number
+}
+
+/** Finish setup counts the tour's stops only with `onboarding_v2` on and a tour record; otherwise the 5-step checklist, unchanged. */
+export function finishSetupProgress(flagOn: boolean, hasTour: boolean, setup: Pick<SetupProgress, 'steps' | 'doneCount' | 'pct'>, tour: TourProgress): FinishSetup {
+  if (flagOn && hasTour) return { tour: true, doneCount: tour.doneCount, total: tour.total, pct: tour.pct }
+  return { tour: false, doneCount: setup.doneCount, total: setup.steps.length, pct: setup.pct }
 }

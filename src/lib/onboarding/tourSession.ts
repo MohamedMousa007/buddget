@@ -30,6 +30,9 @@ interface TourSession {
   /** The bottom nav's one open tab while the tour locks the rest. */
   navLock: string | null
   setNavLock: (href: string | null) => void
+  /** The user paused in this session: the Pro card may show once over the app. "Explore on my own" never sets it. */
+  pausedNow: boolean
+  setPausedNow: (on: boolean) => void
 }
 
 /** What the tour is showing inside a stop. Not saved: a new session starts the stop again, a pause in this one returns to the same beat. */
@@ -52,4 +55,6 @@ export const useTourSession = create<TourSession>()((set) => ({
   setMenuOpen: (menuOpen) => set({ menuOpen }),
   navLock: null,
   setNavLock: (navLock) => set({ navLock }),
+  pausedNow: false,
+  setPausedNow: (pausedNow) => set({ pausedNow }),
 }))

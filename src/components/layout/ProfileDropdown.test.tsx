@@ -17,7 +17,7 @@ vi.mock('@/lib/billing/billingStore', async (actual) => ({
   useBillingStore: Object.assign((select: (s: { me: unknown }) => unknown) => select({ me: h.me }), { setState: (s: { me: unknown }) => { h.me = s.me }, getState: () => ({}) }),
 }))
 vi.mock('@/components/auth/AuthProvider', () => ({ useAuth: () => ({ user: h.user, openAuthModal: vi.fn() }) }))
-vi.mock('@/hooks/useSetupProgress', () => ({ useSetupProgress: () => ({ pct: h.pct }), useTourProgress: () => h.tourProgress }))
+vi.mock('@/hooks/useFinishSetup', () => ({ useFinishSetup: () => (h.tour ? { tour: true, ...h.tourProgress } : { tour: false, doneCount: 0, total: 5, pct: h.pct }) }))
 vi.mock('@/lib/alerts/usePending', () => ({ usePendingEntries: () => [] }))
 vi.mock('@/lib/navigation/navStore', () => ({ useNavPath: () => '/flow' }))
 vi.mock('@/lib/navigation/backGuard', () => ({ registerBackGuard: () => () => {} }))
@@ -137,6 +137,7 @@ describe('the profile menu', () => {
     h.tour = { stop: 'income', paused: false, status: {} }
     const out = render()
     expect(out).toContain('3 of 9 done')
+    expect(out).toContain('aria-label="Finish setup, 3 of 9 done"')
     expect(out).not.toContain('60%')
     h.tourProgress = { doneCount: 9, total: 9, pct: 100 }
     expect(render()).not.toContain('of 9 done')

@@ -35,4 +35,9 @@ describe('bubblePlacement', () => {
     expect(bubblePlacement({ mode: 'fixed', hole: mid, sheetTop: null, vh: 852, bubbleHeight: 120 }).rest).toBeUndefined()
     expect(bubblePlacement({ mode: 'mid', hole, sheetTop: null, vh: 852, bubbleHeight: 120 })).toEqual({ side: 'mid' })
   })
+  it('above keeps the bubble over a target in the upper half, so the cards under it stay clear', () => {
+    const cards = holeBox({ left: 16, top: 260, width: 361, height: 300, radius: 16 }, 6, 393, 852)
+    expect(bubblePlacement({ mode: 'above', hole: cards, sheetTop: null, vh: 852, bubbleHeight: 120 })).toEqual({ side: 'above', bottom: 852 - cards.top + 16 })
+    expect(bubblePlacement({ mode: 'above', hole: null, sheetTop: null, vh: 852, bubbleHeight: 120 })).toEqual({ side: 'mid' })
+  })
 })

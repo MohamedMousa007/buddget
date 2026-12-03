@@ -563,6 +563,8 @@ export interface OnboardingRecord {
   tour?: TourRecord
   /** The tour's income stop answered with no fixed payday (status `none`); no income source is created. */
   incomeVaries?: IncomeVaries
+  /** The Pro trial card was shown at the tour's finish or first pause; it never shows again. */
+  proRevealSeen?: boolean
 }
 
 /** Per budget line (`block:name`): the last close proposal and what the user did with it. */

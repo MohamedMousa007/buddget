@@ -8,6 +8,7 @@ import { pocketCloseAdjustments } from '@/lib/accounts/pocketCloseAdjustments'
 import { create } from 'zustand'
 import { cycleKeyOf, prevKey, recordActivation } from '@/lib/budget/activations'
 import { selectActivePlan } from '@/lib/budget/activePlan'
+import { profileWithTourStatus } from '@/lib/onboarding/tourStatus'
 import { uniquePlanCategoryName } from '@/lib/budget/budgetPlans'
 import { format } from 'date-fns'
 import { findBrandByKey, plansForRegion, type CatalogRegion } from '@/lib/constants/subscriptionCatalog'
@@ -1622,6 +1623,8 @@ export const useFinanceStore = create<FinanceStore>()(
           return {
             budgetPlanActivations: recordActivation(log, planId, cycleKey, generateId, now),
             activeBudgetPlanId: planId,
+            // Every route to a live plan passes here, so the guided tour's Budget stop closes once, whatever the screen.
+            profile: profileWithTourStatus(state.profile, 'budget', 'done'),
           }
         })
         return undo

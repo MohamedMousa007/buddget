@@ -108,7 +108,7 @@ export const budgetBuilderCopyEn: BudgetBuilderCopy = {
     intents: {
       save: { name: 'Save more', sub: 'Build a monthly saving habit around your real spending.' },
       goal: { name: 'Plan a big goal', sub: 'A home, a car, a wedding or a trip, with a date and a monthly amount that fits.' },
-      debt: { name: 'Get out of debt', sub: 'Pay off cards and loans in the smartest order.' },
+      debt: { name: 'Get out of debt', sub: 'Pay off cards and debts in the smartest order.' },
     },
     orBuild: 'or build it yourself',
     blank: 'Blank',
@@ -180,7 +180,7 @@ export const budgetBuilderCopyAr: BudgetBuilderCopy = {
     intents: {
       save: { name: 'ادخار أكثر', sub: 'ابنِ عادة ادخار شهرية حول إنفاقك الفعلي.' },
       goal: { name: 'التخطيط لهدف كبير', sub: 'منزل أو سيارة أو زفاف أو رحلة، بتاريخ ومبلغ شهري مناسبين.' },
-      debt: { name: 'الخروج من الدين', sub: 'سدّد البطاقات والقروض بأذكى ترتيب.' },
+      debt: { name: 'الخروج من الدين', sub: 'سدّد البطاقات والديون بأذكى ترتيب.' },
     },
     orBuild: 'أو ابنِها بنفسك',
     blank: 'فارغة',
