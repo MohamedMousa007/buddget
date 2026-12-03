@@ -67,6 +67,8 @@ Run: `QA_BASE=https://dev.buddget.app QA_WORKERS=1 npx playwright test e2e/journ
 | | N5 / N6 / N7 / N8 | push allowed / Not now (later + time) / OS denied / plugin rejects (UI-06 note) |
 | | N9 | iOS armed, no SMS: "Not confirmed yet" |
 | | N10 | app record at Automate resumes on the web at budget (5 of 5) |
+| land-local | LP1, LP5, LP3 | QA sweep 2026-12-01 lane L1: persona onboarding (P1 EG 40-char name, bank+cash, salary 25th; P5 no income; P3 Other+USD, accounts later) > Build > Studio walk > Activate, then 13 surfaces on UI + store + server, reload, browser back, cold sign-in in a fresh context. Soft checks, `L1 {json}` log lines. Run with `-c e2e/journeys/playwright.config.ts --project mobile` |
+| land-L4 | LP6, LP2 | QA sweep 2026-12-01 lane L4: P6 Skip on every step with Continue setup from Flow each time, then Maybe later; P2 UAE/AED, one goal, wallet only, income "It varies" on custom day 31, Maybe later. Then 13 surfaces on UI + store + server, reload, browser back, cold sign-in. Soft checks, `L4 {json}` log lines. Run with `-c e2e/journeys/playwright.config.ts --project mobile` |
 
 ## Not covered
 - Matrix rows 10, 12-16, 17 as journeys (equivalent classes covered by M-rows, I3/I8, G3).
