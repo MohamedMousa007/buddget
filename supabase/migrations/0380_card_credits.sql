@@ -11,9 +11,6 @@ alter table public.debt_payments
   -- The category the paired bank debit had before it became this payment's CC Payoff row.
   add column if not exists credit_pair_category text;
 
-create index if not exists debt_payments_credit_key_idx on public.debt_payments (debt_id, credit_key)
-  where credit_key is not null and deleted_at is null;
-
 -- Learnt rules: per user and card, keyed on sender, masked template, counterparty hash and amount band. Server only.
 create table if not exists public.card_credit_rules (
   user_id uuid not null references auth.users (id) on delete cascade,
