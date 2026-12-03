@@ -53,9 +53,12 @@ export const resumedTour = (t: TourRecord): TourRecord => ({ ...t, paused: false
 /** The tour is on screen: started, not paused and not finished. */
 export const tourRunning = (r: OnboardingRecord | undefined): boolean => !!r?.tour && !r.tour.paused && !r.doneAt
 
-/** Budget is the last stop: once it is closed (an approved plan, Later or Skip) or a live plan exists, the finish begins. */
-export const atFinish = (t: TourRecord, stops: readonly TourStopId[], hasBudget: boolean): boolean =>
-  currentStop(t.stop, stops) === 'budget' && (t.status.budget !== undefined || hasBudget)
+/**
+ * Budget is the last stop: once it is closed (an approved plan, Later or Skip) or a plan is already activated, the finish
+ * begins. A built plan still in review is not enough, so the finish never opens over the review.
+ */
+export const atFinish = (t: TourRecord, stops: readonly TourStopId[], hasActivePlan: boolean): boolean =>
+  currentStop(t.stop, stops) === 'budget' && (t.status.budget !== undefined || hasActivePlan)
 
 /** Finishing stamps `doneAt`, so neither the tour nor the start screens ever open again; the stops keep their status. */
 export const finishedRecord = (t: TourRecord, now: Date): Pick<OnboardingRecord, 'tour' | 'doneAt' | 'skippedAt'> => ({

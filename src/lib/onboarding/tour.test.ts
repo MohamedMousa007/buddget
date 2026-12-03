@@ -83,7 +83,7 @@ describe('writers', () => {
 })
 
 describe('finish', () => {
-  it('begins only on Budget once it is closed (approved, Later, Skip) or a live plan exists', () => {
+  it('begins only on Budget once it is closed (approved, Later, Skip) or a plan is already activated', () => {
     expect(atFinish(at('goals', { budget: 'done' }), app, true)).toBe(false)
     expect(atFinish(at('budget'), app, false)).toBe(false)
     expect(atFinish(at('budget', { budget: 'skipped' }), app, false)).toBe(true)

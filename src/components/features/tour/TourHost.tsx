@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { hasLiveBudget, useTourProgress } from '@/hooks/useSetupProgress'
+import { useTourProgress } from '@/hooks/useSetupProgress'
+import { isLivePlan } from '@/lib/budget/activePlan'
 import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { useTourCopy } from '@/lib/i18n/tourCopy'
 import { navigate } from '@/lib/navigation/navigate'
@@ -50,14 +51,15 @@ function PauseReveal() {
 function ActiveTour({ tour }: { tour: TourRecord }) {
   const copy = useTourCopy()
   const progress = useTourProgress()
-  const hasBudget = useFinanceStore((s) => hasLiveBudget(s.budgetPlans))
+  const hasActivePlan = useFinanceStore((s) => s.budgetPlans.some((p) => p.id === s.activeBudgetPlanId && isLivePlan(p)))
   const setPausedNow = useTourSession((s) => s.setPausedNow)
   const [confirming, setConfirming] = useState(false)
   const layout = useTourLayout(null)
   const stops = tourStops(isNative())
   const stop = currentStop(tour.stop, stops)
+  useEffect(() => setPausedNow(false), [setPausedNow])
 
-  if (atFinish(tour, stops, hasBudget)) return <TourFinish />
+  if (atFinish(tour, stops, hasActivePlan)) return <TourFinish />
 
   const pause = () => {
     setPausedNow(true)

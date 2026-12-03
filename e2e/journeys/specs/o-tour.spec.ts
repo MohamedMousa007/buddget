@@ -13,7 +13,7 @@ test.describe('O guided tour (onboarding_v2)', () => {
   /** The Pro card shows once at the first pause only for a running trial; either way the app is underneath. */
   async function closeProCard(page: Page, action: string) {
     const pro = page.getByRole('dialog', { name: /Your setup is saved|Your Pro trial is on/ })
-    if (await pro.isVisible({ timeout: 3000 }).catch(() => false)) await pro.getByRole('button', { name: action, exact: true }).click()
+    if (await pro.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false)) await pro.getByRole('button', { name: action, exact: true }).click()
   }
 
   test('O1 explore, resume, skip, pause and resume on the same stop, back during a stop, finish on Flow', async ({ page, user }) => {
