@@ -67,6 +67,8 @@ Run: `QA_BASE=https://dev.buddget.app QA_WORKERS=1 npx playwright test e2e/journ
 | | N5 / N6 / N7 / N8 | push allowed / Not now (later + time) / OS denied / plugin rejects (UI-06 note) |
 | | N9 | iOS armed, no SMS: "Not confirmed yet" |
 | | N10 | app record at Automate resumes on the web at budget (5 of 5) |
+| land-local | LP1, LP5, LP3 | QA sweep 2026-12-01 lane L1: persona onboarding (P1 EG 40-char name, bank+cash, salary 25th; P5 no income; P3 Other+USD, accounts later) > Build > Studio walk > Activate, then 13 surfaces on UI + store + server, reload, browser back, cold sign-in in a fresh context. Soft checks, `L1 {json}` log lines. Run with `-c e2e/journeys/playwright.config.ts --project mobile` |
+| s3-api-run (+ s3-api-probe.mjs) | – | QA sweep 2026-12-01 lane S3: runs the legacy `e2e/api/*.mjs` scripts and a copy of `e2e/security/api-probe.mjs` against `QA_BASE` with `qa-e2e-*` users from `createConfirmedUser` instead of the fixed `qa-api-*`/`qa-sec-*` accounts; seeds B rows for cross-user/RLS and checks them server-side afterwards; deletes its users in `finally`. `npx tsx e2e/journeys/specs/round4/s3-api-run.ts one auth-matrix input-matrix nan-probe money-rpc`, `... probe net ttl`, `... two probe-rls cross-user` |
 
 ## Not covered
 - Matrix rows 10, 12-16, 17 as journeys (equivalent classes covered by M-rows, I3/I8, G3).
