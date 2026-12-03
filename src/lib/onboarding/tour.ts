@@ -78,3 +78,6 @@ export const resumeTour = () => update(resumedTour)
 
 /** The budget builder calls `setTourStopStatus('budget', 'done')` when a plan is approved. */
 export const setTourStopStatus = (stop: TourStopId, status: TourStopStatus) => update((t) => withStatus(t, stop, status))
+
+/** Bank messages: armed moves on (the record makes it done); a denial, "Later" or a guide closed early is a skip. */
+export const leaveSmsStop = (armed: boolean) => (armed ? nextTourStop() : skipTourStop())

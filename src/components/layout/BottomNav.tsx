@@ -8,6 +8,7 @@ import { useT } from '@/lib/i18n'
 import type { Dictionary } from '@/lib/i18n'
 import { BOTTOM_NAV_ITEMS } from '@/lib/navigation/bottomNavConfig'
 import { isTabActive } from '@/lib/navigation/isTabActive'
+import { isNavLocked } from '@/lib/navigation/navLock'
 import { useVoiceHoldGesture } from '@/hooks/useVoiceHoldGesture'
 import { useRequireAuthAction } from '@/hooks/useRequireAuthAction'
 import { useVoiceExpense } from '@/hooks/useVoiceExpense'
@@ -17,8 +18,14 @@ import { useRef } from 'react'
 const TAB = 'flex h-16 min-w-14 flex-col items-center justify-center gap-1 transition-colors duration-200'
 const TAB_ON = 'font-bold text-[var(--color-brand-primary-ink)]'
 const TAB_OFF = 'font-medium text-[var(--color-brand-text-muted)]'
+const LOCKED = 'pointer-events-none opacity-40'
 
-export function BottomNav() {
+export interface BottomNavProps {
+  /** Only this tab works; the others and + fade and do nothing (the tour's free practice). Unset: every tab works. */
+  lockedExcept?: string
+}
+
+export function BottomNav({ lockedExcept }: BottomNavProps = {}) {
   const pathname = useNavPath()
   const t = useT()
   const { setActiveModal } = useSettingsStore()
@@ -69,8 +76,9 @@ export function BottomNav() {
       <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-center">
         {BOTTOM_NAV_ITEMS.map((item) => {
           if (item.kind === 'fab') {
+            const locked = isNavLocked(null, lockedExcept)
             return (
-              <div key="fab" className="flex justify-center" style={{ touchAction: 'none' }}>
+              <div key="fab" className={cn('flex justify-center', locked && LOCKED)} style={{ touchAction: 'none' }} inert={locked || undefined}>
                 <button data-raw-button-ok="the centre FAB: one raised 54px circle, not a button style"
                   type="button"
                   data-tour-target="fab"
@@ -89,8 +97,9 @@ export function BottomNav() {
           }
 
           const isActive = isTabActive(pathname, item.href)
+          const locked = isNavLocked(item.href, lockedExcept)
           return (
-            <div key={item.href} className="flex justify-center">
+            <div key={item.href} className={cn('flex justify-center', locked && LOCKED)} inert={locked || undefined}>
               <Link href={item.href} data-tour-target={item.href.slice(1)} aria-current={isActive ? 'page' : undefined} className={cn(TAB, isActive ? TAB_ON : TAB_OFF)}>
                 <item.icon className={cn('size-6', isActive && 'text-[var(--color-brand-primary)]')} strokeWidth={1.75} />
                 <span className="text-[0.65625rem]">{t.nav[item.label as keyof Dictionary['nav']]}</span>

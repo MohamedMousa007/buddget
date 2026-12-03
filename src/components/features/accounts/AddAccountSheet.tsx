@@ -308,7 +308,7 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
   return (
     <ModalShell open={open} onBackdropClick={forCard?.onBack ?? onClose} scrollChild zIndexClassName={forCard?.zIndexClassName} panelClassName={step.name === 'card' ? 'h-[min(88dvh,760px)]' : ''}>
       <AnimatePresence mode="wait" initial={false} custom={step.dir}>
-        <motion.div key={step.name === 'card' ? `card-${cardRound}` : step.name} custom={step.dir} className="flex min-h-0 flex-1 flex-col"
+        <motion.div key={step.name === 'card' ? `card-${cardRound}` : step.name} custom={step.dir} data-tour-target={`add-account-${step.name}`} className="flex min-h-0 flex-1 flex-col"
           variants={{ enter: (d: number) => ({ x: d * slide, opacity: 0 }), center: { x: 0, opacity: 1 }, exit: (d: number) => ({ x: -d * slide, opacity: 0 }) }}
           initial="enter" animate="center" exit="exit" transition={{ duration: reduceMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}>
           {current}

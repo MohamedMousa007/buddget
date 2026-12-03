@@ -25,6 +25,7 @@ import { ownsHeader } from '@/lib/navigation/ownsHeader'
 import { DesktopHeaderBar } from '@/components/layout/DesktopHeaderBar'
 import { OnboardingGate } from '@/components/features/onboarding/OnboardingGate'
 import { TourHost } from '@/components/features/tour/TourHost'
+import { useTourSession } from '@/lib/onboarding/tourSession'
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { useRates } from '@/hooks/useRates'
 import { useCycleAwareMonth } from '@/hooks/useCycleAwareMonth'
@@ -318,6 +319,7 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
   useCycleAwareMonth()
   const pathname = usePathname()
   const navPath = useNavPath()
+  const navLock = useTourSession((s) => s.navLock)
   // The admin host serves the portal at its root, which the browser still reports as "/".
   const shellPath = portalHost || navPath === '/admin' ? '/admin' : pathname
   const bare = isBareAuthRoute(shellPath)
@@ -363,7 +365,7 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
         <BannerStack />
       </TopNoticeRegion>
       <SyncFailureBanner />
-      <BottomNav />
+      <BottomNav lockedExcept={navLock ?? undefined} />
       <ModalProvider sidebar />
       <SmsStartupSync />
       <OnboardingGate />
