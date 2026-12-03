@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { answerCardCredit, bookCardCredit, pairCardCreditWithDebit } from './cardCredit'
+import { createSmsTransaction } from './dispatch'
 import type { SmsRowData } from './createSmsExpense'
 
 type Row = Record<string, unknown>
@@ -75,6 +76,24 @@ describe('bookCardCredit', () => {
     await bookCardCredit(f.service, sms())
     expect(f.db.debt_payments[0]).toMatchObject({ credit_label: 'card_credit', payment_method_id: null })
   })
+  it('(a) a repayment already booked with no funding account is not counted twice', async () => {
+    const f = seed()
+    f.db.debt_payments.push({ id: 'p0', user_id: 'u', debt_id: 'dc', amount: 100, payment_date: '2026-12-02', payment_method_id: null, sms_log_id: 'bank-log', deleted_at: null })
+    expect(await bookCardCredit(f.service, sms())).toMatchObject({ outcome: 'transfer_paired', debtPaymentId: null, expenseId: null })
+    expect(f.db.debt_payments).toHaveLength(1)
+  })
+  it('(a) a transfer into another account of the same amount is not a card payment', async () => {
+    const f = seed(); f.db.expenses.push(debit({ category: 'Transfer', to_payment_method_id: 'other' }))
+    await bookCardCredit(f.service, sms())
+    expect(f.db.debt_payments[0]).toMatchObject({ credit_label: 'card_credit' })
+  })
+  it('an income message on a card goes through dispatch to the ladder, never to income', async () => {
+    const f = seed()
+    const tx = await createSmsTransaction(f.service, sms(), { exchangeRates: {} })
+    expect(tx).toMatchObject({ outcome: 'debt_payment', incomeId: null, expenseId: null })
+    expect(f.db.income_events).toHaveLength(0)
+    expect(f.db.debt_payments).toHaveLength(1)
+  })
   it('(e) books a neutral credit that waits for its question', async () => {
     const f = seed()
     const res = await bookCardCredit(f.service, sms())
@@ -141,5 +160,16 @@ describe('(a) credit first, debit later', () => {
     expect(f.db.debt_payments[0]).toMatchObject({ credit_label: null, payment_method_id: 'bank' })
     expect(f.db.debt_payments[0].credit_answered_at).toBeTruthy()
     expect(f.db.expenses[0]).toMatchObject({ category: 'CC Payoff' })
+  })
+})
+
+describe('(a) credit first, repayment message later', () => {
+  it('a repayment with no funding account replaces the waiting credit', async () => {
+    const f = seed()
+    await bookCardCredit(f.service, sms())
+    f.db.debt_payments.push({ id: 'p9', user_id: 'u', debt_id: 'dc', amount: 100, currency: 'EGP', payment_date: '2026-12-04', payment_method_id: null, deleted_at: null })
+    f.db.expenses.push(debit({ category: 'CC Payoff', payment_method_id: null, linked_debt_id: 'dc', linked_debt_payment_id: 'p9' }))
+    await pairCardCreditWithDebit(f.service, sms({ kind: 'cc_payoff', day: '2026-12-04', logId: 'log2' }), 'x1')
+    expect(f.db.debt_payments.filter((p) => !p.deleted_at).map((p) => p.id)).toEqual(['p9'])
   })
 })

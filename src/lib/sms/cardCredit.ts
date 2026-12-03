@@ -50,11 +50,14 @@ async function isOwnAccount(service: ServiceClient, userId: string, pmId: string
   return !!data && data.type !== 'credit_card' && !data.provisional
 }
 
+/** A debit that names another account as its destination is a transfer there, not a payment of this card. */
+const aimsElsewhere = (to: string | null | undefined, cardPmId: string) => !!to && to !== cardPmId
+
 /** (a), debit first: an unlinked transfer of this amount out of the user's own account within 3 days. */
-async function findPairedDebit(service: ServiceClient, row: SmsRowData) {
+async function findPairedDebit(service: ServiceClient, row: SmsRowData, cardPmId: string) {
   const { data } = await service
     .from('expenses')
-    .select('id, category, payment_method_id')
+    .select('id, category, payment_method_id, to_payment_method_id')
     .eq('user_id', row.userId)
     .eq('amount', row.amount)
     .eq('currency', row.currency as Currency)
@@ -65,27 +68,32 @@ async function findPairedDebit(service: ServiceClient, row: SmsRowData) {
     .lte('expense_date', shift(row.day, PAIR_DAYS))
     .limit(5)
   for (const e of data ?? []) {
+    if (aimsElsewhere(e.to_payment_method_id, cardPmId)) continue
     if (e.payment_method_id && (await isOwnAccount(service, row.userId, e.payment_method_id))) return e
   }
   return null
 }
 
-/** (a), payment already booked from the bank's own repayment message: the card's message adds nothing. */
-async function findBookedPayment(service: ServiceClient, row: SmsRowData, debtId: string): Promise<string | null> {
+/**
+ * (a), a payment already booked on this card (the bank's own repayment message, with or without a funding account, or one
+ * typed in the app): the card's message adds nothing. One that a card credit already paired is spoken for.
+ */
+async function findBookedPayment(service: ServiceClient, row: SmsRowData, debtId: string): Promise<boolean> {
   const { data } = await service
     .from('debt_payments')
-    .select('id, sms_log_id')
+    .select('id')
     .eq('user_id', row.userId)
     .eq('debt_id', debtId)
     .eq('amount', row.amount)
     .is('credit_label', null)
     .is('credit_key', null)
-    .not('payment_method_id', 'is', null)
+    .is('credit_pair_category', null)
     .is('deleted_at', null)
     .gte('payment_date', shift(row.day, -PAIR_DAYS))
     .lte('payment_date', shift(row.day, PAIR_DAYS))
     .limit(1)
-  return data?.[0]?.id ?? null
+  // ponytail: nothing marks the payment as matched, so a second identical card message would also be absorbed.
+  return !!data?.length
 }
 
 async function linkDebit(service: ServiceClient, userId: string, expense: { id: string; category: string }, debtId: string, paymentId: string) {
@@ -140,7 +148,8 @@ async function writeRule(service: ServiceClient, userId: string, cardPmId: strin
 }
 
 export interface CardCreditBooking {
-  outcome: 'debt_payment' | 'refund_matched'
+  /** `transfer_paired`: the other message already booked this money; nothing is written and no row is claimed. */
+  outcome: 'debt_payment' | 'refund_matched' | 'transfer_paired'
   debtPaymentId: string | null
   expenseId: string | null
   category: string | null
@@ -158,10 +167,9 @@ export async function bookCardCredit(service: ServiceClient, row: SmsRowData, ra
     if (prior) return booked({ debtPaymentId: prior.id })
   }
 
-  const debit = await findPairedDebit(service, row)
+  const debit = await findPairedDebit(service, row, card.pmId)
   if (!debit) {
-    const already = await findBookedPayment(service, row, card.debtId)
-    if (already) return booked({ debtPaymentId: already })
+    if (await findBookedPayment(service, row, card.debtId)) return booked({ outcome: 'transfer_paired' })
     // (b) A refund of a purchase on this card: the purchase is stamped, which lowers owed and its category.
     const original = row.merchant ? await findRefundOriginal(service, row, rates) : null
     if (original) {
@@ -198,17 +206,17 @@ export async function bookCardCredit(service: ServiceClient, row: SmsRowData, ra
   if (error || !made) return booked({ error })
   if (debit) await linkDebit(service, row.userId, debit, card.debtId, made.id)
   if (payment.credit_label === 'income') await syncIncome(service, payment, true)
-  return booked({ debtPaymentId: made.id, expenseId: debit?.id ?? null, category: debit ? 'CC Payoff' : null })
+  // The debit's row belongs to its own message, so this one claims only the payment.
+  return booked({ debtPaymentId: made.id, category: debit ? 'CC Payoff' : null })
 }
 
 /** (a), credit first: the debit that just booked is the bank side of a card credit still waiting for its question. */
 export async function pairCardCreditWithDebit(service: ServiceClient, row: SmsRowData, expenseId: string): Promise<void> {
   const { data: e } = await service
     .from('expenses')
-    .select('id, category, payment_method_id, linked_debt_payment_id, linked_debt_id')
+    .select('id, category, payment_method_id, to_payment_method_id, linked_debt_payment_id, linked_debt_id')
     .eq('id', expenseId).eq('user_id', row.userId).is('deleted_at', null).maybeSingle()
-  if (!e || !TRANSFER_LIKE.includes(e.category) || !e.payment_method_id) return
-  if (!(await isOwnAccount(service, row.userId, e.payment_method_id))) return
+  if (!e || !TRANSFER_LIKE.includes(e.category)) return
   let q = service
     .from('debt_payments')
     .select('id, debt_id')
@@ -230,6 +238,9 @@ export async function pairCardCreditWithDebit(service: ServiceClient, row: SmsRo
     await service.from('debt_payments').update({ deleted_at: new Date().toISOString() }).eq('id', credit.id).eq('user_id', row.userId)
     return
   }
+  if (!e.payment_method_id || !(await isOwnAccount(service, row.userId, e.payment_method_id))) return
+  const { data: debt } = await service.from('debts').select('linked_payment_method_id').eq('id', credit.debt_id).eq('user_id', row.userId).maybeSingle()
+  if (!debt?.linked_payment_method_id || aimsElsewhere(e.to_payment_method_id, debt.linked_payment_method_id)) return
   await service
     .from('debt_payments')
     .update({ credit_label: null, credit_key: null, payment_method_id: e.payment_method_id, credit_answered_at: new Date().toISOString() })

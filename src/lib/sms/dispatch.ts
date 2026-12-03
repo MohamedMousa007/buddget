@@ -351,7 +351,8 @@ async function routeSmsTransaction(service: ServiceClient, parsedRow: SmsRowData
   // -0.5 Money credited to a credit card is never income or a transfer guess: it goes through the D47 ladder.
   if (kind === 'income' || kind === 'instant_transfer_in') {
     const credit = await bookCardCredit(service, row, opts.exchangeRates)
-    if (credit) return { ...base(credit.outcome, kind), ...credit }
+    // A credit that reversed a purchase is persisted as a refund, whatever wording it arrived with.
+    if (credit) return { ...base(credit.outcome, credit.outcome === 'refund_matched' ? 'refund' : kind), ...credit }
   }
 
   // 0. Movements involving the user's own STORED-VALUE methods (wallets, prepaid cards).

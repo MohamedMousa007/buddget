@@ -12,6 +12,9 @@ import { useT } from '@/lib/i18n'
 import { formatFlex } from '@/lib/utils/formatters'
 import type { DebtPayment } from '@/lib/store/types'
 
+// A refund is only ever matched to a purchase by the server: picked here it could lower no category, so it is not offered.
+const CHOICES = CARD_CREDIT_LABELS.filter((l) => l !== 'refund')
+
 /**
  * "What was this money into your card?" (D47): the question and the one-tap change are the same sheet. A change of an
  * automatic row offers the other rows the rule filled, and rewrites them only on that second tap.
@@ -54,7 +57,7 @@ export function CardCreditSheet({ payment, onClose, zClassName }: { payment: Deb
     >
       {earlier
         ? null
-        : CARD_CREDIT_LABELS.map((label) => (
+        : CHOICES.map((label) => (
             <ResolveRow
               key={label}
               state="plain"
