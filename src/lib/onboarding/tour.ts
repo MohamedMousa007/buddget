@@ -78,3 +78,14 @@ export const resumeTour = () => update(resumedTour)
 
 /** The budget builder calls `setTourStopStatus('budget', 'done')` when a plan is approved. */
 export const setTourStopStatus = (stop: TourStopId, status: TourStopStatus) => update((t) => withStatus(t, stop, status))
+
+/**
+ * Bank messages: armed moves on (the record makes it done); a denial, "Later" or a guide closed early is a skip. An
+ * answer that lands after the tour already left the stop (Skip during the permission ask) changes nothing.
+ */
+export function leftSms(t: TourRecord, stops: readonly TourStopId[], armed: boolean): TourRecord {
+  if (currentStop(t.stop, stops) !== 'sms') return t
+  return armed ? advanced(t, stops) : skipped(t, stops)
+}
+
+export const leaveSmsStop = (armed: boolean) => update((t, stops) => leftSms(t, stops, armed))

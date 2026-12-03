@@ -6,10 +6,28 @@ export type FlowBeat = 'intro' | 'log' | 'menu' | 'voice' | 'hold'
 interface TourSession {
   flowBeat: FlowBeat
   setFlowBeat: (beat: FlowBeat) => void
+  /** The Accounts stop showed its example page; the empty state comes next. */
+  accountsArrived: boolean
+  /** "Add more": free practice inside Accounts. */
+  accountsFree: boolean
+  setAccounts: (patch: Partial<Pick<TourSession, 'accountsArrived' | 'accountsFree'>>) => void
+  /** Accounts draws its example page instead of the real one. Owned by the Accounts stop, cleared when it unmounts. */
+  accountsExample: boolean
+  setAccountsExample: (on: boolean) => void
+  /** The bottom nav's one open tab while the tour locks the rest. */
+  navLock: string | null
+  setNavLock: (href: string | null) => void
 }
 
 /** What the tour is showing inside a stop. Not saved: a new session starts the stop again, a pause in this one returns to the same beat. */
 export const useTourSession = create<TourSession>()((set) => ({
   flowBeat: 'intro',
   setFlowBeat: (flowBeat) => set({ flowBeat }),
+  accountsArrived: false,
+  accountsFree: false,
+  setAccounts: (patch) => set(patch),
+  accountsExample: false,
+  setAccountsExample: (accountsExample) => set({ accountsExample }),
+  navLock: null,
+  setNavLock: (navLock) => set({ navLock }),
 }))

@@ -10,10 +10,12 @@ import { isNative } from '@/lib/native/isNative'
 import { TOUR_FLAG, currentStop, nextTourStop, pauseTour, skipTourStop, tourStops } from '@/lib/onboarding/tour'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { TourRecord, TourStopId } from '@/lib/store/types'
+import { AccountsStop } from './AccountsStop'
 import { FlowStop } from './FlowStop'
 import { holeBox } from './geometry'
 import { TourBar } from './TourBar'
 import { TourBubble } from './TourBubble'
+import { SmsStop } from './SmsStop'
 import { TourSpotlight } from './TourSpotlight'
 import { useTourGate } from './useTourGate'
 import { useTourLayout } from './useTourLayout'
@@ -24,8 +26,9 @@ interface StopScript {
   say: (c: TourCopy) => { title: string; text?: string }
 }
 
-/** What each stop shows first; each stop gets its script in its own phase. Flow has its own component. */
-const SCRIPTS: Partial<Record<Exclude<TourStopId, 'flow'>, StopScript>> = {}
+/** What each stop shows first; each stop gets its script in its own phase. Flow, Accounts and Bank messages have their own components. */
+const SCRIPTS: Partial<Record<Exclude<TourStopId, 'flow' | 'accounts' | 'sms'>, StopScript>> = {}
+const OWN: ReadonlySet<TourStopId> = new Set(['flow', 'accounts', 'sms'])
 
 /** The guided tour's bar, spotlight and bubble. Renders nothing unless `onboarding_v2` is on and a tour is running. */
 export function TourHost() {
@@ -44,7 +47,7 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
   const [confirming, setConfirming] = useState(false)
   const stops = tourStops(isNative())
   const stop = currentStop(tour.stop, stops)
-  const script = confirming || stop === 'flow' ? undefined : SCRIPTS[stop]
+  const script = confirming || OWN.has(stop) ? undefined : SCRIPTS[stop as Exclude<TourStopId, 'flow' | 'accounts' | 'sms'>]
   const layout = useTourLayout(script?.target ?? null)
   const hole = layout?.target ? holeBox(layout.target, script?.pad ?? 6, layout.vw, layout.vh) : null
   const said = script?.say(copy)
@@ -65,6 +68,8 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
         />
       ) : null}
       {stop === 'flow' && !confirming ? <FlowStop /> : null}
+      {stop === 'accounts' ? <AccountsStop quiet={confirming} /> : null}
+      {stop === 'sms' && !confirming ? <SmsStop /> : null}
       {said && layout ? (
         <>
           <TourSpotlight hole={hole} />

@@ -5,12 +5,11 @@ import { ArrowDown, Bell, Check, MessageSquare, ShoppingCart } from 'lucide-reac
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useSmsTracking } from '@/hooks/useSmsTracking'
-import { createClient } from '@/lib/supabase/client'
 import { isIOS } from '@/lib/native/isNative'
 import { guideVariantFor, useIosMajor } from '@/lib/native/iosVersion'
 import { SmsBrandIntro } from '@/components/onboarding/sms/SmsBrandIntro'
 import { SmsSetupGuide, SmsSetupScreen } from '@/components/onboarding/sms/SmsSetupGuide'
-import { registerPushNotifications } from '@/lib/native/pushNotifications'
+import { pushAnswer, requestPush } from '@/lib/notifications/pushPermission'
 import { trackOnboarding } from '@/lib/onboarding/track'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useT } from '@/lib/i18n'
@@ -48,16 +47,13 @@ export function StepAutomate({ chrome }: { chrome: StepChrome }) {
 
   const allowPush = async () => {
     setPushBusy(true)
-    const { data } = await createClient().auth.getSession()
-    const token = data.session?.access_token
-    const userId = data.session?.user?.id
-    const granted = token && userId ? await registerPushNotifications({ accessToken: token, userId, locale: language }) : false
-    patch(granted ? { push: 'allowed' } : { push: 'later', pushLaterAt: new Date().toISOString() })
+    const granted = await requestPush(language)
+    patch(pushAnswer(granted))
     trackOnboarding('onboarding_permission', { kind: 'push', granted })
     setPushBusy(false)
   }
 
-  const laterPush = () => patch({ push: 'later', pushLaterAt: new Date().toISOString() })
+  const laterPush = () => patch(pushAnswer(false))
 
   return (
     <JourneyFrame
