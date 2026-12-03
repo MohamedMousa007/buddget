@@ -247,7 +247,7 @@ export function heldForConfirmation(kind: SmsTxResult['kind']): SmsTxResult {
 const MODEL_OUTPUT_SYNTAX = /[{}]|"is_transaction"|"amount"\s*:/i
 /** Wording a money-in message prints; the AI's credit reading must be backed by one. */
 const MONEY_IN_WORDING =
-  /\b(?:credit(?:ed)?|received|deposit(?:ed)?|refund(?:ed)?|revers(?:ed|al)|added|incoming|inward|salary|cash\s*back)\b|تم\s*إيداع|تم\s*إضافة|إضافة|إيداع|استلام|استرداد|وارد|إلى\s+حسابك|لحسابك|لحسابكم/i
+  /\b(?:credit(?:ed)?|received|deposit(?:ed)?|refund(?:ed)?|revers(?:ed|al)|added|incoming|inward|salary|cash\s*back)\b|[إا]ضافة|[أا]ضيف|[إا]يداع|استلام|استرداد|وارد|إلى\s+حسابك|لحسابك|لحسابكم/i
 
 /**
  * Whether an AI reading is backed by the message itself (QA-14): the body carries no model-output syntax, the amount is
@@ -263,7 +263,8 @@ export function aiReadingGrounded(amount: number, kind: string | null | undefine
   if (!printed.some((n) => Math.abs(n - amount) < 0.005)) return false
   if (kind && CREDIT_KINDS.has(kind)) {
     if (/\d[\d,]*(?:\.\d+)?-(?!\d)/.test(body) && !/\d\+/.test(body)) return false
-    return MONEY_IN_WORDING.test(body)
+    // A "+" after the amount is a statement's own credit sign ("EGP 1,000.00+").
+    return MONEY_IN_WORDING.test(body) || /\d\+/.test(body)
   }
   return true
 }

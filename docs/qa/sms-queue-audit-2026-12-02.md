@@ -154,3 +154,38 @@ All synthetic values. Only these files and their neighbours were run.
 - **8 confirmed income rows with no income event** (29 Jun to 22 Sep, all methods). Possibly removed in the income overhaul; nothing links them now, and the admin portal labels them "No transaction".
 - **The old learn statuses from the unmasked era** embed a card tail in the stored regex (Saudi Mada shapes, all purged bodies). The same tail is in `account_last4`, so nothing new is exposed, but a clean-up could blank the regex text.
 - **Why the 3 English IPN/ATM regexes failed**: inferred from the mask class, not seen. The failing regex was not stored until this PR.
+
+## 7. Second pass: the queue on 3 December
+
+Held: 12 rows (`awaiting_confirmation`). Failed: 2 (superseded, section 3E). The five Al Rajhi holds and `3cc325a1` of the first pass are resolved.
+
+### Found
+| # | Cause | Evidence | Fix |
+|---|---|---|---|
+| 10 | **Crédit Agricole card purchases are rejected** (cause 6, still live until this PR deploys). | 14 purchases since 1 Dec, one user | Pre-filter fix above, plus a curated pattern. |
+| 11 | **Crédit Agricole own-account moves are booked as two expenses.** "تم تحويل … إلى حساب" is the arriving leg; the AI read it as money out and a template learnt that. | 3 of 3 moves: `4dacb136`, `f15c301d`, `66afb954`, each with an equal debit from the other account in the same minute | Curated patterns give each leg its direction, so dispatch can pair them. Curated runs before learnt templates. |
+| 12 | **Money-in grounding misses real wording**: "اضافة" without the hamza, "أضيف", and a statement's trailing "+". | `13439c6a`, `4a954929`, `98347c05` | `aiReadingGrounded`. |
+| 13 | A cash deposit worded "إيداع banki ATM" is not recognised (Arabic deposit, English machine name), so it would book as income. | `86e822e3` | `isCashDeposit` takes either language for each half. |
+| 14 | Repeat shapes with no curated pattern stayed on the AI tier. | Crédit Agricole, Banque Misr, ADIB, etisalat money, STC Bank, Al Rajhi Visa payment and cashback, HSBC TT credit, English IPN and ATM alerts | New curated patterns (21 shapes tested). Al Rajhi/SNB compact family now takes a one-digit day or month. |
+
+Curated patterns are the "learning" for these shapes: they need no model call and work from the first message after deploy. Not covered because only one message or a working template exists: Al Rajhi card-to-account transfer, CIB and NBE card alerts.
+
+Catalogue: Crédit Agricole added as a bank; "et money" added as a name of e& Cash.
+
+### Data actions (none run)
+**I. Add the 14 rejected card purchases by hand (urgent).** There is no server-side re-parse, and the text of rejected rows is blanked within days.
+- Text still stored: `2b802821`, `048e9356`, `04367095`, `3484db85`, `7e971454`, `52a4205c`, `b5bb3146`, `e028caee`, `5359baef`.
+- Text already gone (take them from the phone): `51fc437b`, `69eb9a47`, `adbdcf15`, `4edbe3ea`, `0ff18b6d`.
+- Preview: `select id, received_at from sms_parse_log where sender = 'CA-Egypt' and status = 'rejected' and masked_body ~ '^\s*خصم' and masked_body ~ 'الرصيد';`
+
+**J. Fix the 3 double-booked moves.** In the app, delete the expense created from `4dacb136`, `f15c301d` and `66afb954` (the arriving legs); the matching debit is the movement itself and can be changed to a transfer. No bulk SQL: balances follow the ledger.
+
+**K. Retire the wrong-direction template** `48773839` (1 row).
+- Apply: `update sms_tracking_templates_ai set status = 'retired', retired_at = now(), ai_enabled = false where id::text like '48773839%' and status = 'active';`
+- Undo: `status = 'active', retired_at = null, ai_enabled = true`.
+
+**L. Held rows, in the app**
+- Confirm: `13439c6a`, `4a954929` (Crédit Agricole in), `98347c05` (HSBC), `cc41cee9` (etisalat money), `5da12c5a` (ADIB), `6b3a8037` (Banque Misr, before 25 Dec).
+- `86e822e3` is a cash deposit: confirming books it as income. Better to dismiss it and record a transfer from Cash.
+- `2fe99a3e`, `6f4f9963`: card payments waiting for the user to pick the card. Working as designed.
+- `1d8a9006`, `0304039f`, `aa5ece0a`: section 3D.

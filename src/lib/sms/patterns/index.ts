@@ -16,6 +16,12 @@ import { NBE_PATTERNS } from './nbe'
 import { QNB_PATTERNS } from './qnb'
 import { VODAFONE_CASH_PATTERNS } from './vodafoneCash'
 import { GENERIC_BANK_PATTERNS } from './genericBank'
+import { CREDIT_AGRICOLE_PATTERNS } from './creditAgricole'
+import { BANQUE_MISR_PATTERNS } from './banqueMisr'
+import { ADIB_EGYPT_PATTERNS } from './adib'
+import { ETISALAT_MONEY_PATTERNS } from './etisalatMoney'
+import { STC_BANK_PATTERNS } from './stcBank'
+import { AL_RAJHI_PATTERNS } from './alRajhi'
 import { EMIRATES_NBD_PATTERNS } from './emiratesNBD'
 import { MASHREQ_PATTERNS } from './mashreq'
 import { SNB_PATTERNS } from './snb'
@@ -35,10 +41,16 @@ export const ALL_PATTERN_SETS: BankPatternSet[] = [
   NBE_PATTERNS,
   QNB_PATTERNS,
   VODAFONE_CASH_PATTERNS,
+  CREDIT_AGRICOLE_PATTERNS,
+  BANQUE_MISR_PATTERNS,
+  ADIB_EGYPT_PATTERNS,
+  ETISALAT_MONEY_PATTERNS,
   GENERIC_BANK_PATTERNS,
   // Gulf (GCC) — body-only matches; sender often absent on the iOS bridge.
   EMIRATES_NBD_PATTERNS,
   MASHREQ_PATTERNS,
+  STC_BANK_PATTERNS,
+  AL_RAJHI_PATTERNS,
   SNB_PATTERNS,
 ]
 

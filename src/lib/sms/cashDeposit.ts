@@ -25,7 +25,8 @@ const NOT_A_CASH_DEPOSIT =
 export function isCashDeposit(rawText: string): boolean {
   const text = normalizeDigits(rawText)
   if (NOT_A_CASH_DEPOSIT.test(text)) return false
-  return (EN_DEPOSIT.test(text) && EN_MACHINE.test(text)) || (AR_DEPOSIT.test(text) && AR_MACHINE.test(text))
+  // Either language for each half: "إيداع banki ATM" says deposit in Arabic and names the machine in English.
+  return (EN_DEPOSIT.test(text) || AR_DEPOSIT.test(text)) && (EN_MACHINE.test(text) || AR_MACHINE.test(text))
 }
 
 export interface CashDepositVerdict {
