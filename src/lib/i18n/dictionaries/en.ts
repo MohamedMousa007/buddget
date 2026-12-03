@@ -3451,6 +3451,8 @@ export const en: Dictionary = {
     overBudget: 'Over budget',
     budgetUsedUp: 'budget used up',
     stickySpent: 'spent',
+    /** D45: this month's card spending its payments have not covered yet, shown beside month spending. */
+    cardsNotPaid: (amount: string) => `Charged to cards, not paid yet: ${amount}`,
     stickyResults: (n: number) => `${n} results`,
     filters: 'Filters',
     filtersCount: (n: number) => `Filters · ${n}`,

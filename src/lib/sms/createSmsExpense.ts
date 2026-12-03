@@ -972,14 +972,14 @@ async function singleDebtConflicts(
  * only because `computeCreditCardOutstanding` now skips non-spend rows; before that it
  * would have re-added the payoff to the balance and cancelled its own payment.
  *
- * Resolution: match the card debt by linked payment method last4; else, if
- * exactly one active credit-card debt exists, use it. When ambiguous (multiple
- * cards, no last4 match) returns `needsConfirm: true` and posts nothing.
+ * Resolution: the card the user picked on confirm (`cardDebtId`, only one of this user's active card debts); else the card
+ * whose linked method matches the last4; else the only active card debt, unless two known values conflict and the user has
+ * not confirmed yet. Several cards and no pick, or nothing to pay, returns `needsConfirm: true` and posts nothing.
  */
 export async function createSmsDebtPayment(
   service: ServiceClient,
   row: SmsRowData,
-  opts: { fundingLast4?: string | null } = {},
+  opts: { fundingLast4?: string | null; userConfirmed?: boolean; cardDebtId?: string | null } = {},
 ): Promise<CreateSmsExpenseResult & { needsConfirm?: boolean }> {
   // Active credit-card debts for this user.
   const { data: ccDebts } = await service
@@ -992,12 +992,19 @@ export async function createSmsDebtPayment(
 
   const debts = ccDebts ?? []
   let debt = debts[0]
-  const pmId = await resolveExactPaymentMethod(service, row.userId, row.last4, providerOf(row))
-  const matched = pmId ? debts.find((d) => d.linked_payment_method_id === pmId) : undefined
-  if (matched) debt = matched
-  else if (debts.length > 1) return { ...emptyResult(), needsConfirm: true }
-  else if (debt && (await singleDebtConflicts(service, row, debt.linked_payment_method_id as string | null, pmId))) {
-    return { ...emptyResult(), needsConfirm: true }
+  if (opts.cardDebtId) {
+    // Picked by the user: it must be one of the debts read above (this user's, a card, active, not deleted).
+    const picked = debts.find((d) => d.id === opts.cardDebtId)
+    if (!picked) return { ...emptyResult(), needsConfirm: true }
+    debt = picked
+  } else {
+    const pmId = await resolveExactPaymentMethod(service, row.userId, row.last4, providerOf(row))
+    const matched = pmId ? debts.find((d) => d.linked_payment_method_id === pmId) : undefined
+    if (matched) debt = matched
+    else if (debts.length > 1) return { ...emptyResult(), needsConfirm: true }
+    else if (debt && !opts.userConfirmed && (await singleDebtConflicts(service, row, debt.linked_payment_method_id as string | null, pmId))) {
+      return { ...emptyResult(), needsConfirm: true }
+    }
   }
 
   if (!debt) return { ...emptyResult(), needsConfirm: true }

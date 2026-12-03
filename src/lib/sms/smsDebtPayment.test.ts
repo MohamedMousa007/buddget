@@ -120,6 +120,40 @@ describe('N7 (I7): the only debt or plan takes a message unless two known values
     expect(rpc).not.toHaveBeenCalled()
   })
 
+  // The gap (council 2026-12-03): a repayment the user confirmed after "needs confirm" must reduce the card it pays.
+  it('confirmed by the user, the only card takes the repayment even when the message names other digits', async () => {
+    const rpc = created()
+    const { service } = mockService({ debts: { list: [linked] }, payment_methods: { list: [pmA, pmB], one: pmA } }, rpc)
+    const res = await createSmsDebtPayment(service, { ...row, last4: '2222', bankName: 'CIB' }, { userConfirmed: true })
+    expect(res).toMatchObject({ expenseId: 'e1', debtPaymentId: 'p1' })
+    expect((rpc.mock.calls[0] as unknown as [string, { p_payment: { debt_id: string } }])[1].p_payment.debt_id).toBe('d1')
+  })
+
+  it('several cards: the card the user picked takes the repayment', async () => {
+    const rpc = created()
+    const other = { ...card, id: 'd2', linked_payment_method_id: 'pmB' }
+    const { service } = mockService({ debts: { list: [linked, other] }, payment_methods: { list: [pmA, pmB] } }, rpc)
+    const res = await createSmsDebtPayment(service, { ...row, last4: null }, { userConfirmed: true, cardDebtId: 'd2' })
+    expect(res).toMatchObject({ debtPaymentId: 'p1' })
+    expect((rpc.mock.calls[0] as unknown as [string, { p_payment: { debt_id: string } }])[1].p_payment.debt_id).toBe('d2')
+  })
+
+  it('a picked card that is not one of the user\'s active cards books nothing against it', async () => {
+    const rpc = created()
+    const other = { ...card, id: 'd2', linked_payment_method_id: 'pmB' }
+    const { service } = mockService({ debts: { list: [linked, other] }, payment_methods: { list: [pmA, pmB] } }, rpc)
+    expect((await createSmsDebtPayment(service, { ...row, last4: null }, { userConfirmed: true, cardDebtId: 'someone-elses' })).needsConfirm).toBe(true)
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it('several cards and no pick: confirming alone still does not guess a card', async () => {
+    const rpc = created()
+    const other = { ...card, id: 'd2', linked_payment_method_id: 'pmB' }
+    const { service } = mockService({ debts: { list: [linked, other] }, payment_methods: { list: [pmA, pmB] } }, rpc)
+    expect((await createSmsDebtPayment(service, { ...row, last4: null }, { userConfirmed: true })).needsConfirm).toBe(true)
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
   const plan = { id: 'pl1', currency: 'EGP', is_gold: false, installment_amount: 1000, installment_provider_name: 'Valu', linked_payment_method_id: null }
   const instRow = { ...row, kind: 'installment_payment' as const, rawBody: 'Instalment received', last4: null }
 
