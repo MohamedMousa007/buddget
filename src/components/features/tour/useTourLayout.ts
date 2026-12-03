@@ -17,7 +17,8 @@ const SETTLE_MS = 320
 function measure(targetId: string | null): TourLayout {
   const vw = window.innerWidth
   const vh = window.innerHeight
-  const el = targetId ? document.querySelector<HTMLElement>(`[data-tour-target="${targetId}"]`) : null
+  // The first one on screen: a target can also sit in a header hidden at this width.
+  const el = targetId ? Array.from(document.querySelectorAll<HTMLElement>(`[data-tour-target="${targetId}"]`)).find((e) => e.getClientRects().length > 0) ?? null : null
   const r = el?.getBoundingClientRect()
   const target =
     el && r && r.width > 0 && r.height > 0

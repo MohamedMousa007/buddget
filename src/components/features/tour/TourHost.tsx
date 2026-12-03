@@ -12,10 +12,12 @@ import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { TourRecord, TourStopId } from '@/lib/store/types'
 import { AccountsStop } from './AccountsStop'
 import { FlowStop } from './FlowStop'
+import { IncomeStop } from './IncomeStop'
 import { holeBox } from './geometry'
 import { TourBar } from './TourBar'
 import { TourBubble } from './TourBubble'
 import { SmsStop } from './SmsStop'
+import { SubsStop } from './SubsStop'
 import { TourSpotlight } from './TourSpotlight'
 import { useTourGate } from './useTourGate'
 import { useTourLayout } from './useTourLayout'
@@ -26,9 +28,11 @@ interface StopScript {
   say: (c: TourCopy) => { title: string; text?: string }
 }
 
-/** What each stop shows first; each stop gets its script in its own phase. Flow, Accounts and Bank messages have their own components. */
-const SCRIPTS: Partial<Record<Exclude<TourStopId, 'flow' | 'accounts' | 'sms'>, StopScript>> = {}
-const OWN: ReadonlySet<TourStopId> = new Set(['flow', 'accounts', 'sms'])
+type OwnStop = 'flow' | 'accounts' | 'sms' | 'income' | 'subs'
+
+/** What each stop shows first; each stop gets its script in its own phase. Flow to Subscriptions have their own components. */
+const SCRIPTS: Partial<Record<Exclude<TourStopId, OwnStop>, StopScript>> = {}
+const OWN: ReadonlySet<TourStopId> = new Set<OwnStop>(['flow', 'accounts', 'sms', 'income', 'subs'])
 
 /** The guided tour's bar, spotlight and bubble. Renders nothing unless `onboarding_v2` is on and a tour is running. */
 export function TourHost() {
@@ -47,7 +51,7 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
   const [confirming, setConfirming] = useState(false)
   const stops = tourStops(isNative())
   const stop = currentStop(tour.stop, stops)
-  const script = confirming || OWN.has(stop) ? undefined : SCRIPTS[stop as Exclude<TourStopId, 'flow' | 'accounts' | 'sms'>]
+  const script = confirming || OWN.has(stop) ? undefined : SCRIPTS[stop as Exclude<TourStopId, OwnStop>]
   const layout = useTourLayout(script?.target ?? null)
   const hole = layout?.target ? holeBox(layout.target, script?.pad ?? 6, layout.vw, layout.vh) : null
   const said = script?.say(copy)
@@ -70,6 +74,8 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
       {stop === 'flow' && !confirming ? <FlowStop /> : null}
       {stop === 'accounts' ? <AccountsStop quiet={confirming} /> : null}
       {stop === 'sms' && !confirming ? <SmsStop /> : null}
+      {stop === 'income' ? <IncomeStop quiet={confirming} /> : null}
+      {stop === 'subs' ? <SubsStop quiet={confirming} /> : null}
       {said && layout ? (
         <>
           <TourSpotlight hole={hole} />

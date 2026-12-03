@@ -36,8 +36,32 @@ export interface TourCopy {
   accountsSheet: { account: string; provider: string; card: string }
   accountsSee: { title: (name: string, money: string | null) => string; money: (amount: string, currency: string) => string; text: string; more: string }
   backToGuide: string
+  /** The profile menu's Finish setup row while a tour exists. */
+  finishDone: (done: number, total: number) => string
+  incomeGo: { title: string; text: string }
+  incomeArrive: { title: string; text: string; cta: string }
+  incomeDo: { title: string; text: string; none: string }
+  incomeSheet: { payday: string; varies: string }
+  /** `shift` is the days the payday moved off its date (−1 = the day before). */
+  incomeSee: { payday: (date: string) => string; shifted: (day: number, month: string, weekday: string, shift: number) => string; added: (name: string) => string; next: string }
+  incomeNone: { title: string; text: string; cta: string; change: string }
+  varies: {
+    title: string
+    options: Record<'varies' | 'not_earning' | 'supported', { title: string; sub: string }>
+    average: string
+    placeholder: string
+    rather: string
+    cta: string
+  }
+  subsGo: { title: string; text: string; cta: string }
+  subsArrive: { title: string; text: string; cta: string }
+  subsDo: { title: string; text: string; none: string }
+  subsSheet: { catalog: string; configure: string }
+  subsSee: { title: (count: number, amount: string, currency: string) => string; text: (name: string) => string; next: string; another: string }
   sms: { title: string; bodyAndroid: string; bodyIos: string; turnOn: string; setUp: string; story: LockStory }
 }
+
+const enOrdinal = (d: number) => `${d}${d % 100 > 10 && d % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[d % 10] ?? 'th'}`
 
 export const TOUR_COPY: Record<Locale, TourCopy> = {
   en: {
@@ -97,6 +121,58 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
       more: 'Add more',
     },
     backToGuide: 'Back to the guide',
+    finishDone: (done, total) => `${done} of ${total} done`,
+    incomeGo: { title: 'Income lives in your menu.', text: 'Tap Income to add your salary.' },
+    incomeArrive: {
+      title: 'This is Paydays once it\'s working.',
+      text: 'These are example numbers, not yours. I expect each payday and flag a late salary.',
+      cta: 'Add my salary',
+    },
+    incomeDo: { title: 'Tap Salary.', text: 'I will stay with you in the form.', none: 'No regular income' },
+    incomeSheet: { payday: 'Fill in your salary, then add it.', varies: 'Pick what fits you.' },
+    incomeSee: {
+      payday: (date) => `Payday is ${date}.`,
+      shifted: (day, _month, weekday, shift) =>
+        `The ${enOrdinal(day)} is a ${weekday}, so I'll expect it ${shift === -1 ? 'the day before' : shift === -2 ? 'two days before' : 'on the next working day'}.`,
+      added: (name) => `${name} is in.`,
+      next: 'Next: subscriptions',
+    },
+    incomeNone: {
+      title: 'Got it. No fixed payday.',
+      text: 'When money comes in, add it from Flow and I\'ll learn your rhythm.',
+      cta: 'Continue',
+      change: 'Change',
+    },
+    varies: {
+      title: 'What\'s your income like?',
+      options: {
+        varies: { title: 'It changes month to month', sub: 'Freelance, commissions, business' },
+        not_earning: { title: 'I\'m not earning right now', sub: 'Nothing to expect for now' },
+        supported: { title: 'Someone supports me', sub: 'Allowance, family' },
+      },
+      average: 'Rough monthly average (optional)',
+      placeholder: 'e.g. 8,000',
+      rather: 'I\'d rather not say',
+      cta: 'Continue',
+    },
+    subsGo: {
+      title: 'Bills and subscriptions live here too.',
+      text: 'Tap Subscriptions. Everything that leaves every month goes in one place.',
+      cta: 'Take me there',
+    },
+    subsArrive: {
+      title: 'This is Subscriptions once it has a few.',
+      text: 'Example numbers, not yours. Everything that leaves every month, in one list.',
+      cta: 'Add mine',
+    },
+    subsDo: { title: 'What leaves every month?', text: 'Tap Add a subscription and pick a service.', none: 'I don\'t have any' },
+    subsSheet: { catalog: 'Pick a service, or Custom.', configure: 'Check the card it\'s charged to.' },
+    subsSee: {
+      title: (count, amount, currency) => `${count === 1 ? 'One subscription' : `${count} subscriptions`}, ${amount} ${currency} a month.`,
+      text: (name) => `${name} is in. Tap it to see or change it.`,
+      next: 'Next: savings',
+      another: 'Add another',
+    },
     sms: {
       title: 'Let\'s set up bank messages',
       bodyAndroid: 'So every purchase logs itself. Codes and other texts stay on your phone.',
@@ -173,6 +249,59 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
       more: 'أضف المزيد',
     },
     backToGuide: 'العودة إلى الدليل',
+    finishDone: (done, total) => `${done} من ${total} منجزة`,
+    incomeGo: { title: 'الدخل موجود في قائمتك.', text: 'اضغط على الدخل لتضيف راتبك.' },
+    incomeArrive: {
+      title: 'هذه أيام القبض عندما تعمل.',
+      text: 'هذه أرقام مثال وليست أرقامك. أتوقع كل يوم قبض وأنبهك إن تأخر الراتب.',
+      cta: 'أضف راتبي',
+    },
+    incomeDo: { title: 'اضغط على الراتب.', text: 'سأبقى معك داخل النموذج.', none: 'لا دخل منتظم' },
+    incomeSheet: { payday: 'املأ راتبك ثم أضفه.', varies: 'اختر ما يناسبك.' },
+    incomeSee: {
+      payday: (date) => `يوم القبض هو ${date}.`,
+      shifted: (day, month, weekday, shift) =>
+        `يوافق ${day} ${month} يوم ${weekday.replace(/^ال/, '')}، لذا سأتوقعه ${shift === -1 ? 'قبله بيوم' : shift === -2 ? 'قبله بيومين' : 'في أول يوم عمل بعده'}.`,
+      added: (name) => `أُضيف ${name}.`,
+      next: 'التالي: الاشتراكات',
+    },
+    incomeNone: {
+      title: 'حسنًا. بلا يوم قبض ثابت.',
+      text: 'عندما يصلك مال، أضفه من صفحة المعاملات وسأتعلم إيقاعك.',
+      cta: 'متابعة',
+      change: 'تغيير',
+    },
+    varies: {
+      title: 'كيف هو دخلك؟',
+      options: {
+        varies: { title: 'يتغير من شهر لآخر', sub: 'عمل حر، عمولات، تجارة' },
+        not_earning: { title: 'لا أحقق دخلًا حاليًا', sub: 'لا شيء متوقع حاليًا' },
+        supported: { title: 'يعولني شخص ما', sub: 'مصروف، أسرة' },
+      },
+      average: 'متوسط شهري تقريبي (اختياري)',
+      placeholder: 'مثلًا 8,000',
+      rather: 'أفضّل ألا أقول',
+      cta: 'متابعة',
+    },
+    subsGo: {
+      title: 'الفواتير والاشتراكات هنا أيضًا.',
+      text: 'اضغط على الاشتراكات. كل ما يُخصم كل شهر يجتمع في مكان واحد.',
+      cta: 'خذني إليها',
+    },
+    subsArrive: {
+      title: 'هذه الاشتراكات عندما يكون فيها بعضها.',
+      text: 'أرقام مثال وليست أرقامك. كل ما يُخصم كل شهر في قائمة واحدة.',
+      cta: 'أضف اشتراكاتي',
+    },
+    subsDo: { title: 'ما الذي يُخصم كل شهر؟', text: 'اضغط على أضف اشتراكًا واختر خدمة.', none: 'ليس لدي اشتراكات' },
+    subsSheet: { catalog: 'اختر خدمة، أو مخصص.', configure: 'تأكد من البطاقة التي يُخصم منها.' },
+    subsSee: {
+      title: (count, amount, currency) =>
+        `${count === 1 ? 'اشتراك واحد' : count === 2 ? 'اشتراكان' : `${count} اشتراكات`}، ${amount} ${currency === 'EGP' ? 'جنيهًا' : currency} في الشهر.`,
+      text: (name) => `${name} أُضيف. اضغط عليه لعرضه أو تعديله.`,
+      next: 'التالي: المدخرات',
+      another: 'أضف آخر',
+    },
     sms: {
       title: 'لنُعدّ رسائل البنك',
       bodyAndroid: 'حتى تُسجَّل كل عملية شراء تلقائيًا. الرموز والرسائل الأخرى تبقى على هاتفك.',

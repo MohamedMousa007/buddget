@@ -30,8 +30,13 @@
 @keyframes tour-pop { 0% { opacity: 0; transform: scale(0.94); } 60% { opacity: 1; transform: scale(1.02); } 100% { transform: none; } }
 .tour-pop { animation: tour-pop 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
 
+/* The profile menu opening by itself, from the avatar at the end of the header. */
+@keyframes tour-menu-in { from { opacity: 0; transform: translateY(-8px) scale(0.94); } to { opacity: 1; transform: none; } }
+.tour-menu-in { transform-origin: top right; animation: tour-menu-in 0.42s 0.25s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+[dir='rtl'] .tour-menu-in { transform-origin: top left; }
+
 @media (prefers-reduced-motion: reduce) {
-  .tour-hole, .tour-say, .tour-popup, .tour-popup > section, .tour-pop { animation: none; }
+  .tour-hole, .tour-say, .tour-popup, .tour-popup > section, .tour-pop, .tour-menu-in { animation: none; }
 }
 
 /* The voice practice's hold target over +: above the dim so the press reaches it. */

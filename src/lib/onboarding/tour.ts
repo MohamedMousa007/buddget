@@ -1,7 +1,7 @@
 import { writeOnboardingRecord } from '@/components/features/onboarding/useOnboarding'
 import { isNative } from '@/lib/native/isNative'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
-import type { TourRecord, TourStopId, TourStopStatus } from '@/lib/store/types'
+import type { IncomeVaries, TourRecord, TourStopId, TourStopStatus } from '@/lib/store/types'
 
 export const TOUR_FLAG = 'onboarding_v2'
 
@@ -89,3 +89,13 @@ export function leftSms(t: TourRecord, stops: readonly TourStopId[], armed: bool
 }
 
 export const leaveSmsStop = (armed: boolean) => update((t, stops) => leftSms(t, stops, armed))
+
+/**
+ * No fixed payday: the choice is kept for the budget builder, no income source is made, and the income stop closes as
+ * `none` without moving on (the confirmation comes first). A salary added later still wins: a record beats the status.
+ */
+export function chooseIncomeVaries(choice: IncomeVaries) {
+  if (!savedTour()) return undefined
+  writeOnboardingRecord({ incomeVaries: choice })
+  return setTourStopStatus('income', 'none')
+}
