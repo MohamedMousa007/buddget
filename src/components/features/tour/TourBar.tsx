@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import { BuddgyIcon } from '@/components/ai/BuddgyIcon'
 import { Button } from '@/components/ui/button'
@@ -17,12 +18,21 @@ export interface TourBarProps {
   onClose: () => void
 }
 
+/** The strip's own height under the status bar (`h-11`). */
+const BAR_H = '2.75rem'
+
 /**
  * The teal tour strip, merged with the status bar so it reads as chrome outside the dimmed app. The progress bar
  * gives way first on narrow screens; the stop name keeps its room.
  */
 export function TourBar({ stop, index, total, onSkip, onClose }: TourBarProps) {
   const copy = useTourCopy()
+  // The shell's header and page start below the bar while it shows, instead of sitting under it.
+  useEffect(() => {
+    const root = document.documentElement.style
+    root.setProperty('--tour-bar-h', BAR_H)
+    return () => void root.removeProperty('--tour-bar-h')
+  }, [])
   return (
     <div className="tour-bar fixed top-0 start-0 end-0 safe-area-top safe-area-x bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
       <div className="flex h-11 items-center gap-2 ps-3.5 pe-1.5 text-[0.78125rem]">

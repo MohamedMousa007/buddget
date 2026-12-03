@@ -17,6 +17,8 @@ import { resolveActiveApiIdentity } from '@/lib/auth/resolveApiUser'
 import { tooLargeByHeader } from '@/lib/server/ai/bodyLimit'
 import { quotaDeniedResponse, reserveAiQuota, settleAiQuota } from '@/lib/server/ai/quota'
 import { audioSeconds, audioUnits } from '@/lib/server/ai/units'
+import { isRateLimited } from '@/lib/server/rateLimit'
+import { createServiceRoleClient } from '@/lib/supabase/service'
 import { audioMimeToExt } from '@/lib/voice/audioMime'
 import { isPhantomTranscript } from '@/lib/voice/whisperEcho'
 
@@ -38,6 +40,12 @@ const NO_SPEECH_PROB = 0.6
 const MAX_AUDIO_BYTES = 3_300_000
 /** Base64 inflates the audio by 4/3; the rest is form or JSON framing. */
 const MAX_BODY_BYTES = Math.ceil((MAX_AUDIO_BYTES * 4) / 3) + 65_536
+/**
+ * The onboarding tour's voice practice: one short clip that is never saved and never charged, so it books no AI usage.
+ * It stays cheap by size and by count instead.
+ */
+const PRACTICE_MAX_AUDIO_BYTES = 400_000
+const PRACTICE_PER_DAY = 10
 /** A hung upstream must fail inside the function budget so the quota reservation is settled. */
 const GROQ_TIMEOUT_MS = 12_000
 
@@ -64,11 +72,12 @@ export async function POST(request: NextRequest) {
   if (tooLarge) return tooLarge
 
   let audio: Blob
+  let practice = false
   const contentType = request.headers.get('content-type') ?? ''
   if (contentType.includes('application/json')) {
-    let body: { audio?: string; mimeType?: string }
+    let body: { audio?: string; mimeType?: string; practice?: boolean }
     try {
-      body = await request.json() as { audio?: string; mimeType?: string }
+      body = await request.json() as { audio?: string; mimeType?: string; practice?: boolean }
     } catch {
       return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
     }
@@ -78,6 +87,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Audio too large', stage: 'transcribe' }, { status: 413 })
     }
     audio = new Blob([buffer], { type: body.mimeType || 'audio/mp4' })
+    practice = body.practice === true
   } else {
     let form: FormData
     try {
@@ -95,11 +105,19 @@ export async function POST(request: NextRequest) {
     audio = file
   }
 
-  const estimated = audioUnits(undefined, audio.size)
-  const quota = await reserveAiQuota({ userId: user.id, feature: 'voice', estUnits: estimated })
-  if (!quota.allowed) return quotaDeniedResponse(quota)
-  const spent = (status: 'ok' | 'error', seconds?: number) =>
-    settleAiQuota(quota, { model: 'whisper-large-v3', tier: 'transcribe', latencyMs: Date.now() - started, usage: { promptTokens: audioUnits(seconds, audio.size), cachedTokens: 0, outputTokens: 0 }, status, audioSeconds: audioSeconds(seconds, audio.size) })
+  let spent: (status: 'ok' | 'error', seconds?: number) => Promise<void>
+  if (practice) {
+    if (audio.size > PRACTICE_MAX_AUDIO_BYTES) return NextResponse.json({ error: 'Audio too large', stage: 'transcribe' }, { status: 413 })
+    if (await isRateLimited(createServiceRoleClient(), `voice_practice:${user.id}`, 86_400, PRACTICE_PER_DAY)) {
+      return NextResponse.json({ error: 'Too many practice runs', stage: 'transcribe' }, { status: 429 })
+    }
+    spent = async () => {}
+  } else {
+    const quota = await reserveAiQuota({ userId: user.id, feature: 'voice', estUnits: audioUnits(undefined, audio.size) })
+    if (!quota.allowed) return quotaDeniedResponse(quota)
+    spent = (status, seconds) =>
+      settleAiQuota(quota, { model: 'whisper-large-v3', tier: 'transcribe', latencyMs: Date.now() - started, usage: { promptTokens: audioUnits(seconds, audio.size), cachedTokens: 0, outputTokens: 0 }, status, audioSeconds: audioSeconds(seconds, audio.size) })
+  }
 
   try {
     const groq = new Groq({ apiKey, timeout: GROQ_TIMEOUT_MS, maxRetries: 0 })
