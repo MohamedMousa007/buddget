@@ -35,6 +35,7 @@ Pair sheets mockup-vs-live: `shots/s1.png` to `shots/s11.png`; variant grids: `s
 | D9 | Finish and Pro card are dialogs, the mockup has full-screen screens | finish | built as `BrandedPopup` | 6 |
 | D10 | Desktop 1440: bar covers the 48px header (bell, profile); sidebar has no `data-tour-target`, so no ring and no dim on Flow/Accounts/Savings/Debts, bubble centred or sits at the sidebar bottom; the voice "hold +" practice cannot run | desktop web | `AppShell.tsx:351`, `Sidebar.tsx`, `useTourLayout.ts:148` | 1 |
 | D11 | Several layout differences from the mockups (see sheets); flow-intro example data not built (documented in the plan) | various | | 1-6 |
+| D13 | Tour bar X and Skip are inert while a real sheet is open (P1) | any stop with a sheet | sheets inert everything outside; bar is outside | 1 |
 | D12 | AR budget copy says "top right" but the Budget button is at the header end, which is on the left in this LTR layout... (copy follows RTL assumption) | Budget (AR) | `tourCopy.ts:472` | 6 |
 
 D12 note: the app keeps `dir=ltr` in Arabic by design; whether the button really sits top-left there is unverified, so treat D12 as a **question for the owner**, not a confirmed defect.
@@ -79,18 +80,56 @@ Verdict: the popups, `popTarget`, `usePresentTarget`, `useMenuGo`, `useTourLayou
 Existing components modified additively (default unchanged): BottomNav, ProfileDropdown, AuthNavButtons, AppShell/DesktopHeaderBar, ProMemberCard, SmsLockHero, VoiceRecordOverlay, SubscriptionsEmpty, GoalsEmpty, FlowSetupState, SetupProgressChip, others (attributes only).
 New reusable pieces that were right to create: `BrandedPopup`, `VoicePracticeResult`, `IncomeVariesSheet`, `popTarget`, `useTourLayout`.
 
-## Part 5. Not covered (be honest)
+## Part 5. Branch and pause journeys (run in the second pass, Automated verification)
 
-- **Branch/"none" journey** (No debts, "I don't have any" for subs/savings, "No regular income" and the varies sheet, "Not right now" goal, goals skip; none/skipped statuses and counts): not run in a browser. Unit tests cover the status logic only. **Not tested.**
-- **Pause/resume matrix** (pause with a sheet open, Android back, Later-row resume, X with sheet open, pause-confirm scrim) and keyboard/short-viewport behaviour: only the O1 pause path ran. Items above under "gaps" come from code reading, not a live repro. **Not tested.**
-- **Voice practice** (needs a microphone): **Native/Manual verification required**. **SMS and bank-message stop, notification popup, real push**: native only, **Native verification required**.
-- **Server persistence of the onboarding record** after the journey: not checked.
-- Animations judged by measurement (reduced motion run and CSS read), not by eye; pulse, pop and menu-in smoothness need an owner look: **Manual verification required**.
-- Mockup comparison covers the screens in the 11 pair sheets, not all 80 mockup screens one by one.
+**O3 `o-tour-none.spec.ts`: PASS.** Start answers "Not right now" (goal) and "No debts" (with the "Debt-free" confirmation screen), then Income "No regular income" plus "I'm not earning right now" (saved as `incomeVaries.kind = not_earning`), Subscriptions "I don't have any", Savings "I don't have any", Debts none, Goals and Budget skipped. Saved record: `debts/income/subs/savings = none`, `flow/accounts/goals/budget = skipped`. The finish card lists "None for now" for the four none stops and "Later" for the skipped ones. Counts and wording are right.
+
+**O4 `o-tour-pause.spec.ts`: finds 5 real defects** (it fails by design until they are fixed; log in `e2e/journeys/evidence/pause.log`):
+
+| # | Result | Evidence |
+|---|---|---|
+| P1a/P1b | **FAIL (new, high)**: with a real sheet open (salary sheet), the tour bar's X and Skip are `inert`, so the user cannot pause or skip until they close the sheet | Playwright: "element is inert" on `Pause the tour` for 10 s. Real sheets inert everything outside them, and the bar is outside. This is stronger than the earlier "Skip does not close a sheet" reading |
+| P1 | PASS: X shows "Pause the tour? 2 of 8 done"; Keep going stays on the stop (the beat changes from the sheet beat to "Tap Salary" because the sheet closed) | |
+| P2 | **FAIL**: hardware Back (history back) with the pause confirm open does not dismiss it. In the first run it navigated from `/paydays` to `/flow` with the confirm still on screen | |
+| P3 | PASS: Pause lands on Flow; record `paused: true, stop: income` | |
+| P4 | PASS Resume returns to Income. **FAIL** it restarts at the stop's first beat ("Income lives in your menu"), not the beat it was paused on | Same cause as the code reading |
+| P5 | PASS: Skip moves to Subscriptions | |
+| P6 | **FAIL**: tapping the Later row on the Finish setup card does not resume the tour (stays on /flow, no bar) | |
+| (also seen) | A "Got paid? I can split it into your budget" nudge and the Ask Buddgy button show over the Income stop | screenshot of the run |
+
+## Part 6. Council decisions (two independent reviewers, product lens and engineering lens)
+
+The council is advisory. These are recommendations, **not owner approvals**: items marked "owner" still need your yes.
+
+| Question | Council recommendation | Confidence |
+|---|---|---|
+| Ring "6px" | Treat 6px as the visible gap: make the offsets add up to 6px (12px on +) and drop the extra 3px outline offset | 65% (owner) |
+| Dim on bubble-only beats | Dim every beat so the screen does not flash between dim and bright | 60% (owner) |
+| Arabic "top right" Budget copy | Leave it: the app is LTR in Arabic, so Budget is at the top right in both languages. Confirm with one live Arabic screenshot; if wrong, use "at the top of the screen" | 80% |
+| Later row | Resume the tour at that stop (rules say "resumes there"). Now confirmed as a failing journey (P6) | 85% |
+| Resume after pause | Return to the same beat; fall back to the stop's first beat only for sheet-open beats. Confirmed failing (P4) | 80% |
+| Finish and Pro | Full-screen variant of the branded popup content, as in the mockups, not a new component | 75% (owner, design) |
+| Ask Buddgy button during the tour | Hide it | 90% |
+| Desktop 1440 | Offset the bar below the header first, then add sidebar `data-tour-target`s; can ship as a follow-up | 70% |
+| Wealth empty Savings page change for everyone | Keep it, link the recorded owner OK in the PR; if the owner cannot confirm, make it an additive prop on while the tour runs | 65% (owner) |
+| Card-delete changes in `AddCreditCardSheet` / `DebtDetailSheet` / `deleteDebt` | These come from PR #130 (commits `c77d68c`, `3c0c1ca`, card-money logic), already in the range, with tests in `cardMoney.test.ts`. Not tour work: remove from the tour description and cite #130 | 80% |
+| Hardware Back not guarded | Medium severity. Register a back guard in `TourHost` (Back closes the confirm; on a ring beat Back opens it) plus a unit test. Confirmed failing (P2) | 70% |
+| `atFinish` vs progress | `atFinish` wins: count Budget as done when a plan is active even without a funded line; add a test for that case | 70% |
+
+Suggested fix order (council): **Batch A** small safe fixes: D1 padding, D2 hide the Ask Buddgy button, D3 44px X, D8 toast offset, D7 zakat popup, reuse items 10-13 and 15. **Batch B** behaviour fixes with tests: sheet-inert bar (P1), Back guard (P2), same-beat resume (P4), Later row (P6), `atFinish`, scroll into view and clamp bubbles (D4, D6), `BrandedPopup` to `useDismissable`. **Batch C** needs the owner or mockups: D5, D9, D10, D11, ring distance, dim. **Batch D** refactors: reuse items 1-9 and 14 (items 8 and 9 reshape components and need an additive variant and an owner call).
+
+## Part 7. Still not covered
+
+- **Voice practice** (needs a microphone), **SMS and bank-message stop**, **notification popup**, real push, iOS swipe-back, hardware Android Back: **Native verification required**. Not testable on the web build.
+- Server persistence of the onboarding record was read from the local store, not from the server row.
+- Animation smoothness and highlight feel by eye: **Manual verification required** (measurements and reduced-motion checks only).
+- The mockup comparison covers the screens in the 11 pair sheets, not all 80 mockup screens one by one.
+- Arabic and desktop were swept at the first beat of each stop only; the none and pause journeys ran in English at 390px.
+- The "loan" word in reused app UI (not new copy) was not grepped.
 
 ## Labels
 
-- **Automated verification:** O1, O2 happy path, A2, A4, 141 unit tests, 7-variant sweeps (no overflow, bubble in viewport checks, 44px checks).
+- **Automated verification:** O1, O2 happy path, O3 none and skip branches (pass), O4 pause matrix (fails on 5 real defects), A2, A4, 141 unit tests, 7-variant sweeps.
 - **Manual verification required:** all UI defects D1-D12 need an owner decision and a re-look after fixes; animations; the owner questions in Part 3.
 - **Native verification required:** voice, SMS/bank messages, push, swipe-back, Android back.
 - **Blocked:** none.
