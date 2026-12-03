@@ -86,7 +86,7 @@ export function AmountHero({
             type="button"
             onClick={openPad}
             aria-label={value ? `${name}: ${value}` : name}
-            className={cn('flex items-baseline', digits)}
+            className={cn(HIT_AREA, 'flex items-baseline', digits)}
           >
             {sign}
             <span className={cn(!value && 'text-[var(--color-brand-text-muted)]', isOpen && 'underline decoration-[var(--color-brand-primary)] decoration-2 underline-offset-8')}>
