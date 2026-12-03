@@ -38,7 +38,7 @@ function cardWarnings(plan, k) {
 /** The plan's "Your cards" group body: per card, its summary, the costs on it and any warning. */
 export function cardsBody(c) {
   const { plan, s } = c
-  return `${learningNote(s, 'cards', t('learn.cards_line'), t('learn.cards_why'))}${plan.cards.map((k) => `<div class="card" data-card="${esc(k.id)}"><b>${esc(k.label)}</b>${cardSummary(plan, k)}${k.lineIds?.length ? `<div class="meta">${t('card.costs_on_it', { a: k.lineIds.map((id) => plan.alloc.lines.find((l) => l.id === id)).filter(Boolean).map((l) => esc(lineLabel(l))).join(', ') })}</div>` : ''}${cardWarnings(plan, k)}</div>`).join('')}`
+  return `${learningNote(s, 'cards', t('learn.cards_line'), t('learn.cards_why'))}${plan.cards.map((k) => `<div class="card" data-card="${esc(k.id)}"><b class="card-b">${esc(k.label)}</b>${cardSummary(plan, k)}${k.lineIds?.length ? `<div class="meta">${t('card.costs_on_it', { a: k.lineIds.map((id) => plan.alloc.lines.find((l) => l.id === id)).filter(Boolean).map((l) => esc(lineLabel(l))).join(', ') })}</div>` : ''}${cardWarnings(plan, k)}</div>`).join('')}`
 }
 
 /** What the engine could not place yet, said plainly with a way to answer it: never hidden. */

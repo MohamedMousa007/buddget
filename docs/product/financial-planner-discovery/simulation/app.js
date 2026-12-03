@@ -1,6 +1,7 @@
 // Page glue only: turns clicks and changes into actions, hands them to reduce(), renders. No logic lives here.
 import { renderPhone, renderLab, renderNav, announce } from './view.js'
 import { initialState, reduce, actionFrom } from './state.js'
+import { realize } from './kit/real.js'
 
 // mockup.html is the app alone (state.mode 'app'): it opens on the person chooser. index.html is the reviewer lab.
 const APP = Boolean(document.querySelector('[data-app]'))
@@ -15,11 +16,12 @@ const keyOf = (d) => (d?.act ? JSON.stringify([d.act, d.id, d.to, d.key, d.n]) :
 function render(prev) {
   const phone = $('phone')
   const moved = !prev || prev.screen !== state.screen || prev.pid !== state.pid
-  const keep = phone.scrollTop
+  const keep = phone.querySelector('.screen')?.scrollTop ?? 0
   const focusKey = keyOf(document.activeElement?.dataset)
   const focusIn = document.activeElement?.closest?.('#phone, #lab, #nav')?.id
   const hadSheet = Boolean(phone.querySelector('.sheet'))
-  phone.innerHTML = renderPhone(state)
+  // The phone is painted with the app's own class strings (kit/real.js) over the hooks the screens write.
+  phone.innerHTML = realize(renderPhone(state))
   // A new question slides in with its line and figure (CSS, only when motion is allowed), from the top, with focus on
   // its title; a re-render of the same question (a typed amount) neither animates nor moves.
   const qb = phone.querySelector('.q-body')
@@ -30,10 +32,14 @@ function render(prev) {
   // The page's language and direction follow the interface language; the reviewer parts are pinned to English.
   document.documentElement.lang = state.lang
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr'
+  document.documentElement.dataset.locale = state.lang // the app's Arabic font rules key on html[data-locale='ar']
   if (!APP) { $('lab').innerHTML = renderLab(state); $('nav').innerHTML = renderNav(state) }
-  phone.scrollTop = moved || qNew ? 0 : keep
+  const scroller = phone.querySelector('.screen')
+  if (scroller) scroller.scrollTop = moved || qNew ? 0 : keep
   if (state.theme === 'auto') delete document.documentElement.dataset.theme
   else document.documentElement.dataset.theme = state.theme
+  // The app's dark tokens hang on a .dark class (globals.css); "auto" follows the system.
+  document.documentElement.classList.toggle('dark', state.theme === 'dark' || (state.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches))
   // Any sheet, the cheer included, is found in the page: focus moves in on opening and returns on closing.
   const hasSheet = Boolean(phone.querySelector('.sheet'))
   const opened = hasSheet && (!hadSheet || prev?.sheet !== state.sheet)
@@ -86,6 +92,13 @@ document.addEventListener('click', (e) => {
   if (skipClick) { const skip = skipClick === key; skipClick = null; if (skip) return }
   pressed = null
   if (t && !t.disabled) dispatch(actionFrom(t.dataset))
+})
+// AmountHero sizes its input to a hidden copy of the digits: keep the copy in step while typing (the screen re-renders
+// only on change).
+document.addEventListener('input', (e) => {
+  const i = e.target.closest?.('[data-ah]')
+  const m = i?.parentElement?.querySelector('[data-mirror]')
+  if (m) m.textContent = i.value || '0'
 })
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return

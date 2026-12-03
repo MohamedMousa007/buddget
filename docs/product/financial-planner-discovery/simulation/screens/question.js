@@ -6,7 +6,7 @@ import { esc, btn, tap, area } from '../ui.js'
 import { t, STR, money, eng, engPlain, askText, plural, dayY, ltr, describe, labelText, estBasis } from '../copy.js'
 import { freshOf, topicOf, TOPICS, personaAnswer, leftOf, AT } from '../model.js'
 import { questionForm, savesOnTap } from './fields.js'
-import { say, icon, iconFor, learningNote, pickerRow } from './kit.js'
+import { say, icon, iconFor, learningNote, pickerRow, buddgyHead, sheet } from './kit.js'
 import { recordKindOf, catName } from './records.js'
 import { tellOf } from '../state.js'
 import { toMinor } from '../engine/money.js'
@@ -42,7 +42,7 @@ export function flowOf(c) {
 }
 
 /** The top bar of the question flow: Back, the topic segments and Skip; under them the live figure and "% known". */
-export function questionBar(c) {
+export function questionBar(c, header = '') {
   const { s, plan } = c
   const f = flowOf(c)
   const undo = s.trail.length && f.view !== 'goal'
@@ -52,12 +52,12 @@ export function questionBar(c) {
   const cur = TOPICS.indexOf(f.topic)
   // On the topic-end screen only the topics before the next one are done; the plan segment is the current one.
   const upTo = TOPICS.indexOf(f.view === 'enough' ? f.next : f.topic)
-  const segs = TOPICS.map((tp, i) => { const done = i < upTo && i !== cur; return `<span class="seg${done ? ' done' : i === cur ? ' on' : ''}${done && s.cleared === tp ? ' just' : ''}" data-topic="${tp}">${done && s.cleared === tp ? icon('check', 10) : ''}</span>` }).join('')
+  const segs = TOPICS.map((tp, i) => { const done = i < upTo && i !== cur; return `<span class="seg${done ? ' done' : i === cur ? ' on' : ''}${done && s.cleared === tp ? ' just' : ''}" data-topic="${tp}"></span>` }).join('')
   const k = plan.quality.known
-  const known = `<span class="known-n" data-known="${k.percent ?? ''}">${tap(`${icon('listchecks', 16)}<span>${esc(k.percent === null ? t('known.none_short') : t('known.n', { n: k.percent }))}</span>`, 'sheet', { id: 'known' }, { cls: 'known-chip', label: `${k.percent === null ? t('known.none_short') : t('known.n', { n: k.percent })}: ${t('known.open')}`, controls: s.sheet === 'known' ? 'open' : 'shut' })}</span>`
-  return `<div class="appbar" data-q-bar="1">${back}
-    <div class="chapters" role="img" aria-label="${esc(t('frame.chapter_of', { n: cur + 1, total: TOPICS.length, name: t(`topic.${f.topic}`) }))}"><div class="segs">${segs}</div><small class="ch-name">${esc(t(`topic.${f.topic}`))}</small></div>
-    ${skip}
+  const known = `<span class="known-n" data-known="${k.percent ?? ''}">${tap(`<span>${esc(k.percent === null ? t('known.none_short') : t('known.n', { n: k.percent }))}</span>${icon('listchecks', 16)}`, 'sheet', { id: 'known' }, { cls: 'known-chip', label: `${k.percent === null ? t('known.none_short') : t('known.n', { n: k.percent })}: ${t('known.open')}`, controls: s.sheet === 'known' ? 'open' : 'shut' })}</span>`
+  return `<div class="appbar" data-q-bar="1">${header}<div class="qbar-row">${back}
+    <div class="qbar-mid" role="img" aria-label="${esc(t('frame.chapter_of', { n: cur + 1, total: TOPICS.length, name: t(`topic.${f.topic}`) }))}"><small class="ch-name">${esc(t(`topic.${f.topic}`))}</small><div class="segs">${segs}</div></div>
+    ${skip}</div>
     <div class="qbar-sub">${plan.alloc.income ? leftFigure(plan, s.move) : '<span></span>'}${s.lang === 'ar' ? `<span class="draft-chip" data-draft="1">${esc(t('frame.draft'))}</span>` : ''}${known}</div></div>`
 }
 
@@ -108,9 +108,9 @@ function recordTiles(c, q) {
     : (f.suggest ?? []).map((x, n) => ({ label: engPlain(x), ic: iconFor(x), to: 'sug', n }))
   if (!kindRow) tiles.push({ label: t({ 'goals.any': 'rec.tile.goal', 'owed.to.you': 'rec.tile.lent', 'income.any': 'rec.tile.income' }[fam(q)] ?? 'rec.tile.blank'), ic: fam(q) === 'goals.any' ? 'target' : 'plus', to: 'new' })
   const lent = ['debts.any', 'debts.more'].includes(fam(q)) && c.plan.questions.some((x) => x.id === 'owed.to.you')
-  return `<div class="tiles">${tiles.map((x) => tap(`${icon(x.ic, 22)}<span>${esc(x.label)}</span>`, 'qRecTile', { id: q.id, to: x.to, n: x.n }, { cls: 'tile', controls: c.s.sheet === `rec:${q.id}` ? 'open' : 'shut' })).join('')}${lent ? tap(`${icon('users', 22)}<span>${esc(t('rec.tile.lent'))}</span>`, 'qRecTile', { id: 'owed.to.you', to: 'new' }, { cls: 'tile', controls: c.s.sheet === 'rec:owed.to.you' ? 'open' : 'shut' }) : ''}${noneTile(q) ? noneHtml(q) : ''}</div>`
+  return `<div class="tiles">${tiles.map((x) => tap(`<span class="tile-ic">${icon(x.ic, 18)}</span><span class="tile-l">${esc(x.label)}</span>${icon('next', 16, 2, 'pr-chev')}`, 'qRecTile', { id: q.id, to: x.to, n: x.n }, { cls: 'tile', controls: c.s.sheet === `rec:${q.id}` ? 'open' : 'shut' })).join('')}${lent ? tap(`<span class="tile-ic">${icon('users', 18)}</span><span class="tile-l">${esc(t('rec.tile.lent'))}</span>${icon('next', 16, 2, 'pr-chev')}`, 'qRecTile', { id: 'owed.to.you', to: 'new' }, { cls: 'tile', controls: c.s.sheet === 'rec:owed.to.you' ? 'open' : 'shut' }) : ''}${noneTile(q) ? noneHtml(q) : ''}</div>`
 }
-const noneHtml = (q) => tap(`${icon('none', 22)}<span>${esc(t(`none.${fam(q)}`))}</span>`, 'qNone', { id: q.id }, { cls: 'tile none-tile' })
+const noneHtml = (q) => tap(`<span class="tile-ic">${icon('none', 18)}</span><span class="tile-l">${esc(t(`none.${fam(q)}`))}</span><span class="tick"></span>`, 'qNone', { id: q.id }, { cls: 'tile none-tile' })
 
 function answerOf(c, q) {
   const { s } = c
@@ -158,8 +158,11 @@ function questionView(c, f) {
   const looksOff = q.id.startsWith('plausible:') && q.reference ? `<p class="fine">${t('build.households_like_yours_usually_spend', { a: esc(q.reference.low.cur), b: q.reference.low.amt.toLocaleString('en-US'), c: q.reference.high.amt.toLocaleString('en-US'), d: esc(q.reference.src.split(':')[0]), e: dayY(q.reference.asOf) })}</p>` : ''
   const quiet = quietOf(c, q)
   const primary = primaryOf(c, q)
+  // StudioHeading: Buddgy's mark and "Buddgy asks" over the question; when Buddgy speaks in its bubble, the bubble is
+  // the one speaker and the mark is left out.
+  const mark = intro ? '' : `<div class="q-mark">${buddgyHead('curious', 44)}<p class="q-mark-l">${esc(t('app.studio.asks'))}</p>`
   return `<div class="q-body" data-q="${esc(q.id)}" data-shape="${opensSheet(q) ? 'record' : savesOnTap(q) ? 'choice' : isAmountScreen(q) ? 'amount' : listField(q) ? 'list' : 'form'}">${intro}
-  <div class="q-head"><h2 tabindex="-1">${esc(titleOf(c, q, first))}</h2><div class="q-icons">${tap(icon('info', 20), 'learn', { id: `why:${q.id}` }, { cls: 'icon-tap', label: t('q.why_label'), controls: whyOpen ? 'open' : 'shut' })}${tap(`${icon('keyboard', 18)}${icon('mic', 16)}`, 'sheet', { id: 'tell' }, { cls: 'icon-tap tell-b', label: t('tell.open'), controls: s.sheet === 'tell' ? 'open' : 'shut' })}</div></div>
+  <div class="q-head">${mark || '<div class="q-mark"><span class="q-mark-l"></span>'}<div class="q-icons">${tap(icon('info', 20), 'learn', { id: `why:${q.id}` }, { cls: 'icon-tap', label: t('q.why_label'), controls: whyOpen ? 'open' : 'shut' })}${tap(`${icon('keyboard', 18)}${icon('mic', 16)}`, 'sheet', { id: 'tell' }, { cls: 'icon-tap tell-b', label: t('tell.open'), controls: s.sheet === 'tell' ? 'open' : 'shut' })}</div></div><h2 class="q-title" tabindex="-1">${esc(titleOf(c, q, first))}</h2></div>
   ${insight(c, f)}${why}${sub}${note}${looksOff}
   ${refused ? `<div class="banner warn"><b>${t('build.that_answer_could_not_be')}</b><span>${t('build.try_another_answer_or_not')}</span></div>` : ''}
   ${answerOf(c, q)}
@@ -173,16 +176,16 @@ function goalView(c) {
   const { s, app, plan } = c
   const goals = app.goals ?? []
   return `<div class="q-body" data-goal-pick="1">${say('curious', t('questions.intent_goal'))}
-  <h2 tabindex="-1">${t('goalpick.title')}</h2><p class="lead">${goals.length ? t('goalpick.lead') : t('goalpick.none')}</p>
-  <div class="tiles">${goals.map((g) => tap(`${icon('target', 22)}<span>${esc(g.name)}${g.targetAmount != null ? `<small> ${money(toMinor(g.targetAmount, g.currency ?? plan.cur), g.currency ?? plan.cur)}${g.targetDate ? ` · ${t('rec.by', { a: dayY(g.targetDate) })}` : ''}</small>` : ''}</span>`, 'pickGoal', { id: g.id }, { cls: 'tile' })).join('')}
-  ${tap(`${icon('plus', 22)}<span>${esc(t('goalpick.new'))}</span>`, 'sheet', { id: 'goal:new' }, { cls: 'tile', controls: s.sheet === 'goal:new' ? 'open' : 'shut' })}</div></div>`
+  <h2 class="q-title" tabindex="-1">${t('goalpick.title')}</h2><p class="lead">${goals.length ? t('goalpick.lead') : t('goalpick.none')}</p>
+  <div class="tiles one">${goals.map((g) => tap(`<span class="tile-ic">${icon('target', 18)}</span><span class="tile-l">${esc(g.name)}${g.targetAmount != null ? `<small> ${money(toMinor(g.targetAmount, g.currency ?? plan.cur), g.currency ?? plan.cur)}${g.targetDate ? ` · ${t('rec.by', { a: dayY(g.targetDate) })}` : ''}</small>` : ''}</span><span class="tick"></span>`, 'pickGoal', { id: g.id }, { cls: 'tile' })).join('')}
+  ${tap(`<span class="tile-ic">${icon('plus', 18)}</span><span class="tile-l">${esc(t('goalpick.new'))}</span>${icon('next', 16, 2, 'pr-chev')}`, 'sheet', { id: 'goal:new' }, { cls: 'tile', controls: s.sheet === 'goal:new' ? 'open' : 'shut' })}</div></div>`
 }
 
 /** The topic-end screen: enough for a solid plan; Build it now, or keep going to sharpen it. */
 function enoughView(c, f) {
   const { plan } = c
   return `<div class="q-body" data-enough="1">${say('happy', t('topic.done', { a: t(`topic.${f.last.topic}`) }))}
-  <h2 tabindex="-1">${t('enough.title')}</h2>${insight(c, f)}<p class="lead">${esc(t('enough.lead', { n: f.fresh.length }))}</p>
+  <h2 class="q-title" tabindex="-1">${t('enough.title')}</h2>${insight(c, f)}<p class="lead">${esc(t('enough.lead', { n: f.fresh.length }))}</p>
   <div class="quiet-row">${btn(t('enough.keep'), 'keepGoing', { id: f.next }, { cls: 'quiet' })}</div>
   <div class="row">${btn(t('build.build_my_plan'), 'go', { to: plan.alloc.rankNeeded ? 'rank' : 'plan' }, { cls: 'primary' })}</div></div>`
 }
@@ -192,7 +195,7 @@ function endView(c, f) {
   const { s, plan } = c
   const open = plan.questions.filter((x) => s.skip[x.id])
   return `<div class="q-body" data-end="1">${s.welcome ? say('awake', t('build.welcome_back'), t('build.everything_you_told_me_is')) : say('done', plan.questions.length ? t('build.nothing_more_to_ask_right') : t('build.nothing_left_to_ask'))}
-  <h2 tabindex="-1">${plan.questions.length ? t('build.nothing_more_to_ask_right') : t('build.nothing_left_to_ask')}</h2>
+  <h2 class="q-title" tabindex="-1">${plan.questions.length ? t('build.nothing_more_to_ask_right') : t('build.nothing_left_to_ask')}</h2>
   ${insight(c, f)}<p class="lead">${open.length ? t('build.a_open_because_you_said', { a: plural(open.length, t('build.question_stays'), t('build.questions_stay')) }) : t('build.every_part_of_your_picture')}</p>
   ${open.map((x) => `<div class="line"><span>${esc(askText(x))}</span><span class="chip ${x.critical ? 'warn' : ''}">${esc(String(s.skip[x.id]).startsWith('later') ? t('q.chip_skipped') : t('q.chip_estimated'))}</span></div>`).join('')}
   ${open.length ? `<div class="quiet-row">${btn(t('build.ask_me_those_again'), 'qAgain', {}, { cls: 'quiet' })}</div>` : ''}
@@ -212,10 +215,7 @@ export function tellSheet(c) {
   const found = r.found.map((x) => `<div class="kv tell-row"><span dir="auto">“${esc(x.quote)}”<small> ${money(toMinor(x.amount, plan.cur), plan.cur)}</small></span><span>${pickerRow(t('tell.what'), x.cat && x.cat !== 'dismiss' ? catName(x.cat) : t('tell.choose'), `category|tell|${x.i}`)}${x.held ? `<small class="fine">${t('tell.held')}</small>` : ''}${x.cat !== 'dismiss' ? btn(t('tell.ignore'), 'tellPick', { id: `found:${x.i}`, key: 'dismiss' }, { cls: 'ghost tiny' }) : ''}</span></div>`).join('')
   const ready = r.found.some((x) => x.cat && x.cat !== 'dismiss' && !x.held)
   const action = s.tell.read ? (ready ? btn(t('tell.use'), 'tellUse', {}, { cls: 'primary' }) : '') : s.tell.text.trim() ? btn(t('tell.read'), 'tellRead', {}, { cls: 'primary' }) : ''
-  return `<div class="sheet tell-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grab"></div>
-  <div class="sheet-head"><b id="sheet-title">${t('tell.open')}</b>${btn(t('common.close'), 'sheetClose', {}, { cls: 'ghost tiny', label: t('common.close') })}</div>
-  <div class="sheet-body"><p class="fine">${t('tell.lead')}</p>${s.tell.lines.length ? `<p class="fine">${t('tell.added', { n: s.tell.lines.length })}</p>` : ''}
+  return sheet({ title: t('tell.open'), cls: 'tell-sheet', body: `<p class="lead">${t('tell.lead')}</p>${s.tell.lines.length ? `<p class="fine">${t('tell.added', { n: s.tell.lines.length })}</p>` : ''}
   ${area({ id: 'f-tell', label: t('tell.label'), type: 'tellText', value: s.tell.text, dir: 'auto' })}
-  ${s.tell.read ? `${found || `<p class="fine">${t('tell.no_numbers')}</p>`}${r.unread.length ? `<p class="fine">${t('tell.unread', { n: r.unread.length })}</p>` : ''}` : ''}</div>
-  ${action ? `<div class="row">${action}</div>` : ''}</div>`
+  ${s.tell.read ? `${found || `<p class="fine">${t('tell.no_numbers')}</p>`}${r.unread.length ? `<p class="fine">${t('tell.unread', { n: r.unread.length })}</p>` : ''}` : ''}`, footer: action })
 }

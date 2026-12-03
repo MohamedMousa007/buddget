@@ -26,17 +26,44 @@ export const tap = (html, type, params = {}, o = {}) => `<button type="button" c
 /** A choice chip: pressed when selected. Re-pressing a pressed chip may change nothing; that is allowed. */
 export const choice = (label, type, params, on, o = {}) => btn(label, type, params, { ...o, cls: `pill ${on ? 'on' : ''} ${o.cls ?? ''}`, pressed: Boolean(on) })
 
-/** A labelled text or number field. The action fires on change (not per keystroke), with the typed value. The hint and
- * the error sit outside the label, tied to the input by aria-describedby; the live region in app.js announces errors. */
+/** A labelled text or number field (ui/input.tsx size "brand" under a ui/label.tsx label). The action fires on change
+ * (not per keystroke), with the typed value. The hint and the error sit outside the label, tied to the input by
+ * aria-describedby; the live region in app.js announces errors. */
 export function field({ id, label, type, params = {}, value = '', mode = 'decimal', dir, hint, err, inputType = 'text', autocomplete = 'off', name }) {
   const hid = hint ? `${id}-hint` : '', eid = err ? `${id}-err` : ''
   const by = [hid, eid].filter(Boolean).join(' ')
-  return `<div class="fld"><label for="${esc(id)}">${esc(label)}</label><input id="${esc(id)}" type="${inputType}" inputmode="${mode}" autocomplete="${autocomplete}" value="${esc(value)}"${dir ? ` dir="${dir}"` : ''}${name ? ` aria-label="${esc(name)}"` : ''}${by ? ` aria-describedby="${esc(by)}"` : ''}${err ? ' aria-invalid="true"' : ''}${act(type, params)}>${hint ? `<small id="${esc(hid)}">${esc(hint)}</small>` : ''}${err ? `<small class="err" id="${esc(eid)}">${esc(err)}</small>` : ''}</div>`
+  return `<div class="fld"><label class="fld-l" for="${esc(id)}">${esc(label)}</label><input class="input" id="${esc(id)}" type="${inputType}" inputmode="${mode}" autocomplete="${autocomplete}" value="${esc(value)}"${dir ? ` dir="${dir}"` : ''}${name ? ` aria-label="${esc(name)}"` : ''}${by ? ` aria-describedby="${esc(by)}"` : ''}${err ? ' aria-invalid="true"' : ''}${act(type, params)}>${hint ? `<small class="fld-h" id="${esc(hid)}">${esc(hint)}</small>` : ''}${err ? `<small class="err" id="${esc(eid)}">${esc(err)}</small>` : ''}</div>`
+}
+
+const described = (id, hint, err) => { const by = [hint && `${id}-hint`, err && `${id}-err`].filter(Boolean).join(' '); return `${by ? ` aria-describedby="${esc(by)}"` : ''}${err ? ' aria-invalid="true"' : ''}` }
+const notes = (id, hint, err) => `${hint ? `<small class="fld-h" id="${esc(id)}-hint">${esc(hint)}</small>` : ''}${err ? `<small class="err" id="${esc(id)}-err">${esc(err)}</small>` : ''}`
+
+/** AmountHero (ui/AmountHero.tsx): the big centred amount, its input named by aria-label (the app shows no label), the
+ * currency unit after it (`unit`, a control or plain text) and the line under it. In the app the digits sit in a
+ * <label>; here a <div>, because a control inside a label is refused by the page's accessibility checks. */
+export function amountHero({ id, label, type, params = {}, value = '', unit = '', line = '', hint, err, top = '' }) {
+  return `<div class="amount-hero">${top}<div class="ah-row" dir="ltr"><div class="ah-label"><span class="ah-box"><span class="ah-mirror" aria-hidden="true" data-mirror="1">${esc(value || '0')}</span><input class="ah-input" data-ah="1" id="${esc(id)}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(value)}" aria-label="${esc(label)}"${described(id, hint, err)}${act(type, params)}></span></div>${unit}</div>${line ? `<p class="ah-line">${esc(line)}</p>` : ''}${notes(id, hint, err)}</div>`
+}
+
+/** AmountField (ui/AmountField.tsx, the glass look the builder uses): a 52 px box, the amount in the mono face and the
+ * currency after it. The box is inline style, as in the app. */
+export function amountField({ id, label, type, params = {}, value = '', unit = '', hint, err }) {
+  return `<div class="amount-field"><label class="fld-l" for="${esc(id)}">${esc(label)}</label><div dir="ltr" style="display:flex;align-items:center;gap:8px;width:100%;height:52px;background:var(--color-brand-elevated);border:1px solid var(--color-brand-border);border-radius:14px;padding:0 14px"><input class="af-input" id="${esc(id)}" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(value)}" style="font-family:var(--font-mono);font-weight:700;font-size:24px;letter-spacing:-0.02em;color:var(--color-brand-text-primary)"${described(id, hint, err)}${act(type, params)}>${unit}</div>${notes(id, hint, err)}</div>`
+}
+
+/** InputRow / TextRow (accounts AddAccountSheet, debts SheetParts): a PickerRow-shaped row with its input at the end. */
+export function inputRow({ id, label, type, params = {}, value = '', placeholder = '', mode = 'text', amount = false, err }) {
+  return `<div class="in-row"><label class="in-row-l" for="${esc(id)}">${esc(label)}</label><input class="in-row-v${amount ? ' amt' : ''}" id="${esc(id)}" type="text" inputmode="${mode}" autocomplete="off" dir="auto" placeholder="${esc(placeholder)}" value="${esc(value)}"${described(id, null, err)}${act(type, params)}></div>${notes(id, null, err)}`
+}
+
+/** HeroNameField (ui/HeroNameField.tsx): the centred name under a record's tile, dashed until typed, with the pencil. */
+export function nameField({ id, label, type, params = {}, value = '', placeholder = '', pencil = '', err }) {
+  return `<div class="hn-label"><input class="hn-input" id="${esc(id)}" type="text" dir="auto" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(value)}" aria-label="${esc(label)}"${described(id, null, err)}${act(type, params)}>${pencil}</div>${notes(id, null, err)}`
 }
 
 /** A labelled text area: commits on change, like a field. */
 export function area({ id, label, type, params = {}, value = '', dir, lang }) {
-  return `<div class="fld"><label for="${esc(id)}">${esc(label)}</label><textarea id="${esc(id)}" rows="6"${dir ? ` dir="${dir}"` : ''}${lang ? ` lang="${esc(lang)}"` : ''}${act(type, params)}>${esc(value)}</textarea></div>`
+  return `<div class="fld"><label class="fld-l" for="${esc(id)}">${esc(label)}</label><textarea class="textarea" id="${esc(id)}" rows="6"${dir ? ` dir="${dir}"` : ''}${lang ? ` lang="${esc(lang)}"` : ''}${act(type, params)}>${esc(value)}</textarea></div>`
 }
 
 export const chip = (text, tone = '') => `<span class="chip ${tone}">${esc(text)}</span>`

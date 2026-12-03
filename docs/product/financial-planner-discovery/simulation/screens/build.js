@@ -3,7 +3,7 @@
 import { esc, btn, tap, choice, field, chip, dragRow } from '../ui.js'
 import { STEP, money, plural, dayY, headline, reachText, t, engPlain, labelText, lineLabel, ltr, isArabic } from '../copy.js'
 import { rankOrder, LIBRARY, leftOf, compute } from '../model.js'
-import { curPicker } from './fields.js'
+import { curRow } from './fields.js'
 import { capsule, learningNote, stepParts, icon, pickerRow, say } from './kit.js'
 import { onCard } from './cards.js'
 import { CATS } from '../engine/catalog.js'
@@ -42,7 +42,7 @@ export function sRank(c) {
 /** What a trim buys, seen: the month's split now and with this trim (compute stands on the same profile). */
 function trimBars(c, tx) {
   const after = compute({ ...c.s, trims: { ...c.s.trims, [tx.lineId]: tx.by } }).plan
-  const bar = (plan) => `<div class="bandbar mini">${stepParts(plan).map((p) => `<span style="inline-size:${Math.max(2, Math.round(p.share * 100))}%;background:var(${p.color})"></span>`).join('')}</div>`
+  const bar = (plan) => `<div class="bandbar mini">${stepParts(plan).map((p) => `<span class="band-seg" style="inline-size:${Math.max(2, Math.round(p.share * 100))}%;background:var(${p.color})"></span>`).join('')}</div>`
   return `<div class="trim-bars"><small>${t('trims.now')}</small>${bar(c.plan)}<small>${t('trims.with_trim')}</small>${bar(after)}</div>`
 }
 
@@ -56,7 +56,7 @@ export function sTrims(c) {
   return `<h2 tabindex="-1">${t('build.suggested_trims')}</h2>
   <p class="lead">${t('build.nothing_you_spend_is_changed')}</p>
   ${plan.suggestions.length ? learningNote(s, 'trims', t('learn.trims_line'), t('learn.trims_why')) : ''}
-  ${offered.map((tx) => `<div class="card"><b>${t('build.trim_a_by_b_a', { a: esc(isArabic() ? labelText(tx.label) : labelText(tx.label).toLowerCase()), b: f(tx.by) })}</b>
+  ${offered.map((tx) => `<div class="card"><b class="card-b">${t('build.trim_a_by_b_a', { a: esc(isArabic() ? labelText(tx.label) : labelText(tx.label).toLowerCase()), b: f(tx.by) })}</b>
     <div class="meta">${tx.buys.length ? `${t('build.that_goes_to_a', { a: tx.buys.map((b) => `${esc(STEP[b.tier]?.toLowerCase() ?? b.label)} (${f(b.amount)})`).join(', ') })}` : t('build.it_frees_money_with_no')} ${reach(tx)}</div>
     ${trimBars(c, tx)}
     <div class="row">${btn(t('build.accept_this_trim'), 'trimYes', { id: tx.lineId }, { cls: 'tiny' })}${btn(t('build.no_thank_you'), 'trimNo', { id: tx.lineId }, { cls: 'tiny' })}</div></div>`).join('')}
@@ -86,10 +86,10 @@ export function sManual(c) {
   ${banner(headline(plan))}
   <div class="card"><div class="kv"><span>${t('build.comes_in')}</span><span>${f(a.income)}</span></div><div class="kv"><span>${t('build.you_have_planned')}</span><span>${f(planned)}</span></div><div class="kv"><span>${a.income - planned < 0 ? t('build.more_than_comes_in_by') : t('build.left_over')}</span><span class="${a.income - planned < 0 ? 'neg' : ''}">${f(Math.abs(a.income - planned))}</span></div></div>
   ${held.length ? `<div class="label">${t('build.already_in_your_plan')}</div>${held.map((x) => `${field({ id: `f-held-${x.id}`, label: `${x.label ?? labelText(CATS[x.cat]?.label) ?? t('build.a_cost')} (${x.value.cur}${x.due ? `${t('build.due_a', { a: dayY(x.due) })}` : x.cadence?.type === 'annual' ? t('build.each_year') : t('build.each_month')})`, type: 'manEdit', params: { id: x.id }, value: x.value.amt, err: err(`edit:${x.id}`) })}${onCard(plan, x.id)}${(profile.spend ?? []).includes(x) ? paidWith(x.id) : ''}`).join('')}` : `<p class="fine">${t('build.html_nothing_is_in_your_plan')}</p>`}
-  ${s.man.lines.length ? `<div class="label">${t('build.lines_you_added')}</div>${s.man.lines.map((l) => `<div class="card">${field({ id: `f-man-${l.id}`, label: `${t('build.a_b_each_month_c', { a: l.label, b: l.custom ? ` ${t('build.in_a', { a: l.custom })}` : '', c: l.cur ?? c.start.planCur })}`, type: 'manAmt', params: { id: l.id }, value: l.amt || '', err: err(`man:${l.id}`) })}${curPicker(s, `man|${l.id}`, l.cur ?? c.start.planCur)}${paidWith(`sp.man.${l.id}`)}${btn(t('build.remove'), 'manDel', { id: l.id }, { cls: 'ghost tiny' })}</div>`).join('')}` : ''}
+  ${s.man.lines.length ? `<div class="label">${t('build.lines_you_added')}</div>${s.man.lines.map((l) => `<div class="card">${field({ id: `f-man-${l.id}`, label: `${t('build.a_b_each_month_c', { a: l.label, b: l.custom ? ` ${t('build.in_a', { a: l.custom })}` : '', c: l.cur ?? c.start.planCur })}`, type: 'manAmt', params: { id: l.id }, value: l.amt || '', err: err(`man:${l.id}`) })}${curRow(`man|${l.id}`, l.cur ?? c.start.planCur)}${paidWith(`sp.man.${l.id}`)}${btn(t('build.remove'), 'manDel', { id: l.id }, { cls: 'ghost tiny' })}</div>`).join('')}` : ''}
   <div class="label">${t('build.add_a_line')}</div>${lib}
-  <div class="card"><b>${t('build.something_not_in_the_list')}</b>${field({ id: 'f-cname', label: t('build.what_is_it_called'), type: 'customName', value: s.man.cname, mode: 'text' })}
-    <div class="fld"><span>${t('build.which_group_does_it_belong')}</span><div class="pick">${LIBRARY.map((g) => choice(engPlain(g.label), 'customGroup', { id: g.g }, s.man.cgroup === g.g)).join('')}</div></div>
+  <div class="card"><b class="card-b">${t('build.something_not_in_the_list')}</b>${field({ id: 'f-cname', label: t('build.what_is_it_called'), type: 'customName', value: s.man.cname, mode: 'text' })}
+    <div class="fld"><span class="fld-l">${t('build.which_group_does_it_belong')}</span><div class="pick">${LIBRARY.map((g) => choice(engPlain(g.label), 'customGroup', { id: g.g }, s.man.cgroup === g.g)).join('')}</div></div>
     ${s.man.cname.trim() && s.man.cgroup ? btn(t('build.add_this_line'), 'customAdd', {}, { cls: 'tiny' }) : `<p class="fine">${t('build.html_give_it_a_name_and')}</p>`}</div>
   <p class="fine">${t('build.a_line_of_your_own')}</p>
   <div class="row">${s.approved ? btn(t('build.see_my_plan'), 'go', { to: 'plan' }, { cls: 'primary' }) : btn(t('build.use_this_plan'), 'usePlan', {}, { cls: 'primary' })}</div>`

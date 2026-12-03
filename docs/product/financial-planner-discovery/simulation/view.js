@@ -15,7 +15,9 @@ import { knownSheet, recordSheet, editSheet, goalSheet } from './screens/records
 import { pickerSheet } from './screens/pickers.js'
 import { sStart, testMenuSheet } from './screens/tester.js'
 import './copy.ar.js'
+import './copy.app.js'
 import { journeyFrame, buddgyHead } from './screens/kit.js'
+import { statusBar, appHeader, bottomNav } from './kit/partials.js'
 
 export { initialState, compute }
 export const SCREENS = [...JOURNEY, ...EXTRA_SCREENS]
@@ -53,24 +55,29 @@ export function moodOf(c) {
   return { budget: 'curious', questions: 'curious', rank: 'worried', trims: plan.status === 'shortfall' ? 'worried' : 'wink', dates: 'thinking', prices: 'thinking', manual: 'curious' }[s.screen] ?? 'awake'
 }
 
+/** The app's chrome around the builder: the mobile header (titled Budget) and the bottom nav, as on every app page. */
+const header = () => appHeader(esc(t('app.nav.budget')), '')
+const nav = () => bottomNav({ nav: esc(t('app.nav.main')), flow: esc(t('app.nav.flow')), accounts: esc(t('app.nav.accounts')), savings: esc(t('app.nav.savings')), debts: esc(t('app.nav.debts')) })
+
 export function renderPhone(state) {
   const dir = state.lang === 'ar' ? 'rtl' : 'ltr'
   setLang(state.lang)
   const c = { s: state, ...compute(state) }
-  const bar = state.screen === 'questions' ? questionBar(c) : journeyFrame(CHAPTER[state.screen] ?? 'budget', [t('chapter.budget'), t('chapter.questions'), t('chapter.plan')], state.sheet === 'leave', state.lang === 'ar')
+  const app = state.mode === 'app'
+  const bar = state.screen === 'questions' ? questionBar(c, header()) : journeyFrame(CHAPTER[state.screen] ?? 'budget', [t('chapter.budget'), t('chapter.questions'), t('chapter.plan')], state.sheet === 'leave', state.lang === 'ar', header())
   const mood = moodOf(c)
-  // Buddgy beside every screen's title (BuddgyHead), in the mood that fits; on the question card Buddgy speaks in its
-  // bubble instead (one speaker).
-  const body = state.screen === 'questions' ? RENDER.questions(c) : RENDER[state.screen](c).replace(/<h2 tabindex="-1">([\s\S]*?)<\/h2>/, (m, h) => `<div class="title-row">${buddgyHead(mood)}<h2 tabindex="-1">${h}</h2></div>`)
+  // Buddgy beside every screen's title (StudioHeading's bare mark), in the mood that fits; on the question card Buddgy
+  // speaks in its bubble instead (one speaker).
+  const body = state.screen === 'questions' ? RENDER.questions(c) : RENDER[state.screen](c).replace(/<h2 tabindex="-1">([\s\S]*?)<\/h2>/, (m, h) => `<div class="title-row">${buddgyHead(mood)}<h2 class="h2" tabindex="-1">${h}</h2></div>`)
   const cheer = cheerShown(state, c.plan) ? cheerSheet(c) : ''
   const sheet = sheetOf(c, state.sheet) + cheer
-  // While a sheet is open, the screen and the top bar behind it are inert (no focus, no taps, hidden from readers).
+  // While a sheet is open, the screen, the top bar and the nav behind it are inert (no focus, no taps, hidden from readers).
   const inert = sheet ? ' inert' : ''
-  const app = state.mode === 'app'
   // The app mockup: no top bar on the person chooser; the Test menu button sits above the primary button area.
   const top = app && state.screen === 'start' ? '' : bar.replace('<div class="appbar"', `<div class="appbar"${inert}`)
   const menu = app ? `<div class="test-fab"${inert}>${btn(t('menu.open'), 'sheet', { id: 'test' }, { cls: 'fab-b' })}</div>` : ''
-  const html = `<div class="frame" dir="${dir}" lang="${state.lang}"${app ? ' data-mode="app"' : ''}>${top}<div class="screen" data-screen="${state.screen}"${inert}>${body}</div>${menu}${sheet}</div>`
+  const tabs = app && state.screen === 'start' ? '' : nav().replace('<nav class="tabbar"', `<nav class="tabbar"${inert}`)
+  const html = `<div class="frame" dir="${dir}" lang="${state.lang}"${app ? ' data-mode="app"' : ''}>${statusBar()}${top}<div class="screen" data-screen="${state.screen}"${inert}><div class="page">${body}</div></div>${tabs}${menu}${sheet}</div>`
   // Engine text can carry dates as YYYY-MM-DD; a person reads "1 Aug 2027". Only text between tags is changed.
   // A run in the other language (held English in Arabic, the word العربية in English) gets its own lang and dir.
   const runs = (tx) => tx.replaceAll(EN, '<span lang="en" dir="ltr">').replaceAll(AR_RUN, '<span lang="ar" dir="rtl">').replaceAll(END, '</span>')

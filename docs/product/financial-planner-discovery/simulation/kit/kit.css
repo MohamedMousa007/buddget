@@ -1,0 +1,446 @@
+/* Copied unchanged from the onboarding v5 mockup (docs/mockups/onboarding-journey-v5/src/kit.css on origin/claude/buddget-onboarding-redesign-99c340, b54aa1f3): device variables, status bar, Buddgy's speech bubble (.ob-say-*), the saved pill and the Buddgy character motion. The prototype uses only part of it; the rest is kept so the two mockups stay one kit. */
+/* Mockup kit. Two kinds of rules:
+   1. Copies of existing app pieces (button sizes from buttonVariants.ts, ModalShell, BottomNav, AIChatBubble orb + tip bubble).
+   2. PROPOSED new pieces for the journey (.ob-guide, .ob-spot, .ob-pill, .ob-saved). Tokens only; motion respects reduced motion. */
+
+.ph-device { --st: 54px; --sb: 34px; --ob-dim: rgba(9, 16, 15, .38); font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.ph-device.w320 { --st: 20px; --sb: 0px; }
+.ph-device.desk { --st: 0px; --sb: 0px; }
+.ph-device.dark { --ob-dim: rgba(0, 0, 0, .58); }
+html[data-locale='ar'] .ph-device { font-family: 'IBM Plex Sans Arabic', 'Geist', ui-sans-serif, system-ui, sans-serif; }
+.ph-device .num { font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+html[data-locale='ar'] .ph-device .t-ar { text-align: start; unicode-bidi: plaintext; } /* = dir="auto" per paragraph; layout stays LTR */
+html[data-locale='ar'] .ph-device .ar-end .t-ar { text-align: end; }
+
+/* ── Frame chrome ── */
+.ob-status { position: absolute; z-index: 130; top: 0; left: 0; right: 0; height: var(--st); display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 36px; padding-top: 6px; font-size: 16px; color: var(--color-brand-text-primary); pointer-events: none; }
+.w320 .ob-status { font-size: 12px; padding: 0 10px; height: 20px; }
+.w320 .ob-status-r svg { transform: scale(.75); }
+.ob-status.light { color: #fff; }
+.ob-status-r { display: flex; gap: 6px; align-items: center; }
+
+/* ── App scaffolding (DesktopHeaderBar / AppShell main padding / BottomNav) ── */
+.ob-header { padding-top: var(--st); }
+.ob-nav { padding-bottom: var(--sb); }
+.w320 .ob-nav { padding-bottom: 4px; }
+.ob-main { position: absolute; left: 0; right: 0; top: calc(var(--st) + 57px); bottom: calc(var(--sb) + 64px); overflow: hidden; padding: 16px 16px 0; }
+.ob-main.full { top: var(--st); bottom: 0; }
+.ob-main.nonav { bottom: 0; }
+.ob-fade-bottom::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: linear-gradient(transparent, var(--color-brand-bg)); pointer-events: none; }
+.ob-header:has(.ob-spot), .ob-nav:has(.ob-spot) { z-index: 61; }
+/* The dim reaches the chrome too (main clips its own box-shadow). */
+.scr-body:has(.ob-spot:not(.soft)) :is(.ob-header, .ob-nav):not(:has(.ob-spot))::after { content: ""; position: absolute; inset: 0; background: var(--ob-dim); animation: ob-fade .5s both; pointer-events: none; }
+
+/* ── Buttons: buttonVariants.ts brand sizes ── */
+.btn { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; border: 1px solid transparent; font-weight: 500; font-size: .9375rem; white-space: nowrap; height: 48px; padding: 0 20px; line-height: 1; cursor: pointer; }
+.btn svg { width: 18px; height: 18px; }
+.btn-touch { height: 44px; padding: 0 16px; }
+.btn-block { width: 100%; }
+.btn-primary { background: var(--color-brand-primary); color: var(--color-brand-on-primary); }
+.btn-outline { border-color: var(--color-brand-border); background: var(--color-brand-bg); color: var(--color-brand-text-primary); }
+.dark .btn-outline { background: color-mix(in oklab, var(--color-brand-border) 30%, transparent); }
+.btn-ghost { background: transparent; color: var(--color-brand-text-secondary); }
+.btn-success { background: var(--color-brand-green); color: var(--color-brand-on-green); }
+.btn-soft { background: var(--color-brand-primary-soft); color: var(--color-brand-primary-ink); }
+.btn-link { background: none; height: auto; padding: 0; color: var(--color-brand-primary-ink); font-weight: 600; }
+
+/* ── AIChatBubble orb: 56px, inset 8, above tab bar ── */
+.ob-orb { position: absolute; z-index: 55; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--color-brand-text-primary);
+  bottom: calc(var(--sb) + 64px + 14px); filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--color-brand-primary-bright) 45%, transparent)); animation: ob-orb-in .5s cubic-bezier(.34,1.56,.64,1) both; }
+.ob-orb.left { left: 8px; } .ob-orb.right { right: 8px; }
+.ob-orb.dim { opacity: .35; filter: none; }
+
+/* ── PROPOSED: BuddgyGuide, the docked guide card ── */
+.ob-guide { position: absolute; z-index: 70; left: 12px; right: 12px; background: var(--color-brand-card); color: var(--color-brand-text-primary);
+  border: 1px solid var(--color-brand-border); border-radius: 22px; padding: 14px 16px 16px; box-shadow: 0 18px 40px -16px rgba(0,0,0,.45), 0 2px 6px -2px rgba(0,0,0,.08);
+  transform-origin: 34px 100%; animation: ob-guide-in .52s cubic-bezier(.34,1.4,.64,1) both; }
+.dark .ob-guide { border-color: var(--color-brand-border-strong); box-shadow: 0 18px 44px -14px rgba(0,0,0,.8); }
+.ob-guide.dock { bottom: calc(var(--sb) + 64px + 12px); }
+.ob-guide.top { top: calc(var(--st) + 57px + 22px); transform-origin: 34px 0; }
+.ob-guide.float { bottom: calc(var(--sb) + 14px); }
+.ob-guide.mid { top: 50%; transform: translateY(-50%); animation: none; }
+.ob-guide-face { position: absolute; top: -22px; left: 14px; width: 46px; height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: var(--color-brand-card); color: var(--color-brand-text-primary);
+  border: 1.5px solid color-mix(in srgb, var(--ring) 55%, transparent); box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--ring) 55%, transparent); animation: bg-face-in .3s .12s ease-out both; }
+.ob-guide-top { display: flex; align-items: center; gap: 10px; padding-left: 52px; min-height: 22px; margin-top: -4px; }
+.ob-eyebrow { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--color-brand-primary-ink); white-space: nowrap; }
+html[data-locale='ar'] .ob-eyebrow { letter-spacing: 0; font-size: 12px; text-transform: none; }
+.ob-segs { display: flex; gap: 4px; flex: none; width: 64px; margin-left: auto; }
+.ob-seg { height: 4px; flex: 1; border-radius: 99px; background: var(--color-brand-sunken); overflow: hidden; position: relative; }
+.ob-seg.done { background: var(--color-brand-primary-bright); }
+.ob-seg.now::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: inherit; background: var(--color-brand-primary-bright); animation: ob-seg-grow .9s .5s cubic-bezier(.2,.9,.25,1) both; }
+.ob-guide-x { margin-right: -8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 99px; color: var(--color-brand-text-muted); position: relative; }
+.ob-guide-x::before { content: ""; position: absolute; inset: -6px; }
+.ob-guide-body { margin-top: 10px; }
+.ob-guide-body > * { animation: ob-fade-up .38s ease-out both; }
+.ob-guide-body > *:nth-child(2) { animation-delay: .07s; } .ob-guide-body > *:nth-child(3) { animation-delay: .14s; } .ob-guide-body > *:nth-child(4) { animation-delay: .21s; }
+.ob-g-title { font-size: 17px; font-weight: 650; line-height: 1.3; letter-spacing: -.012em; text-wrap: balance; }
+.ob-g-text { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--color-brand-text-secondary); text-wrap: pretty; }
+.ob-g-text b { color: var(--color-brand-text-primary); font-weight: 600; }
+.ob-g-actions { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+.ob-g-actions .btn { height: 44px; padding: 0 16px; }
+.ob-g-actions .btn-primary { flex: 1; }
+.ob-g-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 13px; font-weight: 500; color: var(--color-brand-primary-ink); }
+.ob-g-links span { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; }
+.ob-g-links span::before { content: ""; position: absolute; inset: -8px -6px; } /* 44 px hit area */
+.ob-g-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ob-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--color-brand-border); background: var(--color-brand-elevated); font-size: 13px; font-weight: 500; color: var(--color-brand-text-primary); }
+.ob-chip::before, .ob-pill-cta::before { content: ""; position: absolute; inset: -4px; } /* 44 px hit area */
+.ob-chip.sel { background: var(--color-brand-primary-soft); border-color: color-mix(in srgb, var(--color-brand-primary) 45%, transparent); color: var(--color-brand-primary-ink); }
+
+/* ── PROPOSED: focus ring on the real control (one rect, box-shadow dim, two soft pulses) ── */
+.ob-spot { position: relative; z-index: 60; isolation: isolate; box-shadow: 0 0 0 3px var(--color-brand-bg), 0 0 0 5px var(--color-brand-primary-bright), 0 0 0 200vmax var(--ob-dim); animation: ob-spot-in .5s cubic-bezier(.2,.9,.25,1) both; }
+.ob-spot::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 2px solid var(--color-brand-primary-bright); pointer-events: none; animation: ob-halo 1.6s .5s ease-out 2 both; }
+.ob-spot.soft { box-shadow: 0 0 0 3px var(--color-brand-bg), 0 0 0 5px var(--color-brand-primary-bright); }
+
+/* ── PROPOSED: guide minimised into the tip-bubble shape (AIChatBubble tip: rounded-2xl border bg-card shadow) ── */
+.ob-pill { position: absolute; z-index: 56; display: flex; align-items: center; gap: 10px; max-width: 270px; padding: 6px 6px 6px 10px; border-radius: 16px; border: 1px solid var(--color-brand-border);
+  background: var(--color-brand-card); color: var(--color-brand-text-primary); box-shadow: 0 12px 32px -12px rgba(0,0,0,.45); bottom: calc(var(--sb) + 64px + 20px); animation: ob-pill-in .42s cubic-bezier(.34,1.56,.64,1) both; }
+.ob-pill.left { left: 68px; } .ob-pill.right { right: 68px; }
+.ob-pill-ring { flex: none; display: flex; }
+.ob-pill-cta { position: relative; flex: none; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--color-brand-primary-soft); color: var(--color-brand-primary-ink); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; }
+
+/* ── PROPOSED: the saved line ── */
+.ob-saved { position: absolute; z-index: 75; left: 50%; top: calc(var(--st) + 57px + 8px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 9px 14px 9px 11px; border-radius: 99px;
+  background: var(--color-brand-text-primary); color: var(--color-brand-bg); font-size: 13.5px; font-weight: 600; box-shadow: var(--shadow-md); animation: ob-saved-in .5s cubic-bezier(.34,1.56,.64,1) both; }
+.ob-saved svg { color: var(--color-brand-primary-bright); }
+.dark .ob-saved svg { color: var(--color-brand-green); }
+
+/* ── ModalShell sheet ── */
+.ob-scrim { position: absolute; inset: 0; z-index: 100; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); animation: ob-fade .25s ease-out both; }
+.ob-scrim.light { background: rgba(0,0,0,.28); backdrop-filter: none; }
+.ob-sheet { position: absolute; z-index: 101; left: 0; right: 0; bottom: 0; max-height: 90%; display: flex; flex-direction: column; background: var(--color-brand-card); color: var(--color-brand-text-primary);
+  border-top: 1px solid var(--color-brand-border); border-radius: 24px 24px 0 0; animation: ob-sheet-in .38s cubic-bezier(.2,.9,.25,1) both; }
+.ob-sheet.full { height: 92%; }
+.ob-sheet.behind { transform: scale(.94) translateY(-10px); transform-origin: 50% 0; filter: brightness(.82); animation: none; }
+.ob-sheet-body { flex: 1; min-height: 0; overflow: hidden; padding: 4px 16px calc(var(--sb) + 16px); display: flex; flex-direction: column; gap: 12px; }
+.w320 .ob-sheet-body { padding-bottom: 12px; }
+
+/* ── Form pieces copied from the sheets (InputRow / PickerRow / AmountField look) ── */
+.ob-field { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 14px; background: var(--color-brand-elevated); }
+.ob-field-l { font-size: 12px; color: var(--color-brand-text-muted); line-height: 1.2; }
+.ob-field-v { font-size: 15px; font-weight: 500; line-height: 1.3; }
+.ob-field-v.ph { color: var(--color-brand-text-muted); font-weight: 400; }
+.ob-group { border-radius: 16px; background: var(--color-brand-elevated); overflow: hidden; }
+.ob-group > .ob-field { border-radius: 0; background: transparent; }
+.ob-group > .ob-field + .ob-field { border-top: 1px solid var(--color-brand-border); }
+.ob-caret { width: 2px; height: 22px; background: var(--color-brand-primary); display: inline-block; vertical-align: middle; margin-left: 2px; animation: ob-caret 1s steps(1) infinite; }
+.ob-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--color-brand-text-muted); }
+html[data-locale='ar'] .ob-label { letter-spacing: 0; font-size: 11.5px; }
+
+/* ── OS permission chrome ── */
+.ob-os-scrim { position: absolute; inset: 0; z-index: 120; background: rgba(0,0,0,.35); animation: ob-fade .2s both; }
+.ob-ios-alert { position: absolute; z-index: 121; left: 50%; top: 50%; width: 270px; transform: translate(-50%,-50%); border-radius: 14px; overflow: hidden; background: rgba(246,246,246,.94); backdrop-filter: blur(20px); color: #000; animation: ob-alert-in .28s ease-out both; }
+.ob-ios-line { border-top: .5px solid rgba(60,60,67,.29); }
+.ob-ios-sep { border-left: .5px solid rgba(60,60,67,.29); }
+.ob-ios-btn { color: #007aff; }
+.dark .ob-ios-alert { background: rgba(37,37,37,.92); color: #fff; }
+.dark .ob-ios-line, .dark .ob-ios-sep { border-color: rgba(84,84,88,.6); }
+.dark .ob-ios-btn { color: #0a84ff; }
+.ob-and-perm { position: absolute; z-index: 121; left: 50%; top: 50%; width: min(312px, 88%); transform: translate(-50%,-50%); border-radius: 28px; background: #f0f4f9; color: #1f1f1f; animation: ob-alert-in .28s ease-out both; }
+.ob-and-ic { color: #0b57d0; }
+.ob-and-btn { display: block; border-radius: 99px; background: #d3e3fd; padding: 12px; text-align: center; font-size: 14px; font-weight: 500; color: #041e49; }
+.dark .ob-and-perm { background: #2b2d31; color: #e3e3e3; }
+.dark .ob-and-ic { color: #a8c7fa; }
+.dark .ob-and-btn { background: #0842a0; color: #d3e3fd; }
+
+/* ── Small screens: the page scrolls the target above the guide; the guide tightens ── */
+.w320 .ob-shift { transform: translateY(var(--s320, 0px)); }
+.w320 .ob-guide { padding: 12px 14px 14px; border-radius: 20px; left: 8px; right: 8px; }
+.w320 .ob-g-title { font-size: 16px; }
+.w320 .ob-g-text { font-size: 13px; }
+.w320 .ob-g-actions { margin-top: 12px; }
+.w320 .ob-g-links { font-size: 12px; margin-top: 6px; }
+.w320 .ob-hide-320 { display: none !important; }
+
+/* ── Welcome: two slow breathing rings around Buddgy (stopped under reduced motion) ── */
+.ob-ring { position: absolute; inset: -20px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--color-brand-primary) 22%, transparent); animation: ob-ring 3.6s ease-in-out infinite; pointer-events: none; }
+.ob-ring.r2 { inset: -46px; border-color: color-mix(in srgb, var(--color-brand-primary) 12%, transparent); animation-delay: 1.2s; }
+@keyframes ob-ring { 0%, 100% { transform: scale(.96); opacity: .55; } 50% { transform: scale(1.03); opacity: 1; } }
+
+/* ── Motion ── */
+@keyframes ob-guide-in { from { opacity: 0; transform: translateY(18px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes ob-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ob-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ob-spot-in { from { box-shadow: 0 0 0 3px var(--color-brand-bg), 0 0 0 5px transparent, 0 0 0 200vmax transparent; } }
+@keyframes ob-halo { 0% { opacity: .75; transform: scale(1); } 100% { opacity: 0; transform: scale(1.14); } }
+@keyframes ob-seg-grow { from { width: 0; } }
+@keyframes ob-pill-in { from { opacity: 0; transform: translateX(-12px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes ob-saved-in { from { opacity: 0; transform: translate(-50%, -14px) scale(.92); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes ob-sheet-in { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes ob-alert-in { from { opacity: 0; transform: translate(-50%,-50%) scale(1.08); } to { opacity: 1; transform: translate(-50%,-50%); } }
+@keyframes ob-orb-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes ob-caret { 50% { opacity: 0; } }
+@keyframes ob-count { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.ob-count { animation: ob-count .6s .2s cubic-bezier(.2,.9,.25,1) both; display: inline-block; }
+@keyframes ob-pop { 0% { transform: scale(.96); box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-primary-bright) 50%, transparent); } 60% { transform: scale(1.01); box-shadow: 0 0 0 8px transparent; } 100% { transform: none; } }
+.ob-new { animation: ob-pop .7s .1s cubic-bezier(.2,.9,.25,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-guide, .ob-guide-body > *, .ob-pill, .ob-saved, .ob-sheet, .ob-orb, .ob-count, .ob-new { animation: ob-fade .15s both !important; }
+  .ob-spot::after, .ob-ring { animation: none !important; }
+  .ob-spot::after { display: none; }
+}
+
+/* ════════════ v2 (owner round 2): no dim, free Buddgy, modern bubble, arrows, callouts, sheet coach ════════════ */
+
+/* No dimming anywhere: the ring alone marks the control, the page stays fully visible. */
+.ob-spot { box-shadow: 0 0 0 3px var(--color-brand-bg), 0 0 0 5px var(--color-brand-primary-bright), 0 10px 30px -8px color-mix(in srgb, var(--color-brand-primary-bright) 55%, transparent); }
+.scr-body:has(.ob-spot:not(.soft)) :is(.ob-header, .ob-nav):not(:has(.ob-spot))::after { display: none; }
+
+/* Buddgy as a free character: no ring, a soft ground shadow, hops between fixed zones. x,y = centre of Buddgy. */
+.ob-buddy { position: absolute; z-index: 72; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); pointer-events: none; color: var(--color-brand-text-primary); }
+.ob-buddy-hop { position: relative; z-index: 1; filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--color-brand-primary-bright) 28%, transparent)); }
+.ob-buddy-face svg { display: block; }
+.ob-buddy-shadow { position: absolute; left: 50%; bottom: -10px; width: 70%; height: 10px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.22), transparent); }
+.dark .ob-buddy-shadow { background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); }
+.ob-buddy.arrive .ob-buddy-hop { animation: ob-buddy-arrive .7s cubic-bezier(.34,1.56,.64,1) both; }
+.ob-buddy.travel { animation: ob-buddy-move .62s cubic-bezier(.45,.05,.35,1) both; }
+.ob-buddy.travel .ob-buddy-hop { animation: ob-buddy-arc .62s cubic-bezier(.3,.6,.4,1) both, ob-buddy-land .32s .6s ease-out both; }
+.ob-buddy.travel .ob-buddy-shadow { animation: ob-shadow-arc .62s ease-in-out both; }
+.ob-buddy.react .ob-buddy-hop { animation: ob-buddy-react .52s cubic-bezier(.34,1.56,.64,1) both; }
+.ob-buddy:not(.travel):not(.react) .ob-buddy-hop > .ob-buddy-face { animation: ob-buddy-idle 3.6s 1.2s ease-in-out infinite; }
+@keyframes ob-buddy-move { from { left: var(--fx); top: var(--fy); } }
+@keyframes ob-buddy-arc { 0% { transform: translateY(0); } 45% { transform: translateY(-46px) rotate(-6deg); } 100% { transform: translateY(0); } }
+@keyframes ob-buddy-land { 0% { transform: scale(1.08, .88); } 60% { transform: scale(.97, 1.04); } 100% { transform: none; } }
+@keyframes ob-shadow-arc { 45% { transform: translateX(-50%) scale(.55); opacity: .5; } }
+@keyframes ob-buddy-arrive { 0% { opacity: 0; transform: translateY(18px) scale(.6); } 70% { opacity: 1; transform: translateY(-6px) scale(1.04); } 100% { transform: none; } }
+@keyframes ob-buddy-react { 0%, 100% { transform: none; } 35% { transform: translateY(-14px) scale(1.04); } 65% { transform: scale(1.06, .92); } }
+@keyframes ob-buddy-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* Speech bubble: a calm floating card with a tail toward Buddgy. y = the edge nearest Buddgy, x = tail position. */
+.ob-bubble { position: absolute; z-index: 71; left: 12px; right: 12px; max-width: var(--w, none); top: var(--y); color: var(--color-brand-text-primary);
+  background: color-mix(in srgb, var(--color-brand-card) 97%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+  border: 1px solid color-mix(in srgb, var(--color-brand-border) 80%, transparent); border-radius: 24px; padding: 14px 16px 16px;
+  box-shadow: 0 24px 48px -24px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.4) inset; animation: ob-bubble-in .46s .18s cubic-bezier(.2,.9,.25,1) both; }
+.dark .ob-bubble { background: color-mix(in srgb, var(--color-brand-elevated) 97%, transparent); border-color: var(--color-brand-border-strong); box-shadow: 0 24px 48px -20px rgba(0,0,0,.85); }
+.ob-bubble.top { transform: translateY(-100%); transform-origin: var(--x) 100%; }
+.ob-bubble.bottom { transform-origin: var(--x) 0; }
+.ob-bubble::after { content: ""; position: absolute; left: calc(var(--x) - 12px - 9px); width: 18px; height: 18px; background: inherit; border: inherit; border-radius: 4px;
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ob-bubble.top::after { bottom: -9px; border-top: 0; border-left: 0; transform: rotate(45deg); }
+.ob-bubble.bottom::after { top: -9px; border-bottom: 0; border-right: 0; transform: rotate(45deg); }
+.ob-bubble.right-end { left: auto; }
+.ob-bubble-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ob-chapter { font-size: 11px; font-weight: 600; color: var(--color-brand-primary-ink); letter-spacing: .02em; }
+.ob-dots { display: flex; gap: 5px; margin-left: auto; }
+.ob-dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--color-brand-sunken); transition: width .3s; }
+.ob-dots i.done { background: color-mix(in srgb, var(--color-brand-primary-bright) 55%, transparent); }
+.ob-dots i.now { width: 18px; background: var(--color-brand-primary-bright); }
+.ob-bubble-x { position: relative; width: 28px; height: 28px; margin-right: -6px; display: flex; align-items: center; justify-content: center; border-radius: 99px; color: var(--color-brand-text-muted); }
+.ob-bubble-x::before { content: ""; position: absolute; inset: -8px; }
+.ob-bubble .ob-g-title { font-size: 18px; font-weight: 650; letter-spacing: -.018em; line-height: 1.28; }
+.ob-bubble .ob-g-text { font-size: 14.5px; margin-top: 5px; }
+.ob-bubble .ob-g-actions { margin-top: 14px; }
+.ob-bubble .btn { border-radius: 999px; height: 46px; }
+.ob-bubble .btn-ghost { padding: 0 14px; }
+.ob-bubble-body > * { animation: ob-fade-up .38s ease-out both; }
+.ob-bubble-body > *:nth-child(2) { animation-delay: .26s; } .ob-bubble-body > *:nth-child(3) { animation-delay: .32s; } .ob-bubble-body > *:nth-child(4) { animation-delay: .38s; }
+@keyframes ob-bubble-in { from { opacity: 0; scale: .92; } to { opacity: 1; scale: 1; } }
+
+/* Self-drawing arrow toward the real entry point. */
+.ob-arrow { position: absolute; z-index: 73; left: var(--x); top: var(--y); margin: -52px 0 0 -54px; pointer-events: none; overflow: visible;
+  transform: rotate(var(--r)) scaleX(var(--sx)); transform-origin: 54px 52px; }
+.ob-arrow-line { stroke-dasharray: 80; stroke-dashoffset: 80; animation: ob-draw .7s .55s cubic-bezier(.6,0,.3,1) forwards; }
+.ob-arrow-head { opacity: 0; animation: ob-fade .2s 1.15s forwards, ob-nudge 1.4s 1.4s ease-in-out infinite; }
+@keyframes ob-draw { to { stroke-dashoffset: 0; } }
+@keyframes ob-nudge { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(2px, 3px); } }
+
+/* Callouts: name a part of the page on real data (See beat). */
+.ob-callout { position: absolute; z-index: 65; left: var(--x); top: var(--y); display: flex; align-items: center; gap: 6px; pointer-events: none;
+  animation: ob-fade-up .4s calc(.4s + var(--d)) ease-out both; }
+.ob-callout.left { flex-direction: row-reverse; transform: translateX(-100%); }
+.ob-callout-dot { width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 99px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  background: var(--color-brand-primary-bright); color: var(--color-brand-on-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-primary-bright) 25%, transparent); }
+.ob-callout.left .ob-callout-dot { margin: -11px -11px 0 0; }
+.ob-callout-label { margin-top: -11px; padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--color-brand-text-primary); color: var(--color-brand-bg); box-shadow: var(--shadow-md); }
+
+/* Coaching inside sheets: one calm line on fields that confuse people. */
+.ob-coach { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 16px; background: var(--color-brand-primary-soft); color: var(--color-brand-text-primary);
+  font-size: 13px; line-height: 1.45; animation: ob-fade-up .4s .25s ease-out both; }
+.ob-coach-face { flex: none; margin-top: -2px; color: var(--color-brand-text-primary); }
+.ob-coach-text b { font-weight: 650; }
+.ob-coach.inline { padding: 8px 10px; font-size: 12.5px; }
+
+/* Chapter strip (progress across the 4 chapters) */
+.ob-chapters { display: flex; gap: 4px; }
+.ob-chapters span { flex: 1; height: 4px; border-radius: 99px; background: var(--color-brand-sunken); overflow: hidden; position: relative; }
+.ob-chapters span.done { background: var(--color-brand-primary-bright); }
+.ob-chapters span.now::after { content: ""; position: absolute; inset: 0; width: var(--p, 40%); border-radius: inherit; background: var(--color-brand-primary-bright); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-buddy, .ob-buddy *, .ob-bubble, .ob-bubble-body > *, .ob-callout, .ob-coach, .ob-arrow * { animation: ob-fade .2s both !important; }
+  .ob-arrow-line { stroke-dashoffset: 0; }
+}
+
+/* Callout labels live in the bubble legend; the page only shows numbered dots. */
+.ob-callout-label { display: none; }
+.ob-callout .ob-callout-dot { animation: ob-dot-pop .5s calc(.5s + var(--d)) cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes ob-dot-pop { from { transform: scale(0); } to { transform: none; } }
+.ob-legend { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--color-brand-text-secondary); }
+.ob-legend li { display: flex; align-items: center; gap: 8px; }
+.ob-legend .ob-callout-dot { margin: 0; flex: none; width: 20px; height: 20px; font-size: 10.5px; box-shadow: none; }
+
+
+/* ════════════ v3 (owner round 3): staged highlight with a light dim, Buddgy perched on its bubble, no arrows or numbers ════════════ */
+.ob-arrow, .ob-callout, .ob-legend { display: none !important; }
+.ph-device { --ob-dim: rgba(9, 16, 15, .30); --stage: 1.1s; }
+.ph-device.dark { --ob-dim: rgba(0, 0, 0, .52); }
+
+/* Staged: the whole page shows first; after ~1.1 s the rest of the screen dims softly and the target gets its ring. */
+.ob-spot { position: relative; z-index: 60;
+  box-shadow: 0 0 0 3px var(--color-brand-bg), 0 0 0 5px var(--color-brand-primary-bright), 0 0 0 200vmax var(--ob-dim);
+  animation: ob-stage-in .7s var(--stage) cubic-bezier(.2,.9,.25,1) both; }
+@keyframes ob-stage-in { from { box-shadow: 0 0 0 3px transparent, 0 0 0 5px transparent, 0 0 0 200vmax transparent; } }
+.ob-spot::after { animation: ob-halo 1.6s calc(var(--stage) + .6s) ease-out 2 both; }
+.ob-spot.soft { box-shadow: 0 0 0 3px var(--color-brand-bg), 0 0 0 5px var(--color-brand-primary-bright); }
+.scr-body:has(.ob-spot:not(.soft)) :is(.ob-header, .ob-nav):not(:has(.ob-spot))::after { display: block; content: ""; position: absolute; inset: 0; background: var(--ob-dim); pointer-events: none; animation: ob-fade .7s var(--stage) both; }
+
+/* The bubble: one per screen, in the free half away from the target. */
+.ob-say { position: absolute; z-index: 71; left: 12px; right: 12px; color: var(--color-brand-text-primary);
+  background: var(--color-brand-card); border: 1px solid color-mix(in srgb, var(--color-brand-border) 85%, transparent); border-radius: 24px;
+  padding: 18px 16px 16px; box-shadow: 0 24px 48px -22px rgba(0,0,0,.45);
+  animation: ob-say-in .5s calc(var(--stage) + .35s) cubic-bezier(.2,.9,.25,1) both; }
+.ob-say.instant { animation-delay: .15s; }
+.dark .ob-say { background: var(--color-brand-elevated); border-color: var(--color-brand-border-strong); box-shadow: 0 24px 48px -18px rgba(0,0,0,.85); }
+.ob-say.low { bottom: calc(var(--sb) + 64px + 14px); }
+.ob-say.base { bottom: calc(var(--sb) + 14px); }
+.ob-say.high { top: calc(var(--st) + 57px + 34px); }
+.ob-say.mid { top: 50%; transform: translateY(-50%); }
+@keyframes ob-say-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.ob-say.mid { animation-name: ob-fade; }
+/* Buddgy perches on the edge facing the target: top edge when the bubble is low, bottom edge when high. Start side by default. */
+.ob-say-buddy { position: absolute; left: 18px; width: 44px; height: 44px; }
+.ob-say-buddy.end { left: auto; right: 18px; }
+.ob-say.low .ob-say-buddy, .ob-say.base .ob-say-buddy, .ob-say.mid .ob-say-buddy { top: -34px; }
+.ob-say.high .ob-say-buddy { bottom: -34px; }
+.ob-say-buddy .ob-buddy { position: static; margin: 0; }
+.ob-say .ob-bubble-top { padding-left: 54px; margin-top: -4px; }
+.ob-say-buddy.end ~ .ob-bubble-top { padding-left: 0; padding-right: 0; }
+.ob-say.high .ob-bubble-top { padding-left: 0; }
+.ob-say .ob-g-title { font-size: 18px; font-weight: 650; letter-spacing: -.018em; line-height: 1.28; }
+.ob-say .ob-g-text { font-size: 14.5px; margin-top: 5px; }
+.ob-say .ob-g-actions { margin-top: 14px; }
+.ob-say .btn { border-radius: 999px; height: 46px; min-height: 44px; }
+.ob-say .btn-ghost { padding: 0 14px; }
+.ob-say.high { padding-bottom: 22px; }
+.w320 .ob-say { left: 8px; right: 8px; padding: 16px 14px 14px; }
+.w320 .ob-say .ob-g-title { font-size: 16.5px; }
+.w320 .ob-say .ob-g-text { font-size: 13.5px; }
+.ob-say-buddy .ob-buddy-shadow { display: none; }
+@media (prefers-reduced-motion: reduce) { .ob-spot, .ob-say, .scr-body :is(.ob-header, .ob-nav)::after { animation: none !important; } }
+/* Tall panels: Buddgy sits inside the top row instead of perching (keeps the page header clear). */
+.ob-say.inset .ob-say-buddy { top: 12px !important; bottom: auto !important; left: 14px; width: 36px; height: 36px; }
+.ob-say.inset .ob-say-buddy svg { width: 36px; height: 36px; }
+.ob-say.inset .ob-bubble-top { padding-left: 46px; min-height: 30px; margin-top: 0; }
+.ob-say.inset { padding-top: 14px; }
+
+/* Menus clip their children; let the highlight ring and dim escape. */
+.w-\[19rem\]:has(.ob-spot) { overflow: visible !important; }
+
+/* ════════════ v4 (owner round 4) ════════════ */
+/* 1. Spotlight: one measured hole over the whole device. Uniform dim (status bar, header, page, nav, sheets), crisp ring, no glow. */
+.ob-spot { box-shadow: none !important; animation: none !important; }
+.ob-spot::after { display: none !important; }
+.scr-body :is(.ob-header, .ob-nav)::after { display: none !important; }
+.ob-hole { position: absolute; z-index: 135; pointer-events: none; outline: 2px solid var(--color-brand-primary-bright); outline-offset: 3px;
+  box-shadow: 0 0 0 200vmax var(--ob-dim); animation: ob-fade .6s calc(var(--stage) - .45s) ease-out both; }
+
+/* 2. Buddgy speaks: avatar beside a message bubble. */
+.ob-say { z-index: 140; display: flex; align-items: flex-end; gap: 8px; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; left: 12px; right: 12px; }
+.ob-say.high { align-items: flex-start; }
+.ob-say-av { flex: none; width: 40px; height: 40px; color: var(--color-brand-text-primary); filter: drop-shadow(0 4px 8px rgba(0,0,0,.18)); }
+.ob-say-av .ob-buddy { position: static; margin: 0; }
+.ob-say-bub { position: relative; flex: 1; min-width: 0; background: var(--color-brand-card); color: var(--color-brand-text-primary); border: 1px solid var(--color-brand-border);
+  border-radius: 20px; padding: 12px 14px 14px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.45); }
+.dark .ob-say-bub { background: var(--color-brand-elevated); border-color: var(--color-brand-border-strong); box-shadow: 0 18px 40px -14px rgba(0,0,0,.85); }
+.ob-say.low .ob-say-bub, .ob-say.base .ob-say-bub, .ob-say.mid .ob-say-bub { border-bottom-left-radius: 6px; }
+.ob-say.high .ob-say-bub, .ob-say.sheet .ob-say-bub { border-top-left-radius: 6px; }
+.ob-say.low { bottom: calc(var(--sb) + 64px + 12px); top: auto; }
+.ob-say.base { bottom: calc(var(--sb) + 16px); }
+.ob-say.high { top: calc(var(--st) + 57px + 12px); bottom: auto; }
+.ob-say.sheet { top: calc(var(--st) + 10px); bottom: auto; align-items: flex-start; }
+.ob-say.mid { top: 50%; transform: translateY(-50%); }
+.ob-say-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ob-say .ob-g-title { font-size: 16.5px; font-weight: 650; line-height: 1.3; letter-spacing: -.012em; }
+.ob-say .ob-g-text { font-size: 14px; margin-top: 3px; line-height: 1.45; }
+.ob-say .ob-g-actions { margin-top: 12px; gap: 8px; justify-content: flex-start; flex-wrap: wrap; }
+.ob-say .ob-g-actions .btn { height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14px; flex: none; }
+.ob-say .ob-g-actions .btn-primary { flex: none; }
+.ob-say.sheet .ob-g-text { display: none; }
+.scr-body:has(.ob-say.sheet) .ob-sheet { max-height: calc(100% - var(--st) - 112px); }
+.w320 .ob-say-av { width: 34px; height: 34px; } .w320 .ob-say-av svg { width: 34px; height: 34px; }
+.w320 .ob-say { left: 8px; right: 8px; }
+
+/* 3. Tour bar (variation; viewer toggle "Bar"): slim strip under the status bar, pushes the app down, stays undimmed. */
+.ph-device { --st0: 54px; } .ph-device.w320 { --st0: 20px; }
+.ob-status { height: var(--st0) !important; }
+.ob-tourbar { display: none; }
+.ph-device.bar-on .scr-body.has-tourbar { --st: calc(var(--st0) + 40px); }
+.ph-device.bar-on .ob-tourbar { display: flex; position: absolute; z-index: 150; left: 0; right: 0; top: var(--st0); height: 40px; align-items: center; gap: 8px; padding: 0 6px 0 14px;
+  background: var(--color-brand-bg); border-bottom: 1px solid var(--color-brand-border); font-size: 12.5px; color: var(--color-brand-text-secondary); }
+.ob-tb-buddy { display: flex; color: var(--color-brand-text-primary); }
+.ob-tb-ch { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--color-brand-text-primary); } .ob-tb-ch b { font-weight: 600; color: var(--color-brand-text-muted); margin-left: 4px; }
+.ob-tb-prog { flex: 1 1 0; height: 4px; border-radius: 99px; background: var(--color-brand-sunken); overflow: hidden; min-width: 24px; }
+.ob-tb-buddy, .ob-tb-btn { flex: none; }
+.ob-tb-prog i { display: block; height: 100%; background: var(--color-brand-primary-bright); border-radius: inherit; }
+.ob-tb-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 32px; padding: 0 8px; border-radius: 99px; font-weight: 600; color: var(--color-brand-text-secondary); }
+.ob-tb-btn::before { content: ""; position: absolute; inset: -6px -2px; }
+.ob-tb-btn.x { background: var(--color-brand-elevated); width: 32px; min-width: 32px; padding: 0; }
+.ph-device.bar-on .ob-say .ob-bubble-x { display: none; }
+
+/* 4. Example data, free practice, branded pop-up */
+.ob-example { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: .02em;
+  background: var(--color-brand-amber-soft); color: var(--color-brand-amber); }
+.ob-backpill { position: absolute; z-index: 140; left: 50%; transform: translateX(-50%); bottom: calc(var(--sb) + 64px + 14px); display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 18px 0 8px; border-radius: 99px; background: var(--color-brand-text-primary); color: var(--color-brand-bg); font-size: 14px; font-weight: 600; box-shadow: var(--shadow-md); white-space: nowrap; }
+.ob-navlock .ob-nav > div > *:not(.font-bold) { opacity: .3; }
+.ob-brand-scrim { position: absolute; inset: 0; z-index: 130; background: rgba(0,0,0,.5); animation: ob-fade .3s both; }
+.ob-brand-pop { position: absolute; z-index: 131; left: 12px; right: 12px; top: 50%; transform: translateY(-50%); max-height: calc(100% - var(--st) - var(--sb) - 40px);
+  display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: var(--color-brand-card); color: var(--color-brand-text-primary);
+  box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); animation: ob-say-in .45s .1s cubic-bezier(.2,.9,.25,1) both; }
+.ob-brand-pop .ob-brand-actions { display: flex; flex-direction: column; gap: 8px; padding: 0 20px 20px; }
+.ob-brand-pop .ob-brand-actions .btn { height: 50px; border-radius: 999px; }
+
+/* 5. Reduced motion: nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .ph-device *, .ph-device *::before, .ph-device *::after { animation: none !important; transition: none !important; }
+}
+/* Pop-ups never cut their actions: the body scrolls, the actions stay pinned. */
+.ob-brand-pop { overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: none; }
+.ob-brand-pop::-webkit-scrollbar { display: none; }
+.ob-brand-pop .ob-brand-actions { position: sticky; bottom: 0; z-index: 2; background: var(--color-brand-card); padding-top: 12px; margin-top: auto; box-shadow: 0 -12px 16px -12px rgba(0,0,0,.12); }
+.ob-brand-pop { animation: ob-pop-in .45s .1s cubic-bezier(.2,.9,.25,1) both !important; }
+@keyframes ob-pop-in { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
+
+/* ════════════ v5 (owner round 5) ════════════ */
+/* 1. Bubbles hug their content: no empty space beside a short line. */
+.ob-say-bub { flex: 0 1 auto; width: auto; max-width: 100%; }
+.ob-say-top .ob-step { font-size: 11.5px; font-weight: 600; color: var(--color-brand-text-muted); }
+.ob-say-top .ob-bubble-x { margin-inline-start: auto; }
+.ph-device.bar-on .ob-say-top { display: none; }
+.ob-say.sheet .ob-g-text { display: block; }
+/* 2. Highlight: ring a little larger than the target, pulsing slowly (the v3 add-account pulse, everywhere). */
+.ob-hole { animation: ob-fade .6s calc(var(--stage) - .45s) ease-out both, ob-hole-pulse 2s calc(var(--stage) + .3s) ease-out infinite; }
+@keyframes ob-hole-pulse {
+  0% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-brand-primary-bright) 55%, transparent), 0 0 0 200vmax var(--ob-dim); }
+  70%, 100% { box-shadow: 0 0 0 16px transparent, 0 0 0 200vmax var(--ob-dim); }
+}
+/* 3. Tour bar: teal strip with the status bar, so it reads as tour chrome outside the dimmed app. */
+.ph-device.bar-on .scr-body.has-tourbar::before { content: ""; position: absolute; z-index: 149; top: 0; left: 0; right: 0; height: calc(var(--st0) + 40px); background: var(--color-brand-primary); }
+.ph-device.bar-on .scr-body.has-tourbar .ob-status { z-index: 151; color: var(--color-brand-on-primary); }
+.ph-device.bar-on .ob-tourbar { background: transparent; border-bottom: 0; color: var(--color-brand-on-primary); }
+.ph-device.bar-on .ob-tourbar .ob-tb-buddy, .ph-device.bar-on .ob-tourbar .ob-tb-ch { color: var(--color-brand-on-primary); }
+.ph-device.bar-on .ob-tourbar .ob-tb-ch b { color: color-mix(in srgb, var(--color-brand-on-primary) 70%, transparent); }
+.ph-device.bar-on .ob-tourbar .ob-tb-prog { background: color-mix(in srgb, var(--color-brand-on-primary) 25%, transparent); }
+.ph-device.bar-on .ob-tourbar .ob-tb-prog i { background: var(--color-brand-on-primary); }
+.ph-device.bar-on .ob-tourbar .ob-tb-btn { color: var(--color-brand-on-primary); }
+.ph-device.bar-on .ob-tourbar .ob-tb-btn.x { background: color-mix(in srgb, var(--color-brand-on-primary) 18%, transparent); }
+/* 4. Compact branded pop-up (notifications): no tall hero, nothing clipped. */
+.ob-cpop { position: absolute; z-index: 131; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); border-radius: 28px; background: var(--color-brand-card); color: var(--color-brand-text-primary);
+  padding: 20px 18px 16px; box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); animation: ob-pop-in .45s .1s cubic-bezier(.2,.9,.25,1) both; }
+.dark .ob-cpop { background: var(--color-brand-elevated); }
+.ob-cpop .btn { height: 48px; border-radius: 999px; }
+/* 5. Menu opens by itself, animated (no "open the menu" step). */
+.ob-menu-open { transform-origin: top right; animation: ob-menu-in .42s .25s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes ob-menu-in { from { opacity: 0; transform: translateY(-8px) scale(.94); } to { opacity: 1; transform: none; } }
