@@ -31,6 +31,7 @@ import { FlowSkeleton } from '@/components/features/flow/FlowSkeleton'
 import { IncomePrompts } from '@/components/features/flow/IncomePrompts'
 import { OwnTransferPrompts } from '@/components/features/flow/OwnTransferPrompts'
 import { SmsFlagPrompts } from '@/components/features/flow/SmsFlagPrompts'
+import { CardCreditPrompts } from '@/components/features/flow/CardCreditPrompts'
 import { PrincipalDuplicatePrompts } from '@/components/features/flow/PrincipalDuplicatePrompts'
 import { MerchantCategoryPrompt } from '@/components/features/flow/MerchantCategoryPrompt'
 import { FlowPendingRow } from '@/components/features/flow/FlowPendingRow'
@@ -217,6 +218,7 @@ export default function FlowPage() {
       {segment !== 'out' ? <IncomePrompts /> : null}
       <OwnTransferPrompts />
       <SmsFlagPrompts />
+      <CardCreditPrompts />
       <PrincipalDuplicatePrompts />
       <MerchantCategoryPrompt />
 

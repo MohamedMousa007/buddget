@@ -35,7 +35,3 @@ export function classifyCardCredit(f: CardCreditFacts): CardCreditDecision {
   if (f.knownSender && isCashbackWording(f.body)) return { rung: 'keyword', label: 'cashback', ask: true }
   return { rung: 'none', label: 'card_credit', ask: true }
 }
-
-/** A model may only pre-select a label in the question; anything outside the fixed list is dropped. */
-export const parseSuggestedLabel = (v: unknown): CardCreditLabel | null =>
-  typeof v === 'string' && (CARD_CREDIT_LABELS as readonly string[]).includes(v) ? (v as CardCreditLabel) : null

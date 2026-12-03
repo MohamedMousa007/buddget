@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyCardCredit, isCashbackWording, parseSuggestedLabel, type CardCreditFacts } from './creditLadder'
+import { classifyCardCredit, isCashbackWording, type CardCreditFacts } from './creditLadder'
 
 const facts = (over: Partial<CardCreditFacts> = {}): CardCreditFacts => ({
   pairedDebit: false, refundMatch: false, rule: null, body: 'Your card was credited with EGP 50', knownSender: true, ...over,
@@ -30,12 +30,4 @@ describe('D47 ladder: first match wins', () => {
 describe('cashback wording', () => {
   it.each(['Cash back EGP 5', 'cashback', 'كاش باك', 'استرداد نقدي', 'reward points redeemed'])('%s', (b) => expect(isCashbackWording(b)).toBe(true))
   it.each(['تم استرداد مبلغ العملية', 'Refund of EGP 5', 'Amount credited'])('not %s', (b) => expect(isCashbackWording(b)).toBe(false))
-})
-
-describe('a model suggestion is only ever one of the fixed labels', () => {
-  it('accepts a label and refuses anything else', () => {
-    expect(parseSuggestedLabel('cashback')).toBe('cashback')
-    expect(parseSuggestedLabel('salary')).toBeNull()
-    expect(parseSuggestedLabel({ label: 'income' })).toBeNull()
-  })
 })

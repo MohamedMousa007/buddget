@@ -44,6 +44,8 @@ export function debtPaymentFromRow(row: DebtPaymentRow): DebtPayment {
     occurredAt: row.occurred_at ?? undefined,
     creditLabel: (row.credit_label as DebtPayment['creditLabel']) ?? undefined,
     creditAuto: row.credit_auto || undefined,
+    creditKey: row.credit_key ?? undefined,
+    creditAnsweredAt: row.credit_answered_at ?? undefined,
     createdAt: row.created_at,
     updatedAt: row.edited_at,
   }

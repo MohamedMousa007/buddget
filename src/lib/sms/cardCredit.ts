@@ -21,7 +21,6 @@ type StoredLabel = 'card_credit' | 'cashback' | 'income' | 'person_repayment' | 
 const PAIR_DAYS = 3
 /** Debit categories that are money moving, never a purchase. */
 const TRANSFER_LIKE = ['Transfer', 'Remittance', 'Instapay', 'CC Payoff']
-const AMOUNT_EPSILON = 0.005
 
 /** A plain payment carries no label. A refund with no purchase to match can reduce no category, so it stays neutral. */
 const stored = (l: CardCreditLabel): StoredLabel => (l === 'card_payment' ? null : l === 'refund' ? 'card_credit' : l)
@@ -269,18 +268,24 @@ export async function answerCardCredit(
   const rule = await readRule(service, userId, cardPmId, p.credit_key)
   const now = new Date().toISOString()
   const changesAuto = p.credit_auto && p.credit_label !== stored(label)
+  // The confirmation of a change (`applyToEarlier`) is not a second answer, and the same row never counts twice.
+  let next: CreditRule | null = null
   if (changesAuto) {
     if (rule) await writeRule(service, userId, cardPmId, p.credit_key, demoteRule(rule, now))
-  } else if (!(rule?.label === label && rule.evidence.includes(p.id))) {
-    await writeRule(service, userId, cardPmId, p.credit_key, answerRule(rule, label, p.id, now))
+  } else if (!opts.applyToEarlier && !(rule?.label === label && rule.evidence.includes(p.id))) {
+    next = answerRule(rule, label, p.id, now)
+    await writeRule(service, userId, cardPmId, p.credit_key, next)
   }
   await relabel(service, p, label, false)
 
   const { data: others } = await service
     .from('debt_payments').select('*')
-    .eq('user_id', userId).eq('debt_id', p.debt_id).eq('credit_key', p.credit_key).eq('credit_auto', true)
+    .eq('user_id', userId).eq('debt_id', p.debt_id).eq('credit_key', p.credit_key)
     .neq('id', p.id).is('deleted_at', null).limit(200)
-  const earlier = ((others ?? []) as Payment[]).filter((o) => o.credit_label !== stored(label))
+  const rows = (others ?? []) as Payment[]
+  // The answer just made the rule active: the rows of this key still waiting are no longer worth a question.
+  if (activeLabel(next)) for (const o of rows.filter((o) => !o.credit_answered_at)) await relabel(service, o, label, true)
+  const earlier = rows.filter((o) => o.credit_auto && !!o.credit_answered_at && o.credit_label !== stored(label))
   if (opts.applyToEarlier) for (const o of earlier) await relabel(service, o, label, false)
   return { ok: true, earlierAuto: opts.applyToEarlier ? [] : earlier.map((o) => o.id) }
 }

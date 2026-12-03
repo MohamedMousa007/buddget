@@ -108,6 +108,13 @@ describe('learning through answers', () => {
     expect(row(fourth)).toMatchObject({ credit_label: 'card_credit', credit_auto: false })
     expect(row((await next(f, 'e'))!.debtPaymentId!)).toMatchObject({ credit_auto: false, credit_answered_at: null })
   })
+  it('the answer that activates the rule also settles the rows still waiting', async () => {
+    const f = seed()
+    const ids = [(await next(f, 'a'))!.debtPaymentId!, (await next(f, 'b'))!.debtPaymentId!, (await next(f, 'c'))!.debtPaymentId!]
+    await answerCardCredit(f.service, 'u', ids[0], 'cashback')
+    await answerCardCredit(f.service, 'u', ids[1], 'cashback')
+    expect(f.db.debt_payments.find((p) => p.id === ids[2])).toMatchObject({ credit_label: 'cashback', credit_auto: true })
+  })
   it('another user cannot answer the row', async () => {
     const f = seed()
     const r = await next(f, 'a')

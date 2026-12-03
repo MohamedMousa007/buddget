@@ -943,6 +943,10 @@ export interface DebtPayment {
   creditLabel?: 'card_credit' | 'cashback' | 'income' | 'person_repayment'
   /** D47: classified by a learnt rule ("auto, learnt" on the row). */
   creditAuto?: boolean
+  /** D47: the learning key of a card credit the user can answer or change; absent on a real payment. */
+  creditKey?: string
+  /** D47: when it was answered (or filled by a rule). Absent with a key: the question is waiting. */
+  creditAnsweredAt?: string
   createdAt: string
   updatedAt?: string
 }
