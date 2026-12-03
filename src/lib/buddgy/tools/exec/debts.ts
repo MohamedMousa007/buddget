@@ -867,6 +867,10 @@ function planDelete(args: Record<string, unknown>) {
   const found = findDebt(s, args.debt)
   if (found.error) return { error: found.error }
   const d = found.debt
+  // A card's debt is the card's balance and goes only with the card (the store would close the card instead).
+  if (d.debtType === 'credit_card' && s.paymentMethods.some((m) => m.id === d.linkedPaymentMethodId && !m.provisional)) {
+    return { error: fail("A credit card's debt is its balance and is removed with the card.", 'Use delete_payment_method on the card instead.') }
+  }
   const payments = s.debtPayments.filter((p) => p.debtId === d.id).length
   const schedules = s.recurringDebtPayments.filter((r) => r.debtId === d.id).length
   const expenses = s.expenses.filter((e) => e.linkedDebtId === d.id).length
@@ -921,7 +925,7 @@ const delete_debt: WriteImpl = {
       message: debtTitle(p.d),
       undo: () =>
         useFinanceStore.setState((st) => ({
-          debts: restoreRows(st.debts, debts, new Set([p.d.id])),
+          debts: revertRows(restoreRows(st.debts, debts, new Set([p.d.id])), debts, after.debts, ['linkedCreditCardDebtId']),
           debtPayments: restoreRows(st.debtPayments, debtPayments, new Set(debtPayments.filter((x) => x.debtId === p.d.id).map((x) => x.id))),
           recurringDebtPayments: restoreRows(st.recurringDebtPayments, recurringDebtPayments, new Set(recurringDebtPayments.filter((r) => r.debtId === p.d.id).map((r) => r.id))),
           goals: revertRows(restoreRows(st.goals, goals, goalGone), goals, goalsAfter, goalKeys, true),

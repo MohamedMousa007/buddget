@@ -1,6 +1,5 @@
 'use client'
 
-import { holdsSetAside } from '@/lib/accounts/removePaymentMethod'
 import { PaymentMethodSetupSheet } from '@/components/features/payments/PaymentMethodSetupSheet'
 import { useConfirm } from '@/components/ui/dialog/DialogProvider'
 import { useT } from '@/lib/i18n'
@@ -14,9 +13,9 @@ import { useSettingsStore } from '@/lib/store/useSettingsStore'
  * generic debt form).
  */
 export function AddCreditCardSheet() {
-  const t = useT().debts
+  const all = useT()
+  const t = all.debts
   const confirm = useConfirm()
-  const deleteDebt = useFinanceStore((s) => s.deleteDebt)
   const deletePaymentMethod = useFinanceStore((s) => s.deletePaymentMethod)
   const activeModal = useSettingsStore((s) => s.activeModal)
   const setActiveModal = useSettingsStore((s) => s.setActiveModal)
@@ -39,11 +38,9 @@ export function AddCreditCardSheet() {
 
   const removeCard = async () => {
     if (!editingDebt || !editingPm) return
-    if (!(await confirm({ title: t.deleteCardLabel, body: t.deleteCardBody, destructive: true }))) return
-    // A refused delete (money still set aside in the card, I-14) must not leave the card without its debt.
-    if (holdsSetAside(useFinanceStore.getState().savingsAccounts, editingPm.id)) return
-    deleteDebt(editingDebt.id)
-    deletePaymentMethod(editingPm.id)
+    if (!(await confirm({ title: t.deleteCardLabel, body: all.paymentMethods.deleteCardBody, destructive: true }))) return
+    // The card and its debt go together: a used card closes and keeps what it owes, an unused one is removed with its debt.
+    if (!deletePaymentMethod(editingPm.id)) return
     close()
   }
 

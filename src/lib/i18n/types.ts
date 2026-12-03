@@ -1299,7 +1299,6 @@ export interface Dictionary {
     deleteDebtBody: string
     editCardAria: string
     deleteCardLabel: string
-    deleteCardBody: string
     editPlanAria: string
     deletePlanLabel: string
     deletePlanBody: string
