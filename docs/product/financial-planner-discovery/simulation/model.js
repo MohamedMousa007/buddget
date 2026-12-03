@@ -57,6 +57,7 @@ function answerOf(entry, persona) {
   if (entry.by === 'remove') return { q: entry.q, remove: true }
   if (entry.by === 'leaveout') return { q: entry.q, leaveout: true }
   if (entry.by === 'fields') return { q: entry.q, values: entry.values, question: entry.question }
+  if (entry.by === 'estimate') return { q: entry.q, values: entry.values, question: entry.question, estimate: entry.estimate }
   return { q: entry.q, facts: entry.facts ?? [] }
 }
 
@@ -119,7 +120,8 @@ export function compute(state) {
     const start = fromApp({ ...app, profile: { ...app.profile, financialProfile: { ...app.profile.financialProfile, budgetProfile: { planner: app.profile.financialProfile.budgetProfile.planner } } } }, { at: AT }).profile
     const profile = structuredClone(read.profile)
     // Build it yourself changes amounts on lines already held, and what a line is paid with (D40).
-    for (const list of [profile.spend ?? [], profile.irregular ?? []]) for (const r of list) if (state.man.edits[r.id] !== undefined && r.value?.amt !== undefined) r.value = { ...r.value, amt: state.man.edits[r.id] }
+    // An amount typed over Buddgy's estimate is the person's own figure: it is no longer labelled as the estimate.
+    for (const list of [profile.spend ?? [], profile.irregular ?? []]) for (const r of list) if (state.man.edits[r.id] !== undefined && r.value?.amt !== undefined) { r.value = { ...r.value, amt: state.man.edits[r.id] }; if (r.prov?.basis) r.prov = typed }
     for (const r of profile.spend ?? []) if (state.man.paid && r.id in state.man.paid) { if (state.man.paid[r.id]) r.paidBy = state.man.paid[r.id]; else delete r.paidBy }
     // The reviewer's "first income 2,000 lower or higher" (a test switch, not an answer).
     if (state.edits.income && profile.incomes?.[0]) profile.incomes[0].value.amt = Math.max(0, profile.incomes[0].value.amt + state.edits.income)

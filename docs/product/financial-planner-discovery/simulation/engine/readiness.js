@@ -1,4 +1,5 @@
 import { daysBetween } from './schedule.js'
+import { estimateFor } from './policy.js'
 
 const INPUT_KINDS = new Set(['spend', 'commitment', 'debt_min', 'debt_flex', 'known'])
 export const LEVELS = ['needs_clarification', 'indicative', 'usable', 'detailed']
@@ -40,27 +41,37 @@ function checklist(profile, n, alloc, questions) {
  * person lives it: each income, and each cost they carry (needs, dated costs at their monthly pace, debt payments,
  * commitments, subscriptions, everyday lines), in the plan currency. Plan outputs (safety net, goals, extra payments)
  * are not lines. Known = a record, or a value the person entered or confirmed; an estimate is not. A part of life still
- * missing (an open "do you have / how much" question) is a line at its category estimate (policy.questionPrior x
- * income), unknown; "none" closes the question, so it has no weight. Each line weighs at most 40% of the uncapped
- * total. N = floor(100 x known / total); total 0 gives no number.
+ * missing (an open "do you have / how much" question) is a line at its category estimate, unknown: Buddgy's estimate
+ * (policy.estimateFor) where it takes a share of income, else policy.questionPrior x income. An accepted estimate is
+ * unknown and weighs at least what the part it closes weighed while missing, so accepting one never raises the number.
+ * "None" closes the question, so it has no weight. Each line weighs at most 40% of the uncapped total.
+ * N = floor(100 x known / total); total 0 gives no number.
  */
 const COST_KINDS = new Set(['spend', 'known', 'debt_min', 'commitment'])
 export const MISSING_PART = { 'housing.status': 'housing', 'housing.cost': 'housing', 'food.groceries': 'food', 'utilities.bills': 'utilities', 'transport.any': 'transport', 'car.owned': 'transport', 'children.costs': 'children', 'debts.any': 'debts', 'subs.any': 'subscriptions', 'support.family': 'support', 'irregular.any': 'irregular', 'gameya.any': 'gameya', lifestyle: 'lifestyle', 'personal.any': 'personal', 'health.any': 'health' }
 export const KNOWN_CAP = 0.4
-export function knownShare(n, alloc, questions, policy) {
+export function knownShare(n, alloc, questions, policy, profile = {}) {
   const mine = (x) => (x.prov?.status ?? 'stated') !== 'estimate'
+  const partAmount = (part) => {
+    const est = Object.keys(MISSING_PART).filter((id) => MISSING_PART[id] === part).map((id) => estimateFor({ id }, profile, { n }, policy)).find((e) => e?.basis.by === 'share')
+    return est ? est.minor : Math.round(n.incomeBasis * (policy.questionPrior[part] ?? 0))
+  }
   const lines = [
     ...n.incomes.filter((i) => i.typical > 0).map((i) => ({ id: i.id, label: i.label, kind: 'income', amount: i.typical, known: mine(i) })),
-    ...alloc.lines.filter((l) => COST_KINDS.has(l.kind) && (l.steady ?? l.want) > 0).map((l) => ({ id: l.id, label: l.label, kind: l.kind, amount: l.kind === 'spend' ? l.want : l.steady ?? l.want, known: mine(l) })),
+    ...alloc.lines.filter((l) => COST_KINDS.has(l.kind) && (l.steady ?? l.want) > 0).map((l) => {
+      const amount = l.kind === 'spend' ? l.want : l.steady ?? l.want
+      const floor = l.prov?.basis?.part ? partAmount(l.prov.basis.part) : 0
+      return { id: l.id, label: l.label, kind: l.kind, amount, ...(floor > amount ? { counts: floor } : {}), known: mine(l) }
+    }),
   ]
   const parts = [...new Set(questions.map((q) => MISSING_PART[q.id]).filter(Boolean))]
   for (const part of parts) {
-    const amount = Math.round(n.incomeBasis * (policy.questionPrior[part] ?? 0))
+    const amount = partAmount(part)
     if (amount > 0) lines.push({ id: `missing.${part}`, label: part, kind: 'missing', missing: part, amount, known: false })
   }
-  const uncapped = lines.reduce((s, l) => s + l.amount, 0)
+  const uncapped = lines.reduce((s, l) => s + (l.counts ?? l.amount), 0)
   const cap = Math.round(KNOWN_CAP * uncapped)
-  for (const l of lines) l.weight = Math.min(l.amount, cap)
+  for (const l of lines) l.weight = Math.min(l.counts ?? l.amount, cap)
   const total = lines.reduce((s, l) => s + l.weight, 0)
   const known = lines.filter((l) => l.known).reduce((s, l) => s + l.weight, 0)
   return { lines, uncapped, total, known, unknown: total - known, percent: total > 0 ? Math.floor((100 * known) / total) : null }
@@ -123,7 +134,7 @@ export function readiness(profile, n, alloc, cf, snap, questions, policy) {
   capAt('usable', 'some market data is out of date', stale)
   if (level !== 'needs_clarification') for (const c of caps) if (LEVELS.indexOf(c.level) < LEVELS.indexOf(level)) level = c.level
 
-  const known = knownShare(n, alloc, questions, policy)
+  const known = knownShare(n, alloc, questions, policy, profile)
   const weekly = (n.essentialMonthly * 12) / 52
   const goalLines = alloc.lines.filter((l) => l.kind === 'goal')
   const lifestyle = alloc.lines.filter((l) => l.kind === 'spend' && l.need === 'want')

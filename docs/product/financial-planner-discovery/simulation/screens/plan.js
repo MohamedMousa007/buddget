@@ -2,7 +2,7 @@
 import { esc, btn, tap, chip, field } from '../ui.js'
 import { heroBand, stepParts, learningNote, fillBar, icon, confetti, STEP_COLOR } from './kit.js'
 import { onCard, onCardNote, cardsBody, notPlaced } from './cards.js'
-import { LEVEL, STEP, STEP_WHY, SOURCE, GROUP_LABEL, money, plural, day, dayY, pct, said, headline, lineLabel, reachText, t, eng, engPlain, labelText, ltr, askText } from '../copy.js'
+import { LEVEL, STEP, STEP_WHY, SOURCE, GROUP_LABEL, money, plural, day, dayY, pct, said, headline, lineLabel, reachText, t, eng, engPlain, labelText, ltr, askText, estBasis } from '../copy.js'
 import { pricesFor, sensitivityOf, fullPlan, mustOf, leftOf } from '../model.js'
 import { topicsFor, explain } from '../engine/explain.js'
 import { POLICY } from '../engine/policy.js'
@@ -10,7 +10,11 @@ import { SNAPSHOT } from '../data/snapshot.js'
 import { LATER_PRICES } from '../demo-market.js'
 
 const banner = (h, action = '') => `<div class="banner ${h.tone}"><b>${esc(h.title)}</b>${h.text ? `<span>${esc(h.text)}</span>` : ''}${action}</div>`
-const sourceChip = (l) => (!l.prov ? chip(t('plan.worked_out')) : l.prov.status === 'estimate' ? chip(t('plan.estimate'), 'warn') : chip(l.prov.status === 'stated' ? `${t('plan.a_roughly', { a: SOURCE[l.prov.source] ?? t('plan.you_said') })}` : SOURCE[l.prov.source] ?? t('plan.you_told_me'), 'good'))
+const sourceChip = (l) => (!l.prov ? chip(t('plan.worked_out')) : l.prov.basis ? chip(t('est.chip'), 'warn') : l.prov.status === 'estimate' ? chip(t('plan.estimate'), 'warn') : chip(l.prov.status === 'stated' ? `${t('plan.a_roughly', { a: SOURCE[l.prov.source] ?? t('plan.you_said') })}` : SOURCE[l.prov.source] ?? t('plan.you_told_me'), 'good'))
+
+/** Buddgy's estimate on a line: its one-line basis, and the way to the real amount (its amount question). */
+const estBasisLine = (l) => (l.prov?.basis ? `<small class="fine est-basis" data-est-basis="1">${esc(estBasis(l.prov.basis))}</small>` : '')
+const realAmount = (c, l) => (l.prov?.basis && c.plan.questions.some((x) => x.id === `estimate.confirm:${l.id}`) ? btn(t('est.real'), 'qReal', { id: l.id }, { cls: 'ghost tiny' }) : '')
 
 /** The costly-debt yardstick, in words. */
 function yardstick(plan) {
@@ -71,7 +75,8 @@ export function lineSheet(c, id) {
   <p>${esc(why(l, c))}</p>
   ${onCardNote(plan, l.id)}
   <div class="label">${t('plan.where_this_number_comes_from')}</div>
-  <div class="kv"><span>${t('plan.source')}</span><span>${l.prov ? `${esc(SOURCE[l.prov.source] ?? t('plan.you_told_me'))}${l.prov.status === 'estimate' ? t('plan.an_estimate') : l.prov.at ? t('plan.told_on', { a: dayY(l.prov.at) }) : ''}` : t('plan.worked_out_by_the_plan_2')}</span></div>
+  <div class="kv"><span>${t('plan.source')}</span><span>${l.prov ? `${esc(SOURCE[l.prov.source] ?? t('plan.you_told_me'))}${l.prov.basis ? '' : l.prov.status === 'estimate' ? t('plan.an_estimate') : l.prov.at ? t('plan.told_on', { a: dayY(l.prov.at) }) : ''}` : t('plan.worked_out_by_the_plan_2')}</span></div>
+  ${l.prov?.basis ? `<div class="kv"><span>${t('est.chip')}</span><span>${esc(estBasis(l.prov.basis))}</span></div><div class="row">${realAmount(c, l)}</div>` : ''}
   ${l.prov?.quote ? `<div class="kv"><span>${t('plan.your_words')}</span><span dir="auto">“${esc(l.prov.quote)}”</span></div>` : ''}
   ${l.prov?.firstQuote && l.prov.firstQuote !== l.prov.quote ? `<div class="kv"><span>${t('plan.what_you_said_first')}</span><span dir="auto">“${esc(l.prov.firstQuote)}”</span></div>` : ''}
   ${via ? `<div class="kv"><span>${t('plan.original_amount')}</span><span>${esc(said(l.conv.orig))}</span></div><div class="kv"><span>${t('plan.rate_used')}</span><span>${via.kind === 'fx' ? `1 ${esc(l.conv.orig.cur)} = ${via.rate} ${esc(plan.cur)}, ${dayY(via.asOf)}` : `${t('plan.a_b_a_gram_of', { a: Math.round(via.price).toLocaleString('en-US'), b: esc(plan.cur), c: ltr(esc(via.karat)), d: dayY(via.asOf), e: via.sideKnown ? '' : t('plan.one_price_for_buying_and') })}`}</span></div><p class="fine">${t('plan.source_of_the_rate_a', { a: esc(via.src) })}</p>` : ''}
@@ -164,7 +169,7 @@ export function sPlan(c) {
   <div class="row">${s.approved ? btn(t('plan.see_the_pay_dates'), 'go', { to: 'dates' }, { cls: 'primary' }) : btn(t('plan.use_this_plan'), 'usePlan', {}, { cls: 'primary' })}</div>
   <div class="row">${btn(t('plan.change_something'), 'go', { to: 'questions' }, { cls: 'ghost' })}${s.approved ? '' : btn(t('plan.see_the_pay_dates'), 'go', { to: 'dates' }, { cls: 'ghost' })}${btn(t('ask.open'), 'askOpen', {}, { cls: 'ghost', controls: s.sheet === 'ask' ? 'open' : 'shut' })}</div>
   <div class="label">${t('plan.the_details')}</div>
-  ${fold('lines', t('plan.every_line_by_kind'), `${t('plan.a_tap_one_to_see', { a: plural(nLines, t('word.line')) })}`, Object.entries(groups).map(([g, ls]) => `<div class="sublabel">${esc(GROUP_LABEL[g] ?? t('plan.other'))}</div>${ls.map((l) => tap(`<span>${esc(lineLabel(l))} ${sourceChip(l)}${onCard(plan, l.id)}${l.conv?.via ? chip(l.conv.via.kind === 'gold' ? t('plan.in_gold') : t('plan.in_cur', { a: l.conv.orig.cur })) : ''}${l.assumedMonthly ? chip(t('plan.each_month'), 'warn') : ''}</span><span class="num">${f(l.funded)}${l.funded < l.want ? `<small> ${t('plan.of_a', { a: f(l.want) })}</small>` : ''}</span>`, 'sheet', { id: `line:${l.id}` }, { cls: 'line tap', controls: s.sheet === `line:${l.id}` ? 'open' : 'shut' })).join('')}`).join(''))}
+  ${fold('lines', t('plan.every_line_by_kind'), `${t('plan.a_tap_one_to_see', { a: plural(nLines, t('word.line')) })}`, Object.entries(groups).map(([g, ls]) => `<div class="sublabel">${esc(GROUP_LABEL[g] ?? t('plan.other'))}</div>${ls.map((l) => `${tap(`<span>${esc(lineLabel(l))} ${sourceChip(l)}${onCard(plan, l.id)}${l.conv?.via ? chip(l.conv.via.kind === 'gold' ? t('plan.in_gold') : t('plan.in_cur', { a: l.conv.orig.cur })) : ''}${l.assumedMonthly ? chip(t('plan.each_month'), 'warn') : ''}${estBasisLine(l)}</span><span class="num">${f(l.funded)}${l.funded < l.want ? `<small> ${t('plan.of_a', { a: f(l.want) })}</small>` : ''}</span>`, 'sheet', { id: `line:${l.id}` }, { cls: 'line tap', controls: s.sheet === `line:${l.id}` ? 'open' : 'shut' })}${realAmount(c, l)}`).join('')}`).join(''))}
   ${fold('net', t('plan.when_your_safety_net_is'), r.starterMonths === 0 ? t('plan.a_first_safety_net_is') : t('plan.first_net_when', { a: when(r.starterMonths, r.starterDate) }), `<div class="kv"><span>${t('plan.you_hold')}</span><span>${f(r.now)}${q.wellbeing.shock.weeksCovered > 0 ? `${t('plan.about_a_of_what_you', { a: plural(q.wellbeing.shock.weeksCovered, t('word.week')) })}` : ''}</span></div>
     ${r.locked ? `<div class="kv"><span>${t('plan.locked_until_a_date')}</span><span>${f(r.locked)}</span></div>` : ''}
     ${rowTo(c, lineOf('reserve.starter'), `<span>${t('plan.a_first_safety_net_of', { a: f(r.starterTarget) })}</span><span>${when(r.starterMonths, r.starterDate)}</span>`)}${rowTo(c, lineOf('reserve.full'), `<span>${t('plan.a_fuller_one_of_a', { a: f(r.fullTarget), b: plural(r.months, t('word.month')) })}</span><span>${when(r.fullMonths, r.fullDate)}</span>`)}`)}

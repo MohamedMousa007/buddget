@@ -1403,6 +1403,76 @@ test('ACCEPT-A', 'start A (Mohamed, full tour) against the onboarding mockup: fr
   console.log(`ACCEPT-A Mohamed is asked, in order: ${plan.questions.map((q) => q.id).join(', ')}`)
 })
 
+// "I'm not sure, estimate it for me" puts Buddgy's estimate into the plan (engine/policy.js estimateFor): a share of the
+// person's own usual income, by household size, from the country's survey shares; a fixed figure only with no income.
+const { estimateFor } = await import('./engine/policy.js')
+const estBase = (extra = {}) => ({ ...base(), answered: base().answered.filter((x) => !['food.groceries', 'health.any'].includes(x)), ...extra })
+const acceptEst = (p, qid) => {
+  const plan = quick(p)
+  const q = plan.questions.find((x) => x.id === qid)
+  const est = estimateFor(q, p, plan)
+  const amountKey = q.fields.find((f) => f.kind === 'amount' && !f.optional).key
+  const r = answerFromFields(p, q.id, { [amountKey]: String(est.value.amt) }, { question: q, at: '2026-12-01', asOf: '2026-12-01', estimate: est.basis })
+  return { plan, q, est, r, after: quick(r.profile) }
+}
+test('EST-1', 'Buddgy\'s estimate is deterministic, from the person\'s own income and household; a fixed default only with no income; none where nothing supports one', () => {
+  const p = estBase()
+  const plan = quick(p)
+  const food = plan.questions.find((x) => x.id === 'food.groceries')
+  const e = estimateFor(food, p, plan)
+  ok(stable(e) === stable(estimateFor(food, structuredClone(p), quick(structuredClone(p)))), 'same inputs, same estimate')
+  // 20,000 x 34.4% of spending x 36,700/44,200 spent of income x (1 / 2.1 for one adult against two adults and two children)
+  ok(e.value.cur === 'EGP' && e.value.amt === 2700 && e.minor === 270000 && e.basis.by === 'share' && e.basis.size === 1 && e.basis.pct === 14, `food for one adult on 20,000: ${JSON.stringify(e)}`)
+  const four = estBase({ household: { adults: 2, children: [{}, {}] } })
+  ok(estimateFor(food, four, quick(four)).value.amt === 5700, 'a household of four: the survey share itself')
+  const none = estBase({ incomes: [] })
+  const z = estimateFor(quick(none).questions.find((x) => x.id === 'food.groceries'), none, quick(none))
+  ok(z.basis.by === 'fixed' && z.value.amt === 2000 && z.value.cur === 'EGP', `no income: the fixed figure for the country, scaled to the household (${JSON.stringify(z)})`)
+  const de = estBase({ country: 'DE', planCur: 'EUR', incomes: [{ ...base().incomes[0], value: { amt: 2600, cur: 'EUR' } }], accounts: [{ ...base().accounts[0], balance: { amt: 500, cur: 'EUR' } }] })
+  ok(estimateFor(quick(de).questions.find((x) => x.id === 'food.groceries'), de, quick(de)) === null, 'no survey shares held for the country: no estimate')
+  for (const id of ['debt.balance:d', 'income.low:inc', 'estimate.confirm:x', 'housing.cost', 'stock.any']) ok(estimateFor({ id, fields: [] }, p, plan) === null, `${id}: no estimate`)
+  ok(POLICY_BASIS.estimates && POLICY_BASIS.equivalence, 'each estimate figure says where it comes from')
+})
+test('EST-2', 'an accepted estimate is in the plan\'s lines and totals, unknown in "% known" (which does not rise); a typed amount replaces it, one line', () => {
+  const p = estBase()
+  const { plan, est, r, after } = acceptEst(p, 'food.groceries')
+  ok(r.result === 'applied', `applied (${r.reason})`)
+  const food = after.alloc.lines.filter((l) => l.cat === 'food.groceries')
+  ok(food.length === 1 && food[0].want === est.minor && food[0].tier === 'needs', `one food line at the estimate, in needs: ${JSON.stringify(food.map((l) => [l.want, l.tier]))}`)
+  ok(food[0].prov.status === 'estimate' && food[0].prov.basis.by === 'share', 'its provenance is the estimate, with its basis')
+  const needs = (x) => x.alloc.parts.filter((y) => y.tier === 'needs').reduce((s, y) => s + y.want, 0)
+  ok(needs(after) - needs(plan) === est.minor, `needs grew by the estimate: ${needs(after) - needs(plan)} vs ${est.minor}`)
+  ok(after.quality.known.lines.find((l) => l.id === food[0].id)?.known === false, 'unknown in % known')
+  ok(after.quality.knownPercent <= plan.quality.knownPercent, `% known rose from an estimate: ${plan.quality.knownPercent} to ${after.quality.knownPercent}`)
+  ok(after.quality.estimates.some((x) => x.id === food[0].id), 'listed with the estimates')
+  const cq = after.questions.find((x) => x.id === `estimate.confirm:${food[0].id}`)
+  ok(cq && cq.fields.length === 1 && cq.fields[0].kind === 'amount', 'the real amount is asked on the same record')
+  const r2 = answerFromFields(r.profile, cq.id, { [cq.fields[0].key]: '3,100' }, { question: cq, at: '2026-12-01', asOf: '2026-12-01' })
+  const real = quick(r2.profile)
+  const food2 = real.alloc.lines.filter((l) => l.cat === 'food.groceries')
+  ok(r2.result === 'applied' && food2.length === 1 && food2[0].want === 310000 && food2[0].prov.status !== 'estimate', `the typed amount replaces the estimate: ${JSON.stringify(food2.map((l) => [l.want, l.prov?.status]))}`)
+  ok(!real.questions.some((x) => x.id.startsWith('estimate.confirm:')) && real.quality.knownPercent > after.quality.knownPercent, 'and % known rises once it is real')
+  // Every family with an estimate: health, a car's fuel, the household allowance (fixed, no question it replaces).
+  for (const [extra, qid] of [[{}, 'health.any'], [{ car: { owned: true, financed: false } }, 'car.fuel'], [{ household: { adults: 2, partner: { earns: false } } }, 'household.allowance']]) {
+    const x = acceptEst(estBase(extra), qid)
+    const out = (pl) => pl.alloc.lines.filter((l) => ['spend', 'known', 'debt_min', 'commitment'].includes(l.kind)).reduce((s, l) => s + l.want, 0)
+    ok(x.r.result === 'applied' && out(x.after) - out(x.plan) === x.est.minor, `${qid}: outgo moved by ${out(x.after) - out(x.plan)}, estimate ${x.est.minor}`)
+    ok(x.after.quality.knownPercent <= x.plan.quality.knownPercent, `${qid}: % known rose`)
+  }
+  // A car's fuel also closes "how do you get around" (transport.any): the estimate weighs at least that missing part.
+  const car = acceptEst(estBase({ car: { owned: true, financed: false }, answered: estBase().answered.filter((x) => x !== 'transport.any') }), 'car.fuel')
+  ok(car.plan.quality.known.lines.some((l) => l.missing === 'transport') && !car.after.quality.known.lines.some((l) => l.missing === 'transport'), 'the transport part was missing and the fuel closes it')
+  ok(car.after.quality.known.unknown >= car.plan.quality.known.unknown && car.after.quality.knownPercent <= car.plan.quality.knownPercent, `fuel shrank the unknown: ${car.plan.quality.known.unknown} to ${car.after.quality.known.unknown}`)
+})
+test('EST-3', 'Mohamed: his food estimate, and his acceptance figures unchanged by accepting it', () => {
+  const p = fromApp(STARTS.mohamed).profile
+  const { est, after } = acceptEst(p, 'food.groceries')
+  console.log(`EST-3 Mohamed's food estimate: ${fmt(est.minor, 'EGP')} a month (about ${est.basis.pct}% of what comes in, for a household of ${est.basis.size})`)
+  ok(est.value.amt === 4400 && est.basis.pct === 14 && est.basis.size === 1, `Mohamed's food estimate ${JSON.stringify(est)}`)
+  ok(Math.round(after.goals.find((g) => g.id === 'goal.dahab').needed / 100) === 2143, 'Dahab unchanged')
+  ok(after.cashflow.periods.find((x) => x.income > 0)?.start === '2026-12-24', 'next payday unchanged')
+})
+
 for (const note of pageNotes) console.log(`NOTE ${note}`)
 console.log(`engine self-check: ${checks} checks passed (${PERSONAS.length} personas x 3 stages x ${SCENARIOS.length} versions of the month, ${tests.length} named tests)`)
 if (verbose) {

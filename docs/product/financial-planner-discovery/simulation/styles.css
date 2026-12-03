@@ -77,6 +77,7 @@ h2:focus { outline: none; }
 .lead { margin: 0 0 4px; color: var(--text2); }
 .fine { margin: 0; font-size: 13px; color: var(--text2); }
 .fine.reviewer { border-inline-start: 3px solid var(--primary); padding-inline-start: 8px; }
+.fine.est-basis { display: block; font-weight: 400; }
 .label { margin-top: 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text2); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .btn { min-height: 44px; padding: 10px 16px; border-radius: var(--r); border: 1px solid var(--border); background: var(--card); cursor: pointer; font-weight: 600; flex: 1 1 auto; text-align: center; }

@@ -553,7 +553,7 @@ add({
   'stepwhy.reserve': 'A bigger cushion, sized from your own situation. You can change how fast it is built.',
   'stepwhy.goals': 'The things you are saving toward, and money owed to family with no fixed schedule.',
   'stepwhy.longterm': 'Money you already put away for the long term. The plan only shows whether there is room for it.',
-  'source.voice': 'You said', 'source.typed': 'You wrote', 'source.question': 'You told me', 'source.calculator': 'Estimate', 'source.benchmark': 'Estimate',
+  'source.voice': 'You said', 'source.typed': 'You wrote', 'source.question': 'You told me', 'source.calculator': 'Estimate', 'source.benchmark': 'Estimate', 'source.buddgy': "Buddgy's estimate",
   'level.needs_clarification': 'Not enough yet', 'levelwhy.needs_clarification': 'I need to know what comes in before I can plan.',
   'level.indicative': 'A first sketch', 'levelwhy.indicative': 'Enough for a rough picture. Something is still open, assumed, or does not add up yet.',
   'level.usable': 'Most of your money is in the picture', 'levelwhy.usable': 'The big things are confirmed by you. It gets sharper once it is checked against real spending.',
@@ -841,7 +841,9 @@ const STEP_KEYS = ['needs', 'known', 'owed', 'living', 'catchup', 'starter', 'co
 /** The steps of the plan, in the order money reaches them, in everyday words. */
 export const STEP = table('step', STEP_KEYS)
 export const STEP_WHY = table('stepwhy', STEP_KEYS)
-export const SOURCE = table('source', ['voice', 'typed', 'question', 'calculator', 'benchmark', 'app'])
+export const SOURCE = table('source', ['voice', 'typed', 'question', 'calculator', 'benchmark', 'app', 'buddgy'])
+/** The one-line basis of Buddgy's estimate (engine/policy.js estimateFor), in the page's language. */
+export const estBasis = (b) => (b.by === 'fixed' ? t('est.basis.fixed', { n: ltr(b.size) }) : b.scaled ? t('est.basis.share_home', { pct: ltr(`${b.pct}%`), n: ltr(b.size) }) : t('est.basis.share', { pct: ltr(`${b.pct}%`) }))
 const LEVEL_KEYS = ['needs_clarification', 'indicative', 'usable', 'detailed']
 export const LEVEL = new Proxy(Object.fromEntries(LEVEL_KEYS.map((k) => [k, k])), { get: (tg, k) => (k in tg ? [t(`level.${k}`), t(`levelwhy.${k}`)] : undefined) })
 const STATUS_TONE = { confirmed: 'good', estimated: 'warn', question: 'warn', needed: 'warn', nothing: '' }
@@ -918,7 +920,7 @@ export function describe(c, o = {}) {
  * for errors only (design system), so a shortfall, a short week and a missing answer all use the amber tone.
  */
 /** A question's words. A removed card's question is worded here (the engine's sentence names the card it no longer has). */
-export const askText = (q) => (String(q.id).startsWith('card:removed.') ? t('card.removed_ask') : unId(eng(q.strings?.ask, q.ask)))
+export const askText = (q) => (String(q.id).startsWith('card:removed.') ? t('card.removed_ask') : q.estimate ? t('est.real_ask', { a: labelText(q.estimate.label), b: money(q.estimate.amount, q.estimate.cur) }) : unId(eng(q.strings?.ask, q.ask)))
 /** An engine sentence that fell back to a record id (a cost with no name, "spend.food.groceries.0") shows the category's name. */
 const unId = (x) => String(x).replace(/\b(?:spend|irregular)\.([a-z]+\.[a-z_]+)\.\d+\b/g, (m, cat) => (CATS[cat] ? labelText(CATS[cat].label) : m))
 
@@ -950,7 +952,7 @@ add({
   "q.back_label": "Back: change my last answer",
   "q.skip_label": "Skip this question: the plan will say what it would change",
   "q.why_label": "Why I ask",
-  "q.estimate": "I'm not sure, estimate it for me",
+  "q.estimate": "Not sure? I'll use about {a} for now",
   "q.sub_income": "Against {a} coming in each month.",
   "q.chip_skipped": "Skipped",
   "q.chip_estimated": "Estimated",
@@ -971,8 +973,13 @@ add({
   "topic.done": "{a}: done",
   "insight.share": "{a} a month: {b} of what comes in.",
   "insight.perday": "That leaves {a} a day after what you must pay.",
-  "insight.estimate": "My estimate for {part}: about {a} a month, a typical share. Not planned yet, and counted as unknown in % known.",
-  "insight.unsure": "Left open: the plan will say what it would change.",
+  "insight.estimate": "Added my estimate: about {a} a month, {b}. It counts as unknown until you enter the real amount.",
+  "est.chip": "Buddgy's estimate",
+  "est.basis.share": "about {pct} of what comes in",
+  "est.basis.share_home": "about {pct} of what comes in, for a household of {n}",
+  "est.basis.fixed": "a fixed starting figure for where you live, for a household of {n}, not your own numbers",
+  "est.real": "Enter the real amount",
+  "est.real_ask": "What do you actually pay for {a}? I used {b} as my estimate.",
   "insight.skipped": "Skipped for now. The plan will say what it is missing.",
   "enough.title": "That's enough for a solid plan",
   "enough.lead": "Build it now, or keep going to make it sharper: {n} more.",

@@ -467,6 +467,8 @@ export function apply(profile, proposals, decisions = {}, meta = {}) {
     // A schedule the words did not give (or contradict) is held; words heard on a record with no schedule hold a new one.
     let prov = { source: meta.source ?? 'typed', status: statusOf(p, meta), certainty: p.certainty ?? null, at: meta.at, quote: p.quote, utterance: meta.utterance ?? null, edited: Boolean(d?.edit) }
     if ((p.checks ?? []).includes('date_not_in_quote') && !d?.edit) prov = { ...prov, dateAssumed: true }
+    // Buddgy's estimate, accepted with one tap: written like any answer, but never known (D42) and with its basis.
+    if (meta.estimate) prov = { ...prov, source: 'buddgy', status: 'estimate', basis: meta.estimate, note: meta.estimate.note }
     if (p.action === 'clarify') {
       const opt = p.options.find((o) => o.key === d?.answer)
       if (!opt) {

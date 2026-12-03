@@ -2,6 +2,7 @@
 // source), practice (counselling practice), choice (a product decision the owner can change), inherited (taken from
 // engine v2 and not yet justified). Each is a default the user can override through a preference, never a rule
 // applied silently. Mechanics that are not judgements (52 weeks a year, minor units) stay in the code.
+import { unitOf } from './money.js'
 
 export const POLICY = {
   version: 'p0.4',
@@ -96,6 +97,27 @@ export const POLICY = {
   /** Question ordering. Used only to rank questions; never shown and never a plan amount. */
   questionPrior: { housing: 0.25, food: 0.3, utilities: 0.06, transport: 0.08, children: 0.1, debts: 0.1, subscriptions: 0.02, savings: 0.1, support: 0.05, irregular: 0.05, gameya: 0.05, lifestyle: 0.08, personal: 0.05, health: 0.03 },
   questionStake: { netPay: 0.15, aprOfBalance: 0.02, allowanceCovers: 0.1, payoutMonths: 6, estimate: 0.3, carOtherItems: 0.4, standingOfPayment: 3 },
+
+  /**
+   * Buddgy's estimate, when the person taps "I'm not sure" on an amount (estimateFor). Per country pack: the survey's
+   * shares of household spending, turned into shares of income by the survey's own spending-to-income ratio, and scaled
+   * to the person's household (`equivalence`). `fixed` (a household of the reference size, in the pack's currency) is
+   * used only when there is no income to take a share of. `part` is the part of "% known" (D42) an accepted estimate
+   * stands in for. A family not listed here gets no estimate.
+   */
+  estimates: {
+    EG: {
+      survey: { spend: 36700, income: 44200 },
+      families: {
+        'food.groceries': { cat: 'food.groceries', part: 'food', share: 0.344, scaled: true, fixed: { amt: 4200, cur: 'EGP' } },
+        'household.allowance': { cat: 'family.allowance', part: 'food', share: 0.344, scaled: true, fixed: { amt: 4200, cur: 'EGP' } },
+        'health.any': { cat: 'health.medication', part: 'health', share: 0.1, scaled: true },
+        'car.fuel': { cat: 'transport.fuel', part: 'transport', share: 0.063, scaled: false },
+      },
+    },
+  },
+  /** How a household's needs grow with its size (first adult, each other adult, each child), and the household the survey shares stand for. */
+  equivalence: { first: 1, adult: 0.5, child: 0.3, reference: { adults: 2, children: 2 } },
 }
 
 export const POLICY_BASIS = {
@@ -135,6 +157,50 @@ export const POLICY_BASIS = {
   sensitivity: { basis: 'choice', note: 'round steps that a user can read' },
   questionPrior: { basis: 'choice', note: 'flat shares of income, for ordering only; to be replaced by survey shares by household type once approved' },
   questionStake: { basis: 'choice', note: 'how much of an amount an answer could move, for ordering only' },
+  estimates: { basis: 'evidence', note: 'Egypt: HIECS 2013/14 (CAPMAS, via Ahram Online 2016-07-26; research/03 Part 2, S27): food and beverages 34.4%, health 10%, transport 6.3% of household spending; average spending 36,700 of income 44,200 a year. Twelve years old; to be replaced by HIECS 2021/22 shares once readable for commercial use (S28). The household allowance uses the food share (it pays for running the house); a car\'s fuel uses the whole transport share and is not scaled by household. Fixed figure, used only with no income: 4,200 a month for a family of four, the lowest of three family budgets in market-isolated B2 (S24, Masrawy 2026-10-22; not verified as a range), shown as a fixed figure, not the person\'s numbers. Rounded to two significant figures. Other countries hold no shares yet, so they get no estimate.' },
+  equivalence: { basis: 'practice', note: 'OECD-modified equivalence scale: 1 for the first adult, 0.5 for each other adult, 0.3 for each child. The survey shares are taken as those of two adults and two children: a choice, as the survey\'s average household size was not read.' },
+}
+
+/** Rounds a positive amount to two significant figures (4,351 is 4,400; 354 is 350). */
+const twoFigures = (x) => {
+  if (!(x > 0)) return 0
+  const step = 10 ** Math.max(0, Math.floor(Math.log10(x)) - 1)
+  return Math.round(x / step) * step
+}
+const scaleOf = (adults, children, e) => e.first + e.adult * Math.max(0, adults - 1) + e.child * children
+
+/**
+ * Buddgy's estimate for an amount question, or null when nothing supports one (never a figure from nowhere). One
+ * function, so the policy can change in one place. `plan` needs `n` (incomeBasis, planCur). Returns
+ * { family, cat, value: { amt, cur }, minor, basis: { by: 'share' | 'fixed', family, country, pct, size, scaled, note } }:
+ * `value` in the plan currency, major units, rounded; `basis` is what the page says and what the record keeps.
+ */
+export function estimateFor(question, profile, plan, policy = POLICY) {
+  const family = String(question?.id ?? '').split(':')[0]
+  const pack = policy.estimates[profile?.country]
+  const row = pack?.families[family]
+  const n = plan?.n
+  if (!row || !n || String(question.id).includes(':')) return null
+  const e = policy.equivalence
+  const adults = profile.household?.adults ?? 1
+  const children = profile.household?.children?.length ?? 0
+  const size = adults + children
+  const ratio = row.scaled ? scaleOf(adults, children, e) / scaleOf(e.reference.adults, e.reference.children, e) : 1
+  const cur = n.planCur
+  let amt
+  let basis
+  if (n.incomeBasis > 0) {
+    const share = row.share * (pack.survey.spend / pack.survey.income) * ratio
+    amt = twoFigures((n.incomeBasis / unitOf(cur)) * share)
+    basis = { by: 'share', pct: Math.round(100 * share) }
+  } else {
+    if (!row.fixed || row.fixed.cur !== cur) return null
+    amt = twoFigures(row.fixed.amt * ratio)
+    basis = { by: 'fixed', pct: null }
+  }
+  if (!(amt > 0)) return null
+  const note = basis.by === 'share' ? `about ${basis.pct}% of what comes in${row.scaled ? `, for a household of ${size}` : ''}` : `a fixed starting figure for where you live, for a household of ${size}, not your own numbers`
+  return { family, cat: row.cat, value: { amt, cur }, minor: amt * unitOf(cur), basis: { ...basis, family, part: row.part, country: profile.country, size, scaled: row.scaled, note: `Buddgy's estimate: ${note}` } }
 }
 
 /** Months of needs the full reserve aims for, with the reasons, so the review can show why. */

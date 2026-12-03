@@ -8,6 +8,7 @@ import { canPlanIn, ALL_COUNTRIES, PLAN_CURRENCIES, OTHER_CURRENCIES, WALLETS } 
 import { fullPlan, compute, fitsOf, personOf, parseAmount, personaAnswer, rankOrder, leftOf, knownDrop, recordOf, recordKindOf, recordWrite, AMOUNT_FIELD, AT, LIBRARY, topicOf, freshOf, TOPICS } from './model.js'
 import { t } from './copy.js'
 import { savesOnTap } from './screens/fields.js'
+import { estimateFor } from './engine/policy.js'
 
 /** The builder, in order (document 24): the Budget page's empty state, then only what is missing, then the plan. */
 export const JOURNEY = [
@@ -36,7 +37,7 @@ export function initialState(pid = 'mohamed') {
     view: 'loading', saved: false, seq: 0,
     edits: { income: 0, strategy: null, horizon: null },
     tab: 'engine', theme: 'auto',
-    cur: null, country: null, pick: null, learn: [], move: null, down: null, cheered: false, confetti: false,
+    cur: null, country: null, pick: null, learn: [], move: null, down: null, cheered: false, confetti: false, focus: null,
     ask: { topic: null, text: '', miss: false },
   }
 }
@@ -58,22 +59,25 @@ const amountOr = (s, key, raw, ok) => {
 }
 // Each logged answer remembers whether its question was needed. It also records how "left after what you must pay"
 // moved ("was, now"), why "% known" went down, and the step on the trail Back walks (document 25).
-const logAnswer = (s, entry) => {
+const logAnswer = (s, entry, how = 'answer') => {
   const before = compute(s).plan
   const q = before.questions.find((x) => x.id === entry.q)
   const crit = Boolean(q?.critical)
-  const next = { ...s, log: [...s.log.filter((e) => e.q !== entry.q), { ...entry, crit }], skip: omit(s.skip, entry.q), form: omit(s.form, entry.q), formErr: omit(s.formErr, entry.q) }
+  let next = { ...s, log: [...s.log.filter((e) => e.q !== entry.q), { ...entry, crit }], skip: omit(s.skip, entry.q), form: omit(s.form, entry.q), formErr: omit(s.formErr, entry.q) }
   const after = compute(next).plan
+  // An accepted estimate's "what do you actually pay?" waits for the end of this pass, listed there as estimated.
+  const held = how === 'estimate' ? after.questions.filter((x) => x.id.startsWith('estimate.confirm:') && !before.questions.some((y) => y.id === x.id)).map((x) => x.id) : []
+  if (held.length) next = { ...next, skip: { ...next.skip, ...Object.fromEntries(held.map((id) => [id, 'unsure'])) } }
   const was = leftOf(before)
   const now = leftOf(after)
-  return stepped({ ...next, move: was !== now ? { was, now } : null, down: knownDrop(before.quality.known, after.quality.known) }, q, 'answer')
+  return stepped({ ...next, move: was !== now ? { was, now } : null, down: knownDrop(before.quality.known, after.quality.known) }, q, how, held)
 }
 /** One step of the question flow on the trail (answered, none, skipped, estimated), and the topic it just finished. */
-function stepped(s, q, how) {
+function stepped(s, q, how, held = []) {
   if (!q) return s
   const topic = topicOf(q)
   const cleared = freshOf(compute(s), s).some((x) => topicOf(x) === topic) ? null : topic
-  return { ...s, trail: [...s.trail, { q: q.id, topic, how }].slice(-80), cleared }
+  return { ...s, trail: [...s.trail, { q: q.id, topic, how, ...(held.length ? { held } : {}) }].slice(-80), cleared }
 }
 /** Rule 6: an answer to a question about a record is written to that record (null when the engine refuses it);
  * any other answer is a builder answer, kept in budgetProfile. */
@@ -319,17 +323,30 @@ export const HANDLERS = {
     if (next) return { ...next, sheet: null }
     return { ...s, formErr: { ...s.formErr, [q.id]: { errors: r.errors ?? [], reason: r.result === 'no_effect' ? 'state.that_changes_nothing_on_file' : r.errors?.length ? null : 'state.that_answer_could_not_be' } } }
   },
-  // "I'm not sure, estimate it for me" (amount screens) and Skip (the top bar): the question stays open in the plan.
-  qUnsure: (s, a) => { const q = questionOf(s, a.id); return q ? stepped({ ...s, move: null, down: null, skip: { ...s.skip, [a.id]: 'unsure' } }, q, 'unsure') : s },
+  // "I'm not sure: use about X for now" (amount screens): Buddgy's estimate, worked out here and never taken from the
+  // action, is written through the same answer path as a typed amount, with provenance "estimate" and its basis.
+  qUnsure: (s, a) => {
+    const c = compute(s)
+    const q = c.plan.questions.find((x) => x.id === a.id)
+    const est = q && estimateFor(q, c.profile, c.plan)
+    const f = q?.fields.find((x) => x.kind === 'amount' && !x.optional)
+    return est && f && !recordKindOf(q) ? logAnswer(s, { q: q.id, by: 'estimate', values: { [f.key]: String(est.value.amt) }, question: q, estimate: est.basis }, 'estimate') : s
+  },
+  // "Enter the real amount" on an estimated line: its amount question, first on the question card.
+  qReal: (s, a) => {
+    const id = `estimate.confirm:${a.id}`
+    return questionOf(s, id) ? { ...go(s, 'questions'), sheet: null, skip: omit(s.skip, id), focus: id } : s
+  },
+  // Skip (the top bar): the question stays open in the plan.
   qLater: (s, a) => { const q = questionOf(s, a.id); return q ? stepped({ ...s, move: null, down: null, seq: s.seq + 1, skip: { ...omit(s.skip, a.id), [a.id]: `later:${s.seq + 1}` } }, q, 'skip') : s },
-  qAgain: (s) => ({ ...s, skip: {}, ends: [], trail: s.trail.filter((x) => !['skip', 'unsure'].includes(x.how)) }),
+  qAgain: (s) => ({ ...s, skip: {}, ends: [], trail: s.trail.filter((x) => x.how !== 'skip') }),
   // The top bar's Back on the question card: undoes the last step (an answer, a None, a skip or an estimate).
   qUndo: (s) => {
     const last = s.trail[s.trail.length - 1]
     const base = { ...s, move: null, down: null, cleared: null, sheet: null }
     if (!last) return s
     const rest = { ...base, trail: s.trail.slice(0, -1), ends: s.ends.filter((x) => x !== last.topic) }
-    return ['skip', 'unsure'].includes(last.how) ? { ...rest, skip: omit(s.skip, last.q) } : { ...rest, log: s.log.filter((e) => e.q !== last.q) }
+    return last.how === 'skip' ? { ...rest, skip: omit(s.skip, last.q) } : { ...rest, log: s.log.filter((e) => e.q !== last.q), skip: (last.held ?? []).reduce(omit, s.skip) }
   },
 
   // When money is short. Drag to reorder (the Reorder pattern of SplitSavingsSheet); Move up and Move down stay for

@@ -3,14 +3,14 @@
 // answer controls (tiles, one amount, a list), at most one primary and at most one quiet text action. A record's
 // "do you have any" question opens the record's own sheet from a kind tile; everything else is answered here.
 import { esc, btn, tap, area } from '../ui.js'
-import { t, STR, money, eng, engPlain, askText, plural, dayY, ltr, describe, labelText } from '../copy.js'
+import { t, STR, money, eng, engPlain, askText, plural, dayY, ltr, describe, labelText, estBasis } from '../copy.js'
 import { freshOf, topicOf, TOPICS, personaAnswer, leftOf, AT } from '../model.js'
 import { questionForm, savesOnTap } from './fields.js'
 import { say, icon, iconFor, learningNote, pickerRow } from './kit.js'
 import { recordKindOf, catName } from './records.js'
 import { tellOf } from '../state.js'
 import { toMinor } from '../engine/money.js'
-import { MISSING_PART } from '../engine/readiness.js'
+import { estimateFor } from '../engine/policy.js'
 
 const fam = (q) => String(q?.id ?? '').split(':')[0]
 const listField = (q) => q?.fields?.find((f) => f.kind === 'list')
@@ -20,7 +20,7 @@ const hasNoneOption = (q) => q.fields?.some((f) => f.kind === 'choice' && f.opti
 export const noneTile = (q) => NONE.has(fam(q)) && !hasNoneOption(q)
 /** A record's list question ("do you have any debts"): kind tiles open the record's sheet. */
 export const opensSheet = (q) => Boolean(recordKindOf(q) && listField(q))
-/** One amount and no choice or list: the screen offers "I'm not sure, estimate it for me". */
+/** One amount and no choice or list: the screen offers Buddgy's estimate, where policy has one (estimateFor). */
 export const isAmountScreen = (q) => !listField(q) && !q.fields.some((f) => f.kind === 'choice') && q.fields.filter((f) => f.kind === 'amount' && !f.optional).length === 1 && !/^(plausible|fix):/.test(q.id)
 /** Families with a personal question text in the catalogues (`ask.<family>`); the rest use the engine's own words. */
 const personal = (q) => `ask.${fam(q)}` in STR && !String(q.id).includes(':')
@@ -29,7 +29,8 @@ const personal = (q) => `ask.${fam(q)}` in STR && !String(q.id).includes(':')
 export function flowOf(c) {
   const { s, plan } = c
   const fresh = freshOf(c, s)
-  const q = fresh[0] ?? null
+  // "Enter the real amount" puts that question first; otherwise the queue's order.
+  const q = fresh.find((x) => x.id === s.focus) ?? fresh[0] ?? null
   const last = s.trail[s.trail.length - 1] ?? null
   const needed = plan.questionSummary?.needed ?? plan.questions.filter((x) => x.critical).length
   const topic = q ? topicOf(q) : 'plan'
@@ -76,10 +77,9 @@ function insight(c, f) {
   const last = f.last
   const line = (kind, text) => `<p class="insight" data-insight="${kind}">${esc(text)}</p>`
   if (last && last.q !== f.q?.id) {
-    if (last.how === 'unsure') {
-      const part = MISSING_PART[last.q]
-      const est = part && k.lines.find((l) => l.id === `missing.${part}`)
-      return est ? line('estimate', t('insight.estimate', { part: t(`known.part.${part}`), a: money(est.amount, plan.cur) })) : line('unsure', t('insight.unsure'))
+    if (last.how === 'estimate') {
+      const e = plan.questions.find((x) => x.id === last.held?.[0])?.estimate
+      if (e?.basis) return line('estimate', t('insight.estimate', { a: money(e.amount, e.cur), b: estBasis(e.basis) }))
     }
     if (last.how === 'skip') return line('skip', t('insight.skipped'))
     if (last.how === 'answer' && s.move && plan.alloc.income > 0) {
@@ -129,11 +129,13 @@ function primaryOf(c, q) {
   if (listField(q) && !(c.s.form[q.id]?.[listField(q).key] ?? []).length) return ''
   return btn(t('build.continue'), 'fSave', { id: q.id }, { cls: 'primary' })
 }
-/** The one quiet text action, where one belongs: the estimate on an amount, or the engine's own way out. */
-function quietOf(q) {
+/** The one quiet text action, where one belongs: Buddgy's estimate on an amount, shown before it is accepted, or the
+ * engine's own way out. */
+function quietOf(c, q) {
   if (q.id.startsWith('plausible:')) return btn(t('build.yes_it_is_right'), 'qKeep', { id: q.id }, { cls: 'quiet' })
   if (q.id.startsWith('fix:')) return btn(t('build.leave_it_out_of_the'), 'qRemove', { id: q.id }, { cls: 'quiet' })
-  return isAmountScreen(q) ? btn(t('q.estimate'), 'qUnsure', { id: q.id }, { cls: 'quiet' }) : ''
+  const est = isAmountScreen(q) && estimateFor(q, c.profile, c.plan)
+  return est ? btn(t('q.estimate', { a: money(est.minor, est.value.cur) }), 'qUnsure', { id: q.id }, { cls: 'quiet' }) : ''
 }
 
 function questionView(c, f) {
@@ -154,7 +156,7 @@ function questionView(c, f) {
   const mine = personaAnswer(persona, s, q.id)
   const sub = isAmountScreen(q) && plan.alloc.income > 0 ? `<p class="lead">${esc(t('q.sub_income', { a: money(plan.alloc.income, plan.cur) }))}</p>` : ''
   const looksOff = q.id.startsWith('plausible:') && q.reference ? `<p class="fine">${t('build.households_like_yours_usually_spend', { a: esc(q.reference.low.cur), b: q.reference.low.amt.toLocaleString('en-US'), c: q.reference.high.amt.toLocaleString('en-US'), d: esc(q.reference.src.split(':')[0]), e: dayY(q.reference.asOf) })}</p>` : ''
-  const quiet = quietOf(q)
+  const quiet = quietOf(c, q)
   const primary = primaryOf(c, q)
   return `<div class="q-body" data-q="${esc(q.id)}" data-shape="${opensSheet(q) ? 'record' : savesOnTap(q) ? 'choice' : isAmountScreen(q) ? 'amount' : listField(q) ? 'list' : 'form'}">${intro}
   <div class="q-head"><h2 tabindex="-1">${esc(titleOf(c, q, first))}</h2><div class="q-icons">${tap(icon('info', 20), 'learn', { id: `why:${q.id}` }, { cls: 'icon-tap', label: t('q.why_label'), controls: whyOpen ? 'open' : 'shut' })}${tap(`${icon('keyboard', 18)}${icon('mic', 16)}`, 'sheet', { id: 'tell' }, { cls: 'icon-tap tell-b', label: t('tell.open'), controls: s.sheet === 'tell' ? 'open' : 'shut' })}</div></div>
