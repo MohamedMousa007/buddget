@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { TourChecklist } from '@/components/features/setup/TourChecklist'
 import { useAccounts } from '@/lib/accounts/useAccounts'
 import { useSetupProgress, type SetupStepId } from '@/hooks/useSetupProgress'
 import { dailyAllowance } from '@/lib/onboarding/payday'
@@ -24,8 +25,9 @@ const fmt = (n: number) => Math.round(n).toLocaleString('en-US')
 /**
  * What an empty Flow shows a new account. With accounts and payday in, it leads with the per-day number and the first
  * expense; otherwise it picks up the setup where it stopped and lists the rest. Same steps as the setup checklist.
+ * `tour` (under `onboarding_v2`): the Finish setup card over the tour's stops, with Later rows and "Resume the tour".
  */
-export function FlowSetupState({ className }: { className?: string }) {
+export function FlowSetupState({ className, variant = 'default' }: { className?: string; variant?: 'default' | 'tour' }) {
   const c = useOnboardingCopy()
   const { steps, doneCount } = useSetupProgress()
   const { record, resume } = useOnboarding()
@@ -35,6 +37,7 @@ export function FlowSetupState({ className }: { className?: string }) {
   const payday = useFinanceStore((s) => s.incomeSources.find((i) => i.isRecurring)?.dayOfMonth)
   const setActiveModal = useSettingsStore((s) => s.setActiveModal)
   const [open, setOpen] = useState(false)
+  if (variant === 'tour') return <TourChecklist compact className={className} />
 
   const done = new Set(steps.filter((s) => s.done).map((s) => s.id))
   const todo = steps.filter((s) => !s.done)

@@ -10,8 +10,7 @@ import { useOnboardingCopy } from '@/components/features/onboarding/useOnboardin
 import { notifyCheck } from '@/hooks/useNotifyDecision'
 import { useSettingsHubCopy } from '@/lib/i18n/settingsHubCopy'
 import { reportThisDevice } from '@/lib/devices/notify'
-import { createClient } from '@/lib/supabase/client'
-import { registerPushNotifications } from '@/lib/native/pushNotifications'
+import { pushAnswer, requestPush } from '@/lib/notifications/pushPermission'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
 
@@ -31,7 +30,7 @@ export function PushPrePromptSheet({ open, onClose, otherPhones = null }: { open
   const names = found ?? otherPhones
 
   /** An account that predates the setup journey has no record; `doneAt` keeps the journey from opening for it. */
-  const remember = (patch: { push: 'allowed' | 'later'; pushLaterAt?: string }) => {
+  const remember = (patch: ReturnType<typeof pushAnswer>) => {
     const existing = useFinanceStore.getState().profile.financialProfile?.onboarding
     writeOnboardingRecord(existing ? patch : { ...patch, doneAt: new Date().toISOString() })
   }
@@ -47,22 +46,15 @@ export function PushPrePromptSheet({ open, onClose, otherPhones = null }: { open
     }
   }
 
-  const register = async (explicit: boolean) => {
-    const { data } = await createClient().auth.getSession()
-    const session = data.session
-    const granted = session
-      ? await registerPushNotifications({ accessToken: session.access_token, userId: session.user.id, locale: language, notify: explicit ? true : undefined })
-      : false
-    remember(granted ? { push: 'allowed' } : { push: 'later', pushLaterAt: new Date().toISOString() })
-  }
+  const register = async (explicit: boolean) => remember(pushAnswer(await requestPush(language, explicit ? true : undefined)))
 
-  const later = () => void finish(async () => remember({ push: 'later', pushLaterAt: new Date().toISOString() }))
+  const later = () => void finish(async () => remember(pushAnswer(false)))
 
   const keepQuiet = () =>
     void finish(async () => {
       useSettingsStore.getState().setPushOptOut(true)
       await reportThisDevice(false)
-      remember({ push: 'later', pushLaterAt: new Date().toISOString() })
+      remember(pushAnswer(false))
     })
 
   const allow = async () => {

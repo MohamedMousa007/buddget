@@ -178,6 +178,8 @@ interface SettingsState {
   debtSheetPayFull: boolean
   /** When opening add-debt, jump straight to this family's form (skip the picker). */
   debtSheetPresetFamily: 'personal' | 'installment' | null
+  /** With a preset family: open the borrow form on "Owed to me" (the tour's "Money I lent"). */
+  debtSheetPresetDirection: 'they_owe' | null
   /** Edit sheet opened from a card's "Set a payoff goal" CTA: open with the goal toggle on. */
   debtSheetGoalIntent: boolean
   openDebtGoalEdit: (debtId: string) => void
@@ -216,7 +218,7 @@ interface SettingsState {
   openAiChatWithSeed: (text: string, send?: boolean) => void
   clearAiChatSeed: () => void
   setFocusInsightId: (id: string | null) => void
-  openDebtSheetNew: (family?: 'personal' | 'installment') => void
+  openDebtSheetNew: (family?: 'personal' | 'installment', direction?: 'they_owe') => void
   openPayDebtSheet: () => void
   openDebtSheetRecordPayment: (debtId: string, full?: boolean) => void
   resetDebtSheetIntent: () => void
@@ -314,6 +316,7 @@ export const useSettingsStore = create<SettingsState>()(
       debtSheetPrefillDebtId: null,
       debtSheetPayFull: false,
       debtSheetPresetFamily: null,
+      debtSheetPresetDirection: null,
       debtSheetGoalIntent: false,
       buddgyOrb: { side: 'left', top: 620 },
       setBuddgyOrb: (pos) => set({ buddgyOrb: pos }),
@@ -354,12 +357,13 @@ export const useSettingsStore = create<SettingsState>()(
       setFocusInsightId: (id) => set({ focusInsightId: id }),
       setInsightsSeen: (sig) => set({ insightsSeen: sig }),
       setInsightsRemindedAt: (at) => set({ insightsRemindedAt: at }),
-      openDebtSheetNew: (family) =>
+      openDebtSheetNew: (family, direction) =>
         set({
           debtSheetPaymentOnly: false,
           debtSheetPrefillDebtId: null,
           debtSheetPayFull: false,
           debtSheetPresetFamily: family ?? null,
+          debtSheetPresetDirection: direction ?? null,
           activeModal: 'addDebt',
         }),
       openPayDebtSheet: () =>
@@ -379,7 +383,7 @@ export const useSettingsStore = create<SettingsState>()(
       openDebtGoalEdit: (debtId) =>
         set({ editingDebtId: debtId, debtSheetGoalIntent: true, debtSheetPaymentOnly: false, debtSheetPrefillDebtId: null, activeModal: 'editDebt' }),
       resetDebtSheetIntent: () =>
-        set({ debtSheetPaymentOnly: false, debtSheetPrefillDebtId: null, debtSheetPayFull: false, debtSheetPresetFamily: null, debtSheetGoalIntent: false }),
+        set({ debtSheetPaymentOnly: false, debtSheetPrefillDebtId: null, debtSheetPayFull: false, debtSheetPresetFamily: null, debtSheetPresetDirection: null, debtSheetGoalIntent: false }),
       resetSettings: () =>
         set({
           sidebarOpen: false,

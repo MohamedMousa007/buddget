@@ -49,6 +49,8 @@ import { toISODate } from '@/lib/utils/paydaySchedule'
 import { useShortDate } from '@/hooks/useShortDate'
 import { useWeekendFirstDay } from '@/hooks/useWeekStart'
 import { useLocale, useT } from '@/lib/i18n'
+import { useTourSession } from '@/lib/onboarding/tourSession'
+import { IncomeExample } from '@/components/features/tour/IncomeExample'
 import type { Dictionary } from '@/lib/i18n'
 import type { IncomeSourceType, PaymentMethod } from '@/lib/store/types'
 
@@ -96,6 +98,7 @@ export function PaydaysPage() {
       openAmountReceived: s.openAmountReceived,
     })),
   )
+  const tourExample = useTourSession((s) => s.example === 'income')
   // "Open in Paydays" from an income detail lands straight on that payday.
   const [pickedId, setPickedId] = useState<string | null>(() => useSettingsStore.getState().paydayFocusId)
   useEffect(() => {
@@ -187,6 +190,14 @@ export function PaydaysPage() {
   const add = (prefill?: PaydayPrefill) => openNewPayday(prefill)
   const column = 'mx-auto w-full max-w-[var(--page-max)] px-4 pb-6 pt-4 lg:px-6'
 
+  if (tourExample) {
+    return (
+      <div className={column}>
+        <IncomeExample />
+      </div>
+    )
+  }
+
   if (!dataReady) {
     return (
       <div className={column}>
@@ -209,7 +220,7 @@ export function PaydaysPage() {
           >
             <div className="flex flex-col gap-2">
               {STARTERS.map((s) => (
-                <SelectableCard key={s.type} as="action" onClick={() => add({ sourceType: s.type, name: t.paydays[s.name] as string })}>
+                <SelectableCard key={s.type} as="action" data-tour-target={`income-${s.type}`} onClick={() => add({ sourceType: s.type, name: t.paydays[s.name] as string })}>
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]">
                     <s.icon className="size-5" strokeWidth={1.75} aria-hidden />
                   </span>

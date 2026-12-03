@@ -64,10 +64,12 @@ export interface ProMemberCardProps {
   /** Accessible name of the flip control. */
   flipLabel: string
   onFlip?: (flipped: boolean) => void
+  /** Opens on the back (the benefits). */
+  defaultFlipped?: boolean
   className?: string
 }
 
 /** The Pro membership card on the flip rig. Wrap it in `CardSpotlight` on a page. */
-export function ProMemberCard({ front, back, flipLabel, onFlip, className }: ProMemberCardProps) {
-  return <FlipCardRig label={flipLabel} onFlip={onFlip} className={className} front={<ProMemberCardFront {...front} />} back={<ProMemberCardBack {...back} />} />
+export function ProMemberCard({ front, back, flipLabel, onFlip, defaultFlipped, className }: ProMemberCardProps) {
+  return <FlipCardRig label={flipLabel} onFlip={onFlip} defaultFlipped={defaultFlipped} className={className} front={<ProMemberCardFront {...front} />} back={<ProMemberCardBack {...back} />} />
 }

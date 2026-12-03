@@ -1,0 +1,43 @@
+/* The v2 guided tour. Above sheets and pickers, below dialogs, so a confirm still shows on top. */
+:root { --tour-dim: rgb(9 16 15 / 0.3); }
+.dark { --tour-dim: rgb(0 0 0 / 0.52); }
+.tour-hole {
+  position: fixed;
+  z-index: calc(var(--z-picker) + 1);
+  pointer-events: none;
+  outline: 2px solid var(--color-brand-primary-bright);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 200vmax var(--tour-dim);
+  animation: tour-fade 0.6s ease-out both, tour-hole-pulse 2s 0.6s ease-out infinite;
+}
+.tour-say { z-index: calc(var(--z-picker) + 2); animation: tour-say-in 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+.tour-say[data-side='mid'] { animation-name: tour-fade; }
+.tour-bar { z-index: calc(var(--z-picker) + 3); }
+/* The branded pop-up: the same even dim, under the bar. */
+.tour-popup { z-index: calc(var(--z-picker) + 2); background: var(--tour-dim); animation: tour-fade 0.4s ease-out both; }
+.tour-popup > section { animation: tour-say-in 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+/* "Back to the guide": over the page, under sheets. */
+.tour-pill { z-index: calc(var(--z-sheet) - 1); }
+
+/* A slow ring, a little larger than the target: the add-account pulse, on every highlight. */
+@keyframes tour-hole-pulse {
+  0% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-brand-primary-bright) 55%, transparent), 0 0 0 200vmax var(--tour-dim); }
+  70%, 100% { box-shadow: 0 0 0 16px transparent, 0 0 0 200vmax var(--tour-dim); }
+}
+@keyframes tour-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tour-say-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+/* Data appears: a saved account pops in on its See step. */
+@keyframes tour-pop { 0% { opacity: 0; transform: scale(0.94); } 60% { opacity: 1; transform: scale(1.02); } 100% { transform: none; } }
+.tour-pop { animation: tour-pop 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+
+/* The profile menu opening by itself, from the avatar at the end of the header. */
+@keyframes tour-menu-in { from { opacity: 0; transform: translateY(-8px) scale(0.94); } to { opacity: 1; transform: none; } }
+.tour-menu-in { transform-origin: top right; animation: tour-menu-in 0.42s 0.25s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+[dir='rtl'] .tour-menu-in { transform-origin: top left; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-hole, .tour-say, .tour-popup, .tour-popup > section, .tour-pop, .tour-menu-in { animation: none; }
+}
+
+/* The voice practice's hold target over +: above the dim so the press reaches it. */
+.tour-catch { z-index: calc(var(--z-picker) + 2); }

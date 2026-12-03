@@ -2,6 +2,7 @@
 @config "../../tailwind.config.ts";
 @import "tw-animate-css";
 @import "./buddgy-motion.css";
+@import "../components/features/tour/tour.css";
 
 @custom-variant dark (&:is(.dark *));
 

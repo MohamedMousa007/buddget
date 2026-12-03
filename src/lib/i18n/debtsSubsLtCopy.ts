@@ -168,7 +168,8 @@ export interface DebtsSubsLtCopy {
     cancelCta: string
     keep: string
     endsToast: (name: string) => string
-    empty: { title: string; body: string; scan: string; addMyself: string }
+    /** `bodyNoScan` and `add`: the empty state while scanning past SMS is off (flag `subs_sms_scan`). */
+    empty: { title: string; body: string; scan: string; addMyself: string; bodyNoScan: string; add: string }
     hero: { label: string; aMonth: string; paid: (x: string) => string; due: (x: string) => string; next: (name: string, date: string) => string; aYear: (x: string) => string }
   }
   line: {
@@ -357,7 +358,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       category: 'Category',
       repeatsLabel: 'Repeats',
       remind: 'Remind me',
-      remindHelp: 'A day before each charge',
+      remindHelp: '3 days before, and on the day',
       lastCharges: 'Last charges',
       save: 'Save changes',
       cancelLink: 'Cancel subscription',
@@ -384,7 +385,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       keep: 'Keep it',
       endsToast: (n) => `${n} moves to Ended`,
       hero: { label: 'Subscriptions · per month', aMonth: 'a month', paid: (x) => `Paid ${x}`, due: (x) => `${x} still due this month`, next: (n, d) => `Next ${n} on ${d}`, aYear: (x) => `${x} a year` },
-      empty: { title: 'Add your subscriptions', body: 'Tap a service for its usual price, or let Buddgy find them in your SMS.', scan: 'Scan my SMS', addMyself: 'Add one myself' },
+      empty: { title: 'Add your subscriptions', body: 'Tap a service for its usual price, or let Buddgy find them in your SMS.', scan: 'Scan my SMS', addMyself: 'Add one myself', bodyNoScan: 'Tap a service for its usual price.', add: 'Add a subscription' },
     },
     line: {
       subtitle: (g) => `${g} · monthly line`,
@@ -580,7 +581,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       category: 'الفئة',
       repeatsLabel: 'يتكرر',
       remind: 'ذكّرني',
-      remindHelp: 'قبل كل خصم بيوم',
+      remindHelp: 'قبلها بـ٣ أيام، ويوم الخصم',
       lastCharges: 'آخر الخصومات',
       save: 'حفظ التغييرات',
       cancelLink: 'إلغاء الاشتراك',
@@ -607,7 +608,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       keep: 'أبقِه',
       endsToast: (n) => `${n} انتقل إلى المنتهية`,
       hero: { label: 'الاشتراكات · في الشهر', aMonth: 'في الشهر', paid: (x) => `مدفوع ${x}`, due: (x) => `${x} مستحق هذا الشهر`, next: (n, d) => `القادم ${n} في ${d}`, aYear: (x) => `${x} في السنة` },
-      empty: { title: 'أضف اشتراكاتك', body: 'اختر خدمة بسعرها المعتاد، أو دع Buddgy يجدها في رسائلك.', scan: 'افحص رسائلي', addMyself: 'أضف واحدًا بنفسي' },
+      empty: { title: 'أضف اشتراكاتك', body: 'اختر خدمة بسعرها المعتاد، أو دع Buddgy يجدها في رسائلك.', scan: 'افحص رسائلي', addMyself: 'أضف واحدًا بنفسي', bodyNoScan: 'اختر خدمة بسعرها المعتاد.', add: 'أضف اشتراكًا' },
     },
     line: {
       subtitle: (g) => `${g} · بند شهري`,

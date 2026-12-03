@@ -5,6 +5,8 @@ import { useShallow } from 'zustand/react/shallow'
 import { SearchX, SlidersHorizontal, X, Receipt } from 'lucide-react'
 import { useSmsArmed } from '@/hooks/useSmsTracking'
 import { FlowSetupState } from '@/components/features/onboarding/FlowSetupState'
+import { useFinishSetup } from '@/hooks/useFinishSetup'
+import { tourRunning } from '@/lib/onboarding/tour'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import { AMOUNT_MAX, AMOUNT_MIN, amountIsFiltered, ONE_TIME_INCOME, useExpenseFilterStore, type FlowSegment } from '@/lib/store/useExpenseFilterStore'
@@ -184,7 +186,9 @@ export default function FlowPage() {
   ]
 
   const countSum = items.filter((i) => i.counted).reduce((s, i) => s + (i.dir === 'in' ? i.amountBase : -i.amountBase), 0)
-  const empty = dataReady
+  const finishSetup = useFinishSetup()
+  const tourOnScreen = useFinanceStore((s) => tourRunning(s.profile.financialProfile?.onboarding))
+  const emptyState = dataReady
     ? selectFlowEmptyState({
         allCount: all.length,
         itemsCount: items.length,
@@ -194,6 +198,10 @@ export default function FlowPage() {
         hasHistory,
       })
     : 'none'
+  // Under the tour, Finish setup is its own card above the band (paused or finished, not while the tour runs); an empty
+  // Flow shows its plain empty month. Until the flag loads for an account with a tour, neither card shows.
+  const tourSetup = finishSetup.tour || finishSetup.pending
+  const empty = tourSetup && emptyState === 'setup' ? (finishSetup.pending ? 'none' : 'emptyMonth') : emptyState
 
   const categoryOptions = useMemo(() => {
     const seen = all.filter((i) => i.dir === 'out' && i.facet).map((i) => i.facet)
@@ -231,6 +239,7 @@ export default function FlowPage() {
             <FlowSkeleton />
           ) : (
             <div className="pb-6">
+              {finishSetup.tour && !tourOnScreen && finishSetup.pct < 100 ? <FlowSetupState variant="tour" className="mx-4 mt-4" /> : null}
               <div className="mx-4 mt-4">
                 <FlowSummaryBand {...band} />
               </div>

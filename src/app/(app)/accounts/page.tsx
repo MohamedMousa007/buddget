@@ -59,6 +59,8 @@ import type { PmPrefill } from '@/lib/store/useSettingsStore'
 import { totalDebtRemainingInBase } from '@/lib/utils/calculations'
 import { tryConvertCurrency } from '@/lib/utils/currency'
 import { useT } from '@/lib/i18n'
+import { AccountsExample } from '@/components/features/tour/AccountsExample'
+import { useTourSession } from '@/lib/onboarding/tourSession'
 import { DEFAULT_CASH_ID } from '@/lib/store/migrations/v17_uuid_remap'
 
 /** A sheet stacked over the account or card sheet, which scales back behind it. */
@@ -90,7 +92,7 @@ type Sheet =
   | { kind: 'setAside' }
 
 /** The Wealth and Debts header row: title, count, and the page's add action at the end. */
-function SectionHeader({ title, count, onAdd, addLabel, onAdd2, addLabel2 }: { title: string; count: number; onAdd?: () => void; addLabel?: string; onAdd2?: () => void; addLabel2?: string }) {
+function SectionHeader({ title, count, onAdd, addLabel, onAdd2, addLabel2, addTarget }: { title: string; count: number; onAdd?: () => void; addLabel?: string; onAdd2?: () => void; addLabel2?: string; addTarget?: string }) {
   const action = "gap-1 px-1 text-[0.875rem] font-semibold text-[var(--color-brand-primary-ink)] hover:text-[var(--color-brand-primary-ink)] [&_svg:not([class*='size-'])]:size-4"
   return (
     <div className="mb-2 flex min-h-11 items-center gap-2 px-1">
@@ -98,7 +100,7 @@ function SectionHeader({ title, count, onAdd, addLabel, onAdd2, addLabel2 }: { t
       <span className="font-mono-numbers text-[0.8125rem] font-semibold text-[var(--color-brand-text-muted)]">{count}</span>
       {onAdd || onAdd2 ? (
         <span className="ms-auto flex items-center gap-3">
-          {onAdd ? <Button variant="ghost" size="touch" className={action} onClick={onAdd}><Plus aria-hidden />{addLabel}</Button> : null}
+          {onAdd ? <Button variant="ghost" size="touch" className={action} onClick={onAdd} data-tour-target={addTarget}><Plus aria-hidden />{addLabel}</Button> : null}
           {onAdd2 ? <Button variant="ghost" size="touch" className={action} onClick={onAdd2}><Plus aria-hidden />{addLabel2}</Button> : null}
         </span>
       ) : null}
@@ -148,6 +150,7 @@ export default function AccountsPage() {
   const ltV9 = useAccountsLtCopy().v9
   const flow = useAccountsLtCopy().cardFlow
   const toast = useActionToast()
+  const tourExample = useTourSession((s) => s.accountsExample)
   // Gold, certificates or funds are tracked holdings: net worth then exists, so the guide says nothing about it.
   const noHoldings = useFinanceStore((s) => s.savingsAccounts.length === 0)
   const ledger = useLedgerInput()
@@ -306,7 +309,9 @@ export default function AccountsPage() {
               {detected.length > 0 ? (
                 <PendingRow tone="teal" icon={Landmark} title={all.notifications.accountsLabel(detected.length)} subtitle={all.notifications.accountsHint} onPress={() => setSheet({ kind: 'found' })} />
               ) : null}
-              <PendingRow tone="teal" icon={Landmark} title={flow.choiceBank} subtitle={flow.choiceBankSub} onPress={() => setSheet({ kind: 'add' })} />
+              <div data-tour-target="accounts-bank" className="rounded-2xl">
+                <PendingRow tone="teal" icon={Landmark} title={flow.choiceBank} subtitle={flow.choiceBankSub} onPress={() => setSheet({ kind: 'add' })} />
+              </div>
               <PendingRow tone="teal" icon={CreditCard} title={flow.choiceCard} subtitle={flow.choiceCardSub} onPress={() => setSheet({ kind: 'addCard' })} />
               <PendingRow tone="teal" icon={Wallet} title={flow.choiceWallet} subtitle={flow.choiceWalletSub} onPress={() => setSheet({ kind: 'add', initialKind: 'wallet' })} />
             </div>
@@ -390,16 +395,16 @@ export default function AccountsPage() {
         <div className={cn('space-y-5 empty:hidden', inRail)}>{needsYou}</div>
         {groups.banks.length > 0 ? (
           <section>
-            <SectionHeader title={t.banks} count={groups.banks.length} onAdd={() => setSheet({ kind: 'add' })} addLabel={t.addAccount} onAdd2={() => setSheet({ kind: 'addCard' })} addLabel2={flow.addCard} />
-            <div className="flex flex-col gap-2.5 @2xl:grid @2xl:grid-cols-2">{groups.banks.map(renderProviderCard)}</div>
+            <SectionHeader title={t.banks} count={groups.banks.length} onAdd={() => setSheet({ kind: 'add' })} addLabel={t.addAccount} addTarget="accounts-add" onAdd2={() => setSheet({ kind: 'addCard' })} addLabel2={flow.addCard} />
+            <div data-tour-target="accounts-banks" className="flex flex-col gap-2.5 @2xl:grid @2xl:grid-cols-2">{groups.banks.map(renderProviderCard)}</div>
           </section>
         ) : null}
         {walletCount > 0 || cashRow ? (
           <section>
             <SectionHeader title={t.walletsCash} count={walletCount}
-              onAdd={groups.banks.length > 0 ? undefined : () => setSheet({ kind: 'add' })} addLabel={t.addAccount} />
+              onAdd={groups.banks.length > 0 ? undefined : () => setSheet({ kind: 'add' })} addLabel={t.addAccount} addTarget="accounts-add" />
             <div className="flex flex-col gap-2.5">
-              <div className="flex flex-col gap-2.5 empty:hidden @2xl:grid @2xl:grid-cols-2">{groups.wallets.map(renderProviderCard)}</div>
+              <div data-tour-target="accounts-wallets" className="flex flex-col gap-2.5 empty:hidden @2xl:grid @2xl:grid-cols-2">{groups.wallets.map(renderProviderCard)}</div>
               {groups.cash.length > 0 ? <Card padding="none" className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-2xl">{groups.cash.map(renderRow)}</Card> : null}
               {cashRow}
             </div>
@@ -460,7 +465,7 @@ export default function AccountsPage() {
   const balanceSaved = (id: string) => { const g = gaps[id]; if (g) { snoozeGap(id, g.reportedAt); refresh() } }
   return (
     <div>
-      {empty ?? (provider ? providerView(provider) : home)}
+      {tourExample ? <AccountsExample /> : empty ?? (provider ? providerView(provider) : home)}
 
       {open ? (
         <>

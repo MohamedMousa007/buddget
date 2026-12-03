@@ -11,7 +11,7 @@ import { useGoalRows } from '@/hooks/useGoalRows'
 import { selectActivePlan } from '@/lib/budget/activePlan'
 import { planForMonth, prevKey } from '@/lib/budget/activations'
 import { blockTotals } from '@/lib/budget/blocks'
-import { debtExtras, debtPaidByDebt, goalExtras, liquidSavings, liveDebts, paydayDayOf, subscriptionsExtras, subscriptionsLive } from '@/lib/budget/liveLinks'
+import { debtExtras, debtLineSpendByDebt, debtPaidByDebt, goalExtras, liquidSavings, liveDebts, paydayDayOf, subscriptionsExtras, subscriptionsLive } from '@/lib/budget/liveLinks'
 import { ledgerDebtPaidByDebt, lineHistory, spendByLine } from '@/lib/budget/lineSpend'
 import { buildPlanView } from '@/lib/budget/planView'
 import { cycleKeyOf } from '@/lib/budget/activations'
@@ -80,11 +80,11 @@ export function usePlanView(mode: PlanMode, planId?: string): PlanView | null {
     }
     const debtPaid = debtPaidByDebt(s.debts, debtCtx, monthFilter, startDay)
     const spend = mode === 'month'
-      ? spendByLine({ plan, spendingByEnum: stats.spendingByEnum, debtPaid, debtLedgerPaid: ledgerDebtPaidByDebt(s.expenses, monthFilter, startDay, base, rates) })
+      ? spendByLine({ plan, spendingByEnum: stats.spendingByEnum, debtPaid: debtLineSpendByDebt(s.debts, debtCtx, monthFilter, startDay), debtLedgerPaid: ledgerDebtPaidByDebt(s.expenses, monthFilter, startDay, base, rates) })
       : { byLine: {}, unassigned: 0 }
     const history = lineHistory({
       plan, expenses: s.expenses, monthKey: monthFilter, monthStartDay: startDay, base, rates,
-      debtPaidForMonth: (key) => debtPaidByDebt(s.debts, debtCtx, key, startDay),
+      debtPaidForMonth: (key) => debtLineSpendByDebt(s.debts, debtCtx, key, startDay),
     })
 
     const config = s.profile.emergencyFundConfig

@@ -38,7 +38,7 @@ export function DesktopHeaderBar() {
       {ownsHeader(pathname) ? (
         sectionTitle ? <header className="sr-only lg:hidden"><h1>{sectionTitle}</h1></header> : null
       ) : (
-      <header className="flex lg:hidden fixed top-0 start-0 end-0 z-40 min-h-[calc(var(--app-header-h)+env(safe-area-inset-top,0px))] flex-col bg-[var(--color-brand-bg)] border-b border-[var(--color-brand-border)] safe-area-top">
+      <header className="flex lg:hidden fixed top-[var(--tour-bar-h,0px)] start-0 end-0 z-40 min-h-[calc(var(--app-header-h)+env(safe-area-inset-top,0px))] flex-col bg-[var(--color-brand-bg)] border-b border-[var(--color-brand-border)] safe-area-top">
         <div className="flex h-14 shrink-0 items-center gap-2.5 px-5">
           <Link href="/" aria-label={t.common.homeLink} className={cn('shrink-0 py-2.5 outline-none', HIT_AREA, 'focus-visible:ring-2 focus-visible:ring-[var(--color-brand-focus)] rounded-sm')}>
             <BuddgetWordmark height={24} />

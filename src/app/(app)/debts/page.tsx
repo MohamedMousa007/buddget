@@ -206,7 +206,7 @@ export default function DebtsPage() {
                     iconTone="positive"
                     title={c.emptyTitle}
                     description={c.emptyBody}
-                    action={<Button size="cta" className="w-full" onClick={() => setAddOpen(true)}>{c.emptyCta}</Button>}
+                    action={<Button size="cta" className="w-full" onClick={() => setAddOpen(true)} data-tour-target="debts-add">{c.emptyCta}</Button>}
                   />
                 ) : (
                   <>

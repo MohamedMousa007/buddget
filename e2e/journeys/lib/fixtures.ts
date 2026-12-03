@@ -7,10 +7,12 @@ import { env } from './env'
 export interface QaUser { email: string; id: string }
 
 /** Every journey gets its own synthetic account (created confirmed via the admin API, no email sent), signed in through the UI. */
-export const test = base.extend<{ shim: void; user: QaUser; keepUser: boolean; onboarding: boolean }>({
+export const test = base.extend<{ shim: void; user: QaUser; keepUser: boolean; onboarding: boolean; tour: boolean }>({
   keepUser: [false, { option: true }],
   onboarding: [false, { option: true }],
-  shim: [async ({ context, onboarding }, use) => {
+  /** The v2 guided tour (`onboarding_v2`) forced on; the v1 journey stays off so it never takes the screen. */
+  tour: [false, { option: true }],
+  shim: [async ({ context, onboarding, tour }, use) => {
     await installApiShim(context)
     // Dev-only Next.js overlay badge sits on top of the bottom-left tab at phone width; hide it so clicks reach the app.
     await context.addInitScript(() => {
@@ -18,7 +20,7 @@ export const test = base.extend<{ shim: void; user: QaUser; keepUser: boolean; o
       document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s))
     })
     // Onboarding is a 10% rollout. Journeys that are not about onboarding switch it off so it never steals the screen.
-    await forceFlags(context, { onboarding_v1: onboarding })
+    await forceFlags(context, tour ? { onboarding_v1: false, onboarding_v2: true } : { onboarding_v1: onboarding })
     await use()
   }, { auto: true }],
   user: async ({ page, context, keepUser }, use, info) => {

@@ -1,0 +1,84 @@
+export interface TargetRect {
+  left: number
+  top: number
+  width: number
+  height: number
+  /** The target's own corner radius, px. */
+  radius: number
+}
+
+export interface HoleBox {
+  left: number
+  top: number
+  width: number
+  height: number
+  radius: number
+}
+
+/** Outline offset 3 + outline 2: the ring drawn outside the hole. */
+const RING = 5
+const EDGE = 2
+/** A target with square corners still gets a rounded hole. */
+const FALLBACK_RADIUS = 12
+
+/**
+ * The hole: `pad` px around the target, kept (ring included) inside the viewport. Horizontally it shrinks
+ * symmetrically so it stays centred on the target while it still covers it.
+ */
+export function holeBox(t: TargetRect, pad: number, vw: number, vh: number): HoleBox {
+  let l = Math.max(t.left - pad, EDGE + RING)
+  let r = Math.min(t.left + t.width + pad, vw - EDGE - RING)
+  const c = t.left + t.width / 2
+  const half = Math.min(c - l, r - c)
+  if (half >= t.width / 2) {
+    l = c - half
+    r = c + half
+  }
+  const top = Math.max(t.top - pad, EDGE + RING)
+  const bottom = Math.min(t.top + t.height + pad, vh - EDGE - RING)
+  const height = bottom - top
+  return { left: l, top, width: r - l, height, radius: Math.min((t.radius || FALLBACK_RADIUS) + pad, height / 2) }
+}
+
+export type BubbleMode = 'auto' | 'fixed' | 'mid' | 'above'
+
+export interface BubblePlacement {
+  side: 'above' | 'below' | 'mid'
+  top?: number
+  bottom?: number
+  /** At the `fixed` resting place, which also clears the bottom safe area. */
+  rest?: boolean
+}
+
+const GAP = 16
+const SHEET_GAP = 10
+/** Where a `fixed` bubble rests: above the 64px tab bar, plus a gap. */
+export const FIXED_BOTTOM = 76
+
+/**
+ * Beside the target: above it in the lower half of the screen, below it in the upper half, never over it.
+ * An open sheet wins (just above its top edge). `fixed` keeps its resting place unless that would cover the
+ * target; `mid` always centres; `above` always sits over the target, keeping what is under it clear.
+ */
+export function bubblePlacement(o: {
+  mode: BubbleMode
+  hole: HoleBox | null
+  sheetTop: number | null
+  vh: number
+  bubbleHeight: number
+}): BubblePlacement {
+  const { mode, hole, sheetTop, vh, bubbleHeight } = o
+  if (mode === 'mid') return { side: 'mid' }
+  if (mode === 'above' && hole) return { side: 'above', bottom: vh - hole.top + GAP }
+  if (mode === 'fixed') {
+    const restTop = vh - FIXED_BOTTOM - bubbleHeight
+    const covers = hole && restTop < hole.top + hole.height && vh - FIXED_BOTTOM > hole.top
+    if (!covers) return { side: 'above', bottom: FIXED_BOTTOM, rest: true }
+  } else if (sheetTop !== null) {
+    return { side: 'above', bottom: vh - sheetTop + SHEET_GAP }
+  }
+  if (!hole) return { side: 'mid' }
+  return hole.top + hole.height / 2 > vh / 2
+    ? { side: 'above', bottom: vh - hole.top + GAP }
+    : { side: 'below', top: hole.top + hole.height + GAP }
+}

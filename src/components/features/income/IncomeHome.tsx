@@ -129,7 +129,7 @@ export function IncomeHome({ month, base, expected, received, inCount, next, row
             {c.add}
           </Button>
         </div>
-        <div className="flex flex-col gap-2.5">
+        <div data-tour-target="income-sources" className="flex flex-col gap-2.5">
           {rows.map((r) => (
             <button data-raw-button-ok="an income source row card (mockup srcRow)"
               key={r.id}
