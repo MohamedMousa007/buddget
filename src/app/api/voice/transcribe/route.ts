@@ -45,7 +45,7 @@ const MAX_BODY_BYTES = Math.ceil((MAX_AUDIO_BYTES * 4) / 3) + 65_536
  * It stays cheap by size and by count instead.
  */
 const PRACTICE_MAX_AUDIO_BYTES = 400_000
-const PRACTICE_PER_DAY = 10
+const PRACTICE_PER_DAY = 3
 /** A hung upstream must fail inside the function budget so the quota reservation is settled. */
 const GROQ_TIMEOUT_MS = 12_000
 

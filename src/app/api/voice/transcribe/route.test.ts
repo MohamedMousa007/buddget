@@ -113,7 +113,7 @@ describe('POST /api/voice/transcribe', () => {
     it('refuses past the daily practice limit, per user', async () => {
       h.limited.mockResolvedValue(true)
       expect((await practice()).status).toBe(429)
-      expect(h.limited).toHaveBeenCalledWith(expect.anything(), 'voice_practice:u1', 86_400, 10)
+      expect(h.limited).toHaveBeenCalledWith(expect.anything(), 'voice_practice:u1', 86_400, 3)
       expect(h.create).not.toHaveBeenCalled()
     })
 
