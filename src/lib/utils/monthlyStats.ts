@@ -1,3 +1,4 @@
+import { tryConvertCurrency } from '@/lib/utils/currency'
 import type { BudgetPlanCategory, FinanceStore } from '@/lib/store/types'
 import { isOwedToUser } from '@/lib/debts/debtDirection'
 import { planForMonth } from '@/lib/budget/activations'
@@ -146,11 +147,15 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
     ? 0
     : actualIncomeForMonth(incomeSources, incomeEvents, settings.baseCurrency, exchangeRates, monthFilter, settings.monthStartDay, true)
   const totalSpent = calculateTotalSpent(monthlyExpenses, settings.baseCurrency, exchangeRates)
-  const totalSpentForExpenseBudget = calculateTotalSpentExcludingSavings(
+  // D47: cashback a card received this month is a spending reduction (it has no category of its own).
+  const cashback = filterDebtPaymentsByMonth(debtPayments, monthFilter, settings.monthStartDay)
+    .filter((p) => p.creditLabel === 'cashback')
+    .reduce((sum, p) => sum + (tryConvertCurrency(p.amountPaid, debts.find((d) => d.id === p.debtId)?.currency ?? settings.baseCurrency, settings.baseCurrency, exchangeRates) ?? 0), 0)
+  const totalSpentForExpenseBudget = Math.max(0, calculateTotalSpentExcludingSavings(
     monthlyExpenses,
     settings.baseCurrency,
     exchangeRates
-  )
+  ) - cashback)
   // A past month is judged by the plan that was active then; the current month by the active plan.
   const activePlan = planForMonth(budgetPlans, budgetPlanActivations, monthFilter, activeBudgetPlanId)
   /** Plan drives dashboard category rows only when it has at least one category row. */

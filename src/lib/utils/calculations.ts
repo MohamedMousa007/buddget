@@ -711,6 +711,8 @@ export function calculateCashOutflow(params: {
     // Savings-funded payoffs are a balance-sheet move (pocket → debt), already accounted
     // for by the pocket withdrawal; counting them as cash outflow would drop net worth twice.
     if (p.fundedFromSavings) continue
+    // D47: a credit the card received (cashback, a neutral card credit...) lowers what is owed without leaving the user.
+    if (p.creditLabel) continue
     // A card-plan instalment made with the card itself moves no money: the card bill is the cash leaving.
     const card = debt.linkedCreditCardDebtId ? debtById.get(debt.linkedCreditCardDebtId) : undefined
     if (card && isCardPlanTick(p, card)) continue

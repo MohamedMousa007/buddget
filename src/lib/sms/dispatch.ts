@@ -75,6 +75,7 @@ import { isDeclineMessage, findDeclineTwin, findRefundOriginal, adoptEarlierUnma
 import { normalizeDigits } from './normalizeDigits'
 import { matchSalary } from './matchSalary'
 import { matchSubscription } from './matchSubscription'
+import { bookCardCredit, pairCardCreditWithDebit } from './cardCredit'
 
 export type SmsTxOutcome =
   | 'expense'
@@ -257,12 +258,26 @@ async function pairFundingLegWithPayoff(service: ServiceClient, row: SmsRowData,
   return base('transfer_paired', 'own_transfer')
 }
 
-export async function createSmsTransaction(
-  service: ServiceClient,
-  parsedRow: SmsRowData,
-  /** `cardDebtId`: the card the user picked when confirming a card repayment that named none of their cards. */
-  opts: { exchangeRates: Record<string, number>; userConfirmed?: boolean; cardDebtId?: string },
-): Promise<SmsTxResult> {
+/** `cardDebtId`: the card the user picked when confirming a card repayment that named none of their cards. */
+type DispatchOpts = { exchangeRates: Record<string, number>; userConfirmed?: boolean; cardDebtId?: string }
+
+export async function createSmsTransaction(service: ServiceClient, parsedRow: SmsRowData, opts: DispatchOpts): Promise<SmsTxResult> {
+  const result = await routeSmsTransaction(service, parsedRow, opts)
+  // D47 (a), credit first: a bank debit that just booked may be the other side of a card credit still waiting.
+  if (result.expenseId && !result.error && (DEBIT_KINDS as readonly (string | null)[]).includes(parsedRow.kind)) {
+    // The debit is already booked: pairing is a reconciliation and never fails the booking.
+    try {
+      await pairCardCreditWithDebit(service, parsedRow, result.expenseId)
+    } catch (e) {
+      console.warn('[sms/dispatch] card credit pairing failed', e)
+    }
+  }
+  return result
+}
+
+const DEBIT_KINDS = ['instant_transfer_out', 'own_transfer', 'cc_payoff'] as const
+
+async function routeSmsTransaction(service: ServiceClient, parsedRow: SmsRowData, opts: DispatchOpts): Promise<SmsTxResult> {
   // -1. The bank's own ledger sign beats the tier's reading of the wording. A tier that got
   //     the direction wrong also wrote a title describing that wrong direction ("Transfer to
   //     103-104***-110" for an inbound wire), so the title goes with it. A named counterparty
@@ -331,6 +346,13 @@ export async function createSmsTransaction(
     counterpartyHash: row.counterpartyHash ?? null,
     counterpartyIsSelf: row.counterpartyIsSelf ?? null,
     referenceHash: row.referenceHash ?? null,
+  }
+
+  // -0.5 Money credited to a credit card is never income or a transfer guess: it goes through the D47 ladder.
+  if (kind === 'income' || kind === 'instant_transfer_in') {
+    const credit = await bookCardCredit(service, row, opts.exchangeRates)
+    // A credit that reversed a purchase is persisted as a refund, whatever wording it arrived with.
+    if (credit) return { ...base(credit.outcome, credit.outcome === 'refund_matched' ? 'refund' : kind), ...credit }
   }
 
   // 0. Movements involving the user's own STORED-VALUE methods (wallets, prepaid cards).
@@ -752,6 +774,9 @@ export async function createSmsTransaction(
       // A concurrent stamp won: nothing was reversed here, so the refund asks like any unmatched one.
       if (error || stamped) return { ...base('refund_matched', kind), expenseId: original.id, category: original.category, error }
     }
+    // No purchase matched: on a credit card the money still lowers what is owed, as a card credit that asks.
+    const credit = twin ? null : await bookCardCredit(service, row, opts.exchangeRates)
+    if (credit) return { ...base(credit.outcome, kind), ...credit }
     const res = await createSmsExpense(service, { ...row, kind, unmatchedRefund: true, smsFlags: ['refund_unmatched'] })
     return {
       ...base('refund_unmatched', kind),

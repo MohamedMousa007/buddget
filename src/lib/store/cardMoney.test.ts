@@ -327,3 +327,33 @@ describe('edits and deletions', () => {
     expect(s().debts.find((d) => d.id === plan)?.linkedCreditCardDebtId).toBeUndefined()
   })
 })
+
+describe('D47 card credits in the month figures', () => {
+  const credit = (pm: string, amount: number, creditLabel: string) =>
+    useFinanceStore.setState((st) => ({ debtPayments: [...st.debtPayments, { id: `c-${creditLabel}-${amount}`, debtId: cardDebt(pm)!.id, date: localTodayISO(), amountPaid: amount, createdAt: new Date().toISOString(), creditLabel } as never] }))
+
+  it('a neutral card credit lowers what is owed and appears in no spending, income or cash', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    credit(pm, 300, 'card_credit')
+    expect(figures(pm)).toMatchObject({ owed: 700, spend: 1000, cashOut: 0, cib: START })
+    expect(stats().receivedIncome).toBe(0)
+  })
+
+  it('cashback lowers what is owed and the month\'s spending', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    credit(pm, 50, 'cashback')
+    expect(figures(pm)).toMatchObject({ owed: 950, spend: 950, cashOut: 0 })
+  })
+
+  it('the part above what is owed is an overpayment carried against later purchases, never income', () => {
+    const pm = addCard()
+    buy(pm, 100)
+    credit(pm, 150, 'card_credit')
+    expect(card(pm).owed).toBe(0)
+    expect(stats().receivedIncome).toBe(0)
+    buy(pm, 80)
+    expect(card(pm).owed).toBe(30)
+  })
+})

@@ -34,6 +34,7 @@ import { useLightTouchCopy } from '@/lib/i18n/lightTouchCopy'
 import { accountDisplayName, accountTitle, cardKindLabel, moneyFlex } from './accountDisplay'
 import { AccountNameValue } from './AccountPicker'
 import { SheetActivity } from './SheetActivity'
+import { CardCredits } from './CardCredits'
 
 interface CardDetailSheetProps {
   open: boolean
@@ -213,6 +214,7 @@ export function CardDetailSheet({ open, onClose, card, parent, masked, onEdit, o
                 onCheckedChange={(on) => updatePaymentMethod(card.id, { isDefault: on })} />
             </div>
           </Card>
+          {creditDebt ? <CardCredits debtId={creditDebt.id} masked={masked} zClassName={zIndexClassName ? 'z-[120]' : 'z-[110]'} /> : null}
           <SheetActivity title={t.spentWith(name)} rows={activity} masked={masked} method={card} emptyLine={t.emptyCardActivity} onLeave={onLeave ?? onClose} />
         </div>
       </div>

@@ -183,6 +183,8 @@ export function debtLineSpendByDebt(
   monthKey: string,
   monthStartDay: number
 ): Record<string, number> {
+  // A card credit (D47) lowers what is owed but the user paid nothing, so it spends none of a debt line.
+  c = { ...c, debtPayments: c.debtPayments.filter((p) => !p.creditLabel) }
   const paid = debtPaidByDebt(debts, c, monthKey, monthStartDay)
   const cycleStart = format(getMonthRange(monthKey, monthStartDay).start, 'yyyy-MM-dd')
   const inCycle = new Set(filterDebtPaymentsByMonth(c.debtPayments, monthKey, monthStartDay).map((p) => p.id))
