@@ -29,7 +29,7 @@ What the builder therefore is: everything after the person taps an intent card o
 | Accounts and balances; cards under accounts | Account and payment-method records | Engine accounts; free to spend = balance minus pockets |
 | Bank messages on or off | SMS state | Not a planner input; it changes only whether "observed" evidence will exist later |
 | Income source with payday (weekend snap) | Income source record | Engine income; the snapped next payday is used as given |
-| Irregular income ("What's your income like?", optional monthly average) | Tour status `income: none` and the stored choice; no income source | NOT a closed topic: opens the usual-month and slow-month questions (D39) |
+| Irregular income ("What's your income like?", optional monthly average) | Tour status `income: none` and the record field `incomeVaries` set by the new `IncomeVariesSheet` (onboarding PR #144); no income source | NOT a closed topic: opens the usual-month and slow-month questions (D39) |
 | Subscriptions | Subscription records | Engine spending lines with their schedule |
 | Savings: pockets inside accounts, holdings (gold, stocks, crypto at live prices, property, certificates) | Pocket and holding records | Reserve and savings; a holding's value comes from the app's price table with its date; a certificate is locked until it matures (B8) |
 | Tour progress | `financialProfile.onboarding.tour = { stop, paused, status: Record<stop, done \| none \| skipped> }` (to be added by onboarding phase 1) | See the rules in section 3 |
