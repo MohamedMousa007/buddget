@@ -14,6 +14,16 @@ interface TourSession {
   /** Accounts draws its example page instead of the real one. Owned by the Accounts stop, cleared when it unmounts. */
   accountsExample: boolean
   setAccountsExample: (on: boolean) => void
+  /** Income and Subscriptions showed their example page; the empty state comes next. */
+  incomeArrived: boolean
+  subsArrived: boolean
+  setArrived: (patch: Partial<Pick<TourSession, 'incomeArrived' | 'subsArrived'>>) => void
+  /** The page drawing its example instead of the real one. Owned by its stop, cleared when it unmounts. */
+  example: 'income' | 'subs' | null
+  setExample: (page: 'income' | 'subs' | null) => void
+  /** The tour asks the visible profile menu to open by itself (Income and Subscriptions live there). */
+  menuOpen: boolean
+  setMenuOpen: (open: boolean) => void
   /** The bottom nav's one open tab while the tour locks the rest. */
   navLock: string | null
   setNavLock: (href: string | null) => void
@@ -28,6 +38,13 @@ export const useTourSession = create<TourSession>()((set) => ({
   setAccounts: (patch) => set(patch),
   accountsExample: false,
   setAccountsExample: (accountsExample) => set({ accountsExample }),
+  incomeArrived: false,
+  subsArrived: false,
+  setArrived: (patch) => set(patch),
+  example: null,
+  setExample: (example) => set({ example }),
+  menuOpen: false,
+  setMenuOpen: (menuOpen) => set({ menuOpen }),
   navLock: null,
   setNavLock: (navLock) => set({ navLock }),
 }))

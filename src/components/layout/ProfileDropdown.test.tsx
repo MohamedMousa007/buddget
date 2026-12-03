@@ -8,6 +8,8 @@ const h = vi.hoisted(() => ({
   pct: 100,
   name: 'Layla Hassan',
   dot: false,
+  tour: null as null | { stop: string; paused: boolean; status: Record<string, string> },
+  tourProgress: { doneCount: 3, total: 9, pct: 33 },
 }))
 
 vi.mock('@/lib/billing/billingStore', async (actual) => ({
@@ -15,11 +17,11 @@ vi.mock('@/lib/billing/billingStore', async (actual) => ({
   useBillingStore: Object.assign((select: (s: { me: unknown }) => unknown) => select({ me: h.me }), { setState: (s: { me: unknown }) => { h.me = s.me }, getState: () => ({}) }),
 }))
 vi.mock('@/components/auth/AuthProvider', () => ({ useAuth: () => ({ user: h.user, openAuthModal: vi.fn() }) }))
-vi.mock('@/hooks/useSetupProgress', () => ({ useSetupProgress: () => ({ pct: h.pct }) }))
+vi.mock('@/hooks/useSetupProgress', () => ({ useSetupProgress: () => ({ pct: h.pct }), useTourProgress: () => h.tourProgress }))
 vi.mock('@/lib/alerts/usePending', () => ({ usePendingEntries: () => [] }))
 vi.mock('@/lib/navigation/navStore', () => ({ useNavPath: () => '/flow' }))
 vi.mock('@/lib/navigation/backGuard', () => ({ registerBackGuard: () => () => {} }))
-vi.mock('@/lib/store/useFinanceStore', () => ({ useFinanceStore: (select: (s: unknown) => unknown) => select({ profile: { name: h.name, email: '' } }) }))
+vi.mock('@/lib/store/useFinanceStore', () => ({ useFinanceStore: (select: (s: unknown) => unknown) => select({ profile: { name: h.name, email: '', financialProfile: h.tour ? { onboarding: { tour: h.tour } } : undefined } }) }))
 vi.mock('@/lib/store/useSettingsStore', () => ({ useSettingsStore: (select: (s: unknown) => unknown) => select({ setActiveModal: vi.fn() }) }))
 vi.mock('@/components/features/setup/SetupProgressChip', () => ({ SetupChecklistSheet: () => null }))
 vi.mock('@/lib/insights/useInsightsDot', () => ({ useInsightsDot: () => h.dot }))
@@ -37,7 +39,7 @@ const rewards = (over: Partial<RewardsState> = {}): RewardsState => ({
 })
 const me = (over: Partial<BillingMe>): BillingMe => ({ planKey: 'free', planName: 'Free', status: 'active', trialEndsAt: null, billingEnabled: true, sparks: null, rewards: rewards(), ...over })
 
-const render = () => renderToStaticMarkup(createElement(ProfileDropdown, { open: true, onClose: () => {}, containerRef: { current: null } }))
+const render = (openAnimated?: boolean) => renderToStaticMarkup(createElement(ProfileDropdown, { open: true, onClose: () => {}, containerRef: { current: null }, openAnimated }))
 
 beforeEach(() => {
   h.me = me({})
@@ -45,6 +47,8 @@ beforeEach(() => {
   h.pct = 100
   h.name = 'Layla Hassan'
   h.dot = false
+  h.tour = null
+  h.tourProgress = { doneCount: 3, total: 9, pct: 33 }
 })
 
 describe('the profile menu', () => {
@@ -113,5 +117,27 @@ describe('the profile menu', () => {
     expect(render()).toContain('Fix')
     h.me = me({ planKey: 'free', status: 'expired', subscription: { productId: 'pro_monthly', memberSince: '2026-01-01', renewsAt: '2026-11-03T00:00:00Z', willRenew: false } } as Partial<BillingMe>)
     expect(render()).not.toContain('Restart')
+  })
+
+  it('opened by the tour, the menu eases in; opened by a tap it does not', () => {
+    expect(render()).not.toContain('tour-menu-in')
+    expect(render(false)).not.toContain('tour-menu-in')
+    expect(render(true)).toContain('tour-menu-in')
+  })
+
+  it('the tour can ring the Income and Subscriptions rows', () => {
+    const out = render()
+    expect(out).toMatch(/href="\/paydays"[^>]*data-tour-target="menu-income"/)
+    expect(out).toMatch(/href="\/subscriptions"[^>]*data-tour-target="menu-subs"/)
+  })
+
+  it('with a tour, Finish setup counts its stops instead of the checklist percentage', () => {
+    h.pct = 60
+    h.tour = { stop: 'income', paused: false, status: {} }
+    const out = render()
+    expect(out).toContain('3 of 9 done')
+    expect(out).not.toContain('60%')
+    h.tourProgress = { doneCount: 9, total: 9, pct: 100 }
+    expect(render()).not.toContain('of 9 done')
   })
 })

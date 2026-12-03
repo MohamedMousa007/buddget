@@ -530,6 +530,15 @@ export type TourStopStatus = 'done' | 'none' | 'skipped'
 
 export type TourStatusMap = Partial<Record<TourStopId, TourStopStatus>>
 
+/** "What's your income like?" for someone with no fixed payday. */
+export type IncomeVariesKind = 'varies' | 'not_earning' | 'supported'
+
+export interface IncomeVaries {
+  kind: IncomeVariesKind
+  /** Rough monthly average; absent when skipped or "I'd rather not say". */
+  average?: number
+}
+
 export interface TourRecord {
   stop: TourStopId
   paused: boolean
@@ -552,6 +561,8 @@ export interface OnboardingRecord {
   skippedAt?: string
   /** The v2 guided tour (flag `onboarding_v2`). */
   tour?: TourRecord
+  /** The tour's income stop answered with no fixed payday (status `none`); no income source is created. */
+  incomeVaries?: IncomeVaries
 }
 
 /** Per budget line (`block:name`): the last close proposal and what the user did with it. */

@@ -19,6 +19,10 @@ import { SkeletonList } from '@/components/ui/SkeletonList'
 import { useSubscriptionsHome } from '@/hooks/useSubscriptionsHome'
 import { catalogRegionOf } from '@/lib/subscriptions/catalogDisplay'
 import { useT } from '@/lib/i18n'
+import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
+import { SUBS_SMS_SCAN_FLAG } from '@/lib/subscriptions/smsScan'
+import { useTourSession } from '@/lib/onboarding/tourSession'
+import { SubscriptionsExample } from '@/components/features/tour/SubscriptionsExample'
 import { navigate } from '@/lib/navigation/navigate'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
@@ -51,6 +55,8 @@ export default function SubscriptionsPage() {
   const [seedBrandKey, setSeedBrandKey] = useState<string | null>(null)
   const [instance, setInstance] = useState(0)
   const home = useSubscriptionsHome(segment)
+  const scanOn = useFeatureFlag(SUBS_SMS_SCAN_FLAG) === true
+  const tourExample = useTourSession((s) => s.example === 'subs')
 
   const openAdd = (brandKey: string | null = null) => {
     setEditing(null)
@@ -78,6 +84,8 @@ export default function SubscriptionsPage() {
   const empty = dataReady && subscriptions.length === 0
   const { groups } = home.lists
 
+  if (tourExample) return <SubscriptionsExample />
+
   return (
     <div>
       {empty ? null : (
@@ -96,7 +104,7 @@ export default function SubscriptionsPage() {
                 region={catalogRegionOf(profile)}
                 onPickBrand={(key) => openAdd(key)}
                 onAdd={() => openAdd()}
-                onScan={scan}
+                onScan={scanOn ? scan : undefined}
               />
             ) : (
               <>
