@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { accountTitle } from '@/components/features/accounts/accountDisplay'
 import { isOwnPocket, tourRecords } from '@/hooks/useSetupProgress'
 import { useTourCopy, type TourCopy } from '@/lib/i18n/tourCopy'
@@ -8,6 +8,7 @@ import { navigate } from '@/lib/navigation/navigate'
 import { useNavPath } from '@/lib/navigation/navStore'
 import { menuStopBeat } from '@/lib/onboarding/menuStopBeat'
 import { markTourStopNone, nextTourStop } from '@/lib/onboarding/tour'
+import { useTourSession } from '@/lib/onboarding/tourSession'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { formatWhole } from '@/lib/utils/formatters'
 import { holeBox } from './geometry'
@@ -18,7 +19,7 @@ import { useTourLayout } from './useTourLayout'
 
 const WEALTH = '/wealth'
 const WEALTH_PATHS: ReadonlySet<string> = new Set([WEALTH, '/savings', '/investment'])
-/** The empty state's Add savings; a page that is not empty (a goal already shows) has the Pockets section's Add pocket. */
+/** The types explainer's Add savings; the Pockets section's Add pocket as a fallback. */
 const ADD_IDS = ['savings-start', 'savings-add'] as const
 /** The add flow's sheets, topmost first. A pocket outside every account and the asset forms get no line. */
 const SHEETS: readonly [string, keyof TourCopy['savingsSheet'] | null][] = [
@@ -29,7 +30,8 @@ const SHEETS: readonly [string, keyof TourCopy['savingsSheet'] | null][] = [
 const SHEET_IDS = SHEETS.map(([id]) => id)
 
 /**
- * The Savings stop: the ring on the Savings tab, then the real page where Buddgy says what savings are, with the ring on
+ * The Savings stop: the ring on the Savings tab, then the page's savings types explainer (shown while the user has no
+ * savings, even when a goal would fill the page) where Buddgy says what savings are, with the ring on
  * Add savings (the real add chooser, then the pocket form, one line above each), then the saved savings. No example
  * page. "I don't have any" closes the stop as `none`. `quiet` keeps state, draws nothing.
  */
@@ -46,6 +48,14 @@ export function SavingsStop({ quiet }: { quiet: boolean }) {
   const layout = useTourLayout(beat === 'go' ? 'wealth' : beat === 'do' ? addAt : null)
   if (layout && layout.sheetTop !== sheetTop) setSheetTop(layout.sheetTop)
   const hole = layout?.target ? holeBox(layout.target, 6, layout.vw, layout.vh) : null
+  const setExplain = useTourSession((s) => s.setSavingsExplain)
+  const explain = WEALTH_PATHS.has(path) && !hasRecord
+
+  useEffect(() => {
+    if (!explain) return
+    setExplain(true)
+    return () => setExplain(false)
+  }, [explain, setExplain])
 
   const bubble = ((): Omit<TourBubbleProps, 'hole' | 'sheetTop' | 'vh'> | null => {
     if (beat === 'go') return { ...copy.savingsGo, primary: { label: copy.savingsGo.cta, onClick: () => navigate(WEALTH) } }

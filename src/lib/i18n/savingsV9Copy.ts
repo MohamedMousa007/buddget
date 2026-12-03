@@ -30,6 +30,9 @@ const EN = {
     choiceInvest: 'Gold or investment',
     choiceInvestSub: 'Gold, certificates, funds, stocks',
     emptyAdd: 'Add savings',
+    explainBody: 'Keep it in your bank, or track what you own outside it.',
+    explainTypes: { pocket: 'Pocket', gold: 'Gold', stock: 'Stocks', property: 'Property', crypto: 'Crypto', certificate: 'Certificates' },
+    livePrice: 'Live price',
   },
   pocket: {
     subNoTarget: 'Pocket · no target',
@@ -138,6 +141,9 @@ const AR: SavingsV9Copy = {
     choiceInvest: 'ذهب أو استثمار',
     choiceInvestSub: 'ذهب، شهادات، صناديق، أسهم',
     emptyAdd: 'أضف مدخرات',
+    explainBody: 'أبقه في بنكك، أو تتبّع ما تملكه خارجه.',
+    explainTypes: { pocket: 'جيب', gold: 'ذهب', stock: 'أسهم', property: 'عقار', crypto: 'عملات رقمية', certificate: 'شهادات' },
+    livePrice: 'بسعر لحظي',
   },
   pocket: {
     subNoTarget: 'جيب · بلا هدف',
