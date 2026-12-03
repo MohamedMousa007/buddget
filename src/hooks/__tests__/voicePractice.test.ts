@@ -60,9 +60,10 @@ vi.mock('@/lib/ai/aiActionHandlers', () => ({
 }))
 vi.mock('@/lib/voice/classifyVoiceIntent', () => ({ classifyVoiceIntent: vi.fn() }))
 vi.mock('@/lib/voice/escalation', () => ({ needsEscalation: vi.fn() }))
-vi.mock('@/hooks/useNetworkStatus', () => ({ isOnline: m.isOnline }))
-vi.mock('@/lib/native/isNative', () => ({ isNative: m.isNative }))
-vi.mock('@/lib/store/usePendingAiJobs', () => ({
+vi.mock('@/hooks/useNetworkStatus', async (orig) => ({ ...(await orig<object>()), isOnline: m.isOnline }))
+vi.mock('@/lib/native/isNative', async (orig) => ({ ...(await orig<object>()), isNative: m.isNative }))
+vi.mock('@/lib/store/usePendingAiJobs', async (orig) => ({
+  ...(await orig<object>()),
   usePendingAiJobs: { getState: () => ({ addJob: m.addJob }) },
   savePendingMedia: m.savePendingMedia,
   deletePendingMedia: vi.fn(),
