@@ -7,6 +7,8 @@ import { effectivePlanCategoryAmount } from '@/lib/budget/budgetPlans'
 import { useSmsArmed } from '@/hooks/useSmsTracking'
 import { isSetUpAccount } from '@/lib/accounts/kinds'
 import { isNative } from '@/lib/native/isNative'
+import { TOUR_STOPS, tourStops } from '@/lib/onboarding/tour'
+import type { BudgetPlan, FinanceStore, SavingsAccount, TourRecord, TourStatusMap, TourStopId } from '@/lib/store/types'
 
 export type SetupStepId = 'accounts' | 'sms' | 'payday' | 'budget' | 'expense'
 
@@ -51,9 +53,80 @@ export function useSetupProgress(): SetupProgress {
     useShallow((s) => ({
       hasAccount: s.paymentMethods.some(isSetUpAccount),
       hasPayday: s.incomeSources.some((i) => i.isRecurring),
-      hasBudget: s.budgetPlans.filter(isLivePlan).some((p) => p.categories.some((c) => effectivePlanCategoryAmount(c) > 0)),
+      hasBudget: hasLiveBudget(s.budgetPlans),
       hasTransaction: s.expenses.length + s.incomeEvents.length > 0,
     })),
   )
   return { ...computeSetupSteps({ smsAvailable: isNative(), smsArmed, ...snap }), hasTransaction: snap.hasTransaction }
+}
+
+/** A live plan with at least one funded line; the same test for the checklist and the tour. */
+export function hasLiveBudget(plans: BudgetPlan[]): boolean {
+  return plans.filter(isLivePlan).some((p) => p.categories.some((c) => effectivePlanCategoryAmount(c) > 0))
+}
+
+/** A pocket the user made: not the system Monthly Savings vault, not a goal's part. */
+const isOwnPocket = (a: SavingsAccount) => a.type !== 'vault' && !a.isMonthlySavings && !a.goalId
+
+export interface TourStep {
+  id: TourStopId
+  done: boolean
+}
+
+export interface TourProgress {
+  steps: TourStep[]
+  doneCount: number
+  total: number
+  pct: number
+}
+
+export interface TourInputs {
+  smsAvailable: boolean
+  tour: TourRecord | undefined
+  /** Whether a real record exists for each stop (Flow has none). */
+  has: Record<Exclude<TourStopId, 'flow'>, boolean>
+}
+
+const closes = (s: TourStatusMap[TourStopId]) => s === 'done' || s === 'none'
+
+/**
+ * Finish setup over the tour's stops. A real record beats the stored status; `skipped` never counts.
+ * Flow is done once the tour has left it; Budget only through an approved plan (`done`) or a live plan.
+ */
+export function computeTourStops({ smsAvailable, tour, has }: TourInputs): TourProgress {
+  const status: TourStatusMap = tour?.status ?? {}
+  const done = (id: TourStopId): boolean => {
+    if (id === 'flow') return status.flow !== undefined || (!!tour && TOUR_STOPS.indexOf(tour.stop) > 0)
+    if (id === 'budget') return has.budget || status.budget === 'done'
+    return has[id] || closes(status[id])
+  }
+  const steps = tourStops(smsAvailable).map((id) => ({ id, done: done(id) }))
+  const doneCount = steps.filter((s) => s.done).length
+  return { steps, doneCount, total: steps.length, pct: Math.round((doneCount / steps.length) * 100) }
+}
+
+type RecordSlices = Pick<
+  FinanceStore,
+  'paymentMethods' | 'incomeSources' | 'subscriptions' | 'investmentHoldings' | 'savingsHoldings' | 'savingsAccounts' | 'debts' | 'goals' | 'budgetPlans'
+>
+
+/** Which stops already hold a real record. The untracked system Cash and the system savings vault never count. */
+export function tourRecords(s: RecordSlices): Omit<TourInputs['has'], 'sms'> {
+  return {
+    accounts: s.paymentMethods.some(isSetUpAccount),
+    income: s.incomeSources.some((i) => i.isRecurring),
+    subs: s.subscriptions.length > 0,
+    savings: s.investmentHoldings.length > 0 || s.savingsHoldings.length > 0 || s.savingsAccounts.some(isOwnPocket),
+    debts: s.debts.length > 0,
+    goals: s.goals.length > 0,
+    budget: hasLiveBudget(s.budgetPlans),
+  }
+}
+
+/** Tour progress from the stores, counting only the stops this platform runs. */
+export function useTourProgress(): TourProgress {
+  const smsArmed = useSmsArmed()
+  const tour = useFinanceStore((s) => s.profile.financialProfile?.onboarding?.tour)
+  const has = useFinanceStore(useShallow(tourRecords))
+  return computeTourStops({ smsAvailable: isNative(), tour, has: { ...has, sms: smsArmed } })
 }

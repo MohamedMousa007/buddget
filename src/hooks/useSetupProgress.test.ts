@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { computeSetupSteps } from './useSetupProgress'
+import { computeSetupSteps, computeTourStops, tourRecords, type TourInputs } from './useSetupProgress'
+import type { PaymentMethod, SavingsAccount } from '@/lib/store/types'
 
 const none = { smsAvailable: true, hasAccount: false, smsArmed: false, hasPayday: false, hasBudget: false, hasTransaction: false }
 const all = { smsAvailable: true, hasAccount: true, smsArmed: true, hasPayday: true, hasBudget: true, hasTransaction: true }
@@ -27,5 +28,61 @@ describe('computeSetupSteps', () => {
   it('ignores a synced SMS intent where the step does not apply, and reaches 100 without it', () => {
     expect(computeSetupSteps({ ...none, smsAvailable: false, smsArmed: true })).toMatchObject({ doneCount: 0, pct: 0 })
     expect(computeSetupSteps({ ...all, smsAvailable: false, smsArmed: false })).toMatchObject({ doneCount: 4, pct: 100 })
+  })
+})
+
+const noRecords: TourInputs['has'] = { accounts: false, sms: false, income: false, subs: false, savings: false, debts: false, goals: false, budget: false }
+const tourAt = (stop: NonNullable<TourInputs['tour']>['stop'], status: NonNullable<TourInputs['tour']>['status'] = {}) => ({ stop, paused: false, status })
+const doneIds = (i: TourInputs) => computeTourStops(i).steps.filter((s) => s.done).map((s) => s.id)
+
+describe('computeTourStops', () => {
+  it('counts nine stops in the apps and eight on the web', () => {
+    expect(computeTourStops({ smsAvailable: true, tour: undefined, has: noRecords })).toMatchObject({ doneCount: 0, total: 9, pct: 0 })
+    const web = computeTourStops({ smsAvailable: false, tour: undefined, has: { ...noRecords, sms: true } })
+    expect(web.steps.map((s) => s.id)).not.toContain('sms')
+    expect(web).toMatchObject({ doneCount: 0, total: 8 })
+  })
+  it('done and none count, skipped does not', () => {
+    const tour = tourAt('goals', { income: 'none', subs: 'done', savings: 'skipped' })
+    expect(doneIds({ smsAvailable: true, tour, has: noRecords })).toEqual(['flow', 'income', 'subs'])
+  })
+  it('a real record beats the status', () => {
+    const tour = tourAt('goals', { accounts: 'skipped', debts: 'skipped' })
+    expect(doneIds({ smsAvailable: true, tour, has: { ...noRecords, accounts: true, debts: true, sms: true } })).toEqual(['flow', 'accounts', 'sms', 'debts'])
+  })
+  it('Flow is done once the tour has left it', () => {
+    expect(doneIds({ smsAvailable: true, tour: tourAt('flow'), has: noRecords })).toEqual([])
+    expect(doneIds({ smsAvailable: true, tour: tourAt('accounts'), has: noRecords })).toEqual(['flow'])
+    expect(doneIds({ smsAvailable: true, tour: undefined, has: noRecords })).toEqual([])
+  })
+  it('Budget is done only by an approved plan or a live plan; Later and none leave it open', () => {
+    const at = (status: NonNullable<TourInputs['tour']>['status']) => doneIds({ smsAvailable: true, tour: tourAt('budget', status), has: noRecords })
+    expect(at({ budget: 'skipped' })).not.toContain('budget')
+    expect(at({ budget: 'none' })).not.toContain('budget')
+    expect(at({ budget: 'done' })).toContain('budget')
+    expect(doneIds({ smsAvailable: true, tour: undefined, has: { ...noRecords, budget: true } })).toEqual(['budget'])
+  })
+  it('reaches 100 over the stops this platform runs', () => {
+    const all = { ...noRecords, accounts: true, income: true, subs: true, savings: true, debts: true, goals: true, budget: true }
+    expect(computeTourStops({ smsAvailable: false, tour: tourAt('budget'), has: all })).toMatchObject({ doneCount: 8, pct: 100 })
+    expect(computeTourStops({ smsAvailable: true, tour: tourAt('budget'), has: all })).toMatchObject({ doneCount: 8, total: 9, pct: 89 })
+  })
+})
+
+describe('tourRecords', () => {
+  const empty = { paymentMethods: [], incomeSources: [], subscriptions: [], investmentHoldings: [], savingsHoldings: [], savingsAccounts: [], debts: [], goals: [], budgetPlans: [] }
+  const cash = { id: 'cash-1', type: 'cash', name: 'Cash' } as unknown as PaymentMethod
+  const pocket = (p: Partial<SavingsAccount>) => ({ id: 'p', name: 'p', category: 'savings', type: 'bank', currency: 'EGP', currentBalance: 0, createdAt: '', ...p }) as SavingsAccount
+
+  it('the untracked system Cash is not an account; a tracked one is', () => {
+    expect(tourRecords({ ...empty, paymentMethods: [cash] }).accounts).toBe(false)
+    expect(tourRecords({ ...empty, paymentMethods: [{ ...cash, openingBalance: 100, openingAt: '2026-12-01' }] }).accounts).toBe(true)
+  })
+  it('the system savings vault and goal parts are not savings; a pocket of the user is', () => {
+    expect(tourRecords({ ...empty, savingsAccounts: [pocket({ type: 'vault', isMonthlySavings: true }), pocket({ goalId: 'g1' })] }).savings).toBe(false)
+    expect(tourRecords({ ...empty, savingsAccounts: [pocket({})] }).savings).toBe(true)
+  })
+  it('an empty store holds no record for any stop', () => {
+    expect(Object.values(tourRecords(empty)).some(Boolean)).toBe(false)
   })
 })

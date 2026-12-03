@@ -1,0 +1,50 @@
+'use client'
+
+import { X } from 'lucide-react'
+import { BuddgyIcon } from '@/components/ai/BuddgyIcon'
+import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/IconButton'
+import { Progress, ProgressIndicator, ProgressTrack } from '@/components/ui/progress'
+import { useTourCopy } from '@/lib/i18n/tourCopy'
+import type { TourStopId } from '@/lib/store/types'
+
+export interface TourBarProps {
+  stop: TourStopId
+  /** 1-based: the stop you are on, not how many are done. */
+  index: number
+  total: number
+  onSkip: () => void
+  onClose: () => void
+}
+
+/**
+ * The teal tour strip, merged with the status bar so it reads as chrome outside the dimmed app. The progress bar
+ * gives way first on narrow screens; the stop name keeps its room.
+ */
+export function TourBar({ stop, index, total, onSkip, onClose }: TourBarProps) {
+  const copy = useTourCopy()
+  return (
+    <div className="tour-bar fixed top-0 start-0 end-0 safe-area-top safe-area-x bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
+      <div className="flex h-11 items-center gap-2 ps-3.5 pe-1.5 text-[0.78125rem]">
+        <BuddgyIcon mood="awake" size={20} animated={false} className="shrink-0" />
+        <span className="min-w-0 truncate font-semibold">
+          {copy.stops[stop]}
+          <span className="ms-1 font-mono-numbers text-[color-mix(in_srgb,var(--color-brand-on-primary)_70%,transparent)]">
+            {index}/{total}
+          </span>
+        </span>
+        <Progress value={Math.round((index / total) * 100)} aria-label={copy.progress} className="min-w-0 flex-1 basis-0 gap-0">
+          <ProgressTrack className="bg-[color-mix(in_srgb,var(--color-brand-on-primary)_25%,transparent)]">
+            <ProgressIndicator className="bg-[var(--color-brand-on-primary)]" />
+          </ProgressTrack>
+        </Progress>
+        <Button variant="onBand" size="touch" className="shrink-0" onClick={onSkip}>
+          {copy.skip}
+        </Button>
+        <IconButton variant="onBand" size="sm" shape="round" className="shrink-0" aria-label={copy.exit} onClick={onClose}>
+          <X strokeWidth={2.4} />
+        </IconButton>
+      </div>
+    </div>
+  )
+}

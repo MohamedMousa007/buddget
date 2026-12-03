@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { bubblePlacement, holeBox } from './geometry'
+
+const tab = { left: 10, top: 780, width: 60, height: 64, radius: 0 }
+
+describe('holeBox', () => {
+  it('pads the target and rounds it by its radius plus the pad', () => {
+    expect(holeBox({ left: 100, top: 100, width: 54, height: 54, radius: 18 }, 12, 393, 852)).toEqual({ left: 88, top: 88, width: 78, height: 78, radius: 30 })
+  })
+  it('keeps the ring inside the viewport and stays centred on the target', () => {
+    const h = holeBox(tab, 6, 393, 852)
+    expect(h.left).toBe(7)
+    expect(h.left + h.width / 2).toBe(40)
+    expect(h.top + h.height).toBeLessThanOrEqual(852 - 7)
+  })
+  it('never rounds past a pill', () => {
+    const h = holeBox({ left: 100, top: 100, width: 200, height: 20, radius: 40 }, 6, 393, 852)
+    expect(h.radius).toBe(16)
+  })
+})
+
+describe('bubblePlacement', () => {
+  const hole = holeBox(tab, 6, 393, 852)
+  it('sits above a target in the lower half and below one in the upper half', () => {
+    expect(bubblePlacement({ mode: 'auto', hole, sheetTop: null, vh: 852, bubbleHeight: 120 })).toEqual({ side: 'above', bottom: 852 - hole.top + 16 })
+    const high = holeBox({ ...tab, top: 80 }, 6, 393, 852)
+    expect(bubblePlacement({ mode: 'auto', hole: high, sheetTop: null, vh: 852, bubbleHeight: 120 })).toEqual({ side: 'below', top: high.top + high.height + 16 })
+  })
+  it('goes just above an open sheet', () => {
+    expect(bubblePlacement({ mode: 'auto', hole, sheetTop: 400, vh: 852, bubbleHeight: 120 })).toEqual({ side: 'above', bottom: 462 })
+  })
+  it('fixed rests above the tab bar unless that covers the target; mid centres', () => {
+    expect(bubblePlacement({ mode: 'fixed', hole: null, sheetTop: null, vh: 852, bubbleHeight: 120 })).toMatchObject({ rest: true })
+    const mid = holeBox({ ...tab, top: 700 }, 6, 393, 852)
+    expect(bubblePlacement({ mode: 'fixed', hole: mid, sheetTop: null, vh: 852, bubbleHeight: 120 }).rest).toBeUndefined()
+    expect(bubblePlacement({ mode: 'mid', hole, sheetTop: null, vh: 852, bubbleHeight: 120 })).toEqual({ side: 'mid' })
+  })
+})
