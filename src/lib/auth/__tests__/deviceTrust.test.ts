@@ -4,7 +4,7 @@ import { useSecondFactorGate } from '@/lib/auth/secondFactorGate'
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
-beforeEach(() => useSecondFactorGate.setState({ open: false, suppressUntil: 0 }))
+beforeEach(() => useSecondFactorGate.setState({ open: false, checked: null }))
 
 describe('checkThisDevice', () => {
   it('a new device on a 2-step account needs the code, and its secret is not stored', async () => {
@@ -26,8 +26,7 @@ describe('checkThisDevice', () => {
 })
 
 describe('applyDeviceTrust', () => {
-  it('required opens the gate even after an earlier "Not now"', () => {
-    useSecondFactorGate.getState().dismiss()
+  it('required opens the gate', () => {
     applyDeviceTrust('required')
     expect(useSecondFactorGate.getState().open).toBe(true)
   })
@@ -35,7 +34,7 @@ describe('applyDeviceTrust', () => {
   it('trusted closes a gate a racing sync opened', () => {
     useSecondFactorGate.getState().raise()
     applyDeviceTrust('trusted')
-    expect(useSecondFactorGate.getState()).toMatchObject({ open: false, suppressUntil: 0 })
+    expect(useSecondFactorGate.getState().open).toBe(false)
   })
 
   it('unknown leaves the gate to the server refusal', () => {
