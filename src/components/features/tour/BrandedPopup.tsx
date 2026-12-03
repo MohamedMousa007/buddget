@@ -17,13 +17,15 @@ export interface BrandedPopupProps {
   /** The quiet second choice; Android back takes it too. There is no close button. */
   ghost?: TourAction
   size?: 'default' | 'compact'
+  /** A small mark on Buddgy's corner (the reminders bell). */
+  badge?: ReactNode
 }
 
 /**
  * The tour's centred branded moment over a uniform scrim: Buddgy on top with the why, a hero, two actions. Below the
  * tour bar, so Skip and pause still work; not a `data-modal-layer`, so the tour never reads it as a sheet.
  */
-export function BrandedPopup({ title, body, mood = 'talking', children, primary, ghost, size = 'default' }: BrandedPopupProps) {
+export function BrandedPopup({ title, body, mood = 'talking', children, primary, ghost, size = 'default', badge }: BrandedPopupProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLElement>(null)
   const ghostRef = useRef(ghost)
@@ -53,7 +55,10 @@ export function BrandedPopup({ title, body, mood = 'talking', children, primary,
         )}
       >
         <div className={cn('flex shrink-0 flex-col items-center px-5 text-center', compact ? 'pb-2 pt-3.5' : 'pb-3 pt-4')}>
-          <BuddgyIcon mood={mood} size={compact ? 44 : 56} filled alive />
+          <span className="relative inline-flex">
+            <BuddgyIcon mood={mood} size={compact ? 44 : 56} filled alive />
+            {badge ? <span className="absolute -bottom-0.5 -end-1.5 flex size-5 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] ring-2 ring-[var(--color-brand-card)] dark:ring-[var(--color-brand-elevated)] [&_svg]:size-3">{badge}</span> : null}
+          </span>
           <h2 id={titleId} className={cn('mt-1.5 font-bold leading-tight tracking-[-0.02em]', compact ? 'text-[1.0625rem]' : 'text-[1.1875rem]')}>{title}</h2>
           <p className="mt-1 text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)] [text-wrap:pretty]">{body}</p>
         </div>

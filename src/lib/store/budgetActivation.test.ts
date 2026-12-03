@@ -77,4 +77,19 @@ describe('deleteBudgetPlan', () => {
     expect(s.activeBudgetPlanId).toBe('new')
     expect(s.budgetPlanActivations.map((a) => a.planId)).toEqual(['new'])
   })
+
+  it('marks the guided tour\'s Budget stop done when a tour exists, and writes nothing to the profile when none does', () => {
+    const before = useFinanceStore.getState().profile
+    useFinanceStore.setState({ profile: { ...before, financialProfile: undefined } })
+    const bare = useFinanceStore.getState().profile
+    useFinanceStore.getState().activateBudgetPlan('new', '2026-10')
+    expect(useFinanceStore.getState().profile).toBe(bare)
+
+    const onboarding = { v: 1 as const, step: 0, startedAt: '2026-12-01T00:00:00Z', tour: { stop: 'budget' as const, paused: false, status: { budget: 'skipped' as const } } }
+    useFinanceStore.setState({ profile: { ...bare, financialProfile: { onboarding } } })
+    useFinanceStore.getState().activateBudgetPlan('old', '2026-11')
+    const tour = useFinanceStore.getState().profile.financialProfile?.onboarding?.tour
+    expect(tour?.status.budget).toBe('done')
+    expect(tour?.stop).toBe('budget')
+  })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeSetupSteps, computeTourStops, tourRecords, type TourInputs } from './useSetupProgress'
+import { computeSetupSteps, computeTourStops, finishSetupProgress, tourRecords, tourRows, type TourInputs } from './useSetupProgress'
 import type { BudgetPlan, PaymentMethod, SavingsAccount } from '@/lib/store/types'
 
 const none = { smsAvailable: true, hasAccount: false, smsArmed: false, hasPayday: false, hasBudget: false, hasTransaction: false }
@@ -105,5 +105,42 @@ describe('tourRecords', () => {
   })
   it('an empty store holds no record for any stop', () => {
     expect(Object.values(tourRecords(empty)).some(Boolean)).toBe(false)
+  })
+})
+
+describe('Finish setup while the tour is paused', () => {
+  const paused = { stop: 'sms' as const, paused: true, status: {} }
+  it('counts Flow and Accounts done (2 of 9, 2 of 8 on the web) and resumes on the paused stop', () => {
+    const app = computeTourStops({ smsAvailable: true, tour: paused, has: { ...noRecords, accounts: true } })
+    expect(app).toMatchObject({ doneCount: 2, total: 9, pct: 22 })
+    expect(tourRows(app, paused).map((r) => r.state)).toEqual(['done', 'done', 'current', 'todo', 'todo', 'todo', 'todo', 'todo', 'todo'])
+    const web = computeTourStops({ smsAvailable: false, tour: paused, has: { ...noRecords, accounts: true } })
+    expect(web).toMatchObject({ doneCount: 2, total: 8 })
+    expect(tourRows(web, paused).find((r) => r.state === 'current')?.id).toBe('income')
+  })
+  it('a skipped stop reads Later and never counts; Budget on Later leaves 8 of 9', () => {
+    const tour = { stop: 'budget' as const, paused: false, status: { income: 'skipped' as const, budget: 'skipped' as const } }
+    const has = { ...noRecords, accounts: true, sms: true, income: true, subs: true, savings: true, debts: true, goals: true }
+    const p = computeTourStops({ smsAvailable: true, tour, has })
+    expect(p).toMatchObject({ doneCount: 8, total: 9 })
+    const rows = tourRows(p, tour)
+    expect(rows.find((r) => r.id === 'income')?.state).toBe('done')
+    expect(rows.find((r) => r.id === 'budget')?.state).toBe('later')
+    expect(rows.some((r) => r.state === 'current')).toBe(false)
+  })
+})
+
+describe('finishSetupProgress', () => {
+  const setup = computeSetupSteps({ ...none, hasAccount: true })
+  const tour = computeTourStops({ smsAvailable: true, tour: tourAt('income'), has: { ...noRecords, accounts: true } })
+  it('with onboarding_v2 off, keeps the five-step checklist exactly, tour record or not', () => {
+    expect(finishSetupProgress(false, true, setup, tour)).toEqual({ tour: false, doneCount: 1, total: 5, pct: 20 })
+    expect(finishSetupProgress(false, false, setup, tour)).toEqual({ tour: false, doneCount: 1, total: 5, pct: 20 })
+  })
+  it('with the flag on but no tour (an older account), still the checklist', () => {
+    expect(finishSetupProgress(true, false, setup, tour).tour).toBe(false)
+  })
+  it('with the flag on and a tour, counts the tour stops', () => {
+    expect(finishSetupProgress(true, true, setup, tour)).toEqual({ tour: true, doneCount: tour.doneCount, total: 9, pct: tour.pct })
   })
 })

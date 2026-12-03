@@ -69,6 +69,27 @@ export interface TourCopy {
   goalsGo: { one: (name: string) => string; many: string; text: string; empty: string; cta: string; skip: string }
   goalsSee: { title: string; pace: (name: string, amount: string, month: string) => string; next: string }
   sms: { title: string; bodyAndroid: string; bodyIos: string; turnOn: string; setUp: string; story: LockStory }
+  budgetGo: { title: string; text: string; cta: string }
+  budgetArrive: { title: string; text: string }
+  /** The compact reminders pop-up: the four topics the app really sends. */
+  notify: { title: string; body: string; topics: readonly { label: string; detail: string }[]; allow: string; notNow: string }
+  done: {
+    title: (name: string) => string
+    body: string
+    start: string
+    /** What a done stop holds when there is nothing to name. */
+    held: { flow: string; sms: string; budget: string; none: string; done: string }
+  }
+  pro: { title: string; until: (date: string) => string; saved: string; tap: string; fine: string; start: string; plans: string; resumeLater: string; whatsPro: string; then: string }
+  /** Finish setup over the tour's stops: the Flow card, the setup sheet and the profile menu row. */
+  setup: {
+    title: string
+    resume: string
+    inMenu: string
+    more: (count: number, names: string[]) => string
+    doneList: (names: string[]) => string
+    sub: Record<TourStopId, string>
+  }
 }
 
 const enOrdinal = (d: number) => `${d}${d % 100 > 10 && d % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[d % 10] ?? 'th'}`
@@ -235,6 +256,56 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
         detail: 'Subscriptions · Card ••7302',
       },
     },
+    budgetGo: { title: 'Your budget lives here.', text: 'Tap Budget, top right, any time.', cta: 'Open it' },
+    budgetArrive: { title: 'This is your budget.', text: 'Pick a starting point. I only ask what I don\'t know yet.' },
+    notify: {
+      title: 'Reminders that matter',
+      body: 'Only what you switch on.',
+      topics: [
+        { label: 'Bills & subscriptions', detail: '3 days before, and on the day' },
+        { label: 'Debt payments', detail: 'the day before' },
+        { label: 'Goals', detail: 'at 25, 50, 75, 100%' },
+        { label: 'Behind plan', detail: 'only when you slip' },
+      ],
+      allow: 'Allow reminders',
+      notNow: 'Not now',
+    },
+    done: {
+      title: (name) => (name ? `You're set up, ${name}.` : 'You\'re set up.'),
+      body: 'Everything you added is already working for you.',
+      start: 'Start using buddget',
+      held: { flow: 'Your home', sms: 'Connected', budget: 'Plan drafted', none: 'None for now', done: 'Done' },
+    },
+    pro: {
+      title: 'Your Pro trial is on',
+      until: (date) => `You have Pro until ${date}.`,
+      saved: 'Your setup is saved.',
+      tap: 'Tap the card to see what\'s included',
+      fine: 'No card. Nothing charges. Then you\'re back on Free and your data stays.',
+      start: 'Start using buddget',
+      plans: 'See plans',
+      resumeLater: 'Resume later',
+      whatsPro: 'What\'s Pro?',
+      then: 'Then yearly, if you choose',
+    },
+    setup: {
+      title: 'Finish setting up',
+      resume: 'Resume the tour',
+      inMenu: 'Or find it in the menu',
+      more: (count, names) => `+${count} more: ${names.join(', ')}`,
+      doneList: (names) => `Done: ${names.join(', ')}`,
+      sub: {
+        flow: 'Your home: every pound in and out',
+        accounts: 'Add where your money lives',
+        sms: 'Read your bank messages',
+        income: 'Add your salary and payday',
+        subs: 'Add what renews every month',
+        savings: 'Money you set aside',
+        debts: 'What you owe, and what you lent',
+        goals: 'Something to save for',
+        budget: 'Plan your month',
+      },
+    },
   },
   ar: {
     stops: {
@@ -396,6 +467,56 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
         loggedAmount: 'EGP 165',
         loggedPost: ' في Netflix',
         detail: 'اشتراكات · بطاقة ••7302',
+      },
+    },
+    budgetGo: { title: 'ميزانيتك هنا.', text: 'اضغط «الميزانية» في أعلى اليمين في أي وقت.', cta: 'افتحها' },
+    budgetArrive: { title: 'هذه ميزانيتك.', text: 'اختر نقطة بداية. لن أسأل إلا عمّا لا أعرفه بعد.' },
+    notify: {
+      title: 'تذكيرات تهمّك',
+      body: 'فقط ما تفعّله.',
+      topics: [
+        { label: 'الفواتير والاشتراكات', detail: 'قبل 3 أيام، وفي اليوم نفسه' },
+        { label: 'دفعات الديون', detail: 'قبل يوم' },
+        { label: 'الأهداف', detail: 'عند 25 و50 و75 و100%' },
+        { label: 'خلف الخطة', detail: 'فقط عند التأخر' },
+      ],
+      allow: 'اسمح بالتذكيرات',
+      notNow: 'ليس الآن',
+    },
+    done: {
+      title: (name) => (name ? `أنت جاهز يا ${name}.` : 'أنت جاهز.'),
+      body: 'كل ما أضفته يعمل لأجلك الآن.',
+      start: 'ابدأ استخدام buddget',
+      held: { flow: 'بيتك', sms: 'متصلة', budget: 'تمت صياغة الخطة', none: 'لا شيء حاليًا', done: 'تم' },
+    },
+    pro: {
+      title: 'تجربة برو مفعّلة',
+      until: (date) => `لديك برو حتى ${date}.`,
+      saved: 'تم حفظ إعدادك.',
+      tap: 'اضغط على البطاقة لترى ما يتضمنه برو',
+      fine: 'بلا بطاقة. لن يُخصم شيء. بعدها تعود إلى المجاني وتبقى بياناتك.',
+      start: 'ابدأ باستخدام buddget',
+      plans: 'شاهد الخطط',
+      resumeLater: 'أكمل لاحقًا',
+      whatsPro: 'ما هو برو؟',
+      then: 'ثم سنويًا، إن اخترت',
+    },
+    setup: {
+      title: 'أكمل الإعداد',
+      resume: 'أكمل الجولة',
+      inMenu: 'أو ابحث عنها في القائمة',
+      more: (count, names) => `+${count} أخرى: ${names.join('، ')}`,
+      doneList: (names) => `منجزة: ${names.join('، ')}`,
+      sub: {
+        flow: 'بيتك: كل جنيه داخل وخارج',
+        accounts: 'أضف أين تعيش أموالك',
+        sms: 'اقرأ رسائل بنكك',
+        income: 'أضف راتبك وموعد صرفه',
+        subs: 'أضف ما يتجدد كل شهر',
+        savings: 'مال جانبته',
+        debts: 'ما عليك وما سلّفته',
+        goals: 'شيء تدّخر له',
+        budget: 'خطط لشهرك',
       },
     },
   },

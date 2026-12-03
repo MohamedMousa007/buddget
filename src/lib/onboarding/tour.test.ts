@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { TourRecord } from '@/lib/store/types'
 import {
-  TOUR_STOPS, advanced, currentStop, goToTourStop, markTourStopNone, markedNone, nextTourStop, pauseTour, resumeTour,
-  saidNoDebts, setTourStopStatus, skipTourStop, skipped, startTour, tourStops,
+  TOUR_STOPS, advanced, atFinish, currentStop, finishTour, finishedRecord, goToTourStop, markTourStopNone, markedNone, nextTourStop,
+  pauseTour, resumeTour, saidNoDebts, setTourStopStatus, skipTourStop, skipped, startTour, tourRunning, tourStops,
 } from './tour'
 
 const app = tourStops(true)
@@ -79,5 +79,39 @@ describe('writers', () => {
     expect(nextTourStop()).toBeUndefined()
     expect(pauseTour()).toBeUndefined()
     expect(onboarding()).toBeUndefined()
+  })
+})
+
+describe('finish', () => {
+  it('begins only on Budget once it is closed (approved, Later, Skip) or a plan is already activated', () => {
+    expect(atFinish(at('goals', { budget: 'done' }), app, true)).toBe(false)
+    expect(atFinish(at('budget'), app, false)).toBe(false)
+    expect(atFinish(at('budget', { budget: 'skipped' }), app, false)).toBe(true)
+    expect(atFinish(at('budget', { budget: 'done' }), web, false)).toBe(true)
+    expect(atFinish(at('budget'), app, true)).toBe(true)
+  })
+  it('stamps doneAt, clears a pause and keeps every stop status', () => {
+    const now = new Date('2026-12-03T10:00:00Z')
+    const t: TourRecord = { stop: 'budget', paused: true, status: { budget: 'skipped', debts: 'none' } }
+    expect(finishedRecord(t, now)).toEqual({ tour: { ...t, paused: false }, doneAt: '2026-12-03T10:00:00.000Z', skippedAt: undefined })
+  })
+  it('a finished tour never runs again, and is not paused', () => {
+    startTour()
+    goToTourStop('budget')
+    skipTourStop()
+    expect(tourRunning(onboarding())).toBe(true)
+    finishTour()
+    expect(onboarding()?.doneAt).toBeTruthy()
+    expect(onboarding()?.tour).toMatchObject({ stop: 'budget', paused: false, status: { budget: 'skipped' } })
+    expect(tourRunning(onboarding())).toBe(false)
+    expect(startTour()).toMatchObject({ stop: 'budget' })
+    expect(tourRunning(onboarding())).toBe(false)
+  })
+  it('a paused tour is not running; finishing needs a tour', () => {
+    expect(finishTour()).toBeUndefined()
+    expect(onboarding()).toBeUndefined()
+    startTour()
+    pauseTour()
+    expect(tourRunning(onboarding())).toBe(false)
   })
 })

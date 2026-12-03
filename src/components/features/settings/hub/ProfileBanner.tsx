@@ -8,7 +8,8 @@ import { MemberHead } from '@/components/features/membership/MemberHead'
 import { SetupChecklistSheet } from '@/components/features/setup/SetupProgressChip'
 import { Card } from '@/components/ui/card'
 import { Progress, ProgressIndicator, ProgressTrack } from '@/components/ui/progress'
-import { useSetupProgress } from '@/hooks/useSetupProgress'
+import { useFinishSetup } from '@/hooks/useFinishSetup'
+import { useTourCopy } from '@/lib/i18n/tourCopy'
 import { useLocale, useT } from '@/lib/i18n'
 import { useSettingsHubCopy } from '@/lib/i18n/settingsHubCopy'
 import { resolveProfileAvatarSrc } from '@/lib/profile/avatarDisplay'
@@ -21,11 +22,12 @@ export function ProfileBanner() {
   const { locale } = useLocale()
   const { user } = useAuth()
   const profile = useFinanceStore(useShallow((s) => s.profile))
-  const { steps, doneCount, pct } = useSetupProgress()
+  const tourCopy = useTourCopy()
+  const { tour, doneCount, total, pct } = useFinishSetup()
   const [setupOpen, setSetupOpen] = useState(false)
   const Chevron = locale === 'ar' ? ChevronLeft : ChevronRight
   if (!user) return null
-  const count = t.setup.progress(doneCount, steps.length)
+  const count = tour ? tourCopy.finishDone(doneCount, total) : t.setup.progress(doneCount, total)
 
   return (
     <Card padding="none" className="overflow-hidden">

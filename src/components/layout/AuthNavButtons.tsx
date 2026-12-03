@@ -17,7 +17,7 @@ import { isNative } from '@/lib/native/isNative'
 import { IconButton } from '@/components/ui/IconButton'
 import { Button } from '@/components/ui/button'
 import { ProgressRing } from '@/components/ui/ProgressRing'
-import { useSetupProgress } from '@/hooks/useSetupProgress'
+import { useFinishSetup } from '@/hooks/useFinishSetup'
 import { BudgetHeaderButton } from '@/components/layout/BudgetHeaderButton'
 import { usePendingEntries, usePendingSeverity } from '@/lib/alerts/usePending'
 import { useTourSession } from '@/lib/onboarding/tourSession'
@@ -43,7 +43,7 @@ function ProfileAvatarWithMenu({ className }: { className?: string }) {
   const profile = useFinanceStore(useShallow((s) => s.profile))
   const src =
     configured && !user ? null : resolveProfileAvatarSrc(profile)
-  const { pct } = useSetupProgress()
+  const { pct } = useFinishSetup()
   const setupActive = pct < 100
   // Something waits on the user: amber, red once it has waited a week. The Inbox lists it.
   const waiting = usePendingEntries()

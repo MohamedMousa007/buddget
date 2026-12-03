@@ -8,7 +8,7 @@ import { BarChart3, Bell, CalendarClock, LogIn, Settings, ShieldCheck, Target } 
 import { RotateCwClock } from '@/components/ui/icons/RotateCwClock'
 import { Badge } from '@/components/ui/badge'
 import { SetupChecklistSheet } from '@/components/features/setup/SetupProgressChip'
-import { useSetupProgress, useTourProgress } from '@/hooks/useSetupProgress'
+import { useFinishSetup } from '@/hooks/useFinishSetup'
 import { useTourCopy } from '@/lib/i18n/tourCopy'
 import { useStaffAccess } from '@/hooks/useStaffAccess'
 import { usePendingEntries } from '@/lib/alerts/usePending'
@@ -57,12 +57,11 @@ export function ProfileDropdown({ open, onClose, containerRef, openAnimated = fa
   const profile = useFinanceStore(useShallow((s) => s.profile))
   const isStaff = useStaffAccess()
   const prevPathname = useRef(pathname)
-  const setup = useSetupProgress()
-  const tourProgress = useTourProgress()
+  const finishSetup = useFinishSetup()
   const tourCopy = useTourCopy()
-  const hasTour = useFinanceStore((s) => !!s.profile.financialProfile?.onboarding?.tour)
-  // With a tour, Finish setup counts its stops ("3 of 9 done"); without one, the setup checklist's percentage.
-  const pct = hasTour ? tourProgress.pct : setup.pct
+  // Under the tour, Finish setup counts its stops ("3 of 9 done"); otherwise the setup checklist's percentage.
+  const pct = finishSetup.pct
+  const setupCount = finishSetup.tour ? tourCopy.finishDone(finishSetup.doneCount, finishSetup.total) : null
   const pendingCount = usePendingEntries().length
   const [setupOpen, setSetupOpen] = useState(false)
 
@@ -138,13 +137,13 @@ export function ProfileDropdown({ open, onClose, containerRef, openAnimated = fa
                 type="button"
                 data-raw-button-ok="menu row sharing itemClass with the other profile menu items, tinted as the CTA"
                 onClick={() => setSetupOpen(true)}
-                aria-label={t.setup.chipAria(pct)}
+                aria-label={setupCount ? `${t.setup.chipLabel}, ${setupCount}` : t.setup.chipAria(pct)}
                 className={cn(itemClass, 'min-h-11 bg-[var(--color-brand-primary-soft)] font-semibold text-[var(--color-brand-primary-ink)] hover:bg-[var(--color-brand-primary-soft)]/70')}
                 role="menuitem"
               >
                 <span className={localeInlineLabelClass(locale)}>{t.setup.chipLabel}</span>
                 <span aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--color-brand-primary)_22%,transparent)]"><span className="block h-full bg-[var(--color-brand-primary)]" style={{ width: `${pct}%` }} /></span>
-                <span className="font-mono-numbers text-xs">{hasTour ? tourCopy.finishDone(tourProgress.doneCount, tourProgress.total) : `${pct}%`}</span>
+                <span className="font-mono-numbers text-xs">{setupCount ?? `${pct}%`}</span>
               </button>
               <Divider />
             </>
