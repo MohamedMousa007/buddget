@@ -1,0 +1,679 @@
+<section class="scr" data-id="notify-why" data-group="Finish &amp; Pro" data-title="Notifications: why">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Next payday: Thu 24 Dec</span><span class="t-ar">الراتب القادم: الخميس 24 ديسمبر</span></div>
+      </div>
+    </section>
+</main>
+  <x-nav active="flow"></x-nav>
+  <div class="ob-brand-scrim"></div>
+  <div class="ob-cpop" role="dialog" aria-label="Reminders">
+    <div class="flex items-center gap-3">
+      <span class="relative flex shrink-0"><x-buddgy mood="talking" size="44"></x-buddgy><span class="absolute -bottom-0.5 -end-1 flex size-5 items-center justify-center rounded-full border-2 border-[var(--color-brand-card)] bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]"><x-icon n="bell" size="11" sw="2.2"></x-icon></span></span>
+      <span class="min-w-0 flex-1"><span class="block text-[1.0625rem] font-bold leading-tight"><span class="t-en">Reminders that matter</span><span class="t-ar">تذكيرات تهمّك</span></span><span class="mt-0.5 block text-[0.8125rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">Only what you switch on.</span><span class="t-ar">فقط ما تفعّله.</span></span></span>
+    </div>
+    <div class="mt-3 flex flex-col gap-0.5">
+      <div class="flex min-h-[38px] items-center gap-2.5"><span class="flex size-7 shrink-0 items-center justify-center rounded-lg text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,var(--color-brand-card))"><x-icon n="receipt" size="16"></x-icon></span><span class="min-w-0 flex-1 text-[0.8125rem] leading-tight"><span class="font-semibold"><span class="t-en">Bills &amp; subscriptions</span><span class="t-ar">الفواتير والاشتراكات</span></span><span class="ob-hide-320 text-[var(--color-brand-text-secondary)]"> · <span class="t-en">3 days before, and on the&nbsp;day</span><span class="t-ar">قبل 3 أيام، وفي اليوم نفسه</span></span></span></div>
+      <div class="flex min-h-[38px] items-center gap-2.5"><span class="flex size-7 shrink-0 items-center justify-center rounded-lg text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-2) 15%,var(--color-brand-card))"><x-icon n="landmark" size="16"></x-icon></span><span class="min-w-0 flex-1 text-[0.8125rem] leading-tight"><span class="font-semibold"><span class="t-en">Debt payments</span><span class="t-ar">دفعات الديون</span></span><span class="ob-hide-320 text-[var(--color-brand-text-secondary)]"> · <span class="t-en">the day before</span><span class="t-ar">قبل يوم</span></span></span></div>
+      <div class="flex min-h-[38px] items-center gap-2.5"><span class="flex size-7 shrink-0 items-center justify-center rounded-lg text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-3) 15%,var(--color-brand-card))"><x-icon n="target" size="16"></x-icon></span><span class="min-w-0 flex-1 text-[0.8125rem] leading-tight"><span class="font-semibold"><span class="t-en">Goals</span><span class="t-ar">الأهداف</span></span><span class="ob-hide-320 text-[var(--color-brand-text-secondary)]"> · <span class="t-en">at 25, 50, 75, 100%</span><span class="t-ar">عند 25 و50 و75 و100%</span></span></span></div>
+      <div class="flex min-h-[38px] items-center gap-2.5"><span class="flex size-7 shrink-0 items-center justify-center rounded-lg text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-1) 15%,var(--color-brand-card))"><x-icon n="flag" size="16"></x-icon></span><span class="min-w-0 flex-1 text-[0.8125rem] leading-tight"><span class="font-semibold"><span class="t-en">Behind plan</span><span class="t-ar">خلف الخطة</span></span><span class="ob-hide-320 text-[var(--color-brand-text-secondary)]"> · <span class="t-en">only when you slip</span><span class="t-ar">فقط عند التأخر</span></span></span></div>
+    </div>
+    <div class="mt-3 flex flex-col gap-2">
+      <span class="btn btn-primary btn-block" data-go="notify-os"><span class="t-en">Allow reminders</span><span class="t-ar">اسمح بالتذكيرات</span></span>
+      <span class="btn btn-ghost btn-block" data-go="tour-done"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span>
+    </div>
+  </div>
+  
+  <template data-notes>
+    <p><b>Notifications: why</b> (last stop before the finish). A compact card (<code>.ob-cpop</code>, about 420 px tall) over the scrim: Buddgy with a small bell badge, title, one line, four one-line topics (the same four as the next screen), two actions, no ✕. No tall hero, nothing clipped; the topic details hide at 320 px. Flow stays visible behind the scrim. The list names only reminders that exist today; nothing about payday is promised.</p>
+    <ul><li>Four topics, matching the app and the system pop-up: Bills &amp; subscriptions (3 days before and on the day; yearly ones 7 days and 1 day before), Debt payments (the day before), Goals (at 25, 50, 75 and 100%), Behind plan (only when you slip).</li>
+      <li>The real <code>PushPrePromptSheet</code> title today says "Payday and bill reminders"; it should change to this wording, or the list must not claim payday.</li>
+      <li>Allow reminders raises the system dialog next. Not now is remembered and asked again after a month; the tour moves on either way. Each topic stays switchable in Settings, Notifications.</li></ul></template>
+</section>
+
+<section class="scr" data-id="notify-os" data-group="Finish &amp; Pro" data-title="Notifications: system dialog">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Next payday: Thu 24 Dec</span><span class="t-ar">الراتب القادم: الخميس 24 ديسمبر</span></div>
+      </div>
+    </section>
+</main>
+  <x-nav active="flow"></x-nav>
+  <div class="ob-brand-scrim"></div>
+  <div class="ob-brand-pop">
+    <div class="relative flex h-[96px] flex-none items-center justify-center overflow-hidden" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <span class="ob-new flex size-14 items-center justify-center rounded-full bg-[var(--color-brand-card)] text-[var(--color-brand-primary-ink)]"><x-icon n="bell" size="28"></x-icon></span>
+    </div>
+    <div class="flex min-h-0 flex-col items-center overflow-y-auto px-5 pb-4 text-center">
+      <span class="-mt-7 rounded-full bg-[var(--color-brand-card)] p-1"><x-buddgy mood="talking" size="56"></x-buddgy></span>
+      <p class="mt-2 text-[1.125rem] font-bold leading-tight"><span class="t-en">Reminders that matter</span><span class="t-ar">تذكيرات تهمّك</span></p>
+      <p class="mt-1 max-w-[32ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">I only send what you <b>switch on</b>. Each one has its own switch in Settings.</span><span class="t-ar">لا أرسل إلا ما <b>تفعّله</b>. لكل تذكير مفتاحه في الإعدادات.</span></p>
+      <div class="mt-3 w-full divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-2xl border border-[var(--color-brand-border)] text-start"><div class="flex min-h-[48px] items-center gap-3 px-3 py-1.5"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,var(--color-brand-card))"><x-icon n="receipt" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Bills &amp; subscriptions</span><span class="t-ar">الفواتير والاشتراكات</span></span><span class="ob-hide-320 mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">3 days before and on the day</span><span class="t-ar">قبل 3 أيام وفي اليوم نفسه</span></span></span></div><div class="flex min-h-[48px] items-center gap-3 px-3 py-1.5"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-2) 15%,var(--color-brand-card))"><x-icon n="landmark" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Debt payments</span><span class="t-ar">دفعات الديون</span></span><span class="ob-hide-320 mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">The day before</span><span class="t-ar">قبل يوم</span></span></span></div><div class="flex min-h-[48px] items-center gap-3 px-3 py-1.5"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-3) 15%,var(--color-brand-card))"><x-icon n="target" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Goals</span><span class="t-ar">الأهداف</span></span><span class="ob-hide-320 mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">At 25, 50, 75, 100%</span><span class="t-ar">عند 25 و50 و75 و100%</span></span></span></div><div class="flex min-h-[48px] items-center gap-3 px-3 py-1.5"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-brand-text-primary)]" style="background:color-mix(in oklab,var(--color-cat-1) 15%,var(--color-brand-card))"><x-icon n="flag" size="19"></x-icon></span><span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold leading-tight"><span class="t-en">Behind plan</span><span class="t-ar">خلف الخطة</span></span><span class="ob-hide-320 mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">Only when you slip</span><span class="t-ar">فقط عند التأخر</span></span></span></div></div>
+    </div>
+    <div class="ob-brand-actions">
+      <span class="btn btn-primary btn-block" data-go="tour-done"><span class="t-en">Allow reminders</span><span class="t-ar">اسمح بالتذكيرات</span></span>
+      <span class="btn btn-outline btn-block" data-go="tour-done"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span>
+    </div>
+  </div>
+  
+  <x-ios-alert title-en="“buddget” Would Like to Send You Notifications" title-ar="«buddget» يريد إرسال إشعارات إليك" body-en="Notifications may include alerts and icon badges. You can change this in Settings." body-ar="قد تتضمن الإشعارات تنبيهات وشارات على الأيقونة. يمكنك تغيير ذلك من الإعدادات." allow-en="Allow" allow-ar="سماح" deny-en="Don’t Allow" deny-ar="عدم السماح" go="tour-done" deny-go="tour-done"></x-ios-alert>
+  <template data-notes>
+    <p>The iOS permission dialog over the same pop-up, listing the same four topics as the card before it. Allow registers this phone for notifications; Don't Allow leaves them off. Both continue to the finish.</p>
+    <ul><li>If the user denies, the sheet is not shown again this session; the switch in Settings, Notifications says "Blocked in your device settings" and explains how to turn it on.</li>
+      <li>On Android 13 and later the equivalent system dialog appears; older Android needs no prompt.</li></ul></template>
+</section>
+
+<section class="scr" data-id="tour-done" data-group="Finish &amp; Pro" data-title="You're set up">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات"></x-header>
+  <main class="ob-main">
+    <div class="ob-shift flex h-full flex-col" style="--s320:-80px">
+      <div style="height:112px;flex:none"></div>
+      <h1 class="text-center text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-balance"><span class="t-en">You're set up, Mohamed.</span><span class="t-ar">أنت جاهز يا محمد.</span></h1>
+      <p class="ob-hide-320 mx-auto mt-2 max-w-[30ch] text-center text-[0.9375rem] leading-snug text-[var(--color-brand-text-secondary)] text-balance"><span class="t-en">Everything you added is already working for you.</span><span class="t-ar">كل ما أضفته يعمل لأجلك الآن.</span></p>
+      <div class="mt-4 divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]">
+        <div class="flex min-h-[38px] items-center gap-2.5 px-3.5 py-1.5"><span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="12" sw="2.8"></x-icon></span><span class="text-sm font-semibold leading-tight"><span class="t-en">Flow</span><span class="t-ar">المعاملات</span></span><span class="ms-auto min-w-0 truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Your home</span><span class="t-ar">بيتك</span></span></div>
+        <div class="flex min-h-[38px] items-center gap-2.5 px-3.5 py-1.5"><span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="12" sw="2.8"></x-icon></span><span class="text-sm font-semibold leading-tight"><span class="t-en">Accounts</span><span class="t-ar">الحسابات</span></span><span class="ms-auto min-w-0 truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">CIB Current</span><span class="t-ar">CIB Current</span></span></div>
+        <div class="flex min-h-[38px] items-center gap-2.5 px-3.5 py-1.5"><span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="12" sw="2.8"></x-icon></span><span class="text-sm font-semibold leading-tight"><span class="t-en">Bank messages</span><span class="t-ar">رسائل البنك</span></span><span class="ms-auto min-w-0 truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Connected</span><span class="t-ar">متصلة</span></span></div>
+        <div class="flex min-h-[38px] items-center gap-2.5 px-3.5 py-1.5"><span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="12" sw="2.8"></x-icon></span><span class="text-sm font-semibold leading-tight"><span class="t-en">Income</span><span class="t-ar">الدخل</span></span><span class="ms-auto min-w-0 truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Salary · 24 Dec</span><span class="t-ar">الراتب · 24 ديسمبر</span></span></div>
+        <div class="flex min-h-[38px] items-center gap-2.5 px-3.5 py-1.5"><span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="12" sw="2.8"></x-icon></span><span class="text-sm font-semibold leading-tight"><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></span><span class="ms-auto min-w-0 truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Netflix</span><span class="t-ar">نتفليكس</span></span></div>
+        <div class="flex min-h-[38px] items-center gap-2.5 px-3.5 py-1.5"><span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="12" sw="2.8"></x-icon></span><span class="text-sm font-semibold leading-tight"><span class="t-en">Savings</span><span class="t-ar">المدخرات</span></span><span class="ms-auto min-w-0 truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Emergency 15,000</span><span class="t-ar">الطوارئ 15,000</span></span></div>
+        <div class="flex min-h-[38px] items-center gap-2.5 px-3.5 py-1.5"><span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="12" sw="2.8"></x-icon></span><span class="text-sm font-semibold leading-tight"><span class="t-en">Debts</span><span class="t-ar">الديون</span></span><span class="ms-auto min-w-0 truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">valU, Ahmed</span><span class="t-ar">valU، أحمد</span></span></div>
+        <div class="flex min-h-[38px] items-center gap-2.5 px-3.5 py-1.5"><span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="12" sw="2.8"></x-icon></span><span class="text-sm font-semibold leading-tight"><span class="t-en">Goals</span><span class="t-ar">الأهداف</span></span><span class="ms-auto min-w-0 truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Dahab trip</span><span class="t-ar">رحلة دهب</span></span></div>
+        <div class="flex min-h-[38px] items-center gap-2.5 px-3.5 py-1.5"><span class="size-5 shrink-0 rounded-full border border-dashed border-[var(--color-brand-border-strong)]"></span><span class="text-sm font-semibold leading-tight"><span class="t-en">Budget</span><span class="t-ar">الميزانية</span></span><span class="ms-auto min-w-0 truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Later</span><span class="t-ar">لاحقًا</span></span></div>
+      </div>
+    </div>
+  </main>
+  <div class="absolute inset-x-0 px-4" style="z-index:45;bottom:calc(var(--sb) + 64px + 12px)"><span class="btn btn-primary btn-block" style="border-radius:999px;height:54px;font-size:16px" data-go="pro-reveal"><span class="t-en">Start using buddget</span><span class="t-ar">ابدأ استخدام buddget</span></span></div>
+  <x-nav active="flow"></x-nav>
+  <x-companion x="50%" y="calc(var(--st) + 57px + 16px + 52px)" size="112" moods="happy,wink,done"></x-companion>
+  <template data-notes>
+    <h4>Finish line</h4>
+    <ul><li>Buddgy plays <code>happy</code>, <code>wink</code>, then <code>done</code> (the check draws) and settles. One celebration, no confetti.</li>
+      <li>One compact row per tour stop, all 9: Flow, Accounts, Bank messages, Income, Subscriptions, Savings, Debts, Goals, Budget. Each done stop has a green check and what it holds. A skipped stop shows a muted dashed circle and "Later"; it does not count as done and every page stays reachable.</li><li>Drawn with Budget on "Later": the prototyped journey does not approve a plan. If one was approved the row shows a green check and "Plan drafted".</li>
+      <li>"Start using buddget" opens the Pro card (the trial ends 1 Jan 2027, no card on file). Prototype drawn as the all-done path; the Flow band is left out so the list has room on small phones.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="pro-reveal" data-group="Finish &amp; Pro" data-title="Pro card (finish)">
+  <style>
+/* Pro trial card, ported from membership/cards.module.css (prefix pcx-). Card keeps its material in light (pearl) and dark (obsidian). */
+.pcx-spot{--g:16px;position:relative;margin:-10px calc(var(--g)*-1) -6px;padding:10px var(--g) 4px;display:flex;flex-direction:column;align-items:center;width:calc(100% + var(--g)*2)}
+.pcx-spot::before{content:"";position:absolute;top:0;left:50%;width:300px;max-width:100%;height:240px;translate:-50% 0;pointer-events:none;filter:blur(10px);background:conic-gradient(from 180deg at 50% 0%,transparent 152deg,color-mix(in srgb,var(--color-hero-from) 7%,transparent) 167deg,color-mix(in srgb,var(--color-hero-from) 13%,transparent) 180deg,color-mix(in srgb,var(--color-hero-from) 7%,transparent) 193deg,transparent 208deg)}
+.dark .pcx-spot::before{background:conic-gradient(from 180deg at 50% 0%,transparent 152deg,rgba(255,255,255,.08) 167deg,color-mix(in oklab,var(--color-brand-text-primary) 8%,transparent) 180deg,rgba(255,255,255,.08) 193deg,transparent 208deg)}
+.pcx-spot::after{content:"";position:absolute;inset:-40px 0 -30px;pointer-events:none;z-index:0;background:radial-gradient(ellipse calc(50% + var(--g)) 50% at 50% 50%,color-mix(in oklab,var(--color-hero-from) 24%,transparent),color-mix(in oklab,var(--color-hero-from) 9%,transparent) 55%,transparent)}
+.dark .pcx-spot::after{background:radial-gradient(ellipse calc(50% + var(--g)) 50% at 50% 50%,color-mix(in oklab,var(--color-hero-from) 20%,transparent),color-mix(in oklab,var(--color-hero-from) 7%,transparent) 55%,transparent)}
+.pcx-spot>*{position:relative;z-index:1}
+.pcx-tap{margin:-2px 0 0;font-size:.71875rem;color:var(--color-brand-text-muted);text-align:center}
+.pcx-rig{position:relative;width:100%;height:236px;perspective:1100px;display:grid;place-items:center}
+.pcx-small .pcx-rig{transform:scale(.8);margin:-24px 0}
+.pcx-floor{position:absolute;bottom:6px;left:50%;width:270px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(13,40,36,.25),transparent);transform:translateX(-50%);filter:blur(2px);opacity:.9;animation:pcx-floor 6s ease-in-out infinite}
+.dark .pcx-floor{background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+.pcx-lift{position:relative;max-width:100%;transform-style:preserve-3d;animation:pcx-float 6s ease-in-out infinite}
+.pcx-mcard{position:relative;display:block;width:322px;max-width:100%;aspect-ratio:1.586;transform-style:preserve-3d;border-radius:18px}
+.pcx-rig.back .pcx-mcard{animation:pcx-flip 1s .55s cubic-bezier(.3,1.4,.4,1) both}
+.pcx-slot{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
+.pcx-slot.b{transform:rotateY(180deg) translateZ(0)}
+.pcx-hit{position:absolute;z-index:6;left:50%;top:50%;translate:-50% -50%;width:322px;max-width:100%;aspect-ratio:1.586;border-radius:18px;cursor:pointer}
+.pcx-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;display:flex;text-align:start;--gh:var(--member-gilt-hi);--gm:var(--member-gilt-mid);--gl:var(--member-gilt-lo)}
+.pcx-face::after{content:"";position:absolute;top:0;left:14%;right:14%;height:1px;background:linear-gradient(90deg,transparent,var(--gh),var(--gl),var(--gh),transparent);opacity:.85}
+.pcx-sheen{position:absolute;inset:-30%;pointer-events:none;opacity:.18;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.8) 50%,transparent 60%);transform:translateX(-60%);animation:pcx-sweep 4.2s 1.1s ease-in-out infinite}
+.dark .pcx-sheen{mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%)}
+.pcx-cin{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px 16px}
+.pcx-chead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcx-wm{font-size:15px;font-weight:800;letter-spacing:-.04em}
+.pcx-wm b{font-weight:800;color:var(--wm)}
+.pcx-gold{font-size:10px;font-weight:700;letter-spacing:.36em;padding-inline-start:.36em;text-transform:uppercase;background:linear-gradient(112deg,#b68e30,#8a6a1e 50%,#b68e30);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dark .pcx-gold{background:linear-gradient(112deg,var(--gl),var(--gh) 40%,var(--gm) 70%,var(--gh));-webkit-background-clip:text;background-clip:text}
+.pcx-cname{display:grid;gap:4px;min-width:0}
+.pcx-cname strong{font-size:23px;font-weight:400;letter-spacing:-.02em;line-height:1.05}
+.pcx-cname>span{font-size:11px;font-weight:500;color:var(--c2);letter-spacing:.02em}
+.pcx-facts{display:grid;grid-template-columns:1.15fr 1.15fr .7fr;gap:8px}
+.pcx-facts>div>i{display:block;font-style:normal;font-size:6.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--c3);margin-bottom:4px}
+.pcx-facts b{font-family:var(--font-mono),ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:500;letter-spacing:.03em;white-space:nowrap}
+.pcx-facts>div:last-child{text-align:end}
+.pcx-blist{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.pcx-blist li{display:grid;grid-template-columns:12px 1fr;gap:9px;align-items:center;font-size:11.5px;font-weight:500}
+.pcx-blist li::before{content:"";width:9px;height:5px;border-left:1.5px solid var(--tick);border-bottom:1.5px solid var(--tick);rotate:-45deg;translate:1px -2px}
+.pcx-bill{display:flex;justify-content:space-between;gap:8px;font-family:var(--font-mono),ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:10px;font-weight:500;color:var(--c2)}
+.pcx-obs{color:#0d1a18;--c2:rgba(13,26,24,.6);--c3:rgba(13,26,24,.42);--mono:rgba(13,26,24,.10);--tick:var(--color-brand-primary);--wm:var(--color-brand-primary);background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.9) 42%,transparent 54%),radial-gradient(100% 140% at 100% 0%,color-mix(in oklab,var(--color-hero-from) 14%,transparent),transparent 55%),linear-gradient(160deg,#fff 0%,#edf2f1 46%,#d6e0dd 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(13,26,24,.12),inset 0 0 0 1px rgba(13,26,24,.13),0 1px 1px rgba(13,40,36,.12),0 8px 14px -4px rgba(13,40,36,.16),0 26px 44px -14px rgba(13,40,36,.34),0 56px 84px -30px rgba(13,40,36,.48)}
+.dark .pcx-obs{color:#f3f7f6;--c2:rgba(243,247,246,.62);--c3:rgba(243,247,246,.4);--mono:rgba(255,255,255,.10);--tick:#6fe0d0;--wm:#6fe0d0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.05) 42%,transparent 54%),radial-gradient(100% 140% at 100% 0%,color-mix(in oklab,var(--color-hero-from) 30%,transparent),transparent 55%),linear-gradient(160deg,#1b2725 0%,#0e1514 46%,#070b0a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06),0 1px 1px rgba(0,0,0,.5),0 6px 12px -2px rgba(0,0,0,.45),0 22px 40px -12px rgba(0,0,0,.7),0 50px 80px -30px rgba(0,0,0,.8),0 0 90px -28px color-mix(in oklab,var(--color-hero-from) 70%,transparent)}
+.pcx-grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
+.pcx-mono{position:absolute;right:6px;top:-38px;font-size:200px;font-weight:700;line-height:1;letter-spacing:-.06em;color:var(--mono);opacity:.45;pointer-events:none;user-select:none}
+html[data-locale='ar'] .pcx-gold{letter-spacing:0;padding-inline-start:0}
+html[data-locale='ar'] .pcx-facts>div>i{letter-spacing:0;font-size:8px}
+html[data-locale='ar'] .pcx-cname>span{letter-spacing:0}
+.pcx-page{background:radial-gradient(120% 50% at 50% 0%,color-mix(in oklab,var(--color-hero-from) 16%,transparent),transparent 70%)}
+.pcx-kick{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--color-brand-text-primary);background:color-mix(in oklab,var(--member-gilt-hi) 16%,var(--color-brand-card));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--member-gilt-hi) 50%,transparent)}
+.pcx-kick svg{color:var(--member-gilt-mid)}
+.dark .pcx-kick svg{color:var(--member-gilt-hi)}
+.pcx-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.pcx-conf i{position:absolute;top:-14px;left:var(--l);width:var(--w);height:calc(var(--w)*1.7);border-radius:2px;background:var(--c);opacity:0;animation:pcx-fall 2.8s var(--d) cubic-bezier(.2,.7,.3,1) both}
+.pcx-conf .c1{--c:var(--member-gilt-hi)}.pcx-conf .c2{--c:var(--color-brand-primary-bright)}.pcx-conf .c3{--c:var(--member-gilt-lo)}.pcx-conf .c4{--c:var(--color-hero-from)}
+.w320 .pcx-top{padding-top:calc(var(--st) + 8px)!important}
+.w320 .pcx-rig{height:196px}
+@keyframes pcx-float{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
+@keyframes pcx-floor{0%,100%{transform:translateX(-50%) scale(.94,1);opacity:.9}50%{transform:translateX(-50%) scale(1.04,1);opacity:.75}}
+@keyframes pcx-sweep{0%{transform:translateX(-60%)}55%,100%{transform:translateX(60%)}}
+@keyframes pcx-flip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+@keyframes pcx-fall{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(var(--h)) rotate(300deg)}}
+@media (prefers-reduced-motion:reduce){.pcx-lift,.pcx-floor,.pcx-sheen,.pcx-rig.back .pcx-mcard,.pcx-conf i{animation:none!important}.pcx-rig.back .pcx-mcard{transform:rotateY(180deg)}.pcx-conf{display:none}}
+</style>
+  <x-status></x-status>
+  <main class="ob-main full nonav pcx-page" style="padding:0">
+    <div class="pcx-conf" aria-hidden="true"><i class="c1" style="--l:45%;--w:6px;--d:404ms;--h:324px"></i><i class="c2" style="--l:13%;--w:5px;--d:374ms;--h:329px"></i><i class="c3" style="--l:68%;--w:6px;--d:38ms;--h:344px"></i><i class="c4" style="--l:59%;--w:8px;--d:71ms;--h:423px"></i><i class="c1" style="--l:15%;--w:8px;--d:60ms;--h:363px"></i><i class="c2" style="--l:32%;--w:5px;--d:590ms;--h:503px"></i><i class="c3" style="--l:10%;--w:6px;--d:47ms;--h:368px"></i><i class="c4" style="--l:41%;--w:8px;--d:147ms;--h:360px"></i><i class="c1" style="--l:77%;--w:7px;--d:573ms;--h:392px"></i><i class="c2" style="--l:17%;--w:6px;--d:381ms;--h:349px"></i><i class="c3" style="--l:74%;--w:5px;--d:577ms;--h:330px"></i><i class="c4" style="--l:83%;--w:6px;--d:508ms;--h:518px"></i><i class="c1" style="--l:44%;--w:8px;--d:599ms;--h:532px"></i><i class="c2" style="--l:50%;--w:7px;--d:254ms;--h:392px"></i><i class="c3" style="--l:93%;--w:6px;--d:83ms;--h:453px"></i><i class="c4" style="--l:71%;--w:8px;--d:896ms;--h:475px"></i><i class="c1" style="--l:61%;--w:7px;--d:623ms;--h:337px"></i><i class="c2" style="--l:19%;--w:8px;--d:168ms;--h:475px"></i><i class="c3" style="--l:23%;--w:8px;--d:431ms;--h:320px"></i><i class="c4" style="--l:89%;--w:5px;--d:782ms;--h:460px"></i><i class="c1" style="--l:47%;--w:7px;--d:608ms;--h:554px"></i><i class="c2" style="--l:78%;--w:8px;--d:70ms;--h:347px"></i></div>
+    <div class="pcx-top flex h-full flex-col items-center px-5 text-center" style="padding-top:calc(var(--st) + 82px);padding-bottom:calc(var(--sb) + 16px)">
+      <span class="pcx-kick ob-hide-320"><x-icon n="sparkles" size="14" sw="2.2"></x-icon><span class="t-en">Your Pro trial is on</span><span class="t-ar">تجربة برو مفعّلة</span></span>
+      <h1 class="mt-3 text-[28px] font-bold leading-[1.1] tracking-[-0.03em] text-balance"><span class="t-en">You have Pro<br>until 1 Jan 2027.</span><span class="t-ar">لديك برو<br>حتى 1 يناير 2027.</span></h1>
+      <div class="flex w-full flex-1 flex-col items-center justify-center">
+        <div class="pcx-spot">
+        <div class="pcx-rig"><div class="pcx-floor" aria-hidden="true"></div>
+          <div class="pcx-lift"><div dir="ltr" class="pcx-mcard"><div class="pcx-slot"><div class="pcx-face pcx-obs"><div class="pcx-grain"></div><div class="pcx-mono" aria-hidden="true">b</div>
+          <div class="pcx-cin"><div class="pcx-chead"><span dir="ltr" class="pcx-wm">bud<b>d</b>get</span><span class="pcx-gold">PRO TRIAL</span></div>
+            <div class="pcx-cname"><strong dir="auto"><span class="t-en">Mohamed</span><span class="t-ar">محمد</span></strong><span dir="auto"><span class="t-en">30-day trial · No card on file</span><span class="t-ar">تجربة 30 يومًا · بلا بطاقة مسجلة</span></span></div>
+            <div class="pcx-facts"><div><i><span class="t-en">Member since</span><span class="t-ar">عضو منذ</span></i><b dir="ltr">2 DEC 2026</b></div><div><i><span class="t-en">Trial ends</span><span class="t-ar">تنتهي التجربة</span></i><b dir="ltr">1 JAN 2027</b></div><div><i><span class="t-en">Member</span><span class="t-ar">العضو</span></i><b dir="ltr">0427</b></div></div></div>
+          <span class="pcx-sheen"></span></div></div><div class="pcx-slot b"><div class="pcx-face pcx-obs"><div class="pcx-grain"></div>
+          <div class="pcx-cin"><div class="pcx-chead"><span class="pcx-gold">INCLUDED</span><span dir="ltr" class="pcx-wm">bud<b>d</b>get</span></div>
+            <ul class="pcx-blist"><li dir="auto"><span class="t-en">About 10x the AI</span><span class="t-ar">حوالي 10 أضعاف الذكاء الاصطناعي</span></li><li dir="auto"><span class="t-en">The Buddgy Advisor</span><span class="t-ar">مساعد بادجي</span></li><li dir="auto"><span class="t-en">Unlimited plans and View balance</span><span class="t-ar">خطط وعرض رصيد بلا حد</span></li><li dir="auto"><span class="t-en">15% more Sparks in every pack</span><span class="t-ar">15% سبارك إضافية في كل باقة</span></li></ul>
+            <div class="pcx-bill"><span dir="auto"><span class="t-en">Then yearly, if you choose</span><span class="t-ar">ثم سنويًا، إن اخترت</span></span><span dir="auto"><span class="t-en">No charge yet</span><span class="t-ar">لا خصم بعد</span></span></div></div>
+          <span class="pcx-sheen"></span></div></div></div></div>
+          <span class="pcx-hit" role="button" aria-label="Flip the Pro card" data-go="pro-reveal-back"></span></div>
+      </div>
+        <p class="pcx-tap mt-3"><span class="t-en">Tap the card to see what's included</span><span class="t-ar">اضغط على البطاقة لترى ما يتضمنه برو</span></p>
+      </div>
+      <p class="mb-3 max-w-[32ch] text-[14px] leading-snug text-[var(--color-brand-text-secondary)] text-balance ob-hide-320"><span class="t-en">No card. Nothing charges. Then you're back on Free and your data stays.</span><span class="t-ar">بلا بطاقة. لن يُخصم شيء. بعدها تعود إلى المجاني وتبقى بياناتك.</span></p>
+      <p class="ob-hide-320 mt-1.5 max-w-[32ch] text-[13px] leading-snug text-[var(--color-brand-text-secondary)] text-balance"><span class="t-en">Includes the Advisor, unlimited plans and about 10x the AI.</span><span class="t-ar">يشمل المساعد وخططًا بلا حدود وحوالي 10 أضعاف الذكاء الاصطناعي.</span></p>
+      <div class="mt-3 flex w-full flex-col gap-1"><span class="btn btn-primary btn-block" style="border-radius:999px;height:54px;font-size:16px" data-go="home"><span class="t-en">Start using buddget</span><span class="t-ar">ابدأ باستخدام buddget</span></span>
+        <span class="btn btn-ghost btn-block"><span class="t-en">See plans</span><span class="t-ar">شاهد الخطط</span></span></div>
+    </div>
+  </main>
+  <x-companion x="50%" y="calc(var(--st) + 46px)" size="56" moods="happy,wink,awake" class="ob-hide-320"></x-companion>
+  <template data-notes>
+    <h4>What this is</h4>
+    <ul><li>The real Pro trial card (<code>ProMemberCard</code> in <code>FlipCardRig</code>): pearl in light, obsidian in dark, gold PRO TRIAL mark, wordmark, sheen sweep and floor shadow. The card keeps its own material in both themes (colours come from <code>cards.module.css</code> and the member gilt tokens).</li>
+      <li>Shown once ever, at exit: on finishing the tour, or on the first pause, whichever comes first. Trial was granted on the server at first launch, so the copy is a statement, never "start trial".</li>
+      <li>Honest line: "You have Pro until 1 Jan 2027." Nothing charges. The card says "No card on file".</li></ul>
+    <h4>Behaviour</h4>
+    <ul><li>The card enters with a short confetti and a Buddgy hop (<code>happy</code>, <code>wink</code>), then floats gently. Tap flips to the back (next screen). In the app the card also auto-flips once to show what is included; the one-line benefits sit under the card so they can be read without flipping.</li>
+      <li>"Start using buddget" closes onboarding and lands on Flow. "See plans" opens the plans view in Settings, with no pressure. Reduced motion: still card, no confetti.</li></ul>
+    <h4>Data</h4><p>Reads trial end date and member number from the membership record. Writes <code>proRevealSeen: true</code> in the onboarding record so it never shows twice.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="pro-reveal-back" data-group="Finish &amp; Pro" data-title="Pro card flipped">
+  <style>
+/* Pro trial card, ported from membership/cards.module.css (prefix pcx-). Card keeps its material in light (pearl) and dark (obsidian). */
+.pcx-spot{--g:16px;position:relative;margin:-10px calc(var(--g)*-1) -6px;padding:10px var(--g) 4px;display:flex;flex-direction:column;align-items:center;width:calc(100% + var(--g)*2)}
+.pcx-spot::before{content:"";position:absolute;top:0;left:50%;width:300px;max-width:100%;height:240px;translate:-50% 0;pointer-events:none;filter:blur(10px);background:conic-gradient(from 180deg at 50% 0%,transparent 152deg,color-mix(in srgb,var(--color-hero-from) 7%,transparent) 167deg,color-mix(in srgb,var(--color-hero-from) 13%,transparent) 180deg,color-mix(in srgb,var(--color-hero-from) 7%,transparent) 193deg,transparent 208deg)}
+.dark .pcx-spot::before{background:conic-gradient(from 180deg at 50% 0%,transparent 152deg,rgba(255,255,255,.08) 167deg,color-mix(in oklab,var(--color-brand-text-primary) 8%,transparent) 180deg,rgba(255,255,255,.08) 193deg,transparent 208deg)}
+.pcx-spot::after{content:"";position:absolute;inset:-40px 0 -30px;pointer-events:none;z-index:0;background:radial-gradient(ellipse calc(50% + var(--g)) 50% at 50% 50%,color-mix(in oklab,var(--color-hero-from) 24%,transparent),color-mix(in oklab,var(--color-hero-from) 9%,transparent) 55%,transparent)}
+.dark .pcx-spot::after{background:radial-gradient(ellipse calc(50% + var(--g)) 50% at 50% 50%,color-mix(in oklab,var(--color-hero-from) 20%,transparent),color-mix(in oklab,var(--color-hero-from) 7%,transparent) 55%,transparent)}
+.pcx-spot>*{position:relative;z-index:1}
+.pcx-tap{margin:-2px 0 0;font-size:.71875rem;color:var(--color-brand-text-muted);text-align:center}
+.pcx-rig{position:relative;width:100%;height:236px;perspective:1100px;display:grid;place-items:center}
+.pcx-small .pcx-rig{transform:scale(.8);margin:-24px 0}
+.pcx-floor{position:absolute;bottom:6px;left:50%;width:270px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(13,40,36,.25),transparent);transform:translateX(-50%);filter:blur(2px);opacity:.9;animation:pcx-floor 6s ease-in-out infinite}
+.dark .pcx-floor{background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+.pcx-lift{position:relative;max-width:100%;transform-style:preserve-3d;animation:pcx-float 6s ease-in-out infinite}
+.pcx-mcard{position:relative;display:block;width:322px;max-width:100%;aspect-ratio:1.586;transform-style:preserve-3d;border-radius:18px}
+.pcx-rig.back .pcx-mcard{animation:pcx-flip 1s .55s cubic-bezier(.3,1.4,.4,1) both}
+.pcx-slot{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
+.pcx-slot.b{transform:rotateY(180deg) translateZ(0)}
+.pcx-hit{position:absolute;z-index:6;left:50%;top:50%;translate:-50% -50%;width:322px;max-width:100%;aspect-ratio:1.586;border-radius:18px;cursor:pointer}
+.pcx-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;display:flex;text-align:start;--gh:var(--member-gilt-hi);--gm:var(--member-gilt-mid);--gl:var(--member-gilt-lo)}
+.pcx-face::after{content:"";position:absolute;top:0;left:14%;right:14%;height:1px;background:linear-gradient(90deg,transparent,var(--gh),var(--gl),var(--gh),transparent);opacity:.85}
+.pcx-sheen{position:absolute;inset:-30%;pointer-events:none;opacity:.18;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.8) 50%,transparent 60%);transform:translateX(-60%);animation:pcx-sweep 4.2s 1.1s ease-in-out infinite}
+.dark .pcx-sheen{mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%)}
+.pcx-cin{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px 16px}
+.pcx-chead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcx-wm{font-size:15px;font-weight:800;letter-spacing:-.04em}
+.pcx-wm b{font-weight:800;color:var(--wm)}
+.pcx-gold{font-size:10px;font-weight:700;letter-spacing:.36em;padding-inline-start:.36em;text-transform:uppercase;background:linear-gradient(112deg,#b68e30,#8a6a1e 50%,#b68e30);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dark .pcx-gold{background:linear-gradient(112deg,var(--gl),var(--gh) 40%,var(--gm) 70%,var(--gh));-webkit-background-clip:text;background-clip:text}
+.pcx-cname{display:grid;gap:4px;min-width:0}
+.pcx-cname strong{font-size:23px;font-weight:400;letter-spacing:-.02em;line-height:1.05}
+.pcx-cname>span{font-size:11px;font-weight:500;color:var(--c2);letter-spacing:.02em}
+.pcx-facts{display:grid;grid-template-columns:1.15fr 1.15fr .7fr;gap:8px}
+.pcx-facts>div>i{display:block;font-style:normal;font-size:6.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--c3);margin-bottom:4px}
+.pcx-facts b{font-family:var(--font-mono),ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:500;letter-spacing:.03em;white-space:nowrap}
+.pcx-facts>div:last-child{text-align:end}
+.pcx-blist{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.pcx-blist li{display:grid;grid-template-columns:12px 1fr;gap:9px;align-items:center;font-size:11.5px;font-weight:500}
+.pcx-blist li::before{content:"";width:9px;height:5px;border-left:1.5px solid var(--tick);border-bottom:1.5px solid var(--tick);rotate:-45deg;translate:1px -2px}
+.pcx-bill{display:flex;justify-content:space-between;gap:8px;font-family:var(--font-mono),ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:10px;font-weight:500;color:var(--c2)}
+.pcx-obs{color:#0d1a18;--c2:rgba(13,26,24,.6);--c3:rgba(13,26,24,.42);--mono:rgba(13,26,24,.10);--tick:var(--color-brand-primary);--wm:var(--color-brand-primary);background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.9) 42%,transparent 54%),radial-gradient(100% 140% at 100% 0%,color-mix(in oklab,var(--color-hero-from) 14%,transparent),transparent 55%),linear-gradient(160deg,#fff 0%,#edf2f1 46%,#d6e0dd 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(13,26,24,.12),inset 0 0 0 1px rgba(13,26,24,.13),0 1px 1px rgba(13,40,36,.12),0 8px 14px -4px rgba(13,40,36,.16),0 26px 44px -14px rgba(13,40,36,.34),0 56px 84px -30px rgba(13,40,36,.48)}
+.dark .pcx-obs{color:#f3f7f6;--c2:rgba(243,247,246,.62);--c3:rgba(243,247,246,.4);--mono:rgba(255,255,255,.10);--tick:#6fe0d0;--wm:#6fe0d0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.05) 42%,transparent 54%),radial-gradient(100% 140% at 100% 0%,color-mix(in oklab,var(--color-hero-from) 30%,transparent),transparent 55%),linear-gradient(160deg,#1b2725 0%,#0e1514 46%,#070b0a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06),0 1px 1px rgba(0,0,0,.5),0 6px 12px -2px rgba(0,0,0,.45),0 22px 40px -12px rgba(0,0,0,.7),0 50px 80px -30px rgba(0,0,0,.8),0 0 90px -28px color-mix(in oklab,var(--color-hero-from) 70%,transparent)}
+.pcx-grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
+.pcx-mono{position:absolute;right:6px;top:-38px;font-size:200px;font-weight:700;line-height:1;letter-spacing:-.06em;color:var(--mono);opacity:.45;pointer-events:none;user-select:none}
+html[data-locale='ar'] .pcx-gold{letter-spacing:0;padding-inline-start:0}
+html[data-locale='ar'] .pcx-facts>div>i{letter-spacing:0;font-size:8px}
+html[data-locale='ar'] .pcx-cname>span{letter-spacing:0}
+.pcx-page{background:radial-gradient(120% 50% at 50% 0%,color-mix(in oklab,var(--color-hero-from) 16%,transparent),transparent 70%)}
+.pcx-kick{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--color-brand-text-primary);background:color-mix(in oklab,var(--member-gilt-hi) 16%,var(--color-brand-card));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--member-gilt-hi) 50%,transparent)}
+.pcx-kick svg{color:var(--member-gilt-mid)}
+.dark .pcx-kick svg{color:var(--member-gilt-hi)}
+.pcx-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.pcx-conf i{position:absolute;top:-14px;left:var(--l);width:var(--w);height:calc(var(--w)*1.7);border-radius:2px;background:var(--c);opacity:0;animation:pcx-fall 2.8s var(--d) cubic-bezier(.2,.7,.3,1) both}
+.pcx-conf .c1{--c:var(--member-gilt-hi)}.pcx-conf .c2{--c:var(--color-brand-primary-bright)}.pcx-conf .c3{--c:var(--member-gilt-lo)}.pcx-conf .c4{--c:var(--color-hero-from)}
+.w320 .pcx-top{padding-top:calc(var(--st) + 8px)!important}
+.w320 .pcx-rig{height:196px}
+@keyframes pcx-float{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
+@keyframes pcx-floor{0%,100%{transform:translateX(-50%) scale(.94,1);opacity:.9}50%{transform:translateX(-50%) scale(1.04,1);opacity:.75}}
+@keyframes pcx-sweep{0%{transform:translateX(-60%)}55%,100%{transform:translateX(60%)}}
+@keyframes pcx-flip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+@keyframes pcx-fall{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(var(--h)) rotate(300deg)}}
+@media (prefers-reduced-motion:reduce){.pcx-lift,.pcx-floor,.pcx-sheen,.pcx-rig.back .pcx-mcard,.pcx-conf i{animation:none!important}.pcx-rig.back .pcx-mcard{transform:rotateY(180deg)}.pcx-conf{display:none}}
+</style>
+  <x-status></x-status>
+  <main class="ob-main full nonav pcx-page" style="padding:0">
+    
+    <div class="pcx-top flex h-full flex-col items-center px-5 text-center" style="padding-top:calc(var(--st) + 82px);padding-bottom:calc(var(--sb) + 16px)">
+      <span class="pcx-kick ob-hide-320"><x-icon n="sparkles" size="14" sw="2.2"></x-icon><span class="t-en">Your Pro trial is on</span><span class="t-ar">تجربة برو مفعّلة</span></span>
+      <h1 class="mt-3 text-[28px] font-bold leading-[1.1] tracking-[-0.03em] text-balance"><span class="t-en">You have Pro<br>until 1 Jan 2027.</span><span class="t-ar">لديك برو<br>حتى 1 يناير 2027.</span></h1>
+      <div class="flex w-full flex-1 flex-col items-center justify-center">
+        <div class="pcx-spot">
+        <div class="pcx-rig back"><div class="pcx-floor" aria-hidden="true"></div>
+          <div class="pcx-lift"><div dir="ltr" class="pcx-mcard"><div class="pcx-slot"><div class="pcx-face pcx-obs"><div class="pcx-grain"></div><div class="pcx-mono" aria-hidden="true">b</div>
+          <div class="pcx-cin"><div class="pcx-chead"><span dir="ltr" class="pcx-wm">bud<b>d</b>get</span><span class="pcx-gold">PRO TRIAL</span></div>
+            <div class="pcx-cname"><strong dir="auto"><span class="t-en">Mohamed</span><span class="t-ar">محمد</span></strong><span dir="auto"><span class="t-en">30-day trial · No card on file</span><span class="t-ar">تجربة 30 يومًا · بلا بطاقة مسجلة</span></span></div>
+            <div class="pcx-facts"><div><i><span class="t-en">Member since</span><span class="t-ar">عضو منذ</span></i><b dir="ltr">2 DEC 2026</b></div><div><i><span class="t-en">Trial ends</span><span class="t-ar">تنتهي التجربة</span></i><b dir="ltr">1 JAN 2027</b></div><div><i><span class="t-en">Member</span><span class="t-ar">العضو</span></i><b dir="ltr">0427</b></div></div></div>
+          <span class="pcx-sheen"></span></div></div><div class="pcx-slot b"><div class="pcx-face pcx-obs"><div class="pcx-grain"></div>
+          <div class="pcx-cin"><div class="pcx-chead"><span class="pcx-gold">INCLUDED</span><span dir="ltr" class="pcx-wm">bud<b>d</b>get</span></div>
+            <ul class="pcx-blist"><li dir="auto"><span class="t-en">About 10x the AI</span><span class="t-ar">حوالي 10 أضعاف الذكاء الاصطناعي</span></li><li dir="auto"><span class="t-en">The Buddgy Advisor</span><span class="t-ar">مساعد بادجي</span></li><li dir="auto"><span class="t-en">Unlimited plans and View balance</span><span class="t-ar">خطط وعرض رصيد بلا حد</span></li><li dir="auto"><span class="t-en">15% more Sparks in every pack</span><span class="t-ar">15% سبارك إضافية في كل باقة</span></li></ul>
+            <div class="pcx-bill"><span dir="auto"><span class="t-en">Then yearly, if you choose</span><span class="t-ar">ثم سنويًا، إن اخترت</span></span><span dir="auto"><span class="t-en">No charge yet</span><span class="t-ar">لا خصم بعد</span></span></div></div>
+          <span class="pcx-sheen"></span></div></div></div></div>
+          <span class="pcx-hit" role="button" aria-label="Flip the Pro card" data-go="pro-reveal"></span></div>
+      </div>
+        <p class="pcx-tap mt-3"><span class="t-en">Tap the card to flip it back</span><span class="t-ar">اضغط على البطاقة لقلبها</span></p>
+      </div>
+      <p class="mb-3 max-w-[32ch] text-[14px] leading-snug text-[var(--color-brand-text-secondary)] text-balance ob-hide-320"><span class="t-en">No card. Nothing charges. Then you're back on Free and your data stays.</span><span class="t-ar">بلا بطاقة. لن يُخصم شيء. بعدها تعود إلى المجاني وتبقى بياناتك.</span></p>
+      <p class="ob-hide-320 mt-1.5 max-w-[32ch] text-[13px] leading-snug text-[var(--color-brand-text-secondary)] text-balance"><span class="t-en">Includes the Advisor, unlimited plans and about 10x the AI.</span><span class="t-ar">يشمل المساعد وخططًا بلا حدود وحوالي 10 أضعاف الذكاء الاصطناعي.</span></p>
+      <div class="mt-3 flex w-full flex-col gap-1"><span class="btn btn-primary btn-block" style="border-radius:999px;height:54px;font-size:16px" data-go="home"><span class="t-en">Start using buddget</span><span class="t-ar">ابدأ باستخدام buddget</span></span>
+        <span class="btn btn-ghost btn-block"><span class="t-en">See plans</span><span class="t-ar">شاهد الخطط</span></span></div>
+    </div>
+  </main>
+  <x-companion x="50%" y="calc(var(--st) + 46px)" size="56" moods="happy,wink,awake" class="ob-hide-320"></x-companion>
+  <template data-notes>
+    <ul><li>Back face of the real card: gold INCLUDED mark, the four real benefits, then the bill line "Then yearly, if you choose" and "No charge yet". The app shows the store price here; the mockup leaves it out.</li>
+      <li>On arrival the card flips once with a small overshoot (damped spring in the app). Tap flips it back. Both faces stay readable with no gesture (text under the card on the front).</li>
+      <li>Wordmark and gold mark swap sides on the back, as in the real card. Arabic drops letter spacing on the gold mark and fact labels.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="home" data-group="Finish &amp; Pro" data-title="Home: Flow with your data">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <div class="mb-3 flex flex-col gap-3 rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-4">
+      <div class="flex items-center justify-between gap-2"><h2 class="text-base font-semibold"><span class="t-en">Finish setting up</span><span class="t-ar">أكمل الإعداد</span></h2><span class="font-mono-numbers text-[0.8125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">8 of 9 done</span><span class="t-ar">8 من 9 منجزة</span></span></div>
+      <div class="h-2 overflow-hidden rounded-full bg-[var(--color-brand-sunken)]" role="progressbar" aria-valuenow="89" aria-valuemin="0" aria-valuemax="100"><div class="h-full rounded-full bg-[var(--color-brand-primary)]" style="width:89%"></div></div>
+      <div class="flex min-h-[44px] items-center gap-3 rounded-2xl border px-3 py-1.5 border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)]" data-go="budget-arrive"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-xs font-semibold text-[var(--color-brand-on-primary)]"><span class="num">9</span></span><span class="flex min-w-0 flex-1 flex-col"><span class="text-sm font-medium text-[var(--color-brand-text-primary)]"><span class="t-en">Budget</span><span class="t-ar">الميزانية</span></span></span><span class="shrink-0 rounded-full bg-[var(--color-brand-elevated)] px-2 py-0.5 text-xs font-semibold text-[var(--color-brand-text-secondary)]"><span class="t-en">Later</span><span class="t-ar">لاحقًا</span></span><x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-primary-ink)] rtl:rotate-180"></x-icon></div>
+      <p class="px-1 text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Done: Flow, Accounts, Bank messages, Income, Subscriptions, Savings, Debts, Goals</span><span class="t-ar">منجزة: المعاملات، الحسابات، رسائل البنك، الدخل، الاشتراكات، المدخرات، الديون، الأهداف</span></p>
+    </div>
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Next payday: Thu 24 Dec</span><span class="t-ar">الراتب القادم: الخميس 24 ديسمبر</span></div>
+      </div>
+    </section>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <div class="mt-4 flex flex-col items-center rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-6 py-8 text-center shadow-[var(--shadow-sm)]">
+      <span class="flex size-12 items-center justify-center rounded-2xl bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-muted)]"><x-icon n="receipt" size="24"></x-icon></span>
+      <p class="mt-3 text-[0.9375rem] font-semibold"><span class="t-en">Nothing in December yet</span><span class="t-ar">لا شيء في ديسمبر بعد</span></p>
+      <p class="mt-1 text-xs leading-relaxed text-[var(--color-brand-text-secondary)]"><span class="t-en">Add one with +, or let your bank texts do it for you.</span><span class="t-ar">أضف واحدة من +، أو دع رسائل البنك تفعل ذلك عنك.</span></p>
+    </div>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <h4>Where the finish lands</h4>
+    <ul><li>"Start using buddget" on the Pro card closes onboarding and lands here: the real Flow page with the user's own data and no tour chrome (no bubble, no tour bar, no ring).</li>
+      <li>Spent is 0 because the tour saves no expense. The band shows the real next payday from the salary entered in Income (Thu 24 Dec).</li>
+      <li>Accounts, Netflix, the Emergency pocket, valU, Ahmed and Dahab are already in their pages. The tour logs no transaction (the salary and Netflix are still ahead), so Flow shows its real empty state, the same card as during the tour.</li>
+      <li>Drawn for Budget = Later: Budget stays skipped, so the real <code>SetupChecklist</code> card sits on top with "8 of 9 done" and the Budget row marked Later (tapping it opens the Budget page), as on the paused Flow and plan-later screens. With an approved plan setup is 9 of 9 and the card is gone.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="pro-reveal-pause" data-group="Finish &amp; Pro" data-title="Pro card (pause variant)">
+  <style>
+/* Pro trial card, ported from membership/cards.module.css (prefix pcx-). Card keeps its material in light (pearl) and dark (obsidian). */
+.pcx-spot{--g:16px;position:relative;margin:-10px calc(var(--g)*-1) -6px;padding:10px var(--g) 4px;display:flex;flex-direction:column;align-items:center;width:calc(100% + var(--g)*2)}
+.pcx-spot::before{content:"";position:absolute;top:0;left:50%;width:300px;max-width:100%;height:240px;translate:-50% 0;pointer-events:none;filter:blur(10px);background:conic-gradient(from 180deg at 50% 0%,transparent 152deg,color-mix(in srgb,var(--color-hero-from) 7%,transparent) 167deg,color-mix(in srgb,var(--color-hero-from) 13%,transparent) 180deg,color-mix(in srgb,var(--color-hero-from) 7%,transparent) 193deg,transparent 208deg)}
+.dark .pcx-spot::before{background:conic-gradient(from 180deg at 50% 0%,transparent 152deg,rgba(255,255,255,.08) 167deg,color-mix(in oklab,var(--color-brand-text-primary) 8%,transparent) 180deg,rgba(255,255,255,.08) 193deg,transparent 208deg)}
+.pcx-spot::after{content:"";position:absolute;inset:-40px 0 -30px;pointer-events:none;z-index:0;background:radial-gradient(ellipse calc(50% + var(--g)) 50% at 50% 50%,color-mix(in oklab,var(--color-hero-from) 24%,transparent),color-mix(in oklab,var(--color-hero-from) 9%,transparent) 55%,transparent)}
+.dark .pcx-spot::after{background:radial-gradient(ellipse calc(50% + var(--g)) 50% at 50% 50%,color-mix(in oklab,var(--color-hero-from) 20%,transparent),color-mix(in oklab,var(--color-hero-from) 7%,transparent) 55%,transparent)}
+.pcx-spot>*{position:relative;z-index:1}
+.pcx-tap{margin:-2px 0 0;font-size:.71875rem;color:var(--color-brand-text-muted);text-align:center}
+.pcx-rig{position:relative;width:100%;height:236px;perspective:1100px;display:grid;place-items:center}
+.pcx-small .pcx-rig{transform:scale(.8);margin:-24px 0}
+.pcx-floor{position:absolute;bottom:6px;left:50%;width:270px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(13,40,36,.25),transparent);transform:translateX(-50%);filter:blur(2px);opacity:.9;animation:pcx-floor 6s ease-in-out infinite}
+.dark .pcx-floor{background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+.pcx-lift{position:relative;max-width:100%;transform-style:preserve-3d;animation:pcx-float 6s ease-in-out infinite}
+.pcx-mcard{position:relative;display:block;width:322px;max-width:100%;aspect-ratio:1.586;transform-style:preserve-3d;border-radius:18px}
+.pcx-rig.back .pcx-mcard{animation:pcx-flip 1s .55s cubic-bezier(.3,1.4,.4,1) both}
+.pcx-slot{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
+.pcx-slot.b{transform:rotateY(180deg) translateZ(0)}
+.pcx-hit{position:absolute;z-index:6;left:50%;top:50%;translate:-50% -50%;width:322px;max-width:100%;aspect-ratio:1.586;border-radius:18px;cursor:pointer}
+.pcx-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;display:flex;text-align:start;--gh:var(--member-gilt-hi);--gm:var(--member-gilt-mid);--gl:var(--member-gilt-lo)}
+.pcx-face::after{content:"";position:absolute;top:0;left:14%;right:14%;height:1px;background:linear-gradient(90deg,transparent,var(--gh),var(--gl),var(--gh),transparent);opacity:.85}
+.pcx-sheen{position:absolute;inset:-30%;pointer-events:none;opacity:.18;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.8) 50%,transparent 60%);transform:translateX(-60%);animation:pcx-sweep 4.2s 1.1s ease-in-out infinite}
+.dark .pcx-sheen{mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%)}
+.pcx-cin{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px 16px}
+.pcx-chead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcx-wm{font-size:15px;font-weight:800;letter-spacing:-.04em}
+.pcx-wm b{font-weight:800;color:var(--wm)}
+.pcx-gold{font-size:10px;font-weight:700;letter-spacing:.36em;padding-inline-start:.36em;text-transform:uppercase;background:linear-gradient(112deg,#b68e30,#8a6a1e 50%,#b68e30);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dark .pcx-gold{background:linear-gradient(112deg,var(--gl),var(--gh) 40%,var(--gm) 70%,var(--gh));-webkit-background-clip:text;background-clip:text}
+.pcx-cname{display:grid;gap:4px;min-width:0}
+.pcx-cname strong{font-size:23px;font-weight:400;letter-spacing:-.02em;line-height:1.05}
+.pcx-cname>span{font-size:11px;font-weight:500;color:var(--c2);letter-spacing:.02em}
+.pcx-facts{display:grid;grid-template-columns:1.15fr 1.15fr .7fr;gap:8px}
+.pcx-facts>div>i{display:block;font-style:normal;font-size:6.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--c3);margin-bottom:4px}
+.pcx-facts b{font-family:var(--font-mono),ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:500;letter-spacing:.03em;white-space:nowrap}
+.pcx-facts>div:last-child{text-align:end}
+.pcx-blist{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.pcx-blist li{display:grid;grid-template-columns:12px 1fr;gap:9px;align-items:center;font-size:11.5px;font-weight:500}
+.pcx-blist li::before{content:"";width:9px;height:5px;border-left:1.5px solid var(--tick);border-bottom:1.5px solid var(--tick);rotate:-45deg;translate:1px -2px}
+.pcx-bill{display:flex;justify-content:space-between;gap:8px;font-family:var(--font-mono),ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:10px;font-weight:500;color:var(--c2)}
+.pcx-obs{color:#0d1a18;--c2:rgba(13,26,24,.6);--c3:rgba(13,26,24,.42);--mono:rgba(13,26,24,.10);--tick:var(--color-brand-primary);--wm:var(--color-brand-primary);background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.9) 42%,transparent 54%),radial-gradient(100% 140% at 100% 0%,color-mix(in oklab,var(--color-hero-from) 14%,transparent),transparent 55%),linear-gradient(160deg,#fff 0%,#edf2f1 46%,#d6e0dd 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(13,26,24,.12),inset 0 0 0 1px rgba(13,26,24,.13),0 1px 1px rgba(13,40,36,.12),0 8px 14px -4px rgba(13,40,36,.16),0 26px 44px -14px rgba(13,40,36,.34),0 56px 84px -30px rgba(13,40,36,.48)}
+.dark .pcx-obs{color:#f3f7f6;--c2:rgba(243,247,246,.62);--c3:rgba(243,247,246,.4);--mono:rgba(255,255,255,.10);--tick:#6fe0d0;--wm:#6fe0d0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.05) 42%,transparent 54%),radial-gradient(100% 140% at 100% 0%,color-mix(in oklab,var(--color-hero-from) 30%,transparent),transparent 55%),linear-gradient(160deg,#1b2725 0%,#0e1514 46%,#070b0a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06),0 1px 1px rgba(0,0,0,.5),0 6px 12px -2px rgba(0,0,0,.45),0 22px 40px -12px rgba(0,0,0,.7),0 50px 80px -30px rgba(0,0,0,.8),0 0 90px -28px color-mix(in oklab,var(--color-hero-from) 70%,transparent)}
+.pcx-grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
+.pcx-mono{position:absolute;right:6px;top:-38px;font-size:200px;font-weight:700;line-height:1;letter-spacing:-.06em;color:var(--mono);opacity:.45;pointer-events:none;user-select:none}
+html[data-locale='ar'] .pcx-gold{letter-spacing:0;padding-inline-start:0}
+html[data-locale='ar'] .pcx-facts>div>i{letter-spacing:0;font-size:8px}
+html[data-locale='ar'] .pcx-cname>span{letter-spacing:0}
+.pcx-page{background:radial-gradient(120% 50% at 50% 0%,color-mix(in oklab,var(--color-hero-from) 16%,transparent),transparent 70%)}
+.pcx-kick{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--color-brand-text-primary);background:color-mix(in oklab,var(--member-gilt-hi) 16%,var(--color-brand-card));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--member-gilt-hi) 50%,transparent)}
+.pcx-kick svg{color:var(--member-gilt-mid)}
+.dark .pcx-kick svg{color:var(--member-gilt-hi)}
+.pcx-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.pcx-conf i{position:absolute;top:-14px;left:var(--l);width:var(--w);height:calc(var(--w)*1.7);border-radius:2px;background:var(--c);opacity:0;animation:pcx-fall 2.8s var(--d) cubic-bezier(.2,.7,.3,1) both}
+.pcx-conf .c1{--c:var(--member-gilt-hi)}.pcx-conf .c2{--c:var(--color-brand-primary-bright)}.pcx-conf .c3{--c:var(--member-gilt-lo)}.pcx-conf .c4{--c:var(--color-hero-from)}
+.w320 .pcx-top{padding-top:calc(var(--st) + 8px)!important}
+.w320 .pcx-rig{height:196px}
+@keyframes pcx-float{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
+@keyframes pcx-floor{0%,100%{transform:translateX(-50%) scale(.94,1);opacity:.9}50%{transform:translateX(-50%) scale(1.04,1);opacity:.75}}
+@keyframes pcx-sweep{0%{transform:translateX(-60%)}55%,100%{transform:translateX(60%)}}
+@keyframes pcx-flip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+@keyframes pcx-fall{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(var(--h)) rotate(300deg)}}
+@media (prefers-reduced-motion:reduce){.pcx-lift,.pcx-floor,.pcx-sheen,.pcx-rig.back .pcx-mcard,.pcx-conf i{animation:none!important}.pcx-rig.back .pcx-mcard{transform:rotateY(180deg)}.pcx-conf{display:none}}
+</style>
+  <x-status></x-status>
+  <main class="ob-main full nonav pcx-page pcx-small" style="padding:0">
+    
+    <div class="pcx-top flex h-full flex-col items-center px-5 text-center" style="padding-top:calc(var(--st) + 82px);padding-bottom:calc(var(--sb) + 16px)">
+      <span class="pcx-kick ob-hide-320"><x-icon n="sparkles" size="14" sw="2.2"></x-icon><span class="t-en">Your Pro trial is on</span><span class="t-ar">تجربة برو مفعّلة</span></span>
+      <h1 class="mt-3 text-[28px] font-bold leading-[1.1] tracking-[-0.03em] text-balance"><span class="t-en">Your setup is saved.</span><span class="t-ar">تم حفظ إعدادك.</span></h1>
+      <p class="mt-2 text-[17px] font-semibold text-balance"><span class="t-en">You have Pro until 1 Jan 2027.</span><span class="t-ar">لديك برو حتى 1 يناير 2027.</span></p>
+      <div class="flex w-full flex-1 flex-col items-center justify-center">
+        <div class="pcx-spot">
+        <div class="pcx-rig"><div class="pcx-floor" aria-hidden="true"></div>
+          <div class="pcx-lift"><div dir="ltr" class="pcx-mcard"><div class="pcx-slot"><div class="pcx-face pcx-obs"><div class="pcx-grain"></div><div class="pcx-mono" aria-hidden="true">b</div>
+          <div class="pcx-cin"><div class="pcx-chead"><span dir="ltr" class="pcx-wm">bud<b>d</b>get</span><span class="pcx-gold">PRO TRIAL</span></div>
+            <div class="pcx-cname"><strong dir="auto"><span class="t-en">Mohamed</span><span class="t-ar">محمد</span></strong><span dir="auto"><span class="t-en">30-day trial · No card on file</span><span class="t-ar">تجربة 30 يومًا · بلا بطاقة مسجلة</span></span></div>
+            <div class="pcx-facts"><div><i><span class="t-en">Member since</span><span class="t-ar">عضو منذ</span></i><b dir="ltr">2 DEC 2026</b></div><div><i><span class="t-en">Trial ends</span><span class="t-ar">تنتهي التجربة</span></i><b dir="ltr">1 JAN 2027</b></div><div><i><span class="t-en">Member</span><span class="t-ar">العضو</span></i><b dir="ltr">0427</b></div></div></div>
+          <span class="pcx-sheen"></span></div></div><div class="pcx-slot b"><div class="pcx-face pcx-obs"><div class="pcx-grain"></div>
+          <div class="pcx-cin"><div class="pcx-chead"><span class="pcx-gold">INCLUDED</span><span dir="ltr" class="pcx-wm">bud<b>d</b>get</span></div>
+            <ul class="pcx-blist"><li dir="auto"><span class="t-en">About 10x the AI</span><span class="t-ar">حوالي 10 أضعاف الذكاء الاصطناعي</span></li><li dir="auto"><span class="t-en">The Buddgy Advisor</span><span class="t-ar">مساعد بادجي</span></li><li dir="auto"><span class="t-en">Unlimited plans and View balance</span><span class="t-ar">خطط وعرض رصيد بلا حد</span></li><li dir="auto"><span class="t-en">15% more Sparks in every pack</span><span class="t-ar">15% سبارك إضافية في كل باقة</span></li></ul>
+            <div class="pcx-bill"><span dir="auto"><span class="t-en">Then yearly, if you choose</span><span class="t-ar">ثم سنويًا، إن اخترت</span></span><span dir="auto"><span class="t-en">No charge yet</span><span class="t-ar">لا خصم بعد</span></span></div></div>
+          <span class="pcx-sheen"></span></div></div></div></div>
+          <span class="pcx-hit" role="button" aria-label="Flip the Pro card" data-go="pro-reveal-back"></span></div>
+      </div>
+        <p class="pcx-tap mt-3"><span class="t-en">Tap the card to see what's included</span><span class="t-ar">اضغط على البطاقة لترى ما يتضمنه برو</span></p>
+      </div>
+      <p class="mb-3 max-w-[32ch] text-[14px] leading-snug text-[var(--color-brand-text-secondary)] text-balance ob-hide-320"><span class="t-en">No card. Nothing charges. Then you're back on Free and your data stays.</span><span class="t-ar">بلا بطاقة. لن يُخصم شيء. بعدها تعود إلى المجاني وتبقى بياناتك.</span></p>
+      
+      <div class="mt-3 flex w-full flex-col gap-1"><span class="btn btn-primary btn-block" style="border-radius:999px;height:54px;font-size:16px" data-go="return-later"><span class="t-en">Resume later</span><span class="t-ar">أكمل لاحقًا</span></span>
+        <span class="btn btn-ghost btn-block" data-go="pro-reveal-back"><span class="t-en">What's Pro?</span><span class="t-ar">ما هو برو؟</span></span></div>
+    </div>
+  </main>
+  <x-companion x="50%" y="calc(var(--st) + 46px)" size="56" moods="happy,wink,awake" class="ob-hide-320"></x-companion>
+  <template data-notes>
+    <ul><li>Pause variant: same card, smaller, shown the first time the user pauses setup. Title "Your setup is saved." Primary "Resume later" goes to the paused Flow, where the Finish setup card waits (<code>return-later</code>). Link "What's Pro?" flips to the benefits.</li>
+      <li>Shown once ever. If the user pauses first, the finish screen later skips the card and goes straight to Flow.</li>
+      <li>No upsell, no price, no countdown pressure. The line is a fact: Pro until 1 Jan 2027.</li></ul>
+    <h4>Data</h4><p>Same <code>proRevealSeen</code> flag. Setup state keeps <code>paused: true</code> and the current step.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="leave-confirm" data-group="Finish &amp; Pro" data-title="Pause the tour?">
+  <x-status></x-status>
+  <x-header title-en="Accounts" title-ar="الحسابات"></x-header>
+  <main class="ob-main"><div class="ob-shift" style="--s320:-110px"><section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)"><div class="px-[18px] pb-3 pt-2.5"><div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Free to spend</span><span class="t-ar">المتاح للإنفاق</span></span></div><div class="mt-1.5 flex h-[34.5px] items-end justify-between gap-3"><span class="flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">44,199</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></span><span class="text-end"><span class="num block text-base font-bold leading-none">44,199</span><span class="mt-1 block text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Accounts so far</span><span class="t-ar">الحسابات حتى الآن</span></span></span></div><div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-fg)]"></div></div><div class="mt-[5px] flex items-center justify-between gap-2 text-xs font-semibold text-[var(--flow-band-fg-2)]"><span class="flex items-center gap-1.5"><i class="size-2 rounded-[3px] bg-[var(--flow-band-fg)]"></i><span class="t-en">CIB 100%</span><span class="t-ar">CIB 100%</span></span><span><span class="t-en">1 account</span><span class="t-ar">حساب واحد</span></span></div></div></section><div class="flex items-center justify-between px-0.5 pt-4"><h2 class="text-[1.25rem] font-bold tracking-[-0.01em]"><span class="t-en">Banks</span><span class="t-ar">البنوك</span><span class="num ms-2 text-sm font-semibold text-[var(--color-brand-text-muted)]">1</span></h2><span class="inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><x-icon n="plus" size="16"></x-icon><span class="t-en">Add account</span><span class="t-ar">أضف حسابًا</span></span></div><div class="flex flex-col gap-2.5"><div class="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]"><div class="px-4 pb-3 pt-3.5"><span class="flex items-center gap-3"><span aria-hidden class="relative inline-flex shrink-0 items-center justify-center bg-white ring-1 ring-inset ring-[var(--color-brand-border)] font-extrabold text-[var(--color-brand-primary-ink)] " style="width:44px;height:44px;border-radius:14px;font-size:15.0px;letter-spacing:.02em">CIB</span><span class="min-w-0 flex-1"><span class="block text-base font-bold">CIB</span><span class="mt-0.5 block text-[0.8125rem] text-[var(--color-brand-text-muted)]"><span class="t-en">1 account · 1 card</span><span class="t-ar">حساب واحد · بطاقة واحدة</span></span></span><span class="shrink-0 text-end"><span class="num block text-base font-semibold tracking-[-0.02em]">44,199 <span class="text-[0.71875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span></span><x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></span></div><div class="px-4 pb-3.5"><div dir="ltr" class="flex items-center gap-2"><span dir="ltr" class="relative flex h-14 w-[88px] shrink-0 flex-col justify-between overflow-hidden rounded-[7px] p-2 text-[var(--flow-band-fg)] shadow-[var(--shadow-sm)]" style="background:linear-gradient(135deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)"><span class="flex items-baseline justify-between"><span class="text-[0.6875rem] font-bold">CIB</span><span class="text-[0.5rem] font-extrabold uppercase tracking-[0.08em]"><span class="t-en">Debit</span><span class="t-ar">خصم</span></span></span><span class="flex items-end justify-between"><span class="num text-[0.6875rem] font-semibold tracking-[0.06em]">••7302</span><span class="text-[0.625rem] font-extrabold italic">VISA</span></span></span><span dir="ltr" class="flex h-14 w-[88px] shrink-0 items-center justify-center rounded-[7px] border-[1.5px] border-dashed border-[var(--color-brand-border-strong)] text-[var(--color-brand-primary-ink)] "><x-icon n="plus" size="16"></x-icon></span></div></div></div></div></div></main>
+  <x-say pos="low" instant no-close moods="awake">
+    <p class="ob-g-title"><span class="t-en">Pause the tour?</span><span class="t-ar">نوقف الجولة مؤقتًا؟</span></p>
+    <p class="ob-g-text"><span class="t-en">2 of 9 done. Pick it up any time from Finish setup.</span><span class="t-ar">2 من 9 منجزة. أكملها متى شئت من «أكمل الإعداد».</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="acc-see"><span class="t-en">Keep going</span><span class="t-ar">أكمل</span></span><span class="btn btn-ghost" data-go="pro-reveal-pause"><span class="t-en">Pause</span><span class="t-ar">إيقاف</span></span></div>
+  </x-say>
+  <x-nav active="accounts"></x-nav>
+  <template data-notes>
+    <p>Opened from the tour bar's ✕ on any tour step. Buddgy asks in a short speech bubble, no dim and no modal: the page stays visible behind it.</p>
+    <ul><li>Asked once per session. "Keep going" returns to the step the user paused on. In the app it is always that step; the prototype draws the pause right after CIB is saved, so it returns to <code>acc-see</code> (Accounts with CIB 44,199). "Pause" shows the Pro card once (next screens), then the Flow page with the Finish setup card.</li>
+      <li>Pausing is Finish setup: the tour's progress is the setup progress (2 of 9 stops). Buddgy stays <code>awake</code>, never worried: pausing is a normal choice. The system back gesture behaves like "Keep going".</li></ul>
+    <h4>Data</h4><p>Nothing new is saved. The onboarding record keeps <code>phase: 'tour'</code>, the current stop, and <code>paused: true</code> after "Pause".</p>
+  </template>
+</section>
+
+<section class="scr" data-id="return-later" data-group="Finish &amp; Pro" data-title="Paused: Finish setup card on Flow">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot avatar-dot></x-header>
+  <main class="ob-main">
+    <div class="ob-shift mb-3" style="--s320:-60px"><div class="flex flex-col gap-3 rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-4">
+      <div class="flex items-center justify-between gap-2"><h2 class="text-base font-semibold"><span class="t-en">Finish setting up</span><span class="t-ar">أكمل الإعداد</span></h2><span class="font-mono-numbers text-[0.8125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">2 of 9 done</span><span class="t-ar">2 من 9 منجزة</span></span></div>
+      <div class="h-2 overflow-hidden rounded-full bg-[var(--color-brand-sunken)]" role="progressbar" aria-valuenow="22" aria-valuemin="0" aria-valuemax="100"><div class="h-full rounded-full bg-[var(--color-brand-primary)]" style="width:22%"></div></div>
+      <div class="flex flex-col gap-2">
+        <div class="flex min-h-[44px] items-center gap-3 rounded-2xl border px-3 py-1.5 border-[var(--color-brand-border)] bg-[var(--color-brand-card)]"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="16" sw="2.4"></x-icon></span><span class="flex min-w-0 flex-1 flex-col"><span class="text-sm font-medium text-[var(--color-brand-text-secondary)] line-through"><span class="t-en">Flow</span><span class="t-ar">المعاملات</span></span></span></div>
+        <div class="flex min-h-[44px] items-center gap-3 rounded-2xl border px-3 py-1.5 border-[var(--color-brand-border)] bg-[var(--color-brand-card)]"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-green)] text-[var(--color-brand-on-primary)]"><x-icon n="check" size="16" sw="2.4"></x-icon></span><span class="flex min-w-0 flex-1 flex-col"><span class="text-sm font-medium text-[var(--color-brand-text-secondary)] line-through"><span class="t-en">Accounts</span><span class="t-ar">الحسابات</span></span></span></div>
+        <div class="flex min-h-[44px] items-center gap-3 rounded-2xl border px-3 py-1.5 border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-soft)]"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-xs font-semibold text-[var(--color-brand-on-primary)]"><span class="num">3</span></span><span class="flex min-w-0 flex-1 flex-col"><span class="text-sm font-medium text-[var(--color-brand-text-primary)]"><span class="t-en">Bank messages</span><span class="t-ar">رسائل البنك</span></span><span class="text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Read your bank messages</span><span class="t-ar">اقرأ رسائل بنكك</span></span></span><x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-primary-ink)] rtl:rotate-180"></x-icon></div>
+        <div class="flex min-h-[44px] items-center gap-3 rounded-2xl border px-3 py-1.5 border-[var(--color-brand-border)] bg-[var(--color-brand-card)] opacity-80"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-sunken)] text-xs font-semibold text-[var(--color-brand-text-muted)]"><span class="num">4</span></span><span class="flex min-w-0 flex-1 flex-col"><span class="text-sm font-medium text-[var(--color-brand-text-primary)]"><span class="t-en">Income</span><span class="t-ar">الدخل</span></span></span></div>
+      </div>
+      <p class="px-1 text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">+5 more: Subscriptions, Savings, Debts, Goals, Budget</span><span class="t-ar">+5 أخرى: الاشتراكات، المدخرات، الديون، الأهداف، الميزانية</span></p>
+      <span class="btn btn-primary btn-block btn-touch" data-go="resume"><span class="t-en">Resume the tour</span><span class="t-ar">أكمل الجولة</span></span>
+      <span class="btn btn-ghost btn-block" data-go="paused-menu"><span class="t-en">Or find it in the menu</span><span class="t-ar">أو ابحث عنها في القائمة</span></span>
+    </div></div>
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
+      </div>
+    </section>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>Paused state on Flow: the real <code>SetupChecklist</code> card sits at the top with "Resume the tour". The floating pill and orb are retired. The header avatar carries a small amber dot as the progress hint.</p>
+    <ul><li>Title "Finish setting up", count "2 of 9 done", progress bar, then the 9 tour stops as rows: Flow ✓, Accounts ✓, Bank messages (current, selected), Income, Subscriptions, Savings, Debts, Goals, Budget. The first four show; "+5 more" names the rest.</li>
+      <li>"Resume the tour" reopens the tour on Bank messages (<code>resume</code>). "Or find it in the menu" shows the second place it lives (<code>paused-menu</code>).</li>
+      <li>The whole app works while paused. The card stays until setup is done or dismissed from Settings.</li></ul>
+    <h4>Data</h4><p><code>phase: 'tour'</code>, <code>paused: true</code>, <code>at: 'messages'</code> (the tour's progress is the setup progress, <code>useSetupProgress</code> over the 9 stops). Cleared on resume.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="paused-menu" data-group="Finish &amp; Pro" data-title="Paused: Finish setup in the menu">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot avatar-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
+      </div>
+    </section>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <div role="menu" class="ob-menu-open absolute overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[0_24px_50px_-16px_rgba(0,0,0,0.7)]" style="z-index:70;top:calc(var(--st) + 65px);right:20px;width:19rem;max-width:calc(100% - 24px)">
+    <div class="ob-spot flex min-h-11 w-full items-center gap-3 bg-[var(--color-brand-primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-primary-ink)]" role="menuitem"><span class="shrink-0"><span class="t-en">Finish setup</span><span class="t-ar">أكمل الإعداد</span></span><span aria-hidden="true" class="h-1 flex-1 overflow-hidden rounded-full bg-[var(--color-brand-sunken)]"><span class="block h-full rounded-full bg-[var(--color-brand-primary-bright)]" style="width:22%"></span></span><span class="num text-xs"><span class="t-en">2 of 9 done</span><span class="t-ar">2 من 9 منجزة</span></span></div>
+    <div class="border-t border-[var(--color-brand-border)]"></div>
+    <div class="relative flex items-center gap-3 px-4 py-3">
+      <span class="relative mb-1 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="user" size="20"></x-icon><span class="absolute -bottom-1 start-1/2 -translate-x-1/2 rounded-full bg-[var(--color-brand-gold)] px-1 text-[0.4375rem] font-extrabold leading-[10px] text-[var(--color-brand-on-primary)]">PRO</span></span>
+      <span class="relative min-w-0 flex-1"><span dir="auto" class="block truncate text-sm font-bold"><span class="t-en">Mohamed</span><span class="t-ar">محمد</span></span>
+        <span class="flex min-h-[18px] items-center gap-1.5"><span class="inline-flex h-[18px] shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-elevated)] px-1.5 text-[0.625rem] font-semibold text-[var(--color-brand-text-secondary)]"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l7.8 4.5v9.8L12 21.4 4.2 16.9V7.1z" fill="var(--color-brand-sunken)" stroke="var(--color-brand-border-strong)" stroke-width="1.4"/><path d="M8 13.5l4-3.5 4 3.5" fill="none" stroke="var(--color-brand-text-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t-en">Silver</span><span class="t-ar">الفضي</span></span><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" class="-rotate-90"><circle cx="11" cy="11" r="8.5" fill="none" stroke-width="3" style="stroke:var(--color-brand-primary)" stroke-dasharray="15.4 38.01" stroke-dashoffset="-1.2"/><circle cx="11" cy="11" r="8.5" fill="none" stroke-width="3" style="stroke:var(--color-brand-border-strong)" stroke-dasharray="15.4 38.01" stroke-dashoffset="-19"/><circle cx="11" cy="11" r="8.5" fill="none" stroke-width="3" style="stroke:var(--color-brand-border-strong)" stroke-dasharray="15.4 38.01" stroke-dashoffset="-36.8"/></svg></span></span>
+      <span class="flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--color-brand-text-secondary)]"><x-icon n="bell" size="20"></x-icon></span>
+    </div>
+    <div class="flex min-h-11 w-full items-center gap-3 border-t border-[var(--color-brand-border)] px-4 py-2 text-start"><span dir="ltr" aria-hidden="true" class="flex size-[26px] shrink-0 items-center justify-center rounded-lg border border-[var(--color-brand-gold)] bg-[var(--color-brand-elevated)] text-[0.5rem] font-extrabold tracking-wider text-[var(--color-brand-gold)]">PRO</span>
+      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold leading-tight"><span class="t-en">Pro</span><span class="t-ar">برو</span></span><span class="block truncate text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">Pro trial until 1 Jan 2027</span><span class="t-ar">تجربة برو حتى 1 يناير 2027</span></span></span><x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div>
+    <div class="border-t border-[var(--color-brand-border)]"></div>
+    <div class="grid grid-cols-3 gap-1.5 p-2.5"><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="target" size="19"></x-icon></span><span><span class="t-en">Goals</span><span class="t-ar">الأهداف</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="calendar-clock" size="19"></x-icon></span><span><span class="t-en">Income</span><span class="t-ar">الدخل</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="repeat" size="19"></x-icon></span><span><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="chart-no-axes-column" size="19"></x-icon></span><span><span class="t-en">Insights</span><span class="t-ar">تحليلات</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="settings" size="19"></x-icon></span><span><span class="t-en">Settings</span><span class="t-ar">الإعدادات</span></span></span></div>
+  </div>
+  
+  <x-say pos="low" instant moods="talking,awake">
+    <p class="ob-g-title"><span class="t-en">Your tour waits here.</span><span class="t-ar">جولتك بانتظارك هنا.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="resume"><span class="t-en">Resume the tour</span><span class="t-ar">أكمل الجولة</span></span></div>
+  </x-say>
+  <template data-notes>
+    <p>The second place a paused tour lives: the profile menu opens by itself and its first row, <b>Finish setup</b>, shows "2 of 9 done" with a thin progress bar. It is the real <code>ProfileDropdown</code> row (<code>SetupProgressChip</code> sheet), shown while setup is under 100%.</p>
+    <ul><li>The row is ringed; tapping it opens the setup sheet with the same 9 stops as the Flow card. "Resume the tour" reopens the tour on Bank messages (<code>resume</code>).</li>
+      <li>Exactly the real 5 tiles (Goals, Income, Subscriptions, Insights, Settings); the menu has no Rewards tile. Rewards is renamed Tiers (المستويات) where it appears: the rewards page title and its hub row. Nothing is saved on this screen.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="resume" data-tour="sms" data-group="Finish &amp; Pro" data-title="Welcome back (next launch)">
+  <x-status></x-status>
+  <x-header title-en="Accounts" title-ar="الحسابات"></x-header>
+  <main class="ob-main"><div class="ob-shift" style="--s320:-110px"><section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)"><div class="px-[18px] pb-3 pt-2.5"><div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Free to spend</span><span class="t-ar">المتاح للإنفاق</span></span></div><div class="mt-1.5 flex h-[34.5px] items-end justify-between gap-3"><span class="flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">44,199</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></span><span class="text-end"><span class="num block text-base font-bold leading-none">44,199</span><span class="mt-1 block text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Accounts so far</span><span class="t-ar">الحسابات حتى الآن</span></span></span></div><div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-fg)]"></div></div><div class="mt-[5px] flex items-center justify-between gap-2 text-xs font-semibold text-[var(--flow-band-fg-2)]"><span class="flex items-center gap-1.5"><i class="size-2 rounded-[3px] bg-[var(--flow-band-fg)]"></i><span class="t-en">CIB 100%</span><span class="t-ar">CIB 100%</span></span><span><span class="t-en">1 account</span><span class="t-ar">حساب واحد</span></span></div></div></section><div class="flex items-center justify-between px-0.5 pt-4"><h2 class="text-[1.25rem] font-bold tracking-[-0.01em]"><span class="t-en">Banks</span><span class="t-ar">البنوك</span><span class="num ms-2 text-sm font-semibold text-[var(--color-brand-text-muted)]">1</span></h2><span class="inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-[var(--color-brand-primary-ink)]"><x-icon n="plus" size="16"></x-icon><span class="t-en">Add account</span><span class="t-ar">أضف حسابًا</span></span></div><div class="flex flex-col gap-2.5"><div class="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]"><div class="px-4 pb-3 pt-3.5"><span class="flex items-center gap-3"><span aria-hidden class="relative inline-flex shrink-0 items-center justify-center bg-white ring-1 ring-inset ring-[var(--color-brand-border)] font-extrabold text-[var(--color-brand-primary-ink)] " style="width:44px;height:44px;border-radius:14px;font-size:15.0px;letter-spacing:.02em">CIB</span><span class="min-w-0 flex-1"><span class="block text-base font-bold">CIB</span><span class="mt-0.5 block text-[0.8125rem] text-[var(--color-brand-text-muted)]"><span class="t-en">1 account · 1 card</span><span class="t-ar">حساب واحد · بطاقة واحدة</span></span></span><span class="shrink-0 text-end"><span class="num block text-base font-semibold tracking-[-0.02em]">44,199 <span class="text-[0.71875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span></span><x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></span></div><div class="px-4 pb-3.5"><div dir="ltr" class="flex items-center gap-2"><span dir="ltr" class="relative flex h-14 w-[88px] shrink-0 flex-col justify-between overflow-hidden rounded-[7px] p-2 text-[var(--flow-band-fg)] shadow-[var(--shadow-sm)]" style="background:linear-gradient(135deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)"><span class="flex items-baseline justify-between"><span class="text-[0.6875rem] font-bold">CIB</span><span class="text-[0.5rem] font-extrabold uppercase tracking-[0.08em]"><span class="t-en">Debit</span><span class="t-ar">خصم</span></span></span><span class="flex items-end justify-between"><span class="num text-[0.6875rem] font-semibold tracking-[0.06em]">••7302</span><span class="text-[0.625rem] font-extrabold italic">VISA</span></span></span><span dir="ltr" class="flex h-14 w-[88px] shrink-0 items-center justify-center rounded-[7px] border-[1.5px] border-dashed border-[var(--color-brand-border-strong)] text-[var(--color-brand-primary-ink)] "><x-icon n="plus" size="16"></x-icon></span></div></div></div></div></div></main>
+  <x-say pos="low" close-go="leave-confirm" moods="wink,talking">
+    <p class="ob-g-title"><span class="t-en">Picking up where we stopped.</span><span class="t-ar">نكمل من حيث توقفنا.</span></p>
+    <p class="ob-g-text"><span class="t-en"><b>2 of 9 done</b>: Flow and Accounts. Next: <b>bank messages</b>.</span><span class="t-ar"><b>2 من 9 منجزة</b>: المعاملات والحسابات. التالي: <b>رسائل البنك</b>.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="msg-pop-android"><span class="t-en">Continue</span><span class="t-ar">تابع</span></span><span class="btn btn-ghost" data-go="return-later"><span class="t-en">Not now</span><span class="t-ar">ليس الآن</span></span></div>
+  </x-say>
+  <x-nav active="accounts"></x-nav>
+  <template data-notes>
+    <p>Shown on the next launch (or on a second device) when setup was paused or the app was closed mid-tour. Buddgy perches on the bubble with a <code>wink</code>, then settles to <code>talking</code>.</p>
+    <ul><li>The step comes from the synced onboarding record, checked against real data: CIB exists, so the accounts step counts as done (2 of 9) and the bubble moves on to bank messages.</li>
+      <li>"Not now" goes to the paused Flow with the Finish setup card (<code>return-later</code>). Never shown to a returning old account.</li></ul>
+    <h4>Data</h4><p>Reads <code>at</code> plus <code>paymentMethods.some(isSetUpAccount)</code>. Writes nothing until the user acts.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="skip-explore" data-group="Finish &amp; Pro" data-title="Explore on my own">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
+      </div>
+    </section>
+    <div class="mt-3 flex items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="list-checks" size="20"></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Set up buddget</span><span class="t-ar">جهّز buddget</span></span><span class="mt-1 flex items-center gap-2"><span class="flex w-16 gap-1"><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-sunken)]"></span></span><span class="text-xs text-[var(--color-brand-text-secondary)]"><span class="num">0</span> <span class="t-en">of 9 done</span><span class="t-ar">من 9 منجزة</span></span></span></span>
+      <span class="btn btn-soft btn-touch" data-go="flow-intro"><span class="t-en">Start</span><span class="t-ar">ابدأ</span></span>
+    </div>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <div class="mt-4 flex flex-col items-center rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-6 py-8 text-center shadow-[var(--shadow-sm)]">
+      <span class="flex size-12 items-center justify-center rounded-2xl bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-muted)]"><x-icon n="receipt" size="24"></x-icon></span>
+      <p class="mt-3 text-[0.9375rem] font-semibold"><span class="t-en">Nothing in December yet</span><span class="t-ar">لا شيء في ديسمبر بعد</span></p>
+      <p class="mt-1 text-xs leading-relaxed text-[var(--color-brand-text-secondary)]"><span class="t-en">Add one with +, or let your bank texts do it for you.</span><span class="t-ar">أضف واحدة من +، أو دع رسائل البنك تفعل ذلك عنك.</span></p>
+    </div>
+  </main>
+  <x-say pos="low" instant no-close moods="happy,awake">
+    <p class="ob-g-text"><span class="t-en">I'm here when you want help setting up.</span><span class="t-ar">أنا هنا متى أردت المساعدة في الإعداد.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="flow-intro"><span class="t-en">Set up now</span><span class="t-ar">جهّز الآن</span></span><span class="btn btn-ghost"><span class="t-en">Later</span><span class="t-ar">لاحقًا</span></span></div>
+  </x-say>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>"I'll explore on my own" on Welcome. No tour starts. Two quiet doors stay open: a slim setup card under the band and one short speech bubble from Buddgy.</p>
+    <ul><li>The card shows setup progress (0 of 9 stops). "Start" opens the tour on Flow (<code>flow-intro</code>). Nothing starts by itself.</li>
+      <li>The bubble shows once and follows the normal tip rules (dwell, daily cap, quiet hours). "Later" closes it; the card stays until the 9 stops are done or it is dismissed from Settings.</li>
+      <li>No fake data: the timeline row is a dashed shape.</li></ul>
+    <h4>Data</h4><p><code>skippedAt</code> set; setup progress 0 of 9.</p>
+  </template>
+</section>
+
+<section class="scr" data-id="existing-user" data-group="Finish &amp; Pro" data-title="Existing user: optional tour">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num ob-count text-[34px] font-bold leading-none">676</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">3 entries this month</span><span class="t-ar">3 عمليات هذا الشهر</span></div>
+      </div>
+    </section>
+    <div class="relative mt-3 flex items-start gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3 pe-12">
+      <x-buddgy mood="wink" size="32" class="mt-0.5 shrink-0"></x-buddgy>
+      <span class="min-w-0 flex-1">
+        <span class="block text-[0.9375rem] font-semibold leading-snug"><span class="t-en">New: a guided tour of buddget</span><span class="t-ar">جديد: جولة إرشادية في buddget</span></span>
+        <span class="mt-0.5 block text-xs leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">2 minutes. Shows you around, changes nothing.</span><span class="t-ar">دقيقتان. تعرّفك على التطبيق ولا تغيّر شيئًا.</span></span>
+        <span class="btn btn-soft btn-touch mt-2.5" data-go="flow-intro"><span class="t-en">Take the tour</span><span class="t-ar">ابدأ الجولة</span></span>
+      </span>
+      <span class="absolute end-0 top-0 flex size-11 items-center justify-center text-[var(--color-brand-text-muted)]" aria-label="Dismiss"><x-icon n="x" size="16" sw="2.2"></x-icon></span>
+    </div>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <div class="mt-4 flex items-baseline justify-between px-1 pb-2">
+      <span class="flex items-baseline gap-2"><span class="text-[0.8125rem] font-bold"><span class="t-en">Today</span><span class="t-ar">اليوم</span></span><span class="font-mono-numbers text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Wed 2 Dec</span><span class="t-ar">الأربعاء 2 ديسمبر</span></span></span>
+      <span class="font-mono-numbers text-[0.78125rem] font-semibold text-[var(--color-brand-text-secondary)]">−65</span>
+    </div>
+    <div class="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[var(--shadow-sm)]">
+      <div class="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex w-[54px] shrink-0 flex-col items-center gap-[5px]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-[11px]" style="background:color-mix(in oklab,var(--color-cat-1) 15%,transparent);color:var(--color-cat-1)"><x-icon n="utensils-crossed" size="20"></x-icon></span>
+          <span class="text-[0.59375rem] font-semibold leading-none" style="color:var(--color-cat-1)"><span class="t-en">Food</span><span class="t-ar">طعام</span></span>
+        </span>
+        <span class="min-w-0 flex-1"><span dir="auto" class="block truncate text-[0.9375rem] font-semibold">Fayrouz Café</span><span class="font-mono-numbers mt-1.5 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]">CIB Visa ••7302</span></span>
+        <span class="shrink-0 text-end"><span class="num block text-[0.9375rem] font-medium">−65</span><span class="font-mono-numbers mt-[3px] block text-[0.71875rem] font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+    </div>
+    <div class="mt-4 flex items-baseline justify-between px-1 pb-2">
+      <span class="flex items-baseline gap-2"><span class="text-[0.8125rem] font-bold"><span class="t-en">Yesterday</span><span class="t-ar">أمس</span></span><span class="font-mono-numbers text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">Tue 1 Dec</span><span class="t-ar">الثلاثاء 1 ديسمبر</span></span></span>
+      <span class="font-mono-numbers text-[0.78125rem] font-semibold text-[var(--color-brand-text-secondary)]">−611</span>
+    </div>
+    <div class="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[var(--shadow-sm)]">
+      <div class="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex w-[54px] shrink-0 flex-col items-center gap-[5px]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-[11px]" style="background:color-mix(in oklab,var(--color-cat-2) 15%,transparent);color:var(--color-cat-2)"><x-icon n="shopping-cart" size="20"></x-icon></span>
+          <span class="text-[0.59375rem] font-semibold leading-none" style="color:var(--color-cat-2)"><span class="t-en">Groceries</span><span class="t-ar">بقالة</span></span>
+        </span>
+        <span class="min-w-0 flex-1"><span dir="auto" class="block truncate text-[0.9375rem] font-semibold">Carrefour</span><span class="font-mono-numbers mt-1.5 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]">CIB Visa ••7302</span></span>
+        <span class="shrink-0 text-end"><span class="num block text-[0.9375rem] font-medium">−412</span><span class="font-mono-numbers mt-[3px] block text-[0.71875rem] font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+      <div class="border-t border-[var(--color-brand-border)] flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+        <span class="flex w-[54px] shrink-0 flex-col items-center gap-[5px]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-[11px]" style="background:color-mix(in oklab,var(--color-cat-3) 15%,transparent);color:var(--color-cat-3)"><x-icon n="smartphone" size="20"></x-icon></span>
+          <span class="text-[0.59375rem] font-semibold leading-none" style="color:var(--color-cat-3)"><span class="t-en">Bills</span><span class="t-ar">فواتير</span></span>
+        </span>
+        <span class="min-w-0 flex-1"><span dir="auto" class="block truncate text-[0.9375rem] font-semibold">Vodafone</span><span class="font-mono-numbers mt-1.5 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]">Vodafone Cash</span></span>
+        <span class="shrink-0 text-end"><span class="num block text-[0.9375rem] font-medium">−199</span><span class="font-mono-numbers mt-[3px] block text-[0.71875rem] font-medium text-[var(--color-brand-text-muted)]">EGP</span></span>
+      </div>
+    </div>
+  </main>
+  <x-orb mood="awake"></x-orb>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <p>An account that already has data sees the normal app plus one dismissible card under the band. It is an invitation, never an interruption.</p>
+    <ul><li>The tour never auto-starts for existing users: no speech bubble, no ring. The close button (44 px target) removes the card for good; the tour stays in Settings as "Take the tour again".</li>
+      <li>"Take the tour" starts the guided tour on real data: each step checks what already exists and skips what is done, so nothing is asked twice or overwritten.</li>
+      <li>Shown once, only after the update reaches the account and the user has opened Flow at least twice. The Pro card is not shown to existing users.</li></ul>
+    <h4>Data</h4><p><code>tourOffered</code> in the synced onboarding record, so a second device does not show it again.</p>
+  </template>
+</section>

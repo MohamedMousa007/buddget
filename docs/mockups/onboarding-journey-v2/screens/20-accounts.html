@@ -1,0 +1,121 @@
+<section class="scr" data-id="go-accounts" data-group="Ch.1 Your money · Accounts & cards" data-title="Go: Buddgy points to Accounts" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
+      </div>
+    </section>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Your timeline</span><span class="t-ar">خطك الزمني</span></p>
+    <div class="flex flex-col gap-2 opacity-70">
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-28 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-20 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-12 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+    </div>
+  </main>
+  <x-bubble chapter-en="Your money" chapter-ar="أموالك" step="1" total="4" x="17%" b="calc(var(--sb) + 64px + 118px)" side="top" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">First, where your money lives.</span><span class="t-ar">أولًا، أين تعيش أموالك.</span></p>
+    <p class="ob-g-text"><span class="t-en">Tap <b>Accounts</b> down here. Bank accounts, wallets, cash and the cards that spend from them all live there.</span><span class="t-ar">اضغط <b>الحسابات</b> في الأسفل. هناك تجد حساباتك البنكية ومحافظك ونقدك والبطاقات التي تصرف منها.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-soft" data-go="acc-arrive"><span class="t-en">Take me there</span><span class="t-ar">خذني إليها</span></span><span class="btn btn-ghost" data-go="go-messages"><span class="t-en">Skip</span><span class="t-ar">تخطَّ</span></span></div>
+  </x-bubble>
+  <x-companion x="17%" b="calc(var(--sb) + 64px + 46px)" fx="50%" fy="44%" size="48" moods="talking,curious" ly="1" lx="1"></x-companion>
+  <x-arrow x="30%" b="calc(var(--sb) + 66px)" rot="6"></x-arrow>
+  <x-nav active="flow" spot="accounts"></x-nav>
+  <template data-notes>
+    <p><b>Go beat.</b> Buddgy hops from the middle of the screen down to the nav (watch it land with a squash), and an arrow draws itself to the real <b>Accounts</b> tab, which wears a soft ring. Nothing is dimmed.</p>
+    <ul><li>The user taps the real tab (or "Take me there"). Teaching where things live is the point of this beat (owner item 3).</li>
+      <li>Chapter "Your money" has 4 steps: accounts, bank messages, income, first expense (the dots).</li>
+      <li>Buddgy only hops between fixed zones (dock, near the nav, near the header, top of a sheet); the arrow covers the last stretch (council round 2).</li>
+      <li>Eyes look at the tab; hover over the phone to see them follow you.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="acc-arrive" data-group="Ch.1 Your money · Accounts & cards" data-title="Arrive: the whole Accounts page" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Accounts" title-ar="الحسابات"></x-header>
+  <main class="ob-main">
+    <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-5 pt-6 pb-5 text-center">
+      <span class="flex size-14 items-center justify-center rounded-2xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="28"></x-icon></span>
+      <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">See what you can really spend</span><span class="t-ar">اعرف كم يمكنك إنفاقه فعلًا</span></p>
+      <p class="mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">Start with the account your salary lands in. buddget keeps it up to date from your bank messages.</span><span class="t-ar">ابدأ بالحساب الذي ينزل فيه راتبك. يحدّثه buddget من رسائل البنك.</span></p>
+      <div class="mt-5 flex w-full flex-col gap-2 text-start">
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Bank account</span><span class="t-ar">حساب بنكي</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Current or savings, with its cards</span><span class="t-ar">جاري أو توفير، مع بطاقاته</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="credit-card" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Card</span><span class="t-ar">بطاقة</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Debit, credit or prepaid</span><span class="t-ar">خصم أو ائتمان أو مسبقة الدفع</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="wallet" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Wallet</span><span class="t-ar">محفظة</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">InstaPay, Vodafone Cash, Fawry</span><span class="t-ar">إنستاباي، فودافون كاش، فوري</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+      </div>
+    </div>
+  </main>
+  <x-bubble chapter-en="Your money" chapter-ar="أموالك" step="1" total="4" x="14%" b="calc(var(--sb) + 64px + 104px)" side="top" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">This is Accounts.</span><span class="t-ar">هذه صفحة الحسابات.</span></p>
+    <p class="ob-g-text"><span class="t-en">Once you add one, your total shows at the top and each bank keeps its cards under it.</span><span class="t-ar">بعد أن تضيف حسابًا يظهر مجموعك في الأعلى، وتحتفظ كل بنك ببطاقاته تحته.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="acc-do"><span class="t-en">Add my first account</span><span class="t-ar">أضف أول حساب</span></span><span class="btn btn-ghost" data-go="go-messages"><span class="t-en">Skip</span><span class="t-ar">تخطَّ</span></span></div>
+  </x-bubble>
+  <x-companion x="14%" b="calc(var(--sb) + 64px + 40px)" fx="17%" fb="calc(var(--sb) + 64px + 46px)" size="48" moods="talking,awake"></x-companion>
+  <x-nav active="accounts"></x-nav>
+  <template data-notes>
+    <p><b>Arrive beat</b> (owner item 4): the whole page, nothing dimmed. Buddgy takes a small hop into its dock and says one line about what this page is for.</p>
+    <ul><li>The bubble sits low so the page's own empty state stays readable.</li>
+      <li>"Skip" moves to the next step (bank messages); everything stays reachable later.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="acc-do" data-group="Ch.1 Your money · Accounts & cards" data-title="Do: ring on Bank account" data-before="before-accounts">
+  <x-status></x-status>
+  <x-header title-en="Accounts" title-ar="الحسابات"></x-header>
+  <main class="ob-main">
+    <div class="ob-shift" style="--s320:-130px">
+    <div class="flex flex-col items-center rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-5 pt-6 pb-5 text-center">
+      <span class="flex size-14 items-center justify-center rounded-2xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="28"></x-icon></span>
+      <p class="mt-4 text-[1.0625rem] font-bold"><span class="t-en">See what you can really spend</span><span class="t-ar">اعرف كم يمكنك إنفاقه فعلًا</span></p>
+      <p class="mt-1 max-w-[30ch] text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)]"><span class="t-en">Start with the account your salary lands in. buddget keeps it up to date from your bank messages.</span><span class="t-ar">ابدأ بالحساب الذي ينزل فيه راتبك. يحدّثه buddget من رسائل البنك.</span></p>
+      <div class="mt-5 flex w-full flex-col gap-2 text-start">
+        <div class="ob-spot flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3" data-go="acc-sheet">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="landmark" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Bank account</span><span class="t-ar">حساب بنكي</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Current or savings, with its cards</span><span class="t-ar">جاري أو توفير، مع بطاقاته</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="credit-card" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Card</span><span class="t-ar">بطاقة</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Debit, credit or prepaid</span><span class="t-ar">خصم أو ائتمان أو مسبقة الدفع</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+        <div class="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3">
+          <span class="flex size-9 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="wallet" size="18"></x-icon></span>
+          <span class="min-w-0 flex-1"><span class="block text-[0.9375rem] font-semibold"><span class="t-en">Wallet</span><span class="t-ar">محفظة</span></span><span class="block text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">InstaPay, Vodafone Cash, Fawry</span><span class="t-ar">إنستاباي، فودافون كاش، فوري</span></span></span>
+          <x-icon n="chevron-right" size="16" class="text-[var(--color-brand-text-secondary)] rtl:rotate-180"></x-icon>
+        </div>
+      </div>
+    </div>
+    </div>
+  </main>
+  <x-bubble chapter-en="Your money" chapter-ar="أموالك" step="1" total="4" x="14%" b="calc(var(--sb) + 64px + 104px)" side="top" close-go="leave-confirm">
+    <p class="ob-g-title"><span class="t-en">Start with your salary account.</span><span class="t-ar">ابدأ بحساب راتبك.</span></p>
+    <p class="ob-g-text"><span class="t-en">Tap <b>Bank account</b>. I'll stay with you in the sheet.</span><span class="t-ar">اضغط <b>حساب بنكي</b>. سأبقى معك داخل النموذج.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="acc-sheet"><span class="t-en">Add bank account</span><span class="t-ar">أضف حسابًا بنكيًا</span></span><span class="btn btn-ghost" data-go="cash-only"><span class="t-en">Cash only</span><span class="t-ar">نقدي فقط</span></span></div>
+  </x-bubble>
+  <x-companion x="14%" b="calc(var(--sb) + 64px + 40px)" size="48" moods="curious,talking" ly="-1"></x-companion>
+  <x-nav active="accounts"></x-nav>
+  <template data-notes>
+    <p><b>Do beat.</b> A soft ring on the real "Bank account" row (no dim). Buddgy looks up at it. The bubble's button opens the same sheet.</p>
+    <ul><li>Wallet and Card rows stay usable; the ring is a suggestion, not a gate.</li>
+      <li>Done when <code>paymentMethods.some(isSetUpAccount)</code> becomes true.</li></ul>
+  </template>
+</section>

@@ -1,0 +1,123 @@
+<section class="scr" data-id="flow-intro" data-group="Guide · Flow (home)" data-title="Flow: your home">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="ob-spot overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
+      </div>
+    </section>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Your timeline</span><span class="t-ar">خطك الزمني</span></p>
+    <div class="flex flex-col gap-2 opacity-70">
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-28 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-20 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-12 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-24 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-16 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-10 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+    </div>
+  </main>
+  <x-say pos="low" chapter-en="Your money" chapter-ar="أموالك" step="1" total="4" close-go="leave-confirm" ly="-1">
+    <p class="ob-g-title"><span class="t-en">This is Flow, your home.</span><span class="t-ar">هذه صفحة المعاملات، بيتك.</span></p>
+    <p class="ob-g-text"><span class="t-en">Every pound in and out lands here, newest first. The band shows what you&#39;ve spent this month.</span><span class="t-ar">كل جنيه يدخل أو يخرج يظهر هنا، الأحدث أولًا. يعرض الشريط ما صرفته هذا الشهر.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="flow-log"><span class="t-en">Next</span><span class="t-ar">التالي</span></span><span class="btn btn-ghost" data-go="go-accounts"><span class="t-en">Skip</span><span class="t-ar">تخطَّ</span></span></div>
+  </x-say>
+  <x-nav active="flow"></x-nav>
+  <template data-notes>
+    <h4>Guide beat</h4><ul>
+      <li>The page shows first; after about a second the rest dims lightly and the spend band gets a soft ring, then Buddgy's bubble rises from the lower half.</li>
+      <li>Empty band (0 spent) and a placeholder timeline: nothing has been logged yet. No payday line until income is added.</li>
+      <li>Chapter "Your money", 4 steps. Next goes to the ways to log; Skip jumps to Accounts; the cross pauses the tour.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="flow-log" data-group="Guide · Flow (home)" data-title="Ways to log">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
+      </div>
+    </section>
+    <div class="mt-4 flex h-11 items-center rounded-xl bg-[var(--color-brand-elevated)] p-1 text-sm font-semibold text-[var(--color-brand-text-muted)]">
+      <span class="flex h-full flex-1 items-center justify-center rounded-lg bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-sm"><span class="t-en">All</span><span class="t-ar">الكل</span></span>
+      <span class="flex flex-1 justify-center"><span class="t-en">In</span><span class="t-ar">وارد</span></span><span class="flex flex-1 justify-center"><span class="t-en">Out</span><span class="t-ar">صادر</span></span>
+    </div>
+    <p class="mt-5 mb-2 ob-label"><span class="t-en">Your timeline</span><span class="t-ar">خطك الزمني</span></p>
+    <div class="flex flex-col gap-2 opacity-70">
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-28 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-20 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-12 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+      <div class="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--color-brand-border-strong)] p-3"><span class="size-10 rounded-xl bg-[var(--color-brand-elevated)]"></span><span class="flex-1"><span class="block h-2.5 w-24 rounded-full bg-[var(--color-brand-sunken)]"></span><span class="mt-2 block h-2 w-16 rounded-full bg-[var(--color-brand-elevated)]"></span></span><span class="h-2.5 w-10 rounded-full bg-[var(--color-brand-sunken)]"></span></div>
+    </div>
+  </main>
+  <x-say pos="high" ly="1">
+    <p class="ob-g-title"><span class="t-en">Log anything with +.</span><span class="t-ar">سجّل أي شيء بزر +.</span></p>
+    <p class="ob-g-text"><span class="t-en">Tap it for an expense, money in, a receipt scan, a debt payment or savings. Hold it to say it out loud.</span><span class="t-ar">اضغط عليه لمصروف أو دخل أو مسح إيصال أو سداد دين أو ادخار. واضغط مطولًا لتقولها بصوتك.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="flow-quickadd"><span class="t-en">Show me</span><span class="t-ar">أرني</span></span><span class="btn btn-ghost" data-go="go-accounts"><span class="t-en">Got it</span><span class="t-ar">فهمت</span></span></div>
+  </x-say>
+  <x-nav active="flow" spot="fab" fab-go="flow-quickadd"></x-nav>
+  <template data-notes>
+    <h4>Guide beat</h4><ul>
+      <li>The ring is on the real + button. The bubble sits under the header, in the half away from it.</li>
+      <li>Show me opens the real + menu; Got it moves on to Accounts. Tapping the + works as well.</li>
+      <li>Hold-to-speak is mentioned only; voice is not part of the tour.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="flow-quickadd" data-group="Guide · Flow (home)" data-title="The + menu">
+  <x-status></x-status>
+  <x-header title-en="Flow" title-ar="المعاملات" budget-dot></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Spent · December</span><span class="t-ar">المصروف · ديسمبر</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num text-[34px] font-bold leading-none">0</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">Your month starts with your first entry.</span><span class="t-ar">يبدأ شهرك مع أول عملية تسجلها.</span></div>
+      </div>
+    </section>
+  </main>
+  <x-nav active="flow"></x-nav>
+  <x-sheet dialog data-go="go-accounts" title-en="Add" title-ar="إضافة">
+    <x-coach mood="talking"><span class="t-en"><b>Expense</b> for money out; <b>Money in</b> for anything you receive.</span><span class="t-ar"><b>مصروف</b> للمال الخارج، و<b>دخل وارد</b> لأي مبلغ تستلمه.</span></x-coach>
+    <x-coach mood="talking"><span class="t-en"><b>Receipt</b> reads a photo for you. Bank messages add things by themselves (next).</span><span class="t-ar"><b>مسح إيصال</b> يقرأ الصورة عنك. ورسائل البنك تضيف العمليات وحدها (في الخطوة التالية).</span></x-coach>
+    <div class="grid min-w-0 grid-cols-2 gap-2">
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="banknote" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Expense</span><span class="t-ar">مصروف</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">Cash or card</span><span class="t-ar">نقدًا أو بطاقة</span></span></span>
+      </div>
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-green-soft)] text-[var(--color-brand-green)]"><x-icon n="hand-coins" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Money in</span><span class="t-ar">دخل وارد</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">Gift, refund, sale</span><span class="t-ar">هدية، استرداد، بيع</span></span></span>
+      </div>
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px]" style="background:color-mix(in oklab,var(--color-cat-4) 15%,transparent);color:var(--color-cat-4)"><x-icon n="scan-line" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Receipt</span><span class="t-ar">مسح إيصال</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">Snap, we fill it</span><span class="t-ar">صوّره ونعبّئه لك</span></span></span>
+      </div>
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px]" style="background:color-mix(in oklab,var(--color-cat-5) 15%,transparent);color:var(--color-cat-5)"><x-icon n="credit-card" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Pay debt</span><span class="t-ar">سداد دين</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">Log a payment</span><span class="t-ar">تسجيل دفعة</span></span></span>
+      </div>
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px]" style="background:color-mix(in oklab,var(--color-brand-gold) 15%,transparent);color:var(--color-brand-gold)"><x-icon n="coins" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Savings</span><span class="t-ar">ادّخار</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">Put money aside</span><span class="t-ar">ضع مالًا جانبًا</span></span></span>
+      </div>
+      <div class="flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--color-brand-elevated)] p-3.5">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="wallet" size="19"></x-icon></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-px text-start"><span class="truncate text-sm font-bold"><span class="t-en">Card</span><span class="t-ar">بطاقة</span></span><span class="text-[0.71875rem] leading-[1.3] text-[var(--color-brand-text-secondary)]"><span class="t-en">No account needed</span><span class="t-ar">بدون حساب</span></span></span>
+      </div>
+    </div>
+  </x-sheet>
+  <template data-notes>
+    <h4>The + menu</h4><ul>
+      <li>The real Quick add sheet, unchanged, with two coach lines that say what the tiles are for. No bubble over the sheet.</li>
+      <li>Closing the sheet (tap outside) carries on to Accounts. Tapping a tile works as usual and pauses the tour here.</li>
+      <li>Nothing is saved on this screen.</li></ul>
+  </template>
+</section>

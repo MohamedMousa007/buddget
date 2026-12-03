@@ -1,0 +1,11 @@
+/* Compiled to ../app.css. Same pipeline as .design-sync: the real globals.css + every utility used in src/
+   AND in the mockup pages, so mockup markup can use the app's real class strings. Font @import must stay first. */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+@import "../../../../src/app/globals.css";
+@source "../../../../src";
+@source "../";
+
+body {
+  --font-geist: 'Geist';
+  --font-sans-ar: 'IBM Plex Sans Arabic';
+}

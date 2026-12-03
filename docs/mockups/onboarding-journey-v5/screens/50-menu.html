@@ -1,0 +1,87 @@
+<section class="scr" data-id="menu-goals" data-tour="goals" data-group="Guide · Your menu &amp; goals" data-title="Menu: Goals">
+  <x-status></x-status>
+  <x-header title-en="Debts" title-ar="الديون"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center"><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">You owe</span><span class="t-ar">عليك</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num ob-count text-[32px] font-semibold leading-none">12,000</span><span class="mb-1 text-[0.8125rem] text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="pt-3"><div class="h-1.5 rounded-full bg-[var(--flow-band-mix)]"></div></div>
+        <div class="mt-2 text-xs text-[var(--flow-band-fg-2)]"><span class="t-en">Next payment: 1,000 on 5 Dec</span><span class="t-ar">الدفعة القادمة: 1,000 في 5 ديسمبر</span></div>
+      </div>
+    </section>
+    <p class="mb-2 mt-4 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]"><span class="t-en">You owe</span><span class="t-ar">عليك</span></p>
+    <div class="ob-new flex min-h-[64px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4 py-2.5">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl text-[var(--cat-shopping-fg)]" style="background:var(--cat-shopping-bg)"><x-icon n="smartphone" size="18" class=""></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold"><span class="t-en">Phone · valU</span><span class="t-ar">موبايل · valU</span></span><span class="mt-1 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]"><span class="t-en">1,000 a month · due 5 Dec</span><span class="t-ar">1,000 في الشهر · يستحق 5 ديسمبر</span></span></span>
+      <span class="num shrink-0 text-[0.9375rem] font-medium">12,000 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+    <p class="mt-4 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]"><span class="t-en">Owed to you</span><span class="t-ar">مستحق لك</span></p>
+    <p class="mb-2 mt-1 text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">Not part of You owe. It shows what others owe you.</span><span class="t-ar">ليس ضمن «عليك». يوضح ما يدين لك به الآخرون.</span></p>
+    <div class="ob-new flex min-h-[64px] items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4 py-2.5">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]"><x-icon n="hand-coins" size="18" class=""></x-icon></span>
+      <span class="min-w-0 flex-1"><span class="block truncate text-[0.9375rem] font-semibold"><span class="t-en">Ahmed</span><span class="t-ar">أحمد</span></span><span class="mt-1 block truncate text-xs font-medium text-[var(--color-brand-text-muted)]"><span class="t-en">Owes you</span><span class="t-ar">مدين لك</span></span></span>
+      <span class="num shrink-0 text-[0.9375rem] font-medium text-[var(--color-brand-green)]">2,000 <span class="text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">EGP</span></span>
+    </div>
+  </main>
+  <x-nav active="debts"></x-nav>
+  <div role="menu" class="ob-menu-open absolute overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[0_24px_50px_-16px_rgba(0,0,0,0.7)]" style="z-index:70;top:calc(var(--st) + 65px);right:20px;width:19rem;max-width:calc(100% - 24px)">
+    <div class="flex min-h-11 w-full items-center gap-3 bg-[var(--color-brand-primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-primary-ink)]" role="menuitem"><span class="shrink-0"><span class="t-en">Finish setup</span><span class="t-ar">أكمل الإعداد</span></span><span aria-hidden="true" class="h-1 flex-1 overflow-hidden rounded-full bg-[var(--color-brand-sunken)]"><span class="block h-full rounded-full bg-[var(--color-brand-primary-bright)]" style="width:78%"></span></span><span class="num text-xs"><span class="t-en">7 of 9 done</span><span class="t-ar">7 من 9 منجزة</span></span></div>
+    <div class="border-t border-[var(--color-brand-border)]"></div>
+    <div class="relative flex items-center gap-3 px-4 py-3">
+      <span class="relative mb-1 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-secondary)]"><x-icon n="user" size="20"></x-icon><span class="absolute -bottom-1 start-1/2 -translate-x-1/2 rounded-full bg-[var(--color-brand-gold)] px-1 text-[0.4375rem] font-extrabold leading-[10px] text-[var(--color-brand-on-primary)]">PRO</span></span>
+      <span class="relative min-w-0 flex-1"><span dir="auto" class="block truncate text-sm font-bold"><span class="t-en">Mohamed</span><span class="t-ar">محمد</span></span>
+        <span class="flex min-h-[18px] items-center gap-1.5"><span class="inline-flex h-[18px] shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-elevated)] px-1.5 text-[0.625rem] font-semibold text-[var(--color-brand-text-secondary)]"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l7.8 4.5v9.8L12 21.4 4.2 16.9V7.1z" fill="var(--color-brand-sunken)" stroke="var(--color-brand-border-strong)" stroke-width="1.4"/><path d="M8 13.5l4-3.5 4 3.5" fill="none" stroke="var(--color-brand-text-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t-en">Silver</span><span class="t-ar">الفضي</span></span><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" class="-rotate-90"><circle cx="11" cy="11" r="8.5" fill="none" stroke-width="3" style="stroke:var(--color-brand-primary)" stroke-dasharray="15.4 38.01" stroke-dashoffset="-1.2"/><circle cx="11" cy="11" r="8.5" fill="none" stroke-width="3" style="stroke:var(--color-brand-border-strong)" stroke-dasharray="15.4 38.01" stroke-dashoffset="-19"/><circle cx="11" cy="11" r="8.5" fill="none" stroke-width="3" style="stroke:var(--color-brand-border-strong)" stroke-dasharray="15.4 38.01" stroke-dashoffset="-36.8"/></svg></span></span>
+      <span class="flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--color-brand-text-secondary)]"><x-icon n="bell" size="20"></x-icon></span>
+    </div>
+    <div class="flex min-h-11 w-full items-center gap-3 border-t border-[var(--color-brand-border)] px-4 py-2 text-start"><span dir="ltr" aria-hidden="true" class="flex size-[26px] shrink-0 items-center justify-center rounded-lg border border-[var(--color-brand-gold)] bg-[var(--color-brand-elevated)] text-[0.5rem] font-extrabold tracking-wider text-[var(--color-brand-gold)]">PRO</span>
+      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold leading-tight"><span class="t-en">Pro</span><span class="t-ar">برو</span></span><span class="block truncate text-xs leading-snug text-[var(--color-brand-text-muted)]"><span class="t-en">Pro trial until 1 Jan 2027</span><span class="t-ar">تجربة برو حتى 1 يناير 2027</span></span></span><x-icon n="chevron-right" size="16" class="shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180"></x-icon></div>
+    <div class="border-t border-[var(--color-brand-border)]"></div>
+    <div class="grid grid-cols-3 gap-1.5 p-2.5"><span class="ob-spot relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="target" size="19"></x-icon></span><span><span class="t-en">Goals</span><span class="t-ar">الأهداف</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="calendar-clock" size="19"></x-icon></span><span><span class="t-en">Income</span><span class="t-ar">الدخل</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="repeat" size="19"></x-icon></span><span><span class="t-en">Subscriptions</span><span class="t-ar">الاشتراكات</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="chart-no-axes-column" size="19"></x-icon></span><span><span class="t-en">Insights</span><span class="t-ar">تحليلات</span></span></span><span class="relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="settings" size="19"></x-icon></span><span><span class="t-en">Settings</span><span class="t-ar">الإعدادات</span></span></span></div>
+  </div>
+  
+  <x-say pos="low" perch-end instant lx="1" ly="-1" moods="talking,awake">
+    <p class="ob-g-title"><span class="t-en">Your Dahab goal lives here.</span><span class="t-ar">هدف دهب موجود هنا.</span></p>
+    <p class="ob-g-text"><span class="t-en">Open Goals to see how far you are.</span><span class="t-ar">افتح الأهداف لترى أين وصلت.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="goals-see"><span class="t-en">Open Goals</span><span class="t-ar">افتح الأهداف</span></span><span class="btn btn-ghost" data-go="go-budget"><span class="t-en">Skip</span><span class="t-ar">تخطَّ</span></span></div>
+  </x-say>
+  <template data-notes>
+    <h4>Menu beat (first Goals step)</h4>
+    <ul><li>The real profile menu (<code>ProfileDropdown</code>) opens by itself (<code>ob-menu-open</code>); there is no separate "open the menu" step. Finish setup row ("7 of 9 done"), member head, Pro row ("Pro trial until 1 Jan 2027"), tiles. The Goals tile is the only ring.</li><li>Open Goals goes to the goal; Skip goes straight to the Budget step.</li><li>Exactly the real 5 tiles: Goals, Income, Subscriptions, Insights, Settings (no Rewards or Tiers tile). Nothing is saved.</li><li>Variant for a user with no goal: the bubble reads "Set a goal here." and Open Goals opens the new-goal sheet (<code>q-goal-sheet</code> in the questions) instead of a goal page. Not drawn.</li></ul>
+  </template>
+</section>
+
+<section class="scr" data-id="goals-see" data-tour="goals" data-group="Guide · Your menu &amp; goals" data-title="See: your goal">
+  <x-status></x-status>
+  <x-header title-en="Goals" title-ar="الأهداف"></x-header>
+  <main class="ob-main">
+    <section class="overflow-hidden rounded-3xl text-[var(--flow-band-fg)]" style="background:linear-gradient(120deg,var(--flow-band-a) 0%,var(--flow-band-b) 100%)">
+      <div class="px-[18px] pb-3 pt-2.5">
+        <div class="flex h-[22px] items-center gap-1.5"><x-icon n="sparkles" size="14"></x-icon><span class="text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--flow-band-fg-2)]"><span class="t-en">Your first goal</span><span class="t-ar">هدفك الأول</span></span></div>
+        <div class="mt-1.5 flex items-end gap-1.5"><span class="num ob-count text-[34px] font-bold leading-none">15,000</span><span class="mb-1 text-xs font-semibold text-[var(--flow-band-fg-2)]">EGP</span></div>
+        <div class="mt-2 text-xs leading-relaxed text-[var(--flow-band-fg-2)]"><span class="t-en">to go for Dahab. The journey starts today.</span><span class="t-ar">متبقية لرحلة دهب. تبدأ الرحلة اليوم.</span></div>
+      </div>
+    </section>
+    <div class="ob-new mt-4 block w-full rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-4 text-start shadow-sm">
+      <span class="flex items-center gap-3">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl text-[var(--color-cat-3)]" style="background:color-mix(in srgb,var(--color-cat-3) 16%,transparent)"><x-icon n="plane" size="20"></x-icon></span>
+        <span class="min-w-0 flex-1"><span class="flex items-center gap-2"><span class="truncate text-[0.9375rem] font-semibold"><span class="t-en">Dahab trip</span><span class="t-ar">رحلة دهب</span></span><span class="rounded-full bg-[var(--color-brand-primary-soft)] px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.04em] text-[var(--color-brand-primary-ink)]"><span class="t-en">On track</span><span class="t-ar">في المسار</span></span></span><span class="mt-0.5 block truncate text-xs text-[var(--color-brand-text-muted)]"><span class="t-en">By Jul 2027</span><span class="t-ar">بحلول يوليو 2027</span></span></span>
+        <b class="num text-sm">0%</b>
+      </span>
+      <div class="relative mt-3 h-1.5 rounded-full bg-[var(--color-brand-sunken)]"><span class="absolute start-1/4 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-brand-border-strong)]"></span><span class="absolute start-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-brand-border-strong)]"></span><span class="absolute start-3/4 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-brand-border-strong)]"></span></div>
+      <span class="num mt-2 flex justify-between gap-3 text-xs text-[var(--color-brand-text-secondary)]"><span><b class="font-semibold text-[var(--color-brand-text-primary)]">0</b> <span class="t-en">saved</span><span class="t-ar">مدخر</span></span><span><span class="t-en">15,000 to go</span><span class="t-ar">15,000 متبقية</span></span></span>
+      <div class="mt-2.5 flex items-center gap-2 border-t border-[var(--color-brand-border)] pt-2.5 text-[0.8125rem] font-medium text-[var(--color-brand-text-secondary)]"><span class="text-[var(--color-brand-primary-ink)]"><x-icon n="calendar" size="16"></x-icon></span><span class="num"><span class="t-en">2,143 EGP a month</span><span class="t-ar">2,143 جنيه شهريًا</span></span></div>
+    </div>
+  </main>
+  <x-nav active="none"></x-nav>
+  <x-say pos="low" instant moods="happy,talking">
+    <p class="ob-g-title"><span class="t-en">Track it here. I'll tell you if you drift.</span><span class="t-ar">تابعه من هنا. وسأخبرك إن ابتعدت عن المسار.</span></p>
+    <p class="ob-g-text"><span class="t-en">Dahab: <b>2,143 a month</b> gets you there by July.</span><span class="t-ar">دهب: <b>2,143 شهريًا</b> توصلك إليها بحلول يوليو.</span></p>
+    <div class="ob-g-actions"><span class="btn btn-primary" data-go="go-budget"><span class="t-en">Continue</span><span class="t-ar">متابعة</span></span></div>
+  </x-say>
+  <template data-notes>
+    <h4>Goals page</h4>
+    <ul><li>The Dahab card added at the start: 0%, On track, 15,000 by Jul 2027, 2,143 a month.</li><li>The goal is a target, not money held; it never adds to net worth.</li><li>Done when <code>goals.length &gt; 0</code>. Nothing is saved here.</li></ul>
+  </template>
+</section>
+
