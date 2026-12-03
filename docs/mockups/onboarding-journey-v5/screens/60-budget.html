@@ -38,7 +38,7 @@
   <main class="ob-main">
     <div class="flex flex-col gap-4">
       <div class="flex items-center gap-2"><span class="flex-1"></span><span class="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--color-brand-elevated)] px-3 text-xs font-semibold text-[var(--color-brand-text-secondary)]"><x-icon n="clock" size="12"></x-icon><span class="t-en">About 3 minutes</span><span class="t-ar">حوالي 3 دقائق</span></span></div>
-      <div class="flex items-end gap-3"><x-buddgy mood="curious" size="52"></x-buddgy><div class="flex min-w-0 flex-col gap-1 pb-1"><span class="ob-label"><span class="t-en">Budget builder</span><span class="t-ar">منشئ الميزانية</span></span><h2 class="text-xl font-bold leading-tight tracking-[-0.02em]"><span class="t-en">Build your budget</span><span class="t-ar">ابنِ ميزانيتك</span></h2></div></div>
+      <div class="flex items-end gap-3"><div class="flex min-w-0 flex-col gap-1 pb-1"><span class="ob-label"><span class="t-en">Budget builder</span><span class="t-ar">منشئ الميزانية</span></span><h2 class="text-xl font-bold leading-tight tracking-[-0.02em]"><span class="t-en">Build your budget</span><span class="t-ar">ابنِ ميزانيتك</span></h2></div></div>
       <p class="text-[0.84375rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Choose a starting point. Buddgy asks a few questions, then turns your answers into a monthly plan.</span><span class="t-ar">اختر نقطة بداية. يسألك بادي بضعة أسئلة ثم يحوّل إجاباتك إلى خطة شهرية.</span></p>
       <div class="flex flex-col gap-3">
         <div data-go="budget-studio" class="flex min-h-[84px] items-center gap-3.5 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4 py-3.5"><span class="flex size-12 shrink-0 items-center justify-center rounded-2xl text-[var(--cat-savings-fg)]" style="background:var(--cat-savings-bg)"><x-icon n="coins" size="22"></x-icon></span><span class="flex min-w-0 flex-1 flex-col gap-0.5"><span class="text-[17px] font-semibold"><span class="t-en">Save more</span><span class="t-ar">ادخار أكثر</span></span><span class="text-[0.8125rem] text-[var(--color-brand-text-secondary)]"><span class="t-en">Build a monthly saving habit around your real spending.</span><span class="t-ar">ابنِ عادة ادخار شهرية حول إنفاقك الفعلي.</span></span></span><x-icon n="chevron-right" size="16" class="shrink-0 rtl:rotate-180"></x-icon></div>
@@ -59,7 +59,7 @@
     <h4>Arrive beat (the hand-over)</h4>
     <ul><li>The real empty Budget page (<code>CreateChooser</code>, main-screen mode). Its empty state is enough: the v4 branded budget pop-up is gone.</li>
       <li>Tapping an intent card opens the deterministic budget builder (designed in the Buddget financial planning architecture session), pre-filled with everything the tour collected. "Later" goes to the plan-later screen.</li>
-      <li>No ring: three equal choices, none is the single next action. The bubble sits under the header, over the page intro it repeats, so all three cards stay visible.</li></ul>
+      <li>No ring: three equal choices, none is the single next action. The bubble sits low, above the nav, so the page intro stays visible. The page's own Buddgy face is dropped while the tour runs, so only one Buddgy shows.</li></ul>
   </template>
 </section>
 
@@ -69,9 +69,8 @@
   <main class="ob-main">
     <div class="ob-shift" style="--s320:-40px">
       <div class="flex items-center gap-2">
-        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[var(--color-brand-border)]" aria-label="Close" data-go="notify-why"><x-icon n="x" size="18"></x-icon></span>
         <div class="min-w-0 flex-1"><p class="text-[0.625rem] font-semibold uppercase tracking-[.08em] text-[var(--color-brand-text-muted)]"><span class="t-en">Home</span><span class="t-ar">السكن</span></p><div class="mt-1 flex gap-1" aria-hidden="true"><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-primary)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-primary)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-elevated)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-elevated)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-elevated)]"></span><span class="h-1 flex-1 rounded-full bg-[var(--color-brand-elevated)]"></span></div></div>
-        <span class="num shrink-0 text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">78% known</span><span class="t-ar">78% معروف</span></span>
+        <span class="flex shrink-0 flex-col items-end gap-0.5"><span class="ob-example"><span class="t-en">Example</span><span class="t-ar">مثال</span></span><span class="num text-xs text-[var(--color-brand-text-secondary)]"><span class="t-en">78% known</span><span class="t-ar">78% معروف</span></span></span>
         <span class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[var(--color-brand-border)]" aria-label="What I know"><x-icon n="list-checks" size="18"></x-icon></span>
       </div>
       <div class="mt-5 flex flex-col gap-4">
@@ -95,7 +94,7 @@
     <p><b>Hand-over point only.</b> The builder itself is owned by the Buddget financial planning architecture session; this screen stands in for its first question so the journey reads end to end.</p>
     <p>The real Studio card (<code>StudioPage</code>): stage bar, "% known", Buddgy mark, question, why-line, controls. Housing is two questions on one card: where you live, then the rent once "I rent" is chosen.</p>
     <ul><li>Only missing questions are asked (housing, then household size). Everything in "What I know" is pre-filled and never re-asked, so the bar starts high. The "% known" figure is computed by the builder engine (share of the month's money that comes from the person, decision D42), never a constant; 78 is only the persona's placeholder. With no data the card shows "Nothing to measure yet. Start with what you earn." instead of a number.</li>
-      <li>Continue stays off until the amount is filled or "Not sure, let Buddgy estimate" is chosen; an estimate is saved and labelled as one. In the prototype Continue and Close both jump on to notifications, standing in for the rest of the plan and its review.</li>
+      <li>Continue stays off until the amount is filled or "Not sure, let Buddgy estimate" is chosen; an estimate is saved and labelled as one. In the prototype Continue jumps on to notifications, standing in for the rest of the plan and its review. While the tour runs the builder's own close is hidden under the tour bar, whose ✕ is the only exit; outside the tour the builder shows its close again. The 78% is marked Example here.</li>
       <li>Answers save to the profile as given. The plan goes live only on approval, so leaving costs nothing.</li></ul>
   </template>
 </section>

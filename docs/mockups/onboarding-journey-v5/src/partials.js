@@ -206,25 +206,52 @@
     ['subs', 'Subscriptions', 'الاشتراكات', 'go-subs'], ['savings', 'Savings', 'المدخرات', 'go-savings'], ['debts', 'Debts', 'الديون', 'go-debts'], ['goals', 'Goals', 'الأهداف', 'menu-goals'], ['budget', 'Budget', 'الميزانية', 'go-budget']];
   const geo = (dev, el) => { const d = dev.getBoundingClientRect(), r = el.getBoundingClientRect(), k = d.width / dev.offsetWidth || 1;
     return { l: (r.left - d.left) / k, t: (r.top - d.top) / k, w: r.width / k, h: r.height / k, H: dev.offsetHeight }; };
+  // Layout top inside the device, ignoring transforms (entry animations), so a sheet or bubble is measured at its final place.
+  const otop = (dev, el) => { let y = 0; for (let e = el; e && e !== dev; e = e.offsetParent) y += e.offsetTop; return y; };
+  // Rule 1: the bubble hugs its wrapped text. Width = its longest line (text runs, buttons, icons); kept only if no line rewraps.
+  function hug(bub) {
+    bub.style.width = '';
+    const k = bub.getBoundingClientRect().width / bub.offsetWidth || 1, h0 = bub.offsetHeight, cs = getComputedStyle(bub);
+    const lines = [], add = (r) => {
+      if (!r.width) return;
+      const l = lines.find((x) => r.top < x.b - 2 && r.bottom > x.t + 2);
+      if (l) { l.l = Math.min(l.l, r.left); l.r = Math.max(l.r, r.right); l.t = Math.min(l.t, r.top); l.b = Math.max(l.b, r.bottom); } else lines.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+    };
+    const tw = document.createTreeWalker(bub, NodeFilter.SHOW_TEXT); const rg = document.createRange();
+    for (let n; (n = tw.nextNode());) if (n.textContent.trim()) { rg.selectNodeContents(n); [...rg.getClientRects()].forEach(add); }
+    bub.querySelectorAll('.btn, svg').forEach((e) => add(e.getBoundingClientRect()));
+    if (!lines.length) return;
+    const w = Math.max(...lines.map((x) => x.r - x.l)) / k;
+    bub.style.width = `${Math.ceil(w + bub.offsetWidth - bub.clientWidth + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1)}px`;
+    if (bub.offsetHeight > h0 + 1) bub.style.width = '';
+  }
   // v5: one measured spotlight: uniform dim, a ring a little larger than the target, a slow pulse. The bubble sits next to the target.
   function spotlight(root) {
     const dev = root.closest('.ph-device'); if (!dev) return;
     const place = () => {
       const t = root.querySelector('.ob-spot'), say = root.querySelector('.ob-say'), sheet = [...root.querySelectorAll('.ob-sheet:not(.behind)')].pop();
+      const bub = say?.querySelector('.ob-say-bub'); if (bub) hug(bub);
       if (t && t.isConnected) {
-        const g = geo(dev, t), pad = +(t.dataset.pad || 6);
+        const g = geo(dev, t), pad = +(t.dataset.pad || 6), W = dev.offsetWidth, ring = 5; // ring = outline-offset 3 + outline 2
         const h = root.querySelector('.ob-hole') || root.appendChild(Object.assign(document.createElement('div'), { className: 'ob-hole' }));
         const rad = parseFloat(getComputedStyle(t).borderTopLeftRadius) || 12;
-        h.style.cssText = `left:${g.l - pad}px;top:${g.t - pad}px;width:${g.w + pad * 2}px;height:${g.h + pad * 2}px;border-radius:${Math.min(rad + pad, (g.h + pad * 2) / 2)}px`;
-        if (say && !say.matches('.sheet,.mid,.fixed')) {
-          const gap = pad + 16;
-          if (g.t + g.h / 2 > g.H / 2) { say.style.top = 'auto'; say.style.bottom = `${g.H - g.t + gap}px`; say.classList.remove('high'); say.classList.add('low'); }
-          else { say.style.bottom = 'auto'; say.style.top = `${g.t + g.h + gap}px`; say.classList.remove('low'); say.classList.add('high'); }
+        // Keep the ring inside the device ([2, W-2]); shrink symmetrically so it stays centred while it still covers the target.
+        const c = g.l + g.w / 2; let l = Math.max(g.l - pad, 2 + ring), r = Math.min(g.l + g.w + pad, W - 2 - ring);
+        const half = Math.min(c - l, r - c); if (half >= g.w / 2) { l = c - half; r = c + half; }
+        h.style.cssText = `left:${l}px;top:${g.t - pad}px;width:${r - l}px;height:${g.h + pad * 2}px;border-radius:${Math.min(rad + pad, (g.h + pad * 2) / 2)}px`;
+        if (say && !say.matches('.sheet,.mid')) {
+          const gap = pad + 16, lower = g.t + g.h / 2 > g.H / 2;
+          const sy = otop(dev, say), overlaps = sy < g.t + g.h + pad && sy + say.offsetHeight > g.t - pad;
+          if (!say.matches('.fixed') || overlaps) {
+            if (lower) { say.style.top = 'auto'; say.style.bottom = `${g.H - g.t + gap}px`; say.classList.remove('high'); say.classList.add('low'); }
+            else { say.style.bottom = 'auto'; say.style.top = `${g.t + g.h + gap}px`; say.classList.remove('low'); say.classList.add('high'); }
+          }
         }
       }
-      if (say && sheet && say.matches('.sheet')) { const g = geo(dev, sheet); say.style.top = 'auto'; say.style.bottom = `${g.H - g.t + 10}px`; }
+      if (say && sheet && say.matches('.sheet')) { say.style.top = 'auto'; say.style.bottom = `${dev.offsetHeight - otop(dev, sheet) + 10}px`; }
     };
     requestAnimationFrame(place); setTimeout(place, 700);
+    root.addEventListener('animationend', (e) => { if (e.target.matches?.('.ob-sheet, .ob-menu-open')) place(); });
   }
   // v5: the tour bar: teal, so it reads as tour chrome outside the app. Built from the screen's tour stop (data-tour).
   function tourbar(root) {
