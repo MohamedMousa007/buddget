@@ -9,7 +9,7 @@ import { useTourCopy, type TourCopy } from '@/lib/i18n/tourCopy'
 import { navigate } from '@/lib/navigation/navigate'
 import { lockBack } from '@/lib/navigation/navLock'
 import { useNavPath } from '@/lib/navigation/navStore'
-import { accountsBeat, type AccountsBeat } from '@/lib/onboarding/accountsBeat'
+import { accountsBeat } from '@/lib/onboarding/accountsBeat'
 import { nextTourStop } from '@/lib/onboarding/tour'
 import { useTourSession } from '@/lib/onboarding/tourSession'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
@@ -21,7 +21,8 @@ import { usePresentTarget } from './usePresentTarget'
 import { useTourLayout, type TourLayout } from './useTourLayout'
 
 const ACCOUNTS = '/accounts'
-const TARGET: Partial<Record<AccountsBeat, string>> = { go: 'accounts', do: 'accounts-bank' }
+/** The empty state's Bank account row; with a card already saved the page is no longer empty, so its Add account. */
+const ADD_IDS = ['accounts-bank', 'accounts-add'] as const
 /** The add-account flow's sheets, topmost first, each with its one line. */
 const SHEETS: readonly [string, keyof TourCopy['accountsSheet']][] = [
   ['provider-picker', 'provider'],
@@ -59,9 +60,10 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
   const setNavLock = useTourSession((s) => s.setNavLock)
   const newest = useFinanceStore((s) => s.paymentMethods.filter(isSetUpAccount).at(-1))
   const sheetAt = usePresentTarget(SHEET_IDS)
+  const addAt = usePresentTarget(ADD_IDS)
   const [sheetTop, setSheetTop] = useState<number | null>(null)
   const beat = accountsBeat({ onAccounts: path === ACCOUNTS, arrived, free, hasAccount: !!newest, sheetOpen: sheetTop !== null || sheetAt !== null })
-  const layout = useTourLayout(TARGET[beat] ?? null)
+  const layout = useTourLayout(beat === 'go' ? 'accounts' : beat === 'do' ? addAt : null)
   if (layout && layout.sheetTop !== sheetTop) setSheetTop(layout.sheetTop)
   const hole = layout?.target ? holeBox(layout.target, 6, layout.vw, layout.vh) : null
 
@@ -99,6 +101,7 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
 
   if (quiet) return null
   if (beat === 'free') {
+    if (sheetTop !== null || sheetAt !== null) return null
     return (
       <div className="tour-pill pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px)+12px)] flex justify-center lg:bottom-6">
         <PillButton className="pointer-events-auto h-11 px-4 font-semibold shadow-[var(--shadow-md)]" onClick={backToGuide}>{copy.backToGuide}</PillButton>
@@ -112,8 +115,12 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
     if (beat === 'go') return { ...copy.accountsGo, primary: { label: copy.accountsGo.cta, onClick: () => navigate(ACCOUNTS) } }
     if (beat === 'arrive') return { ...copy.accountsArrive, primary: { label: copy.accountsArrive.cta, onClick: () => setAccounts({ accountsArrived: true }) } }
     if (beat === 'do') {
-      const press = () => document.querySelector<HTMLElement>('[data-tour-target="accounts-bank"] button')?.click()
-      return { ...copy.accountsDo, primary: { label: copy.accountsDo.cta, onClick: press } }
+      if (!addAt) return null
+      const press = () => {
+        const el = document.querySelector<HTMLElement>(`[data-tour-target="${addAt}"]`)
+        ;(el?.matches('button') ? el : el?.querySelector('button'))?.click()
+      }
+      return { title: copy.accountsDo.title, text: addAt === 'accounts-bank' ? copy.accountsDo.text : undefined, primary: { label: copy.accountsDo.cta, onClick: press } }
     }
     const line = SHEETS.find(([id]) => id === sheetAt)?.[1]
     return line ? { title: copy.accountsSheet[line] } : null
