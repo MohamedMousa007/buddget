@@ -133,8 +133,11 @@ export function DebtDetailSheet({ debtId, onClose, onPay, onEdit, readOnly = fal
           label: c.menu.settle,
           hint: owed ? c.menu.settleOwed : c.menu.settleOwe,
           icon: <CircleCheck className="size-4 shrink-0" />,
-          onSelect: () => void confirm({ title: c.menu.settleTitle(debt.name || who), body: c.menu.settleBody(`${formatWhole(left)} ${unit}`, owed), confirmLabel: c.menu.settle })
-            .then((ok) => { if (ok) { useFinanceStore.getState().clearDebt(debt.id); onClose() } }),
+          // Paid back in full is money in (D43): the Paid back form records the rest into an account, which clears it.
+          onSelect: owed
+            ? () => onPay(debt.id, true)
+            : () => void confirm({ title: c.menu.settleTitle(debt.name || who), body: c.menu.settleBody(`${formatWhole(left)} ${unit}`, owed), confirmLabel: c.menu.settle })
+              .then((ok) => { if (ok) { useFinanceStore.getState().clearDebt(debt.id); onClose() } }),
         },
     {
       label: c.menu.delete,
