@@ -1,10 +1,101 @@
 # QA report: onboarding v5 guided tour on dev (638c5d0c)
 
-Date: 2026-12-03. Target: https://dev.buddget.app. The build was checked before testing: `/api/health` reports `commit: 638c5d0`, and dev.buddget.app serves the same Vercel deployment (`dpl_2YhsT3nz…`) as the GitHub deployment for SHA `638c5d0c`, which has state `success`.
+Date: 2026-12-03. Target: https://dev.buddget.app (`/api/health` = `638c5d0`, same Vercel deployment as the GitHub deployment for `638c5d0c`). Playwright `mobile` 390x844 plus sweeps at 320x568, 1440x900, Arabic, dark, reduced motion; `Africa/Cairo`; sign-in by API cookie (no password typed); synthetic `qa-e2e-*` users only. Final check: ledger 50, **0 left on the server** (`cleanup.ts --check-mine`). `onboarding_v2` was forced in the browser only (`tour: true` fixture). No DB writes beyond the test users. The mockup source is PR #137 (`docs/mockups/onboarding-journey-v5`, `V5_RULES.md`).
 
-Method: Playwright `e2e/journeys/playwright.config.ts`, `mobile` project at 390x844, `Africa/Cairo`, 1 worker, retries 0. Sign-in used an API session cookie, so no password was typed. The users were synthetic `qa-e2e-*` users, deleted by the fixture: the ledger lists 5 and 0 are left on the server (`cleanup.ts --check-mine`). The only DB writes were these users. `onboarding_v2` was forced on in the browser only, through the `tour: true` fixture.
+## Verdict
 
-## Summary
+The happy path works end to end on dev and the 141 unit tests pass. But "UI matches the mockups, positions correct, nothing duplicated" is **not** true yet: this pass found real UI defects, rule gaps and duplicated components (below). Honest coverage statement at the end.
+
+## Part 1. Journeys (Automated verification)
+
+New specs (added in this PR, listed in `e2e/README.md`): `o-tour-full.spec.ts` (full happy path), `o-tour-sweep.spec.ts` (first beat of every stop per variant), helper `lib/tourProbe.ts` (measures rects and rule violations and screenshots), plus a test-only sign-in wait fix in `lib/fixtures.ts` (tour users are redirected to /start, which raced the old wait).
+
+| Journey | Result |
+|---|---|
+| O1 explore, resume, skip, pause and resume, back, finish on Flow | PASS |
+| O2 full path: start screens (name, country/currency, look), goal question, debts incl. "lent", Flow, Accounts (CIB + cash), Income, Subscriptions, Savings (pocket), Debts, Goals, Budget "Later", finish, Pro card, land on Flow. "n of 8 done" counts correct on web | PASS |
+| Sweep: first beat of all stops, 7 variants (EN light 390, EN 320x568, AR light, EN dark, AR dark, EN desktop 1440, EN reduced motion) | all ran; no overflow; Arabic text fits (app stays LTR in Arabic by design); dark OK; reduced motion: no running animations |
+| `a-onboarding` A2, A4 | PASS. A1 skipped (hosted, types a password). A3 FAIL: known test bug, see below |
+| Unit tests, 16 files, 141 tests, Cairo and New York | PASS |
+
+## Part 2. UI defects found (measured on dev, mockup vs live)
+
+Pair sheets mockup-vs-live: `shots/s1.png` to `shots/s11.png`; variant grids: `shots/g-ar.png`, `g-dark.png`, `g-320.png`, `g-desk.png`. Phase = source PR (#141=1 ... #146=6).
+
+| # | Defect | Where | Likely cause | Phase |
+|---|---|---|---|---|
+| D1 | Start screens have wrong side padding: `px-6` is overridden by `.safe-area-x` (globals.css:567), content sits tight to the edges | all start screens | `StartPage.tsx:13` uses both classes | 2 |
+| D2 | The floating "Ask Buddgy" FAB shows over the tour and onboarding screens (mockup has none) | start screens and every stop | FAB not hidden while the tour is on | 1 |
+| D3 | Tour bar close (X) is 32px, below the 44px target rule | all stops | `TourBar.tsx` | 1 |
+| D4 | Bubble hidden under the tour bar when a sheet is tall (Income sheet, Subscriptions catalog and configure; worst at 320x568) | Income, Subs | `bubblePlacement` has no clamp to the area under the bar (`geometry.ts:63-84`) | 1/4 |
+| D5 | Bubbles in target-less beats cover the content they describe (centred over the page) | Flow, Accounts, others | `mid` placement | 1 |
+| D6 | Savings: target (Add) below the fold, ring wraps the bottom nav, no scroll-into-view | Savings | no `scrollIntoView`; `holeBox` gives negative height off-screen | 5 |
+| D7 | Zakat nisab popup collides with the Savings stop | Savings | existing popup not suppressed during tour | 5 |
+| D8 | Toasts overlap the tour bar | any stop with a toast | toast z 200 over bar 133, no offset | 1 |
+| D9 | Finish and Pro card are dialogs, the mockup has full-screen screens | finish | built as `BrandedPopup` | 6 |
+| D10 | Desktop 1440: bar covers the 48px header (bell, profile); sidebar has no `data-tour-target`, so no ring and no dim on Flow/Accounts/Savings/Debts, bubble centred or sits at the sidebar bottom; the voice "hold +" practice cannot run | desktop web | `AppShell.tsx:351`, `Sidebar.tsx`, `useTourLayout.ts:148` | 1 |
+| D11 | Several layout differences from the mockups (see sheets); flow-intro example data not built (documented in the plan) | various | | 1-6 |
+| D12 | AR budget copy says "top right" but the Budget button is at the header end, which is on the left in this LTR layout... (copy follows RTL assumption) | Budget (AR) | `tourCopy.ts:472` | 6 |
+
+D12 note: the app keeps `dir=ltr` in Arabic by design; whether the button really sits top-left there is unverified, so treat D12 as a **question for the owner**, not a confirmed defect.
+
+## Part 3. Rules audit (V5_RULES.md, code read plus live probes)
+
+PASS: bubbles hug content; 6px/12px offsets as constants; slow pulse and reduced motion for the ring; uniform dim; teal bar; one list of 9 (8 on web); no filler steps; real features named; practice result uses current sheet design; Subscriptions has no scan row behind `subs_sms_scan`; ring lands on the real menu row; Savings explains first, no Goal tile; "No debts" goes to Goals; no "loan" wording in new copy (EN 193/193 and 68/68 AR keys, none missing); compact popups; two numbers; done/none/skipped semantics; finish lands on Flow; RTL-safe logical properties.
+
+Gaps and questions for the owner:
+- Bubble is never clamped to the viewport or the bar (D4, D6).
+- Hardware Back is not guarded during ring beats or the pause-confirm bubble, so Back navigates instead of dismissing the confirm (`TourHost.tsx:470`).
+- Resume after pause restarts a stop at its first beat (`arrived` is reset on unmount in Accounts/Income/Subs), while `tourSession.ts` says it returns to the same beat. SMS guide state is lost on X then Keep going.
+- "Later" row only navigates, it does not resume at that stop.
+- Skip does not close an open sheet.
+- `atFinish` uses an active plan, progress needs a funded line: a plan with no funded line opens finish but Budget does not count as done.
+- Reduced motion not covered for the bar progress transition and the practice badge fade (minor).
+- Ring distance: the code draws the line 9-11px from the target (6px gap plus 3px outline offset plus 2px). Is "6px" the gap or the line? Owner decision.
+- Dim exists only while a ring exists (bubble-only beats are not dimmed). Is that intended?
+- Wealth page: default empty Savings page changed for everyone (Goal tile replaced by Property, new Add button). The plan says "owner OK"; confirm it is recorded.
+- `AddCreditCardSheet`, `DebtDetailSheet`, store `deleteDebt` change card-delete behaviour: do they belong in this stack, and are they tested?
+- Reused UI still says "loan" in places; not checked beyond the audit.
+
+## Part 4. Component reuse audit (read-only, 21 findings)
+
+Verdict: the popups, `popTarget`, `usePresentTarget`, `useMenuGo`, `useTourLayout`, the example pages and the push helper are properly shared; the stack also adds avoidable duplicates. No behaviour risk, but they should be cleaned up:
+1. `AccountsStop.pop` copies `popTarget` (`popTarget.ts`).
+2. `BrandedPopup` hand-rolls back-guard instead of `useDismissable` (so no Escape, no focus trap).
+3. `AccountsExample` `Section` copies the accounts page `SectionHeader` (a third copy as `SectionHead` in savings-v3).
+4. The "Example" badge plus `none = () => {}` are pasted in Accounts/Income/Subs examples.
+5. The same spotlight/bubble block and `Omit<TourBubbleProps,...>` are pasted across 7-8 stops: needs one `<TourStep>` plus a shared type.
+6. Three copies of the arrive/pop/example effects: needs hooks.
+7. `accountsBeat` is `menuStopBeat` plus one input.
+8. `TourChecklist` copies `SetupChecklist` (the plan said variants); old copy/icon maps stay.
+9. `GoalTypeChip` copies the GoalsEmpty tile; `GoalGlyph` exists and is unused.
+10. Debt-type icon ternary in 3 places.
+11. Start-screen heading and lead classes pasted 4+ times.
+12. `signInName` duplicated with `StepAbout`.
+13. Two country-to-currency tables.
+14. Same surface string in bubble and popup; `HoleBox` equals `TargetRect`.
+15. `--tour-dim` uses raw rgb, not a token.
+16-17. Default-look and default-behaviour changes to existing screens (see Part 3).
+Existing components modified additively (default unchanged): BottomNav, ProfileDropdown, AuthNavButtons, AppShell/DesktopHeaderBar, ProMemberCard, SmsLockHero, VoiceRecordOverlay, SubscriptionsEmpty, GoalsEmpty, FlowSetupState, SetupProgressChip, others (attributes only).
+New reusable pieces that were right to create: `BrandedPopup`, `VoicePracticeResult`, `IncomeVariesSheet`, `popTarget`, `useTourLayout`.
+
+## Part 5. Not covered (be honest)
+
+- **Branch/"none" journey** (No debts, "I don't have any" for subs/savings, "No regular income" and the varies sheet, "Not right now" goal, goals skip; none/skipped statuses and counts): not run in a browser. Unit tests cover the status logic only. **Not tested.**
+- **Pause/resume matrix** (pause with a sheet open, Android back, Later-row resume, X with sheet open, pause-confirm scrim) and keyboard/short-viewport behaviour: only the O1 pause path ran. Items above under "gaps" come from code reading, not a live repro. **Not tested.**
+- **Voice practice** (needs a microphone): **Native/Manual verification required**. **SMS and bank-message stop, notification popup, real push**: native only, **Native verification required**.
+- **Server persistence of the onboarding record** after the journey: not checked.
+- Animations judged by measurement (reduced motion run and CSS read), not by eye; pulse, pop and menu-in smoothness need an owner look: **Manual verification required**.
+- Mockup comparison covers the screens in the 11 pair sheets, not all 80 mockup screens one by one.
+
+## Labels
+
+- **Automated verification:** O1, O2 happy path, A2, A4, 141 unit tests, 7-variant sweeps (no overflow, bubble in viewport checks, 44px checks).
+- **Manual verification required:** all UI defects D1-D12 need an owner decision and a re-look after fixes; animations; the owner questions in Part 3.
+- **Native verification required:** voice, SMS/bank messages, push, swipe-back, Android back.
+- **Blocked:** none.
+
+## Summary (first pass)
 
 | Item | Result | Source PR |
 |---|---|---|
