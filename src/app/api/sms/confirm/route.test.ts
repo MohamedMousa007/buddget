@@ -111,6 +111,18 @@ describe('POST /api/sms/confirm', () => {
     expect((await post({ logId: LOG_ID })).status).toBe(200)
   })
 
+  it('a card repayment confirmed with the card the user picked passes that card to the booking', async () => {
+    h.claimRow = pending({ kind: 'cc_payoff' })
+    expect((await post({ logId: LOG_ID, cardDebtId: 'd2' })).status).toBe(200)
+    expect(h.create.mock.calls[0][2]).toMatchObject({ userConfirmed: true, cardDebtId: 'd2' })
+  })
+
+  it('a confirm without a picked card passes none', async () => {
+    h.claimRow = pending({ kind: 'cc_payoff' })
+    await post({ logId: LOG_ID })
+    expect(h.create.mock.calls[0][2].cardDebtId).toBeUndefined()
+  })
+
   it('refuses a removed phone before claiming anything', async () => {
     h.gate.mockResolvedValueOnce(new Response('{}', { status: 403 }))
     const res = await POST(new Request('http://x/api/sms/confirm', { method: 'POST', headers: { authorization: 'Bearer a.b.c', 'x-buddget-device-id': 'dev1' }, body: JSON.stringify({ logId: LOG_ID }) }))
