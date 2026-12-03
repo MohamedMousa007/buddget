@@ -99,3 +99,9 @@ export function chooseIncomeVaries(choice: IncomeVaries) {
   writeOnboardingRecord({ incomeVaries: choice })
   return setTourStopStatus('income', 'none')
 }
+
+/** "No debts": with a debt already saved the record closes the stop, so it only moves on; without one it closes as `none`. */
+export const saidNoDebts = (t: TourRecord, stops: readonly TourStopId[], hasDebts: boolean): TourRecord =>
+  hasDebts ? advanced(t, stops) : markedNone(t, stops)
+
+export const noDebts = (hasDebts: boolean) => update((t, stops) => saidNoDebts(t, stops, hasDebts))

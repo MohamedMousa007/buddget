@@ -125,8 +125,9 @@ describe('the profile menu', () => {
     expect(render(true)).toContain('tour-menu-in')
   })
 
-  it('the tour can ring the Income and Subscriptions rows', () => {
+  it('the tour can ring the Goals, Income and Subscriptions rows', () => {
     const out = render()
+    expect(out).toMatch(/href="\/goals"[^>]*data-tour-target="menu-goals"/)
     expect(out).toMatch(/href="\/paydays"[^>]*data-tour-target="menu-income"/)
     expect(out).toMatch(/href="\/subscriptions"[^>]*data-tour-target="menu-subs"/)
   })

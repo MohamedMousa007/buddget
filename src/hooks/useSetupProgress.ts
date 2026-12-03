@@ -66,7 +66,7 @@ export function hasLiveBudget(plans: BudgetPlan[]): boolean {
 }
 
 /** A pocket the user made: not the system Monthly Savings vault, not a goal's part. */
-const isOwnPocket = (a: SavingsAccount) => a.type !== 'vault' && !a.isMonthlySavings && !a.goalId
+export const isOwnPocket = (a: SavingsAccount) => a.type !== 'vault' && !a.isMonthlySavings && !a.goalId
 
 export interface TourStep {
   id: TourStopId

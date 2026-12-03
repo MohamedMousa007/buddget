@@ -24,13 +24,13 @@ const chev = <ChevronRight aria-hidden className="size-4 text-[var(--color-brand
 const SEP = <div aria-hidden className="ms-[82px] h-px bg-[var(--color-brand-border)]" />
 
 /** A v9 Savings section head: 17px title, its count, an optional quiet link on the end. */
-export function SectionHead({ title, count, action }: { title: string; count?: number; action?: { label: string; onClick: () => void; add?: boolean } }) {
+export function SectionHead({ title, count, action }: { title: string; count?: number; action?: { label: string; onClick: () => void; add?: boolean; tourTarget?: string } }) {
   return (
     <div className="mb-1 flex min-h-11 items-center gap-2 ps-1">
       <h2 className="text-[17px] font-bold text-[var(--color-brand-text-primary)]">{title}</h2>
       {count != null ? <span className="font-mono-numbers text-[0.8125rem] font-semibold text-[var(--color-brand-text-muted)]">{count}</span> : null}
       {action ? (
-        <Button variant="ghost" size="touch" onClick={action.onClick}
+        <Button variant="ghost" size="touch" onClick={action.onClick} data-tour-target={action.tourTarget}
           className="ms-auto gap-1 px-1 text-[0.875rem] font-semibold text-[var(--color-brand-primary-ink)] hover:text-[var(--color-brand-primary-ink)] [&_svg:not([class*='size-'])]:size-4">
           {action.add ? <Plus aria-hidden /> : null}{action.label}{action.add ? null : <ChevronRight aria-hidden className="rtl:rotate-180" />}
         </Button>
@@ -62,7 +62,7 @@ export function PocketsSection({ pockets, methods, currency, onOpen, onAdd }: {
   const hidden = useMask('lists')
   return (
     <Section>
-      <SectionHead title={c.pockets} count={pockets.length} action={{ label: c.addPocket, onClick: onAdd, add: true }} />
+      <SectionHead title={c.pockets} count={pockets.length} action={{ label: c.addPocket, onClick: onAdd, add: true, tourTarget: 'savings-add' }} />
       {pockets.length > 0 ? (
         <Card padding="none" className="overflow-hidden rounded-2xl">
           {pockets.map(({ account, amount }, i) => {

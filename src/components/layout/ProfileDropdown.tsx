@@ -41,7 +41,7 @@ const itemClass =
 type Glyph = ComponentType<{ className?: string }>
 
 /** Menu rows the tour rings. */
-const TOUR_TARGETS: Record<string, string> = { '/paydays': 'menu-income', '/subscriptions': 'menu-subs' }
+const TOUR_TARGETS: Record<string, string> = { '/goals': 'menu-goals', '/paydays': 'menu-income', '/subscriptions': 'menu-subs' }
 
 function Divider() {
   return <div className="border-t border-[var(--color-brand-border)]" />

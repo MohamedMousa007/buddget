@@ -11,9 +11,12 @@ import { TOUR_FLAG, currentStop, nextTourStop, pauseTour, skipTourStop, tourStop
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { TourRecord, TourStopId } from '@/lib/store/types'
 import { AccountsStop } from './AccountsStop'
+import { DebtsStop } from './DebtsStop'
 import { FlowStop } from './FlowStop'
+import { GoalsStop } from './GoalsStop'
 import { IncomeStop } from './IncomeStop'
 import { holeBox } from './geometry'
+import { SavingsStop } from './SavingsStop'
 import { TourBar } from './TourBar'
 import { TourBubble } from './TourBubble'
 import { SmsStop } from './SmsStop'
@@ -28,11 +31,11 @@ interface StopScript {
   say: (c: TourCopy) => { title: string; text?: string }
 }
 
-type OwnStop = 'flow' | 'accounts' | 'sms' | 'income' | 'subs'
+type OwnStop = 'flow' | 'accounts' | 'sms' | 'income' | 'subs' | 'savings' | 'debts' | 'goals'
 
-/** What each stop shows first; each stop gets its script in its own phase. Flow to Subscriptions have their own components. */
+/** What each stop shows first; each stop gets its script in its own phase. Flow to Goals have their own components. */
 const SCRIPTS: Partial<Record<Exclude<TourStopId, OwnStop>, StopScript>> = {}
-const OWN: ReadonlySet<TourStopId> = new Set<OwnStop>(['flow', 'accounts', 'sms', 'income', 'subs'])
+const OWN: ReadonlySet<TourStopId> = new Set<OwnStop>(['flow', 'accounts', 'sms', 'income', 'subs', 'savings', 'debts', 'goals'])
 
 /** The guided tour's bar, spotlight and bubble. Renders nothing unless `onboarding_v2` is on and a tour is running. */
 export function TourHost() {
@@ -76,6 +79,9 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
       {stop === 'sms' && !confirming ? <SmsStop /> : null}
       {stop === 'income' ? <IncomeStop quiet={confirming} /> : null}
       {stop === 'subs' ? <SubsStop quiet={confirming} /> : null}
+      {stop === 'savings' ? <SavingsStop quiet={confirming} /> : null}
+      {stop === 'debts' ? <DebtsStop quiet={confirming} /> : null}
+      {stop === 'goals' ? <GoalsStop quiet={confirming} /> : null}
       {said && layout ? (
         <>
           <TourSpotlight hole={hole} />

@@ -21,6 +21,9 @@ interface TourSession {
   /** The page drawing its example instead of the real one. Owned by its stop, cleared when it unmounts. */
   example: 'income' | 'subs' | null
   setExample: (page: 'income' | 'subs' | null) => void
+  /** Savings draws its types explainer instead of the page while the user has no savings. Owned by the Savings stop. */
+  savingsExplain: boolean
+  setSavingsExplain: (on: boolean) => void
   /** The tour asks the visible profile menu to open by itself (Income and Subscriptions live there). */
   menuOpen: boolean
   setMenuOpen: (open: boolean) => void
@@ -43,6 +46,8 @@ export const useTourSession = create<TourSession>()((set) => ({
   setArrived: (patch) => set(patch),
   example: null,
   setExample: (example) => set({ example }),
+  savingsExplain: false,
+  setSavingsExplain: (savingsExplain) => set({ savingsExplain }),
   menuOpen: false,
   setMenuOpen: (menuOpen) => set({ menuOpen }),
   navLock: null,

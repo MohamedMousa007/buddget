@@ -413,7 +413,7 @@ const en: MembershipCopy = {
     close: 'Close',
     noRecord: 'No records this week. Your streak is kept.',
     pending: 'Keeping…',
-    ringAria: (r, n) => `This week: ${r} of ${n} records. Opens Rewards`,
+    ringAria: (r, n) => `This week: ${r} of ${n} records. Opens Tiers`,
     legend: { kept: 'Kept', now: 'This week', missed: 'Missed', up: 'Coming up' },
   },
 }
@@ -656,7 +656,7 @@ const ar: MembershipCopy = {
     close: 'إغلاق',
     noRecord: 'لا سجلات هذا الأسبوع. سلسلتك محفوظة.',
     pending: 'جارٍ الحفظ…',
-    ringAria: (r, n) => `هذا الأسبوع: ${r} من ${n} تسجيلات. يفتح المكافآت`,
+    ringAria: (r, n) => `هذا الأسبوع: ${r} من ${n} تسجيلات. يفتح المستويات`,
     legend: { kept: 'محفوظ', now: 'هذا الأسبوع', missed: 'فائت', up: 'قادم' },
   },
 }

@@ -3,7 +3,7 @@ import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { TourRecord } from '@/lib/store/types'
 import {
   TOUR_STOPS, advanced, currentStop, goToTourStop, markTourStopNone, markedNone, nextTourStop, pauseTour, resumeTour,
-  setTourStopStatus, skipTourStop, skipped, startTour, tourStops,
+  saidNoDebts, setTourStopStatus, skipTourStop, skipped, startTour, tourStops,
 } from './tour'
 
 const app = tourStops(true)
@@ -39,6 +39,15 @@ describe('transitions', () => {
   })
   it('none marks the stop and moves on', () => {
     expect(markedNone(at('debts'), app)).toMatchObject({ stop: 'goals', status: { debts: 'none' } })
+  })
+  it('No debts closes the stop as none without a debt, and only moves on with one', () => {
+    expect(saidNoDebts(at('debts'), app, false)).toMatchObject({ stop: 'goals', status: { debts: 'none' } })
+    const withDebt = saidNoDebts(at('debts'), app, true)
+    expect(withDebt.stop).toBe('goals')
+    expect(withDebt.status.debts).toBeUndefined()
+  })
+  it('I don\'t have any on Savings closes it as none and moves on to Debts', () => {
+    expect(markedNone(at('savings'), app)).toMatchObject({ stop: 'debts', status: { savings: 'none' } })
   })
 })
 

@@ -82,6 +82,7 @@ function AddHoldingBody({ onClose, initialTab, presetAssetType, pocketOnly, onPo
             <V3SheetHeader.Subtitle>{tab === 'pocket' ? t.subtitlePocket : t.subtitleInvestment}</V3SheetHeader.Subtitle>
           </V3SheetHeader>
 
+          <span hidden data-tour-target="holding-chooser" />
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-4 pt-3">
             {pocketOnly ? null : (
               <SegmentedControl<Tab>

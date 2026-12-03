@@ -4,7 +4,8 @@ import { countedDebtPayments, countedDebts } from '@/lib/spending/exclusion'
 import { selectActivePlan } from '@/lib/budget/activePlan'
 import { useEffect, useMemo, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, Coins, Layers, Pencil, RefreshCw, Target, Trash2, TrendingUp, TriangleAlert } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Bitcoin, ChevronRight, Coins, Home, Landmark, Layers, Pencil, RefreshCw, Trash2, TrendingUp, TriangleAlert } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { CardActionMenu } from '@/components/ui/CardActionMenu'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SelectableCard } from '@/components/ui/SelectableCard'
@@ -70,6 +71,7 @@ import { toZakatInput } from '@/lib/savings/zakatInputs'
 import { evaluateZakatYear, zakatBaseAt, type ZakatSources } from '@/lib/savings/zakatYear'
 import { useLedgerInput } from '@/lib/accounts/useAccounts'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
+import { useTourSession } from '@/lib/onboarding/tourSession'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import type { InvestmentAssetType, SavingsAccount } from '@/lib/store/types'
 import { formatWhole } from '@/lib/utils/formatters'
@@ -80,6 +82,8 @@ const COLLAPSE_AT = 150
 export default function WealthPage() {
   useEnsureMonthlySavingsVault()
   const t = useT().wealthPage
+  const addHoldingCopy = useT().addHolding
+  const tourExplain = useTourSession((s) => s.savingsExplain)
   const { locale } = useLocale()
   const dataReady = useFinanceStore((s) => s.dataReady)
   const requireAuth = useRequireAuthAction()
@@ -290,9 +294,20 @@ export default function WealthPage() {
     !(model.total > 0) && monthEnd.view?.status !== 'proposed'
   const firstSteps = [
     { key: 'pocket', icon: Layers, title: v9.choicePocket, sub: v9.choicePocketSub, onPress: () => openHolding() },
-    { key: 'goal', icon: Target, title: v9.choiceGoal, sub: v9.choiceGoalSub, onPress: () => navigate('/goals') },
+    { key: 'property', icon: Home, title: addHoldingCopy.propertyName, sub: addHoldingCopy.propertySub, onPress: () => openHolding('property') },
     { key: 'invest', icon: TrendingUp, title: v9.choiceInvest, sub: v9.choiceInvestSub, onPress: () => guard(() => setHoldingOpen({ preset: null, investment: true })) },
   ]
+  // The tour's Savings stop explains every savings type while the user has none of their own, even with a goal on the page.
+  const kinds = v9.explainTypes
+  const explainSteps = [
+    { key: 'pocket', icon: Layers, title: kinds.pocket, sub: undefined, onPress: () => openHolding() },
+    { key: 'gold', icon: Coins, title: kinds.gold, sub: v9.livePrice, onPress: () => openHolding('gold') },
+    { key: 'stock', icon: TrendingUp, title: kinds.stock, sub: v9.livePrice, onPress: () => openHolding('stock') },
+    { key: 'property', icon: Home, title: kinds.property, sub: undefined, onPress: () => openHolding('property') },
+    { key: 'crypto', icon: Bitcoin, title: kinds.crypto, sub: v9.livePrice, onPress: () => openHolding('crypto') },
+    { key: 'certificate', icon: Landmark, title: kinds.certificate, sub: undefined, onPress: () => openHolding() },
+  ]
+  const bare = nothingSaved || tourExplain
 
   /** The warning follows what the delete does to net worth, not the kind of pocket. */
   const deleteBodyFor = (a: SavingsAccount) => {
@@ -333,10 +348,10 @@ export default function WealthPage() {
           onHide={hideFeed}
         />
       ) : null}
-      <FlowStickyStrip visible={collapsed && !nothingSaved} primary={totalText} secondary={base} right={[netWorthText]} />
+      <FlowStickyStrip visible={collapsed && !bare} primary={totalText} secondary={base} right={[netWorthText]} />
       {goldNisab > 0 ? <ZakatBasisPrompt {...prompt} /> : null}
 
-      {nothingSaved ? null : (
+      {bare ? null : (
       <PageHero inset>
       <SavingsHero
         total={totalText}
@@ -353,18 +368,25 @@ export default function WealthPage() {
           stack
           className="pt-4"
           primary={
-            nothingSaved ? (
+            bare ? (
               <div className="px-4 lg:px-0">
-                <EmptyState variant="card" size="page" icon={<Coins strokeWidth={1.8} />} title={v9.emptyTitle} description={v9.emptyBody}>
+                <EmptyState
+                  variant="card"
+                  size="page"
+                  icon={<Coins strokeWidth={1.8} />}
+                  title={v9.emptyTitle}
+                  description={tourExplain ? v9.explainBody : v9.emptyBody}
+                  action={<Button size="cta-block" onClick={() => openHolding()} data-tour-target="savings-start">{v9.emptyAdd}</Button>}
+                >
                   <div className="flex flex-col gap-2">
-                    {firstSteps.map((s) => (
+                    {(tourExplain ? explainSteps : firstSteps).map((s) => (
                       <SelectableCard key={s.key} as="action" onClick={s.onPress}>
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-primary-soft)] text-[var(--color-brand-primary-ink)]">
                           <s.icon className="size-5" strokeWidth={1.75} aria-hidden />
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <span className="text-[0.9375rem] font-bold text-[var(--color-brand-text-primary)]">{s.title}</span>
-                          <span className="text-[0.78125rem] text-[var(--color-brand-text-secondary)]">{s.sub}</span>
+                          {s.sub ? <span className="text-[0.78125rem] text-[var(--color-brand-text-secondary)]">{s.sub}</span> : null}
                         </span>
                         <ChevronRight className="size-[18px] shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180" strokeWidth={2} aria-hidden />
                       </SelectableCard>

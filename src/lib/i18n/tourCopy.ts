@@ -58,6 +58,16 @@ export interface TourCopy {
   subsDo: { title: string; text: string; none: string }
   subsSheet: { catalog: string; configure: string }
   subsSee: { title: (count: number, amount: string, currency: string) => string; text: (name: string) => string; next: string; another: string }
+  savingsGo: { title: string; text: string; cta: string }
+  savingsDo: { title: string; text: string; cta: string; none: string }
+  /** One line above the add chooser and above a pocket form that stays inside an account. */
+  savingsSheet: { choose: string; held: string }
+  savingsSee: { held: (amount: string, account: string) => string; heldText: (account: string) => string; added: string; next: string }
+  /** `text` for everyone; `told` is added when debts from the start questions are already in. */
+  debtsGo: { title: string; text: string; told: string; cta: string; none: string }
+  debtsSee: { title: string; text: string; next: string; another: string }
+  goalsGo: { one: (name: string) => string; many: string; text: string; empty: string; cta: string; skip: string }
+  goalsSee: { title: string; pace: (name: string, amount: string, month: string) => string; next: string }
   sms: { title: string; bodyAndroid: string; bodyIos: string; turnOn: string; setUp: string; story: LockStory }
 }
 
@@ -172,6 +182,40 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
       text: (name) => `${name} is in. Tap it to see or change it.`,
       next: 'Next: savings',
       another: 'Add another',
+    },
+    savingsGo: { title: 'Money you set aside.', text: 'Tap Savings.', cta: 'Take me there' },
+    savingsDo: {
+      title: 'Savings is money set aside.',
+      text: 'In the bank, gold, property, stocks, or crypto. Gold, stocks and crypto follow live prices. Have any?',
+      cta: 'Add savings',
+      none: 'I don\'t have any',
+    },
+    savingsSheet: { choose: 'Pick what you\'re adding.', held: 'It stays in the account, counted once.' },
+    savingsSee: {
+      held: (amount, account) => `${amount} set aside, still in ${account}.`,
+      heldText: (account) => `It's counted once, inside ${account}'s balance, and held back from free to spend.`,
+      added: 'Your savings are in.',
+      next: 'Continue',
+    },
+    debtsGo: { title: 'Debts live here.', text: 'Anything you owe or lent.', told: 'The ones you told me are already in.', cta: 'Take me there', none: 'No debts' },
+    debtsSee: {
+      title: 'Everything you owe, and what you\'re owed.',
+      text: 'Pay something and it shrinks here. Bank messages can match payments for you.',
+      next: 'Continue',
+      another: 'Add another',
+    },
+    goalsGo: {
+      one: (name) => `Your ${name} goal lives here.`,
+      many: 'Your goals live here.',
+      text: 'Open Goals to see how far you are.',
+      empty: 'Set a goal here.',
+      cta: 'Open Goals',
+      skip: 'Skip',
+    },
+    goalsSee: {
+      title: 'Track it here. I\'ll tell you if you drift.',
+      pace: (name, amount, month) => `${name}: ${amount} a month gets you there by ${month}.`,
+      next: 'Continue',
     },
     sms: {
       title: 'Let\'s set up bank messages',
@@ -301,6 +345,40 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
       text: (name) => `${name} أُضيف. اضغط عليه لعرضه أو تعديله.`,
       next: 'التالي: المدخرات',
       another: 'أضف آخر',
+    },
+    savingsGo: { title: 'المال الذي تضعه جانبًا.', text: 'اضغط المدخرات.', cta: 'خذني إليها' },
+    savingsDo: {
+      title: 'المدخرات مال تضعه جانبًا.',
+      text: 'في البنك، أو ذهب، أو عقار، أو أسهم، أو عملات رقمية. الذهب والأسهم والعملات الرقمية بأسعار لحظية. هل لديك شيء منها؟',
+      cta: 'أضف مدخرات',
+      none: 'ليس لدي',
+    },
+    savingsSheet: { choose: 'اختر ما تضيفه.', held: 'يبقى في الحساب ويُحسب مرة واحدة.' },
+    savingsSee: {
+      held: (amount, account) => `${amount} جانبًا، وما زالت في ${account}.`,
+      heldText: (account) => `تُحسب مرة واحدة داخل رصيد ${account}، ومحجوزة عن المتاح للإنفاق.`,
+      added: 'مدخراتك أُضيفت.',
+      next: 'متابعة',
+    },
+    debtsGo: { title: 'الديون هنا.', text: 'أي شيء عليك أو سلّفته.', told: 'التي أخبرتني بها موجودة بالفعل.', cta: 'خذني إليها', none: 'لا ديون' },
+    debtsSee: {
+      title: 'كل ما عليك، وكل ما يُستحق لك.',
+      text: 'حين تدفع شيئًا ينقص هنا. ويمكن لرسائل البنك مطابقة الدفعات عنك.',
+      next: 'متابعة',
+      another: 'أضف دينًا آخر',
+    },
+    goalsGo: {
+      one: (name) => `هدف ${name} موجود هنا.`,
+      many: 'أهدافك موجودة هنا.',
+      text: 'افتح الأهداف لترى أين وصلت.',
+      empty: 'ضع هدفًا من هنا.',
+      cta: 'افتح الأهداف',
+      skip: 'تخطَّ',
+    },
+    goalsSee: {
+      title: 'تابعه من هنا. وسأخبرك إن ابتعدت عن المسار.',
+      pace: (name, amount, month) => `${name}: ${amount} شهريًا توصلك إليها بحلول ${month}.`,
+      next: 'متابعة',
     },
     sms: {
       title: 'لنُعدّ رسائل البنك',
