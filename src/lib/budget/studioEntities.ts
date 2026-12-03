@@ -17,7 +17,7 @@ export interface StudioEntityNames {
   goal: (kind: GoalCategory) => string
 }
 
-type Actions = Pick<FinanceStore, 'addIncomeSource' | 'addDebt' | 'addGoal' | 'addSavingsAccount' | 'goals' | 'incomeSources' | 'debts' | 'savingsAccounts'> & Partial<Pick<FinanceStore, 'paymentMethods' | 'expenses' | 'incomeEvents' | 'debtPayments' | 'savingsTransactions' | 'accountAdjustments' | 'exchangeRates'>>
+type Actions = Pick<FinanceStore, 'addIncomeSource' | 'addDebt' | 'addCreditCardDebt' | 'addGoal' | 'addSavingsAccount' | 'goals' | 'incomeSources' | 'debts' | 'savingsAccounts'> & Partial<Pick<FinanceStore, 'paymentMethods' | 'expenses' | 'incomeEvents' | 'debtPayments' | 'savingsTransactions' | 'accountAdjustments' | 'exchangeRates'>>
 
 const DEFAULT_PAYDAY = 25
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -111,6 +111,16 @@ export function commitFlowEntities(state: FlowState, store: Actions, base: Curre
   if (store.debts.length === 0) {
     for (const d of answeredDebts(a).filter((x: FactDebt) => x.balance > 0 && !done[`debt:${x.id}`])) {
       const payment = debtMonthlyPayment(d)
+      // A card balance is a real card (its method and its revolving card debt, paid down by card payments, its minimum a share of
+      // what is owed), never an instalment plan: as a plan the card's bill could not reduce it, and a paid balance would stay owed.
+      if (d.kind === 'credit_card') {
+        created[`debt:${d.id}`] = store.addCreditCardDebt(
+          { name: names.debt(d.id), person: '', startingBalance: d.balance, currency: base, isGold: false, direction: 'i_owe', status: 'active',
+            receivedVia: 'card', minimumPaymentPercent: Math.min(100, Math.round((payment / d.balance) * 1000) / 10) },
+          { name: names.debt(d.id) },
+        )
+        continue
+      }
       created[`debt:${d.id}`] = store.addDebt({
         name: names.debt(d.id), person: '', startingBalance: d.balance, currency: base, isGold: false, direction: 'i_owe',
         debtType: 'installment', installmentCount: Math.max(1, Math.ceil(d.balance / payment)), installmentFrequency: 'monthly',
