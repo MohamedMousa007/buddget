@@ -28,6 +28,7 @@ describe('a last four shared by two cards', () => {
     ['Your CREDIT CARD ending with 1234 was used for EGP 100', 'cred'],
     ['تم خصم 100 جنيه من بطاقة الائتمان رقم **1234', 'cred'],
     ['تم سداد مبلغ لبطاقتك الإئتمانية المنتهية بـ ١٢٣٤', 'cred'],
+    ['خصم من بطاقتك الائتمانية برقم **** **** **** 1234', 'cred'],
     ['Your debit card **1234 was charged EGP 100', 'deb'],
     ['تم خصم 100 جنيه من بطاقة الخصم المباشر **1234', 'deb'],
   ])('goes to the card kind the message states: %s', async (body, expected) => {
@@ -54,6 +55,16 @@ describe('a last four shared by two cards', () => {
   it('a repayment that does not name the card kind stays unassigned, whatever the parser called it', async () => {
     expect(await resolve([debit, credit], row('Payment of EGP 500 via card **1234. Available balance EGP 2,000', 'cc_payoff'))).toBeNull()
   })
+
+  it.each([
+    `ائتمان ${'برقم'.repeat(40)}!`,
+    `الائتمانية${'*'.repeat(20000)}!`,
+    `${'بطاقة'.repeat(4000)}!`,
+  ])('a crafted message cannot stall the matcher', async (body) => {
+    const started = performance.now()
+    expect(await resolve([debit, credit], row(body))).toBeNull()
+    expect(performance.now() - started).toBeLessThan(500)
+  }, 5_000)
 
   it('never breaks a tie that includes a bank account', async () => {
     expect(await resolve([account, credit], row('credit card **1234 charged'))).toBeNull()
