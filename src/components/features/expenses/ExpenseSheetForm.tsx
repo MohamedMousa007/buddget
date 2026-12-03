@@ -43,6 +43,7 @@ import { formatClock } from '@/lib/i18n/dateFormat'
 import { format } from 'date-fns'
 import { tryConvertCurrency } from '@/lib/utils/currency'
 import { formatWhole } from '@/lib/utils/formatters'
+import { HeroNameField } from '@/components/ui/HeroNameField'
 
 const HIDE_SCROLL = '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 const BOX = 'rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)]'
@@ -367,7 +368,7 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
             className="pb-0"
           />
           <div className="flex flex-col items-center px-5 pb-5 text-center">
-            <input
+            <HeroNameField
               id="ef-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -379,8 +380,6 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
               placeholder={t.expenseForm.descriptionPlaceholder}
               enterKeyHint="next"
               maxLength={120}
-              dir="auto"
-              className="w-full bg-transparent text-center text-[1.0625rem] font-semibold text-[var(--color-brand-text-primary)] outline-none placeholder:text-[var(--color-brand-text-muted)]"
             />
             {budgetLine ? (
               <p className={`mt-1 text-[0.8125rem] ${budget && inCycle && leftAfter < 0 && !excluded ? 'text-[var(--color-brand-red)]' : 'text-[var(--color-brand-text-secondary)]'}`} role="status">

@@ -209,6 +209,7 @@ export const en: Dictionary = {
   },
 
   common: {
+    typeNameHere: 'Type a name here',
     save: 'Save',
     logoAlt: (name) => `${name} logo`,
     saveAndSync: 'Save & sync',

@@ -38,6 +38,7 @@ import { useShortDate } from '@/hooks/useShortDate'
 import { occurrenceChange } from '@/lib/income/occurrenceChange'
 import { navigate } from '@/lib/navigation/navigate'
 import { cardBankName } from '@/lib/payment/cardThemes'
+import { HeroNameField } from '@/components/ui/HeroNameField'
 
 /**
  * Delete, with the borrowed-money branch: an income linked to a debt asks whether the debt
@@ -281,17 +282,14 @@ function EditIncomeEventForm({ event, onClose }: { event: IncomeEvent; onClose: 
           className="pb-0"
         />
         <div className="flex flex-col items-center px-5 pb-5 text-center">
-          <input
+          <HeroNameField
             id="ie-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onCompositionUpdate={(e) => setName(e.currentTarget.value)}
             onCompositionEnd={(e) => setName(e.currentTarget.value)}
             aria-label={t.addIncome.labelSource}
-            placeholder={t.addIncome.namePlaceholder}
-            dir="auto"
             maxLength={120}
-            className="w-full bg-transparent text-center text-[1.0625rem] font-semibold text-[var(--color-brand-text-primary)] outline-none placeholder:text-[var(--color-brand-text-muted)]"
           />
           <p className="mt-1 text-[0.8125rem] text-[var(--color-brand-text-secondary)]">{line}</p>
         </div>
