@@ -1,6 +1,6 @@
 // The plan with a sheet behind every number, the plan on pay dates, and "Prices updated".
 import { esc, btn, tap, chip, field } from '../ui.js'
-import { heroBand, stepParts, learningNote, fillBar, icon, confetti, STEP_COLOR, sheet } from './kit.js'
+import { heroBand, stepParts, learningNote, fillBar, icon, confetti, STEP_COLOR, sheet, ledgerRow, tinted, STEP_ICON } from './kit.js'
 import { onCard, onCardNote, cardsBody, notPlaced } from './cards.js'
 import { LEVEL, STEP, STEP_WHY, SOURCE, GROUP_LABEL, money, plural, day, dayY, pct, said, headline, lineLabel, reachText, t, eng, engPlain, labelText, ltr, askText, estBasis } from '../copy.js'
 import { pricesFor, sensitivityOf, fullPlan, mustOf, leftOf } from '../model.js'
@@ -69,7 +69,7 @@ export function lineSheet(c, id) {
   const f = (x) => money(x, plan.cur)
   const via = l.conv?.via
   const trim = plan.suggestions.find((tx) => tx.lineId === l.id && !s.declined.includes(l.id) && !s.trims[l.id])
-  return sheet({ title: lineLabel(l), body: `<div class="line-hero"><p class="line-big" dir="ltr">${f(l.funded)}</p>${onCard(plan, l.id)}
+  return sheet({ title: lineLabel(l), lead: tinted(STEP_ICON[l.tier] ?? 'layers', STEP_COLOR[l.tier] ?? '--color-cat-1'), body: `<div class="line-hero"><p class="line-big" dir="ltr">${f(l.funded)}</p>${onCard(plan, l.id)}
   ${l.funded !== l.want ? `<p class="ah-line">${t('plan.of_a_b', { a: f(l.want), b: l.kind === 'spend' ? t('plan.you_spend_now') : t('plan.it_asks_for') })}</p>` : ''}</div>
   <div class="sh-note">${icon('sparkles', 20)}<p>${esc(why(l, c))}</p></div>
   ${onCardNote(plan, l.id)}
@@ -87,16 +87,22 @@ export function lineSheet(c, id) {
 /** The sheet behind a step total: what the step is, and the lines in it. */
 export function stepSheet(c, step) {
   const { plan } = c
+  const a = plan.alloc
   const f = (x) => money(x, plan.cur)
-  const lines = plan.alloc.lines.filter((l) => l.tier === step && l.funded > 0)
-  if (step === 'free' || step === 'held') {
-    return sheet({ title: t(`plan.seg_${step}`), body: `<div class="line-hero"><p class="line-big" dir="ltr">${f(step === 'free' ? plan.alloc.free : plan.alloc.undistributed)}</p></div><p class="lead">${t(`plan.seg_${step}_why`)}</p>`, footer: btn(t('plan.close'), 'sheetClose', {}, { cls: 'primary' }) })
-  }
-  if (!STEP[step]) return ''
-  return sheet({ title: STEP[step], body: `<div class="line-hero"><p class="line-big" dir="ltr">${f(lines.reduce((tx, l) => tx + l.funded, 0))}</p></div>
-  <p class="lead">${esc(STEP_WHY[step])}</p>
+  const lines = a.lines.filter((l) => l.tier === step && l.funded > 0)
+  const total = step === 'free' ? a.free : step === 'held' ? a.undistributed : lines.reduce((tx, l) => tx + l.funded, 0)
+  if (!['free', 'held'].includes(step) && !STEP[step]) return ''
+  const name = ['free', 'held'].includes(step) ? t(`plan.seg_${step}`) : STEP[step]
+  const why = ['free', 'held'].includes(step) ? t(`plan.seg_${step}_why`) : esc(STEP_WHY[step])
+  const color = step === 'held' ? '--color-brand-amber' : STEP_COLOR[step] ?? '--color-cat-1'
+  // SegmentPage's block card: the tile, the name, the figure and its share; the info line; the block's lines.
+  const row = (l) => `<div class="ledger-row">${tinted(STEP_ICON[l.tier] ?? 'layers', STEP_COLOR[l.tier] ?? '--color-cat-1')}<span class="lr-t"><span class="lr-name">${esc(lineLabel(l))}${onCard(c.plan, l.id)}</span></span><span class="lr-fig"><span class="lr-amt">${f(l.funded)}</span>${l.funded < l.want ? `<span class="lr-of">${t('plan.of_a', { a: f(l.want) })}</span>` : ''}</span></div>`
+  const body = `<div class="seg-card"><div class="seg-top">${tinted(STEP_ICON[step] ?? 'layers', color, 'lr-tile lg')}<p class="seg-name">${esc(name)}</p></div>
+    <div class="seg-fig"><div class="seg-figl"><span class="seg-cap">${t('app.seg.planned')}</span><span class="seg-big" dir="ltr">${f(total)}</span></div><span class="seg-of">${t('app.share', { p: ltr(`${Math.round((100 * total) / (a.income || 1))}%`) })}</span></div>
+    <p class="seg-info">${icon('info', 16)}<span>${why}</span></p></div>
   ${step === 'starter' || step === 'reserve' ? learningNote(c.s, 'net', t('learn.net_line'), t('learn.net_why')) : ''}
-  ${lines.length ? `<div class="card">${lines.map((l) => `<div class="kv"><span>${esc(lineLabel(l))}${onCard(c.plan, l.id)}</span><span>${f(l.funded)}</span></div>`).join('')}</div>` : ''}`, footer: btn(t('plan.close'), 'sheetClose', {}, { cls: 'primary' }) })
+  ${lines.length ? `<div class="rows">${lines.map(row).join('')}</div>` : ''}`
+  return sheet({ title: name, body, footer: btn(t('plan.close'), 'sheetClose', {}, { cls: 'primary' }) })
 }
 
 /** An outlook row that opens the sheet of the plan line behind it, or a plain row when there is no such line. */
@@ -130,6 +136,7 @@ export function sPlan(c) {
   const two = debts.filter((d) => d.kind !== 'installment').length > 1 && plan.debts.extra > 0
   const sharpen = q.estimates.length || plan.questions.length
   const sens = sensitivityOf(s)
+  const share = (x) => t('app.share', { p: ltr(`${Math.round((100 * x) / (a.income || 1))}%`) })
   const fold = (id, title, summary, body) => `${tap(`<span><b>${esc(title)}</b><small>${esc(summary)}</small></span><span class="chev" aria-hidden="true">${icon(s.fold.includes(id) ? 'chevron-down' : 'next', 16)}</span>`, 'fold', { id }, { cls: 'tap fold-b', controls: s.fold.includes(id) ? 'open' : 'shut' })}${s.fold.includes(id) ? `<div class="fold-body">${body}</div>` : ''}`
   // A debt to family or friends that gets less than it asks while everything else is covered: said in one sentence.
   const waiting = a.lines.filter((l) => l.kind === 'debt_flex' && l.funded < l.want)
@@ -145,25 +152,24 @@ export function sPlan(c) {
   // D45: what went on cards this month and is not paid yet, beside the month's spending.
   const charged = plan.charged?.notPaid > 0 ? `<div class="kv charged" data-charged="${plan.charged.notPaid}"><span>${t('card.charged')}</span><span class="num">${f(plan.charged.notPaid)}</span></div>` : ''
   return `${s.confetti && s.approved ? confetti() : ''}${s.approved ? `<div class="banner good" data-approved="1"><b>${t('plan.approved')}</b><span>${t('plan.approved_tour')}</span></div>` : ''}${s.snap === 'later' ? `<div class="banner good"><b>${t('plan.this_version_uses_the_prices', { a: dayY(LATER_PRICES.asOf) })}</b><span>${t('plan.made_when_you_tapped_make')}</span></div>` : ''}
-  <h2 tabindex="-1">${t('plan.your_plan')}</h2>
+  <div class="pf-head"><h2 class="pf-title" tabindex="-1">${t('plan.your_plan')}</h2></div>
   ${plan.meta.intent ? `<p class="fine" data-intent="${plan.meta.intent}">${t('plan.built_for', { a: t(`budget.${plan.meta.intent}`) })}${plan.meta.intentGoal ? ` ${t('plan.goal_first', { a: esc(plan.goals.find((g) => g.id === plan.meta.intentGoal)?.label ?? '') })}` : ''}</p>` : ''}
   ${notPlaced(c)}
   ${heroBand({ label: t('plan.hero_label'), chip: t(`plan.hero_chip_${plan.status}`), big: f(a.income), unit: t('plan.hero_unit'), parts: stepParts(plan), cells: [{ label: t('plan.hero_must'), value: f(mustOf(plan)) }, { label: leftOf(plan) < 0 ? t('plan.hero_short') : t('plan.hero_left'), value: f(Math.abs(leftOf(plan))) }, { label: t('plan.hero_free'), value: f(a.free) }] })}
-  ${banner(h, next ? `<div class="row">${next}</div>` : '')}
+  <div class="banner ${h.tone} review"><b>${esc(h.title)}</b>${h.text ? `<span>${esc(h.text)}</span>` : ''}
+    <small class="micro">${t('plan.where_your_a_goes_this', { a: f(a.income) })}</small>${stackedBar(c)}${legend(c)}
+    ${next ? `<div class="row">${next}</div>` : ''}${btn(t('ask.open'), 'askOpen', {}, { cls: 'ghost tiny link', controls: s.sheet === 'ask' ? 'open' : 'shut' })}</div>
   ${waitNote}
-  <div class="level"><b>${esc(LEVEL[q.level][0])}</b><span>${esc(LEVEL[q.level][1])}</span></div>
-  <div class="label">${t('plan.where_your_a_goes_this', { a: f(a.income) })}</div>
-  ${stackedBar(c)}
+  <div class="bnote" role="note">\u0002<p><b>${esc(LEVEL[q.level][0])}</b> ${esc(LEVEL[q.level][1])}</p></div>
   ${charged}
   ${extraNote(plan, f)}
   ${movesOf(plan).length ? `<div class="label">${t('plan.next_moves')}</div><ol class="moves">${movesOf(plan).map((m) => `<li class="move-row" data-move-date="${m.date}" data-move-amount="${m.amount}">${icon('calendar', 16)}<span><b>${esc(dayY(m.date))}</b> ${esc(t(`plan.move_${m.kind}`, { label: labelText(m.label), amount: f(m.amount) }))}</span></li>`).join('')}</ol>` : ''}
-  <div class="rows">${Object.keys(STEP).map((tx) => (stepSum(tx) > 0 ? tap(`<span><i class="dot" style="background:var(${STEP_COLOR[tx]})"></i>${esc(STEP[tx])}</span><span class="num">${f(stepSum(tx))}</span>`, 'sheet', { id: `step:${tx}` }, { cls: 'line tap', controls: s.sheet === `step:${tx}` ? 'open' : 'shut' }) : '')).join('')}
-  ${a.undistributed ? tap(`<span><i class="dot" style="background:var(--color-brand-amber)"></i>${t('plan.kept_aside_until_you_choose')}</span><span class="num">${f(a.undistributed)}</span>`, 'sheet', { id: 'step:held' }, { cls: 'line tap', controls: s.sheet === 'step:held' ? 'open' : 'shut' }) : ''}
-  ${a.free ? tap(`<span><i class="dot free"></i>${t('plan.money_left_over_with_no')}</span><span class="num">${f(a.free)}</span>`, 'sheet', { id: 'step:free' }, { cls: 'line tap total', controls: s.sheet === 'step:free' ? 'open' : 'shut' }) : `<div class="line total"><span>${t('plan.money_left_over_with_no')}</span><span class="num">${f(a.free)}</span></div>`}</div>
-  <div class="row">${s.approved ? btn(t('plan.see_the_pay_dates'), 'go', { to: 'dates' }, { cls: 'primary' }) : btn(t('plan.use_this_plan'), 'usePlan', {}, { cls: 'primary' })}</div>
-  <div class="row">${btn(t('plan.change_something'), 'go', { to: 'questions' }, { cls: 'ghost' })}${s.approved ? '' : btn(t('plan.see_the_pay_dates'), 'go', { to: 'dates' }, { cls: 'ghost' })}${btn(t('ask.open'), 'askOpen', {}, { cls: 'ghost', controls: s.sheet === 'ask' ? 'open' : 'shut' })}</div>
+  <div class="rows">${Object.keys(STEP).map((tx) => (stepSum(tx) > 0 ? ledgerRow({ ic: STEP_ICON[tx] ?? 'layers', color: STEP_COLOR[tx], nameHtml: esc(STEP[tx]), sub: esc(share(stepSum(tx))), amount: f(stepSum(tx)), type: 'sheet', params: { id: `step:${tx}` }, controls: s.sheet === `step:${tx}` ? 'open' : 'shut' }) : '')).join('')}
+  ${a.undistributed ? ledgerRow({ ic: STEP_ICON.held, color: '--color-brand-amber', nameHtml: t('plan.kept_aside_until_you_choose'), sub: esc(share(a.undistributed)), amount: f(a.undistributed), type: 'sheet', params: { id: 'step:held' }, controls: s.sheet === 'step:held' ? 'open' : 'shut' }) : ''}
+  ${a.free ? ledgerRow({ ic: STEP_ICON.free, color: '--color-cat-1', nameHtml: t('plan.money_left_over_with_no'), sub: esc(share(a.free)), amount: f(a.free), type: 'sheet', params: { id: 'step:free' }, controls: s.sheet === 'step:free' ? 'open' : 'shut' }) : `<div class="line total"><span>${t('plan.money_left_over_with_no')}</span><span class="num">${f(a.free)}</span></div>`}</div>
+  <div class="row">${btn(t('plan.change_something'), 'go', { to: 'questions' }, { cls: 'ghost' })}${s.approved ? '' : btn(t('plan.see_the_pay_dates'), 'go', { to: 'dates' }, { cls: 'ghost' })}</div>
   <div class="label">${t('plan.the_details')}</div>
-  ${fold('lines', t('plan.every_line_by_kind'), `${t('plan.a_tap_one_to_see', { a: plural(nLines, t('word.line')) })}`, Object.entries(groups).map(([g, ls]) => `<div class="sublabel">${esc(GROUP_LABEL[g] ?? t('plan.other'))}</div><div class="rows">${ls.map((l) => `${tap(`<span>${esc(lineLabel(l))} ${sourceChip(l)}${onCard(plan, l.id)}${l.conv?.via ? chip(l.conv.via.kind === 'gold' ? t('plan.in_gold') : t('plan.in_cur', { a: l.conv.orig.cur })) : ''}${l.assumedMonthly ? chip(t('plan.each_month'), 'warn') : ''}${estBasisLine(l)}</span><span class="num">${f(l.funded)}${l.funded < l.want ? `<small> ${t('plan.of_a', { a: f(l.want) })}</small>` : ''}</span>`, 'sheet', { id: `line:${l.id}` }, { cls: 'line tap', controls: s.sheet === `line:${l.id}` ? 'open' : 'shut' })}${realAmount(c, l)}`).join('')}</div>`).join(''))}
+  ${fold('lines', t('plan.every_line_by_kind'), `${t('plan.a_tap_one_to_see', { a: plural(nLines, t('word.line')) })}`, Object.entries(groups).map(([g, ls]) => `<div class="sublabel">${esc(GROUP_LABEL[g] ?? t('plan.other'))}</div><div class="rows">${ls.map((l) => `${ledgerRow({ ic: STEP_ICON[l.tier] ?? 'layers', color: STEP_COLOR[l.tier] ?? '--color-cat-1', nameHtml: `${esc(lineLabel(l))} ${sourceChip(l)}${onCard(plan, l.id)}${l.conv?.via ? chip(l.conv.via.kind === 'gold' ? t('plan.in_gold') : t('plan.in_cur', { a: l.conv.orig.cur })) : ''}${l.assumedMonthly ? chip(t('plan.each_month'), 'warn') : ''}${estBasisLine(l)}`, amount: f(l.funded), of: l.funded < l.want ? t('plan.of_a', { a: f(l.want) }) : '', type: 'sheet', params: { id: `line:${l.id}` }, controls: s.sheet === `line:${l.id}` ? 'open' : 'shut' })}${realAmount(c, l)}`).join('')}</div>`).join(''))}
   ${fold('net', t('plan.when_your_safety_net_is'), r.starterMonths === 0 ? t('plan.a_first_safety_net_is') : t('plan.first_net_when', { a: when(r.starterMonths, r.starterDate) }), `<div class="kv"><span>${t('plan.you_hold')}</span><span>${f(r.now)}${q.wellbeing.shock.weeksCovered > 0 ? `${t('plan.about_a_of_what_you', { a: plural(q.wellbeing.shock.weeksCovered, t('word.week')) })}` : ''}</span></div>
     ${r.locked ? `<div class="kv"><span>${t('plan.locked_until_a_date')}</span><span>${f(r.locked)}</span></div>` : ''}
     ${rowTo(c, lineOf('reserve.starter'), `<span>${t('plan.a_first_safety_net_of', { a: f(r.starterTarget) })}</span><span>${when(r.starterMonths, r.starterDate)}</span>`)}${rowTo(c, lineOf('reserve.full'), `<span>${t('plan.a_fuller_one_of_a', { a: f(r.fullTarget), b: plural(r.months, t('word.month')) })}</span><span>${when(r.fullMonths, r.fullDate)}</span>`)}`)}
@@ -174,7 +180,8 @@ export function sPlan(c) {
   ${plan.freeing.length ? fold('free', t('plan.money_that_frees_up_later'), `${t('plan.a_a_month_from_b', { a: f(plan.freeing[0].amount), b: dayY(plan.freeing[0].date) })}${plan.freeing.length > 1 ? t('plan.and_more') : ''}`, plan.freeing.map((x) => `<div class="kv"><span>${esc(x.label)}</span><span>${t('plan.a_a_month_from_b', { a: f(x.amount), b: dayY(x.date) })}</span></div>`).join('')) : ''}
   ${sens.length ? fold('whatif', t('plan.if_income_or_prices_move'), `${engPlain(sens[0].label)}: ${sens[0].mode === 'shortfall' ? t('plan.short_word') : t('plan.still_covered')}`, sens.map((x, i) => tap(`<span>${esc(engPlain(x.label))}</span><span>${esc(whatIf(x))}</span>`, 'sheet', { id: `whatif:${i}` }, { cls: 'kv tap-kv', controls: s.sheet === `whatif:${i}` ? 'open' : 'shut' })).join('')) : ''}
   ${sharpen ? fold('sharpen', t('plan.what_would_make_this_plan'), `${plural(plan.questions.length, t('plan.open_question'))}${q.estimates.length ? `, ${plural(q.estimates.length, t('word.estimate'))}` : ''}`, `${q.estimates.map((e) => `<div class="kv"><span>${t('plan.a_is_an_estimate', { a: esc(e.label) })}</span><span>${t('plan.your_own_figure_would_replace')}</span></div>`).join('')}${plan.questions.slice(0, 3).map((x) => `<div class="kv"><span>${esc(askText(x))}</span><span>${x.critical ? t('word.needed') : t('word.open')}</span></div>`).join('')}${plan.questions.length ? `<div class="row">${btn(t('plan.answer_them'), 'go', { to: 'questions' }, { cls: 'ghost tiny' })}</div>` : ''}`) : ''}
-  <p class="fine">${t('plan.figures_are_for_planning_buddgy', { a: dayY(c.snap.asOf) })}</p>`
+  <p class="fine">${t('plan.figures_are_for_planning_buddgy', { a: dayY(c.snap.asOf) })}</p>
+  <div class="pf-foot">${s.approved ? btn(t('plan.see_the_pay_dates'), 'go', { to: 'dates' }, { cls: 'primary' }) : btn(t('plan.use_this_plan'), 'sheet', { id: 'activate' }, { cls: 'primary', controls: s.sheet === 'activate' ? 'open' : 'shut' })}</div>`
 }
 
 /** The sheet behind a what-if row: which steps would get less. */
@@ -199,7 +206,7 @@ export function sDates(c) {
   ${cf.lean ? `<div class="banner warn" data-lean="1"><b>${esc(eng(cf.lean.strings, cf.lean.text))}</b></div>` : ''}
   ${noIncome || (!cf.firstGapDate && cf.runsOutOn) ? `<div class="banner warn"><b>${cf.runsOutOn ? `${t('plan.at_this_pace_the_money', { a: dayY(cf.runsOutOn) })}` : t('plan.no_income_is_known_yet')}</b><span>${noIncome ? t('plan.add_an_income_to_see') : t('plan.that_is_if_nothing_is')}</span></div>` : ''}
   ${cf.periods.slice(0, 8).map((p) => `<div class="card ${p === lowest(cf) ? 'lowest' : ''}">${p === lowest(cf) ? `<span class="chip warn">${t('plan.lowest_point')}</span>` : ''}<div class="top"><b>${t('plan.a_to_b', { a: day(p.start), b: day(p.end) })}</b><span class="num">${p.income ? `+${f(p.income)}` : t('plan.no_pay')}</span></div>
-    ${p.due.length ? `<div class="sublabel">${t('plan.due')}</div>${p.due.map((d) => `<div class="kv"><span>${day(d.date)} · ${esc(labelText(d.label))}${d.dueAssumed ? ` <small>${t('plan.day_assumed')}</small>` : ''}</span><span>${f(d.amount)}</span></div>`).join('')}` : ''}
+    ${p.due.length ? `<div class="sublabel">${t('plan.due')}</div><div class="rows">${p.due.map((d) => `<div class="ledger-row">${tinted('calendar-days', '--color-cat-4')}<span class="lr-t"><span class="lr-name">${esc(labelText(d.label))}</span><span class="lr-sub">${day(d.date)}${d.dueAssumed ? ` · ${t('plan.day_assumed')}` : ''}</span></span><span class="lr-fig"><span class="lr-amt">${f(d.amount)}</span></span></div>`).join('')}</div>` : ''}
     ${(p.maturities ?? []).map((m) => `<div class="kv"><span>${t('plan.a_can_be_taken_out', { a: esc(m.label) })}</span><span>+${f(m.amount)}</span></div>`).join('')}
     ${(p.repayments ?? []).map((m) => `<div class="kv" data-repaid="1"><span>${esc(t('plan.paid_back', { a: labelText(m.label.replace(/ paid back$/, '')) }))}</span><span>+${f(m.amount)}</span></div>`).join('')}
     ${p.undatedIncome ? `<p class="fine">${t('plan.html_this_pay_has_no_fixed')}</p>` : ''}
@@ -263,6 +270,28 @@ export function movesOf(plan) {
     if (out.length >= 3) break
   }
   return out.filter((m) => m.amount > 0).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)).slice(0, 3)
+}
+
+/** BudgetHero's SplitBar legend: each step's colour, name and share. */
+function legend(c) {
+  const a = c.plan.alloc
+  return `<div class="legend">${stepParts(c.plan).map((p) => `<span class="lg-i"><span class="lg-dot" style="background:var(${p.color})"></span>${esc(STEP[p.tier] ?? '')} <b class="lg-p">${ltr(`${Math.round((100 * p.amount) / (a.income || 1))}%`)}</b></span>`).join('')}</div>`
+}
+
+/** ActivateSheet (budget/sheets/ActivateSheet.tsx): the plan against what is active now (nothing yet: this is the first
+ * plan), what changes, and Make active / Cancel. Make active approves the plan. */
+export function activateSheet(c) {
+  const { plan } = c
+  const a = plan.alloc
+  const sum = (tiers) => a.parts.filter((p) => tiers.includes(p.tier)).reduce((x, p) => x + p.funded, 0)
+  const pct = (x) => ltr(`${Math.round((100 * x) / (a.income || 1))}%`)
+  const row = (label, now, next) => `<div class="act-row"><p class="act-l">${esc(label)}</p><div class="act-vals"><span class="act-v">${now}</span>${icon('arrow-right', 16, 2, 'pr-chev')}<span class="act-v new">${next}</span></div></div>`
+  const name = t('app.plan_fresh')
+  const body = `<div class="act-card"><div class="act-head"><span>${t('app.act.active_now')}</span><span></span><span>${esc(name)}</span></div>
+  ${row(t('app.act.savings_rate'), '—', pct(sum(['starter', 'reserve', 'goals', 'longterm'])))}${row(t('app.act.everyday'), '—', money(sum(['living']), plan.cur))}${row(t('app.act.extra'), '—', money(a.lines.filter((l) => l.kind === 'debt_extra').reduce((x, l) => x + l.funded, 0), plan.cur))}</div>
+  <div class="act-note">${icon('calendar-days', 16)}<div><b>${t('app.act.note_title')}</b><p>${t('app.act.note_body', { m: t('app.act.month') })}</p></div></div>
+  <p class="act-hint">${t('app.act.hint')}</p>`
+  return sheet({ title: t('app.act.title', { name }), body, footer: `${btn(t('app.act.confirm'), 'usePlan', {}, { cls: 'primary' })}${btn(t('app.act.cancel'), 'sheetClose', {}, { cls: 'outline-block' })}` })
 }
 
 /** "Where your money goes": one stacked bar of the month, a segment per step, each opening the step's sheet. */

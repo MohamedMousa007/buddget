@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const kit = dirname(fileURLToPath(import.meta.url))
 const repo = execSync('git rev-parse --show-toplevel', { cwd: kit }).toString().trim()
 const ICONS = `arrow-down arrow-left arrow-up ban banknote baby briefcase building-2 bus calendar calendar-clock calendar-days car
-chart-line check chevron-down chevron-left chevron-right circle-check clapperboard clock cloud coins copy credit-card
+arrow-right chart-line check chevron-down chevron-up chevron-left chevron-right circle-check clapperboard clock cloud coins copy credit-card
 droplets dumbbell ellipsis file-plus flag fuel gamepad-2 gem gift graduation-cap grip-vertical hammer hand-coins hand-heart
 heart heart-pulse house info key keyboard landmark laptop layers layout-template list-checks loader-circle lock
 message-square-text mic minus moon-star music newspaper package pencil pill plane plus receipt refrigerator repeat

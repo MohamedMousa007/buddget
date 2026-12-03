@@ -95,6 +95,8 @@ export function appOf(state) {
   for (const e of state.log.filter((x) => x.by === 'record')) applyWrite(app, planner, e.write)
   fp.budgetProfile = { ...bp, planner, answers: [...(bp.answers ?? []), ...state.log.filter((e) => e.by !== 'record').map((e) => answerOf(e, persona))] }
   for (const [id, amount] of Object.entries(state.rec ?? {})) { const x = recordOf(app, id); if (x) x.r[AMOUNT_FIELD[x.kind]] = amount }
+  // The app's own fields edited in a record's sheet are saved on the record (the plan does not read them).
+  for (const [id, f] of Object.entries(state.appf ?? {})) { const x = recordOf(app, id); if (x) x.r.appFields = { ...(x.r.appFields ?? {}), ...f } }
   if (state.approved) fp.onboarding = { ...(fp.onboarding ?? { v: 1 }), tour: { stop: null, paused: false, ...(fp.onboarding?.tour ?? {}), status: { ...(fp.onboarding?.tour?.status ?? {}), budget: 'done' } } }
   return app
 }
@@ -109,7 +111,7 @@ const remember = (key, make) => {
 }
 
 /** The inputs that change the plan; screen, sheet and panel choices do not. */
-const planKey = (s) => JSON.stringify([s.pid, s.cur, s.country, s.rec, s.added, s.intent, s.intentGoal, s.newGoals, s.log, s.tell.lines, s.man.lines, s.man.edits, s.man.paid, s.edits, s.debtOrder, s.trims, s.scenario, s.snap, s.approved])
+const planKey = (s) => JSON.stringify([s.pid, s.cur, s.country, s.rec, s.added, s.intent, s.intentGoal, s.newGoals, s.log, s.tell.lines, s.man.lines, s.man.edits, s.man.paid, s.edits, s.debtOrder, s.trims, s.scenario, s.snap, s.approved, s.appf ?? {}])
 
 export function compute(state) {
   return remember(`plan:${planKey(state)}`, () => {
@@ -238,6 +240,8 @@ export function recordWrite(state, entry) {
     }
     for (const id of was.keys()) (kindOf(id) ? w.dels : w.plannerDels).push(id)
   }
+  // The app's own fields the sheet showed (recmap.APP_OPTS and typed ones) go on the records it wrote.
+  if (entry.appFields) for (const x of [...w.writes, ...w.adds]) x.rec = { ...x.rec, appFields: { ...(x.rec.appFields ?? {}), ...entry.appFields } }
   for (const k of Object.keys({ ...before, ...after })) if (![...RECORD_DOMAINS, 'irregular', 'gameya', 'longterm', 'answered', 'id', 'country', 'planCur'].includes(k) && !same(before[k], after[k])) w.planner[k] = after[k] ?? null
   return w
 }

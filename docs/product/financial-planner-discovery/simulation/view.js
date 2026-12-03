@@ -9,7 +9,7 @@ import { SNAPSHOT } from './data/snapshot.js'
 import { sBudget, outsideSheet } from './screens/budget.js'
 import { sRank, sTrims, sManual } from './screens/build.js'
 import { sQuestions, questionBar, tellSheet } from './screens/question.js'
-import { sPlan, sDates, sPrices, lineSheet, stepSheet, whatIfSheet, askSheet } from './screens/plan.js'
+import { sPlan, sDates, sPrices, lineSheet, stepSheet, whatIfSheet, askSheet, activateSheet } from './screens/plan.js'
 import { sStates, leaveSheet, cheerSheet } from './screens/after.js'
 import { knownSheet, recordSheet, editSheet, goalSheet } from './screens/records.js'
 import { pickerSheet } from './screens/pickers.js'
@@ -28,6 +28,7 @@ function sheetOf(c, sheet) {
   if (!sheet) return ''
   if (sheet === 'leave') return leaveSheet()
   if (sheet === 'ask') return askSheet(c)
+  if (sheet === 'activate') return activateSheet(c)
   if (sheet.startsWith('line:')) return lineSheet(c, sheet.slice(5))
   if (sheet.startsWith('step:')) return stepSheet(c, sheet.slice(5))
   if (sheet.startsWith('whatif:')) return whatIfSheet(c, sheet.slice(7))
@@ -69,6 +70,8 @@ export function renderPhone(state) {
   // Buddgy beside every screen's title (StudioHeading's bare mark), in the mood that fits; on the question card Buddgy
   // speaks in its bubble instead (one speaker).
   const body = state.screen === 'questions' ? RENDER.questions(c) : RENDER[state.screen](c).replace(/<h2 tabindex="-1">([\s\S]*?)<\/h2>/, (m, h) => `<div class="title-row">${buddgyHead(mood)}<h2 class="h2" tabindex="-1">${h}</h2></div>`)
+  // LineSheet's Buddgy note on the plan: Buddgy in the plan's mood beside what it knows (the \u0002 the plan leaves).
+  const body2 = body.replace('\u0002', buddgyHead(mood, 24))
   const cheer = cheerShown(state, c.plan) ? cheerSheet(c) : ''
   const sheet = sheetOf(c, state.sheet) + cheer
   // While a sheet is open, the screen, the top bar and the nav behind it are inert (no focus, no taps, hidden from readers).
@@ -77,7 +80,7 @@ export function renderPhone(state) {
   const top = app && state.screen === 'start' ? '' : bar.replace('<div class="appbar"', `<div class="appbar"${inert}`)
   const menu = app ? `<div class="test-fab"${inert}>${btn(t('menu.open'), 'sheet', { id: 'test' }, { cls: 'fab-b' })}</div>` : ''
   const tabs = app && state.screen === 'start' ? '' : nav().replace('<nav class="tabbar"', `<nav class="tabbar"${inert}`)
-  const html = `<div class="frame" dir="${dir}" lang="${state.lang}"${app ? ' data-mode="app"' : ''}>${statusBar()}${top}<div class="screen" data-screen="${state.screen}"${inert}><div class="page">${body}</div></div>${tabs}${menu}${sheet}</div>`
+  const html = `<div class="frame" dir="${dir}" lang="${state.lang}"${app ? ' data-mode="app"' : ''}>${statusBar()}${top}<div class="screen" data-screen="${state.screen}"${inert}><div class="page">${body2}</div></div>${tabs}${menu}${sheet}</div>`
   // Engine text can carry dates as YYYY-MM-DD; a person reads "1 Aug 2027". Only text between tags is changed.
   // A run in the other language (held English in Arabic, the word العربية in English) gets its own lang and dir.
   const runs = (tx) => tx.replaceAll(EN, '<span lang="en" dir="ltr">').replaceAll(AR_RUN, '<span lang="ar" dir="rtl">').replaceAll(END, '</span>')

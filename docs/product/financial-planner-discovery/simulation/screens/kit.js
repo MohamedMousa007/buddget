@@ -104,3 +104,10 @@ export function stepParts(plan) {
   const denom = Math.max(a.income, Object.values(by).reduce((x, y) => x + y, 0)) || 1
   return Object.entries(by).filter(([, v]) => v > 0).map(([tier, v]) => ({ tier, amount: v, share: v / denom, color: STEP_COLOR[tier] ?? '--color-cat-1' }))
 }
+
+// ---- LedgerRow (budget/LedgerRow.tsx) in LedgerList's divided Card: TintedTile, name and a short line, the figure ----
+/** TintedTile (budget/TintedTile.tsx): a token colour on a 16% mix with the card. */
+export const tinted = (ic, color, cls = 'lr-tile') => `<span class="${cls}" style="color:var(${color});background:color-mix(in srgb, var(${color}) 16%, var(--color-brand-card))">${icon(ic, 18)}</span>`
+export const STEP_ICON = { needs: 'house', known: 'calendar-days', owed: 'landmark', living: 'shopping-basket', catchup: 'calendar-days', starter: 'shield-check', costly: 'credit-card', reserve: 'shield-check', goals: 'target', longterm: 'sprout', held: 'layers', free: 'wallet' }
+/** One row: `nameHtml` is markup already escaped (it may hold badges). */
+export const ledgerRow = ({ ic, color, nameHtml, sub = '', amount, of = '', type, params, controls, label }) => tap(`${tinted(ic, color)}<span class="lr-t"><span class="lr-name">${nameHtml}</span>${sub ? `<span class="lr-sub">${sub}</span>` : ''}</span><span class="lr-fig"><span class="lr-amt">${amount}</span>${of ? `<span class="lr-of">${of}</span>` : ''}</span>${icon('next', 16, 2, 'pr-chev')}`, type, params, { cls: 'ledger-row', controls, label })

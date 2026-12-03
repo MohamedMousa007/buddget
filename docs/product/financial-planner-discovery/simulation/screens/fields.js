@@ -20,7 +20,7 @@ export const curPicker = (s, target, cur) => tap(`<span dir="auto">${esc(cur)}</
 /** The currency after an amount where it cannot be changed (AmountField's unit). */
 const unitText = (cur) => `<span style="margin-inline-start:auto;font-family:var(--font-mono);font-weight:600;font-size:16px;color:var(--color-brand-text-muted)">${esc(cur)}</span>`
 
-const idOf = (q, key) => `q-${q.id}-${key}`.replace(/[^\w-]/g, '_')
+const idOf = (q, key) => `${q.idPrefix ?? 'q'}-${q.id}-${key}`.replace(/[^\w-]/g, '_')
 const errOf = (err, id) => (err ? `<small class="err" id="${id}-err">${esc(err)}</small>` : '')
 
 function control(q, f, key, value, errs, s, form, single, single1 = false) {

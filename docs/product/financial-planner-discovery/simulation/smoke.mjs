@@ -134,7 +134,7 @@ function checkPage(state, tag) {
   const heads = [...phone.split(/<div class="sheet/)[0].matchAll(/<div class="label">([^<]*)</g)].map((m) => m[1].trim().toLowerCase())
   if (new Set(heads).size !== heads.length) assert.fail(`${tag}: a section heading repeats: ${heads.join(' | ')}`)
   const ids = [...`${nav}${phone}${lab}`.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
-  assert.equal(new Set(ids).size, ids.length, `${tag}: two elements share an id`)
+  if (new Set(ids).size !== ids.length) assert.fail(`${tag}: two elements share an id: ${ids.filter((x, i) => ids.indexOf(x) !== i).join(', ')} (sheet ${state.sheet})`)
   const [screen, sheet = ''] = phone.split(/<div class="sheet/)
   if (/Step \d+ of \d+/.test(words)) assert.fail(`${tag}: a step count shown to the person`)
   if (/\p{Extended_Pictographic}/u.test(words)) assert.fail(`${tag}: an emoji in the page: ${words.match(/.{0,20}\p{Extended_Pictographic}.{0,20}/u)?.[0]}`)
@@ -574,7 +574,7 @@ function press(state, act, pred = () => true, value) {
   s = press(s, 'trimYes'); s = press(s, 'trimUndo'); s = press(s, 'trimNo'); s = press(s, 'trimUndo'); s = press(s, 'scenario', (c) => c.data.id === 'all_trims')
   s = { ...s, screen: 'plan' }; s = press(s, 'fold', (c) => c.data.id === 'lines'); s = press(s, 'sheet', (c) => c.data.id.startsWith('line:')); s = press(s, 'sheetClose'); s = press(s, 'close'); s = press(s, 'stay'); s = press(s, 'close'); s = press(s, 'leave')
   assert.ok(s.screen === 'questions' && s.welcome, 'leaving returns on the question card')
-  s = { ...s, screen: 'plan' }; s = press(s, 'usePlan')
+  s = { ...s, screen: 'plan' }; s = press(s, 'sheet', (c) => c.data.id === 'activate'); s = press(s, 'usePlan') // ActivateSheet's Make active
   assert.ok(s.approved && compute(s).app.profile.financialProfile.onboarding.tour.status.budget === 'done', '"Use this plan" marks the tour\'s Budget stop done')
   assert.ok(renderPhone(s).includes('data-approved="1"') && renderLab({ ...s, tab: 'app' }).includes('data-budget-status="done"'), 'shown on the plan and in the reviewer panel')
   assert.equal(compute(finishedState('karim')).app.profile.financialProfile.onboarding, undefined, 'an older user gets no tour status before approval')

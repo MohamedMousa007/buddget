@@ -4,7 +4,7 @@ import { esc, btn, tap, choice, field, chip, dragRow } from '../ui.js'
 import { STEP, money, plural, dayY, headline, reachText, t, engPlain, labelText, lineLabel, ltr, isArabic } from '../copy.js'
 import { rankOrder, LIBRARY, leftOf, compute } from '../model.js'
 import { curRow } from './fields.js'
-import { capsule, learningNote, stepParts, icon, pickerRow, say } from './kit.js'
+import { capsule, learningNote, stepParts, icon, pickerRow, say, tinted } from './kit.js'
 import { onCard } from './cards.js'
 import { CATS } from '../engine/catalog.js'
 
@@ -21,9 +21,9 @@ export function sRank(c) {
   const owed = order.map((id) => a.owed.find((o) => o.id === id)).filter(Boolean)
   const fundedOf = (o) => a.parts.find((p) => p.tier === 'owed' && p.id === o.part)?.funded ?? 0
   const needed = a.rankNeeded || (a.ranked && a.ranked.length)
-  const rows = owed.map((o, i) => dragRow(`<div class="top"><span class="grip" aria-hidden="true">${icon('grip', 18)}</span><b>${ltr(i + 1)}. ${esc(labelText(o.label))}</b><span class="num">${s.debtOrder || !a.rankNeeded ? `${f(fundedOf(o))}<small> ${t('build.of_a', { a: f(o.want) })}</small>` : f(o.want)}</span></div>
-    ${o.legalRisk ? `<div class="row">${chip(t('build.legal_risk'), 'warn')}</div><p class="fine">${t('build.marked_and_shown_first_as')}</p>` : ''}
-    <div class="row">${i > 0 ? btn(t('build.move_up'), 'rankUp', { id: o.id }, { cls: 'tiny', label: `${t('build.move_a_up', { a: labelText(o.label) })}` }) : ''}${i < owed.length - 1 ? btn(t('build.move_down'), 'rankDown', { id: o.id }, { cls: 'tiny', label: `${t('build.move_a_down', { a: labelText(o.label) })}` }) : ''}</div>`, o.id, i)).join('')
+  const rows = owed.map((o, i) => dragRow(`<div class="rank-row"><span class="grip" aria-hidden="true">${icon('grip', 18)}</span>${tinted('landmark', '--color-cat-3')}<span class="lr-t"><span class="lr-name">${ltr(i + 1)}. ${esc(labelText(o.label))}</span>${o.legalRisk ? `<span class="lr-sub">${chip(t('build.legal_risk'), 'warn')}</span>` : ''}</span><span class="lr-fig"><span class="lr-amt">${s.debtOrder || !a.rankNeeded ? f(fundedOf(o)) : f(o.want)}</span>${s.debtOrder || !a.rankNeeded ? `<span class="lr-of">${t('build.of_a', { a: f(o.want) })}</span>` : ''}</span>
+    <span class="rank-moves">${i > 0 ? tap(icon('chevron-up', 20), 'rankUp', { id: o.id }, { cls: 'icon-tap mv', label: `${t('build.move_a_up', { a: labelText(o.label) })}` }) : ''}${i < owed.length - 1 ? tap(icon('chevron-down', 20), 'rankDown', { id: o.id }, { cls: 'icon-tap mv', label: `${t('build.move_a_down', { a: labelText(o.label) })}` }) : ''}</span></div>
+    ${o.legalRisk ? `<p class="fine">${t('build.marked_and_shown_first_as')}</p>` : ''}`, o.id, i)).join('')
   if (!needed) {
     return `<h2 tabindex="-1">${t('build.when_money_is_short')}</h2>
     <p class="lead">${t('build.a_if_money_gets_short', { a: a.owed.length ? t('build.this_month_there_is_enough') : t('build.you_do_not_owe_anything') })}</p>
@@ -56,10 +56,9 @@ export function sTrims(c) {
   return `<h2 tabindex="-1">${t('build.suggested_trims')}</h2>
   <p class="lead">${t('build.nothing_you_spend_is_changed')}</p>
   ${plan.suggestions.length ? learningNote(s, 'trims', t('learn.trims_line'), t('learn.trims_why')) : ''}
-  ${offered.map((tx) => `<div class="card"><b class="card-b">${t('build.trim_a_by_b_a', { a: esc(isArabic() ? labelText(tx.label) : labelText(tx.label).toLowerCase()), b: f(tx.by) })}</b>
-    <div class="meta">${tx.buys.length ? `${t('build.that_goes_to_a', { a: tx.buys.map((b) => `${esc(STEP[b.tier]?.toLowerCase() ?? b.label)} (${f(b.amount)})`).join(', ') })}` : t('build.it_frees_money_with_no')} ${reach(tx)}</div>
+  ${offered.map((tx) => `<div class="prop-card"><div class="prop-row"><p class="prop-t"><b>${t('build.trim_a_by_b_a', { a: esc(isArabic() ? labelText(tx.label) : labelText(tx.label).toLowerCase()), b: f(tx.by) })}</b> ${tx.buys.length ? `${t('build.that_goes_to_a', { a: tx.buys.map((b) => `${esc(STEP[b.tier]?.toLowerCase() ?? b.label)} (${f(b.amount)})`).join(', ') })}` : t('build.it_frees_money_with_no')} ${reach(tx)}</p>${btn(t('build.accept_this_trim'), 'trimYes', { id: tx.lineId }, { cls: 'apply' })}</div>
     ${trimBars(c, tx)}
-    <div class="row">${btn(t('build.accept_this_trim'), 'trimYes', { id: tx.lineId }, { cls: 'tiny' })}${btn(t('build.no_thank_you'), 'trimNo', { id: tx.lineId }, { cls: 'tiny' })}</div></div>`).join('')}
+    <div class="row">${btn(t('build.no_thank_you'), 'trimNo', { id: tx.lineId }, { cls: 'ghost tiny' })}</div></div>`).join('')}
   ${!offered.length ? `<p class="fine">${plan.suggestions.length || chosen.length ? t('build.no_more_trims_on_offer') : t('build.every_step_of_your_plan')}</p>` : ''}
   ${chosen.length ? `<div class="label">${t('build.trims_you_accepted')}</div>${chosen.map((tx) => `<div class="line"><span>${t('build.a_b_less_a_month', { a: esc(tx.label), b: f(tx.by) })}</span>${btn(t('build.undo'), 'trimUndo', { id: tx.id }, { cls: 'tiny' })}</div>`).join('')}` : ''}
   ${s.declined.length ? `<p class="fine">${t('build.a_declined', { a: plural(s.declined.length, t('word.trim')) })}</p>${s.declined.map((id) => btn(`${t('build.offer_a_again', { a: plan.alloc.lines.find((l) => l.id === id)?.label ?? t('word.it') })}`, 'trimUndo', { id }, { cls: 'ghost tiny' })).join('')}` : ''}
@@ -92,5 +91,5 @@ export function sManual(c) {
     <div class="fld"><span class="fld-l">${t('build.which_group_does_it_belong')}</span><div class="pick">${LIBRARY.map((g) => choice(engPlain(g.label), 'customGroup', { id: g.g }, s.man.cgroup === g.g)).join('')}</div></div>
     ${s.man.cname.trim() && s.man.cgroup ? btn(t('build.add_this_line'), 'customAdd', {}, { cls: 'tiny' }) : `<p class="fine">${t('build.html_give_it_a_name_and')}</p>`}</div>
   <p class="fine">${t('build.a_line_of_your_own')}</p>
-  <div class="row">${s.approved ? btn(t('build.see_my_plan'), 'go', { to: 'plan' }, { cls: 'primary' }) : btn(t('build.use_this_plan'), 'usePlan', {}, { cls: 'primary' })}</div>`
+  <div class="row">${s.approved ? btn(t('build.see_my_plan'), 'go', { to: 'plan' }, { cls: 'primary' }) : btn(t('build.use_this_plan'), 'sheet', { id: 'activate' }, { cls: 'primary', controls: s.sheet === 'activate' ? 'open' : 'shut' })}</div>`
 }

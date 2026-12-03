@@ -5,6 +5,7 @@ import { reread } from './intake/reread.js'
 import { matchTopic } from './engine/explain.js'
 import { INTENTS } from './engine/allocate.js'
 import { canPlanIn, ALL_COUNTRIES, PLAN_CURRENCIES, OTHER_CURRENCIES, WALLETS } from './places.js'
+import { APP_OPTS, OFTEN } from './recmap.js'
 import { fullPlan, compute, fitsOf, personOf, parseAmount, personaAnswer, rankOrder, leftOf, knownDrop, recordOf, recordKindOf, recordWrite, AMOUNT_FIELD, AT, LIBRARY, topicOf, freshOf, TOPICS } from './model.js'
 import { t } from './copy.js'
 import { savesOnTap } from './screens/fields.js'
@@ -29,7 +30,7 @@ export const OUTSIDE = ['template', 'copy']
 export function initialState(pid = 'mohamed') {
   return {
     pid, mode: 'lab', screen: 'budget', history: [], sheet: null, welcome: false, lang: 'en',
-    intent: null, intentGoal: null, newGoals: [], newGoal: { name: '', target: '', deadline: null }, approved: false, rec: {}, added: [], err: null,
+    intent: null, intentGoal: null, newGoals: [], newGoal: { name: '', target: '', deadline: null }, approved: false, rec: {}, added: [], appf: {}, err: null,
     log: [], skip: {}, form: {}, formErr: {}, fold: [], trail: [], ends: [], cleared: null, goalSkip: false,
     debtOrder: null, trims: {}, declined: [], scenario: 'chosen', snap: 'now',
     man: { lines: [], edits: {}, paid: {}, open: null, cname: '', cgroup: null, n: 0 },
@@ -192,6 +193,11 @@ export const HANDLERS = {
   sheet: (s, a) => (a.id ? { ...s, sheet: a.id } : s),
   sheetClose: (s) => ({ ...s, sheet: null }),
 
+  // The app's own fields on a record's sheet that the plan does not read (income type, received in, a note, a card's
+  // last four...): typed (appSet) or tapped (appPick, the value from recmap.APP_OPTS); kept per question or per record
+  // and saved on the record as appFields.
+  appSet: (s, a) => (a.id && a.key ? { ...s, appf: { ...s.appf, [a.id]: { ...(s.appf?.[a.id] ?? {}), [a.key]: String(a.value ?? '').trim().slice(0, 60) } } } : s),
+  appPick: (s, a) => { const v = APP_OPTS[a.key]?.[Number(a.n)]; return a.id && v !== undefined ? { ...s, appf: { ...s.appf, [a.id]: { ...(s.appf?.[a.id] ?? {}), [a.key]: v } } } : s },
   // A record corrected in its own sheet (one write path per record): its main amount.
   recAmt: (s, a) => {
     const x = recordOf(compute(s).app, a.id)
@@ -246,11 +252,13 @@ export const HANDLERS = {
     if (p.kind === 'paidwith' && a === 'man') return { ...closed, man: { ...closed.man, paid: { ...(closed.man.paid ?? {}), [b]: v === 'cash' ? null : v } } }
     if (p.kind === 'date' && a === 'goal') return { ...closed, newGoal: { ...closed.newGoal, deadline: v } }
     if (p.kind === 'category' && a === 'tell') return HANDLERS.tellPick(closed, { id: `found:${b}`, value: v })
+    // A picker for one of the app's own fields (app|record or question|field): the value is kept like a typed one.
+    if (a === 'app') return HANDLERS.appSet(closed, { id: b, key: c2, value: String(v).startsWith('custom:') ? String(v).slice(7) : String(v) })
     if (p.kind === 'provider') {
       // AddAccountSheet: a bank or wallet from the list, or one typed; its balance is set in its own sheet.
       const name = String(v).startsWith('custom:') ? String(v).slice(7) : v
       const id = `pm.added.${s.seq + 1}`
-      return { ...closed, seq: s.seq + 1, added: [...s.added, { id, name, type: WALLETS.includes(name) ? 'wallet' : 'bank_account', balance: 0 }], sheet: `edit:${id}` }
+      return { ...closed, seq: s.seq + 1, added: [...s.added, { id, name, type: WALLETS.includes(name) ? 'wallet' : 'bank_account', balance: 0, fresh: true }], sheet: `edit:${id}` }
     }
     return closed
   },
@@ -273,7 +281,9 @@ export const HANDLERS = {
     const n = a.n === undefined ? null : Number(a.n)
     const row = a.to === 'opt' && kindKey && f.rows.find((r) => r.key === kindKey).options[n] !== undefined ? { [kindKey]: f.rows.find((r) => r.key === kindKey).options[n] }
       : a.to === 'sug' && nameKey && f.suggest?.[n] !== undefined ? { [nameKey]: f.suggest[n] } : {}
-    return { ...s, sheet: `rec:${q.id}`, form: { ...s.form, [q.id]: { [f.key]: [row] } }, formErr: omit(s.formErr, q.id) }
+    // The income sheet opens on Monthly, as PaydayFormBody does.
+    const often = f.rows.find((r) => r.key === 'often' && r.options?.includes(OFTEN.monthly))
+    return { ...s, sheet: `rec:${q.id}`, form: { ...s.form, [q.id]: { [f.key]: [often ? { often: OFTEN.monthly, ...row } : row] } }, formErr: omit(s.formErr, q.id) }
   },
   // The topic-end screen's "Keep going": that boundary is not offered again.
   keepGoing: (s, a) => (TOPICS.includes(a.id) && !s.ends.includes(a.id) ? { ...s, ends: [...s.ends, a.id] } : s),
@@ -319,7 +329,7 @@ export const HANDLERS = {
     const values = valuesFor(asked, form)
     const r = answerFromFields(compute(s).profile, q.id, values, { question: asked, at: AT, asOf: AT })
     // Saved from a record's sheet, the sheet closes with the answer written to that record.
-    const next = r.result === 'applied' && answerOrWrite(s, { q: q.id, by: 'fields', values, question: asked })
+    const next = r.result === 'applied' && answerOrWrite(s, { q: q.id, by: 'fields', values, question: asked, appFields: s.appf?.[q.id] })
     if (next) return { ...next, sheet: null }
     return { ...s, formErr: { ...s.formErr, [q.id]: { errors: r.errors ?? [], reason: r.result === 'no_effect' ? 'state.that_changes_nothing_on_file' : r.errors?.length ? null : 'state.that_answer_could_not_be' } } }
   },
@@ -364,7 +374,8 @@ export const HANDLERS = {
 
   // The plan. "Use this plan" approves it: the tour's Budget stop is done (onboarding.tour.status.budget). Confetti only
   // when the plan accepted fits; the first plan built is cheered once, never a shortfall.
-  usePlan: (s) => (s.approved ? s : { ...s, approved: true, confetti: fitsOf(compute(s).plan), cheered: true }),
+  // ActivateSheet's "Make active": the plan is approved and the sheet closes.
+  usePlan: (s) => (s.approved ? { ...s, sheet: null } : { ...s, approved: true, confetti: fitsOf(compute(s).plan), cheered: true, sheet: null }),
   cheer: (s) => ({ ...s, cheered: true, sheet: null }),
   pricesNew: (s) => go({ ...s, snap: 'later' }, 'plan'),
   pricesOld: (s) => ({ ...s, snap: 'now' }),
@@ -410,7 +421,7 @@ export const HANDLERS = {
 
 export const HANDLED = new Set(Object.keys(HANDLERS))
 
-export const PICK_KINDS = new Set(['month', 'country', 'plancur', 'cur', 'day', 'date', 'number', 'opt', 'category', 'provider', 'paidwith'])
+export const PICK_KINDS = new Set(['month', 'country', 'plancur', 'cur', 'day', 'date', 'number', 'opt', 'category', 'provider', 'paidwith', 'account'])
 const shiftMonth = (ym, d) => { const [y, m] = ym.split('-').map(Number); const k = y * 12 + (m - 1) + d; return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}` }
 /** What a picker shows as chosen when it opens: the value already held. */
 function currentPick(s, kind, target) {
@@ -420,6 +431,7 @@ function currentPick(s, kind, target) {
   if (kind === 'plancur') return c.start.planCur
   if (kind === 'cur') return a === 'q' ? s.form[b]?.[`${k}@cur`] ?? null : a === 'man' ? s.man.lines.find((l) => l.id === b)?.cur ?? c.start.planCur : c.start.planCur
   if (a === 'q') { const v = s.form[b]?.[k]; return kind === 'opt' ? null : v ?? null }
+  if (a === 'app') return s.appf?.[b]?.[k] ?? null
   if (kind === 'date' && a === 'goal') return s.newGoal.deadline ?? '2027-12-01'
   if (kind === 'category' && a === 'tell') return s.tell.pick[`found:${b}`] ?? tellOf(s).found[Number(b)]?.suggest ?? null
   if (kind === 'paidwith') return (b in (s.man.paid ?? {}) ? s.man.paid[b] : [...(c.profile.spend ?? [])].find((x) => x.id === b)?.paidBy) ?? 'cash'

@@ -1,11 +1,14 @@
-// The app's own records inside the builder (document 24, rules 5 and 6). Where the app has a sheet for a record, a
-// question about it opens THAT sheet, reproduced from its source with its fields in their order, its copy and its
-// button: income (modals/AddIncomeSheet -> IncomeSheetForm -> income/PaydayFormBody), debt (debts/redesign
-// AddDebtOptionSheet, AddBorrowForm, AddInstallmentForm; a card debt is payments/PaymentMethodSetupSheet as
-// AddCreditCardSheet opens it), money owed to you (AddBorrowForm on "Owed to me"), goal (goals/new/NewGoalFlow),
-// subscription (subscriptions/AddSubscriptionSheet, the configure step), savings (savings-v3/AddHoldingSheet).
-// Every Save goes through fSave, the one write path per record (rule 6). Fields the engine reads are wired to the
-// question's own fields; the app's other fields show as the app shows them, with their default values.
+// The app's own records inside the builder (document 24, rules 5 and 6). Every question the app files on a record opens
+// THAT record's real sheet, reproduced from its source with its fields in their order, its copy and its button:
+// income (modals/AddIncomeSheet -> IncomeSheetForm -> income/PaydayFormBody), debt (debts/redesign AddDebtOptionSheet,
+// AddBorrowForm, AddInstallmentForm; a card is payments/PaymentMethodSetupSheet as AddCreditCardSheet opens it), money
+// owed to you (AddBorrowForm on "Owed to me"), goal (goals/new/NewGoalFlow), subscription (AddSubscriptionSheet,
+// the configure step), savings (savings-v3/AddHoldingSheet), account (accounts/AddAccountSheet).
+// A question about one detail (a card's due day, a debt's payment) opens the same sheet in edit mode with the record's
+// values: its own field sits in its slot, and anything the sheet has no slot for is asked at the top of the sheet.
+// The fields the plan reads are the question's own (fSet, fPick, the pickers); the app's other fields are editable too
+// (appSet, appPick, pickers with an "app|" target) and are saved on the record as appFields. Save goes through fSave,
+// the one write path per record (rule 6).
 import { esc, btn, tap, chip, amountHero, inputRow, nameField } from '../ui.js'
 import { t, money, said, askText, eng, engPlain, labelText, dayY, ord, STATUS } from '../copy.js'
 import { toMinor } from '../engine/money.js'
@@ -15,7 +18,7 @@ import { countryName, curName, packOf, packDate } from '../places.js'
 import { recordOf, recordKindOf, AMOUNT_FIELD } from '../model.js'
 export { recordKindOf }
 import { notPlaced } from './cards.js'
-import { OFTEN, OFTEN_UI, WHO, KIND_UI, SAV_UI } from '../recmap.js'
+import { OFTEN, OFTEN_UI, WHO, KIND_UI, SAV_UI, APP_OPTS, REC_PROP, SLOT_ALIAS, FREQ } from '../recmap.js'
 import { CATS } from '../engine/catalog.js'
 
 /** Each pay and a month, as the income sheet shows it ("15,000 each pay, about EGP 30,000 a month"). */
@@ -27,58 +30,115 @@ export function perPay(i, plan) {
   return `${t('income.each_pay', { a: said(i.value) })}${n ? t('income.about_a_month', { a: money(n.typical, plan.cur) }) : ''}`
 }
 
-// ---- reading one record question: its first row (a sheet adds one record), each field's key, value and error ----
-function rowOf(c, q) {
+/** The app record a question is about (the id after the family), with the debt behind a card. */
+function recOfQ(c, q) {
+  const id = String(q.id).split(':')[1]
+  const x = id ? recordOf(c.app, id) : null
+  const debt = x?.kind === 'paymentMethods' ? (c.app.debts ?? []).find((d) => d.linkedPaymentMethodId === id) : null
+  return x ? { ...(debt ?? {}), ...x.r, kind: x.kind, debtType: debt?.debtType ?? x.r.debtType } : null
+}
+
+// ---- one sheet's reading of its question: each slot's field (wired) or the record's value (shown) ----
+function rowOf(c, q, kind) {
   const lf = q.fields.find((f) => f.kind === 'list')
   const form = c.s.form[q.id] ?? {}
   const errs = c.s.formErr[q.id]?.errors ?? []
-  const key = (k) => (lf ? `${lf.key}.0.${k}` : k)
-  const def = (k) => (lf ? lf.rows.find((r) => r.key === k) : q.fields.find((f) => f.key === k))
-  const val = (k) => (lf ? form[lf.key]?.[0]?.[k] : form[k])
-  const err = (k) => errs.filter((e) => e.key === key(k) || (!lf && e.key === k)).map((e) => engPlain(e.message)).join(' ') || null
-  const id = (k) => `rec-${q.id}-${k}`.replace(/[^\w-]/g, '_')
-  const label = (k) => eng(def(k)?.strings?.label, def(k)?.label)
+  const alias = SLOT_ALIAS[String(q.id).split(':')[0]] ?? {}
+  const fk = (slot) => alias[slot] ?? slot
+  const key = (slot) => (lf ? `${lf.key}.0.${fk(slot)}` : fk(slot))
+  const def = (slot) => (lf ? lf.rows.find((r) => r.key === fk(slot)) : q.fields.find((f) => f.key === fk(slot)))
+  const used = new Set()
+  const has = (slot) => { const d = def(slot); if (d) used.add(d.key); return Boolean(d) }
+  const rec = lf ? null : recOfQ(c, q)
+  const prop = REC_PROP[kind] ?? {}
+  const val = (slot) => (lf ? form[lf.key]?.[0]?.[fk(slot)] : def(slot) ? form[fk(slot)] : undefined)
+  /** What the slot shows: the typed value, else (a detail question) the record's own. */
+  const shown = (slot) => val(slot) ?? (rec && prop[slot] ? rec[prop[slot]] : undefined)
+  const err = (slot) => errs.filter((e) => e.key === key(slot)).map((e) => engPlain(e.message)).join(' ') || null
+  const id = (slot) => `rec-${q.id}-${slot}`.replace(/[^\w-]/g, '_')
+  const label = (slot) => eng(def(slot)?.strings?.label, def(slot)?.label)
   const curKey = lf ? lf.key : (q.fields.find((f) => f.kind === 'amount')?.key ?? 'amount')
-  const cur = form[`${curKey}@cur`] ?? (lf ? lf.rows.find((r) => r.kind === 'amount')?.cur : q.fields.find((f) => f.kind === 'amount')?.cur) ?? c.plan.cur
-  const loose = errs.filter((e) => !e.key || ![...(lf ? lf.rows : q.fields)].some((f) => e.key === key(f.key))).map((e) => engPlain(e.message)).join(' ')
-  const unit = curPicker(c.s, `q|${q.id}|${curKey}`, cur)
-  return { lf, key, def, val, err, id, label, cur, unit, loose, has: (k) => Boolean(def(k)), fe: c.s.formErr[q.id] }
+  const cur = form[`${curKey}@cur`] ?? (lf ? lf.rows.find((r) => r.kind === 'amount')?.cur : q.fields.find((f) => f.kind === 'amount')?.cur) ?? rec?.currency ?? c.plan.cur
+  const keys = lf ? lf.rows.map((x) => `${lf.key}.0.${x.key}`) : q.fields.map((f) => f.key)
+  const loose = () => errs.filter((e) => !e.key || !keys.some((k) => String(e.key) === k || String(e.key).startsWith(`${k}.`))).map((e) => engPlain(e.message)).join(' ')
+  const hasAmount = lf ? true : q.fields.some((f) => f.kind === 'amount')
+  const unit = hasAmount ? curPicker(c.s, `q|${q.id}|${curKey}`, cur) : `<span class="ah-unit">${esc(cur)}</span>`
+  return { lf, key, def, val, shown, err, id, label, cur, unit, loose, has, used, rec, fe: c.s.formErr[q.id], owner: q.id }
 }
 const fset = (q, r, k) => ({ type: 'fSet', params: { id: q.id, key: r.key(k) } })
 const dayValue = (v) => (v ? t('fields.the_a', { a: ord(Number(v)) }) : t('app.choose'))
-const dayRow = (q, r, k, label) => pickerRow(label ?? r.label(k), dayValue(r.val(k)), `day|q|${q.id}|${r.key(k)}`, { pill: 'calendar' })
-const dateRow = (q, r, k, label) => pickerRow(label ?? r.label(k), r.val(k) && /^\d{4}-\d{2}-\d{2}$/.test(r.val(k)) ? dayY(r.val(k)) : t('app.choose'), `date|q|${q.id}|${r.key(k)}`, { pill: 'calendar' })
+const isoValue = (v) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? dayY(v) : t('app.choose'))
 const errLine = (r, k) => (r.err(k) ? `<small class="err" id="${r.id(k)}-err">${esc(r.err(k))}</small>` : '')
-const tail = (c, r) => `${r.loose ? `<small class="err">${esc(r.loose)}</small>` : ''}${r.fe?.reason ? `<small class="err">${esc(t(r.fe.reason))}</small>` : ''}`
+/** A day slot: the question's own day picker, or the record's day shown. */
+const daySlot = (q, r, k, label) => (r.has(k) ? pickerRow(label ?? r.label(k), dayValue(r.val(k)), `day|q|${q.id}|${r.key(k)}`, { pill: 'calendar' }) : r.shown(k) ? staticRow(label ?? '', dayValue(r.shown(k)), { pill: 'calendar' }) : '')
+const dateSlot = (q, r, k, label) => (r.has(k) ? pickerRow(label ?? r.label(k), isoValue(r.val(k)), `date|q|${q.id}|${r.key(k)}`, { pill: 'calendar' }) : r.shown(k) ? staticRow(label ?? '', isoValue(r.shown(k)), { pill: 'calendar' }) : '')
+/** An amount in a row (InputRow): the question's field, or the record's figure shown. */
+const amtSlot = (q, r, k, label, ph = '0') => (r.has(k) ? inputRow({ id: r.id(k), label: label ?? r.label(k), ...fset(q, r, k), value: r.val(k) ?? '', placeholder: ph, mode: 'decimal', amount: true, err: r.err(k) }) : r.shown(k) != null ? staticRow(label ?? '', Number(r.shown(k)).toLocaleString('en-US')) : '')
+/** The sheet's AmountHero on a slot: wired, or the record's figure shown in the same place. */
+const heroSlot = (q, r, k, label, line = '', top = '') => (r.has(k)
+  ? amountHero({ id: r.id(k), label: label ?? r.label(k), ...fset(q, r, k), value: r.val(k) ?? '', unit: r.unit, line, err: r.err(k), top })
+  : `<div class="amount-hero">${top}<div class="ah-row" dir="ltr"><span class="ah-label">${esc(r.shown(k) != null ? Number(r.shown(k)).toLocaleString('en-US') : '0')}</span><span class="ah-unit">${esc(r.cur)}</span></div>${line ? `<p class="ah-line">${esc(line)}</p>` : ''}</div>`)
+/** HeroNameField on a slot: wired, or the record's name shown. */
+const nameSlot = (q, r, k, label, ph) => (r.has(k) ? nameField({ id: r.id(k), label, ...fset(q, r, k), value: r.val(k) ?? '', placeholder: ph, pencil: pencil(), err: r.err(k) }) : `<p class="hn-label"><span class="hn-shown">${esc(r.shown(k) ?? '')}</span></p>`)
+const textSlot = (q, r, k, label, ph) => (r.has(k) ? inputRow({ id: r.id(k), label, ...fset(q, r, k), value: r.val(k) ?? '', placeholder: ph, err: r.err(k) }) : r.shown(k) ? staticRow(label, r.shown(k)) : '')
+
+// ---- the app's own fields: editable, saved on the record (appFields) ----
+const appVal = (c, owner, k, d) => c.s.appf?.[owner]?.[k] ?? d
+const chipsApp = (c, owner, k, def, label, ic) => `<div class="rec-chips" role="group" aria-label="${esc(label)}">${APP_OPTS[k].map((v, n) => { const on = appVal(c, owner, k, def) === v; return tap(`${icon(ic(v), 16)}<span>${esc(t(`${k === 'goalCat' ? 'app.goal.cat' : k === 'itemType' ? 'app.debt.item' : 'app.inc.type'}.${v}`))}</span>`, 'appPick', { id: owner, key: k, n }, { cls: `oc${on ? ' on' : ''}`, pressed: on }) }).join('')}</div>`
+const segApp = (c, owner, k, def, name, lab) => segmented(name, APP_OPTS[k].map((v, n) => [n, lab(v)]), APP_OPTS[k].indexOf(appVal(c, owner, k, def)), 'appPick', (n) => ({ id: owner, key: k, n }))
+const textApp = (c, owner, k, label, ph = '', mode = 'text') => inputRow({ id: `app-${owner}-${k}`.replace(/[^\w-]/g, '_'), label, type: 'appSet', params: { id: owner, key: k }, value: appVal(c, owner, k, ''), placeholder: ph, mode })
+const accLabel = (c, id) => (c.start.accounts ?? []).find((a) => a.id === id)?.label ?? (c.app.paymentMethods ?? []).find((p) => p.id === id)?.name ?? id
+const firstAccount = (c) => (c.app.paymentMethods ?? []).find((p) => p.balance !== undefined)?.id ?? null
+const accountApp = (c, owner, k, label, def = firstAccount(c)) => { const v = appVal(c, owner, k, def); return pickerRow(label, v ? accLabel(c, v) : t('app.choose'), `account|app|${owner}|${k}`, { empty: !v }) }
+const dateApp = (c, owner, k, label, def = null) => { const v = appVal(c, owner, k, def); return pickerRow(label, v ? isoValue(v) : t('app.today'), `date|app|${owner}|${k}`, { pill: 'calendar' }) }
+const dayApp = (c, owner, k, label) => { const v = appVal(c, owner, k, null); return pickerRow(label, v ? dayValue(v) : t('app.choose'), `day|app|${owner}|${k}`, { pill: 'calendar' }) }
+const providerApp = (c, owner, k, label) => { const v = appVal(c, owner, k, null); return pickerRow(label, v ?? t('app.choose'), `provider|app|${owner}|${k}`, { empty: !v }) }
+const onOff = (c, owner, k, label, def) => `<div class="in-row"><span class="in-row-l">${esc(label)}</span><span class="pr-value">${segApp(c, owner, k, def, label, (v) => t(v === 'on' ? 'app.sub.on' : 'app.sub.off'))}</span></div>`
+
+/** Whatever the question asks that the sheet has no slot for, asked at the top of the sheet in the real controls. */
+function asked(c, q, r) {
+  if (r.lf) return ''
+  const rest = q.fields.filter((f) => !r.used.has(f.key))
+  if (!rest.length) return ''
+  const fe = c.s.formErr[q.id]
+  return `<section class="sg"><h3 class="sg-l">${esc(askText(q))}</h3><div class="answer">${questionForm({ ...q, fields: rest, idPrefix: 'sh' }, c.s.form[q.id], (fe?.errors ?? []).filter((e) => rest.some((f) => String(e.key).split('.')[0] === f.key)), c.s)}</div></section>`
+}
+const tail = (c, r) => { const l = r.loose(); return `${l ? `<small class="err">${esc(l)}</small>` : ''}${r.fe?.reason ? `<small class="err">${esc(t(r.fe.reason))}</small>` : ''}` }
+/** The footer: the sheet's add button, "Save changes" for a detail question, or the tap-to-save note. */
+const save = (q, r, label) => (savesOnTap(q) ? `<p class="fine wait">${t('build.tap_to_save')}</p>` : btn(r.lf ? label : t('app.save_changes'), 'fSave', { id: q.id }, { cls: 'primary' }))
 /** The 64 px tile at the top of an add sheet (the type's tint and icon). */
 const tile = (ic, tone) => `<span class="rec-tile" style="background:color-mix(in oklab, ${tone} 13%, transparent);color:${tone}">${icon(ic, 28)}</span>`
-/** OptionChip (sm, card surface) drawn as the sheet's default choice: the app's own field, not one the plan reads. */
-const chipShown = (label, ic, on) => `<span class="oc${on ? ' on' : ''}">${icon(ic, 16)}${esc(label)}</span>`
 const pencil = () => icon('pencil', 16, 2, 'hn-pen')
-const firstAccount = (c) => (c.app.paymentMethods ?? []).find((p) => p.balance !== undefined)?.name ?? t('app.choose')
 
 // ---- AddIncomeSheet: IncomeSheetForm mode "payday" with PaydayFormBody ----
+const TYPE_IC = { salary: 'briefcase', bonus: 'gift', side_hustle: 'laptop', rental: 'building-2', gift: 'gift', refund: 'undo-2', other: 'wallet' }
+const TYPE_TONE = { salary: '#6366F1', bonus: '#EDC463', side_hustle: '#4DA3FF', rental: 'var(--color-cat-5)', gift: '#F472B6', refund: '#38BDF8', other: '#9898B0' }
 function incomeSheet(c, q, r) {
+  const o = r.owner
   const often = r.def('often')
-  const pick = r.val('often') ?? OFTEN.monthly
-  const salary = /salary/i.test(r.val('name') ?? '') || !r.val('name')
-  const types = ['salary', 'bonus', 'side_hustle', 'rental', 'gift', 'refund', 'other']
-  const TYPE_IC = { salary: 'briefcase', bonus: 'gift', side_hustle: 'laptop', rental: 'building-2', gift: 'gift', refund: 'undo-2', other: 'wallet' }
-  const amt = Number(String(r.val('amount') ?? '').replace(/,/g, ''))
+  r.has('often')
+  const pick = r.val('often') ?? (r.rec ? FREQ[r.rec.recurringFrequency] : null) ?? OFTEN.monthly
+  const name = r.shown('name') ?? ''
+  const typeDef = r.rec?.sourceType && APP_OPTS.incType.includes(r.rec.sourceType) ? r.rec.sourceType : /salary/i.test(name) || !name ? 'salary' : 'other'
+  const type = appVal(c, o, 'incType', typeDef)
+  const salary = type === 'salary'
+  const amt = Number(String(r.shown('amount') ?? '').replace(/,/g, ''))
   const line = !amt ? t(salary ? 'app.inc.each_salary' : 'app.inc.each_time') : ''
-  const seg = often ? segmented(t('app.inc.how_often'), OFTEN_UI.map(([o, k]) => [often.options.indexOf(o), t(k)]).filter(([n]) => n >= 0), often.options.indexOf(pick), 'fPick', (n) => ({ id: q.id, key: r.key('often'), n })) : ''
+  const seg = often ? segmented(t('app.inc.how_often'), OFTEN_UI.map(([x, k]) => [often.options.indexOf(x), t(k)]).filter(([n]) => n >= 0), often.options.indexOf(pick), 'fPick', (n) => ({ id: q.id, key: r.key('often'), n }))
+    : segmentedShown(t('app.inc.how_often'), OFTEN_UI.map(([x, k]) => [x, t(k)]), pick)
   const rows = [
-    pick === OFTEN.varies ? '' : dayRow(q, r, 'day', t(salary ? 'app.inc.salary_day' : 'app.inc.arrives_on')),
-    pick === OFTEN.twice && r.has('day2') ? dayRow(q, r, 'day2') : '',
-    pick === OFTEN.weekly && r.has('next') ? dateRow(q, r, 'next') : '',
-    staticRow(t('app.inc.into'), firstAccount(c)),
+    pick === OFTEN.varies ? '' : daySlot(q, r, 'day', t(salary ? 'app.inc.salary_day' : 'app.inc.arrives_on')),
+    pick === OFTEN.twice && r.has('day2') ? daySlot(q, r, 'day2') : '',
+    pick === OFTEN.weekly && r.has('next') ? dateSlot(q, r, 'next') : '',
+    accountApp(c, o, 'into', t('app.inc.into'), r.rec?.paymentMethodId ?? firstAccount(c)),
   ].join('')
-  const body = `<div class="rec-chips">${types.map((k) => chipShown(t(`app.inc.type.${k}`), TYPE_IC[k], salary ? k === 'salary' : k === 'other')).join('')}</div>
-  ${amountHero({ id: r.id('amount'), label: t('app.inc.amount'), ...fset(q, r, 'amount'), value: r.val('amount') ?? '', unit: r.unit, line, err: r.err('amount'), top: `<div class="rec-hero">${tile(salary ? 'briefcase' : 'wallet', salary ? '#6366F1' : '#9898B0')}${nameField({ id: r.id('name'), label: t('app.inc.name'), ...fset(q, r, 'name'), value: r.val('name') ?? '', placeholder: t('app.type_name'), pencil: pencil(), err: r.err('name') })}</div>` })}
-  ${seg ? `<section class="sg"><h3 class="sg-l">${t('app.inc.how_often')}</h3>${seg}</section>` : ''}
+  const body = `\u0001${chipsApp(c, o, 'incType', typeDef, t('app.inc.type.salary'), (v) => TYPE_IC[v])}
+  ${heroSlot(q, r, 'amount', t('app.inc.amount'), line, `<div class="rec-hero">${tile(TYPE_IC[type], TYPE_TONE[type])}${nameSlot(q, r, 'name', t('app.inc.name'), t('app.type_name'))}</div>`)}
+  <section class="sg"><h3 class="sg-l">${t('app.inc.how_often')}</h3>${seg}</section>
   ${sheetGroup(rows)}${errLine(r, 'day')}${errLine(r, 'often')}
-  ${sheetGroup(`<p class="in-row">${t(pick === OFTEN.varies ? 'app.inc.no_fixed' : 'app.inc.expects')}</p>`, t(pick === OFTEN.varies ? 'app.inc.how_it_works' : salary ? 'app.inc.next_salaries' : 'app.inc.next_dates'))}${tail(c, r)}`
-  return sheet({ title: t('app.inc.title'), attrs: ' data-record="income"', body, footer: `${!amt ? `<p class="fine wait">${t('app.inc.need_amount')}</p>` : ''}${btn(t('app.inc.cta'), 'fSave', { id: q.id }, { cls: 'primary' })}` })
+  ${sheetGroup(`<p class="in-row">${t(pick === OFTEN.varies ? 'app.inc.no_fixed' : 'app.inc.expects')}</p>`, t(pick === OFTEN.varies ? 'app.inc.how_it_works' : salary ? 'app.inc.next_salaries' : 'app.inc.next_dates'))}
+  ${sheetGroup(textApp(c, o, 'note', t('app.inc.add_note'), t('app.inc.note_ph')))}${tail(c, r)}`
+  return sheet({ title: r.lf ? t('app.inc.title') : name || t('app.inc.title'), sub: r.lf ? '' : askText(q), attrs: ' data-record="income"', body, footer: `${r.lf && !amt ? `<p class="fine wait">${t('app.inc.need_amount')}</p>` : ''}${save(q, r, t('app.inc.cta'))}` })
 }
 
 // ---- Debts: AddDebtOptionSheet's kinds, then AddBorrowForm, AddInstallmentForm or the credit-card sheet ----
@@ -90,120 +150,141 @@ function debtChooser(q, r) {
 const KIND_COPY = { [WHO.card]: ['app.debt.opt.card', 'app.debt.opt.card_sub'], [WHO.shop]: ['app.debt.opt.install', 'app.debt.opt.install_sub'] }
 const btnRow = (q, r, o, n) => tapOpt(KIND_COPY[o] ? t(KIND_COPY[o][0]) : engPlain(o), KIND_COPY[o] ? t(KIND_COPY[o][1]) : t('app.debt.opt.borrow_sub'), KIND_UI[o] ?? ['user', 'var(--color-brand-amber)'], { id: q.id, key: r.key('who'), n })
 const tapOpt = (title, sub, [ic, tone], params) => tap(`<span class="opt-ic" style="background:color-mix(in oklab, ${tone} 14%, transparent);color:${tone}">${icon(ic, 18)}</span><span class="opt-t"><span class="opt-title">${esc(title)}</span><span class="opt-sub">${esc(sub)}</span></span><span class="opt-tick"></span>`, 'fPick', params, { cls: 'pick-opt' })
+const everyRow = (c, o) => `<div class="in-row"><span class="in-row-l">${t('app.debt.every')}</span><span class="pr-value">${segApp(c, o, 'every', 'month', t('app.debt.every'), (v) => t(`app.every.${v}`))}</span></div>`
 
 function borrowSheet(c, q, r, theyOwe) {
-  const nameK = 'name'
+  const o = r.owner
   const amtK = theyOwe ? 'amount' : 'owed'
-  const person = r.val(nameK)
+  const person = r.shown('name')
   const line = theyOwe ? t('app.debt.owes_you', { p: person || t('app.debt.someone') }) : t('app.debt.you_owe', { p: person || t('app.debt.them') })
   const rows = [
-    inputRow({ id: r.id(nameK), label: t('app.debt.person'), ...fset(q, r, nameK), value: person ?? '', placeholder: t('app.debt.person_ph'), err: r.err(nameK) }),
-    staticRow(t('app.debt.date'), t('app.today'), { pill: 'calendar' }),
-    theyOwe && r.has('when') ? dateRow(q, r, 'when') : '',
+    textSlot(q, r, 'name', t('app.debt.person'), t('app.debt.person_ph')),
+    textApp(c, o, 'for', t('app.debt.for'), t('app.debt.for_ph')),
+    dateApp(c, o, 'date', t('app.debt.date')),
+    accountApp(c, o, 'account', t(theyOwe ? 'app.debt.paid_from' : 'app.debt.received_in')),
+    theyOwe ? dateSlot(q, r, 'when') : '',
   ].join('')
-  const plan = !theyOwe && (r.has('payment') || r.has('day')) ? sheetGroup([
-    r.has('payment') ? inputRow({ id: r.id('payment'), label: r.label('payment'), ...fset(q, r, 'payment'), value: r.val('payment') ?? '', placeholder: '0', mode: 'decimal', amount: true, err: r.err('payment') }) : '',
-    staticRow(t('app.debt.every'), t('app.month'), { pill: 'repeat' }),
-    r.has('day') ? dayRow(q, r, 'day') : '',
-  ].join(''), t('app.debt.plan')) : ''
-  const body = `${amountHero({ id: r.id(amtK), label: t('app.inc.amount'), ...fset(q, r, amtK), value: r.val(amtK) ?? '', unit: r.unit, line, err: r.err(amtK) })}
+  const plan = !theyOwe ? sheetGroup([amtSlot(q, r, 'payment'), everyRow(c, o), daySlot(q, r, 'day')].join(''), t('app.debt.plan')) : ''
+  const body = `\u0001${heroSlot(q, r, amtK, t('app.inc.amount'), line)}
   ${segmentedShown(t('app.debt.direction'), [['i', t('app.debt.i_owe')], ['o', t('app.debt.owed_to_me')]], theyOwe ? 'o' : 'i')}
   ${sheetGroup(rows)}${errLine(r, 'when')}${plan}${errLine(r, 'day')}${tail(c, r)}`
-  return sheet({ title: t('app.debt.borrow_title'), attrs: ` data-record="${theyOwe ? 'lent' : 'debt'}"`, body, footer: btn(t('app.debt.cta_borrow'), 'fSave', { id: q.id }, { cls: 'primary' }) })
+  return sheet({ title: r.lf ? t('app.debt.borrow_title') : person || t('app.debt.borrow_title'), sub: r.lf ? '' : askText(q), attrs: ` data-record="${theyOwe ? 'lent' : 'debt'}"`, body, footer: save(q, r, t('app.debt.cta_borrow')) })
 }
 
-const ITEMS = [['phone', 'smartphone'], ['laptop', 'laptop'], ['appliance', 'refrigerator'], ['furniture', 'sofa'], ['car', 'car'], ['other', 'package']]
+const ITEM_IC = { phone: 'smartphone', laptop: 'laptop', appliance: 'refrigerator', furniture: 'sofa', car: 'car', other: 'package' }
 function installmentSheet(c, q, r) {
-  const body = `<div class="rec-chips">${ITEMS.map(([k, ic], i) => chipShown(t(`app.debt.item.${k}`), ic, i === 0)).join('')}</div>
-  ${amountHero({ id: r.id('owed'), label: r.label('owed'), ...fset(q, r, 'owed'), value: r.val('owed') ?? '', unit: r.unit, err: r.err('owed'), top: `<div class="rec-hero">${tile('smartphone', 'var(--color-brand-primary)')}${nameField({ id: r.id('name'), label: t('app.debt.item_name'), ...fset(q, r, 'name'), value: r.val('name') ?? '', placeholder: t('app.type_name'), pencil: pencil(), err: r.err('name') })}</div>` })}
-  ${segmentedShown(t('app.debt.enter_how'), [['total', t('app.debt.total_price')], ['per', t('app.debt.per_payment')]], 'total')}
-  ${sheetGroup([staticRow(t('app.debt.provider'), t('app.choose'), { muted: true }), staticRow(t('app.debt.starts'), t('app.today'), { pill: 'calendar' }), staticRow(t('app.debt.paid_with'), firstAccount(c))].join(''))}
-  ${sheetGroup([r.has('payment') ? inputRow({ id: r.id('payment'), label: r.label('payment'), ...fset(q, r, 'payment'), value: r.val('payment') ?? '', placeholder: '0', mode: 'decimal', amount: true, err: r.err('payment') }) : '', staticRow(t('app.debt.every'), t('app.month'), { pill: 'repeat' }), r.has('day') ? dayRow(q, r, 'day') : ''].join(''), t('app.debt.payment_plan'))}${errLine(r, 'day')}${tail(c, r)}`
-  return sheet({ title: t('app.debt.install_title'), attrs: ' data-record="debt"', body, footer: btn(t('app.debt.cta_install'), 'fSave', { id: q.id }, { cls: 'primary' }) })
+  const o = r.owner
+  const item = appVal(c, o, 'itemType', 'phone')
+  const body = `\u0001${chipsApp(c, o, 'itemType', 'phone', t('app.debt.item_name'), (v) => ITEM_IC[v])}
+  ${heroSlot(q, r, 'owed', t('app.debt.total_price'), '', `<div class="rec-hero">${tile(ITEM_IC[item], 'var(--color-brand-primary)')}${nameSlot(q, r, 'name', t('app.debt.item_name'), t('app.type_name'))}</div>`)}
+  ${segApp(c, o, 'planMode', 'total', t('app.debt.enter_how'), (v) => t(v === 'total' ? 'app.debt.total_price' : 'app.debt.per_payment'))}
+  ${sheetGroup([providerApp(c, o, 'provider', t('app.debt.provider')), dateApp(c, o, 'starts', t('app.debt.starts')), accountApp(c, o, 'paidWith', t('app.debt.paid_with'))].join(''))}
+  ${sheetGroup([amtSlot(q, r, 'payment'), everyRow(c, o), daySlot(q, r, 'day')].join(''), t('app.debt.payment_plan'))}${errLine(r, 'day')}${tail(c, r)}`
+  return sheet({ title: r.lf ? t('app.debt.install_title') : r.shown('name') || t('app.debt.install_title'), sub: r.lf ? '' : askText(q), attrs: ' data-record="debt"', body, footer: save(q, r, t('app.debt.cta_install')) })
 }
 
 function cardSheet(c, q, r) {
-  const owedK = r.has('owed') ? 'owed' : 'balance'
-  const body = `<span class="oc on">${icon('credit-card', 16)}${esc(t('app.card.locked'))}${icon('lock', 14)}</span>
-  ${sheetGroup([staticRow(t('app.card.bank_or_wallet'), t('app.choose'), { muted: true }), staticRow(t('app.card.last4'), t('app.optional'), { muted: true }),
-    r.has('name') ? inputRow({ id: r.id('name'), label: t('app.acc.name'), ...fset(q, r, 'name'), value: r.val('name') ?? '', placeholder: t('app.optional'), err: r.err('name') }) : '',
-    staticRow(t('app.card.pays_from'), t('app.decide_later'), { muted: true }), staticRow(t('app.card.currency'), r.cur)].join(''))}
+  const o = r.owner
+  const body = `\u0001<span class="oc on">${icon('credit-card', 16)}${esc(t('app.card.locked'))}${icon('lock', 14)}</span>
+  ${sheetGroup([providerApp(c, o, 'bank', t('app.card.bank_or_wallet')), textApp(c, o, 'last4', t('app.card.last4'), t('app.optional'), 'numeric'),
+    textSlot(q, r, 'name', t('app.acc.name'), t('app.optional')), accountApp(c, o, 'paysFrom', t('app.card.pays_from'), null), staticRow(t('app.card.currency'), r.cur)].join(''))}
   <h3 class="h3-sec">${t('app.card.credit')}</h3>
-  ${sheetGroup([r.has('limit') ? inputRow({ id: r.id('limit'), label: t('app.card.limit'), ...fset(q, r, 'limit'), value: r.val('limit') ?? '', placeholder: '30,000', mode: 'decimal', amount: true, err: r.err('limit') }) : staticRow(t('app.card.limit'), '30,000', { muted: true }),
-    r.has(owedK) ? inputRow({ id: r.id(owedK), label: t('app.card.owed_now'), ...fset(q, r, owedK), value: r.val(owedK) ?? '', placeholder: '8,420', mode: 'decimal', amount: true, err: r.err(owedK) }) : '',
-    r.has('payment') ? inputRow({ id: r.id('payment'), label: r.label('payment'), ...fset(q, r, 'payment'), value: r.val('payment') ?? '', placeholder: '0', mode: 'decimal', amount: true, err: r.err('payment') }) : '',
+  ${sheetGroup([r.has('limit') ? amtSlot(q, r, 'limit', t('app.card.limit'), '30,000') : r.shown('limit') != null ? amtSlot(q, r, 'limit', t('app.card.limit')) : textApp(c, o, 'limit', t('app.card.limit'), '30,000', 'decimal'),
+    amtSlot(q, r, 'owed', t('app.card.owed_now'), '8,420'), amtSlot(q, r, 'payment'),
     r.has('rate') ? inputRow({ id: r.id('rate'), label: `${r.label('rate')} (${t('field.rate_unit')})`, ...fset(q, r, 'rate'), value: r.val('rate') ?? '', placeholder: '0', mode: 'decimal', amount: true, err: r.err('rate') }) : '',
-    r.has('day') ? dayRow(q, r, 'day', t('app.card.due_day')) : staticRow(t('app.card.due_day'), t('app.choose'), { pill: 'calendar' })].join(''))}${errLine(r, 'day')}
-  ${sheetGroup(staticRow(t('app.card.default_new'), t('app.sub.off'), { muted: true }))}${tail(c, r)}`
-  return sheet({ title: t('app.card.title_credit'), attrs: ' data-record="debt"', body, footer: btn(t('app.card.cta_credit'), 'fSave', { id: q.id }, { cls: 'primary' }) })
+    r.has('day') || r.shown('day') ? daySlot(q, r, 'day', t('app.card.due_day')) : dayApp(c, o, 'dueDay', t('app.card.due_day'))].join(''))}${errLine(r, 'day')}
+  ${sheetGroup(onOff(c, o, 'defaultNew', t('app.card.default_new'), 'off'))}${tail(c, r)}`
+  return sheet({ title: r.lf ? t('app.card.title_credit') : r.shown('name') || t('app.card.title_credit'), sub: r.lf ? '' : askText(q), attrs: ' data-record="debt"', body, footer: save(q, r, t('app.card.cta_credit')) })
 }
 
 // ---- NewGoalFlow (one page): category chips, the target with the goal's tile and name, finish line, fund it ----
-const GOAL_CHIPS = [['vacation', 'plane'], ['house', 'house'], ['car', 'car'], ['education', 'graduation-cap'], ['wedding', 'heart'], ['custom', 'coins']]
-function goalBody({ amount, name, finish, note }) {
-  return `<div class="rec-chips">${GOAL_CHIPS.map(([k, ic]) => chipShown(t(k === 'custom' ? 'app.goal.custom' : `app.goal.cat.${k}`), ic, k === 'custom')).join('')}</div>
-  ${amount(`<div class="rec-hero">${tile('coins', 'var(--color-cat-2)')}${name}</div>`)}
-  ${sheetGroup(`${finish}${staticRow(t('app.goal.fund_it'), t('app.goal.add_myself'))}`)}
-  <p class="sh-note">${icon('coins', 16)}<span dir="auto">${esc(note)}</span></p>`
-}
+const GOAL_IC = { vacation: 'plane', house: 'house', car: 'car', education: 'graduation-cap', wedding: 'heart', custom: 'coins' }
+const goalCat = (c, o) => chipsApp(c, o, 'goalCat', 'custom', t('app.goal.custom'), (v) => GOAL_IC[v])
+const fundRow = (c, o) => `<div class="in-row"><span class="in-row-l">${t('app.goal.fund_it')}</span><span class="pr-value">${segApp(c, o, 'fundIt', 'share', t('app.goal.fund_it'), (v) => t(v === 'share' ? 'app.goal.share' : 'app.goal.add_myself'))}</span></div>`
+const pocketNote = (name) => `<p class="sh-note">${icon('coins', 16)}<span dir="auto">${esc(t('app.goal.pocket', { name: name || t('app.goal.name_ph') }))}</span></p>`
 function goalListSheet(c, q, r) {
-  const body = goalBody({
-    amount: (top) => amountHero({ id: r.id('amount'), label: t('app.goal.target'), ...fset(q, r, 'amount'), value: r.val('amount') ?? '', unit: r.unit, err: r.err('amount'), top }),
-    name: nameField({ id: r.id('name'), label: t('app.goal.name_aria'), ...fset(q, r, 'name'), value: r.val('name') ?? '', placeholder: t('app.goal.name_ph'), pencil: pencil(), err: r.err('name') }),
-    finish: r.has('by') ? dateRow(q, r, 'by', t('app.goal.finish_line')) : '',
-    note: t('app.goal.pocket', { name: r.val('name') || t('app.goal.name_ph') }),
-  })
-  return sheet({ title: t('app.goal.title'), attrs: ' data-record="goal"', body: `${body}${errLine(r, 'by')}${tail(c, r)}`, footer: btn(t('app.goal.cta'), 'fSave', { id: q.id }, { cls: 'primary' }) })
+  const o = r.owner
+  const cat = appVal(c, o, 'goalCat', 'custom')
+  const body = `\u0001${goalCat(c, o)}
+  ${heroSlot(q, r, 'amount', t('app.goal.target'), '', `<div class="rec-hero">${tile(GOAL_IC[cat], 'var(--color-cat-2)')}${nameSlot(q, r, 'name', t('app.goal.name_aria'), t('app.goal.name_ph'))}</div>`)}
+  ${sheetGroup(`${dateSlot(q, r, 'by', t('app.goal.finish_line'))}${fundRow(c, o)}`)}${pocketNote(r.shown('name'))}${errLine(r, 'by')}${tail(c, r)}`
+  return sheet({ title: r.lf ? t('app.goal.title') : r.shown('name') || t('app.goal.title'), sub: r.lf ? '' : askText(q), attrs: ' data-record="goal"', body, footer: save(q, r, t('app.goal.cta')) })
 }
 
 // ---- AddSubscriptionSheet, the configure step for a service typed by name ----
 function subSheet(c, q, r) {
-  const name = r.val('name')
+  const o = r.owner
+  const name = r.shown('name')
   const shown = name ? engPlain(name) : ''
   const initials = (shown || '?').slice(0, 2).toUpperCase()
-  const body = `${amountHero({ id: r.id('amount'), label: t('app.inc.amount'), ...fset(q, r, 'amount'), value: r.val('amount') ?? '', unit: r.unit, err: r.err('amount'), top: `<div class="rec-hero"><span class="sub-tile">${esc(initials)}</span></div>` })}
-  ${sheetGroup([inputRow({ id: r.id('name'), label: t('app.sub.service'), ...fset(q, r, 'name'), value: name ?? '', placeholder: t('app.optional'), err: r.err('name') }), staticRow(t('app.sub.first_charge'), t('app.today'), { pill: 'calendar' }), staticRow(t('app.debt.every'), t('app.month'), { pill: 'repeat' }), staticRow(t('app.debt.paid_with'), firstAccount(c)), staticRow(t('app.sub.remind'), t('app.sub.on'))].join(''), '', t('app.sub.tracked'))}${tail(c, r)}`
-  return sheet({ title: t('app.sub.title'), attrs: ' data-record="subscription"', body, footer: btn(shown ? t('app.sub.cta', { name: shown }) : t('app.sub.title'), 'fSave', { id: q.id }, { cls: 'primary' }) })
+  const body = `\u0001${heroSlot(q, r, 'amount', t('app.inc.amount'), '', `<div class="rec-hero"><span class="sub-tile">${esc(initials)}</span></div>`)}
+  ${sheetGroup([textSlot(q, r, 'name', t('app.sub.service'), t('app.optional')), dateApp(c, o, 'firstCharge', t('app.sub.first_charge')),
+    `<div class="in-row"><span class="in-row-l">${t('app.debt.every')}</span><span class="pr-value">${segApp(c, o, 'cycle', 'monthly', t('app.debt.every'), (v) => t(`app.cycle.${v}`))}</span></div>`,
+    accountApp(c, o, 'paidWith', t('app.debt.paid_with')), onOff(c, o, 'remind', t('app.sub.remind'), 'on')].join(''), '', t('app.sub.tracked'))}${tail(c, r)}`
+  return sheet({ title: t('app.sub.title'), attrs: ' data-record="subscription"', body, footer: save(q, r, shown ? t('app.sub.cta', { name: shown }) : t('app.sub.title')) })
 }
 
 // ---- AddHoldingSheet (Pocket and Investment tabs) with PocketFormSheet's amount ----
 function savingsSheet(c, q, r) {
+  const o = r.owner
   const kind = r.def('kind')
+  r.has('kind')
   const v = r.val('kind')
-  const gold = /gold/i.test(v ?? '')
-  const kinds = kind ? `<p class="sg-l">${t('app.sav.kind')}</p><div class="prov-list">${kind.options.map((o, n) => tapKind(engPlain(o), SAV_UI[o] ?? ['wallet', '#35D46F'], v === o, { id: q.id, key: r.key('kind'), n })).join('')}</div>` : ''
-  const karat = gold && r.has('karat') ? `<section class="sg"><h3 class="sg-l">${esc(r.label('karat'))}</h3>${segmented(r.label('karat'), r.def('karat').options.map((o, n) => [n, engPlain(o)]), r.def('karat').options.indexOf(r.val('karat')), 'fPick', (n) => ({ id: q.id, key: r.key('karat'), n }))}</section>` : ''
-  const body = `${segmentedShown(t('app.sav.tabs'), [['p', t('app.sav.pocket')], ['i', t('app.sav.investment')]], gold ? 'i' : 'p')}${kinds}${errLine(r, 'kind')}
-  ${amountHero({ id: r.id('amount'), label: r.label('amount'), ...fset(q, r, 'amount'), value: r.val('amount') ?? '', unit: gold ? `<span class="ah-unit">g</span>` : r.unit, err: r.err('amount') })}
-  ${r.has('name') ? sheetGroup(inputRow({ id: r.id('name'), label: t('app.acc.name'), ...fset(q, r, 'name'), value: r.val('name') ?? '', placeholder: t('app.optional'), err: r.err('name') })) : ''}${karat}${tail(c, r)}`
-  return sheet({ title: gold ? t('app.sav.cta_invest') : t('app.sav.title'), sub: t('app.sav.sub'), attrs: ' data-record="savings"', body, footer: btn(gold ? t('app.sav.cta_invest') : t('app.sav.cta'), 'fSave', { id: q.id }, { cls: 'primary' }) })
+  const gold = /gold/i.test(v ?? '') || r.rec?.assetType === 'gold'
+  const kinds = kind ? `<p class="sg-l">${t('app.sav.kind')}</p><div class="prov-list">${kind.options.map((x, n) => tapKind(engPlain(x), SAV_UI[x] ?? ['wallet', '#35D46F'], v === x, { id: q.id, key: r.key('kind'), n })).join('')}</div>` : ''
+  const karat = gold && r.has('karat') ? `<section class="sg"><h3 class="sg-l">${esc(r.label('karat'))}</h3>${segmented(r.label('karat'), r.def('karat').options.map((x, n) => [n, engPlain(x)]), r.def('karat').options.indexOf(r.val('karat')), 'fPick', (n) => ({ id: q.id, key: r.key('karat'), n }))}</section>` : ''
+  const body = `\u0001${segApp(c, o, 'savTab', gold ? 'investment' : 'pocket', t('app.sav.tabs'), (x) => t(x === 'pocket' ? 'app.sav.pocket' : 'app.sav.investment'))}${kinds}${errLine(r, 'kind')}
+  ${r.has('amount') || r.shown('amount') != null || r.lf ? heroSlot(q, r, 'amount', r.label('amount') || t('app.inc.amount')) : ''}
+  ${r.lf || r.shown('name') ? sheetGroup(textSlot(q, r, 'name', t('app.acc.name'), t('app.optional'))) : ''}${karat}${tail(c, r)}`
+  return sheet({ title: r.lf ? (gold ? t('app.sav.cta_invest') : t('app.sav.title')) : r.shown('name') || t('app.sav.title'), sub: r.lf ? t('app.sav.sub') : askText(q), attrs: ' data-record="savings"', body, footer: save(q, r, gold ? t('app.sav.cta_invest') : t('app.sav.cta')) })
 }
 const tapKind = (title, [ic, tone], on, params) => tap(`<span class="opt-ic" style="background:color-mix(in oklab, ${tone} 16%, transparent);color:${tone}">${icon(ic, 20)}</span><span class="opt-title">${esc(title)}</span>`, 'fPick', params, { cls: `prov kind${on ? ' on' : ''}`, pressed: on })
 
-/** The record's real sheet for a question about it; questions the app files on a record but asks of one detail (a
- * card's due day, a debt's rate) keep the sheet's frame with the question's own fields. */
+// ---- AddAccountSheet: Bank or Wallet, Balance today, the provider, last four and name ----
+function accountBody(c, o, balance, providerName, isWallet) {
+  return `${segApp(c, o, 'accType', isWallet ? 'wallet' : 'bank', t('app.acc.type'), (v) => t(v === 'bank' ? 'app.acc.bank' : 'app.acc.wallet'))}
+  ${balance}
+  ${sheetGroup(`${staticRow(t(appVal(c, o, 'accType', isWallet ? 'wallet' : 'bank') === 'wallet' ? 'app.acc.wallet' : 'app.acc.bank'), providerName)}${textApp(c, o, 'last4', t('app.acc.last4'), t('app.optional'), 'numeric')}${textApp(c, o, 'accName', t('app.acc.name'), t('app.optional'))}`)}`
+}
+function accountSheet(c, q, r) {
+  const rec = r.rec ?? {}
+  const body = `\u0001${accountBody(c, q.id, `<div class="amount-hero"><div class="ah-row" dir="ltr"><span class="ah-label">${esc(Number(rec.balance ?? 0).toLocaleString('en-US'))}</span><span class="ah-unit">${esc(r.cur)}</span></div><p class="ah-line">${t('app.acc.from_bank')}</p></div>`, rec.name ?? '', /wallet/.test(rec.type ?? ''))}${tail(c, r)}`
+  return sheet({ title: rec.name || t('app.acc.title'), sub: askText(q), attrs: ' data-record="account"', body, footer: save(q, r, t('app.acc.cta')) })
+}
+
+/** The record's real sheet for a question about it: the add sheet for a "do you have any" question, the same sheet in
+ * edit mode for a question about one of its details. */
 export function recordSheet(c, qid) {
-  const { plan, s } = c
+  const { plan } = c
   const q = plan.questions.find((x) => x.id === qid)
   const kind = recordKindOf(q)
   if (!q || !kind) return ''
-  const r = rowOf(c, q)
   const fam = q.id.split(':')[0]
-  if (fam === 'income.any') return incomeSheet(c, q, r)
+  const rec = recOfQ(c, q)
+  const debtKind = kind === 'debt' && rec ? (rec.kind === 'paymentMethods' || rec.debtType === 'credit_card' ? 'card' : rec.debtType === 'installment' ? 'install' : 'borrow') : null
+  const r = rowOf(c, q, kind === 'card' || debtKind === 'card' ? 'debt' : kind)
+  // What the sheet has no slot for is asked at its top; worked out after the sheet has taken its slots.
+  const out = pick(c, q, r, kind, fam, debtKind, rec)
+  return out.replace('\u0001', asked(c, q, r))
+}
+function pick(c, q, r, kind, fam, debtKind, rec) {
+  if (kind === 'income') return incomeSheet(c, q, r)
   if (fam === 'debts.any' || fam === 'debts.more') {
     const who = r.val('who')
+    r.has('who')
     if (!who) return debtChooser(q, r)
     if (who === WHO.card) return cardSheet(c, q, r)
     if (who === WHO.shop) return installmentSheet(c, q, r)
     return borrowSheet(c, q, r, false)
   }
-  if (fam === 'owed.to.you') return borrowSheet(c, q, r, true)
-  if (fam === 'goals.any') return goalListSheet(c, q, r)
-  if (fam === 'subs.any') return subSheet(c, q, r)
-  if (fam === 'savings.any') return savingsSheet(c, q, r)
-  if (fam === 'card.balance') return cardSheet(c, q, r)
-  const fe = s.formErr[q.id]
-  return sheet({ title: askText(q), sub: eng(q.strings?.why, q.why), attrs: ` data-record="${kind}"`, body: `<div class="answer">${questionForm(q, s.form[q.id], fe?.errors ?? [], s)}</div>${fe?.reason ? `<small class="err">${esc(t(fe.reason))}</small>` : ''}`, footer: savesOnTap(q) ? `<p class="fine wait">${t('build.tap_to_save')}</p>` : btn(t('rec.save'), 'fSave', { id: q.id }, { cls: 'primary' }) })
+  if (kind === 'card' || debtKind === 'card') return cardSheet(c, q, r)
+  if (debtKind === 'install') return installmentSheet(c, q, r)
+  if (kind === 'debt') return borrowSheet(c, q, r, rec?.direction === 'they_owe')
+  if (kind === 'lent') return borrowSheet(c, q, r, true)
+  if (kind === 'goal') return goalListSheet(c, q, r)
+  if (kind === 'subscription') return subSheet(c, q, r)
+  if (kind === 'savings') return savingsSheet(c, q, r)
+  return accountSheet(c, q, r)
 }
 
 /** What the tour left, one row per record, each opening its own sheet to correct the amount. */
@@ -256,8 +337,9 @@ export function knownSheet(c) {
 }
 
 /** A record's own sheet in edit mode, to correct its main amount (the tour wrote it; the builder never overwrites it by
- * itself): the sheet's AmountHero, the record's name as the title. */
-const EDIT_TILE = { account: ['landmark', 'var(--color-cat-5)'], income: ['briefcase', '#6366F1'], subscription: ['repeat', 'var(--color-cat-6)'], savings: ['vault', 'var(--color-cat-1)'], debt: ['landmark', 'var(--color-cat-3)'], lent: ['hand-coins', 'var(--color-brand-amber)'], goal: ['target', 'var(--color-cat-2)'] }
+ * itself): the sheet's AmountHero, the record's name as the title, and the app's own fields, editable. An account just
+ * picked in the provider list opens AddAccountSheet's add form. */
+const EDIT_TILE = { income: ['briefcase', '#6366F1'], subscription: ['repeat', 'var(--color-cat-6)'], savings: ['vault', 'var(--color-cat-1)'], debt: ['landmark', 'var(--color-cat-3)'], lent: ['hand-coins', 'var(--color-brand-amber)'], goal: ['target', 'var(--color-cat-2)'] }
 export function editSheet(c, id) {
   const { app, s } = c
   const x = recordOf(app, id)
@@ -265,12 +347,17 @@ export function editSheet(c, id) {
   const kind = { paymentMethods: 'account', incomeSources: 'income', subscriptions: 'subscription', savingsAccounts: 'savings', debts: x.r.direction === 'they_owe' ? 'lent' : 'debt', goals: 'goal' }[x.kind]
   const cur = x.r.currency ?? c.start.planCur
   const err = s.err?.key === `rec:${id}` ? t(s.err.text) : null
+  const hero = (label, line, top = '') => amountHero({ id: `f-rec-${id}`, label, type: 'recAmt', params: { id }, value: x.r[AMOUNT_FIELD[x.kind]] ?? '', unit: `<span class="ah-unit">${esc(cur)}</span>`, line, err, top })
+  if (kind === 'account') {
+    const fresh = (s.added ?? []).some((a) => a.id === id && a.fresh)
+    return sheet({ title: fresh ? t('app.acc.title') : x.r.name, sub: fresh ? '' : t('rec.correct'), attrs: ' data-record="account"', body: accountBody(c, id, hero(t('app.acc.balance_today'), t('app.acc.from_bank')), x.r.name, /wallet/.test(x.r.type ?? '')), footer: btn(fresh ? t('app.acc.cta') : t('rec.done'), 'sheetClose', {}, { cls: 'primary' }) })
+  }
   const [ic, tone] = EDIT_TILE[kind]
-  // An account: AddAccountSheet in edit mode (Bank or Wallet, Balance today and its line, the provider and name rows).
-  if (kind === 'account') return sheet({ title: x.r.name, sub: t('rec.correct'), attrs: ' data-record="account"', body: `${segmentedShown(t('app.acc.type'), [['bank', t('app.acc.bank')], ['wallet', t('app.acc.wallet')]], /wallet/.test(x.r.type) ? 'wallet' : 'bank')}
-  ${amountHero({ id: `f-rec-${id}`, label: t('app.acc.balance_today'), type: 'recAmt', params: { id }, value: x.r[AMOUNT_FIELD[x.kind]] ?? '', unit: `<span class="ah-unit">${esc(cur)}</span>`, line: t('app.acc.from_bank'), err })}
-  ${sheetGroup(`${staticRow(t(/wallet/.test(x.r.type) ? 'app.acc.wallet' : 'app.acc.bank'), x.r.provider ?? x.r.name)}${staticRow(t('app.acc.name'), x.r.name)}`)}`, footer: btn(t('rec.done'), 'sheetClose', {}, { cls: 'primary' }) })
-  return sheet({ title: x.r.name, sub: t('rec.correct'), attrs: ` data-record="${kind}"`, body: amountHero({ id: `f-rec-${id}`, label: t(`rec.amount.${kind}`, { cur }), type: 'recAmt', params: { id }, value: x.r[AMOUNT_FIELD[x.kind]] ?? '', unit: `<span class="ah-unit">${esc(cur)}</span>`, line: t(`rec.amount.${kind}`, { cur }), err, top: `<div class="rec-hero">${tile(ic, tone)}</div>` }), footer: btn(t('rec.done'), 'sheetClose', {}, { cls: 'primary' }) })
+  const extra = kind === 'income' ? sheetGroup(`${accountApp(c, id, 'into', t('app.inc.into'), x.r.paymentMethodId ?? firstAccount(c))}${textApp(c, id, 'note', t('app.inc.add_note'), t('app.inc.note_ph'))}`)
+    : kind === 'subscription' ? sheetGroup(`${accountApp(c, id, 'paidWith', t('app.debt.paid_with'))}${onOff(c, id, 'remind', t('app.sub.remind'), 'on')}`)
+    : kind === 'debt' || kind === 'lent' ? sheetGroup(`${textApp(c, id, 'for', t('app.debt.for'), t('app.debt.for_ph'))}${accountApp(c, id, 'account', t(kind === 'lent' ? 'app.debt.paid_from' : 'app.debt.received_in'))}`)
+    : kind === 'goal' ? sheetGroup(fundRow(c, id)) : ''
+  return sheet({ title: x.r.name, sub: t('rec.correct'), attrs: ` data-record="${kind}"`, body: `${hero(t(`rec.amount.${kind}`, { cur }), '', `<div class="rec-hero">${tile(ic, tone)}</div>`)}${extra}`, footer: btn(t('rec.done'), 'sheetClose', {}, { cls: 'primary' }) })
 }
 
 /** The category of a told number, by name (never its key). */
@@ -280,12 +367,12 @@ export const catName = (cat) => (CATS[cat] ? labelText(CATS[cat].label) : '')
 export function goalSheet(c) {
   const { s } = c
   const g = s.newGoal
+  const o = 'goal:new'
   const err = (k) => (s.err?.key === k ? t(s.err.text) : null)
-  const body = goalBody({
-    amount: (top) => amountHero({ id: 'f-goal-target', label: t('app.goal.target'), type: 'goalTarget', value: g.target, unit: `<span class="ah-unit">${esc(c.start.planCur)}</span>`, err: err('goal:target'), top }),
-    name: nameField({ id: 'f-goal-name', label: t('app.goal.name_aria'), type: 'goalName', value: g.name, placeholder: t('app.goal.name_ph'), pencil: pencil() }),
-    finish: pickerRow(t('app.goal.finish_line'), g.deadline ? dayY(g.deadline) : t('app.choose'), 'date|goal|deadline', { pill: 'calendar' }),
-    note: t('app.goal.pocket', { name: g.name || t('app.goal.name_ph') }),
-  })
-  return sheet({ title: t('app.goal.title'), sub: t('goalpick.sheet_lead'), attrs: ' data-record="goal"', body: `${body}${err('goal:new') ? `<small class="err">${esc(err('goal:new'))}</small>` : ''}`, footer: btn(t('app.goal.cta'), 'goalSave', {}, { cls: 'primary' }) })
+  const cat = appVal(c, o, 'goalCat', 'custom')
+  const body = `${goalCat(c, o)}
+  ${amountHero({ id: 'f-goal-target', label: t('app.goal.target'), type: 'goalTarget', value: g.target, unit: `<span class="ah-unit">${esc(c.start.planCur)}</span>`, err: err('goal:target'), top: `<div class="rec-hero">${tile(GOAL_IC[cat], 'var(--color-cat-2)')}${nameField({ id: 'f-goal-name', label: t('app.goal.name_aria'), type: 'goalName', value: g.name, placeholder: t('app.goal.name_ph'), pencil: pencil() })}</div>` })}
+  ${sheetGroup(`${pickerRow(t('app.goal.finish_line'), g.deadline ? dayY(g.deadline) : t('app.choose'), 'date|goal|deadline', { pill: 'calendar' })}${fundRow(c, o)}`)}${pocketNote(g.name)}
+  ${err('goal:new') ? `<small class="err">${esc(err('goal:new'))}</small>` : ''}`
+  return sheet({ title: t('app.goal.title'), sub: t('goalpick.sheet_lead'), attrs: ' data-record="goal"', body, footer: btn(t('app.goal.cta'), 'goalSave', {}, { cls: 'primary' }) })
 }
