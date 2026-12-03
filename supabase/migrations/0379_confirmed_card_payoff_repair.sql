@@ -1,4 +1,4 @@
--- 0377 Confirmed card repayments that never reduced their card (data only, no schema). NOT APPLIED: waits for the owner's word.
+-- 0379 Confirmed card repayments that never reduced their card (data only, no schema). NOT APPLIED: waits for the owner's word.
 --
 -- Before this PR, a card-repayment SMS held for confirmation ("needs confirm") and then confirmed by the user was booked as a
 -- plain `CC Payoff` expense with no debt payment, so the card kept owing the amount already paid. The confirm now books the
