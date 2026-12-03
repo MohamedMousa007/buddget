@@ -143,7 +143,7 @@ export function DebtDetailSheet({ debtId, onClose, onPay, onEdit, readOnly = fal
       label: c.menu.delete,
       destructive: true,
       icon: <Trash2 className="size-4 shrink-0" />,
-      onSelect: () => void confirm({ title: lt.deleteTitle(debt.name || who), body: lt.deleteBody, confirmLabel: t.common.delete, destructive: true })
+      onSelect: () => void confirm({ title: lt.deleteTitle(debt.name || who), body: debt.debtType === 'credit_card' ? t.paymentMethods.deleteCardBody : lt.deleteBody, confirmLabel: t.common.delete, destructive: true })
         .then((ok) => { if (ok) { useFinanceStore.getState().deleteDebt(debt.id); onClose() } }),
     },
   ]

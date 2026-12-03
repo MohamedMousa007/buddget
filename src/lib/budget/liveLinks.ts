@@ -13,7 +13,8 @@ import type {
 import type { FactDebt } from '@/lib/budget/facts'
 import type { DebtExtras, GoalExtras, SubscriptionItem, SubscriptionsExtras } from '@/lib/budget/planView.types'
 import type { GoalStatusView } from '@/lib/goals/goalStatus'
-import { minimumPaymentAmount } from '@/lib/debt/computeCreditCardBalance'
+import { cardPlansOf, minimumPaymentAmount } from '@/lib/debt/computeCreditCardBalance'
+import { isCardPlan } from '@/lib/debt/bnpl'
 import { installmentPaymentsCompleted } from '@/lib/debts/installmentSchedule'
 import { sourcePaydayDays } from '@/lib/utils/paydaySchedule'
 import { chargeAmount, chargesLeftThisMonth, forecastCharges, isCharging, yearlySetAside } from '@/lib/subscriptions/subscriptionForecast'
@@ -26,6 +27,7 @@ import {
   calculateDebtRemaining,
   calculateDebtRemainingInBaseCurrency,
   filterDebtPaymentsByMonth,
+  getMonthRange,
 } from '@/lib/utils/calculations'
 import { convertCurrency } from '@/lib/utils/currency'
 import { expenseAmountInBase } from '@/lib/utils/calculations'
@@ -168,6 +170,38 @@ export function debtPaidByDebt(
     if (d && d.direction !== 'they_owe') out[d.id] = (out[d.id] ?? 0) + debtToBase(p.amountPaid, d, c)
   }
   return out
+}
+
+/**
+ * What a debt line spent in the cycle, base: its payments, except where they settle spending already counted. Card purchases are
+ * spending in their category lines at purchase (LOGIC_SPEC §4.3), so a card line counts only the part of its payments that pays
+ * down the balance the card was set up with (payments go to the oldest balance first). A plan inside a card is a settlement
+ * (§4.10): its full price was spending at purchase, so its payments count 0.
+ */
+export function debtLineSpendByDebt(
+  debts: Debt[],
+  c: DebtLiveCtx,
+  monthKey: string,
+  monthStartDay: number
+): Record<string, number> {
+  const paid = debtPaidByDebt(debts, c, monthKey, monthStartDay)
+  const cycleStart = format(getMonthRange(monthKey, monthStartDay).start, 'yyyy-MM-dd')
+  const inCycle = new Set(filterDebtPaymentsByMonth(c.debtPayments, monthKey, monthStartDay).map((p) => p.id))
+  for (const d of debts) {
+    if (!paid[d.id]) continue
+    if (d.debtType === 'credit_card') {
+      const own = c.debtPayments.filter((p) => p.debtId === d.id)
+      const before = own.filter((p) => !inCycle.has(p.id) && p.date.slice(0, 10) < cycleStart).reduce((s, p) => s + p.amountPaid, 0)
+      const now = own.filter((p) => inCycle.has(p.id)).reduce((s, p) => s + p.amountPaid, 0)
+      const carried = Math.max(0, d.startingBalance)
+      const down = Math.min(before + now, carried) - Math.min(before, carried)
+      paid[d.id] = now > 0 ? paid[d.id] * (down / now) : 0
+    } else if (isCardPlan(d)) {
+      const card = debts.find((x) => x.id === d.linkedCreditCardDebtId)
+      if (card && cardPlansOf(card, debts, c.expenses).some((x) => x.id === d.id)) paid[d.id] = 0
+    }
+  }
+  return paid
 }
 
 export function debtExtras(live: LiveDebt, paidThisCycle: number, c: DebtLiveCtx): DebtExtras {
