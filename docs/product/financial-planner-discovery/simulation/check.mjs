@@ -493,8 +493,8 @@ test('R-35', 'comparators are total: events on the same date keep one order', ()
 test('R-39', 'a twice-monthly pay is shown per pay and per month', () => {
   // The page is being rebuilt in parallel; when it cannot render, this page check is reported, not silently passed.
   let html = null
-  try { html = VIEW ? VIEW.renderPhone({ ...VIEW.initialState('nour'), screen: 'income' }) : null; if (!VIEW) pageNotes.push('R-39 not run: the page did not load') } catch (e) { pageNotes.push(`R-39 not run: the page did not render (${e.message})`) }
-  if (html !== null) ok(/15,000 each pay, (about )?(EGP )?30,000 a month/.test(html), 'per-pay and per-month figures on the income card (wording from the page being rebuilt)')
+  try { html = VIEW ? VIEW.renderPhone({ ...VIEW.initialState('nour'), screen: 'questions', sheet: 'known' }) : null; if (!VIEW) pageNotes.push('R-39 not run: the page did not load') } catch (e) { pageNotes.push(`R-39 not run: the page did not render (${e.message})`) }
+  if (html !== null) ok(/15,000 each pay, (about )?(EGP )?30,000 a month/.test(html), 'per-pay and per-month figures on the income record (What I know)')
 })
 
 test('R-40', 'every policy number has a basis; no protected share of lifestyle remains (A3)', () => {
@@ -1201,6 +1201,207 @@ await runN5({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} 
 
 const { runN6 } = await import('./check-n6.mjs')
 await runN6({ ok, test: async (id, name, fn) => { await fn(); tests.push(`${id} ${name}`) } })
+
+// ---------------------------------------------------------------- Part 7: the builder on the new onboarding (document 24)
+// The intent (section 5.3): needs, known costs, what is owed, lifestyle, catch-ups and the starter safety net keep their
+// order and amounts; the intent orders only what is shared after them.
+const intentBase = () => {
+  const p = base()
+  p.incomes[0].value = E(30000)
+  p.spend = [{ id: 'rent', cat: 'housing.rent', value: E(6000), cadence: monthly(1), prov: conf }, { id: 'food', cat: 'food.groceries', value: E(4000), cadence: monthly(), prov: conf }, { id: 'out', cat: 'food.eating_out', value: E(1500), cadence: monthly(), prov: conf }]
+  p.debts = [{ id: 'loan', label: 'Bank debt', creditor: 'Bank', kind: 'bank_loan', value: E(60000), payment: E(2500), cadence: monthly(5), apr: 12, consequence: 'standard', prov: conf }]
+  p.goals = [{ id: 'trip', label: 'Trip', target: E(40000), deadline: '2027-10-01', priority: 1, indexed: false, prov: conf }, { id: 'car', label: 'Car', target: E(90000), deadline: '2027-12-01', priority: 2, indexed: false, prov: conf }]
+  p.answered = [...p.answered, 'debts.more:1', 'debt.security:loan', 'goal.earmark:trip', 'goal.earmark:car', 'owed.to.you', 'events.coming']
+  return p
+}
+const withIntent = (p, intent, extra = {}) => ({ ...p, prefs: { ...(p.prefs ?? {}), ...(intent ? { intent } : {}), ...extra } })
+const before = (plan) => plan.alloc.parts.filter((x) => ['needs', 'known', 'owed', 'living', 'catchup', 'starter'].includes(x.tier)).map((x) => [x.id, x.tier, x.want, x.funded])
+const stepFunded = (plan, tier) => plan.alloc.parts.filter((x) => x.tier === tier).reduce((s, x) => s + x.funded, 0)
+test('INTENT-1', 'an intent leaves needs, known costs, what is owed, lifestyle, catch-ups and the starter safety net as they are; it is recorded and hashed', () => {
+  const p = intentBase()
+  const none = quick(p)
+  for (const intent of ['save', 'goal', 'debt']) {
+    const x = quick(withIntent(p, intent))
+    ok(stable(before(x)) === stable(before(none)), `${intent}: the parts before the shared money changed`)
+    ok(x.meta.intent === intent, `${intent}: plan.meta.intent is ${x.meta.intent}`)
+    ok(x.meta.inputHash !== none.meta.inputHash, `${intent}: the intent is not part of the input hash`)
+    invariants(x, `intent ${intent}`)
+  }
+  ok(none.meta.intent === null, 'no intent (Blank): plan.meta.intent is null')
+  ok(stable(quick(withIntent(p, null)).alloc) === stable(none.alloc), 'no intent: the default order')
+})
+test('INTENT-2', 'Save more puts the fuller safety net before goals; Plan a big goal puts the chosen goal first; Get out of debt puts extra debt payments first', () => {
+  const p = intentBase()
+  const none = quick(p)
+  const save = quick(withIntent(p, 'save'))
+  ok(stepFunded(save, 'reserve') >= stepFunded(none, 'reserve') && stepFunded(save, 'reserve') > 0, 'save: the fuller safety net gets money first')
+  ok(save.alloc.parts.findIndex((x) => x.tier === 'reserve') < save.alloc.parts.findIndex((x) => x.tier === 'goals'), 'save: the safety net comes before goals')
+  const goal = quick(withIntent(p, 'goal', { intentGoal: 'car' }))
+  const car = goal.alloc.lines.find((l) => l.id === 'car')
+  ok(car.funded === car.want && goal.meta.intentGoal === 'car', `goal: the chosen goal is funded first and recorded (${car.funded} of ${car.want}, ${goal.meta.intentGoal})`)
+  ok(goal.alloc.parts.findIndex((x) => x.tier === 'goals') < goal.alloc.parts.findIndex((x) => x.tier === 'reserve'), 'goal: goals come before the fuller safety net')
+  ok(quick(withIntent(p, 'goal')).alloc.lines.find((l) => l.id === 'trip').funded === quick(withIntent(p, 'goal')).alloc.lines.find((l) => l.id === 'trip').want, 'goal with no goal named: the first goal by priority')
+  const debt = quick(withIntent(p, 'debt'))
+  const extra = debt.alloc.lines.find((l) => l.kind === 'debt_extra')
+  ok(!none.alloc.lines.some((l) => l.kind === 'debt_extra' && l.funded > 0), 'no intent: a cheap bank debt takes no extra (it is not costly)')
+  ok(extra && extra.funded > 0 && extra.ref === 'loan', 'debt: extra payments go to the bank debt')
+  ok(debt.alloc.parts.findIndex((x) => x.tier === 'costly') < debt.alloc.parts.findIndex((x) => x.tier === 'reserve'), 'debt: extra debt payments come before the fuller safety net')
+})
+// D42 "% known": the share of this month's money as lived (income and the costs carried) the person gave; plan outputs
+// are not counted; each line at most 40% of the total; a missing part at its category estimate; none is a known zero.
+const est = (id, cat, amt) => ({ id, cat, value: E(amt), cadence: monthly(), prov: { source: 'benchmark', status: 'estimate', at: '2026-12-01' } })
+const closedOf = (p0) => { let p = p0; for (let i = 0; i < 6; i++) { const open = quick(p).questions.filter((q) => q.id !== 'debts.rank'); if (!open.length) break; p = { ...p, answered: [...p.answered, ...open.map((q) => q.id)], goals: (p.goals ?? []).map((g) => ({ ...g, indexed: false })) } } return p }
+test('D42-1', '"% known": nothing to measure gives no number; every amount given and nothing open is 100; plan outputs are not counted', () => {
+  const empty = quick({ id: 'e', country: 'EG', planCur: 'EGP', incomes: [], accounts: [] })
+  ok(empty.quality.knownPercent === null && empty.quality.known.total === 0, `nothing entered: no number (${empty.quality.knownPercent})`)
+  const closed = quick(closedOf(intentBase()))
+  ok(closed.questions.length === 0, `a closed profile has no open question (${closed.questions.map((q) => q.id)})`)
+  ok(closed.quality.knownPercent === 100, `every amount from the person and nothing open is 100 (${closed.quality.knownPercent})`)
+  ok(!closed.quality.known.lines.some((l) => ['goal', 'reserve', 'longterm', 'debt_extra', 'debt_flex'].includes(l.kind)), 'goals, the safety net and extra payments are not lines of "% known"')
+  ok(closed.quality.known.lines.some((l) => l.kind === 'income') && closed.quality.known.lines.some((l) => l.kind === 'debt_min'), 'income and the debt payment are')
+})
+test('D42-2', '"% known": an estimate or a missing part is unknown, sized at its category estimate; one line weighs at most 40%; floor; none is a known zero', () => {
+  const p = closedOf(intentBase())
+  const withEst = quick({ ...p, spend: [...p.spend, est('util', 'utilities.electricity', 900)] })
+  ok(withEst.quality.knownPercent < 100 && withEst.quality.known.lines.find((l) => l.id === 'util')?.known === false, `an estimated line is unknown (${withEst.quality.knownPercent})`)
+  const k = withEst.quality.known
+  ok(withEst.quality.knownPercent === Math.floor((100 * k.known) / k.total), `floor(100 x known / total): ${k.known} / ${k.total}`)
+  const huge = quick({ ...p, spend: [...p.spend, est('big', 'household.clothing', 900000)] })
+  const big = huge.quality.known.lines.find((l) => l.id === 'big')
+  ok(big && big.weight === Math.round(0.4 * huge.quality.known.uncapped) && huge.quality.knownPercent > Math.floor((100 * huge.quality.known.known) / huge.quality.known.uncapped), `one large line weighs at most 40% of the total (${huge.quality.knownPercent}%, weight ${big?.weight} of ${huge.quality.known.uncapped})`)
+  const noHousing = quick({ ...p, housing: undefined, answered: p.answered.filter((x) => !x.startsWith('housing')) })
+  const missing = noHousing.quality.known.lines.find((l) => l.missing === 'housing')
+  ok(missing && missing.known === false && missing.weight === Math.round(noHousing.n.incomeBasis * 0.25), `a missing home is unknown at its category estimate (${JSON.stringify(missing)})`)
+  ok(!quick(p).quality.known.lines.some((l) => l.missing), 'a part closed with "none" carries no weight')
+})
+test('D43', 'money someone owes you: an "owed to you" record, never spending or income; its expected repayment is in the dated ledger on its date only; it does not close savings', () => {
+  const p = intentBase()
+  const lent = { ...p, answered: p.answered.filter((x) => x !== 'savings.any'), accounts: [...p.accounts, { id: 'ahmed', label: 'Ahmed', type: 'receivable', role: 'store', balance: E(2000), expectedBy: '2027-01-10', prov: conf }] }
+  const pl = quick(lent)
+  ok(pl.alloc.income === quick(p).alloc.income, 'not income in the month')
+  ok(!pl.alloc.lines.some((l) => l.label === 'Ahmed'), 'not a spending line')
+  const back = pl.cashflow.periods.find((x) => (x.repayments ?? []).some((r) => r.label.startsWith('Ahmed')))
+  ok(back && back.start === '2027-01-10' && back.income === 0 && back.repaid === 200000, `the repayment arrives on its date as money coming back, not income: ${JSON.stringify(back && { start: back.start, income: back.income, repaid: back.repaid })}`)
+  ok(pl.questions.some((q) => q.id === 'savings.any'), 'money owed to you is not savings: "do you have money put aside?" is still asked')
+  ok(!quick({ ...lent, accounts: lent.accounts.map((a) => (a.id === 'ahmed' ? { ...a, expectedBy: undefined } : a)) }).cashflow.periods.some((x) => (x.repayments ?? []).length), 'no date: nothing in the ledger')
+})
+test('D44', 'the smartest order: legal risk first, then the highest effective rate; proposed beside the other order with interest and dates; pre-filled when money is short, applied only on a tap', () => {
+  const p = intentBase()
+  const two = { ...p, debts: [...p.debts, { id: 'shop', label: 'Shop instalment', creditor: 'Shop', kind: 'installment', value: E(9000), payment: E(1500), remaining: 6, cadence: monthly(10), consequence: 'legal', prov: conf }, { id: 'card', label: 'Card', creditor: 'Visa', kind: 'credit_card', value: E(20000), payment: E(1500), apr: 30, cadence: monthly(12), consequence: 'standard', prov: conf }], answered: [...p.answered, 'debts.more:3', 'debt.security:card', 'debt.security:shop'] }
+  const pl = quick(two)
+  ok(stable(pl.debts.proposedOrder) === stable(['shop', 'card', 'loan']), `proposed order: ${pl.debts.proposedOrder}`)
+  ok(pl.debts.avalanche && pl.debts.snowball && Number.isFinite(pl.debts.avalanche.totalInterest) && pl.debts.avalanche.debts.every((d) => 'months' in d), 'with its total interest and the other order beside it')
+  const short = quick({ ...two, incomes: [{ ...two.incomes[0], value: E(11000) }] })
+  ok(short.alloc.rankNeeded && stable(short.alloc.suggestedOrder) === stable(short.alloc.owed.map((o) => o.id).sort((a, b) => ['shop', 'card', 'loan'].indexOf(a) - ['shop', 'card', 'loan'].indexOf(b))), `money short: the proposed order is offered (${short.alloc.suggestedOrder})`)
+  ok(short.alloc.undistributed > 0, 'and not applied until the person confirms it')
+  ok(!/\bloans?\b/i.test(JSON.stringify(pl.questions.map((q) => [q.ask, q.why, q.fields]))), 'no question says "loan"')
+})
+// D45, D46 and counting a card once.
+test('D45', 'a card purchase is spending in its month and adds to what is owed; interest is spending and adds to it; "charged to cards, not paid yet" is reported', () => {
+  const p = intentBase()
+  const c = { ...p, cards: [{ id: 'cc', label: 'Visa', type: 'credit', limit: E(30000), balance: E(5000), paysInFull: 'no', payment: E(1000), apr: 24, dueDay: 12, prov: conf }], spend: p.spend.map((x) => (x.id === 'out' ? { ...x, paidBy: 'cc' } : x)), answered: [...p.answered, 'card.costs:cc', 'card.inFull:cc', 'debt.security:cc', 'debts.more:2'] }
+  const pl = quick(c)
+  const k = pl.cards[0]
+  ok(pl.alloc.lines.find((l) => l.id === 'out').want === 150000, 'the purchase stays a spending line of its month')
+  ok(k.months[0].balance === 500000 + k.months[0].interest - k.months[0].payment + 150000, 'it adds to what is owed, with the interest')
+  ok(pl.charged && pl.charged.notPaid === 150000 + k.interestMonthly && pl.charged.interest === k.interestMonthly, `charged to cards, not paid yet: ${JSON.stringify(pl.charged)}`)
+  const debtLines = pl.alloc.lines.filter((l) => l.kind === 'debt_min' && l.ref === 'cc')
+  ok(debtLines.length === 1 && debtLines[0].want === 100000, 'the card line pays down the balance carried, never the month\'s purchases again')
+})
+test('D46', 'a cash advance or wallet top-up on a credit card lowers the available limit and adds to what is owed; it is not spending; its fee is', () => {
+  const p = intentBase()
+  const card = { id: 'cc', label: 'Visa', type: 'credit', limit: E(30000), balance: E(5000), paysInFull: 'no', payment: E(1000), apr: 24, dueDay: 12, prov: conf }
+  const base0 = quick({ ...p, cards: [card], answered: [...p.answered, 'card.costs:cc', 'card.inFull:cc', 'debt.security:cc', 'debts.more:2'] })
+  const adv = quick({ ...p, cards: [{ ...card, advances: [{ amount: E(3000), fee: E(90), kind: 'atm' }] }], answered: [...p.answered, 'card.costs:cc', 'card.inFull:cc', 'debt.security:cc', 'debts.more:2'] })
+  ok(adv.cards[0].balance === base0.cards[0].balance + 309000 && adv.cards[0].available === base0.cards[0].available - 309000, 'owed and available move by the advance and its fee')
+  ok(adv.alloc.lines.reduce((s, l) => s + l.want, 0) === base0.alloc.lines.reduce((s, l) => s + l.want, 0), 'the advance is not spending in the month\'s lines')
+  ok(adv.charged.fees === 9000 && adv.charged.spending === base0.charged.spending && adv.charged.notPaid === adv.charged.spending + adv.charged.interest + 9000, `its fee is spending, charged to the card: ${JSON.stringify(adv.charged)}`)
+})
+test('ONCE', 'an instalment or BNPL plan is counted once: one payment line, no spending line for the same thing', () => {
+  const p = intentBase()
+  const pl = quick({ ...p, debts: [...p.debts, { id: 'bnpl', label: 'Phone (valU)', creditor: 'valU', kind: 'installment', value: E(6000), payment: E(1000), remaining: 6, cadence: monthly(3), consequence: 'standard', prov: conf }], answered: [...p.answered, 'debts.more:2', 'debt.security:bnpl'] })
+  ok(pl.alloc.lines.filter((l) => l.ref === 'bnpl' || l.id.startsWith('bnpl')).length === 1, 'one line for the plan')
+  ok(pl.cashflow.periods.flatMap((x) => x.due).filter((d) => d.label.startsWith('Phone (valU)') && d.date.slice(0, 7) === '2026-12').length === 1, 'paid once in the month')
+})
+test('PAYDAY', 'a monthly pay with the next payday the app snapped to a working day: that occurrence is on the snapped date, later months on their day', () => {
+  const p = intentBase()
+  p.incomes = [{ ...p.incomes[0], cadence: { type: 'monthly', day: 25, next: '2026-12-24' } }]
+  const pays = quick(p).cashflow.periods.filter((x) => x.income > 0).map((x) => x.start)
+  ok(pays[0] === '2026-12-24' && pays.includes('2027-01-25'), `paydays: ${pays.slice(0, 3)}`)
+  ok(quick({ ...p, incomes: [{ ...p.incomes[0], cadence: { type: 'monthly', day: 25, next: 'soon' } }] }).warnings.some((w) => w.id === p.incomes[0].id), 'a next payday that is not a date is reported')
+})
+test('C-INCOME', 'with no income known, the first question is income: nothing else can be sized without it', () => {
+  const q = quick({ id: 'c', country: 'EG', planCur: 'EGP', incomes: [], accounts: [] }).questions
+  ok(q[0]?.id === 'income.any', `first question: ${q[0]?.id}`)
+})
+
+// The adapter (document 24, sections 2 and 3): app-shaped records to the engine's profile; rules 1 to 6 as a table.
+const { fromApp } = await import('./adapter/fromApp.js')
+const { STARTS, appFromProfile } = await import('./data/app-records.js')
+const COPY = await import('./copy.js')
+const fromAppPlan = (app) => quick(fromApp(app).profile)
+const tourApp = (status, extra = {}) => ({ ...structuredClone(STARTS.omar), ...extra, profile: { ...structuredClone(STARTS.omar.profile), financialProfile: { budgetProfile: {}, onboarding: { v: 1, tour: { stop: null, paused: false, status } }, ...(extra.fp ?? {}) } } })
+const goalRec = { id: 'g1', name: 'Car', targetAmount: 90000, currency: 'EGP', targetDate: '2028-01-01', priority: 1 }
+test('ADAPT-RULES', 'rules 1 to 6: a record beats a status; none closes only debts, savings, subscriptions and goals without a record; income none is irregular; skipped asks', () => {
+  const qs = (app) => fromAppPlan(app).questions.map((q) => q.id)
+  // Rule 1: a record beats a status.
+  ok(!qs(tourApp({ goals: 'none' }, { goals: [goalRec] })).includes('goals.any') && fromAppPlan(tourApp({ goals: 'none' }, { goals: [goalRec] })).goals.length === 1, 'rule 1: a goal record with Goals "none" is planned, not closed')
+  // Rule 2: none closes, without a record, only where none means none.
+  for (const [topic, q] of [['debts', 'debts.any'], ['savings', 'savings.any'], ['subscriptions', 'subs.any'], ['goals', 'goals.any']]) {
+    ok(!qs(tourApp({ [topic]: 'none' })).includes(q), `rule 2: ${topic} none closes ${q}`)
+    ok(qs(tourApp({ [topic]: 'skipped' })).includes(q), `rule 4: ${topic} skipped asks ${q}`)
+    ok(qs(tourApp({})).includes(q), `rule 4: no status asks ${q}`)
+  }
+  ok(!qs(tourApp({ debts: 'none' })).includes('owed.to.you'), 'rule 2: Debts none also closes "does anyone owe you" (the stop covers money lent)')
+  const lentOnly = tourApp({ debts: 'none' }, { debts: [{ id: 'l1', name: 'Sara', debtType: 'personal', direction: 'they_owe', currency: 'EGP', balance: 500 }] })
+  ok(!qs(lentOnly).includes('debts.any'), 'rule 1: money lent is not a debt the person owes: Debts none still closes "do you owe anyone"')
+  // Rule 3: income none is irregular income: the usual month becomes a varying income and the slow month is asked.
+  const irr = fromAppPlan(tourApp({ income: 'none' }, { fp: { incomeStability: 'variable', incomeAverage: 9000 } }))
+  ok(irr.n.incomes[0]?.varying && irr.questions.some((q) => q.id.startsWith('income.low:')), 'rule 3: income none with a usual month asks the slow month')
+  ok(qs(tourApp({ income: 'none' })).includes('income.any'), 'rule 3: income none with no figure asks the usual month (income), it never means no income')
+  // Rule 5: a done stop closes "anyone else"; a gap in a record is asked as that record's field.
+  const a = fromAppPlan(STARTS.mohamed)
+  ok(!a.questions.some((q) => q.id.startsWith('debts.more')), 'rule 5: Debts done closes "anyone else?"')
+  ok(a.questions.some((q) => q.id === 'due:debt.valu'), 'rule 5: valU has no due day: asked as that debt\'s field')
+  // Rule 1 again (start B): Savings "none" but a gold record: the gold is held and savings are not asked.
+  const b = fromAppPlan(STARTS.rana)
+  ok(!b.questions.some((q) => q.id === 'savings.any') && b.n.stores.some((x) => x.id === 'hold.gold'), 'rule 1: a gold record beats Savings "none"')
+  // Free to spend is the balance less the pockets inside the account.
+  ok(a.cashflow.opening === 2919900 && a.reserve.now === 1500000, `pockets: free to spend ${a.cashflow.opening}, safety net ${a.reserve.now}`)
+  // The engine reads no app shape: nothing app-specific reaches its profile.
+  ok(!/paymentMethods|incomeSources|savingsAccounts|financialProfile|budgetProfile/.test(JSON.stringify(fromApp(STARTS.mohamed).profile)), 'the engine profile holds no app field names')
+})
+test('ADAPT-ONE-PATH', 'every earlier person, converted to app records, gives the same plan back through the adapter (one path for everyone)', () => {
+  const { resolve: rs, apply: ap } = { resolve, apply }
+  for (const p of PERSONAS) {
+    const start = structuredClone(p.base)
+    const prof = p.candidates ? ap(start, rs(start, p.candidates, { utterance: p.narrative.text, planCur: start.planCur }), p.decisions ?? {}, { source: p.narrative.mode, at: '2026-12-01', utterance: `${p.id}.u1` }) : start
+    const back = fromApp(appFromProfile(prof)).profile
+    ok(quick(back).meta.inputHash === quick(prof).meta.inputHash, `${p.id}: the plan through the app records differs`)
+  }
+})
+test('ACCEPT-A', 'start A (Mohamed, full tour) against the onboarding mockup: free to spend, Dahab a month, next payday, % known', () => {
+  const plan = buildPlan(fromApp(STARTS.mohamed).profile, SNAPSHOT, { sensitivity: false })
+  const free = plan.cashflow.opening
+  const dahab = plan.goals.find((g) => g.id === 'goal.dahab')
+  const nextPay = plan.cashflow.periods.find((x) => x.income > 0)?.start ?? null
+  const snapped = STARTS.mohamed.incomeSources[0].nextPayday
+  const k = plan.quality.known
+  // The reason when "% known" goes down: after "I rent", bills become a part still missing, at its estimate.
+  const rent = buildPlan({ ...fromApp(STARTS.mohamed).profile, housing: { status: 'rent' } }, SNAPSHOT, { sensitivity: false }).quality.known
+  const had = new Set(k.lines.filter((l) => !l.known).map((l) => l.id))
+  const fresh = rent.lines.find((l) => !l.known && !had.has(l.id))
+  console.log(`ACCEPT-A Mohamed: free to spend ${fmt(free, plan.cur)} (expected EGP 29,199); Dahab ${fmt(dahab.needed, plan.cur)} a month (expected about 2,143); next payday from the engine ${nextPay}, the app's snapped payday ${snapped} (expected Thu 24 Dec 2026); ${k.percent}% known ("${k.percent}% of this month's money comes from numbers you gave me; the rest is my estimate."); after "I rent": ${rent.percent}%${rent.percent < k.percent && fresh ? ` ("${COPY.t('known.down', { a: fresh.missing ? COPY.t(`known.part.${fresh.missing}`) : fresh.label })}")` : ''}`)
+  ok(free === 2919900, `free to spend ${free}`)
+  ok(Math.round(dahab.needed / 100) === 2143, `Dahab ${dahab.needed}`)
+  ok(k.percent !== null && k.percent < 100, '% known is a number below 100 at entry')
+  // The app's payday model snaps the 25th (a Friday) to Thursday 24 December; the record's next payday is used as given.
+  ok(nextPay === '2026-12-24' && nextPay === snapped, `payday: engine ${nextPay}, app ${snapped}`)
+  // Nothing the tour recorded is asked again: only the record fields it left empty.
+  const forbidden = /^(income\.any|income\.net|subs\.any|savings\.any|goals\.any|debts\.any|debts\.more|owed\.to\.you|goal\.earmark|goal\.details|account\.|card\.balance)/
+  ok(!plan.questions.some((q) => forbidden.test(q.id)), `a tour topic asked again: ${plan.questions.map((q) => q.id).filter((x) => forbidden.test(x))}`)
+  console.log(`ACCEPT-A Mohamed is asked, in order: ${plan.questions.map((q) => q.id).join(', ')}`)
+})
 
 for (const note of pageNotes) console.log(`NOTE ${note}`)
 console.log(`engine self-check: ${checks} checks passed (${PERSONAS.length} personas x 3 stages x ${SCENARIOS.length} versions of the month, ${tests.length} named tests)`)

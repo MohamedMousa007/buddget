@@ -20,7 +20,7 @@ const set = (path, data) => ({ domain: 'set', path, data })
 const karim = {
   id: 'karim',
   name: 'Karim',
-  blurb: 'One salary, partner not working, two children, rent, car on instalments, a card, a family loan and a savings circle. Speaks to Buddgy in Arabic.',
+  blurb: 'One salary, partner not working, two children, rent, car on instalments, a card, money owed to his brother and a savings circle. Speaks to Buddgy in Arabic.',
   base: {
     id: 'karim', country: 'EG', region: 'greater_cairo', planCur: 'EGP',
     household: { adults: 2 },
@@ -49,7 +49,7 @@ const karim = {
     { id: 'k6', ...set('car', { owned: true, financed: true }), certainty: 'explicit', quote: 'عندي عربية بقسط' },
     { id: 'k7', domain: 'debts', data: { label: 'Car instalment', creditor: 'Car finance', kind: 'installment', payment: E(4200), remaining: 18 }, certainty: 'explicit', quote: 'عربية بقسط ٤٢٠٠ لسه عليها ١٨ شهر' },
     { id: 'k8', domain: 'debts', data: { label: 'Credit card', creditor: 'Visa', kind: 'credit_card', value: E(45000) }, certainty: 'explicit', quote: 'عليا ٤٥٠٠٠ على الفيزا' },
-    { id: 'k9', domain: 'debts', data: { label: 'Loan from brother', creditor: 'Brother', kind: 'family', value: E(60000) }, certainty: 'explicit', quote: 'مستلف ٦٠٠٠٠ من أخويا' },
+    { id: 'k9', domain: 'debts', data: { label: 'Money from my brother', creditor: 'Brother', kind: 'family', value: E(60000) }, certainty: 'explicit', quote: 'مستلف ٦٠٠٠٠ من أخويا' },
     { id: 'k10', domain: 'gameya', data: { label: "Gam'eya", contribution: E(3000), cadence: monthly() }, certainty: 'explicit', quote: 'داخل جمعية ٣٠٠٠ في الشهر وهقبضها في مارس' },
     { id: 'k11', ...done('savings.any'), certainty: 'explicit', quote: 'مفيش تحويشة خالص' },
     { id: 'k12', ...set('prefs.priorities', ['safety']), certainty: 'implied', quote: 'نفسي أعمل قرشين للطوارئ' },
@@ -157,7 +157,7 @@ const hassan = {
     answered: ['gameya.any'],
   },
   answers: [
-    { q: 'debts.any', facts: [{ domain: 'debts', data: { label: 'Loan from Mahmoud', creditor: 'Mahmoud', kind: 'friend', value: E(8000), consequence: 'relational', agreed: true, payment: E(1000), cadence: monthly(5) } }] },
+    { q: 'debts.any', facts: [{ domain: 'debts', data: { label: 'Money from Mahmoud', creditor: 'Mahmoud', kind: 'friend', value: E(8000), consequence: 'relational', agreed: true, payment: E(1000), cadence: monthly(5) } }] },
     { q: 'food.groceries', facts: [spend('food.groceries', E(5500))] },
     { q: 'utilities.bills', facts: [spend('utilities.mobile', E(150)), spend('utilities.electricity', E(180))] },
     { q: 'support.family', facts: [spend('family.support', E(1000), monthly(3), { label: 'Support to mother' })] },
@@ -234,7 +234,7 @@ const nour = {
 const youssef = {
   id: 'youssef',
   name: 'Youssef',
-  blurb: 'One salary for a family of four, a bank loan, a card, a shop instalment and a debt owed in gold. The money does not cover everything.',
+  blurb: 'One salary for a family of four, a bank debt, a card, a shop instalment and a debt owed in gold. The money does not cover everything.',
   base: {
     id: 'youssef', country: 'EG', region: 'other_urban', planCur: 'EGP',
     household: { adults: 2, partner: { earns: false }, children: [{}, {}] },
@@ -247,12 +247,12 @@ const youssef = {
   narrative: {
     mode: 'typed', lang: 'ar-EG',
     text: 'مرتبي ١٤٠٠٠ وبدفع إيجار ٤٥٠٠ أول كل شهر. عليا قرض من البنك ٨٠٠٠٠ بدفع ٣٤٠٠ في الشهر، وفيزا عليها ٢٢٠٠٠، وقسط موبايل ٦٠٠ فاضله ٧ شهور. وكمان مديون لجوز أختي بـ ٥٠ جرام دهب عيار ٢١ من أيام الجواز.',
-    gloss: "My salary is 14,000 and I pay 4,500 rent on the first of each month. I have a bank loan of 80,000 and pay 3,400 a month, a Visa with 22,000 on it, and a phone instalment of 600 with 7 months left. I also owe my sister's husband 50 grams of 21 karat gold from the time of the wedding.",
+    gloss: "My salary is 14,000 and I pay 4,500 rent on the first of each month. I owe the bank 80,000 and pay 3,400 a month, a Visa with 22,000 on it, and a phone instalment of 600 with 7 months left. I also owe my sister's husband 50 grams of 21 karat gold from the time of the wedding.",
   },
   candidates: [
     { id: 'y1', ...set('housing', { status: 'rent' }), certainty: 'explicit', quote: 'بدفع إيجار ٤٥٠٠' },
     { id: 'y2', ...spend('housing.rent', E(4500), monthly(1)), certainty: 'explicit', quote: 'بدفع إيجار ٤٥٠٠ أول كل شهر' },
-    { id: 'y3', domain: 'debts', data: { label: 'Bank loan', creditor: 'Bank', kind: 'bank_loan', value: E(80000), payment: E(3400) }, certainty: 'explicit', quote: 'قرض من البنك ٨٠٠٠٠ بدفع ٣٤٠٠ في الشهر' },
+    { id: 'y3', domain: 'debts', data: { label: 'Bank debt', creditor: 'Bank', kind: 'bank_loan', value: E(80000), payment: E(3400) }, certainty: 'explicit', quote: 'قرض من البنك ٨٠٠٠٠ بدفع ٣٤٠٠ في الشهر' },
     { id: 'y4', domain: 'debts', data: { label: 'Credit card', creditor: 'Visa', kind: 'credit_card', value: E(22000) }, certainty: 'explicit', quote: 'فيزا عليها ٢٢٠٠٠' },
     { id: 'y5', domain: 'debts', data: { label: 'Phone instalment', creditor: 'Phone shop', kind: 'installment', payment: E(600), remaining: 7 }, certainty: 'explicit', quote: 'قسط موبايل ٦٠٠ فاضله ٧ شهور' },
     { id: 'y6', domain: 'debts', data: { label: "Gold owed to sister's husband", creditor: "Sister's husband", kind: 'family', value: { mg: 50000, purity: 875 } }, certainty: 'explicit', quote: 'مديون لجوز أختي بـ ٥٠ جرام دهب عيار ٢١' },

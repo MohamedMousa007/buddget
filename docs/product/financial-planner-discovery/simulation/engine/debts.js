@@ -1,12 +1,14 @@
 const cmp = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 // An unknown rate sorts as the highest: it is treated as costly until the user gives it.
 const rateOf = (d) => (d.aprUnknown ? Infinity : d.effApr ?? 0)
+/** The proposed order (D44): debts that carry legal risk first, then the highest effective rate, then the smallest. */
+export const proposed = (a, b) => Number(Boolean(b.legalRisk)) - Number(Boolean(a.legalRisk)) || rateOf(b) - rateOf(a) || (a.balance ?? 0) - (b.balance ?? 0) || cmp(a, b)
 
 /** The one debt extra money goes to first. Only debts that can take extra (not instalment or flat-rate plans). */
 export function payoffTarget(debts, strategy = 'avalanche') {
   const open = debts.filter((d) => d.balance > 0 && d.extraOk)
   if (open.length === 0) return null
-  return [...open].sort((a, b) => (strategy === 'snowball' ? a.balance - b.balance || cmp(a, b) : rateOf(b) - rateOf(a) || a.balance - b.balance || cmp(a, b)))[0]
+  return [...open].sort((a, b) => (strategy === 'snowball' ? a.balance - b.balance || cmp(a, b) : proposed(a, b)))[0]
 }
 
 /**
@@ -19,10 +21,10 @@ export function payoffPlan(debts, extra, strategy = 'avalanche', maxMonths = 360
   const st = debts
     .filter((d) => d.balance > 0)
     .map((d) => ({
-      id: d.id, bal: d.flat ? d.flat.total : d.balance, r: d.flat || d.kind === 'installment' ? 0 : d.r ?? 0, pay: d.monthly,
+      id: d.id, legalRisk: d.legalRisk, bal: d.flat ? d.flat.total : d.balance, r: d.flat || d.kind === 'installment' ? 0 : d.r ?? 0, pay: d.monthly,
       fixed: Boolean(d.flat) || d.kind === 'installment', contract: d.flat?.interest ?? 0, aprUnknown: d.aprUnknown, effApr: d.effApr, balance: d.balance, interest: 0, months: null,
     }))
-  const order = (a, b) => (strategy === 'snowball' ? a.bal - b.bal || cmp(a, b) : rateOf(b) - rateOf(a) || a.bal - b.bal || cmp(a, b))
+  const order = (a, b) => (strategy === 'snowball' ? a.bal - b.bal || cmp(a, b) : Number(Boolean(b.legalRisk)) - Number(Boolean(a.legalRisk)) || rateOf(b) - rateOf(a) || a.bal - b.bal || cmp(a, b))
   let month = 0
   while (st.some((s) => s.bal > 0) && month < maxMonths) {
     month++

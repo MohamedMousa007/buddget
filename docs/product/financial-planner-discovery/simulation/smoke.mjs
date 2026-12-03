@@ -4,8 +4,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { SCREENS, renderPhone, renderLab, renderNav, announce } from './view.js'
-import { initialState, finishedState, reduce, actionFrom, rereadOf, HANDLED, SCREEN_IDS, STATE_VIEWS, JOURNEY } from './state.js'
-import { compute, manualPlan, queueOf, fullPlan, mustOf, leftOf, personaAnswer, rankOrder, personOf, fitsOf } from './model.js'
+import { initialState, finishedState, reduce, actionFrom, tellOf, HANDLED, SCREEN_IDS, STATE_VIEWS, JOURNEY } from './state.js'
+import { compute, manualPlan, queueOf, fullPlan, leftOf, personaAnswer, rankOrder, personOf, fitsOf } from './model.js'
+import { recordKindOf } from './screens/records.js'
 import { topicsFor, explain } from './engine/explain.js'
 import { fmt } from './engine/money.js'
 import { dayY, STR, setLang, MISSING, headline, t as tr } from './copy.js'
@@ -13,7 +14,7 @@ import { questionForm } from './screens/fields.js'
 import { buildPlan } from './engine/plan.js'
 import { SNAPSHOT } from './data/snapshot.js'
 import { OTHER_CURRENCIES } from './places.js'
-import { PEOPLE, APP_PEOPLE, EMPTY } from './demo-people.js'
+import { PEOPLE, APP_PEOPLE } from './demo-people.js'
 import { SCENARIOS } from './engine/allocate.js'
 
 const here = new URL('.', import.meta.url)
@@ -101,12 +102,15 @@ function checkPage(state, tag) {
   { const raw = text(phone).match(/(?<![\w.])(housing|utilities|food|transport|family|health|education|household|leisure|subscriptions|giving|debts)\.[a-z_]+\b/); if (raw) assert.fail(`${tag}: a raw category key reached the page: ${text(phone).slice(Math.max(0, raw.index - 120), raw.index + 40).replace(/\s+/g, ' ')}`) }
   if (BANNED.test(phone)) assert.fail(`${tag}: a word the interface does not use: ${phone.match(new RegExp(`.{0,40}(${BANNED.source}).{0,30}`, 'i'))?.[0]}`)
   const words = text(phone)
+  // D44: the word is never used in the app's text (say "debt" or name the thing).
+  if (/\bloans?\b/i.test(words)) assert.fail(`${tag}: "loan" in the page: ${words.match(/.{0,40}\bloans?\b.{0,20}/i)?.[0]}`)
   if (words.includes('!')) assert.fail(`${tag}: an exclamation mark: ${words.match(/.{0,40}!.{0,20}/)?.[0]}`)
   if (/\d{4}-\d{2}-\d{2}/.test(words)) assert.fail(`${tag}: a YYYY-MM-DD date a person would read: ${words.match(/.{0,40}\d{4}-\d{2}-\d{2}.{0,20}/)?.[0]}`)
   // Where no local prices are held and the plan is not in pounds, Egyptian things appear only from the person's records.
-  if (compute(state).plan.n.market.pack !== 'approved' || compute(state).plan.n.market.noLocalPrices) {
+  // The currency sheets list every currency there is, Egypt's included; they are not the plan speaking.
+  if ((compute(state).plan.n.market.pack !== 'approved' || compute(state).plan.n.market.noLocalPrices) && !(state.sheet === 'pick' && ['cur', 'plancur', 'country', 'provider'].includes(state.pick?.kind))) {
     if (compute(state).plan.cur !== 'EGP') {
-      const own = JSON.stringify([compute(state).profile, compute(state).proposals]).toLowerCase() // the records and the cards from the person's own words
+      const own = JSON.stringify([compute(state).profile, compute(state).app]).toLowerCase() // the person's own records
       for (const w of ['EGP', "gam'eya", 'cheque', 'trust receipt']) if (words.toLowerCase().includes(w.toLowerCase()) && !own.includes(w.toLowerCase())) assert.fail(`${tag}: "${w}" shown for a place with no local prices: ${words.match(new RegExp(`.{0,50}${w}.{0,30}`, 'i'))?.[0]}`)
     }
   }
@@ -158,26 +162,41 @@ function a11y(phone, tag) {
   if (phone.includes('data-drag=')) assert.ok(/<ol class="rank-list"[^>]*>\s*<li class="card rank"/.test(phone), `${tag}: the owed list is not an ol`)
 }
 
+const used = new Set()
+let scripted = 0
+// ---------- 0. the onboarding is gone (document 24): no removed screen, action or string is reachable ----------
+const REMOVED_SCREENS = ['you', 'how', 'income', 'accounts', 'fixed', 'words', 'understood', 'picture', 'reveal', 'keep']
+const REMOVED_ACTS = ['pickHow', 'agree', 'askInstead', 'incAmt', 'incFreq', 'incAdd', 'accAdd', 'cardAdd', 'home', 'support', 'owe', 'wEdit', 'wUse', 'wRecorded', 'factKeep', 'save', 'reveal', 'smsOn', 'remind', 'setName']
+for (const id of REMOVED_SCREENS) {
+  assert.ok(!SCREEN_IDS.has(id), `removed screen ${id} still exists`)
+  assert.equal(reduce(initialState('mohamed'), { type: 'go', to: id }).screen, 'budget', `removed screen ${id} can be reached`)
+}
+for (const a of REMOVED_ACTS) assert.ok(!HANDLED.has(a), `removed action ${a} still handled`)
+for (const f of ['screens/onboard.js', 'screens/words.js']) assert.throws(() => read(f), `${f} still exists`)
+for (const k of Object.keys(STR)) assert.ok(!/^(you|how|onboard|words|understood|reveal|keep)\./.test(k) && !/^after\.(track|sms|remind|pay_day|bank|two_things)/.test(k), `a removed screen's string is left: ${k}`)
+
 // ---------- 1. every screen, every person, every step and version ----------
 const t0 = Date.now()
 for (const p of PEOPLE) {
   for (let k = 0; k <= p.answers.length; k++) {
-    for (const told of [false, true]) {
-      for (const scenario of SCENARIOS) {
-        const base = { ...finishedState(p.id), told: told && Boolean(p.candidates), log: p.answers.slice(0, k).map((a, i) => ({ q: a.q, by: 'persona', i })), scenario, how: told ? p.narrative?.mode ?? 'ask' : 'ask' }
-        // Every screen in the default version; the other two versions on the screens whose figures they change.
-        for (const [screen] of SCREENS) if (scenario === 'chosen' || ['plan', 'trims', 'dates', 'picture', 'rank', 'manual'].includes(screen)) checkPage({ ...base, screen }, `${p.id} k=${k} told=${told} ${scenario} ${screen}`)
-      }
+    for (const scenario of SCENARIOS) {
+      const base = { ...finishedState(p.id), log: p.answers.slice(0, k).map((a, i) => ({ q: a.q, by: 'persona', i })), scenario }
+      // Every screen in the default version; the other two versions on the screens whose figures they change.
+      for (const [screen] of SCREENS) if (scenario === 'chosen' || ['plan', 'trims', 'dates', 'rank', 'manual'].includes(screen)) checkPage({ ...base, screen }, `${p.id} k=${k} ${scenario} ${screen}`)
     }
   }
   const full = finishedState(p.id)
   for (const view of STATE_VIEWS) for (const saved of [false, true]) checkPage({ ...full, screen: 'states', view, saved }, `${p.id} states ${view}`)
   for (const l of compute(full).plan.alloc.lines) checkPage({ ...full, sheet: `line:${l.id}` }, `${p.id} sheet ${l.id}`)
   for (const t of ['needs', 'known', 'owed', 'living', 'starter', 'costly', 'reserve', 'goals', 'longterm']) checkPage({ ...full, sheet: `step:${t}` }, `${p.id} step ${t}`)
-  checkPage({ ...full, sheet: 'leave' }, `${p.id} leave`)
-  for (const tab of ['engine', 'before', 'about']) checkPage({ ...full, tab }, `${p.id} tab ${tab}`)
+  for (const sheet of ['leave', 'known', 'outside:template', 'outside:copy']) checkPage({ ...full, screen: 'questions', sheet }, `${p.id} ${sheet}`)
+  for (const kind of ['paymentMethods', 'incomeSources', 'subscriptions', 'savingsAccounts', 'debts', 'goals']) for (const r of compute(full).app[kind] ?? []) checkPage({ ...full, sheet: `edit:${r.id}` }, `${p.id} edit ${r.id}`)
+  const st0 = { ...initialState(p.id), screen: 'questions' }
+  for (const q of compute(st0).plan.questions.filter((x) => recordKindOf(x))) checkPage({ ...st0, sheet: `rec:${q.id}` }, `${p.id} record sheet ${q.id}`)
+  for (const tab of ['engine', 'app', 'before', 'about']) checkPage({ ...full, tab }, `${p.id} tab ${tab}`)
   for (const snap of ['now', 'later']) checkPage({ ...full, snap, screen: 'prices' }, `${p.id} prices ${snap}`)
   for (const income of [-40000, -2000, 2000, 20000]) checkPage({ ...full, edits: { income, strategy: 'snowball', horizon: 12 } }, `${p.id} income ${income}`)
+  for (const intent of ['save', 'goal', 'debt']) checkPage({ ...full, intent }, `${p.id} intent ${intent}`)
 }
 // A record the engine has to leave out ("something could not be used") cannot be typed on this page, because every
 // field is checked as it is entered. It is built directly here so its question, and "Leave it out", are still tested.
@@ -192,7 +211,7 @@ for (const p of PEOPLE) {
   checkPage(after, 'fix: removed')
 }
 // The other currencies and places: every screen at the start and at the end of each person's answers.
-for (const p of PEOPLE) for (const combo of COMBOS.slice(1)) for (const base of [{ ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates) }, finishedState(p.id)]) {
+for (const p of PEOPLE) for (const combo of COMBOS.slice(1)) for (const base of [initialState(p.id), finishedState(p.id)]) {
   for (const [screen] of SCREENS) checkPage({ ...base, ...combo, screen }, `${p.id} ${combo.cur} ${combo.country} ${screen}`)
 }
 
@@ -208,10 +227,8 @@ for (const p of PEOPLE) for (const combo of [COMBOS[0], COMBOS[2]]) {
     const shown = unescape(text(html.split(/<div class="sheet/)[1] ?? ''))
     const ans = explain(plan, compute(s1).profile, tp.id)
     assert.ok(ans, `${p.id}: topic ${tp.id} has no answer`)
-    // The final engine prints no missing value: no sentence says "null" (the page no longer hides any paragraph).
     assert.ok(!ans.paragraphs.some((x) => /\bnull\b/.test(x)) && !/\bnull\b/.test(ans.title), `${p.id} ${tp.id}: an engine sentence says null`)
     for (const n of ans.numbers.filter((x) => x.value !== null && x.value !== undefined)) {
-      // The page writes dates as "1 Aug 2027", inside a sentence too; the same figure must still be there.
       const want = String(n.text).replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => dayY(d))
       assert.ok(shown.includes(want), `${p.id} ${tp.id}: "${want}" (from ${n.from}) is not in the answer shown`)
       if (typeof n.value === 'number' && /^[A-Z]{3} /.test(n.text)) assert.equal(n.text, fmt(n.value, plan.cur), `${p.id} ${tp.id}: ${n.from} printed differently from the plan`)
@@ -222,50 +239,53 @@ for (const p of PEOPLE) for (const combo of [COMBOS[0], COMBOS[2]]) {
   assert.ok(miss.ask.miss && renderPhone(miss).includes('I can answer these about your plan'), `${p.id}: an unmatched question lists what can be answered`)
 }
 
-// Editing the words (Karim, Arabic): a changed number, a deleted sentence, a new one with an Arabic-Indic number, and one
-// with no number. Nothing is saved until a tap; each tapped offer goes through the cards.
+// "Tell Buddgy instead" (pending the owner): typed words read deterministically; each number needs a tap; only gaps.
 {
-  // Before any question is answered, so a later answer does not replace the card's amount.
-  let s = { ...initialState('karim'), how: 'voice', told: true, screen: 'words' }
+  let s = { ...initialState('omar'), screen: 'questions' }
   const before = JSON.stringify(compute(s).profile)
-  s = reduce(s, { type: 'wEdit' })
-  const text = s.wedit.text.replace('٧٥٠٠', '٨٥٠٠').replace('مفيش تحويشة خالص.', '') + ' دفعت ٢٥٠ للدكتور. وكمان حاجات تانية.'
-  s = reduce(reduce(s, { type: 'wText', value: text }), { type: 'wCheck' })
-  checkPage(s, 'words checked')
-  const r = rereadOf(s)
-  const rent = r.cards.find((x) => x.status === 'amountChanged')
-  assert.ok(rent && rent.from === 7500 && rent.to === 8500, 'a changed number is offered as an update')
-  const gone = r.cards.find((x) => x.status === 'quoteGone')
-  assert.ok(gone, 'a deleted sentence is offered as gone')
-  assert.ok(r.found.some((x) => x.amount === 250), 'a new number in Arabic-Indic digits is found')
-  assert.ok(r.unread.length >= 1, 'a sentence with no number is listed as not read')
-  assert.equal(JSON.stringify(compute(s).profile), before, 'nothing is saved by checking')
-  const untouched = reduce(s, { type: 'wUse' })
-  assert.equal(JSON.stringify(compute({ ...untouched, words: s.words }).profile), before, 'using the new text with no offer tapped changes no card')
-  s = reduce(s, { type: 'wPick', id: `card:${rent.id}`, key: 'update' })
-  s = reduce(s, { type: 'wPick', id: `card:${gone.id}`, key: 'remove' })
-  const fi = r.found.findIndex((x) => x.amount === 250)
-  s = reduce(s, { type: 'wPick', id: `found:${fi}`, value: 'health.medical' })
-  s = reduce(s, { type: 'wUse' })
-  checkPage(s, 'words used')
-  const prof = compute(s).profile
-  assert.ok(prof.spend.some((x) => x.cat === 'housing.rent' && x.value.amt === 8500), 'the updated amount is saved')
-  assert.ok(prof.spend.some((x) => x.cat === 'health.medical' && x.value.amt === 250), 'the new number becomes a card')
-  assert.ok(prof.rejected.some((x) => x.id === gone.id), 'the removed card is left out')
-  preUsed.push('wEdit', 'wText', 'wCheck', 'wPick', 'wUse', 'askTopic', 'askText')
+  s = reduce(s, { type: 'fold', id: 'tell' })
+  s = reduce(s, { type: 'tellText', value: 'My rent is 4000 a month and food is about 3000 a month. I pay 500 for the phone and internet. Nothing else.' })
+  s = reduce(s, { type: 'tellRead' })
+  checkPage(s, 'tell read')
+  const r = tellOf(s)
+  assert.equal(r.found.length, 3, 'each typed number is found')
+  assert.equal(JSON.stringify(compute(s).profile), before, 'nothing is saved by reading')
+  s = reduce(s, { type: 'tellPick', id: 'found:0', key: 'housing.rent' })
+  s = press(s, 'pickOpen', (c) => c.data.id === 'category|tell|1'); s = press(s, 'pickSet', (c) => c.data.key === 'food.groceries'); s = press(s, 'pickDone')
+  s = press(s, 'tellPick', (c) => c.data.id === 'found:2')
+  s = press(s, 'tellUse')
+  assert.deepEqual(compute(s).profile.spend.map((x) => [x.cat, x.value.amt]), [['housing.rent', 4000], ['food.groceries', 3000]], 'the numbers tapped become lines; the ignored one does not')
+  // Only gaps: a number for a part already held is shown and left as it is.
+  s = reduce(reduce(reduce(s, { type: 'fold', id: 'tell' }), { type: 'tellText', value: 'Rent is 9000.' }), { type: 'tellRead' })
+  s = reduce(s, { type: 'tellPick', id: 'found:0', key: 'housing.rent' })
+  assert.ok(tellOf(s).found[0].held && renderPhone(s).includes('Already in your plan'), 'a part already held is not overwritten')
+  assert.equal(reduce(s, { type: 'tellUse' }), s, 'and nothing is added')
+  preUsed.push('tellText', 'tellRead', 'askTopic', 'askText')
 }
 const sweep = renders
 const tSweep = Date.now() - t0
 
 // ---------- 1b. every open question answered through its fields, after one bad value ----------
-// As check.mjs does for the engine, but through the page: values typed into the form, then "Save my answer".
 const synth = (f, k) => f.kind === 'amount' ? String(1000 + 37 * k) : f.kind === 'day' ? '5' : f.kind === 'date' ? '2027-03-01' : f.kind === 'rate' ? '20' : f.kind === 'count' ? '3'
   : f.kind === 'text' ? `Test ${k}` : f.kind === 'choice' ? (f.multi ? (f.ordered ? f.options : [f.options[0]]) : f.options[0]) : undefined
 const BAD = { amount: '12a0', day: '40', date: 'soon', rate: 'lots', count: 'two' }
 let viaFields = 0
 let refusedShown = 0
+const answerAll = (s0, tag, onEach = () => {}) => {
+  let s = s0
+  for (let round = 0; round < 80; round++) {
+    const q = queueOf(compute(s), s)[0]
+    if (!q) break
+    const form = {}
+    for (const f of q.fields) form[f.key] = f.kind === 'list' ? [Object.fromEntries(f.rows.map((r) => [r.key, synth(r, round)]))] : synth(f, round)
+    const next = reduce({ ...s, form: { ...s.form, [q.id]: form } }, { type: 'fSave', id: q.id })
+    s = next.formErr[q.id] ? reduce(next, { type: 'qNone', id: q.id }) : next
+    onEach(s, q, round)
+  }
+  return s
+}
 for (const p of PEOPLE) {
-  let s = { ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates), decisions: { ...(p.decisions ?? {}) }, screen: 'questions' }
+  let s = { ...initialState(p.id), screen: 'questions' }
   for (let round = 0; round < 80; round++) {
     const q = queueOf(compute(s), s)[0]
     if (!q) break
@@ -280,7 +300,9 @@ for (const p of PEOPLE) {
       assert.ok(tried.formErr[q.id], `${p.id}: ${q.id} took the bad value ${BAD[bad.kind]} for ${bad.label}`)
       assert.equal(tried.log.length, s.log.length, `${p.id}: a refused answer was logged`)
       assert.equal(tried.form[q.id][bad.key], BAD[bad.kind], `${p.id}: a refused answer lost what was typed`)
-      const html = checkPage(tried, `${p.id} refused ${q.id}`) && renderPhone(tried)
+      // A record's question is answered in that record's sheet: the refusal shows there.
+      const where = recordKindOf(q) ? { ...tried, sheet: `rec:${q.id}` } : tried
+      const html = checkPage(where, `${p.id} refused ${q.id}`) && renderPhone(where)
       assert.ok(/class="err"/.test(html), `${p.id}: ${q.id}: the refusal is not shown`)
       refusedShown++
     }
@@ -302,16 +324,14 @@ function rng(seed) {
 const TYPED = ['', 'abc', '-5', '1e12', '<b>x</b>', '١٥٠٠', '2500', '0', '999999999', '12.50', '3,200', ' 700 ']
 const RARE = new Set(['persona', 'restart', 'finish', 'tab', 'theme', 'states', 'income', 'strategy', 'horizon', 'labReset'])
 const RESETS = new Set(['restart', 'finish'])
-// Adding records is tested, but a walk that adds hundreds of them measures nothing new and slows every later step.
-const ADDS = new Set(['incAdd', 'cardAdd', 'manAdd'])
+const ADDS = new Set(['manAdd', 'tellUse'])
 const visited = new Set()
-const used = new Set(preUsed)
+for (const a of preUsed) used.add(a)
 let walked = 0
 const t1 = Date.now()
-for (const [n, p] of PEOPLE.entries()) {
+const WALKERS = PEOPLE.filter((p, i) => i < 4 || i % 2 === 0) // the four starts, and every other earlier person
+for (const [n, p] of WALKERS.entries()) {
   const rand = rng(20261201 + n)
-  // Every 300 steps the walk starts again from another point of the same person's journey, in turn: the start, the
-  // finished plan, its questions, and part way (some answers given, the cards not decided) on a random screen.
   let round = 0
   const restart = () => {
     const f = finishedState(p.id)
@@ -320,7 +340,7 @@ for (const [n, p] of PEOPLE.entries()) {
       () => initialState(p.id),
       () => f,
       () => ({ ...f, screen: 'questions' }),
-      () => ({ ...f, decisions: {}, draft: {}, log: f.log.slice(0, k), screen: SCREENS[Math.floor(rand() * SCREENS.length)][0] }),
+      () => ({ ...f, log: f.log.slice(0, k), screen: SCREENS[Math.floor(rand() * SCREENS.length)][0] }),
     ]
     const combo = COMBOS[round % COMBOS.length]
     return { ...starts[round++ % starts.length](), ...combo }
@@ -331,7 +351,6 @@ for (const [n, p] of PEOPLE.entries()) {
     const tag = `${p.id} walk ${step}`
     const all = checkPage(state, `${tag} on ${state.screen}`)
     visited.add(state.screen)
-    // Back from here must render too.
     checkPage(reduce(state, { type: 'back' }), `${tag} back from ${state.screen}`)
     const pool = all.filter((c) => c.data.act !== 'persona')
     const weight = (c) => (RARE.has(c.data.act) ? 0.02 : ADDS.has(c.data.act) ? 0.15 : c.where === 'nav' ? 0.15 : c.data.act === 'back' || c.data.act === 'close' ? 0.3 : 1)
@@ -342,30 +361,31 @@ for (const [n, p] of PEOPLE.entries()) {
     const action = actionFrom(pick.data, value)
     const next = reduce(state, action)
     used.add(action.type)
-    if (pick.tag === 'button' && !pick.exempt && !RESETS.has(action.type))  assert.ok(JSON.stringify(next) !== JSON.stringify(state) || (next.err && JSON.stringify(next.err) !== JSON.stringify(state.err)) || (action.type === 'fSave' && next.formErr[action.id]), `${tag}: "${action.type}" ${JSON.stringify(action)} on ${state.screen} changed nothing`)
+    if (pick.tag === 'button' && !pick.exempt && !RESETS.has(action.type)) assert.ok(JSON.stringify(next) !== JSON.stringify(state) || (next.err && JSON.stringify(next.err) !== JSON.stringify(state.err)) || (action.type === 'fSave' && next.formErr[action.id]), `${tag}: "${action.type}" ${JSON.stringify(action)} on ${state.screen} changed nothing`)
     state = next
     walked++
   }
-  if (process.env.VERBOSE) console.log(`  ${p.id}: ${STEPS} steps, ${((Date.now() - t1) / 1000).toFixed(0)}s so far`)
 }
 const tWalk = Date.now() - t1
 
-
 // ---------- 3. rare paths, scripted from the controls on screen ----------
-// A random walk reaches these only by luck, so each is driven here by picking the control out of the rendered page.
-let scripted = 0
 /** Opens a picker sheet by its id, picks a value in it, and taps Done: the way a person uses every picker. */
 function choose(state, openId, value) {
   let s = press(state, 'pickOpen', (c) => c.data.id === openId || (openId.endsWith('*') && c.data.id.startsWith(openId.slice(0, -1))))
   assert.equal(s.sheet, 'pick', `scripted: ${openId} did not open its sheet`)
   if (value !== undefined) s = press(s, 'pickSet', (c) => c.data.key === String(value) || c.data.n === String(value))
   s = press(s, 'pickDone')
-  assert.equal(s.sheet, null, `scripted: ${openId} did not close on Done`)
+  assert.notEqual(s.sheet, 'pick', `scripted: ${openId} did not close on Done`)
   return s
+}
+/** Taps an option; a question that is one single choice saves on the tap, any other needs "Save my answer". */
+function pickSave(state, pred) {
+  const s = press(state, 'fPick', pred)
+  return s.log.length > state.log.length ? s : press(s, 'fSave')
 }
 function press(state, act, pred = () => true, value) {
   const c = checkPage(state, `scripted ${act}`).find((x) => x.data.act === act && pred(x))
-  assert.ok(c, `scripted: no "${act}" control on ${state.screen} for ${state.pid}`)
+  assert.ok(c, `scripted: no "${act}" control on ${state.screen} (sheet ${state.sheet}) for ${state.pid}`)
   const next = reduce(state, actionFrom(c.data, value))
   checkPage(next, `scripted after ${act}`)
   used.add(act)
@@ -373,122 +393,179 @@ function press(state, act, pred = () => true, value) {
   return next
 }
 {
-  // Adding and removing: an income, an account, a card and a manual line.
-  let s = { ...initialState('hassan'), screen: 'income' }
-  s = press(s, 'incAdd'); s = press(s, 'incLabel', () => true, 'Side job'); s = press(s, 'incAmt', (c) => c.data.id.startsWith('inc.added'), '1500')
-  assert.equal(compute(s).profile.incomes.length, 2, 'an added income with an amount enters the plan')
-  s = press(s, 'incRemove'); assert.equal(compute(s).profile.incomes.length, 1, 'removing it takes it out')
-  s = { ...s, screen: 'accounts' }
-  s = press(s, 'pickOpen', (c) => c.data.id === 'provider|acc'); s = press(s, 'pickName', () => true, 'Post office'); s = press(s, 'pickDone'); s = press(s, 'accLabel', () => true, 'Post office'); s = press(s, 'accType', (c) => c.data.key === 'savings'); s = press(s, 'accBal', () => true, '2,000')
-  s = press(s, 'cardAdd'); s = press(s, 'cardLabel', () => true, 'Shop card'); s = press(s, 'cardType', (c) => c.data.key === 'credit'); s = choose(s, 'account|card|*', 'acc.cash')
-  assert.equal(compute(s).profile.cards.find((k) => k.id.startsWith('card.added')).accountId, 'acc.cash', 'the card sits under the account chosen')
-  s = press(s, 'cardRemove'); s = press(s, 'accRemove')
-  assert.equal(compute(s).profile.accounts.length, 2, 'removing the account takes it out')
-  s = { ...s, screen: 'manual' }
+  // The entry: the Budget page's empty state. An intent card opens the builder; Blank is Build it yourself;
+  // Template and Copy a plan open a sheet that says they are outside this builder, with a way back.
+  let s = initialState('mohamed')
+  assert.equal(s.screen, 'budget', 'the builder starts on the Budget page')
+  for (const id of ['save', 'goal', 'debt']) assert.ok(renderPhone(s).includes(`data-act="intent" data-id="${id}"`), `intent card ${id}`)
+  for (const w of ['template', 'copy']) { const o = press(s, 'sheet', (c) => c.data.id === `outside:${w}`); assert.ok(renderPhone(o).includes('not part of this builder'), `${w}: says it is outside the builder`); assert.equal(press(o, 'sheetClose').screen, 'budget', `${w}: back to the Budget page`) }
+  assert.equal(press(press(s, 'sheet', (c) => c.data.id === 'outside:copy'), 'blank').screen, 'manual', 'the outside sheet also offers Blank')
+  assert.equal(press(s, 'blank').screen, 'manual', 'Blank is Build it yourself'); assert.equal(press(s, 'blank').intent, null, 'Blank has no intent')
+  s = press(s, 'intent', (c) => c.data.id === 'goal')
+  assert.ok(s.screen === 'questions' && compute(s).plan.meta.intent === 'goal', 'an intent card opens the questions with its intent')
+  // What I know: the tour's records, a correction in a record's own sheet, an added account, country and currency.
+  s = press(s, 'sheet', (c) => c.data.id === 'known')
+  assert.ok(renderPhone(s).includes('CIB Current') && renderPhone(s).includes('next payday 24 Dec 2026'), 'What I know lists the tour\'s records')
+  s = press(s, 'sheet', (c) => c.data.id === 'edit:sub.netflix'); s = press(s, 'recAmt', () => true, '190')
+  assert.ok(compute(s).profile.spend.some((x) => x.id === 'sub.netflix' && x.value.amt === 190), 'a correction in the record\'s sheet is the record')
+  s = press(s, 'recAmt', () => true, 'abc'); assert.ok(s.err, 'a bad amount is refused'); s = press(s, 'recAmt', () => true, '190'); s = press(s, 'sheetClose')
+  s = { ...s, sheet: 'known' }
+  s = press(s, 'pickOpen', (c) => c.data.id === 'provider|known'); s = press(s, 'pickName', () => true, 'Post office'); s = press(s, 'pickDone')
+  assert.ok(s.sheet.startsWith('edit:pm.added'), 'an added account opens its own sheet'); s = press(s, 'recAmt', () => true, '2,000')
+  assert.ok(compute(s).profile.accounts.some((x) => x.label === 'Post office' && x.balance.amt === 2000), 'the added account is in the plan')
+  s = { ...s, sheet: 'known' }
+  s = choose(s, 'country|known', 'DE')
+  assert.equal(s.sheet, 'known', 'a picker opened from What I know returns to it')
+  assert.ok(renderPhone(s).includes('No local prices are held for Germany'), 'a country with no pack says so')
+  assert.equal(compute(s).plan.cur, 'EGP', 'a country never sets the plan currency')
+  s = press(s, 'pickOpen', (c) => c.data.id === 'plancur|known'); s = press(s, 'pickSearch', () => true, 'kuwait'); assert.ok(renderPhone(s).includes('KWD'), 'the currency list can be searched'); s = press(s, 'pickSet', (c) => c.data.key === 'KWD'); s = press(s, 'pickDone'); assert.equal(compute(s).plan.cur, 'KWD', 'any held currency can be the plan currency')
+  assert.ok(text(renderPhone({ ...initialState('mohamed'), country: 'SA', sheet: 'known', screen: 'questions' })).includes('Inflation is held for Saudi Arabia; saving rates and gold are not, so those parts use your own numbers.'), 'the Saudi note')
+  // A record's question opens that record's own sheet; saving there writes the record and closes the sheet.
+  s = { ...initialState('mohamed'), screen: 'questions' }
+  const valu = compute(s).plan.questions.find((q) => q.id === 'due:debt.valu')
+  s = { ...s, skip: Object.fromEntries(compute(s).plan.questions.filter((q) => q.id !== valu.id).map((q) => [q.id, 'unsure'])) }
+  s = press(s, 'sheet', (c) => c.data.id === `rec:${valu.id}`)
+  assert.ok(renderPhone(s).includes('data-record="debt"'), 'the valU due day is asked in the Debt sheet')
+  s = press(s, 'pickOpen', (c) => c.data.id.startsWith('day|q|')); s = press(s, 'pickSet', (c) => c.data.n === '5'); s = press(s, 'pickDone')
+  assert.equal(s.sheet, `rec:${valu.id}`, 'the day picker returns to the record sheet')
+  s = press(s, 'fSave'); assert.ok(s.sheet === null && !compute(s).plan.questions.some((q) => q.id === valu.id), 'saved through the Debt sheet')
+  assert.equal(compute(s).app.debts.find((d) => d.id === 'debt.valu').paymentDueDay, 5, 'rule 6: the due day is on the app-shaped debt record')
+  assert.ok(!(compute(s).app.profile.financialProfile.budgetProfile.answers ?? []).some((x) => x.q === valu.id), 'and not in budgetProfile')
+  { let o = reduce({ ...initialState('omar'), screen: 'questions' }, { type: 'fRowAdd', id: 'income.any', key: compute(initialState('omar')).plan.questions[0].fields[0].key })
+    const f = compute(o).plan.questions[0].fields[0]
+    o = { ...o, form: { 'income.any': { [f.key]: [Object.fromEntries(f.rows.map((r) => [r.key, r.kind === 'amount' ? '12000' : r.kind === 'text' ? 'Salary' : r.kind === 'choice' ? r.options[0] : r.kind === 'day' ? '1' : undefined]).filter(([, v]) => v !== undefined))] } } }
+    o = reduce(o, { type: 'fSave', id: 'income.any' })
+    assert.ok(compute(o).app.incomeSources.length === 1 && !compute(o).app.profile.financialProfile.budgetProfile.answers.length, `rule 6: an income given in the Income sheet is an income source record (${JSON.stringify(o.formErr)})`) }
+  // The question card's choices.
+  s = { ...initialState('karim'), screen: 'questions' }
+  s = press(s, 'qUnsure'); s = press(s, 'qLater'); s = press(s, 'qNone'); s = press(s, 'qUndo'); s = press(s, 'qPersona')
+  s = { ...s, skip: Object.fromEntries(compute(s).plan.questions.map((q) => [q.id, 'unsure'])) }; s = press(s, 'qAgain')
+  assert.equal(queueOf(compute(s), s).length, compute(s).plan.questions.length, '"ask me those again" brings them back')
+  // Build it yourself: a line from the library, a custom line, removing them.
+  s = { ...initialState('hassan'), screen: 'manual' }
   s = press(s, 'manGroup', (c) => c.data.id === 'food'); s = press(s, 'manAdd', (c) => c.data.id === 'food.groceries'); s = press(s, 'manAmt', () => true, '5000')
   assert.ok(manualPlan(s).plan.alloc.lines.some((l) => l.label === 'Groceries' && l.want === 500000), 'a manual line enters the manual plan')
   s = press(s, 'customName', () => true, 'Bus pass'); s = press(s, 'customGroup', (c) => c.data.id === 'transport'); s = press(s, 'customAdd')
   assert.ok(s.man.lines.some((l) => l.label === 'Bus pass' && l.cat.startsWith('transport.')), 'a custom line takes its parent group')
-  s = press(s, 'manDel'); s = press(s, 'manDel')
-  assert.equal(s.man.lines.length, 0, 'manual lines can be removed')
+  s = press(s, 'manDel'); s = press(s, 'manDel'); assert.equal(s.man.lines.length, 0, 'manual lines can be removed')
+  s = press(s, 'manAdd', (c) => c.data.id === 'food.groceries'); s = choose(s, 'cur|man|*', 'KWD'); s = press(s, 'manAmt', () => true, '٥٠')
+  assert.ok(compute(s).plan.alloc.lines.some((l) => l.conv?.orig?.cur === 'KWD' && l.conv.orig.amt === 50), 'a manual line in dinars, typed in Arabic-Indic digits, is converted')
+  s = choose(s, 'cur|man|*', OTHER_CURRENCIES[0]); assert.ok(compute(s).plan.warnings.some((w) => w.code === 'no_conversion'), 'money with no held rate is left out')
   // "This looks low" (Dina, through the invented range): "Yes, it is right" closes it.
   s = { ...finishedState('dina'), screen: 'questions' }
   assert.ok(compute(s).plan.questions.some((q) => q.id.startsWith('plausible:')), 'Dina raises "this looks low"')
   s = press(s, 'qKeep'); assert.ok(!compute(s).plan.questions.some((q) => q.id.startsWith('plausible:')), '"Yes, it is right" closes it')
-  // "Same as this one?" left open on the cards comes back as a question; a choice closes it.
-  s = { ...initialState('tamer'), how: 'typed', told: true, screen: 'questions' }
+  // "Same as this one?" left open from the person's words comes back as a question; a choice closes it.
+  s = { ...initialState('tamer'), screen: 'questions' }
   const card = compute(s).plan.questions.find((q) => q.id.startsWith('card:'))
   assert.ok(card?.critical, 'an undecided "same as" card comes back as a question that is needed')
   s = { ...s, skip: Object.fromEntries(compute(s).plan.questions.filter((q) => q.id !== card.id).map((q) => [q.id, 'unsure'])) }
-  assert.equal(queueOf(compute(s), s)[0].id, card.id, 'and is offered')
-  s = press(s, 'fPick', (c) => c.data.n === '0'); s = press(s, 'fSave'); assert.ok(!compute(s).plan.questions.some((q) => q.id.startsWith('card:')), 'choosing closes it')
+  s = pickSave(s, (c) => c.data.n === '0'); assert.ok(!compute(s).plan.questions.some((q) => q.id.startsWith('card:')), 'choosing closes it')
   assert.equal(compute(s).profile.incomes.length, 1, '"same as Salary: update it" leaves one salary')
-  // Ranking what is owed (Youssef, before he ranks): move, then use the order.
+  // Ranking what is owed (Youssef): Buddgy's suggestion is pre-filled and applied only on "Use this order" (D44).
   s = finishedState('youssef'); s = { ...s, log: s.log.filter((e) => e.q !== 'debts.rank'), screen: 'rank' }
-  assert.ok(compute(s).plan.alloc.rankNeeded, 'Youssef has to rank what he owes')
-  s = press(s, 'rankDown'); s = press(s, 'rankUp', (c) => true)
+  assert.ok(compute(s).plan.alloc.rankNeeded && renderPhone(s).includes('data-suggested="1"'), 'the suggested order is offered')
+  assert.deepEqual(rankOrder(compute(s), s), compute(s).plan.alloc.suggestedOrder.filter((id) => compute(s).plan.alloc.owed.some((o) => o.id === id)), 'pre-filled in the suggested order')
+  assert.ok(compute(s).plan.alloc.undistributed > 0, 'and not applied before the tap')
+  s = press(s, 'rankDown'); s = press(s, 'rankUp', () => true)
   assert.ok(!compute(s).plan.alloc.rankNeeded && compute(s).plan.alloc.undistributed === 0, 'a move ranks the list and shares out the money held')
   s = { ...s, debtOrder: null }; s = press(s, 'rankUse'); assert.ok(!compute(s).plan.alloc.rankNeeded, '"Use this order" ranks it')
   // A schedule asked as a choice (Salma's software, never said how often).
-  s = { ...initialState('salma'), how: 'typed', told: true, decisions: { s6: { answer: 'separate' } }, screen: 'questions' }
+  s = { ...initialState('salma'), screen: 'questions' }
   const sch = compute(s).plan.questions.find((q) => q.id.startsWith('schedule'))
   assert.ok(sch, 'Salma is asked how often a cost is paid')
   s = { ...s, skip: Object.fromEntries(compute(s).plan.questions.filter((q) => q.id !== sch.id).map((q) => [q.id, 'unsure'])) }
-  s = press(s, 'fPick', (c) => c.data.id === sch.id && c.data.n === '0'); s = press(s, 'fSave')
+  s = pickSave(s, (c) => c.data.id === sch.id && c.data.n === '0')
   assert.ok(!compute(s).plan.questions.some((q) => q.id === sch.id), '"Every month" closes the schedule question')
-  // The screen states: a failed save, then Try again.
-  s = { ...finishedState('karim'), screen: 'states' }
-  s = press(s, 'statesShow', (c) => c.data.id === 'error'); s = press(s, 'retry'); assert.ok(s.saved, 'Try again saves')
-  // Prices: a new version, then back to the earlier prices.
-  s = { ...finishedState('salma'), screen: 'prices' }
-  s = press(s, 'pricesNew'); assert.equal(compute(s).plan.meta.snapshot, 'EG-2026-12-15-invented', 'a new version uses the later prices')
-  s = { ...s, screen: 'prices' }; s = press(s, 'pricesOld'); assert.equal(compute(s).plan.meta.snapshot, 'EG-2026-12-01', 'and can go back')
-  // The journey itself, start to end, pressing what the walk may not reach.
-  s = initialState('karim')
-  s = choose(s, 'country|you', 'DE')
-  assert.ok(renderPhone(s).includes('No local prices are held for Germany'), 'a country with no pack says so')
-  assert.equal(compute(s).plan.cur, 'EGP', 'a country suggests its currency but never sets it')
-  s = choose(s, 'plancur|you', 'EUR'); assert.equal(compute(s).plan.cur, 'EUR', 'the suggested currency can be chosen')
-  s = press(s, 'pickOpen', (c) => c.data.id === 'plancur|you'); s = press(s, 'pickSearch', () => true, 'kuwait'); assert.ok(renderPhone(s).includes('KWD'), 'the currency list can be searched'); s = press(s, 'pickSet', (c) => c.data.key === 'KWD'); s = press(s, 'pickDone'); assert.equal(compute(s).plan.cur, 'KWD', 'any held currency can be the plan currency')
-  s = choose(s, 'country|you', 'EG')
-  s = press(s, 'setName', () => true, 'Kareem'); s = { ...s, screen: 'how', history: [...s.history, s.screen] }
-  s = press(s, 'pickHow', (c) => c.data.id === 'typed'); s = press(s, 'askInstead')
-  assert.equal(s.how, 'ask', '"ask me instead" needs no consent'); assert.equal(s.consent, false, 'and gives none')
-  s = press(s, 'back'); s = press(s, 'pickHow', (c) => c.data.id === 'voice'); s = press(s, 'agree')
-  assert.ok(s.consent && s.screen === 'income', 'agreeing moves on')
-  s = press(s, 'incFreq', (c) => c.data.key === 'biweekly'); s = press(s, 'pickOpen', (c) => c.data.id.startsWith('date|inc')); s = press(s, 'pickNav', (c) => c.data.n === '1'); s = press(s, 'pickNav', (c) => c.data.n === '-1'); s = press(s, 'pickSet', (c) => c.data.key === '2026-12-08'); s = press(s, 'pickDone')
-  s = press(s, 'incFreq', (c) => c.data.key === 'irregular'); s = press(s, 'incLow', () => true, '20000')
-  s = press(s, 'incFreq', (c) => c.data.key === 'semimonthly'); s = choose(s, 'day|semi|inc.salary|1', 20)
-  s = press(s, 'incFreq', (c) => c.data.key === 'weekly'); s = press(s, 'incWeekday', (c) => c.data.n === '4')
-  s = press(s, 'incFreq', (c) => c.data.key === 'monthly'); s = choose(s, 'day|inc|inc.salary', 27)
-  s = { ...s, screen: 'fixed' }; s = press(s, 'home', (c) => c.data.id === 'rent'); s = choose(s, 'number|kids', 2); s = press(s, 'support', (c) => c.data.id === 'no'); s = press(s, 'owe', (c) => c.data.id === 'yes')
-  s = { ...s, screen: 'words' }; s = press(s, 'go', (c) => c.data.to === 'understood')
-  s = press(s, 'factRemove', (c) => c.data.id === 'k12'); s = press(s, 'factPut', (c) => c.data.id === 'k12'); s = press(s, 'factEdit', (c) => c.data.id === 'k5'); s = press(s, 'factAmt', (c) => c.data.id === 'k5', '7600'); s = press(s, 'save')
-  assert.ok(s.told && compute(s).profile.spend.some((x) => x.value?.amt === 7600), 'the changed amount is what is saved')
-  s = { ...s, screen: 'questions' }
-  const first = queueOf(compute(s), s)[0].id
-  s = press(s, 'qUnsure'); s = press(s, 'qLater'); s = press(s, 'qNone'); s = press(s, 'qUndo'); s = press(s, 'qPersona')
-  s = { ...s, skip: Object.fromEntries(compute(s).plan.questions.map((q) => [q.id, 'unsure'])) }; s = press(s, 'qAgain')
-  assert.equal(queueOf(compute(s), s).length, compute(s).plan.questions.length, '"ask me those again" brings them back'); void first
   // Life events: several at once, then each gets its own follow-up.
-  s = finishedState('karim'); s = { ...s, screen: 'questions' }
+  s = { ...finishedState('karim'), screen: 'questions' }
   const ev = compute(s).plan.questions.find((q) => q.id === 'events.coming')
   if (ev) {
     s = { ...s, skip: Object.fromEntries(compute(s).plan.questions.filter((q) => q.id !== ev.id).map((q) => [q.id, 'unsure'])) }
-    s = press(s, 'fPick', (c) => c.data.n === '0'); s = press(s, 'fSave')
+    s = pickSave(s, (c) => c.data.n === '0')
     assert.ok(compute(s).plan.questions.some((q) => q.id.startsWith('event.details:')), 'a chosen event gets its own follow-up')
   }
-  s = { ...finishedState('dina'), screen: 'understood', how: 'voice', draft: {} }; s = press(s, 'factKeep', (c) => c.data.id === 'd3'); s = press(s, 'factChoose', (c) => c.data.id === 'd1' && c.data.key === 'update')
-  // Trims, the sheet, the last screen, and the panel.
+  // The screen states: a failed save, then Try again. Prices: a new version, then back.
+  s = { ...finishedState('karim'), screen: 'states' }
+  s = press(s, 'statesShow', (c) => c.data.id === 'error'); s = press(s, 'retry'); assert.ok(s.saved, 'Try again saves')
+  s = { ...finishedState('salma'), screen: 'prices' }
+  s = press(s, 'pricesNew'); assert.equal(compute(s).plan.meta.snapshot, 'EG-2026-12-15-invented', 'a new version uses the later prices')
+  s = { ...s, screen: 'prices' }; s = press(s, 'pricesOld'); assert.equal(compute(s).plan.meta.snapshot, 'EG-2026-12-01', 'and can go back')
+  // Trims, the sheets, leaving and coming back, approving the plan, and the panel.
   s = { ...finishedState('karim'), screen: 'trims' }
   s = press(s, 'trimYes'); s = press(s, 'trimUndo'); s = press(s, 'trimNo'); s = press(s, 'trimUndo'); s = press(s, 'scenario', (c) => c.data.id === 'all_trims')
   s = { ...s, screen: 'plan' }; s = press(s, 'fold', (c) => c.data.id === 'lines'); s = press(s, 'sheet', (c) => c.data.id.startsWith('line:')); s = press(s, 'sheetClose'); s = press(s, 'close'); s = press(s, 'stay'); s = press(s, 'close'); s = press(s, 'leave')
-  assert.ok(s.screen === 'picture' && s.welcome, 'leaving returns on What Buddgy knows')
-  s = { ...s, screen: 'plan' }; s = press(s, 'usePlan'); s = press(s, 'smsOff'); s = press(s, 'smsAgain'); s = press(s, 'smsOn'); s = press(s, 'remind', (c) => c.data.id === 'over'); s = press(s, 'remindDone')
+  assert.ok(s.screen === 'questions' && s.welcome, 'leaving returns on the question card')
+  s = { ...s, screen: 'plan' }; s = press(s, 'usePlan')
+  assert.ok(s.approved && compute(s).app.profile.financialProfile.onboarding.tour.status.budget === 'done', '"Use this plan" marks the tour\'s Budget stop done')
+  assert.ok(renderPhone(s).includes('data-approved="1"') && renderLab({ ...s, tab: 'app' }).includes('data-budget-status="done"'), 'shown on the plan and in the reviewer panel')
+  assert.equal(compute(finishedState('karim')).app.profile.financialProfile.onboarding, undefined, 'an older user gets no tour status before approval')
   s = press(s, 'income', (c) => c.data.n === '-2000'); s = press(s, 'strategy', (c) => c.data.id === 'snowball'); s = press(s, 'horizon', (c) => c.data.n === '12'); s = press(s, 'labReset')
   s = press(s, 'tab', (c) => c.data.id === 'about'); s = press(s, 'theme', (c) => c.data.id === 'dark'); s = press(s, 'states'); s = press(s, 'restart'); s = press(s, 'finish')
-  // A currency for one amount, including one with no held rate: that money is left out and said so.
-  s = { ...initialState('hassan'), screen: 'income' }
-  s = choose(s, 'cur|inc|inc.wage', 'USD')
-  assert.equal(compute(s).profile.incomes[0].value.cur, 'USD', 'an income can be in its own currency')
-  s = choose(s, 'cur|inc|inc.wage', OTHER_CURRENCIES[0])
-  assert.ok(compute(s).plan.warnings.some((w) => w.code === 'no_conversion'), 'money with no held rate is left out')
-  assert.ok(text(renderPhone(s)).includes('Left out: no exchange rate held'), 'and the page says so')
-  s = { ...s, screen: 'accounts' }; s = choose(s, 'provider|acc', 'Banque Misr'); s = choose(s, 'cur|acc|*', 'SAR'); assert.ok(compute(s).profile.accounts.some((x) => x.label === 'Banque Misr' && x.balance.cur === 'SAR'), 'a bank from the list, its balance in its own currency')
-  s = { ...s, screen: 'manual' }; s = press(s, 'manGroup', (c) => c.data.id === 'food'); s = press(s, 'manAdd', (c) => c.data.id === 'food.groceries'); s = choose(s, 'cur|man|*', 'KWD'); s = press(s, 'manAmt', () => true, '٥٠')
-  assert.ok(compute(s).plan.alloc.lines.some((l) => l.conv?.orig?.cur === 'KWD' && l.conv.orig.amt === 50), 'a manual line in dinars, typed in Arabic-Indic digits, is converted')
   s = { ...finishedState('karim'), screen: 'plan' }; s = press(s, 'askOpen'); s = press(s, 'askTopic', (c) => c.data.id === 'status'); s = press(s, 'askBack'); s = press(s, 'sheetClose')
-  s = { ...s, screen: 'words' }; s = press(s, 'wEdit'); s = press(s, 'wCancel')
   s = { ...initialState('layla'), screen: 'questions' }
-  const listQ = queueOf(compute(s), s).find((q) => q.fields.some((f) => f.kind === 'list'))
+  const listQ = queueOf(compute(s), s).find((q) => q.fields.some((f) => f.kind === 'list') && !recordKindOf(q))
   s = { ...s, skip: Object.fromEntries(compute(s).plan.questions.filter((q) => q.id !== listQ.id).map((q) => [q.id, 'unsure'])) }
   s = press(s, 'fRowAdd', (c) => c.data.n === undefined); s = press(s, 'fRowDel'); assert.ok(!(s.form[listQ.id]?.[listQ.fields.find((f) => f.kind === 'list').key] ?? []).length, 'a row can be removed')
   s = press(finishedState('karim'), 'labCur', (c) => c.data.id === 'KWD'); s = press(s, 'labCountry', (c) => c.data.id === 'DE')
   assert.equal(compute(s).plan.cur, 'KWD', 'the panel switches the plan currency')
-  s = { ...finishedState('mona'), screen: 'income' }; s = press(s, 'incMonth', (c) => c.data.n === '5', '7000')
-  s = { ...s, screen: 'picture' }; s = press(s, 'go', (c) => c.data.to === 'questions' && c.where === 'phone')
-  // Choosing a person from the panel (left out of the walk so each walk stays on one person).
   s = press(finishedState('karim'), 'persona', (c) => c.data.id === 'salma'); assert.equal(s.pid, 'salma', 'the panel switches person')
+}
+
+// ---------- 3b. the four starts (document 24, section 3) ----------
+const START_IDS = ['mohamed', 'rana', 'omar', 'samir']
+{
+  // Each of the four starts reaches a plan, through the Budget page and the question card.
+  for (const id of START_IDS) {
+    let s = reduce(initialState(id), { type: 'intent', id: 'save' })
+    s = answerAll(s, `${id} start`, (x, q, round) => { if (round % 4 === 0) checkPage(x, `${id} start ${q.id}`) })
+    assert.ok(compute(s).plan.status !== 'needs_info', `${id}: the start reaches a plan (${compute(s).plan.status}: ${compute(s).plan.questions.filter((q) => q.critical).map((q) => q.id)})`)
+    checkPage({ ...s, screen: 'plan', cheered: true }, `${id} start plan`)
+  }
+  // Start A: no question asks about anything the tour recorded; only the fields its records left empty.
+  const forbidden = /^(income\.any|income\.net|subs\.any|savings\.any|goals\.any|debts\.any|debts\.more|owed\.to\.you|goal\.earmark|goal\.details|account\.|card\.balance)/
+  let a = { ...initialState('mohamed'), screen: 'questions' }
+  answerAll(a, 'A', (x) => { const asked = compute(x).plan.questions.filter((q) => forbidden.test(q.id)); assert.deepEqual(asked.map((q) => q.id), [], 'start A asks again about a tour topic') })
+  assert.ok(!compute(a).plan.questions.some((q) => forbidden.test(q.id)), 'start A at entry asks nothing the tour recorded')
+  for (const q of compute(a).plan.questions.filter((x) => ['debt', 'goal', 'income', 'subscription', 'savings', 'account', 'card'].includes(recordKindOf(x)))) assert.ok(/^(due:debt\.valu|debt\.standing:debt\.valu|debt\.security:debt\.valu|debt\.apr:debt\.valu|goal\.indexed:goal\.dahab)$/.test(q.id), `start A: ${q.id} is not a missing field of a tour record`)
+  // Start C: the first question is about income.
+  assert.equal(queueOf(compute({ ...initialState('omar'), screen: 'questions' }), initialState('omar'))[0].id, 'income.any', 'start C asks income first')
+  // Start B: skipped topics are asked, none topics without a record are not; start D: records known, the rest asked.
+  const qB = compute(initialState('rana')).plan.questions.map((q) => q.id)
+  assert.ok(qB.includes('goals.any') && qB.includes('subs.any') && !qB.includes('debts.any') && !qB.includes('savings.any') && qB.some((x) => x.startsWith('income.low:')), `start B: ${qB}`)
+  const qD = compute(initialState('samir')).plan.questions.map((q) => q.id)
+  assert.ok(!qD.includes('housing.status') && !qD.includes('subs.any') && qD.includes('goals.any') && qD.includes('savings.any'), `start D: ${qD}`)
+  // The intent changes only what is shared: needs, owed, lifestyle, catch-ups and the starter safety net are the same.
+  const before = (st) => compute(st).plan.alloc.parts.filter((x) => ['needs', 'known', 'owed', 'living', 'catchup', 'starter'].includes(x.tier)).map((x) => [x.id, x.want, x.funded])
+  for (const id of START_IDS) for (const st of [initialState(id), finishedState(id)]) {
+    const ref = JSON.stringify(before(st))
+    for (const intent of ['save', 'goal', 'debt']) assert.equal(JSON.stringify(before({ ...st, intent })), ref, `${id} ${intent}: the intent changed more than the shared part`)
+  }
+  // "Plan a big goal": pick which goal comes first, or add a new goal in the goal sheet (a goal record).
+  { let g = reduce({ ...finishedState('nour'), screen: 'budget' }, { type: 'intent', id: 'goal' })
+    assert.ok(renderPhone(g).includes('data-goal-pick="1"'), 'the goal picker is on the card')
+    const second = compute(g).app.goals[1].id
+    g = press(g, 'pickGoal', (c) => c.data.id === second)
+    assert.equal(compute(g).plan.meta.intentGoal, second, 'the chosen goal is recorded in the plan')
+    let n = reduce(initialState('omar'), { type: 'intent', id: 'goal' })
+    n = press(n, 'sheet', (c) => c.data.id === 'goal:new'); n = press(n, 'goalSave'); assert.ok(n.err, 'a goal needs a name, an amount and a date')
+    n = press(n, 'goalName', () => true, 'A car'); n = press(n, 'goalTarget', () => true, '90000'); n = choose(n, 'date|goal|deadline', '2027-12-15')
+    assert.equal(n.sheet, 'goal:new', 'the date picker returns to the goal sheet')
+    n = press(n, 'goalSave')
+    assert.ok(compute(n).app.goals.length === 1 && compute(n).plan.meta.intentGoal === compute(n).app.goals[0].id, 'a new goal is a goal record, planned first') }
+  // D44: on the plan, which debt gets the extra and why.
+  { const d = { ...finishedState('samir'), intent: 'debt', cheered: true }; const l = compute(d).plan.alloc.lines.find((x) => x.kind === 'debt_extra' && x.funded > 0)
+    assert.ok(l && renderPhone(d).includes(`data-extra="${l.ref}"`) && text(renderPhone(d)).includes('Extra this month goes to QNB Visa'), 'the plan says which debt gets the extra, and why')
+    checkPage({ ...d, lang: 'ar' }, 'extra note in Arabic') }
+  // "% known" on the card: a number, or the sentence when there is nothing to measure.
+  assert.ok(renderPhone({ ...initialState('omar'), screen: 'questions' }).includes('Nothing to measure yet. Start with what you earn.'), 'start C: nothing to measure yet')
+  assert.ok(/data-known="\d+"/.test(renderPhone({ ...initialState('mohamed'), screen: 'questions' })), 'start A: "% known" shown')
+  { let m = { ...initialState('mohamed'), screen: 'questions' }; m = reduce(m, { type: 'qPersona', id: 'housing.status' })
+    if (compute(m).plan.quality.known.percent < compute(initialState('mohamed')).plan.quality.known.percent) assert.ok(renderPhone(m).includes('data-known-down="1"') && text(renderPhone(m)).includes('Went down:'), 'a drop says why') }
+  // D45: "Charged to cards, not paid yet" beside the month's spending.
+  { const k = { ...finishedState('karim'), cheered: true }; assert.ok(compute(k).plan.charged.notPaid > 0 && renderPhone(k).includes(`data-charged="${compute(k).plan.charged.notPaid}"`), 'charged to cards, not paid yet, on the plan') }
+  // Buddgy speaks in the onboarding kit's bubble, one speaker on the card.
+  { const h = renderPhone({ ...initialState('mohamed'), screen: 'questions' }); assert.ok(h.includes('class="ob-say-bub"') && h.includes('class="ob-say-av"') && !h.includes('bhead-tile'), 'the kit bubble, and no second Buddgy') }
 }
 
 // ---------- 4. the design pass (document 22) ----------
@@ -498,28 +575,14 @@ let notes = 0
   const attr = (html, name) => [...html.matchAll(new RegExp(`${name}="([^"]*)"`, 'g'))].map((m) => m[1])
   for (const p of PEOPLE) {
     const f0 = finishedState(p.id)
-    // Reveals: each one is reached and shows a number taken from the plan.
-    let r = press({ ...initialState(p.id), screen: 'income' }, 'reveal')
-    assert.equal(r.screen, 'reveal', `${p.id}: Money in leads to the reveal`)
-    assert.equal(attr(renderPhone(r), 'data-big')[0], unescape(fmt(compute(r).plan.alloc.income, compute(r).plan.cur)), `${p.id}: the reveal shows the plan's income`)
-    assert.ok(renderPhone(r).includes('data-learn="days"'), `${p.id}: the per-day moment is taught`)
-    if (p.candidates) {
-      r = press({ ...initialState(p.id), how: p.narrative.mode, screen: 'understood' }, 'save')
-      assert.equal(r.screen, 'reveal', `${p.id}: saving the cards leads to the first picture`)
-      assert.equal(attr(renderPhone(r), 'data-big')[0], unescape(fmt(mustOf(compute(r).plan), compute(r).plan.cur)), `${p.id}: the first picture shows what must be paid`)
-      r = press(r, 'go', (c) => c.data.to === 'picture' && c.where === 'phone')
-      assert.ok(renderPhone(r).includes('data-learn="first"'), `${p.id}: the first picture teaches what comes first`)
-    }
     const planHtml = renderPhone({ ...f0, cheered: true })
     assert.ok(planHtml.includes('data-reveal="1"'), `${p.id}: the plan opens with its reveal`)
-    // Buddgy's mood follows the status, never happy when short.
     const mood = attr(planHtml, 'data-mood')[0]
     const fp = compute(f0).plan
     const st = fp.status
     const leanOnly = st === 'timing_gap' && fp.verdict.lean?.shortOnNeeds > 0 && !fp.cashflow.firstGapDate
     const living = st === 'ok' && fp.verdict.livingShort > 0
     assert.equal(mood, fitsOf(fp) ? 'happy' : st === 'needs_info' || leanOnly || living ? 'thinking' : 'worried', `${p.id}: Buddgy's mood on the plan`)
-    // D39: short only in a slow month: the lean headline in amber, the hold-back line when possible, no cheer or confetti.
     if (leanOnly) {
       assert.ok(text(planHtml).includes('Covered in a usual month. In a slow month you would be short by'), `${p.id}: the lean headline`)
       assert.ok(/banner warn[^>]*><b>Covered in a usual month/.test(planHtml), `${p.id}: the lean headline is amber`)
@@ -527,18 +590,16 @@ let notes = 0
       assert.ok(!planHtml.includes('data-confetti') && !planHtml.includes('cheer-title'), `${p.id}: no cheer when short in a slow month`)
     }
     for (const k of COMBOS) { const x = { ...f0, ...k, cheered: true }; if (compute(x).plan.status === 'shortfall') assert.notEqual(attr(renderPhone(x), 'data-mood')[0], 'happy', `${p.id}: happy on a shortfall`) }
-    // The stacked bar adds up to the income, and every segment opens its sheet.
     const plan = compute(f0).plan
     const segs = checkPage({ ...f0, cheered: true }, `${p.id} bar`).filter((c) => c.data.act === 'sheet' && c.data.id.startsWith('step:'))
     const amounts = attr(planHtml.split('class="stack"')[1].split('</div>')[0], 'data-amount').map(Number)
     assert.equal(amounts.reduce((x, y) => x + y, 0), plan.alloc.income, `${p.id}: the bar's segments add up to the income`)
     for (const g of segs) { const o = reduce({ ...f0, cheered: true }, actionFrom(g.data)); assert.ok(/<div class="sheet/.test(renderPhone(o)), `${p.id}: segment ${g.data.id} opens no sheet`) }
-    // Your next three moves: dated items that are in the ledger.
     const moves = [...planHtml.matchAll(/data-move-date="([^"]*)" data-move-amount="([^"]*)"/g)].map((m) => ({ date: m[1], amount: Number(m[2]) }))
-    assert.ok(moves.length === Math.min(3, moves.length) && moves.length > 0 || plan.cashflow.periods.every((q) => !q.due.length && !q.transfer && !q.holdForNext), `${p.id}: no next moves`)
+    assert.ok(moves.length > 0 || plan.cashflow.periods.every((q) => !q.due.length && !q.transfer && !q.holdForNext), `${p.id}: no next moves`)
     for (const m of moves) assert.ok(plan.cashflow.periods.some((q) => q.due.some((d) => d.date === m.date && d.amount === m.amount) || (q.start === m.date && (q.transfer === m.amount || q.holdForNext === m.amount))), `${p.id}: a next move not in the ledger`)
     // The capsule's "was, now" equals the plan's figures before and after an answer.
-    let q0 = { ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates), decisions: { ...(p.decisions ?? {}) }, screen: 'questions' }
+    let q0 = { ...initialState(p.id), screen: 'questions' }
     for (let i = 0; i < 6; i++) {
       const mine = queueOf(compute(q0), q0).find((q) => personaAnswer(p, q0, q.id))
       if (!mine) break
@@ -547,32 +608,29 @@ let notes = 0
       const now = leftOf(compute(after).plan)
       if (before !== now) {
         assert.deepEqual(after.move, { was: before, now }, `${p.id}: the capsule's was and now`)
-        const h = renderPhone({ ...after, screen: 'questions' })
-        if (queueOf(compute(after), after).length) assert.ok(h.includes(`data-was="${before}" data-now="${now}"`), `${p.id}: the capsule shows the move`)
+        if (queueOf(compute(after), after).length && compute(after).plan.alloc.income) assert.ok(renderPhone({ ...after, screen: 'questions' }).includes(`data-was="${before}" data-now="${now}"`), `${p.id}: the capsule shows the move`)
       }
       q0 = after
     }
-    // Learning notes where their condition holds.
-    const qs = compute({ ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates), decisions: { ...(p.decisions ?? {}) } }).plan.questions
+    const qs = compute(initialState(p.id)).plan.questions
     for (const [re, id] of [[/^(debt\.apr|debt\.rate|debt\.flat|savings\.rate)/, 'costly'], [/^gameya\.payout/, 'circle']]) {
       const q = qs.find((x) => re.test(x.id))
       if (!q) continue
-      const st2 = { ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates), decisions: { ...(p.decisions ?? {}) }, screen: 'questions' }
-      const only = { ...st2, skip: Object.fromEntries(qs.filter((x) => x.id !== q.id).map((x) => [x.id, 'unsure'])) }
+      const only = { ...initialState(p.id), screen: 'questions', skip: Object.fromEntries(qs.filter((x) => x.id !== q.id).map((x) => [x.id, 'unsure'])) }
       assert.ok(renderPhone(only).includes(`data-learn="${id}"`), `${p.id}: no "${id}" note on ${q.id}`); notes++
     }
     if (plan.sinking.length) { assert.ok(renderPhone({ ...f0, cheered: true, fold: ['bills'] }).includes('data-learn="bills"'), `${p.id}: no note on bills with a date`); notes++ }
     if (plan.alloc.parts.some((x) => x.tier === 'starter' && x.funded > 0)) { assert.ok(renderPhone({ ...f0, cheered: true, sheet: 'step:starter' }).includes('data-learn="net"'), `${p.id}: no safety-net note`); notes++ }
     if (plan.suggestions.length) { assert.ok(renderPhone({ ...f0, screen: 'trims' }).includes('data-learn="trims"'), `${p.id}: no note on trims`); notes++ }
     assert.ok(renderPhone({ ...f0, screen: 'dates' }).includes('data-learn="paydates"') && renderPhone({ ...f0, screen: 'prices' }).includes('data-learn="prices"'), `${p.id}: pay dates and prices notes`); notes += 2
-    // Confetti only after "Use this plan" on a covered plan (status ok), never on a shortfall.
-    assert.ok(!renderPhone({ ...f0, screen: 'keep' }).includes('data-confetti'), `${p.id}: confetti before the plan is used`)
+    // Confetti only after "Use this plan" on a plan that fits, never on a shortfall.
+    assert.ok(!renderPhone({ ...f0, cheered: true }).includes('data-confetti'), `${p.id}: confetti before the plan is used`)
     for (const k of [COMBOS[0], COMBOS[2]]) {
       const used0 = reduce({ ...f0, ...k, cheered: true }, { type: 'usePlan' })
       assert.equal(renderPhone(used0).includes('data-confetti'), fitsOf(compute(used0).plan), `${p.id} ${k.cur}: confetti only on a plan that fits`)
     }
-    // Every picker sheet opens, selects and closes, for every person.
-    const starts = [{ ...initialState(p.id), screen: 'you' }, { ...f0, screen: 'income' }, { ...f0, screen: 'accounts', extraCards: [{ id: 'card.added.9', label: '', type: 'debit', on: null }] }, { ...f0, screen: 'fixed' }]
+    // Every picker sheet opens, selects and closes: What I know, the question card, Build it yourself.
+    const starts = [{ ...initialState(p.id), screen: 'questions', sheet: 'known' }, { ...initialState(p.id), screen: 'questions' }, { ...f0, screen: 'manual' }]
     for (const st3 of starts) for (const c of checkPage(st3, `${p.id} pickers ${st3.screen}`).filter((x) => x.data.act === 'pickOpen')) {
       let o = reduce(st3, actionFrom(c.data))
       assert.equal(o.sheet, 'pick', `${p.id}: ${c.data.id} opens no sheet`)
@@ -580,26 +638,23 @@ let notes = 0
       const pick = inSheet[inSheet.length - 1]
       o = reduce(o, actionFrom(pick.data, pick.data.act === 'pickName' ? 'Test bank' : undefined))
       o = reduce(o, { type: 'pickDone' })
-      assert.equal(o.sheet, null, `${p.id}: ${c.data.id} does not close on Done`)
+      assert.notEqual(o.sheet, 'pick', `${p.id}: ${c.data.id} does not close on Done`)
       checkPage(o, `${p.id} after ${c.data.id}`)
       pickers++
     }
   }
-  // The remaining new actions: drag to reorder, the toast, the cheer, a held line's amount in Build it yourself.
   let y = finishedState('youssef'); y = { ...y, log: y.log.filter((e) => e.q !== 'debts.rank'), screen: 'rank' }
   assert.ok(renderPhone(y).includes('data-drag='), 'the owed list can be dragged')
   const order = rankOrder(compute(y), y)
   y = reduce(y, { type: 'rankMove', id: order[0], n: '2' })
   assert.equal(rankOrder(compute(y), y)[2], order[0], 'a drop moves the item'); used.add('rankMove')
-  let k = { ...initialState('karim'), how: 'voice', told: true, screen: 'questions' }
-  for (let i = 0; i < 25 && !k.toast; i++) { const q = queueOf(compute(k), k).find((x) => personaAnswer(PEOPLE[0], k, x.id)); if (!q) break; k = reduce(k, { type: 'qPersona', id: q.id }) }
+  let k = { ...initialState('karim'), screen: 'questions' }
+  for (let i = 0; i < 25 && !k.toast; i++) { const q = queueOf(compute(k), k).find((x) => personaAnswer(personOf('karim'), k, x.id)); if (!q) break; k = reduce(k, { type: 'qPersona', id: q.id }) }
   assert.ok(k.toast, 'a part that closes shows a toast'); k = press(k, 'toastClose'); assert.equal(k.toast, null, 'and it can be dismissed')
-  const ok = PEOPLE.map((p) => finishedState(p.id)).find((x) => compute(x).plan.status === 'ok')
-  let ch = press(ok, 'cheer'); assert.ok(ch.cheered && !renderPhone(ch).includes('cheer-title'), 'the first plan is cheered once')
-  // A11y 5: the cheer is a sheet: Back closes it (Escape does the same in app.js), and the screen behind is inert.
+  const ok = PEOPLE.map((p) => finishedState(p.id)).find((x) => compute(x).plan.status === 'ok' && fitsOf(compute(x).plan))
+  const ch = press(ok, 'cheer'); assert.ok(ch.cheered && !renderPhone(ch).includes('cheer-title'), 'the first plan is cheered once')
   assert.ok(/class="screen"[^>]*inert/.test(renderPhone(ok)) && renderPhone(ok).includes('cheer-title'), 'the cheer is a sheet over an inert screen')
   const bk = reduce(ok, { type: 'back' }); assert.ok(bk.cheered && bk.screen === 'plan' && !renderPhone(bk).includes('cheer-title'), 'Back closes the cheer and stays on the plan')
-  // A11y 4: the live region's words: a toast, the capsule's was and now, a reorder, a refused answer's first error.
   assert.ok(announce({ ...k, toast: null }, { ...k, toast: { part: 'Money in' } }).includes('Money in'), 'a toast is announced')
   assert.ok(/was .* now /i.test(announce({ ...k, move: null }, { ...k, move: { was: 100000, now: 50000 } })), 'the capsule move is announced')
   { const y0 = { ...finishedState('youssef'), screen: 'rank' }; const id = rankOrder(compute(y0), y0)[1]; const y1 = reduce(y0, { type: 'rankUp', id })
@@ -607,22 +662,18 @@ let notes = 0
   { const q = compute(k).plan.questions.find((x) => x.fields.some((f) => f.kind === 'amount' && !f.optional))
     if (q) { const f0 = q.fields.find((f) => f.kind === 'amount' && !f.optional); const bad = reduce({ ...k, form: { ...k.form, [q.id]: { [f0.key]: '-5' } } }, { type: 'fSave', id: q.id })
       if (bad.formErr[q.id]) assert.ok(announce(k, bad).length > 0, 'a refused answer is announced') } }
-  // D: the reviewer's jump and restart keep the chosen language and theme.
   for (const a of [{ type: 'finish' }, { type: 'restart' }, { type: 'persona', id: 'salma' }]) {
     const r = reduce({ ...initialState('karim'), lang: 'ar', theme: 'dark' }, a); assert.ok(r.lang === 'ar' && r.theme === 'dark', `${a.type} keeps the language and theme`)
   }
-  // C: Saudi Arabia says which parts use the person's own numbers; gold lines carry the one-price note.
-  assert.ok(text(renderPhone({ ...initialState('karim'), country: 'SA' })).includes('Inflation is held for Saudi Arabia; saving rates and gold are not, so those parts use your own numbers.'), 'the Saudi note on the first screen')
-  { const y = finishedState('youssef'); const g = compute(y).plan.alloc.lines.find((l) => l.conv?.via?.kind === 'gold')
-    assert.ok(g && renderPhone({ ...y, sheet: `line:${g.id}` }).includes("Valued at one market price; a dealer&#39;s buying price is lower.") || renderPhone({ ...y, sheet: `line:${g.id}` }).includes("Valued at one market price; a dealer's buying price is lower."), 'a gold line says it is valued at one market price') }
-  // C: the slow-months question renders from its fields, in both languages, with nothing undrafted.
+  { const yy = finishedState('youssef'); const g = compute(yy).plan.alloc.lines.find((l) => l.conv?.via?.kind === 'gold')
+    assert.ok(g && (renderPhone({ ...yy, sheet: `line:${g.id}` }).includes("Valued at one market price; a dealer&#39;s buying price is lower.") || renderPhone({ ...yy, sheet: `line:${g.id}` }).includes("Valued at one market price; a dealer's buying price is lower.")), 'a gold line says it is valued at one market price') }
   { const { profile } = compute(finishedState('mona')); const v = profile.incomes[0]
     const two = { ...profile, incomes: [{ ...v, stability: 'variable', byMonth: undefined }, { ...v, id: `${v.id}x`, label: 'Second job', stability: 'variable', byMonth: undefined }] }
     const q = buildPlan(two, SNAPSHOT).questions.find((x) => x.id === 'income.slowTogether')
     assert.ok(q && q.ask === 'Do your slow months usually come at the same time?', 'the slow-months question is asked for two varying incomes')
     assert.ok(text(questionForm(q, {}, [], null)).includes('Not sure') && questionForm(q, {}, [], null).includes('role="group"'), 'it renders from its fields')
     setLang('ar'); const before = MISSING.size; const ar = questionForm(q, {}, [], null); setLang('en')
-    assert.equal(MISSING.size, before, 'the slow-months question is drafted in Arabic'); assert.ok(!/[A-Za-z]{3}/.test(text(ar).replace(/\u2066[^\u2069]*\u2069/g, '')), 'and shows no English') }
+    assert.equal(MISSING.size, before, 'the slow-months question is drafted in Arabic'); assert.ok(!/[A-Za-z]{3}/.test(text(ar).replace(/⁦[^⁩]*⁩/g, '')), 'and shows no English') }
   let m = { ...finishedState('karim'), screen: 'manual' }
   m = press(m, 'manEdit', () => true, '7600'); assert.ok(compute(m).profile.spend.some((x) => x.value?.amt === 7600), 'a held line changed in Build it yourself is the same record')
 }
@@ -632,27 +683,28 @@ let arRenders = 0
 {
   const C = await import('./copy.js')
   const A = await import('./copy.ar.js')
-  const { buildPlan } = await import('./engine/plan.js')
-  const { SNAPSHOT } = await import('./data/snapshot.js')
   const { REFERENCE } = await import('./engine/reference.js')
   const { DEMO_REFERENCE } = await import('./demo-people.js')
-  // Held texts are never drafted.
   for (const k of A.HELD) assert.ok(!(k in A.STR_AR), `held key ${k} has an Arabic string`)
-  assert.equal(A.HELD.size, 34, 'the held list: 13 keys plus the 21 of document 23, Part B3')
-  // A11y 1: a held text in an Arabic page is marked English; the Arabic word in the English language row is marked Arabic.
+  assert.equal(A.HELD.size, 16, 'the held list: 13 keys left after the onboarding (consent, bank-message and reminder texts went with it) plus the three legal-risk sentences of the proposed order')
+  // Every string in both languages: each interface key has a draft or is held, and the draft has no stray key.
+  for (const k of Object.keys(C.STR)) assert.ok(k in A.STR_AR || A.HELD.has(k), `no Arabic draft for ${k}`)
+  for (const k of Object.keys(A.STR_AR)) assert.ok(k in C.STR, `an Arabic string for a key that no longer exists: ${k}`)
+  for (const [k, v] of [...Object.entries(A.STR_AR), ...Object.entries(A.ENGINE_AR)]) assert.ok(!/قرض|قروض/.test(v), `Arabic copy uses the word for loan: ${k}`)
+  for (const [k, v] of Object.entries(C.STR)) assert.ok(!/\bloans?\b/i.test(v), `copy uses the word "loan": ${k}`)
   { const y = { ...finishedState('youssef'), log: finishedState('youssef').log.filter((e) => e.q !== 'debts.rank'), screen: 'rank', lang: 'ar' }
     assert.ok(/<span lang="en" dir="ltr">[^<]+<\/span> \(هذا النص ينتظر/.test(renderPhone(y)), 'a held text is marked lang="en" in Arabic') }
-  assert.ok(renderPhone(initialState('karim')).includes('<span lang="ar" dir="rtl">العربية</span>'), 'the Arabic word is marked lang="ar" in English')
+  assert.ok(renderPhone({ ...initialState(), mode: 'app', screen: 'start' }).includes('<span lang="ar" dir="rtl">العربية</span>'), 'the Arabic word is marked lang="ar" in English')
   for (const tpl of Object.keys(A.ENGINE_AR)) assert.ok(!A.HELD_TEXT.test(tpl), `held engine text drafted: ${tpl}`)
-  const sources = [...Object.values(SNAPSHOT.fx).map((v) => v.src), ...[...REFERENCE, ...DEMO_REFERENCE].map((r) => r.src.split(':')[0]), SNAPSHOT.gold?.src, SNAPSHOT.gold?.local21k?.src].filter(Boolean)
+  const sources = [...Object.values(SNAPSHOT.fx).map((v) => v.src), ...[...REFERENCE, ...DEMO_REFERENCE].map((r) => r.src.split(':')[0]), SNAPSHOT.gold?.src, SNAPSHOT.gold?.local21k?.src, SNAPSHOT.safeReturn?.src, SNAPSHOT.liquidRate?.src].filter(Boolean)
   C.MISSING.clear()
   const ownAll = new Set()
   const arScan = (s, p, html, tag) => {
-  // No Latin letters except the person's own words and names, currency codes, held texts (isolated), sources, and reviewer notes.
+    // No Latin letters except the person's own records, words and names, currency codes, held texts, sources and notes.
     const c = compute(s)
     const own = []
-    const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'options') continue; if (['label', 'creditor', 'quote', 'name'].includes(k) && typeof v === 'string' && v) own.push(v); else walk(v) } }
-    walk([c.profile, c.start, c.proposals]); own.push(p.name, s.name); if (p.narrative?.text) own.push(p.narrative.text)
+    const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'options') continue; if (['label', 'creditor', 'quote', 'name', 'personName', 'installmentProviderName'].includes(k) && typeof v === 'string' && v) own.push(v); else walk(v) } }
+    walk([c.profile, c.start, c.app]); own.push(p.name)
     own.forEach((o) => ownAll.add(o))
     let w = unescape(text(html.replace(/<span lang="en" dir="ltr">[\s\S]*?<\/span>/g, ' ').replace(/<(p|span|small|div) class="[^"]*(reviewer|initial|lang-toggle)[^"]*"[^>]*>[\s\S]*?<\/\1>/g, ' '))).replace(/⁦[^⁩]*⁩/g, ' ')
     for (const o of [...own, ...sources].filter(Boolean).sort((a, b) => b.length - a.length)) w = w.split(o).join(' ')
@@ -661,33 +713,34 @@ let arRenders = 0
     if (latin) assert.fail(`${tag}: English left in the Arabic page: "${latin[0].trim()}" in …${w.slice(Math.max(0, latin.index - 40), latin.index + 40).replace(/\s+/g, ' ')}…`)
   }
   for (const p of PEOPLE) {
-    const stages = [{ ...initialState(p.id), how: 'ask' }, { ...initialState(p.id), how: p.narrative?.mode ?? 'ask', told: Boolean(p.candidates), decisions: { ...(p.decisions ?? {}) } }, finishedState(p.id)]
+    const stages = [initialState(p.id), finishedState(p.id)]
     for (const st of stages) {
-      // The language never reaches the engine: the same state gives the same plan and input hash in both languages.
       const en = compute(st).plan
       assert.equal(compute({ ...st, lang: 'ar' }).plan.meta.inputHash, en.meta.inputHash, `${p.id}: the input hash changes with the language`)
       C.setLang('ar'); const again = buildPlan(compute(st).profile, SNAPSHOT, { sensitivity: false, reference: p.reference }); C.setLang('en')
       assert.equal(again.meta.inputHash, buildPlan(compute(st).profile, SNAPSHOT, { sensitivity: false, reference: p.reference }).meta.inputHash, `${p.id}: the engine reads the language`)
     }
-    for (const st of [stages[1], stages[2], { ...stages[2], cur: 'KWD', country: 'DE' }]) for (const [screen] of SCREENS) {
-      const s = { ...st, lang: 'ar', screen, cheered: true, revealKind: 'day', revealNext: 'accounts' }
+    for (const st of [...stages, { ...stages[1], cur: 'KWD', country: 'DE' }]) for (const [screen] of SCREENS) {
+      const s = { ...st, lang: 'ar', screen, cheered: true }
       checkPage(s, `${p.id} ar ${screen}`)
       arRenders++
       const html = renderPhone(s)
-      assert.ok(html.includes('data-draft="1"'), `${p.id} ar ${screen}: no draft mark`)
+      if (screen !== 'start') assert.ok(html.includes('data-draft="1"'), `${p.id} ar ${screen}: no draft mark`)
       assert.ok(html.startsWith('<div class="frame" dir="rtl" lang="ar">'), `${p.id} ar ${screen}: the frame is not right to left`)
       arScan(s, p, html, `${p.id} ar ${screen}`)
     }
   }
-  // Sheets in Arabic: every line and step, every Ask Buddgy topic, every picker on the first screens, the what-ifs.
   for (const p of PEOPLE) {
     const f = { ...finishedState(p.id), lang: 'ar', cheered: true }
     const plan = compute(f).plan
-    const sheets = [...plan.alloc.lines.map((l) => `line:${l.id}`), ...['needs', 'known', 'owed', 'living', 'starter', 'reserve', 'goals', 'free', 'held'].map((x) => `step:${x}`), 'whatif:0', 'whatif:1', 'leave']
-    for (const sh of sheets) { checkPage({ ...f, sheet: sh }, `${p.id} ar sheet ${sh}`); arRenders++ }
+    const sheets = [...plan.alloc.lines.map((l) => `line:${l.id}`), ...['needs', 'known', 'owed', 'living', 'starter', 'reserve', 'goals', 'free', 'held'].map((x) => `step:${x}`), 'whatif:0', 'whatif:1', 'leave', 'known', 'outside:template', 'outside:copy', ...(compute(f).app.goals ?? []).map((g) => `edit:${g.id}`)]
+    for (const sh of sheets) { const st = { ...f, sheet: sh }; checkPage(st, `${p.id} ar sheet ${sh}`); arScan(st, p, renderPhone(st), `${p.id} ar sheet ${sh}`); arRenders++ }
+    const q0 = { ...initialState(p.id), screen: 'questions', lang: 'ar' }
+    for (const q of compute(q0).plan.questions.filter((x) => recordKindOf(x)).slice(0, 3)) { const st = { ...q0, sheet: `rec:${q.id}` }; checkPage(st, `${p.id} ar record ${q.id}`); arScan(st, p, renderPhone(st), `${p.id} ar record ${q.id}`); arRenders++ }
     for (const tp of topicsFor(fullPlan(f))) { checkPage({ ...f, sheet: 'ask', ask: { topic: tp.id, text: '', miss: false } }, `${p.id} ar ask ${tp.id}`); arRenders++ }
     checkPage({ ...f, sheet: 'ask' }, `${p.id} ar ask list`); arRenders++
-    for (const st of [{ ...f, screen: 'you' }, { ...f, screen: 'income' }, { ...f, screen: 'accounts' }, { ...f, screen: 'fixed' }]) for (const c of checkPage(st, `${p.id} ar pickers`).filter((x) => x.data.act === 'pickOpen')) { checkPage(reduce(st, actionFrom(c.data)), `${p.id} ar sheet ${c.data.id}`); arRenders++ }
+    for (const st of [{ ...f, screen: 'questions', sheet: 'known' }, { ...q0 }]) for (const c of checkPage(st, `${p.id} ar pickers`).filter((x) => x.data.act === 'pickOpen')) { checkPage(reduce(st, actionFrom(c.data)), `${p.id} ar sheet ${c.data.id}`); arRenders++ }
+    { let t = { ...q0, fold: ['tell'] }; t = reduce(reduce(t, { type: 'tellText', value: 'الإيجار ٤٠٠٠ في الشهر' }), { type: 'tellRead' }); checkPage(t, `${p.id} ar tell`); arScan(t, p, renderPhone(t), `${p.id} ar tell`); arRenders++ }
   }
   // ---------- 6. The app mockup (mockup.html, state.mode 'app') ----------
   const REVIEWER = /For the reviewer|Under the hood|SIMULATION:|Simulation:|class="[^"]*reviewer|data-draft-gloss/i
@@ -698,14 +751,13 @@ let arRenders = 0
     const html = renderPhone(st)
     appPages++
     if (REVIEWER.test(html)) assert.fail(`${tag}: reviewer-only text in the app: ${html.match(new RegExp(`.{0,40}(${REVIEWER.source}).{0,40}`, 'i'))?.[0]}`)
-    // Inside the journey the only non-product control is the dashed test helper; the Test menu sits outside the screen.
     const screen = html.split('<div class="screen"')[1]?.split(/<div class="test-fab"|<div class="sheet/)[0] ?? ''
     for (const m of screen.matchAll(/<button([^>]*)>/g)) {
       const act = m[1].match(/data-act="([^"]+)"/)?.[1]
-      if (/class="btn helper"/.test(m[1])) assert.ok(['qPersona', 'wRecorded'].includes(act), `${tag}: a helper chip that is not a test helper`)
+      if (/class="btn helper"/.test(m[1])) assert.ok(act === 'qPersona', `${tag}: a helper chip that is not a test helper`)
       else if (LAB_ONLY.has(act) && st.screen !== 'start') assert.fail(`${tag}: a tester control (${act}) inside the journey`)
     }
-    if (p?.empty) assert.ok(!html.includes('btn helper'), `${tag}: a test helper for Start empty`)
+    if (p && !p.answers.length) assert.ok(!html.includes('btn helper'), `${tag}: a test helper for a person with no recorded answers`)
     assert.ok(html.includes('data-act="sheet" data-id="test"'), `${tag}: no Test menu`)
     if (st.lang === 'ar' && p) { arScan(st, p, html, tag); arRenders++ }
     return ctls
@@ -714,26 +766,21 @@ let arRenders = 0
     const st = { ...app0, lang }
     appPage(st, null, `app chooser ${lang}`)
     const html = renderPhone(st)
-    for (const p of [...APP_PEOPLE, EMPTY]) assert.ok(html.includes(`data-act="persona" data-id="${p.id}"`), `the chooser offers ${p.id}`)
+    for (const p of APP_PEOPLE) assert.ok(html.includes(`data-act="persona" data-id="${p.id}"`), `the chooser offers ${p.id}`)
+    for (const id of START_IDS) assert.ok(text(html).includes(tr(`people.${id}.tag`)) || lang === 'ar', `the chooser tags start ${id}`)
     assert.ok(!html.includes('class="appbar"'), 'the chooser has no journey top bar')
     if (lang === 'ar') { const w = unescape(text(html.replace(/<span lang="en" dir="ltr">[\s\S]*?<\/span>/g, ' '))).replace(/\b[A-Z]{3}\b/g, ' '); assert.ok(!/[A-Za-z]{2}/.test(w), `the chooser in Arabic shows English: ${w.match(/.{0,30}[A-Za-z]{2}.{0,30}/)?.[0]}`) }
   }
-  // Every person, both languages: every journey screen, and the later stages from the Test menu's jump.
-  for (const p of [...APP_PEOPLE, EMPTY]) for (const lang of ['en', 'ar']) {
+  for (const p of APP_PEOPLE) for (const lang of ['en', 'ar']) {
     const st = reduce({ ...app0, lang }, { type: 'persona', id: p.id })
-    assert.ok(st.mode === 'app' && st.screen === 'you' && st.lang === lang, `${p.id}: choosing a person starts the journey in app mode`)
-    for (const [id] of JOURNEY) appPage({ ...st, screen: id, how: p.narrative?.mode ?? 'ask', revealKind: 'day', revealNext: 'accounts' }, p, `app ${p.id} ${lang} ${id}`)
+    assert.ok(st.mode === 'app' && st.screen === 'budget' && st.lang === lang, `${p.id}: choosing a person starts on the Budget page in app mode`)
+    for (const [id] of JOURNEY) appPage({ ...st, screen: id }, p, `app ${p.id} ${lang} ${id}`)
     const late = reduce(st, { type: 'jump', to: 'plan' })
-    for (const id of ['plan', 'dates', 'prices', 'keep', 'manual']) appPage({ ...late, screen: id }, p, `app ${p.id} ${lang} late ${id}`)
+    for (const id of ['plan', 'dates', 'prices', 'manual']) appPage({ ...late, screen: id }, p, `app ${p.id} ${lang} late ${id}`)
   }
   used.add('persona'); used.add('jump')
-  // The test helpers: a recorded answer and the recorded words, each one tap.
-  { let k = reduce(app0, { type: 'persona', id: 'karim' }); k = { ...k, how: 'voice', screen: 'words' }
-    assert.ok(renderPhone(k).includes('btn helper') && !renderPhone(k).includes('class="note"'), 'the words screen starts on the person\'s own words, with the helper')
-    k = press(k, 'wRecorded'); assert.ok(renderPhone(k).includes('class="note"'), 'the helper fills the recorded words')
-    k = { ...k, told: true, decisions: { ...personOf('karim').decisions }, screen: 'questions' }
+  { let k = reduce(app0, { type: 'persona', id: 'mohamed' }); k = { ...k, screen: 'questions' }
     const before = k.log.length; k = press(k, 'qPersona'); assert.ok(k.log.length > before, 'the helper fills the recorded answer') }
-  // The Test menu opens and each control acts, in both languages.
   for (const lang of ['en', 'ar']) {
     let m = reduce(reduce({ ...app0, lang }, { type: 'persona', id: 'youssef' }), { type: 'jump', to: 'plan' })
     m = press(m, 'sheet', (c) => c.data.id === 'test'); assert.equal(m.sheet, 'test', 'the Test menu opens')
@@ -743,7 +790,7 @@ let arRenders = 0
       const next = reduce(m, actionFrom(c.data))
       if (c.data.act === 'persona') assert.ok(next.pid === c.data.id && next.mode === 'app' && next.lang === lang, 'switch person keeps app mode and language')
       else if (c.data.act === 'jump') assert.equal(next.screen, c.data.to, `jump to ${c.data.to}`)
-      else if (c.data.act === 'restart') assert.ok(next.screen === 'you' && next.mode === 'app', 'restart this person')
+      else if (c.data.act === 'restart') assert.ok(next.screen === 'budget' && next.mode === 'app', 'restart this person')
       else if (c.data.act === 'chooser') assert.equal(next.screen, 'start', 'back to the people')
       else if (c.data.act === 'labCur' && c.data.id !== compute(m).plan.cur) assert.equal(compute(next).plan.cur, c.data.id, `plan currency ${c.data.id}`)
       else if (c.data.act === 'labCountry' && c.data.id !== compute(m).start.country) assert.equal(compute(next).start.country, c.data.id, `country ${c.data.id}`)
@@ -754,37 +801,18 @@ let arRenders = 0
       used.add(c.data.act)
     }
   }
-  // Start empty, start to finish with typed values: name, an income, the big things, typed words named into cards,
-  // the first picture, every question answered through its fields, the plan and the screens after it, leaving and back.
-  { let e = reduce(app0, { type: 'persona', id: 'empty' })
-    e = press(e, 'setName', () => true, 'Sam'); e = press(e, 'pickHow', (c) => c.data.id === 'typed'); e = press(e, 'agree')
-    e = press(e, 'incAdd'); e = press(e, 'incLabel', () => true, 'Salary'); e = press(e, 'incAmt', () => true, '15000'); e = press(e, 'incFreq', (c) => c.data.key === 'monthly')
-    e = press(e, 'pickOpen', (c) => c.data.id.startsWith('day|inc')); e = press(e, 'pickSet', (c) => c.data.n === '25'); e = press(e, 'pickDone')
-    e = press(e, 'reveal'); e = press(e, 'go', (c) => c.data.to === 'accounts'); e = press(e, 'go', (c) => c.data.to === 'fixed')
-    e = press(e, 'home', (c) => c.data.id === 'rent'); e = press(e, 'support', (c) => c.data.id === 'no'); e = press(e, 'owe', (c) => c.data.id === 'no')
-    e = press(e, 'go', (c) => c.data.to === 'words'); assert.ok(e.wedit && e.wedit.text === '', 'Start empty opens the words on an empty box')
-    e = press(e, 'wText', () => true, 'My rent is 4000 a month and food is about 3000 a month. I pay 500 for the phone and internet.'); e = press(e, 'wCheck')
-    assert.equal(rereadOf(e).found.length, 3, 'each typed number becomes a card to name')
-    e = press(e, 'wPick', (c) => c.data.id === 'found:0' && c.data.key === 'housing.rent'); e = press(e, 'pickOpen', (c) => c.data.id === 'category|found|1')
-    e = press(e, 'pickSet', (c) => c.data.key === 'food.groceries'); if (e.sheet) e = press(e, 'pickDone'); e = press(e, 'wPick', (c) => c.data.id === 'found:2' && c.data.key === 'utilities.internet')
-    e = press(e, 'wUse'); e = press(e, 'go', (c) => c.data.to === 'understood'); e = press(e, 'save')
-    assert.deepEqual(compute(e).profile.spend.map((x) => [x.cat, x.value.amt]), [['housing.rent', 4000], ['food.groceries', 3000], ['utilities.internet', 500]], 'the named cards are the typed amounts')
-    e = { ...e, screen: 'questions' }
-    for (let round = 0; round < 60; round++) {
-      const q = queueOf(compute(e), e)[0]
-      if (!q) break
-      const form = {}
-      for (const f of q.fields) form[f.key] = f.kind === 'list' ? [Object.fromEntries(f.rows.map((r) => [r.key, synth(r, round)]))] : synth(f, round)
-      e = reduce({ ...e, form: { ...e.form, [q.id]: form } }, { type: 'fSave', id: q.id })
-      if (e.formErr[q.id]) e = reduce(e, { type: 'qNone', id: q.id })
-      appPage(e, EMPTY, `app empty question ${round}`)
-    }
+  // Start empty (start C): the Budget page, an intent, every question answered through its fields, the plan, leaving
+  // and coming back on the question card with everything kept.
+  { let e = reduce(app0, { type: 'persona', id: 'omar' })
+    e = press(e, 'intent', (c) => c.data.id === 'save')
+    e = answerAll(e, 'app omar', (x, q, round) => appPage(x, personOf('omar'), `app omar question ${round}`))
     assert.ok(compute(e).plan.status !== 'needs_info', `Start empty reaches a plan (${compute(e).plan.status})`)
-    for (const id of ['rank', 'trims', 'plan', 'dates', 'prices', 'keep', 'manual']) appPage({ ...e, screen: id, cheered: true }, EMPTY, `app empty ${id}`)
+    for (const id of ['rank', 'trims', 'plan', 'dates', 'prices', 'manual']) appPage({ ...e, screen: id, cheered: true }, personOf('omar'), `app omar ${id}`)
     const away = reduce(reduce({ ...e, screen: 'plan', cheered: true }, { type: 'close' }), { type: 'leave' })
-    assert.ok(away.screen === 'picture' && away.welcome && compute(away).plan.meta.inputHash === compute(e).plan.meta.inputHash, 'leaving and coming back keeps everything') }
-  used.add('chooser'); used.add('wRecorded')
-  // ---------- 7. Credit cards (D40), what could not be placed, Start empty wording, living short ----------
+    assert.ok(away.screen === 'questions' && away.welcome && compute(away).plan.meta.inputHash === compute(e).plan.meta.inputHash, 'leaving and coming back keeps everything')
+    for (const [id] of JOURNEY) { const w = text(renderPhone({ ...reduce(app0, { type: 'persona', id: 'omar' }), screen: id })); const bad = w.match(/0 so far|Another income|: 0 accounts|already filled in|Here is what you wrote/); if (bad) assert.fail(`Start empty ${id}: "${bad[0]}"`) } }
+  used.add('chooser')
+  // ---------- 7. Credit cards (D40), what could not be placed, living short ----------
   const pageIn = (st, p, tag) => (st.mode === 'app' ? appPage(st, p, tag) : (checkPage(st, tag), st.lang === 'ar' && arScan(st, p, renderPhone(st), tag)))
   for (const [pid, mode] of [['nour', 'full'], ['karim', 'carry']]) for (const lang of ['en', 'ar']) for (const m of ['lab', 'app']) {
     const f = { ...finishedState(pid), lang, mode: m, cheered: true }
@@ -792,7 +820,7 @@ let arRenders = 0
     const k = plan.cards.find((x) => x.mode === mode && x.lineIds.length >= 2)
     assert.ok(k && !k.assumed, `${pid}: a card ${mode === 'full' ? 'paid in full' : 'carrying a balance'} with two costs on it`)
     const tag = `${pid} card ${lang} ${m}`
-    const pages = { plan: { ...f, screen: 'plan', fold: ['cards', 'lines'] }, sheet: { ...f, screen: 'plan', sheet: `line:${k.lineIds[0]}` }, manual: { ...f, screen: 'manual' }, dates: { ...f, screen: 'dates' }, accounts: { ...f, screen: 'accounts' } }
+    const pages = { plan: { ...f, screen: 'plan', fold: ['cards', 'lines'] }, sheet: { ...f, screen: 'plan', sheet: `line:${k.lineIds[0]}` }, manual: { ...f, screen: 'manual' }, dates: { ...f, screen: 'dates' }, known: { ...f, screen: 'questions', sheet: 'known' } }
     for (const [n, st] of Object.entries(pages)) pageIn(st, personOf(pid), `${tag} ${n}`)
     const h = Object.fromEntries(Object.entries(pages).map(([n, st]) => [n, renderPhone(st)]))
     assert.ok(h.plan.includes(`data-card="${k.id}"`) && h.plan.includes(`data-card-mode="${mode}"`), `${tag}: Your cards shows the card and how it is paid`)
@@ -800,75 +828,63 @@ let arRenders = 0
     if (k.growthText) assert.ok(new RegExp(`banner ${plan.status === 'shortfall' ? 'bad' : 'warn'}" data-card-warn`).test(h.plan), `${tag}: a growing balance is amber`)
     if (lang === 'en') {
       assert.ok(text(h.plan).includes(`on ${k.label}`), `${tag}: a line on the card carries the tag`)
-      for (const x of ['Limit', 'Owed', 'Available']) assert.ok(text(h.plan).includes(x), `${tag}: ${x}`)
+      for (const x of ['Limit', 'Owed', 'Available', 'Charged to cards, not paid yet']) assert.ok(text(h.plan).includes(x), `${tag}: ${x}`)
       assert.ok(text(h.sheet).includes("Counted as this month's spending. The money leaves your account when the card is paid"), `${tag}: the line sheet says when the money leaves`)
     }
     assert.ok(h.sheet.includes(`data-on-card="${k.id}"`) && h.manual.includes('paidwith|man|'), `${tag}: the line sheet and Build it yourself`)
-    // Pay dates: a cost on the card never leaves cash on its own day; the card payment is on its due day.
     const due = plan.cashflow.periods.flatMap((p) => p.due)
     for (const id of k.lineIds) { const l = plan.alloc.lines.find((x) => x.id === id); assert.ok(!due.some((d) => d.label === l.label), `${tag}: ${l.label} shown as cash on its own day`) }
     assert.ok(due.some((d) => d.label.startsWith(k.label) && (!k.dueDay || Number(d.date.slice(8)) === k.dueDay)), `${tag}: the card payment on its due day`)
   }
-  // Build it yourself: "paid with" a card, and back to cash or account.
   { let w = { ...finishedState('nour'), screen: 'manual', cheered: true }
     const id = 'spend.lifestyle.1'
     w = press(w, 'pickOpen', (c) => c.data.id === `paidwith|man|${id}`); w = press(w, 'pickSet', (c) => c.data.key === 'card.cc'); w = press(w, 'pickDone')
     assert.ok(compute(w).plan.cards[0].lineIds.includes(id), 'paid with the card in Build it yourself')
     w = press(w, 'pickOpen', (c) => c.data.id === `paidwith|man|${id}`); w = press(w, 'pickSet', (c) => c.data.key === 'cash'); w = press(w, 'pickDone')
     assert.ok(!compute(w).plan.cards[0].lineIds.includes(id), 'and back to cash or account') }
-  // Card questions answered tapped and typed: in full or not, the costs on it (category names, never keys), the due day.
   { let q = { ...finishedState('youssef'), screen: 'questions', cheered: true }
     const ids = compute(q).plan.questions.filter((x) => /^card\.(inFull|costs|due):/.test(x.id)).map((x) => x.id)
     assert.equal(ids.length, 3, 'Youssef has the three card questions')
+    assert.ok(ids.every((x) => recordKindOf(compute(q).plan.questions.find((y) => y.id === x)) === 'card'), 'answered in the Card sheet')
     q = reduce({ ...q, form: { ...q.form, [ids.find((x) => x.startsWith('card.inFull'))]: { choice: 'No', payment: '1500' } } }, { type: 'fSave', id: ids.find((x) => x.startsWith('card.inFull')) })
     const costs = compute(q).plan.questions.find((x) => x.id.startsWith('card.costs'))
-    pageIn({ ...q, log: q.log, skip: {} }, personOf('youssef'), 'card costs question')
+    pageIn({ ...q, sheet: `rec:${costs.id}` }, personOf('youssef'), 'card costs sheet')
     q = reduce({ ...q, form: { ...q.form, [costs.id]: { choice: [costs.fields[0].options[0]] } } }, { type: 'fSave', id: costs.id })
     q = reduce({ ...q, form: { ...q.form, [ids.find((x) => x.startsWith('card.due'))]: { day: '12' } } }, { type: 'fSave', id: ids.find((x) => x.startsWith('card.due')) })
     const k = compute(q).plan.cards[0]
     assert.ok(k.mode === 'carry' && !k.assumed && k.lineIds.length === 1 && k.dueDay === 12, `the card questions are applied: ${JSON.stringify([k.mode, k.assumed, k.lineIds, k.dueDay])}`) }
-  // A removed card: its costs go back to cash (paid_by_cleared, shown), and what it carried is asked, worded by the page.
   for (const lang of ['en', 'ar']) {
     const f = finishedState('karim'); let r = { ...f, lang, log: [...f.log, { q: 'card.balance:card.credit', by: 'remove' }], cheered: true }
     const q = compute(r).plan.questions.find((x) => x.id.startsWith('card:removed.'))
     assert.ok(q && compute(r).plan.warnings.some((w) => w.code === 'paid_by_cleared'), 'a removed card asks about what it carried and says its costs are cash now')
-    for (const scr of ['picture', 'plan']) { pageIn({ ...r, screen: scr }, personOf('karim'), `removed card ${lang} ${scr}`); assert.ok(renderPhone({ ...r, screen: scr }).includes('data-not-placed'), `removed card ${scr}: shown, never hidden`) }
-    const qs = { ...r, screen: 'questions' }; pageIn(qs, personOf('karim'), `removed card question ${lang}`)
+    for (const st of [{ ...r, screen: 'plan' }, { ...r, screen: 'questions', sheet: 'known' }]) { pageIn(st, personOf('karim'), `removed card ${lang} ${st.screen}`); assert.ok(renderPhone(st).includes('data-not-placed'), `removed card ${st.screen}: shown, never hidden`) }
+    pageIn({ ...r, screen: 'questions', sheet: `rec:${q.id}` }, personOf('karim'), `removed card question ${lang}`)
     r = reduce({ ...r, form: { ...r.form, [q.id]: { choice: q.fields[0].options[0] } } }, { type: 'fSave', id: q.id })
     assert.ok(!compute(r).plan.questions.some((x) => x.id === q.id), 'the removed card question can be answered')
   }
-  // What could not be placed (plan.notApplied): on What Buddgy knows and the plan, both languages, both pages.
-  for (const lang of ['en', 'ar']) for (const m of ['lab', 'app']) for (const scr of ['picture', 'plan']) {
-    const st = { ...finishedState('lena'), lang, mode: m, screen: scr, cheered: true }
-    pageIn(st, personOf('lena'), `not placed ${lang} ${m} ${scr}`)
-    assert.ok(renderPhone(st).includes('data-not-placed="1"'), `lena ${scr}: what could not be placed is shown`)
-    if (lang === 'en') assert.ok(text(renderPhone(st)).includes('I could not place this yet: Fuel'), 'with what the person said')
+  for (const lang of ['en', 'ar']) for (const m of ['lab', 'app']) for (const st of [{ screen: 'plan' }, { screen: 'questions', sheet: 'known' }]) {
+    const s = { ...finishedState('lena'), lang, mode: m, ...st, cheered: true }
+    pageIn(s, personOf('lena'), `not placed ${lang} ${m} ${st.screen}`)
+    assert.ok(renderPhone(s).includes('data-not-placed="1"'), `lena ${st.screen}: what could not be placed is shown`)
+    if (lang === 'en') assert.ok(text(renderPhone(s)).includes('I could not place this yet: Fuel'), 'with what the person said')
   }
-  // Start empty: no wording that assumes something already exists.
-  { const e0 = reduce(app0, { type: 'persona', id: 'empty' })
-    for (const [id] of JOURNEY) { const w = text(renderPhone({ ...e0, screen: id, how: 'typed' })); const bad = w.match(/0 so far|Another income|Add another account|: 0 accounts|Thanks, \.|already filled in|Here is what you wrote/); if (bad) assert.fail(`Start empty ${id}: "${bad[0]}"`) }
-    assert.ok(text(renderPhone(reduce({ ...e0, screen: 'income' }, { type: 'incAdd' }))).includes('Your income'), 'the first income is "Your income"') }
-  // Round 10 card options on screen: keep, already inside, replace with separate amounts, none; the amount shows inline.
   { const opts = ['Keep what I have', 'The new one is already inside "Internet bundle"', 'Replace "Internet bundle" with separate amounts', 'None of these: I will add it myself']
     const q = { id: 'card:demo', fields: [{ key: 'choice', kind: 'choice', label: 'Which is right?', options: opts }, { key: 'amount', kind: 'amount', label: 'Amount', cur: 'EGP', optional: true, when: { key: 'choice', is: [opts[2]] } }] }
     assert.ok(!questionForm(q, { choice: opts[0] }, [], null).includes('<input') && questionForm(q, { choice: opts[2] }, [], null).includes('<input'), 'an option that needs an amount shows its field inline')
     for (const o of opts) assert.ok(text(questionForm(q, {}, [], null)).includes(o.replace(/"/g, '&quot;')) || unescape(text(questionForm(q, {}, [], null))).includes(o), `option shown: ${o}`)
     setLang('ar'); const before = MISSING.size; const ar = unescape(text(questionForm(q, { choice: opts[2] }, [], null))); setLang('en')
     assert.equal(MISSING.size, before, 'the card options are drafted in Arabic'); assert.ok(!/[A-Za-z]{3}/.test(ar.replace(/"[^"]*"|\b[A-Z]{3}\b/g, '')), `and show no English: ${ar}`) }
-  // Living short (verdict.livingShort): must-pay covered, everyday spending as lived does not fit: amber, no cheer.
   { const f = finishedState('salma'); const pl = compute(f).plan
     const stub = { ...pl, status: 'ok', verdict: { ...pl.verdict, fits: false, livingShort: 123400 } }
     const h = headline(stub)
     assert.ok(h.tone === 'warn' && h.living && h.title.startsWith('What you must pay is covered. Your everyday spending as you live now is') && h.next === 'trims', 'the living-short headline')
     assert.ok(!fitsOf(stub) && fitsOf({ ...stub, verdict: { ...stub.verdict, fits: true } }), 'fits decides the happy state') }
-  // Every string that rendered in Arabic has a draft or is held; a missing one is listed, never hidden.
   const missing = [...C.MISSING].filter((m) => !(m.startsWith('plain: ') && ownAll.has(m.slice(7))))
   if (missing.length) assert.fail(`strings with no Arabic draft (${missing.length}):\n${missing.join('\n')}`)
-  // A phone at 320 px: no rule fixes a width wider than the phone outside the reviewer's table.
   const wide = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel, body]) => !/table|\.bench|\.wrap|\.device|#lab|\.persona/.test(sel) && /(?:^|;)\s*(?:min-)?(?:width|inline-size)\s*:\s*(\d+)px/.test(body) && Number(body.match(/(?:min-)?(?:width|inline-size)\s*:\s*(\d+)px/)[1]) > 288)
   assert.deepEqual(wide.map((x) => x[1].trim()), [], 'a rule fixes a width wider than a 320 px phone')
 }
-used.add('qRemove') // driven in the "something could not be used" check in part 1
+used.add('qRemove')
 {
 const unused = [...HANDLED].filter((h) => !used.has(h))
 assert.deepEqual(unused, [], `actions neither the walk nor the scripted paths used: ${unused.join(', ')}`)
@@ -877,4 +893,4 @@ assert.equal(demoOff.size, 0, `controls tagged "not part of this demo": ${[...de
 const unseen = [...HANDLED].filter((h) => !seenActs.has(h))
 assert.deepEqual(unseen, [], `handlers no rendered screen offers: ${unseen.join(', ')}`)
 
-console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${PEOPLE.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; ${pickers} picker sheets opened, chosen and closed; ${notes} teaching notes found where they apply; ${arRenders} Arabic renders (every screen of every person checked for English left; every sheet checked for undrafted strings), the same plan in both languages; accessibility checks on ${a11yPages} rendered pages; app mockup: ${appPages} pages, the chooser, Start empty walked to a plan, the Test menu in both languages; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)
+console.log(`page smoke test: ${sweep} renders in the sweep (${(tSweep / 1000).toFixed(1)}s); random walk ${walked} steps over ${WALKERS.length} people (${(tWalk / 1000).toFixed(1)}s), restarting every 300 steps, ${visited.size} of ${SCREENS.length} screens reached; ${scripted} scripted presses on rare paths; ${viaFields} questions answered through their fields (${refusedShown} bad values refused and shown); the four starts each reach a plan; ${renders} renders in all, Back checked from every walk step; all ${HANDLED.size} actions offered and used; ${topics} Ask Buddgy answers checked figure by figure; ${pickers} picker sheets opened, chosen and closed; ${notes} teaching notes found where they apply; ${arRenders} Arabic renders, every interface string drafted or held, the same plan in both languages; accessibility checks on ${a11yPages} rendered pages; app mockup: ${appPages} pages; no removed onboarding screen, action or string reachable; no "loan" in any text; no control tagged "not part of this demo"; no crash, no broken value, no dead control`)

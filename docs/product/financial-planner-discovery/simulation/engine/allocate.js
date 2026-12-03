@@ -1,5 +1,5 @@
 import { shareCapped, amortising, toMinor } from './money.js'
-import { payoffTarget } from './debts.js'
+import { payoffTarget, proposed } from './debts.js'
 
 export const TIERS = {
   needs: 'Needs',
@@ -13,6 +13,9 @@ export const TIERS = {
   goals: 'Goals and flexible debts',
   longterm: 'Long term',
 }
+/** The Budget page's intent cards (document 24, section 5.3): what is shared after the starter safety net comes first. */
+export const INTENTS = ['save', 'goal', 'debt']
+const SHARED = { save: ['reserve', 'longterm', 'goals', 'costly'], goal: ['goals', 'costly', 'reserve', 'longterm'], debt: ['costly', 'goals', 'reserve', 'longterm'] }
 /** Steps whose unfunded part is the shortfall. */
 export const MUST = new Set(['needs', 'known', 'owed'])
 
@@ -100,7 +103,9 @@ export function allocate(n, policy, snap, scenario = 'chosen', prefs = {}) {
   for (const k of policy.ladder) ladder[k]()
 
   const strategy = prefs.debtStrategy ?? 'avalanche'
-  const extraDebts = n.debts.filter((d) => d.extraOk)
+  const intent = INTENTS.includes(prefs.intent) ? prefs.intent : null
+  // "Get out of debt": extra payments also go to a debt that is not costly, when its contract can take extra.
+  const extraDebts = n.debts.filter((d) => d.extraOk || (intent === 'debt' && d.balance > 0 && d.standing !== 'relational' && !['installment', 'overdraft'].includes(d.kind) && !d.flat)).map((d) => (d.extraOk ? d : { ...d, extraOk: true }))
   const costlyMonths = n.costlyMonthsLeft ?? policy.costlyDebtMonths
   // The extra that, with the minimum, clears each costly debt in the pace months at its own rate.
   const costlyWant = extraDebts.reduce((s, d) => s + Math.max(0, amortising(d.balance, d.r, costlyMonths) - d.minMonthly), 0)
@@ -129,7 +134,8 @@ export function allocate(n, policy, snap, scenario = 'chosen', prefs = {}) {
     const flex = n.debts.filter((d) => !d.scheduled && d.standing === 'relational' && d.balance > 0)
       .map((d) => ({ id: `${d.id}#flex`, ref: d.id, kind: 'debt_flex', want: d.minMonthly || Math.ceil(d.balance / policy.informalHorizonMonths), priority: d.priority }))
       .sort((a, b) => a.priority - b.priority || cmp(a, b))
-    const firstGoal = Math.min(Infinity, ...n.goals.map((g) => g.priority))
+    // "Get out of debt": money owed to family and friends comes before every goal.
+    const firstGoal = intent === 'debt' ? Infinity : Math.min(Infinity, ...n.goals.map((g) => g.priority))
     seq('goals', flex.filter((d) => d.priority <= firstGoal))
     const G = avail
     const dated = [
@@ -142,18 +148,22 @@ export function allocate(n, policy, snap, scenario = 'chosen', prefs = {}) {
       got.set(d.id, got.get(d.id) + x)
       avail -= x
     }
+    // "Plan a big goal": the chosen goal (prefs.intentGoal, else the first by priority) gets its full pace first.
+    if (chosenGoal) for (const d of dated.filter((x) => x.ref === chosenGoal)) give(d, d.want)
     for (const d of [...dated].sort(byPriority)) give(d, d.rem - G * (d.months - 1))
     for (const d of [...dated].sort(byDeadline)) give(d, d.want)
     for (const d of dated) parts.push({ ...d, tier: 'goals', funded: got.get(d.id) })
     seq('goals', [
       ...n.goals.filter((g) => !g.deadline && !g.past && g.pace > 0).map((g) => ({ id: g.id, ref: g.id, kind: 'goal', want: g.pace, priority: g.priority })),
       ...flex.filter((d) => d.priority > firstGoal),
-    ].sort((a, b) => a.priority - b.priority || cmp(a, b)))
+    ].sort((a, b) => Number(b.ref === chosenGoal) - Number(a.ref === chosenGoal) || a.priority - b.priority || cmp(a, b)))
   }
 
-  let order = ['living', 'catchup', 'starter', 'costly', 'reserve', 'goals', 'longterm']
-  if (prefs.goalBeforeReserve) order = order.map((k) => (k === 'reserve' ? 'goals' : k === 'goals' ? 'reserve' : k))
-  for (const k of order) step[k]()
+  // What is shared after the starter safety net, in the order the intent asks (document 24, section 5.3). No intent
+  // (Blank) is the default order.
+  const chosenGoal = intent === 'goal' ? (n.goals.find((g) => g.id === prefs.intentGoal && !g.past) ?? [...n.goals].filter((g) => !g.past).sort(byPriority)[0])?.id ?? null : null
+  const shared = intent ? SHARED[intent] : prefs.goalBeforeReserve ? ['costly', 'goals', 'reserve', 'longterm'] : ['costly', 'reserve', 'goals', 'longterm']
+  for (const k of ['living', 'catchup', 'starter', ...shared]) step[k]()
 
   // One display line per record: a spending line, a known cost or a debt gathers its steady and catch-up parts.
   const sumF = (ps) => ps.reduce((s, p) => s + p.funded, 0)
@@ -196,7 +206,10 @@ export function allocate(n, policy, snap, scenario = 'chosen', prefs = {}) {
     scenario, income: n.incomeBasis, lines, parts, free: avail, undistributed, shortfall, mode: shortfall > 0 ? 'shortfall' : 'ok',
     // The owed list as the user would rank it: legal-risk items first, as a suggestion only (K3).
     owed: owed.map((d) => ({ id: d.ref, part: d.id, label: lineOf(d)?.label ?? d.ref, want: d.want, legalRisk: d.legalRisk })).sort((a, b) => Number(b.legalRisk) - Number(a.legalRisk) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
-    rankNeeded, ranked,
+    rankNeeded, ranked, chosenGoal,
+    // D44: Buddgy's suggested order for the ranking screen (debts with legal risk first, then the highest rate, then the
+    // rest as listed). Only a suggestion: nothing is paid in this order until the person confirms it (prefs.debtOrder).
+    suggestedOrder: [...new Set(owed.map((d) => d.ref))].sort((a, b) => { const x = n.debts.find((d) => d.id === a); const y = n.debts.find((d) => d.id === b); return x && y ? proposed(x, y) : x ? -1 : y ? 1 : Number(Boolean(owed.find((d) => d.ref === b)?.legalRisk)) - Number(Boolean(owed.find((d) => d.ref === a)?.legalRisk)) || cmp({ id: a }, { id: b }) }),
     firstMissed: rankNeeded ? null : missed ? lineOf(missed)?.label ?? missed.id : null,
     costlyTarget: target?.id ?? null, costlyThreshold: n.threshold.apr, costlyBasis: n.threshold.basis, strategy,
   }

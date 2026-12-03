@@ -82,7 +82,7 @@ A suggested trim, `plan.suggestions[]`: `{ id, lineId, label, by, buys: [{ tier,
 
 ## State the page needs
 
-`pid` (person), `told` (description sent), `k` (answers given), `decisions` (per card: `accept`, `reject`, `{ answer }`, `{ edit }`), `scenario`, `edits` (`income`, `protect[]`, `strategy`, `horizon`; accepted trims belong here too, as `prefs.trims`, but `view.js` does not offer them yet), `screen`, `sheet` (line opened), `tab`. Everything shown is computed from these through `compute()` in `view.js`; nothing is stored in the page.
+`pid` (person), `intent` (`save`, `goal`, `debt` or null for Blank), `log` (answers given), `rec` (amounts corrected in a record's own sheet), `added` (accounts added), `tell` (the "Tell Buddgy instead" box), `man` (Build it yourself), `debtOrder`, `trims`, `scenario`, `snap`, `edits` (the reviewer's switches), `approved`, `screen`, `sheet`, `tab`. Everything shown is computed from these through `compute()` in `model.js`: `appOf(state)` gives the app-shaped state (the person's records with the corrections, and `budgetProfile` holding every builder answer that has no record), and `adapter/fromApp.js` gives the engine's profile. Nothing is stored in the page.
 
 ## Currencies and countries
 
@@ -173,3 +173,46 @@ Status: covered in a usual month but short on needs in the lean month is `timing
 - `verdict.fits`: one answer to "does this month fit as the person lives?": false when `shortBy`, the slow-month short or `livingShort` is above zero; null while a needed answer is open and nothing is short; else true. `verdict.covered` keeps meaning "what must be paid is covered".
 - Option labels and question texts never show a category key: a record with no label is named by its category's name.
 - A pending card may carry `ask` (its own question text, for example the removed-card question); the `card:` question uses it.
+
+## The builder on the new onboarding (Round 13, document 24)
+
+**Input contract.** The engine reads only its profile. `fromApp(app, { at })` in `adapter/fromApp.js` returns `{ profile, results }` from the app-shaped state:
+
+| App record (main, `src/lib/store/types.ts`) | Engine record |
+|---|---|
+| `PaymentMethod` of type `bank_account`, `wallet`, `cash`, `prepaid_card` with `balance` | `accounts[]` role `spending`; the balance less every pocket (`SavingsAccount.heldInPaymentMethodId`) inside it, so `cashflow.opening` is free to spend |
+| `PaymentMethod` of type `debit_card`, `credit_card` (`parentId` = its account); a credit card's `Debt` (`debtType: 'credit_card'`, `linkedPaymentMethodId`, `creditLimit`, `balance`, `paymentDueDay`) | `cards[]` with `limit`, `balance`, `dueDay` |
+| `IncomeSource` (`amount`, `recurringFrequency`, `dayOfMonth`, `paydayDays`, `irregular`, `nextPayday`, `paymentMethodId`) | `incomes[]`, net (an income source holds what reaches the account). A monthly pay's `nextPayday` (the app's snapped working day) is `cadence.next`: that month's pay is on it, later months on their day. The engine has no weekend rule |
+| `Subscription` (`amount`, `billingCycle`, `billingDay`, `billingMonth`) | `spend[]` category `subscriptions.item` with its schedule |
+| `SavingsAccount` (`currentBalance`, `maturityDate`) | `accounts[]` role `savings` (`certificate` with `maturesOn` when it matures later) |
+| `InvestmentHolding` gold (`quantity` grams, `karat`); stock, crypto, property (`value`, `priceDate`) | `accounts[]` role `store`, gold in milligrams at its purity; others at the app's price, `prov.at` the price date |
+| `Debt` `direction: 'they_owe'` (money lent, D43) | `accounts[]` `type: 'receivable'`, `role: 'store'`, `expectedBy` when known: never spending, never income; it does not close "do you have savings?" |
+| `Debt` `installment`, `personal` (`relationship`), `general` (`balance`, `installmentAmount`, `installmentFrequency`, `paymentDueDay`, `installmentCount`, `interestFree`) | `debts[]` kind `installment`, `family`/`friend`, `bank_loan` (an internal kind name, never shown) |
+| `Goal` (`targetAmount`, `targetDate`, `monthlyContribution`, `manualCurrentAmount`, `priority`) | `goals[]` |
+| Profile `country`, `currency` | `country`, `planCur` |
+| `financialProfile.housing`, `dependents`, `hasCar`, `supportsOthers` (an older onboarding) | `housing.status`, `household.children`, `car.owned`, `answered: support.family` |
+| `financialProfile.onboarding.tour.status` | Rules 1 to 6 below, as `answered` ids |
+| `financialProfile.budgetProfile` | `planner` (engine-shaped facts with no record: housing, household, costs, yearly costs, circles, preferences including `intent`, open cards) and `answers` (the builder's answers in order, applied with `answerChecked` / `answerFromFields`) |
+
+**Writes (rule 6).** An answer given in a record's sheet is applied to the adapter's profile and each record it changed or added is written onto its app record (`writeRecord` in `data/app-records.js`: the app's fields, laid over what the record held, and `planner` for the rest), so `fromApp` reads it back exactly; what has no record goes to `budgetProfile.planner`. `budgetProfile.answers` holds only answers about facts with no record.
+
+A record may carry `planner`: the fields its sheet has no place for yet (a rate, a standing, a schedule detail), overlaid on the reading; `planner.$drop` lists derived fields the record does not have. **Contract change:** `budgetProfile` on main is flat (`Record<string, string | number | boolean | string[]>`); the builder stores JSON there (`planner`, `answers`). Stage B either widens the type or flattens these two keys.
+
+**Rules (document 24, section 3).** A stop `done` closes its "do you have any" and "anyone else" questions (`debts.any`, `debts.more:no`, `owed.to.you`; `savings.any`; `subs.any`; `goals.any`); `none` does the same only for debts, savings, subscriptions and goals, and only with no record (a record beats a status); income `none` with the stored monthly average (`financialProfile.incomeAverage`) is a varying income (`inc.varying`) whose slow month is asked, and without one it asks income; `skipped` or no status closes nothing. A goal's saved amount on a done Goals stop answers `goal.earmark`. A gap in a record is asked as that record's question, answered in its sheet.
+
+**New plan fields.**
+
+| Field | Meaning |
+|---|---|
+| `meta.intentGoal` | "Plan a big goal": the goal put first (`prefs.intentGoal`, else the first by priority), or null |
+| `meta.intent` | `save`, `goal`, `debt` or null (Blank); from `profile.prefs.intent`, so it is in `inputHash`. `prefs.intentGoal` names the goal for "Plan a big goal" (else the first goal by priority) |
+| `alloc.parts` order | Needs, known costs, what is owed, lifestyle, catch-ups and the starter safety net keep their order and amounts. After them: Save more = fuller safety net, long term, goals, extra debt payments; Plan a big goal = goals (the chosen one first), extra debt payments, fuller safety net, long term; Get out of debt = extra debt payments (to any debt that can take extra, not only costly ones), money owed to family and friends before goals, fuller safety net, long term. No intent = the default order |
+| `quality.known` | D42: `{ lines: [{ id, label, kind, amount, weight, known, missing? }], uncapped, total, known, unknown, percent }`. Lines are each income and each cost carried (spending, dated costs at their monthly pace, debt payments, commitments); plan outputs are not lines. A part still missing is a line `missing.<part>` at `policy.questionPrior[part]` x income, unknown. Each line weighs at most 40% of `uncapped`. One function (`knownShare` in `engine/readiness.js`), so the definition can change in one place |
+| `quality.knownPercent` | `floor(100 x known / total)`, or null when `total` is 0 (show "Nothing to measure yet. Start with what you earn."). 100 only when nothing is unknown. Why it went down is the page's comparison of two `quality.known` (`knownDrop` in `model.js`) |
+| `debts.proposedOrder` | D44: debt ids, legal risk first, then the highest effective rate, then the smallest; `debts.avalanche` runs in this order (its `totalInterest` and dates) and `debts.snowball` is the other order |
+| `alloc.suggestedOrder` | D44: the owed list in that order, for the ranking screen; applied only when the person confirms (`prefs.debtOrder`) |
+| `cashflow.periods[].repaid`, `repayments[]` | D43: money lent coming back on its expected date (`label`, `amount`): cash in, never `income` |
+| `n.receivables[]` | `id`, `label`, `minor`, `expectedBy` |
+| `charged` | D45: `{ spending, interest, fees, notPaid }`, the month's card purchases, interest and fees not paid yet; show "Charged to cards, not paid yet: X" beside month spending |
+| `cards[].feesMonthly`; card record `advances: [{ amount, fee, kind }]` | D46: a cash advance, ATM withdrawal or wallet top-up on a credit card adds itself and its fee to what is owed and lowers the available limit; it is not spending; the fee is |
+| Question order | With no income known, `income.any` is asked first (every other stake is a share of income) |

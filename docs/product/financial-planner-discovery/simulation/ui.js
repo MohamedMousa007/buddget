@@ -26,9 +26,6 @@ export const tap = (html, type, params = {}, o = {}) => `<button type="button" c
 /** A choice chip: pressed when selected. Re-pressing a pressed chip may change nothing; that is allowed. */
 export const choice = (label, type, params, on, o = {}) => btn(label, type, params, { ...o, cls: `pill ${on ? 'on' : ''} ${o.cls ?? ''}`, pressed: Boolean(on) })
 
-/** A switch row: role=switch carries the state for screen readers, and the words say it too. */
-export const toggle = (label, on, type, params) => `<button type="button" class="switch" role="switch" aria-checked="${on ? 'true' : 'false'}"${act(type, params)}><span>${esc(label)}</span><span class="knob">${on ? t('ui.on') : t('ui.off')}</span></button>`
-
 /** A labelled text or number field. The action fires on change (not per keystroke), with the typed value. The hint and
  * the error sit outside the label, tied to the input by aria-describedby; the live region in app.js announces errors. */
 export function field({ id, label, type, params = {}, value = '', mode = 'decimal', dir, hint, err, inputType = 'text', autocomplete = 'off', name }) {
@@ -41,12 +38,6 @@ export function field({ id, label, type, params = {}, value = '', mode = 'decima
 export function area({ id, label, type, params = {}, value = '', dir, lang }) {
   return `<div class="fld"><label for="${esc(id)}">${esc(label)}</label><textarea id="${esc(id)}" rows="6"${dir ? ` dir="${dir}"` : ''}${lang ? ` lang="${esc(lang)}"` : ''}${act(type, params)}>${esc(value)}</textarea></div>`
 }
-
-/** A labelled select. `options` are [value, label] pairs. */
-export function select({ id, label, type, params = {}, options, value }) {
-  return `<div class="fld"><label for="${esc(id)}">${esc(label)}</label><select id="${esc(id)}"${act(type, params)}>${options.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(value) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`
-}
-
 
 export const chip = (text, tone = '') => `<span class="chip ${tone}">${esc(text)}</span>`
 

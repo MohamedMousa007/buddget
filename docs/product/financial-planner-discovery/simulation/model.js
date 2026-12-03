@@ -1,12 +1,16 @@
 // Everything the page shows, computed from the state. Pure and memoised: the same state always gives the same object,
 // and nothing here touches the DOM, so Node can run every screen.
+// One path for every person (document 24): their app-shaped records, with what the builder has added (budgetProfile)
+// and what was corrected in a record's own sheet, go through adapter/fromApp.js; the engine sees only its profile.
 import { buildPlan, pricesUpdated } from './engine/plan.js'
-import { resolve, apply, answerChecked, answerFromFields, questionTarget } from './intake/resolve.js'
 import { CATS, GROUPS } from './engine/catalog.js'
 import { SNAPSHOT } from './data/snapshot.js'
 import { LATER_PRICES } from './demo-market.js'
 import { PEOPLE, ALL_PEOPLE } from './demo-people.js'
 import { readNumber } from './intake/typed.js'
+import { fromApp, applyAnswers } from './adapter/fromApp.js'
+import { appRecordOf, writeRecord } from './data/app-records.js'
+import { stable } from './engine/money.js'
 
 export const AT = '2026-12-01'
 /** The happy state (cheer, confetti, Buddgy happy): everything fits, everyday spending as lived included (verdict.fits). */
@@ -14,99 +18,84 @@ export const AT = '2026-12-01'
 export const fitsOf = (plan) => (plan.verdict?.fits === undefined || plan.verdict.fits === true) && plan.status === 'ok'
 export const livingShortOf = (plan) => (plan.status === 'ok' && plan.verdict?.livingShort > 0 ? plan.verdict.livingShort : 0)
 export const personOf = (pid) => ALL_PEOPLE.find((p) => p.id === pid) ?? PEOPLE[0]
+const typed = { source: 'typed', status: 'stated', at: AT }
 const tapped = { source: 'question', status: 'confirmed', at: AT }
-
-/** Adds days to an ISO date. */
-export function addDays(iso, d) {
-  const t = new Date(`${iso}T00:00:00Z`)
-  t.setUTCDate(t.getUTCDate() + d)
-  return t.toISOString().slice(0, 10)
-}
-export const weekdayOf = (iso) => new Date(`${iso}T00:00:00Z`).getUTCDay()
-/** The first date on or after AT that falls on weekday w (0 = Sunday). */
-export const nextWeekday = (w) => addDays(AT, (w - weekdayOf(AT) + 7) % 7)
 
 /** A typed amount: digits (Western or Arabic-Indic), commas allowed. Returns a number, or null when it is not one. */
 export function parseAmount(raw) {
-  // One reader for typed numbers (intake/typed.js): ٥٠٠٠, ٥٬٠٠٠٫٥٠ and 5,000 are the same amount.
   const n = readNumber(String(raw ?? ''))
   return n !== null && n >= 0 && n <= 100000000 ? n : null
 }
 
-/** The cadence an income gets when the user taps a frequency chip. */
-export function cadenceFor(type, old = {}) {
-  if (type === 'weekly') return { type, anchor: old.anchor && old.type === 'weekly' ? old.anchor : nextWeekday(4) }
-  if (type === 'biweekly') return { type, anchor: old.anchor && old.type === 'biweekly' ? old.anchor : addDays(AT, 3) }
-  if (type === 'semimonthly') return { type, days: old.days ?? [1, 15] }
-  if (type === 'monthly') return { type, day: old.day ?? 1 }
-  return { type: 'irregular' }
+/** Where a record's main amount lives in the app (one write path per record: its own sheet edits it). */
+export const AMOUNT_FIELD = { paymentMethods: 'balance', incomeSources: 'amount', subscriptions: 'amount', savingsAccounts: 'currentBalance', debts: 'balance', goals: 'targetAmount' }
+export const RECORD_KINDS = [...Object.keys(AMOUNT_FIELD), 'holdings']
+/** The app record with this id, and its kind. */
+export function recordOf(app, id) {
+  for (const kind of RECORD_KINDS) { const r = (app[kind] ?? []).find((x) => x.id === id); if (r) return { kind, r } }
+  return null
 }
 
-/** The onboarding records as edited on screens 3 and 4, laid over the person's own. */
-function onboarding(state, persona) {
-  const p = structuredClone(persona.base)
-  if (state.cur) p.planCur = state.cur
-  if (state.country) p.country = state.country
-  const cur = p.planCur
-  p.incomes = (p.incomes ?? []).map((i) => {
-    const e = state.inc[i.id]
-    if (!e) return i
-    const next = { ...i, value: { amt: e.amt ?? i.value.amt, cur: e.cur ?? i.value.cur } }
-    if (e.cadence) next.cadence = e.cadence
-    if (e.low !== undefined) next.low = { amt: e.low, cur: next.value.cur }
-    if (e.byMonth) next.byMonth = e.byMonth
-    return shapeIncome(next)
-  })
-  for (const x of state.extraInc) if (x.amt) p.incomes.push(shapeIncome({ id: x.id, label: x.label || 'Another income', value: { amt: x.amt, cur: x.cur ?? cur }, cadence: x.cadence, low: x.low ? { amt: x.low, cur: x.cur ?? cur } : undefined, net: true, stability: 'fixed', accountId: null, prov: tapped }))
-  p.accounts = [...(p.accounts ?? []), ...state.extraAcc.map((a) => ({ id: a.id, label: a.label || 'Account', type: a.type, role: a.type === 'savings' ? 'savings' : 'spending', balance: { amt: a.bal ?? 0, cur: a.cur ?? cur }, prov: tapped }))]
-  const ids = new Set(p.accounts.map((a) => a.id))
-  p.cards = [...(p.cards ?? []), ...state.extraCards.map((k) => ({ id: k.id, label: k.label || 'Card', type: k.type, accountId: ids.has(k.on) ? k.on : null, prov: tapped }))]
-  return p
+/** Which record's sheet answers a question: by its family, the way the app files it. Null: a planner field. */
+export function recordKindOf(q) {
+  const id = String(q?.id ?? '')
+  const fam = id.split(':')[0]
+  if (['income.any', 'income.net', 'income.low'].includes(fam)) return 'income'
+  if (['account.overdraft', 'account.matures'].includes(fam)) return 'account'
+  if (['card.balance', 'card.inFull', 'card.costs', 'card.due'].includes(fam) || id.startsWith('card:removed.')) return 'card'
+  if (fam.startsWith('debt.') || fam === 'debts.any' || fam === 'debts.more' || (fam === 'due' && q.domain === 'debts')) return 'debt'
+  if (fam === 'owed.to.you') return 'lent'
+  if (fam.startsWith('goal.') || fam === 'goals.any' || fam === 'goals.order') return 'goal'
+  if (fam === 'subs.any') return 'subscription'
+  if (['savings.any', 'savings.rate', 'stock.any'].includes(fam)) return 'savings'
+  return null
 }
 
-// The cadence decides the rest: a varying income is 'variable'; a month-by-month income stays seasonal only while monthly.
-function shapeIncome(i) {
-  const out = { ...i }
-  if (out.low === undefined) delete out.low
-  if (out.cadence.type === 'irregular') out.stability = 'variable'
-  else if (out.byMonth && out.cadence.type === 'monthly') out.stability = 'seasonal'
-  else { delete out.byMonth; if (out.stability !== 'fixed') out.stability = 'fixed' }
-  if (out.cadence.type !== 'irregular') delete out.low
-  return out
+/** The facts a logged answer stands for: the answer as budgetProfile stores it. */
+function answerOf(entry, persona) {
+  if (entry.by === 'persona') return { q: entry.q, facts: persona.answers[entry.i]?.facts ?? [] }
+  if (entry.by === 'remove') return { q: entry.q, remove: true }
+  if (entry.by === 'leaveout') return { q: entry.q, leaveout: true }
+  if (entry.by === 'fields') return { q: entry.q, values: entry.values, question: entry.question }
+  return { q: entry.q, facts: entry.facts ?? [] }
 }
 
-/** The words as they stand now: the person's own edits replace the recorded transcript. */
-export const wordsOf = (state, persona) => state.words.text ?? persona.narrative?.text ?? ''
-/** The cards' sources: the recorded ones, changed where the person's edit was taken, plus cards for new numbers. */
-export function candidatesOf(state, persona) {
-  return [...(persona.candidates ?? []).map((c) => (state.words.edits[c.id] ? { ...c, ...state.words.edits[c.id] } : c)), ...state.words.extra]
-}
-
-/** The facts a logged answer stands for, read against the profile at the moment it is applied. */
-function factsOf(entry, profile, persona) {
-  if (entry.by === 'persona') return persona.answers[entry.i]?.facts ?? []
-  if (entry.by === 'remove') { const t = questionTarget(profile, entry.q); return t ? [{ domain: t.domain, remove: true }] : [] }
-  if (entry.by === 'choice') return [{ choice: entry.n }]
-  return entry.facts ?? []
-}
-
-/** Applies the answers in order. Each one's outcome is kept: an answer the engine refuses changes nothing, and says why. */
-function applyLog(profile, log, persona) {
-  let p = profile
-  const results = []
-  for (const e of log) {
-    if (e.by === 'leaveout') {
-      const id = e.q.slice(5)
-      p = { ...p, pending: (p.pending ?? []).filter((x) => x.id !== id), rejected: [...(p.rejected ?? []), { id, quote: null, at: AT }], answered: [...new Set([...(p.answered ?? []), e.q])] }
-      if (!p.pending.length) delete p.pending
-      results.push({ q: e.q, result: 'applied' })
-      continue
-    }
-    const r = e.by === 'fields' ? answerFromFields(p, e.q, e.values, { question: e.question, at: AT, asOf: AT }) : answerChecked(p, e.q, factsOf(e, p, persona), { at: AT })
-    results.push({ q: e.q, result: r.result, reason: r.reason ?? null })
-    p = r.profile
+/**
+ * The app-shaped state now: the person's records, with corrections made in their sheets, an added account, the plan
+ * currency and country, and budgetProfile holding every builder answer with no record (the answers in order, lines
+ * added by hand or told in words, the intent and the choices the plan keeps). Approval marks the tour's Budget stop.
+ */
+export function appOf(state) {
+  const persona = personOf(state.pid)
+  const app = structuredClone(persona.app)
+  if (state.cur) app.profile.currency = state.cur
+  if (state.country) app.profile.country = state.country
+  for (const g of state.newGoals ?? []) app.goals.push({ ...g, currency: app.profile.currency })
+  for (const a of state.added ?? []) app.paymentMethods.push({ id: a.id, name: a.name, type: a.type, currency: a.cur ?? app.profile.currency, balance: a.balance ?? 0, isDefault: false })
+  const fp = app.profile.financialProfile
+  const bp = fp.budgetProfile ?? {}
+  const planner = structuredClone(bp.planner ?? {})
+  const cur = app.profile.currency
+  const lines = [
+    ...state.man.lines.filter((l) => l.amt > 0).map((l) => ({ id: `sp.man.${l.id}`, cat: l.cat, label: l.label, value: { amt: l.amt, cur: l.cur ?? cur }, cadence: { type: 'monthly' }, prov: tapped })),
+    ...state.tell.lines.map((l) => ({ id: `sp.told.${l.id}`, cat: l.cat, value: { amt: l.amt, cur }, cadence: { type: 'monthly' }, prov: { ...typed, quote: l.quote } })),
+  ]
+  if (lines.length) planner.spend = [...(planner.spend ?? []), ...lines]
+  const prefs = {
+    ...(planner.prefs ?? {}),
+    ...(state.intent ? { intent: state.intent } : {}), ...(state.intent === 'goal' && state.intentGoal ? { intentGoal: state.intentGoal } : {}),
+    ...(state.debtOrder ? { debtOrder: state.debtOrder } : {}),
+    ...(Object.keys(state.trims).length ? { trims: { ...(planner.prefs?.trims ?? {}), ...state.trims } } : {}),
+    ...(state.edits.strategy ? { debtStrategy: state.edits.strategy } : {}), ...(state.edits.horizon ? { reserveHorizonMonths: state.edits.horizon } : {}),
   }
-  return { profile: p, results }
+  if (Object.keys(prefs).length) planner.prefs = prefs
+  // Rule 6: an answer given in a record's sheet was written to that record (`by: 'record'`); only answers about facts
+  // with no record go to budgetProfile.answers.
+  for (const e of state.log.filter((x) => x.by === 'record')) applyWrite(app, planner, e.write)
+  fp.budgetProfile = { ...bp, planner, answers: [...(bp.answers ?? []), ...state.log.filter((e) => e.by !== 'record').map((e) => answerOf(e, persona))] }
+  for (const [id, amount] of Object.entries(state.rec ?? {})) { const x = recordOf(app, id); if (x) x.r[AMOUNT_FIELD[x.kind]] = amount }
+  if (state.approved) fp.onboarding = { ...(fp.onboarding ?? { v: 1 }), tour: { stop: null, paused: false, ...(fp.onboarding?.tour ?? {}), status: { ...(fp.onboarding?.tour?.status ?? {}), budget: 'done' } } }
+  return app
 }
 
 const memo = new Map()
@@ -119,34 +108,25 @@ const remember = (key, make) => {
 }
 
 /** The inputs that change the plan; screen, sheet and panel choices do not. */
-const planKey = (s) => JSON.stringify([s.cur, s.country, s.words, s.pid, s.told, s.decisions, s.log, s.inc, s.extraInc, s.extraAcc, s.extraCards, s.man.lines, s.man.edits, s.man.paid, s.edits, s.debtOrder, s.trims, s.scenario, s.snap])
+const planKey = (s) => JSON.stringify([s.pid, s.cur, s.country, s.rec, s.added, s.intent, s.intentGoal, s.newGoals, s.log, s.tell.lines, s.man.lines, s.man.edits, s.man.paid, s.edits, s.debtOrder, s.trims, s.scenario, s.snap, s.approved])
 
 export function compute(state) {
   return remember(`plan:${planKey(state)}`, () => {
     const persona = personOf(state.pid)
-    const start = onboarding(state, persona)
-    const proposals = persona.candidates ? resolve(start, candidatesOf(state, persona), { utterance: wordsOf(state, persona), planCur: start.planCur }) : []
-    let profile = state.told && persona.candidates ? apply(start, proposals, state.decisions, { source: persona.narrative.mode, at: AT, utterance: `${persona.id}.u1` }) : start
-    const logged = applyLog(profile, state.log, persona)
-    profile = structuredClone(logged.profile)
-    // Building it yourself writes into the same profile: changed amounts on lines already held, and lines from the library.
+    const app = appOf(state)
+    const read = fromApp(app, { at: AT })
+    // The start: before any builder answer (what the records and budgetProfile.planner hold).
+    const start = fromApp({ ...app, profile: { ...app.profile, financialProfile: { ...app.profile.financialProfile, budgetProfile: { planner: app.profile.financialProfile.budgetProfile.planner } } } }, { at: AT }).profile
+    const profile = structuredClone(read.profile)
+    // Build it yourself changes amounts on lines already held, and what a line is paid with (D40).
     for (const list of [profile.spend ?? [], profile.irregular ?? []]) for (const r of list) if (state.man.edits[r.id] !== undefined && r.value?.amt !== undefined) r.value = { ...r.value, amt: state.man.edits[r.id] }
-    // What a line is paid with, chosen in Build it yourself (D40): a credit card id, or cash and account.
     for (const r of profile.spend ?? []) if (state.man.paid && r.id in state.man.paid) { if (state.man.paid[r.id]) r.paidBy = state.man.paid[r.id]; else delete r.paidBy }
-    const added = state.man.lines.filter((l) => l.amt > 0).map((l) => ({ id: `sp.man.${l.id}`, cat: l.cat, label: l.label, value: { amt: l.amt, cur: l.cur ?? profile.planCur }, cadence: { type: 'monthly' }, prov: tapped, ...(state.man.paid?.[`sp.man.${l.id}`] ? { paidBy: state.man.paid[`sp.man.${l.id}`] } : {}) }))
-    if (added.length) profile.spend = [...(profile.spend ?? []), ...added]
-    const e = state.edits
-    if (e.income && profile.incomes[0]) profile.incomes[0].value.amt = Math.max(0, profile.incomes[0].value.amt + e.income)
-    profile.prefs = {
-      ...(profile.prefs ?? {}),
-      ...(e.strategy ? { debtStrategy: e.strategy } : {}), ...(e.horizon ? { reserveHorizonMonths: e.horizon } : {}),
-      ...(state.debtOrder ? { debtOrder: state.debtOrder } : {}),
-      ...(Object.keys(state.trims).length ? { trims: { ...(profile.prefs?.trims ?? {}), ...state.trims } } : {}),
-    }
+    // The reviewer's "first income 2,000 lower or higher" (a test switch, not an answer).
+    if (state.edits.income && profile.incomes?.[0]) profile.incomes[0].value.amt = Math.max(0, profile.incomes[0].value.amt + state.edits.income)
     const snap = state.snap === 'later' ? LATER_PRICES : SNAPSHOT
     // The what-if runs are only on the plan screen (sensitivityOf), so every other render skips them.
     const plan = buildPlan(profile, snap, { scenario: state.scenario, reference: persona.reference, sensitivity: false })
-    return { persona, proposals, profile, start, plan, snap, results: logged.results }
+    return { persona, app, base: read.profile, profile, start, plan, snap, results: read.results }
   })
 }
 
@@ -170,7 +150,7 @@ export const manualPlan = (state) => compute(state)
 /** The empty state: the same person before any income is known. */
 export function emptyPlan(state) {
   return remember(`empty:${state.pid}`, () => {
-    const p = structuredClone(personOf(state.pid).base)
+    const p = structuredClone(compute({ ...state, log: [], rec: {}, added: [] }).start)
     p.incomes = []
     return buildPlan(p, SNAPSHOT, { sensitivity: false, options: false })
   })
@@ -191,11 +171,12 @@ export function personaAnswer(persona, state, qid) {
   return i === -1 ? null : { i, facts: persona.answers[i].facts }
 }
 
-/** The order of what is owed as the person has ranked it, with anything new or unranked after it. */
+/** The order of what is owed as the person has ranked it; until then Buddgy's suggested order (D44), anything new after. */
 export function rankOrder(c, state) {
   const ids = c.plan.alloc.owed.map((o) => o.id)
   const mine = (state.debtOrder ?? []).filter((id) => ids.includes(id))
-  return [...mine, ...ids.filter((id) => !mine.includes(id))]
+  const suggested = (c.plan.alloc.suggestedOrder ?? ids).filter((id) => ids.includes(id) && !mine.includes(id))
+  return [...mine, ...suggested, ...ids.filter((id) => !mine.includes(id) && !suggested.includes(id))]
 }
 
 /** The library groups with their categories, for manual building and custom lines. */
@@ -204,3 +185,58 @@ export const LIBRARY = Object.entries(GROUPS).map(([g, label]) => ({ g, label, c
 /** What is left after what must be paid this month (FreeCapsule): income less needs, dated bills and what is owed. */
 export function mustOf(plan) { return plan.alloc.parts.filter((p) => ['needs', 'known', 'owed'].includes(p.tier)).reduce((t, p) => t + p.want, 0) }
 export const leftOf = (plan) => plan.alloc.income - mustOf(plan)
+
+/**
+ * Why "% known" went down after an answer (D42): the line that is new and not known, by name. Null when it did not go
+ * down. `before` and `after` are plan.quality.known.
+ */
+export function knownDrop(before, after) {
+  if (!before || !after || before.percent === null || after.percent === null || after.percent >= before.percent) return null
+  const had = new Set(before.lines.filter((l) => !l.known).map((l) => l.id))
+  const fresh = after.lines.find((l) => !l.known && !had.has(l.id))
+  return fresh ? { part: fresh.missing ?? null, label: fresh.missing ? null : fresh.label } : null
+}
+
+const RECORD_DOMAINS = ['incomes', 'accounts', 'cards', 'debts', 'goals', 'spend']
+const same = (a, b) => stable(a) === stable(b)
+/**
+ * Rule 6: what an answer given in a record's sheet writes. The answer is applied to the adapter's profile; each record
+ * it changed or added that the app has a record for is written onto that app record (every field the sheet showed,
+ * through writeRecord); a record it removed is removed. What has no record (an answered question, a planner record)
+ * goes to budgetProfile.planner. Null when the engine refuses the answer.
+ */
+export function recordWrite(state, entry) {
+  const c = compute(state)
+  const before = c.base
+  const r = applyAnswers(before, [answerOf(entry, c.persona)], AT)
+  if (r.results[0].result !== 'applied') return null
+  const after = r.profile
+  const kindOf = (id) => recordOf(c.app, id)
+  const w = { writes: [], adds: [], dels: [], answered: (after.answered ?? []).filter((x) => !(before.answered ?? []).includes(x)), planner: {}, plannerUpserts: {}, plannerDels: [] }
+  for (const domain of [...RECORD_DOMAINS, 'irregular', 'gameya', 'longterm']) {
+    const was = new Map((before[domain] ?? []).map((x) => [x.id, x]))
+    for (const e of after[domain] ?? []) {
+      const old = was.get(e.id)
+      was.delete(e.id)
+      if (old && same(old, e)) continue
+      const own = kindOf(e.id)
+      const x = RECORD_DOMAINS.includes(domain) ? appRecordOf(domain, e, after.planCur) : null
+      if (own) w.writes.push({ kind: own.kind, rec: writeRecord(own.kind, own.r, e, after.planCur, domain) })
+      else if (x && !old) w.adds.push({ kind: x.kind, rec: writeRecord(x.kind, null, e, after.planCur, domain) })
+      else (w.plannerUpserts[domain] ??= []).push(e)
+    }
+    for (const id of was.keys()) (kindOf(id) ? w.dels : w.plannerDels).push(id)
+  }
+  for (const k of Object.keys({ ...before, ...after })) if (![...RECORD_DOMAINS, 'irregular', 'gameya', 'longterm', 'answered', 'id', 'country', 'planCur'].includes(k) && !same(before[k], after[k])) w.planner[k] = after[k] ?? null
+  return w
+}
+/** Lays one record write onto the app-shaped state (records) and budgetProfile.planner (the rest). */
+function applyWrite(app, planner, w) {
+  for (const { kind, rec } of w.writes) app[kind] = app[kind].map((x) => (x.id === rec.id ? rec : x))
+  for (const { kind, rec } of w.adds) app[kind] = [...(app[kind] ?? []), rec]
+  for (const id of w.dels) for (const kind of RECORD_KINDS) app[kind] = (app[kind] ?? []).filter((x) => x.id !== id)
+  if (w.answered.length) planner.answered = [...new Set([...(planner.answered ?? []), ...w.answered])]
+  for (const [k, v] of Object.entries(w.planner)) { if (v === null) delete planner[k]; else planner[k] = v }
+  for (const [domain, list] of Object.entries(w.plannerUpserts)) planner[domain] = [...(planner[domain] ?? []).filter((x) => !list.some((y) => y.id === x.id)), ...list]
+  for (const id of w.plannerDels) for (const d of ['debts', 'accounts', 'goals', 'spend', 'irregular', 'gameya', 'longterm', 'cards', 'incomes']) if (planner[d]) planner[d] = planner[d].filter((x) => x.id !== id)
+}

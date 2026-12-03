@@ -90,8 +90,11 @@ export function normalize(profile, snap, policy, asOf) {
   const danglingDebts = (profile.debts ?? []).filter((d) => d?.cardId && !cardIds.has(d.cardId))
   const danglingSpend = (profile.spend ?? []).filter((x) => x?.paidBy && !cardIds.has(x.paidBy))
   if (danglingDebts.length || danglingSpend.length) profile = { ...profile, debts: (profile.debts ?? []).map((d) => (danglingDebts.includes(d) ? { ...d, cardId: undefined } : d)), spend: (profile.spend ?? []).map((x) => (danglingSpend.includes(x) ? { ...x, paidBy: undefined } : x)) }
-  const cardDebts = (profile.cards ?? []).filter((k) => k && k.type === 'credit' && k.balance && k.paysInFull !== 'yes' && !(profile.debts ?? []).some((d) => d?.cardId === k.id))
-    .map((k) => ({ id: k.id, label: k.label, creditor: k.label, kind: 'credit_card', value: k.balance, limit: k.limit ?? null, ...(k.apr != null ? { apr: k.apr } : {}), ...Object.fromEntries(['payment', 'cadence', 'consequence', 'rateType', 'remaining'].filter((f) => k[f] !== undefined).map((f) => [f, k[f]])), ...(k.cadence === undefined && Number.isInteger(k.dueDay) && k.payment ? { cadence: { type: 'monthly', day: k.dueDay } } : {}), prov: k.prov, fromCard: true }))
+  // D46: a cash advance, ATM withdrawal or wallet top-up on a credit card adds itself and its fee to what is owed.
+  const advanced = (k) => (k.advances ?? []).reduce((t, a) => t + (a?.amount?.amt ?? 0) + (a?.fee?.amt ?? 0), 0)
+  const owedOn = (k) => (advanced(k) ? { amt: (k.balance?.amt ?? 0) + advanced(k), cur: k.balance?.cur ?? k.advances[0].amount.cur } : k.balance)
+  const cardDebts = (profile.cards ?? []).filter((k) => k && k.type === 'credit' && owedOn(k) && k.paysInFull !== 'yes' && !(profile.debts ?? []).some((d) => d?.cardId === k.id))
+    .map((k) => ({ id: k.id, label: k.label, creditor: k.label, kind: 'credit_card', value: owedOn(k), limit: k.limit ?? null, ...(k.apr != null ? { apr: k.apr } : {}), ...Object.fromEntries(['payment', 'cadence', 'consequence', 'rateType', 'remaining'].filter((f) => k[f] !== undefined).map((f) => [f, k[f]])), ...(k.cadence === undefined && Number.isInteger(k.dueDay) && k.payment ? { cadence: { type: 'monthly', day: k.dueDay } } : {}), prov: k.prov, fromCard: true }))
   const input = { ...profile, debts: [...(profile.debts ?? []), ...cardDebts] }
   for (const d of danglingDebts) warn('card_missing', d.id, `"${d.label ?? d.creditor ?? 'A debt'}"`, 'it named a card that is no longer on file, so it is kept as a plain debt', false)
   for (const x of danglingSpend) warn('card_missing', x.id, `"${x.label ?? CATS[x.cat]?.label ?? 'A cost'}"`, 'it was said to go on a card that is no longer on file, so it is planned as paid in cash', false)
@@ -183,7 +186,7 @@ export function normalize(profile, snap, policy, asOf) {
       locked.push({ id: a.id, label: a.label, minor: c.minor, atMaturity: at?.minor ?? c.minor, maturesOn: a.maturesOn ?? null })
     }
     const limit = a.overdraftLimit ? conv(a.overdraftLimit, a.id, `overdraft limit of "${a.label}"`, 'out') : null
-    accounts.push({ id: a.id, label: a.label, type: a.type, role: a.role, minor: c.minor, conv: c, prov: a.prov, locked: isLocked, maturesOn: a.maturesOn ?? null, overdraftLimit: a.overdraftLimit ?? null, overdraftLimitMinor: limit?.minor ?? 0, overdraftApr: a.overdraftApr ?? null })
+    accounts.push({ id: a.id, label: a.label, type: a.type, role: a.role, minor: c.minor, conv: c, prov: a.prov, locked: isLocked, maturesOn: a.maturesOn ?? null, overdraftLimit: a.overdraftLimit ?? null, overdraftLimitMinor: limit?.minor ?? 0, overdraftApr: a.overdraftApr ?? null, ...(a.type === 'receivable' && a.expectedBy ? { expectedBy: a.expectedBy } : {}) })
   }
   const accountOf = (id) => accounts.find((a) => a.id === id) ?? null
 
@@ -270,7 +273,7 @@ export function normalize(profile, snap, policy, asOf) {
   // D40: each credit card as the plan uses it. A cost on a card is spending in its month; cash leaves on the due day.
   const money = (v) => { const r = v ? convert(v, snap, cur, 'out') : null; return r && !r.error ? r.minor : null }
   const cards = (profile.cards ?? []).filter((k) => k?.id && k.type === 'credit').sort(byId).map((k) => ({
-    id: k.id, label: k.label ?? 'Card', limit: money(k.limit), balance: money(k.balance) ?? 0, apr: typeof k.apr === 'number' ? k.apr : null,
+    id: k.id, label: k.label ?? 'Card', limit: money(k.limit), balance: money(owedOn(k)) ?? 0, fees: (k.advances ?? []).reduce((t, a) => t + (money(a?.fee) ?? 0), 0), apr: typeof k.apr === 'number' ? k.apr : null,
     paysInFull: k.paysInFull ?? null, mode: k.paysInFull === 'yes' ? 'full' : 'carry', assumed: k.paysInFull !== 'yes' && k.paysInFull !== 'no',
     payment: money(k.payment), dueDay: Number.isInteger(k.dueDay) ? k.dueDay : null, statementDay: Number.isInteger(k.statementDay) ? k.statementDay : null, accountId: k.accountId ?? null,
     spend: lines.filter((l) => l.paidBy === k.id).reduce((t, l) => t + l.monthly, 0), lineIds: lines.filter((l) => l.paidBy === k.id).map((l) => l.id),
@@ -505,6 +508,8 @@ export function normalize(profile, snap, policy, asOf) {
 
   return {
     lean, cards,
+    // D43: money someone owes the person. Its repayment is money coming back on its expected date: never income.
+    receivables: accounts.filter((a) => a.type === 'receivable' && a.minor > 0).map((a) => ({ id: a.id, label: a.label, minor: a.minor, expectedBy: a.expectedBy ?? null })),
     planCur: cur, asOf, market, warnings, heldOut, clean, incomes, lines, debts, commitments, payouts, pastPayouts, irregular, goals, longterm, accounts, locked, stores,
     opening, overdraftLimit, savings, earmarked, incomeTypical, incomeBasis, essentialMonthly, knownOngoing, threshold, anyCostly, inflation: infl?.base ?? 0, inflationRange: infl ? { low: infl.low, base: infl.base, high: infl.high } : null,
     flags: { twice, overlap, supportOverlap, unplaced: setAside.unplaced, pastDue, pastGoals, unknownMaturity: locked.filter((x) => !x.maturesOn).map((x) => x.id) },

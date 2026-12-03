@@ -120,7 +120,7 @@ const RULES = [
   (p, n, a, P) => !answered(p, 'owed.to.you') && !(p.accounts ?? []).some((x) => x?.type === 'receivable') && q('owed.to.you', 'savings', 'Does anyone owe you money? Who, how much, and when do you expect it?', 'Money owed to you is counted only when it arrives, but it is part of the picture.', { stake: Math.round(n.incomeBasis * P.questionPrior.savings) }),
   (p, n, a, P) => p.hints?.moreDebts && q('debt.more', 'debts', 'You mentioned other debts. Who else do you owe?', 'Each debt is recorded on its own, with its own payment.', { stake: Math.round(n.incomeBasis * P.questionPrior.debts) }),
   (p, n, a, P) => !answered(p, 'subs.any') && !spendHas(p, (s) => s.cat === 'subscriptions.item') && q('subs.any', 'subscriptions', 'Which subscriptions do you pay for each month?', 'Small monthly charges add up and are easy to forget.', { stake: Math.round(n.incomeBasis * P.questionPrior.subscriptions) }),
-  (p, n, a, P) => !answered(p, 'savings.any') && !(p.accounts ?? []).some((x) => x.role === 'savings' || x.role === 'store') && q('savings.any', 'savings', `Do you have any money put aside: ${n.market.examples.savingsAsk}?`, 'It decides how fast a safety net needs building.', { stake: Math.round(n.incomeBasis * P.questionPrior.savings) }),
+  (p, n, a, P) => !answered(p, 'savings.any') && !(p.accounts ?? []).some((x) => x.role === 'savings' || (x.role === 'store' && x.type !== 'receivable')) && q('savings.any', 'savings', `Do you have any money put aside: ${n.market.examples.savingsAsk}?`, 'It decides how fast a safety net needs building.', { stake: Math.round(n.incomeBasis * P.questionPrior.savings) }),
   // An overdrawn account with no stated limit: the limit decides when cash runs short.
   (p, n) => n.accounts.filter((a) => a.role === 'spending' && a.minor < 0 && !a.overdraftLimit).map((a) => q(`account.overdraft:${a.id}`, 'savings', `${a.label} is below zero. What is its overdraft limit, and what interest does it charge?`, 'Cash runs short only when the overdraft limit is passed.', { critical: true, stake: -a.minor })),
   // A credit card with nothing known about it: what is owed on it now, its limit and its rate.
@@ -149,7 +149,9 @@ export function nextQuestions(profile, n, alloc, policy, reference) {
   const seen = new Set()
   return RULES.flatMap((r) => r(profile, n, alloc, policy, reference) || [])
     .filter((x) => x && (x.id === 'debts.rank' || x.reask || !answered(profile, x.id)) && !seen.has(x.id) && seen.add(x.id))
-    .sort((a, b) => Number(b.critical) - Number(a.critical) || b.stake - a.stake || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    // With no income every stake is zero (stakes are shares of income), so income itself is asked first (document 24,
+    // start C): nothing else can be sized without it.
+    .sort((a, b) => Number(b.id === 'income.any') - Number(a.id === 'income.any') || Number(b.critical) - Number(a.critical) || b.stake - a.stake || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     // What the person fills in, so any page can render any question (engine/fields.js).
     .map((x) => {
       const names = namesOf(profile)

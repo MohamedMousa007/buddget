@@ -23,6 +23,8 @@ function events(n, alloc, from, to, asLived = false) {
   }
   // A certificate that matures inside the window pays into cash on its date (what it pays at maturity).
   for (const x of n.locked ?? []) if (x.maturesOn && x.maturesOn >= from && x.maturesOn < to) incomeEvents.push({ date: x.maturesOn, amount: x.atMaturity, label: `${x.label} matures`, undated: false, maturity: true })
+  // D43: an expected repayment of money owed to the person arrives on its date. It is cash in, never income.
+  for (const x of n.receivables ?? []) if (x.expectedBy && x.expectedBy >= from && x.expectedBy < to) incomeEvents.push({ date: x.expectedBy, amount: x.minor, label: `${x.label} paid back`, undated: false, repayment: true })
   // Required items leave cash in full whether or not the plan could fund them (B7); lifestyle only as far as funded.
   const dated = []
   const add = (cadence, perOcc, r, label, extra = {}) => {
@@ -87,7 +89,8 @@ export function cashflow(n, alloc, policy) {
     const to = daysBetween(asOf, stop)
     const spread = spreadTo(to) - spreadTo(from)
     return {
-      start, end: stop, days: to - from, income: pays.reduce((s, e) => s + e.amount, 0), incomeLabels: pays.map((e) => e.label),
+      start, end: stop, days: to - from, income: pays.filter((e) => !e.repayment).reduce((s, e) => s + e.amount, 0), incomeLabels: pays.filter((e) => !e.repayment).map((e) => e.label),
+      repaid: pays.filter((e) => e.repayment).reduce((s, e) => s + e.amount, 0), repayments: pays.filter((e) => e.repayment).map((e) => ({ label: e.label, amount: e.amount })),
       undatedIncome: pays.some((e) => e.undated), maturities: pays.filter((e) => e.maturity).map((e) => ({ label: e.label, amount: e.amount })), due, dueTotal: due.reduce((s, e) => s + e.amount, 0), spread, perDay: Math.round(spread / (to - from)),
       planned: plannedTo(to) - plannedTo(from),
     }
@@ -95,7 +98,7 @@ export function cashflow(n, alloc, policy) {
 
   const req = new Array(periods.length).fill(0)
   for (let i = periods.length - 1; i >= 0; i--) {
-    const next = i + 1 < periods.length ? Math.max(0, req[i + 1] - periods[i + 1].income) : 0
+    const next = i + 1 < periods.length ? Math.max(0, req[i + 1] - periods[i + 1].income - periods[i + 1].repaid) : 0
     periods[i].holdForNext = next
     req[i] = periods[i].dueTotal + periods[i].spread + next
   }
@@ -108,7 +111,7 @@ export function cashflow(n, alloc, policy) {
   let shownBacklog = 0
   let firstGapDate = null
   for (const [i, p] of periods.entries()) {
-    bal += p.income
+    bal += p.income + p.repaid
     const wanted = p.planned + backlog
     p.transfer = Math.min(wanted, Math.max(0, bal - req[i]))
     backlog = wanted - p.transfer

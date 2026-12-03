@@ -1,30 +1,8 @@
-// Screen 15 (two things that keep the plan true), the leaving sheet, and the states gallery.
-import { esc, btn, choice, toggle } from '../ui.js'
+// The leaving sheet, the states gallery and the first-plan cheer.
+import { esc, btn, choice } from '../ui.js'
 import { headline, money, LEVEL, t } from '../copy.js'
-import { emptyPlan, mustOf } from '../model.js'
-import { emptyState, confetti, heroBand, learningNote, buddgyHead } from './kit.js'
-
-export function sKeep(c) {
-  const { s } = c
-  const sms = s.sms === null
-    ? `<div class="card"><b>${t('after.track_bank_messages_automatically')}</b><div class="meta">${t('after.when_your_bank_or_wallet')}</div>
-      <div class="kv"><span>${t('after.what_is_read')}</span><span>${t('after.bank_and_wallet_messages_only')}</span></div>
-      <div class="kv"><span>${t('after.where_it_goes')}</span><span>${t('after.to_buddget_s_server_to')}</span></div>
-      <div class="kv"><span>${t('after.how_long_it_is_kept')}</span><span>${t('after.the_message_for_days_then')}</span></div>
-      <div class="kv"><span>${t('after.turning_it_off')}</span><span>${t('after.any_time_in_settings')}</span></div>
-      <div class="row">${btn(t('after.continue'), 'smsOn', {}, { cls: 'primary' })}${btn(t('after.not_now'), 'smsOff', {}, { cls: 'ghost' })}</div>
-      <p class="fine">${t('after.nothing_is_switched_on_until')}</p></div>`
-    : `<div class="card"><b>${t('after.bank_messages')}</b><div class="meta">${s.sms === 'on' ? t('after.you_chose_to_continue_in') : t('after.not_now_you_can_turn')}</div>${btn(t('after.change_this_choice'), 'smsAgain', {}, { cls: 'ghost tiny' })}</div>`
-  const rem = s.sms === null ? '' : !s.remindersDone
-    ? `<div class="card"><b>${t('after.reminders')}</b><div class="meta">${t('after.choose_what_you_want_to')}</div>
-      ${toggle(t('after.pay_day_what_to_set'), s.reminders.payday, 'remind', { id: 'payday' })}${toggle(t('after.a_bill_is_due_in'), s.reminders.bill, 'remind', { id: 'bill' })}${toggle(t('after.a_line_is_running_over'), s.reminders.over, 'remind', { id: 'over' })}
-      <div class="row">${btn(t('after.continue'), 'remindDone', {}, { cls: 'primary' })}</div><p class="fine">${t('after.continue_opens_your_phone_s')}</p></div>`
-    : `<div class="card"><b>${t('after.reminders')}</b><div class="meta">${Object.values(s.reminders).some(Boolean) ? `${t('after.reminders_on')} ${[['payday', t('after.pay_day')], ['bill', t('after.bills_due')], ['over', t('after.lines_running_over')]].filter(([k]) => s.reminders[k]).map(([, l]) => l).join(', ')}.` : t('after.all_off_you_can_turn')}</div></div>
-      <div class="row">${btn(t('after.go_to_my_plan'), 'go', { to: 'plan' }, { cls: 'primary' })}</div>`
-  return `${s.confetti ? confetti() : ''}${s.confetti ? `<div class="banner good"><b>${t('keep.accepted')}</b></div>` : ''}<h2 tabindex="-1">${t('after.two_things_that_keep_the')}</h2>
-  <p class="lead">${t('after.asked_now_after_your_first')}</p>
-  ${sms}${rem}`
-}
+import { emptyPlan } from '../model.js'
+import { emptyState, buddgyHead } from './kit.js'
 
 export const leaveSheet = () => `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grab"></div>
   <b id="sheet-title">${t('after.your_answers_are_saved_leave')}</b>
@@ -59,31 +37,6 @@ export function sStates(c) {
   ${pick}<div class="frame-state">${body}</div><div class="row">${primary}</div>`
 }
 
-
-/** RevealScreen: a real number from the plan in the hero band, Buddgy saying what it means, then on. */
-export function sReveal(c) {
-  const { s, plan } = c
-  const f = (x) => money(x, plan.cur)
-  const a = plan.alloc
-  const must = mustOf(plan)
-  const left = a.income - must
-  const share = (x) => (a.income > 0 ? Math.max(0, x) / Math.max(a.income, must) : 0)
-  const parts = [{ share: share(must), color: '--color-cat-3' }, { share: share(left), color: '--color-cat-1' }]
-  const next = s.revealNext ?? 'picture'
-  if (s.revealKind === 'day') {
-    const perDay = Math.round(a.income / 30)
-    return `${heroBand({ label: t('reveal.day_label'), chip: t('reveal.day_chip', { a: f(perDay) }), big: f(a.income), unit: t('reveal.a_month'), parts: must > 0 ? parts : [], cells: [{ label: t('reveal.a_day'), value: f(perDay) }, { label: t('reveal.a_week'), value: f(perDay * 7) }, ...(must > 0 ? [{ label: t('reveal.must_pay'), value: f(must) }] : [])] })}
-    <h2 tabindex="-1">${t('reveal.day_title', { a: f(perDay) })}</h2>
-    <p class="lead">${t('reveal.day_lead')}</p>
-    ${learningNote(s, 'days', t('learn.days_line'), t('learn.days_why'))}
-    <div class="row">${btn(t('common.continue'), 'go', { to: next }, { cls: 'primary' })}</div>`
-  }
-  return `${heroBand({ label: t('reveal.picture_label'), chip: left < 0 ? t('reveal.short_chip') : t('reveal.left_chip', { a: f(left) }), big: f(must), unit: t('reveal.must_unit'), parts, cells: [{ label: t('reveal.comes_in'), value: f(a.income) }, { label: t('reveal.must_pay'), value: f(must) }, { label: left < 0 ? t('reveal.short_by') : t('reveal.left_after'), value: f(Math.abs(left)) }] })}
-  <h2 tabindex="-1">${t('reveal.picture_title')}</h2>
-  <p class="lead">${left < 0 ? t('reveal.picture_short') : t('reveal.picture_lead')}</p>
-  ${learningNote(s, 'first', t('learn.first_line'), t('learn.first_why'))}
-  <div class="row">${btn(t('common.continue'), 'go', { to: next }, { cls: 'primary' })}</div>`
-}
 
 /** MilestoneCheerSheet: once, when the first plan is built and the month is covered. */
 export const cheerSheet = (c) => `<div class="sheet cheer" role="dialog" aria-modal="true" aria-labelledby="cheer-title"><div class="grab"></div>

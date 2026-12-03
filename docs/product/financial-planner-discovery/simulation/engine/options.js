@@ -4,7 +4,7 @@ export const STANDING_OPTIONS = ['I signed cheques or a trust receipt for it', '
 export const SECURED_OPTIONS = ['I could lose the car, the home or a service', 'Neither']
 export const SCHEDULE_OPTIONS = ['Every month', 'Every week', 'Once a year', 'Just once']
 /** What money sent to family can cover (normalize.js SUPPORT_COVERS), with the label shown. */
-export const SUPPORT_OPTIONS = [{ key: 'medicine', label: 'Medicine or doctors' }, { key: 'loan', label: 'A loan or instalment' }, { key: 'school', label: 'School' }, { key: 'rent', label: 'Rent' }, { key: 'bills', label: 'Bills' }, { key: 'food', label: 'Food' }, { key: 'none', label: 'None of these' }]
+export const SUPPORT_OPTIONS = [{ key: 'medicine', label: 'Medicine or doctors' }, { key: 'loan', label: 'A debt or instalment', aliases: ['A loan or instalment'] }, { key: 'school', label: 'School' }, { key: 'rent', label: 'Rent' }, { key: 'bills', label: 'Bills' }, { key: 'food', label: 'Food' }, { key: 'none', label: 'None of these' }]
 /** Upcoming events and the record each becomes. */
 export const EVENTS = {
   baby: { label: 'A baby', domain: 'irregular', cat: 'family.children', ask: 'For the baby: roughly what will the birth and the first things cost, and when is it due?' },

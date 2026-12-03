@@ -18,6 +18,8 @@
   --border-strong: #788B88; --color-brand-border-strong: var(--border-strong);
   /* Motion: the app's efPop easing and two durations, the only motion tokens on the page. */
   --ease-pop: cubic-bezier(.22, 1, .36, 1); --dur-pop: .22s; --dur-sheet: .18s;
+  /* Buddgy's bubble (onboarding v5 kit.css .ob-say-bub), its light values as tokens. */
+  --ob-say-bg: var(--color-brand-card); --ob-say-border: var(--color-brand-border); --ob-say-shadow: 0 18px 40px -18px rgba(0, 0, 0, .45);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -31,6 +33,7 @@
     --color-brand-green: #37C368; --color-brand-red: #F2646A; --color-brand-amber: #EDB24A; --color-brand-gold: #EDC463;
     --color-cat-1: #1FC3B2; --color-cat-2: #EDC463; --color-cat-3: #F27E66; --color-cat-4: #8A94F5; --color-cat-5: #57B2ED; --color-cat-6: #A17DF9;
     --flow-band-bg: #0F2723; --flow-band-fg: #EAF2F0; --flow-band-fg-2: #9BABA8; --flow-band-mix: #1E3B36; --border-strong: #627572;
+    --ob-say-bg: var(--color-brand-elevated); --ob-say-border: var(--color-brand-border-strong); --ob-say-shadow: 0 18px 40px -14px rgba(0, 0, 0, .85);
   }
 }
 :root[data-theme="dark"] {
@@ -44,6 +47,7 @@
     --color-brand-green: #37C368; --color-brand-red: #F2646A; --color-brand-amber: #EDB24A; --color-brand-gold: #EDC463;
     --color-cat-1: #1FC3B2; --color-cat-2: #EDC463; --color-cat-3: #F27E66; --color-cat-4: #8A94F5; --color-cat-5: #57B2ED; --color-cat-6: #A17DF9;
     --flow-band-bg: #0F2723; --flow-band-fg: #EAF2F0; --flow-band-fg-2: #9BABA8; --flow-band-mix: #1E3B36; --border-strong: #627572;
+    --ob-say-bg: var(--color-brand-elevated); --ob-say-border: var(--color-brand-border-strong); --ob-say-shadow: 0 18px 40px -14px rgba(0, 0, 0, .85);
 }
 :root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
@@ -108,11 +112,6 @@ h2:focus { outline: none; }
 .fld small { font-size: 12px; }
 .err { color: var(--red); font-weight: 600; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.opt { display: flex; flex-direction: column; gap: 4px; padding: 14px; min-height: 44px; border: 1px solid var(--border); border-radius: var(--r2); background: var(--card); align-items: flex-start; text-align: start; cursor: pointer; width: 100%; }
-.opt span { color: var(--text2); font-size: 13px; }
-.opt.on { border-color: var(--primary); background: var(--soft); }
-.note { padding: 14px; border-radius: var(--r2); background: var(--card); border: 1px solid var(--border); font-size: 16px; line-height: 1.8; }
 .quote { font-size: 13.5px; color: var(--text2); border-inline-start: 3px solid var(--border); padding-inline-start: 10px; }
 .level { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; color: var(--text2); }
 .level b { color: var(--text); }
@@ -140,9 +139,6 @@ h2:focus { outline: none; }
 .kv.hold > span:last-child { color: var(--amber); font-weight: 600; }
 .neg { color: var(--color-brand-amber); font-weight: 600; }
 .pos { color: var(--green); font-weight: 600; }
-.switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); background: none; width: 100%; text-align: start; cursor: pointer; }
-.switch .knob { min-width: 52px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); text-align: center; font-size: 13px; font-weight: 600; color: var(--text2); }
-.switch[aria-checked="true"] .knob { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .tap.row-b { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; border: 0; background: none; cursor: pointer; text-align: start; padding: 0; }
 .tap.row-b small { color: var(--text2); }
 .card.lib { padding: 8px 14px; }
@@ -160,7 +156,6 @@ h2:focus { outline: none; }
 .topics { display: flex; flex-direction: column; max-height: 40vh; overflow-y: auto; }
 .card.answer p { margin: 0; }
 textarea { min-height: 120px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--card); color: var(--text); font: inherit; font-size: 16px; width: 100%; }
-.grow { flex: 1 1 200px; }
 .skel { height: 18px; border-radius: 8px; background: var(--elev); }
 .skel.short { width: 60%; }
 .frame-state { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px dashed var(--border); border-radius: var(--r2); }
@@ -274,7 +269,6 @@ td:nth-child(2) { color: var(--text2); }
 .cat-tile.on, .prov.on { border-color: var(--color-brand-primary); background: var(--color-brand-primary-soft); }
 .prov-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
 .initial { display: inline-flex; flex: none; align-items: center; justify-content: center; inline-size: 32px; block-size: 32px; border-radius: 10px; background: var(--color-brand-primary-soft); color: var(--color-brand-primary); font-weight: 700; }
-.acc-name { display: inline-flex; align-items: center; gap: 10px; }
 .amount-hero { display: flex; align-items: flex-end; gap: 8px; }
 .amount-hero .fld { flex: 1; }
 .amount-hero input { font-size: 28px; font-weight: 600; min-block-size: 56px; letter-spacing: -.02em; }
@@ -293,13 +287,13 @@ td:nth-child(2) { color: var(--text2); }
 .card.rank { cursor: grab; }
 .grip { display: inline-flex; color: var(--color-brand-text-secondary); touch-action: none; min-inline-size: 44px; min-block-size: 44px; align-items: center; justify-content: center; cursor: grab; }
 .card.rank.drop-here { border-color: var(--color-brand-primary); }
-.months, .months-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+.months-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
 
 /* Accessibility pass (WCAG 2.1 AA, static audit): 3:1 boundaries on form controls and unselected choices, the tick on a
    chosen segment, the free segment outlined, a skip link and a live region that are seen only when needed. */
-.fld input, .fld select, textarea, .pill, .btn.pill, .tile, .opt, .scen-b, .cat-tile, .prov, .persona, .switch .knob, .tap.fold-b, .card .picker-row, .fld .picker-row { border-color: var(--border-strong); }
+.fld input, .fld select, textarea, .pill, .btn.pill, .tile, .scen-b, .cat-tile, .prov, .persona, .tap.fold-b, .card .picker-row, .fld .picker-row { border-color: var(--border-strong); }
 .fld input[aria-invalid="true"] { border-color: var(--red); }
-.pill.on, .btn.pill[aria-pressed="true"], .tile.on, .opt.on, .scen-b.on, .cat-tile.on, .prov.on, .persona.on { border-color: var(--primary); }
+.pill.on, .btn.pill[aria-pressed="true"], .tile.on, .scen-b.on, .cat-tile.on, .prov.on, .persona.on { border-color: var(--primary); }
 .fld label { color: var(--text2); }
 .segmented { border: 1px solid var(--border-strong); }
 .seg-b { min-block-size: 44px; white-space: nowrap; }
@@ -340,14 +334,13 @@ td:nth-child(2) { color: var(--text2); }
 /* efPop: a part that completes, a toast, a sheet. Transforms and opacity only: nothing animates layout height. */
 @keyframes efPop { from { opacity: 0; transform: scale(.94) } to { opacity: 1; transform: scale(1) } }
 @keyframes sheetIn { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
-.done-tick { display: inline-flex; color: var(--color-brand-green); }
-.done-tick.pop, .toast, .tick, .cap-move, .hero { animation: efPop var(--dur-pop) var(--ease-pop) both; }
+.toast, .tick, .cap-move, .hero { animation: efPop var(--dur-pop) var(--ease-pop) both; }
 .sheet { animation: sheetIn var(--dur-sheet) var(--ease-pop) both; }
 /* The goal confetti (src/app/globals.css), only after a covered plan is accepted. */
 @keyframes goal-confetti { 0% { transform: translateY(-20px) rotate(0deg); opacity: 0 } 10% { opacity: 1 } 100% { transform: translateY(110vh) rotate(540deg); opacity: .9 } }
 .goal-confetti { animation: goal-confetti 3.6s ease-in 1 both; }
 @media (prefers-reduced-motion: reduce) {
-  .bg-listen, .bg-think, .bg-draw, .bg-hop, .bg-face-in, .bg-alive, .bg-blink, .bg-breathe, .bg-zzz, .bg-wobble, .bg-tilt, .done-tick.pop, .toast, .tick, .cap-move, .hero, .sheet { animation: none; stroke-dashoffset: 0; }
+  .bg-listen, .bg-think, .bg-draw, .bg-hop, .bg-face-in, .bg-alive, .bg-blink, .bg-breathe, .bg-zzz, .bg-wobble, .bg-tilt, .toast, .tick, .cap-move, .hero, .sheet { animation: none; stroke-dashoffset: 0; }
   .goal-confetti { animation: none; transform: translateY(20vh); opacity: .8; }
 }
 
@@ -362,7 +355,7 @@ td:nth-child(2) { color: var(--text2); }
   #phone { height: auto; max-height: none; overflow: visible; }
   .sheet { position: fixed; inset-inline: 0; inset-block-end: 0; max-height: 75vh; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
 }
-@media (prefers-reduced-motion: no-preference) { .btn, .persona, .opt, .scen-b, .line.tap { transition: background-color .12s, border-color .12s; } }
+@media (prefers-reduced-motion: no-preference) { .btn, .persona, .scen-b, .line.tap { transition: background-color .12s, border-color .12s; } }
 
 /* The phone frame is a real phone: a 393 by 852 screen (iPhone 15 and 16) inside a 10 px bezel, 413 by 872 in all.
    On a window too short or narrow for it, app.js scales the whole frame down with `zoom`; it is never squashed or
@@ -390,3 +383,46 @@ td:nth-child(2) { color: var(--text2); }
   .app-shell #phone { block-size: 100dvh; padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
 }
 
+
+/* ---- The builder on the new onboarding (document 24) ---- */
+/* Buddgy speaks: the onboarding v5 kit's avatar beside a bubble that hugs its content (kit.css .ob-say-av, .ob-say-bub,
+   .ob-g-title, .ob-g-text; token names unchanged, dark values through the tokens above). */
+.say-row { display: flex; align-items: flex-end; gap: 8px; margin-block: 4px; }
+.ob-say-av { flex: none; inline-size: 40px; block-size: 40px; color: var(--color-brand-text-primary); }
+.ob-say-bub { position: relative; flex: 0 1 auto; inline-size: auto; max-inline-size: 100%; min-inline-size: 0; background: var(--ob-say-bg); color: var(--color-brand-text-primary); border: 1px solid var(--ob-say-border); border-radius: 20px; border-end-start-radius: 6px; padding: 12px 14px 14px; box-shadow: var(--ob-say-shadow); }
+.ob-say-bub .ob-g-title { margin: 0; font-size: 16.5px; font-weight: 650; line-height: 1.3; letter-spacing: -.012em; }
+.ob-say-bub .ob-g-text { margin: 3px 0 0; font-size: 14px; line-height: 1.45; color: var(--color-brand-text-secondary); }
+/* The Studio card's top row: Close, the stage bar, "N% known", What I know. */
+.studio-top { display: flex; align-items: center; gap: 8px; }
+.studio-top .stage { flex: 1; min-inline-size: 0; }
+.micro { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--color-brand-text-muted); }
+.stage-bar { display: flex; gap: 4px; margin-block-start: 4px; }
+.stage-bar span { flex: 1; block-size: 4px; border-radius: 999px; background: var(--color-brand-elevated); }
+.stage-bar span.on { background: var(--color-brand-primary); }
+.known-n { flex: none; font-size: 12px; color: var(--color-brand-text-secondary); }
+.icon-tap { display: inline-flex; align-items: center; justify-content: center; flex: none; inline-size: 44px; block-size: 44px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--color-brand-card); color: var(--color-brand-text-primary); cursor: pointer; }
+/* The Budget page's empty state (CreateChooser). */
+.row.end { justify-content: flex-end; }
+.time-chip { display: inline-flex; align-items: center; gap: 6px; block-size: 32px; padding-inline: 12px; border-radius: 999px; background: var(--color-brand-elevated); color: var(--color-brand-text-secondary); font-size: 12px; font-weight: 600; }
+.intents { display: flex; flex-direction: column; gap: 12px; }
+.intent-card { display: flex; align-items: center; gap: 14px; inline-size: 100%; min-block-size: 84px; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: var(--r2); background: var(--color-brand-card); color: var(--color-brand-text-primary); text-align: start; cursor: pointer; }
+.intent-card.on { border-color: var(--color-brand-primary); background: var(--color-brand-primary-soft); }
+.intent-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-inline-size: 0; }
+.intent-text b { font-size: 17px; font-weight: 600; }
+.intent-text small { font-size: 13px; color: var(--color-brand-text-secondary); }
+.tint-tile { display: inline-flex; align-items: center; justify-content: center; flex: none; inline-size: 48px; block-size: 48px; border-radius: var(--r2); color: var(--tint); background: color-mix(in srgb, var(--tint) 16%, transparent); }
+.or-line { display: flex; align-items: center; gap: 12px; padding-block-start: 4px; }
+.or-line span { flex: 1; block-size: 1px; background: var(--color-brand-border); }
+.or-line small { font-size: 12px; color: var(--color-brand-text-muted); }
+.build-own { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.build-own .btn { min-block-size: 44px; }
+/* Records inside the builder: What I know, a record's own sheet, "Tell Buddgy instead". */
+.rec-row .num { display: inline-flex; align-items: center; gap: 6px; }
+.rec-row .ic { margin-inline-end: 6px; vertical-align: -3px; }
+.sheet-head.v3 small.micro { display: block; }
+.tell { display: flex; flex-direction: column; gap: 8px; }
+.tell-row { align-items: flex-start; }
+.charged span:first-child { color: var(--color-brand-text-secondary); }
+.goal-rows { display: flex; flex-direction: column; gap: 8px; }
+.goal-row { flex-direction: row; justify-content: flex-start; text-align: start; }
+.goal-row small { display: block; color: var(--color-brand-text-secondary); }

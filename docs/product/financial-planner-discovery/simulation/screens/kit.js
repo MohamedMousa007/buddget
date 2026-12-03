@@ -1,6 +1,6 @@
 // The app's own pieces, reproduced in plain HTML so the production build is a swap (UI_NOTES.md lists each one and
 // what differs): Buddgy's face (BuddgyIcon + BuddgyHead), the chapter frame (JourneyFrame), the reveal band
-// (RevealScreen + HeroBand + BandBar), FreeCapsule, LearningNote, PickerRow, SegmentedControl, SelectableCard tiles,
+// (HeroBand + BandBar), Buddgy's speech bubble (the onboarding v5 kit), FreeCapsule, LearningNote, PickerRow, SegmentedControl, SelectableCard tiles,
 // the progress fill bar, ActionToast, EmptyState and the goal confetti. Lucide outline icons are inline SVG.
 import { esc, btn, tap } from '../ui.js'
 import { t } from '../copy.js'
@@ -24,9 +24,6 @@ const ICONS = {
   gem: P('M6 3h12l4 6-10 13L2 9Z') + P('M11 3 8 9l4 13 4-13-3-6') + P('M2 9h20'),
   truck: P('M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2') + P('M15 18H9') + P('M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14') + C(17, 18, 2) + C(7, 18, 2),
   school: P('M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z') + P('M22 10v6') + P('M6 12.5V16a6 3 0 0 0 12 0v-3.5'),
-  mic: P('M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z') + P('M19 10v2a7 7 0 0 1-14 0v-2') + P('M12 19v3'),
-  keyboard: R(2, 4, 20, 16, 2) + P('M6 8h.01') + P('M10 8h.01') + P('M14 8h.01') + P('M18 8h.01') + P('M8 12h.01') + P('M12 12h.01') + P('M16 12h.01') + P('M7 16h10'),
-  chat: P('M7.9 20A9 9 0 1 0 4 16.1L2 22Z'),
   bank: P('M3 22h18') + P('M6 18v-7') + P('M10 18v-7') + P('M14 18v-7') + P('M18 18v-7') + P('M12 2 20 7H4z'),
   wallet: P('M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1') + P('M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4'),
   grip: C(9, 12, 1) + C(9, 5, 1) + C(9, 19, 1) + C(15, 12, 1) + C(15, 5, 1) + C(15, 19, 1),
@@ -37,6 +34,12 @@ const ICONS = {
   receipt: P('M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z') + P('M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8') + P('M12 17.5v-11'),
   food: P('M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2') + P('M7 2v22') + P('M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'),
   none: C(12, 12, 10) + P('m4.9 4.9 14.2 14.2'),
+  coins: C(8, 8, 6) + P('M18.09 10.37A6 6 0 1 1 10.34 18') + P('M7 6h1v4') + P('m16.71 13.88.7.71-2.82 2.82'),
+  target: C(12, 12, 10) + C(12, 12, 6) + C(12, 12, 2),
+  landmark: P('M10 18v-7') + P('M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z') + P('M14 18v-7') + P('M18 18v-7') + P('M3 22h18') + P('M6 18v-7'),
+  clock: C(12, 12, 10) + P('M12 6v6l4 2'),
+  listchecks: P('m3 17 2 2 4-4') + P('m3 7 2 2 4-4') + P('M13 6h8') + P('M13 12h8') + P('M13 18h8'),
+  sparkles: P('M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'),
 }
 export const icon = (name, size = 20) => `<svg class="ic${name === 'back' || name === 'next' ? ' flip' : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ICONS.info}</svg>`
 
@@ -44,7 +47,7 @@ export const icon = (name, size = 20) => `<svg class="ic${name === 'back' || nam
 export function iconFor(label) {
   const l = String(label).toLowerCase()
   return l.includes('baby') ? 'baby' : l.includes('wedding') ? 'gem' : l.includes('move') ? 'truck' : l.includes('job') || l.includes('work') ? 'briefcase'
-    : l.includes('school') ? 'school' : l.includes('medicine') || l.includes('doctor') ? 'pill' : l.includes('loan') || l.includes('instalment') ? 'banknote'
+    : l.includes('school') ? 'school' : l.includes('medicine') || l.includes('doctor') ? 'pill' : l.includes('debt') || l.includes('instalment') ? 'banknote'
     : l.includes('rent') ? 'house' : l.includes('bill') ? 'receipt' : l.includes('food') ? 'food' : l.startsWith('none') || l === 'neither' ? 'none'
     : l.includes('own') ? 'key' : l.includes('family') ? 'users' : 'check'
 }
@@ -76,11 +79,14 @@ export function buddgyFace(mood = 'awake', size = 38) {
   const shell = mood === 'offline' ? TONE.muted : 'currentColor'
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" overflow="visible"><g class="bg-fb bg-alive"><g class="${m.icon ?? ''}"><g stroke="${shell}">${SHELL.map((d) => P(d)).join('')}</g><g stroke="${TONE[m.tone]}" class="bg-fb bg-face-in"><g class="${m.face ?? ''}">${m.paths.map(([d, cls, delay]) => `<path d="${d}"${cls ? ` class="${cls}"` : ''}${cls?.includes('bg-draw') ? ' pathLength="10"' : ''}${delay ? ` style="animation-delay:${delay}ms"` : ''}/>`).join('')}</g></g></g></g></svg>`
 }
+/** Buddgy speaks (the onboarding v5 kit, kit.css .ob-say-av and .ob-say-bub): the avatar beside a bubble that hugs its
+ * content. One speaker style for the whole builder. */
+export const say = (mood, title, text = '') => `<div class="say-row" data-say="1"><div class="ob-say-av">${buddgyFace(mood, 40)}</div><div class="ob-say-bub"><p class="ob-g-title">${esc(title)}</p>${text ? `<p class="ob-g-text">${esc(text)}</p>` : ''}</div></div>`
 /** BuddgyHead: the face on a soft teal tile, beside a screen's title. */
 export const buddgyHead = (mood, size = 48) => `<span class="bhead-tile" data-mood="${mood}" style="inline-size:${size}px;block-size:${size}px;border-radius:${Math.round(size * 0.33)}px">${buddgyFace(mood, Math.round(size * 0.63))}</span>`
 
-// ---- JourneyFrame: back, four named chapters as a segmented bar, Skip ----
-export const CHAPTERS = ['about', 'money', 'questions', 'plan']
+// ---- JourneyFrame: back, the builder's three named parts as a segmented bar, Skip ----
+export const CHAPTERS = ['budget', 'questions', 'plan']
 export function journeyFrame(chapter, labels, leaveOpen = false, draft = false) {
   const i = Math.max(0, CHAPTERS.indexOf(chapter))
   return `<div class="appbar">${btn(t('frame.back'), 'back', {}, { cls: 'ghost tiny icon-btn', label: t('frame.back_label') })}

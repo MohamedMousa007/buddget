@@ -1,8 +1,8 @@
 import { POLICY } from './policy.js'
 import { normalize } from './normalize.js'
-import { allocate, SCENARIOS, SCENARIO_LABEL } from './allocate.js'
+import { allocate, SCENARIOS, SCENARIO_LABEL, INTENTS } from './allocate.js'
 import { cashflow } from './cashflow.js'
-import { payoffPlan } from './debts.js'
+import { payoffPlan, proposed } from './debts.js'
 import { project } from './project.js'
 import { readiness } from './readiness.js'
 import { REFERENCE } from './reference.js'
@@ -37,6 +37,13 @@ function withSetAside(out, alloc) {
   return out
 }
 
+/** D45: "Charged to cards, not paid yet": the month's card purchases, interest and fees, shown beside spending. */
+function chargedOf(cards) {
+  const sum = (k) => cards.reduce((t, c) => t + (c[k] ?? 0), 0)
+  const spending = sum('spendMonthly'), interest = sum('interestMonthly'), fees = sum('feesMonthly')
+  return { spending, interest, fees, notPaid: spending + interest + fees }
+}
+
 function debtOutlook(n, alloc, proj, policy) {
   const monthlyOf = (d) => (d.scheduled ? fundedOf(alloc, `${d.id}#min`) : fundedOf(alloc, `${d.id}#flex`))
   const items = n.debts.filter((d) => d.balance > 0).map((d) => ({ ...d, monthly: monthlyOf(d) }))
@@ -46,6 +53,8 @@ function debtOutlook(n, alloc, proj, policy) {
   const of = (id) => chosen.debts.find((x) => x.id === id)
   return {
     extra, chosen, minimumOnly: run(0, alloc.strategy), avalanche: run(extra, 'avalanche'), snowball: run(extra, 'snowball'),
+    // D44: the smartest order, proposed (the avalanche run gives its interest and dates, the snowball run the other order).
+    proposedOrder: [...items].sort(proposed).map((d) => d.id),
     perDebt: n.debts.map((d) => {
       // Inside the projection the date comes from the roll-forward; beyond it, from the payoff run at today's funding.
       // A debt paid out of money the person sends to family is paid: its own payment and schedule give its date.
@@ -364,6 +373,10 @@ export function buildPlan(profile, snap, opts = {}) {
   return {
     meta: {
       engine: ENGINE_VERSION, policy: policy.version, snapshot: snap.id, asOf, scenario,
+      // The Budget page's intent card (document 24, 5.3), or null for Blank. It is in profile.prefs, so it is hashed.
+      intent: INTENTS.includes(userPrefs.intent) ? userPrefs.intent : null,
+      // "Plan a big goal": the goal the person put first (prefs.intentGoal), else the first by priority.
+      intentGoal: alloc.chosenGoal ?? null,
       // Only accepted records are hashed (with the warnings about the rest), so a value that could not be read never
       // reaches the hash and the same inputs in another order hash the same.
       inputHash: hash({ profile: stamped, warnings: n.warnings, snap, policy, asOf, scenario }),
@@ -393,6 +406,8 @@ export function buildPlan(profile, snap, opts = {}) {
     notApplied: profile.notApplied ?? [],
     // D40: each credit card, how it works in this plan.
     cards: cardOutlook(n),
+    // D45: what went on cards this month and is not paid yet: purchases, interest and fees (each spending when charged).
+    charged: chargedOf(cardOutlook(n)),
   }
 }
 

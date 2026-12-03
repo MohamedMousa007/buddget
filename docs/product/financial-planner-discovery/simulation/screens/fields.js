@@ -1,10 +1,14 @@
 // A question's answer form, drawn from its `fields` alone (PLAN_SHAPE.md): the page needs no knowledge of the
 // question family. One labelled control per field; a list field is rows of sub-fields with the engine's suggestions.
-import { esc, btn, field } from '../ui.js'
+import { esc, btn, field, choice } from '../ui.js'
 import { ord, t, eng, dayY, engPlain, labelText, MONTHS_LONG } from '../copy.js'
-import { pickerRow, segmented, tiles, iconFor } from './kit.js'
+import { pickerRow, tiles, iconFor } from './kit.js'
 import { CATS } from '../engine/catalog.js'
 
+/** Up to this many options a single choice is tap chips; beyond it, the option sheet. */
+export const CHIP_MAX = 6
+/** A question that is one single choice and nothing else saves on the tap (no "Save my answer"). */
+export const savesOnTap = (q) => q?.fields?.length === 1 && q.fields[0].kind === 'choice' && !q.fields[0].multi && q.fields[0].options.length <= CHIP_MAX
 /** An option that is a spending category code (a card's costs) is shown by the category's name. */
 const optLabel = (o) => (CATS[o] ? labelText(CATS[o].label) : engPlain(o))
 
@@ -35,9 +39,10 @@ function control(q, f, key, value, errs, s, form, single) {
   if (f.kind === 'choice') {
     const on = (o) => (Array.isArray(value) ? value.includes(o) : value === o)
     const head = `<span id="${idOf(q, key)}-label">${esc(label)}${f.multi ? t('fields.choose_all_that_apply') : ''}</span>`
-    // SelectableCard tiles for several; SegmentedControl for two to four; OptionSheet beyond that.
+    // As the Studio card: SelectableCard tiles with ticks for several, tap chips for one (up to six options); the
+    // OptionSheet only beyond six.
     const ctl = f.multi ? tiles(f.options.map((o) => ({ label: optLabel(o), raw: o, icon: iconFor(o) })), (o) => on(o.raw), 'fPick', (o, n) => ({ ...params, n }))
-      : f.options.length <= 4 ? segmented(label, f.options.map((o, n) => [n, optLabel(o)]), f.options.indexOf(value), 'fPick', (n) => ({ ...params, n }))
+      : f.options.length <= CHIP_MAX ? `<div class="pick chips">${f.options.map((o, n) => choice(optLabel(o), 'fPick', { ...params, n }, on(o))).join('')}</div>`
       : pickerRow(label, value ? optLabel(value) : t('fields.choose_one'), `opt|${target}`)
     return `<div class="fld" role="group" aria-labelledby="${idOf(q, key)}-label"${[f.help && `${idOf(q, key)}-hint`, err && `${idOf(q, key)}-err`].filter(Boolean).length ? ` aria-describedby="${[f.help && `${idOf(q, key)}-hint`, err && `${idOf(q, key)}-err`].filter(Boolean).join(' ')}"` : ''}>${head}${ctl}${f.help ? `<small id="${idOf(q, key)}-hint">${esc(engPlain(f.help))}</small>` : ''}${errOf(err, idOf(q, key))}</div>`
   }
@@ -57,7 +62,7 @@ export function questionForm(q, form = {}, errs = [], s = null) {
     const err = errs.filter((e) => String(e.key).split('.')[0] === f.key && !rowKeys.has(e.key)).map((e) => engPlain(e.message)).join(' ')
     return `<div class="fld"><span>${esc(eng(f.strings?.label, f.label))}</span>
       ${rows.map((row, i) => `<div class="card rowcard">${f.rows.filter((r) => shown(r, row)).map((r) => control(q, r, `${f.key}.${i}.${r.key}`, row[r.key], errs, s, form, false)).join('')}${btn(t('fields.remove_this_one'), 'fRowDel', { id: q.id, key: f.key, n: i }, { cls: 'ghost tiny' })}</div>`).join('')}
-      ${(f.suggest ?? []).some((x) => !taken.has(x)) ? `<div class="pick">${(f.suggest ?? []).map((x, n) => (taken.has(x) ? '' : btn(`+ ${x}`, 'fRowAdd', { id: q.id, key: f.key, n }, { cls: 'pill' }))).join('')}</div>` : ''}
+      ${(f.suggest ?? []).some((x) => !taken.has(x)) ? `<div class="pick">${(f.suggest ?? []).map((x, n) => (taken.has(x) ? '' : btn(`+ ${engPlain(x)}`, 'fRowAdd', { id: q.id, key: f.key, n }, { cls: 'pill' }))).join('')}</div>` : ''}
       ${s && f.rows.some((r) => r.kind === 'amount') ? curPicker(s, `q|${q.id}|${f.key}`, form[`${f.key}@cur`] ?? f.rows.find((r) => r.kind === 'amount').cur) : ''}
       ${btn(rows.length ? t('fields.add_another') : t('fields.add_one'), 'fRowAdd', { id: q.id, key: f.key }, { cls: 'ghost tiny' })}
       ${err ? `<small class="err">${esc(err)}</small>` : ''}</div>`

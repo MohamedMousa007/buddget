@@ -19,7 +19,7 @@ const DOMAINS = [
   ['children', 'Children', (p, n) => n.lines.some((l) => l.group === 'education' || l.cat === 'family.children' || l.cat === 'family.childcare') || n.irregular.some((x) => x.group === 'education'), (p) => (p.household?.children?.length ?? 0) > 0],
   ['debts', 'Debts', (p) => (p.debts ?? []).length > 0, () => true],
   ['subscriptions', 'Subscriptions', (p, n) => n.lines.some((l) => l.group === 'subscriptions'), () => true],
-  ['savings', 'Savings', (p) => (p.accounts ?? []).some((a) => a.role !== 'spending') || (p.gameya ?? []).length > 0, () => true],
+  ['savings', 'Savings', (p) => (p.accounts ?? []).some((a) => a.role !== 'spending' && a.type !== 'receivable') || (p.gameya ?? []).length > 0, () => true],
   ['irregular', 'Yearly costs', (p, n) => n.irregular.length > 0, () => true],
   ['lifestyle', 'Lifestyle', (p, n) => n.lines.some((l) => l.need === 'want'), () => true],
   ['goals', 'Goals', (p) => (p.goals ?? []).length > 0, () => true],
@@ -33,6 +33,37 @@ function checklist(profile, n, alloc, questions) {
     const status = open.some((x) => x.critical) ? 'needed' : open.length ? 'question' : estimated.has(id) ? 'estimated' : has(profile, n) ? 'confirmed' : 'nothing'
     return { id, label, status, open: open.map((x) => x.id) }
   })
+}
+
+/**
+ * "% known" (D42). One function, so the definition can change in one place. The lines are this month's money as the
+ * person lives it: each income, and each cost they carry (needs, dated costs at their monthly pace, debt payments,
+ * commitments, subscriptions, everyday lines), in the plan currency. Plan outputs (safety net, goals, extra payments)
+ * are not lines. Known = a record, or a value the person entered or confirmed; an estimate is not. A part of life still
+ * missing (an open "do you have / how much" question) is a line at its category estimate (policy.questionPrior x
+ * income), unknown; "none" closes the question, so it has no weight. Each line weighs at most 40% of the uncapped
+ * total. N = floor(100 x known / total); total 0 gives no number.
+ */
+const COST_KINDS = new Set(['spend', 'known', 'debt_min', 'commitment'])
+const MISSING_PART = { 'housing.status': 'housing', 'housing.cost': 'housing', 'food.groceries': 'food', 'utilities.bills': 'utilities', 'transport.any': 'transport', 'car.owned': 'transport', 'children.costs': 'children', 'debts.any': 'debts', 'subs.any': 'subscriptions', 'support.family': 'support', 'irregular.any': 'irregular', 'gameya.any': 'gameya', lifestyle: 'lifestyle', 'personal.any': 'personal', 'health.any': 'health' }
+export const KNOWN_CAP = 0.4
+export function knownShare(n, alloc, questions, policy) {
+  const mine = (x) => (x.prov?.status ?? 'stated') !== 'estimate'
+  const lines = [
+    ...n.incomes.filter((i) => i.typical > 0).map((i) => ({ id: i.id, label: i.label, kind: 'income', amount: i.typical, known: mine(i) })),
+    ...alloc.lines.filter((l) => COST_KINDS.has(l.kind) && (l.steady ?? l.want) > 0).map((l) => ({ id: l.id, label: l.label, kind: l.kind, amount: l.kind === 'spend' ? l.want : l.steady ?? l.want, known: mine(l) })),
+  ]
+  const parts = [...new Set(questions.map((q) => MISSING_PART[q.id]).filter(Boolean))]
+  for (const part of parts) {
+    const amount = Math.round(n.incomeBasis * (policy.questionPrior[part] ?? 0))
+    if (amount > 0) lines.push({ id: `missing.${part}`, label: part, kind: 'missing', missing: part, amount, known: false })
+  }
+  const uncapped = lines.reduce((s, l) => s + l.amount, 0)
+  const cap = Math.round(KNOWN_CAP * uncapped)
+  for (const l of lines) l.weight = Math.min(l.amount, cap)
+  const total = lines.reduce((s, l) => s + l.weight, 0)
+  const known = lines.filter((l) => l.known).reduce((s, l) => s + l.weight, 0)
+  return { lines, uncapped, total, known, unknown: total - known, percent: total > 0 ? Math.floor((100 * known) / total) : null }
 }
 
 export function readiness(profile, n, alloc, cf, snap, questions, policy) {
@@ -92,11 +123,12 @@ export function readiness(profile, n, alloc, cf, snap, questions, policy) {
   capAt('usable', 'some market data is out of date', stale)
   if (level !== 'needs_clarification') for (const c of caps) if (LEVELS.indexOf(c.level) < LEVELS.indexOf(level)) level = c.level
 
+  const known = knownShare(n, alloc, questions, policy)
   const weekly = (n.essentialMonthly * 12) / 52
   const goalLines = alloc.lines.filter((l) => l.kind === 'goal')
   const lifestyle = alloc.lines.filter((l) => l.kind === 'spend' && l.need === 'want')
   return {
-    level, caps, checklist: list, outgo, income, estimates, freshness, critical: critical.map((x) => x.id), unknownPayments,
+    level, caps, checklist: list, outgo, income, estimates, freshness, known, knownPercent: known.percent, critical: critical.map((x) => x.id), unknownPayments,
     exposure: { fxIncomeShare: n.incomeTypical > 0 ? fxIncome / n.incomeTypical : 0, goldDebt },
     improve: questions.slice(0, 3).map((x) => ({ id: x.id, ask: x.ask, stake: x.stake })),
     // The four parts of financial well-being (CFPB): day-to-day control, absorbing a shock, goals on track, room to choose.

@@ -45,7 +45,7 @@ export function cardOutlook(n) {
     return {
       id: c.id, label: c.label, mode: c.mode, assumed: c.assumed, paysInFull: c.paysInFull, limit: c.limit, balance: c.balance,
       available: c.limit !== null ? c.limit - c.balance : null, spendMonthly: c.spend, lineIds: c.lineIds, payment: c.mode === 'full' ? months[0].payment : c.payment,
-      interestMonthly: months[0].interest, dueDay: c.dueDay, statementDay: c.statementDay, accountId: c.accountId,
+      interestMonthly: months[0].interest, feesMonthly: c.fees ?? 0, dueDay: c.dueDay, statementDay: c.statementDay, accountId: c.accountId,
       growing, growthPerMonth: growing ? growth : 0, limitReachedOn, months, year, modeText, growthText, limitText,
     }
   })

@@ -4,6 +4,8 @@
 // household like yours" (raised only through an invented range, labelled as such on the About tab).
 import { PERSONAS as BASE } from './data/personas.js'
 import { REFERENCE } from './engine/reference.js'
+import { resolve, apply } from './intake/resolve.js'
+import { STARTS, appFromProfile } from './data/app-records.js'
 
 const AT = '2026-12-01'
 const E = (amt) => ({ amt, cur: 'EGP' })
@@ -77,9 +79,9 @@ const CARD_ANSWERS = {
     { q: 'card.due:card.credit', facts: [{ domain: 'cards', data: { dueDay: 5 } }] },
   ],
 }
-export const PEOPLE = [...BASE.map((p) => (CARD_ANSWERS[p.id] ? { ...p, answers: [...p.answers, ...CARD_ANSWERS[p.id]] } : p)), dina]
+const INVENTED = [...BASE.map((p) => (CARD_ANSWERS[p.id] ? { ...p, answers: [...p.answers, ...CARD_ANSWERS[p.id]] } : p)), dina]
 
-// ---- For the app mockup (mockup.html) only: two more invented people and an empty start. The reviewer lab lists PEOPLE. ----
+// ---- For the app mockup (mockup.html) only: two more invented people. The reviewer lab lists PEOPLE. ----
 const tap = (amt, cur) => ({ amt, cur })
 const R = (amt) => tap(amt, 'SAR')
 const EU = (amt) => tap(amt, 'EUR')
@@ -149,14 +151,47 @@ const lena = {
   ],
 }
 
-/** "Start empty: use my own numbers": nothing filled in; the person types everything, words included. */
-export const EMPTY = {
-  id: 'empty', name: '', empty: true, blurb: '',
-  base: { id: 'empty', country: 'EG', planCur: 'EGP', incomes: [], accounts: [], cards: [] },
-  narrative: { mode: 'typed', lang: 'en', text: '' },
-  candidates: [], decisions: {}, answers: [],
-}
 
-export { spendIn, R, EU }
-export const APP_PEOPLE = [...PEOPLE, faisal, lena]
-export const ALL_PEOPLE = [...APP_PEOPLE, EMPTY]
+
+// ---- Every person starts from app-shaped records (document 24): one path, the adapter, for all of them ----
+/**
+ * The earlier people's starting profile (their taps and their recorded words) as app records. A "same as this one?"
+ * card they decided on the removed cards screen stays open in their records and their choice becomes a recorded
+ * answer to it, so the builder still asks it.
+ */
+const sameAs = (p) => Object.entries(p.decisions ?? {}).filter(([, v]) => v?.answer)
+function startProfile(p) {
+  const start = structuredClone(p.base)
+  if (!p.candidates) return start
+  const proposals = resolve(start, p.candidates, { utterance: p.narrative.text, planCur: start.planCur })
+  const kept = Object.fromEntries(Object.entries(p.decisions ?? {}).filter(([, v]) => !v?.answer))
+  return apply(start, proposals, kept, { source: p.narrative.mode, at: AT, utterance: `${p.id}.u1` })
+}
+const converted = (p) => ({ id: p.id, name: p.name, blurb: p.blurb, invented: true, reference: p.reference, answers: [...sameAs(p).map(([id, v]) => ({ q: `card:${id}`, facts: [{ choice: v.answer }] })), ...p.answers], app: appFromProfile(startProfile(p)) })
+
+const sp = (cat, amt, cadence = monthly(), extra = {}) => spend(cat, E(amt), cadence, extra)
+/** The four starts of document 24, section 3. Mohamed's recorded answers fill only what the tour did not collect. */
+const STARTED = [
+  { id: 'mohamed', name: 'Mohamed', start: 'A', blurb: 'Did the whole tour: salary, CIB, Netflix, an Emergency pocket, valU, Ahmed owes him, a trip to Dahab.', app: STARTS.mohamed,
+    answers: [
+      { q: 'housing.status', facts: [set('housing', { status: 'rent' })] },
+      { q: 'housing.cost', facts: [sp('housing.rent', 6500, monthly(1))] },
+      { q: 'utilities.bills', facts: [sp('utilities.electricity', 450), sp('utilities.water', 120), sp('utilities.internet', 350, monthly(12)), sp('utilities.mobile', 250)] },
+      { q: 'food.groceries', facts: [sp('food.groceries', 4500)] },
+      { q: 'car.owned', facts: [set('car', { owned: false })] },
+      { q: 'transport.any', facts: [sp('transport.public', 900)] },
+      { q: 'personal.any', facts: [sp('household.clothing', 600)] },
+      { q: 'debt.standing:debt.valu', facts: [{ domain: 'debts', data: { creditor: 'valU', kind: 'installment', consequence: 'standard' } }] },
+      { q: 'due:debt.valu', facts: [{ domain: 'debts', data: { creditor: 'valU', kind: 'installment', cadence: monthly(5) } }] },
+      { q: 'goal.indexed:goal.dahab', facts: [{ domain: 'goals', data: { label: 'Dahab trip', indexed: false } }] },
+      { q: 'health.any', facts: [] }, { q: 'support.family', facts: [] }, { q: 'events.coming', facts: [] }, { q: 'gameya.any', facts: [] }, { q: 'irregular.any', facts: [] }, { q: 'lifestyle', facts: [sp('food.eating_out', 1200)] },
+    ] },
+  { id: 'rana', name: 'Rana', start: 'B', blurb: 'Did part of the tour: no debts, irregular income, skipped subscriptions and goals; holds some gold.', app: STARTS.rana, answers: [] },
+  { id: 'omar', name: 'Omar', start: 'C', blurb: 'Skipped the tour ("I\'ll explore on my own"): only a country and a currency.', app: STARTS.omar, answers: [] },
+  { id: 'samir', name: 'Samir', start: 'D', blurb: 'Used the app before the tour existed: records and old answers, no tour status.', app: STARTS.samir, answers: [] },
+]
+/** The reviewer lab's people: the four starts, then the earlier invented people. */
+export const PEOPLE = [...STARTED, ...INVENTED.map(converted)]
+/** The app mockup adds Faisal (Riyadh, riyals) and Lena (Berlin, euros, no local prices held). */
+export const APP_PEOPLE = [...PEOPLE, converted(faisal), converted(lena)]
+export const ALL_PEOPLE = APP_PEOPLE
