@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { computeBalances } from '@/lib/accounts/balance'
 import { accountsBasisFor } from '@/lib/accounts/netWorthBasis'
-import { cashOut, setOpeningBalance } from '@/lib/accounts/actions'
-import { cashAccountId } from '@/lib/accounts/resolve'
+import { cashOut, ensureCashAccount, setOpeningBalance } from '@/lib/accounts/actions'
 import { availableCredit, cardDetails } from '@/lib/accounts/cardDetails'
 import { confirmProvisional } from '@/lib/accounts/provisional'
 import { computeNetWorth } from '@/lib/savings/netWorth'
@@ -67,6 +66,12 @@ const buy = (pm: string, amount: number, extra: Record<string, unknown> = {}) =>
 const pay = (pm: string, amount: number) => {
   s().addDebtPayment({ debtId: cardDebt(pm)!.id, date: localTodayISO(), occurredAt: new Date().toISOString(), amountPaid: amount, originalAmount: amount, paymentCurrency: base(), paymentMethodId: cib })
   return s().debtPayments.at(-1)!.id
+}
+/** Cash the user tracks (with an untracked Cash the advance lowers net worth at once and the cash purchase later moves nothing). */
+const trackCash = () => {
+  const cash = ensureCashAccount()
+  setOpeningBalance(cash, 0, new Date(Date.now() - 10 * DAY))
+  return cash
 }
 const addCard = (limit = 10_000) => {
   const pm = s().addPaymentMethod({ name: 'NBE Visa', type: 'credit_card', currency: base(), isDefault: false, parentId: cib } as Omit<PaymentMethod, 'id'>)
@@ -200,8 +205,8 @@ describe('purchase, payment, refund on a card', () => {
   // the wallet. It is not spending; the purchase later made with that money is, once. The old rule's double count stays guarded.
   it('a cash advance on the card is owed and lowers the available limit; the cash lands in Cash; spending and net worth do not move', () => {
     const pm = addCard()
-    cashOut(pm, 500)
-    const cash = cashAccountId(s().paymentMethods)!
+    const cash = trackCash()
+    cashOut(pm, 500, base())
     const f = figures(pm)
     expect(f.owed).toBe(500)
     expect(card(pm).available).toBe(9_500)
@@ -215,8 +220,8 @@ describe('purchase, payment, refund on a card', () => {
 
   it('spending the advanced cash is spending once: net worth drops by the purchase, not twice', () => {
     const pm = addCard()
-    cashOut(pm, 500)
-    const cash = cashAccountId(s().paymentMethods)!
+    const cash = trackCash()
+    cashOut(pm, 500, base())
     buy(cash, 500)
     const f = figures(pm)
     expect(f.spend).toBe(500)
@@ -227,6 +232,7 @@ describe('purchase, payment, refund on a card', () => {
   it('a wallet top-up paid with the card (the SMS / held top-up row) is owed on the card and lands in the wallet', () => {
     const pm = addCard()
     const wallet = s().addPaymentMethod({ name: 'Barq', type: 'wallet', currency: base(), isDefault: false })
+    setOpeningBalance(wallet, 0, new Date(Date.now() - 10 * DAY))
     s().upsertServerExpense({
       id: 'sms-topup', date: localTodayISO(), occurredAt: new Date().toISOString(), description: 'Barq top up', category: 'Top up', amount: 300,
       currency: base() as Currency, paymentMethodId: pm, toPaymentMethodId: wallet, isRecurring: false, smsLogId: 'log-t', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
@@ -240,7 +246,8 @@ describe('purchase, payment, refund on a card', () => {
 
   it('the advance fee is spending and owed; paying the bill clears the advance and the fee', () => {
     const pm = addCard()
-    cashOut(pm, 500)
+    trackCash()
+    cashOut(pm, 500, base())
     buy(pm, 25, { category: 'Other', description: 'Cash advance fee' })
     expect(figures(pm)).toMatchObject({ owed: 525, spend: 25, nw: START - 25 })
     pay(pm, 525)

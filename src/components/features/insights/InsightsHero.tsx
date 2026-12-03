@@ -14,6 +14,7 @@ import { useMask } from '@/lib/privacy/useMask'
 import { formatWhole } from '@/lib/utils/formatters'
 import type { HeroTile, HeroVerdict } from '@/lib/insights/analysis'
 import { Emphasis } from './InsightsParts'
+import { boldIn } from '@/components/features/hero/BandNoteLine'
 
 /** The band surface shared by the analysis hero and the learning hero: Flow's gradient, as a rounded card. */
 export function InsightsBand({ children }: { children: ReactNode }) {
@@ -67,6 +68,8 @@ interface Props {
   onAddIncome: () => void
   /** No budget yet: the status slot becomes Flow's "Set budget" pill. */
   onSetBudget?: () => void
+  /** D45: this month's card spending its payments have not covered yet, in base; a line under the figure when above 0. */
+  cardsNotPaid?: number
 }
 
 /** Flow's set-budget pill: a 44px tap box around the band's 26px pill. */
@@ -87,7 +90,7 @@ function SetBudgetPill({ onPress }: { onPress: () => void }) {
 }
 
 /** The analysis hero: how the month ends at this pace, what a day lands it on budget, and the four findings behind it. */
-export function InsightsHero({ verdict, tiles, dayLabel, month, lockedCount, onSeePro, onAddIncome, onSetBudget }: Props) {
+export function InsightsHero({ verdict, tiles, dayLabel, month, lockedCount, onSeePro, onAddIncome, onSetBudget, cardsNotPaid = 0 }: Props) {
   const t = useT()
   const c = useInsightsLtCopy().hero
   const { locale } = useLocale()
@@ -180,6 +183,9 @@ export function InsightsHero({ verdict, tiles, dayLabel, month, lockedCount, onS
         <p className="mt-1 text-[0.8125rem] [&_b]:font-mono-numbers [&_b]:font-bold [&_b]:text-[var(--flow-band-fg)]">
           <Emphasis text={line} />
         </p>
+      ) : null}
+      {cardsNotPaid > 0 ? (
+        <p className={`mt-1 text-[0.8125rem] ${BAND_FG2}`}>{boldIn(t.flow.cardsNotPaid(money(cardsNotPaid)), money(cardsNotPaid))}</p>
       ) : null}
       {showTiles ? <div className="mt-3 grid grid-cols-2 gap-2">{tiles.map(tileView)}</div> : null}
       {lockedCount > 0 ? (

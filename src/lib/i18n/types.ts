@@ -3174,6 +3174,7 @@ export interface Dictionary {
     overBudget: string
     budgetUsedUp: string
     stickySpent: string
+    cardsNotPaid: (amount: string) => string
     stickyResults: (n: number) => string
     filters: string
     filtersCount: (n: number) => string
