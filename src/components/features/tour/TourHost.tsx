@@ -5,14 +5,17 @@ import { useAuth } from '@/components/auth/AuthProvider'
 import { useTourProgress } from '@/hooks/useSetupProgress'
 import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { useTourCopy, type TourCopy } from '@/lib/i18n/tourCopy'
+import { useNavPath } from '@/lib/navigation/navStore'
 import { isNative } from '@/lib/native/isNative'
 import { TOUR_FLAG, currentStop, nextTourStop, pauseTour, skipTourStop, tourStops } from '@/lib/onboarding/tour'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { TourRecord, TourStopId } from '@/lib/store/types'
+import { FlowStop } from './FlowStop'
 import { holeBox } from './geometry'
 import { TourBar } from './TourBar'
 import { TourBubble } from './TourBubble'
 import { TourSpotlight } from './TourSpotlight'
+import { useTourGate } from './useTourGate'
 import { useTourLayout } from './useTourLayout'
 
 interface StopScript {
@@ -21,17 +24,17 @@ interface StopScript {
   say: (c: TourCopy) => { title: string; text?: string }
 }
 
-/** What each stop shows first. Only Flow is scripted in phase 1; the other stops get theirs in their own phases. */
-const SCRIPTS: Partial<Record<TourStopId, StopScript>> = {
-  flow: { target: 'flow', say: (c) => c.flowIntro },
-}
+/** What each stop shows first; each stop gets its script in its own phase. Flow has its own component. */
+const SCRIPTS: Partial<Record<Exclude<TourStopId, 'flow'>, StopScript>> = {}
 
 /** The guided tour's bar, spotlight and bubble. Renders nothing unless `onboarding_v2` is on and a tour is running. */
 export function TourHost() {
   const { user } = useAuth()
   const flagOn = useFeatureFlag(TOUR_FLAG, !!user)
   const tour = useFinanceStore((s) => s.profile.financialProfile?.onboarding?.tour)
-  if (flagOn !== true || !tour || tour.paused) return null
+  const path = useNavPath()
+  useTourGate()
+  if (flagOn !== true || !tour || tour.paused || path === '/start') return null
   return <ActiveTour tour={tour} />
 }
 
@@ -41,7 +44,7 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
   const [confirming, setConfirming] = useState(false)
   const stops = tourStops(isNative())
   const stop = currentStop(tour.stop, stops)
-  const script = confirming ? undefined : SCRIPTS[stop]
+  const script = confirming || stop === 'flow' ? undefined : SCRIPTS[stop]
   const layout = useTourLayout(script?.target ?? null)
   const hole = layout?.target ? holeBox(layout.target, script?.pad ?? 6, layout.vw, layout.vh) : null
   const said = script?.say(copy)
@@ -61,6 +64,7 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
           vh={layout?.vh ?? 0}
         />
       ) : null}
+      {stop === 'flow' && !confirming ? <FlowStop /> : null}
       {said && layout ? (
         <>
           <TourSpotlight hole={hole} />

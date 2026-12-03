@@ -10,6 +10,7 @@ import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import { heldRecords } from '@/lib/onboarding/held'
 import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { onboardingState } from '@/lib/onboarding/eligibility'
+import { TOUR_FLAG } from '@/lib/onboarding/tour'
 import { pushBootAction } from '@/lib/onboarding/pushPolicy'
 import { checkPushPermission } from '@/lib/native/pushPermission'
 import { PushPrePromptSheet } from '@/components/features/notifications/PushPrePromptSheet'
@@ -46,6 +47,7 @@ export function NativeBootstrap({ session }: NativeBootstrapProps) {
     createdAtRef.current = session?.user?.created_at
   }, [session?.user?.created_at])
   const flagOn = useFeatureFlag('onboarding_v1', !!userId)
+  const tourOn = useFeatureFlag(TOUR_FLAG, !!userId)
   // The first sync decides whether this is a new account that should be asked inside the setup journey instead.
   const synced = useSettingsStore((s) => !!userId && s.serverSyncedFor === userId)
   const bootstrapped = useRef<string | null>(null)
@@ -55,7 +57,7 @@ export function NativeBootstrap({ session }: NativeBootstrapProps) {
   useEffect(() => {
     if (!userId) return
     if (!isNative()) return
-    if (!synced || flagOn === null) return
+    if (!synced || flagOn === null || tourOn === null) return
     if (bootstrapped.current === userId) return
     bootstrapped.current = userId
 
@@ -69,8 +71,9 @@ export function NativeBootstrap({ session }: NativeBootstrapProps) {
       try {
         const f = useFinanceStore.getState()
         const record = f.profile.financialProfile?.onboarding
+        // The v2 tour asks for notifications itself at its finish, like the journey did.
         const journeyOpen = onboardingState({
-          flagOn, profileLoaded: true, record, accountCreatedAt: createdAtRef.current,
+          flagOn: flagOn || tourOn, profileLoaded: true, record, accountCreatedAt: createdAtRef.current,
           ...heldRecords(f),
         }) !== 'hidden'
         // The OS dialog never appears at boot: a phone that was never asked sees the app's own pre-prompt first.
@@ -105,7 +108,7 @@ export function NativeBootstrap({ session }: NativeBootstrapProps) {
       // path that writes the native token (ingest token only, never the JWT).
     })()
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, synced, flagOn]) // once per signed-in user, after the first sync — token read from ref, language at first-run value
+  }, [userId, synced, flagOn, tourOn]) // once per signed-in user, after the first sync — token read from ref, language at first-run value
 
   return <PushPrePromptSheet open={askPush} otherPhones={otherPhones} onClose={() => { setAskPush(false); setOtherPhones(null) }} />
 }

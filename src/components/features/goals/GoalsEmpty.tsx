@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Activity, Coins, Flag, Send } from 'lucide-react'
 import { BuddgyIcon } from '@/components/ai/BuddgyIcon'
 import { CheckpointBar } from '@/components/features/goals/CheckpointBar'
+import { BuddgyHead } from '@/components/features/onboarding/BuddgyHead'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SelectableCard } from '@/components/ui/SelectableCard'
@@ -11,6 +12,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { Input } from '@/components/ui/input'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { useT } from '@/lib/i18n'
+import { useTourStartCopy, type GoalChipKey } from '@/lib/i18n/tourStartCopy'
 import { goalVisual } from '@/lib/goals/goalVisual'
 import type { GoalCategory } from '@/lib/store/types'
 import { microClassName } from '@/lib/ui/microLabelStyle'
@@ -24,13 +26,101 @@ const MOMENTS = [
   ['other', 'custom'],
 ] as const
 
+/** The tour's goal question asks with these types instead. */
+export const QUESTION_TYPES: readonly (readonly [GoalChipKey, GoalCategory])[] = [
+  ['trip', 'vacation'],
+  ['car', 'car'],
+  ['home', 'house'],
+  ['wedding', 'wedding'],
+  ['education', 'education'],
+  ['other', 'custom'],
+]
+
 export interface StartGoalSeed {
   category?: GoalCategory
   text?: string
 }
 
+export interface GoalsEmptyProps {
+  onStart: (seed: StartGoalSeed) => void
+  /** The tour's goal question: a page of its own, with no card, a quiet way out and nothing else. */
+  embedded?: boolean
+  /** Embedded only: "Not right now". */
+  onSkip?: () => void
+}
+
 /** First run: Buddgy asks what the user is looking forward to, six life moments, and what every goal includes. */
-export function GoalsEmpty({ onStart }: { onStart: (seed: StartGoalSeed) => void }) {
+export function GoalsEmpty({ onStart, embedded = false, onSkip }: GoalsEmptyProps) {
+  if (embedded) return <GoalQuestion onStart={onStart} onSkip={onSkip} />
+  return <GoalsEmptyCard onStart={onStart} />
+}
+
+/** A type chip: the goal's own glyph and tint, then its name. */
+export function GoalTypeChip({ category, label, onClick }: { category: GoalCategory; label: string; onClick: () => void }) {
+  const { icon: Icon, cat } = goalVisual(category)
+  return (
+    <SelectableCard as="action" layout="row" surface="card" onClick={onClick} className="min-h-12 gap-2.5 rounded-2xl p-2.5">
+      <span
+        className="flex size-9 shrink-0 items-center justify-center rounded-xl"
+        style={{ color: `var(--color-cat-${cat})`, background: `color-mix(in srgb, var(--color-cat-${cat}) 16%, var(--color-brand-card))` }}
+        aria-hidden
+      >
+        <Icon className="size-[18px]" />
+      </span>
+      <span dir="auto" className="truncate text-[0.9375rem] font-semibold text-[var(--color-brand-text-primary)]">{label}</span>
+    </SelectableCard>
+  )
+}
+
+function GoalQuestion({ onStart, onSkip }: { onStart: (seed: StartGoalSeed) => void; onSkip?: () => void }) {
+  const c = useTourStartCopy().goal
+  const { online } = useNetworkStatus()
+  const [text, setText] = useState('')
+  return (
+    <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col items-center justify-center text-center">
+        <span className="max-[339px]:hidden">
+          <BuddgyHead mood="curious" size={96} />
+        </span>
+        <h1 className="mt-4 text-[1.75rem] font-bold leading-[1.1] tracking-[-0.03em] text-balance text-[var(--color-brand-text-primary)]">{c.title}</h1>
+        <p className="mt-3 max-w-[32ch] text-[0.9375rem] leading-normal text-balance text-[var(--color-brand-text-secondary)]">{c.body}</p>
+        <div className="mt-5 grid w-full grid-cols-2 gap-2">
+          {QUESTION_TYPES.map(([key, category]) => (
+            <GoalTypeChip key={key} category={category} label={c.chips[key]} onClick={() => onStart({ category })} />
+          ))}
+        </div>
+        {online ? (
+          <form
+            className="mt-2.5 flex w-full items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (text.trim()) onStart({ text: text.trim() })
+            }}
+          >
+            <Input
+              size="brand"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={c.tell}
+              aria-label={c.tell}
+              className="h-12 flex-1 rounded-full bg-[var(--color-brand-card)] px-4"
+            />
+            <IconButton type="submit" variant="solid" shape="round" aria-label={c.send} disabled={!text.trim()}>
+              <Send />
+            </IconButton>
+          </form>
+        ) : null}
+      </div>
+      {onSkip ? (
+        <Button variant="ghost" size="cta" className="mt-3 w-full" onClick={onSkip}>
+          {c.skip}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+function GoalsEmptyCard({ onStart }: { onStart: (seed: StartGoalSeed) => void }) {
   const t = useT().goals.empty
   const { online } = useNetworkStatus()
   const [text, setText] = useState('')
