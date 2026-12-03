@@ -70,7 +70,7 @@ Acceptance check against the onboarding mockup (persona Mohamed): free to spend 
 4. **The builder's first card.** The v5 mockup shows today's Studio card asking about housing. The builder keeps that card's look (stage bar, Buddgy mark, question, why-line, controls) and uses the tour's shared pieces (`TourBubble`, `BuddgyIcon` moods, `V3SheetHeader`, `SelectableCard`, `Progress`, `TransactionRow`); no second Buddgy speaker or highlight.
 5. **Data the tour does not collect** that the builder will ask: housing, household and dependants, everyday costs (food, transport, utilities), yearly and dated costs (school fees, licence, insurance), family support and what it covers, upcoming events, savings circles, a card's pays-in-full and due day if the card sheet lacks them, debt rate and standing, the slow month for varying income. None needs the tour to change.
 6. **"Lent" money** needs a record kind (BUILD_PLAN 3.3); the builder reads whichever the tour picks.
-7. **Budget stop done**: the builder writes `tour.status.budget = 'done'` when a plan is approved, through the tour store.
+7. **Budget stop done**: the builder writes `tour.status.budget = 'done'` when a plan is approved, through the tour store. Built in onboarding phase 1 (PR #141, behind `onboarding_v2`): call `setTourStopStatus('budget', 'done')` from `src/lib/onboarding/tour.ts` on approval; it does nothing for a user with no tour. Finish setup counts Budget as done with that status or a live plan (`hasLiveBudget`, `src/hooks/useSetupProgress.ts`).
 8. **Dependencies**: the card model (PR #130, unmerged) is what the builder reads for cards; v5 itself awaits the owner's approval.
 
 ## 6. Owner decisions
