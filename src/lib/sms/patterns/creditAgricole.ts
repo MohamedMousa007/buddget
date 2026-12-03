@@ -3,9 +3,9 @@ import type { BankPatternSet } from './types'
 /**
  * Crédit Agricole Egypt — sender ID "CA-Egypt". Verified against real captures (audit 2026-12-02/03).
  *
- * The direction is in the account preposition: "خصم … من حساب" leaves the account, "تم تحويل/اضافة … إلى حساب" arrives.
- * A move between the customer's own two accounts sends one of each, so the "تم تحويل" leg is money in; read as money
- * out it books the same movement twice.
+ * "خصم … من حساب" leaves the account; "تم اضافة … - تحويل" and "أضيف …" arrive. "تم تحويل … إلى حساب" has no pattern
+ * on purpose: it arrives with the debit when the customer moves money between their own accounts, but the same wording
+ * could be the sender's confirmation of a transfer to someone else, and booking that as money in would create money.
  */
 export const CREDIT_AGRICOLE_PATTERNS: BankPatternSet = {
   bank: 'Crédit Agricole Egypt',
@@ -32,7 +32,7 @@ export const CREDIT_AGRICOLE_PATTERNS: BankPatternSet = {
       verified: true,
     },
     {
-      // "خصم 51.00 جم من حساب ***1234 فى 03/10 TEST SHOP       Ca الرصيد المتاح جم 200.00 …" (merchant, then a city code)
+      // "خصم 61.00 جم من حساب ***1234 فى 03/10 TEST SHOP       Ca الرصيد المتاح جم 200.00 …" (merchant, then a city code)
       id: 'ca-card-purchase-ar',
       regex: /خصم\s+([\d,]+(?:\.\d+)?)\s*جم\s+من\s+حساب\s+\*+(\d{4})\s+ف[ىي]\s+(\d{1,2}\/\d{1,2})\s+(?!\d{1,2}:)(.+?)(?:\s+[A-Za-z]{2})?\s+الرصيد\s+المتاح/,
       kind: 'purchase',
@@ -51,9 +51,9 @@ export const CREDIT_AGRICOLE_PATTERNS: BankPatternSet = {
       verified: true,
     },
     {
-      // "تم اضافة 100.00 جم إلى حساب ***1234 يوم 03/10 08:15  - تحويل" / "تم تحويل 100.00 جم  إلى حساب ***1234 … - banki Mobile"
+      // "تم اضافة 100.00 جم إلى حساب ***1234 يوم 03/10 08:15  - تحويل"
       id: 'ca-transfer-in-ar',
-      regex: /تم\s+(?:[إا]ضافة|تحويل)\s+([\d,]+(?:\.\d+)?)\s*جم\s+[إا]ل[ىي]\s+حساب\s+\*+(\d{4})\s+يوم\s+(\d{1,2}\/\d{1,2})\s+\d{1,2}:\d{2}\s*-\s*(?:تحويل|banki\s+Mobile)/,
+      regex: /تم\s+[إا]ضافة\s+([\d,]+(?:\.\d+)?)\s*جم\s+[إا]ل[ىي]\s+حساب\s+\*+(\d{4})\s+يوم\s+(\d{1,2}\/\d{1,2})\s+\d{1,2}:\d{2}\s*-\s*تحويل/,
       kind: 'instant_transfer_in',
       groups: { amount: 1, last4: 2, datetime: 3 },
       currencyLiteral: 'EGP',

@@ -14,6 +14,8 @@ const EN_DEPOSIT = /\bdeposit(?:ed)?\b/i
 const EN_MACHINE = /\b(?:ATM|CDM|ITM|cash\s+deposit\s+machine|cash\s+machine)\b/i
 const AR_DEPOSIT = /إيداع|ايداع/
 const AR_MACHINE = /صراف|ماكينة\s*(?:ال)?(?:إيداع|ايداع)/
+/** Crédit Agricole names the machine in English inside its Arabic line: "إيداع banki ATM". Adjacent words only. */
+const MIXED_DEPOSIT = /(?:إيداع|ايداع)\s+banki\s+ATM\b/i
 
 /**
  * Wording that shares the deposit word but is not money arriving from a cash machine: a fee for depositing, a salary or
@@ -25,8 +27,7 @@ const NOT_A_CASH_DEPOSIT =
 export function isCashDeposit(rawText: string): boolean {
   const text = normalizeDigits(rawText)
   if (NOT_A_CASH_DEPOSIT.test(text)) return false
-  // Either language for each half: "إيداع banki ATM" says deposit in Arabic and names the machine in English.
-  return (EN_DEPOSIT.test(text) || AR_DEPOSIT.test(text)) && (EN_MACHINE.test(text) || AR_MACHINE.test(text))
+  return (EN_DEPOSIT.test(text) && EN_MACHINE.test(text)) || (AR_DEPOSIT.test(text) && AR_MACHINE.test(text)) || MIXED_DEPOSIT.test(text)
 }
 
 export interface CashDepositVerdict {

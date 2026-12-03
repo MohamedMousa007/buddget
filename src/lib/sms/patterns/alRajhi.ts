@@ -8,10 +8,11 @@ export const AL_RAJHI_PATTERNS: BankPatternSet = {
   senderIds: [],
   patterns: [
     {
-      // "بطاقة فيزا:سداد بـSR 75 \nعبر1234;فيزا\nرصيد:100.00 SR \n3/10/26 08:15"
-      id: 'alrajhi-visa-payment-ar',
+      // "بطاقة فيزا:سداد بـSR 75 \nعبر1234;فيزا\nرصيد:100.00 SR \n3/10/26 08:15" — money paid INTO the card: on two
+      // consecutive real messages the printed balance rose by each amount, so it is a card repayment, never spend.
+      id: 'alrajhi-visa-payoff-ar',
       regex: /بطاقة\s+فيزا:\s*سداد\s+بـ\s*SR\s*([\d,]+(?:\.\d+)?)\s+عبر\s*(\d{4})\s*;\s*فيزا\s+رصيد:\s*[\d,.]+\s*SR\s+(\d{1,2}\/\d{1,2}\/\d{1,2})/,
-      kind: 'purchase',
+      kind: 'cc_payoff',
       groups: { amount: 1, last4: 2, datetime: 3 },
       currencyLiteral: 'SAR',
       paymentInstrument: 'card',

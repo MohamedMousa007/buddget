@@ -263,8 +263,8 @@ export function aiReadingGrounded(amount: number, kind: string | null | undefine
   if (!printed.some((n) => Math.abs(n - amount) < 0.005)) return false
   if (kind && CREDIT_KINDS.has(kind)) {
     if (/\d[\d,]*(?:\.\d+)?-(?!\d)/.test(body) && !/\d\+/.test(body)) return false
-    // A "+" after the amount is a statement's own credit sign ("EGP 1,000.00+").
-    return MONEY_IN_WORDING.test(body) || /\d\+/.test(body)
+    // A "+" closing this very amount is a statement's own credit sign ("EGP 1,000.00+"); "1+1" is not one.
+    return MONEY_IN_WORDING.test(body) || [...body.matchAll(/(\d[\d,]*\.\d{2})\+(?!\d)/g)].some((m) => Math.abs(Number(m[1].replace(/,/g, '')) - amount) < 0.005)
   }
   return true
 }
