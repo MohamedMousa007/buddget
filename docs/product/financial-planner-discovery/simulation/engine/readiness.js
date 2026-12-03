@@ -45,7 +45,7 @@ function checklist(profile, n, alloc, questions) {
  * total. N = floor(100 x known / total); total 0 gives no number.
  */
 const COST_KINDS = new Set(['spend', 'known', 'debt_min', 'commitment'])
-const MISSING_PART = { 'housing.status': 'housing', 'housing.cost': 'housing', 'food.groceries': 'food', 'utilities.bills': 'utilities', 'transport.any': 'transport', 'car.owned': 'transport', 'children.costs': 'children', 'debts.any': 'debts', 'subs.any': 'subscriptions', 'support.family': 'support', 'irregular.any': 'irregular', 'gameya.any': 'gameya', lifestyle: 'lifestyle', 'personal.any': 'personal', 'health.any': 'health' }
+export const MISSING_PART = { 'housing.status': 'housing', 'housing.cost': 'housing', 'food.groceries': 'food', 'utilities.bills': 'utilities', 'transport.any': 'transport', 'car.owned': 'transport', 'children.costs': 'children', 'debts.any': 'debts', 'subs.any': 'subscriptions', 'support.family': 'support', 'irregular.any': 'irregular', 'gameya.any': 'gameya', lifestyle: 'lifestyle', 'personal.any': 'personal', 'health.any': 'health' }
 export const KNOWN_CAP = 0.4
 export function knownShare(n, alloc, questions, policy) {
   const mine = (x) => (x.prov?.status ?? 'stated') !== 'estimate'

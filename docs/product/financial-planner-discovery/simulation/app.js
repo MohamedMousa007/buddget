@@ -6,6 +6,7 @@ import { initialState, reduce, actionFrom } from './state.js'
 const APP = Boolean(document.querySelector('[data-app]'))
 let state = APP ? { ...initialState(), mode: 'app', screen: 'start' } : initialState()
 let opener = null // the control that opened the sheet now open, to return focus to it
+let lastQ = null // the question on screen, so only a new one slides in
 const $ = (id) => document.getElementById(id)
 
 /** A stable description of an element, so focus can return to the same control after a re-render. */
@@ -14,16 +15,23 @@ const keyOf = (d) => (d?.act ? JSON.stringify([d.act, d.id, d.to, d.key, d.n]) :
 function render(prev) {
   const phone = $('phone')
   const moved = !prev || prev.screen !== state.screen || prev.pid !== state.pid
-  const top = moved ? 0 : phone.scrollTop
+  const keep = phone.scrollTop
   const focusKey = keyOf(document.activeElement?.dataset)
   const focusIn = document.activeElement?.closest?.('#phone, #lab, #nav')?.id
   const hadSheet = Boolean(phone.querySelector('.sheet'))
   phone.innerHTML = renderPhone(state)
+  // A new question slides in with its line and figure (CSS, only when motion is allowed), from the top, with focus on
+  // its title; a re-render of the same question (a typed amount) neither animates nor moves.
+  const qb = phone.querySelector('.q-body')
+  const qk = qb ? qb.dataset.q ?? [...Object.keys(qb.dataset)].join() : null
+  const qNew = Boolean(qb && prev && qk !== lastQ)
+  if (qNew) phone.querySelector('.frame')?.classList.add('q-enter')
+  lastQ = qk
   // The page's language and direction follow the interface language; the reviewer parts are pinned to English.
   document.documentElement.lang = state.lang
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr'
   if (!APP) { $('lab').innerHTML = renderLab(state); $('nav').innerHTML = renderNav(state) }
-  phone.scrollTop = top
+  phone.scrollTop = moved || qNew ? 0 : keep
   if (state.theme === 'auto') delete document.documentElement.dataset.theme
   else document.documentElement.dataset.theme = state.theme
   // Any sheet, the cheer included, is found in the page: focus moves in on opening and returns on closing.
@@ -31,10 +39,10 @@ function render(prev) {
   const opened = hasSheet && (!hadSheet || prev?.sheet !== state.sheet)
   const closed = hadSheet && !hasSheet
   if (opened) opener = focusKey
-  const target = opened ? phone.querySelector('.sheet [data-act]') : moved && prev ? phone.querySelector('h2') : focusKey && focusIn ? [...$(focusIn).querySelectorAll('[data-act]')].find((el) => keyOf(el.dataset) === focusKey) : null
+  const target = opened ? phone.querySelector('.sheet [data-act]') : (moved || qNew) && prev ? phone.querySelector('h2') : focusKey && focusIn ? [...$(focusIn).querySelectorAll('[data-act]')].find((el) => keyOf(el.dataset) === focusKey) : null
   const back = closed && opener ? [...document.querySelectorAll('[data-act]')].find((el) => keyOf(el.dataset) === opener) : null
   if (closed) opener = null
-  ;(back ?? target ?? (closed ? phone.querySelector('h2') : null))?.focus({ preventScroll: !moved && !opened })
+  ;(back ?? target ?? (closed ? phone.querySelector('h2') : null))?.focus({ preventScroll: !moved && !opened && !qNew })
   // Keep the current step in view in the step list, without scrolling the page itself.
   if (moved && !APP) {
     const nav = $('nav')

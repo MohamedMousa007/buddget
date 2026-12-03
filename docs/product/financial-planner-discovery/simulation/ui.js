@@ -14,7 +14,7 @@ export function act(type, params = {}) {
 const aria = ({ pressed, current, label, controls, describedby } = {}) =>
   `${pressed !== undefined ? ` aria-pressed="${pressed ? 'true' : 'false'}"` : ''}${current ? ' aria-current="step"' : ''}${label ? ` aria-label="${esc(label)}"` : ''}${controls ? ` aria-expanded="${controls === 'open' ? 'true' : 'false'}"` : ''}${describedby ? ` aria-describedby="${esc(describedby)}"` : ''}`
 /** Actions that open a sheet: their controls say so (aria-haspopup). */
-const POPUP = new Set(['pickOpen', 'sheet', 'askOpen', 'close'])
+const POPUP = new Set(['pickOpen', 'sheet', 'askOpen', 'close', 'qRecTile'])
 const pop = (type) => (POPUP.has(type) ? ' aria-haspopup="dialog"' : '')
 
 /** A button whose label is plain text. `cls`: primary, ghost, tiny, chip-btn. */

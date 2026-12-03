@@ -7,14 +7,15 @@ import { money, dayY, t, setLang, engPlain, EN, AR_RUN, END } from './copy.js'
 import { PEOPLE } from './demo-people.js'
 import { SNAPSHOT } from './data/snapshot.js'
 import { sBudget, outsideSheet } from './screens/budget.js'
-import { sQuestions, sRank, sTrims, sManual } from './screens/build.js'
+import { sRank, sTrims, sManual } from './screens/build.js'
+import { sQuestions, questionBar, tellSheet } from './screens/question.js'
 import { sPlan, sDates, sPrices, lineSheet, stepSheet, whatIfSheet, askSheet } from './screens/plan.js'
 import { sStates, leaveSheet, cheerSheet } from './screens/after.js'
 import { knownSheet, recordSheet, editSheet, goalSheet } from './screens/records.js'
 import { pickerSheet } from './screens/pickers.js'
 import { sStart, testMenuSheet } from './screens/tester.js'
 import './copy.ar.js'
-import { journeyFrame, buddgyHead, toast } from './screens/kit.js'
+import { journeyFrame, buddgyHead } from './screens/kit.js'
 
 export { initialState, compute }
 export const SCREENS = [...JOURNEY, ...EXTRA_SCREENS]
@@ -30,6 +31,7 @@ function sheetOf(c, sheet) {
   if (sheet.startsWith('whatif:')) return whatIfSheet(c, sheet.slice(7))
   if (sheet === 'pick') return pickerSheet(c)
   if (sheet === 'known') return knownSheet(c)
+  if (sheet === 'tell') return tellSheet(c)
   if (sheet === 'goal:new') return goalSheet(c)
   if (sheet.startsWith('rec:')) return recordSheet(c, sheet.slice(4))
   if (sheet.startsWith('edit:')) return editSheet(c, sheet.slice(5))
@@ -55,7 +57,7 @@ export function renderPhone(state) {
   const dir = state.lang === 'ar' ? 'rtl' : 'ltr'
   setLang(state.lang)
   const c = { s: state, ...compute(state) }
-  const bar = journeyFrame(CHAPTER[state.screen] ?? 'budget', [t('chapter.budget'), t('chapter.questions'), t('chapter.plan')], state.sheet === 'leave', state.lang === 'ar')
+  const bar = state.screen === 'questions' ? questionBar(c) : journeyFrame(CHAPTER[state.screen] ?? 'budget', [t('chapter.budget'), t('chapter.questions'), t('chapter.plan')], state.sheet === 'leave', state.lang === 'ar')
   const mood = moodOf(c)
   // Buddgy beside every screen's title (BuddgyHead), in the mood that fits; on the question card Buddgy speaks in its
   // bubble instead (one speaker).
@@ -68,7 +70,7 @@ export function renderPhone(state) {
   // The app mockup: no top bar on the person chooser; the Test menu button sits above the primary button area.
   const top = app && state.screen === 'start' ? '' : bar.replace('<div class="appbar"', `<div class="appbar"${inert}`)
   const menu = app ? `<div class="test-fab"${inert}>${btn(t('menu.open'), 'sheet', { id: 'test' }, { cls: 'fab-b' })}</div>` : ''
-  const html = `<div class="frame" dir="${dir}" lang="${state.lang}"${app ? ' data-mode="app"' : ''}>${top}<div class="screen" data-screen="${state.screen}"${inert}>${body}</div>${state.toast ? toast(t('toast.part_done', { part: state.toast.part })) : ''}${menu}${sheet}</div>`
+  const html = `<div class="frame" dir="${dir}" lang="${state.lang}"${app ? ' data-mode="app"' : ''}>${top}<div class="screen" data-screen="${state.screen}"${inert}>${body}</div>${menu}${sheet}</div>`
   // Engine text can carry dates as YYYY-MM-DD; a person reads "1 Aug 2027". Only text between tags is changed.
   // A run in the other language (held English in Arabic, the word العربية in English) gets its own lang and dir.
   const runs = (tx) => tx.replaceAll(EN, '<span lang="en" dir="ltr">').replaceAll(AR_RUN, '<span lang="ar" dir="rtl">').replaceAll(END, '</span>')
@@ -81,7 +83,7 @@ export function renderPhone(state) {
 /** The first covered plan is cheered once, as a sheet (Escape and Back close it, like any sheet). */
 export const cheerShown = (state, plan) => state.screen === 'plan' && !state.cheered && !state.sheet && fitsOf(plan)
 
-/** What the live region outside the phone says after an action: the capsule's "was, now", a toast, a reorder, or a
+/** What the live region outside the phone says after an action: the live figure's "was, now", a topic done, a reorder, or a
  * refused answer's first error. Pure, so the smoke test reads it; app.js only writes it. */
 export function announce(prev, state, action) {
   if (!prev) return ''
@@ -96,7 +98,7 @@ export function announce(prev, state, action) {
       out.push(e ? engPlain(e.message) : fe.reason ? t(fe.reason) : '')
     }
     if (state.move && state.move !== prev.move) out.push(t('capsule.was_now', { was: money(state.move.was, cur), now: money(state.move.now, cur) }))
-    if (state.toast && state.toast !== prev.toast) out.push(t('toast.part_done', { part: state.toast.part }))
+    if (state.cleared && state.trail !== prev.trail) out.push(t('topic.done', { a: t(`topic.${state.cleared}`) }))
     if (['rankMove', 'rankUp', 'rankDown'].includes(action?.type) && state.debtOrder !== prev.debtOrder) out.push(t('live.moved', { n: state.debtOrder.indexOf(action.id) + 1 }))
     return out.filter(Boolean).join(' ').replace(/[\uE000-\uE002]/g, '')
   } finally { setLang('en') }

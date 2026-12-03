@@ -6,6 +6,7 @@ import { APP_PEOPLE } from '../demo-people.js'
 import { STAGES } from '../state.js'
 import { countryName } from '../places.js'
 import { segmented } from './kit.js'
+import { freshOf, personaAnswer } from '../model.js'
 
 /** A tester's helper: dashed, labelled "Test helper", visibly not the product. */
 export const helper = (label, type, params) => `<div class="helper-row">${btn(label, type, params, { cls: 'helper' })}</div>`
@@ -25,6 +26,13 @@ export function sStart(c) {
   <div class="who-list">${people}</div>`
 }
 
+/** On the question card, the recorded answer to the question on screen fills it from here (never on the card). */
+function helperRow(c) {
+  const { s, persona } = c
+  const q = s.screen === 'questions' ? freshOf(c, s)[0] : null
+  return q && personaAnswer(persona, s, q.id) ? helper(t('helper.answer', { a: t(`people.${persona.id}.name`) }), 'qPersona', { id: q.id }) : ''
+}
+
 /** The Test menu: switch person, restart, a stage, language, theme, plan currency and the "what would change" switches. */
 export function testMenuSheet(c) {
   const { s, plan, start } = c
@@ -32,6 +40,7 @@ export function testMenuSheet(c) {
   return `<div class="sheet test-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grab"></div>
   <div class="sheet-head"><b id="sheet-title">${t('menu.title')}</b>${btn(t('common.close'), 'sheetClose', {}, { cls: 'ghost tiny' })}</div>
   <p class="fine">${t('menu.note')}</p>
+  ${helperRow(c)}
   ${row(t('menu.person'), [...APP_PEOPLE.map((p) => choice(t(`people.${p.id}.name`), 'persona', { id: p.id }, s.pid === p.id))].join(''))}
   <div class="row">${btn(t('menu.restart'), 'restart', {}, { cls: 'ghost tiny' })}${btn(t('menu.chooser'), 'chooser', {}, { cls: 'ghost tiny' })}</div>
   ${row(t('menu.stage'), STAGES.map(([k, to]) => choice(t(k), 'jump', { to }, s.screen === to)).join(''))}

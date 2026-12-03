@@ -1,7 +1,7 @@
 // The app's own pieces, reproduced in plain HTML so the production build is a swap (UI_NOTES.md lists each one and
 // what differs): Buddgy's face (BuddgyIcon + BuddgyHead), the chapter frame (JourneyFrame), the reveal band
 // (HeroBand + BandBar), Buddgy's speech bubble (the onboarding v5 kit), FreeCapsule, LearningNote, PickerRow, SegmentedControl, SelectableCard tiles,
-// the progress fill bar, ActionToast, EmptyState and the goal confetti. Lucide outline icons are inline SVG.
+// the progress fill bar, EmptyState and the goal confetti. Lucide outline icons are inline SVG.
 import { esc, btn, tap } from '../ui.js'
 import { t } from '../copy.js'
 
@@ -39,6 +39,9 @@ const ICONS = {
   landmark: P('M10 18v-7') + P('M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z') + P('M14 18v-7') + P('M18 18v-7') + P('M3 22h18') + P('M6 18v-7'),
   clock: C(12, 12, 10) + P('M12 6v6l4 2'),
   listchecks: P('m3 17 2 2 4-4') + P('m3 7 2 2 4-4') + P('M13 6h8') + P('M13 12h8') + P('M13 18h8'),
+  plus: P('M5 12h14') + P('M12 5v14'),
+  keyboard: P('M10 8h.01') + P('M12 12h.01') + P('M14 8h.01') + P('M16 12h.01') + P('M18 8h.01') + P('M6 8h.01') + P('M7 16h10') + P('M8 12h.01') + R(2, 4, 20, 16, 2),
+  mic: P('M12 19v3') + P('M19 10v2a7 7 0 0 1-14 0v-2') + R(9, 2, 6, 13, 3),
   sparkles: P('M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'),
 }
 export const icon = (name, size = 20) => `<svg class="ic${name === 'back' || name === 'next' ? ' flip' : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ICONS.info}</svg>`
@@ -132,9 +135,6 @@ export function tiles(options, isOn, type, params) {
 
 // ---- ui/progress with two labels: a bill's money set aside against its amount ----
 export const fillBar = (share, left, right) => `<div class="fill" role="img" aria-label="${esc(`${left}, ${right}`)}"><div class="fill-track"><span style="inline-size:${Math.max(0, Math.min(100, Math.round(share * 100)))}%"></span></div><div class="fill-labels"><small>${esc(left)}</small><small>${esc(right)}</small></div></div>`
-
-// ---- ActionToast: one line after a part is complete ----
-export const toast = (text) => `<div class="toast">${icon('check', 16)}<span>${esc(text)}</span>${btn(t('toast.dismiss'), 'toastClose', {}, { cls: 'ghost tiny' })}</div>`
 
 // ---- EmptyState with Buddgy in the illustration slot ----
 export const emptyState = (mood, title, body) => `<div class="empty">${buddgyHead(mood, 72)}<b>${esc(title)}</b><p class="fine">${esc(body)}</p></div>`

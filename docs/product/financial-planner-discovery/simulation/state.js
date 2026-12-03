@@ -5,7 +5,7 @@ import { reread } from './intake/reread.js'
 import { matchTopic } from './engine/explain.js'
 import { INTENTS } from './engine/allocate.js'
 import { canPlanIn, ALL_COUNTRIES, PLAN_CURRENCIES, OTHER_CURRENCIES, WALLETS } from './places.js'
-import { fullPlan, compute, fitsOf, personOf, parseAmount, personaAnswer, rankOrder, leftOf, knownDrop, recordOf, recordKindOf, recordWrite, AMOUNT_FIELD, AT, LIBRARY } from './model.js'
+import { fullPlan, compute, fitsOf, personOf, parseAmount, personaAnswer, rankOrder, leftOf, knownDrop, recordOf, recordKindOf, recordWrite, AMOUNT_FIELD, AT, LIBRARY, topicOf, freshOf, TOPICS } from './model.js'
 import { t } from './copy.js'
 import { savesOnTap } from './screens/fields.js'
 
@@ -29,14 +29,14 @@ export function initialState(pid = 'mohamed') {
   return {
     pid, mode: 'lab', screen: 'budget', history: [], sheet: null, welcome: false, lang: 'en',
     intent: null, intentGoal: null, newGoals: [], newGoal: { name: '', target: '', deadline: null }, approved: false, rec: {}, added: [], err: null,
-    log: [], skip: {}, form: {}, formErr: {}, fold: [],
+    log: [], skip: {}, form: {}, formErr: {}, fold: [], trail: [], ends: [], cleared: null, goalSkip: false,
     debtOrder: null, trims: {}, declined: [], scenario: 'chosen', snap: 'now',
     man: { lines: [], edits: {}, paid: {}, open: null, cname: '', cgroup: null, n: 0 },
     tell: { text: '', read: false, pick: {}, lines: [], n: 0 },
     view: 'loading', saved: false, seq: 0,
     edits: { income: 0, strategy: null, horizon: null },
     tab: 'engine', theme: 'auto',
-    cur: null, country: null, pick: null, learn: [], toast: null, move: null, down: null, cheered: false, confetti: false,
+    cur: null, country: null, pick: null, learn: [], move: null, down: null, cheered: false, confetti: false,
     ask: { topic: null, text: '', miss: false },
   }
 }
@@ -48,23 +48,32 @@ export function finishedState(pid, keep = {}) {
 }
 
 const idx = (id) => JOURNEY.findIndex(([x]) => x === id)
-const go = (s, to) => (!SCREEN_IDS.has(to) || to === s.screen ? s : { ...s, screen: to, history: [...s.history, s.screen].slice(-60), sheet: null, err: null, welcome: false })
+// The question flow's trail (what Back undoes) belongs to one visit: entering or leaving the questions starts it afresh.
+const trailFor = (s, to) => (s.screen === 'questions' || to === 'questions' ? [] : s.trail)
+const go = (s, to) => (!SCREEN_IDS.has(to) || to === s.screen ? s : { ...s, screen: to, history: [...s.history, s.screen].slice(-60), sheet: null, err: null, welcome: false, trail: trailFor(s, to), cleared: null })
 const amountOr = (s, key, raw, ok) => {
   if (String(raw ?? '').trim() === '') return ok(0)
   const n = parseAmount(raw)
   return n === null ? { ...s, err: { key, text: 'state.please_type_the_amount_in' } } : ok(n)
 }
-// Each logged answer remembers whether its question was needed, so the card can count "Needed: 2 of 3". It also
-// records how the capsule moved ("was, now"), a toast when a part of the checklist closes, and why "% known" went down.
+// Each logged answer remembers whether its question was needed. It also records how "left after what you must pay"
+// moved ("was, now"), why "% known" went down, and the step on the trail Back walks (document 25).
 const logAnswer = (s, entry) => {
   const before = compute(s).plan
-  const crit = Boolean(before.questions.find((x) => x.id === entry.q)?.critical)
+  const q = before.questions.find((x) => x.id === entry.q)
+  const crit = Boolean(q?.critical)
   const next = { ...s, log: [...s.log.filter((e) => e.q !== entry.q), { ...entry, crit }], skip: omit(s.skip, entry.q), form: omit(s.form, entry.q), formErr: omit(s.formErr, entry.q) }
   const after = compute(next).plan
   const was = leftOf(before)
   const now = leftOf(after)
-  const closed = after.quality.checklist.find((r) => ['confirmed', 'nothing'].includes(r.status) && !['confirmed', 'nothing'].includes(before.quality.checklist.find((x) => x.id === r.id)?.status))
-  return { ...next, move: was !== now ? { was, now } : null, toast: closed ? { part: closed.label } : next.toast, down: knownDrop(before.quality.known, after.quality.known) }
+  return stepped({ ...next, move: was !== now ? { was, now } : null, down: knownDrop(before.quality.known, after.quality.known) }, q, 'answer')
+}
+/** One step of the question flow on the trail (answered, none, skipped, estimated), and the topic it just finished. */
+function stepped(s, q, how) {
+  if (!q) return s
+  const topic = topicOf(q)
+  const cleared = freshOf(compute(s), s).some((x) => topicOf(x) === topic) ? null : topic
+  return { ...s, trail: [...s.trail, { q: q.id, topic, how }].slice(-80), cleared }
 }
 /** Rule 6: an answer to a question about a record is written to that record (null when the engine refuses it);
  * any other answer is a builder answer, kept in budgetProfile. */
@@ -144,7 +153,7 @@ export const HANDLERS = {
   // Moving around
   go: (s, a) => go(s, a.to),
   // The Budget page's empty state (CreateChooser): an intent card opens the builder; Blank is Build it yourself.
-  intent: (s, a) => (INTENTS.includes(a.id) ? { ...go(s, 'questions'), intent: a.id } : s),
+  intent: (s, a) => (INTENTS.includes(a.id) ? { ...go(s, 'questions'), intent: a.id, goalSkip: false } : s),
   blank: (s) => ({ ...go(s, 'manual'), intent: null }),
   // "Plan a big goal": which goal comes first, or a new goal from the goal sheet (written as a goal record).
   pickGoal: (s, a) => (compute(s).app.goals.some((g) => g.id === a.id) && s.intentGoal !== a.id ? { ...s, intentGoal: a.id } : s),
@@ -168,14 +177,14 @@ export const HANDLERS = {
   back: (s) => {
     if (s.sheet) return { ...s, sheet: null }
     if (s.screen === 'plan' && !s.cheered && fitsOf(compute(s).plan)) return { ...s, cheered: true } // the cheer sheet
-    if (s.history.length) return { ...s, screen: s.history[s.history.length - 1], history: s.history.slice(0, -1), err: null, welcome: false }
+    if (s.history.length) return { ...s, screen: s.history[s.history.length - 1], history: s.history.slice(0, -1), err: null, welcome: false, trail: trailFor(s, s.history[s.history.length - 1]), cleared: null }
     const i = idx(s.screen)
-    return i > 0 ? { ...s, screen: JOURNEY[i - 1][0], err: null, welcome: false } : { ...s, sheet: 'leave' }
+    return i > 0 ? { ...s, screen: JOURNEY[i - 1][0], err: null, welcome: false, trail: trailFor(s, JOURNEY[i - 1][0]), cleared: null } : { ...s, sheet: 'leave' }
   },
   close: (s) => ({ ...s, sheet: 'leave' }),
   stay: (s) => ({ ...s, sheet: null }),
   // Leaving keeps every answer; coming back resumes on the question card.
-  leave: (s) => ({ ...s, sheet: null, screen: 'questions', history: [], welcome: true }),
+  leave: (s) => ({ ...s, sheet: null, screen: 'questions', history: [], welcome: true, trail: [], cleared: null }),
   sheet: (s, a) => (a.id ? { ...s, sheet: a.id } : s),
   sheetClose: (s) => ({ ...s, sheet: null }),
 
@@ -196,7 +205,7 @@ export const HANDLERS = {
     if (!found.length) return s
     let n = s.tell.n
     const lines = [...s.tell.lines, ...found.map((x) => ({ id: `t${++n}`, cat: x.cat, amt: x.amount, quote: x.quote }))]
-    return { ...s, tell: { text: '', read: false, pick: {}, lines, n }, fold: s.fold.filter((x) => x !== 'tell') }
+    return { ...s, tell: { text: '', read: false, pick: {}, lines, n }, sheet: null }
   },
 
   // Ask Buddgy: a fixed list of questions answered from the plan's own numbers. No model is called.
@@ -242,15 +251,30 @@ export const HANDLERS = {
     return closed
   },
   learn: (s, a) => (a.id ? { ...s, learn: s.learn.includes(a.id) ? s.learn.filter((x) => x !== a.id) : [...s.learn, a.id] } : s),
-  toastClose: (s) => ({ ...s, toast: null }),
 
   // The interface language (LanguageToggle). Display only: it never reaches the engine or the plan.
   setLang: (s, a) => (['en', 'ar'].includes(a.id) && a.id !== s.lang ? { ...s, lang: a.id } : s),
 
   // The question card: one question at a time.
   qPersona: (s, a) => { const pa = personaAnswer(personOf(s.pid), s, a.id); const next = pa && answerOrWrite(s, { q: a.id, by: 'persona', i: pa.i }); return next ? { ...next, sheet: null } : s },
-  qNone: (s, a) => { if (a.id === 'debts.rank') return { ...s, skip: { ...s.skip, [a.id]: 'unsure' } }; const next = answerOrWrite(s, String(a.id).startsWith('card:') ? { q: a.id, by: 'leaveout' } : { q: a.id, by: 'none' }); return next ? { ...next, sheet: null } : s },
+  qNone: (s, a) => { const next = answerOrWrite(s, String(a.id).startsWith('card:') ? { q: a.id, by: 'leaveout' } : { q: a.id, by: 'none' }); return next ? { ...next, sheet: null, trail: next.trail.map((x, i) => (i === next.trail.length - 1 && next.trail !== s.trail && x.q === a.id ? { ...x, how: 'none' } : x)) } : s },
   qKeep: (s, a) => logAnswer(s, { q: a.id, by: 'none' }),
+  // A record's "do you have any" question: a kind tile opens the record's own sheet with one row preset to that kind.
+  qRecTile: (s, a) => {
+    const q = questionOf(s, a.id)
+    const f = q?.fields?.find((x) => x.kind === 'list')
+    if (!f || !recordKindOf(q)) return s
+    const kindKey = f.rows.find((r) => r.kind === 'choice' && !r.optional && ['who', 'kind'].includes(r.key))?.key
+    const nameKey = f.rows.find((r) => r.kind === 'text')?.key
+    const n = a.n === undefined ? null : Number(a.n)
+    const row = a.to === 'opt' && kindKey && f.rows.find((r) => r.key === kindKey).options[n] !== undefined ? { [kindKey]: f.rows.find((r) => r.key === kindKey).options[n] }
+      : a.to === 'sug' && nameKey && f.suggest?.[n] !== undefined ? { [nameKey]: f.suggest[n] } : {}
+    return { ...s, sheet: `rec:${q.id}`, form: { ...s.form, [q.id]: { [f.key]: [row] } }, formErr: omit(s.formErr, q.id) }
+  },
+  // The topic-end screen's "Keep going": that boundary is not offered again.
+  keepGoing: (s, a) => (TOPICS.includes(a.id) && !s.ends.includes(a.id) ? { ...s, ends: [...s.ends, a.id] } : s),
+  // "Plan a big goal" without choosing one now.
+  goalSkip: (s) => (s.goalSkip ? s : { ...s, goalSkip: true }),
   qRemove: (s, a) => answerOrWrite(s, { q: a.id, by: 'remove' }) ?? s,
   // A question's own fields: typed, picked, rows added and removed, then saved through the engine's checks.
   fSet: (s, a) => { if (!questionOf(s, a.id)) return s; return { ...s, form: { ...s.form, [a.id]: setVal(s.form[a.id] ?? {}, a.key, String(a.value ?? '')) } } },
@@ -295,10 +319,18 @@ export const HANDLERS = {
     if (next) return { ...next, sheet: null }
     return { ...s, formErr: { ...s.formErr, [q.id]: { errors: r.errors ?? [], reason: r.result === 'no_effect' ? 'state.that_changes_nothing_on_file' : r.errors?.length ? null : 'state.that_answer_could_not_be' } } }
   },
-  qUnsure: (s, a) => ({ ...s, skip: { ...s.skip, [a.id]: 'unsure' } }),
-  qLater: (s, a) => ({ ...s, seq: s.seq + 1, skip: { ...omit(s.skip, a.id), [a.id]: `later:${s.seq + 1}` } }),
-  qAgain: (s) => ({ ...s, skip: {} }),
-  qUndo: (s) => (s.log.length ? { ...s, log: s.log.slice(0, -1) } : s),
+  // "I'm not sure, estimate it for me" (amount screens) and Skip (the top bar): the question stays open in the plan.
+  qUnsure: (s, a) => { const q = questionOf(s, a.id); return q ? stepped({ ...s, move: null, down: null, skip: { ...s.skip, [a.id]: 'unsure' } }, q, 'unsure') : s },
+  qLater: (s, a) => { const q = questionOf(s, a.id); return q ? stepped({ ...s, move: null, down: null, seq: s.seq + 1, skip: { ...omit(s.skip, a.id), [a.id]: `later:${s.seq + 1}` } }, q, 'skip') : s },
+  qAgain: (s) => ({ ...s, skip: {}, ends: [], trail: s.trail.filter((x) => !['skip', 'unsure'].includes(x.how)) }),
+  // The top bar's Back on the question card: undoes the last step (an answer, a None, a skip or an estimate).
+  qUndo: (s) => {
+    const last = s.trail[s.trail.length - 1]
+    const base = { ...s, move: null, down: null, cleared: null, sheet: null }
+    if (!last) return s
+    const rest = { ...base, trail: s.trail.slice(0, -1), ends: s.ends.filter((x) => x !== last.topic) }
+    return ['skip', 'unsure'].includes(last.how) ? { ...rest, skip: omit(s.skip, last.q) } : { ...rest, log: s.log.filter((e) => e.q !== last.q) }
+  },
 
   // When money is short. Drag to reorder (the Reorder pattern of SplitSavingsSheet); Move up and Move down stay for
   // keyboards and screen readers. Buddgy's suggested order is pre-filled and applied only on "Use this order" (D44).

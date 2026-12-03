@@ -1,8 +1,8 @@
 // A question's answer form, drawn from its `fields` alone (PLAN_SHAPE.md): the page needs no knowledge of the
 // question family. One labelled control per field; a list field is rows of sub-fields with the engine's suggestions.
-import { esc, btn, field, choice } from '../ui.js'
+import { esc, btn, tap, field } from '../ui.js'
 import { ord, t, eng, dayY, engPlain, labelText, MONTHS_LONG } from '../copy.js'
-import { pickerRow, tiles, iconFor } from './kit.js'
+import { pickerRow, tiles, iconFor, icon, segmented } from './kit.js'
 import { CATS } from '../engine/catalog.js'
 
 /** Up to this many options a single choice is tap chips; beyond it, the option sheet. */
@@ -18,7 +18,7 @@ export const curPicker = (s, target, cur) => btn(t('cur.button', { cur }), 'pick
 const idOf = (q, key) => `q-${q.id}-${key}`.replace(/[^\w-]/g, '_')
 const errOf = (err, id) => (err ? `<small class="err" id="${id}-err">${esc(err)}</small>` : '')
 
-function control(q, f, key, value, errs, s, form, single) {
+function control(q, f, key, value, errs, s, form, single, single1 = false) {
   const err = errs.filter((e) => e.key === key || e.key === f.key && !String(key).includes('.')).map((e) => engPlain(e.message)).join(' ') || null
   const label = `${eng(f.strings?.label, f.label)}${f.optional ? t('fields.if_you_know_it') : ''}`
   const params = { id: q.id, key }
@@ -38,11 +38,12 @@ function control(q, f, key, value, errs, s, form, single) {
   if (f.kind === 'text') return field({ id: idOf(q, key), label, type: 'fSet', params, value: value ?? '', mode: 'text', hint: f.help ? engPlain(f.help) : undefined, err })
   if (f.kind === 'choice') {
     const on = (o) => (Array.isArray(value) ? value.includes(o) : value === o)
-    const head = `<span id="${idOf(q, key)}-label">${esc(label)}${f.multi ? t('fields.choose_all_that_apply') : ''}</span>`
-    // As the Studio card: SelectableCard tiles with ticks for several, tap chips for one (up to six options); the
-    // OptionSheet only beyond six.
-    const ctl = f.multi ? tiles(f.options.map((o) => ({ label: optLabel(o), raw: o, icon: iconFor(o) })), (o) => on(o.raw), 'fPick', (o, n) => ({ ...params, n }))
-      : f.options.length <= CHIP_MAX ? `<div class="pick chips">${f.options.map((o, n) => choice(optLabel(o), 'fPick', { ...params, n }, on(o))).join('')}</div>`
+    const head = `<span id="${idOf(q, key)}-label"${single1 ? ' class="sr-only"' : ''}>${esc(label)}${f.multi ? t('fields.choose_all_that_apply') : ''}</span>`
+    // Document 25: answers are tiles (SelectableCard, ticks for several); a short choice inside a row or beside other
+    // fields is a SegmentedControl; the OptionSheet only beyond six.
+    const short = !f.multi && f.options.length <= 4 && f.options.every((o) => optLabel(o).length <= 14) && (String(key).includes('.') || !single1)
+    const ctl = short ? segmented(label, f.options.map((o, n) => [n, optLabel(o)]), f.options.findIndex(on), 'fPick', (n) => ({ ...params, n }))
+      : f.multi || f.options.length <= CHIP_MAX ? tiles(f.options.map((o) => ({ label: optLabel(o), raw: o, icon: iconFor(o) })), (o) => on(o.raw), 'fPick', (o, n) => ({ ...params, n }))
       : pickerRow(label, value ? optLabel(value) : t('fields.choose_one'), `opt|${target}`)
     return `<div class="fld" role="group" aria-labelledby="${idOf(q, key)}-label"${[f.help && `${idOf(q, key)}-hint`, err && `${idOf(q, key)}-err`].filter(Boolean).length ? ` aria-describedby="${[f.help && `${idOf(q, key)}-hint`, err && `${idOf(q, key)}-err`].filter(Boolean).join(' ')}"` : ''}>${head}${ctl}${f.help ? `<small id="${idOf(q, key)}-hint">${esc(engPlain(f.help))}</small>` : ''}${errOf(err, idOf(q, key))}</div>`
   }
@@ -53,18 +54,19 @@ function control(q, f, key, value, errs, s, form, single) {
 export function questionForm(q, form = {}, errs = [], s = null) {
   const shown = (f, vals) => !f.when || f.when.is.includes(vals?.[f.when.key])
   const single = q.fields.filter((f) => f.kind === 'amount' && !f.optional).length === 1 && !q.fields.some((f) => f.kind === 'list')
+  const single1 = savesOnTap(q)
   const parts = q.fields.filter((f) => shown(f, form)).map((f) => {
-    if (f.kind !== 'list') return control(q, f, f.key, form[f.key], errs, s, form, single)
+    if (f.kind !== 'list') return control(q, f, f.key, form[f.key], errs, s, form, single, single1)
     const rows = form[f.key] ?? []
     const nameKey = f.rows.find((r) => r.kind === 'text')?.key
     const taken = new Set(rows.map((r) => r[nameKey]))
     const rowKeys = new Set(rows.flatMap((_, i) => f.rows.map((r) => `${f.key}.${i}.${r.key}`)))
     const err = errs.filter((e) => String(e.key).split('.')[0] === f.key && !rowKeys.has(e.key)).map((e) => engPlain(e.message)).join(' ')
-    return `<div class="fld"><span>${esc(eng(f.strings?.label, f.label))}</span>
-      ${rows.map((row, i) => `<div class="card rowcard">${f.rows.filter((r) => shown(r, row)).map((r) => control(q, r, `${f.key}.${i}.${r.key}`, row[r.key], errs, s, form, false)).join('')}${btn(t('fields.remove_this_one'), 'fRowDel', { id: q.id, key: f.key, n: i }, { cls: 'ghost tiny' })}</div>`).join('')}
-      ${(f.suggest ?? []).some((x) => !taken.has(x)) ? `<div class="pick">${(f.suggest ?? []).map((x, n) => (taken.has(x) ? '' : btn(`+ ${engPlain(x)}`, 'fRowAdd', { id: q.id, key: f.key, n }, { cls: 'pill' }))).join('')}</div>` : ''}
-      ${s && f.rows.some((r) => r.kind === 'amount') ? curPicker(s, `q|${q.id}|${f.key}`, form[`${f.key}@cur`] ?? f.rows.find((r) => r.kind === 'amount').cur) : ''}
-      ${btn(rows.length ? t('fields.add_another') : t('fields.add_one'), 'fRowAdd', { id: q.id, key: f.key }, { cls: 'ghost tiny' })}
+    return `<div class="fld"><span${q.fields.length === 1 ? ' class="sr-only"' : ''}>${esc(eng(f.strings?.label, f.label))}</span>
+      ${rows.map((row, i) => `<div class="card rowcard"><div class="row-del">${tap(icon('close', 18), 'fRowDel', { id: q.id, key: f.key, n: i }, { cls: 'icon-tap', label: t('fields.remove_this_one') })}</div>${f.rows.filter((r) => shown(r, row)).map((r) => control(q, r, `${f.key}.${i}.${r.key}`, row[r.key], errs, s, form, false)).join('')}</div>`).join('')}
+      ${s && rows.length && f.rows.some((r) => r.kind === 'amount') ? curPicker(s, `q|${q.id}|${f.key}`, form[`${f.key}@cur`] ?? f.rows.find((r) => r.kind === 'amount').cur) : ''}
+      ${(f.suggest ?? []).some((x) => !taken.has(x)) || !rows.length ? `<div class="tiles">${(f.suggest ?? []).map((x, n) => (taken.has(x) ? '' : tap(`${icon(iconFor(x), 22)}<span>${esc(engPlain(x))}</span>`, 'fRowAdd', { id: q.id, key: f.key, n }, { cls: 'tile' }))).join('')}${rows.length ? '' : tap(`${icon('plus', 22)}<span>${esc(t('rec.tile.blank'))}</span>`, 'fRowAdd', { id: q.id, key: f.key }, { cls: 'tile' })}</div>` : ''}
+      ${rows.length ? btn(t('fields.add_another'), 'fRowAdd', { id: q.id, key: f.key }, { cls: 'quiet' }) : ''}
       ${err ? `<small class="err">${esc(err)}</small>` : ''}</div>`
   })
   const loose = errs.filter((e) => !e.key || !q.fields.some((f) => String(e.key).split('.')[0] === f.key))

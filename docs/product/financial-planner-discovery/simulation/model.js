@@ -156,14 +156,23 @@ export function emptyPlan(state) {
   })
 }
 
-/** Open questions in the order they are offered: not-yet-skipped first, "later" ones at the end, "not sure" left out. */
+/** The builder's topics (document 25): the progress bar's segments, in order. "plan" is the end: the plan itself. */
+export const TOPICS = ['home', 'everyday', 'debts', 'goals', 'plan']
+const TOPIC_OF = { income: 'home', housing: 'home', utilities: 'home', food: 'everyday', transport: 'everyday', household: 'everyday', children: 'everyday', lifestyle: 'everyday', subscriptions: 'everyday', health: 'everyday', debts: 'debts', savings: 'goals', irregular: 'goals', goals: 'goals' }
+export const topicOf = (q) => TOPIC_OF[q?.domain] ?? 'everyday'
+const byTopic = (list) => list.map((q, i) => [q, i]).sort(([a, i], [b, j]) => TOPICS.indexOf(topicOf(a)) - TOPICS.indexOf(topicOf(b)) || i - j).map(([q]) => q)
+
+/** Open questions in the order they are offered: grouped by topic (the engine's order kept inside each), skipped ones
+ * at the end, "not sure" left out. */
 export function queueOf(c, state) {
   const qs = c.plan.questions
-  const fresh = qs.filter((q) => !state.skip[q.id])
+  const fresh = byTopic(qs.filter((q) => !state.skip[q.id]))
   const n = (q) => Number(String(state.skip[q.id]).split(':')[1] ?? 0)
   const later = qs.filter((q) => String(state.skip[q.id]).startsWith('later')).sort((a, b) => n(a) - n(b))
   return [...fresh, ...later]
 }
+/** The questions not yet answered, skipped or estimated in this pass: the builder walks only these. */
+export const freshOf = (c, state) => queueOf(c, state).filter((q) => !state.skip[q.id])
 
 /** The person's own recorded answer to this question, if they have one and have not given it yet. */
 export function personaAnswer(persona, state, qid) {

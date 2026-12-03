@@ -426,3 +426,52 @@ td:nth-child(2) { color: var(--text2); }
 .goal-rows { display: flex; flex-direction: column; gap: 8px; }
 .goal-row { flex-direction: row; justify-content: flex-start; text-align: start; }
 .goal-row small { display: block; color: var(--color-brand-text-secondary); }
+/* Document 25: the question flow. One question, one way to answer it. */
+.appbar[data-q-bar] { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 6px 10px; }
+.appbar[data-q-bar] .chapters { min-inline-size: 0; }
+.skip-b { min-inline-size: 44px; color: var(--color-brand-text-secondary); }
+.qbar-sub { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: 32px; }
+[data-q-bar] .segs .seg { position: relative; block-size: 6px; }
+[data-q-bar] .segs .seg.done { background: var(--color-brand-primary); }
+[data-q-bar] .segs .seg.on { background: var(--color-brand-primary-soft); outline: 1px solid var(--color-brand-primary); outline-offset: -1px; }
+[data-q-bar] .segs .seg .ic { position: absolute; inset-inline-end: -2px; inset-block-start: -6px; inline-size: 18px; block-size: 18px; padding: 3px; border-radius: 999px; background: var(--color-brand-primary); color: var(--color-brand-on-primary); }
+.left-fig { display: inline-flex; align-items: baseline; gap: 6px; min-inline-size: 0; font-size: 13px; }
+.left-fig small { font-size: 12px; color: var(--color-brand-text-secondary); }
+.left-fig b { font-size: 15px; font-weight: 650; }
+.left-fig.good b { color: var(--color-brand-green); } .left-fig.warn b, .left-fig.bad b { color: var(--color-brand-amber); }
+.left-fig s { color: var(--color-brand-text-muted); font-size: 12px; }
+.known-chip { display: inline-flex; align-items: center; gap: 4px; min-block-size: 44px; padding-inline: 8px; border: 0; background: none; color: var(--color-brand-text-secondary); font-size: 12px; font-weight: 600; cursor: pointer; }
+.q-body { display: flex; flex-direction: column; gap: 14px; }
+.q-head { display: flex; align-items: flex-start; gap: 8px; }
+.q-head h2 { flex: 1; font-size: 26px; line-height: 1.2; }
+.q-icons { display: flex; gap: 6px; flex: none; }
+.q-icons .icon-tap { border-color: transparent; background: var(--color-brand-elevated); color: var(--color-brand-text-secondary); }
+.tell-b { gap: 2px; inline-size: auto; padding-inline: 8px; }
+.insight { margin: 0; padding: 10px 12px; border-radius: var(--r); background: var(--color-brand-primary-soft); color: var(--color-brand-text-primary); font-size: 14px; }
+.why-text { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--color-brand-text-secondary); }
+.why-text p { margin: 0; }
+.answer { display: flex; flex-direction: column; gap: 10px; }
+.answer .tiles, .q-body .tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.q-body .tile { min-block-size: 64px; font-size: 15px; }
+.none-tile { border-style: dashed; }
+.none-tile .ic { color: var(--color-brand-text-secondary); }
+.q-body .tile small { display: block; font-weight: 500; color: var(--color-brand-text-secondary); }
+.btn.quiet { flex: none; align-self: center; min-block-size: 44px; padding-inline: 8px; border: 0; background: none; color: var(--color-brand-text-secondary); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.quiet-row { display: flex; justify-content: center; }
+.rowcard { position: relative; }
+.row-del { display: flex; justify-content: flex-end; margin-block-end: -8px; }
+.q-body > .row { margin-block-start: 4px; }
+.q-body > .row .btn.primary { min-block-size: 52px; }
+[data-mode="app"] .q-body > .row:has(> .btn.primary) { position: sticky; inset-block-end: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px max(10px, env(safe-area-inset-bottom, 0px)); background: var(--bg); border-block-start: 1px solid var(--border); }
+@keyframes qIn { from { opacity: 0; transform: translateX(16px) } to { opacity: 1; transform: translateX(0) } }
+@keyframes qInRtl { from { opacity: 0; transform: translateX(-16px) } to { opacity: 1; transform: translateX(0) } }
+@keyframes segCheck { 0% { transform: scale(.2); opacity: 0 } 70% { transform: scale(1.2); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes figMove { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: translateY(0) } }
+@keyframes insightIn { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: translateY(0) } }
+@media (prefers-reduced-motion: no-preference) {
+  .q-enter .q-body { animation: qIn var(--dur-pop) var(--ease-pop) both; }
+  .q-enter[dir="rtl"] .q-body { animation-name: qInRtl; }
+  .q-enter [data-q-bar] .segs .seg.just .ic { animation: segCheck .45s var(--ease-pop) both; }
+  .q-enter .left-fig .moved b { animation: figMove var(--dur-pop) var(--ease-pop) both; }
+  .q-enter .insight { animation: insightIn var(--dur-pop) var(--ease-pop) both; }
+}
