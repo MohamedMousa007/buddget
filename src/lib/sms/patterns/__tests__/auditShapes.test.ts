@@ -3,6 +3,7 @@ import { matchCuratedPattern } from '../index'
 import { isNonTransaction } from '../preFilter'
 import { aiReadingGrounded, checkCreditSender } from '../../ingestGuards'
 import { isCashDeposit } from '../../cashDeposit'
+import { receivingTailKnown } from '../../ownAccounts'
 import { resolvePaymentBrandKey } from '@/lib/payment/paymentMethodDefaults'
 
 // Shapes that sat held, rejected, misread or on the AI tier (queue review 2026-12-03). All values are synthetic.
@@ -55,8 +56,25 @@ describe('shapes from the queue review', () => {
     expect(isCashDeposit('تم إيداع مبلغ 75.00 جم لحسابكم. استخدم أقرب ATM')).toBe(false)
   })
 
-  it('the arriving-looking "تم تحويل … إلى حساب" is left to the other tiers: its direction is not certain', () => {
-    expect(matchCuratedPattern('تم تحويل 75.00 جم  إلى حساب ***1234 يوم 03/10 08:15 - banki Mobile', 'CA-Egypt', '2026-10-03T09:00:00Z')).toBeNull()
+  it('"تم تحويل … إلى حساب" is money in that must be asked about unless the account is the user\'s', () => {
+    const m = matchCuratedPattern('تم تحويل 75.00 جم  إلى حساب ***1234 يوم 03/10 08:15 - banki Mobile', 'CA-Egypt', '2026-10-03T09:00:00Z')
+    expect(m).toMatchObject({ patternId: 'ca-transfer-to-ar', kind: 'instant_transfer_in', last4: '1234', askUnlessOwnTail: true })
+  })
+
+  it('books it only for a known account or an already confirmed one', async () => {
+    const service = (accounts: unknown[], confirmed: unknown[]) => ({
+      from: (table: string) => {
+        const c: Record<string, unknown> = {}
+        for (const k of ['select', 'eq', 'is', 'not', 'limit']) c[k] = () => c
+        c.then = (res: (v: unknown) => unknown) => Promise.resolve({ data: table === 'payment_methods' ? accounts : confirmed, error: null }).then(res)
+        return c
+      },
+    }) as never
+    const mine = [{ id: 'a', name: 'Bank', last4: '1234', last4_aliases: null, provisional: false, closed_at: null }]
+    expect(await receivingTailKnown(service(mine, []), 'u', '1234', 'p')).toBe(true)
+    expect(await receivingTailKnown(service(mine, []), 'u', '9999', 'p')).toBe(false)
+    expect(await receivingTailKnown(service([], [{ id: 'x' }]), 'u', '9999', 'p')).toBe(true)
+    expect(await receivingTailKnown(service(mine, []), 'u', null, 'p')).toBe(false)
   })
 
   it('AI money-in is grounded by unhamzated Arabic wording and by a statement "+"', () => {

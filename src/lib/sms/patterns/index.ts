@@ -100,6 +100,7 @@ function tryPattern(message: string, set: BankPatternSet, p: CuratedPattern, rec
     paymentInstrument: p.paymentInstrument ?? null,
     txDay,
     cleanTitle: buildCleanTitle(p.kind, set.bank, counterparty),
+    ...(p.askUnlessOwnTail ? { askUnlessOwnTail: true } : {}),
   }
 }
 

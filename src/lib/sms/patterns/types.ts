@@ -38,6 +38,8 @@ export interface CuratedPattern {
   paymentInstrument?: PaymentInstrument
   /** Only verified patterns (backed by a real SMS sample) are matched. */
   verified: boolean
+  /** Money in only when `last4` is already the user's account; for any other digits the user is asked first. */
+  askUnlessOwnTail?: boolean
 }
 
 export interface BankPatternSet {
@@ -63,4 +65,5 @@ export interface CuratedMatch {
   /** Transaction date from the SMS body (YYYY-MM-DD), else null. */
   txDay: string | null
   cleanTitle: string | null
+  askUnlessOwnTail?: boolean
 }

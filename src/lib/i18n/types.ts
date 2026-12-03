@@ -2964,6 +2964,7 @@ export interface Dictionary {
     heldAiQuota: string
     heldUnverifiedReading: string
     heldNewSenderCredit: string
+    heldDirection: string
     seeMessage: string
     hideMessage: string
     confirmN: (count: number) => string

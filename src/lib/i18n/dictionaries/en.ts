@@ -3203,6 +3203,7 @@ export const en: Dictionary = {
     heldAccountCap: 'Held because this account is past the free plan’s two SMS-tracked accounts. Confirm it by hand, or track fewer accounts.',
     heldUnverifiedReading: 'Held because the automatic reading did not match the message text. Check the amount before you confirm.',
     heldNewSenderCredit: 'First incoming payment we have read from this sender. Confirm it is right and later ones book on their own.',
+    heldDirection: 'Did this money arrive in your account? Confirm only if it did. If you sent it to someone else, remove it.',
     heldAiQuota: 'Held because today’s or this month’s automatic reading limit was reached. It cannot be booked from here; dismiss it or add it by hand.',
     seeMessage: 'See message',
     hideMessage: 'Hide message',

@@ -3,9 +3,9 @@ import type { BankPatternSet } from './types'
 /**
  * Crédit Agricole Egypt — sender ID "CA-Egypt". Verified against real captures (audit 2026-12-02/03).
  *
- * "خصم … من حساب" leaves the account; "تم اضافة … - تحويل" and "أضيف …" arrive. "تم تحويل … إلى حساب" has no pattern
- * on purpose: it arrives with the debit when the customer moves money between their own accounts, but the same wording
- * could be the sender's confirmation of a transfer to someone else, and booking that as money in would create money.
+ * "خصم … من حساب" leaves the account; "تم اضافة … - تحويل" and "أضيف …" arrive. "تم تحويل … إلى حساب" arrives with the
+ * debit when the customer moves money between their own accounts, but it could also be the sender's confirmation of a
+ * transfer to someone else: it books as money in only for an account the user already has, and otherwise asks.
  */
 export const CREDIT_AGRICOLE_PATTERNS: BankPatternSet = {
   bank: 'Crédit Agricole Egypt',
@@ -58,6 +58,17 @@ export const CREDIT_AGRICOLE_PATTERNS: BankPatternSet = {
       groups: { amount: 1, last4: 2, datetime: 3 },
       currencyLiteral: 'EGP',
       paymentInstrument: 'account',
+      verified: true,
+    },
+    {
+      // "تم تحويل 100.00 جم  إلى حساب ***1234 يوم 03/10 08:15 - banki Mobile"
+      id: 'ca-transfer-to-ar',
+      regex: /تم\s+تحويل\s+([\d,]+(?:\.\d+)?)\s*جم\s+[إا]ل[ىي]\s+حساب\s+\*+(\d{4})\s+يوم\s+(\d{1,2}\/\d{1,2})\s+\d{1,2}:\d{2}\s*-\s*banki\s+Mobile/,
+      kind: 'instant_transfer_in',
+      groups: { amount: 1, last4: 2, datetime: 3 },
+      currencyLiteral: 'EGP',
+      paymentInstrument: 'account',
+      askUnlessOwnTail: true,
       verified: true,
     },
     {

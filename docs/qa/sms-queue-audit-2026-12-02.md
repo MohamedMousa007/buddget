@@ -164,7 +164,7 @@ Held: 12 rows (`awaiting_confirmation`). Failed: 2 (superseded, section 3E). The
 | # | Cause | Evidence | Fix |
 |---|---|---|---|
 | 10 | **Crédit Agricole card purchases are rejected** (cause 6, still live until this PR deploys). | 14 purchases since 1 Dec, one user | Pre-filter fix above, plus a curated pattern. |
-| 11 | **Crédit Agricole own-account moves are booked as two expenses.** "تم تحويل … إلى حساب" is the arriving leg; the AI read it as money out and a template learnt that. | 3 of 3 moves: `4dacb136`, `f15c301d`, `66afb954`, each with an equal debit from the other account in the same minute | **Not fixed in code.** The leaving leg now has a curated pattern. The "تم تحويل" leg has none: the same wording could be the sender's confirmation of a transfer to someone else, and one user's three own moves cannot tell the two apart. Needs one real transfer to another person from banki Mobile. |
+| 11 | **Crédit Agricole own-account moves are booked as two expenses.** "تم تحويل … إلى حساب" is the arriving leg; the AI read it as money out and a template learnt that. | 3 of 3 moves: `4dacb136`, `f15c301d`, `66afb954`, each with an equal debit from the other account in the same minute | Curated: booked as money in only when the named account is already the user's (or they confirmed it before); otherwise held as `direction_unconfirmed` and the user is asked. All 3 live moves name a registered account; no transfer to another person exists in the data. |
 | 12 | **Money-in grounding misses real wording**: "اضافة" without the hamza, "أضيف", and a statement's trailing "+". | `13439c6a`, `4a954929`, `98347c05` | `aiReadingGrounded`. |
 | 13 | A cash deposit worded "إيداع banki ATM" is not recognised (Arabic deposit, English machine name), so it would book as income. | `86e822e3` | `isCashDeposit` takes either language for each half. |
 | 14 | Repeat shapes with no curated pattern stayed on the AI tier. | Crédit Agricole, Banque Misr, ADIB, etisalat money, STC Bank, Al Rajhi Visa payment and cashback, HSBC TT credit, English IPN and ATM alerts | New curated patterns (each tested against a synthetic copy of the real shape). Al Rajhi/SNB compact family now takes a one-digit day or month. |
@@ -181,7 +181,7 @@ Catalogue: Crédit Agricole added as a bank; "et money" added as a name of e& Ca
 - Text already gone (merchant in `masked_body`, amount only on the phone): `51fc437b`, `69eb9a47`, `adbdcf15`, `4edbe3ea`, `0ff18b6d`.
 - Preview: `select id, received_at from sms_parse_log where sender = 'CA-Egypt' and status = 'rejected' and masked_body ~ '^\s*خصم' and masked_body ~ 'الرصيد';`
 
-**J. Fix the 3 double-booked moves.** In the app, delete the expense created from `4dacb136`, `f15c301d` and `66afb954` (the arriving legs); the matching debit is the movement itself and can be changed to a transfer. No bulk SQL: balances follow the ledger. New moves of this kind stay double-booked until the "تم تحويل" direction is confirmed.
+**J. Fix the 3 double-booked moves.** In the app, delete the expense created from `4dacb136`, `f15c301d` and `66afb954` (the arriving legs); the matching debit is the movement itself and can be changed to a transfer. No bulk SQL: balances follow the ledger.
 
 **J2. Fix the 2 repayments booked as purchases**: in the app, change `dcfbf89c` and `4273f102` from expense to a card payment.
 

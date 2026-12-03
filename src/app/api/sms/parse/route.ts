@@ -64,6 +64,7 @@ import { SKIPPED_COOLDOWN, classifyLearnStatus, encodeLearnStatus, planLearnAtte
 import { loadReplayCases } from '@/lib/sms/replayLoader'
 import { bumpTemplateFailure } from '@/lib/sms/bumpTemplateFailure'
 import { checkAndAutoPromote } from '@/lib/sms/promotionChecker'
+import { receivingTailKnown } from '@/lib/sms/ownAccounts'
 import { lookupKeys, effectiveSender } from '@/lib/sms/routingKey'
 import { fetchCorrectionExemplar } from '@/lib/sms/correctionExemplar'
 import { createSmsTransaction, extractIpnReference, type SmsTxResult } from '@/lib/sms/dispatch'
@@ -1202,7 +1203,10 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
   // a well-formed forgery passes the grounding check above (QA-14, decision 7.3).
   const aiCreditHeld = !senderHeld && !capHeld && parseMethod === 'ai_new' && isCreditKind(parsed.kind)
     && !(await senderKnownForUser(service, userId, senderKey))
-  const tx: SmsTxResult = senderHeld || capHeld || aiCreditHeld ? heldForConfirmation(parsed.kind) : await createSmsTransaction(service, {
+  // Wording that reads as money in or money out depending on whose account it names: ask until the digits are known.
+  const directionHeld = !senderHeld && !capHeld && !!curated?.askUnlessOwnTail
+    && !(await receivingTailKnown(service, userId, cleanLast4, curated.patternId))
+  const tx: SmsTxResult = senderHeld || capHeld || aiCreditHeld || directionHeld ? heldForConfirmation(parsed.kind) : await createSmsTransaction(service, {
     userId,
     amount: parsed.amount,
     currency: parsed.currency,
@@ -1306,7 +1310,7 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
       templateId: matchedTemplateId,
       // resolveCurrency guarantees a supported code; the DB column is an enum.
       // A held message does not make its sender known (S8A M-1): sms_sender_currency is what the new-sender hold reads.
-      currency: success && senderKey && !senderHeld && !capHeld && !aiCreditHeld ? { value: parsed.currency as Database['public']['Enums']['currency_code'], confirmed: !currencyProvisional } : null,
+      currency: success && senderKey && !senderHeld && !capHeld && !aiCreditHeld && !directionHeld ? { value: parsed.currency as Database['public']['Enums']['currency_code'], confirmed: !currencyProvisional } : null,
       isTransaction: success,
       parsedOk: success,
       kind: tx.kind ?? parsed.kind ?? null,
@@ -1323,7 +1327,7 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
   if (aiLearn) {
     const { key: learnKey, apiKey } = aiLearn
     // Booked means a row was posted or the message settled as the second leg of a pair; every hold is excluded.
-    const bookedNoHold = !addFailed && !senderHeld && !capHeld && !aiCreditHeld && !debtAwaitingUser && !salaryAwaitingUser && !provisionalConfirm
+    const bookedNoHold = !addFailed && !senderHeld && !capHeld && !aiCreditHeld && !directionHeld && !debtAwaitingUser && !salaryAwaitingUser && !provisionalConfirm
       && (postedSomething || intentionalNoPost)
     if (bookedNoHold) {
       learnStatus = 'pending' // learnPattern overwrites with its real outcome
@@ -1343,7 +1347,7 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
       status: addFailed ? 'add_failed' : tx.outcome === 'transfer_paired' ? 'paired' : preAck ? 'confirmed' : 'logged',
       ...(preAck && tx.outcome !== 'transfer_paired' ? { acked_at: new Date().toISOString(), confirmed_at: new Date().toISOString() } : {}),
       harvested_at: new Date().toISOString(),
-      failure_code: senderHeld ? 'sender_mismatch' : capHeld ? 'sms_account_cap' : aiCreditHeld ? 'ai_credit_new_sender' : addFailed ? 'insert_failed' : provisionalConfirm ? 'currency_provisional' : debtAwaitingUser ? (tx.confirmReason === 'top_up_source' ? TOP_UP_SOURCE_HOLD : 'debt_unassigned') : null,
+      failure_code: senderHeld ? 'sender_mismatch' : capHeld ? 'sms_account_cap' : aiCreditHeld ? 'ai_credit_new_sender' : directionHeld ? 'direction_unconfirmed' : addFailed ? 'insert_failed' : provisionalConfirm ? 'currency_provisional' : debtAwaitingUser ? (tx.confirmReason === 'top_up_source' ? TOP_UP_SOURCE_HOLD : 'debt_unassigned') : null,
       confidence: parsed.confidence,
       amount: parsed.amount,
       currency: parsed.currency,
@@ -1428,7 +1432,7 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
       data: { kind: SMS_SENDER_HELD_PUSH_KIND, hash, logId, amount: String(parsed.amount), currency: parsed.currency },
       collapseKey: `sms-held-${hash.slice(0, 12)}`,
     }
-  } else if (addFailed || debtAwaitingUser || capHeld) {
+  } else if (addFailed || debtAwaitingUser || capHeld || directionHeld) {
     pushArgs = {
       userId,
       title: np.smsConfirmTitle,
