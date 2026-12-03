@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type Ref } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion'
 import { useShallow } from 'zustand/react/shallow'
 import { PromptBanner } from '@/components/ui/PromptBanner'
@@ -125,6 +125,7 @@ export function BannerStack() {
 }
 
 function SwipeCard({
+  ref,
   prompt,
   index,
   count,
@@ -134,6 +135,8 @@ function SwipeCard({
   counterLabel,
   dotLabel,
 }: {
+  /** popLayout measures the leaving card through this and takes it out of the layout at once. */
+  ref?: Ref<HTMLDivElement>
   prompt: Prompt
   index: number
   count: number
@@ -158,6 +161,7 @@ function SwipeCard({
 
   return (
     <motion.div
+      ref={ref}
       className="pointer-events-auto relative touch-none"
       style={{ y, opacity }}
       initial={{ y: '-120%' }}
