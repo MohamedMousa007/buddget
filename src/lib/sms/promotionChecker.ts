@@ -39,8 +39,13 @@ export function invalidateConfigCache(): void {
   configCache = null
 }
 
+/**
+ * Promotes the eligible templates of one sender, or of every sender when `sender` is null. Learning calls it for its own
+ * sender; the daily SMS cron calls it with null, because a template also becomes eligible just by ageing past the
+ * minimum age, with no new learning event to trigger a check (audit 2026-12-02: three eligible templates sat unpromoted).
+ */
 export async function checkAndAutoPromote(
-  sender: string,
+  sender: string | null,
   service: ServiceClient,
   opts: { loadReplayCases?: (sender: string) => Promise<readonly ReplayCase[]> } = {},
 ): Promise<void> {
@@ -54,15 +59,20 @@ export async function checkAndAutoPromote(
     if (!eligible?.length) return
 
     const senderEligible = (eligible as Array<{ template_id: string; sender: string }>)
-      .filter((row) => row.sender === sender)
+      .filter((row) => sender === null || row.sender === sender)
 
     if (!senderEligible.length) return
 
     // LF5: replay known shapes (masked corpus + golden fixtures) before a template becomes global.
     // Infrastructure trouble loading cases means no cases (check skipped), never a blocked promotion.
-    const replayCases = await Promise.resolve(opts.loadReplayCases?.(sender)).then((c) => c ?? [], () => [] as readonly ReplayCase[])
+    const casesBySender = new Map<string, readonly ReplayCase[]>()
+    const casesFor = async (s: string): Promise<readonly ReplayCase[]> => {
+      if (!casesBySender.has(s)) casesBySender.set(s, await Promise.resolve(opts.loadReplayCases?.(s)).then((c) => c ?? [], () => [] as readonly ReplayCase[]))
+      return casesBySender.get(s)!
+    }
 
     for (const row of senderEligible) {
+      const replayCases = await casesFor(row.sender)
       if (replayCases.length) {
         const { data: tpl } = await service
           .from('sms_tracking_templates_ai')

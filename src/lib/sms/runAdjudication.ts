@@ -83,7 +83,11 @@ export async function runAdjudication(
     const { data: due } = await service.rpc('sms_templates_awaiting_adjudication', {
       p_undo_grace_seconds: 120,
     })
-    const templates = ((due ?? []) as Array<{ template_id: string }>).slice(0, MAX_TEMPLATES_PER_RUN)
+    // Signals with no template group under NULL in the RPC; they are adjudicateAiOnly's, and `.eq(null)` matches nothing,
+    // so a NULL row here only took one of the two slots every run (audit 2026-12-02).
+    const templates = ((due ?? []) as Array<{ template_id: string | null }>)
+      .filter((t): t is { template_id: string } => t.template_id != null)
+      .slice(0, MAX_TEMPLATES_PER_RUN)
     if (templates.length === 0) return { adjudicated, counted }
 
     for (const { template_id } of templates) {

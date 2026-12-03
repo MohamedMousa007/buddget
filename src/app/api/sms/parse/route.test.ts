@@ -387,3 +387,11 @@ describe('QA-36: the main AI parse sees no name, phone or long reference', () =>
     expect(h.dispatch.mock.calls[0]?.[1]).toMatchObject({ merchant: 'SALMA SAMY ELSAYED', cleanTitle: 'Transfer to SALMA SAMY ELSAYED' })
   })
 })
+
+describe('a curated reading whose direction depends on whose account it names (audit 2026-12-03)', () => {
+  it('holds it for the user when the account is not known, and books nothing', async () => {
+    await post({ message: 'تم تحويل 75.00 جم  إلى حساب ***1234 يوم 01/10 08:15 - banki Mobile', sender: 'CA-Egypt', receivedAt: RECEIVED })
+    expect(h.dispatch).not.toHaveBeenCalled()
+    expect(h.ops.some((o) => o.table === 'sms_parse_log' && o.values?.failure_code === 'direction_unconfirmed' && o.values?.awaiting_confirmation === true)).toBe(true)
+  })
+})
