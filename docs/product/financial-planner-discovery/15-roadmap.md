@@ -1,6 +1,6 @@
 # 15. Implementation roadmap
 
-Status: proposal for owner approval. No work below starts before that approval (DECISIONS S5).
+Status: proposal for owner approval. No work below starts before that approval (DECISIONS S5). **Updated 2026-12-03 (D41, document 24):** onboarding is no longer a planner deliverable; see section 8 for the dependency on the onboarding branch.
 
 ## 0. Staged approval (revised after the council, decisions D16, D23 and D33)
 
@@ -14,8 +14,8 @@ The council's Skeptic and Pragmatist both held that the whole programme below is
 |---|---|---|---|---|
 | **A. Honest fixes on today's builder** | Delete the AI amount nudge (`build` refinement) and the `adjust` ability to set a stated bill. Show the engine's own reasons and risks, which are generated and never displayed. Let a plan over income be accepted, labelled as a shortfall plan. Add rate, rate type, standing and expected-by to debts. Create records when the user confirms an answer, not at build. **A "same as this one?" card before any new record is written, so one thing is recorded once (D23)** | Small, on existing files | None (columns on `debts`) | Shipped to testers; the harness passes the stage A criteria |
 | **Before B** | The read-only run of engine v3 over real tester records (above) | W0, a read-only adapter | None | Its result is read before stage B starts |
-| **B. Engine v3 and the new review** | Engine v3 in `src/lib/planner`, behind a flag, fed by an adapter over today's records. Shadow run beside v2 on tester profiles, differences logged. Then the new review: status headline, sources per line, three versions, pay dates, shortfall mode (needs and essential known costs first, then the user's own ranking of everything else that is owed, no engine-chosen order, K3; a dated legal-risk payment funded before lifestyle, K6), suggested trims the user accepts, "prices updated", the evidence classes with observed data from existing transactions, the checklist | W0 (contracts), W2 (engine), the review half of W7, an adapter instead of W1 and W3 | None | **Exit gate: no income, debt or bill counted twice over the testers' real records.** Then a two-week read with testers: do they accept a plan, keep it, and correct it? Go or no-go on stage C. The harness must pass |
-| **C. One profile, new journey, description and voice** | `profile_facts` and the single write path; open questions replacing the Studio graph; the new onboarding; the category library; global values by snapshot (held tariffs and calculators are not plan inputs, D29); description and voice; Buddgy on the same profile | W1, W3, W4, W5, W6, the rest of W7, W8, W9, W10 | All | Per feature, each behind the flag; the harness passes. The description and voice path does not start until matching, schedule checking and number-word parsing pass the harness |
+| **B. Engine v3 and the new review** | Engine v3 in `src/lib/planner`, behind a flag, fed by an adapter over the app's own records plus `financialProfile.budgetProfile` (D41; `profile_facts` is deferred). Shadow run beside v2 on tester profiles, differences logged. Then the new review: status headline, sources per line, three versions, pay dates, shortfall mode (needs and essential known costs first, then the user's own ranking of everything else that is owed, no engine-chosen order, K3; a dated legal-risk payment funded before lifestyle, K6), suggested trims the user accepts, "prices updated", the evidence classes with observed data from existing transactions, the checklist | W0 (contracts), W2 (engine), the review half of W7, an adapter instead of W1 and W3 | None | **Exit gate: no income, debt or bill counted twice over the testers' real records.** Then a two-week read with testers: do they accept a plan, keep it, and correct it? Go or no-go on stage C. The harness must pass |
+| **C. One profile, new journey, description and voice** | open questions replacing the Studio graph; the category library; global values by snapshot (held tariffs and calculators are not plan inputs, D29); description and voice; Buddgy on the same profile | W1, W3, W4, W5, W6, the rest of W7, W8, W9, W10 | All | Per feature, each behind the flag; the harness passes. The description and voice path does not start until matching, schedule checking and number-word parsing pass the harness |
 
 Stage B's testers are not low-literacy or in debt (council 1, Critic), so their evidence cannot settle stage C alone. The Skeptic's premise, that no usage data shows the builder's architecture is the bottleneck, is unanswered by this package; the read-only run and the two-week read are the response.
 
@@ -47,7 +47,7 @@ Contracts first, then parallel build behind a flag, then the journey on top. The
 | W3 | Profile and write path | `profileSnapshot`, `confirmFacts`, registry complete, review dates, legacy mapping | W0, W1 | High: single source of truth | Opus | Mandatory: integration |
 | W4 | Market data | Snapshot builder with the feed guards, immutable daily cut, approval-only screen for slow values, shared ranges when verified (the table starts empty and nothing is shown until a range is verified, K7; app totals only from groups of at least 30, D34), the "prices updated" notice with its materiality rule (D35), registry rows from research 03. **Not in the first version: tariff tables and calculators as plan inputs (D29)** | W0, W1 | Medium | Sonnet | Unit for the guards and the cut; integration for the snapshot job |
 | W5 | Intake | Extraction route and schema, validators, resolution, golden set in two languages, voice on the description screen | W0 | High: trust | Opus for schema, validators and evaluation; Sonnet for route and UI | Mandatory: golden-set evaluation gate |
-| W6 | Questionnaire and onboarding | Open-question registry, the eight onboarding screens, navigation and resume rules | W2, W3 | Medium | Sonnet; Opus for navigation and resume | Targeted Playwright: resume, back, double tap |
+| W6 | Questionnaire | Open-question registry (with the already-known rules of document 07, section 3.0), navigation and resume rules for the builder; the onboarding screens are out of scope (D41) | W2, W3 | Medium | Sonnet; Opus for navigation and resume | Targeted Playwright: resume, back, double tap |
 | W7 | Builder and review | Checklist, questions, plan review, line sheet with sources, scenarios, pay-date view, category library, manual mode on the same engine | W2, W3, W4 | Medium | Sonnet | Playwright journey; mockup approval first for each screen |
 | W8 | Buddgy | Profile digest, four tools, typed changes, templated explanations in both languages, number guard | W2, W3 | Medium | Sonnet; Opus for the number guard | Unit; chat evaluation set |
 | W9 | Permissions and consent | AI consent, SMS disclosure, reminder switches, settings to withdraw each, web deletion page | W5, W6 | Medium: store review | Sonnet | Native device checks |
@@ -62,12 +62,12 @@ Parallel waves, two local sessions at a time as the laptop rule requires: wave A
 | R0 | Stage A's honest fixes, including the "same as this one?" card; then the read-only run over real tester records | Testers |
 | R1 | Nothing visible. Engine v3 in shadow beside v2; data model and backfill live | Staff |
 | R2 | The checklist and the new plan review on the existing data, with sources and the three versions; pay dates | Staff, then new accounts |
-| R3 | The new onboarding; open questions instead of the Studio graph; category library; manual mode on the new engine | New accounts |
+| R3 | Open questions instead of the Studio graph (reading the tour's records); category library; manual mode on the new engine | New accounts |
 | R4 | Talk or type, with cards; voice on the description screen | After the golden-set gate and the legal prerequisites |
 | R5 | Buddgy on the same profile; typed changes; explanations from the trace | |
 | R6 | Old paths removed | After one full release cycle |
 
-R2 comes before the new onboarding on purpose: it proves the engine on real profiles and gives existing testers the honest review first, and it does not depend on any legal prerequisite.
+R2 comes before the builder's questions on purpose: it proves the engine on real profiles and gives existing testers the honest review first, and it does not depend on any legal prerequisite.
 
 ## 4. Risks
 
@@ -104,3 +104,13 @@ Gross-to-net pay; official tariff tables and calculators as plan inputs (held, D
 - **Credit cards (D40) and varying income (D39)** are in the prototype (`08` section 14); port them with the engine in W2, not before.
 - **The legal and Arabic review pack is the first-week hand-off** (section 6, step 1); O5 and O7 remain owner actions.
 - **Two production pull requests are open and unmerged, listed as context only; nothing in this package depends on them and they are not part of this roadmap's staging:** #130, credit card money logic in the live app, and #131, an audit of the SMS queue. If #130 merges, the card model in W2 should be compared with it before the engine is ported.
+
+## 8. Dependency on the onboarding branch (D41, document 24)
+
+The planner no longer builds onboarding. The app's guided tour is built by the onboarding branch (`docs/product/onboarding-v2/BUILD_PLAN_V5.md`, draft PR #137, awaiting the owner's approval).
+
+- **Stage B's store** is `financialProfile.budgetProfile` plus the app's records through an adapter. `profile_facts` and `profile_utterances` (W1, migration M1) are deferred, not deleted; revisit them only if the stage B evidence shows `budgetProfile` is not enough.
+- **Depends on onboarding phase 1 (tour core):** the tour store and the record field `financialProfile.onboarding.tour` must exist before the builder can read tour status (document 24, section 2). Until then the adapter treats every user as start D (records only).
+- **Joins at onboarding phase 6:** the intent cards on the Budget empty state open the builder, and approving a plan writes `tour.status.budget = 'done'`. The one end-to-end journey on dev.buddget.app is the join test (document 24, section 7, step 5).
+- **Order:** document 24's steps 1 and 2 (contract, prototype with the four starts) come first; step 3 is the onboarding session's; step 4 is stages A then B here; step 5 is the join.
+- **Stage C** is what remains after the above: description and voice (subject to D41's open decision 1), the category library, global values by snapshot and Buddgy on the same profile.

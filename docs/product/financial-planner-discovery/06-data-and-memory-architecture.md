@@ -2,6 +2,8 @@
 
 Status: proposal for owner approval. Nothing here has been applied to the database or to `src/`.
 
+**Updated 2026-12-03 (D41, document 24, section 2):** the planner's source is now the app's own records plus `financialProfile.budgetProfile`, read and written through an adapter. `profile_facts` and `profile_utterances` below are **deferred, not deleted**: they stay as the design to return to if the stage B evidence shows `budgetProfile` is not enough. Wherever this document says `profile_facts` is the home of a fact with no record, read for now: `budgetProfile`. The tour (the app's onboarding) writes the app's records and `financialProfile.onboarding.tour`; it is not a planner concern.
+
 ## 1. The problem in one picture
 
 Today the same person's financial life is held in five places that do not agree with each other (audits 01 and 02):
@@ -47,12 +49,12 @@ Consequences already observed: salary type, frequency and payday are asked again
 ```
 
 1. **Domain records stay canonical.** A debt is a row in `debts`, not an answer. They gain the few fields the audit found missing (section 4).
-2. **`profile_facts`** holds what has no record: household, housing status, whether there is a car, what the household allowance covers, explicit "none" answers, preferences. It also holds one provenance row per record, so every record can say where it came from.
+2. **`profile_facts`** (deferred by D41; `budgetProfile` serves in its place) holds what has no record: household, housing status, whether there is a car, what the household allowance covers, explicit "none" answers, preferences. It also holds one provenance row per record, so every record can say where it came from.
 3. **`profile_utterances`** keeps the user's original description. It is the thing that "disappears" today.
 
 The profile holds only the **personal** level of information (D22): the person's own amounts, bills, debts and rates. The **global** level (exchange rates, gold, the inflation range, tariffs) lives in the immutable snapshot (document 09), and the **shared** level (a typical range for a household like theirs) lives in a verified, dated range table; neither is copied into the profile, and neither ever overwrites a personal figure.
 
-Onboarding, the builder, Buddgy and the engine all read `profileSnapshot()` and write through `confirmFacts()`. There is no other path, so nothing can be asked twice or trapped in one screen.
+The tour, the builder, Buddgy and the engine all read `profileSnapshot()` and write through `confirmFacts()`. There is no other path, so nothing can be asked twice or trapped in one screen.
 
 ## 3. New tables
 
@@ -152,7 +154,7 @@ A question is generated from the registry: it exists while its fact is missing o
 
 `confirmFacts(proposals, decisions, meta)`:
 
-1. Takes proposals from any source: an onboarding tap, a builder answer, a card from free text or voice, a Buddgy tool call, a suggestion from transactions.
+1. Takes proposals from any source: a tour record, a builder answer, a card from free text or voice, a Buddgy tool call, a suggestion from transactions.
 2. Looks for anything already held that could be the same thing: the same kind, and either labels at least 80% alike or amounts within 10% (D23, K4; both are product choices in the policy file). An identical fact does nothing, so running it twice changes nothing. Any possible match produces a **"same as this one?" card** with the candidates and "a different one"; nothing is written until the user decides, and the user's own "same one" updates that record. No possible match is a new record. A guided answer to a question about a known record writes to that record. (The first prototype matched on a coarse natural key and overwrote unrelated records, review R-05; the next matched only on an exact label, decision D19, and the validation showed a wage entered at setup and mentioned again under another label was counted twice, document 19 section 5 item 1. D23 replaces both.) Duplicate-free writing is part of stage A and is stage B's exit gate over real records.
 3. Writes the record and its provenance row together, sets `status`, `source`, `quote`, `utterance_id`, `confirmed_at`, `review_after`.
 4. Supersedes the old fact row instead of overwriting it.

@@ -209,3 +209,29 @@ Other items:
 
 Not done in pass 4 and still open: sections 1 and 2 of document 12 were not rewritten; D36 to D40 were not checked against documents 03, 04, 11 and 17 to 19 (17 to 19 are historical records and are not updated); the coverage counts in document 14 were not recounted.
 
+
+## 9. Pass 5, 2026-12-03: the builder on top of the app's new onboarding (D41)
+
+Source of truth: `24-builder-on-new-onboarding.md` (the owner's instruction of 2026-12-03). Only Markdown was edited. Not touched: `simulation/` (another agent is changing it), `24-builder-on-new-onboarding.md`, `00-owner-brief.md`, `17` to `20`.
+
+| Document | What changed | Why |
+|---|---|---|
+| `DECISIONS.md` | New D41; "superseded by D41" or "amended by D41" notes appended to D1 (`profile_facts` as the planner's store), D7 (the onboarding half), D10 (placement of SMS and reminders only), D12 (onboarding screens) and D16 (stage C). D15 is prerequisites, not onboarding screens, and is unchanged | Owner instruction; the rows are kept as history |
+| `05-onboarding-vs-builder.md` | Body replaced: onboarding is the tour (links to 24 and the onboarding branch's `BUILD_PLAN_V5.md`); kept what defines the builder (what it owns, questions, review, accepting a plan, manual mode, builder acceptance 1 to 9) | Eight onboarding screens and the permissions table are no longer planner design |
+| `12-journey-and-mockups.md` | Onboarding screens removed from the table; journey section rewritten to begin at the Budget empty state's intent cards; section 5 and 6 lines adjusted | Same |
+| `04-intake-checklist.md` | "When collected" values `onboarding` replaced by `tour` or `builder` on every row (70 rows changed); header note naming what the tour records | Document 24 section 2 |
+| `07-questionnaire-spec.md` | New section 3.0 (the six "already known" rules and the four starts) ahead of the question rules; "onboarding" wording removed from sections 1, 7 and 8 | Document 24 section 3 |
+| `15-roadmap.md` | Stage C and R3 lose "the new onboarding"; W6 narrowed; stage B store is `budgetProfile` plus records through an adapter; new section 8 (dependency on onboarding phase 1, join at phase 6) | Document 24 sections 2 and 7 |
+| `06-data-and-memory-architecture.md`, `13-technical-blueprint.md` | Dated notes: `profile_facts`, `profile_utterances` and migration M1 are deferred, not deleted; `planner/profile` is the adapter | Document 24 section 2 |
+| `22-design-review.md`, `11-education-and-motivation.md` | Onboarding items marked "moved to the tour" (chapters About you and Your money, the per-day reveal, the first picture, onboarding education moments E01 and E02) | Document 24 section 4 |
+| `14-traceability-matrix.md` | Note at the top of Part 5 listing superseded criteria (2, 7, 16, 17, 18), amended (1) and conditional (8, 9, 25, 39, 53) | Same |
+| `README.md` | Document 24 added to the index and to "Start here"; one paragraph on the change; D41 in the decision range | Same |
+
+### Left contradictory or not reconciled
+
+1. `simulation/` (the prototype, `UI_NOTES.md`, the published mockup and lab links, `16-simulation.md`'s walk-through) still show the onboarding chapters and `profile_facts`-style behaviour until the other agent's change lands. Documents 05, 12 and 16 describe the built page in places; where they differ, document 24 and D41 govern.
+2. `22-design-review.md` rows marked "moved to the tour" are kept as history; its other sections (the capsule, money bar, Buddgy moods) were written for the whole journey and were not re-scoped.
+3. `14-traceability-matrix.md` Parts 2 to 4 (themes 1, 5, 7, 8 and the coverage counts) still cite onboarding screens and `profile_facts`; only the Part 5 note was added, and counts were not redone.
+4. `07-questionnaire-spec.md` section 9 (description in words) stands only if D41's open decision 1 keeps that path; the question rules keep every question as the gap and from-scratch path.
+5. `02-research-dossier.md`, `09-currency-and-market-data.md`, `23-legal-and-arabic-review-pack.md` mention onboarding once or twice (research evidence, consent timing). Not edited. The consent and disclosure texts in 23 for the planner's own SMS step will need a home in the tour's copy.
+6. Document 24's owner decisions (describe-in-your-own-words, "% known", the intent-card rule, Template and Copy a plan) are open; documents that depend on them say so.

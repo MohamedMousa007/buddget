@@ -4,7 +4,7 @@ Status: proposal for owner approval. The rules below are prototyped in `simulati
 
 ## 1. The one rule
 
-A question exists only while **its fact is missing or due for review, and its condition holds**. It disappears the moment the fact is known from any source: an onboarding tap, a sentence, a voice note, a linked account, a transaction. There is no list to replay and no notion of "onboarding questions" and "builder questions"; there are only open questions.
+A question exists only while **its fact is missing or due for review, and its condition holds**. It disappears the moment the fact is known from any source: a tour record, a sentence, a voice note, a linked account, a transaction. There is no list to replay; there are only open questions. Onboarding is the app's separate guided tour (D41); the questions in this document are the builder's from-scratch and gap path, asked only where the tour left something unknown.
 
 This replaces today's 91-node graph with its per-run budget of four standard questions, the stake floor that rises with screens shown, and the separate "known" map (audit 02, section 3).
 
@@ -23,6 +23,21 @@ This replaces today's 91-node graph with its per-run budget of four standard que
 | `none` | What "none" or "not sure" does (section 5) |
 
 ## 3. Rules and dependencies
+
+### 3.0 Already known (first rule set; document 24, section 3)
+
+These rules run before any rule below. The tour records its answers in the app's own records and in `financialProfile.onboarding.tour` (`stop`, `paused`, `status` per stop: `done`, `none` or `skipped`; added by onboarding phase 1).
+
+1. A record beats a status. If a goal record exists, goals are known, whatever the Goals stop says.
+2. `none` closes a topic only when no record exists, and only for topics where none means none: debts, savings, subscriptions, goals.
+3. Income `none` means irregular income, not no income: it opens the varying-income questions (D39).
+4. `skipped` or a missing status means unknown: ask, in the order of section 4.
+5. Nothing the tour wrote is re-asked or overwritten. A gap in a record (a debt with no rate) is asked as that record's field, through the same record.
+6. One write path per record: where the app has a sheet for a record (income, account, card, debt, goal, subscription, savings), the builder opens that sheet to add or correct it instead of a planner form. Planner fields exist only for facts with no record; those are written to `financialProfile.budgetProfile`.
+
+The four starts: A, full tour (only the gaps are asked); B, mixed (skipped topics in order of value; nothing for `none` topics without records); C, no tour (everything, from scratch, income first); D, older user (records count as known; topics with no record are asked). Each is a test.
+
+### 3.1 Question rules
 
 Reading: a rule fires only if every fact in "Needs" is known with the stated value and its own fact is missing.
 
@@ -142,12 +157,12 @@ Every value shown back is editable in place by tapping it.
 | The free text | Reachable from the checklist at any time ("What you told me"): view, add to, or remove; adding runs the same understanding step on the new part only |
 | Double tap on Continue | The transition is keyed to the screen it came from, so a second tap does nothing |
 
-Today: device back exits the Studio to the chooser, the trail is lost on resume, the opener cannot be reopened, and Skip in onboarding abandons the whole journey without the confirmation that was written but never wired (audit 01 section 4, audit 02 section 3).
+Today: device back exits the Studio to the chooser, the trail is lost on resume, the opener cannot be reopened, and Skip in the old onboarding abandoned the whole journey without the confirmation that was written but never wired (audit 01 section 4, audit 02 section 3).
 
 ## 8. What the registry guarantees
 
 - No question about something that does not apply (no car, no car questions).
-- No question whose answer is already a fact (salary entered in onboarding is never asked for again; the builder may show it for confirmation only when it is past its review date).
+- No question whose answer is already a fact (a salary the tour recorded is never asked for again; the builder may show it for confirmation only when it is past its review date).
 - No answer that lives only in the questionnaire.
 - The same questions, in the same order, for the same profile, on any device.
 

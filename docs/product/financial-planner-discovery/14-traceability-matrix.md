@@ -2,7 +2,7 @@
 
 Status: proposal for owner approval, reconciled on 2026-12-01 with `DECISIONS.md` and documents 19, 20 and 21. Research and design only (DECISIONS S5): nothing here changes `src/`, a migration or the live onboarding or builder.
 
-Decisions referred to: S1-S9 (settled by the owner), D1-D21 (proposed by the lead and amended after review), D22-D33 (adopted by the owner on 2026-12-01) and D34-D40 (product choices and councils 3 and 4, and the credit-card ruling), all in `DECISIONS.md`. Engine sections are sections of `08-planning-engine.md` (written "08 §n"). Where a row below names a decision that a later decision amended, the later one governs (for example D18 by D26, D19 by D23).
+Decisions referred to (D41, 2026-12-03, supersedes the onboarding parts of D1, D7, D10, D12 and D16; see Part 5 note): S1-S9 (settled by the owner), D1-D21 (proposed by the lead and amended after review), D22-D33 (adopted by the owner on 2026-12-01) and D34-D40 (product choices and councils 3 and 4, and the credit-card ruling), all in `DECISIONS.md`. Engine sections are sections of `08-planning-engine.md` (written "08 §n"). Where a row below names a decision that a later decision amended, the later one governs (for example D18 by D26, D19 by D23).
 
 ## Part 1. Sources and honesty note
 
@@ -359,6 +359,8 @@ B. QA campaign defects that are ordinary bugs unrelated to the redesign. They st
 Five of these touch screens the redesign replaces (Q-P1-09, Q-P2-25, Q-P2-22, Q-P2-10, Q-P3-05). Each must be retested on the new screens; the redesign must not carry them forward silently.
 
 ## Part 5. The acceptance criteria that matter most (sign-off checklist)
+
+**Note, 2026-12-03 (D41):** criteria about onboarding screens are superseded by D41; the tour's own acceptance is on the onboarding branch, and they are kept as history, not as gates. Superseded: **2** (a salary entered in onboarding; now read as a tour record, document 24 section 3), **7** (skipping the free-text step; there is no such step), **16** (the income step), **17** (the accounts step) and **18** (the SMS step; now a tour stop). Amended: **1** reads from the app's records plus `budgetProfile` through an adapter, not `profile_facts` (deferred). Criteria **8, 9, 25, 39** and **53** concern describing a situation in words; they stand only if the owner keeps that path (D41, open decision 1).
 
 1. [ ] Given any answer given in onboarding, when the builder or Buddgy needs it, then it is read from a record or `profile_facts` row with source and confirm time (A-1, D1).
 2. [ ] Given a salary entered in onboarding, when the builder opens, then no income amount, frequency or pay day question is shown and the income record has not changed (B01, D7).

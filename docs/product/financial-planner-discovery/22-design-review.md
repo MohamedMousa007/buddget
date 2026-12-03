@@ -14,9 +14,9 @@ What already works and must stay: one job and one primary action per screen; the
 
 | # | Finding | Severity | Recommendation |
 |---|---|---|---|
-| 1 | "Step 9 of 16" tells a beginner there are sixteen steps | High | Four chapters with the app's own `JourneyFrame` (Back, segmented progress, Skip): About you, Your money, A few questions, Your plan. The step count stays in the reviewer's step list only |
+| 1 | "Step 9 of 16" tells a beginner there are sixteen steps | High | Four chapters with the app's own `JourneyFrame` (Back, segmented progress, Skip): About you, Your money, A few questions, Your plan. The step count stays in the reviewer's step list only **Moved to the tour (D41) for the chapters About you and Your money; the builder keeps A few questions and Your plan.** |
 | 2 | Buddgy is absent | High | `BuddgyHead` beside each screen title with the mood that fits (`BuddgyIcon` moods exist: curious on questions, listening on the words screen, thinking while reading, happy when covered, worried, never alarmed, when short, wink on trims). One short line from Buddgy per screen replaces the paragraph of instructions |
-| 3 | No payoff until the plan | High | The app's `RevealScreen` pattern (a real number plus Buddgy's line) at three moments: after Money in ("That is about EGP 1,267 a day"), after the cards are saved (the first picture), and when the plan is built (the status). Today's onboarding already reveals the per-day number after income |
+| 3 | No payoff until the plan | High | The app's `RevealScreen` pattern (a real number plus Buddgy's line) at three moments: after Money in ("That is about EGP 1,267 a day"), after the cards are saved (the first picture), and when the plan is built (the status). Today's onboarding already reveals the per-day number after income **Moved to the tour (D41): the per-day reveal after income and the first picture. The status reveal on the plan stays.** |
 | 4 | Answers have no visible effect | High | The builder's `FreeCapsule` ("left after what you must pay", amber, green or red) pinned at the top of Questions and Build it yourself; it moves when an answer changes it, with the old and new figure for a moment. This is the single most educational change: every question shows why it was asked |
 | 5 | The plan is a list of numbers | High | A stacked bar of "where your money goes" in the category colour tokens (`--color-cat-1..6`), each segment tappable to the same sheet as its row; then "Your next three moves" taken from the dated ledger (pay this on this date, move this much on pay day, keep this much back) |
 | 6 | Concepts are explained in paragraphs, once | Medium | The app's `LearningNote` and `CoachCard`: one sentence and a "why" that opens, at the moment the idea is used (safety net, costly debt, a bill with a date, a savings circle, pay dates, prices updated). The wording is document 11's moments E1 to E23, which exist and are not shown today |
@@ -34,14 +34,16 @@ Tone stays as `docs/COPY_GLOSSARY.md` has it: no exclamation marks, no "Oops", n
 
 ## 3. Journey changes (onboarding and builder)
 
+Update 2026-12-03 (D41): the rows marked "Moved to the tour" belonged to the planner's onboarding, which the app's guided tour replaces (`24-builder-on-new-onboarding.md`). They are kept as history, not as proposals.
+
 | Part | Today in the prototype | Proposed |
 |---|---|---|
-| About you | Four fields, then a second screen to choose how to tell | One screen: name, three preselected rows, and the three ways to tell me as tiles |
-| Money in | A card with every field open | Amount (`AmountHero`), "how often" (`SegmentedControl`), the day (`DayOfMonthSheet`); then the reveal of the per-day number |
-| Where it lives | Name, type, balance | Bank from the catalogue, balance; a card under its account |
-| The big things | Three questions on one screen | Unchanged in content; tiles with icons; each tap moves the capsule |
-| Your words | Text or voice | Buddgy listening; the edit and re-read flow of D36 |
-| What I understood | Cards in groups | Unchanged; the group heading counts ("3 things you owe"); "Save these" leads to the first-picture reveal |
+| About you | Four fields, then a second screen to choose how to tell | One screen: name, three preselected rows, and the three ways to tell me as tiles **Moved to the tour (D41).** |
+| Money in | A card with every field open | Amount (`AmountHero`), "how often" (`SegmentedControl`), the day (`DayOfMonthSheet`); then the reveal of the per-day number **Moved to the tour (D41).** |
+| Where it lives | Name, type, balance | Bank from the catalogue, balance; a card under its account **Moved to the tour (D41).** |
+| The big things | Three questions on one screen | Unchanged in content; tiles with icons; each tap moves the capsule **Moved to the tour (D41).** |
+| Your words | Text or voice | Buddgy listening; the edit and re-read flow of D36 **Moved to the tour (D41).** |
+| What I understood | Cards in groups | Unchanged; the group heading counts ("3 things you owe"); "Save these" leads to the first-picture reveal **Moved to the tour (D41).** |
 | Questions | One queue | Groups with an opener, the capsule pinned, a "why" that opens, the right picker per field |
 | When money is short | Move up, Move down | Drag to reorder as in `SplitSavingsSheet`, with the buttons kept for accessibility; Buddgy worried, wording unchanged |
 | Suggested trims | Accept or decline | Each trim shows the bar before and after (what it buys), so the trade is seen, not read |
@@ -77,8 +79,8 @@ One idea per moment, shown where it is used, in one sentence, with a "why" that 
 
 | Moment | The idea | How it is shown |
 |---|---|---|
-| After income | A month is also a number of days | The per-day reveal |
-| First picture | What must be paid comes before everything else | Three figures and the capsule's colour |
+| After income | A month is also a number of days | The per-day reveal **Moved to the tour (D41).** |
+| First picture | What must be paid comes before everything else | Three figures and the capsule's colour **Moved to the tour (D41).** |
 | A debt question | A debt that costs more than savings earn is paid down first | A `LearningNote` on the rate field |
 | A bill with a date | A yearly bill is a small monthly amount if started early | A small fill bar: saved so far against the bill, and the monthly pace |
 | Savings circle | A payout still to come is money with a job | A note on the payout question |

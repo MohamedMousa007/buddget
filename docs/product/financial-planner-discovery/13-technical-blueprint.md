@@ -2,6 +2,8 @@
 
 Status: proposal for owner approval. Nothing here has been built or applied. It follows the repository's own rules (database first, PR to main, tests by risk, reuse before new components, small-instance database discipline).
 
+**Updated 2026-12-03 (D41, document 24, section 2):** the source of the planner's input is the app's own records plus `financialProfile.budgetProfile`, read through an adapter in `planner/profile`. Migration M1 (`profile_facts`, `profile_utterances`) is **deferred, not deleted**; nothing in stages A and B needs it. The planner builds no onboarding; the tour is the onboarding branch's.
+
 ## 1. Modules
 
 New code lives under `src/lib/planner/`, pure and tested, with thin adapters at the edges. Nothing in it imports React or the store.
@@ -13,7 +15,7 @@ New code lives under `src/lib/planner/`, pure and tested, with thin adapters at 
 | `planner/catalog` | Category library and treatments, mapping to the ledger enum | Free line names; `EVERYDAY_META` |
 | `planner/policy` | Every judgement number with its basis and version | Thirty-odd constants in `engine.ts` |
 | `planner/normalize`, `allocate`, `cashflow`, `debts`, `outlooks`, `readiness`, `questions`, `plan` | Engine v3 (document 08) | `engine.ts`, `validate.ts`, `debtPayoff.ts`, `flow/*`, `known.ts`, `toFacts.ts` |
-| `planner/profile` | Fact registry, `profileSnapshot()` (store to engine input), `confirmFacts()` (the one write path), review dates | `factsFromStore.ts`, `studioEntities.ts`, `profile.ts`, `budgetProfile` |
+| `planner/profile` | The adapter: `profileSnapshot()` (the app's records plus `budgetProfile`, and the tour status, to engine input), `confirmFacts()` (the one write path: the app's own sheets for records, `budgetProfile` for facts with no record), fact registry, review dates | `factsFromStore.ts`, `studioEntities.ts`, `profile.ts`, `budgetProfile` |
 | `planner/intake` | Extraction schema, validators (including schedule words, K5), the Egyptian Arabic number-word parser (B9), resolution, proposal cards | `situationAi.ts`, `conflicts.ts` |
 | `planner/match` | "Same as this one?" candidate search over records of the same kind (a similar label or a similar amount), proposal cards, never a silent write (D23) | Natural-key and exact-label matching in `studioEntities.ts` |
 | `planner/market` | Snapshot type, loader, freshness, the feed guards (two sources agree, no jump, not frozen, not too old), the immutable daily cut, the "prices updated" diff (material: one of the user's own figures moves by at least 1% of the income the plan is built on, or the status changes, D35), shared-range lookup (the table starts empty and nothing is shown until a range is verified, K7; app totals need at least 30 people in the group, D34) | `benchmarks.ts` |
@@ -39,7 +41,7 @@ Numbers are placeholders; the next free number at build time is used. Each is ad
 
 | # | Migration | Notes |
 |---|---|---|
-| M1 | `profile_facts`, `profile_utterances` with RLS, indexes (document 06, section 3) | `EXPLAIN` the snapshot query before shipping; partial index on open reviews |
+| M1 | **Deferred (D41):** `profile_facts`, `profile_utterances` with RLS, indexes (document 06, section 3) | `EXPLAIN` the snapshot query before shipping; partial index on open reviews |
 | M2 | `savings_circles` | |
 | M3 | Columns on `income_sources`, `debts`, `recurring_expenses`, `goals`, `budget_plans`, `expenses` (document 06, section 4) | All nullable; row counts checked first; no drop |
 | M4 | `market_sources`, `market_values`, `market_snapshots`, `shared_ranges` (document 09, section 12) | Public read, service-role write; snapshots immutable |

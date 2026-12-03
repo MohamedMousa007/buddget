@@ -90,6 +90,8 @@ Twenty-five moments (E01 to E19, and E20 to E25 added by the owner's adopted dec
 
 ### Notes on this library
 
+- Moved to the tour (D41, 2026-12-03): the onboarding education moments. E01 and E02 fire at the income question, which the tour now owns; in the builder they apply only on the from-scratch path (no income recorded). The line "No story inside onboarding" in the tone rules now binds the tour's own copy, which is outside this package.
+
 - E05 can show in every version, since lifestyle is funded in full in all of them (D24); where a trim would speed the starter reserve, E20 explains it.
 - E20, E21, E22, E23, E24 and E25 are added by the owner's adopted decisions. E21 and E22 are held for review as stated in their Arabic notes.
 - E07 for a user who has told Buddgy they object to interest cannot be written until the engine supports that preference. R1 finding 24 proposes it; 08 does not contain it. See open points.

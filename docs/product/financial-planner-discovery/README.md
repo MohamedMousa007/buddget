@@ -1,6 +1,6 @@
 # Financial planner discovery
 
-Research and design package for rebuilding onboarding and the Budget Builder as a financial-planning system. Owner brief: 2026-12-01. **This phase changes nothing under `src/` and applies no migration** (`DECISIONS.md`, S5). Implementation starts only after the owner approves the direction.
+Research and design package for the Budget Builder as a financial-planning system (it began as a rebuild of onboarding and the builder; since 2026-12-03 onboarding is the app's separate guided tour, see below). Owner brief: 2026-12-01. **This phase changes nothing under `src/` and applies no migration** (`DECISIONS.md`, S5). Implementation starts only after the owner approves the direction.
 
 Branch `claude/buddget-financial-planning-arch-d0a0d2`.
 
@@ -9,12 +9,13 @@ Branch `claude/buddget-financial-planning-arch-d0a0d2`.
 Read in this order. Each step says what to take from it; when two documents differ, `DECISIONS.md` governs, then `21-adopted-changes.md`, then the numbered documents.
 
 1. `00-owner-brief.md`: the brief, unedited.
-2. `DECISIONS.md`: what the owner settled (S1-S9), what the lead proposed (D1-D21), what the owner adopted on 2026-12-01 (D22-D33, with clarifications K1-K8), two product choices with their values (D34, D35), the three councils' rulings (D36 to D39), the credit-card ruling (D40), and what is still open (O5, O7, O8; O1 is closed as a gate).
-3. `21-adopted-changes.md`: the single list of rulings (A1-A13), engine and intake fixes (B1-B13) and document changes (C) that every document now follows.
-4. `20-council-verdicts.md` and `19-validation-report.md`: the evidence behind those rulings. Read 19 section 1 and section 5.
-5. `18-review-and-rulings.md` (part 4 is the status after validation) and `17-adversarial-review-engine.md`: what the earlier reviews found and what was done.
-6. The simulation, two pages: the app mockup (the journey as it would look in the app, with a person chooser and "Start empty"): https://claude.ai/artifact/CMdEfrxVDEGLnt7bCUkRJk, and the reviewer lab (the same journey beside a reviewer panel): https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv. `16-simulation.md` says how to run them and what to try. The prototype implements the adopted rulings and D36 to D40; `simulation/CHANGES.md` lists every row with its status and test, `simulation/PLAN_SHAPE.md` the plan object, and `simulation/UI_NOTES.md` the screens. The links show the pages as last published and may lag the folder.
-7. `CONSISTENCY.md`: every edit made to bring the package into agreement, and the contradictions that could not be resolved.
+2. `DECISIONS.md`: what the owner settled (S1-S9), what the lead proposed (D1-D21), what the owner adopted on 2026-12-01 (D22-D33, with clarifications K1-K8), two product choices with their values (D34, D35), the three councils' rulings (D36 to D39), the credit-card ruling (D40), the onboarding change (D41), and what is still open (O5, O7, O8; O1 is closed as a gate).
+3. `24-builder-on-new-onboarding.md`: the newest owner instruction (2026-12-03, D41). The planner no longer designs onboarding; the builder starts from the Budget page's empty state, reads what the app's guided tour recorded, asks only what is missing and starts from scratch when there is no data. It supersedes the onboarding parts of documents 04, 05, 07, 12, 15, 22 and of earlier decisions.
+4. `21-adopted-changes.md`: the single list of rulings (A1-A13), engine and intake fixes (B1-B13) and document changes (C) that every document now follows.
+5. `20-council-verdicts.md` and `19-validation-report.md`: the evidence behind those rulings. Read 19 section 1 and section 5.
+6. `18-review-and-rulings.md` (part 4 is the status after validation) and `17-adversarial-review-engine.md`: what the earlier reviews found and what was done.
+7. The simulation, two pages: the app mockup (the journey as it would look in the app, with a person chooser and "Start empty"): https://claude.ai/artifact/CMdEfrxVDEGLnt7bCUkRJk, and the reviewer lab (the same journey beside a reviewer panel): https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv. `16-simulation.md` says how to run them and what to try. The prototype implements the adopted rulings and D36 to D40; `simulation/CHANGES.md` lists every row with its status and test, `simulation/PLAN_SHAPE.md` the plan object, and `simulation/UI_NOTES.md` the screens. The links show the pages as last published and may lag the folder.
+8. `CONSISTENCY.md`: every edit made to bring the package into agreement, and the contradictions that could not be resolved.
 
 ## The package
 
@@ -43,11 +44,16 @@ Read in this order. Each step says what to take from it; when two documents diff
 | 21 | `21-adopted-changes.md` | What the owner adopted on 2026-12-01: rulings A1 to A13, fixes B1 to B13, document and interface instructions |
 | 22 | `22-design-review.md` | Design review of the journey: making it fun, clear and educational inside the design system; where existing pickers apply; new components for approval |
 | 23 | `23-legal-and-arabic-review-pack.md` | For the lawyer and the native Arabic writer: 14 legal questions, every held text with a proposed Arabic wording to correct, a 63-term glossary |
+| 24 | `24-builder-on-new-onboarding.md` | The budget builder on top of the app's new guided tour: what changed, the contract (what the builder receives), the "already known" rules and four starts, what is removed, conflicts for the onboarding session, owner decisions, plan (D41) |
 | | `research/06-saudi-verification.md` | The second check of Saudi Arabia's values: inflation, weekend and peg confirmed; saving rates and local gold not verified |
 | | `research/05-country-values.md` | Live two-source exchange rates (142 passed the check; 141 are held in the prototype), values for Saudi Arabia, UAE, Kuwait and the United States, and the two Egypt sources of open item O8 |
 | | `CONSISTENCY.md` | Every edit made to reconcile the package, and the contradictions left |
-| | `DECISIONS.md` | The decision log: S1-S9, D1-D40, clarifications and rulings K1-K8, open items O1-O8 |
+| | `DECISIONS.md` | The decision log: S1-S9, D1-D41, clarifications and rulings K1-K8, open items O1-O8 |
 | | `audit/00` to `02` | Findings from the brief; code audits of onboarding and of the builder, engine and AI |
+
+## Change of 2026-12-03: onboarding moved out of this package
+
+The owner replaced the planner's onboarding with a separate guided tour (the onboarding branch, `docs/product/onboarding-v2/BUILD_PLAN_V5.md`) and asked that the builder continue from what the tour recorded, while still starting from scratch when there is no data (`DECISIONS.md` D41, `24-builder-on-new-onboarding.md`). The onboarding screens and journey, the planner's own SMS and reminders step, stage C's "new onboarding" and `profile_facts` as the stage B store are superseded; the engine, the questions (now the gap and from-scratch path), the review, pay dates, cards, countries and Arabic stay. Documents 04, 05, 07, 12, 15, 06, 13, 22, 11 and 14 carry a dated note; historical records (00, 17 to 20) are not edited. The prototype in `simulation/` is being changed by another agent and still shows the old onboarding chapters until then. `CONSISTENCY.md` section 9 lists what is left contradictory.
 
 ## Who did what
 

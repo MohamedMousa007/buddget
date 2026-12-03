@@ -1,5 +1,7 @@
 # 12. Journey and mockups
 
+**Update 2026-12-03 (D41):** the onboarding journey and screens are removed from this document; the app's guided tour owns them (`24-builder-on-new-onboarding.md`, onboarding branch `docs/product/onboarding-v2/BUILD_PLAN_V5.md`). The journey now begins at the Budget empty state's intent cards. The current screen list of the prototype is `simulation/UI_NOTES.md`, which another change is updating; where it still shows onboarding chapters, document 24 governs.
+
 Status: proposal for owner approval. The mockups are live in two pages. The app mockup shows the journey as it would look in the app, with a person chooser and "Start empty": https://claude.ai/artifact/CMdEfrxVDEGLnt7bCUkRJk (source `simulation/mockup.html`). The reviewer lab shows the same journey beside a reviewer panel: https://claude.ai/artifact/C1E9VqeyDCZQXm84Dz5Qqv (source `simulation/index.html`, `view.js`). Both links are in `16-simulation.md`; the screen list in sections 1 and 2 below is the earlier sixteen-step version, and section 6 says how the journey is now built. Each proposed screen there is filled by the prototype engine from an invented person. The page was rebuilt for beginners after the rulings of document 21; its screen list is in `simulation/UI_NOTES.md`, and where it and this document differ, this document governs.
 
 **On "before".** "Before" screenshots of today's app were not taken, and none are described here. They need signed-in browser runs on the dev site (dev.buddget.app), which this project runs only on the owner's word; and the owner's own screenshots were not supplied (DECISIONS O1). The "today" column below is how the current code behaves, read from source in the two audits, not seen on a screen. The simulation's "Today and proposed" tab carries the same table. A set of before screenshots is a named step for when the owner asks for a dev-site run; until then no "before" image exists and the "after" screens exist only on the simulation page (the coverage audit lists this as gap 8).
@@ -7,42 +9,29 @@ Status: proposal for owner approval. The mockups are live in two pages. The app 
 ## 1. The journey
 
 ```
- sign in
+ Budget page, empty state (the tour's Budget stop, or any time)
    |
- 1 You (name, country, language, planning currency)
+ intent cards: Save more | Plan a big goal | Get out of debt | Build it yourself (Blank, Template, Copy a plan)
    |
- 2 How would you like to tell me?  ---- Talk / Type ----> [AI consent] -> 4 your words -> 5 what I understood
-   |                                                                                      |
-   +---- Just ask me ------------------------------------------------------------------+ |
-   |                                                                                    | |
- 3 Money in  ->  Where it lives  ->  the big fixed things   (shown filled if 5 already covered them)
-   |
- 6 What Buddgy knows (checklist, level)  <----------------------------- reachable from anywhere, any time
+ what Buddgy knows (reads the tour's records; the checklist, level)   <---- reachable from anywhere
    |            \
-   |             7 Questions (open ones only)  --answers-->  back to 6
+   |             questions (open ones only; every question when there is no data)  --answers-->  back
    |
- 8 Your plan (review)  <->  9 Pay dates
+ your plan (review)  <->  pay dates
    |
- accept  ->  10 two things that keep the plan true (message tracking, reminders)
+ approve  ->  the tour's Budget stop is marked done
    |
  the plan page: month view, pay-date view, checklist, "what you told me", Ask Buddgy
 ```
 
-Onboarding is 1 to 6 with a first picture; the builder is 6 to 9. Leaving at any point lands on the plan page with the checklist, and returning continues from the next open question.
+The builder is everything after the person taps an intent card or "build it yourself". Leaving at any point lands on the plan page with the checklist, and returning continues from the next open question. What the builder reads and the four starts it must handle are in document 24, sections 2 and 3.
 
 ## 2. Screen by screen
 
-"Reuses" names existing components or patterns from the audits. "New" marks anything that does not exist today and so needs the owner's approval under the design-system rule before it is built.
+Screens 1 to 5 and 10 of the earlier numbering (You, How to tell me, Money in, Where it lives, The big fixed things, Your words, What I understood, Keeping it true) are removed (D41); the numbers below are kept so other documents still resolve. "Reuses" names existing components or patterns from the audits. "New" marks anything that does not exist today and so needs the owner's approval under the design-system rule before it is built.
 
 | # | Screen | Today (from code) | Proposed | Reuses | New |
 |---|---|---|---|---|---|
-| 1 | You | Name, country chips, language; currency is a static caption, changeable only by picking "Other" | Same fields; currency is a visible, editable choice; system Cash follows it | `StepAbout` layout, `OptionChip` | Currency chip row always shown |
-| 2 | How to tell me | Not offered in onboarding. In the builder the free text is the first screen whenever online, with skip only after a failure | Three equal choices; consent line for the AI service; "just ask me" needs none | `SelectableCard` | Consent line |
-| 3 | Money in | One monthly salary in base currency; four day chips; no account, no second source | One sheet per income: amount and currency, frequency chips, a picker that fits (a day, or a window of days), receiving account, take-home or not, steady, varying or seasonal (an amount by month); "add another" with a count | `IncomeSheetForm`, `PaydayFormBody`, `AmountField`, `DayOfMonthSheet` | A pay-date picker for weekly and two-weekly pay (today both use a day-of-month grid) |
-| 3b | Where it lives | Three chips; the sheet closes after each save; no cards; count only on the reveal | Accounts and cards in one list; a card under its account or alone; "add another account", "add a card"; count in the heading | `AddAccountSheet` with its existing card section switched on | Nothing |
-| 3c | The big fixed things | Not asked in onboarding | Home, who depends on you, do you owe anyone | `OptionChip`, toggle rows | Nothing |
-| 4 | Your words | Builder only; 12 to 1,000 characters; no microphone; text deleted after a successful read | Voice or text; transcript shown for correction; kept and reopenable | Voice capture from chat (`useChatVoice`), text area | Microphone on this screen |
-| 5 | What I understood | An "understood" list of matched question answers with edit; conflicts one at a time; profile fields are written before the user confirms | Cards grouped by part of life, each with the quoted words, new or update or already known, a "which one?" choice where the words are ambiguous, a "please check" on any amount not readable in the quote, "each month" shown on a cost whose schedule was not said, for the user to correct (K5); nothing saved until "Save" | Buddgy's proposal cards (`PreviewModel` batch with `missing` and `guessed`) | Quote line on the card |
 | 6 | What Buddgy knows | A progress percent during questions; a five-row setup checklist on Flow | Rows per part of life with status; money by evidence; level in words; "what you told me" | List rows, chips | The evidence bar (small component) |
 | 7 | Questions | A 91-node graph, four standard questions per run, back kept only in memory | Open questions only, by importance, each with why and "none", "not sure", "later" | Studio question cards and controls | Nothing |
 | 8 | Your plan | Segment list with an "estimated" count; rationale only inside the line sheet; plan reasons and risks never shown; activation blocked while over income | A plain headline from the plan's status (something is still needed; short by how much and what is missed first; cash runs out on a date; or covered); level; three versions of the month (K1): "as you live now" (no trims), "with the trims you chose", "if you accepted every suggested trim"; where the income goes; every line with its source chip; safety net, debts, goals, known costs, money that frees up later, what changes if income or prices move, what would sharpen it; accept, change, ask Buddgy, pay dates | `PlanFlow` review, `LineSheet`, `ActivateSheet`, `HeroBand` | Scenario chooser (three `SelectableCard`s); the outlook cards are compositions of existing rows |
@@ -53,8 +42,7 @@ Onboarding is 1 to 6 with a first picture; the builder is 6 to 9. Leaving at any
 | 8e | Prices updated | Not present | A notice at the top of a plan opened after a material change: "Prices updated on [date]", the effect on the user's own numbers, "Keep this version" or "Make a new one"; never an automatic recalculation (D31) | `ModalShell` or a banner row | Nothing new |
 | 8f | Same as this one? | Not present | A card shown before a record is written when something already held could be the same (D23): the candidates, "a different one", and the original words | Proposal card pattern | Nothing new |
 | 9 | Pay dates | Not present. Flow shows balance divided by days to payday | Each pay period: what is due and when, the daily amount, what to move to savings, what to hold back for bills after the next pay, what is left; the date cash runs out, if it does | Paydays timeline rows | Period card (composition) |
-| 10 | Keeping it true | One screen with two cards and a footer button; "Not now" on messages skips reminders too; Android denial shows nothing | One decision each, after the plan; message tracking with its disclosure and a real "Not now"; reminders as separate switches | `SmsBrandIntro`, `SmsSetupGuide`, `PushPrePromptSheet` | Reminder switches on the pre-prompt |
-| - | Leaving | Skip leaves onboarding with no confirmation; device back exits the builder | One sheet: "Your answers are saved. Leave for now?" | `ModalShell`; the leave copy already exists unused | Nothing |
+| - | Leaving | Device back exits the builder | One sheet: "Your answers are saved. Leave for now?" | `ModalShell`; the leave copy already exists unused | Nothing |
 
 New pieces in total: a pay-date picker variant, the evidence bar, a source block in the line sheet, a quote line on proposal cards, reminder switches, a scenario chooser composed of existing cards, a reorderable debt list (8c). The trim card, the look-low card, the prices-updated notice and the same-as-this-one card are compositions of existing parts. Everything else is a recomposition. If the owner prefers, the scenario chooser and evidence bar can ship as plain rows first.
 
@@ -94,7 +82,7 @@ In manual mode the user sees, as they add lines: the running total against incom
 
 ## 5. What the owner is asked to look at in the simulation
 
-1. Pick **Karim**, press "Start from the beginning", and walk the ten steps. On step 5 remove a card, or tamper nothing and save; on step 7 give answers one at a time and watch the checklist and the level move.
+1. Pick **Karim**, press "Start from the beginning", and go to the questions: give answers one at a time and watch the checklist and the level move. (The prototype still shows its earlier onboarding chapters before that point; they are superseded by D41.)
 2. On **Your plan**, switch between the three versions of the month; open "Eating out" and read the named trim, if one is offered (nothing is trimmed until you accept it); open "Credit card payment" to see its source.
 3. Pick **Hassan** and open **Pay dates**: weekly pay, rent on the first, and what to hold back.
 4. Pick **Youssef**: income does not cover the required payments. Read the headline, the ranking of debts (the engine chooses no order; the trust-receipt debt is flagged), the gold debt in grams.
@@ -108,10 +96,10 @@ In manual mode the user sees, as they add lines: the running total against incom
 
 The prototype was rebuilt after `22-design-review.md`, which remains a proposal for owner approval; the screen-by-screen record is `simulation/UI_NOTES.md`. This section lists only what changed and does not repeat either file.
 
-- **Four chapters, not sixteen steps.** The app's journey frame shows four segments: About you, Your money, A few questions, Your plan. The step count survives only in the reviewer's step list.
+- **Four chapters, not sixteen steps (onboarding chapters superseded by D41).** The prototype's frame shows About you, Your money, A few questions, Your plan; the first two belong to the tour now. The builder's chapters are the questions and the plan.
 - **Buddgy on every screen**, with a mood that follows the screen and, on the plan, the status: happy only when everything fits, worried when short, never alarmed.
-- **Three reveals**: the per-day figure after income, the first picture after the cards are saved, and the status at the top of the plan.
-- **The capsule** ("left after what you must pay") is pinned on the first picture, on Questions and on Build it yourself, and shows the old and new figure when an answer moves it.
+- **Reveals**: the status at the top of the plan stays. The per-day figure after income and the first picture belonged to onboarding and moved to the tour (D41).
+- **The capsule** ("left after what you must pay") is pinned on Questions and on Build it yourself, and shows the old and new figure when an answer moves it.
 - **The money bar and the next three moves**: a stacked bar of where the money goes, each segment opening the same sheet as its row, then three moves read from the dated ledger.
 - **Cards (D40)**: a card shows its limit, what is owed, what is available and how it is paid; costs paid by card carry an "on [card]" tag; "Build it yourself" has a "Paid with" picker; the plan has a "Your cards" block. Answers the engine could not place are shown as "I could not place this yet" with a way to add them by hand.
 - **Start empty and the Test menu** (app mockup only): a person chooser with "Start empty: use my own numbers"; a Test menu to switch person, jump to a stage, change language, theme, plan currency, the first income or the country.
