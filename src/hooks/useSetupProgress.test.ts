@@ -50,6 +50,15 @@ describe('computeTourStops', () => {
     const tour = tourAt('goals', { accounts: 'skipped', debts: 'skipped' })
     expect(doneIds({ smsAvailable: true, tour, has: { ...noRecords, accounts: true, debts: true, sms: true } })).toEqual(['flow', 'accounts', 'sms', 'debts'])
   })
+  it('Savings and Debts said none count as done; Later on Goals does not', () => {
+    const tour = tourAt('budget', { savings: 'none', debts: 'none', goals: 'skipped' })
+    expect(doneIds({ smsAvailable: true, tour, has: noRecords })).toEqual(['flow', 'savings', 'debts'])
+  })
+  it('debts and goals from the start questions count, even after Later or a stale none', () => {
+    const tour = tourAt('budget', { debts: 'skipped', goals: 'skipped' })
+    expect(doneIds({ smsAvailable: true, tour, has: { ...noRecords, debts: true, goals: true } })).toEqual(['flow', 'debts', 'goals'])
+    expect(doneIds({ smsAvailable: true, tour: tourAt('goals', { debts: 'none' }), has: { ...noRecords, debts: true } })).toEqual(['flow', 'debts'])
+  })
   it('Flow is done once the tour has left it', () => {
     expect(doneIds({ smsAvailable: true, tour: tourAt('flow'), has: noRecords })).toEqual([])
     expect(doneIds({ smsAvailable: true, tour: tourAt('accounts'), has: noRecords })).toEqual(['flow'])
@@ -89,6 +98,10 @@ describe('tourRecords', () => {
     expect(tourRecords({ ...inReview, activeBudgetPlanId: 'b1' }).budget).toBe(true)
     expect(tourRecords({ ...inReview, budgetPlanActivations: [{ id: 'a', planId: 'b1', effectiveFrom: '2026-12-01', createdAt: '' }] }).budget).toBe(true)
     expect(tourRecords({ ...empty, budgetPlans: [plan({})] }).budget).toBe(true)
+  })
+  it('any debt, lent money included, and any goal is a record', () => {
+    expect(tourRecords({ ...empty, debts: [{ id: 'd', direction: 'they_owe' } as never] }).debts).toBe(true)
+    expect(tourRecords({ ...empty, goals: [{ id: 'g' } as never] }).goals).toBe(true)
   })
   it('an empty store holds no record for any stop', () => {
     expect(Object.values(tourRecords(empty)).some(Boolean)).toBe(false)

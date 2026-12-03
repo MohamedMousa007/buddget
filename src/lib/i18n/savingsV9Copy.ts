@@ -27,10 +27,9 @@ const EN = {
     emptyBody: 'Keep it in your bank and buddget holds it back from Free to spend.',
     choicePocket: 'Pocket',
     choicePocketSub: 'Money for later, no target',
-    choiceGoal: 'Goal',
-    choiceGoalSub: 'A target amount, by a date if you like',
     choiceInvest: 'Gold or investment',
     choiceInvestSub: 'Gold, certificates, funds, stocks',
+    emptyAdd: 'Add savings',
   },
   pocket: {
     subNoTarget: 'Pocket · no target',
@@ -136,10 +135,9 @@ const AR: SavingsV9Copy = {
     emptyBody: 'أبقه في بنكك، ويحجزه بادجت عن المتاح للإنفاق.',
     choicePocket: 'جيب',
     choicePocketSub: 'مال لوقت لاحق، بلا هدف',
-    choiceGoal: 'هدف',
-    choiceGoalSub: 'مبلغ مستهدف، وبتاريخ إن أردت',
     choiceInvest: 'ذهب أو استثمار',
     choiceInvestSub: 'ذهب، شهادات، صناديق، أسهم',
+    emptyAdd: 'أضف مدخرات',
   },
   pocket: {
     subNoTarget: 'جيب · بلا هدف',

@@ -4,7 +4,8 @@ import { countedDebtPayments, countedDebts } from '@/lib/spending/exclusion'
 import { selectActivePlan } from '@/lib/budget/activePlan'
 import { useEffect, useMemo, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, Coins, Layers, Pencil, RefreshCw, Target, Trash2, TrendingUp, TriangleAlert } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, Coins, Home, Layers, Pencil, RefreshCw, Trash2, TrendingUp, TriangleAlert } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { CardActionMenu } from '@/components/ui/CardActionMenu'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SelectableCard } from '@/components/ui/SelectableCard'
@@ -80,6 +81,7 @@ const COLLAPSE_AT = 150
 export default function WealthPage() {
   useEnsureMonthlySavingsVault()
   const t = useT().wealthPage
+  const addHoldingCopy = useT().addHolding
   const { locale } = useLocale()
   const dataReady = useFinanceStore((s) => s.dataReady)
   const requireAuth = useRequireAuthAction()
@@ -290,7 +292,7 @@ export default function WealthPage() {
     !(model.total > 0) && monthEnd.view?.status !== 'proposed'
   const firstSteps = [
     { key: 'pocket', icon: Layers, title: v9.choicePocket, sub: v9.choicePocketSub, onPress: () => openHolding() },
-    { key: 'goal', icon: Target, title: v9.choiceGoal, sub: v9.choiceGoalSub, onPress: () => navigate('/goals') },
+    { key: 'property', icon: Home, title: addHoldingCopy.propertyName, sub: addHoldingCopy.propertySub, onPress: () => openHolding('property') },
     { key: 'invest', icon: TrendingUp, title: v9.choiceInvest, sub: v9.choiceInvestSub, onPress: () => guard(() => setHoldingOpen({ preset: null, investment: true })) },
   ]
 
@@ -355,7 +357,14 @@ export default function WealthPage() {
           primary={
             nothingSaved ? (
               <div className="px-4 lg:px-0">
-                <EmptyState variant="card" size="page" icon={<Coins strokeWidth={1.8} />} title={v9.emptyTitle} description={v9.emptyBody}>
+                <EmptyState
+                  variant="card"
+                  size="page"
+                  icon={<Coins strokeWidth={1.8} />}
+                  title={v9.emptyTitle}
+                  description={v9.emptyBody}
+                  action={<Button size="cta-block" onClick={() => openHolding()} data-tour-target="savings-start">{v9.emptyAdd}</Button>}
+                >
                   <div className="flex flex-col gap-2">
                     {firstSteps.map((s) => (
                       <SelectableCard key={s.key} as="action" onClick={s.onPress}>
