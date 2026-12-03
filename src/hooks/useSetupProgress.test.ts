@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { computeSetupSteps, computeTourStops, tourRecords, type TourInputs } from './useSetupProgress'
-import type { PaymentMethod, SavingsAccount } from '@/lib/store/types'
+import type { BudgetPlan, PaymentMethod, SavingsAccount } from '@/lib/store/types'
 
 const none = { smsAvailable: true, hasAccount: false, smsArmed: false, hasPayday: false, hasBudget: false, hasTransaction: false }
 const all = { smsAvailable: true, hasAccount: true, smsArmed: true, hasPayday: true, hasBudget: true, hasTransaction: true }
@@ -70,7 +70,7 @@ describe('computeTourStops', () => {
 })
 
 describe('tourRecords', () => {
-  const empty = { paymentMethods: [], incomeSources: [], subscriptions: [], investmentHoldings: [], savingsHoldings: [], savingsAccounts: [], debts: [], goals: [], budgetPlans: [] }
+  const empty = { paymentMethods: [], incomeSources: [], subscriptions: [], investmentHoldings: [], savingsHoldings: [], savingsAccounts: [], debts: [], goals: [], budgetPlans: [], activeBudgetPlanId: null, budgetPlanActivations: [] }
   const cash = { id: 'cash-1', type: 'cash', name: 'Cash' } as unknown as PaymentMethod
   const pocket = (p: Partial<SavingsAccount>) => ({ id: 'p', name: 'p', category: 'savings', type: 'bank', currency: 'EGP', currentBalance: 0, createdAt: '', ...p }) as SavingsAccount
 
@@ -81,6 +81,14 @@ describe('tourRecords', () => {
   it('the system savings vault and goal parts are not savings; a pocket of the user is', () => {
     expect(tourRecords({ ...empty, savingsAccounts: [pocket({ type: 'vault', isMonthlySavings: true }), pocket({ goalId: 'g1' })] }).savings).toBe(false)
     expect(tourRecords({ ...empty, savingsAccounts: [pocket({})] }).savings).toBe(true)
+  })
+  it('a plan in review does not close Budget; an activated or pre-status plan does', () => {
+    const plan = (p: Partial<BudgetPlan>) => ({ id: 'b1', name: 'Plan', categories: [{ id: 'c', name: 'Food', amount: 1000, subcategories: [] }], createdAt: '', ...p }) as unknown as BudgetPlan
+    const inReview = { ...empty, budgetPlans: [plan({ status: 'ready' })] }
+    expect(tourRecords(inReview).budget).toBe(false)
+    expect(tourRecords({ ...inReview, activeBudgetPlanId: 'b1' }).budget).toBe(true)
+    expect(tourRecords({ ...inReview, budgetPlanActivations: [{ id: 'a', planId: 'b1', effectiveFrom: '2026-12-01', createdAt: '' }] }).budget).toBe(true)
+    expect(tourRecords({ ...empty, budgetPlans: [plan({})] }).budget).toBe(true)
   })
   it('an empty store holds no record for any stop', () => {
     expect(Object.values(tourRecords(empty)).some(Boolean)).toBe(false)

@@ -107,8 +107,18 @@ export function computeTourStops({ smsAvailable, tour, has }: TourInputs): TourP
 
 type RecordSlices = Pick<
   FinanceStore,
-  'paymentMethods' | 'incomeSources' | 'subscriptions' | 'investmentHoldings' | 'savingsHoldings' | 'savingsAccounts' | 'debts' | 'goals' | 'budgetPlans'
+  | 'paymentMethods' | 'incomeSources' | 'subscriptions' | 'investmentHoldings' | 'savingsHoldings' | 'savingsAccounts' | 'debts' | 'goals'
+  | 'budgetPlans' | 'activeBudgetPlanId' | 'budgetPlanActivations'
 >
+
+/**
+ * Budget counts for the tour only once a plan went live: the active plan, one with an activation, or a plan from before plan
+ * statuses existed. A plan still in review (`ready`, never activated) does not.
+ */
+export function hasActivatedBudget(s: Pick<RecordSlices, 'budgetPlans' | 'activeBudgetPlanId' | 'budgetPlanActivations'>): boolean {
+  const activated = (p: BudgetPlan) => p.id === s.activeBudgetPlanId || p.status === undefined || s.budgetPlanActivations.some((a) => a.planId === p.id)
+  return hasLiveBudget(s.budgetPlans.filter(activated))
+}
 
 /** Which stops already hold a real record. The untracked system Cash and the system savings vault never count. */
 export function tourRecords(s: RecordSlices): Omit<TourInputs['has'], 'sms'> {
@@ -119,7 +129,7 @@ export function tourRecords(s: RecordSlices): Omit<TourInputs['has'], 'sms'> {
     savings: s.investmentHoldings.length > 0 || s.savingsHoldings.length > 0 || s.savingsAccounts.some(isOwnPocket),
     debts: s.debts.length > 0,
     goals: s.goals.length > 0,
-    budget: hasLiveBudget(s.budgetPlans),
+    budget: hasActivatedBudget(s),
   }
 }
 
