@@ -24,16 +24,16 @@ Principle: reuse first, then an additive variant (default unchanged), and a new 
 | `SetupChecklist` / `SetupChecklistSheet` | **VARIANT** | Rows from the 9 stops, "Later" state, Resume CTA. |
 | Start screens: welcome, preferences, vision | **NEW screens, REUSE parts** `features/tour/start/*` | `BuddgyHead`, `CountrySelect`, `CurrencyField`, `SegmentedControl`; logic from `onboarding/StepAbout.tsx`. |
 | Goal question: type chips + "tell Buddgy" box, opens the real add-goal flow | **VARIANT** `goals/GoalsEmpty.tsx` (`embedded` + `onSkip`) | Opens `goals/new/NewGoalFlow`. |
-| Debt question: four visual cards | **NEW** `DebtTypeCards` (illustrations) + **REUSE** `SelectableCard` and `debts/redesign/AddDebtOptionSheet.addDebtTarget()` | "Lent" has no `AddDebtKind`; map it to the existing personal/lend form or add the kind (owner OK). |
-| Account, card, bank picker | **REUSE** untouched | `accounts/AddAccountSheet`, `payments/PaymentMethodSetupSheet`, `payments/ProviderPickerSheet`. |
-| Income source | **REUSE** `modals/AddIncomeSheet`, `income/IncomeSourceTypePicker` | The "What's your income like?" (irregular) sheet is **NEW**: check `PayCycleSheet` first. |
+| Debt question: four visual cards | **NEW** `DebtTypeCards` (illustrations) + **REUSE** `SelectableCard` and `debts/redesign/AddDebtOptionSheet.addDebtTarget()` | "Money I lent" (decision D43): a record on the existing debts table with direction "owed to me". It writes through the store actions published by the `owed-to-you` session's PR, and adds no kind of its own. A repayment is money coming back: never spending, never income. Credit card: the existing sheets only, on the PR #130 card model (`addCreditCardDebt`/`withCardDebt`). |
+| Account, card, bank picker | **REUSE** untouched | `accounts/AddAccountSheet`, `payments/PaymentMethodSetupSheet`, `payments/ProviderPickerSheet`. This lands after PR #130 (a card is a card method + exactly one card debt). The untracked system Cash never counts as a set-up account. |
+| Income source | **REUSE** `modals/AddIncomeSheet`, `income/IncomeSourceTypePicker`, and the payday model (`paydayDays`, payday snap) | The "What's your income like?" (irregular) sheet is **NEW**: check `PayCycleSheet` first. |
 | Subscriptions catalog + sheet | **REUSE** `subscriptions/AddSubscriptionSheet` (catalog, configure), `SubscriptionsEmpty` | **NEW flag** `SUBS_SMS_SCAN` (off): hides "Scan my messages" and adjusts the empty state. |
 | Savings: types empty state, chooser, pocket | **REUSE** `savings-v3/AddHoldingSheet`, `PocketFormSheet` | Empty state: Goal tile replaced by a savings type (**edit to an existing screen: owner OK**). Live prices: gold, stocks, crypto (`runPriceRefresh`). |
 | Quick add menu | **REUSE** `modals/QuickAddFAB` | Only the target attribute is added. Hold-to-talk is `hooks/useVoiceHoldGesture` (600 ms). |
 | Voice practice: record | **VARIANT** `voice/VoiceRecordOverlay` + `hooks/useVoiceExpense` with `practice` mode | Never writes an expense, transcript or audio. **Deep technical: tests mandatory.** |
 | Voice practice: result (quote chip, `TransactionRow`, pill actions) | **NEW** `voice/VoicePracticeResult` = `ModalShell` + `V3SheetHeader` + `transactions/TransactionRow` | Keeps `VoiceRecapEditor` unreshaped. Restyling the live recap the same way is a separate, owner-approved variant. |
 | Pro card at the finish | **REUSE** `membership/ProMemberCard`, `FlipCardRig` | The pause variant may need an additive `size` prop. |
-| Budget hand-over | **REUSE** `budget/builder/CreateChooser` | The intent cards open the deterministic builder (other session). |
+| Budget hand-over | **REUSE** `budget/builder/CreateChooser` | The intent cards open the deterministic builder (planner session, doc 24). Card copy follows D44: "Pay off cards and debts in the smartest order." "% known" is computed by the builder engine (D42). |
 | Motion (arrive, data-appears pop, menu open) | **REUSE** `app/buddgy-motion.css` + a tour-scoped CSS file for the new keyframes | Reduced motion means no animation at all. |
 | Rewards renamed Tiers | **Copy change** `lib/i18n/rewardsCopy.ts` (`title`, `hubRow`) + `membershipCopy.ts` ring aria, EN/AR (المستويات) | UI-only; v5 is its mockup. |
 
@@ -48,22 +48,31 @@ Principle: reuse first, then an additive variant (default unchanged), and a new 
 ## 3. Needs owner approval before build
 1. `computeTourStops()` (9 stops) replacing the 5-step checklist.
 2. Savings empty state without the Goal tile.
-3. "Lent" in the debt cards (new kind or mapping).
+3. ~~"Lent" in the debt cards~~ Settled by D43: debts table, direction "owed to me".
 4. ProfileDropdown opening by itself during the tour.
-5. Retiring the old onboarding journey after rollout.
+5. Retiring the old onboarding journey after rollout. The council decides; the `onboarding_v2` flag keeps its new-accounts-only guard until then.
 6. Rename Rewards to Tiers (copy only).
 
+The planner session relays the owner's instruction that open decisions go to the council. These items are still listed so the owner sees them.
+
 ## 4. Phases (each one PR, tested per the repo's risk rules)
-1. **Tour core:** store + record field, `computeTourStops()`, `TourSpotlight`, `TourBubble`, `TourBar`, `data-tour-target` marks.
+1. **Tour core:** store + record field, `computeTourStops()`, `TourSpotlight`, `TourBubble`, `TourBar`, `data-tour-target` marks. The store exposes `setTourStopStatus(stop, status)`; the budget builder calls it with `('budget', 'done')` on plan approval.
    - Tests: unit tests for status/resume logic; a Playwright journey for pause, resume and back.
 2. **Start + Flow + voice practice:** start screens, goal/debt questions, + menu stop, `practice` mode, `VoicePracticeResult`.
    - Tests: voice practice writes nothing (integration).
-3. **Accounts + bank messages:** example then empty, add-more with nav lock, `BrandedPopup`.
+3. **Accounts + bank messages:** example then empty, add-more with nav lock, `BrandedPopup`. The bank-messages stop reuses SMS setup v2 and today's SMS behaviour (PR #131 waits for an owner data action).
    - Native check: SMS permission on device.
 4. **Income + subscriptions:** menu opens animated, `SUBS_SMS_SCAN` flag, irregular-income sheet.
 5. **Savings + debts + goals:** types empty state, chooser, "No debts", Tiers rename.
 6. **Finish:** compact reminders pop-up (shared push helper), Pro card, home landing, Finish setup everywhere.
    - Then hand over to the budget builder.
+
+**Before phase 1:**
+- PRs #129, #124, #125 and #128 are merged by the merge-queue session (not by this one).
+- PR #130 (card model) merges before phase 3.
+- Dependabot #133 to #136 are held.
+- Open findings from the draft "[QA report]" PRs (ONB-09 and others) go into each phase's test plan; those PRs are closed once folded in.
+- No user-facing "loan"/"loans" (Arabic: no قرض/قروض; say debt/دين or name the thing).
 
 Gate per repo rules: no tests or dev servers until the owner says; then `npm run verify` and dev.buddget.app runs.
 
@@ -78,4 +87,9 @@ The builder starts from the Budget empty state's intent cards (`CreateChooser`).
 - Subscriptions: Netflix 165.
 - Savings: an Emergency pocket of 15,000 inside CIB.
 
-The builder must ask only what is still missing. Budget counts as done in Finish setup only when a plan is approved.
+The builder must ask only what is still missing. Budget counts as done in Finish setup only when a plan is approved. The full contract is in the planner branch's `financial-planner-discovery/24-builder-on-new-onboarding.md`:
+- Section 2: what the builder receives.
+- Section 3: record beats status; `none` closes a topic only without a record; income `none` means irregular income; the four starts A to D.
+- Decisions D41 to D44.
+
+Acceptance figures: free to spend 29,199, Dahab about 2,143 a month, next payday Thu 24 Dec.

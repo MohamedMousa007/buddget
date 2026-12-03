@@ -76,3 +76,10 @@ These rules add to `V4_RULES.md`, which still applies. Prototype: `docs/mockups/
 - **Live prices** cover gold, stocks and crypto, not funds.
 - **The finish lands on Flow** with the user's real data, not the explore screen.
 - **The tour bar is the decision, not a variation.** The Bar off toggle stays only for comparison. Skip goes to the next stop's first screen; ✕ always opens the pause confirm.
+
+## Contract with the budget builder (planner session, 2026-12-03)
+- **No "loan" in user-facing text** in either language (Arabic: no قرض/قروض, or أقرضته; use دين/ديون, سلّفته, or name the thing).
+- **"Money I lent"** is a debts-table record with direction "owed to me" (D43). A repayment is money coming back, never spending or income.
+- **The budget builder's "% known"** is computed by the engine (D42). With no data the card shows "Nothing to measure yet. Start with what you earn."
+- **The Get out of debt card** says "Pay off cards and debts in the smartest order." (D44)
+- **Budget stop done:** the builder calls the tour store's `setTourStopStatus('budget', 'done')` on plan approval.
