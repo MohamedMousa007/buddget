@@ -17,6 +17,7 @@ function fakeStore(held: { incomeSources?: unknown[]; debts?: unknown[]; savings
     addIncomeSource: vi.fn(),
     addSavingsAccount: vi.fn(() => 'pocket-1'),
     addDebt: vi.fn(() => `debt-${++n}`),
+    addCreditCardDebt: vi.fn(() => `card-${++n}`),
     addGoal: vi.fn(() => `goal-${++n}`),
   }
 }
@@ -43,6 +44,17 @@ describe('commitFlowEntities', () => {
     expect(store.addDebt).toHaveBeenCalledWith(expect.objectContaining({ name: 'debt:answered-loan', startingBalance: 9000, installmentAmount: 450, installmentCount: 20, interestFree: false }))
     expect(store.addDebt).toHaveBeenCalledWith(expect.objectContaining({ name: 'debt:answered-family', startingBalance: 3000, installmentAmount: 250, installmentCount: 12, interestFree: true }))
     expect(store.addGoal).toHaveBeenCalledWith(expect.objectContaining({ name: 'goal:car', category: 'car', targetAmount: 120000, monthlyContribution: 5000, targetDate: '2028-10-19' }))
+  })
+
+  it('an answered card balance becomes a real card (method + revolving card debt), not an instalment plan', () => {
+    const store = fakeStore()
+    const created = commitFlowEntities(answered({ debtKinds: ['card'], cardBalance: 6000, cardMin: 300 }), store as never, 'EGP', names, NOW)
+    expect(created['debt:answered-card']).toBe('card-1')
+    expect(store.addCreditCardDebt).toHaveBeenCalledWith(expect.objectContaining({ startingBalance: 6000, minimumPaymentPercent: 5, direction: 'i_owe' }), { name: 'debt:answered-card' })
+    expect(store.addDebt).not.toHaveBeenCalled()
+    const over = fakeStore()
+    commitFlowEntities(answered({ debtKinds: ['card'], cardBalance: 200, cardMin: 300 }), over as never, 'EGP', names, NOW)
+    expect(over.addCreditCardDebt).toHaveBeenCalledWith(expect.objectContaining({ minimumPaymentPercent: 100 }), expect.anything())
   })
 
   it('a weekly or biweekly payer gets a source of that frequency, per-paycheck amount and derived paydays (BUD4)', () => {

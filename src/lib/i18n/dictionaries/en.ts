@@ -1413,7 +1413,6 @@ export const en: Dictionary = {
     deleteDebtBody: 'This deletes the debt and its payment history. This cannot be undone.',
     editCardAria: 'Edit card',
     deleteCardLabel: 'Delete card',
-    deleteCardBody: 'This deletes the card debt and its history. This cannot be undone.',
     editPlanAria: 'Edit plan',
     deletePlanLabel: 'Delete plan',
     deletePlanBody: 'This deletes the installment plan and its history. This cannot be undone.',
