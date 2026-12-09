@@ -382,7 +382,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       currentAccount: (b) => `${b} Current`,
       cardLast4: 'Card last 4',
       netWorthHint: 'Add your accounts to see your net worth. Your debts are already counted.',
-      cardName: (b, k, t) => `${b} ${k}${t}`,
+      cardName: (b, k, t) => `${b.toLowerCase().includes(k.toLowerCase()) ? b : `${b} ${k}`}${t}`,
       accountLast4: 'Account last 4',
       accountNumberHint: (b) => `${b} messages show the account number`,
       track: 'Track',

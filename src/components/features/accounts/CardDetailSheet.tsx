@@ -31,7 +31,7 @@ import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useT } from '@/lib/i18n'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { useLightTouchCopy } from '@/lib/i18n/lightTouchCopy'
-import { accountDisplayName, accountTitle, cardKindLabel, moneyFlex } from './accountDisplay'
+import { accountDisplayName, accountTitle, cardKindLabel, moneyFlex, nameWithKind } from './accountDisplay'
 import { AccountNameValue } from './AccountPicker'
 import { SheetActivity } from './SheetActivity'
 import { CardCredits } from './CardCredits'
@@ -79,7 +79,7 @@ export function CardDetailSheet({ open, onClose, card, parent, masked, onEdit, o
   const kind = cardKindLabel(card.type, t)
   const bank = accountTitle(parent ?? card)
   // The card's own Name, else the account's Name (or provider) with the kind, as the card rows title it.
-  const name = card.label?.trim() || `${parent ? accountDisplayName(parent) : bank} ${kind}`
+  const name = card.label?.trim() || nameWithKind(parent ? accountDisplayName(parent) : bank, kind)
   const look = cardLook(card)
   // The card's plans live inside it (§4.10): owed once, shown as "X on the card + Y in N plans" and an Installments row.
   const creditDebt = card.type === 'credit_card' ? debts.find((d) => d.debtType === 'credit_card' && d.linkedPaymentMethodId === card.id) : undefined
