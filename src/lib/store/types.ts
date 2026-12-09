@@ -950,6 +950,9 @@ export interface Debt {
   principalCurrency?: DebtCurrency
   /** Instant (ISO) the principal moved. */
   principalAt?: string
+  /** Money owed to the user only (D43): when the rest was written off (the debt is then cleared) and how much, in its unit. */
+  writtenOffAt?: string
+  writtenOffAmount?: number
 }
 
 export interface DebtPayment {
@@ -1312,6 +1315,8 @@ export interface FinanceStore {
   updateDebt: (id: string, updates: Partial<Debt>) => void
   /** Marks a debt cleared (history); does not remove payments. */
   clearDebt: (id: string, clearedAtIsoDate?: string) => void
+  /** Money owed to the user only: write off what is still owed, dated (ISO instant, default now). Past months keep it. */
+  writeOffDebt: (id: string, atIso?: string) => void
   addDebtPayment: (payment: Omit<DebtPayment, 'id' | 'createdAt'>) => void
   /**
    * Atomically records a debt payment and matching expense (e.g. debt payment → expense with `linkedDebtId`).

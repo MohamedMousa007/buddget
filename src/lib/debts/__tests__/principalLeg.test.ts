@@ -43,9 +43,10 @@ const flow = () => {
 }
 const netWorth = () => {
   const st = s()
+  const m = stats()
   return computeNetWorth({
     ...accountsBasisFor(ledger(), base()), savingsAccounts: [], investmentHoldings: [], debts: st.debts, settings: st.settings,
-    exchangeRates: st.exchangeRates, goldPricePerGram: 0, goldPriceAvailable: false, lookup: () => null, debtRemaining: stats().debtRemainingTotal,
+    exchangeRates: st.exchangeRates, goldPricePerGram: 0, goldPriceAvailable: false, lookup: () => null, debtRemaining: m.debtRemainingTotal, receivablesRemaining: m.receivableRemainingTotal,
   } as never).netWorth
 }
 
@@ -86,12 +87,12 @@ describe('debt principal leg', () => {
     setOpeningBalance(cib, START, ago(10))
   })
 
-  it('lending 5,000 from CIB lowers CIB and net worth by 5,000 and is not spending, income or cash outflow', () => {
+  it('lending 5,000 from CIB lowers CIB by 5,000, leaves net worth flat (owed to you is an asset, D43) and is not spending, income or cash outflow', () => {
     const nw = netWorth()
     const before = flow()
     create('they_owe')
     expect(bal()).toBe(START - 5000)
-    expect(netWorth()).toBe(nw - 5000)
+    expect(netWorth()).toBe(nw)
     expect(flow()).toEqual(before)
     expect(s().expenses).toHaveLength(0)
     expect(s().incomeEvents).toHaveLength(0)
@@ -110,7 +111,7 @@ describe('debt principal leg', () => {
     const id = create('they_owe')
     receive(id, 2000)
     expect(bal()).toBe(START - 3000)
-    expect(netWorth()).toBe(nw - 3000)
+    expect(netWorth()).toBe(nw)
     receive(id, 3000)
     expect(bal()).toBe(START)
     expect(netWorth()).toBe(nw)
@@ -139,13 +140,13 @@ describe('debt principal leg', () => {
     expect(bal()).toBe(START - 5000)
   })
 
-  it('answering No books no leg: today\'s behaviour, and debts that never had one stay untouched', () => {
+  it('answering No books no leg: the account stays, and what is owed still counts as an asset (D43)', () => {
     const nw = netWorth()
     const id = create('they_owe', { leg: false })
     const d = s().debts.find((x) => x.id === id)!
     expect([d.principalPaymentMethodId, d.principalAmount, d.principalCurrency, d.principalAt]).toEqual([undefined, undefined, undefined, undefined])
     expect(bal()).toBe(START)
-    expect(netWorth()).toBe(nw)
+    expect(netWorth()).toBe(nw + 5000)
   })
 
   it('deleting the debt removes its leg: the account is back', () => {
@@ -213,7 +214,8 @@ describe('debt principal leg', () => {
       s().updateExpense(m!.id, linkedExpensePatch(id))
 
       expect(bal()).toBe(START - 5000)
-      expect(netWorth()).toBe(nw - 5000)
+      // The money left CIB and is now owed back: an asset, so net worth is flat (D43).
+      expect(netWorth()).toBe(nw)
       expect(stats().totalSpentExcludingSavings).toBe(0)
       // The transfer is real cash that left: it stays in the month's cash outflow, as every spend-excluded row does.
       expect(stats().cashOutflow).toBe(5000)

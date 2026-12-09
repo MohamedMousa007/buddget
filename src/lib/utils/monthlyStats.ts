@@ -108,6 +108,7 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
       categoryBudgetCaps: {} as Record<string, number>,
       debtRemainingTotal: 0,
       debtRemainingIncomplete: false,
+      receivableRemainingTotal: 0,
       baseCurrency: settings.baseCurrency,
       incomeBlocked: false,
       daysElapsed: 1,
@@ -267,6 +268,10 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
     goldOk,
     expenses
   )
+  // Money owed to the user (D43): an asset, never part of what they owe. Written off or settled = cleared = 0.
+  const { total: receivableRemainingTotal } = totalDebtRemainingDetail(
+    debts.filter(isOwedToUser), debtPayments, settings.baseCurrency, exchangeRates, goldPricePerGram, goldOk, expenses
+  )
 
   // Cash that actually left the account this month — the flow side of net worth.
   // Distinct from `totalSpentExcludingSavings` (consumption), which every budget/pace
@@ -355,6 +360,8 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
     debtRemainingTotal,
     /** True when an owed gold debt is left out of the total because gold has no live price. */
     debtRemainingIncomplete,
+    /** What others still owe the user, in base currency: an asset in net worth. */
+    receivableRemainingTotal,
     cashOutflow,
     baseCurrency: settings.baseCurrency,
     incomeBlocked,

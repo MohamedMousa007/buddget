@@ -55,6 +55,7 @@ export function useNetWorth() {
         goldPriceAvailable,
         lookup,
         debtRemaining: stats.debtRemainingTotal,
+        receivablesRemaining: stats.receivableRemainingTotal,
       }),
     [
       savingsAccounts,
@@ -66,6 +67,7 @@ export function useNetWorth() {
       goldPricePerGram,
       goldPriceAvailable,
       stats.debtRemainingTotal,
+      stats.receivableRemainingTotal,
       basis,
     ],
   )

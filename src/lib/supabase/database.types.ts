@@ -1696,6 +1696,8 @@ export type Database = {
           person: string | null
           principal_amount: number | null
           principal_at: string | null
+          written_off_amount: number | null
+          written_off_at: string | null
           principal_currency:
             | Database["public"]["Enums"]["currency_code"]
             | null
@@ -1753,6 +1755,8 @@ export type Database = {
           person?: string | null
           principal_amount?: number | null
           principal_at?: string | null
+          written_off_amount?: number | null
+          written_off_at?: string | null
           principal_currency?:
             | Database["public"]["Enums"]["currency_code"]
             | null
@@ -1810,6 +1814,8 @@ export type Database = {
           person?: string | null
           principal_amount?: number | null
           principal_at?: string | null
+          written_off_amount?: number | null
+          written_off_at?: string | null
           principal_currency?:
             | Database["public"]["Enums"]["currency_code"]
             | null
