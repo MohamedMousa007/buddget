@@ -3,10 +3,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
+import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import type { CreateIntent } from '@/lib/budget/templates'
 import type { BudgetBlock } from '@/lib/store/types'
 import type { FlowState } from '@/lib/budget/flow/types'
+
+type StudioTarget = { intent: CreateIntent | null; handover?: FlowState; resumeId?: string; blank?: boolean }
+
+/** What a chat request opens. Under planner_v3 the chat's collected answers are dropped: the new builder reads the person's own records and asks its own questions. */
+export const chatStudioTarget = (handover: FlowState | null, plannerV3: boolean): StudioTarget => (handover && !plannerV3 ? { intent: null, handover } : { intent: null })
 
 export interface ReviewTarget {
   id: string
@@ -27,17 +33,20 @@ export function useBudgetTakeover(onActivate: (id: string) => void) {
   const [building, setBuilding] = useState<string | null>(null)
   const [buildEmpty, setBuildEmpty] = useState(false)
   const [creating, setCreating] = useState(false)
-  const [studio, setStudio] = useState<{ intent: CreateIntent | null; handover?: FlowState; resumeId?: string; blank?: boolean } | null>(null)
+  const [studio, setStudio] = useState<StudioTarget | null>(null)
   const [review, setReview] = useState<ReviewTarget | null>(null)
 
   // Buddgy's chat can start the guided setup; the request is honoured once, here, and cleared.
   const studioRequested = useSettingsStore((s) => s.budgetStudioRequested)
+  const plannerFlag = useFeatureFlag('planner_v3')
   useEffect(() => {
     if (!studioRequested) return
     const handover = useSettingsStore.getState().budgetStudioHandover
+    // A hand-over waits for the flag, so it can never open the old Studio for someone who is on the new builder.
+    if (handover && plannerFlag === null) return
     useSettingsStore.getState().clearBudgetStudioRequest()
-    setStudio(handover ? { intent: null, handover } : { intent: null })
-  }, [studioRequested])
+    setStudio(chatStudioTarget(handover, plannerFlag === true))
+  }, [studioRequested, plannerFlag])
 
   const openBuilder = useCallback((id: string, empty = false) => {
     setCreating(false)
