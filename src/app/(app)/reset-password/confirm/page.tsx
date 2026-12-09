@@ -14,6 +14,7 @@ import { AuthPasswordField } from '@/components/features/auth-modal/AuthPassword
 import { changePassword } from '@/lib/auth/changePassword'
 import { useAuthSecurityCopy } from '@/lib/i18n/authSecurityCopy'
 import { setPasswordUpdatedHint } from '@/components/auth/passwordUpdatedHint'
+import { markSessionEphemeral } from '@/hooks/useEphemeralSessionGuard'
 
 type ValidationTone = 'neutral' | 'valid' | 'error'
 
@@ -126,7 +127,6 @@ export default function ResetPasswordConfirmPage() {
     const result = await changePassword({
       newPassword: password,
       ...(fromSettings ? { currentPassword: current } : {}),
-      announce: !fromSettings,
     })
     if (result !== 'ok') {
       setLoading(false)
@@ -143,15 +143,9 @@ export default function ResetPasswordConfirmPage() {
       window.location.replace(withTrailingSlash('/settings/security'))
       return
     }
-    try {
-      clearBudgetData()
-    } catch (e) {
-      console.error('[reset-password] clearBudgetData failed', e)
-    }
-    // Local scope clears this recovery session; the server has already signed out the account's other devices.
-    await supabase.auth.signOut({ scope: 'local' })
-    setLoading(false)
-    // Leaves the bare reset-password context → full load into the app shell.
+    // changePassword signed this device back in with the new password, so home loads signed in with a success note.
+    // An old "Remember me off" marker would sign this fresh session out on the next load.
+    markSessionEphemeral(false)
     setPasswordUpdatedHint()
     window.location.replace('/')
   }

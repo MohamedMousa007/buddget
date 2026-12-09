@@ -1,6 +1,6 @@
 const KEY = 'bdg-pw-updated'
 
-/** Set just before the reset flow's full reload, so the next page asks the server about the one-shot cookie (HttpOnly, so unreadable here). */
+/** Set just before a full reload that follows a password reset, so the next page can say it worked. */
 export function setPasswordUpdatedHint(): void {
   try { sessionStorage.setItem(KEY, '1') } catch { /* private mode: the message is skipped, the password is still changed */ }
 }

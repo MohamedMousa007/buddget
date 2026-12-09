@@ -15,10 +15,10 @@ async function sessionEmail(): Promise<string | null> {
   }
 }
 
-export async function changePassword(input: { newPassword: string; currentPassword?: string; announce?: boolean }): Promise<ChangePasswordResult> {
+export async function changePassword(input: { newPassword: string; currentPassword?: string }): Promise<ChangePasswordResult> {
   try {
     // Read before the request: the server's password update ends this session too.
-    const email = input.announce ? null : await sessionEmail()
+    const email = await sessionEmail()
     const res = await apiFetchAuth('/api/auth/password/change', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -32,8 +32,11 @@ export async function changePassword(input: { newPassword: string; currentPasswo
       const { clearLocalBiometric } = await import('@/lib/native/biometricAuth')
       await clearLocalBiometric()
     }
-    // `announce` marks a reset that ends signed out; every other change keeps this device signed in.
-    if (email && (res.ok || body?.passwordChanged)) await createClient().auth.signInWithPassword({ email, password: input.newPassword })
+    if (email && (res.ok || body?.passwordChanged)) {
+      const { error } = await createClient().auth.signInWithPassword({ email, password: input.newPassword })
+      // The old session is already revoked: drop it, so the next screen asks for the new password instead of failing later.
+      if (error) await createClient().auth.signOut({ scope: 'local' })
+    }
     if (res.ok) return 'ok'
     // The password did change; only signing out other devices failed (the server logged why). Reporting a failure
     // would send the user to retry with a password that is no longer current.

@@ -2420,6 +2420,7 @@ export const ar: Dictionary = {
     errorWeakPassword: 'استخدم حرفاً واحداً على الأقل ورقماً واحداً.',
     requestNewLink: 'اطلب رابطاً جديداً',
     buttonSubmit: 'تحديث كلمة المرور',
+    successSignedIn: 'تم تحديث كلمة المرور.',
     successSignInPrompt: 'تم تحديث كلمة المرور. سجّل الدخول بكلمة المرور الجديدة للمتابعة.',
   },
 
