@@ -98,6 +98,9 @@ export function incomeOf(src: IncomeRecord, prov: Loose): Loose {
   // (`nextPayday`) is used as given (document 24, section 2).
   return overlay({ id: src.id, label: src.name, value: money(src.amount, src.currency), cadence, net: true, stability: src.irregular ? 'variable' : 'fixed', ...(src.paymentMethodId ? { accountId: src.paymentMethodId } : {}), prov }, src.planner)
 }
+/** Cash the person does not track (no balance yet) is not a gap in the plan: no one is asked what is in a wallet they never counted. */
+export const untrackedCash = (pm: AccountRecord): boolean => pm.type === 'cash' && pm.balance == null
+
 export function accountOf(pm: AccountRecord, pockets: PocketRecord[], prov: Loose): Loose {
   const inside = pockets.filter((s) => s.heldInPaymentMethodId === pm.id && s.currency === pm.currency).reduce((t, s) => t + s.currentBalance, 0)
   // Free to spend is the balance less the pockets kept inside the account (each pocket becomes its own savings). With
@@ -193,7 +196,7 @@ export function fromStore(app: PlannerRecords, { at, builder = {} }: { at: strin
     id: app.id, country: app.profile.country, planCur: app.profile.currency,
     incomes: app.incomeSources.map((s) => incomeOf(s, prov)),
     accounts: [
-      ...pms.filter((x) => ACCOUNT_TYPES[x.type]).map((x) => accountOf(x, pockets, prov)),
+      ...pms.filter((x) => ACCOUNT_TYPES[x.type] && !untrackedCash(x)).map((x) => accountOf(x, pockets, prov)),
       ...pockets.map((s) => savingsOf(s, prov)),
       ...app.holdings.map((h) => holdingOf(h, prov)),
       ...debts.filter((d) => d.direction === 'they_owe').map((d) => lentOf(d, prov)),

@@ -5,6 +5,7 @@
 import type { BudgetBlock, BudgetLineConfidence, BudgetLinkType, BudgetPlan, BudgetPlanCategory, BudgetPlanIntent, PlannerPlanLine, PlannerPlanMeta } from '@/lib/store/types'
 import { unitOf } from './money'
 import { ledgerEntryOf } from './ledgerMap'
+import { unknownBlocks } from './review/unknown'
 import type { Intent, Loose, Plan, PlanLine } from './types'
 
 /** What `planView` reads live for a record, in minor units of the plan currency (the caller converts and rounds). */
@@ -30,6 +31,8 @@ export interface MapContext {
   nameOf?: (group: LineGroup) => string
   /** The plan being replaced: a line keeps its category id, so a re-save changes nothing that did not change. */
   prior?: BudgetPlan | null
+  /** A plan typed line by line (Blank): no question was skipped, so open questions are not gaps. */
+  typedByHand?: boolean
 }
 
 /** One stored category's worth of engine lines. */
@@ -150,12 +153,13 @@ export function toBudgetPlan(plan: Plan, ctx: MapContext): MappedPlan {
     }
   }
 
+  const unknown = ctx.typedByHand ? [] : unknownBlocks(plan.questions ?? [])
   // Plain JSON, as the column holds it: a value that is `undefined` here must not make a stored copy differ from this one.
   const planner: PlannerPlanMeta = JSON.parse(JSON.stringify({
     v: 1, engine: plan.meta.engine, policy: plan.meta.policy,
     snapshot: { id: ctx.snapshot.id, asOf: ctx.snapshot.asOf, snap: ctx.snapshot },
     inputHash: plan.meta.inputHash, asOf: plan.meta.asOf, scenario: plan.meta.scenario, intent: plan.meta.intent, status: plan.status,
-    missing: plan.verdict.missing ?? [], undistributed: plan.alloc.undistributed, lines,
+    missing: plan.verdict.missing ?? [], ...(unknown.length ? { unknownBlocks: unknown } : {}), undistributed: plan.alloc.undistributed, lines,
   }))
   return {
     fields: {

@@ -57,7 +57,7 @@ export function PlanQuestionField({ q, form, errors, words, cur, onChange, onTap
       return (
         <div key={path} data-field={path}>
           {alone ? <AmountHero value={String(value ?? '')} onChange={(v) => set(path, v)} currency={fieldCur} aria-label={labelOf(f)} line={f.help ? words.plain(f.help) : undefined} />
-            : <AmountField value={String(value ?? '')} onChange={(v) => set(path, v)} currency={fieldCur} label={labelOf(f)} aria-label={labelOf(f)} grouped />}
+            : <AmountField unitAs="code" value={String(value ?? '')} onChange={(v) => set(path, v)} currency={fieldCur} label={labelOf(f)} aria-label={labelOf(f)} grouped />}
           {note}
         </div>
       )

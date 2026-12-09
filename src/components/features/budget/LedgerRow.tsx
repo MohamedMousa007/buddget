@@ -123,12 +123,14 @@ export interface LedgerRowBaseProps {
   flagged?: boolean
   /** A small badge after the name, e.g. "Start here". */
   tag?: string
+  /** Lets a long name wrap onto a second line instead of ending in an ellipsis. Default off. */
+  wrapName?: boolean
   ariaLabel: string
   onOpen: () => void
 }
 
 /** The ledger row's look with no plan behind it: tile, name, status in words, and the figure that matters. */
-export function LedgerRowBase({ cat, icon, name, status, tone, amount, sub, flagged = false, tag, ariaLabel, onOpen }: LedgerRowBaseProps) {
+export function LedgerRowBase({ cat, icon, name, status, tone, amount, sub, flagged = false, tag, wrapName = false, ariaLabel, onOpen }: LedgerRowBaseProps) {
   return (
     <li>
       <button
@@ -143,7 +145,7 @@ export function LedgerRowBase({ cat, icon, name, status, tone, amount, sub, flag
         </TintedTile>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-[0.9375rem] font-semibold leading-tight text-[var(--color-brand-text-primary)]">{name}</span>
+            <span className={`${wrapName ? 'line-clamp-2' : 'truncate'} text-[0.9375rem] font-semibold leading-tight text-[var(--color-brand-text-primary)]`}>{name}</span>
             {tag ? <Badge tone="brand" size="sm" className="shrink-0">{tag}</Badge> : null}
           </span>
           <span className="flex min-w-0 items-center gap-1 text-xs font-medium leading-snug" style={{ color: TONE[tone] }}>

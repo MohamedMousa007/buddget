@@ -683,6 +683,8 @@ export interface PlannerPlanMeta {
   status: string
   /** Question ids still open when the plan was built. */
   missing: string[]
+  /** Blocks whose amounts were never given (their questions were skipped): unknown, not zero. Absent when none. */
+  unknownBlocks?: BudgetBlock[]
   undistributed: number
   lines: Record<string, PlannerPlanLine>
   /** The person changed a line after approval: the planner never re-derives this plan, it offers a new build. */

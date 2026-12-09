@@ -15,7 +15,7 @@ import { debtLineSpendByDebt } from '@/lib/budget/liveLinks'
 import { ledgerDebtPaidByDebt, spendByLine } from '@/lib/budget/lineSpend'
 import { applyOps, type OpsResult, type PlanOp } from '@/lib/budget/ops'
 import { summarizePlan } from '@/lib/budget/planSummary'
-import type { BudgetBlock, BudgetPlan, BudgetPlanCategory, FinanceStore } from '@/lib/store/types'
+import type { BudgetBlock, BudgetPlan, BudgetPlanCategory, Currency, FinanceStore } from '@/lib/store/types'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { tryConvertCurrency } from '@/lib/utils/currency'
 import { calculateCategorySpending, filterExpensesByMonth, projectedIncomeForMonth } from '@/lib/utils/calculations'
@@ -289,6 +289,11 @@ function resolvePlan(args: Record<string, unknown>): { plan: BudgetPlan } | { er
   }
 }
 
+/** A plan with amounts it never learned has no honest savings rate: a dash, not the inflated figure. */
+const savingsText = (sum: { savingsRate: number; unknownAny: boolean }) => (sum.unknownAny ? '—' : `${round0(sum.savingsRate)}%`)
+
+const freeText = (sum: { free: number; unknownAny: boolean }, base: Currency) => (sum.unknownAny ? '—' : money(round0(sum.free), base))
+
 const planRows = (s: FinanceStore, plan: BudgetPlan, ctx: ToolContext, against?: BudgetPlan | null): PreviewRow[] => {
   const L = budgetLabels(ctx.locale)
   const base = s.settings.baseCurrency
@@ -298,8 +303,8 @@ const planRows = (s: FinanceStore, plan: BudgetPlan, ctx: ToolContext, against?:
   return [
     ...(against ? [{ label: L.plan, before: against.name, value: plan.name }] : []),
     row(L.planned, money(round0(now.total), base), was ? money(round0(was.total), base) : undefined),
-    row(L.leftToAssign, money(round0(now.free), base), was ? money(round0(was.free), base) : undefined),
-    row(L.savingsRate, `${round0(now.savingsRate)}%`, was ? `${round0(was.savingsRate)}%` : undefined),
+    row(L.leftToAssign, freeText(now, base), was ? freeText(was, base) : undefined),
+    row(L.savingsRate, savingsText(now), was ? savingsText(was) : undefined),
     row(L.lines, String(now.lineCount), was ? String(was.lineCount) : undefined),
   ]
 }
