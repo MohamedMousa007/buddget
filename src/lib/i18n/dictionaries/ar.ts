@@ -9,8 +9,8 @@ import { catalogCopyAr } from '../catalogCopy'
 import { arCount, arPlural } from '../arPlural'
 
 /** Keeps the figure highlighted (`*n*`) inside a count noun that carries its number ("11 فاتورة"); 1 and 2 have no digit to mark. */
-const AR_SEC = { one: 'ثانية', two: 'ثانيتين', few: 'ثوانٍ', many: 'ثانية', fem: true }
 const starNumber = (n: number, text: string): string => text.replace(String(n), `*${n}*`)
+const AR_SEC = { one: 'ثانية', two: 'ثانيتين', few: 'ثوانٍ', many: 'ثانية', fem: true }
 
 export const ar: Dictionary = {
   /** Layout stays LTR; Arabic is typography + `data-locale` text alignment only. */
