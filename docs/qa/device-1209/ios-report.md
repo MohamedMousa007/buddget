@@ -123,3 +123,22 @@ Note: the `expense_category` enum has no "Dining", so Food 500 was used.
   - EN: "Your top category this month is Groceries at 2,400 EGP." (Instant) - `buddgy-b-en.png`
   - AR: "أعلى فئة صرف لديك هذا الشهر هي البقالة بمبلغ 2400 جنيه." (Quick, Checked: Month summary) - `buddgy-b-ar.png`
 - Hypothesis confirmed for EN: without a Groceries plan row the Groceries spend is dropped and Transport 700 is named top; with the row, Groceries is named. AR without the row returns the total spend as Transport 3600. Flow hero counts all spend against the plan cap (3,600 of 1,000 in (a)).
+
+## Round 5 (dev 42945f40)
+
+Debug build (bundle `app.buddget`, includes #180), iPhone 17 simulator, shots in `docs/qa/device-1209/ios/round5/`. Partial run: the host was at load average 20-38 (other sessions), the simulator lagged badly, and only one synthetic user (`qa-e2e-ios5-s1`, plus a viewer `admin_staff` row) was used. User and staff row deleted; 0 `qa-e2e-ios5-*` left (3 `qa-e2e-pr-*` users belong to another session and were not touched).
+
+| # | Check | Verdict | Evidence |
+|---|-------|---------|----------|
+| 1 | #180 header and tab bar below status bar after the code step | NOT FULLY TESTED. Header and tab bar sit correctly after sign-in (cold start, one user). The keyboard was already hidden when the code completed (no software keyboard appeared on the code screen), so the "keyboard was up" case, warm start and the second user were not run | `post-reload.png`, `post-skip.png` |
+| 2 | #184 single-input code | Digits: FIXED (183792 and 508886 typed fast, all 6 kept, LTR). Auto-submit: NOT FIXED (waited 15 s, nothing happened) | `code-typed2.png`, `code-typed3.png`, `after-code-s1c.png` |
+| 3 | Buddgy top category (#178) | EN FIXED: "Your top category this month is Groceries at 2,400 EGP." (Instant). AR NOT RUN: the control tool refuses non-ASCII text and the pasteboard route timed out | `buddgy-top-en.png` |
+| 4 | Status bar | Light system: dark text on light screens, white on the dark sign-in and code screens, OK. Dark system: in-app screen keeps its light theme and dark text, OK. Welcome screen in dark system not captured | `app-dark-buddgy.png`, `cold-splash.png` |
+
+Other findings
+- P2: Confirm on the code screen does nothing and shows no error when the code is rejected (tapped twice, 15 s each, no message). It happened with a magiclink-type code for an unconfirmed signup user; a signup-type code worked.
+- P2: right after the code was accepted the app showed "This page couldn't load" (Reload fixed it). May be load-related.
+- P3: tapping the code boxes does not raise the keyboard; only the first box focuses reliably (software keyboard hidden, hardware keyboard likely attached).
+- P3: cold-start splash is light with a white status bar clock (unreadable) before the sign-in screen (`cold-splash.png`).
+- P3: sign-in tagline cross-fade overlaps two lines mid-transition, and the tagline shows through the keyboard accessory bar.
+- P3: Over-budget hero shows "over by 2,600 of 1,000" with 0/day for a Transport-only plan (all spend counted against the plan cap).

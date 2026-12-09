@@ -121,3 +121,56 @@ P3
 - Consistency: "E£" vs "EGP"; plan lines all use the same wallet icon after activation; two different heading scales on question pages.
 - Contrast: tour counter 4.2:1 in dark; header on dark theme unreadable status bar.
 - Touch targets under 44: sign-in arrow and password toggle 32x32, sheet close 32x32, Undo 65x28, header Budget and Profile 36x36.
+
+## Round 3 (dev 4d741a8e)
+
+Emulator `buddget_api35` (API 35), debug APK `app.buddget`. Shots in `docs/qa/device-1209/android/round3/`. Users: synthetic `qa-e2e-and3-*` only (s1 seeded: 3 accounts, QNB credit card with 8,420 debt, 5 expenses with Groceries 3,040 highest, a plan with 4 lines, a goal, salary; t1 and t2 fresh staff, role viewer, one `admin_staff` row each, made before first sign-in). Rows and users deleted at the end; 0 users and 0 staff rows left. Sign-in path: the app offers only password for a passwordless user ("Sign me in") with "Forgot your password?", so every sign-in used Forgot password with a recovery code from `generate_link` type `recovery`. Seeded data confirmed on screen first (Flow 5,620 spent, Accounts 61,500 net worth).
+
+### Verdicts
+
+| # | Item | Verdict | Shot |
+|---|---|---|---|
+| 1 | Tour on first load, no old checklist | NOT FIXED (t1 and t2: "Pick up where you left off" shows and stays 60 s+; the tour/onboarding starts only after force-stop and relaunch) | t1-firstload-30s, t2-firstload-45s, t1-relaunch2 |
+| 2 | Tour counter "1/9" readable in dark | FIXED (dark text on teal bar, 7.74:1) | tour-dark-stop1 |
+| 3 | Status bar | PARTLY. Sign-in, code and welcome: dark bar with light icons, FIXED. System dark + app dark: FIXED. Dark-OS cold start: no light strip, FIXED. System dark + app light: NOT FIXED, dark bar with dark icons, clock invisible. System light + app dark: NOT FIXED, light bar with white icons, invisible. The bar follows the OS, not the in-app theme | s1-sysdark-inapp, s1-syslight-appdark, s1-sysdark-appdark, dark-cold-1..3 |
+| 4 | After code sign-in lands home with header and tabs | NOT FIXED. Stays on `/reset-password/confirm/` with skeleton or home content, no header, no tab bar (t1, t2, s1); no new-password page appears; relaunch is needed | s1-firstload, s1-firstload2 |
+| 5 | React #418 | PRESENT on every fresh sign-in (t1 22:01:56, t2 22:10:45, s1 22:17:25); gone on signed-in cold starts (incl. dark-OS). Text below | |
+| 6 | Amount fields numeric keyboard | FIXED in the DOM: `inputmode="decimal"` on Add expense, goal Add money, budget line, add-account balance, prepaid card balance; `numeric` on last-4 and the OTP box. The emulator keyboard cannot confirm the layout: a plain `<input type=tel>` also shows QWERTY (WebView reports inputType 0 on this image), so a real device check is needed | addexp-kb, tel-test, goaladd, line |
+| 7 | "EGP" everywhere, no "Credit Credit", Flow "of N budget" | FIXED. Card sheet "QNB Credit", row "Credit 6019", sheet "EGP a month", Flow "of 9,500 budget". Flow "3,880 left of 9,500" vs Budget "510 left of 4,500" still differ (Budget counts everyday lines only), P3 | s1-cardsheet, s1-line, s1-home |
+| 8 | Code input | FIXED. Wrong code: error shown, boxes cleared, first box refocused. Correct code: signed in, no "page couldn't load". Number of submits not countable from the WebView. Wording: a wrong code says "This code has expired. Request a new one." (P3) | wrongcode |
+| 9 | Card-delete Undo | FIXED. Delete: free to spend 64,500 to 66,500 (debt gone); Undo within 1 s: card back under CIB, "2,000 owed on cards", Debts > Cards "CIB Credit ••4412 2,000", You owe 5,000 | s1-undo-toast, s1-undo-result, s1-debts-cards |
+
+### Item 1 data (tour failed)
+
+First `/api/flags?platform=android` request (resource timing, same host the app uses): t1 at 5.3 s after the sign-in screen, t2 at 1.85 s after the code was typed (after `auth/welcome` 200 and the second `app-config` 200): status 200. No `/api/flags` call before sign-in, so no 401 first call. Body fetched with the user's bearer right after sign-in, on both `buddget.app` and `dev.buddget.app`: `{"flags":{"onboarding_v1":true,"onboarding_v2":true,"subs_sms_scan":false}}`. Unauthenticated call: 401 `{"error":"Not authenticated"}`. Logcat has no flag or `serverSyncedFor` lines (Capacitor console prints only `[object Object]`/`undefined`). The flag is on and the route is `/reset-password/confirm/` at that moment, so the cause is likely the gate that waits on `serverSyncedFor`/shell (item 4), not the flag value. The native app calls `https://buddget.app/api`, not dev.
+
+### React #418 (verbatim, same each time)
+
+`E/Capacitor/Console: File: https://localhost/_next/static/chunks/7771-7d6128ccd60e1f69.js - Line 3 - Msg: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.`
+then `...chunks/0937d497-6d27d1045639180b.js - Line 3 - Msg: Uncaught Error: Minified React error #418; ...` and a `[object Object]` error from `5435.0f64061718106223.js` line 15 about 1 s later.
+
+### New issues
+
+P1
+- Status bar unreadable whenever the OS theme and the in-app theme differ (clock and icons invisible); a new user defaults to app Light, so any dark-OS user hits it.
+- Item 4 and item 1 above.
+
+P2
+- None new.
+
+P3
+- Wrong OTP says "expired".
+- Typing an email with `adb input text` dropped chars twice right after cold start (".test" lost; field kept "...buddget-qa"); likely adb timing, not confirmed.
+- Zakat prompt and "Link it?" salary prompt cover the top of Savings and Flow on first view.
+- Seed note: my goal had no currency, so it showed AED (goal Add money "AED", Goals hero 176,368 EGP of 734,866); a seed gap, not an app bug.
+
+## Round 3b (password sign-in, dev 4d741a8e)
+
+Question: does the onboarding tour start on first load for a brand-new staff user who signs in with email + password (not Forgot password)? Emulator `buddget_api35`, debug APK `app.buddget`, `pm clear` before each user. Users: `qa-e2e-and4-<ts>-1` and `-2` (created by the admin API with a password and `email_confirm: true`, one `admin_staff` row each, role `viewer`, made before first sign-in); deleted afterwards, 0 users and 0 staff rows left. Shots in `docs/qa/device-1209/android/round3b/`.
+
+| User | Tour/onboarding starts on first load | Route | Header and tabs | React #418 in logcat |
+|---|---|---|---|---|
+| 1 | YES. Welcome splash 5 s after "Sign me in", then "Hi, I'm Buddgy" (onboarding v2) at 15 s and 30 s; "Let's go" opens "A few basics" | `/start` (WebView devtools URL) | None (full-screen onboarding, no header, no tab bar) | No (0 "Minified React" lines) |
+| 2 | YES, same sequence and timing | `/start` | None | No |
+
+Finding: with a normal password sign-in the first load goes straight to `/start`, never stuck on `/reset-password/confirm`, and no #418. The failures in rounds 2 and 3 (checklist shown, tour only after relaunch, #418) are specific to the Forgot-password recovery-code path. Not walked: the 1/9 spotlight tour that follows the basics page, only that onboarding begins. Sign-in typing was done with `adb input text`.
