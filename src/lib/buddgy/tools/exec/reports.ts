@@ -8,6 +8,7 @@ import type { ReadImpl } from '@/lib/buddgy/tools/types'
 import { countedDebtPayments, countedDebts } from '@/lib/spending/exclusion'
 import { computeMonthlyStats } from '@/lib/utils/monthlyStats'
 import { isNonSpendExpense } from '@/lib/constants/categoryMeta'
+import { rankSpendCategories } from '@/lib/utils/topCategories'
 import { expenseAmountInBase } from '@/lib/utils/calculations'
 import type { Expense, FinanceStore } from '@/lib/store/types'
 import { useBillingStore } from '@/lib/billing/billingStore'
@@ -55,9 +56,7 @@ const get_summary: ReadImpl = (args) => {
     monthFilter,
     trustLocalFinance: true,
   })
-  const top = Object.entries(st.categorySpending)
-    .filter(([, spent]) => spent > 0)
-    .sort(([, a], [, b]) => b - a)
+  const top = rankSpendCategories(st.spendingByEnum)
     .slice(0, 6)
     .map(([name, spent]) => ({ name, spent: r0(spent), cap: st.categoryBudgetCaps[name] ? r0(st.categoryBudgetCaps[name]) : undefined }))
   return {

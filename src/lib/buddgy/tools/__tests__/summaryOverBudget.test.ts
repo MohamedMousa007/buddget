@@ -16,6 +16,7 @@ vi.mock('@/lib/utils/monthlyStats', () => ({
     debtRemainingTotal: 0,
     incomeBlocked: false,
     categorySpending: { Transport: 700, Groceries: 3040, Dining: 1500 },
+    spendingByEnum: { Transport: 700, Groceries: 3040, Dining: 1500 },
     categoryBudgetCaps: { Transport: 2000, Groceries: 3000, Dining: 1000 },
     overBudgetCategories: [{ category: 'Transport', spent: 700, cap: 2000, overBy: 50 }],
   }),
