@@ -15,7 +15,10 @@ import { registerBackGuard } from '@/lib/navigation/backGuard'
 import { currentAnswers, type AnswerStore } from '@/lib/planner/profile/confirmAnswer'
 import { buildPlannerPlan, liveAmountsOf, type PlannerState } from '@/lib/planner/profile/fromState'
 import { estimateFor } from '@/lib/planner/policy'
-import { savePlannerPlan } from '@/lib/planner/savePlan'
+import { reopenPlan } from '@/lib/planner/reopen'
+import { isDerivable, savePlannerPlan } from '@/lib/planner/savePlan'
+import { canApprove, withoutTrim, withTrim } from '@/lib/planner/review/choices'
+import { heldPrefs, saveDebtOrder, saveScenario, saveTrims } from '@/lib/planner/review/prefs'
 import { saveEstimate, saveFields, saveNone, saveRemove, saveTold, setPrefs, type FieldError, type SaveOutcome } from '@/lib/planner/flow/answers'
 import { askAgain, holdQuestions, initialDraft, keepGoing, popStep, resumeDraft, skipQuestion, stepDone, type PlannerDraft, type StepHow } from '@/lib/planner/flow/draft'
 import { formOf, type FormValues } from '@/lib/planner/flow/form'
@@ -31,14 +34,17 @@ import { AnswersSheet } from './AnswersSheet'
 import { DescribeBox } from './DescribeBox'
 import { PlanChecklist, PlanKnownSheet } from './PlanKnownSheet'
 import { PlanQuestionField } from './PlanQuestionField'
+import { PlanReview } from './PlanReview'
 import { QuestionBar } from './QuestionBar'
 import { usePlannerCopy, type PlannerWords } from './usePlannerCopy'
 
 export interface PlannerPageProps {
   intent: CreateIntent | null
   onClose: () => void
-  /** The plan was saved as a draft: the review takes over. */
-  onBuilt: (planId: string) => void
+  /** A saved v3 draft to reopen straight on its review (Continue from the chooser). */
+  resumeId?: string | null
+  /** The plan was saved and approved: the page promotes it and activates it. */
+  onApprove: (planId: string) => void
 }
 
 const pick = (s: PlannerState & Record<string, unknown>): PlannerState => ({
@@ -56,7 +62,7 @@ const asked = (id: string): Loose | null =>
 const heading = (text: string) => <h2 className="text-xl font-semibold leading-snug tracking-tight" tabIndex={-1}>{text}</h2>
 
 /** The Budget Builder's question flow (flag planner_v3): describe it once, then one question at a time until there is enough for a solid plan. */
-export function PlannerPage({ intent, onClose, onBuilt }: PlannerPageProps) {
+export function PlannerPage({ intent, onClose, resumeId = null, onApprove }: PlannerPageProps) {
   const words = usePlannerCopy()
   const page = useBudgetPageCopy()
   const confirm = useConfirm()
@@ -77,6 +83,11 @@ export function PlannerPage({ intent, onClose, onBuilt }: PlannerPageProps) {
   const [fold, setFold] = useState(false)
   const [failed, setFailed] = useState<'save' | 'blocked' | null>(null)
   const [why, setWhy] = useState<string | null>(null)
+  const [savedId, setSavedId] = useState<string | null>(resumeId)
+  const [reviewing, setReviewing] = useState(resumeId !== null)
+  const [declined, setDeclined] = useState<string[]>([])
+  const [approving, setApproving] = useState(false)
+  const [approveFailed, setApproveFailed] = useState<'save' | 'blocked' | 'too_big' | null>(null)
   const aborter = useRef<AbortController | null>(null)
 
   useEffect(() => { saveDraft({ ...draft, savedAt: Date.now() }) }, [draft, saveDraft])
@@ -146,8 +157,39 @@ export function PlannerPage({ intent, onClose, onBuilt }: PlannerPageProps) {
     const { read: r, plan: p } = buildPlannerPlan(st, now)
     const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now) }, { name: page.planNames.fresh })
     if (!res.ok) return setFailed(res.reason === 'blocked' ? 'blocked' : 'save')
+    setSavedId(res.planId)
+    setReviewing(true)
+  }
+
+  const prefs = useMemo(() => heldPrefs(state.plannerAnswers), [state.plannerAnswers])
+  const prices = useMemo(() => {
+    const plan0 = resumeId ? useFinanceStore.getState().budgetPlans.find((x) => x.id === resumeId) : null
+    if (!plan0 || !isDerivable(plan0)) return null
+    const out = reopenPlan(plan0, { profile: read.profile, market: read.market })
+    return out.state === 'not_derivable' ? null : out.prices
+  }, [resumeId, read])
+
+  const approve = () => {
+    const st = useFinanceStore.getState()
+    const now = new Date()
+    const { read: r, plan: p } = buildPlannerPlan(st, now)
+    if (!canApprove(p)) return
+    setApproving(true)
+    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now) }, { name: page.planNames.fresh, planId: savedId })
+    if (!res.ok) {
+      setApproving(false)
+      return setApproveFailed(res.reason)
+    }
+    setApproveFailed(null)
     clearDraft()
-    onBuilt(res.planId)
+    onApprove(res.planId)
+  }
+  const chooseTrim = (lineId: string) => { setDeclined((d) => d.filter((x) => x !== lineId)); saveTrims(useFinanceStore.getState(), withTrim(plan, prefs.trims, lineId)) }
+  const undoTrim = (lineId: string) => (declined.includes(lineId) ? setDeclined((d) => d.filter((x) => x !== lineId)) : void saveTrims(useFinanceStore.getState(), withoutTrim(prefs.trims, lineId)))
+  const backToQuestions = (id?: string) => {
+    setReviewing(false)
+    setApproveFailed(null)
+    if (id) focusQuestion(id)
   }
 
   const lead = (key: 'enough.lead' | 'build.every_part_of_your_picture') => words.t(key, { n: flow.fresh.length })
@@ -255,6 +297,23 @@ export function PlannerPage({ intent, onClose, onBuilt }: PlannerPageProps) {
           openRecordSheet(tile.kind, { ...(tile.preset ? { preset: tile.preset } : {}), ...(tile.lenderRow ? { lenderRow: true } : {}), planFields: true })
         }}
       />
+    )
+  }
+
+  if (reviewing) {
+    return (
+      <PageBody className="space-y-3 lg:pb-6" data-planner-flow="review">
+        <PlanReview
+          words={words} plan={plan} read={read} prefs={prefs} declined={declined} inflation={read.market.inflation ?? null} prices={prices}
+          madeOn={resumeId ? plan.meta.asOf : null} intentName={plan.meta.intent ? words.t(`budget.${plan.meta.intent}` as 'budget.save') : null}
+          approving={approving} failed={approveFailed}
+          onConfirmOrder={(order) => void saveDebtOrder(useFinanceStore.getState(), order)}
+          onAcceptTrim={chooseTrim} onUndoTrim={undoTrim} onDeclineTrim={(id) => setDeclined((d) => (d.includes(id) ? d : [...d, id]))}
+          onScenario={(sc) => void saveScenario(useFinanceStore.getState(), sc)}
+          onChange={() => backToQuestions()} onQuestions={() => backToQuestions(plan.questions[0]?.id)}
+          onApprove={approve} onAskChat={() => useSettingsStore.getState().openAiChatWithSeed(words.t('ask.title'))}
+        />
+      </PageBody>
     )
   }
 

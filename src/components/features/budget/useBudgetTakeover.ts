@@ -27,7 +27,7 @@ export function useBudgetTakeover(onActivate: (id: string) => void) {
   const [building, setBuilding] = useState<string | null>(null)
   const [buildEmpty, setBuildEmpty] = useState(false)
   const [creating, setCreating] = useState(false)
-  const [studio, setStudio] = useState<{ intent: CreateIntent | null; handover?: FlowState } | null>(null)
+  const [studio, setStudio] = useState<{ intent: CreateIntent | null; handover?: FlowState; resumeId?: string } | null>(null)
   const [review, setReview] = useState<ReviewTarget | null>(null)
 
   // Buddgy's chat can start the guided setup; the request is honoured once, here, and cleared.
