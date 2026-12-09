@@ -1,3 +1,4 @@
+import { AuthSessionMissingError } from '@supabase/supabase-js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({
@@ -25,7 +26,7 @@ vi.mock('@/lib/supabase/service', () => ({
     auth: {
       admin: {
         updateUserById: async () => { h.order.push('password'); return { error: null } },
-        signOut: async (_t: string, scope: string) => { h.order.push(`signOut:${scope}`); return { error: h.sessionGone ? { code: 'session_not_found', message: 'Session not found' } : h.revokeFails ? { message: 'boom' } : null } },
+        signOut: async (_t: string, scope: string) => { h.order.push(`signOut:${scope}`); return { error: h.sessionGone ? new AuthSessionMissingError() : h.revokeFails ? { message: 'boom' } : null } },
       },
     },
   }),

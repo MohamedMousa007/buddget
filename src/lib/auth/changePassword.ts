@@ -1,4 +1,5 @@
 import { apiFetchAuth } from '@/lib/apiBase'
+import { createClient } from '@/lib/supabase/client'
 
 export type ChangePasswordResult = 'ok' | 'wrong_password' | 'reauth_required' | 'same_password' | 'rate_limited' | 'unauthenticated' | 'failed'
 
@@ -6,8 +7,18 @@ export type ChangePasswordResult = 'ok' | 'wrong_password' | 'reauth_required' |
  * Changes the password on the server: it re-authenticates, drops the biometric and trusted-device bindings, and signs out
  * every other device. Omit `currentPassword` only right after a recovery or email-code sign-in.
  */
+async function sessionEmail(): Promise<string | null> {
+  try {
+    return (await createClient().auth.getSession()).data.session?.user.email ?? null
+  } catch {
+    return null
+  }
+}
+
 export async function changePassword(input: { newPassword: string; currentPassword?: string; announce?: boolean }): Promise<ChangePasswordResult> {
   try {
+    // Read before the request: the server's password update ends this session too.
+    const email = input.announce ? null : await sessionEmail()
     const res = await apiFetchAuth('/api/auth/password/change', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -21,6 +32,8 @@ export async function changePassword(input: { newPassword: string; currentPasswo
       const { clearLocalBiometric } = await import('@/lib/native/biometricAuth')
       await clearLocalBiometric()
     }
+    // `announce` marks a reset that ends signed out; every other change keeps this device signed in.
+    if (email && (res.ok || body?.passwordChanged)) await createClient().auth.signInWithPassword({ email, password: input.newPassword })
     if (res.ok) return 'ok'
     // The password did change; only signing out other devices failed (the server logged why). Reporting a failure
     // would send the user to retry with a password that is no longer current.
