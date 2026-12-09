@@ -85,4 +85,7 @@ export const handoverState = (p: ChatPlan): FlowState => ({ ...planState(p), ope
  * What the chat gives the builder. Under planner_v3 nothing: the new builder asks its own questions and reads the person's own
  * records, so answers collected in the chat (typed text read by the old flow) never become numbers in a plan.
  */
-export const handoverFor = (p: ChatPlan, plannerV3: boolean): FlowState | undefined => (plannerV3 ? undefined : handoverState(p))
+/** "Build it here" is offered only once planner_v3 is known to be off; while the flag loads, or when it is on, the card opens the builder. */
+export const buildHereOffered = (plannerFlag: boolean | null): boolean => plannerFlag === false
+
+export const handoverFor =(p: ChatPlan, plannerV3: boolean): FlowState | undefined => (plannerV3 ? undefined : handoverState(p))

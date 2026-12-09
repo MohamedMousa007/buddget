@@ -29,7 +29,7 @@ import { formatCurrency } from '@/lib/utils/formatters'
 import { budgetStudioCopyAr, budgetStudioCopyEn } from '@/lib/i18n/budgetPage/studioCopy'
 import { buddgyPlanCopy } from '@/lib/i18n/buddgyPlanCopy'
 import type { ScreenAnswer } from '@/lib/budget/flow/flow'
-import { handoverFor, initialFlow, planPhase, resumePlan, routesToPlan, setPhase, startPlan, type ChatPlan } from '@/lib/buddgy/plan/chatPlan'
+import { buildHereOffered, handoverFor, initialFlow, planPhase, resumePlan, routesToPlan, setPhase, startPlan, type ChatPlan } from '@/lib/buddgy/plan/chatPlan'
 import { submitScreen, takeBack, typedAnswer, type PlanCtx } from '@/lib/buddgy/plan/planTurns'
 
 const newId = () => crypto.randomUUID()
@@ -65,7 +65,8 @@ export function useBuddgyChat() {
   /** This chat's id on the phone (BDG-013: chats are kept and reopened like ChatGPT and Claude); null until the first save. */
   const activeIdRef = useRef<string | null>(null)
   const createdAtRef = useRef(0)
-  const plannerV3 = useFeatureFlag('planner_v3') === true
+  const plannerFlag = useFeatureFlag('planner_v3')
+  const plannerV3 = plannerFlag === true
   const chats = useBuddgyChats((s) => s.chats)
   const activeId = useBuddgyChats((s) => s.activeId)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -493,7 +494,7 @@ export function useBuddgyChat() {
     plan: plannerV3 ? null : plan,
     planMissed,
     // Under planner_v3 the questions live in the new builder, not in the chat: the card offers only "Open the budget builder".
-    startPlanHere: plannerV3 ? undefined : startPlanHere,
+    startPlanHere: buildHereOffered(plannerFlag) ? startPlanHere : undefined,
     answerPlan,
     planBack,
     pausePlan: () => setPlanPhase('paused'),
