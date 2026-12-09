@@ -2726,6 +2726,7 @@ export const ar: Dictionary = {
     relinkBody: 'مصروفاتها اللي فاتت واللي جاية هتتحسب على {account}.',
     unlinkBody: 'مصروفاتها اللي فاتت واللي جاية مش هتتحسب على {account} تاني.',
     deleteCardBody: 'البطاقة هتختفي من قوايمك. المصروفات اللي اتسجلت عليها هتفضل في السجل.',
+    deleteCardOwedNote: 'الدين بتاعها (عليك {amount}) هيتشال كمان، ودفعاتك اللي فاتت هتفضل.',
     relinkConfirm: 'انقل البطاقة',
     chooseProvider: 'اختر المزوّد',
     searchProviderPlaceholder: 'ابحث في البنوك والمحافظ والبطاقات…',
