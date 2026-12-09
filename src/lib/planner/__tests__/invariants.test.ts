@@ -1,5 +1,5 @@
-// check.mjs part 1: the invariants over eight people, three stages and three versions of the month. The told-card check
-// (n6 cardsResolve) needs intake and moves to S2.
+// check.mjs part 1: the invariants over eight people, three stages and three versions of the month, and every option of
+// every open card resolving (n6 cardsResolve).
 import { describe, test } from 'vitest'
 import { buildPlan } from '../engine/plan'
 import { SCENARIOS } from '../engine/allocate'
@@ -10,6 +10,7 @@ import { PERSONAS, stages } from '../__fixtures__/personas'
 import type { Loose, Profile } from '../types'
 import { invariants, ok, shuffle } from './support/invariants'
 import { brokenTexts, rawKeys } from './support/texts'
+import { cardsResolve } from './support/cards'
 
 describe('INV personas x stages x versions of the month', () => {
   for (const persona of PERSONAS) {
@@ -28,6 +29,7 @@ describe('INV personas x stages x versions of the month', () => {
           if (scenario === 'chosen') levels.push(plan.quality.level)
           const raw = await rawKeys(plan, profile)
           ok(raw.length === 0, `${tag}: a raw key is shown: ${raw[0]}`)
+          if (scenario === 'chosen') await cardsResolve(profile, ok, tag)
           // No engine sentence shows null, undefined or NaN, here and as a resident of another country in another currency.
           for (const [country, planCur] of [[profile.country, profile.planCur], ['SA', 'SAR'], ['FR', 'USD']] as [string, string][]) {
             const other = { ...profile, country, planCur }

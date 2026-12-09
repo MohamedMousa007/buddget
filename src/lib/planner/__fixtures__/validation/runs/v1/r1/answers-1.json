@@ -1,0 +1,13 @@
+[
+{"q":"fix:accounts.c17:invalid","facts":[{"domain":"accounts","data":{"label":"Gold pounds","type":"gold","role":"store","balance":{"mg":40000,"purity":875}}}]},
+{"q":"fix:incomes.c2:invalid","facts":[{"domain":"incomes","data":{"label":"Annual bonus","value":{"amt":76000,"cur":"EGP"},"cadence":{"type":"annual","month":3,"day":15}}}]},
+{"q":"fix:spend.c14:invalid","facts":[{"domain":"spend","data":{"cat":"giving.zakat","label":"Zakat","value":{"amt":14000,"cur":"EGP"},"cadence":{"type":"annual","month":2}}}]},
+{"q":"saved.where:goals.c20","facts":[{"domain":"goals","data":{"label":"Umrah","heldIn":"Umrah savings account"}}]},
+{"q":"goals.order","facts":[{"domain":"goals","data":{"label":"Umrah","priority":1}},{"domain":"goals","data":{"label":"House deposit","priority":2}}]},
+{"q":"gameya.any","facts":[]},
+{"q":"support.family","facts":[]},
+{"q":"car.car_licence","facts":[{"domain":"spend","data":{"cat":"transport.car_licence","value":{"amt":9500,"cur":"EGP"},"cadence":{"type":"annual","month":1,"day":10}}}]},
+{"q":"car.car_service","facts":[{"domain":"spend","data":{"cat":"transport.car_service","value":{"amt":8000,"cur":"EGP"},"cadence":{"type":"annual","month":6}}}]},
+{"q":"goal.details:goals.c20","facts":[{"domain":"goals","data":{"label":"Umrah","deadline":"2027-01-15"}}]},
+{"q":"income.net:incomes.c2","facts":[{"domain":"incomes","data":{"label":"Annual bonus","net":true}}]}
+]

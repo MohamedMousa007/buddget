@@ -1,0 +1,4 @@
+[
+{"q":"debts.rank","facts":[{"domain":"debts","choice":"Credit card payment"},{"domain":"debts","choice":"Laptop instalment payment"},{"domain":"debts","choice":"Gam'eya"},{"domain":"debts","choice":"Support to parents"}]},
+{"q":"account.matures:acc.certificate","facts":[{"domain":"accounts","data":{"label":"Certificate","balance":{"amt":50000,"cur":"EGP"},"maturesOn":"2027-02-10","maturityValue":{"amt":60500,"cur":"EGP"}}}]}
+]

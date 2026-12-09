@@ -1,5 +1,5 @@
 // The ported suites keep the prototype's `await imp('./engine/plan.js')` lines; this maps each prototype path to the
-// ported module. A path outside the engine (intake, adapter, page) is an S2 test and throws.
+// ported module. A path the port has no module for (the prototype's page) throws.
 import * as allocate from '../../engine/allocate'
 import * as cards from '../../engine/cards'
 import * as cashflow from '../../engine/cashflow'
@@ -22,6 +22,12 @@ import * as countries from '../../market/countries'
 import * as guard from '../../market/guard'
 import * as packs from '../../market/packs'
 import * as typed from '../../intake/typed'
+import * as resolveM from '../../intake/resolve'
+import * as answersM from '../../intake/answers'
+import * as numbersM from '../../intake/numbers'
+import * as rereadM from '../../intake/reread'
+import * as harness from './harness'
+import * as replayM from './replay'
 import HELD from '../../market/heldRates.json'
 import { SNAPSHOT } from '../../__fixtures__/snapshot'
 import * as personas from '../../__fixtures__/personas'
@@ -41,10 +47,12 @@ const MODULES: Record<string, Loose> = {
   './market/packs.js': packs, './intake/typed.js': typed, './data/held-rates.js': HELD, './data/snapshot.js': { SNAPSHOT },
   './validation/snapshot.js': { SNAPSHOT_VALIDATION: SNAPSHOT, SNAPSHOT_PACKAGE: SNAPSHOT }, './data/personas.js': personas,
   './check-n2.mjs': texts, './check-n6.mjs': texts,
+  './intake/resolve.js': resolveM, './intake/answers.js': answersM, './intake/numbers.js': numbersM, './intake/reread.js': rereadM,
+  './validation/harness.mjs': harness, './replay.mjs': replayM,
 }
 
 export const imp = async (p: string): Promise<Loose> => {
   const m = MODULES[p]
-  if (!m) throw new Error(`not ported in S1: ${p}`)
+  if (!m) throw new Error(`not ported: ${p}`)
   return m
 }

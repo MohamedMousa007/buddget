@@ -1,6 +1,6 @@
 // check.mjs part 5: a few hundred seeded random profiles keep the invariants, show no null, undefined, NaN or raw
 // key, and give one plan whatever order their lists come in. The generator is the prototype's, unchanged; its 300
-// profiles run as six tests of 50. The n6 edge states (built through intake) move to S2.
+// profiles run as six tests of 50, each with the n6 edge states (built through intake).
 import { describe, test } from 'vitest'
 import { buildPlan } from '../engine/plan'
 import { SCENARIOS } from '../engine/allocate'
@@ -9,6 +9,7 @@ import { SNAPSHOT } from '../__fixtures__/snapshot'
 import type { Loose } from '../types'
 import { base, conf, E, invariants, ok } from './support/invariants'
 import { brokenTexts, rawKeys } from './support/texts'
+import { edgeStates } from './support/cards'
 
 interface Case { k: number; first: Loose; later: Loose; shuffled: Loose }
 function generate(): Case[] {
@@ -60,7 +61,7 @@ const CASES = generate()
 
 describe('PROP seeded random profiles', () => {
   for (let chunk = 0; chunk < 6; chunk++) {
-    test(`PROP profiles ${chunk * 50} to ${chunk * 50 + 49}`, async () => {
+    test(`PROP profiles ${chunk * 50} to ${chunk * 50 + 49}`, { timeout: 120_000 }, async () => {
       for (const { k, first: p, later, shuffled } of CASES.slice(chunk * 50, chunk * 50 + 50)) {
         for (const scenario of SCENARIOS) {
           const plan = buildPlan(p, SNAPSHOT, { sensitivity: false, options: k % 10 === 0, scenario })
@@ -69,6 +70,12 @@ describe('PROP seeded random profiles', () => {
           const raw = await rawKeys(plan, p)
           ok(raw.length === 0, `random #${k} ${scenario}: a raw key is shown: ${raw[0]}`)
           ok(bad.length === 0, `random #${k} ${scenario} ${p.country}/${p.planCur}: ${bad[0]}`)
+        }
+        // n6: the states that reach the rarer strings, in this profile's country and currency.
+        for (const [name, st] of Object.entries<Loose>(await edgeStates(p))) {
+          const ep = buildPlan(st, SNAPSHOT, { sensitivity: false, options: false })
+          const bad = [...await brokenTexts(ep, st), ...await rawKeys(ep, st)]
+          ok(bad.length === 0, `random #${k} ${name} ${p.country}/${p.planCur}: ${bad[0]}`)
         }
         const one = buildPlan(later, SNAPSHOT, { sensitivity: false, options: false })
         const two = buildPlan(shuffled, SNAPSHOT, { sensitivity: false, options: false })
