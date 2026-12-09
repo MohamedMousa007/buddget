@@ -1,0 +1,5 @@
+t1-flow	ring offset {"l":0,"t":6,"r":0,"b":-4} on "flow" (rule: 6px)
+t2-accounts	ring offset {"l":6,"t":6,"r":6,"b":-4} on "accounts" (rule: 6px)
+t5-savings	ring offset {"l":6,"t":6,"r":6,"b":-4} on "wealth" (rule: 6px)
+t6-debts	ring offset {"l":0,"t":6,"r":0,"b":-4} on "debts" (rule: 6px)
+t7-goals	ring offset {"l":3,"t":6,"r":3,"b":6} on "menu-goals" (rule: 6px)

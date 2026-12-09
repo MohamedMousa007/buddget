@@ -1,0 +1,31 @@
+diff --git a/e2e/journeys/lib/tourProbe.ts b/e2e/journeys/lib/tourProbe.ts
+index 8352b55..6af2be4 100644
+--- a/e2e/journeys/lib/tourProbe.ts
++++ b/e2e/journeys/lib/tourProbe.ts
+@@ -36,7 +36,17 @@ export async function frame(page: Page, name: string, tag = ''): Promise<Frame>
+     const barText = bar?.textContent?.replace(/\s+/g, ' ').trim() ?? null
+     const sayText = say ? { title: say.querySelector('p')?.textContent ?? '', side: say.getAttribute('data-side'), text: say.textContent?.replace(/\s+/g, ' ').trim() ?? '', buttons: Array.from(say.querySelectorAll('button')).map((b) => b.textContent?.trim()) } : null
+     const doc = document.documentElement
+-    return { url: location.pathname, vw: innerWidth, vh: innerHeight, scrollW: doc.scrollWidth, bar: bar ? { ...box(bar), text: barText } : null, bubble: say ? { ...box(say), ...sayText } : null, hole: hb, target, sheetTop: top, dir: doc.dir, theme: doc.classList.contains('dark') ? 'dark' : 'light' }
++    const hcs = hole ? getComputedStyle(hole) : null
++    const probe = {
++      dims: Array.from(document.querySelectorAll('.tour-dim')).filter((e) => e.getClientRects().length > 0).length,
++      overSheet: hole ? hole.hasAttribute('data-over-sheet') : null,
++      holeShadow: hcs ? hcs.boxShadow.slice(0, 80) : null,
++      holeOutline: hcs ? `${hcs.outlineWidth} ${hcs.outlineStyle}` : null,
++      header: box(vis('header')),
++      aside: box(vis('aside')),
++      sheetBox: sheets.length ? box(sheets[sheets.length - 1]) : null,
++    }
++    return { probe, url: location.pathname, vw: innerWidth, vh: innerHeight, scrollW: doc.scrollWidth, bar: bar ? { ...box(bar), text: barText } : null, bubble: say ? { ...box(say), ...sayText } : null, hole: hb, target, sheetTop: top, dir: doc.dir, theme: doc.classList.contains('dark') ? 'dark' : 'light' }
+   })
+   const issues: string[] = []
+   const { bar, bubble: b, hole: h, vw, vh } = m
+@@ -73,6 +83,6 @@ export async function frame(page: Page, name: string, tag = ''): Promise<Frame>
+   const file = `${SHOTS}/${tag}${name.replace(/[^a-z0-9-]+/gi, '_')}.png`
+   await page.screenshot({ path: file })
+   const f: Frame = { name, url: m.url, vw, vh, bar: bar?.text ?? null, bubble: b ? { title: b.title, side: b.side, buttons: b.buttons, box: [Math.round(b.l), Math.round(b.t), Math.round(b.r), Math.round(b.b)] } : null, hole: h ? [Math.round(h.l), Math.round(h.t), Math.round(h.r), Math.round(h.b)] : null, target: m.target?.id ?? null, sheetTop: m.sheetTop === null ? null : Math.round(m.sheetTop), issues }
+-  appendFileSync(`${SHOTS}/${tag}frames.jsonl`, JSON.stringify({ ...f, dir: m.dir, theme: m.theme }) + '\n')
++  appendFileSync(`${SHOTS}/${tag}frames.jsonl`, JSON.stringify({ ...f, dir: m.dir, theme: m.theme, probe: m.probe }) + '\n')
+   return f
+ }

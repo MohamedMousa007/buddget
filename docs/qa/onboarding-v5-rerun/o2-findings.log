@@ -1,0 +1,6 @@
+flow-1-intro	ring offset {"l":6,"t":6,"r":6,"b":-4} on "flow" (rule: 6px)
+acc-0-go	ring offset {"l":6,"t":6,"r":6,"b":-4} on "accounts" (rule: 6px)
+subs-3-catalog	bubble overlaps the open sheet (bubble bottom 101 > sheet top 48)
+subs-4-configure	bubble overlaps the open sheet (bubble bottom 101 > sheet top 48)
+sav-0-go	ring offset {"l":6,"t":6,"r":6,"b":-4} on "wealth" (rule: 6px)
+dts-0-go	ring offset {"l":6,"t":6,"r":6,"b":-4} on "debts" (rule: 6px)
