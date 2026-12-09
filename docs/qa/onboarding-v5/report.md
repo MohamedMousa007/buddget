@@ -127,7 +127,41 @@ Suggested fix order (council): **Batch A** small safe fixes: D1 padding, D2 hide
 - Arabic and desktop were swept at the first beat of each stop only; the none and pause journeys ran in English at 390px.
 - The "loan" word in reused app UI (not new copy) was not grepped.
 
-## Labels
+## Part 8. Re-test on the new dev build 34c2724 and all-screens comparison (2026-12-09)
+
+Dev moved from 638c5d0c to **34c2724** while this QA ran (commits `9f44b3e` batch A, `77b85b7` batch B, `734ad64`, `c455555` council verdicts, `f45a0a5`). Parts 1-7 above describe 638c5d0c. Everything below was re-run on 34c2724 (`/api/health` = `34c2724`, equals `origin/dev` HEAD).
+
+**Automated verification on 34c2724:** 163 unit tests pass in Cairo and New York; `o-tour` (O1), dev's `o-tour-pause`, `o-tour-none` (O3), `o-tour-full` (O2), `o-tour-states` and `o-tour-states2` pass; desktop 1440 sweep ran. 0 `qa-e2e-*` users left. My own pause spec was dropped (dev's `o-tour-pause` covers it and passes: sheet-open bar, Back, same-beat resume, Later row).
+
+**Verified fixed (seen in the 34c2724 frames):** no Ask Buddgy orb over the tour; start-screen padding about 24px; bar close 44px; no toast over the bar; no zakat popup; pause with a sheet open works; Back dismisses the pause confirm; resume returns to the paused beat; Later row resumes; Pro card full-screen; 6px pulsing ring; dim on every beat; bubbles sit above the sheet or next to their target.
+
+**Mockup comparison: 63 of 80 screens compared** one by one (pair images in `pairs/`, 62 on mobile plus desktop): 16 screens are copy-for-copy matches or only cosmetic. The remaining 17 not compared: 6 `before-*` (old pre-tour screens, no live equivalent), 6 `msg-*`/`notify-*` (native only), 3 voice (`flow-voice-perm/why/result`, microphone), `existing-user` (needs a seeded existing account), `acc-free` (not reached). These stay **Native/Manual verification required**.
+
+### Findings that still block or need an owner call on 34c2724
+
+| # | Finding | Evidence | Notes |
+|---|---|---|---|
+| R1 | "No regular income" leaves the old empty Income page and the dim; the mockup's "Income varies / I'll learn from what comes in" card is not rendered | `pairs/inc-none-done` | Likely real. Re-check by hand |
+| R2 | Finish is a full-screen takeover with no Flow header or nav, and when everything was skipped it still says "Everything you added is already working for you" | `pairs/tour-done`, `pairs/bridge-later` | One reviewer says "finish lands on Flow" is fixed, another says not; the frame shows the full-screen card, then Flow. Owner decision on the all-skipped heading |
+| R3 | The mockup's bridge beat on Flow ("Your plan is waiting", "No rush. It's right here when you're ready.") is not shown after Budget "Later" | `pairs/bridge-later` | Likely real |
+| R4 | "I'll explore on my own" shows the full expanded checklist and no "I'm here when you want help setting up" bubble; mockup has the compact "Set up buddget, 0 of 9 done, Start" card and the bubble | `pairs/skip-explore` | Likely real |
+| R5 | Paused menu: no ring on the "Finish setup" row, no "Your tour waits here." bubble, no dim | `pairs/paused-menu` | Likely real |
+| R6 | Goal and debt quick-start sheets show no tour bubble ("Set the target, I'll do the monthly sum.", "For Total price, enter what's left to pay"); the debt sheet is "New borrow" not the installment form | `pairs/q-goal-sheet`, `pairs/q-debt-sheet` | Debt/goal sheets are the real app sheets; the bubble may only exist after the start screens. Owner decision |
+| R7 | Savings and Debts guide beats arrive scrolled mid-page, hiding the hero | `pairs/savings-arrive`, `pairs/go-debts`, `pairs/savings-see` | Likely real |
+| R8 | Subscriptions catalog and configure: bubble overlaps the sheet top (probe: bubble bottom 101 > sheet top 48); Netflix is added "Paid with Cash", not the CIB account added earlier | `full2/findings.log`, `pairs/subs-sheet` | Real (probe-measured) |
+| R9 | Desktop 1440: no bubble or Buddgy beside the Prefs form, copy differs from the mockup ("A few basics" vs "Make it yours"), Continue clipped at the bottom; the Accounts bubble covers the Savings and Debts sidebar rows | `pairs/desk-prefs`, `pairs/desk-accounts` | Real |
+| R10 | Budget builder step: no tour bubble, ring or dim; the intent-card step has a ring around all three cards and two Buddgy avatars | `pairs/budget-studio`, `pairs/budget-arrive` | Owner call (builder is a hand-over by design) |
+| R11 | Pro reveal: no "Your Pro trial is on" pill, confetti or "Includes the Advisor..." line; the card flip was not verified (my click did not flip it) | `pairs/pro-reveal`, `pairs/pro-reveal-back` | The flip needs a manual or native check |
+| R12 | Goals menu beat: the page behind the menu is still the Income add sheet from the previous stop | `pairs/menu-goals` | Possibly an artefact of my Skip-walk; recheck by hand |
+| R13 | Country picker is an inline dropdown with no flags or suggested group; mockup is a searchable sheet. Prefs lacks the "+ Add" currency chip and the Light/Dark preview tiles | `pairs/a-country`, `pairs/a-prefs` | Real-component reuse; owner call |
+| R14 | Skip is a filled 66x44 pill with a heavier bar than the mockup's plain text; "Anything else" screens use a text link where the mockup has a teal primary button and centred pills | `pairs/flow-log`, `pairs/q-goal-more` | Cosmetic; owner call |
+| R15 | Minor data: goal date shows Dec 2027 not Jul 2027; "Dahab" not "Dahab trip"; second debt "Ahmed owes you" and "1,000 a month" absent from the debt done card; Goals-see second line missing | `pairs/q-goal-done`, `pairs/q-debt-done`, `pairs/goals-see` | Some are my test input (only one debt entered); the goal-date and missing lines need a look |
+
+Not defects, caused by my test scenario: "2 of 8 done" with Debts and Goals listed done on the paused Flow card and at Flow 1/8 (the start answers "No debts" and "Not right now" count those as done), and Netflix 190 and the test user's name.
+
+Production verdict: **not ready to ship on this evidence.** R1, R3, R4, R5, R7, R8 and R9 look like real gaps against the mockups; R2, R6, R10, R13 and R14 need your decision; R11, R12 need a manual check.
+
+## Labels (first pass; see Part 8 for 34c2724)
 
 - **Automated verification:** O1, O2 happy path, O3 none and skip branches (pass), O4 pause matrix (fails on 5 real defects), A2, A4, 141 unit tests, 7-variant sweeps.
 - **Manual verification required:** all UI defects D1-D12 need an owner decision and a re-look after fixes; animations; the owner questions in Part 3.
