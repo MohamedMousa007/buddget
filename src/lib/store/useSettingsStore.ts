@@ -182,6 +182,10 @@ interface SettingsState {
   debtSheetPresetDirection: 'they_owe' | null
   /** Edit sheet opened from a card's "Set a payoff goal" CTA: open with the goal toggle on. */
   debtSheetGoalIntent: boolean
+  /** Budget Builder (flag planner_v3): the debt and card sheets show their "For your plan" group. Set by `openRecordSheet`. */
+  debtSheetPlanFields: boolean
+  /** Budget Builder: the borrow form asks whether the lender is a person or a bank or company. */
+  debtSheetLenderRow: boolean
   openDebtGoalEdit: (debtId: string) => void
   /** Draggable Buddgy orb resting position (persisted). */
   buddgyOrb: BuddgyOrbPosition
@@ -318,6 +322,8 @@ export const useSettingsStore = create<SettingsState>()(
       debtSheetPresetFamily: null,
       debtSheetPresetDirection: null,
       debtSheetGoalIntent: false,
+      debtSheetPlanFields: false,
+      debtSheetLenderRow: false,
       buddgyOrb: { side: 'left', top: 620 },
       setBuddgyOrb: (pos) => set({ buddgyOrb: pos }),
       buddgyActive: {},
@@ -383,7 +389,7 @@ export const useSettingsStore = create<SettingsState>()(
       openDebtGoalEdit: (debtId) =>
         set({ editingDebtId: debtId, debtSheetGoalIntent: true, debtSheetPaymentOnly: false, debtSheetPrefillDebtId: null, activeModal: 'editDebt' }),
       resetDebtSheetIntent: () =>
-        set({ debtSheetPaymentOnly: false, debtSheetPrefillDebtId: null, debtSheetPayFull: false, debtSheetPresetFamily: null, debtSheetPresetDirection: null, debtSheetGoalIntent: false }),
+        set({ debtSheetPaymentOnly: false, debtSheetPrefillDebtId: null, debtSheetPayFull: false, debtSheetPresetFamily: null, debtSheetPresetDirection: null, debtSheetGoalIntent: false, debtSheetPlanFields: false, debtSheetLenderRow: false }),
       resetSettings: () =>
         set({
           sidebarOpen: false,

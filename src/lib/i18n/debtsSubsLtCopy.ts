@@ -108,6 +108,26 @@ export interface DebtsSubsLtCopy {
     cta: string
     providerKind: Record<ProviderCategory, string>
   }
+  plan: {
+    title: string
+    apr: string
+    aprPh: string
+    aprRange: string
+    rateType: string
+    rateTypeValue: { reducing: string; flat: string }
+    standing: string
+    standingValue: { legal: string; priority: string; standard: string; relational: string }
+    agreed: string
+    expectedBy: string
+    payment: string
+    dueDay: string
+    paysInFull: string
+    paysInFullValue: { yes: string; no: string; not_sure: string }
+    statementDay: string
+    choose: string
+    lender: string
+    lenderValue: { person: string; company: string }
+  }
   pay: {
     debt: string; paidFrom: string; into: string; left: (left: string, after: string) => string; leftOnly: (left: string) => string; note: string; repeat: string; repeatHint: (day: string) => string
     /** CTAs (mockup `debtpay` / `repaid`). */
@@ -329,6 +349,26 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       planNote: (n, p) => `${n} × ${p}`,
       cta: 'Add plan',
       providerKind: { bnpl_short: 'Pay in a few months', installment_long: 'Long installment plans', bank_epp: 'Bank installments', other: 'Other plans' },
+    },
+    plan: {
+      title: 'For your plan',
+      apr: 'Yearly rate (%)',
+      aprPh: 'e.g. 24',
+      aprRange: 'Use a rate from 0 to 200.',
+      rateType: 'Worked out on',
+      rateTypeValue: { reducing: 'What is left', flat: 'The full amount' },
+      standing: 'If a payment is missed',
+      standingValue: { legal: 'Legal action', priority: 'Hard to put off', standard: 'Fees or interest', relational: 'It strains a relationship' },
+      agreed: 'A repayment schedule was agreed',
+      expectedBy: 'Expected back by',
+      payment: 'Monthly payment',
+      dueDay: 'Due day',
+      paysInFull: 'Paid in full each month',
+      paysInFullValue: { yes: 'Yes', no: 'No', not_sure: 'Not sure' },
+      statementDay: 'Statement day',
+      choose: 'Choose',
+      lender: 'From',
+      lenderValue: { person: 'From a person', company: 'From a bank or company' },
     },
     pay: { debt: 'Debt', paidFrom: 'Paid from', into: 'Into', left: (l, a) => `${l} left · ${a} after this`, leftOnly: (l) => `${l} left`, note: 'Add a note', repeat: 'Repeat monthly', repeatHint: (d) => `Logs it on the ${d}`, record: 'Record payment', markRepaid: 'Mark repaid', paidBack: (p) => `${p} paid you back`, forOn: (w, d) => `For ${w} on ${d}`, ofTotal: (a, t) => `${a} of ${t}`, more: 'More options' },
     vault: {
@@ -552,6 +592,26 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       planNote: (n, p) => `${n} × ${p}`,
       cta: 'إضافة الخطة',
       providerKind: { bnpl_short: 'ادفع على أشهر قليلة', installment_long: 'تقسيط طويل', bank_epp: 'تقسيط البنك', other: 'خطط أخرى' },
+    },
+    plan: {
+      title: 'لخطتك',
+      apr: 'النسبة السنوية (%)',
+      aprPh: 'مثلًا 24',
+      aprRange: 'اكتب نسبة من 0 إلى 200.',
+      rateType: 'تُحسب على',
+      rateTypeValue: { reducing: 'المتبقي', flat: 'المبلغ كله' },
+      standing: 'لو اتأخرت دفعة',
+      standingValue: { legal: 'إجراء قانوني', priority: 'صعب تأجيله', standard: 'غرامات أو فوائد', relational: 'بيأثر على العلاقة' },
+      agreed: 'اتفقنا على جدول سداد',
+      expectedBy: 'متوقع يرجع قبل',
+      payment: 'القسط الشهري',
+      dueDay: 'يوم الاستحقاق',
+      paysInFull: 'بتسدد كامل كل شهر',
+      paysInFullValue: { yes: 'أيوه', no: 'لأ', not_sure: 'مش متأكد' },
+      statementDay: 'يوم كشف الحساب',
+      choose: 'اختر',
+      lender: 'من',
+      lenderValue: { person: 'من شخص', company: 'من بنك أو شركة' },
     },
     pay: { debt: 'الدين', paidFrom: 'دفعته من', into: 'إلى', left: (l, a) => `باقي ${l} · ${a} بعد هذه`, leftOnly: (l) => `باقي ${l}`, note: 'أضف ملاحظة', repeat: 'كرّرها كل شهر', repeatHint: (d) => `تُسجَّل في ${d}`, record: 'سجّل الدفعة', markRepaid: 'تم السداد', paidBack: (p) => `${p} رجّع لك فلوسك`, forOn: (w, d) => `عن ${w} في ${d}`, ofTotal: (a, t) => `${a} من ${t}`, more: 'خيارات أكثر' },
     vault: {

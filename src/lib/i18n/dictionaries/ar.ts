@@ -1486,6 +1486,7 @@ export const ar: Dictionary = {
     pickCardHint: 'اضغط على بطاقتك لربط الخطة بها',
     addCardHint: 'أضف بطاقة ائتمان لربط الخطة بها',
     addCreditCardBtn: 'إضافة بطاقة ائتمان',
+    editCreditCardTitle: 'تعديل بطاقة ائتمان',
     chargesTitle: 'المصروفات',
     chargesSub: 'مفلترة على هذه البطاقة',
     chargesChip: (n) => `الدفع · ${n}`,

@@ -1,7 +1,7 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
-import { useAddSubscriptionForm } from '@/hooks/useAddSubscriptionForm'
+import { useAddSubscriptionForm, type SubscriptionSeed } from '@/hooks/useAddSubscriptionForm'
 import { useT } from '@/lib/i18n'
 import { useDebtsSubsLtCopy } from '@/lib/i18n/debtsSubsLtCopy'
 import type { Subscription } from '@/lib/store/types'
@@ -13,16 +13,18 @@ import { addCategoryOf } from '@/lib/subscriptions/catalogDisplay'
 function Inner({
   editing,
   seedBrandKey,
+  seed,
   onClose,
 }: {
   editing: Subscription | null
   seedBrandKey: string | null
+  seed: SubscriptionSeed | null
   onClose: () => void
 }) {
   const t = useT()
   const lt = useDebtsSubsLtCopy().subs
   const ui = t.subscriptions.ui
-  const form = useAddSubscriptionForm(editing, onClose, seedBrandKey)
+  const form = useAddSubscriptionForm(editing, onClose, seedBrandKey, seed)
   const { draft } = form
   const named = [draft.name, draft.planName].filter(Boolean).join(' ')
 
@@ -60,18 +62,21 @@ export interface AddSubscriptionSheetProps {
   editing: Subscription | null
   /** A brand chosen before the sheet opened (first-run tile): start on the configure step. */
   seedBrandKey?: string | null
+  /** Budget Builder: start on the configure step with this custom name, price and cycle. Default: none. */
+  seed?: SubscriptionSeed | null
   /** Changes when add (not edit) is opened again, so the form resets. */
   instanceKey: number
 }
 
 /** Add (catalog → configure) and Edit (configure, prefilled) for one subscription. */
-export function AddSubscriptionSheet({ open, onClose, editing, seedBrandKey = null, instanceKey }: AddSubscriptionSheetProps) {
+export function AddSubscriptionSheet({ open, onClose, editing, seedBrandKey = null, seed = null, instanceKey }: AddSubscriptionSheetProps) {
   if (!open) return null
   return (
     <Inner
       key={`${editing?.id ?? seedBrandKey ?? 'new'}-${instanceKey}`}
       editing={editing}
       seedBrandKey={seedBrandKey}
+      seed={seed}
       onClose={onClose}
     />
   )

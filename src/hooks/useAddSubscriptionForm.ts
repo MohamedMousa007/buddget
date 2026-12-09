@@ -11,7 +11,7 @@ import {
   type SubscriptionPlan,
 } from '@/lib/constants/subscriptionCatalog'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
-import type { Currency, Subscription } from '@/lib/store/types'
+import type { Currency, Subscription, SubscriptionBillingCycle } from '@/lib/store/types'
 import { localTodayISO } from '@/lib/utils/localDate'
 import { convertCurrency, tryConvertCurrency } from '@/lib/utils/currency'
 import { clampFiatToAllowed } from '@/lib/utils/currencyPickerOptions'
@@ -31,7 +31,14 @@ const round2 = (n: number) => Math.round(n * 100) / 100
  * already chosen; editing opens the configure step prefilled. Amounts stay in the plan's own
  * currency: a USD plan is $20 with an ≈ EGP estimate, never silently converted.
  */
-export function useAddSubscriptionForm(editing: Subscription | null, onClose: () => void, seedBrandKey: string | null) {
+/** A service the Budget Builder starts the sheet with: a custom name, price and billing cycle. */
+export interface SubscriptionSeed {
+  name: string
+  amount: number
+  cycle: SubscriptionBillingCycle
+}
+
+export function useAddSubscriptionForm(editing: Subscription | null, onClose: () => void, seedBrandKey: string | null, seed: SubscriptionSeed | null = null) {
   const { profile, settings, exchangeRates, paymentMethods, subscriptions, addSubscription, updateSubscription, adoptSubscriptionPrice } =
     useFinanceStore(
       useShallow((s) => ({
@@ -51,7 +58,7 @@ export function useAddSubscriptionForm(editing: Subscription | null, onClose: ()
   const today = localTodayISO()
   const submitOnce = useSubmitOnce()
 
-  const [step, setStep] = useState<1 | 2>(() => (editing || seedBrandKey ? 2 : 1))
+  const [step, setStep] = useState<1 | 2>(() => (editing || seedBrandKey || seed ? 2 : 1))
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<AddCategory | null>(null)
   const [draft, setDraft] = useState<SubscriptionDraft>(() => {
@@ -77,21 +84,23 @@ export function useAddSubscriptionForm(editing: Subscription | null, onClose: ()
       }
     }
     const blank = blankDraft(base, defaultMethodId(paymentMethods), today)
-    const seed = findBrandByKey(seedBrandKey)
-    const plan = seed && defaultPlan(seed, region)
-    if (!seed) return blank
-    if (!plan) return { ...blank, brandKey: seed.key, name: seed.name, category: seed.defaultCategory }
+    const brandSeed = findBrandByKey(seedBrandKey)
+    const plan = brandSeed && defaultPlan(brandSeed, region)
+    const ownSeed = seed ? { name: seed.name, amount: seed.amount, cycle: seed.cycle } : {}
+    if (!brandSeed) return seed ? { ...blank, ...ownSeed, category: 'Enjoyment' } : blank
+    if (!plan) return { ...blank, brandKey: brandSeed.key, name: brandSeed.name, category: brandSeed.defaultCategory, ...ownSeed }
     return {
       ...blank,
-      brandKey: seed.key,
-      name: seed.name,
-      category: seed.defaultCategory,
+      brandKey: brandSeed.key,
+      name: brandSeed.name,
+      category: brandSeed.defaultCategory,
       planId: plan.id,
       planName: plan.name,
       planRegion: region,
       cycle: plan.cycle,
       amount: plan.amount,
       currency: clampFiatToAllowed(settings, (plan.currency ?? regionCurrency) as Currency),
+      ...ownSeed,
     }
   })
 

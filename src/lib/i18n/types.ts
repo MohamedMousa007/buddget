@@ -1362,6 +1362,7 @@ export interface Dictionary {
     pickCardHint: string
     addCardHint: string
     addCreditCardBtn: string
+    editCreditCardTitle: string
     chargesTitle: string
     chargesSub: string
     chargesChip: (name: string) => string

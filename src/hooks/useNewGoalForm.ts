@@ -33,7 +33,15 @@ export const goalKind = (c: GoalCategory): GoalKind =>
 export interface FlowSeed {
   category?: GoalCategory
   text?: string
+  /** Budget Builder: the goal's name, target (a money amount, 0 allowed) and target date (ISO, at least a month ahead) to start with. */
+  name?: string
+  targetAmount?: number
+  targetDate?: string
 }
+
+/** Whether a seed carries a goal's own details: the saved draft must then not override them. */
+export const seedHasDetails = (seed: FlowSeed | null): boolean =>
+  !!seed && (!!seed.name || (seed.targetAmount != null && Number.isFinite(seed.targetAmount)) || !!seed.targetDate)
 
 const emojiFor = (c: GoalCategory) => GOAL_CATEGORIES.find((x) => x.value === c)?.emoji ?? '✏️'
 const num = (s: string) => {
@@ -62,14 +70,18 @@ export function useNewGoalForm(seed: FlowSeed | null, onDone: () => void) {
   const now = useMemo(() => new Date(), [])
   const baseCcy = clampFiatToAllowed(s.settings, s.settings.baseCurrency)
 
-  const [draft] = useState<NewGoalDraft | null>(() => (seed?.category || seed?.text ? null : loadDraft()))
-  const [step, setStep] = useState<1 | 2 | 3>(draft?.step ?? (seed?.category ? 2 : 1))
+  const [draft] = useState<NewGoalDraft | null>(() => (seed?.category || seed?.text || seedHasDetails(seed) ? null : loadDraft()))
+  const [step, setStep] = useState<1 | 2 | 3>(draft?.step ?? (seed?.category || seedHasDetails(seed) ? 2 : 1))
   const [category, setCategory] = useState<GoalCategory>(draft?.category ?? seed?.category ?? 'custom')
-  const [name, setName] = useState(draft?.name ?? (seed?.category ? defaultGoalName(seed.category, cat.goalNames) : ''))
-  const [targetAmount, setTargetAmount] = useState(draft?.targetAmount ?? '')
+  const [name, setName] = useState(draft?.name ?? seed?.name ?? (seed?.category ? defaultGoalName(seed.category, cat.goalNames) : ''))
+  const [targetAmount, setTargetAmount] = useState(draft?.targetAmount ?? (seed?.targetAmount != null && Number.isFinite(seed.targetAmount) ? String(seed.targetAmount) : ''))
   const [currency, setCurrency] = useState<Currency>((draft?.currency as Currency) ?? baseCcy)
   const [targetDate, setTargetDate] = useState(() =>
-    draft?.targetDate && monthsUntil(now, draft.targetDate) >= 1 ? draft.targetDate : addMonthsIso(now, 12),
+    draft?.targetDate && monthsUntil(now, draft.targetDate) >= 1
+      ? draft.targetDate
+      : seed?.targetDate && monthsUntil(now, seed.targetDate) >= 1
+        ? seed.targetDate
+        : addMonthsIso(now, 12),
   )
   const [frequency, setFrequency] = useState(draft?.frequency ?? 'monthly')
   const [alreadySaved, setAlreadySaved] = useState(draft?.alreadySaved ?? '')
