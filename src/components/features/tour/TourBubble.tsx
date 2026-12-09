@@ -19,10 +19,12 @@ export interface TourBubbleProps {
   primary?: TourAction
   /** One ghost action at most. */
   ghost?: TourAction
-  hole: HoleBox | null
-  sheetTop: number | null
-  vh: number
-  mode?: BubbleMode
+  /** Not needed with `mode="inline"`. */
+  hole?: HoleBox | null
+  sheetTop?: number | null
+  vh?: number
+  /** `inline` sits in the page flow (no fixed position, no placement); the rest place it over the page. */
+  mode?: BubbleMode | 'inline'
 }
 
 /** Shrinks the bubble to its longest wrapped line, so a short line gives a short bubble; undone if any line would rewrap. */
@@ -53,7 +55,8 @@ function hug(bub: HTMLElement) {
 }
 
 /** Buddgy speaking: the avatar beside a content-width bubble, placed beside its target and never over it. */
-export function TourBubble({ title, text, mood = 'awake', primary, ghost, hole, sheetTop, vh, mode = 'auto' }: TourBubbleProps) {
+export function TourBubble({ title, text, mood = 'awake', primary, ghost, hole = null, sheetTop = null, vh = 0, mode = 'auto' }: TourBubbleProps) {
+  const inline = mode === 'inline'
   const wrapRef = useRef<HTMLDivElement>(null)
   const bubRef = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
@@ -87,22 +90,23 @@ export function TourBubble({ title, text, mood = 'awake', primary, ghost, hole, 
     }
   }, [sheetMax])
 
-  const place = bubblePlacement({ mode, hole, sheetTop, vh, bubbleHeight: height, minTop: barBottom ? barBottom + BAR_GAP : 0 })
-  const above = place.side !== 'below'
+  const place = inline ? null : bubblePlacement({ mode: mode as BubbleMode, hole, sheetTop, vh, bubbleHeight: height, minTop: barBottom ? barBottom + BAR_GAP : 0 })
+  const above = place ? place.side !== 'below' : false
 
   return (
     <div
       ref={wrapRef}
       role="status"
-      data-tour-layer
-      data-side={place.side}
-      className={cn('tour-say fixed start-3 end-3 flex gap-2', above ? 'items-end' : 'items-start')}
+      {...(place ? { 'data-tour-layer': '', 'data-side': place.side } : { 'data-inline': '' })}
+      className={cn('flex gap-2', place ? cn('tour-say fixed start-3 end-3', above ? 'items-end' : 'items-start') : 'items-start')}
       style={
-        place.side === 'mid'
-          ? { top: '50%', transform: 'translateY(-50%)' }
-          : place.top !== undefined
-            ? { top: place.top }
-            : { bottom: place.rest ? `calc(${place.bottom}px + env(safe-area-inset-bottom, 0px))` : place.bottom }
+        !place
+          ? undefined
+          : place.side === 'mid'
+            ? { top: '50%', transform: 'translateY(-50%)' }
+            : place.top !== undefined
+              ? { top: place.top }
+              : { bottom: place.rest ? `calc(${place.bottom}px + env(safe-area-inset-bottom, 0px))` : place.bottom }
       }
     >
       <BuddgyIcon mood={mood} size={40} filled alive className="shrink-0 text-[var(--color-brand-text-primary)]" />
