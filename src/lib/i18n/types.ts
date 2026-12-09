@@ -2487,6 +2487,8 @@ export interface Dictionary {
     unlinkBody: string
     /** Deleting one card: its history stays; a used card closes instead of disappearing. */
     deleteCardBody: string
+    /** Appended when the card owes money: its debt goes with it. {amount} is the owed figure. */
+    deleteCardOwedNote: string
     relinkConfirm: string
     chooseProvider: string
     searchProviderPlaceholder: string

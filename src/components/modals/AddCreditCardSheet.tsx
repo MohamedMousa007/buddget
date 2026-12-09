@@ -1,6 +1,7 @@
 'use client'
 
 import { PaymentMethodSetupSheet } from '@/components/features/payments/PaymentMethodSetupSheet'
+import { useCardDeleteBody } from '@/components/features/accounts/useCardDeleteBody'
 import { useConfirm } from '@/components/ui/dialog/DialogProvider'
 import { useT } from '@/lib/i18n'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
@@ -16,6 +17,7 @@ export function AddCreditCardSheet() {
   const all = useT()
   const t = all.debts
   const confirm = useConfirm()
+  const cardDeleteBody = useCardDeleteBody()
   const deletePaymentMethod = useFinanceStore((s) => s.deletePaymentMethod)
   const activeModal = useSettingsStore((s) => s.activeModal)
   const setActiveModal = useSettingsStore((s) => s.setActiveModal)
@@ -38,7 +40,7 @@ export function AddCreditCardSheet() {
 
   const removeCard = async () => {
     if (!editingDebt || !editingPm) return
-    if (!(await confirm({ title: t.deleteCardLabel, body: all.paymentMethods.deleteCardBody, destructive: true }))) return
+    if (!(await confirm({ title: t.deleteCardLabel, body: cardDeleteBody(editingPm.id), destructive: true }))) return
     // The card and its debt go together: a used card closes and keeps what it owes, an unused one is removed with its debt.
     if (!deletePaymentMethod(editingPm.id)) return
     close()

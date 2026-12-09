@@ -31,6 +31,7 @@ import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useT } from '@/lib/i18n'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { useLightTouchCopy } from '@/lib/i18n/lightTouchCopy'
+import { useCardDeleteBody } from './useCardDeleteBody'
 import { accountDisplayName, accountTitle, cardKindLabel, moneyFlex } from './accountDisplay'
 import { AccountNameValue } from './AccountPicker'
 import { SheetActivity } from './SheetActivity'
@@ -62,6 +63,7 @@ export function CardDetailSheet({ open, onClose, card, parent, masked, onEdit, o
   const ordinal = useLightTouchCopy().dayOfMonth.ordinal
   const router = useRouter()
   const confirm = useConfirm()
+  const cardDeleteBody = useCardDeleteBody()
   const updatePaymentMethod = useFinanceStore((s) => s.updatePaymentMethod)
   const toast = useActionToast()
   const debts = useFinanceStore((s) => s.debts)
@@ -93,7 +95,7 @@ export function CardDetailSheet({ open, onClose, card, parent, masked, onEdit, o
     {
       label: all.paymentMethods.delete, icon: <Trash2 size={17} />, destructive: true,
       onSelect: async () => {
-        if (!(await confirm({ title: t.deleteCard, body: all.paymentMethods.deleteCardBody, confirmLabel: t.deleteCard, cancelLabel: t.keepCard, destructive: true }))) return
+        if (!(await confirm({ title: t.deleteCard, body: cardDeleteBody(card.id), confirmLabel: t.deleteCard, cancelLabel: t.keepCard, destructive: true }))) return
         const undo = removeMethodWithUndo(card.id, 'delete')
         if (!undo) return
         onClose()

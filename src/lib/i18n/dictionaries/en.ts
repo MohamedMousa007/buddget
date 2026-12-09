@@ -2714,6 +2714,7 @@ export const en: Dictionary = {
     relinkBody: 'Its past and future spending will count against {account}.',
     unlinkBody: 'Its past and future spending will no longer count against {account}.',
     deleteCardBody: 'The card leaves your lists. Spending already recorded on it stays in your history.',
+    deleteCardOwedNote: 'Its debt ({amount} owed) is removed too; your past payments stay.',
     relinkConfirm: 'Move card',
     chooseProvider: 'Choose provider',
     searchProviderPlaceholder: 'Search banks, wallets, cards…',
