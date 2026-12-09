@@ -174,3 +174,53 @@ Question: does the onboarding tour start on first load for a brand-new staff use
 | 2 | YES, same sequence and timing | `/start` | None | No |
 
 Finding: with a normal password sign-in the first load goes straight to `/start`, never stuck on `/reset-password/confirm`, and no #418. The failures in rounds 2 and 3 (checklist shown, tour only after relaunch, #418) are specific to the Forgot-password recovery-code path. Not walked: the 1/9 spotlight tour that follows the basics page, only that onboarding begins. Sign-in typing was done with `adb input text`.
+
+## Round 4 (dev b86715b3)
+
+Emulator `buddget_api35`, debug APK `app.buddget`. Shots in `docs/qa/device-1209/android/round4/`. Users: synthetic `qa-e2e-and5-*` (s1 staff + seeded: 3 accounts, QNB credit card 8,420, "Rent help" personal 3,000, "Phone installment" 9,000 left, expenses, salary, goal; t1 staff fresh; f1 plain, forgot-password only), created with a password and `email_confirm: true`, staff row (viewer) made before first sign-in. Flag row `planner_v3` (enabled, rollout 0) inserted for the run and deleted. Cleanup: 3 users deleted, 0 users, 0 staff rows, 0 flag rows left. React #418: 0 lines in logcat on every sign-in (f1 recovery, t1, s1).
+
+### Verdicts
+
+| # | Check | Verdict | Shot |
+|---|---|---|---|
+| 1 | Forgot-password: code, reset page, new password, home | PARTLY. Code accepted, reset page shows in its own layout (no header/tabs, mascot visible). "Update my password" fails with "Something went wrong. Try again." although the password DID change (`POST /api/auth/password/change` 502 `sessions_not_revoked`; password grant with the new password = 200, old = 400). A second tap gives 401 and the page "Reset link expired". Home with header and tabs only after force-stop and relaunch. #418: GONE | f-code, f-reset-filled, f-expired, f-relaunch |
+| 2 | Status bar, OS and app theme differ | FIXED. OS light + app dark and OS dark + app light: clock and icons readable on Settings, Accounts, Flow, after the switch and after cold start. Dark app also fine in Arabic | sb-osL-appD-*, sb-osD-appL-* |
+| 3 | Tour for fresh staff user (password) | FIXED on first load: welcome, "Hi, I'm Buddgy", basics, questions, then tour. 9 stops walked to the end with the top "Skip" (1 Flow, 2 Accounts, 3 Bank messages, 4 Income, 5 Subscriptions, 6 Savings, 7 Debts, 8 Goals, 9 Budget), ends on a "Reminders that matter" popup. Without Skip every stop wants a real action (Add bank account, Open Goals) | tour1-tour10 |
+| 4 | Builder | see below | |
+
+### 4. Builder
+
+Starts verified: chooser (Save more, Plan a big goal, Get out of debt, Blank, Template, Copy a plan), Blank, Template ("Use my data"), Copy a plan, Buddgy chat ("Open the budget builder" gives an "Open Budget Builder" card, opens the setup). Question flow, skipped answers, back, leave and return (Leave dialog "Your answers are saved", chooser then shows "Continue New budget, your unfinished draft"), review, first plan activated, replace via ActivateSheet, Arabic + dark pass.
+- Keyboard on input pages: tab bar hidden and field visible everywhere (FIXED vs round 2). Continue visible above the keyboard on amount pages without extra rows (food, card payment); on the rent page (amount + due-day row + error) the button only peeks over the keyboard; on the free-text first page Continue is fully hidden (debt-q3-kb, debt-q1-kb).
+- Skipped answers show "Skipped" / "Not known yet", never 0, including on the ActivateSheet (FIXED). "Saves —" on cards. Review has the "may already be spoken for" note.
+- "EGP" in the Blank path (FIXED); no "loans" seen.
+- Undo: this run the toast was gone before the tap (about 2 s), not re-verified; round 2/3 verified it.
+
+P1
+- Review in a deficit (income 5,500, must pay 5,800 or 8,300): text says "Below is what can be paid, and what would help", but no trims, no debt ranking, no what-if beyond "Income 10% lower: short". The "When each debt is cleared" list shows dates only ("not within three years").
+- Save more: food answer 3,000 did not reach the plan (no everyday line, "short by 300" unchanged, open questions stayed 24). Same answer counted in Get out of debt (must pay 8,300). Not understood, repro unclear.
+- Move amounts in the deficit review make no sense: "Keep EGP 12,842 back for bills after your next pay" with an income of 5,500 (Arabic run).
+- Forgot-password finish (check 1).
+
+P2
+- Header sits at top 0 under the status bar on several screens after a cold start (profile ring over the wifi/battery icons, logo and title missing; Flow, Budget, chooser). Other loads the header is correctly below it. Onboarding pages `/start` (Hi I'm Buddgy, basics) draw the logo, back arrow and EN/AR toggle under the clock (start-hdr, sb-onb-basics).
+- Mascot overlaps content: "Blank" and "Copy a plan" on the first chooser, "Grow & give" rows (template and copy review), "Budget" rows (bld-chooser, template2, copy2).
+- "Copy a plan" lists three plans all called "New budget"; every plan from the builder is named "New budget". Abandoning the Template start leaves a third plan on the Budget screen.
+- Copied plan says "6,942 EGP, 77% of income" while income is 5,500 (126%); it used the old 9,000.
+- Blank: "You have planned EGP 5,800" but only Rent 5,000 listed; the QNB 800 is not shown. "LEFT TO ASSIGN EGP 300" red beside "-300 left over" reads as positive.
+- Template: "Home & bills" label cut to "Hom..." by the "Start here" chip; "4 debts" for 3 debts.
+- Everyday-spending questions still duplicated ("going out, clothes and fun" and "what do you spend on yourself", same options).
+
+P3
+- Two buttons "See my plan" (primary and text) after the first plan.
+- Arabic review shows "(this text waits for legal review before translation)" to the user next to the English disclaimer.
+- Buddgy opened from the mascot still auto-sends "Where did most of my money go" (answer correct: Food 3,290).
+- Review labels "Money left over, with no job yet", "Goals, and money owed to family" still unclear.
+- Zakat/"Link it?" prompts cover the top of Flow on first view.
+
+### 5. Design critique (builder)
+- First impression: chooser is clear (three intents + three quiet starts); the Template step is a mostly empty page with a lone mascot.
+- Hierarchy: review header card (income, must pay, short by) is strong; the long page below repeats the same lines in "next three moves", the lines list and the details; headline claims (what would help) are not delivered.
+- Consistency: "New budget" for every plan, mixed "EGP 5,500" (review) and "5,500 EGP" (template, plan cards); "Skip" in the top bar next to a 44px checklist button crowds the progress.
+- Contrast: dark and Arabic fine; small grey helper text and "Skipped" labels are light on the card.
+- Targets: Undo pill about 28 px tall; progress segments change width when Skip shows.
