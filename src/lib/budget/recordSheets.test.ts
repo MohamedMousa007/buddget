@@ -75,6 +75,32 @@ describe('watchSavedRecord', () => {
     expect(fin().debts[0]).toMatchObject({ creditLimit: 2000, paysInFull: 'yes', cardPayment: 0, statementDay: 28 })
   })
 
+  it('a record that appears or changes by sync (older timestamps) is not a save', async () => {
+    const p = watchSavedRecord('debt', { editingId: 'old' })
+    openRecordSheet('debt', { editingId: 'old' })
+    useFinanceStore.setState({ debts: [debt({ id: 'old', apr: 1, updatedAt: '2020-01-01T00:00:00Z' } as Partial<Debt>), debt({ id: 'pulled', createdAt: '2020-01-01T00:00:00Z' })] })
+    ui().setActiveModal(null)
+    await expect(p).resolves.toBeNull()
+    const q = watchSavedRecord('debt')
+    openRecordSheet('debt')
+    useFinanceStore.setState({ debts: [...fin().debts, debt({ id: 'pulled2', createdAt: '2020-01-01T00:00:00Z' })] })
+    ui().setActiveModal(null)
+    await expect(q).resolves.toBeNull()
+  })
+
+  it('switching from the debt sheet to the card sheet keeps the watcher and the plan flag', async () => {
+    const p = watchSavedRecord('debt')
+    openRecordSheet('debt', { planFields: true })
+    ui().resetDebtSheetIntent()
+    ui().setActiveModal('addCreditCard')
+    useSettingsStore.setState({ debtSheetPlanFields: true })
+    const { id: _i, createdAt: _c, ...fresh } = debt({ id: 'x', debtType: 'credit_card' })
+    void _i; void _c
+    const id = fin().addDebt(fresh)
+    ui().setActiveModal(null)
+    await expect(p).resolves.toBe(id)
+  })
+
   it('an ordinary edit with the plan group off leaves stored plan values untouched', () => {
     fin().updateDebt('old', { name: 'Renamed' })
     expect(fin().debts[0]).toMatchObject({ name: 'Renamed', apr: 24, standing: 'legal' })

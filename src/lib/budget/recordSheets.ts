@@ -63,6 +63,13 @@ export function openRecordSheet(kind: RecordKind, opts: OpenRecordOptions = {}):
 export function watchSavedRecord(kind: RecordKind, opts: { editingId?: string; signal?: AbortSignal } = {}): Promise<string | null> {
   const spec = SPECS[kind]
   const before = new Map(spec.records(useFinanceStore.getState()).map((r) => [r.id, r]))
+  // A save is stamped by this device when the sheet submits; a row that arrives or changes by sync carries an older stamp.
+  const startedAt = new Date().toISOString()
+  const stampOf = (r: { id: string }, key: 'createdAt' | 'updatedAt') => (r as Record<string, unknown>)[key]
+  const fresh = (r: { id: string }, key: 'createdAt' | 'updatedAt') => {
+    const at = stampOf(r, key)
+    return typeof at !== 'string' || at >= startedAt
+  }
   let saved: string | null = null
   let opened = spec.modals.includes(useSettingsStore.getState().activeModal ?? '')
   return new Promise((resolve) => {
@@ -78,7 +85,7 @@ export function watchSavedRecord(kind: RecordKind, opts: { editingId?: string; s
     stops.push(
       useFinanceStore.subscribe((s) => {
         for (const r of spec.records(s)) {
-          const isSaved = opts.editingId ? r.id === opts.editingId && before.get(r.id) !== r : !before.has(r.id)
+          const isSaved = opts.editingId ? r.id === opts.editingId && before.get(r.id) !== r && fresh(r, 'updatedAt') : !before.has(r.id) && fresh(r, 'createdAt')
           if (isSaved) { saved = r.id; return }
         }
       }),

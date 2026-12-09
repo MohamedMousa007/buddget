@@ -279,13 +279,18 @@ export function useAddDebtSheet() {
   const chooseDebtType = useCallback(
     (k: DebtKind) => {
       if (k === 'credit_card') {
-        closeSheet()
+        // Switch sheets without ever closing: a watcher keeps listening and the plan flag carries to the card sheet.
+        const keepPlan = useSettingsStore.getState().debtSheetPlanFields
+        resetDebtSheetIntent()
+        setEditingDebtId(null)
+        setPayDebtStep('select')
         setActiveModal('addCreditCard')
+        if (keepPlan) useSettingsStore.setState({ debtSheetPlanFields: true })
         return
       }
       setDebtType(k)
     },
-    [closeSheet, setActiveModal],
+    [resetDebtSheetIntent, setEditingDebtId, setActiveModal],
   )
 
   useEffect(() => {

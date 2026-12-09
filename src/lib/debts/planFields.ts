@@ -60,7 +60,7 @@ export type PlanFieldsKind = 'borrow' | 'installment' | 'card'
 /**
  * The columns the "For your plan" group writes, for one kind. Empty fields are null (never 0, never dropped), so
  * clearing a field clears it. Only the keys that kind shows are returned. A borrow's `payment` and `dueDay` reuse
- * `installmentAmount` and `paymentDueDay` and are written only when typed (other code derives those), and not for a gold debt (`payment: false`: its amounts are grams).
+ * `installmentAmount` and `paymentDueDay` and are always written when shown (undefined clears the old value, which other code reads), and not for a gold debt (`payment: false`: its amounts are grams).
  */
 export function debtPlanPatch(
   kind: PlanFieldsKind,
@@ -83,8 +83,8 @@ export function debtPlanPatch(
   patch.expectedBy = draft.expectedBy.trim() === '' ? null : draft.expectedBy.trim()
   if (ctx.direction === 'i_owe' && ctx.payment !== false) {
     const pay = parseOptionalNumber(draft.payment)
-    if (pay !== null && pay > 0) patch.installmentAmount = pay
-    if (draft.dueDay != null) patch.paymentDueDay = draft.dueDay
+    patch.installmentAmount = pay !== null && pay > 0 ? pay : undefined
+    patch.paymentDueDay = draft.dueDay ?? undefined
   }
   return patch
 }

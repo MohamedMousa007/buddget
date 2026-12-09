@@ -48,8 +48,16 @@ describe('debtPlanPatch', () => {
     expect(lent.expectedBy).toBe('2027-01-01')
   })
 
-  it('borrow: an empty payment or due day leaves the stored schedule alone (keys omitted)', () => {
-    const p = debtPlanPatch('borrow', draft({}), { direction: 'i_owe' })
+  it('borrow: an empty or 0 payment and an empty due day clear the stored schedule (keys present, undefined)', () => {
+    for (const payment of ['', '0']) {
+      const p = debtPlanPatch('borrow', draft({ payment }), { direction: 'i_owe' })
+      expect(p).toHaveProperty('installmentAmount', undefined)
+      expect(p).toHaveProperty('paymentDueDay', undefined)
+    }
+  })
+
+  it('borrow: a gold debt writes no payment or due day key', () => {
+    const p = debtPlanPatch('borrow', draft({ payment: '5' }), { direction: 'i_owe', payment: false })
     expect(p).not.toHaveProperty('installmentAmount')
     expect(p).not.toHaveProperty('paymentDueDay')
   })
