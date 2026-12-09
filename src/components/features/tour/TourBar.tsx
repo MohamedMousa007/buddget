@@ -34,7 +34,7 @@ export function TourBar({ stop, index, total, onSkip, onClose }: TourBarProps) {
     return () => void root.removeProperty('--tour-bar-h')
   }, [])
   return (
-    <div data-tour-layer className="tour-bar fixed top-0 start-0 end-0 safe-area-top safe-area-x bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] [--flow-band-fg:var(--color-brand-on-primary)] [--flow-band-mix:color-mix(in_oklab,var(--color-brand-on-primary)_22%,transparent)]">
+    <div data-tour-layer className="tour-bar fixed top-0 start-0 end-0 safe-area-top safe-area-x bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] [--flow-band-fg:var(--color-brand-on-primary)] [--flow-band-mix:color-mix(in_oklab,var(--color-brand-primary)_82%,var(--color-brand-text-primary))]">
       <div className="flex h-13 items-center gap-2 py-1 ps-3 pe-3 text-[0.78125rem]">
         <BuddgyIcon mood="awake" size={20} animated={false} className="shrink-0" />
         <span className="min-w-0 truncate font-semibold">
