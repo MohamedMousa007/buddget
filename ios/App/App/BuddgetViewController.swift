@@ -10,8 +10,21 @@ class BuddgetViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(SmsCapacitorPlugin())
     }
 
+    private var keyboardVisible = false
+    private var contentSizeObservation: NSKeyValueObservation?
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        contentSizeObservation = webView?.scrollView.observe(\.contentSize, options: [.new]) { [weak self] _, _ in
+            guard let self = self, !self.keyboardVisible else { return }
+            self.clampScrollOffset()
+        }
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillShow),
+            name: UIResponder.keyboardWillShowNotification,
+            object: nil
+        )
         disableWebViewZoomAndBounce()
         NotificationCenter.default.addObserver(
             self,
@@ -44,8 +57,11 @@ class BuddgetViewController: CAPBridgeViewController {
 
     /// The keyboard shifts the WKWebView's native scroll offset to reveal the focused field. A hard page load
     /// (sign-in redirect) while it is up keeps that offset on the new, shorter document, and no DOM call can
-    /// reset it: the header then sits under the status bar. Clamp it back into the valid range once the keyboard is gone.
+    /// reset it: the header then sits under the status bar. Clamp it back into the valid range once the keyboard is gone, and again whenever the new page's content size changes (it may lay out after the keyboard hides).
+    @objc private func keyboardWillShow() { keyboardVisible = true }
+
     @objc private func keyboardDidHide() {
+        keyboardVisible = false
         clampScrollOffset()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in self?.clampScrollOffset() }
     }
