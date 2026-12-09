@@ -1,4 +1,5 @@
-import { isNative } from '@/lib/native/isNative'
+import { isIOS, isNative } from '@/lib/native/isNative'
+import { resetViewport, waitForKeyboardClose } from '@/lib/native/iosViewportReset'
 
 /** A same-site path or '/'. Browsers read `\` as `/` and drop tabs and newlines, so `/\\evil.com` and `/\t/evil.com` leave the site. */
 export function safeInternalPath(path: string | null | undefined): string {
@@ -24,6 +25,12 @@ export function navigateAfterAuth(
   const target = safeInternalPath(rawTarget)
   if (isNative()) {
     const href = target.endsWith('/') || target.includes('?') ? target : `${target}/`
+    if (isIOS() && document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
+      const closed = waitForKeyboardClose(window.visualViewport)
+      resetViewport()
+      void closed.then(() => { resetViewport(); window.location.assign(href) })
+      return
+    }
     window.location.assign(href)
     return
   }

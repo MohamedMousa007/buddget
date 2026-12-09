@@ -1,5 +1,7 @@
 'use client'
 
+import { isIOS } from '@/lib/native/isNative'
+import { resetViewport } from '@/lib/native/iosViewportReset'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { apiFetchAuth } from '@/lib/apiBase'
@@ -87,6 +89,7 @@ export function SecondFactorGate() {
     }
     await trustThisDevice()
     setLoading(false)
+    if (isIOS()) resetViewport()
     useSecondFactorGate.getState().resolve()
   }
 
