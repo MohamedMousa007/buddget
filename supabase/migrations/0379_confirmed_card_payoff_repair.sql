@@ -1,4 +1,7 @@
--- 0379 Confirmed card repayments that never reduced their card (data only, no schema). NOT APPLIED: waits for the owner's word.
+-- 0379 Confirmed card repayments that never reduced their card (data only, no schema).
+-- APPLIED 2026-12-09 to 1 row only (expense 3e717156 -> debt a24c4146), after two councils (owner rule: decisions go to a council
+-- then a validating council). Expense 97b9d401 was left alone: its user soft-deleted card debt 01e84849 on 2026-12-04, so this
+-- file's own rule (exactly one active card) excludes it. Manual follow-up only if the owner wants it. Snapshot + undo kept locally.
 --
 -- Before this PR, a card-repayment SMS held for confirmation ("needs confirm") and then confirmed by the user was booked as a
 -- plain `CC Payoff` expense with no debt payment, so the card kept owing the amount already paid. The confirm now books the
