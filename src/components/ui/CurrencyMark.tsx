@@ -28,5 +28,8 @@ export function CurrencySign({ code, className }: { code: string; className?: st
 
 /** The sign when there is one, otherwise the three letters: never both, so a code is never shown twice. */
 export function CurrencyMark({ code, className }: { code: string; className?: string }) {
+  const { locale } = useLocale()
+  const arSign = CURRENCY_META[code]?.symbolAr
+  if (locale === 'ar' && arSign && arSign !== code) return <CurrencySign code={code} className={className} />
   return hasCurrencySign(code) ? <CurrencySign code={code} className={className} /> : <span className={className}>{code}</span>
 }

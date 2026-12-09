@@ -98,3 +98,10 @@ describe('formatSignedFlex (QA-121)', () => {
     expect(formatSignedFlex(-0.001)).toBe('0')
   })
 })
+
+describe('EGP renders as the code, never "E£"', () => {
+  it('formatCurrency uses EGP', () => {
+    expect(formatCurrency(500, 'EGP')).toBe('EGP 500.00')
+    expect(formatCurrency(500, 'EGP')).not.toContain('E£')
+  })
+})
