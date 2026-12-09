@@ -11,7 +11,7 @@ export interface SparksPack {
   id: string
   /** Sparks in the pack before any bonus. */
   sparks: number
-  /** The price in the person's currency, number then code. */
+  /** The store's price string, in the person's currency. */
   price: string
 }
 

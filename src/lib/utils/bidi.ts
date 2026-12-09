@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Children, type ReactNode } from 'react'
 
 /** A negative amount with its code ("-5,500 EGP", "−12.5%", "-EGP 40"). A hyphen inside a date or range has a digit or letter before it. */
 const NEGATIVE = /(^|[^\p{L}\p{N}⁦])([-−](?:[A-Za-z]{2,3} )?\p{Sc}?\d(?:[.,]?\d)*[KMB%]?(?: [A-Z]{3,4})?)/gu
@@ -16,5 +16,6 @@ export function isolateChildren(children: ReactNode): ReactNode {
   if (typeof children === 'string') return isolateNegatives(children)
   if (!Array.isArray(children)) return children
   if (children.every((c) => typeof c === 'string' || typeof c === 'number')) return isolateNegatives(children.join(''))
-  return children.map((c) => (typeof c === 'string' ? isolateNegatives(c) : c))
+  // toArray keys the elements, so the rebuilt list does not warn.
+  return Children.toArray(children).map((c) => (typeof c === 'string' ? isolateNegatives(c) : c))
 }

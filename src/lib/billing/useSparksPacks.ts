@@ -6,7 +6,6 @@ import { defaultPackId, type SparksPack } from '@/components/features/usage/Spar
 import { useBillingStore } from '@/lib/billing/billingStore'
 import { loadSparksProducts, purchaseProduct, purchasesAvailable, restorePurchases } from '@/lib/billing/purchases'
 import { useUsageStore } from '@/lib/usage/usageStore'
-import { formatAmount } from '@/lib/utils/formatters'
 
 /**
  * The Sparks packs for sale, in the store's own prices, and a purchase. The packs are the products the server lists (owner-set ids);
@@ -30,7 +29,7 @@ export function useSparksPacks(active: boolean) {
 
   const packs: SparksPack[] = (sparkProducts ?? []).flatMap((p) => {
     const product = products?.get(p.id)
-    return product ? [{ id: p.id, sparks: p.sparks, price: formatAmount(product.price, product.currencyCode) }] : []
+    return product ? [{ id: p.id, sparks: p.sparks, price: product.priceString }] : []
   })
   const chosen = selected && packs.some((p) => p.id === selected) ? selected : defaultPackId(packs)
 

@@ -9,7 +9,7 @@ export interface SparksPackOption {
   id: string
   /** Sparks in the pack before any bonus. */
   sparks: number
-  /** The price, number then code. */
+  /** The store's price string. */
   price: string
   /** A small caption above the amount: "Egypt". */
   tag?: string

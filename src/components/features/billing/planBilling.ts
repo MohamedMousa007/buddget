@@ -37,7 +37,7 @@ export interface PlanDisplay {
   option: PlanOption | null
 }
 
-/** Yearly then monthly. With store packages the store's own amounts are shown; without them, the owner's prices for the region. */
+/** Yearly then monthly. With store packages the store's own prices are shown; without them, the owner's prices for the region. */
 export function planDisplays(region: PriceRegion, options: readonly PlanOption[]): PlanDisplay[] {
   const yearly = options.find((o) => o.kind === 'annual')
   const monthly = options.find((o) => o.kind === 'monthly')
@@ -50,7 +50,7 @@ export function planDisplays(region: PriceRegion, options: readonly PlanOption[]
       out.push({
         kind: 'annual',
         price: yearly.price,
-        perMonth: yearly.perMonth,
+        perMonth: yearly.perMonth ?? (y.price > 0 ? money(y.currencyCode, y.price / 12) : null),
         struck: m && twelve > y.price ? money(m.currencyCode, twelve) : null,
         savePct: twelve > y.price ? Math.floor((1 - y.price / twelve) * 100) : 0,
         option: yearly,
