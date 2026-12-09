@@ -21,6 +21,9 @@ export function AuthOtpRow({ value, onChange, disabled }: AuthOtpRowProps) {
   const a = useT().a11y
   const refs = useRef<(HTMLInputElement | null)[]>([])
   const digitsOnly = toLatinDigits(value).replace(/\D/g, '').slice(0, EMAIL_OTP_LENGTH)
+  // Rapid typing fires several change events before React re-renders: read the code from a ref that each event updates.
+  const latest = useRef(digitsOnly)
+  latest.current = digitsOnly
   const chars = (digitsOnly + ' '.repeat(EMAIL_OTP_LENGTH)).slice(0, EMAIL_OTP_LENGTH).split('')
 
   // Android: pull a freshly-copied code from the clipboard on resume. iOS fills
@@ -28,19 +31,22 @@ export function AuthOtpRow({ value, onChange, disabled }: AuthOtpRowProps) {
   useOtpAutofill((code) => onChange(code), digitsOnly.length < EMAIL_OTP_LENGTH)
 
   const setDigit = (i: number, raw: string) => {
-    const { code, focus } = placeOtpDigit(digitsOnly, i, toLatinDigits(raw))
+    const { code, focus } = placeOtpDigit(latest.current, i, toLatinDigits(raw))
+    latest.current = code
     onChange(code)
     if (focus !== i) refs.current[focus]?.focus()
   }
 
   const handleKeyDown = (i: number, e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Backspace') return
-    const v = digitsOnly
+    const v = latest.current
     if (v[i]) {
-      onChange(v.slice(0, i) + v.slice(i + 1))
+      latest.current = v.slice(0, i) + v.slice(i + 1)
+      onChange(latest.current)
     } else if (i > 0) {
       refs.current[i - 1]?.focus()
-      onChange(v.slice(0, i - 1) + v.slice(i))
+      latest.current = v.slice(0, i - 1) + v.slice(i)
+      onChange(latest.current)
     }
     e.preventDefault()
   }
@@ -48,6 +54,7 @@ export function AuthOtpRow({ value, onChange, disabled }: AuthOtpRowProps) {
   const onPaste = (e: ClipboardEvent) => {
     e.preventDefault()
     const t = toLatinDigits(e.clipboardData.getData('text')).replace(/\D/g, '').slice(0, EMAIL_OTP_LENGTH)
+    latest.current = t
     onChange(t)
     refs.current[Math.min(t.length, EMAIL_OTP_LENGTH - 1)]?.focus()
   }

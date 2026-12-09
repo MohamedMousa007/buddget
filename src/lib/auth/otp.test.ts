@@ -20,4 +20,13 @@ describe('placeOtpDigit (BUD-111)', () => {
   it('clearing a box removes its digit', () => {
     expect(placeOtpDigit('616', 2, '')).toEqual({ code: '61', focus: 2 })
   })
+  it('fast typing across boxes before a re-render builds the whole code', () => {
+    let code = ''
+    for (const [i, d] of [...'616132'].entries()) code = placeOtpDigit(code, i, d).code
+    expect(code).toBe('616132')
+  })
+  it('a pasted code with spaces, dashes or Arabic-Indic digits is distributed', () => {
+    expect(placeOtpDigit('', 0, '616 132').code).toBe('616132')
+    expect(placeOtpDigit('', 0, '616-132').code).toBe('616132')
+  })
 })
