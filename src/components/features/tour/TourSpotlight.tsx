@@ -2,9 +2,12 @@
 
 import type { HoleBox } from './geometry'
 
-/** Dims the whole screen evenly and leaves a pulsing hole over the target. Nothing renders without a target. */
-export function TourSpotlight({ hole }: { hole: HoleBox | null }) {
-  if (!hole) return null
+/**
+ * Dims the whole screen evenly and leaves a pulsing hole over the target. A beat without a target on screen gets the same
+ * dim without the ring; `dim={false}` is for the example pages, which stay as they are.
+ */
+export function TourSpotlight({ hole, dim = true }: { hole: HoleBox | null; dim?: boolean }) {
+  if (!hole || hole.height <= 0 || hole.width <= 0) return dim ? <div aria-hidden data-tour-dim className="tour-dim" /> : null
   return (
     <div
       aria-hidden

@@ -516,6 +516,8 @@ export interface BudgetPlanActivation {
 export interface BudgetActivationUndo {
   activeBudgetPlanId: string | null
   activations: BudgetPlanActivation[]
+  /** The tour's Budget status before the activation closed it; Undo puts it back. */
+  tourBudget?: TourStopStatus
 }
 
 /** What the budget studio learns about the user, beyond the typed profile columns. */

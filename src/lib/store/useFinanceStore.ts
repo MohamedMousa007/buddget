@@ -1608,6 +1608,7 @@ export const useFinanceStore = create<FinanceStore>()(
         const undo: BudgetActivationUndo = {
           activeBudgetPlanId: get().activeBudgetPlanId,
           activations: get().budgetPlanActivations,
+          tourBudget: get().profile.financialProfile?.onboarding?.tour?.status.budget,
         }
         set((state) => {
           const now = new Date().toISOString()
@@ -1634,7 +1635,11 @@ export const useFinanceStore = create<FinanceStore>()(
       restoreBudgetActivation: (undo) =>
         set((state) => {
           const live = new Set(state.budgetPlanActivations.map((a) => a.id))
-          return { activeBudgetPlanId: undo.activeBudgetPlanId, budgetPlanActivations: undo.activations.map((a) => (live.has(a.id) ? a : restoredNow(a))) }
+          return {
+            activeBudgetPlanId: undo.activeBudgetPlanId,
+            budgetPlanActivations: undo.activations.map((a) => (live.has(a.id) ? a : restoredNow(a))),
+            profile: profileWithTourStatus(state.profile, 'budget', undo.tourBudget),
+          }
         }),
 
       addBuddgyMemory: (text, source, kind = 'fact', planId) => {

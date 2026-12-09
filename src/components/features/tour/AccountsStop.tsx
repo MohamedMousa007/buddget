@@ -76,8 +76,6 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
     backRef.current = backToGuide
   })
 
-  useEffect(() => () => setAccounts({ accountsArrived: false, accountsFree: false }), [setAccounts])
-
   useEffect(() => {
     setExample(beat === 'arrive')
     return () => setExample(false)
@@ -113,7 +111,7 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
 
   const bubble = ((): Omit<TourBubbleProps, 'hole' | 'sheetTop' | 'vh'> | null => {
     if (beat === 'go') return { ...copy.accountsGo, primary: { label: copy.accountsGo.cta, onClick: () => navigate(ACCOUNTS) } }
-    if (beat === 'arrive') return { ...copy.accountsArrive, primary: { label: copy.accountsArrive.cta, onClick: () => setAccounts({ accountsArrived: true }) } }
+    if (beat === 'arrive') return { ...copy.accountsArrive, mode: 'fixed' as const, primary: { label: copy.accountsArrive.cta, onClick: () => setAccounts({ accountsArrived: true }) } }
     if (beat === 'do') {
       if (!addAt) return null
       const press = () => {
@@ -129,7 +127,7 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
 
   return (
     <>
-      <TourSpotlight hole={hole} />
+      <TourSpotlight hole={hole} dim={beat !== 'arrive'} />
       <TourBubble {...bubble} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
     </>
   )
@@ -157,6 +155,7 @@ function SeeBubble({ method, layout, onNext, onMore }: { method: PaymentMethod; 
       hole={null}
       sheetTop={layout.sheetTop}
       vh={layout.vh}
+      mode="fixed"
     />
   )
 }

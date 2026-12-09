@@ -41,7 +41,7 @@ export function TourDone({ onNext }: { onNext: () => void }) {
   const status = (id: TourStopId, state: TourRowState) => (state === 'done' ? heldLine(id, store, copy.done.held, tour) : copy.later)
 
   return (
-    <BrandedPopup title={copy.done.title(name)} body={copy.done.body} mood="happy" primary={{ label: copy.done.start, onClick: onNext }}>
+    <BrandedPopup title={copy.done.title(name)} body={copy.done.body} size="full" mood="happy" primary={{ label: copy.done.start, onClick: onNext }}>
       <ul className="native-scroll min-h-0 w-full flex-1 overflow-y-auto px-5">
         {rows.map((r) => {
           const done = r.state === 'done'

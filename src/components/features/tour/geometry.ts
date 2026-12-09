@@ -15,8 +15,8 @@ export interface HoleBox {
   radius: number
 }
 
-/** Outline offset 3 + outline 2: the ring drawn outside the hole. */
-const RING = 5
+/** The 2px outline drawn flush outside the hole. */
+const RING = 2
 const EDGE = 2
 /** A target with square corners still gets a rounded hole. */
 const FALLBACK_RADIUS = 12
@@ -36,7 +36,7 @@ export function holeBox(t: TargetRect, pad: number, vw: number, vh: number): Hol
   }
   const top = Math.max(t.top - pad, EDGE + RING)
   const bottom = Math.min(t.top + t.height + pad, vh - EDGE - RING)
-  const height = bottom - top
+  const height = Math.max(0, bottom - top)
   return { left: l, top, width: r - l, height, radius: Math.min((t.radius || FALLBACK_RADIUS) + pad, height / 2) }
 }
 
@@ -61,6 +61,32 @@ export const FIXED_BOTTOM = 76
  * target; `mid` always centres; `above` always sits over the target, keeping what is under it clear.
  */
 export function bubblePlacement(o: {
+  mode: BubbleMode
+  hole: HoleBox | null
+  sheetTop: number | null
+  vh: number
+  bubbleHeight: number
+  /** Where the tour bar ends: the bubble never rides above it. */
+  minTop?: number
+}): BubblePlacement {
+  return belowBar(placement(o), o.vh, o.bubbleHeight, o.minTop ?? 0)
+}
+
+/** A bubble placed above a tall sheet or a high target would end up under the bar: slide it down to the area below it. */
+function belowBar(p: BubblePlacement, vh: number, bubbleHeight: number, minTop: number): BubblePlacement {
+  if (p.side === 'above' && !p.rest && p.bottom !== undefined && vh - p.bottom - bubbleHeight < minTop) {
+    return { ...p, bottom: Math.max(0, vh - minTop - bubbleHeight) }
+  }
+  if (p.side === 'below' && p.top !== undefined && p.top < minTop) return { ...p, top: minTop }
+  return p
+}
+
+/** The target sits where the bubble and ring would be cut off or hidden behind the bar or the tab bar. */
+export function offscreen(r: { top: number; bottom: number }, vh: number, clearTop: number, clearBottom = FIXED_BOTTOM): boolean {
+  return r.top < clearTop || r.bottom > vh - clearBottom
+}
+
+function placement(o: {
   mode: BubbleMode
   hole: HoleBox | null
   sheetTop: number | null

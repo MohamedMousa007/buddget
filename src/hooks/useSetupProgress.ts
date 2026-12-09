@@ -112,12 +112,20 @@ type RecordSlices = Pick<
 >
 
 /**
- * Budget counts for the tour only once a plan went live: the active plan, one with an activation, or a plan from before plan
- * statuses existed. A plan still in review (`ready`, never activated) does not.
+ * Budget counts for the tour only once a plan went live. The active plan counts even without a funded line (the finish
+ * opens on it), once it was activated; an older activated plan, or one from before plan statuses existed, needs a funded line. A plan still in
+ * review (`ready`, never activated) does not count.
  */
 export function hasActivatedBudget(s: Pick<RecordSlices, 'budgetPlans' | 'activeBudgetPlanId' | 'budgetPlanActivations'>): boolean {
-  const activated = (p: BudgetPlan) => p.id === s.activeBudgetPlanId || p.status === undefined || s.budgetPlanActivations.some((a) => a.planId === p.id)
-  return hasLiveBudget(s.budgetPlans.filter(activated))
+  if (hasActivatedActivePlan(s)) return true
+  return hasLiveBudget(s.budgetPlans.filter((p) => isActivated(p, s.budgetPlanActivations)))
+}
+
+const isActivated = (p: BudgetPlan, activations: RecordSlices['budgetPlanActivations']) => p.status === undefined || activations.some((a) => a.planId === p.id)
+
+/** The active plan, only when it really went live: deleting a plan can promote one still in review without an activation. */
+export function hasActivatedActivePlan(s: Pick<RecordSlices, 'budgetPlans' | 'activeBudgetPlanId' | 'budgetPlanActivations'>): boolean {
+  return s.budgetPlans.some((p) => p.id === s.activeBudgetPlanId && isLivePlan(p) && isActivated(p, s.budgetPlanActivations))
 }
 
 /** Which stops already hold a real record. The untracked system Cash and the system savings vault never count. */
