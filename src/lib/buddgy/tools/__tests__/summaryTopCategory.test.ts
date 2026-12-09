@@ -50,6 +50,7 @@ describe('top category ranks raw spend, not budget-plan rows', () => {
     const line = buildLiveDataBlock(s, stats as never, '2026-10').split('\n').find((l) => l.startsWith('Spent by category'))!
     expect(line).toContain('Groceries 3040')
     expect(line).toContain('Transport 700')
+    expect(line).not.toContain('/')
     expect(line.indexOf('Groceries')).toBeLessThan(line.indexOf('Transport'))
   })
 })

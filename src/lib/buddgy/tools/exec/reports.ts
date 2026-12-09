@@ -58,7 +58,7 @@ const get_summary: ReadImpl = (args) => {
   })
   const top = rankSpendCategories(st.spendingByEnum)
     .slice(0, 6)
-    .map(([name, spent]) => ({ name, spent: r0(spent), cap: st.categoryBudgetCaps[name] ? r0(st.categoryBudgetCaps[name]) : undefined }))
+    .map(([name, spent]) => ({ name, spent: r0(spent) }))
   return {
     month: monthFilter,
     currency: st.baseCurrency,

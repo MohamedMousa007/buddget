@@ -47,11 +47,14 @@ export function buildLiveDataBlock(
   screen?: string,
 ): string {
   const ranked = rankSpendCategories(stats.spendingByEnum ?? stats.categorySpending)
-  // Raw spend per category (a plan row folds related categories into itself, so row totals would overstate it).
-  const byCategory = ranked
-    .map(([cat, spent]) => {
-      const cap = stats.categoryBudgetCaps[cat]
-      return cap ? `${cat} ${round(spent)}/${round(cap)}` : `${cat} ${round(spent)}`
+  // Raw spend per category (no caps: a plan row folds related categories into itself, so caps belong to rows).
+  const byCategory = ranked.map(([cat, spent]) => `${cat} ${round(spent)}`).join(', ')
+  const byRow = Object.entries(stats.categorySpending)
+    .filter(([, spent]) => spent > 0)
+    .sort(([, a], [, b]) => b - a)
+    .map(([row, spent]) => {
+      const cap = stats.categoryBudgetCaps[row]
+      return cap ? `${row} ${round(spent)}/${round(cap)}` : `${row} ${round(spent)}`
     })
     .join(', ')
   return [
@@ -68,7 +71,8 @@ export function buildLiveDataBlock(
     `Left to spend (budget minus spent): ${round(stats.leftToSpend)} (safe daily: ${round(stats.suggestedDaily)})`,
     `Net cash flow (income minus spend, savings and unfunded savings target): ${round(stats.netCashFlow)}`,
     `Pace: ${stats.paceStatus} (projected month spend ${round(stats.projectedSpend)})`,
-    `Spent by category, largest first (spent/budget): ${byCategory || '(nothing yet)'}`,
+    `Spent by category, largest first: ${byCategory || '(nothing yet)'}`,
+    `Budget rows (spent/budget; a row also counts related categories, so it is not a category total): ${byRow || '(none)'}`,
     ...(ranked[0] ? [`Top category this month (highest spent): ${ranked[0][0]} ${round(ranked[0][1])}`] : []),
   ].join('\n')
 }
