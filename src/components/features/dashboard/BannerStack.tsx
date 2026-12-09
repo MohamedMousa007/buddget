@@ -115,7 +115,7 @@ export function BannerStack() {
       </div>
       <AnimatePresence>
         {toast ? (
-          <div className="mt-3.5 flex justify-center">
+          <div className={`flex justify-center ${count ? 'mt-3.5' : 'mt-[calc(var(--app-header-h)-3px)] lg:mt-3.5'}`}>
             <PillHint>{monoDigits(toast)}</PillHint>
           </div>
         ) : null}
