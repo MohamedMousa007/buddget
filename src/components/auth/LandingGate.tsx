@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react'
 import { AppLink as Link } from '@/components/ui/AppLink'
 import { AuthModalBody } from '@/components/features/auth-modal/AuthModalBody'
+import { useForcedDarkStatusBar } from '@/lib/native/useForcedDarkStatusBar'
 import { useT, useLocale } from '@/lib/i18n'
 import { BuddgetWordmark } from '@/components/brand'
 
@@ -39,6 +40,7 @@ const ACCENT: CSSProperties = { fontWeight: 700, color: 'var(--color-brand-prima
  * the keyboard is up, and it keeps cycling while typing (BUD-68).
  */
 export function LandingGate() {
+  useForcedDarkStatusBar()
   const t = useT()
   const { locale } = useLocale()
   const isArabic = locale === 'ar'

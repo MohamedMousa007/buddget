@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { apiFetchAuth } from '@/lib/apiBase'
 import { mapAuthError } from '@/components/auth/authErrors'
 import { useAuth } from '@/components/auth/auth-context'
+import { useForcedDarkStatusBar } from '@/lib/native/useForcedDarkStatusBar'
 import { useT } from '@/lib/i18n'
 import { useAuthSecurityCopy } from '@/lib/i18n/authSecurityCopy'
 import { useSecondFactorGate } from '@/lib/auth/secondFactorGate'
@@ -25,6 +26,7 @@ import { toLatinDigits } from '@/lib/utils/formatters'
  * upgrades this same sign-in (no local data touched), the server is told, and the app mounts.
  */
 export function SecondFactorGate() {
+  useForcedDarkStatusBar()
   const t = useT()
   const sec = useAuthSecurityCopy()
   const { user, signOut } = useAuth()
