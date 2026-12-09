@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotio
 import { cn } from '@/lib/utils'
 import { useNumpadInset } from '@/lib/ui/numpadInset'
 import { useScrollLock } from '@/lib/ui/scrollLock'
+import { revealFocusedField } from '@/lib/ui/revealInScroller'
 import { useIosMajor } from '@/lib/native/iosVersion'
 import { iosAccessoryAllowance, isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
@@ -236,13 +237,34 @@ export function ModalShell({
     const update = () => {
       const inset = visualKeyboardInset(window.innerHeight, vv.height, vv.offsetTop)
       setKeyboardOffset(inset + iosAccessoryAllowance(inset, iosMajor, isIPad()))
+      if (inset > 0 && panelRef.current) requestAnimationFrame(() => panelRef.current && revealFocusedField(panelRef.current))
+    }
+    // iOS does not always fire a visualViewport resize when focus moves between fields with different
+    // keyboards (text to decimal pad) or when a field is focused while the sheet is still sliding in, which
+    // left the panel with no inset (CTA under the keyboard). Re-measure once the keyboard has settled, and
+    // bring the focused field into view above it.
+    const timers: number[] = []
+    const settle = () => {
+      timers.forEach(clearTimeout)
+      timers.length = 0
+      for (const ms of [0, 120, 350, 700]) {
+        timers.push(window.setTimeout(() => {
+          update()
+          if (panelRef.current) revealFocusedField(panelRef.current)
+        }, ms))
+      }
     }
     update()
     vv.addEventListener('resize', update)
     vv.addEventListener('scroll', update)
+    document.addEventListener('focusin', settle)
+    document.addEventListener('focusout', settle)
     return () => {
+      timers.forEach(clearTimeout)
       vv.removeEventListener('resize', update)
       vv.removeEventListener('scroll', update)
+      document.removeEventListener('focusin', settle)
+      document.removeEventListener('focusout', settle)
     }
   }, [open, iosMajor])
 
@@ -401,7 +423,7 @@ export function ModalShell({
                   <div
                     data-sheet-scroll={scrollChild ? undefined : ''}
                     className={cn(
-                      'flex min-h-0 flex-1 flex-col',
+                      'flex min-h-[9rem] flex-1 flex-col',
                       !scrollChild && 'overflow-y-auto overscroll-y-contain touch-pan-y',
                       corner ? 'lg:pt-4' : 'md:pt-4',
                       padContent && 'px-5 pb-5',

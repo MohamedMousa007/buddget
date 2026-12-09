@@ -11,40 +11,38 @@ import { useEffect } from 'react'
  * still-open parent's lock. Only the first lock captures / the last release
  * restores.
  */
-let count = 0
+const owners = new Set<symbol>()
 let saved = ''
 let savedPad = ''
 
-export function lockScroll(): void {
-  if (typeof document === 'undefined') return
-  if (count === 0) {
+/** Returns an idempotent release: a double cleanup can never drop another overlay's lock. */
+export function lockScroll(): () => void {
+  if (typeof document === 'undefined') return () => {}
+  const token = Symbol('scroll-lock')
+  if (owners.size === 0) {
     const gap = window.innerWidth - document.documentElement.clientWidth
-    saved = document.body.style.overflow
+    // A `hidden` already on the body here is a leftover, never the page's own value.
+    saved = document.body.style.overflow === 'hidden' ? '' : document.body.style.overflow
     savedPad = document.body.style.paddingRight
     document.body.style.overflow = 'hidden'
     if (gap > 0) document.body.style.paddingRight = `${gap}px`
   }
-  count++
-}
-
-export function unlockScroll(): void {
-  if (typeof document === 'undefined') return
-  count = Math.max(0, count - 1)
-  if (count === 0) {
+  owners.add(token)
+  return () => {
+    if (!owners.delete(token) || owners.size > 0) return
     document.body.style.overflow = saved
     document.body.style.paddingRight = savedPad
   }
 }
 
 export function isScrollLocked(): boolean {
-  return count > 0
+  return owners.size > 0
 }
 
 /** Lock the background scroll while `active` is true. */
 export function useScrollLock(active: boolean): void {
   useEffect(() => {
     if (!active) return
-    lockScroll()
-    return unlockScroll
+    return lockScroll()
   }, [active])
 }
