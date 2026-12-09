@@ -908,8 +908,11 @@ const delete_debt: WriteImpl = {
     const p = planDelete(proposal.args)
     if (p.error) return { ok: false, error: 'That debt no longer exists.' }
     const { debts, debtPayments, recurringDebtPayments, goals, expenses, incomeEvents, incomeSources } = p.s
+    const methods = fin().paymentMethods
     fin().deleteDebt(p.d.id)
     const after = fin()
+    const methodsAfter = after.paymentMethods
+    const methodIds = new Set(methods.filter((m) => { const a = methodsAfter.find((x) => x.id === m.id); return !a || a.closedAt !== m.closedAt || a.isDefault !== m.isDefault }).map((m) => m.id))
     // Deleting the debt cleared the ids that pointed at it on expenses and income rows; undo puts them back.
     const linkKeys = {
       expenses: changedKeys(expenses, after.expenses),
@@ -925,6 +928,7 @@ const delete_debt: WriteImpl = {
       message: debtTitle(p.d),
       undo: () =>
         useFinanceStore.setState((st) => ({
+          paymentMethods: methodIds.size ? [...st.paymentMethods.filter((m) => !methodIds.has(m.id)), ...methods.filter((m) => methodIds.has(m.id))] : st.paymentMethods,
           debts: revertRows(restoreRows(st.debts, debts, new Set([p.d.id])), debts, after.debts, ['linkedCreditCardDebtId']),
           debtPayments: restoreRows(st.debtPayments, debtPayments, new Set(debtPayments.filter((x) => x.debtId === p.d.id).map((x) => x.id))),
           recurringDebtPayments: restoreRows(st.recurringDebtPayments, recurringDebtPayments, new Set(recurringDebtPayments.filter((r) => r.debtId === p.d.id).map((r) => r.id))),

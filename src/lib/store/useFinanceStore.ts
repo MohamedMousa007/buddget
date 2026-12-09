@@ -1044,7 +1044,9 @@ export const useFinanceStore = create<FinanceStore>()(
           const nextState: FinanceStore = {
             ...state,
             debts: unlinkCardPlans(state.debts.filter((d) => d.id !== id), new Set([id])),
-            debtPayments: state.debtPayments.filter((p) => p.debtId !== id),
+            // A card's payments already left the bank (balance.ts books them by payment, not by debt): they stay as
+            // history so the account balance never changes; only the owed amount is written off.
+            debtPayments: target?.debtType === 'credit_card' ? state.debtPayments : state.debtPayments.filter((p) => p.debtId !== id),
             recurringDebtPayments: state.recurringDebtPayments.filter((r) => r.debtId !== id),
             ...unlinkDebt(state, id),
             // A debt goal exists only to follow its debts: once the last one is deleted the goal goes too

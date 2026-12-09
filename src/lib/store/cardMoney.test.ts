@@ -236,12 +236,15 @@ describe('edits and deletions', () => {
     const pm = addCard()
     buy(pm, 1000)
     pay(pm, 300)
-    const spend = figures(pm).spend
+    const before = figures(pm)
     s().deleteDebt(cardDebt(pm)!.id)
     expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
     expect(cardDebt(pm)).toBeUndefined()
-    expect(s().debtPayments).toHaveLength(0)
-    expect(stats().totalSpentExcludingSavings).toBe(spend)
+    expect(s().debtPayments).toHaveLength(1)
+    expect(stats().totalSpentExcludingSavings).toBe(before.spend)
+    expect(bal().balance).toBe(before.cib)
+    expect(before.owed).toBe(700)
+    expect(netWorth()).toBe(before.nw + 700)
   })
 
   it('deleting the debt of an already closed card still removes the debt (it is not a silent no-op)', () => {
@@ -249,9 +252,13 @@ describe('edits and deletions', () => {
     buy(pm, 1000)
     s().deletePaymentMethod(pm)
     expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
+    pay(pm, 300)
+    const before = figures(pm)
     const id = cardDebt(pm)!.id
     s().deleteDebt(id)
     expect(s().debts.find((d) => d.id === id)).toBeUndefined()
+    expect(bal().balance).toBe(before.cib)
+    expect(netWorth()).toBe(before.nw + 700)
   })
 
   it('deleting the debt of a card that still holds set-aside money changes nothing', () => {
