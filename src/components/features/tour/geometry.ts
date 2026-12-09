@@ -87,10 +87,18 @@ function belowBar(p: BubblePlacement, vh: number, bubbleHeight: number, minTop: 
 const SHEET_MIN = 320
 
 /** The tallest an open sheet may be so its bubble fits between the tour bar and the sheet's top edge; null when it already fits. */
-export function sheetMaxHeight(o: { vh: number; barBottom: number; bubbleHeight: number; sheetTop: number | null }): number | null {
+export function sheetMaxHeight(o: {
+  vh: number
+  barBottom: number
+  bubbleHeight: number
+  sheetTop: number | null
+  /** The cap already applied: a sheet sitting at it clears the bubble only because of it, so releasing it would let the sheet grow back under the bubble. */
+  applied?: number | null
+}): number | null {
   if (o.sheetTop === null || !o.bubbleHeight || !o.barBottom) return null
   const needTop = o.barBottom + BAR_GAP + o.bubbleHeight + SHEET_GAP
-  if (o.sheetTop >= needTop) return null
+  const atCap = o.applied != null && o.sheetTop <= o.vh - o.applied + 1
+  if (o.sheetTop >= needTop && !atCap) return null
   return Math.max(SHEET_MIN, o.vh - needTop)
 }
 

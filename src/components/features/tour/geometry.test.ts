@@ -83,6 +83,13 @@ describe('sheetMaxHeight', () => {
     expect(sheetMaxHeight({ vh: 844, barBottom: 56, bubbleHeight: 120, sheetTop: 300 })).toBeNull()
     expect(sheetMaxHeight({ vh: 844, barBottom: 56, bubbleHeight: 120, sheetTop: null })).toBeNull()
   })
+  it('keeps the cap while the sheet sits at it, so it cannot grow back under the bubble', () => {
+    const need = 56 + 8 + 49 + 10
+    const cap = 844 - need
+    expect(sheetMaxHeight({ vh: 844, barBottom: 56, bubbleHeight: 49, sheetTop: need })).toBeNull()
+    expect(sheetMaxHeight({ vh: 844, barBottom: 56, bubbleHeight: 49, sheetTop: need, applied: cap })).toBe(cap)
+    expect(sheetMaxHeight({ vh: 844, barBottom: 56, bubbleHeight: 49, sheetTop: 400, applied: cap })).toBeNull()
+  })
   it('waits for the bubble and bar to be measured, and never squeezes the sheet below a usable height', () => {
     expect(sheetMaxHeight({ vh: 844, barBottom: 0, bubbleHeight: 120, sheetTop: 90 })).toBeNull()
     expect(sheetMaxHeight({ vh: 568, barBottom: 56, bubbleHeight: 300, sheetTop: 90 })).toBe(320)

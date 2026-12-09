@@ -77,15 +77,19 @@ export function TourBubble({ title, text, mood = 'awake', primary, ghost, hole, 
   }, [])
 
   const sheetAnchored = mode === 'auto' && sheetTop !== null
-  const sheetMax = sheetAnchored ? sheetMaxHeight({ vh, barBottom, bubbleHeight: height, sheetTop }) : null
   useEffect(() => {
-    if (sheetMax === null) return
     const root = document.documentElement
-    root.style.setProperty('--tour-sheet-max', `${sheetMax}px`)
-    return () => {
-      root.style.removeProperty('--tour-sheet-max')
-    }
-  }, [sheetMax])
+    const applied = parseFloat(root.style.getPropertyValue('--tour-sheet-max')) || null
+    const max = sheetAnchored ? sheetMaxHeight({ vh, barBottom, bubbleHeight: height, sheetTop, applied }) : null
+    if (max === null) root.style.removeProperty('--tour-sheet-max')
+    else root.style.setProperty('--tour-sheet-max', `${max}px`)
+  }, [sheetAnchored, vh, barBottom, height, sheetTop])
+  useEffect(
+    () => () => {
+      document.documentElement.style.removeProperty('--tour-sheet-max')
+    },
+    [],
+  )
 
   const place = bubblePlacement({ mode, hole, sheetTop, vh, bubbleHeight: height, minTop: barBottom ? barBottom + BAR_GAP : 0 })
   const above = place.side !== 'below'
