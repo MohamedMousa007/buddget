@@ -14,6 +14,7 @@ import { CATS } from '@/lib/planner/catalog'
 import { toMinor } from '@/lib/planner/money'
 import { clausesOf } from '@/lib/planner/intake/reread'
 import type { ToldLine } from '@/lib/planner/flow/answers'
+import { KeyboardFooter } from './KeyboardFooter'
 import type { PlannerWords } from './usePlannerCopy'
 
 interface Found { quote: string; amount: number; cat: string | null; ignored: boolean }
@@ -82,9 +83,11 @@ export function DescribeBox({ words, cur, text, onText, onUse, onSkip, intro, ch
           ))}
         </Card>
       ) : null}
-      <Button variant="ghost" size="touch" onClick={onSkip}>{words.t('opener.skip')}</Button>
       {children}
-      <Button size="touch" className="w-full" disabled={voice.state === 'transcribing'} onClick={go}>{usable.length ? words.t('opener.use') : words.t('build.continue')}</Button>
+      <KeyboardFooter>
+        <Button variant="ghost" size="touch" onClick={onSkip}>{words.t('opener.skip')}</Button>
+        <Button size="touch" className="w-full" disabled={voice.state === 'transcribing'} onClick={go}>{usable.length ? words.t('opener.use') : words.t('build.continue')}</Button>
+      </KeyboardFooter>
       {pick !== null ? (
         <OptionSheet open title={words.t('tell.what')} options={options} value={found?.[pick]?.cat ?? null} onChange={(c) => { patch(pick, { cat: c }); setPick(null) }} onClose={() => setPick(null)} />
       ) : null}
