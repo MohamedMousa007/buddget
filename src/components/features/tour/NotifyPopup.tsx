@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Bell } from 'lucide-react'
 import { writeOnboardingRecord } from '@/components/features/onboarding/useOnboarding'
 import { useTourCopy } from '@/lib/i18n/tourCopy'
@@ -11,11 +11,15 @@ import { BrandedPopup } from './BrandedPopup'
 /**
  * The compact reminders card before the finish: Buddgy with a bell, the four topics the app really sends, two actions.
  * Allow raises the OS dialog; "Not now" is asked again after a month. The tour moves on either way.
+ * Showing it already counts as "Not now", so an app closed on the card (or right after it) does not raise it again.
  */
 export function NotifyPopup({ onDone }: { onDone: () => void }) {
   const copy = useTourCopy().notify
   const language = useFinanceStore((s) => s.settings.language)
   const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    writeOnboardingRecord(pushAnswer(false))
+  }, [])
 
   const allow = async () => {
     setBusy(true)
@@ -26,11 +30,6 @@ export function NotifyPopup({ onDone }: { onDone: () => void }) {
       onDone()
     }
   }
-  const later = () => {
-    writeOnboardingRecord(pushAnswer(false))
-    onDone()
-  }
-
   return (
     <BrandedPopup
       size="compact"
@@ -38,7 +37,7 @@ export function NotifyPopup({ onDone }: { onDone: () => void }) {
       body={copy.body}
       badge={<Bell aria-hidden />}
       primary={{ label: copy.allow, onClick: () => void allow(), loading: busy }}
-      ghost={{ label: copy.notNow, onClick: later }}
+      ghost={{ label: copy.notNow, onClick: onDone }}
     >
       <ul className="flex flex-col gap-1.5 rounded-2xl bg-[var(--color-brand-elevated)] px-3.5 py-3 dark:bg-[var(--color-brand-sunken)]">
         {copy.topics.map((t) => (

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const h = vi.hoisted(() => ({ fetch: vi.fn(), clear: vi.fn(), remember: vi.fn(), signIn: vi.fn() }))
+const h = vi.hoisted(() => ({ fetch: vi.fn(), clear: vi.fn(), remember: vi.fn(), signIn: vi.fn(), signOut: vi.fn() }))
 vi.mock('@/lib/supabase/client', () => ({
-  createClient: () => ({ auth: { getSession: async () => ({ data: { session: { user: { email: 'a@b.test' } } } }), signInWithPassword: h.signIn } }),
+  createClient: () => ({ auth: { getSession: async () => ({ data: { session: { user: { email: 'a@b.test' } } } }), signInWithPassword: h.signIn, signOut: h.signOut } }),
 }))
 vi.mock('@/lib/apiBase', () => ({ apiFetchAuth: h.fetch }))
 vi.mock('@/lib/native/biometricAuth', () => ({ clearLocalBiometric: h.clear }))
@@ -13,7 +13,7 @@ import { changePassword } from '@/lib/auth/changePassword'
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
 
 describe('REG-9: local biometric follows the server binding', () => {
-  beforeEach(() => { h.fetch.mockReset(); h.clear.mockReset(); h.remember.mockReset(); h.signIn.mockReset() })
+  beforeEach(() => { h.fetch.mockReset(); h.clear.mockReset(); h.remember.mockReset(); h.signIn.mockReset(); h.signIn.mockResolvedValue({ error: null }); h.signOut.mockReset() })
 
   it('is cleared on a full success', async () => {
     h.fetch.mockResolvedValue(reply(200, { ok: true }))
@@ -39,9 +39,10 @@ describe('REG-9: local biometric follows the server binding', () => {
     expect(h.signIn).toHaveBeenCalledWith({ email: 'a@b.test', password: 'newpass123' })
   })
 
-  it('does not sign in again for a reset that ends signed out', async () => {
+  it('drops the dead session when signing back in fails', async () => {
     h.fetch.mockResolvedValue(reply(200, { ok: true }))
-    await changePassword({ newPassword: 'newpass123', announce: true })
-    expect(h.signIn).not.toHaveBeenCalled()
+    h.signIn.mockResolvedValue({ error: new Error('nope') })
+    expect(await changePassword({ newPassword: 'newpass123' })).toBe('ok')
+    expect(h.signOut).toHaveBeenCalledWith({ scope: 'local' })
   })
 })

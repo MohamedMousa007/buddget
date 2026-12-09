@@ -9,6 +9,7 @@ import { useAuth } from '@/components/auth/auth-context'
 import { useT } from '@/lib/i18n'
 import { apiFetch } from '@/lib/apiBase'
 import { applyDeviceTrust, checkThisDevice, trustThisDevice } from '@/lib/auth/deviceTrust'
+import { setPasswordUpdatedHint } from '@/components/auth/passwordUpdatedHint'
 import { navigateAfterAuth, safeInternalPath } from '@/lib/auth/postAuthRedirect'
 import { lockScroll } from '@/lib/ui/scrollLock'
 import { isNative } from '@/lib/native/isNative'
@@ -551,7 +552,9 @@ export function useAuthModal() {
       }
       markSessionEphemeral(false)
       setLoading(false)
-      if (!isNative()) router.refresh()
+      // Native hard-loads below, so the success note is shown by the next page; web stays on this one.
+      if (isNative()) setPasswordUpdatedHint()
+      else router.refresh()
       navigateAfterAuth(router, safeNext)
     },
     [router, safeNext, sec, supabase, t],
