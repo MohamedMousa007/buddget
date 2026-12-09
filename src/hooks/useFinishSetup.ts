@@ -8,11 +8,11 @@ import { finishSetupProgress, useSetupProgress, useTourProgress, type FinishSetu
 
 /**
  * Finish setup's progress for the avatar ring, the profile menu row, Settings and Flow: tour stops under `onboarding_v2`, else the
- * checklist. `pending`: a tour record exists but the flag has not loaded yet, so neither card should show.
+ * checklist. `pending`: the flag has not loaded for this user yet, so neither card shows (nothing commits to v1 or v2 before it).
  */
 export function useFinishSetup(): FinishSetup & { pending: boolean } {
   const { user } = useAuth()
   const flag = useFeatureFlag(TOUR_FLAG, !!user)
   const hasTour = useFinanceStore((s) => !!s.profile.financialProfile?.onboarding?.tour)
-  return { ...finishSetupProgress(flag === true, hasTour, useSetupProgress(), useTourProgress()), pending: flag === null && hasTour }
+  return { ...finishSetupProgress(flag === true, hasTour, useSetupProgress(), useTourProgress()), pending: !!user && flag === null }
 }
