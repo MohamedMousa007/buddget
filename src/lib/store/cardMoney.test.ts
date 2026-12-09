@@ -232,16 +232,34 @@ describe('edits and deletions', () => {
     expect(figures(pm)).toMatchObject({ owed: 0, spend: 1000, cib: START - 1000, nw: START - 1000 })
   })
 
-  it('deleting the debt of a used card closes the card and keeps what is owed, its payments and the bank history', () => {
+  it('deleting the debt of a used card removes the debt and closes the card; purchases stay spending', () => {
     const pm = addCard()
     buy(pm, 1000)
     pay(pm, 300)
-    const before = figures(pm)
+    const spend = figures(pm).spend
     s().deleteDebt(cardDebt(pm)!.id)
     expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
-    expect(cardDebt(pm)).toBeDefined()
-    expect(s().debtPayments).toHaveLength(1)
-    expect(figures(pm)).toEqual(before)
+    expect(cardDebt(pm)).toBeUndefined()
+    expect(s().debtPayments).toHaveLength(0)
+    expect(stats().totalSpentExcludingSavings).toBe(spend)
+  })
+
+  it('deleting the debt of an already closed card still removes the debt (it is not a silent no-op)', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    s().deletePaymentMethod(pm)
+    expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
+    const id = cardDebt(pm)!.id
+    s().deleteDebt(id)
+    expect(s().debts.find((d) => d.id === id)).toBeUndefined()
+  })
+
+  it('deleting the debt of a card that still holds set-aside money changes nothing', () => {
+    const pm = addCard()
+    s().addSavingsAccount({ name: 'Pot', openingBalance: 100, heldInPaymentMethodId: pm } as never)
+    const id = cardDebt(pm)!.id
+    s().deleteDebt(id)
+    expect(s().debts.find((d) => d.id === id)).toBeDefined()
   })
 
   it('deleting the debt of an unused card removes the card and its debt together', () => {
