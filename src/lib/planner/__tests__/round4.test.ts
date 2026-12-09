@@ -90,12 +90,21 @@ describe('P1 move amounts are real monthly figures', () => {
   test('the pay dates sheet reads the same bounded figure', () => {
     const periods = plan.cashflow.periods as Loose[]
     expect(periods.some((p) => p.holdForNext > plan.alloc.income)).toBe(true)
-    periods.forEach((p, i) => expect(holdOf(periods, i)).toBeLessThan(plan.alloc.income))
+    periods.forEach((p, i) => expect(holdOf(periods, i, true)).toBeLessThan(plan.alloc.income))
   })
   test('a covered plan keeps its hold where it is already within bounds', () => {
     const periods = [{ start: 'a', holdForNext: 1000, endBalance: 5000 }, { start: 'b', dueTotal: 3000, spread: 500, income: 2000, repaid: 0, holdForNext: 0, endBalance: 0 }]
-    expect(holdOf(periods, 0)).toBe(1000)
-    expect(holdOf(periods, 1)).toBe(0)
+    expect(holdOf(periods, 0, false)).toBe(1000)
+    expect(holdOf(periods, 1, false)).toBe(0)
+  })
+  test('a month that is not short keeps the whole chained hold: rent two pays away is still held from this one', () => {
+    const periods = [
+      { start: 'a', holdForNext: 1200000, endBalance: 1500000 },
+      { start: 'b', dueTotal: 0, spread: 300000, income: 100000, holdForNext: 1000000, endBalance: 1000000 },
+      { start: 'c', dueTotal: 800000, spread: 300000, income: 100000, holdForNext: 0, endBalance: 0 },
+    ]
+    expect(holdOf(periods, 0, false)).toBe(1200000)
+    expect(holdOf(periods, 0, true)).toBe(200000)
   })
 })
 

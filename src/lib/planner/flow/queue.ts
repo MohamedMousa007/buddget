@@ -79,7 +79,7 @@ export function queueOf(questions: readonly Loose[], skip: PlannerDraft['skip'])
   const later = open.filter((q) => String(skip[q.id]).startsWith('later')).sort((a, b) => n(a) - n(b))
   return [...fresh, ...later]
 }
-/** Questions that ask the same thing with the same answer list: once one is answered, skipped or "none" in this pass, the other is not asked. */
+/** Questions that ask the same thing with the same answer list: once one is answered, skipped or "none" in this draft, the other is not asked (Back brings it back). */
 const TWINS: readonly (readonly string[])[] = [['personal.any', 'lifestyle']]
 const twinDone = (id: string, trail: PlannerDraft['trail']) => TWINS.some((t) => t.includes(id) && t.some((x) => x !== id && trail.some((s) => s.q === x)))
 

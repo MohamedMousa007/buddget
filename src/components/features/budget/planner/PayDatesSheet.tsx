@@ -45,7 +45,7 @@ export function PayDatesSheet({ open, onClose, words, plan }: PayDatesSheetProps
               {p.undatedIncome ? <p className="text-xs text-[var(--color-brand-text-secondary)]">{words.t('plan.html_this_pay_has_no_fixed')}</p> : null}
               <Kv label={words.t('plan.everyday_spending')}>{words.t('plan.a_a_day_for_b', { a: f(p.perDay), b: words.plural(p.days, words.t('word.day')) })}</Kv>
               {p.transfer || p.deferred ? <Kv label={words.t('plan.move_to_savings_and_goals')}>{p.transfer ? f(p.transfer) : words.t('plan.nothing_now')}{p.deferred ? words.t('plan.a_waits_for_a_later', { a: f(p.deferred) }) : ''}</Kv> : null}
-              {holdOf(cf.periods as Loose[], i) ? <Kv label={words.t('plan.hold_back_for_bills_due')}>{f(holdOf(cf.periods as Loose[], i))}</Kv> : null}
+              {holdOf(cf.periods as Loose[], i, plan.alloc.mode === 'shortfall') ? <Kv label={words.t('plan.hold_back_for_bills_due')}>{f(holdOf(cf.periods as Loose[], i, plan.alloc.mode === 'shortfall'))}</Kv> : null}
               <Kv label={words.t('plan.left_at_the_end')}>{p.endBalance < 0 ? words.t('plan.short_amount', { a: f(-p.endBalance) }) : f(p.endBalance)}</Kv>
             </Card>
           ))}
