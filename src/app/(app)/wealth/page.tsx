@@ -71,6 +71,7 @@ import { toZakatInput } from '@/lib/savings/zakatInputs'
 import { evaluateZakatYear, zakatBaseAt, type ZakatSources } from '@/lib/savings/zakatYear'
 import { useLedgerInput } from '@/lib/accounts/useAccounts'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
+import { tourRunning } from '@/lib/onboarding/tour'
 import { useTourSession } from '@/lib/onboarding/tourSession'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import type { InvestmentAssetType, SavingsAccount } from '@/lib/store/types'
@@ -84,6 +85,7 @@ export default function WealthPage() {
   const t = useT().wealthPage
   const addHoldingCopy = useT().addHolding
   const tourExplain = useTourSession((s) => s.savingsExplain)
+  const onSavingsStop = useFinanceStore((s) => tourRunning(s.profile.financialProfile?.onboarding) && s.profile.financialProfile?.onboarding?.tour?.stop === 'savings')
   const { locale } = useLocale()
   const dataReady = useFinanceStore((s) => s.dataReady)
   const requireAuth = useRequireAuthAction()
@@ -349,7 +351,7 @@ export default function WealthPage() {
         />
       ) : null}
       <FlowStickyStrip visible={collapsed && !bare} primary={totalText} secondary={base} right={[netWorthText]} />
-      {goldNisab > 0 ? <ZakatBasisPrompt {...prompt} /> : null}
+      {goldNisab > 0 && !onSavingsStop ? <ZakatBasisPrompt {...prompt} /> : null}
 
       {bare ? null : (
       <PageHero inset>

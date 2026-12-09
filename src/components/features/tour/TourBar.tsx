@@ -51,7 +51,7 @@ export function TourBar({ stop, index, total, onSkip, onClose }: TourBarProps) {
         <Button variant="onBand" size="touch" className="shrink-0" onClick={onSkip}>
           {copy.skip}
         </Button>
-        <IconButton variant="onBand" size="sm" shape="round" className="shrink-0" aria-label={copy.exit} onClick={onClose}>
+        <IconButton variant="onBand" size="md" shape="round" className="shrink-0" aria-label={copy.exit} onClick={onClose}>
           <X strokeWidth={2.4} />
         </IconButton>
       </div>

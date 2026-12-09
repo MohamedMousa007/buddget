@@ -15,6 +15,7 @@ import { useRecurringSavingsScheduler } from '@/hooks/useRecurringSavingsSchedul
 import { useLogDueSubscriptions } from '@/hooks/useLogDueSubscriptions'
 import { useEnsureSystemCash } from '@/hooks/useEnsureSystemCash'
 import { CashOnHandSheet } from '@/components/features/accounts/CashOnHandSheet'
+import { useTourOn } from '@/components/features/tour/useTourOn'
 import { useActionToast } from '@/components/ui/ActionToast'
 import { offlineSafe } from './offlineSafeSheet'
 
@@ -74,6 +75,7 @@ const AIChat = dynamic(offlineSafe(() => import('@/components/features/ai-chat/A
 export function ModalProvider({ sidebar = false }: { sidebar?: boolean } = {}) {
   const { setActiveModal, openAiChatWithSeed } = useSettingsStore()
   const t = useT()
+  const tourOn = useTourOn()
   const requireAuth = useRequireAuthAction()
   useRecurringSavingsScheduler()
   useLogDueSubscriptions()
@@ -101,6 +103,7 @@ export function ModalProvider({ sidebar = false }: { sidebar?: boolean } = {}) {
       <GoalCelebrationListener />
       <AIChatBubble
         sidebar={sidebar}
+        hidden={tourOn}
         onOpen={(prompt) =>
           requireAuth(
             () => (prompt ? openAiChatWithSeed(prompt, true) : setActiveModal('aiChat')),

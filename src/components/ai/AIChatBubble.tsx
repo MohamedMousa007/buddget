@@ -22,6 +22,8 @@ interface AIChatBubbleProps {
   onOpen: (prompt?: string) => void
   /** The page has the desktop sidebar, whose bottom slot the orb rests in from 1024px. */
   sidebar?: boolean
+  /** Steps aside (nothing drawn) while something else owns the screen, such as the guided tour. */
+  hidden?: boolean
 }
 
 const TALK_MS = 1600
@@ -40,7 +42,7 @@ const onResize = (cb: () => void) => {
  * Face priority: a mood some surface owns (listening, scanning, offline…) beats
  * a tip being spoken, which beats Buddgy's own ambient life (see useBuddgyLife).
  */
-export function AIChatBubble({ onOpen, sidebar = false }: AIChatBubbleProps) {
+export function AIChatBubble({ onOpen, sidebar = false, hidden = false }: AIChatBubbleProps) {
   const t = useT()
   const [aiEnabled, setAiEnabled] = useState(false)
   const userAllowsAi = useFinanceStore((s) => s.settings.enableAI)
@@ -156,7 +158,7 @@ export function AIChatBubble({ onOpen, sidebar = false }: AIChatBubbleProps) {
     btn.addEventListener('lostpointercapture', end)
   }
 
-  if (!aiEnabled || !userAllowsAi) return null
+  if (!aiEnabled || !userAllowsAi || hidden) return null
 
   const mood: BuddgyMood =
     surfaceMood !== 'idle' ? surfaceMood

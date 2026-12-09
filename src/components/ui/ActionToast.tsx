@@ -101,7 +101,7 @@ export function ActionToastProvider({ children }: { children: React.ReactNode })
     <ToastContext.Provider value={show}>
       {children}
       {/* One live region that is always mounted: screen readers only announce text added to a region that already exists. */}
-      <div data-toast-region role="status" aria-live="polite" className="fixed top-[calc(env(safe-area-inset-top)+1rem+var(--top-notices-h,0px))] inset-x-0 transition-[top] duration-200 z-[var(--z-toast)] flex flex-col items-center gap-2 pointer-events-none px-4">
+      <div data-toast-region role="status" aria-live="polite" className="fixed top-[calc(env(safe-area-inset-top)+1rem+var(--top-notices-h,0px)+var(--tour-bar-h,0px))] inset-x-0 transition-[top] duration-200 z-[var(--z-toast)] flex flex-col items-center gap-2 pointer-events-none px-4">
         {toasts.map((item) => (
           <ToastCard key={item.id} item={item} onDone={done} />
         ))}
