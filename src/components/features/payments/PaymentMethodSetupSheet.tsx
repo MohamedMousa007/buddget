@@ -164,7 +164,7 @@ export function PaymentMethodSetupSheet({
   // Debts tab's locked credit card keep their own entries.
   const debitFlow = !editing && !parentAccountId && !lockType
   // Typed data on a new card asks before the sheet closes (X, backdrop, swipe, Escape, Android back).
-  const typedNew = !editing && !embedded && [last4, label, ccLimit, ccOutstanding, ccStatementDay, prepaidBalance].some((v) => v.trim() !== '')
+  const typedNew = !editing && !embedded && [last4 === (prefill?.last4 ?? '') ? '' : last4, label, ccLimit, ccOutstanding, ccStatementDay, prepaidBalance].some((v) => v.trim() !== '')
   const discard = useDiscardPrompt(typedNew, onClose)
   // The pinned preview folds away while a text field has focus, so the keyboard leaves room for the form.
   const [typing, setTyping] = useState(false)

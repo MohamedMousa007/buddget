@@ -6,9 +6,10 @@ import { savingsFormsCopyAr } from '../savingsFormsCopy'
 import { systemPagesCopyAr } from '../systemPagesCopy'
 import { inlineCopyAr } from '../inlineCopy'
 import { catalogCopyAr } from '../catalogCopy'
-import { arCount } from '../arPlural'
+import { arCount, arPlural } from '../arPlural'
 
 /** Keeps the figure highlighted (`*n*`) inside a count noun that carries its number ("11 فاتورة"); 1 and 2 have no digit to mark. */
+const AR_SEC = { one: 'ثانية', two: 'ثانيتين', few: 'ثوانٍ', many: 'ثانية', fem: true }
 const starNumber = (n: number, text: string): string => text.replace(String(n), `*${n}*`)
 
 export const ar: Dictionary = {
@@ -2332,7 +2333,7 @@ export const ar: Dictionary = {
     verifying: 'جارٍ التحقق…',
     verifyConfirm: 'تأكيد والبدء',
     verifySendNew: 'أرسل رمزاً جديداً',
-    verifySendNewCooldown: (s) => `أرسل رمزاً جديداً (${s} ثانية)`,
+    verifySendNewCooldown: (s) => `أرسل رمزاً جديداً (${arPlural(s, AR_SEC)})`,
     verifyDifferentEmail: 'استخدم بريداً مختلفاً',
 
     signInInstead: 'سجل دخولك بدلاً من ذلك',
@@ -2340,7 +2341,7 @@ export const ar: Dictionary = {
 
     errorNetwork: 'لا يمكن الاتصال حالياً. تحقق من الإنترنت وحاول مرة أخرى.',
     errorRateLimit: 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.',
-    errorRateLimitWait: (s) => `محاولات كثيرة. حاول مرة أخرى بعد ${s} ثانية.`,
+    errorRateLimitWait: (s) => `محاولات كثيرة. حاول مرة أخرى بعد ${arPlural(s, AR_SEC)}.`,
     errorBadPassword: 'البريد الإلكتروني أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد. تحقق من صندوق الوارد أو أعد تعيين كلمة المرور.',
     errorOtpExpired: 'انتهت صلاحية هذا الرمز. اطلب رمزاً جديداً.',
     errorFallback: 'حدث خطأ ما. حاول مرة أخرى.',

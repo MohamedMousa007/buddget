@@ -1,4 +1,5 @@
 import { computeCreditCardOutstanding } from '@/lib/debt/computeCreditCardBalance'
+import { holdsSetAside } from '@/lib/accounts/removePaymentMethod'
 import { useT } from '@/lib/i18n'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { moneyFlex } from './accountDisplay'
@@ -7,8 +8,8 @@ import { moneyFlex } from './accountDisplay'
 export function useCardDeleteBody(): (paymentMethodId: string | null | undefined) => string {
   const copy = useT().paymentMethods
   return (paymentMethodId) => {
-    const { debts, expenses, debtPayments, exchangeRates } = useFinanceStore.getState()
-    if (!paymentMethodId) return copy.deleteCardBody
+    const { debts, expenses, debtPayments, exchangeRates, savingsAccounts } = useFinanceStore.getState()
+    if (!paymentMethodId || holdsSetAside(savingsAccounts, paymentMethodId)) return copy.deleteCardBody
     const debt = debts.find((d) => d.debtType === 'credit_card' && d.linkedPaymentMethodId === paymentMethodId)
     if (!debt) return copy.deleteCardBody
     const owed = computeCreditCardOutstanding(debt, expenses, debtPayments, exchangeRates, debts)
