@@ -72,7 +72,9 @@ const get_summary: ReadImpl = (args) => {
     days_left: st.daysLeft,
     pace: st.paceStatus,
     projected_spend: r0(st.projectedSpend),
-    over_budget: st.overBudgetCategories.map((c) => c.category),
+    over_budget: Object.keys(st.categoryBudgetCaps)
+      .filter((c) => st.categoryBudgetCaps[c] > 0 && (st.categorySpending[c] ?? 0) > st.categoryBudgetCaps[c])
+      .sort((a, b) => st.categorySpending[b] - st.categoryBudgetCaps[b] - (st.categorySpending[a] - st.categoryBudgetCaps[a])),
     top_categories: top,
     savings_total: r0(st.savingsTotal),
     debt_remaining: r0(st.debtRemainingTotal),

@@ -45,6 +45,17 @@ export interface BuddgyNudge {
 }
 
 /**
+ * "Over" means spent past the cap. The stats' overBudgetCategories are pace-based
+ * (ahead of the daily rate) and `overBy` is a daily-rate gap, so neither is safe to word as "over budget".
+ */
+function overCap(list: OverspentCategory[]): OverspentCategory[] {
+  return list
+    .filter((c) => c.cap > 0 && c.spent > c.cap)
+    .map((c) => ({ ...c, overBy: c.spent - c.cap }))
+    .sort((a, b) => b.overBy - a.overBy)
+}
+
+/**
  * Up to four one-tap questions, most urgent first: a problem the user has right
  * now beats a question about the screen they're on, which beats a generic one.
  * Only asks what the model can answer from LIVE_APP_DATA.
@@ -54,7 +65,7 @@ export function buddgyIdeas(ctx: BuddgyIdeaContext, t: Dictionary['buddgy']): Bu
   const add = (id: string, prompt: string, kind: BuddgyIdea['kind'], when = true) => {
     if (when && !ideas.some((i) => i.id === id)) ideas.push({ id, prompt, kind })
   }
-  const over = ctx.overBudgetCategories[0]
+  const over = overCap(ctx.overBudgetCategories)[0]
 
   if (over) add('over', t.chipOverCategory(over.category), 'fix')
   if (ctx.paceStatus !== 'on_track') add('pace', t.chipWillIMakeIt, 'fix')
@@ -88,7 +99,7 @@ export function buddgyIdeas(ctx: BuddgyIdeaContext, t: Dictionary['buddgy']): Bu
  * screen, so a tip never feels random.
  */
 export function buddgyNudge(ctx: BuddgyIdeaContext, t: Dictionary['buddgy']): BuddgyNudge | null {
-  const over = ctx.overBudgetCategories[0]
+  const over = overCap(ctx.overBudgetCategories)[0]
   const moneyScreen = ctx.screen === 'dashboard' || ctx.screen === 'expenses' || ctx.screen === 'reports'
 
   if (over && moneyScreen) {
