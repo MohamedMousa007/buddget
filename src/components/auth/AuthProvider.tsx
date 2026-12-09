@@ -25,6 +25,7 @@ import { AuthModal } from '@/components/features/auth-modal/AuthModal'
 import { LockScreen } from '@/components/auth/LockScreen'
 import { AuthContext, type AuthContextValue, type AuthMode, useAuth } from '@/components/auth/auth-context'
 import { clearBudgetData } from '@/lib/auth/clearBudgetData'
+import { useActionToast } from '@/components/ui/ActionToast'
 import { reconcileCacheOwner } from '@/lib/auth/cacheOwner'
 import { readSplashDone, writeSplashDone } from '@/lib/auth/splashLatch'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
@@ -60,14 +61,12 @@ function AuthLoadingSplash() {
 }
 
 /**
- * After a successful password reset, `/reset-password/confirm` sets an
- * HttpOnly `buddget_password_updated` cookie (via POST /api/auth/password-updated)
- * and redirects to `/`. On the next mount we ask the server whether the cookie
- * is present; if so, open the sign-in modal with the success message and let
- * the server clear the cookie in the same GET. One-shot per reset.
+ * After a password reset `/reset-password/confirm` signs this device back in and hard-loads `/`. Say it worked; if the
+ * sign-in did not stick, open the sign-in modal with the "sign in with your new password" prompt instead.
  */
-function PasswordUpdatedCookieSync() {
+function PasswordUpdatedNotice() {
   const { openAuthModal } = useAuth()
+  const showToast = useActionToast()
   const t = useT()
   const handled = useRef(false)
 
@@ -76,19 +75,11 @@ function PasswordUpdatedCookieSync() {
     handled.current = true
     if (!takePasswordUpdatedHint()) return
     void (async () => {
-      try {
-        const { apiFetch } = await import('@/lib/apiBase')
-        const res = await apiFetch('/api/auth/password-updated', { method: 'GET' })
-        if (!res.ok) return
-        const body = (await res.json()) as { pending?: boolean }
-        if (body.pending === true) {
-          openAuthModal('/', t.resetPassword.successSignInPrompt, 'signin')
-        }
-      } catch {
-        /* silent — worst case the user just sees the landing without the toast */
-      }
+      const { data } = await createClient().auth.getSession()
+      if (data.session) showToast(t.resetPassword.successSignedIn)
+      else openAuthModal('/', t.resetPassword.successSignInPrompt, 'signin')
     })()
-  }, [openAuthModal, t.resetPassword.successSignInPrompt])
+  }, [openAuthModal, showToast, t.resetPassword.successSignedIn, t.resetPassword.successSignInPrompt])
 
   return null
 }
@@ -704,7 +695,7 @@ export function AuthProvider({ children, portalHost = false }: { children: React
         <Suspense fallback={null}>
           <AuthNextQuerySync configured={configured} />
         </Suspense>
-        <PasswordUpdatedCookieSync />
+        <PasswordUpdatedNotice />
         <Suspense fallback={null}>
           <RequestResetQuerySync />
         </Suspense>

@@ -2185,6 +2185,7 @@ export interface Dictionary {
     requestNewLink: string
     buttonSubmit: string
     successSignInPrompt: string
+    successSignedIn: string
   }
 
   notifications: {

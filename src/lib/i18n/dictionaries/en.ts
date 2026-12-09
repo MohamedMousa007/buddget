@@ -2408,6 +2408,7 @@ export const en: Dictionary = {
     errorWeakPassword: 'Use at least one letter and one number.',
     requestNewLink: 'Request a new link',
     buttonSubmit: 'Update my password',
+    successSignedIn: 'Your password is updated.',
     successSignInPrompt:
       'Your password is updated. Sign in with your new password to continue.',
   },
