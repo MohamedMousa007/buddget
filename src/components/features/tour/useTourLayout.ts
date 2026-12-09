@@ -7,6 +7,8 @@ export interface TourLayout {
   target: TargetRect | null
   /** Top edge of the topmost open sheet, px from the viewport top. */
   sheetTop: number | null
+  /** Any sheet is open, even one too tall to report a top edge. */
+  sheetOpen: boolean
   vw: number
   vh: number
 }
@@ -45,11 +47,11 @@ function measure(el: HTMLElement | null): TourLayout {
   const sheets = document.querySelectorAll<HTMLElement>('[role="dialog"][data-modal-layer]')
   const sheet = sheets[sheets.length - 1]
   const sheetTop = sheet ? sheet.getBoundingClientRect().top : null
-  return { target, sheetTop: sheetTop !== null && sheetTop > 0 && sheetTop < vh ? sheetTop : null, vw, vh }
+  return { target, sheetOpen: !!sheet, sheetTop: sheetTop !== null && sheetTop > 0 && sheetTop < vh ? sheetTop : null, vw, vh }
 }
 
 const same = (a: TourLayout, b: TourLayout) =>
-  a.vw === b.vw && a.vh === b.vh && a.sheetTop === b.sheetTop &&
+  a.vw === b.vw && a.vh === b.vh && a.sheetTop === b.sheetTop && a.sheetOpen === b.sheetOpen &&
   (a.target === b.target || (!!a.target && !!b.target && (Object.keys(a.target) as (keyof TargetRect)[]).every((k) => a.target![k] === b.target![k])))
 
 /** Where the tour's target and any open sheet sit, kept fresh on resize, scroll, animations and DOM changes. */

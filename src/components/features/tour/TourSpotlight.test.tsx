@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { TourSpotlight } from './TourSpotlight'
 
 const hole = { left: 10, top: 10, width: 50, height: 50, radius: 12 }
-const render = (h: typeof hole | null, dim?: boolean) => renderToStaticMarkup(createElement(TourSpotlight, { hole: h, dim }))
+const render = (h: typeof hole | null, dim?: boolean, sheetOpen?: boolean) => renderToStaticMarkup(createElement(TourSpotlight, { hole: h, dim, sheetOpen }))
 
 describe('TourSpotlight', () => {
   it('rings a target on screen', () => {
@@ -16,5 +16,14 @@ describe('TourSpotlight', () => {
   })
   it('an example page stays undimmed', () => {
     expect(render(null, false)).toBe('')
+  })
+  it('draws no dim over an open sheet, whose own scrim dims the page', () => {
+    expect(render(null, true, true)).toBe('')
+  })
+  it('keeps the ring on a target inside an open sheet, marked so it adds no dim', () => {
+    const html = render(hole, true, true)
+    expect(html).toContain('tour-hole')
+    expect(html).toContain('data-over-sheet')
+    expect(render(hole)).not.toContain('data-over-sheet')
   })
 })

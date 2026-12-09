@@ -209,7 +209,7 @@ export function ModalShell({
 
   const corner = anchor === 'corner'
   const panelStaticClasses = cn(
-    'fixed bottom-0 start-0 end-0 bg-[var(--color-brand-card)] rounded-t-3xl border-t border-[var(--color-brand-border)] max-h-[90dvh]',
+    'fixed bottom-0 start-0 end-0 bg-[var(--color-brand-card)] rounded-t-3xl border-t border-[var(--color-brand-border)] max-h-[min(90dvh,var(--tour-sheet-max,90dvh))]',
     corner
       ? 'lg:bottom-24 lg:end-8 lg:start-auto lg:w-[360px] lg:rounded-2xl lg:border lg:max-h-[min(90dvh,640px)]'
       : 'md:bottom-auto md:top-1/2 md:start-1/2 md:end-auto md:-translate-x-1/2 md:-translate-y-1/2 md:w-[min(440px,calc(100vw-2rem))] md:rounded-2xl md:border md:max-h-[90dvh] rtl:md:translate-x-1/2',

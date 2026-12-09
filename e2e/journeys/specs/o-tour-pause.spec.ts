@@ -91,8 +91,7 @@ test.describe('O4 pause, resume, back, skip with a sheet open', () => {
     await page.waitForTimeout(600)
     await page.locator('.tour-say').getByRole('button', { name: 'Pause', exact: true }).click()
     await page.waitForTimeout(2500)
-    const later = page.getByRole('button', { name: /Income.*Later|Later.*Income/ }).or(page.getByText('Income', { exact: true }).first())
-    await later.first().click().catch(() => {})
+    await page.getByRole('button', { name: /^Income\s+Later/ }).click()
     await page.waitForTimeout(2500)
     out('P6 Later row resumes the tour at Income', (await bar(page).innerText().catch(() => '')).includes('Income'), `bar: ${(await bar(page).innerText().catch(() => 'none')).replace(/\s+/g, ' ')}, url ${page.url().replace(/^.*buddget.app/, '')}`)
     // reopen the tour for P2

@@ -106,7 +106,7 @@ export function FlowStop() {
     <>
       {bubble && layout ? (
         <>
-          {voice.state === 'practice' ? null : <TourSpotlight hole={hole} />}
+          {voice.state === 'practice' ? null : <TourSpotlight hole={hole} sheetOpen={layout.sheetOpen} />}
           <TourBubble {...bubble} hole={voice.state === 'practice' ? null : hole} sheetTop={layout.sheetTop} vh={layout.vh} />
         </>
       ) : null}

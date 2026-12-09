@@ -107,7 +107,14 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
     )
   }
   if (!layout) return null
-  if (beat === 'see' && newest) return <SeeBubble method={newest} layout={layout} onNext={backToGuide} onMore={() => setAccounts({ accountsFree: true })} />
+  if (beat === 'see' && newest) {
+    return (
+      <>
+        <TourSpotlight hole={null} sheetOpen={layout.sheetOpen} />
+        <SeeBubble method={newest} layout={layout} onNext={backToGuide} onMore={() => setAccounts({ accountsFree: true })} />
+      </>
+    )
+  }
 
   const bubble = ((): Omit<TourBubbleProps, 'hole' | 'sheetTop' | 'vh'> | null => {
     if (beat === 'go') return { ...copy.accountsGo, primary: { label: copy.accountsGo.cta, onClick: () => navigate(ACCOUNTS) } }
@@ -127,7 +134,7 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
 
   return (
     <>
-      <TourSpotlight hole={hole} dim={beat !== 'arrive'} />
+      <TourSpotlight hole={hole} dim={beat !== 'arrive'} sheetOpen={layout.sheetOpen} />
       <TourBubble {...bubble} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
     </>
   )

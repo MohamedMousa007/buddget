@@ -68,7 +68,7 @@ export function BrandedPopup({ title, body, mood = 'talking', children, primary,
           <h2 id={titleId} className={cn('mt-1.5 font-bold leading-tight tracking-[-0.02em]', compact ? 'text-[1.0625rem]' : 'text-[1.1875rem]')}>{title}</h2>
           <p className="mt-1 text-[0.84375rem] leading-snug text-[var(--color-brand-text-secondary)] [text-wrap:pretty]">{body}</p>
         </div>
-        {children ? <div className={compact ? 'px-5' : 'relative flex min-h-[120px] flex-1 overflow-hidden'}>{children}</div> : null}
+        {children ? <div className={compact ? 'px-5' : cn('relative flex min-h-[120px] flex-1', !full && 'overflow-hidden')}>{children}</div> : null}
         <div className={cn('flex shrink-0 flex-col gap-1 px-5', compact ? 'pb-4 pt-3' : 'pb-5 pt-3')}>
           <Button size="cta-block" className="font-semibold" loading={primary.loading} onClick={primary.onClick}>{primary.label}</Button>
           {ghost ? (
