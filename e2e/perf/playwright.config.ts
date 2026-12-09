@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test'
 const chrome = process.env.QA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
 const launchOptions = chrome ? { executablePath: chrome } : {}
 
-/** S8d performance harness against a PRODUCTION build served on :3100 (never `next dev`). Serial, one worker, no retries. */
+/** S8d performance harness against a PRODUCTION build: :3100 (never `next dev`) or a hosted build through QA_BASE (dev.buddget.app). Serial, one worker, no retries. */
 export default defineConfig({
   testDir: './specs',
   outputDir: './out/pw',
@@ -15,7 +15,7 @@ export default defineConfig({
   fullyParallel: false,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:3100',
+    baseURL: process.env.QA_BASE ?? 'http://localhost:3100',
     bypassCSP: true,
     locale: 'en-US',
     timezoneId: 'Africa/Cairo',

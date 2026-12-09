@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- in-page globals */
 import { test, expect, type Page } from '@playwright/test'
 import { PASSWORD } from '../../journeys/lib/admin'
+import { env } from '../../journeys/lib/env'
 import { addExpenseFast, openProfileLink } from '../steps'
-import { instrument, longTaskMs, median, netLog, readUsers, settle, summarizeNet, throttle, writeJson } from '../lib'
+import { BASE, HOSTED, instrument, longTaskMs, median, netLog, readUsers, settle, summarizeNet, throttle, writeJson } from '../lib'
 
 const RUNS = 3
 const pm = (page: Page) => page.evaluate(() => (window as any).__perf)
@@ -47,11 +48,24 @@ for (const who of ['small', 'large'] as const) {
 
       // 2. sign-in -> Flow with data
       net.step = 'signin_to_flow'
-      await page.getByRole('textbox', { name: 'Email' }).fill(u.email)
-      await page.getByRole('button', { name: 'Continue', exact: true }).click()
-      await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD)
-      const tSign = Date.now()
-      await page.getByRole('button', { name: 'Sign me in' }).click()
+      let tSign: number
+      if (HOSTED) {
+        // Hosted: the auth API writes the session cookies (no password typed into the page); measured from the navigation.
+        const { createServerClient } = await import('@supabase/ssr')
+        const jar: { name: string; value: string }[] = []
+        const sb = createServerClient(env('NEXT_PUBLIC_SUPABASE_URL'), env('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'), { cookies: { getAll: () => [], setAll: (l) => { for (const c of l) jar.push(c) } } })
+        const { error } = await sb.auth.signInWithPassword({ email: u.email, password: PASSWORD })
+        if (error || !jar.length) throw new Error(`cookie sign-in failed: ${error?.message ?? 'no cookies'}`)
+        await ctx.addCookies(jar.filter((c) => c.value).map((c) => ({ name: c.name, value: c.value, url: BASE, sameSite: 'Lax' as const, secure: true })))
+        tSign = Date.now()
+        await page.goto('/flow', { waitUntil: 'commit' })
+      } else {
+        await page.getByRole('textbox', { name: 'Email' }).fill(u.email)
+        await page.getByRole('button', { name: 'Continue', exact: true }).click()
+        await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD)
+        tSign = Date.now()
+        await page.getByRole('button', { name: 'Sign me in' }).click()
+      }
       await page.getByRole('button', { name: /^Profile menu/ }).waitFor({ timeout: 120000 })
       m.signin_to_shell_ms = Date.now() - tSign
       await expect.poll(async () => page.evaluate(() => { const r = localStorage.getItem('buddget-storage'); return r ? JSON.parse(r).state?.profile?.id ?? null : null }), { timeout: 120000 }).not.toBeNull()

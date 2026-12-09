@@ -1,0 +1,2225 @@
+{
+ "flow": {
+  "url": [
+   "/flow"
+  ],
+  "load": [
+   6992,
+   4235,
+   8122,
+   8269
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "Food · NBE Payroll •• 7713 …": [
+    "en-light@360x800 shots/en-light-360x800-flow.png",
+    "en-dark@360x800 shots/en-dark-360x800-flow.png"
+   ],
+   "طعام · NBE Payroll •• 7713 …": [
+    "ar-light@360x800 shots/ar-light-360x800-flow.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-flow.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "300/يوم",
+   "متبقي 6,910",
+   "ديسمبر 2026",
+   "6 معاملات",
+   "ديسمبر 7",
+   "طعام · CIB •• 5521",
+   "ديسمبر 6",
+   "مواصلات · CIB •• 5521",
+   "ديسمبر 5",
+   "صحة · CIB •• 5521",
+   "ديسمبر 4",
+   "طعام · NBE Payroll •• 7713",
+   "2 أمور بحاجة إليك"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "accounts": {
+  "url": [
+   "/accounts"
+  ],
+  "load": [
+   8290,
+   7974,
+   8259,
+   8278
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "4 حسابات",
+   "هل CIB ••5521 هو CIB Current؟",
+   "3 معاملات بانتظارك",
+   "حسابين · 0 بطاقات",
+   "متاح 72,949.89",
+   "حساب واحد · 0 بطاقات",
+   "ناقص 23,490",
+   "تم شحن 1,500 على Banque Misr Prepaid"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "wealth": {
+  "url": [
+   "/wealth"
+  ],
+  "load": [
+   8243,
+   4878,
+   8110,
+   8210
+  ],
+  "axe": {},
+  "small": {
+   "Budget 36x36 (hit 36x36)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Profile menu. 1 thing needs you 36x36 (hit 36x36)": [
+    "en-light@360x800"
+   ],
+   "Profile menu. 2 things need you 36x36 (hit 36x36)": [
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "الميزانية 36x36 (hit 36x36)": [
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "قائمة الملف الشخصي. 2 أمور بحاجة إليك 36x36 (hit 36x36)": [
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "25% من 120,000",
+   "54,000 في NBE Payroll",
+   "3.2 من 3 أشهر مغطاة"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "savings": {
+  "url": [
+   "/savings"
+  ],
+  "load": [
+   8034,
+   4725,
+   8238,
+   8150
+  ],
+  "axe": {},
+  "small": {
+   "Budget 36x36 (hit 36x36)": [
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Profile menu. 2 things need you 36x36 (hit 36x36)": [
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "الميزانية 36x36 (hit 36x36)": [
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "قائمة الملف الشخصي. أمر واحد بحاجة إليك 36x36 (hit 36x36)": [
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "25% من 120,000",
+   "54,000 في NBE Payroll",
+   "3.2 من 3 أشهر مغطاة"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "debts": {
+  "url": [
+   "/debts"
+  ],
+  "load": [
+   8147,
+   4261,
+   8091,
+   8196
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "Installments …": [
+    "en-light@360x800 shots/en-light-360x800-debts.png",
+    "en-dark@360x800 shots/en-dark-360x800-debts.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "سُدد 0%",
+   "0 من 3,000 مدفوع"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "goals": {
+  "url": [
+   "/goals"
+  ],
+  "load": [
+   6840,
+   3971,
+   8231,
+   8197
+  ],
+  "axe": {
+   "color-contrast (serious)": {
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "combos": [
+     "en-light:1",
+     "ar-light:1"
+    ],
+    "ex": [
+     {
+      "t": ".group\\/button",
+      "s": "  Element has insufficient color contrast of 4.19 (foreground color: #0d8578, background color: #f4f7f6, font size: 11.3pt (15px), font weight: normal). Expecte",
+      "h": "<button type=\"button\" tabindex=\"0\" data-slot=\"button\" class=\"group/button inline-...\">"
+     }
+    ]
+   }
+  },
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "أنجزت 25%",
+   "أقرب إنجاز ديسمبر 2027",
+   "أضيفه بنفسي · بحلول ديسمبر 2027",
+   "89,490 متبقٍ",
+   "54,000 في NBE Payroll"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "budget": {
+  "url": [
+   "/budget-setup"
+  ],
+  "load": [
+   7803,
+   4015,
+   8137,
+   5750
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "LEFT TO SPEND · DECEMBER …": [
+    "en-light@360x800 shots/en-light-360x800-budget.png",
+    "en-dark@360x800 shots/en-dark-360x800-budget.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "EGP من 6,500",
+   "125/يوم",
+   "حتى ديسمبر 31",
+   "ديسمبر 1",
+   "أُنفق 3,740",
+   "ديسمبر 31",
+   "باقي 4,600 من 9,000",
+   "باقي 1,460 من 4,500",
+   "باقي 1,300 من 2,000",
+   "باقي 5,400 من 5,400"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "budget-setup": {
+  "url": [
+   "/budget-setup"
+  ],
+  "load": [
+   8152,
+   4156,
+   8165,
+   8377
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "LEFT TO SPEND · DECEMBER …": [
+    "en-light@360x800 shots/en-light-360x800-budget_setup.png",
+    "en-dark@360x800 shots/en-dark-360x800-budget_setup.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "EGP من 6,500",
+   "125/يوم",
+   "حتى ديسمبر 31",
+   "ديسمبر 1",
+   "أُنفق 3,740",
+   "ديسمبر 31",
+   "باقي 4,600 من 9,000",
+   "باقي 1,460 من 4,500",
+   "باقي 1,300 من 2,000",
+   "باقي 5,400 من 5,400"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "budget-history": {
+  "url": [
+   "/budget-history"
+  ],
+  "load": [
+   8059,
+   4150,
+   8270,
+   8167
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "اليوم 9 من 31",
+   "أُنشئت أول خطة في ديسمبر 2026"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "paydays": {
+  "url": [
+   "/paydays"
+  ],
+  "load": [
+   8067,
+   4188,
+   8167,
+   8180
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "subscriptions": {
+  "url": [
+   "/subscriptions"
+  ],
+  "load": [
+   8191,
+   5921,
+   8091,
+   7685
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "expenses": {
+  "url": [
+   "/expenses"
+  ],
+  "load": [
+   8156,
+   4265,
+   8144,
+   8262
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "Food · NBE Payroll •• 7713 …": [
+    "en-light@360x800 shots/en-light-360x800-expenses.png",
+    "en-dark@360x800 shots/en-dark-360x800-expenses.png"
+   ],
+   "طعام · NBE Payroll •• 7713 …": [
+    "ar-light@360x800 shots/ar-light-360x800-expenses.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-expenses.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "300/يوم",
+   "متبقي 6,910",
+   "ديسمبر 2026",
+   "6 معاملات",
+   "ديسمبر 7",
+   "طعام · CIB •• 5521",
+   "ديسمبر 6",
+   "مواصلات · CIB •• 5521",
+   "ديسمبر 5",
+   "صحة · CIB •• 5521",
+   "ديسمبر 4",
+   "طعام · NBE Payroll •• 7713"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "income": {
+  "url": [
+   "/income"
+  ],
+  "load": [
+   8251,
+   4019,
+   8285,
+   8096
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "Food · NBE Payroll •• 7713 …": [
+    "en-light@360x800 shots/en-light-360x800-income.png",
+    "en-dark@360x800 shots/en-dark-360x800-income.png"
+   ],
+   "طعام · NBE Payroll •• 7713 …": [
+    "ar-light@360x800 shots/ar-light-360x800-income.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-income.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "300/يوم",
+   "متبقي 6,910",
+   "ديسمبر 2026",
+   "6 معاملات",
+   "ديسمبر 7",
+   "طعام · CIB •• 5521",
+   "ديسمبر 6",
+   "مواصلات · CIB •• 5521",
+   "ديسمبر 5",
+   "صحة · CIB •• 5521",
+   "ديسمبر 4",
+   "طعام · NBE Payroll •• 7713"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "investment": {
+  "url": [
+   "/investment"
+  ],
+  "load": [
+   8116,
+   4884,
+   8048,
+   8141
+  ],
+  "axe": {},
+  "small": {
+   "Budget 36x36 (hit 36x36)": [
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Profile menu. 2 things need you 36x36 (hit 36x36)": [
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "الميزانية 36x36 (hit 36x36)": [
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "قائمة الملف الشخصي. أمر واحد بحاجة إليك 36x36 (hit 36x36)": [
+    "ar-dark@360x800"
+   ],
+   "قائمة الملف الشخصي. 2 أمور بحاجة إليك 36x36 (hit 36x36)": [
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "25% من 120,000",
+   "54,000 في NBE Payroll",
+   "3.2 من 3 أشهر مغطاة"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "reports": {
+  "url": [
+   "/reports"
+  ],
+  "load": [
+   8284,
+   3887,
+   8213,
+   8226
+  ],
+  "axe": {},
+  "small": {
+   "BUTTON 101x40 (hit 101x40)": [
+    "en-light@430x932",
+    "en-dark@430x932"
+   ],
+   "BUTTON 100x40 (hit 100x40)": [
+    "en-light@430x932",
+    "en-dark@430x932"
+   ],
+   "BUTTON 119x40 (hit 119x40)": [
+    "en-light@430x932",
+    "en-light@430x932",
+    "en-dark@430x932",
+    "en-dark@430x932"
+   ],
+   "BUTTON 89x40 (hit 89x40)": [
+    "en-light@430x932",
+    "en-dark@430x932"
+   ],
+   "BUTTON 83x40 (hit 83x40)": [
+    "ar-light@430x932",
+    "ar-dark@430x932"
+   ],
+   "BUTTON 107x40 (hit 107x40)": [
+    "ar-light@430x932",
+    "ar-dark@430x932"
+   ],
+   "BUTTON 94x40 (hit 94x40)": [
+    "ar-light@430x932",
+    "ar-light@430x932",
+    "ar-dark@430x932",
+    "ar-dark@430x932"
+   ],
+   "BUTTON 84x40 (hit 84x40)": [
+    "ar-light@430x932",
+    "ar-dark@430x932"
+   ],
+   "BUTTON 112x40 (hit 112x40)": [
+    "ar-light@430x932",
+    "ar-dark@430x932"
+   ],
+   "BUTTON 130x40 (hit 130x40)": [
+    "ar-light@430x932",
+    "ar-dark@430x932"
+   ],
+   "BUTTON 132x40 (hit 132x40)": [
+    "ar-light@430x932",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {
+   "Pay 1,600 more a month on your instalmen <> A 0.95 top=other": [
+    "en-light@360x800 shots/en-light-360x800-reports.png",
+    "en-light@393x852 shots/en-light-393x852-reports.png",
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-dark@360x800 shots/en-dark-360x800-reports.png",
+    "en-dark@393x852 shots/en-dark-393x852-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.46 top=other": [
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png",
+    "ar-light@393x852 shots/ar-light-393x852-reports.png",
+    "ar-light@393x852 shots/ar-light-393x852-reports.png",
+    "ar-light@393x852 shots/ar-light-393x852-reports.png",
+    "ar-dark@393x852 shots/ar-dark-393x852-reports.png",
+    "ar-dark@393x852 shots/ar-dark-393x852-reports.png",
+    "ar-dark@393x852 shots/ar-dark-393x852-reports.png"
+   ],
+   "A <> BUTTON 0.51 top=other": [
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.28 top=other": [
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.29 top=other": [
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.68 top=null": [
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.69 top=null": [
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.35 top=null": [
+    "en-light@430x932 shots/en-light-430x932-reports.png",
+    "en-dark@430x932 shots/en-dark-430x932-reports.png"
+   ],
+   "ادفع 1,600 زيادة كل شهر على أقساطك <> A 0.77 top=other": [
+    "ar-light@360x800 shots/ar-light-360x800-reports.png",
+    "ar-light@393x852 shots/ar-light-393x852-reports.png",
+    "ar-light@430x932 shots/ar-light-430x932-reports.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-reports.png",
+    "ar-dark@393x852 shots/ar-dark-393x852-reports.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.94 top=other": [
+    "ar-light@430x932 shots/ar-light-430x932-reports.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.95 top=other": [
+    "ar-light@430x932 shots/ar-light-430x932-reports.png",
+    "ar-light@430x932 shots/ar-light-430x932-reports.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reports.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.65 top=other": [
+    "ar-light@430x932 shots/ar-light-430x932-reports.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.77 top=other": [
+    "ar-light@430x932 shots/ar-light-430x932-reports.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.78 top=other": [
+    "ar-light@430x932 shots/ar-light-430x932-reports.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.67 top=other": [
+    "ar-light@430x932 shots/ar-light-430x932-reports.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reports.png"
+   ],
+   "A <> BUTTON 0.2 top=other": [
+    "ar-light@430x932 shots/ar-light-430x932-reports.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reports.png"
+   ]
+  },
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "5 من 5 أيام · 6 من 8 عمليات شرا",
+   "مثلًا: الأكل زاد 18%، أغلبه دليفري",
+   "مثلًا: هتكفي لحد 8 نوفمبر بالمعدل ده",
+   "مثلًا: 2,062 في الشهر، 24,744 في السنة"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "notifications": {
+  "url": [
+   "/notifications"
+  ],
+  "load": [
+   8157,
+   4830,
+   8690,
+   8206
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "profile": {
+  "url": [
+   "/settings"
+  ],
+  "load": [
+   8196,
+   4322,
+   8266,
+   8073
+  ],
+  "axe": {},
+  "small": {
+   "SMS tracking 44x24 (hit 65x41)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "SMS tracking 44x24 (hit 65x35)": [
+    "en-dark@360x800"
+   ],
+   "تتبع الرسائل 44x24 (hit 65x41)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "qa-e2e-<synthetic>@buddget-qa.test …": [
+    "en-light@360x800 shots/en-light-360x800-profile.png",
+    "en-light@393x852 shots/en-light-393x852-profile.png",
+    "en-dark@360x800 shots/en-dark-360x800-profile.png",
+    "en-dark@393x852 shots/en-dark-393x852-profile.png",
+    "ar-light@360x800 shots/ar-light-360x800-profile.png",
+    "ar-light@393x852 shots/ar-light-393x852-profile.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-profile.png",
+    "ar-dark@393x852 shots/ar-dark-393x852-profile.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "3 من 4",
+   "يتابع · آخر رسالة 9 ديسـ"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings": {
+  "url": [
+   "/settings"
+  ],
+  "load": [
+   8183,
+   4857,
+   8163,
+   8258
+  ],
+  "axe": {},
+  "small": {
+   "SMS tracking 44x24 (hit 65x41)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "SMS tracking 44x24 (hit 65x35)": [
+    "en-dark@360x800"
+   ],
+   "تتبع الرسائل 44x24 (hit 65x41)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "qa-e2e-<synthetic>@buddget-qa.test …": [
+    "en-light@360x800 shots/en-light-360x800-settings.png",
+    "en-light@393x852 shots/en-light-393x852-settings.png",
+    "en-dark@360x800 shots/en-dark-360x800-settings.png",
+    "en-dark@393x852 shots/en-dark-393x852-settings.png",
+    "ar-light@360x800 shots/ar-light-360x800-settings.png",
+    "ar-light@393x852 shots/ar-light-393x852-settings.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-settings.png",
+    "ar-dark@393x852 shots/ar-dark-393x852-settings.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "3 من 4"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/about": {
+  "url": [
+   "/settings/about"
+  ],
+  "load": [
+   8211,
+   4451,
+   8145,
+   8360
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/ai": {
+  "url": [
+   "/settings/ai"
+  ],
+  "load": [
+   8049,
+   5753,
+   5747,
+   8085
+  ],
+  "axe": {},
+  "small": {
+   "Buddgy tips 44x24 (hit 65x41)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Learn from chats 44x24 (hit 65x41)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "نصائح بادجي 44x24 (hit 65x41)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "التعلّم من المحادثات 44x24 (hit 65x41)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/data": {
+  "url": [
+   "/settings/data"
+  ],
+  "load": [
+   8158,
+   4300,
+   5273,
+   8153
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/founders": {
+  "url": [
+   "/settings",
+   "/settings/founders"
+  ],
+  "load": [
+   8177,
+   5312,
+   8091,
+   8030
+  ],
+  "axe": {},
+  "small": {
+   "SMS tracking 44x24 (hit 65x35)": [
+    "en-light@360x800",
+    "en-dark@360x800"
+   ],
+   "SMS tracking 44x24 (hit 65x41)": [
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "تتبع الرسائل 44x24 (hit 65x41)": [
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "qa-e2e-<synthetic>@buddget-qa.test …": [
+    "en-light@360x800 shots/en-light-360x800-settings_founders.png",
+    "en-light@393x852 shots/en-light-393x852-settings_founders.png",
+    "en-dark@360x800 shots/en-dark-360x800-settings_founders.png",
+    "en-dark@393x852 shots/en-dark-393x852-settings_founders.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-settings_founders.png",
+    "ar-dark@393x852 shots/ar-dark-393x852-settings_founders.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "3 من 4",
+   "ينتهي خلال 30 يومًا",
+   "الفضي · المستوى 1 من 5",
+   "أهدِ 37 يوماً من برو واحصل على أسبوع",
+   "يتابع · آخر رسالة 9 ديسـ"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/help": {
+  "url": [
+   "/settings/help"
+  ],
+  "load": [
+   8291,
+   4822,
+   8073,
+   7807
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/invite": {
+  "url": [
+   "/settings/invite"
+  ],
+  "load": [
+   8242,
+   4197,
+   8160,
+   5438
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "37 يوماً من برو",
+   "يحصل صديقك على 37 يوماً من برو على حساب جديد. وتحصل أنت على أسبوع من برو حين يستمر مع بادجت.",
+   "30 + 7 أيام",
+   "0 من 4 هذا الشهر",
+   "ينشئ صديقك حساباً جديداً ويحصل على 37 يوماً من برو بلا بطاقة",
+   "خلال أول 14 يوماً يستخدم بادجت في 3 أيام ويسجل 5 إدخالات: تحصل على أسبوع من برو",
+   "3 أصدقاء",
+   "+50 نقطة",
+   "5 أصدقاء",
+   "+100 نقطة",
+   "10 أصدقاء",
+   "حتى 4 مكافآت في الشهر و12 في السنة. للحسابات الجديدة فقط، المُنشأة خلال آخر 7 أيام. الصديق الذي ينضم من الويب يُحتسب بعد تسجيل دخوله من هاتف."
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/memory": {
+  "url": [
+   "/settings/memory"
+  ],
+  "load": [
+   5820,
+   4059,
+   8103,
+   5599
+  ],
+  "axe": {},
+  "small": {
+   "Gold price strip 44x24 (hit 65x41)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "شريط سعر الذهب 44x24 (hit 65x41)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/notifications": {
+  "url": [
+   "/settings/notifications"
+  ],
+  "load": [
+   8268,
+   3884,
+   8383,
+   7022
+  ],
+  "axe": {},
+  "small": {
+   "Notifications 44x24 (hit 65x41)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Subscription reminders 44x24 (hit 44x24)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Price-rise alerts 44x24 (hit 44x24)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Goal milestones 44x24 (hit 44x24)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Behind-plan alerts 44x24 (hit 44x24)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "الإشعارات 44x24 (hit 65x41)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "تذكير الاشتراكات 44x24 (hit 44x24)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "تنبيهات ارتفاع السعر 44x24 (hit 44x24)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "محطات الأهداف 44x24 (hit 44x24)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "تنبيهات التأخر عن الخطة 44x24 (hit 44x24)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "عند 25 و50 و75 و100٪"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/privacy": {
+  "url": [
+   "/settings/privacy"
+  ],
+  "load": [
+   8213,
+   4405,
+   8205,
+   8146
+  ],
+  "axe": {},
+  "small": {
+   "Hide amounts in notifications 44x24 (hit 65x41)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "إخفاء المبالغ في الإشعارات 44x24 (hit 65x41)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/pro": {
+  "url": [
+   "/settings/pro"
+  ],
+  "load": [
+   8248,
+   5093,
+   8163,
+   8063
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "تجربة 30 يوماً · بلا بطاقة مسجلة",
+   "احتفظ ببرو بعد 8 يناير",
+   "في 8 يناير يعود حسابك إلى المجاني. اختر خطة ولن يتغير شيء.",
+   "أفضل قيمة · وفّر 40%",
+   "EGP 41.67 في الشهر، تُدفع سنوياً",
+   "أهدِ 37 يوماً من برو واحصل على أسبوع"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/pro/usage": {
+  "url": [
+   "/settings/pro/usage"
+  ],
+  "load": [
+   8295,
+   5038,
+   8215,
+   8239
+  ],
+  "axe": {},
+  "small": {
+   "See Pro 47x19 (hit 47x19)": [
+    "en-light@360x800",
+    "en-dark@360x800"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/profile": {
+  "url": [
+   "/settings/profile"
+  ],
+  "load": [
+   7155,
+   4923,
+   8285,
+   8075
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/rewards": {
+  "url": [
+   "/settings/rewards"
+  ],
+  "load": [
+   8115,
+   4164,
+   8154,
+   7723
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "300 نقطة إلى الزمردي",
+   "المستوى 1 من 5",
+   "أفضل سلسلة لك 0 أسابيع",
+   "4 أسابيع",
+   "أهدِ 37 يوماً من برو واحصل على أسبوع",
+   "تجميد كل 4 أسابيع محفوظة، و10 سبارك عند الوصول.",
+   "مع برو، 20% سبارك إضافية في كل باقة. و20 سبارك عند الوصول.",
+   "لأعضاء برو فقط. البطاقة القرمزية و30 سبارك.",
+   "الفضي · المستوى 1 من 5",
+   "x1.5 من الأسبوع 4، و x2 من الأسبوع 8",
+   "0 نقطة للإنفاق",
+   "خلال 48 ساعة، ويحفظ سلسلتك"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/security": {
+  "url": [
+   "/settings/security"
+  ],
+  "load": [
+   8198,
+   4336,
+   6782,
+   6676
+  ],
+  "axe": {},
+  "small": {
+   "Two-factor authentication 44x24 (hit 65x41)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "المصادقة الثنائية 44x24 (hit 65x41)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "عضو منذ ديسمبر 2026",
+   "عند التفعيل، يتطلب تسجيل الدخول من متصفح أو جهاز جديد إدخال رمز من 6 أرقام نرسله إلى بريدك. أجهزتك المعتادة تبقى مسجلة كالمعتاد."
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "settings/sms": {
+  "url": [
+   "/settings"
+  ],
+  "load": [
+   8238,
+   4503,
+   8340,
+   7283
+  ],
+  "axe": {},
+  "small": {
+   "SMS tracking 44x24 (hit 65x41)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "تتبع الرسائل 44x24 (hit 65x41)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "qa-e2e-<synthetic>@buddget-qa.test …": [
+    "en-light@360x800 shots/en-light-360x800-settings_sms.png",
+    "en-light@393x852 shots/en-light-393x852-settings_sms.png",
+    "en-dark@360x800 shots/en-dark-360x800-settings_sms.png",
+    "en-dark@393x852 shots/en-dark-393x852-settings_sms.png",
+    "ar-light@360x800 shots/ar-light-360x800-settings_sms.png",
+    "ar-light@393x852 shots/ar-light-393x852-settings_sms.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-settings_sms.png",
+    "ar-dark@393x852 shots/ar-dark-393x852-settings_sms.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "3 من 4",
+   "يتابع · آخر رسالة 9 ديسـ",
+   "ينتهي خلال 30 يومًا",
+   "الفضي · المستوى 1 من 5",
+   "أهدِ 37 يوماً من برو واحصل على أسبوع"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "start": {
+  "url": [
+   "/flow",
+   "/start"
+  ],
+  "load": [
+   8100,
+   8116,
+   8315,
+   8229
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "Food · NBE Payroll •• 7713 …": [
+    "en-light@360x800 shots/en-light-360x800-start.png",
+    "en-dark@360x800 shots/en-dark-360x800-start.png"
+   ],
+   "طعام · NBE Payroll •• 7713 …": [
+    "ar-dark@360x800 shots/ar-dark-360x800-start.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "300/يوم",
+   "متبقي 6,910",
+   "ديسمبر 2026",
+   "6 معاملات",
+   "ديسمبر 7",
+   "طعام · CIB •• 5521",
+   "ديسمبر 6",
+   "مواصلات · CIB •• 5521",
+   "ديسمبر 5",
+   "صحة · CIB •• 5521",
+   "ديسمبر 4",
+   "طعام · NBE Payroll •• 7713"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": [
+   "ar-light@360x800",
+   "ar-light@393x852",
+   "ar-light@430x932"
+  ]
+ },
+ "offline": {
+  "url": [
+   "/offline"
+  ],
+  "load": [
+   3711,
+   3105,
+   8053,
+   7704
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "privacy": {
+  "url": [
+   "/legal/privacy",
+   "/privacy"
+  ],
+  "load": [
+   4199,
+   8265,
+   7335,
+   21698
+  ],
+  "axe": {
+   "link-in-text-block (serious)": {
+    "help": "Links must be distinguishable without relying on color",
+    "combos": [
+     "en-light:11",
+     "en-dark:11",
+     "ar-light:14"
+    ],
+    "ex": [
+     {
+      "t": ".hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"terms\"]",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"/legal/terms\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Terms of Service</a>"
+     },
+     {
+      "t": "section[aria-labelledby=\"1.-who-we-are\"] > .leading-relaxed.text-\\[var\\(--color-brand-text-secondary",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"mailto:support@buddget.app\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">support@buddget.app</"
+     },
+     {
+      "t": "li:nth-child(1) > a[href$=\"privacy\"][target=\"_blank\"][rel=\"noopener noreferrer\"]",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"https://supabase.com/privacy\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\" target=\"_blank\" rel"
+     }
+    ]
+   }
+  },
+  "small": {
+   "Terms 35x16 (hit 35x16)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Privacy 42x16 (hit 42x16)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "الشروط 41x16 (hit 41x16)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932"
+   ],
+   "الخصوصية 52x16 (hit 52x16)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "تاريخ السريان: 28 أكتوبر 2026  ·  آخر تحديث: 20 نوفمبر 2026",
+   "1. من نحن",
+   "2. البيانات التي نجمعها",
+   "3. كيف نجمع البيانات",
+   "4. خدمات الأطراف الثالثة التي تتلقى بياناتك",
+   "5. كيف نستخدم بياناتك",
+   "6. الاحتفاظ بالبيانات",
+   "7. حقوقك",
+   "8. ملفات تعريف الارتباط والتخزين المحلي",
+   "لا نستخدم ملفات تعريف ارتباط إعلانية ولا ملفات تتبّع سلوكي. والإبلاغ عن الأعطال (Sentry) هو خدمة التشخيص الوحيدة من طرف ثالث، وهي موضّحة في القسم 4. ولا نشارك في التتبع عبر المواقع ولا في الشبكات الإعلانية.",
+   "9. الأمان",
+   "تُشفَّر البيانات المخزَّنة بواسطة بنية Supabase التحتية (AES-256)"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": [
+   "ar-dark@360x800",
+   "ar-dark@393x852",
+   "ar-dark@430x932"
+  ]
+ },
+ "terms": {
+  "url": [
+   "/legal/terms"
+  ],
+  "load": [
+   4243,
+   8321,
+   7237,
+   4793
+  ],
+  "axe": {
+   "link-in-text-block (serious)": {
+    "help": "Links must be distinguishable without relying on color",
+    "combos": [
+     "en-light:4",
+     "en-dark:4",
+     "ar-light:4",
+     "ar-dark:4"
+    ],
+    "ex": [
+     {
+      "t": ".max-w-xl > .hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"privacy\"]",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"/legal/privacy\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Privacy Policy</a>"
+     },
+     {
+      "t": "p:nth-child(1) > .hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"privacy\"]",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"/legal/privacy\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Privacy Policy</a>"
+     },
+     {
+      "t": "section:nth-child(4) > .leading-relaxed.text-\\[var\\(--color-brand-text-secondary\\)\\].space-y-2 > p:n",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"mailto:support@buddget.app\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">support@buddget.app</"
+     }
+    ]
+   }
+  },
+  "small": {
+   "Terms 35x16 (hit 35x16)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Privacy 42x16 (hit 42x16)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "الشروط 41x16 (hit 41x16)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "الخصوصية 52x16 (hit 52x16)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "تاريخ السريان: 24 مايو 2026  ·  آخر تحديث: 20 نوفمبر 2026",
+   "1. قبول الشروط",
+   "تشكّل هذه الشروط اتفاقًا ملزمًا قانونًا بينك وبين الشخص المشغّل لـ«بادجت» («المشغّل»)، الذي يُدير هذه الخدمة بصفة مستقلة ولم يؤسس بعد كيانًا قانونيًا رسميًا. وبإنشائك حسابًا أو وصولك إلى الخدمة بأي طريقة أخرى، فإنك تقرّ بأن عمرك 18 عامًا على الأقل وبأن لديك الأهلية القانونية لإبرام هذا الاتفاق.",
+   "2. وصف الخدمة",
+   "أساس الخدمة مجاني. وبعض الميزات ضمن الخطة المدفوعة بادجت برو، وتُباع سعة الذكاء الاصطناعي الإضافية في باقات سبارك الاختيارية؛ وكلاهما موصوف في القسم 7أ. وسنوجّه إشعارًا قبل 14 يومًا على الأقل من نقل أي ميزة مجانية اليوم إلى الخطة المدفوعة.",
+   "3. حسابات المستخدمين والأهلية",
+   "يجب أن يكون عمرك 18 عامًا على الأقل لإنشاء حساب. وبالتسجيل فإنك تقرّ بأن جميع المعلومات التي تقدمها دقيقة وحديثة وكاملة، وبأنك ستحافظ على دقتها طوال فترة استخدامك للخدمة.",
+   "4. الاستخدام المقبول",
+   "5. ميزات الذكاء الاصطناعي — ليست نصيحة مالية",
+   "6. ميزات الجهاز الأصلية الاختيارية",
+   "7. ميزة التتبع التلقائي بالرسائل النصية",
+   "7أ. بادجت برو والتجربة المجانية والاسترداد"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "legal/privacy": {
+  "url": [
+   "/legal/privacy"
+  ],
+  "load": [
+   8128,
+   8191,
+   4019,
+   4948
+  ],
+  "axe": {
+   "link-in-text-block (serious)": {
+    "help": "Links must be distinguishable without relying on color",
+    "combos": [
+     "en-light:11",
+     "en-dark:11",
+     "ar-light:14",
+     "ar-dark:14"
+    ],
+    "ex": [
+     {
+      "t": ".hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"terms\"]",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"/legal/terms\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Terms of Service</a>"
+     },
+     {
+      "t": "section[aria-labelledby=\"1.-who-we-are\"] > .leading-relaxed.text-\\[var\\(--color-brand-text-secondary",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"mailto:support@buddget.app\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">support@buddget.app</"
+     },
+     {
+      "t": "li:nth-child(1) > a[href$=\"privacy\"][target=\"_blank\"][rel=\"noopener noreferrer\"]",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"https://supabase.com/privacy\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\" target=\"_blank\" rel"
+     }
+    ]
+   }
+  },
+  "small": {
+   "Terms 35x16 (hit 35x16)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Privacy 42x16 (hit 42x16)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "الشروط 41x16 (hit 41x16)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "الخصوصية 52x16 (hit 52x16)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "تاريخ السريان: 28 أكتوبر 2026  ·  آخر تحديث: 20 نوفمبر 2026",
+   "1. من نحن",
+   "2. البيانات التي نجمعها",
+   "3. كيف نجمع البيانات",
+   "4. خدمات الأطراف الثالثة التي تتلقى بياناتك",
+   "5. كيف نستخدم بياناتك",
+   "6. الاحتفاظ بالبيانات",
+   "7. حقوقك",
+   "8. ملفات تعريف الارتباط والتخزين المحلي",
+   "لا نستخدم ملفات تعريف ارتباط إعلانية ولا ملفات تتبّع سلوكي. والإبلاغ عن الأعطال (Sentry) هو خدمة التشخيص الوحيدة من طرف ثالث، وهي موضّحة في القسم 4. ولا نشارك في التتبع عبر المواقع ولا في الشبكات الإعلانية.",
+   "9. الأمان",
+   "تُشفَّر البيانات المخزَّنة بواسطة بنية Supabase التحتية (AES-256)"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "legal/terms": {
+  "url": [
+   "/legal/terms"
+  ],
+  "load": [
+   5602,
+   5714,
+   4101,
+   4081
+  ],
+  "axe": {
+   "link-in-text-block (serious)": {
+    "help": "Links must be distinguishable without relying on color",
+    "combos": [
+     "en-light:4",
+     "en-dark:4",
+     "ar-light:4",
+     "ar-dark:4"
+    ],
+    "ex": [
+     {
+      "t": ".max-w-xl > .hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"privacy\"]",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"/legal/privacy\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Privacy Policy</a>"
+     },
+     {
+      "t": "p:nth-child(1) > .hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"privacy\"]",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"/legal/privacy\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Privacy Policy</a>"
+     },
+     {
+      "t": "section:nth-child(4) > .leading-relaxed.text-\\[var\\(--color-brand-text-secondary\\)\\].space-y-2 > p:n",
+      "s": "  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)",
+      "h": "<a href=\"mailto:support@buddget.app\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">support@buddget.app</"
+     }
+    ]
+   }
+  },
+  "small": {
+   "Terms 35x16 (hit 35x16)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "Privacy 42x16 (hit 42x16)": [
+    "en-light@360x800",
+    "en-light@393x852",
+    "en-light@430x932",
+    "en-dark@360x800",
+    "en-dark@393x852",
+    "en-dark@430x932"
+   ],
+   "الشروط 41x16 (hit 41x16)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ],
+   "الخصوصية 52x16 (hit 52x16)": [
+    "ar-light@360x800",
+    "ar-light@393x852",
+    "ar-light@430x932",
+    "ar-dark@360x800",
+    "ar-dark@393x852",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [
+   "تاريخ السريان: 24 مايو 2026  ·  آخر تحديث: 20 نوفمبر 2026",
+   "1. قبول الشروط",
+   "تشكّل هذه الشروط اتفاقًا ملزمًا قانونًا بينك وبين الشخص المشغّل لـ«بادجت» («المشغّل»)، الذي يُدير هذه الخدمة بصفة مستقلة ولم يؤسس بعد كيانًا قانونيًا رسميًا. وبإنشائك حسابًا أو وصولك إلى الخدمة بأي طريقة أخرى، فإنك تقرّ بأن عمرك 18 عامًا على الأقل وبأن لديك الأهلية القانونية لإبرام هذا الاتفاق.",
+   "2. وصف الخدمة",
+   "أساس الخدمة مجاني. وبعض الميزات ضمن الخطة المدفوعة بادجت برو، وتُباع سعة الذكاء الاصطناعي الإضافية في باقات سبارك الاختيارية؛ وكلاهما موصوف في القسم 7أ. وسنوجّه إشعارًا قبل 14 يومًا على الأقل من نقل أي ميزة مجانية اليوم إلى الخطة المدفوعة.",
+   "3. حسابات المستخدمين والأهلية",
+   "يجب أن يكون عمرك 18 عامًا على الأقل لإنشاء حساب. وبالتسجيل فإنك تقرّ بأن جميع المعلومات التي تقدمها دقيقة وحديثة وكاملة، وبأنك ستحافظ على دقتها طوال فترة استخدامك للخدمة.",
+   "4. الاستخدام المقبول",
+   "5. ميزات الذكاء الاصطناعي — ليست نصيحة مالية",
+   "6. ميزات الجهاز الأصلية الاختيارية",
+   "7. ميزة التتبع التلقائي بالرسائل النصية",
+   "7أ. بادجت برو والتجربة المجانية والاسترداد"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "reset-password/confirm": {
+  "url": [
+   "/reset-password/confirm"
+  ],
+  "load": [
+   4009,
+   4499,
+   8230,
+   5524
+  ],
+  "axe": {},
+  "small": {
+   "New password 286x40 (hit 286x40)": [
+    "en-light@360x800",
+    "en-dark@360x800"
+   ],
+   "Confirm new password 286x40 (hit 286x40)": [
+    "en-light@360x800",
+    "en-dark@360x800"
+   ],
+   "New password 319x40 (hit 319x40)": [
+    "en-light@393x852",
+    "en-dark@393x852"
+   ],
+   "Confirm new password 319x40 (hit 319x40)": [
+    "en-light@393x852",
+    "en-dark@393x852"
+   ],
+   "New password 356x40 (hit 356x40)": [
+    "en-light@430x932",
+    "en-dark@430x932"
+   ],
+   "Confirm new password 356x40 (hit 356x40)": [
+    "en-light@430x932",
+    "en-dark@430x932"
+   ],
+   "كلمة المرور الجديدة 286x40 (hit 286x40)": [
+    "ar-light@360x800",
+    "ar-dark@360x800"
+   ],
+   "تأكيد كلمة المرور الجديدة 286x40 (hit 286x40)": [
+    "ar-light@360x800",
+    "ar-dark@360x800"
+   ],
+   "كلمة المرور الجديدة 319x40 (hit 319x40)": [
+    "ar-light@393x852",
+    "ar-dark@393x852"
+   ],
+   "تأكيد كلمة المرور الجديدة 319x40 (hit 319x40)": [
+    "ar-light@393x852",
+    "ar-dark@393x852"
+   ],
+   "كلمة المرور الجديدة 356x40 (hit 356x40)": [
+    "ar-light@430x932",
+    "ar-dark@430x932"
+   ],
+   "تأكيد كلمة المرور الجديدة 356x40 (hit 356x40)": [
+    "ar-light@430x932",
+    "ar-dark@430x932"
+   ]
+  },
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {
+   "New password <> Show password 1 top=b": [
+    "en-light@360x800 shots/en-light-360x800-reset_password_confirm.png",
+    "en-light@393x852 shots/en-light-393x852-reset_password_confirm.png",
+    "en-light@430x932 shots/en-light-430x932-reset_password_confirm.png",
+    "en-dark@360x800 shots/en-dark-360x800-reset_password_confirm.png",
+    "en-dark@393x852 shots/en-dark-393x852-reset_password_confirm.png",
+    "en-dark@430x932 shots/en-dark-430x932-reset_password_confirm.png"
+   ],
+   "Confirm new password <> Show password 1 top=b": [
+    "en-light@360x800 shots/en-light-360x800-reset_password_confirm.png",
+    "en-light@393x852 shots/en-light-393x852-reset_password_confirm.png",
+    "en-light@430x932 shots/en-light-430x932-reset_password_confirm.png",
+    "en-dark@360x800 shots/en-dark-360x800-reset_password_confirm.png",
+    "en-dark@393x852 shots/en-dark-393x852-reset_password_confirm.png",
+    "en-dark@430x932 shots/en-dark-430x932-reset_password_confirm.png"
+   ],
+   "كلمة المرور الجديدة <> إظهار كلمة المرور 1 top=b": [
+    "ar-light@360x800 shots/ar-light-360x800-reset_password_confirm.png",
+    "ar-light@393x852 shots/ar-light-393x852-reset_password_confirm.png",
+    "ar-light@430x932 shots/ar-light-430x932-reset_password_confirm.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-reset_password_confirm.png",
+    "ar-dark@393x852 shots/ar-dark-393x852-reset_password_confirm.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reset_password_confirm.png"
+   ],
+   "تأكيد كلمة المرور الجديدة <> إظهار كلمة المرور 1 top=b": [
+    "ar-light@360x800 shots/ar-light-360x800-reset_password_confirm.png",
+    "ar-light@393x852 shots/ar-light-393x852-reset_password_confirm.png",
+    "ar-light@430x932 shots/ar-light-430x932-reset_password_confirm.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-reset_password_confirm.png",
+    "ar-dark@393x852 shots/ar-dark-393x852-reset_password_confirm.png",
+    "ar-dark@430x932 shots/ar-dark-430x932-reset_password_confirm.png"
+   ]
+  },
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": [
+   "en-light@360x800",
+   "en-light@393x852",
+   "en-light@430x932",
+   "en-dark@360x800",
+   "en-dark@393x852",
+   "en-dark@430x932",
+   "ar-light@360x800",
+   "ar-light@393x852",
+   "ar-light@430x932",
+   "ar-dark@360x800",
+   "ar-dark@393x852",
+   "ar-dark@430x932"
+  ]
+ },
+ "admin": {
+  "url": [
+   "/admin"
+  ],
+  "load": [
+   3620,
+   7081,
+   7866,
+   3874
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": [
+   "en-light@360x800",
+   "en-light@393x852",
+   "en-light@430x932",
+   "en-dark@360x800",
+   "en-dark@393x852",
+   "en-dark@430x932",
+   "ar-light@360x800",
+   "ar-light@393x852",
+   "ar-light@430x932",
+   "ar-dark@360x800",
+   "ar-dark@393x852",
+   "ar-dark@430x932"
+  ]
+ },
+ "admin/accept": {
+  "url": [
+   "/admin/accept"
+  ],
+  "load": [
+   3093,
+   4872,
+   5049,
+   7765
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": [
+   "en-light@360x800",
+   "en-light@393x852",
+   "en-light@430x932",
+   "en-dark@360x800",
+   "en-dark@393x852",
+   "en-dark@430x932",
+   "ar-light@360x800",
+   "ar-light@393x852",
+   "ar-light@430x932",
+   "ar-dark@360x800",
+   "ar-dark@393x852",
+   "ar-dark@430x932"
+  ]
+ },
+ "i/QATEST1": {
+  "url": [
+   "/"
+  ],
+  "load": [
+   6668,
+   9256,
+   9406,
+   9382
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {
+   "Food · NBE Payroll •• 7713 …": [
+    "en-light@360x800 shots/en-light-360x800-i_QATEST1.png",
+    "en-dark@360x800 shots/en-dark-360x800-i_QATEST1.png"
+   ],
+   "طعام · NBE Payroll •• 7713 …": [
+    "ar-light@360x800 shots/ar-light-360x800-i_QATEST1.png",
+    "ar-dark@360x800 shots/ar-dark-360x800-i_QATEST1.png"
+   ]
+  },
+  "clipped": {},
+  "bidi": [
+   "300/يوم",
+   "متبقي 6,910",
+   "ديسمبر 2026",
+   "6 معاملات",
+   "ديسمبر 7",
+   "طعام · CIB •• 5521",
+   "ديسمبر 6",
+   "مواصلات · CIB •• 5521",
+   "ديسمبر 5",
+   "صحة · CIB •• 5521",
+   "ديسمبر 4",
+   "طعام · NBE Payroll •• 7713",
+   "2 أمور بحاجة إليك"
+  ],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ },
+ "qa-no-such-page": {
+  "url": [
+   "/qa-no-such-page"
+  ],
+  "load": [
+   5120,
+   6803,
+   8313,
+   8296
+  ],
+  "axe": {},
+  "small": {},
+  "overflow": {},
+  "offscreen": {},
+  "overlap": {},
+  "trunc": {},
+  "clipped": {},
+  "bidi": [],
+  "errors": {},
+  "fail": [],
+  "themeMiss": [],
+  "langMiss": [],
+  "empty": []
+ }
+}

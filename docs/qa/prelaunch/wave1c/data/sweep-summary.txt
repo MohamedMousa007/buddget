@@ -1,0 +1,220 @@
+
+## /flow  -> /flow  load 4235-8269ms
+  TRUNC Food · NBE Payroll •• 7713 … 2 en-light@360x800 shots/en-light-360x800-flow.png
+  TRUNC طعام · NBE Payroll •• 7713 … 2 ar-light@360x800 shots/ar-light-360x800-flow.png
+
+## /accounts  -> /accounts  load 7974-8290ms
+
+## /wealth  -> /wealth  load 4878-8243ms
+  SMALL Budget 36x36 (hit 36x36) 6
+  SMALL Profile menu. 1 thing needs you 36x36 (hit 36x36) 1
+  SMALL Profile menu. 2 things need you 36x36 (hit 36x36) 5
+  SMALL الميزانية 36x36 (hit 36x36) 3
+  SMALL قائمة الملف الشخصي. 2 أمور بحاجة إليك 36x36 (hit 36x36) 3
+
+## /savings  -> /savings  load 4725-8238ms
+  SMALL Budget 36x36 (hit 36x36) 3
+  SMALL Profile menu. 2 things need you 36x36 (hit 36x36) 3
+  SMALL الميزانية 36x36 (hit 36x36) 3
+  SMALL قائمة الملف الشخصي. أمر واحد بحاجة إليك 36x36 (hit 36x36) 3
+
+## /debts  -> /debts  load 4261-8196ms
+  TRUNC Installments … 2 en-light@360x800 shots/en-light-360x800-debts.png
+
+## /goals  -> /goals  load 3971-8231ms
+  AXE color-contrast (serious) Elements must meet minimum color contrast ratio thresholds en-light:1 ar-light:1 [{"t":".group\\/button","s":"  Element has insufficient color contrast of 4.19 (foreground color: #0d8578, background color: #f4f7f6, font size: 11.3pt (15px), font weight: normal). Expecte","h":"<button type=\"button\" tabindex=\"0\" data-slot=\"button\" class=\"group/button inline-...\">"}]
+
+## /budget  -> /budget-setup  load 4015-8137ms
+  TRUNC LEFT TO SPEND · DECEMBER … 2 en-light@360x800 shots/en-light-360x800-budget.png
+
+## /budget-setup  -> /budget-setup  load 4156-8377ms
+  TRUNC LEFT TO SPEND · DECEMBER … 2 en-light@360x800 shots/en-light-360x800-budget_setup.png
+
+## /budget-history  -> /budget-history  load 4150-8270ms
+
+## /paydays  -> /paydays  load 4188-8180ms
+
+## /subscriptions  -> /subscriptions  load 5921-8191ms
+
+## /expenses  -> /expenses  load 4265-8262ms
+  TRUNC Food · NBE Payroll •• 7713 … 2 en-light@360x800 shots/en-light-360x800-expenses.png
+  TRUNC طعام · NBE Payroll •• 7713 … 2 ar-light@360x800 shots/ar-light-360x800-expenses.png
+
+## /income  -> /income  load 4019-8285ms
+  TRUNC Food · NBE Payroll •• 7713 … 2 en-light@360x800 shots/en-light-360x800-income.png
+  TRUNC طعام · NBE Payroll •• 7713 … 2 ar-light@360x800 shots/ar-light-360x800-income.png
+
+## /investment  -> /investment  load 4884-8141ms
+  SMALL Budget 36x36 (hit 36x36) 3
+  SMALL Profile menu. 2 things need you 36x36 (hit 36x36) 3
+  SMALL الميزانية 36x36 (hit 36x36) 3
+  SMALL قائمة الملف الشخصي. أمر واحد بحاجة إليك 36x36 (hit 36x36) 1
+  SMALL قائمة الملف الشخصي. 2 أمور بحاجة إليك 36x36 (hit 36x36) 2
+
+## /reports  -> /reports  load 3887-8284ms
+  OVERLAP Pay 1,600 more a month on your instalmen <> A 0.95 top=other 6 en-light@360x800 shots/en-light-360x800-reports.png
+  OVERLAP A <> BUTTON 0.46 top=other 12 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.51 top=other 6 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.28 top=other 2 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.29 top=other 2 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.68 top=null 2 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.69 top=null 2 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.35 top=null 2 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP ادفع 1,600 زيادة كل شهر على أقساطك <> A 0.77 top=other 6 ar-light@360x800 shots/ar-light-360x800-reports.png
+  OVERLAP A <> BUTTON 0.94 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.95 top=other 4 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.65 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.77 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.78 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.67 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.2 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  SMALL BUTTON 101x40 (hit 101x40) 2
+  SMALL BUTTON 100x40 (hit 100x40) 2
+  SMALL BUTTON 119x40 (hit 119x40) 4
+  SMALL BUTTON 89x40 (hit 89x40) 2
+  SMALL BUTTON 83x40 (hit 83x40) 2
+  SMALL BUTTON 107x40 (hit 107x40) 2
+  SMALL BUTTON 94x40 (hit 94x40) 4
+  SMALL BUTTON 84x40 (hit 84x40) 2
+  SMALL BUTTON 112x40 (hit 112x40) 2
+  SMALL BUTTON 130x40 (hit 130x40) 2
+  SMALL BUTTON 132x40 (hit 132x40) 2
+
+## /notifications  -> /notifications  load 4830-8690ms
+
+## /profile  -> /settings  load 4322-8266ms
+  SMALL SMS tracking 44x24 (hit 65x41) 5
+  SMALL SMS tracking 44x24 (hit 65x35) 1
+  SMALL تتبع الرسائل 44x24 (hit 65x41) 6
+  TRUNC qa-e2e-<synthetic>@buddget-qa.test … 8 en-light@360x800 shots/en-light-360x800-profile.png
+
+## /settings  -> /settings  load 4857-8258ms
+  SMALL SMS tracking 44x24 (hit 65x41) 5
+  SMALL SMS tracking 44x24 (hit 65x35) 1
+  SMALL تتبع الرسائل 44x24 (hit 65x41) 6
+  TRUNC qa-e2e-<synthetic>@buddget-qa.test … 8 en-light@360x800 shots/en-light-360x800-settings.png
+
+## /settings/about  -> /settings/about  load 4451-8360ms
+
+## /settings/ai  -> /settings/ai  load 5747-8085ms
+  SMALL Buddgy tips 44x24 (hit 65x41) 6
+  SMALL Learn from chats 44x24 (hit 65x41) 6
+  SMALL نصائح بادجي 44x24 (hit 65x41) 6
+  SMALL التعلّم من المحادثات 44x24 (hit 65x41) 6
+
+## /settings/data  -> /settings/data  load 4300-8158ms
+
+## /settings/founders  -> /settings,/settings/founders  load 5312-8177ms
+  SMALL SMS tracking 44x24 (hit 65x35) 2
+  SMALL SMS tracking 44x24 (hit 65x41) 4
+  SMALL تتبع الرسائل 44x24 (hit 65x41) 3
+  TRUNC qa-e2e-<synthetic>@buddget-qa.test … 6 en-light@360x800 shots/en-light-360x800-settings_founders.png
+
+## /settings/help  -> /settings/help  load 4822-8291ms
+
+## /settings/invite  -> /settings/invite  load 4197-8242ms
+
+## /settings/memory  -> /settings/memory  load 4059-8103ms
+  SMALL Gold price strip 44x24 (hit 65x41) 6
+  SMALL شريط سعر الذهب 44x24 (hit 65x41) 6
+
+## /settings/notifications  -> /settings/notifications  load 3884-8383ms
+  SMALL Notifications 44x24 (hit 65x41) 6
+  SMALL Subscription reminders 44x24 (hit 44x24) 6
+  SMALL Price-rise alerts 44x24 (hit 44x24) 6
+  SMALL Goal milestones 44x24 (hit 44x24) 6
+  SMALL Behind-plan alerts 44x24 (hit 44x24) 6
+  SMALL الإشعارات 44x24 (hit 65x41) 6
+  SMALL تذكير الاشتراكات 44x24 (hit 44x24) 6
+  SMALL تنبيهات ارتفاع السعر 44x24 (hit 44x24) 6
+  SMALL محطات الأهداف 44x24 (hit 44x24) 6
+  SMALL تنبيهات التأخر عن الخطة 44x24 (hit 44x24) 6
+
+## /settings/privacy  -> /settings/privacy  load 4405-8213ms
+  SMALL Hide amounts in notifications 44x24 (hit 65x41) 6
+  SMALL إخفاء المبالغ في الإشعارات 44x24 (hit 65x41) 6
+
+## /settings/pro  -> /settings/pro  load 5093-8248ms
+
+## /settings/pro/usage  -> /settings/pro/usage  load 5038-8295ms
+  SMALL See Pro 47x19 (hit 47x19) 2
+
+## /settings/profile  -> /settings/profile  load 4923-8285ms
+
+## /settings/rewards  -> /settings/rewards  load 4164-8154ms
+
+## /settings/security  -> /settings/security  load 4336-8198ms
+  SMALL Two-factor authentication 44x24 (hit 65x41) 6
+  SMALL المصادقة الثنائية 44x24 (hit 65x41) 6
+
+## /settings/sms  -> /settings  load 4503-8340ms
+  SMALL SMS tracking 44x24 (hit 65x41) 6
+  SMALL تتبع الرسائل 44x24 (hit 65x41) 6
+  TRUNC qa-e2e-<synthetic>@buddget-qa.test … 8 en-light@360x800 shots/en-light-360x800-settings_sms.png
+
+## /start  -> /flow,/start  load 8100-8315ms
+  empty main 3
+  TRUNC Food · NBE Payroll •• 7713 … 2 en-light@360x800 shots/en-light-360x800-start.png
+  TRUNC طعام · NBE Payroll •• 7713 … 1 ar-dark@360x800 shots/ar-dark-360x800-start.png
+
+## /offline  -> /offline  load 3105-8053ms
+
+## /privacy  -> /legal/privacy,/privacy  load 4199-21698ms
+  empty main 3
+  AXE link-in-text-block (serious) Links must be distinguishable without relying on color en-light:11 en-dark:11 ar-light:14 [{"t":".hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"terms\"]","s":"  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)","h":"<a href=\"/legal/terms\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Terms of Service</a>"},{"t":"section[aria-labelledby=\"1.
+  SMALL Terms 35x16 (hit 35x16) 6
+  SMALL Privacy 42x16 (hit 42x16) 6
+  SMALL الشروط 41x16 (hit 41x16) 3
+  SMALL الخصوصية 52x16 (hit 52x16) 3
+
+## /terms  -> /legal/terms  load 4243-8321ms
+  AXE link-in-text-block (serious) Links must be distinguishable without relying on color en-light:4 en-dark:4 ar-light:4 ar-dark:4 [{"t":".max-w-xl > .hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"privacy\"]","s":"  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)","h":"<a href=\"/legal/privacy\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Privacy Policy</a>"},{"t":"p:nth-child(1)
+  SMALL Terms 35x16 (hit 35x16) 6
+  SMALL Privacy 42x16 (hit 42x16) 6
+  SMALL الشروط 41x16 (hit 41x16) 6
+  SMALL الخصوصية 52x16 (hit 52x16) 6
+
+## /legal/privacy  -> /legal/privacy  load 4019-8191ms
+  AXE link-in-text-block (serious) Links must be distinguishable without relying on color en-light:11 en-dark:11 ar-light:14 ar-dark:14 [{"t":".hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"terms\"]","s":"  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)","h":"<a href=\"/legal/terms\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Terms of Service</a>"},{"t":"section[aria-labelledby=\"1.
+  SMALL Terms 35x16 (hit 35x16) 6
+  SMALL Privacy 42x16 (hit 42x16) 6
+  SMALL الشروط 41x16 (hit 41x16) 6
+  SMALL الخصوصية 52x16 (hit 52x16) 6
+
+## /legal/terms  -> /legal/terms  load 4081-5714ms
+  AXE link-in-text-block (serious) Links must be distinguishable without relying on color en-light:4 en-dark:4 ar-light:4 ar-dark:4 [{"t":".max-w-xl > .hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"privacy\"]","s":"  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)","h":"<a href=\"/legal/privacy\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Privacy Policy</a>"},{"t":"p:nth-child(1)
+  SMALL Terms 35x16 (hit 35x16) 6
+  SMALL Privacy 42x16 (hit 42x16) 6
+  SMALL الشروط 41x16 (hit 41x16) 6
+  SMALL الخصوصية 52x16 (hit 52x16) 6
+
+## /reset-password/confirm  -> /reset-password/confirm  load 4009-8230ms
+  empty main 12
+  OVERLAP New password <> Show password 1 top=b 6 en-light@360x800 shots/en-light-360x800-reset_password_confirm.png
+  OVERLAP Confirm new password <> Show password 1 top=b 6 en-light@360x800 shots/en-light-360x800-reset_password_confirm.png
+  OVERLAP كلمة المرور الجديدة <> إظهار كلمة المرور 1 top=b 6 ar-light@360x800 shots/ar-light-360x800-reset_password_confirm.png
+  OVERLAP تأكيد كلمة المرور الجديدة <> إظهار كلمة المرور 1 top=b 6 ar-light@360x800 shots/ar-light-360x800-reset_password_confirm.png
+  SMALL New password 286x40 (hit 286x40) 2
+  SMALL Confirm new password 286x40 (hit 286x40) 2
+  SMALL New password 319x40 (hit 319x40) 2
+  SMALL Confirm new password 319x40 (hit 319x40) 2
+  SMALL New password 356x40 (hit 356x40) 2
+  SMALL Confirm new password 356x40 (hit 356x40) 2
+  SMALL كلمة المرور الجديدة 286x40 (hit 286x40) 2
+  SMALL تأكيد كلمة المرور الجديدة 286x40 (hit 286x40) 2
+  SMALL كلمة المرور الجديدة 319x40 (hit 319x40) 2
+  SMALL تأكيد كلمة المرور الجديدة 319x40 (hit 319x40) 2
+  SMALL كلمة المرور الجديدة 356x40 (hit 356x40) 2
+  SMALL تأكيد كلمة المرور الجديدة 356x40 (hit 356x40) 2
+
+## /admin  -> /admin  load 3620-7866ms
+  empty main 12
+
+## /admin/accept  -> /admin/accept  load 3093-7765ms
+  empty main 12
+
+## /i/QATEST1  -> /  load 6668-9406ms
+  TRUNC Food · NBE Payroll •• 7713 … 2 en-light@360x800 shots/en-light-360x800-i_QATEST1.png
+  TRUNC طعام · NBE Payroll •• 7713 … 2 ar-light@360x800 shots/ar-light-360x800-i_QATEST1.png
+
+## /qa-no-such-page  -> /qa-no-such-page  load 5120-8313ms
