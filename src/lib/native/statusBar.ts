@@ -12,19 +12,25 @@ export function statusBarFor(effective: Effective): { style: 'DARK' | 'LIGHT'; c
 const SystemBarBackground = registerPlugin<{ setColor(o: { color: string }): Promise<void> }>('SystemBarBackground')
 
 let forcedDark = 0
+/** The colour of the newest apply, so a slow earlier SystemBars call cannot repaint over it. */
+let latest = ''
 let appEffective: Effective | null = null
 
 function applyBar(effective: Effective): void {
   if (!isNative()) return
   const { style, color } = statusBarFor(effective)
+  latest = color
   // SystemBars owns the bar appearance on Android (it re-applies it on config change); without this it follows the OS theme.
-  SystemBars.setStyle({ style: style === 'DARK' ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
+  // Its setStyle also repaints the strips in the OS theme colour, so our colour goes on after it settles.
+  SystemBars.setStyle({ style: style === 'DARK' ? SystemBarsStyle.Dark : SystemBarsStyle.Light })
+    .catch(() => {})
+    .then(() => {
+      if (getPlatform() !== 'android' || latest !== color) return
+      // Edge-to-edge ignores StatusBar.setBackgroundColor; only the native plugin can paint the strips.
+      SystemBarBackground.setColor({ color }).catch(() => {})
+    })
   StatusBar.setStyle({ style: style === 'DARK' ? Style.Dark : Style.Light }).catch(() => {})
-  if (getPlatform() === 'android') {
-    StatusBar.setBackgroundColor({ color }).catch(() => {})
-    // Edge-to-edge ignores the call above; the strips show the window background, which only the native plugin can paint.
-    SystemBarBackground.setColor({ color }).catch(() => {})
-  }
+  if (getPlatform() === 'android') StatusBar.setBackgroundColor({ color }).catch(() => {})
 }
 
 function currentAppTheme(): Effective {

@@ -1,7 +1,9 @@
 package app.buddget
 
+import android.app.Activity
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.view.View
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
@@ -21,10 +23,25 @@ class SystemBarBackgroundPlugin : Plugin() {
             call.reject("Invalid colour")
             return
         }
+        lastColor = color
         bridge.executeOnMainThread {
-            activity.window.setBackgroundDrawable(ColorDrawable(color))
-            activity.window.decorView.setBackgroundColor(color)
+            repaint(activity)
             call.resolve()
+        }
+    }
+
+    companion object {
+        private var lastColor: Int? = null
+
+        /** Posted, so it lands after the SystemBars plugin's own repaint with the OS theme colour. */
+        fun repaint(activity: Activity) {
+            val color = lastColor ?: return
+            val decor = activity.window.decorView
+            decor.post {
+                activity.window.setBackgroundDrawable(ColorDrawable(color))
+                decor.setBackgroundColor(color)
+                decor.findViewById<View>(android.R.id.content)?.setBackgroundColor(color)
+            }
         }
     }
 }

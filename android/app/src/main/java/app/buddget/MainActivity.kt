@@ -16,6 +16,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(DocumentScannerPlugin::class.java)
         registerPlugin(SystemBarBackgroundPlugin::class.java)
         super.onCreate(savedInstanceState)
+        bridge.setWebViewClient(StaticRouteWebViewClient(bridge))
         // Android WebView denies getUserMedia unless the host app grants the
         // RESOURCE_AUDIO_CAPTURE resource here — even when RECORD_AUDIO is held.
         // Capacitor's default WebChromeClient does not do this, so we override it.
@@ -42,6 +43,11 @@ class MainActivity : BridgeActivity() {
                 }
             }
         }
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig) // SystemBars repaints the bar strips in the OS theme colour here
+        SystemBarBackgroundPlugin.repaint(this)
     }
 
     override fun onRequestPermissionsResult(
