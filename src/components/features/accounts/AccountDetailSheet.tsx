@@ -34,7 +34,7 @@ import { useLocale, useT } from '@/lib/i18n'
 import { paymentTypeIcon } from '@/lib/constants/categoryGrid'
 import { bankLogoForName } from '@/lib/payment/bankLogos'
 import { cn } from '@/lib/utils'
-import { accountColor, accountTitle, cardKindLabel, moneyFlex } from './accountDisplay'
+import { accountColor, accountTitle, cardKindLabel, moneyFlex, nameWithKind } from './accountDisplay'
 import { BrandMark } from './BrandMark'
 import { CardFaceChip } from './CardFaceChip'
 import { InlineBalanceEdit, type BalanceDraft } from './InlineBalanceEdit'
@@ -332,7 +332,7 @@ export function AccountDetailSheet({ open, onClose, account, masked, onMove, onA
         onSave={() => answer(true)} onDiscard={() => answer(false)} onKeep={keepEditing}>
         <ul className="mt-3 space-y-1 text-sm font-medium text-[var(--color-brand-text-primary)]">
           {pending?.cards.map((c) => (
-            <li key={c.id} dir="auto">{c.label?.trim() || `${accountTitle(method)} ${cardKindLabel(c.type, t)}`}{c.last4 ? <span dir="ltr" className="font-mono-numbers text-[var(--color-brand-text-muted)]"> {'\u2022\u2022'}{c.last4}</span> : null}</li>
+            <li key={c.id} dir="auto">{c.label?.trim() || nameWithKind(accountTitle(method), cardKindLabel(c.type, t))}{c.last4 ? <span dir="ltr" className="font-mono-numbers text-[var(--color-brand-text-muted)]"> {'\u2022\u2022'}{c.last4}</span> : null}</li>
           ))}
         </ul>
       </UnsavedChangesDialog>

@@ -125,7 +125,7 @@ export function useFlowBand({ loading, onSetBudget }: { loading: boolean; onSetB
         side: t.flow.perDay(formatWhole(closedCycle ? spent / totalDays : Math.max(0, left) / days)),
         sideSub: closedCycle ? t.flow.averageSoFar : isOver ? t.flow.budgetUsedUp : t.flow.untilDate(cycleEndLabel),
         bar: { pct: (spent / budget) * 100, tick },
-        scale: [startLabel, isOver ? t.flow.scaleOverBy(formatWhole(hero.amount)) : lt.page.left(formatWhole(hero.amount)), formatWhole(budget)],
+        scale: [startLabel, isOver ? t.flow.scaleOverBy(formatWhole(hero.amount)) : lt.page.left(formatWhole(hero.amount)), t.flow.ofBudget(formatWhole(budget))],
         note,
         contained: true,
       },
