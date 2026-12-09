@@ -16,7 +16,8 @@ export interface BrandedPopupProps {
   primary: TourAction & { loading?: boolean }
   /** The quiet second choice; Android back and Escape take it too. There is no close button. */
   ghost?: TourAction
-  size?: 'default' | 'compact'
+  /** Default and compact are a card over the dim; full is the whole screen under the bar (the finish line and the Pro card). */
+  size?: 'default' | 'compact' | 'full'
   /** A small mark on Buddgy's corner (the reminders bell). */
   badge?: ReactNode
 }
@@ -33,9 +34,16 @@ export function BrandedPopup({ title, body, mood = 'talking', children, primary,
     panelRef.current?.focus()
   }, [])
   const compact = size === 'compact'
+  const full = size === 'full'
 
   return (
-    <div className="tour-popup fixed inset-0 flex items-center justify-center px-4 pt-[calc(var(--tour-bar-h,0px)+env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
+    <div
+      className={cn(
+        full
+          ? 'tour-full fixed inset-0 flex flex-col ps-[max(1rem,env(safe-area-inset-left,0px))] pe-[max(1rem,env(safe-area-inset-right,0px))] pt-[calc(var(--tour-bar-h,0px)+env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)]'
+          : 'tour-popup fixed inset-0 flex items-center justify-center px-4 pt-[calc(var(--tour-bar-h,0px)+env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)]',
+      )}
+    >
       <section
         ref={panelRef}
         role="dialog"
@@ -43,8 +51,13 @@ export function BrandedPopup({ title, body, mood = 'talking', children, primary,
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          'flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] text-[var(--color-brand-text-primary)] shadow-[var(--shadow-lg)] outline-none dark:border-[var(--color-brand-border-strong)] dark:bg-[var(--color-brand-elevated)]',
-          compact ? 'max-w-[320px]' : 'max-w-[360px]',
+          'flex w-full flex-col overflow-hidden text-[var(--color-brand-text-primary)] outline-none',
+          full
+            ? 'mx-auto min-h-0 max-w-md flex-1'
+            : cn(
+                'max-h-full rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[var(--shadow-lg)] dark:border-[var(--color-brand-border-strong)] dark:bg-[var(--color-brand-elevated)]',
+                compact ? 'max-w-[320px]' : 'max-w-[360px]',
+              ),
         )}
       >
         <div className={cn('flex shrink-0 flex-col items-center px-5 text-center', compact ? 'pb-2 pt-3.5' : 'pb-3 pt-4')}>

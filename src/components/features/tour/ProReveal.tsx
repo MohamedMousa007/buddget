@@ -50,6 +50,7 @@ export function ProReveal({ variant, onDone }: { variant: 'finish' | 'pause'; on
     <BrandedPopup
       title={finish ? copy.title : copy.saved}
       body={copy.until(plainDate(view.until, locale))}
+      size="full"
       mood="happy"
       primary={{ label: finish ? copy.start : copy.resumeLater, onClick: close }}
       ghost={

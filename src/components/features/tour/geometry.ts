@@ -15,8 +15,8 @@ export interface HoleBox {
   radius: number
 }
 
-/** Outline offset 3 + outline 2: the ring drawn outside the hole. */
-const RING = 5
+/** The 2px outline drawn flush outside the hole. */
+const RING = 2
 const EDGE = 2
 /** A target with square corners still gets a rounded hole. */
 const FALLBACK_RADIUS = 12

@@ -13,6 +13,7 @@ import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import { holeBox } from './geometry'
 import { TourBubble } from './TourBubble'
 import { TourSpotlight } from './TourSpotlight'
+import { useDesktop } from './useDesktop'
 import { useTourLayout } from './useTourLayout'
 
 const TARGET: Record<FlowBeat, string | null> = { intro: 'flow', log: 'fab', menu: null, voice: 'fab', hold: 'fab' }
@@ -29,6 +30,7 @@ export function FlowStop() {
   const beat = useTourSession((s) => s.flowBeat)
   const setBeat = useTourSession((s) => s.setFlowBeat)
   const modal = useSettingsStore((s) => s.activeModal)
+  const desktop = useDesktop()
   const voice = useVoiceExpense({ practice: true })
   const busy = voice.state !== 'idle'
   const layout = useTourLayout(TARGET[beat])
@@ -84,6 +86,9 @@ export function FlowStop() {
       }
     }
     if (beat === 'menu') return modal === 'quickAdd' ? { title: copy.flowMenu.title, text: copy.flowMenu.text } : null
+    if (beat === 'voice' && desktop) {
+      return { title: copy.flowDesktop.title, text: copy.flowDesktop.text, primary: { label: copy.next, onClick: leave } }
+    }
     if (beat === 'voice') {
       return {
         title: copy.flowVoice.title,

@@ -45,6 +45,7 @@ export function DebtsStop({ quiet }: { quiet: boolean }) {
       title: copy.debtsSee.title,
       text: copy.debtsSee.text,
       mood: 'happy',
+      mode: 'fixed',
       primary: { label: copy.debtsSee.next, onClick: () => nextTourStop() },
       ghost: { label: copy.debtsSee.another, onClick: () => setAdding(true) },
     }

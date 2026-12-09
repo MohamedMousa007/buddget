@@ -9,13 +9,22 @@ describe('holeBox', () => {
   })
   it('keeps the ring inside the viewport and stays centred on the target', () => {
     const h = holeBox(tab, 6, 393, 852)
-    expect(h.left).toBe(7)
+    expect(h.left).toBe(4)
     expect(h.left + h.width / 2).toBe(40)
-    expect(h.top + h.height).toBeLessThanOrEqual(852 - 7)
+    expect(h.top + h.height).toBeLessThanOrEqual(852 - 4)
   })
   it('never rounds past a pill', () => {
     const h = holeBox({ left: 100, top: 100, width: 200, height: 20, radius: 40 }, 6, 393, 852)
     expect(h.radius).toBe(16)
+  })
+})
+
+describe('the ring', () => {
+  it('sits exactly 6px off the target (12px on +) with the 2px line outside the hole', () => {
+    const h = holeBox({ left: 100, top: 300, width: 54, height: 54, radius: 18 }, 6, 393, 852)
+    expect(100 - h.left).toBe(6)
+    expect(300 - h.top).toBe(6)
+    expect(100 - holeBox({ left: 100, top: 300, width: 54, height: 54, radius: 18 }, 12, 393, 852).left).toBe(12)
   })
 })
 

@@ -53,9 +53,9 @@ export function GoalsStop({ quiet }: { quiet: boolean }) {
       if (!newest) return { title: copy.goalsGo.empty, primary: open, ghost: skip }
       return { title: goals.length === 1 ? copy.goalsGo.one(newest.name) : copy.goalsGo.many, text: copy.goalsGo.text, primary: open, ghost: skip }
     }
-    if (beat === 'do') return { title: copy.goalsGo.empty, ghost: skip }
+    if (beat === 'do') return { title: copy.goalsGo.empty, mode: 'fixed', ghost: skip }
     if (beat !== 'see') return null
-    return { title: copy.goalsSee.title, text: pace ?? undefined, mood: 'happy', primary: { label: copy.goalsSee.next, onClick: () => nextTourStop() } }
+    return { title: copy.goalsSee.title, text: pace ?? undefined, mood: 'happy', mode: 'fixed', primary: { label: copy.goalsSee.next, onClick: () => nextTourStop() } }
   })()
 
   if (quiet || !layout || !bubble) return null
