@@ -163,7 +163,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     const st = useFinanceStore.getState()
     const now = new Date()
     const { read: r, plan: p } = buildPlannerPlan(st, now)
-    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now), typedByHand: blankMode }, { name: page.planNames.fresh, planId: savedId })
+    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now), typedByHand: blankMode }, { name: page.planNames.built(p.meta.intent, p.meta.asOf), planId: savedId })
     if (!res.ok) return setFailed(res.reason === 'blocked' ? 'blocked' : 'save')
     setSavedId(res.planId)
     setReviewing(true)
@@ -183,7 +183,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     const { read: r, plan: p } = buildPlannerPlan(st, now)
     if (!canApprove(p)) return
     setApproving(true)
-    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now) }, { name: page.planNames.fresh, planId: savedId })
+    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now) }, { name: page.planNames.built(p.meta.intent, p.meta.asOf), planId: savedId })
     if (!res.ok) {
       setApproving(false)
       return setApproveFailed(res.reason)

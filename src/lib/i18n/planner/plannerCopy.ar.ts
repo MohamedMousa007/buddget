@@ -713,6 +713,7 @@ export const PLANNER_AR: Partial<Record<PlannerCopyKey, string>> = {
   "head.short.run": " إذا لم يتغير شيء، ينفد مالك النقدي في {a}.",
   "head.short.title": "ما يجب أن تدفعه هذا الشهر أكثر من دخلك بمقدار {a}.",
   "head.short.text": "ما تحتاجه للعيش يُدفع أولًا وبالكامل. {rest}{run} وبالأسفل ما يمكن دفعه وما قد يساعد.",
+  "head.short.text_plain": "ما تحتاجه للعيش يُدفع أولًا وبالكامل. {rest}{run} وبالأسفل ما يمكن دفعه.",
   "head.info.title": "ما زال ينقصني شيء واحد قبل أن أقول إن كانت هذه الخطة تكفي.",
   "head.info.left": " حتى ذلك الحين، بنود مستبعدة: {n}.",
   "head.info.one": "بند",
