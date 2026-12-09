@@ -82,7 +82,9 @@ export function TourBubble({ title, text, mood = 'awake', primary, ghost, hole, 
     if (sheetMax === null) return
     const root = document.documentElement
     root.style.setProperty('--tour-sheet-max', `${sheetMax}px`)
-    return () => root.style.removeProperty('--tour-sheet-max')
+    return () => {
+      root.style.removeProperty('--tour-sheet-max')
+    }
   }, [sheetMax])
 
   const place = bubblePlacement({ mode, hole, sheetTop, vh, bubbleHeight: height, minTop: barBottom ? barBottom + BAR_GAP : 0 })
