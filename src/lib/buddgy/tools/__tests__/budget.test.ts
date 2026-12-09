@@ -109,6 +109,15 @@ describe('get_budget', () => {
     expect(r.lines.find((l) => l.name === 'Debt minimums')?.linked).toBe(true)
   })
 
+  it('never reports a skipped answer as 0: free is null and the unknown blocks are named', () => {
+    useFinanceStore.setState({ budgetPlans: [plan(P1, 'October plan', { planner: { unknownBlocks: ['everyday', 'goals'] } as BudgetPlan['planner'] })] })
+    const r = read('get_budget')
+    expect(r.free).toBeNull()
+    expect(r.unknownBlocks).toEqual(['everyday', 'goals'])
+    expect(r.note).toMatch(/not zero/)
+    expect(read('get_budget').planned).toBe(7500)
+  })
+
   it('filters by block', () => {
     expect(read('get_budget', { block: 'bills' }).lines.map((l) => l.name)).toEqual(['Rent'])
   })
