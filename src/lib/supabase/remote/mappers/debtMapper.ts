@@ -4,6 +4,9 @@ import type {
   Currency,
   DebtCurrency,
   DebtKind,
+  DebtPaysInFull,
+  DebtRateType,
+  DebtStanding,
   DebtReceivedVia,
   GoldKarat,
   InstallmentItemType,
@@ -106,6 +109,16 @@ export function debtToRow(d: Debt, userId: string): DebtInsert {
     notes: d.notes ?? null,
     goal: d.goal ? { ...d.goal } : null,
     emoji: d.emoji ?? null,
+    // Budget Builder facts (0383). Always sent, so every debt row of a batch has the same keys (a bulk upsert with mixed keys
+    // would null the absent ones). Unknown is NULL; an older build never sends these keys and so never touches them.
+    apr: d.apr ?? null,
+    rate_type: d.rateType ?? null,
+    standing: d.standing ?? null,
+    repayment_agreed: d.repaymentAgreed ?? null,
+    expected_by: d.expectedBy ?? null,
+    pays_in_full: d.paysInFull ?? null,
+    card_payment: d.cardPayment ?? null,
+    statement_day: d.statementDay ?? null,
     created_at: d.createdAt,
     edited_at: d.updatedAt ?? d.createdAt,
   }
@@ -159,6 +172,15 @@ export function debtFromRow(row: DebtRow): Debt {
     installmentItemType: isInstallmentItemType(row.installment_item_type) ? row.installment_item_type : undefined,
     installmentItemIcon: row.installment_item_icon ?? undefined,
     linkedCreditCardDebtId: row.linked_credit_card_debt_id ?? undefined,
+    // null stays null: "the server says not known" is not "this copy never read the column".
+    apr: row.apr ?? null,
+    rateType: (row.rate_type as DebtRateType | null) ?? null,
+    standing: (row.standing as DebtStanding | null) ?? null,
+    repaymentAgreed: row.repayment_agreed ?? null,
+    expectedBy: row.expected_by ?? null,
+    paysInFull: (row.pays_in_full as DebtPaysInFull | null) ?? null,
+    cardPayment: row.card_payment ?? null,
+    statementDay: row.statement_day ?? null,
     updatedAt: row.edited_at,
   }
 }

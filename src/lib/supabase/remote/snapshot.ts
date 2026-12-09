@@ -1,5 +1,5 @@
 import type {
-  AccountAdjustment, BudgetPlanActivation, BuddgyMemory, FinanceStore, UserProfile, AppSettings, PaymentMethod, IncomeSource, IncomeEvent, Expense, Receipt, RecurringExpense, Subscription, Debt, DebtPayment, RecurringDebtPayment, SavingsAccount, InvestmentHolding, SavingsTransaction, RecurringSavingsDeposit, Goal, BudgetPlan } from '@/lib/store/types'
+  AccountAdjustment, PlannerAnswer, BudgetPlanActivation, BuddgyMemory, FinanceStore, UserProfile, AppSettings, PaymentMethod, IncomeSource, IncomeEvent, Expense, Receipt, RecurringExpense, Subscription, Debt, DebtPayment, RecurringDebtPayment, SavingsAccount, InvestmentHolding, SavingsTransaction, RecurringSavingsDeposit, Goal, BudgetPlan } from '@/lib/store/types'
 
 import { DEFAULT_SETTINGS } from '@/lib/store/defaultFinanceData'
 
@@ -31,6 +31,7 @@ export interface Snapshot {
   budgetPlanActivations: BudgetPlanActivation[]
   buddgyMemories: BuddgyMemory[]
   accountAdjustments: AccountAdjustment[]
+  plannerAnswers: PlannerAnswer[]
 }
 
 /** Copy the parts of the Zustand store that map to DB rows. Plain JSON; safe to `deepEqual` on. */
@@ -39,7 +40,7 @@ export function snapshot(state: Pick<FinanceStore,
   | 'paymentMethods' | 'incomeSources' | 'incomeEvents' | 'expenses' | 'receipts' | 'recurringExpenses'
   | 'subscriptions' | 'debts' | 'debtPayments' | 'recurringDebtPayments'
   | 'savingsAccounts' | 'investmentHoldings' | 'savingsTransactions' | 'recurringSavingsDeposits'
-  | 'goals' | 'budgetPlans' | 'budgetPlanActivations' | 'buddgyMemories' | 'accountAdjustments'
+  | 'goals' | 'budgetPlans' | 'budgetPlanActivations' | 'buddgyMemories' | 'accountAdjustments' | 'plannerAnswers'
 >): Snapshot {
   return {
     profile: state.profile,
@@ -65,6 +66,7 @@ export function snapshot(state: Pick<FinanceStore,
     budgetPlanActivations: state.budgetPlanActivations,
     buddgyMemories: state.buddgyMemories,
     accountAdjustments: state.accountAdjustments,
+    plannerAnswers: state.plannerAnswers,
   }
 }
 
@@ -118,5 +120,6 @@ export function emptySnapshot(): Snapshot {
     budgetPlanActivations: [],
     buddgyMemories: [],
     accountAdjustments: [],
+    plannerAnswers: [],
   }
 }

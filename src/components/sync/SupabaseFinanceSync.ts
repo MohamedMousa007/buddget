@@ -183,14 +183,14 @@ type TrackedSliceKey =
   | 'activeBudgetPlanId' | 'paymentMethods' | 'incomeSources' | 'incomeEvents' | 'expenses'
   | 'recurringExpenses' | 'subscriptions' | 'debts' | 'debtPayments'
   | 'recurringDebtPayments' | 'savingsAccounts' | 'investmentHoldings' | 'receipts'
-  | 'savingsTransactions' | 'recurringSavingsDeposits' | 'goals' | 'budgetPlans' | 'budgetPlanActivations' | 'buddgyMemories' | 'accountAdjustments'
+  | 'savingsTransactions' | 'recurringSavingsDeposits' | 'goals' | 'budgetPlans' | 'budgetPlanActivations' | 'buddgyMemories' | 'accountAdjustments' | 'plannerAnswers'
 
 const TRACKED_SLICES: readonly TrackedSliceKey[] = [
   'profile', 'settings', 'financialGoalsNotes',
   'activeBudgetPlanId', 'paymentMethods', 'incomeSources', 'incomeEvents', 'expenses',
   'recurringExpenses', 'subscriptions', 'debts', 'debtPayments',
   'recurringDebtPayments', 'savingsAccounts', 'investmentHoldings', 'receipts',
-  'savingsTransactions', 'recurringSavingsDeposits', 'goals', 'budgetPlans', 'budgetPlanActivations', 'buddgyMemories', 'accountAdjustments',
+  'savingsTransactions', 'recurringSavingsDeposits', 'goals', 'budgetPlans', 'budgetPlanActivations', 'buddgyMemories', 'accountAdjustments', 'plannerAnswers',
 ]
 
 /**
@@ -865,6 +865,7 @@ function applyMerged(merged: Snapshot, userId: string): void {
     budgetPlanActivations: merged.budgetPlanActivations,
     buddgyMemories: merged.buddgyMemories,
     accountAdjustments: merged.accountAdjustments,
+    plannerAnswers: merged.plannerAnswers,
   }))
   // Apply the server theme synchronously so the <html> class is already
   // correct before the loading splash is removed.

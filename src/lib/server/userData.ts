@@ -7,6 +7,7 @@ import type { ServiceClient } from '@/lib/supabase/service'
  */
 export const USER_DATA_TABLES = [
   'buddgy_memories',
+  'planner_answers',
   'budget_subcategories',
   'budget_categories',
   'budget_feedback',
