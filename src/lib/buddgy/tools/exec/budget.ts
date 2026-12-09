@@ -15,6 +15,7 @@ import { debtLineSpendByDebt } from '@/lib/budget/liveLinks'
 import { ledgerDebtPaidByDebt, spendByLine } from '@/lib/budget/lineSpend'
 import { applyOps, type OpsResult, type PlanOp } from '@/lib/budget/ops'
 import { summarizePlan } from '@/lib/budget/planSummary'
+import { unknownBlocksOf } from '@/lib/planner/review/unknown'
 import type { BudgetBlock, BudgetPlan, BudgetPlanCategory, Currency, FinanceStore } from '@/lib/store/types'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { tryConvertCurrency } from '@/lib/utils/currency'
@@ -57,6 +58,7 @@ const get_budget: ReadImpl = (args) => {
   const rates = s.exchangeRates
   const income = incomeOf(s, plan)
   const sum = summarizePlan(plan, income, base, rates)
+  const unknownBlocks = unknownBlocksOf(plan)
   const spent = spentByLine(s, plan)
   const block = BUDGET_BLOCKS.find((b) => b === args.block)
   const rows = plan.categories.filter((c) => !block || lineBlock(c) === block)
@@ -79,7 +81,8 @@ const get_budget: ReadImpl = (args) => {
     month: ui().monthFilter,
     income: round0(income),
     planned: round0(sum.total),
-    free: round0(sum.free),
+    free: sum.unknownAny ? null : round0(sum.free),
+    ...(sum.unknownAny ? { unknownBlocks, note: 'Skipped answers are unknown, not zero: free money and any block listed here are not known yet. Do not state them as figures.' } : {}),
     lines,
     ...(rows.length > MAX_LINES ? { more: rows.length - MAX_LINES } : {}),
   }
