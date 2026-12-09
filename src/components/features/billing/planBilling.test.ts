@@ -35,16 +35,16 @@ describe('the plans block prices', () => {
   })
   it('without the store, the owner’s prices: Egypt yearly 499.99 against twelve months, saving 40%', () => {
     const [yearly, monthly] = planDisplays('EG', [])
-    expect(yearly).toMatchObject({ kind: 'annual', price: 'EGP 499.99', perMonth: 'EGP 41.67', struck: 'EGP 839.88', savePct: 40, option: null })
-    expect(monthly).toMatchObject({ kind: 'monthly', price: 'EGP 69.99', savePct: 0 })
-    expect(planDisplays('US', [])[0]).toMatchObject({ price: 'USD 24.99', struck: 'USD 59.88', savePct: 58 })
+    expect(yearly).toMatchObject({ kind: 'annual', price: '499.99 EGP', perMonth: '41.67 EGP', struck: '839.88 EGP', savePct: 40, option: null })
+    expect(monthly).toMatchObject({ kind: 'monthly', price: '69.99 EGP', savePct: 0 })
+    expect(planDisplays('US', [])[0]).toMatchObject({ price: '24.99 USD', struck: '59.88 USD', savePct: 58 })
   })
   it('the store price wins once the store answers', () => {
     const option = (kind: 'annual' | 'monthly', price: number, priceString: string): PlanOption => ({ kind, price: priceString, perMonth: null, pkg: { product: { price, currencyCode: 'AED', priceString } } as PlanOption['pkg'] })
-    const [yearly, monthly] = planDisplays('EG', [option('annual', 120, 'AED 120.00'), option('monthly', 20, 'AED 20.00')])
-    expect(yearly).toMatchObject({ price: 'AED 120.00', perMonth: 'AED 10.00', struck: 'AED 240.00', savePct: 50 })
+    const [yearly, monthly] = planDisplays('EG', [option('annual', 120, '120.00 AED'), option('monthly', 20, '20.00 AED')])
+    expect(yearly).toMatchObject({ price: '120.00 AED', perMonth: '10.00 AED', struck: '240.00 AED', savePct: 50 })
     expect(yearly!.option).not.toBeNull()
-    expect(monthly!.price).toBe('AED 20.00')
+    expect(monthly!.price).toBe('20.00 AED')
   })
 })
 

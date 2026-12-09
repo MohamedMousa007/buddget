@@ -85,7 +85,7 @@ describe('legacy fuzzy targets (I7)', () => {
   it('names the matched record in the confirmation line', () => {
     const target = describeActionTarget(ctx(), 'delete_expense', { description: 'beans' })
     expect(target).toContain('Coffee beans')
-    expect(friendlyLineForActionItem('delete_expense', { description: 'beans' }, target)).toContain('Coffee beans (EGP 400')
+    expect(friendlyLineForActionItem('delete_expense', { description: 'beans' }, target)).toContain('Coffee beans (400 EGP')
     expect(describeActionTarget(ctx(), 'delete_debt', { name: 'sara' })).toBe('Phone (Sara)')
   })
 })

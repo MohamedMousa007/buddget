@@ -36,7 +36,7 @@ export function runLookup(store: FinanceStore, q: LookupQuery): string {
     const subs = store.subscriptions
     if (!subs.length) return 'No tracked subscriptions.'
     // Status matters: a cancelled sub listed bare would be reported to the user as a live charge.
-    return subs.map((s) => `${s.name}: ${s.currency} ${s.amount} / ${s.billingCycle} (${s.status})`).join('\n')
+    return subs.map((s) => `${s.name}: ${s.amount} ${s.currency} / ${s.billingCycle} (${s.status})`).join('\n')
   }
 
   if (q.kind === 'income') {
@@ -44,7 +44,7 @@ export function runLookup(store: FinanceStore, q: LookupQuery): string {
     if (!events.length) return `No income found for ${range}.`
     return [
       `Income ${range}: ${events.length} entries`,
-      ...events.slice(0, MAX_ROWS).map((e) => `${e.receivedDate} · ${e.name} · ${e.currency} ${e.amount} · ${e.status}${isBorrowedMoney(e) ? ' · borrowed, not income' : ''}`),
+      ...events.slice(0, MAX_ROWS).map((e) => `${e.receivedDate} · ${e.name} · ${e.amount} ${e.currency} · ${e.status}${isBorrowedMoney(e) ? ' · borrowed, not income' : ''}`),
     ].join('\n')
   }
 
@@ -59,7 +59,7 @@ export function runLookup(store: FinanceStore, q: LookupQuery): string {
   if (!rows.length) return `No expenses match (${range}).`
 
   const total = rows.reduce((sum, x) => sum + x.amount, 0)
-  const lines = [`Expenses ${range}: ${rows.length} items, total ${base} ${r(total)}`]
+  const lines = [`Expenses ${range}: ${rows.length} items, total ${r(total)} ${base}`]
 
   const groupBy = q.groupBy ?? 'category'
   if (groupBy !== 'none') {
@@ -76,10 +76,10 @@ export function runLookup(store: FinanceStore, q: LookupQuery): string {
       groups.set(key(x), g)
     }
     const sorted = [...groups].sort((a, b) => (groupBy === 'month' || groupBy === 'day' ? a[0].localeCompare(b[0]) : b[1].sum - a[1].sum))
-    lines.push(`By ${groupBy}:`, ...sorted.slice(0, MAX_ROWS).map(([k, g]) => `- ${k}: ${base} ${r(g.sum)} (${g.n})`))
+    lines.push(`By ${groupBy}:`, ...sorted.slice(0, MAX_ROWS).map(([k, g]) => `- ${k}: ${r(g.sum)} ${base} (${g.n})`))
   }
 
   const largest = [...rows].sort((a, b) => b.amount - a.amount).slice(0, 8)
-  lines.push('Largest:', ...largest.map((x) => `- ${x.e.date} · ${x.e.description} · ${base} ${r(x.amount)} · ${x.e.category}`))
+  lines.push('Largest:', ...largest.map((x) => `- ${x.e.date} · ${x.e.description} · ${r(x.amount)} ${base} · ${x.e.category}`))
   return lines.join('\n')
 }

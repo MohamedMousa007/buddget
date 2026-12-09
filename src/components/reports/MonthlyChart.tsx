@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { formatAmount } from '@/lib/utils/formatters'
+import { isolateNegatives } from '@/lib/utils/bidi'
 import { useT } from '@/lib/i18n'
 import { ChartDataTable } from '@/components/reports/ChartDataTable'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
@@ -68,7 +69,7 @@ export function MonthlyChart({ data, currency }: MonthlyChartProps) {
                   borderRadius: '12px',
                   color: 'var(--color-brand-text-primary)',
                 }}
-                formatter={(value, name) => [formatAmount(Number(value), currency), name]}
+                formatter={(value, name) => [isolateNegatives(formatAmount(Number(value), currency)), name]}
               />
               <Legend
                 wrapperStyle={{ color: 'var(--color-brand-text-secondary)', fontSize: 12 }}

@@ -9,11 +9,9 @@ import { categoryLabel } from '@/lib/i18n/categoryLabel'
 import { useInsightsLtCopy } from '@/lib/i18n/insightsLtCopy'
 import { weekdayNames } from '@/lib/i18n/dateFormat'
 import { useLocale } from '@/lib/i18n'
-import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
-import { formatWhole } from '@/lib/utils/formatters'
 import type { HeroTile, HeroVerdict } from '@/lib/insights/analysis'
-import { Emphasis } from './InsightsParts'
+import { Emphasis, useInsightMoney } from './InsightsParts'
 import { boldIn } from '@/components/features/hero/BandNoteLine'
 
 /** The band surface shared by the analysis hero and the learning hero: Flow's gradient, as a rounded card. */
@@ -95,7 +93,7 @@ export function InsightsHero({ verdict, tiles, dayLabel, month, lockedCount, onS
   const c = useInsightsLtCopy().hero
   const { locale } = useLocale()
   const hidden = useMask('hero')
-  const money = (n: number) => (hidden ? MASK : formatWhole(n))
+  const money = useInsightMoney(hidden)
 
   if (verdict.kind === 'noIncome') {
     return (

@@ -181,7 +181,7 @@ interface Target {
   match: HintMatch<unknown>
 }
 
-const money = (amount: number, currency: string) => `${currency} ${amount}`
+const money = (amount: number, currency: string) => `${amount} ${currency}`
 
 /** The record a legacy update/delete/payment action points at, resolved the same way for validation, execution and the recap. */
 export function resolveActionTarget(ctx: Targetable, action: AIAction, d: Record<string, unknown>): Target | null {

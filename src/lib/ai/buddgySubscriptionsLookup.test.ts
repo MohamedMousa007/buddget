@@ -14,8 +14,8 @@ describe('runLookup subscriptions', () => {
       ]),
       { kind: 'subscriptions' }
     )
-    expect(out).toContain('Netflix: EGP 190 / monthly (active)')
-    expect(out).toContain('Spotify: EGP 60 / monthly (cancelled)')
+    expect(out).toContain('Netflix: 190 EGP / monthly (active)')
+    expect(out).toContain('Spotify: 60 EGP / monthly (cancelled)')
   })
 
   it('says so when nothing is tracked', () => {

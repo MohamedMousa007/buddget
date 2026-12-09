@@ -137,7 +137,7 @@ const search_expenses: ReadImpl = (args) => {
       date: e.date,
       desc: e.description,
       amount: r2(amount),
-      ...(e.currency !== base ? { original: `${e.currency} ${e.amount}` } : {}),
+      ...(e.currency !== base ? { original: `${e.amount} ${e.currency}` } : {}),
       category: e.category,
       method: methodName.get(e.paymentMethodId) ?? undefined,
     })),

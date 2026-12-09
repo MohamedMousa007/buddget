@@ -1,3 +1,4 @@
+import { formatAmount } from '@/lib/utils/formatters'
 import type { BillingMe } from '@/lib/billing/billingStore'
 import type { PlanOption } from '@/lib/billing/planOptions'
 import { subscriptionView, type SubscriptionView } from '@/lib/billing/subscriptionView'
@@ -21,7 +22,7 @@ export function priceRegion(country: string | null | undefined, baseCurrency: st
   return BY_CURRENCY[baseCurrency?.trim().toUpperCase() ?? ''] ?? 'US'
 }
 
-export const money = (currency: string, amount: number): string => `${currency} ${amount.toFixed(2)}`
+export const money = (currency: string, amount: number): string => formatAmount(amount, currency)
 
 export interface PlanDisplay {
   kind: 'annual' | 'monthly'
@@ -36,7 +37,7 @@ export interface PlanDisplay {
   option: PlanOption | null
 }
 
-/** Yearly then monthly. With store packages the store's own prices are shown; without them, the owner's prices for the region. */
+/** Yearly then monthly. With store packages the store's own amounts are shown, written number then code; without them, the owner's prices for the region. */
 export function planDisplays(region: PriceRegion, options: readonly PlanOption[]): PlanDisplay[] {
   const yearly = options.find((o) => o.kind === 'annual')
   const monthly = options.find((o) => o.kind === 'monthly')
@@ -48,14 +49,14 @@ export function planDisplays(region: PriceRegion, options: readonly PlanOption[]
       const twelve = m && m.price > 0 ? m.price * 12 : 0
       out.push({
         kind: 'annual',
-        price: yearly.price,
-        perMonth: yearly.perMonth ?? (y.price > 0 ? money(y.currencyCode, y.price / 12) : null),
+        price: money(y.currencyCode, y.price),
+        perMonth: y.price > 0 ? money(y.currencyCode, y.pricePerMonth ?? y.price / 12) : null,
         struck: m && twelve > y.price ? money(m.currencyCode, twelve) : null,
         savePct: twelve > y.price ? Math.floor((1 - y.price / twelve) * 100) : 0,
         option: yearly,
       })
     }
-    if (monthly) out.push({ kind: 'monthly', price: monthly.price, perMonth: null, struck: null, savePct: 0, option: monthly })
+    if (monthly) out.push({ kind: 'monthly', price: money(monthly.pkg.product.currencyCode, monthly.pkg.product.price), perMonth: null, struck: null, savePct: 0, option: monthly })
     return out
   }
   const a = PRO_ANCHORS[region]
