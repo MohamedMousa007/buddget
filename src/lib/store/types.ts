@@ -655,6 +655,9 @@ export interface BudgetPlan {
   planner?: PlannerPlanMeta | null
 }
 
+/** A block of the plan, or the income itself, whose amounts the builder never got. */
+export type UnknownBlock = BudgetBlock | 'income'
+
 /** One stored category as the planner built it: which engine lines it holds, so a re-open can tell what moved. */
 export interface PlannerPlanLine {
   /** Stable engine key: the record or line id, or `subscriptions` / `reserve` for the two merged categories. */
@@ -684,7 +687,7 @@ export interface PlannerPlanMeta {
   /** Question ids still open when the plan was built. */
   missing: string[]
   /** Blocks whose amounts were never given (their questions were skipped): unknown, not zero. Absent when none. */
-  unknownBlocks?: BudgetBlock[]
+  unknownBlocks?: UnknownBlock[]
   undistributed: number
   lines: Record<string, PlannerPlanLine>
   /** The person changed a line after approval: the planner never re-derives this plan, it offers a new build. */

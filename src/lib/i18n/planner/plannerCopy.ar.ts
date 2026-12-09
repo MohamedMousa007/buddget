@@ -600,6 +600,7 @@ export const PLANNER_AR: Partial<Record<PlannerCopyKey, string>> = {
   "plan.seg_free": "بلا مهمة بعد",
   "plan.seg_held_why": "هذا المال لما عليك من ديون. ينتظر حتى تختار من يُدفع له أولًا.",
   "plan.seg_free_why": "مال متبقٍ بلا مهمة بعد. يمكنك أن تعطيه مهمة، أو تتركه كما هو.",
+  "plan.free_may_be_spoken_for": "بعض المبالغ ما زالت غير معروفة لهذه الخطة، فقد يكون المال المتبقي مطلوبًا لشيء بالفعل.",
   "fmt.karat.1000": "عيار 24",
   "fmt.karat.999": "عيار 24",
   "fmt.karat.916": "عيار 22",

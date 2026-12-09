@@ -20,6 +20,7 @@ import { OwedRankSheet } from './OwedRankSheet'
 import { PayDatesSheet } from './PayDatesSheet'
 import { PricesUpdatedSheet } from './PricesUpdatedSheet'
 import { Kv, ReviewFold } from './ReviewFold'
+import { unknownBlocks } from '@/lib/planner/review/unknown'
 import { StepSheet } from './StepSheet'
 import { StepIcon } from './StepTile'
 import { TrimsSheet } from './TrimsSheet'
@@ -121,6 +122,7 @@ export function PlanReview(p: PlanReviewProps) {
         <Button variant="ghost" size="touch" className="self-start" onClick={() => setSheet({ kind: 'ask' })}>{words.t('ask.open')}</Button>
       </Card>
       {waiting.length ? <Card padding="md"><p className="text-sm text-[var(--color-brand-text-secondary)]">{waiting.map((l) => words.t(l.funded ? 'plan.wait_some' : 'plan.wait_note', { name: words.label(String(l.label).replace(/^Repay /, '')), a: f(l.funded), b: f(l.want) })).join(' ')}</p></Card> : null}
+      {a.free > 0 && unknownBlocks(plan.questions).length ? <Card padding="md"><p className="text-sm text-[var(--color-brand-text-secondary)]" data-free-unknown>{words.t('plan.free_may_be_spoken_for')}</p></Card> : null}
       <LearningNote why={words.t(`levelwhy.${q.level}` as 'levelwhy.indicative')}>{words.t(`level.${q.level}` as 'level.indicative')}</LearningNote>
       {plan.charged?.notPaid > 0 ? <Kv label={words.t('card.charged')}>{f(plan.charged.notPaid)}</Kv> : null}
       {extraNote(words, plan) ? <p className="text-xs text-[var(--color-brand-text-secondary)]">{extraNote(words, plan)}</p> : null}
