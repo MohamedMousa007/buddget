@@ -341,7 +341,7 @@ export function useBuddgyChat() {
       const text = (override ?? input).trim()
       if (!text || busyRef.current) return
       // A budget question is waiting: the reply answers it on the phone, with no model call and nothing counted.
-      if (routesToPlan(planRef.current)) {
+      if (!plannerV3 && routesToPlan(planRef.current)) {
         const step = typedAnswer(planRef.current, itemsRef.current, text, planCtx())
         if (!step) {
           setPlanMissed(true)
@@ -433,7 +433,7 @@ export function useBuddgyChat() {
         }
       }
     },
-    [commit, commitPlan, finishWithProposals, guardSignedIn, input, locale, online, pathname, patchBuddgy, planCtx],
+    [commit, commitPlan, finishWithProposals, guardSignedIn, input, locale, online, pathname, patchBuddgy, planCtx, plannerV3],
   )
 
   const stop = useCallback(() => abortRef.current?.abort(), [])
@@ -489,7 +489,8 @@ export function useBuddgyChat() {
     removeBatchRow,
     undoApplied,
     bottomRef,
-    plan,
+    // Under planner_v3 an older in-chat plan is neither shown nor answered: typed text goes to Buddgy and the builder asks its own questions.
+    plan: plannerV3 ? null : plan,
     planMissed,
     // Under planner_v3 the questions live in the new builder, not in the chat: the card offers only "Open the budget builder".
     startPlanHere: plannerV3 ? undefined : startPlanHere,
