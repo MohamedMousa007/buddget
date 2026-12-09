@@ -77,7 +77,8 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
   const stored = useSettingsStore((s) => s.budgetPlannerDraft)
   const saveDraft = useSettingsStore((s) => s.saveBudgetPlannerDraft)
   const clearDraft = useSettingsStore((s) => s.clearBudgetPlannerDraft)
-  const [draft, setDraft] = useState<PlannerDraft>(() => resumeDraft(stored, intent, Date.now()) ?? initialDraft(intent, Date.now()))
+  const [blankMode, setBlankMode] = useState(blank && resumeId === null)
+  const [draft, setDraft] = useState<PlannerDraft>(() => (blank ? null : resumeDraft(stored, intent, Date.now())) ?? initialDraft(intent, Date.now()))
   const [focus, setFocus] = useState<string | null>(null)
   const [changing, setChanging] = useState<{ q: Loose; seed: FormValues | null } | null>(null)
   const [sheet, setSheet] = useState<'answers' | 'known' | null>(null)
@@ -88,16 +89,16 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
   const [why, setWhy] = useState<string | null>(null)
   const [savedId, setSavedId] = useState<string | null>(resumeId)
   const [reviewing, setReviewing] = useState(resumeId !== null)
-  const [blankMode, setBlankMode] = useState(blank && resumeId === null)
   const [declined, setDeclined] = useState<string[]>([])
   const [approving, setApproving] = useState(false)
   const [approveFailed, setApproveFailed] = useState<'save' | 'blocked' | 'too_big' | null>(null)
   const aborter = useRef<AbortController | null>(null)
 
-  useEffect(() => { if (!resumeId && !blank) saveDraft({ ...draft, savedAt: Date.now() }) }, [draft, saveDraft, resumeId, blank])
+  useEffect(() => { if (!resumeId && !blankMode) saveDraft({ ...draft, savedAt: Date.now() }) }, [draft, saveDraft, resumeId, blankMode])
   useEffect(() => {
     const wrote = stored && resumeDraft(stored, intent, Date.now())
-    if ((blank || !wrote) && !resumeId) setPrefs(useFinanceStore.getState(), { intent: intent ?? null, intentGoal: null })
+    if (!resumeId && (blank || !wrote)) setPrefs(useFinanceStore.getState(), { intent: intent ?? null, intentGoal: null })
+    else if (!resumeId) setPrefs(useFinanceStore.getState(), { intent: draft.intent ?? null })
     // Once, on entry: a resumed draft already wrote its intent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

@@ -66,7 +66,7 @@ export interface BuilderAnswer {
   remove?: boolean
   leaveout?: boolean
   /** A cost the person wrote down himself (Build it yourself): kept as it is, never matched with or merged into another. */
-  record?: { domain: 'spend'; data: Loose }
+  record?: { domain: 'spend'; data: Loose } | null
 }
 /** What the builder holds with no record in the app: the base profile parts and the answers (S3: `planner_answers`). */
 export interface BuilderState { planner?: Loose; answers?: BuilderAnswer[] }
@@ -250,10 +250,16 @@ export function applyAnswers(profile: Profile, answers: BuilderAnswer[], at: str
       results.push({ q: e.q, result: 'applied', reason: null })
       continue
     }
+    if (e.record === null) {
+      // The person took the line out: its record goes, whatever older rows of this answer are still in the log.
+      p = { ...p, spend: (p.spend ?? []).filter((r: Loose) => r.id !== `spend.${e.q}.0`) }
+      results.push({ q: e.q, result: 'applied', reason: null })
+      continue
+    }
     if (e.record) {
       const d = e.record.domain
       const rec = { id: `${d}.${e.q}.0`, ...e.record.data, prov: { source: 'question', status: 'confirmed', certainty: null, at, quote: null, utterance: null, edited: false } }
-      p = { ...p, [d]: [...(p[d] ?? []), rec], answered: [...new Set([...(p.answered ?? []), e.q])] }
+      p = { ...p, [d]: [...(p[d] ?? []).filter((r: Loose) => r.id !== rec.id), rec], answered: [...new Set([...(p.answered ?? []), e.q])] }
       results.push({ q: e.q, result: 'applied', reason: null })
       continue
     }

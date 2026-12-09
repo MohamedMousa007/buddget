@@ -65,7 +65,8 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
   const latest = useRef({ blank, held, texts })
   latest.current = { blank, held, texts }
   /** Writes every typed amount that is a real figure; one that is not stays on screen with its message and the saved amount stays in the plan. */
-  const commit = () => {
+  const commit = (): boolean => {
+    let ok = true
     const { blank: b, held: h, texts: t } = latest.current
     const written: string[] = []
     const lines: (BlankLine | HeldLine)[] = [...b, ...h]
@@ -74,10 +75,11 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
       if (typed === undefined) continue
       const amount = amountOf(typed, l.cur)
       if (amount === null) continue
-      if (amount !== l.amt && !done('q' in l ? editBlankLine(store(), l, amount) : editHeldLine(store(), l, amount))) continue
+      if (amount !== l.amt && !done('q' in l ? editBlankLine(store(), l, amount) : editHeldLine(store(), l, amount))) { ok = false; continue }
       written.push(l.id)
     }
     if (written.length) setTexts((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !written.includes(k))))
+    return ok
   }
   useEffect(() => {
     if (!Object.keys(texts).length) return
@@ -92,6 +94,11 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
   const typedOf = (id: string, amt: number) => texts[id] ?? String(amt)
   const setText = (id: string) => (next: string) => { setSaveError(false); setTexts((x) => ({ ...x, [id]: next })) }
 
+  const close = () => {
+    commit()
+    readyPending.forEach(addPending)
+    onClose()
+  }
   const startLine = (cat: string, label: string | null) => {
     seq.current += 1
     setPending((p) => [...p, { key: `p${seq.current}`, cat, label, text: '' }])
@@ -105,8 +112,7 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
   }
   const readyPending = pending.filter((p) => amountOf(p.text, cur) !== null)
   const use = () => {
-    commit()
-    if (!readyPending.map(addPending).every(Boolean)) return
+    if (!commit() || !readyPending.map(addPending).every(Boolean)) return
     onUse()
   }
   const addCustom = () => {
@@ -117,12 +123,12 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
     setGroup(null)
   }
 
-  const row = (key: string, title: string, value: string, bad: boolean, onChange: (v: string) => void, extra?: React.ReactNode) => (
+  const row = (key: string, title: string, value: string, bad: boolean, onChange: (v: string) => void, rowCur: string, extra?: React.ReactNode) => (
     <li key={key} className="flex flex-col gap-1 px-3.5 py-2">
       <div className="flex min-h-11 items-center gap-2">
         <span dir="auto" className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold text-[var(--color-brand-text-primary)]">{title}</span>
         <div className="w-40 shrink-0">
-          <AmountField value={value} onChange={onChange} currency={cur} decimalsFor={cur} size="compact" aria-label={words.t('blank.amount_label', { a: title })} />
+          <AmountField value={value} onChange={onChange} currency={rowCur} decimalsFor={rowCur} size="compact" aria-label={words.t('blank.amount_label', { a: title })} />
         </div>
         {extra}
       </div>
@@ -140,7 +146,7 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
   return (
     <div className="flex flex-col gap-4" data-blank-builder>
       <div className="flex items-center gap-2">
-        <IconButton variant="outlined" aria-label={words.t('blank.close_label')} onClick={onClose}><X /></IconButton>
+        <IconButton variant="outlined" aria-label={words.t('blank.close_label')} onClick={close}><X /></IconButton>
         <h2 className="text-xl font-semibold leading-snug tracking-tight" tabIndex={-1}>{words.t('build.build_it_yourself')}</h2>
       </div>
       <p className="text-sm text-[var(--color-brand-text-secondary)]">{words.t('build.your_plan_so_far_line')}</p>
@@ -169,7 +175,7 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
           <Card padding="none">
             <ul className="divide-y divide-[var(--color-brand-border)]">
               {held.map((l) => (l.editable
-                ? row(l.id, heldLabel(l), typedOf(l.id, l.amt), invalid(l.id, l), setText(l.id))
+                ? row(l.id, heldLabel(l), typedOf(l.id, l.amt), invalid(l.id, l), setText(l.id), l.cur)
                 : (
                   <li key={l.id} className="flex min-h-11 items-center gap-2 px-3.5 py-2">
                     <span className="flex min-w-0 flex-1 flex-col">
@@ -191,13 +197,13 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
             <ul className="divide-y divide-[var(--color-brand-border)]">
               {blank.map((l) => {
                 const title = catName(l.cat, l.label)
-                return row(l.id, title, typedOf(l.id, l.amt), invalid(l.id, l), setText(l.id), removeButton(title, () => { done(removeBlankLine(store(), l)); setTexts((x) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== l.id))) }))
+                return row(l.id, title, typedOf(l.id, l.amt), invalid(l.id, l), setText(l.id), l.cur, removeButton(title, () => { done(removeBlankLine(store(), l)); setTexts((x) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== l.id))) }))
               })}
               {pending.map((p) => {
                 const title = catName(p.cat, p.label)
                 const amount = amountOf(p.text, cur)
                 return row(
-                  p.key, title, p.text, p.text !== '' && amount === null, (v) => setPending((x) => x.map((y) => (y.key === p.key ? { ...y, text: v } : y))),
+                  p.key, title, p.text, p.text !== '' && amount === null, (v) => setPending((x) => x.map((y) => (y.key === p.key ? { ...y, text: v } : y))), cur,
                   <>
                     <Button size="touch" disabled={amount === null} onClick={() => addPending(p)}>{words.t('build.add_this_line')}</Button>
                     {removeButton(title, () => setPending((x) => x.filter((y) => y.key !== p.key)))}

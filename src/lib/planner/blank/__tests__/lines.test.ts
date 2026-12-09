@@ -125,6 +125,19 @@ describe('adding, changing and removing a line (the engine reads each back)', ()
     expect(read('omar', store).plan.alloc.lines.length).toBe(before)
   })
 
+  test('two devices that both wrote one line leave one line, and removing it removes it', () => {
+    const store = memory()
+    addBlankLine(store, { cat: 'food.groceries', amount: 5000 }, 'EGP', deps)
+    const l = lineOf(store, 'omar', 'food.groceries')
+    const stale = store.plannerAnswers[0]
+    editBlankLine(store, l, 6000, deps)
+    store.plannerAnswers = [stale, ...store.plannerAnswers]
+    expect(blankLinesOf(read('omar', store).profile).map((x) => x.amt)).toEqual([6000])
+    removeBlankLine(store, l, deps)
+    store.plannerAnswers = [stale, ...store.plannerAnswers]
+    expect(blankLinesOf(read('omar', store).profile)).toHaveLength(0)
+  })
+
   test('0, a negative figure, NaN or an unknown category write nothing', () => {
     const store = memory()
     for (const amount of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) expect(addBlankLine(store, { cat: 'food.groceries', amount }, 'EGP', deps)).toEqual({ ok: false, reason: 'amount' })

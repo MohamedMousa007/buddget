@@ -86,7 +86,7 @@ export function editBlankLine(store: AnswerStore, line: BlankLine, amount: numbe
 }
 
 /** Takes a line added here out of the plan: its answer holds no fact any more. */
-export const removeBlankLine = (store: AnswerStore, line: BlankLine, deps?: ConfirmDeps): BlankOutcome => write(store, line.q, { facts: [] }, deps)
+export const removeBlankLine = (store: AnswerStore, line: BlankLine, deps?: ConfirmDeps): BlankOutcome => write(store, line.q, { record: null }, deps)
 
 /** A new amount for a cost the answers made (told in the describe box, or answered). The record keeps its own name and schedule. */
 export function editHeldLine(store: AnswerStore, line: HeldLine, amount: number, deps?: ConfirmDeps): BlankOutcome {
