@@ -834,10 +834,12 @@ async function runLegacyFullSync(
   wipeOnReset(userId, stamp?.data_reset_at ?? null)
   const server = await pullAll(supabase, userId)
   if (!server || stale()) return { incoming: [], serverBaseline: null }
-  applyMerged(mergeSnapshots(snapshot(useFinanceStore.getState()), server, deletedIdsOf(readPendingDeletes(userId))), userId)
+  const localNow = snapshot(useFinanceStore.getState())
+  const heldServerLanguage = preAuthLanguageToKeep(localNow, server.settings) ? server.settings.language : undefined
+  applyMerged(mergeSnapshots(localNow, server, deletedIdsOf(readPendingDeletes(userId))), userId)
   useSettingsStore.getState().markServerSynced(userId)
   // A full pull IS the server's copy.
-  return { incoming: server.expenses, serverBaseline: server }
+  return { incoming: server.expenses, serverBaseline: server, heldServerLanguage }
 }
 
 /**

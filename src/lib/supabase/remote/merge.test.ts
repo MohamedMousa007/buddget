@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { mergeList } from './merge'
+import { mergeList, mergeSnapshots } from './merge'
+import { emptySnapshot, type Snapshot } from './snapshot'
 
 /**
  * Offline-edit merge: union by id, newer `updatedAt` (then `createdAt`) wins, server on a
@@ -96,5 +97,24 @@ describe('mergeList with the delivered-edit set', () => {
   it('a local edit the baseline never recorded (far newer) is kept', () => {
     const server = [{ id: 'a', updatedAt: '2026-07-01T00:00:00.000+00:00', v: 'server' }]
     expect(mergeList<Row>([{ id: 'a', updatedAt: '2026-07-01T00:10:00Z', v: 'unrecorded local' }], server, new Set())[0].v).toBe('unrecorded local')
+  })
+})
+
+describe('mergeSnapshots: sign-in language on the legacy first pull', () => {
+  const local = (language: 'ar' | 'en', id = 'local'): Snapshot => {
+    const e = emptySnapshot()
+    return { ...e, profile: { ...e.profile, id }, settings: { ...e.settings, language } }
+  }
+  const server = (over: Partial<Snapshot['settings']> = {}): Snapshot => {
+    const e = emptySnapshot()
+    return { ...e, profile: { ...e.profile, id: 'u' }, settings: { ...e.settings, ...over } }
+  }
+  it('a new account keeps the sign-in pick over the untouched server default', () => {
+    expect(mergeSnapshots(local('ar'), server()).settings.language).toBe('ar')
+  })
+  it('server wins for an existing language, a touched row, and a returning device', () => {
+    expect(mergeSnapshots(local('en'), server({ language: 'ar' })).settings.language).toBe('ar')
+    expect(mergeSnapshots(local('ar'), server({ theme: 'dark' })).settings.language).toBe('en')
+    expect(mergeSnapshots(local('ar', 'u'), server()).settings.language).toBe('en')
   })
 })
