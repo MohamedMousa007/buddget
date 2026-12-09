@@ -3236,7 +3236,7 @@ export type Database = {
       planner_answers: {
         Row: {
           answered_at: string
-          body: Json
+          body: NonNullable<Json>
           created_at: string
           deleted_at: string | null
           edited_at: string
@@ -3248,7 +3248,7 @@ export type Database = {
         }
         Insert: {
           answered_at: string
-          body: Json
+          body: NonNullable<Json>
           created_at?: string
           deleted_at?: string | null
           edited_at?: string
@@ -3260,7 +3260,7 @@ export type Database = {
         }
         Update: {
           answered_at?: string
-          body?: Json
+          body?: NonNullable<Json>
           created_at?: string
           deleted_at?: string | null
           edited_at?: string

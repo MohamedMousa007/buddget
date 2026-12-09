@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PlannerAnswer } from '@/lib/store/types'
-import { confirmAnswer, currentAnswers, replayAnswers, type AnswerStore } from './confirmAnswer'
+import { confirmAnswer, currentAnswers, estimateJsonbBytes, replayAnswers, type AnswerStore } from './confirmAnswer'
 
 function fakeStore(initial: PlannerAnswer[] = []) {
   const store = {
@@ -86,5 +86,20 @@ describe('replay', () => {
     const rows = [row('z', 'q', '2026-12-09T10:00:00.000Z'), row('a', 'q', '2026-12-09T11:00:00.000Z'), row('m', 'other', '2026-12-09T08:00:00.000Z')]
     expect(currentAnswers(rows).get('q')?.id).toBe('a')
     expect([...currentAnswers(rows).keys()].sort()).toEqual(['other', 'q'])
+  })
+})
+
+describe('size limit matches the server jsonb check', () => {
+  it('refuses a body whose jsonb could pass 4096 bytes even when its JSON text is smaller', () => {
+    const many = { values: Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`k${i}`, i])) }
+    expect(new TextEncoder().encode(JSON.stringify(many)).length).toBeLessThan(4096)
+    expect(estimateJsonbBytes(many)).toBeGreaterThan(4096)
+    expect(() => confirmAnswer(fakeStore(), 'q', many)).toThrow(RangeError)
+  })
+
+  it('accepts a body just under the limit', () => {
+    const body = { text: 'x'.repeat(3900) }
+    expect(estimateJsonbBytes(body)).toBeLessThanOrEqual(4096)
+    expect(() => confirmAnswer(fakeStore(), 'q', body)).not.toThrow()
   })
 })

@@ -12,6 +12,23 @@ export type AnswerBody = Record<string, unknown>
 export const MAX_QUESTION_CHARS = 120
 export const MAX_BODY_BYTES = 4096
 
+/**
+ * The server checks pg_column_size(body) on the binary jsonb, not the JSON text. This is an upper bound of that size:
+ * a 4-byte header and 4 bytes per entry per container, up to 3 bytes of alignment per entry, keys and strings as UTF-8,
+ * numbers as a numeric of up to 8 bytes plus its digits. Booleans and nulls live in the entry.
+ */
+export function estimateJsonbBytes(v: unknown): number {
+  const enc = new TextEncoder()
+  const walk = (x: unknown): number => {
+    if (x === null || typeof x === 'boolean') return 0
+    if (typeof x === 'number') return 8 + String(x).length + 3
+    if (typeof x === 'string') return enc.encode(x).length + 3
+    if (Array.isArray(x)) return 4 + x.reduce<number>((n, e) => n + 4 + 3 + walk(e), 0)
+    return 4 + Object.entries(x as Record<string, unknown>).reduce((n, [k, e]) => n + 8 + 3 + enc.encode(k).length + 3 + walk(e), 0)
+  }
+  return 4 + walk(v)
+}
+
 /** The part of the finance store this module touches. */
 export interface AnswerStore {
   plannerAnswers: readonly PlannerAnswer[]
@@ -39,7 +56,7 @@ export interface ConfirmDeps {
 export function confirmAnswer(store: AnswerStore, q: string, body: AnswerBody, deps: ConfirmDeps = {}): PlannerAnswer {
   if (q.length < 1 || q.length > MAX_QUESTION_CHARS) throw new RangeError(`planner answer question id must be 1 to ${MAX_QUESTION_CHARS} characters`)
   if (typeof body !== 'object' || body === null || Array.isArray(body)) throw new TypeError('planner answer body must be an object')
-  if (new TextEncoder().encode(JSON.stringify(body)).length > MAX_BODY_BYTES) throw new RangeError(`planner answer body is over ${MAX_BODY_BYTES} bytes`)
+  if (estimateJsonbBytes(body) > MAX_BODY_BYTES) throw new RangeError(`planner answer body is over ${MAX_BODY_BYTES} bytes`)
 
   const same = replayAnswers(store.plannerAnswers.filter((a) => a.q === q))
   const latest = same[same.length - 1]
