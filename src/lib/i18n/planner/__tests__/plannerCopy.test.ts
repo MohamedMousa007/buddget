@@ -1,12 +1,12 @@
 // S7: the catalogue is complete in both languages, never says "loans", and a held legal text is English plus a note.
 import { describe, expect, it } from 'vitest'
-import { HELD_NOTE, PLANNER_AR, PLANNER_EN, PLANNER_HELD, createPlannerCopy, type PlannerCopyKey } from '../plannerCopy'
+import { PLANNER_AR, PLANNER_EN, createPlannerCopy, type PlannerCopyKey } from '../plannerCopy'
 
 const keys = Object.keys(PLANNER_EN) as PlannerCopyKey[]
 
 describe('planner copy', () => {
   it('has an Arabic text for every key that is not held, and no Arabic for a key that is not in English', () => {
-    const missing = keys.filter((k) => !PLANNER_HELD.has(k) && !PLANNER_AR[k])
+    const missing = keys.filter((k) => !PLANNER_AR[k])
     expect(missing).toEqual([])
     expect(Object.keys(PLANNER_AR).filter((k) => !(k in PLANNER_EN))).toEqual([])
   })
@@ -19,10 +19,11 @@ describe('planner copy', () => {
     const all = [...Object.values(PLANNER_EN), ...Object.values(PLANNER_AR)] as string[]
     expect(all.filter((v) => /\bloans?\b|قرض|قروض/i.test(v))).toEqual([])
   })
-  it('shows a held text in English with the note, and fills params', () => {
+  it('shows no placeholder or legal-review note in Arabic, and fills params', () => {
     const ar = createPlannerCopy('ar')
-    const held = [...PLANNER_HELD][0] as PlannerCopyKey
-    expect(ar.t(held, { a: 'EGP', b: '1', c: '2', d: 'x', e: '' })).toContain(HELD_NOTE)
+    expect(ar.t('plan.proposed_order', { a: 'x' })).not.toMatch(/[A-Za-z]{4,}/)
+    expect(Object.values(PLANNER_AR).join(' ')).not.toMatch(/legal review|مراجعة قانونية/i)
+    expect(ar.eng({ key: 'k', template: 'Did you sign cheques or a trust receipt for {pa}?', params: { pa: 'Car' } })).toMatch(/[\u0600-\u06FF]/)
     expect(createPlannerCopy('en').t('known.n', { n: 40 })).toBe('40% known')
     expect(ar.t('known.n', { n: 40 })).not.toBe('40% known')
   })

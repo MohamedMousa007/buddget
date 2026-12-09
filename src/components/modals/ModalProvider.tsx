@@ -108,7 +108,7 @@ export function ModalProvider({ sidebar = false }: { sidebar?: boolean } = {}) {
         hidden={tourOn || fullFlow}
         onOpen={(prompt) =>
           requireAuth(
-            () => (prompt ? openAiChatWithSeed(prompt, true) : setActiveModal('aiChat')),
+            () => (prompt ? openAiChatWithSeed(prompt) : setActiveModal('aiChat')),
             t.modals.fabRequireAuthAi,
           )
         }

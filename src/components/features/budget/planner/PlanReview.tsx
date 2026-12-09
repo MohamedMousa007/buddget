@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PromptBanner } from '@/components/ui/PromptBanner'
 import { canApprove, cardOfLine, movesOf, rankMatters, whatIfsOf, type WhatIf } from '@/lib/planner/review/choices'
+import { debtOrderOf, helpOf } from '@/lib/planner/review/help'
 import type { HeldPrefs } from '@/lib/planner/review/prefs'
 import { groupsOf, leftOf, mustOf, shareOf, STEP_CAT, stepParts } from '@/lib/planner/review/steps'
 import { extraNote, headlineOf, lineLabel, sourceChip, stepName } from '@/lib/planner/review/text'
@@ -62,12 +63,12 @@ export function PlanReview(p: PlanReviewProps) {
   const [sheet, setSheet] = useState<Sheet>(null)
   const close = () => setSheet(null)
   const f = (x: number) => words.money(x, plan.cur)
-  const h = headlineOf(words, plan)
+  const h = headlineOf(words, plan, helpOf(plan, p.declined, prefs.trims))
   const parts = useMemo(() => stepParts(plan), [plan])
   const sensitivity = useMemo(() => whatIfsOf(plan), [plan])
   const moves = useMemo(() => movesOf(plan), [plan])
   const groups = groupsOf(plan)
-  const debts = (plan.debts.perDebt as Loose[]).filter((d) => d.balance === null || d.balance > 0)
+  const debts = debtOrderOf(plan)
   const r = plan.reserve
   const lineOf = (id: string) => a.lines.find((l) => l.id === id)
   const offered = plan.suggestions.filter((tx) => !p.declined.includes(tx.lineId) && prefs.trims[tx.lineId] === undefined)
@@ -88,7 +89,8 @@ export function PlanReview(p: PlanReviewProps) {
   const next = h.next === 'rank' ? [words.t('plan.choose_who_is_paid_first'), () => setSheet({ kind: 'rank' })] as const
     : h.next === 'questions' ? [words.t('plan.answer_it'), () => p.onQuestions()] as const
       : h.next === 'income' ? [words.t('plan.add_an_income'), () => p.onQuestions()] as const
-        : h.next === 'dates' ? [words.t('plan.see_the_pay_dates'), () => setSheet({ kind: 'dates' })] as const : null
+        : h.next === 'dates' ? [words.t('plan.see_the_pay_dates'), () => setSheet({ kind: 'dates' })] as const
+          : h.next === 'trims' && offered.length ? [words.t('plan.see_what_would_help'), () => setSheet({ kind: 'trims' })] as const : null
   const whatIfItem: WhatIf | null = sheet?.kind === 'whatif' ? sensitivity[sheet.index] ?? null : null
 
   if (plan.verdict?.empty) {
@@ -166,7 +168,7 @@ export function PlanReview(p: PlanReviewProps) {
       </ReviewFold>
       {debts.length ? (
         <ReviewFold id="debts" title={words.t('plan.when_each_debt_is_cleared')} summary={words.plural(debts.length, words.t('word.debt'))}>
-          {debts.map((d) => <Kv key={d.id} label={words.label(d.label)}>{d.date ? words.dayY(d.date) : words.t('plan.not_within_three_years_at')}</Kv>)}
+          {debts.map((d, i) => <Kv key={d.id} label={debts.length > 1 ? `${words.ltr(i + 1)}. ${words.label(d.label)}` : words.label(d.label)}>{d.date ? words.dayY(d.date) : words.t('plan.not_within_three_years_at')}</Kv>)}
         </ReviewFold>
       ) : null}
       {plan.cards?.length ? (

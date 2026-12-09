@@ -10,6 +10,8 @@ class BuddgetViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(SmsCapacitorPlugin())
     }
 
+    override open func router() -> Router { StaticRouteRouter() }
+
     private var keyboardVisible = false
     private var contentSizeObservation: NSKeyValueObservation?
 
@@ -100,5 +102,22 @@ class BuddgetViewController: CAPBridgeViewController {
             forMainFrameOnly: true
         )
         wv.configuration.userContentController.addUserScript(script)
+    }
+}
+
+/// Capacitor's router answers every path without an extension with the ROOT index.html. A hard load of
+/// `/reset-password/confirm/` then ran the home page under that URL (no tab bar, content under the status bar).
+/// This serves the exported `<route>/index.html` instead.
+private struct StaticRouteRouter: Router {
+    var basePath: String = ""
+
+    func route(for path: String) -> String {
+        guard URL(fileURLWithPath: path).pathExtension.isEmpty else { return basePath + path }
+        let trimmed = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        if !trimmed.isEmpty {
+            let page = "\(basePath)/\(trimmed)/index.html"
+            if FileManager.default.fileExists(atPath: page) { return page }
+        }
+        return basePath + "/index.html"
     }
 }

@@ -12,7 +12,7 @@ import { OptionChip } from '@/components/ui/OptionChip'
 import { SelectableCard } from '@/components/ui/SelectableCard'
 import { CATS, GROUPS } from '@/lib/planner/catalog'
 import {
-  NAME_MAX, addBlankLine, amountOf, blankLinesOf, customCatOf, editBlankLine, editHeldLine, heldLinesOf, libraryOf, removeBlankLine,
+  NAME_MAX, addBlankLine, amountOf, blankLinesOf, customCatOf, editBlankLine, editHeldLine, heldLinesOf, libraryOf, plannedOf, removeBlankLine,
   type BlankLine, type BlankOutcome, type HeldLine,
 } from '@/lib/planner/blank/lines'
 import { toMinor, unitOf } from '@/lib/planner/money'
@@ -38,13 +38,12 @@ export interface BlankBuilderProps {
 
 interface Pending { key: string; cat: string; label: string | null; text: string }
 
-const PLANNED_KINDS = ['spend', 'known', 'debt_min', 'commitment']
 const DEBOUNCE_MS = 700
 
 /** Build it yourself on the new engine: every line is saved as you go and is part of the same plan the questions build. */
 export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse, onClose, onIncome }: BlankBuilderProps) {
   const blank = useMemo(() => blankLinesOf(profile), [profile])
-  const held = useMemo(() => heldLinesOf(profile, appIds), [profile, appIds])
+  const held = useMemo(() => heldLinesOf(profile, appIds, plan), [profile, appIds, plan])
   const library = useMemo(() => libraryOf(), [])
   const [open, setOpen] = useState<string | null>(null)
   const [pending, setPending] = useState<Pending[]>([])
@@ -57,7 +56,7 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
   const unit = unitOf(cur)
   const income: number = plan.alloc.income
   const left = income - mustOf(plan)
-  const planned = (plan.alloc.lines as Loose[]).filter((l) => PLANNED_KINDS.includes(l.kind)).reduce((t, l) => t + (l.want as number), 0)
+  const planned = plannedOf(plan)
   const catName = (cat: string, label: string | null) => (label ? words.label(label) : words.label(CATS[cat]?.label ?? cat))
   const store = () => useFinanceStore.getState()
   const done = (out: BlankOutcome) => { setSaveError(!out.ok); return out.ok }

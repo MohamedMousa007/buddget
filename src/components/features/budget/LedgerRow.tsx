@@ -182,6 +182,7 @@ export function LedgerRow({ view, block, today, review = false, statusOverride, 
       sub={t.sub}
       flagged={flagged}
       tag={tag}
+      wrapName={Boolean(tag)}
       ariaLabel={copy.ledger.open(blocks.blockName[block])}
       onOpen={onOpen}
     />

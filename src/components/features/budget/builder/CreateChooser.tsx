@@ -36,7 +36,7 @@ export interface CreateChooserProps {
 
 /** Intent-first entry to making a budget; the build-it-yourself paths sit below. */
 export function CreateChooser(p: CreateChooserProps) {
-  // Opened over the Budget page (a close button): a full-page flow. With no budget yet it is the tab itself.
+  // Opened over the Budget page (a close button): a full-page flow. With no budget yet it is the tab itself, and the orb stays.
   useFullFlowMarker(p.onClose !== undefined)
   const copy = useBudgetBuilderCopy()
   const c = copy.create
