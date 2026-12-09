@@ -3464,6 +3464,8 @@ export const ar: Dictionary = {
     // TODO(ar-review)
     budgetUsedUp: 'استُنفدت الميزانية',
     stickySpent: 'مصروف',
+    // TODO(ar-review)
+    cardsNotPaid: (amount: string) => `على البطاقات ولم يُسدَّد بعد: ${amount}`,
     stickyResults: (n: number) => arCount(n, 'result'),
     filters: 'المرشّحات',
     filtersCount: (n: number) => `المرشّحات · ${n}`,

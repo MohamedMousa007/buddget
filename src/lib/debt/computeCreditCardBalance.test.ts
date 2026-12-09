@@ -1,7 +1,7 @@
 import { format } from 'date-fns'
 import { describe, expect, it } from 'vitest'
 import type { Debt, DebtPayment, Expense } from '@/lib/store/types'
-import { computeCreditCardOutstanding, getCurrentBillingCycleExpenses, getNextCreditCardDueDate } from './computeCreditCardBalance'
+import { cardChargedNotPaid, chargedToCardsNotPaid, computeCreditCardOutstanding, getCurrentBillingCycleExpenses, getNextCreditCardDueDate } from './computeCreditCardBalance'
 
 const RATES = { USD_EGP: 50 }
 const PM = 'pm_card'
@@ -49,13 +49,20 @@ describe('computeCreditCardOutstanding', () => {
     ).toBe(0)
   })
 
-  // Money MOVING is not consumption, and must not be booked as debt on top: the value is
-  // still held, and the purchase eventually made from that wallet/cash is what counts.
-  // Counting the movement here too would give −1000 for 500 of real consumption.
-  it.each(['ATM Cash Withdrawal', 'Top up', 'Currency Exchange', 'Transfer', 'Savings'] as const)(
-    'excludes %s — the movement is recognised when the money is actually spent', (category) => {
-      expect(outstanding([charge({ amount: 1_000, category })])).toBe(0)
-    })
+  // D46 (council 2026-12-03, reversing the 2026-07-17 rule): cash taken out with the card is owed on the card. The same amount
+  // lands in Cash or the wallet, so net worth does not move; the later purchase from that cash is the spending.
+  it.each(['ATM Cash Withdrawal', 'Top up'] as const)('%s on the card is owed: the card paid it out', (category) => {
+    expect(outstanding([charge({ amount: 1_000, category })])).toBe(1_000)
+  })
+
+  // Not covered by D46 yet: own-account moves and savings funded by the card stay out until decided.
+  it.each(['Currency Exchange', 'Transfer', 'Savings'] as const)('%s on the card stays out of what is owed (open question)', (category) => {
+    expect(outstanding([charge({ amount: 1_000, category })])).toBe(0)
+  })
+
+  it('a fee or interest the card charged (a spend category) is owed', () => {
+    expect(outstanding([charge({ amount: 1_000, category: 'ATM Cash Withdrawal' }), charge({ amount: 30, category: 'Other' })])).toBe(1_030)
+  })
 
   it('excludes an Installment settlement — it pays a debt down, it is not a charge', () => {
     expect(outstanding([charge({ amount: 500, category: 'Installment' })])).toBe(0)
@@ -113,5 +120,47 @@ describe('due day 31 in short months', () => {
     expect(format(feb.cycleEnd, 'yyyy-MM-dd')).toBe('2026-02-28')
     const mar = getCurrentBillingCycleExpenses(card({ paymentDueDay: 31 }), [], RATES, new Date(2026, 2, 5))
     expect(format(mar.cycleStart, 'yyyy-MM-dd')).toBe('2026-03-01')
+  })
+})
+
+describe('charged to cards, not paid yet (D45)', () => {
+  const JULY = { start: new Date('2026-07-01T00:00:00'), end: new Date('2026-07-31T23:59:59') }
+  const same = (a: number, from: string, to: string) => (from === to ? a : from === 'USD' && to === 'EGP' ? a * 50 : null)
+  const pay = (amountPaid: number, date = '2026-07-20'): DebtPayment => ({ id: `p_${amountPaid}_${date}`, debtId: 'debt_card', date, amountPaid, createdAt: '' })
+  const notPaid = (expenses: Expense[], payments: DebtPayment[] = [], debt = card()) => cardChargedNotPaid(debt, { expenses, payments }, same, JULY)
+
+  it('is every purchase this month while nothing was paid', () => {
+    expect(notPaid([charge({ amount: 400 }), charge({ amount: 100, date: '2026-07-25' })])).toBe(500)
+  })
+
+  it('a payment covers the oldest balance first: last month\'s purchases, then this month\'s', () => {
+    const june = charge({ amount: 300, date: '2026-06-15' })
+    expect(notPaid([june, charge({ amount: 500 })], [pay(300)])).toBe(500)
+    expect(notPaid([june, charge({ amount: 500 })], [pay(600)])).toBe(200)
+    expect(notPaid([june, charge({ amount: 500 })], [pay(800)])).toBe(0)
+  })
+
+  it('a carried starting balance is paid before this month\'s purchases', () => {
+    expect(notPaid([charge({ amount: 500 })], [pay(1_000)], card({ startingBalance: 1_000 }))).toBe(500)
+  })
+
+  it('purchases after the month are the newest debt: a later payment covers this month first', () => {
+    const aug = charge({ amount: 200, date: '2026-08-02' })
+    expect(notPaid([charge({ amount: 500 }), aug], [pay(400, '2026-08-03')])).toBe(100)
+  })
+
+  it('counts only spending: a cash advance is owed but is not a purchase, a refund is not either', () => {
+    expect(notPaid([charge({ amount: 500 }), charge({ amount: 1_000, category: 'ATM Cash Withdrawal' }), charge({ amount: 90, refundKind: 'refunded' })])).toBe(500)
+  })
+
+  it('a fee or interest charged this month is spending still owed', () => {
+    expect(notPaid([charge({ amount: 25, category: 'Other' })])).toBe(25)
+  })
+
+  it('sums every card in the base currency and leaves out a card with no rate', () => {
+    const usd = card({ id: 'debt_usd', currency: 'USD', linkedPaymentMethodId: 'pm_usd' })
+    const gbp = card({ id: 'debt_gbp', currency: 'GBP', linkedPaymentMethodId: 'pm_gbp' })
+    const expenses = [charge({ amount: 100 }), charge({ amount: 10, currency: 'USD', paymentMethodId: 'pm_usd' }), charge({ amount: 10, currency: 'GBP', paymentMethodId: 'pm_gbp' })]
+    expect(chargedToCardsNotPaid([card(), usd, gbp], { expenses, payments: [] }, same, JULY, 'EGP')).toBe(600)
   })
 })

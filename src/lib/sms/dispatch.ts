@@ -260,7 +260,8 @@ async function pairFundingLegWithPayoff(service: ServiceClient, row: SmsRowData,
 export async function createSmsTransaction(
   service: ServiceClient,
   parsedRow: SmsRowData,
-  opts: { exchangeRates: Record<string, number>; userConfirmed?: boolean },
+  /** `cardDebtId`: the card the user picked when confirming a card repayment that named none of their cards. */
+  opts: { exchangeRates: Record<string, number>; userConfirmed?: boolean; cardDebtId?: string },
 ): Promise<SmsTxResult> {
   // -1. The bank's own ledger sign beats the tier's reading of the wording. A tier that got
   //     the direction wrong also wrote a title describing that wrong direction ("Transfer to
@@ -648,17 +649,17 @@ export async function createSmsTransaction(
       if (claimed && row.logId) await unpairLegs(service, row.logId, claimed.siblingId)
     }
 
-    const res = await createSmsDebtPayment(service, row, { fundingLast4: funding?.fundingLast4 })
+    const res = await createSmsDebtPayment(service, row, { fundingLast4: funding?.fundingLast4, userConfirmed: opts.userConfirmed, cardDebtId: opts.cardDebtId })
     if (res.needsConfirm) {
-      // Ambiguous (several cards, foreign currency, gold, overpay): never guess a debt. The row waits for the user
-      // (pending confirmation); /confirm re-runs this with userConfirmed and then takes the plain fallback below.
+      // Ambiguous (several cards, foreign currency, gold): never guess a debt. The row waits for the user (pending
+      // confirmation); /confirm re-runs this with userConfirmed (and the card the user picked, if any), which books the
+      // repayment against the only card or the picked one; only what is still ambiguous takes the plain fallback below.
       if (!opts.userConfirmed) {
         await releaseClaim()
         return { ...base('awaiting_confirmation', kind), confirmReason: 'cc_ambiguous' }
       }
-      // Confirmed: post a non-spend CC Payoff expense with NO card linkage (last4 null) so spend
-      // totals stay correct and the card balance isn't wrongly inflated. The
-      // debt is not auto-reduced; the user can attach it. The money did leave the funding account, so that account
+      // Confirmed but still no single card (several and none picked, or a currency the debt cannot take): post a non-spend
+      // CC Payoff expense with NO card linkage (last4 null) so spend totals stay correct. No debt is reduced. The money did leave the funding account, so that account
       // is carried onto the expense and the funding row is retired now.
       const fundingPaymentMethodId = await resolveExactPaymentMethod(service, row.userId, funding?.fundingLast4)
       const fb = await createSmsExpense(service, { ...row, kind, last4: null, fundingPaymentMethodId })
