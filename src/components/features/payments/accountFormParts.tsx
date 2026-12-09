@@ -90,6 +90,7 @@ export function InputRow({ label, value, onChange, placeholder, amountCurrency, 
           placeholder={placeholder}
           maxLength={maxLength}
           autoComplete="off"
+          autoCapitalize="words"
           className={field}
         />
       )}
