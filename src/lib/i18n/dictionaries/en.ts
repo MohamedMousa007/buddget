@@ -2331,7 +2331,7 @@ export const en: Dictionary = {
     errorRateLimit: 'Too many attempts. Wait a moment, then try again.',
     errorRateLimitWait: (s) => `Too many attempts. Try again in ${s} seconds.`,
     errorBadPassword: "Email or password is incorrect, or the email is not confirmed yet. Check your inbox or reset your password.",
-    errorOtpExpired: 'This code has expired. Request a new one.',
+    errorOtpExpired: 'This code is wrong or has expired. Check it or request a new one.',
     errorFallback: "Something went wrong. Try again.",
     errorEmailInvalid: 'Enter a valid email address.',
     errorMissingPassword: 'Enter your email and password to continue.',
