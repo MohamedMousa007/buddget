@@ -37,3 +37,87 @@ Checked with scroll to end and back, focus, type, back key (first back only clos
 
 ## 4. Visual sweep
 Light and dark: Flow, Accounts, Savings, Debts, Goals, Budget, Income, Insights, Settings, Buddgy chat; Arabic dark: Flow, Accounts, Savings, Debts, Settings, Add menu, money-in sheet. No clipping beyond the notes above; bottom gesture bar and tab bar clear. Back button: closes keyboard, then picker, then sheet, never exits from a sheet; from a tab it walks tab history (Accounts to Debts to Flow) and exits the app from Flow. Not covered: Arabic light, Insights "Looking ahead" sections, SMS setup guide, subscriptions, paywall.
+
+## Round 2 (dev e2dcc686)
+
+Emulator `buddget_api35` (1080x2400, dpr 2.625), debug APK, `app.buddget`. Shots in `docs/qa/device-1209/android/round2/`. Users: synthetic `qa-e2e-and2-*` only (s1 seeded, t1 staff, t2 staff, b1 staff+seeded), deleted at the end, 0 left.
+
+### Verdicts
+
+| Item | Verdict | Shot |
+|---|---|---|
+| Sheet primary button above keyboard (Add expense, edit income, confirm received, borrow, add account, add card, budget line, add line, add to goal, new goal, PM picker, salary day picker) | FIXED | addexp-note-kb, addexp-amt-kb, income-confirm-kb, editincome-name-kb, adddebt-for-kb, addacct-opt-kb, addcard-kb, budgetline-kb, addline-amt-kb, goal-addmoney-kb, newgoal-kb, pm-picker, daypicker |
+| Focused field visible with keyboard (sheets) | FIXED (Note field about 4 px under footer, P3) | addexp-note-kb |
+| Android back (1st closes keyboard, 2nd closes sheet or discard prompt; never exits from a sheet) | FIXED | carddelete-debts |
+| OTP fast typing, auto-submit | FIXED | n/a |
+| Card delete text names debt; debt removed | FIXED | card-delete-confirm, carddelete-debts |
+| Card delete Undo | Not tested (toast expired); plan Undo tested OK, see builder | act-toast |
+| Insights opens at top; tab scroll reset | FIXED | insights-top, accounts-after-tab |
+| Search autocapitalize none (bank picker) | FIXED | bankpicker-kb |
+| Buddgy "where did money go" (Groceries 3,040 top), no wrong over-budget chip | FIXED | buddgy-* |
+| Status bar, sign-in screen | NOT FIXED (white bar, white icons, clock invisible) | cold-2, signin-cold-2, ar-signin2 |
+| Status bar, dark theme in app | NOT FIXED (bar and bottom strip stay #fafafa) | flow-dark, accounts-dark |
+| Status bar, light theme in app | OK | |
+| Amount fields use full QWERTY keyboard | NOT FIXED (P3) | bq-amt-kb |
+| Card title "QNB Credit Credit 6019" duplicate word | NOT FIXED (P3) | |
+| Flow "10,060 left of 15,500" vs Budget "2,760 left of 6,500", unlabelled | NOT FIXED (P3) | bld-1, bld-3 |
+| Buddgy opened from Insights mascot auto-sends a prompt | Possibly NOT FIXED (P3, uncertain if intended) | buddgy-* |
+
+### React error #418 (verbatim)
+
+logcat, 19:16:27:
+`E/Capacitor/Console: File: https://localhost/_next/static/chunks/7771-7d6128ccd60e1f69.js - Line 3 - Msg: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.`
+then `...chunks/0937d497-6d27d1045639180b.js - Line 3 - Msg: Uncaught Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.`
+
+CDP stack, `0937d497-6d27d1045639180b.js` line 2: r4 (col 37781), ia (79791), iy (89707), sE (130966), anonymous (125881), sf (125982), s1 (152535); then `1858-f5d0cafbba610b1e.js` line 32 col 10669 (`A`). A second `[object Object]` error from `5435.0f64061718106223.js` line 15 appears at the same moment. Fires on every fresh sign-in (OTP confirm to app transition), seen on s1 and t2; not on a signed-in cold start.
+
+### Onboarding tour (fresh staff user)
+
+- Starts on first load: NOT FIXED. After first sign-in the old "Pick up where you left off" checklist shows (60 s+); `/api/flags` already returns onboarding_v2 true. Tour starts only after a force-stop and relaunch (tour-first-load2, tour-relaunch).
+- Bar geometry: OK. "Flow 1/9" label, progress, Skip (65x44), pause (44x44); no overlap.
+- Pause dims the content area; bottom tab bar stays lit (tk-pause, ar-dark-pause). The status bar strip is not dimmed.
+- All 9 stops reached in EN: Flow 1, Accounts 2, Bank messages 3, Income 4, Subscriptions 5, Savings 6, Debts 7, Goals 8, Budget 9 (tk3 to tk9, tg3, tg4). Debts 7/9 has its spotlight on the Debts tab, no blank box: FIXED.
+- Dark contrast (AR, dark picked on basics): label 7.7:1, Skip and X 8.8:1, counter "1/9" 4.2:1 (P3, below 4.5) (ar-dark-stop1).
+- Arabic picked at sign-in stays Arabic: FIXED through first load, tour, and cold restart (ar-first-load2, ar-tour-intro, ar-dark-*). `<html dir>` stays `ltr` while `lang=ar`; layout is mirrored in content.
+- Basics page: Continue is behind the keyboard (bottom 1734 vs keyboard top ~1520), P3.
+
+### Budget Builder (planner_v3, staff + seeded)
+
+Opens from Budget, Plan, New plan. Chooser shows Save more, Plan a big goal, Get out of debt, plus Blank, Template, Copy a plan (bld-chooser). Walked Save more across 5 parts (Home, Everyday, Debts and cards, Goals and savings, Your plan).
+- Back, leave and return: draft kept; Save more resumes on the same question (bld-resume). No visible "resume" cue.
+- Review: "first sketch" with this-month card, next three moves, every line by kind, details. Line explain sheet (Rent: source, step) works (rv-explain). The ranking, trims and what-if sections did not appear for this data (no deficit); only "If income or prices move: Income 10% lower: still covered" and "Money that frees up later" were visible. Not verified further.
+- ActivateSheet (replace): compares savings rate, everyday spending, extra payoff; Make active works; toast Undo restores the previous plan (act-toast, und1, und2). Undo button is 65x28 (P3).
+- Blank path: "Build it yourself" opens with the guided answers carried in, field currency prefix "E£" while everywhere else "EGP" (blank1).
+- Not covered: Buddgy chat "Open the budget builder" (Buddgy stayed on "Checking Debts" for 30 s+, typed text truncated to "Open"); full AR and dark pass of the builder; keyboard pass on every builder screen.
+- The word "loans" did not appear in any text read.
+
+### Issues (builder and tabs)
+
+P1
+- Builder question pages and Blank: with the keyboard open the bottom tab bar floats above the keyboard and covers the focused field and Continue; the page does not scroll to the field (bq-kb, bq-amt-kb, blank-kb). Sheets are fine, these full pages are not.
+- Tour not started on first load after sign-in (above).
+- Status bar invisible on sign-in and wrong in dark in-app (above).
+
+P2
+- Buddgy mascot overlaps primary content: Continue and Blank buttons on the builder, "Ask Buddgy" chip, "Budget groups", line rows (bld-chooser, bq1, rv-change).
+- Review labels truncated: "Goals, and money owe…", "Paying down expensive d…", "Money left over, with no…" (rv-lines1).
+- The same question twice: "Something in "Cash" could not be used: no amount given" appears twice, phrased as a question about the untracked system Cash; answering once leaves a second and still blocks "Everything is covered" (rv2, rv4).
+- Everyday-spending questions duplicated: "going out, clothes and fun" and "what do you spend on yourself" offer the same options.
+- Skipped answers become 0: activating the plan shows everyday spending 6,500 to 0 and savings rate 18% to 36.4% (act1). Misleading.
+- After OTP sign-in the app stays on `/reset-password/confirm` with header and tab bar hidden until relaunch (b-home).
+- "Goals, and money owed to family 37%" next to "What you owe, and to family 4%" reads as contradictory; "No job yet" 29% is unclear.
+
+P3
+- Header logo and title not visible on Budget, Income, Accounts; header pixel noise (likely emulator GPU).
+- Icon-picker buttons expose raw ids ("car", "heart-pulse") as names.
+- Sign-in submit arrow, password toggle, sheet close buttons are 32x32.
+- Progress segments change width when Skip appears.
+- Budget "Savings 5,400 left of 5,40…" truncated under tab bar.
+- "9 Dec ... On pay day" move is dated today, not a pay day.
+
+### Design critique
+
+- Hierarchy: Flow, Accounts and Budget hero cards are strong; the Budget tab mixes "left of" figures with Flow's without labels. Review screen hierarchy is clear (income, must pay, left after).
+- Consistency: "E£" vs "EGP"; plan lines all use the same wallet icon after activation; two different heading scales on question pages.
+- Contrast: tour counter 4.2:1 in dark; header on dark theme unreadable status bar.
+- Touch targets under 44: sign-in arrow and password toggle 32x32, sheet close 32x32, Undo 65x28, header Budget and Profile 36x36.

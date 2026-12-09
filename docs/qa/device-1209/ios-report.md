@@ -72,3 +72,54 @@ Dark mode: the app ignores the simulator appearance (stays light, b-38), so dark
 
 ### Verdict
 Tour completes end to end in Arabic with no blockers; fix 1 confirmed, fix 2 not; RTL polish and the Debts spotlight need work.
+
+## Round 3 (re-test, dev 48a18acb)
+
+Shots: `docs/qa/device-1209/ios/round3/`. Synthetic `qa-e2e-ios3-*` users only; deleted, 0 left (admin_staff row removed).
+
+| Item | Verdict | Shots |
+|---|---|---|
+| #157/#168 sheet buttons, Add expense (incl. Note), Add account, Add card, Add borrow, New goal, Edit budget line, Income Confirm received, Cash on hand setup | FIXED (button visible above accessory bar) | addexp-note-kb, addacct-name-kb3, addcard-kb, adddebt-kb, newgoal-kb, budgetline-kb, income-confirm-kb, pm-setup-kb |
+| #157/#168 Add to goal (amount focused) | NOT FIXED, button hidden behind keyboard | goal-addmoney-kb |
+| Add to Bills "Add line" with amount focused | NOT FIXED, button hidden behind the accessory bar | budgetline-kb (Add to Bills) |
+| Payment methods picker, day picker | FIXED | pm-picker, daypicker |
+| #169 screen after sign-in code | NOT FIXED, viewport shifted (header under status bar), seen again on staff user | after-code1..3, staff2-first-load |
+| #163/#173 status bar light and dark | FIXED on app and auth screens in light; dark system appearance renders correct | sb-signin-light, sb-dark-system |
+| #153 tour bar geometry | FIXED | tour-f |
+| #153 tour on first load, new staff user | NOT FIXED (old "Pick up where you left off" checklist shown, twice) | staff2-first-load |
+| #162 over-budget chip (Groceries top, Transport not over) | FIXED | buddgy-over |
+| #162 "top category" answer | NOT FIXED (still Transport 700) | buddgy-top |
+| #155 card delete, debt gone, Undo restores both | FIXED | carddelete-debts, carddelete3-undo |
+| #171 OTP fast typing, search not capitalised, tab scroll reset | FIXED, with one flaky OTP miss (see below) | code-typed, tabcarry-flow |
+| Arabic/light sweep: Settings, Flow, Accounts, Savings, Debts, menu | OK, RTL correct | ar-* |
+
+New findings
+- P2: focused field hidden or a sliver in Add borrow, Add account, Add card (scroll area collapses above the keyboard; Add card header and Name scroll off top).
+- P2: OTP boxes dropped digits on fast typing twice more (2 of 6 accepted); needed re-entry. Code screen does not auto-submit.
+- P3: pages stopped scrolling after sheet/keyboard sequences until relaunch (seen once).
+- P3: Insights opened from menu while Flow scrolled opens partly scrolled.
+- P3: card delete confirm does not mention the owed debt.
+- P3: onboarding name and account Name auto-capitalise; paste not testable in simulator.
+- Not exercised: BUD-115 hero tap target, #150 swipe jerk, discard-prompt consistency, Buddgy draft persistence.
+
+## Round 4 (dev 64a383d8)
+
+Debug build, bundle `app.buddget`, iPhone 17 simulator. Shots in `docs/qa/device-1209/ios/round4/`. Users `qa-e2e-ios4-s1`, `-s2` (synthetic, one active viewer `admin_staff` row each, inserted before the first sign-in); both users and both staff rows deleted at the end (0 left). Console.log is not forwarded to os_log and Safari Web Inspector is unavailable, so no client flag / serverSyncedFor log lines exist; the flags API was queried directly.
+
+| # | Check | Verdict | Evidence |
+|---|-------|---------|----------|
+| 1 | Tour on first load, new staff user | FIXED (s1 and s2) | s1: `s1-t4.png`, `s1-t12.png` show the v5 tour intro. s2: `s2-t4.png`, `s2-t12.png` show the Buddgy intro. `GET /api/flags` returned `{"onboarding_v1":true,"onboarding_v2":true,"subs_sms_scan":false}` (200, 1.55 s for s1; same values for s2) |
+| 2 | Arabic chosen on sign-in stays Arabic | FIXED | Sign-in, code and intro all Arabic; still Arabic at 45 s (`s2-ar-t45.png`), after tab switch (`s2-ar-tabs.png`) and after cold restart (`s2-ar-cold.png`) |
+| 3 | Tour pause dims evenly, Debts stop spotlight | FIXED | `pause.png` (even dim, bubble above, Flow tabs not cut), `debts-stop.png` (7/9 spotlight on the Debts item, no blank box) |
+| 4 | Buddgy top category | NOT FIXED (AR) / partly (EN) | see below |
+
+### Check 4 (Groceries 2400 over 4 items, Transport 700, Food 500; Transport cap 1000)
+Note: the `expense_category` enum has no "Dining", so Food 500 was used.
+
+- (a) Plan with a Transport row only (no Groceries/Food/Other row):
+  - EN: "Your top category this month is Transport at 700 EGP." (Instant) - `buddgy-a-en.png`
+  - AR: "أعلى فئة صرف لديك هذا الشهر هي النقل بمبلغ 3600 جنيه." (Quick) - `buddgy-a-ar.png`. It names Transport at 3600, which is the total spend, and disagrees with the EN answer.
+- (b) Same plan plus a Groceries row (cap 3000):
+  - EN: "Your top category this month is Groceries at 2,400 EGP." (Instant) - `buddgy-b-en.png`
+  - AR: "أعلى فئة صرف لديك هذا الشهر هي البقالة بمبلغ 2400 جنيه." (Quick, Checked: Month summary) - `buddgy-b-ar.png`
+- Hypothesis confirmed for EN: without a Groceries plan row the Groceries spend is dropped and Transport 700 is named top; with the row, Groceries is named. AR without the row returns the total spend as Transport 3600. Flow hero counts all spend against the plan cap (3,600 of 1,000 in (a)).
