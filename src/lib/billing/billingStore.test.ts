@@ -123,12 +123,12 @@ describe('refreshUntilStore', () => {
 })
 
 describe('plan options copy rules', () => {
-  const pkg = (packageType: string, priceString: string, pricePerMonthString: string | null) => ({ packageType, product: { priceString, pricePerMonthString } }) as never
+  const pkg = (packageType: string, price: number, pricePerMonth: number | null) => ({ packageType, product: { price, pricePerMonth, currencyCode: 'USD' } }) as never
   it('annual comes first and its main price is the yearly amount', () => {
-    const o = buildPlanOptions([pkg('MONTHLY', '$4.99', null), pkg('ANNUAL', '$39.99', '$3.33'), pkg('LIFETIME', '$99', null)])
+    const o = buildPlanOptions([pkg('MONTHLY', 4.99, null), pkg('ANNUAL', 39.99, 3.33), pkg('LIFETIME', 99, null)])
     expect(o.map((x) => x.kind)).toEqual(['annual', 'monthly'])
-    expect(o[0].price).toBe('$39.99')
-    expect(o[0].perMonth).toBe('$3.33')
+    expect(o[0].price).toBe('39.99 USD')
+    expect(o[0].perMonth).toBe('3.33 USD')
     expect(o[1].perMonth).toBeNull()
   })
 })

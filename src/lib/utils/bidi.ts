@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 /** A negative amount with its code ("-5,500 EGP", "−12.5%", "-EGP 40"). A hyphen inside a date or range has a digit or letter before it. */
-const NEGATIVE = /(^|[^\p{L}\p{N}⁦])([-−](?:[A-Z]{3} )?\p{Sc}?\d(?:[.,]?\d)*[KMB%]?(?: [A-Z]{3,4})?)/gu
+const NEGATIVE = /(^|[^\p{L}\p{N}⁦])([-−](?:[A-Za-z]{2,3} )?\p{Sc}?\d(?:[.,]?\d)*[KMB%]?(?: [A-Z]{3,4})?)/gu
 
 /**
  * Wraps each negative amount in a left-to-right isolate, so the minus stays in front inside Arabic text.

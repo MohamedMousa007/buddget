@@ -8,6 +8,7 @@ describe('isolateNegatives', () => {
   it('isolates a negative amount with its code, with either minus', () => {
     expect(isolateNegatives(formatAmount(-5500, 'EGP', false))).toBe(wrap('-5,500 EGP'))
     expect(isolateNegatives('−619.99')).toBe(wrap('−619.99'))
+    expect(isolateNegatives('-Dh 1,234')).toBe(wrap('-Dh 1,234'))
   })
 
   it('isolates inside an Arabic sentence and leaves the final period out', () => {

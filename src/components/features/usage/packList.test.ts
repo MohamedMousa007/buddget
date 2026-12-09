@@ -15,14 +15,14 @@ describe('the Sparks packs a person sees', () => {
   it('Egypt: three main packs, the two small ones behind More packs with the Egypt tag', () => {
     const l = packLists(PRODUCTS, 'EG', null, 'Egypt')
     expect(ids(l.main)).toEqual(['sparks_320', 'sparks_650', 'sparks_2000'])
-    expect(l.extra).toEqual([{ id: 'sparks_60', sparks: 60, price: 'EGP 9.99', tag: 'Egypt' }, { id: 'sparks_125', sparks: 125, price: 'EGP 19.99', tag: 'Egypt' }])
+    expect(l.extra).toEqual([{ id: 'sparks_60', sparks: 60, price: '9.99 EGP', tag: 'Egypt' }, { id: 'sparks_125', sparks: 125, price: '19.99 EGP', tag: 'Egypt' }])
     expect(l.popularId).toBe('sparks_650')
-    expect(l.main[1]!.price).toBe('EGP 99.99')
+    expect(l.main[1]!.price).toBe('99.99 EGP')
   })
   it('outside Egypt the small packs are absent; Saudi’s largest has its own price', () => {
     expect(packLists(PRODUCTS, 'AE', null, 'Egypt').extra).toEqual([])
-    expect(packLists(PRODUCTS, 'SA', null, 'Egypt').main.map((p) => p.price)).toEqual(['SAR 3.99', 'SAR 7.99', 'SAR 21.99'])
-    expect(packLists(PRODUCTS, 'US', null, 'Egypt').main.map((p) => p.price)).toEqual(['USD 0.99', 'USD 1.99', 'USD 4.99'])
+    expect(packLists(PRODUCTS, 'SA', null, 'Egypt').main.map((p) => p.price)).toEqual(['3.99 SAR', '7.99 SAR', '21.99 SAR'])
+    expect(packLists(PRODUCTS, 'US', null, 'Egypt').main.map((p) => p.price)).toEqual(['0.99 USD', '1.99 USD', '4.99 USD'])
   })
   it('with the store’s answer, exactly what the store sells here, at its prices', () => {
     const l = packLists(PRODUCTS, 'EG', new Map([['sparks_320', '£E 49.99'], ['sparks_650', '£E 99.99']]), 'Egypt')
