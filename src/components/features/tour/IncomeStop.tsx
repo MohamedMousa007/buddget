@@ -75,8 +75,6 @@ export function IncomeStop({ quiet }: { quiet: boolean }) {
   const hole = layout?.target ? holeBox(layout.target, 6, layout.vw, layout.vh) : null
   const payday = useNextPayday(source)
 
-  useEffect(() => () => setArrived({ incomeArrived: false }), [setArrived])
-
   const prevBeat = useRef(beat)
   useEffect(() => {
     if (beat === 'see' && prevBeat.current === 'sheet') popTarget('income-sources')

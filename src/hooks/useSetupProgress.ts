@@ -112,11 +112,13 @@ type RecordSlices = Pick<
 >
 
 /**
- * Budget counts for the tour only once a plan went live: the active plan, one with an activation, or a plan from before plan
- * statuses existed. A plan still in review (`ready`, never activated) does not.
+ * Budget counts for the tour only once a plan went live. The active plan counts even without a funded line (the finish
+ * opens on it); an older activated plan, or one from before plan statuses existed, needs a funded line. A plan still in
+ * review (`ready`, never activated) does not count.
  */
 export function hasActivatedBudget(s: Pick<RecordSlices, 'budgetPlans' | 'activeBudgetPlanId' | 'budgetPlanActivations'>): boolean {
-  const activated = (p: BudgetPlan) => p.id === s.activeBudgetPlanId || p.status === undefined || s.budgetPlanActivations.some((a) => a.planId === p.id)
+  if (s.budgetPlans.some((p) => p.id === s.activeBudgetPlanId && isLivePlan(p))) return true
+  const activated = (p: BudgetPlan) => p.status === undefined || s.budgetPlanActivations.some((a) => a.planId === p.id)
   return hasLiveBudget(s.budgetPlans.filter(activated))
 }
 

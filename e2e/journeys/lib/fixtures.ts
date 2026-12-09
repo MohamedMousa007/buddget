@@ -56,7 +56,7 @@ async function signInWithCookie(page: Page, email: string, password: string) {
   if (error || !jar.length) throw new Error(`cookie sign-in failed: ${error?.message ?? 'no cookies written'}`)
   await page.context().addCookies(jar.filter((c) => c.value).map((c) => ({ name: c.name, value: c.value, url: base, sameSite: 'Lax' as const, secure: base.startsWith('https') })))
   await page.goto('/flow', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('button', { name: /^Profile menu/ }).or(page.getByRole('heading', { name: /What should I call you/ }))).toBeVisible({ timeout: 90_000 })
+  await expect(page.getByRole('button', { name: /^Profile menu/ }).or(page.getByRole('heading', { name: /What should I call you/ })).or(page.getByRole('button', { name: "I'll explore on my own" })).first()).toBeVisible({ timeout: 90_000 })
   await waitSynced(page)
   // The auth session is written to storage asynchronously; give it a beat before the first full navigation.
   await page.waitForTimeout(1500)

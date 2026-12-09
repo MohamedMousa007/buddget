@@ -49,8 +49,6 @@ export function SubsStop({ quiet }: { quiet: boolean }) {
   const layout = useTourLayout(beat === 'go' ? goAt : beat === 'do' ? 'subs-add' : null)
   const hole = layout?.target ? holeBox(layout.target, 6, layout.vw, layout.vh) : null
 
-  useEffect(() => () => setArrived({ subsArrived: false }), [setArrived])
-
   const prevBeat = useRef(beat)
   useEffect(() => {
     if (beat === 'see' && prevBeat.current === 'sheet') popTarget('subs-list')

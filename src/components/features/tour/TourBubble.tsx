@@ -25,6 +25,9 @@ export interface TourBubbleProps {
   mode?: BubbleMode
 }
 
+/** Air between the tour bar and a bubble that had to move down to clear it. */
+const BAR_GAP = 8
+
 /** Shrinks the bubble to its longest wrapped line, so a short line gives a short bubble; undone if any line would rewrap. */
 function hug(bub: HTMLElement) {
   bub.style.width = ''
@@ -57,6 +60,7 @@ export function TourBubble({ title, text, mood = 'awake', primary, ghost, hole, 
   const wrapRef = useRef<HTMLDivElement>(null)
   const bubRef = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
+  const [barBottom, setBarBottom] = useState(0)
 
   useLayoutEffect(() => {
     if (bubRef.current) hug(bubRef.current)
@@ -65,18 +69,24 @@ export function TourBubble({ title, text, mood = 'awake', primary, ghost, hole, 
   useEffect(() => {
     const wrap = wrapRef.current
     if (!wrap) return
-    const ro = new ResizeObserver(() => setHeight(wrap.offsetHeight))
+    const bar = document.querySelector<HTMLElement>('.tour-bar')
+    const ro = new ResizeObserver(() => {
+      setHeight(wrap.offsetHeight)
+      setBarBottom(bar ? bar.getBoundingClientRect().bottom : 0)
+    })
     ro.observe(wrap)
+    if (bar) ro.observe(bar)
     return () => ro.disconnect()
   }, [])
 
-  const place = bubblePlacement({ mode, hole, sheetTop, vh, bubbleHeight: height })
+  const place = bubblePlacement({ mode, hole, sheetTop, vh, bubbleHeight: height, minTop: barBottom ? barBottom + BAR_GAP : 0 })
   const above = place.side !== 'below'
 
   return (
     <div
       ref={wrapRef}
       role="status"
+      data-tour-layer
       data-side={place.side}
       className={cn('tour-say fixed start-3 end-3 flex gap-2', above ? 'items-end' : 'items-start')}
       style={

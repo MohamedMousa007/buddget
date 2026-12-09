@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { TourRecord } from '@/lib/store/types'
+import { useTourSession } from './tourSession'
 import {
   TOUR_STOPS, advanced, atFinish, currentStop, finishTour, finishedRecord, goToTourStop, markTourStopNone, markedNone, nextTourStop,
-  pauseTour, resumeTour, saidNoDebts, setTourStopStatus, skipTourStop, skipped, startTour, tourRunning, tourStops,
+  pauseTour, resumeFromPause, resumeTour, resumeTourAt, resumedAt, saidNoDebts, setTourStopStatus, skipTourStop, skipped, startTour, tourRunning, tourStops,
 } from './tour'
 
 const app = tourStops(true)
@@ -113,5 +114,39 @@ describe('finish', () => {
     startTour()
     pauseTour()
     expect(tourRunning(onboarding())).toBe(false)
+  })
+})
+
+describe('resuming', () => {
+  const started = () => {
+    startTour()
+    goToTourStop('income')
+  }
+  beforeEach(() => useTourSession.setState({ incomeArrived: false, accountsArrived: false, resumePath: null }))
+
+  it('a Later row resumes the tour at that stop and keeps its status', () => {
+    expect(resumedAt({ stop: 'budget', paused: true, status: { income: 'skipped' } }, 'income', app)).toEqual({ stop: 'income', paused: false, status: { income: 'skipped' } })
+    started()
+    pauseTour()
+    resumeTourAt('subs')
+    expect(onboarding()?.tour).toMatchObject({ stop: 'subs', paused: false })
+  })
+  it('a pause keeps what the stop remembered; moving to another stop drops it', () => {
+    started()
+    useTourSession.setState({ incomeArrived: true })
+    pauseTour()
+    expect(useTourSession.getState().incomeArrived).toBe(true)
+    resumeTour()
+    expect(useTourSession.getState().incomeArrived).toBe(true)
+    skipTourStop()
+    expect(useTourSession.getState().incomeArrived).toBe(false)
+  })
+  it('Resume clears the remembered page and runs the tour again on the same stop', () => {
+    started()
+    useTourSession.setState({ resumePath: '/paydays' })
+    pauseTour()
+    resumeFromPause()
+    expect(useTourSession.getState().resumePath).toBeNull()
+    expect(onboarding()?.tour).toMatchObject({ stop: 'income', paused: false })
   })
 })

@@ -2,9 +2,9 @@
 
 import type { HoleBox } from './geometry'
 
-/** Dims the whole screen evenly and leaves a pulsing hole over the target. Nothing renders without a target. */
+/** Dims the whole screen evenly and leaves a pulsing hole over the target. Nothing renders without a target on screen. */
 export function TourSpotlight({ hole }: { hole: HoleBox | null }) {
-  if (!hole) return null
+  if (!hole || hole.height <= 0 || hole.width <= 0) return null
   return (
     <div
       aria-hidden

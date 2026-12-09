@@ -34,7 +34,7 @@ export function TourBar({ stop, index, total, onSkip, onClose }: TourBarProps) {
     return () => void root.removeProperty('--tour-bar-h')
   }, [])
   return (
-    <div className="tour-bar fixed top-0 start-0 end-0 safe-area-top safe-area-x bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
+    <div data-tour-layer className="tour-bar fixed top-0 start-0 end-0 safe-area-top safe-area-x bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
       <div className="flex h-11 items-center gap-2 ps-3.5 pe-1.5 text-[0.78125rem]">
         <BuddgyIcon mood="awake" size={20} animated={false} className="shrink-0" />
         <span className="min-w-0 truncate font-semibold">

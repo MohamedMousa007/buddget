@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { BuddgyIcon, type BuddgyMood } from '@/components/ai/BuddgyIcon'
 import { Button } from '@/components/ui/button'
-import { registerBackGuard } from '@/lib/navigation/backGuard'
+import { useDismissable } from '@/hooks/useDismissable'
 import { cn } from '@/lib/utils'
 import type { TourAction } from './TourBubble'
 
@@ -14,7 +14,7 @@ export interface BrandedPopupProps {
   /** Default: the animated hero under the why. Compact: a short list. */
   children?: ReactNode
   primary: TourAction & { loading?: boolean }
-  /** The quiet second choice; Android back takes it too. There is no close button. */
+  /** The quiet second choice; Android back and Escape take it too. There is no close button. */
   ghost?: TourAction
   size?: 'default' | 'compact'
   /** A small mark on Buddgy's corner (the reminders bell). */
@@ -28,16 +28,9 @@ export interface BrandedPopupProps {
 export function BrandedPopup({ title, body, mood = 'talking', children, primary, ghost, size = 'default', badge }: BrandedPopupProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLElement>(null)
-  const ghostRef = useRef(ghost)
-  useEffect(() => {
-    ghostRef.current = ghost
-  })
+  useDismissable(true, () => ghost?.onClick())
   useEffect(() => {
     panelRef.current?.focus()
-    return registerBackGuard(() => {
-      ghostRef.current?.onClick()
-      return true
-    })
   }, [])
   const compact = size === 'compact'
 

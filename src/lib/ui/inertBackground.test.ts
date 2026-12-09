@@ -65,4 +65,20 @@ describe('inertBackground', () => {
     expect(exempt.hasAttribute('inert')).toBe(false)
     expect(toast.hasAttribute('inert')).toBe(false)
   })
+
+  it('keeps the tour bar and bubble live, even when nested inside an inert page root', () => {
+    const bar = new El({ 'data-tour-layer': '' })
+    const page = new El()
+    const root = new El()
+    root.children = [page, bar]
+    const layer = new El({ 'data-modal-layer': '' })
+    const panel = new El()
+    setup([root, layer, panel])
+    const undo = inertBackground(panel as never)
+    expect(root.hasAttribute('inert')).toBe(false)
+    expect(page.hasAttribute('inert')).toBe(true)
+    expect(bar.hasAttribute('inert')).toBe(false)
+    undo()
+    expect(page.hasAttribute('inert')).toBe(false)
+  })
 })

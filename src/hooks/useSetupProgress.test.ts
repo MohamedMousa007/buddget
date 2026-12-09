@@ -99,6 +99,12 @@ describe('tourRecords', () => {
     expect(tourRecords({ ...inReview, budgetPlanActivations: [{ id: 'a', planId: 'b1', effectiveFrom: '2026-12-01', createdAt: '' }] }).budget).toBe(true)
     expect(tourRecords({ ...empty, budgetPlans: [plan({})] }).budget).toBe(true)
   })
+  it('the active plan closes Budget even without a funded line, as the finish does; a plan in review still does not', () => {
+    const plan = (p: Partial<BudgetPlan>) => ({ id: 'b1', name: 'Plan', categories: [], createdAt: '', ...p }) as unknown as BudgetPlan
+    expect(tourRecords({ ...empty, budgetPlans: [plan({ status: 'ready' })], activeBudgetPlanId: 'b1' }).budget).toBe(true)
+    expect(tourRecords({ ...empty, budgetPlans: [plan({ status: 'ready' })] }).budget).toBe(false)
+    expect(tourRecords({ ...empty, budgetPlans: [plan({ status: 'draft' })], activeBudgetPlanId: 'b1' }).budget).toBe(false)
+  })
   it('any debt, lent money included, and any goal is a record', () => {
     expect(tourRecords({ ...empty, debts: [{ id: 'd', direction: 'they_owe' } as never] }).debts).toBe(true)
     expect(tourRecords({ ...empty, goals: [{ id: 'g' } as never] }).goals).toBe(true)

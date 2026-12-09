@@ -33,6 +33,11 @@ interface TourSession {
   /** The user paused in this session: the Pro card may show once over the app. "Explore on my own" never sets it. */
   pausedNow: boolean
   setPausedNow: (on: boolean) => void
+  /** Where Resume returns to: the page the pause happened on. Null after a pause over a sheet, which resumes at the stop's first beat. */
+  resumePath: string | null
+  setResumePath: (path: string | null) => void
+  /** The tour moved to another stop: what the old one remembered is dropped. A pause keeps it, so Resume returns to the same beat. */
+  resetStop: () => void
 }
 
 /** What the tour is showing inside a stop. Not saved: a new session starts the stop again, a pause in this one returns to the same beat. */
@@ -57,4 +62,7 @@ export const useTourSession = create<TourSession>()((set) => ({
   setNavLock: (navLock) => set({ navLock }),
   pausedNow: false,
   setPausedNow: (pausedNow) => set({ pausedNow }),
+  resumePath: null,
+  setResumePath: (resumePath) => set({ resumePath }),
+  resetStop: () => set({ flowBeat: 'intro', accountsArrived: false, accountsFree: false, incomeArrived: false, subsArrived: false, resumePath: null }),
 }))

@@ -76,8 +76,6 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
     backRef.current = backToGuide
   })
 
-  useEffect(() => () => setAccounts({ accountsArrived: false, accountsFree: false }), [setAccounts])
-
   useEffect(() => {
     setExample(beat === 'arrive')
     return () => setExample(false)
