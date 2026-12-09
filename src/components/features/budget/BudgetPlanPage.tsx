@@ -141,6 +141,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
       <PlannerPage
         intent={studio.intent}
         resumeId={studio.resumeId ?? null}
+        blank={studio.blank === true}
         onClose={() => setStudio(null)}
         onApprove={(id) => {
           // The first plan gets the cheer; capture it before the activation changes what "first" means.
@@ -193,7 +194,10 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         setCreating(false)
         setStudio({ intent })
       }}
-      onBlank={() => { if (!planLimitReached()) openBuilder(planActions.createDraft(), true) }}
+      onBlank={() => {
+        if (planLimitReached()) return
+        if (plannerV3) { setCreating(false); setStudio({ intent: null, blank: true }) } else openBuilder(planActions.createDraft(), true)
+      }}
       onTemplate={() => { if (!planLimitReached()) openBuilder(planActions.createDraft()) }}
       onCopy={(id) => {
         const copy = planActions.duplicate(id)

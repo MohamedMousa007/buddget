@@ -65,6 +65,8 @@ export interface BuilderAnswer {
   estimate?: Loose
   remove?: boolean
   leaveout?: boolean
+  /** A cost the person wrote down himself (Build it yourself): kept as it is, never matched with or merged into another. */
+  record?: { domain: 'spend'; data: Loose }
 }
 /** What the builder holds with no record in the app: the base profile parts and the answers (S3: `planner_answers`). */
 export interface BuilderState { planner?: Loose; answers?: BuilderAnswer[] }
@@ -245,6 +247,13 @@ export function applyAnswers(profile: Profile, answers: BuilderAnswer[], at: str
       const id = e.q.slice(5)
       p = { ...p, pending: (p.pending ?? []).filter((x: Loose) => x.id !== id), rejected: [...(p.rejected ?? []), { id, quote: null, at }], answered: [...new Set([...(p.answered ?? []), e.q])] }
       if (!p.pending.length) delete p.pending
+      results.push({ q: e.q, result: 'applied', reason: null })
+      continue
+    }
+    if (e.record) {
+      const d = e.record.domain
+      const rec = { id: `${d}.${e.q}.0`, ...e.record.data, prov: { source: 'question', status: 'confirmed', certainty: null, at, quote: null, utterance: null, edited: false } }
+      p = { ...p, [d]: [...(p[d] ?? []), rec], answered: [...new Set([...(p.answered ?? []), e.q])] }
       results.push({ q: e.q, result: 'applied', reason: null })
       continue
     }

@@ -13,7 +13,7 @@ import type { CreateIntent } from '@/lib/budget/templates'
 import { openRecordSheet, watchSavedRecord } from '@/lib/budget/recordSheets'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import { currentAnswers, type AnswerStore } from '@/lib/planner/profile/confirmAnswer'
-import { buildPlannerPlan, liveAmountsOf, type PlannerState } from '@/lib/planner/profile/fromState'
+import { buildPlannerPlan, liveAmountsOf, readPlanner, type PlannerState } from '@/lib/planner/profile/fromState'
 import { estimateFor } from '@/lib/planner/policy'
 import { reopenPlan } from '@/lib/planner/reopen'
 import { isDerivable, savePlannerPlan } from '@/lib/planner/savePlan'
@@ -31,6 +31,7 @@ import { newClientId, useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import { useBudgetPageCopy } from '../usePageCopy'
 import { AnswersSheet } from './AnswersSheet'
+import { BlankBuilder } from './BlankBuilder'
 import { DescribeBox } from './DescribeBox'
 import { PlanChecklist, PlanKnownSheet } from './PlanKnownSheet'
 import { PlanQuestionField } from './PlanQuestionField'
@@ -45,6 +46,8 @@ export interface PlannerPageProps {
   resumeId?: string | null
   /** The plan was saved and approved: the page promotes it and activates it. */
   onApprove: (planId: string) => void
+  /** Build it yourself: the lines page instead of the questions. */
+  blank?: boolean
 }
 
 const pick = (s: PlannerState & Record<string, unknown>): PlannerState => ({
@@ -62,7 +65,7 @@ const asked = (id: string): Loose | null =>
 const heading = (text: string) => <h2 className="text-xl font-semibold leading-snug tracking-tight" tabIndex={-1}>{text}</h2>
 
 /** The Budget Builder's question flow (flag planner_v3): describe it once, then one question at a time until there is enough for a solid plan. */
-export function PlannerPage({ intent, onClose, resumeId = null, onApprove }: PlannerPageProps) {
+export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank = false }: PlannerPageProps) {
   const words = usePlannerCopy()
   const page = useBudgetPageCopy()
   const confirm = useConfirm()
@@ -85,15 +88,16 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove }: Pla
   const [why, setWhy] = useState<string | null>(null)
   const [savedId, setSavedId] = useState<string | null>(resumeId)
   const [reviewing, setReviewing] = useState(resumeId !== null)
+  const [blankMode, setBlankMode] = useState(blank && resumeId === null)
   const [declined, setDeclined] = useState<string[]>([])
   const [approving, setApproving] = useState(false)
   const [approveFailed, setApproveFailed] = useState<'save' | 'blocked' | 'too_big' | null>(null)
   const aborter = useRef<AbortController | null>(null)
 
-  useEffect(() => { if (!resumeId) saveDraft({ ...draft, savedAt: Date.now() }) }, [draft, saveDraft, resumeId])
+  useEffect(() => { if (!resumeId && !blank) saveDraft({ ...draft, savedAt: Date.now() }) }, [draft, saveDraft, resumeId, blank])
   useEffect(() => {
     const wrote = stored && resumeDraft(stored, intent, Date.now())
-    if (!wrote && !resumeId) setPrefs(useFinanceStore.getState(), { intent: intent ?? null, intentGoal: null })
+    if ((blank || !wrote) && !resumeId) setPrefs(useFinanceStore.getState(), { intent: intent ?? null, intentGoal: null })
     // Once, on entry: a resumed draft already wrote its intent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -189,7 +193,14 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove }: Pla
   const backToQuestions = (id?: string) => {
     setReviewing(false)
     setApproveFailed(null)
-    if (id) focusQuestion(id)
+    if (id) { setBlankMode(false); focusQuestion(id) }
+  }
+  const appIds = useMemo(() => new Set(((readPlanner({ ...state, plannerAnswers: [] }, new Date()).profile.spend ?? []) as Loose[]).map((r) => r.id as string)), [state])
+  const toIncome = () => {
+    const q = (plan.questions as Loose[]).find((x) => x.domain === 'income') ?? plan.questions[0]
+    setBlankMode(false)
+    if (q) focusQuestion(q.id as string)
+    else setDraft((d) => ({ ...d, opened: true }))
   }
 
   const lead = (key: 'enough.lead' | 'build.every_part_of_your_picture') => words.t(key, { n: flow.fresh.length })
@@ -313,6 +324,14 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove }: Pla
           onChange={() => backToQuestions()} onQuestions={(id) => backToQuestions(id ?? plan.questions[0]?.id)}
           onApprove={approve} onAskChat={() => useSettingsStore.getState().openAiChatWithSeed(words.t('ask.title'))}
         />
+      </PageBody>
+    )
+  }
+
+  if (blankMode) {
+    return (
+      <PageBody className="space-y-3 lg:pb-6" data-planner-flow="blank">
+        <BlankBuilder words={words} plan={plan} profile={read.profile} appIds={appIds} cur={cur} failed={failed} onUse={build} onClose={() => void leave()} onIncome={toIncome} />
       </PageBody>
     )
   }

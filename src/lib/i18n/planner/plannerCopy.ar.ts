@@ -816,6 +816,16 @@ export const PLANNER_AR: Partial<Record<PlannerCopyKey, string>> = {
   "plan.wait_some": "{name} يحصل على {a} من {b} هذا الشهر: يأتي بعد مدّخرات الطوارئ.",
   "plan.rank_row_open": "اختر من يُسدَّد أولًا",
   "plan.rank_row_done": "الترتيب الذي اخترته",
+  "blank.amount_label": "المبلغ الشهري لـ {a}",
+  "blank.amount_above_zero": "أدخل مبلغًا أكبر من صفر.",
+  "blank.name_too_long": "اجعل الاسم 40 حرفًا أو أقل.",
+  "blank.could_not_save": "تعذّر حفظ هذا البند. حاول مرة أخرى.",
+  "blank.no_income": "لا أعرف بعد ما يدخل إليك. أخبرني، وسأريك ما يتبقى بعد ما يجب دفعه.",
+  "blank.add_income": "أخبرني بدخلك",
+  "blank.remove_label": "إزالة {a}",
+  "blank.change_elsewhere": "غيّره من المكان الذي أضفته منه",
+  "blank.nothing_yet": "أضف بندًا واحدًا على الأقل لتستخدم هذه الخطة.",
+  "blank.close_label": "إغلاق: بنودك محفوظة",
 }
 
 export const PLANNER_HELD: ReadonlySet<string> = new Set(["ask.honest","build.households_like_yours_usually_spend","build.legal_risk","build.marked_and_shown_first_as","build.until_you_choose_a_is","build.what_you_must_pay_this","plan.you_signed_cheques_or_a","plan.missing_it_could_cost_you","plan.there_is_not_enough_this","plan.legal_risk","plan.figures_are_for_planning_buddgy","standing.legal_neutral","plan.extra_why_legal","plan.proposed_order","rank.suggested_why"])
