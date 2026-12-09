@@ -8,7 +8,7 @@ import type { FlowNode, FlowState } from '@/lib/budget/flow/types'
 import { fillFor } from '@/lib/buddgy/plan/planSummary'
 import { useBuddgyPlanCopy } from '@/lib/i18n/buddgyPlanCopy'
 import type { Currency } from '@/lib/store/types'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 
 export interface PlanQuestionCardProps {
   state: FlowState
@@ -32,7 +32,7 @@ export function PlanQuestionCard({ state, head, step, base, missed, early, onSub
   return (
     <div className="flex w-full flex-col gap-2">
       <section aria-label={copy.start.title} className="rounded-[20px] border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] p-3.5">
-        <ScreenStep key={step} compact state={state} head={head} reopen={false} base={base} saved={false} fill={fillFor(state, (n) => formatCurrency(n, base, false))} onSubmit={onSubmit} />
+        <ScreenStep key={step} compact state={state} head={head} reopen={false} base={base} saved={false} fill={fillFor(state, (n) => formatAmount(n, base, false))} onSubmit={onSubmit} />
       </section>
       {missed ? <p role="alert" dir="auto" className="px-1 text-xs text-[var(--color-brand-red)]">{copy.notUnderstood}</p> : null}
       {onBack || early !== null ? (
