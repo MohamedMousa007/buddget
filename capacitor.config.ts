@@ -53,9 +53,12 @@ const config: CapacitorConfig = {
     SocialLogin: {
       providers: { facebook: false },
     },
+    // Without this the Android SystemBars plugin defaults to the OS theme on cold start, before JS can run.
+    SystemBars: { style: 'LIGHT' },
+    // Product default theme is light; the JS layer re-syncs to the stored theme on boot (src/lib/native/statusBar.ts).
     StatusBar: {
-      style: 'DARK',
-      backgroundColor: '#0A100F',
+      style: 'LIGHT',
+      backgroundColor: '#F4F7F6',
     },
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],
