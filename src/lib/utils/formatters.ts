@@ -52,7 +52,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   // string formatting is required (exports, toasts, notifications).
   AED: 'Dh',
   USD: '$',
-  EGP: 'E£',
+  EGP: 'EGP',
   EUR: '€',
   GBP: '£',
   // Text-context fallback. In the UI we render an SVG via `CurrencyLabel`
@@ -103,7 +103,7 @@ export function formatCurrency(rawAmount: number, currency: Currency | string, s
   const negative = amount < 0 && Math.round(abs * 10 ** maxDigits) !== 0
 
   // Single-char sign → stick (e.g. `$1,234`, `﷼500`, `₿0.01`).
-  // Multi-char abbrev → space (e.g. `د.إ 1,234`, `E£ 500`).
+  // Multi-char abbrev → space (e.g. `د.إ 1,234`, `EGP 500`).
   if (Array.from(symbol).length === 1) {
     return withSign(negative, `${symbol}${formatted}`)
   }
