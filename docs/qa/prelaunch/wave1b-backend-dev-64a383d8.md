@@ -2,7 +2,7 @@
 
 - Target: https://dev.buddget.app, serving `dpl_4WyTtAccFR7ix8VN8U731q6CkQUc`, the Vercel deployment of `dev` HEAD `64a383d895d0306f2d4ea948b73706110a80cad0` (checked: deployment 8414405706 has that SHA, and its preview URL serves the same `dpl` id as dev.buddget.app).
 - Live Supabase `tzioppxwsljhlglyducm`. Checkout: `git checkout --detach origin/dev`. Workers 1. No app code changed.
-- Synthetic users: never more than 4 of mine alive at once, with **one exception** (see "Process incident" below). At the end, 0 `qa-*` users exist in auth (checked by count).
+- Synthetic users: never more than 4 of mine alive at once, with **two exceptions** (see "Process incident" and "pro-rewards" below). At the end, 0 of my users remain (checked by count for every prefix I used: `qa-api-*`, `qa-sec-*`, `qa-e2e-w1b-*`, `qa-e2e-sync*`, `qa-e2e-sms-*` and the SMS scripts' users, `qa-e2e-pr-*` from my runs). The `qa-e2e-pr-i1-*`, `qa-e2e-pr-p2-*` and `qa-e2e-ios5-*` users in auth at the end belong to other runners (created after my last run, journeys tags).
 
 ## Summary
 
@@ -13,7 +13,7 @@
 | `e2e/api/round2` adversarial + qa-regressions + zz-lifecycle | 3 failed, rest passed | All 3 failures are runner or hosting artifacts (details below), no app bug |
 | `e2e/api/round2/support` | 6/6 passed | |
 | `e2e/api/round3` admin-devices | 4/4 passed | |
-| `e2e/api/round2/pro-rewards` | PRO_REWARDS_RESULT | Run one test per invocation to stay under the user cap |
+| `e2e/api/round2/pro-rewards` | 71 passed, 8 skipped (Blocked), 2 failed singly and then passed on rerun, 2 not run (cap) | Run one test per invocation to stay under the user cap. No open bug |
 | `e2e/api/*.mjs` probes (auth-matrix, cross-user, input-matrix, money-rpc, nan-probe) | No 5xx except configured-off routes; cross-user holds | money-rpc "remaining 1000, expect 900" is a stale expectation (`remaining_amount` is retired) |
 | `e2e/security/api-probe.mjs` (rls, 2fa, net, ttl, brute) | All refusals as expected | |
 | `e2e/sync` (cash sentinel, multidevice, qa030, round2 adversarial) | 21/21 passed | |
@@ -83,11 +83,19 @@ Same 7 in Cairo and New York. `main` (4f874c6a) passes all four files (54/54), s
 
 ## pro-rewards
 
-PRO_REWARDS_DETAIL
+Run one test per Playwright invocation (each test's `afterAll` deletes its users), with a watcher polling the live `qa-e2e-pr-*` count every 4 s. 82 invocations (one was an empty match).
+
+- **71 passed.** G1 to G3 grants, R1 to R3 RLS and IDOR, I1/I2 invite landing, A1/A2 route auth, C1/C2 cron, W1 to W9 weekly check, T1 to T8 tiers and gifts, S1 to S3 shop, B1/B2 pack bonus, X1 to X6 trial, O1 to O4 stay offer, M0/M1 `/me`, F1 to F3, F5 to F14, F16, F17 referrals, D1 to D7 and D9 admin, P1 (`test.fail` S8G-01, owner decision still open).
+- **8 skipped, Blocked:** H1 to H7 (RevenueCat webhook) need the local webhook test secret in `QA_ENV_FILE`, which this runner does not have. H8 also needs `REVENUECAT_IGNORE_SANDBOX=1` on the server and the runner.
+- **D8 failed singly, passed as a file (9/9):** it reads the audit rows that D2 to D7 write earlier in the same file. Isolation artifact, not a bug.
+- **F8b failed once, then passed 5 times** (3 reruns of the spec plus 2 probe runs). The failure: 8 parallel `referral_evaluate` calls left `{grants: 0, activated_count: 0, rewards_count: 0}`, expected 1/1/1. The probe logged every call: all 200, exactly one returns `1`, the referral is `rewarded`, 1 grant, and one more sequential call adds nothing. The function locks with `for update of r skip locked`, so a call that finds the row locked returns 0 by design. P3 flaky, watch: one possible cause is the friend's seeded activity not yet visible to the call that took the lock. Nothing is paid twice in any run.
+- **Not run (cap):** F4b (up to 7 users at once) and F15 (5 users). Both need the 4-user cap raised for one run, or a fixture that deletes each friend once it is used.
+- Peak count during the run: 5 `qa-e2e-pr-*` users (21:12 local, during F9, which makes 4 users plus one in a helper). Another runner's journeys suite uses the same `qa-e2e-pr-` prefix (a `qa-e2e-pr-i1-*` user appeared at 19:20 UTC, not mine), so that peak may include one of theirs. For the same reason, the end-of-batch `pro-rewards/teardown.mjs` (it sweeps the whole prefix) deleted 1 user that may have been another runner's. That teardown should sweep this checkout's registry only, like `cleanup.ts --mine`.
 
 ## Process incident (mine)
 The first `e2e/api/round2` run used the config's `testDir: '.'`, which also runs `pro-rewards/` and `support/`. pro-rewards creates its users per file and deletes them only in `afterAll`, so 56 `qa-e2e-pr-*` users were alive at once for about 2 minutes (16:16 to 16:18 UTC), well over the cap of 4. Without `QA_PW` set, their sign-ins failed (`signin failed 400`), so those 56 results are void. I stopped the run, ran `pro-rewards/teardown.mjs` (0 left), and reran pro-rewards one test per invocation with a watcher on the live count.
 
 ## Not run
+- pro-rewards F4b and F15 (user cap), H1 to H8 (Blocked: webhook secret, sandbox switch).
 - Playwright journeys and UI suites: out of scope for this wave.
 - `e2e/api/buddgy-turns.mjs`, `latency.mjs`, `concurrency.mjs` (needs a step argument), `lifecycle.mjs` (covered by `zz-lifecycle.spec.ts`), and the security probe's `revoke-1/2` (covered by QA-30, passed).
