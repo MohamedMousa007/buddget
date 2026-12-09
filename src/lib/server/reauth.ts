@@ -37,12 +37,21 @@ async function passwordIsCorrect(admin: SupabaseClient, email: string, password:
   return true
 }
 
+/** False for a 2-step user's session that has not passed its second factor yet. Fails closed: this guards sensitive actions. */
+async function secondFactorPassed(admin: SupabaseClient, identity: RouteIdentity): Promise<boolean> {
+  const { data, error } = await admin.rpc('second_factor_verified', { p_user: identity.id, p_session: identity.sessionId, p_amr: identity.amr })
+  return !error && data !== false
+}
+
 /**
  * Proof that the person at the keyboard is the account owner, for changing the password or switching 2-step off:
  * the current password, or (recovery link, email code, or an account with no password) a sign-in from the last ten minutes.
+ * These routes sit outside the /api second-factor gate, so a password-only session of a 2-step user is refused here:
+ * otherwise the first factor alone could switch the second one off.
  */
 export async function verifyReauth(admin: SupabaseClient, identity: RouteIdentity, user: User, currentPassword: string | undefined): Promise<ReauthResult> {
   if (await isRateLimited(admin, `reauth:${identity.id}`, ATTEMPT_WINDOW_SECONDS, ATTEMPTS_PER_WINDOW)) return 'rate_limited'
+  if (!(await secondFactorPassed(admin, identity))) return 'reauth_required'
   if (currentPassword) {
     if (!identity.email) return 'reauth_required'
     return (await passwordIsCorrect(admin, identity.email, currentPassword)) ? 'ok' : 'wrong_password'

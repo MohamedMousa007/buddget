@@ -382,6 +382,7 @@ export const useFinanceStore = create<FinanceStore>()(
       budgetPlanActivations: [],
       buddgyMemories: [],
       accountAdjustments: [],
+      plannerAnswers: [],
       activeBudgetPlanId: null,
       savingsHoldings: [],
       investmentHoldings: [],
@@ -1659,6 +1660,11 @@ export const useFinanceStore = create<FinanceStore>()(
         return id
       },
 
+      writePlannerAnswer: (answer, supersedeIds) =>
+        set((state) => ({
+          plannerAnswers: [...state.plannerAnswers.filter((a) => !supersedeIds.includes(a.id)), answer],
+        })),
+
       removeBuddgyMemory: (id) => set((state) => ({ buddgyMemories: state.buddgyMemories.filter((m) => m.id !== id) })),
 
       addPlanCategory: (planId, category) => {
@@ -2466,6 +2472,7 @@ export const useFinanceStore = create<FinanceStore>()(
           budgetPlanActivations: [],
           buddgyMemories: [],
           accountAdjustments: [],
+          plannerAnswers: [],
           activeBudgetPlanId: null,
           financialGoalsNotes: '',
           savingsHoldings: [],

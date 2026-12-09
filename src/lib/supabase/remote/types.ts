@@ -65,6 +65,9 @@ export type BudgetCategoryInsert = Tables['budget_categories']['Insert']
 export type BudgetSubcategoryRow = Tables['budget_subcategories']['Row']
 export type BudgetSubcategoryInsert = Tables['budget_subcategories']['Insert']
 
+export type PlannerAnswerRow = Tables['planner_answers']['Row']
+export type PlannerAnswerInsert = Tables['planner_answers']['Insert']
+
 export type NotificationRow = Tables['notifications']['Row']
 export type NotificationInsert = Tables['notifications']['Insert']
 

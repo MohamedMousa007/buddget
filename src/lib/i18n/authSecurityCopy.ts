@@ -20,10 +20,8 @@ export interface AuthSecurityCopy {
   biometricEnrolConfirm: string
   biometricEnrolNeedsSignIn: string
   biometricEnrolFailed: string
-  gateIntro: string
   gateFailed: string
   gateNotNow: string
-  gateSignOut: string
 }
 
 const en: AuthSecurityCopy = {
@@ -46,10 +44,8 @@ const en: AuthSecurityCopy = {
   biometricEnrolConfirm: 'Turn on',
   biometricEnrolNeedsSignIn: 'Sign out and sign in again, then turn on biometric sign-in.',
   biometricEnrolFailed: 'Couldn\u2019t turn on biometric sign-in. Try again.',
-  gateIntro: 'For your security, confirm it is you with the code we email you. Your data is safe and will sync right after.',
   gateFailed: 'We couldn\u2019t confirm that code. Your data is safe on this device. Try again, or sign out.',
   gateNotNow: 'Not now',
-  gateSignOut: 'Sign out',
 }
 
 const ar: AuthSecurityCopy = {
@@ -72,10 +68,8 @@ const ar: AuthSecurityCopy = {
   biometricEnrolConfirm: 'تفعيل',
   biometricEnrolNeedsSignIn: 'سجّل الخروج ثم الدخول من جديد، ثم فعّل الدخول بالبصمة.',
   biometricEnrolFailed: 'تعذّر تفعيل الدخول بالبصمة. حاول مرة أخرى.',
-  gateIntro: 'لحمايتك، أكّد أنك أنت بالرمز الذي أرسلناه إلى بريدك. بياناتك بأمان وستتم مزامنتها فور التأكيد.',
   gateFailed: 'تعذّر تأكيد الرمز. بياناتك بأمان على هذا الجهاز. حاول مرة أخرى أو سجّل الخروج.',
   gateNotNow: 'ليس الآن',
-  gateSignOut: 'تسجيل الخروج',
 }
 
 export function useAuthSecurityCopy(): AuthSecurityCopy {
