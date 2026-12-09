@@ -321,8 +321,8 @@ describe('I-12 across copies: import and merge', () => {
     const active = { ...base, name: 'Newer', updatedAt: '2025-12-02T00:00:00.000Z' }
     const lists = ['paymentMethods', 'incomeSources', 'incomeEvents', 'expenses', 'receipts', 'recurringExpenses', 'subscriptions', 'debts',
       'debtPayments', 'recurringDebtPayments', 'savingsAccounts', 'investmentHoldings', 'savingsTransactions', 'recurringSavingsDeposits',
-      'budgetPlans', 'buddgyMemories', 'accountAdjustments', 'budgetPlanActivations']
-    const snap = (goals: Goal[]) => ({ ...Object.fromEntries(lists.map((k) => [k, []])), goals }) as never
+      'budgetPlans', 'buddgyMemories', 'accountAdjustments', 'budgetPlanActivations', 'plannerAnswers']
+    const snap = (goals: Goal[]) => ({ ...Object.fromEntries(lists.map((k) => [k, []])), goals, settings: {}, profile: { id: 'u1' } }) as never
     for (const [l, s] of [[active, achieved], [achieved, active]]) {
       const [g] = mergeSnapshots(snap([l]), snap([s])).goals
       expect(g).toMatchObject({ status: 'achieved', achievedAt: '2025-11-30T00:00:00.000Z', name: 'Newer' })

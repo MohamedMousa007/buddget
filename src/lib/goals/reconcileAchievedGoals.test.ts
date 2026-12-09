@@ -20,7 +20,7 @@ describe('QA-20: a goal that becomes achieved carries a new edit time', () => {
       cursor: 'c', profile: null, settings: null, paymentMethods: none, incomeSources: none, incomeEvents: none, expenses: none, receipts: none,
       recurringExpenses: none, subscriptions: none, debts: none, debtPayments: none, recurringDebtPayments: none, savingsAccounts: none,
       investmentHoldings: none, savingsTransactions: none, recurringSavingsDeposits: none, goals: { upserts: [goal], deletedIds: [] },
-      buddgyMemories: none, accountAdjustments: none, budgetPlans: [], deletedBudgetPlanIds: [], budgetPlanActivations: [], deletedBudgetPlanActivationIds: [], staleBefore: null,
+      buddgyMemories: none, plannerAnswers: none, accountAdjustments: none, budgetPlans: [], deletedBudgetPlanIds: [], budgetPlanActivations: [], deletedBudgetPlanActivationIds: [], staleBefore: null,
     }
     expect(applyDelta(local, delta as never, delivered).goals[0].status).toBe('achieved')
   })
