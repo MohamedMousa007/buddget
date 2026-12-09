@@ -25,7 +25,7 @@ import { FlowTabIcon } from '@/components/icons/FlowTabIcon'
 import { activeNavHref } from '@/lib/navigation/isTabActive'
 
 /** The rows the guided tour rings on desktop, named as the phone's tabs and menu rows are. */
-const TOUR_TARGETS: Record<string, string> = { '/flow': 'flow', '/accounts': 'accounts', '/wealth': 'wealth', '/debts': 'debts', '/goals': 'menu-goals', '/paydays': 'menu-income', '/subscriptions': 'menu-subs' }
+const TOUR_TARGETS: Record<string, string> = { '/flow': 'flow', '/budget-setup': 'budget', '/accounts': 'accounts', '/wealth': 'wealth', '/debts': 'debts', '/goals': 'menu-goals', '/paydays': 'menu-income', '/subscriptions': 'menu-subs' }
 
 interface NavItem {
   href: string
