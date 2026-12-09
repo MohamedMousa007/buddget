@@ -30,7 +30,7 @@ export function IconPickerSheet({ open, value, onChange, onClose, subtitle, note
               type="button"
               role="radio"
               aria-checked={on}
-              aria-label={k.replace(/-/g, ' ')}
+              aria-label={c.iconNames[k] ?? k.replace(/-/g, ' ')}
               data-raw-button-ok="an icon cell in the icon grid"
               onClick={() => { onChange(k); onClose() }}
               className={cn(

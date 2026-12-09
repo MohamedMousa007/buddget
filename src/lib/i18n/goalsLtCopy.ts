@@ -127,6 +127,13 @@ const EN = {
     iconTitle: 'Pick an icon',
     iconSub: 'For a goal of your own',
     iconNote: 'The same icons used across buddget, so your goal looks at home everywhere.',
+    iconNames: {
+      target: 'Target', plane: 'Plane', house: 'House', car: 'Car', 'graduation-cap': 'Graduation cap', 'heart-pulse': 'Health',
+      smartphone: 'Phone', 'moon-star': 'Moon and star', 'shield-check': 'Shield', user: 'Person', 'trending-up': 'Growth',
+      briefcase: 'Briefcase', gem: 'Gem', trophy: 'Trophy', award: 'Award', coins: 'Coins', wallet: 'Wallet', landmark: 'Bank',
+      'shopping-bag': 'Shopping bag', 'utensils-crossed': 'Food', sparkles: 'Sparkles', zap: 'Lightning', scale: 'Scale', bell: 'Bell',
+      image: 'Picture',
+    } as Record<string, string>,
   },
   // en-end:goals
   // en:withdraw
@@ -361,6 +368,13 @@ const AR: GoalsLtCopy = {
     iconTitle: 'اختر أيقونة',
     iconSub: 'لهدف خاص بك',
     iconNote: 'الأيقونات نفسها المستخدمة في بادجت، ليبدو هدفك في مكانه أينما ظهر.',
+    iconNames: {
+      target: 'هدف', plane: 'طائرة', house: 'منزل', car: 'سيارة', 'graduation-cap': 'قبعة تخرج', 'heart-pulse': 'صحة',
+      smartphone: 'هاتف', 'moon-star': 'هلال ونجمة', 'shield-check': 'درع', user: 'شخص', 'trending-up': 'نمو',
+      briefcase: 'حقيبة عمل', gem: 'جوهرة', trophy: 'كأس', award: 'جائزة', coins: 'عملات', wallet: 'محفظة', landmark: 'بنك',
+      'shopping-bag': 'حقيبة تسوق', 'utensils-crossed': 'طعام', sparkles: 'لمعان', zap: 'برق', scale: 'ميزان', bell: 'جرس',
+      image: 'صورة',
+    } as Record<string, string>,
   },
   // ar-end:goals
   // ar:withdraw
