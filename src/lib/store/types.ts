@@ -489,6 +489,22 @@ export interface BudgetPlanRationale {
   basis?: 'spend'
 }
 
+/**
+ * One Budget Builder answer (migration 0385). An append-only log: a changed answer removes its row and adds a new one, so two
+ * devices answering different questions both survive. `q` is the question id, `record:<id>` for a fact only the planner
+ * uses, or `prefs`. Replay order is `answeredAt`, then `id`. Written only through `confirmAnswer`.
+ */
+export interface PlannerAnswer {
+  id: string
+  q: string
+  /** `{ values?, facts?, estimate?, remove?, leaveout? }` as the planner's `applyAnswers` reads it; at most 4096 bytes. */
+  body: Record<string, unknown>
+  answeredAt: string
+  v: number
+  createdAt: string
+  updatedAt: string
+}
+
 /** Which plan was active from which cycle; each month resolves to the latest row at or before it. */
 /** One thing Buddgy remembers about the user. Written only after the user agrees; 'proposed' is reserved for pending suggestions. */
 export interface BuddgyMemory {
@@ -919,7 +935,31 @@ export interface Debt {
   principalCurrency?: DebtCurrency
   /** Instant (ISO) the principal moved. */
   principalAt?: string
+
+  /**
+   * Budget Builder facts (migration 0383). `undefined` = this copy never read the column; `null` = the server says
+   * "not known". Both mean unknown to the planner, and null is kept so a round trip never invents a value.
+   */
+  /** Annual rate in percent, 0 to 200. */
+  apr?: number | null
+  rateType?: DebtRateType | null
+  /** What follows a missed payment. */
+  standing?: DebtStanding | null
+  /** A repayment schedule was agreed (family debts). */
+  repaymentAgreed?: boolean | null
+  /** Date (YYYY-MM-DD) money lent, or a family debt, is expected back. */
+  expectedBy?: string | null
+  /** Card: is the statement paid in full each month. */
+  paysInFull?: DebtPaysInFull | null
+  /** Card: the amount normally paid each month. */
+  cardPayment?: number | null
+  /** Card: day of the month the statement closes, 1 to 31. */
+  statementDay?: number | null
 }
+
+export type DebtRateType = 'reducing' | 'flat'
+export type DebtStanding = 'legal' | 'priority' | 'standard' | 'relational'
+export type DebtPaysInFull = 'yes' | 'no' | 'not_sure'
 
 export interface DebtPayment {
   occurredAt?: string
@@ -1183,6 +1223,8 @@ export interface FinanceStore {
   budgetPlanActivations: BudgetPlanActivation[]
   buddgyMemories: BuddgyMemory[]
   accountAdjustments: AccountAdjustment[]
+  /** Budget Builder answers; read through `replayAnswers`, written only by `confirmAnswer`. */
+  plannerAnswers: PlannerAnswer[]
   savingsHoldings: SavingsHolding[]
   /** v3 investment positions (gold/crypto/stock/property), valued at quantity × live price. */
   investmentHoldings: InvestmentHolding[]
@@ -1361,6 +1403,8 @@ export interface FinanceStore {
   addBuddgyMemory: (text: string, source: BuddgyMemory['source'], kind?: BuddgyMemory['kind'], planId?: string) => string | null
   removeBuddgyMemory: (id: string) => void
   addAccountAdjustment: (a: Omit<AccountAdjustment, 'id' | 'createdAt' | 'updatedAt'>) => string
+  /** Low-level planner answer write: drops `supersedeIds`, appends `answer`, one set. Call `confirmAnswer`, not this. */
+  writePlannerAnswer: (answer: PlannerAnswer, supersedeIds: readonly string[]) => void
   addPlanCategory: (planId: string, category: Omit<BudgetPlanCategory, 'id' | 'subcategories'> & { subcategories?: BudgetPlanSubcategory[] }) => string
   updatePlanCategory: (planId: string, categoryId: string, updates: Partial<Omit<BudgetPlanCategory, 'id' | 'subcategories'>> & { subcategories?: BudgetPlanSubcategory[] }) => void
   deletePlanCategory: (planId: string, categoryId: string) => void

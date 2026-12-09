@@ -1360,6 +1360,7 @@ export type Database = {
           intent: string
           name: string
           origin: string
+          planner: Json | null
           rationale: Json | null
           status: string
           updated_at: string
@@ -1378,6 +1379,7 @@ export type Database = {
           intent?: string
           name: string
           origin?: string
+          planner?: Json | null
           rationale?: Json | null
           status?: string
           updated_at?: string
@@ -1396,6 +1398,7 @@ export type Database = {
           intent?: string
           name?: string
           origin?: string
+          planner?: Json | null
           rationale?: Json | null
           status?: string
           updated_at?: string
@@ -1654,6 +1657,14 @@ export type Database = {
       debts: {
         Row: {
           amount: number
+          apr: number | null
+          card_payment: number | null
+          expected_by: string | null
+          pays_in_full: string | null
+          rate_type: string | null
+          repayment_agreed: boolean | null
+          standing: string | null
+          statement_day: number | null
           cleared_at: string | null
           created_at: string
           credit_limit: number | null
@@ -1711,6 +1722,14 @@ export type Database = {
         }
         Insert: {
           amount: number
+          apr?: number | null
+          card_payment?: number | null
+          expected_by?: string | null
+          pays_in_full?: string | null
+          rate_type?: string | null
+          repayment_agreed?: boolean | null
+          standing?: string | null
+          statement_day?: number | null
           cleared_at?: string | null
           created_at?: string
           credit_limit?: number | null
@@ -1768,6 +1787,14 @@ export type Database = {
         }
         Update: {
           amount?: number
+          apr?: number | null
+          card_payment?: number | null
+          expected_by?: string | null
+          pays_in_full?: string | null
+          rate_type?: string | null
+          repayment_agreed?: boolean | null
+          standing?: string | null
+          statement_day?: number | null
           cleared_at?: string | null
           created_at?: string
           credit_limit?: number | null
@@ -3203,6 +3230,45 @@ export type Database = {
           type?: Database["public"]["Enums"]["notification_type"]
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      planner_answers: {
+        Row: {
+          answered_at: string
+          body: Json
+          created_at: string
+          deleted_at: string | null
+          edited_at: string
+          id: string
+          q: string
+          updated_at: string
+          user_id: string
+          v: number
+        }
+        Insert: {
+          answered_at: string
+          body: Json
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string
+          id?: string
+          q: string
+          updated_at?: string
+          user_id: string
+          v?: number
+        }
+        Update: {
+          answered_at?: string
+          body?: Json
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string
+          id?: string
+          q?: string
+          updated_at?: string
+          user_id?: string
+          v?: number
         }
         Relationships: []
       }

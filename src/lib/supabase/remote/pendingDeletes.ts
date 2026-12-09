@@ -11,7 +11,7 @@ export type PendingDeletes = Partial<Record<ListSlice, Record<string, string>>>
 const LIST_SLICES = [
   'paymentMethods', 'incomeSources', 'incomeEvents', 'expenses', 'receipts', 'recurringExpenses', 'subscriptions', 'debts',
   'debtPayments', 'recurringDebtPayments', 'savingsAccounts', 'investmentHoldings', 'savingsTransactions',
-  'recurringSavingsDeposits', 'goals', 'budgetPlans', 'budgetPlanActivations', 'buddgyMemories', 'accountAdjustments',
+  'recurringSavingsDeposits', 'goals', 'budgetPlans', 'budgetPlanActivations', 'buddgyMemories', 'accountAdjustments', 'plannerAnswers',
 ] as const satisfies readonly (keyof Snapshot)[]
 type ListSlice = (typeof LIST_SLICES)[number]
 type Lists = Pick<Snapshot, ListSlice>

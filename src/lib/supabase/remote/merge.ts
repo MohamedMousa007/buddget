@@ -81,6 +81,7 @@ export function mergeSnapshots(local: Snapshot, server: Snapshot, deletedHere?: 
     budgetPlans: merge(local.budgetPlans as WithId[], server.budgetPlans as WithId[]) as Snapshot['budgetPlans'],
     buddgyMemories: merge(local.buddgyMemories as WithId[], server.buddgyMemories as WithId[]) as Snapshot['buddgyMemories'],
     accountAdjustments: merge(local.accountAdjustments as WithId[], server.accountAdjustments as WithId[]) as Snapshot['accountAdjustments'],
+    plannerAnswers: merge(local.plannerAnswers, server.plannerAnswers),
     budgetPlanActivations: merge(local.budgetPlanActivations as WithId[], server.budgetPlanActivations as WithId[]) as Snapshot['budgetPlanActivations'],
   }
 }
