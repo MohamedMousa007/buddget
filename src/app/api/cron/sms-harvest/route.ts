@@ -3,6 +3,8 @@
  *
  * Backfills the masked shape (learned_at, masked_version, masked_body, skeleton_key) of SMS rows that predate it,
  * a few bounded batches per run, then reports counts and the leak scan over what was produced. Counts only.
+ * Then promotes every template that has become eligible since it was learned (one eligibility query; nothing else
+ * re-checks a template that qualifies just by ageing).
  *
  * Auth: `Authorization: Bearer ${CRON_SECRET}`.
  */
@@ -11,6 +13,8 @@ import { isAuthorizedCron } from '@/lib/server/cronAuth'
 import { harvestBatch, type LeakScanResult } from '@/lib/sms/harvest'
 import { sweepMaskedStores } from '@/lib/sms/remaskStores'
 import { createServiceRoleClient } from '@/lib/supabase/service'
+import { checkAndAutoPromote } from '@/lib/sms/promotionChecker'
+import { loadReplayCases } from '@/lib/sms/replayLoader'
 
 export const maxDuration = 60
 
@@ -43,6 +47,9 @@ export async function GET(request: Request) {
     console.error('[cron/sms-harvest] failed', e instanceof Error ? e.message : e)
     return NextResponse.json({ ok: false, processed, batches, legacy, leaks }, { status: 500 })
   }
+
+  // Before the sweep, which may run up to its deadline. Never throws.
+  await checkAndAutoPromote(null, service, { loadReplayCases: (s) => loadReplayCases(service, s) })
 
   // The leak-scan stamp that unlocks raw-text retention is earned here, never by hand: only a COMPLETE sweep of the
   // corpus, corrections and masked log bodies with zero leaks (and a clean harvest) stamps it; any leak clears it.

@@ -50,5 +50,32 @@ export const GENERIC_BANK_PATTERNS: BankPatternSet = {
       paymentInstrument: 'account',
       verified: true,
     },
+    {
+      // "Transfer of EGP 100.50 has been instantly debited from your account XXX123 through IPN on 03-10-2026 08:15 …"
+      id: 'generic-ipn-out-en',
+      regex: /Transfer\s+of\s+([A-Z]{3})\s*([\d,]+(?:\.\d+)?)\s+has\s+been\s+instantly\s+debited\s+from\s+your\s+account\s+X*(\d{3,4})\s+through\s+IPN\s+on\s+(\d{2}-\d{2}-\d{4})/i,
+      kind: 'instant_transfer_out',
+      groups: { currency: 1, amount: 2, last4: 3, datetime: 4 },
+      paymentInstrument: 'account',
+      verified: true,
+    },
+    {
+      // "Transfer of EGP 100.50 has been instantly credited to your account XXX123 through IPN on 03-10-2026 08:15 …"
+      id: 'generic-ipn-in-en',
+      regex: /Transfer\s+of\s+([A-Z]{3})\s*([\d,]+(?:\.\d+)?)\s+has\s+been\s+instantly\s+credited\s+to\s+your\s+account\s+X*(\d{3,4})\s+through\s+IPN\s+on\s+(\d{2}-\d{2}-\d{4})/i,
+      kind: 'instant_transfer_in',
+      groups: { currency: 1, amount: 2, last4: 3, datetime: 4 },
+      paymentInstrument: 'account',
+      verified: true,
+    },
+    {
+      // "ATM Cash Withdrawal of EGP 100.00 has been debited from your account 123XXX45XXX67 on 03/10/2026. …"
+      id: 'generic-atm-withdrawal-en',
+      regex: /ATM\s+Cash\s+Withdrawal\s+of\s+([A-Z]{3})\s*([\d,]+(?:\.\d+)?)\s+has\s+been\s+debited\s+from\s+your\s+account\s+[\dX]+\s+on\s+(\d{2}\/\d{2}\/\d{4})/i,
+      kind: 'atm_withdrawal',
+      groups: { currency: 1, amount: 2, datetime: 3 },
+      paymentInstrument: 'account',
+      verified: true,
+    },
   ],
 }
