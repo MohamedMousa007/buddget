@@ -38,6 +38,7 @@ import { ManualBuilder } from './builder/ManualBuilder'
 import { CreateChooser } from './builder/CreateChooser'
 import { StudioPage } from './studio/StudioPage'
 import { PlanCheer } from './planner/PlanCheer'
+import { isDerivable } from '@/lib/planner/savePlan'
 import { PlannerPage } from './planner/PlannerPage'
 import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { PlanFlow } from './PlanFlow'
@@ -53,6 +54,8 @@ import { useBudgetDeckCopy } from './useDeckCopy'
 import { useBudgetStudioCopy } from './useStudioCopy'
 
 /** The Budget page: the active plan as chapters of blocks, with a This month overlay. */
+const isResumable = (p: { status?: string; planner?: unknown } | undefined) => !!p && p.status === 'draft' && isDerivable(p as never)
+
 export function BudgetPlanPage({ ready }: { ready: boolean }) {
   const planActions = usePlanActions()
   const store = useFinanceStore
@@ -141,7 +144,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         onClose={() => setStudio(null)}
         onApprove={(id) => {
           // The first plan gets the cheer; capture it before the activation changes what "first" means.
-          const first = !store.getState().activeBudgetPlanId
+          const first = !store.getState().activeBudgetPlanId && !store.getState().budgetPlans.some((x) => x.id !== id && x.status === 'ready')
           store.getState().updateBudgetPlan(id, { status: 'ready' })
           setStudio(null)
           finishBuild(id)
@@ -196,7 +199,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         const copy = planActions.duplicate(id)
         if (copy) openBuilder(copy)
       }}
-      onContinue={(id) => (plans.find((p) => p.id === id)?.planner ? setStudio({ intent: null, resumeId: id }) : openBuilder(id))}
+      onContinue={(id) => (isResumable(plans.find((p) => p.id === id)) ? setStudio({ intent: null, resumeId: id }) : openBuilder(id))}
       onClose={onClose}
     />
   )

@@ -1770,10 +1770,11 @@ export const useFinanceStore = create<FinanceStore>()(
             }
           }),
         }))
+        markPlanEdited(get(), planId)
         return sid
       },
 
-      updatePlanSubcategory: (planId, categoryId, subId, updates) =>
+      updatePlanSubcategory: (planId, categoryId, subId, updates) => {
         set((state) => ({
           budgetPlans: state.budgetPlans.map((p) => {
             if (p.id !== planId) return p
@@ -1800,9 +1801,11 @@ export const useFinanceStore = create<FinanceStore>()(
               }),
             }
           }),
-        })),
+        }))
+        markPlanEdited(get(), planId)
+      },
 
-      deletePlanSubcategory: (planId, categoryId, subId) =>
+      deletePlanSubcategory: (planId, categoryId, subId) => {
         set((state) => ({
           budgetPlans: state.budgetPlans.map((p) => {
             if (p.id !== planId) return p
@@ -1816,7 +1819,9 @@ export const useFinanceStore = create<FinanceStore>()(
               ),
             }
           }),
-        })),
+        }))
+        markPlanEdited(get(), planId)
+      },
 
       addSavingsHolding: (h) =>
         set((state) => ({

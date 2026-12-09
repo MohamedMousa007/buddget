@@ -90,10 +90,10 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove }: Pla
   const [approveFailed, setApproveFailed] = useState<'save' | 'blocked' | 'too_big' | null>(null)
   const aborter = useRef<AbortController | null>(null)
 
-  useEffect(() => { saveDraft({ ...draft, savedAt: Date.now() }) }, [draft, saveDraft])
+  useEffect(() => { if (!resumeId) saveDraft({ ...draft, savedAt: Date.now() }) }, [draft, saveDraft, resumeId])
   useEffect(() => {
     const wrote = stored && resumeDraft(stored, intent, Date.now())
-    if (!wrote) setPrefs(useFinanceStore.getState(), { intent: intent ?? null, intentGoal: null })
+    if (!wrote && !resumeId) setPrefs(useFinanceStore.getState(), { intent: intent ?? null, intentGoal: null })
     // Once, on entry: a resumed draft already wrote its intent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -155,7 +155,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove }: Pla
     const st = useFinanceStore.getState()
     const now = new Date()
     const { read: r, plan: p } = buildPlannerPlan(st, now)
-    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now) }, { name: page.planNames.fresh })
+    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now) }, { name: page.planNames.fresh, planId: savedId })
     if (!res.ok) return setFailed(res.reason === 'blocked' ? 'blocked' : 'save')
     setSavedId(res.planId)
     setReviewing(true)
@@ -305,12 +305,12 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove }: Pla
       <PageBody className="space-y-3 lg:pb-6" data-planner-flow="review">
         <PlanReview
           words={words} plan={plan} read={read} prefs={prefs} declined={declined} inflation={read.market.inflation ?? null} prices={prices}
-          madeOn={resumeId ? plan.meta.asOf : null} intentName={plan.meta.intent ? words.t(`budget.${plan.meta.intent}` as 'budget.save') : null}
+          madeOn={resumeId ? useFinanceStore.getState().budgetPlans.find((x) => x.id === resumeId)?.planner?.asOf ?? null : null} intentName={plan.meta.intent ? words.t(`budget.${plan.meta.intent}` as 'budget.save') : null}
           approving={approving} failed={approveFailed}
           onConfirmOrder={(order) => void saveDebtOrder(useFinanceStore.getState(), order)}
           onAcceptTrim={chooseTrim} onUndoTrim={undoTrim} onDeclineTrim={(id) => setDeclined((d) => (d.includes(id) ? d : [...d, id]))}
           onScenario={(sc) => void saveScenario(useFinanceStore.getState(), sc)}
-          onChange={() => backToQuestions()} onQuestions={() => backToQuestions(plan.questions[0]?.id)}
+          onChange={() => backToQuestions()} onQuestions={(id) => backToQuestions(id ?? plan.questions[0]?.id)}
           onApprove={approve} onAskChat={() => useSettingsStore.getState().openAiChatWithSeed(words.t('ask.title'))}
         />
       </PageBody>

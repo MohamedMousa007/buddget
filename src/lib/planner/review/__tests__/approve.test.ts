@@ -43,6 +43,7 @@ describe('editing a plan by hand marks it, through the store actions every edit 
     ['updatePlanCategory', (id, c) => store().updatePlanCategory(id, c, { amount: 1 })],
     ['deletePlanCategory', (id, c) => store().deletePlanCategory(id, c)],
     ['addPlanCategory', (id) => void store().addPlanCategory(id, { name: 'Extra', icon: 'x', amount: 5 })],
+    ['addPlanSubcategory', (id, c) => void store().addPlanSubcategory(id, c, { name: 'Sub', amount: 1 })],
     ['replaceBudgetPlanCategories', (id) => store().replaceBudgetPlanCategories(id, planOf(id).categories.slice(1))],
   ]
   for (const [name, edit] of edits) {

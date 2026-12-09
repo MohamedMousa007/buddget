@@ -49,7 +49,7 @@ export interface PlanReviewProps {
   onDeclineTrim: (lineId: string) => void
   onScenario: (s: Scenario) => void
   onChange: () => void
-  onQuestions: () => void
+  onQuestions: (questionId?: string) => void
   onApprove: () => void
   onAskChat: () => void
 }
@@ -85,8 +85,8 @@ export function PlanReview(p: PlanReviewProps) {
   const trimOf = (lineId: string | null) => (lineId ? (offered.find((tx) => tx.lineId === lineId) as Loose | undefined) ?? null : null)
   const chosenOf = (lineId: string | null) => (lineId && prefs.trims[lineId] !== undefined ? { id: lineId, by: prefs.trims[lineId], label: '' } : null)
   const next = h.next === 'rank' ? [words.t('plan.choose_who_is_paid_first'), () => setSheet({ kind: 'rank' })] as const
-    : h.next === 'questions' ? [words.t('plan.answer_it'), p.onQuestions] as const
-      : h.next === 'income' ? [words.t('plan.add_an_income'), p.onQuestions] as const
+    : h.next === 'questions' ? [words.t('plan.answer_it'), () => p.onQuestions()] as const
+      : h.next === 'income' ? [words.t('plan.add_an_income'), () => p.onQuestions()] as const
         : h.next === 'dates' ? [words.t('plan.see_the_pay_dates'), () => setSheet({ kind: 'dates' })] as const : null
   const whatIfItem: WhatIf | null = sheet?.kind === 'whatif' ? sensitivity[sheet.index] ?? null : null
 
@@ -95,7 +95,7 @@ export function PlanReview(p: PlanReviewProps) {
       <div className="flex flex-col gap-3" data-review="empty">
         <h2 className="text-xl font-semibold tracking-tight" tabIndex={-1}>{words.t('plan.your_plan')}</h2>
         <PromptBanner tone="warning" title={words.t('plan.no_income_is_known_yet')} description={words.t('plan.add_an_income_to_see')} />
-        <Button size="touch" className="w-full" onClick={p.onQuestions}>{words.t('plan.add_an_income')}</Button>
+        <Button size="touch" className="w-full" onClick={() => p.onQuestions()}>{words.t('plan.add_an_income')}</Button>
       </div>
     )
   }
@@ -197,7 +197,7 @@ export function PlanReview(p: PlanReviewProps) {
       {p.prices ? <Kv label={<b>{words.t('plan.prices_updated_on_a', { a: words.dayY(p.prices.date) })}</b>} onClick={() => setSheet({ kind: 'prices' })}>{words.t('plan.prices_row_sub', { n: (p.prices.effects as Loose[]).filter((e) => e.change !== 0).length })}</Kv> : null}
       {sharpen ? (
         <ReviewFold id="sharpen" title={words.t('plan.what_would_make_this_plan')} summary={`${words.plural(plan.questions.length, words.t('plan.open_question'))}${q.estimates.length ? `, ${words.plural(q.estimates.length, words.t('word.estimate'))}` : ''}`}>
-          <Button variant="ghost" size="touch" onClick={p.onQuestions}>{words.t('plan.answer_it')}</Button>
+          <Button variant="ghost" size="touch" onClick={() => p.onQuestions()}>{words.t('plan.answer_it')}</Button>
         </ReviewFold>
       ) : null}
       <p className="text-xs text-[var(--color-brand-text-secondary)]">{words.t('plan.figures_are_for_planning_buddgy', { a: words.dayY(plan.meta.asOf) })}</p>
@@ -206,7 +206,7 @@ export function PlanReview(p: PlanReviewProps) {
       <Button size="touch" className="w-full" disabled={!ok} onClick={p.onApprove} data-approve aria-busy={p.approving}>{words.t('plan.use_this_plan')}</Button>
 
       <LineExplainSheet open={sheet?.kind === 'line'} onClose={close} words={words} plan={plan} lineId={sheet?.kind === 'line' ? sheet.id : null} inflation={p.inflation}
-        trim={trimOf(sheet?.kind === 'line' ? sheet.id : null)} chosen={chosenOf(sheet?.kind === 'line' ? sheet.id : null)} onAcceptTrim={(id) => { p.onAcceptTrim(id); close() }} onDeclineTrim={(id) => { p.onDeclineTrim(id); close() }} onRealAmount={() => { close(); p.onQuestions() }} />
+        trim={trimOf(sheet?.kind === 'line' ? sheet.id : null)} chosen={chosenOf(sheet?.kind === 'line' ? sheet.id : null)} onAcceptTrim={(id) => { p.onAcceptTrim(id); close() }} onDeclineTrim={(id) => { p.onDeclineTrim(id); close() }} onRealAmount={(id) => { close(); p.onQuestions(id) }} />
       <StepSheet open={sheet?.kind === 'step'} onClose={close} words={words} plan={plan} step={sheet?.kind === 'step' ? sheet.id : null} onOpenLine={(id) => setSheet({ kind: 'line', id })} />
       <OwedRankSheet open={sheet?.kind === 'rank'} onClose={close} words={words} plan={plan} saved={prefs.debtOrder} onConfirm={p.onConfirmOrder} />
       <TrimsSheet open={sheet?.kind === 'trims'} onClose={close} words={words} plan={plan} read={p.read} chosen={prefs.trims} declined={p.declined} onAccept={p.onAcceptTrim} onDecline={p.onDeclineTrim} onUndo={p.onUndoTrim} onScenario={p.onScenario} />
