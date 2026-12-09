@@ -79,8 +79,13 @@ export function queueOf(questions: readonly Loose[], skip: PlannerDraft['skip'])
   const later = open.filter((q) => String(skip[q.id]).startsWith('later')).sort((a, b) => n(a) - n(b))
   return [...fresh, ...later]
 }
+/** Questions that ask the same thing with the same answer list: once one is answered, skipped or "none" in this pass, the other is not asked. */
+const TWINS: readonly (readonly string[])[] = [['personal.any', 'lifestyle']]
+const twinDone = (id: string, trail: PlannerDraft['trail']) => TWINS.some((t) => t.includes(id) && t.some((x) => x !== id && trail.some((s) => s.q === x)))
+
 /** The questions not yet answered, skipped or estimated in this pass: the flow walks only these. */
-export const freshOf = (questions: readonly Loose[], skip: PlannerDraft['skip']) => queueOf(questions, skip).filter((q) => !skip[q.id])
+export const freshOf = (questions: readonly Loose[], skip: PlannerDraft['skip'], trail: PlannerDraft['trail'] = []) =>
+  queueOf(questions, skip).filter((q) => !skip[q.id] && !twinDone(q.id, trail))
 
 export type FlowView = 'opener' | 'goal' | 'question' | 'enough' | 'end'
 export interface Flow {
@@ -110,7 +115,7 @@ export interface FlowInput {
 
 /** Where the flow is: the first page, "Plan a big goal"'s choice, a question, the topic-end screen, or nothing left to ask. */
 export function flowOf({ questions, draft, focus, changing, neededCount, hasGoals }: FlowInput): Flow {
-  const fresh = freshOf(questions, draft.skip)
+  const fresh = freshOf(questions, draft.skip, draft.trail)
   const q = fresh.find((x) => x.id === focus) ?? fresh[0] ?? null
   const last = draft.trail[draft.trail.length - 1] ?? null
   const topic = q ? topicOf(q) : 'plan'

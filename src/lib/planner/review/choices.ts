@@ -50,13 +50,28 @@ export interface Move { kind: 'pay' | 'move' | 'hold'; date: string; amount: num
 /** "Your next three moves" from the dated ledger: what to pay, what to move on pay day, what to keep back. */
 export function movesOf(plan: Plan): Move[] {
   const out: Move[] = []
-  for (const p of plan.cashflow.periods) {
+  const periods = plan.cashflow.periods as Loose[]
+  for (const [i, p] of periods.entries()) {
     for (const d of p.due as Loose[]) out.push({ kind: 'pay', date: d.date, amount: d.amount, label: d.label })
     if (p.transfer > 0) out.push({ kind: 'move', date: p.start, amount: p.transfer, label: '' })
-    if (p.holdForNext > 0) out.push({ kind: 'hold', date: p.start, amount: p.holdForNext, label: '' })
+    const hold = holdOf(periods, i)
+    if (hold > 0) out.push({ kind: 'hold', date: p.start, amount: hold, label: '' })
     if (out.length >= 3) break
   }
   return out.filter((m) => m.amount > 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(0, 3)
+}
+
+/**
+ * What to keep back after the pay that starts period `i`, for bills before the pay after it. The ledger's own figure
+ * carries every later period's shortage back (in a deficit it grows to many months of income), so it is bounded by
+ * the next period's own shortage and by the cash there is.
+ */
+export function holdOf(periods: readonly Loose[], i: number): number {
+  const p = periods[i]
+  if (!p || !(p.holdForNext > 0)) return 0
+  const next = periods[i + 1]
+  const gap = next ? Math.max(0, next.dueTotal + next.spread - next.income - (next.repaid ?? 0)) : p.holdForNext
+  return Math.max(0, Math.min(p.holdForNext, gap, p.endBalance))
 }
 
 /** The period of the dated ledger with the lowest balance at its end: the day a beginner should see coming. */

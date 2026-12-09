@@ -3,7 +3,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { PromptBanner } from '@/components/ui/PromptBanner'
-import { lowestPeriod } from '@/lib/planner/review/choices'
+import { holdOf, lowestPeriod } from '@/lib/planner/review/choices'
 import type { Loose, Plan } from '@/lib/planner/types'
 import { LearningNote } from '../LearningNote'
 import { Kv } from './ReviewFold'
@@ -34,7 +34,7 @@ export function PayDatesSheet({ open, onClose, words, plan }: PayDatesSheetProps
           {noIncome || (!cf.firstGapDate && cf.runsOutOn) ? (
             <PromptBanner tone="warning" title={cf.runsOutOn ? words.t('plan.at_this_pace_the_money', { a: words.dayY(cf.runsOutOn) }) : words.t('plan.no_income_is_known_yet')} description={noIncome ? words.t('plan.add_an_income_to_see') : words.t('plan.that_is_if_nothing_is')} />
           ) : null}
-          {(cf.periods as Loose[]).slice(0, 8).map((p) => (
+          {(cf.periods as Loose[]).slice(0, 8).map((p, i) => (
             <Card key={p.start} padding="md" className="flex flex-col gap-2" data-period={p.start}>
               {p === low ? <Badge tone="warn" size="sm" className="w-fit">{words.t('plan.lowest_point')}</Badge> : null}
               <Kv label={<b>{words.t('plan.a_to_b', { a: words.day(p.start), b: words.day(p.end) })}</b>}>{p.income ? `+${f(p.income)}` : words.t('plan.no_pay')}</Kv>
@@ -45,7 +45,7 @@ export function PayDatesSheet({ open, onClose, words, plan }: PayDatesSheetProps
               {p.undatedIncome ? <p className="text-xs text-[var(--color-brand-text-secondary)]">{words.t('plan.html_this_pay_has_no_fixed')}</p> : null}
               <Kv label={words.t('plan.everyday_spending')}>{words.t('plan.a_a_day_for_b', { a: f(p.perDay), b: words.plural(p.days, words.t('word.day')) })}</Kv>
               {p.transfer || p.deferred ? <Kv label={words.t('plan.move_to_savings_and_goals')}>{p.transfer ? f(p.transfer) : words.t('plan.nothing_now')}{p.deferred ? words.t('plan.a_waits_for_a_later', { a: f(p.deferred) }) : ''}</Kv> : null}
-              {p.holdForNext ? <Kv label={words.t('plan.hold_back_for_bills_due')}>{f(p.holdForNext)}</Kv> : null}
+              {holdOf(cf.periods as Loose[], i) ? <Kv label={words.t('plan.hold_back_for_bills_due')}>{f(holdOf(cf.periods as Loose[], i))}</Kv> : null}
               <Kv label={words.t('plan.left_at_the_end')}>{p.endBalance < 0 ? words.t('plan.short_amount', { a: f(-p.endBalance) }) : f(p.endBalance)}</Kv>
             </Card>
           ))}
