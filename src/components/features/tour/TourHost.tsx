@@ -24,6 +24,7 @@ import { ProReveal, useProRevealDue } from './ProReveal'
 import { SavingsStop } from './SavingsStop'
 import { TourBar } from './TourBar'
 import { TourBubble } from './TourBubble'
+import { TourSpotlight } from './TourSpotlight'
 import { TourFinish } from './TourFinish'
 import { SmsStop } from './SmsStop'
 import { SubsStop } from './SubsStop'
@@ -103,6 +104,7 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
           closeSheets()
           skipTourStop()
         }} onClose={() => setConfirming(true)} />
+      {confirming ? <TourSpotlight hole={null} sheetOpen={layout?.sheetOpen} /> : null}
       {confirming ? (
         <TourBubble
           mode="mid"

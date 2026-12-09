@@ -49,7 +49,7 @@ export function ProfileBanner() {
           <span className="min-w-0 flex-1 truncate text-[0.8125rem] font-semibold text-[var(--color-brand-text-primary)]">
             {t.setup.chipLabel}{' '}
             <span className="font-medium text-[var(--color-brand-text-secondary)]">
-              · <span className="font-mono-numbers text-xs">{count}</span>
+              · <span dir="auto" className="font-mono-numbers text-xs">{count}</span>
             </span>
           </span>
           <Progress value={pct} aria-hidden className="w-24 shrink-0">

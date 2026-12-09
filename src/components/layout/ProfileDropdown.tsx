@@ -143,7 +143,7 @@ export function ProfileDropdown({ open, onClose, containerRef, openAnimated = fa
               >
                 <span className={localeInlineLabelClass(locale)}>{t.setup.chipLabel}</span>
                 <span aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--color-brand-primary)_22%,transparent)]"><span className="block h-full bg-[var(--color-brand-primary)]" style={{ width: `${pct}%` }} /></span>
-                <span className="font-mono-numbers text-xs">{setupCount ?? `${pct}%`}</span>
+                <span dir="auto" className="font-mono-numbers text-xs">{setupCount ?? `${pct}%`}</span>
               </button>
               <Divider />
             </>

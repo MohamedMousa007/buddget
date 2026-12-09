@@ -55,7 +55,7 @@ export function TourChecklist({ compact = false, onNavigate, className }: { comp
     <Card className={cn('flex flex-col gap-3', className)}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-[var(--color-brand-text-primary)]">{copy.setup.title}</h2>
-        <span className="font-mono-numbers text-[0.8125rem] text-[var(--color-brand-text-secondary)]">{copy.finishDone(progress.doneCount, progress.total)}</span>
+        <span dir="auto" className="font-mono-numbers text-[0.8125rem] text-[var(--color-brand-text-secondary)]">{copy.finishDone(progress.doneCount, progress.total)}</span>
       </div>
       <Progress value={progress.pct} aria-label={copy.setup.title} />
       <div className="flex flex-col gap-2">

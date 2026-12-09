@@ -45,6 +45,8 @@ export function ProReveal({ variant, onDone }: { variant: 'finish' | 'pause'; on
     onDone()
   }
   const finish = variant === 'finish'
+  // The card face keeps its embossed English date; Arabic reads its own.
+  const factDate = (iso: string | null | undefined) => (locale === 'ar' ? plainDate(iso, locale) : cardDate(iso))
 
   return (
     <BrandedPopup
@@ -66,14 +68,14 @@ export function ProReveal({ variant, onDone }: { variant: 'finish' | 'pause'; on
           flipLabel={p.flip}
           defaultFlipped={turned > 0}
           front={{
-            mark: p.markTrial,
+            mark: locale === 'ar' ? r.profile.trial : p.markTrial,
             name,
             tier: rewards?.tier?.key,
             tierLabel: rewards?.tier ? r.tierLabel(r.tiers[rewards.tier.key].name) : undefined,
             planLine: p.lineTrial,
             facts: [
-              { label: p.memberSince, value: cardDate(view.memberSince ?? user?.created_at) || '—' },
-              { label: p.trialEnds, value: cardDate(view.until) || '—' },
+              { label: p.memberSince, value: factDate(view.memberSince ?? user?.created_at) || '—' },
+              { label: p.trialEnds, value: factDate(view.until) || '—' },
               { label: p.member, value: rewards?.memberNumber == null ? '—' : String(rewards.memberNumber).padStart(4, '0') },
             ],
           }}

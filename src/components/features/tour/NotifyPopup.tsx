@@ -44,7 +44,7 @@ export function NotifyPopup({ onDone }: { onDone: () => void }) {
         {copy.topics.map((t) => (
           <li key={t.label} className="flex items-baseline gap-2 text-[0.8125rem] leading-snug">
             <span className="shrink-0 font-semibold">{t.label}</span>
-            <span className="min-w-0 truncate text-[var(--color-brand-text-secondary)] max-[340px]:hidden">{t.detail}</span>
+            <span dir="auto" className="min-w-0 truncate text-[var(--color-brand-text-secondary)] max-[340px]:hidden">{t.detail}</span>
           </li>
         ))}
       </ul>
