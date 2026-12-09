@@ -21,6 +21,8 @@ export function AddCreditCardSheet() {
   const setActiveModal = useSettingsStore((s) => s.setActiveModal)
   const editingDebtId = useSettingsStore((s) => s.editingDebtId)
   const setEditingDebtId = useSettingsStore((s) => s.setEditingDebtId)
+  const planFields = useSettingsStore((s) => s.debtSheetPlanFields)
+  const resetDebtSheetIntent = useSettingsStore((s) => s.resetDebtSheetIntent)
   const baseCurrency = useFinanceStore((s) => s.settings.baseCurrency)
   const debts = useFinanceStore((s) => s.debts)
   const paymentMethods = useFinanceStore((s) => s.paymentMethods)
@@ -34,6 +36,7 @@ export function AddCreditCardSheet() {
   const close = () => {
     setEditingDebtId(null)
     setActiveModal(null)
+    resetDebtSheetIntent()
   }
 
   const removeCard = async () => {
@@ -50,7 +53,8 @@ export function AddCreditCardSheet() {
       editing={editingPm}
       baseCurrency={baseCurrency}
       lockType="credit_card"
-      titleOverride={isCardEdit ? 'Edit credit card' : 'Add credit card'}
+      titleOverride={isCardEdit ? t.editCreditCardTitle : t.addCreditCardBtn}
+      planFields={planFields}
       onClose={close}
       onDelete={removeCard}
       deleteLabel={t.deleteCardLabel}

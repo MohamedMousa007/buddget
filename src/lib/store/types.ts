@@ -651,6 +651,42 @@ export interface BudgetPlan {
   incomeOverride?: number | null
   rationale?: BudgetPlanRationale | null
   engineVersion?: string | null
+  /** What only a Budget Builder (v3) plan carries (migration 0384); `null` or absent on every other plan. */
+  planner?: PlannerPlanMeta | null
+}
+
+/** One stored category as the planner built it: which engine lines it holds, so a re-open can tell what moved. */
+export interface PlannerPlanLine {
+  /** Stable engine key: the record or line id, or `subscriptions` / `reserve` for the two merged categories. */
+  key: string
+  lineIds: string[]
+  tiers: string[]
+  /** What the lines asked for, minor units of the plan currency. */
+  want: number
+  /** The record the line plans for when it is left unlinked because the app's live amount differs. */
+  record: string | null
+  params: Record<string, string | number | null>
+}
+
+/** Provenance of an approved or draft v3 plan (`budget_plans.planner`, at most 32 KB). */
+export interface PlannerPlanMeta {
+  v: 1
+  engine: string
+  policy: string
+  /** The market the plan was built on, whole and small, so the plan can be rebuilt on it: a figure never moves silently. */
+  snapshot: { id: string; asOf: string; snap: Record<string, unknown> }
+  inputHash: string
+  /** The plan's today; the rebuild on re-open uses it too. */
+  asOf: string
+  scenario: 'current' | 'chosen' | 'all_trims'
+  intent: 'save' | 'goal' | 'debt' | null
+  status: string
+  /** Question ids still open when the plan was built. */
+  missing: string[]
+  undistributed: number
+  lines: Record<string, PlannerPlanLine>
+  /** The person changed a line after approval: the planner never re-derives this plan, it offers a new build. */
+  edited?: boolean
 }
 
 export type SavingsBucket = 'liquid' | 'investment'
@@ -1419,7 +1455,7 @@ export interface FinanceStore {
   /** Creates a plan and makes it active, unless it is a draft (drafts activate only on confirm). */
   addBudgetPlan: (
     name: string,
-    options?: Partial<Pick<BudgetPlan, 'status' | 'intent' | 'origin' | 'rationale' | 'engineVersion'>>
+    options?: Partial<Pick<BudgetPlan, 'status' | 'intent' | 'origin' | 'rationale' | 'engineVersion' | 'planner'>>
   ) => string
   updateBudgetPlan: (
     planId: string,
@@ -1427,7 +1463,7 @@ export interface FinanceStore {
       Pick<
         BudgetPlan,
         | 'name' | 'categories' | 'household' | 'buddgyFlow' | 'buddgyGuidedComplete'
-        | 'status' | 'intent' | 'origin' | 'incomeOverride' | 'rationale' | 'engineVersion'
+        | 'status' | 'intent' | 'origin' | 'incomeOverride' | 'rationale' | 'engineVersion' | 'planner'
       >
     >
   ) => void

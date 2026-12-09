@@ -1476,6 +1476,7 @@ export const en: Dictionary = {
     pickCardHint: 'Tap your card to link this plan to it',
     addCardHint: 'Add a credit card to link this plan',
     addCreditCardBtn: 'Add credit card',
+    editCreditCardTitle: 'Edit credit card',
     chargesTitle: 'Expenses',
     chargesSub: 'Filtered to this card',
     chargesChip: (n) => `Payment · ${n}`,

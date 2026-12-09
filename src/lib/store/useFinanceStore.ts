@@ -93,6 +93,7 @@ import { resendCashDebtPayments } from '@/lib/store/migrations/v23_cash_debt_pay
 import { noteRestored } from '@/lib/store/undoWatch'
 import { dropMistypedFields } from '@/lib/store/persistShape'
 import { stampRateKeys } from '@/lib/market/rateFreshness'
+import { markPlanEdited } from '@/lib/planner/savePlan'
 import { decomposePaymentMethodName, normalizePaymentMethodType } from '@/lib/payment/paymentMethodDefaults'
 const PERSIST_VERSION = 24
 
@@ -1536,6 +1537,7 @@ export const useFinanceStore = create<FinanceStore>()(
               origin: options?.origin ?? 'manual',
               rationale: options?.rationale ?? null,
               engineVersion: options?.engineVersion ?? null,
+              ...(options?.planner ? { planner: options.planner } : {}),
             },
           ],
           activeBudgetPlanId: options?.status === 'draft' ? state.activeBudgetPlanId : id,
@@ -1569,6 +1571,7 @@ export const useFinanceStore = create<FinanceStore>()(
 
       replaceBudgetPlanCategories: (planId, categories) => {
         get().updateBudgetPlan(planId, { categories })
+        markPlanEdited(get(), planId)
       },
 
       setFinancialGoalsNotes: (notes) => set({ financialGoalsNotes: notes }),
@@ -1743,10 +1746,11 @@ export const useFinanceStore = create<FinanceStore>()(
             return { ...p, categories: [...p.categories, row], updatedAt: new Date().toISOString() }
           }),
         }))
+        markPlanEdited(get(), planId)
         return catId
       },
 
-      updatePlanCategory: (planId, categoryId, updates) =>
+      updatePlanCategory: (planId, categoryId, updates) => {
         set((state) => ({
           budgetPlans: state.budgetPlans.map((p) => {
             if (p.id !== planId) return p
@@ -1775,16 +1779,20 @@ export const useFinanceStore = create<FinanceStore>()(
               }),
             }
           }),
-        })),
+        }))
+        markPlanEdited(get(), planId)
+      },
 
-      deletePlanCategory: (planId, categoryId) =>
+      deletePlanCategory: (planId, categoryId) => {
         set((state) => ({
           budgetPlans: state.budgetPlans.map((p) =>
             p.id === planId
               ? { ...p, categories: p.categories.filter((c) => c.id !== categoryId), updatedAt: new Date().toISOString() }
               : p
           ),
-        })),
+        }))
+        markPlanEdited(get(), planId)
+      },
 
       addPlanSubcategory: (planId, categoryId, sub) => {
         const sid = generateId()
@@ -1812,10 +1820,11 @@ export const useFinanceStore = create<FinanceStore>()(
             }
           }),
         }))
+        markPlanEdited(get(), planId)
         return sid
       },
 
-      updatePlanSubcategory: (planId, categoryId, subId, updates) =>
+      updatePlanSubcategory: (planId, categoryId, subId, updates) => {
         set((state) => ({
           budgetPlans: state.budgetPlans.map((p) => {
             if (p.id !== planId) return p
@@ -1842,9 +1851,11 @@ export const useFinanceStore = create<FinanceStore>()(
               }),
             }
           }),
-        })),
+        }))
+        markPlanEdited(get(), planId)
+      },
 
-      deletePlanSubcategory: (planId, categoryId, subId) =>
+      deletePlanSubcategory: (planId, categoryId, subId) => {
         set((state) => ({
           budgetPlans: state.budgetPlans.map((p) => {
             if (p.id !== planId) return p
@@ -1858,7 +1869,9 @@ export const useFinanceStore = create<FinanceStore>()(
               ),
             }
           }),
-        })),
+        }))
+        markPlanEdited(get(), planId)
+      },
 
       addSavingsHolding: (h) =>
         set((state) => ({

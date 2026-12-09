@@ -41,10 +41,12 @@ interface CurrencyListProps {
   /** Rendered above the pinned currencies, e.g. a "None" choice. */
   leading?: React.ReactNode
   autoFocus?: boolean
+  /** A short caveat under a currency's name, e.g. "no rate held"; nothing when it returns undefined. */
+  note?: (code: string) => string | undefined
 }
 
 /** Search, a pinned grid of common currencies, then everything A to Z. Shared by every currency picker. */
-export function CurrencyList({ value, onSelect, base, includeGold = false, codes, leading, autoFocus = false }: CurrencyListProps) {
+export function CurrencyList({ value, onSelect, base, includeGold = false, codes, leading, autoFocus = false, note }: CurrencyListProps) {
   const { locale } = useLocale()
   const cp = useT().inlineCopy.currencyPicker
   const nameOf = useCurrencyName()
@@ -85,6 +87,7 @@ export function CurrencyList({ value, onSelect, base, includeGold = false, codes
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[0.9375rem] font-semibold text-[var(--color-brand-text-primary)]">{nameOf(code)}</span>
           {hasCurrencySign(code) ? <span className="font-mono-numbers block text-xs font-medium text-[var(--color-brand-text-muted)]">{code}</span> : null}
+          {note?.(code) ? <span className="block truncate text-xs text-[var(--color-brand-text-muted)]">{note(code)}</span> : null}
         </span>
         {selected ? <Check className="size-5 shrink-0 text-[var(--color-brand-primary-ink)]" aria-hidden /> : null}
       </button>
@@ -130,7 +133,7 @@ export function CurrencyList({ value, onSelect, base, includeGold = false, codes
                     type="button"
                     onClick={() => onSelect(code)}
                     aria-pressed={selected}
-                    aria-label={`${nameOf(code)} ${code}`}
+                    aria-label={[nameOf(code), code, note?.(code)].filter(Boolean).join(' ')}
                     className={cn(
                       'flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 transition-colors',
                       selected
@@ -140,6 +143,7 @@ export function CurrencyList({ value, onSelect, base, includeGold = false, codes
                   >
                     <CurrencyBadge code={code} selected={selected} className="h-5 w-auto text-lg" />
                     <span className="font-mono-numbers text-[0.625rem] font-semibold text-[var(--color-brand-text-muted)]">{code}</span>
+                    {note?.(code) ? <span className="max-w-full truncate text-[0.625rem] text-[var(--color-brand-text-muted)]">{note(code)}</span> : null}
                   </button>
                 )
               })}

@@ -1,0 +1,17 @@
+[
+{"q":"card:c4","facts":[{"choice":"Gold borrowed from my uncle Gamal that I must return"}]},
+{"q":"housing.paid","facts":[{"domain":"set","path":"housing","data":{"status":"own_paid"}}]},
+{"q":"schedule:spend.c3","facts":[{"domain":"spend","data":{"cat":"food.groceries","label":"Food, electricity and medicine","cadence":{"type":"monthly"}}}]},
+{"q":"car.owned","facts":[{"domain":"set","path":"car","data":{"owned":false}}]},
+{"q":"debts.any","facts":[{"domain":"debts","data":{"creditor":"Gamal","kind":"family","label":"Gold owed to uncle Gamal","value":{"mg":15000,"purity":875}}}]},
+{"q":"savings.any","facts":[{"domain":"accounts","data":{"label":"Wife's gold","type":"gold","role":"store","balance":{"mg":40000,"purity":875}}}]},
+{"q":"transport.any","facts":[{"domain":"spend","data":{"cat":"transport.public","value":{"amt":150,"cur":"EGP"}}}]},
+{"q":"utilities.bills","facts":[{"domain":"spend","data":{"cat":"utilities.electricity","value":{"amt":300,"cur":"EGP"}}},{"domain":"spend","data":{"cat":"utilities.gas","value":{"amt":200,"cur":"EGP"}}},{"domain":"spend","data":{"cat":"utilities.mobile","value":{"amt":80,"cur":"EGP"}}}]},
+{"q":"gameya.any","facts":[]},
+{"q":"irregular.any","facts":[{"domain":"irregular","data":{"cat":"health.medical","label":"ECG","value":{"amt":600,"cur":"EGP"},"due":"2026-12-15"}}]},
+{"q":"personal.any","facts":[{"domain":"spend","data":{"cat":"family.children","value":{"amt":200,"cur":"EGP"}}},{"domain":"spend","data":{"cat":"family.gifts","value":{"amt":250,"cur":"EGP"}}},{"domain":"spend","data":{"cat":"household.supplies","value":{"amt":150,"cur":"EGP"}}}]},
+{"q":"support.family","facts":[]},
+{"q":"health.any","facts":[{"domain":"spend","data":{"cat":"health.medication","value":{"amt":800,"cur":"EGP"}}}]},
+{"q":"subs.any","facts":[]},
+{"q":"goal.details:goals.c5","facts":[{"domain":"goals","data":{"label":"Umrah with my wife","target":{"amt":140000,"cur":"EGP"}}}]}
+]

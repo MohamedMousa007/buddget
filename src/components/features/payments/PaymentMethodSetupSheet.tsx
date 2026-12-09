@@ -10,6 +10,8 @@ import { accountTitle, cardKindLabel } from '@/components/features/accounts/acco
 import { BrandMark } from '@/components/features/accounts/BrandMark'
 import { bankLogoForName } from '@/lib/payment/bankLogos'
 import { DayOfMonthSheet } from '@/components/ui/DayOfMonthSheet'
+import { DebtPlanFields } from '@/components/features/debts/redesign/DebtPlanFields'
+import { EMPTY_PLAN_DRAFT, aprOutOfRange, debtPlanPatch, planDraftOfDebt, type DebtPlanDraft } from '@/lib/debts/planFields'
 import { PickerRow } from '@/components/ui/PickerRow'
 import { Pill } from '@/components/ui/PillButton'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
@@ -90,6 +92,8 @@ interface Props {
   onBack?: () => void
   /** Types this entry never offers, in the type chips and the provider list (the card-only form hides wallets). */
   excludeTypes?: PaymentMethodType[]
+  /** Budget Builder (flag planner_v3): a credit card also shows "For your plan" (pays in full, monthly payment, statement day, rate), saved with the card's terms in one write. Default off. */
+  planFields?: boolean
 }
 
 
@@ -100,7 +104,7 @@ interface Props {
  */
 export function PaymentMethodSetupSheet({
   open, editing, prefill, baseCurrency, onClose, onSaved, nested = false, lockType, titleOverride, parentAccountId, onDelete, deleteLabel,
-  embedded = false, summary, onBack, excludeTypes,
+  embedded = false, summary, onBack, excludeTypes, planFields = false,
 }: Props) {
   const t = useT()
   const addPaymentMethod = useFinanceStore((s) => s.addPaymentMethod)
@@ -140,6 +144,7 @@ export function PaymentMethodSetupSheet({
   const [ccLimit, setCcLimit] = useState('')
   const [ccOutstanding, setCcOutstanding] = useState('')
   const [ccStatementDay, setCcStatementDay] = useState('')
+  const [cardPlan, setCardPlan] = useState<DebtPlanDraft>(EMPTY_PLAN_DRAFT)
   // Prepaid (WS3 3d): its balance today (required, 0 allowed) and whether it is a virtual or internet card.
   const [prepaidBalance, setPrepaidBalance] = useState('')
   const [isVirtual, setIsVirtual] = useState(false)
@@ -184,8 +189,9 @@ export function PaymentMethodSetupSheet({
         setCcLimit(linked?.creditLimit != null ? String(linked.creditLimit) : '')
         setCcOutstanding(linked?.startingBalance ? String(linked.startingBalance) : '')
         setCcStatementDay(linked?.paymentDueDay != null ? String(linked.paymentDueDay) : '')
+        setCardPlan(linked ? planDraftOfDebt(linked) : EMPTY_PLAN_DRAFT)
       } else {
-        setCcLimit(''); setCcOutstanding(''); setCcStatementDay(''); setPaysFromId(undefined)
+        setCcLimit(''); setCcOutstanding(''); setCcStatementDay(''); setCardPlan(EMPTY_PLAN_DRAFT); setPaysFromId(undefined)
         const parent = parentAccountId ? useFinanceStore.getState().paymentMethods.find((m) => m.id === parentAccountId) : undefined
         if (parent) {
           // A card added under an account starts as that account's debit card: same bank, currency and theme.
@@ -286,7 +292,7 @@ export function PaymentMethodSetupSheet({
   const typeLock: PaymentMethodType | undefined = lockType ?? (editing && !CARD_TYPES.includes(editing.type) ? editing.type : undefined)
   const dayInvalid = type === 'credit_card' && cardDayError(ccStatementDay)
   const plan = planNewCard(type, linkedId, prepaidBalance)
-  const canSave = hasProvider && !dayInvalid && (last4 === '' || isSavableTail(last4)) && (editing || type !== 'prepaid_card' || plan.opening !== null)
+  const canSave = hasProvider && !dayInvalid && !(planFields && type === 'credit_card' && aprOutOfRange(cardPlan.apr)) && (last4 === '' || isSavableTail(last4)) && (editing || type !== 'prepaid_card' || plan.opening !== null)
   // A new debit card with no account goes on to its account step; both are saved there together.
   const needsAccount = !editing && plan.needsAccount
 
@@ -340,6 +346,7 @@ export function PaymentMethodSetupSheet({
           creditLimit: num(ccLimit),
           startingBalance: num(ccOutstanding) ?? linked.startingBalance,
           paymentDueDay: parseCardDay(ccStatementDay) ?? undefined,
+          ...(planFields ? debtPlanPatch('card', cardPlan) : {}),
         })
       }
     }
@@ -538,6 +545,9 @@ export function PaymentMethodSetupSheet({
                       value={<Pill icon={<Calendar />}>{dueDay ? ordinal(dueDay) : ltAll.addAccount.choose}</Pill>} />
                   </Card>
                 </section>
+              ) : null}
+              {type === 'credit_card' && planFields ? (
+                <DebtPlanFields kind="card" value={cardPlan} onChange={(p) => setCardPlan((cur) => ({ ...cur, ...p }))} currency={curCode} zIndexClassName={z.currency} />
               ) : null}
 
               <section>

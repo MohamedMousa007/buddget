@@ -1,0 +1,8 @@
+[
+{"q":"card:c9","facts":[{"choice":"keep"}]},
+{"q":"housing.cost","facts":[]},
+{"q":"schedule.check:spend.c3","facts":[{"domain":"spend","data":{"cat":"food.groceries","value":{"amt":6500,"cur":"EGP"},"cadence":{"type":"monthly"}}}]},
+{"q":"schedule.check:spend.c4","facts":[{"domain":"spend","data":{"cat":"transport.fuel","value":{"amt":2200,"cur":"EGP"},"cadence":{"type":"monthly"}}}]},
+{"q":"utilities.bills","facts":[{"domain":"spend","data":{"cat":"utilities.electricity","value":{"amt":1500,"cur":"EGP"}}},{"domain":"spend","data":{"cat":"utilities.mobile","value":{"amt":350,"cur":"EGP"}}}]},
+{"q":"schedule.check:spend.c8","facts":[{"domain":"spend","data":{"cat":"subscriptions.item","label":"Subscriptions","value":{"amt":900,"cur":"EGP"},"cadence":{"type":"monthly"}}}]}
+]

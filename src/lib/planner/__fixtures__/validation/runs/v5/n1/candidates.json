@@ -1,0 +1,13 @@
+[
+  { "id": "c1", "domain": "incomes", "data": { "label": "Pension", "value": { "amt": 4800, "cur": "EGP" }, "cadence": { "type": "monthly", "day": 1 }, "stability": "fixed" }, "quote": "المعاش 4800 بياخدوه من البوسطة اول الشهر", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c2", "domain": "set", "path": "housing", "data": { "status": "own" }, "quote": "عندي بيت ملك ومفيش ايجار", "certainty": "explicit", "assumed": [] },
+  { "id": "c3", "domain": "spend", "data": { "cat": "food.groceries", "label": "Food, electricity and medicine", "value": { "amt": 4000, "cur": "EGP" } }, "quote": "الاكل والكهربا والدوا حوالي 4000", "certainty": "approximate", "assumed": ["currency"], "missing": ["split between food, electricity and medicine"] },
+  { "id": "c4", "domain": "accounts", "data": { "label": "Gold", "type": "gold", "role": "store", "balance": { "mg": 15000 } }, "quote": "واخد من خالي جمال دهب 15 جرام", "certainty": "implied", "assumed": [], "missing": ["purity"],
+    "options": [
+      { "key": "owned", "label": "Gold I now hold (given by my uncle Gamal)", "data": { "label": "Gold", "type": "gold", "role": "store", "balance": { "mg": 15000 } } },
+      { "key": "borrowed", "label": "Gold borrowed from my uncle Gamal that I must return", "domain": "debts", "data": { "label": "Gold from uncle Gamal", "creditor": "Uncle Gamal", "kind": "family", "consequence": "relational" } }
+    ] },
+  { "id": "c5", "domain": "goals", "data": { "label": "Umrah with my wife" }, "quote": "عايز اعمل عمرة انا والحاجة", "certainty": "explicit", "assumed": [], "missing": ["target", "deadline"] },
+  { "id": "c6", "domain": "accounts", "data": { "label": "Cash at home", "type": "cash", "balance": { "amt": 25000, "cur": "EGP" } }, "quote": "فلوسي في البيت 25 الف", "certainty": "explicit", "assumed": ["currency"] },
+  { "id": "c7", "domain": "spend", "data": { "cat": "giving.charity", "label": "Mosque", "value": { "amt": 200, "cur": "EGP" }, "cadence": { "type": "monthly" } }, "quote": "بدفع للجامع 200 كل شهر", "certainty": "explicit", "assumed": ["currency"] }
+]
