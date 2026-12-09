@@ -3303,6 +3303,24 @@ export interface Dictionary {
     principalDupYes: string
     principalDupNo: string
     principalDupDone: string
+    cardCredit: {
+      title: string
+      body: (detail: string) => string
+      choose: string
+      sheetTitle: string
+      pick: string
+      current: string
+      close: string
+      section: string
+      waiting: string
+      auto: string
+      saved: string
+      failed: string
+      earlierBody: (n: number) => string
+      earlierApply: string
+      earlierKeep: string
+      labels: Record<'card_payment' | 'refund' | 'cashback' | 'card_credit' | 'income' | 'person_repayment', string>
+    }
     smsFlags: {
       badgeDuplicate: string
       badgeDate: string

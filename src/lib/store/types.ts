@@ -973,6 +973,14 @@ export interface DebtPayment {
   /** The pocket withdrawal that funded this payment (`savings_transactions.id`); deleting the payment returns it. Legacy rows have none. */
   fundedFromSavingsTxId?: string
   sharedPlanId?: string | null
+  /** D47: this row is money credited to a card that was not the user paying it. It lowers what is owed and is never cash out; `cashback` also lowers spending. Set by the server; absent on a real payment. */
+  creditLabel?: 'card_credit' | 'cashback' | 'income' | 'person_repayment'
+  /** D47: classified by a learnt rule ("auto, learnt" on the row). */
+  creditAuto?: boolean
+  /** D47: the learning key of a card credit the user can answer or change; absent on a real payment. */
+  creditKey?: string
+  /** D47: when it was answered (or filled by a rule). Absent with a key: the question is waiting. */
+  creditAnsweredAt?: string
   createdAt: string
   updatedAt?: string
 }
