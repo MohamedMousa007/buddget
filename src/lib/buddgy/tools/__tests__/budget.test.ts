@@ -24,7 +24,9 @@ const read = (name: string, args: Record<string, unknown> = {}) => {
 interface BudgetRead {
   plan: { ref: string; name: string } | null
   planned: number
-  free: number
+  free: number | null
+  unknownBlocks?: string[]
+  note?: string
   lines: { ref: string; name: string; planned: number; spent?: number; left?: number; locked?: boolean; linked?: boolean }[]
   plans: { ref: string; name: string; status: string; active?: boolean; lines: number; planned: number }[]
 }
