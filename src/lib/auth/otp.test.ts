@@ -30,4 +30,14 @@ describe('single-input OTP (round 3)', () => {
     expect(r).toEqual({ fire: false, last: null })
     expect(nextAutoSubmit('616133', r.last).fire).toBe(true)
   })
+  it('a sentence pasted around the code still yields the code', async () => {
+    const { normalizeOtp } = await import('./otp')
+    expect(normalizeOtp('Your code is 616132')).toBe('616132')
+  })
+  it('a code completed while disabled is not marked sent and fires once enabled', async () => {
+    const { nextAutoSubmit } = await import('./otp')
+    const r = nextAutoSubmit('616132', null, true)
+    expect(r).toEqual({ fire: false, last: null })
+    expect(nextAutoSubmit('616132', r.last, false).fire).toBe(true)
+  })
 })

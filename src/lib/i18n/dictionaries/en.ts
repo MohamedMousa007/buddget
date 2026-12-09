@@ -3914,7 +3914,6 @@ export const en: Dictionary = {
     colour: (name) => `Colour ${name}`,
     colourGroup: 'Colour',
     otpCode: 'Verification code',
-    otpDigit: (n, total) => `Digit ${n} of ${total}`,
     skipToContent: 'Skip to main content',
     goToSlide: (n) => `Go to ${n}`,
     filters: 'Filters',

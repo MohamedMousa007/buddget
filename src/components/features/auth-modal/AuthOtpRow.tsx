@@ -28,9 +28,9 @@ export function AuthOtpRow({ value, onChange, disabled, onComplete }: AuthOtpRow
   onCompleteRef.current = onComplete
 
   useEffect(() => {
-    const r = nextAutoSubmit(digits, lastSubmitted.current)
+    const r = nextAutoSubmit(digits, lastSubmitted.current, !!disabled)
     lastSubmitted.current = r.last
-    if (r.fire && !disabled) onCompleteRef.current?.()
+    if (r.fire) onCompleteRef.current?.()
   }, [digits, disabled])
 
   // Android: pull a freshly-copied code from the clipboard on resume.
@@ -39,7 +39,7 @@ export function AuthOtpRow({ value, onChange, disabled, onComplete }: AuthOtpRow
   const active = Math.min(digits.length, EMAIL_OTP_LENGTH - 1)
 
   return (
-    <div role="group" aria-label={a.otpCode} className="relative flex justify-center gap-2 sm:gap-2.5">
+    <div role="group" aria-label={a.otpCode} dir="ltr" className="relative flex justify-center gap-2 sm:gap-2.5">
       {Array.from({ length: EMAIL_OTP_LENGTH }).map((_, i) => (
         <div
           key={i}
@@ -65,7 +65,6 @@ export function AuthOtpRow({ value, onChange, disabled, onComplete }: AuthOtpRow
         inputMode="numeric"
         pattern="[0-9]*"
         autoComplete="one-time-code"
-        maxLength={EMAIL_OTP_LENGTH * 2}
         aria-label={a.otpCode}
         disabled={disabled}
         className="absolute inset-0 h-full w-full cursor-text opacity-0 text-transparent caret-transparent outline-none"
