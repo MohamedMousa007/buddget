@@ -61,12 +61,15 @@ function debtOutlook(n, alloc, proj, policy) {
       const own = d.paidFrom && d.ownMonthly > 0 ? payoffPlan([{ ...d, monthly: d.ownMonthly }], 0, alloc.strategy, policy.payoffMaxMonths).debts[0] : null
       const date = own ? (own.months !== null && !own.never ? addMonths(n.asOf, own.months) : null) : proj.debts.find((x) => x.id === d.id)?.date ?? null
       const o = own ?? of(d.id)
+      // QA1-1b: where the roll-forward gives the date, it also gives the interest, so one row never mixes two runs (a
+      // flat-rate or instalment plan keeps its contract interest; beyond the projection the payoff run gives both).
+      const projected = !own && date && !d.flat && d.kind !== 'installment' && !d.balanceUnknown ? proj.debts.find((x) => x.id === d.id)?.interest ?? null : null
       return {
         id: d.id, label: d.label, creditor: d.creditor, kind: d.kind, standing: d.standing, balance: d.balance, orig: d.orig, conv: d.conv,
         apr: d.apr, effApr: d.effApr, rateType: d.rateType, aprUnknown: d.aprUnknown, balanceUnknown: d.balanceUnknown, negAm: d.negAm, costly: d.costly,
         monthly: own ? d.ownMonthly : monthlyOf(d), paidFrom: d.paidFrom ?? null, cardSpend: d.cardSpend ?? 0, date, months: d.cardSpend && !date ? null : own ? own.months : date ? monthsTo(n.asOf, date) : o?.months ?? null, beyondProjection: !date && Boolean(o?.months),
         // A debt the payment never clears has no interest total: it would be a figure for a debt that never ends.
-        interest: o?.never ? null : o?.interest ?? 0, interestIncluded: !d.aprUnknown, contractual: Boolean(d.flat), never: d.balanceUnknown ? false : o?.never ?? false,
+        interest: o?.never && !date ? null : projected ?? o?.interest ?? 0, interestIncluded: !d.aprUnknown, contractual: Boolean(d.flat), never: d.balanceUnknown || (date && !own) ? false : o?.never ?? false,
         paymentUnknown: d.paymentUnknown, legalRisk: d.legalRisk, once: d.once, flatMismatch: d.flatMismatch, limit: d.limit, fromCard: d.fromCard,
         // A family debt the lender expects back by a date: late when the plan clears it after that date, or not at all.
         expectedBy: d.expected ? addMonths(n.asOf, d.expectMonths) : null,
@@ -193,7 +196,8 @@ function prefsFor(scenario, prefs, suggestions) {
 function sensitivity(profile, snap, policy, asOf, scenario, prefs, base) {
   const S = policy.sensitivity
   const pct = (x) => Math.round(Math.abs(1 - x) * 100)
-  const variants = S.income.map((x) => ({ id: `income-${pct(x)}`, label: `Income ${pct(x)}% lower`, income: x }))
+  // No income, nothing to lower (QA2-9): "income 10% lower: still covered" would say nothing true.
+  const variants = (base.n.incomeBasis > 0 ? S.income : []).map((x) => ({ id: `income-${pct(x)}`, label: `Income ${pct(x)}% lower`, income: x }))
   const local = snap.gold?.local21k
   const dearer = (x) => (x == null ? x : x * S.goldUp)
   if (snap.gold && base.n.debts.some((d) => d.conv?.via?.kind === 'gold')) variants.push({ id: `gold+${pct(S.goldUp)}`, label: `Gold ${pct(S.goldUp)}% dearer`, snap: { ...snap, gold: { ...snap.gold, perGram24k: snap.gold.perGram24k * S.goldUp, ...(local ? { local21k: { ...local, price: dearer(local.price), buy: dearer(local.buy), sell: dearer(local.sell) } } : {}) } } })
@@ -232,7 +236,9 @@ export function statusOf(questions, alloc, cf, upside = 0) {
 
 /** The most the open answers could add to this month's money: a held-out income, a fallback slow month, a line an
  * answer could remove as already counted (an allowance overlap). */
-function incomeUpside(profile, n, policy, snap) {
+function incomeUpside(profile, n, policy, snap, questions = []) {
+  // QA1-16: income has not been asked yet, so an answer could cover any amount: nothing is short whatever it turns out to be.
+  if (questions.some((q) => q.id === 'income.any')) return Infinity
   const removable = n.flags.overlap.reduce((s, id) => s + (n.lines.find((l) => l.id === id)?.monthly ?? 0), 0)
   const fallback = n.incomes.filter((i) => i.basisFallback).reduce((s, i) => s + i.typical - i.basis, 0)
   const bound = (v) => { const c = v?.amt ? convert(v, snap, n.planCur, 'in') : null; return c && !c.error ? Math.round(c.minor * policy.heldIncomeMonthlyFactor) : 0 }
@@ -358,7 +364,7 @@ export function buildPlan(profile, snap, opts = {}) {
   const options = withDates ? goalOptions(n, alloc, proj, policy, snap, scenario, prefs) : {}
   // D39: covered only when needs and essential known costs are paid in the lean month too.
   const leanShort = (lean.verdict?.shortOnNeeds ?? 0) > 0
-  const base = statusOf(questions, alloc, cf, incomeUpside(profile, n, policy, snap))
+  const base = statusOf(questions, alloc, cf, incomeUpside(profile, n, policy, snap, questions))
   // A short week the person's own un-earmarked savings cover is ok, with the note; timing_gap is for a gap nothing covers.
   const covered = base === 'timing_gap' && Boolean(cf.note) ? 'ok' : base
   const status = covered === 'ok' && leanShort ? 'timing_gap' : covered
@@ -392,6 +398,8 @@ export function buildPlan(profile, snap, opts = {}) {
       undistributed: alloc.undistributed, rankNeeded: alloc.rankNeeded,
       cashShortOn: cf.firstGapDate, runsOutOn: cf.runsOutOn,
       heldOut: n.heldOut, missing: critical.map((q) => q.id),
+      // QA2-9: nothing to plan yet (no income and no cost, debt, goal or commitment): show no verdict, no safety net, no "use this plan".
+      empty: n.incomeBasis <= 0 && !n.lines.length && !n.debts.length && !n.irregular.length && !n.goals.length && !n.commitments.length && !n.longterm.length,
     },
     cur: n.planCur, n, alloc, cashflow: cf, projection: proj,
     debts: withSetAside(debtOutlook(n, alloc, proj, policy), alloc), goals: goalOutlook(n, alloc, proj, options), reserve: reserveOutlook(n, alloc, proj), sinking: sinkingOutlook(n, alloc, proj),

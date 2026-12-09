@@ -71,7 +71,7 @@ export function allocate(n, policy, snap, scenario = 'chosen', prefs = {}) {
     // K6: a dated payment with legal risk has its whole set-aside here, before lifestyle; unfunded, it is a shortfall.
     ...sched.map((d) => ({ id: `${d.id}#min`, ref: d.id, kind: 'debt_min', want: d.minMonthly + (d.once && d.legalRisk && !d.once.past ? d.catchUp : 0), legalRisk: d.legalRisk })),
     ...n.commitments.map((c) => ({ id: c.id, ref: c.id, kind: 'commitment', want: c.monthly, legalRisk: false })),
-    ...n.lines.filter((l) => l.social).map((l) => ({ ...spend(l, 'base', l.monthly), legalRisk: false })),
+    ...n.lines.filter((l) => l.social && !l.onCarry).map((l) => ({ ...spend(l, 'base', l.monthly), legalRisk: false })),
     ...n.irregular.filter((x) => x.social && !x.past && x.steady > 0).map((x) => ({ ...known(x, 'steady', x.steady), legalRisk: false })),
   ].filter((d) => d.want > 0).sort(cmp)
   let rankNeeded = false
@@ -79,7 +79,7 @@ export function allocate(n, policy, snap, scenario = 'chosen', prefs = {}) {
 
   const ladder = {
     needs: () => {
-      const needs = n.lines.filter((l) => l.base > 0)
+      const needs = n.lines.filter((l) => l.base > 0 && !l.onCarry)
       for (const rank of [...new Set(needs.map((l) => l.rank))].sort((a, b) => a - b)) share('needs', needs.filter((l) => l.rank === rank).map((l) => spend(l, 'base', l.base)))
     },
     known: () => seq('known', n.irregular.filter((x) => x.essential && !x.social && !x.past && x.steady > 0).sort(byDue).map((x) => known(x, 'steady', x.steady))),
@@ -114,7 +114,7 @@ export function allocate(n, policy, snap, scenario = 'chosen', prefs = {}) {
 
   const step = {
     // Lifestyle in full, less only the trims the version of the month applies.
-    living: () => seq('living', n.lines.filter((l) => l.need === 'want' && !l.social && l.monthly - trimOf(l) > 0).sort(valued).map((l) => spend(l, 'base', l.monthly - trimOf(l)))),
+    living: () => seq('living', n.lines.filter((l) => l.need === 'want' && !l.social && !l.onCarry && l.monthly - trimOf(l) > 0).sort(valued).map((l) => spend(l, 'base', l.monthly - trimOf(l)))),
     // What a due date needs on top of the steady pace: a bill, a yearly commitment, a debt paid in one sum.
     catchup: () => seq('catchup', [
       ...n.irregular.filter((x) => x.essential && !x.past && x.catchUp > 0).map((x) => known(x, 'catchup', x.catchUp)),
@@ -173,7 +173,8 @@ export function allocate(n, policy, snap, scenario = 'chosen', prefs = {}) {
     const own = parts.filter((p) => p.ref === l.id && p.kind === 'spend')
     const tier = l.base > 0 ? 'needs' : l.social ? 'owed' : 'living'
     const funded = sumF(own)
-    lines.push({ id: l.id, kind: 'spend', tier, group: l.group, cat: l.cat, label: l.label, want: l.monthly, funded, trim: trimOf(l), unfunded: l.monthly - trimOf(l) - funded, need: l.need, dated: l.dated, protect: l.protect, assumedMonthly: l.assumedMonthly, prov: l.prov, conv: l.conv })
+    // A charge on a carried card is spending (it counts in the line's want) paid through the card's own payment: nothing here is unfunded.
+    lines.push({ id: l.id, kind: 'spend', tier, group: l.group, cat: l.cat, label: l.label, want: l.monthly, funded, trim: trimOf(l), unfunded: l.onCarry ? 0 : l.monthly - trimOf(l) - funded, ...(l.onCarry ? { onCard: l.paidBy } : {}), need: l.need, dated: l.dated, protect: l.protect, assumedMonthly: l.assumedMonthly, prov: l.prov, conv: l.conv })
   }
   for (const x of n.irregular) {
     const own = parts.filter((p) => p.ref === x.id && p.kind === 'known')

@@ -19,6 +19,7 @@ export function project(n, policy, snap, scenario, prefs, months = policy.projec
   }
   const goalDate = {}
   const debtDate = {}
+  const debtInterest = {}
   const knownAtDue = {}
   const freed = []
   let starterDate = n.reserve.now >= n.reserve.starterTarget ? n.asOf : null
@@ -54,7 +55,9 @@ export function project(n, policy, snap, scenario, prefs, months = policy.projec
           const steady = Math.ceil(d.bal / Math.max(m, policy.oneOffSpreadMonths))
           return { ...d, balance: d.bal, minMonthly: steady, catchUp: Math.ceil(d.bal / m) - steady, once: { ...d.once, past: false } }
         }
-        const minMonthly = d.expected ? Math.ceil(d.bal / Math.max(1, d.expectMonths - k)) : Math.min(d.minMonthly, d.bal)
+        // QA1-1: the last payment must cover the month's interest too, or a few piastres are left and two months are added.
+        const owedNow = d.bal + (d.flat || d.kind === 'installment' ? 0 : Math.round(d.bal * d.r))
+        const minMonthly = d.expected ? Math.ceil(d.bal / Math.max(1, d.expectMonths - k)) : Math.min(d.minMonthly, owedNow)
         // A flat-rate loan's state is its contractual total; the principal share of it weights a shortage.
         return { ...d, balance: d.flat ? Math.round((d.balance * d.bal) / d.flat.total) : d.bal, minMonthly }
       }),
@@ -93,6 +96,7 @@ export function project(n, policy, snap, scenario, prefs, months = policy.projec
       const interest = d.flat || d.kind === 'installment' ? 0 : Math.round(d.bal * d.r)
       // D40: what goes on a card that carries a balance is added to it each month.
       d.bal = Math.max(0, d.bal + interest - paid + (d.cardSpend ?? 0))
+      debtInterest[d.id] = (debtInterest[d.id] ?? 0) + interest
       if (d.bal === 0 && !debtDate[d.id]) {
         debtDate[d.id] = next
         if (d.scheduled && d.minMonthly > 0) freed.push({ id: d.id, date: next, label: `${d.label} ends`, amount: fundedIn(first[0], `${d.id}#min`) || d.minMonthly })
@@ -116,7 +120,8 @@ export function project(n, policy, snap, scenario, prefs, months = policy.projec
   return {
     months, until: addMonths(n.asOf, months),
     goals: n.goals.map((g) => ({ id: g.id, date: g.remaining === 0 ? n.asOf : goalDate[g.id] ?? null })),
-    debts: n.debts.map((d) => ({ id: d.id, date: debtDate[d.id] ?? null })),
+    // `interest` is what this roll-forward charged up to the date (QA1-1b): the date and the interest of one debt come from one run.
+    debts: n.debts.map((d) => ({ id: d.id, date: debtDate[d.id] ?? null, interest: debtInterest[d.id] ?? 0 })),
     known: n.irregular.map((x) => ({ id: x.id, ...(knownAtDue[x.id] ?? { due: x.due, short: null }) })),
     reserve: { starterDate, fullDate },
     freed: freed.sort(sort),

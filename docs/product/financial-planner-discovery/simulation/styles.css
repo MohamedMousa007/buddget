@@ -13,9 +13,17 @@ body { margin: 0; background: var(--color-brand-bg); color: var(--color-brand-te
 .frame { font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
 .frame .screen { scrollbar-width: none; }
 .frame .ob-status + .screen { padding-block-start: var(--st); } /* the person chooser: no header under the status bar */
-/* The sheet's footer is pinned (ModalShell's .sheet-cta); on a question screen the one primary stays in reach. */
-.frame .q-body > .row:has(> button:only-child) { position: sticky; inset-block-end: 0; z-index: 2; padding-block: 10px; background: var(--color-brand-bg); }
-.frame .test-fab button { cursor: pointer; }
+/* The iPhone's home indicator, under the bottom nav (the native shell draws it; the web page has none). */
+.frame .home-ind { position: absolute; z-index: 70; inset-inline: 0; inset-block-end: 8px; margin-inline: auto; inline-size: 134px; block-size: 5px; border-radius: 999px; background: var(--color-brand-text-primary); pointer-events: none; }
+/* The one primary of a question screen stays in reach at the foot of the scrolling page, whatever is above it. */
+.frame .q-body > .dock { position: sticky; inset-block-end: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px; background: var(--color-brand-bg); }
+/* HeroBand's three cells with fitCells: a figure steps down to fit its cell and is never cut with an ellipsis. The cell
+   is 1/3 of the band less its 28 px of padding; a digit of the mono face is about .62 em wide. */
+.frame .hero-cells { container-type: inline-size; }
+.frame .hero-cell-v { font-size: min(1rem, calc((100cqw / 3 - 28px) / (var(--n, 10) * .62))); }
+.frame .hero-cell-l > span { font-size: min(.65625rem, calc((100cqw / 3 - 28px) / (var(--n, 10) * .74))); }
+/* On a 320 px phone the header keeps the logo and its three buttons; the page title has no room. */
+@media (max-width: 359px) { .frame .hdr-title, .frame .hdr-div { display: none; } }
 [data-drag].drop-here { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
   .frame .sheet > div:last-child { animation: ob-sheet-in .28s cubic-bezier(.2, .9, .25, 1) both; }

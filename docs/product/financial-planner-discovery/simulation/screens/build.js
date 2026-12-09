@@ -16,11 +16,12 @@ export function sRank(c) {
   const f = (x) => money(x, plan.cur)
   const needs = a.parts.filter((p) => p.tier === 'needs' || p.tier === 'known')
   const line = (p) => a.lines.find((l) => l.id === (p.kind === 'spend' || p.kind === 'known' ? p.ref : p.id))
-  const needRows = needs.map((p) => `<div class="kv"><span>${esc(line(p) ? lineLabel(line(p)) : t('build.a_need'))}</span><span>${p.funded >= p.want ? `${f(p.funded)} <small>${t('build.covered')}</small>` : `${t('build.a_of_b', { a: f(p.funded), b: f(p.want) })} <small>${t('build.not_fully_covered')}</small>`}</span></div>`).join('')
+  const needRows = needs.map((p) => `<div class="kv"><span>${esc(line(p) ? lineLabel(line(p)) : t('build.a_need'))}</span><span>${p.funded >= p.want || line(p)?.onCard ? `${f(p.funded)} <small>${t('build.covered')}</small>` : `${t('build.a_of_b', { a: f(p.funded), b: f(p.want) })} <small>${t('build.not_fully_covered')}</small>`}</span></div>`).join('')
   const order = rankOrder(c, s)
   const owed = order.map((id) => a.owed.find((o) => o.id === id)).filter(Boolean)
   const fundedOf = (o) => a.parts.find((p) => p.tier === 'owed' && p.id === o.part)?.funded ?? 0
   const needed = a.rankNeeded || (a.ranked && a.ranked.length)
+  const unranked = plan.debts.perDebt.filter((d) => (d.balance === null || d.balance > 0) && !owed.some((o) => o.id === d.id))
   const rows = owed.map((o, i) => dragRow(`<div class="rank-row"><span class="grip" aria-hidden="true">${icon('grip', 18)}</span>${tinted('landmark', '--color-cat-3')}<span class="lr-t"><span class="lr-name">${ltr(i + 1)}. ${esc(labelText(o.label))}</span>${o.legalRisk ? `<span class="lr-sub">${chip(t('build.legal_risk'), 'warn')}</span>` : ''}</span><span class="lr-fig"><span class="lr-amt">${s.debtOrder || !a.rankNeeded ? f(fundedOf(o)) : f(o.want)}</span>${s.debtOrder || !a.rankNeeded ? `<span class="lr-of">${t('build.of_a', { a: f(o.want) })}</span>` : ''}</span>
     <span class="rank-moves">${i > 0 ? tap(icon('chevron-up', 20), 'rankUp', { id: o.id }, { cls: 'icon-tap mv', label: `${t('build.move_a_up', { a: labelText(o.label) })}` }) : ''}${i < owed.length - 1 ? tap(icon('chevron-down', 20), 'rankDown', { id: o.id }, { cls: 'icon-tap mv', label: `${t('build.move_a_down', { a: labelText(o.label) })}` }) : ''}</span></div>
     ${o.legalRisk ? `<p class="fine">${t('build.marked_and_shown_first_as')}</p>` : ''}`, o.id, i)).join('')
@@ -32,9 +33,10 @@ export function sRank(c) {
   }
   return `<h2 tabindex="-1">${t('build.which_would_you_pay_first')}</h2>
   <p class="lead">${t('build.what_you_must_pay_this', { a: f(a.undistributed + owed.reduce((tx, o) => tx + fundedOf(o), 0)) })}</p>
-  ${a.rankNeeded && !s.debtOrder ? `<div data-suggested="1">${say('thinking', t('rank.suggested'), t('rank.suggested_why'))}</div>` : ''}
-  <div class="label">${t('build.what_you_need_to_live')}</div><div class="card">${needRows || `<p class="fine">${t('build.html_no_needs_entered_yet')}</p>`}</div>
+  ${a.rankNeeded && !s.debtOrder ? `<p class="lead" data-suggested="1"><b>${t('rank.suggested')}</b> ${t('rank.suggested_why')}</p>` : ''}
   <div class="label" id="owed-label">${t('build.everything_else_you_owe_in')}</div><ol class="rank-list" aria-labelledby="owed-label">${rows}</ol>
+  ${unranked.length ? `<div class="rows">${unranked.map((d) => `<div class="ledger-row">${tinted('landmark', '--color-cat-3')}<span class="lr-t"><span class="lr-name">${esc(labelText(d.label))}</span><span class="lr-sub">${t('build.not_ranked')}${d.expectedBy ? ` · ${t('rec.by', { a: dayY(d.expectedBy) })}` : ''}</span></span></div>`).join('')}</div>` : ''}
+  ${tap(`<span><b>${esc(t('build.what_you_need_to_live'))}</b></span><span class="chev" aria-hidden="true">${icon(s.fold.includes('needs') ? 'chevron-down' : 'next', 16)}</span>`, 'fold', { id: 'needs' }, { cls: 'tap fold-b', controls: s.fold.includes('needs') ? 'open' : 'shut' })}${s.fold.includes('needs') ? `<div class="card">${needRows || `<p class="fine">${t('build.html_no_needs_entered_yet')}</p>`}</div>` : ''}
   ${a.rankNeeded ? `<p class="fine">${t('build.until_you_choose_a_is', { a: f(a.undistributed) })}</p>` : `<p class="fine">${t('build.done_the_plan_pays_in', { a: a.firstMissed ? ` ${t('build.the_first_payment_that_cannot', { a: esc(labelText(a.firstMissed)) })}` : '' })}</p>`}
   <div class="row">${a.rankNeeded ? btn(t('build.use_this_order'), 'rankUse', {}, { cls: 'primary' }) : btn(t('build.continue'), 'go', { to: plan.suggestions.length ? 'trims' : 'plan' }, { cls: 'primary' })}</div>`
 }

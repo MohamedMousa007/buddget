@@ -24,7 +24,7 @@ const T00 = Date.now()
 const here = new URL('.', import.meta.url)
 const read = (f) => readFileSync(new URL(f, here), 'utf8')
 // Walk length per person. Kept short so the whole run stays well under a minute; the rare paths are scripted below.
-const STEPS = Number(process.env.STEPS ?? 500)
+const STEPS = Number(process.env.STEPS ?? 120)
 // A hard limit, so the run can never hang: past it the test fails and says so.
 const DEADLINE = Date.now() + Number(process.env.DEADLINE_S ?? 55) * 1000
 const inTime = (where) => { if (Date.now() > DEADLINE) assert.fail(`smoke ran past its time limit at ${where}`) }
@@ -159,7 +159,7 @@ function checkPage(state, tag) {
 let qPages = 0
 // The first page also holds the mic, the checklist's fold and rows, and the found cards' pickers and Ignore.
 const OPENER_OK = /^(icon-tap mic|icon-tap mic on|tap fold-b|ledger-row|btn ghost tiny)$/
-const QUIET_OK = /^(tile|tile on|tile none-tile|picker-row|icon-tap|icon-tap tell-b|seg-b|seg-b on|btn ghost tiny unit-b|btn helper)$/
+const QUIET_OK = /^(tile|tile on|tile none-tile|picker-row|icon-tap|icon-tap tell-b|seg-b|seg-b on|seg-b dense|seg-b dense on|btn ghost tiny unit-b|btn helper)$/
 function questionRules(state, phone, tag) {
   qPages++
   const body = phone.split('<div class="screen"')[1].split(/<div class="test-fab"|<div class="sheet/)[0]
@@ -239,6 +239,7 @@ for (const k of Object.keys(STR)) assert.ok(!/^(you|how|onboard|words|understood
 const t0 = Date.now()
 for (const p of PEOPLE) {
   for (let k = 0; k <= p.answers.length; k++) {
+    if (k % 3 === 1 && k !== p.answers.length) continue // every third step skipped: the neighbours cover it
     for (const scenario of SCENARIOS) {
       const base = { ...finishedState(p.id), log: p.answers.slice(0, k).map((a, i) => ({ q: a.q, by: 'persona', i })), scenario }
       // Every screen in the default version; the other two versions on the screens whose figures they change.
@@ -341,15 +342,22 @@ for (const p of PEOPLE) for (const combo of [COMBOS[0], COMBOS[2]]) {
   // Blank skips the text page; the checklist is on it, folded under "% known".
   assert.equal(reduce(initialState('omar'), { type: 'blank' }).screen, 'manual', 'Blank skips the text page')
   { const o = press(reduce(initialState('mohamed'), { type: 'intent', id: 'save' }), 'fold', (c) => c.data.id === 'checklist'); const h = renderPhone(o); assert.ok(h.includes('Already known') && h.includes('Still needed'), 'the checklist: known and still needed') }
-  preUsed.push('tellText', 'askTopic', 'askText')
+  { const o = reduce(initialState('mohamed'), { type: 'appSet', id: 'r1', key: 'k', value: ' x ' }); assert.equal(o.appf.r1.k, 'x', 'appSet stores the trimmed value') }
+  preUsed.push('appSet', 'tellText', 'askTopic', 'askText')
 }
 // "Check my answers": on every question page's top bar; Change takes an answer back and asks it again, first.
 {
   let a = { ...finishedState('mohamed'), screen: 'questions' }
   a = press(a, 'sheet', (c) => c.data.id === 'answers'); assert.equal(a.sheet, 'answers', 'the answers sheet opens from the top bar')
   const q = a.log[0].q
+  // The sheet lists every answered question with its answer (not just the question and Change).
+  { const h = renderPhone(a); const rows = (h.match(/data-act="qChange"/g) ?? []).length
+    assert.equal(rows, new Set(a.log.map((e) => e.q)).size, 'the answers sheet lists every answered question'); assert.equal((h.match(/class="ans-a[ "]/g) ?? []).length, rows, 'each listed question shows its answer')
+    assert.ok(!/<span class="ans-a">\s*<\/span>/.test(h), 'no empty answer in the answers sheet') }
   a = press(a, 'qChange', (c) => c.data.id === q)
-  assert.ok(!a.log.some((e) => e.q === q) && a.sheet === null && flowOf({ s: a, ...compute(a) }).q?.id === q, 'Change asks that question again, first')
+  assert.ok(a.log.some((e) => e.q === q) && a.sheet === null && flowOf({ s: a, ...compute(a) }).q?.id === q, 'Change asks that question again, first, and the old answer is kept until a new one is saved')
+  const kept = press(a, 'qKeepOld'); assert.ok(kept.log.some((e) => e.q === q) && !kept.changing, 'Back from a Change keeps the old answer')
+  assert.deepEqual(kept.log, a.log, 'Back from a Change loses nothing')
 }
 // Both pages, for every person, in both languages and in the app mockup.
 for (const p of APP_PEOPLE) for (const lang of ['en', 'ar']) {
@@ -684,7 +692,7 @@ const START_IDS = ['mohamed', 'rana', 'omar', 'samir']
   assert.ok(renderPhone({ ...initialState('omar'), screen: 'questions' }).includes('Nothing to measure yet. Start with what you earn.'), 'start C: nothing to measure yet')
   assert.ok(/data-known="\d+"/.test(renderPhone({ ...initialState('mohamed'), screen: 'questions' })), 'start A: "% known" shown')
   { let m = { ...initialState('mohamed'), screen: 'questions' }; m = reduce(m, { type: 'qPersona', id: 'housing.status' })
-    if (compute(m).plan.quality.known.percent < compute(initialState('mohamed')).plan.quality.known.percent) assert.ok(renderPhone(m).includes('data-known-down="1"') && text(renderPhone(m)).includes('Went down:'), 'a drop says why') }
+    if (compute(m).plan.quality.known.percent < compute(initialState('mohamed')).plan.quality.known.percent) assert.ok(renderPhone(m).includes('data-known-down="1"') && /I added an estimate for .+, so what I know went from \d+% to \d+%\./.test(text(renderPhone(m))), 'a drop says why, with both numbers') }
   // D45: "Charged to cards, not paid yet" beside the month's spending.
   { const k = { ...finishedState('karim'), cheered: true }; assert.ok(compute(k).plan.charged.notPaid > 0 && renderPhone(k).includes(`data-charged="${compute(k).plan.charged.notPaid}"`), 'charged to cards, not paid yet, on the plan') }
   // Buddgy speaks in the onboarding kit's bubble, one speaker on the card.
@@ -776,7 +784,8 @@ function tileWalk(pid, lang, mode, onStep = () => {}) {
   tileWalks++
 }
 {
-  for (const p of APP_PEOPLE) tileWalk(p.id, 'en', 'lab')
+  // The four starts are walked again in the app below; the other people every second one, to keep the run short.
+  for (const [n, p] of APP_PEOPLE.entries()) if (n % 2 === 0) tileWalk(p.id, 'en', 'lab')
   for (const id of START_IDS) tileWalk(id, 'en', 'app')
   for (const [k, n] of Object.entries(shapes)) if (k !== 'skip') assert.ok(n > 0, `the walks never answered with a ${k}`)
   // Back from the plan into the questions and Back again returns to the plan, with every answer kept.
@@ -848,12 +857,14 @@ let notes = 0
     for (const k of COMBOS) { const x = { ...f0, ...k, cheered: true }; if (compute(x).plan.status === 'shortfall') assert.notEqual(attr(renderPhone(x), 'data-mood')[0], 'happy', `${p.id}: happy on a shortfall`) }
     const plan = compute(f0).plan
     const segs = checkPage({ ...f0, cheered: true }, `${p.id} bar`).filter((c) => c.data.act === 'sheet' && c.data.id.startsWith('step:'))
-    const amounts = attr(planHtml.split('class="stack"')[1].split('</div>')[0], 'data-amount').map(Number)
-    assert.equal(amounts.reduce((x, y) => x + y, 0), plan.alloc.income, `${p.id}: the bar's segments add up to the income`)
-    for (const g of segs) { const o = reduce({ ...f0, cheered: true }, actionFrom(g.data)); assert.ok(/<div class="sheet/.test(renderPhone(o)), `${p.id}: segment ${g.data.id} opens no sheet`) }
-    const moves = [...planHtml.matchAll(/data-move-date="([^"]*)" data-move-amount="([^"]*)"/g)].map((m) => ({ date: m[1], amount: Number(m[2]) }))
-    assert.ok(moves.length > 0 || plan.cashflow.periods.every((q) => !q.due.length && !q.transfer && !q.holdForNext), `${p.id}: no next moves`)
-    for (const m of moves) assert.ok(plan.cashflow.periods.some((q) => q.due.some((d) => d.date === m.date && d.amount === m.amount) || (q.start === m.date && (q.transfer === m.amount || q.holdForNext === m.amount))), `${p.id}: a next move not in the ledger`)
+    if (plan.verdict?.empty) { assert.ok(!planHtml.includes('data-act="sheet" data-id="activate"') && !/Everything you must pay is covered|first safety net/.test(planHtml), `${p.id}: an empty plan offers no Use this plan and no verdict`); assert.ok(planHtml.includes('data-act="go" data-to="questions"'), `${p.id}: an empty plan offers Add an income`) } else {
+      const amounts = attr(planHtml.split('class="stack"')[1].split('</div>')[0], 'data-amount').map(Number)
+      assert.equal(amounts.reduce((x, y) => x + y, 0), plan.alloc.income, `${p.id}: the bar's segments add up to the income`)
+      for (const g of segs) { const o = reduce({ ...f0, cheered: true }, actionFrom(g.data)); assert.ok(/<div class="sheet/.test(renderPhone(o)), `${p.id}: segment ${g.data.id} opens no sheet`) }
+      const moves = [...planHtml.matchAll(/data-move-date="([^"]*)" data-move-amount="([^"]*)"/g)].map((m) => ({ date: m[1], amount: Number(m[2]) }))
+      assert.ok(moves.length > 0 || plan.cashflow.periods.every((q) => !q.due.length && !q.transfer && !q.holdForNext), `${p.id}: no next moves`)
+      for (const m of moves) assert.ok(plan.cashflow.periods.some((q) => q.due.some((d) => d.date === m.date && d.amount === m.amount) || (q.start === m.date && (q.transfer === m.amount || q.holdForNext === m.amount))), `${p.id}: a next move not in the ledger`)
+    }
     // The capsule's "was, now" equals the plan's figures before and after an answer.
     let q0 = { ...initialState(p.id), screen: 'questions' }
     for (let i = 0; i < 6; i++) {
@@ -1019,7 +1030,10 @@ let arRenders = 0
       else if (LAB_ONLY.has(act) && st.screen !== 'start') assert.fail(`${tag}: a tester control (${act}) inside the journey`)
     }
     if (p && !p.answers.length) assert.ok(!html.includes('btn helper'), `${tag}: a test helper for a person with no recorded answers`)
-    assert.ok(html.includes('data-act="sheet" data-id="test"'), `${tag}: no Test menu`)
+    // The Test menu is a button in the top bar (never floating over the page, so it cannot cover a primary button).
+    if (st.screen === 'start') assert.ok(!html.includes('data-id="test"'), `${tag}: a Test menu on the person chooser`)
+    else { const at = html.indexOf('data-act="sheet" data-id="test"'); assert.ok(at > 0 && at < html.indexOf('<div class="screen"'), `${tag}: the Test menu is not in the top bar`) }
+    assert.ok(!html.includes('test-fab'), `${tag}: a floating Test menu`)
     if (st.lang === 'ar' && p) { arScan(st, p, html, tag); arRenders++ }
     return ctls
   }

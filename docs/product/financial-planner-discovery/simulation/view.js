@@ -16,7 +16,7 @@ import { pickerSheet } from './screens/pickers.js'
 import { sStart, testMenuSheet } from './screens/tester.js'
 import './copy.ar.js'
 import './copy.app.js'
-import { journeyFrame, buddgyHead } from './screens/kit.js'
+import { journeyFrame, buddgyHead, icon } from './screens/kit.js'
 import { statusBar, appHeader, bottomNav } from './kit/partials.js'
 
 export { initialState, compute }
@@ -57,7 +57,7 @@ export function moodOf(c) {
 }
 
 /** The app's chrome around the builder: the mobile header (titled Budget) and the bottom nav, as on every app page. */
-const header = () => appHeader(esc(t('app.nav.budget')), '')
+const header = (state, open) => appHeader(esc(t('app.nav.budget')), '', state.mode === 'app' ? tap(icon('ellipsis', 20), 'sheet', { id: 'test' }, { cls: 'icon-tap hdr-test', label: t('menu.open'), controls: open ? 'open' : 'shut' }) : '') + (state.lang === 'ar' ? `<div class="draft-row"><span class="draft-chip" data-draft="1">${esc(t('frame.draft'))}</span></div>` : '')
 const nav = () => bottomNav({ nav: esc(t('app.nav.main')), flow: esc(t('app.nav.flow')), accounts: esc(t('app.nav.accounts')), savings: esc(t('app.nav.savings')), debts: esc(t('app.nav.debts')) })
 
 export function renderPhone(state) {
@@ -65,7 +65,7 @@ export function renderPhone(state) {
   setLang(state.lang)
   const c = { s: state, ...compute(state) }
   const app = state.mode === 'app'
-  const bar = state.screen === 'questions' ? questionBar(c, header()) : journeyFrame(CHAPTER[state.screen] ?? 'budget', [t('chapter.budget'), t('chapter.questions'), t('chapter.plan')], state.sheet === 'leave', state.lang === 'ar', header())
+  const bar = state.screen === 'questions' ? questionBar(c, header(state, state.sheet === 'test')) : journeyFrame(CHAPTER[state.screen] ?? 'budget', [t('chapter.budget'), t('chapter.questions'), t('chapter.plan')], state.sheet === 'leave', header(state, state.sheet === 'test'))
   const mood = moodOf(c)
   // Buddgy beside every screen's title (StudioHeading's bare mark), in the mood that fits; on the question card Buddgy
   // speaks in its bubble instead (one speaker).
@@ -76,11 +76,10 @@ export function renderPhone(state) {
   const sheet = sheetOf(c, state.sheet) + cheer
   // While a sheet is open, the screen, the top bar and the nav behind it are inert (no focus, no taps, hidden from readers).
   const inert = sheet ? ' inert' : ''
-  // The app mockup: no top bar on the person chooser; the Test menu button sits above the primary button area.
+  // The app mockup: no top bar on the person chooser; the Test menu opens from the top bar's overflow button.
   const top = app && state.screen === 'start' ? '' : bar.replace('<div class="appbar"', `<div class="appbar"${inert}`)
-  const menu = app ? `<div class="test-fab"${inert}>${btn(t('menu.open'), 'sheet', { id: 'test' }, { cls: 'fab-b' })}</div>` : ''
   const tabs = app && state.screen === 'start' ? '' : nav().replace('<nav class="tabbar"', `<nav class="tabbar"${inert}`)
-  const html = `<div class="frame" dir="${dir}" lang="${state.lang}"${app ? ' data-mode="app"' : ''}>${statusBar()}${top}<div class="screen" data-screen="${state.screen}"${inert}><div class="page">${body2}</div></div>${tabs}${menu}${sheet}</div>`
+  const html = `<div class="frame" dir="${dir}" lang="${state.lang}"${app ? ' data-mode="app"' : ''}>${statusBar()}${top}<div class="screen" data-screen="${state.screen}"${inert}><div class="page">${body2}</div></div>${tabs}${sheet}</div>`
   // Engine text can carry dates as YYYY-MM-DD; a person reads "1 Aug 2027". Only text between tags is changed.
   // A run in the other language (held English in Arabic, the word العربية in English) gets its own lang and dir.
   const runs = (tx) => tx.replaceAll(EN, '<span lang="en" dir="ltr">').replaceAll(AR_RUN, '<span lang="ar" dir="rtl">').replaceAll(END, '</span>')

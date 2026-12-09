@@ -3,13 +3,14 @@
 // answer controls (tiles, one amount, a list), at most one primary and at most one quiet text action. A record's
 // "do you have any" question opens the record's own sheet from a kind tile; everything else is answered here.
 import { esc, btn, tap, area, chip } from '../ui.js'
-import { t, STR, money, eng, engPlain, askText, plural, dayY, ltr, describe, labelText, estBasis, STATUS } from '../copy.js'
+import { t, STR, money, eng, engPlain, askText, plural, dayY, ltr, describe, labelText, estBasis, STATUS, ord, MONTHS_LONG } from '../copy.js'
 import { freshOf, topicOf, TOPICS, personaAnswer, leftOf, AT, compute } from '../model.js'
 import { questionForm, savesOnTap } from './fields.js'
 import { say, icon, iconFor, learningNote, pickerRow, buddgyHead, sheet, tinted } from './kit.js'
 import { recordKindOf, catName } from './records.js'
-import { tellOf } from '../state.js'
+import { tellOf, changedQuestion } from '../state.js'
 import { toMinor } from '../engine/money.js'
+import { CATS } from '../engine/catalog.js'
 import { estimateFor } from '../engine/policy.js'
 
 const fam = (q) => String(q?.id ?? '').split(':')[0]
@@ -34,6 +35,9 @@ export function flowOf(c) {
   const last = s.trail[s.trail.length - 1] ?? null
   const needed = plan.questionSummary?.needed ?? plan.questions.filter((x) => x.critical).length
   const topic = q ? topicOf(q) : 'plan'
+  // Change on an answer: that question again, with the old answer still held until a new one is saved.
+  const changing = s.changing ? changedQuestion(s) : null
+  if (changing) return { view: 'question', fresh, q: changing, last, needed, topic: topicOf(changing), changing: true }
   // The first page after an intent card: tell Buddgy in your own words, or skip to the questions.
   if (s.intent && s.opened === false) return { view: 'opener', fresh, q, last, needed, topic }
   if (s.intent === 'goal' && !s.intentGoal && !s.goalSkip) return { view: 'goal', fresh, q, last, needed, topic }
@@ -48,9 +52,9 @@ export function questionBar(c, header = '') {
   const { s, plan } = c
   const f = flowOf(c)
   const undo = s.trail.length && f.view !== 'goal' && f.view !== 'opener'
-  const back = undo ? tap(icon('back'), 'qUndo', {}, { cls: 'icon-tap', label: t('q.back_label') }) : tap(icon('back'), 'back', {}, { cls: 'icon-tap', label: t('frame.back_label') })
+  const back = f.changing ? tap(icon('back'), 'qKeepOld', {}, { cls: 'icon-tap', label: t('q.keep_label') }) : undo ? tap(icon('back'), 'qUndo', {}, { cls: 'icon-tap', label: t('q.back_label') }) : tap(icon('back'), 'back', {}, { cls: 'icon-tap', label: t('frame.back_label') })
   const skip = f.view === 'question' ? btn(t('frame.skip'), 'qLater', { id: f.q.id }, { cls: 'ghost tiny skip-b', label: t('q.skip_label') })
-    : f.view === 'goal' ? btn(t('frame.skip'), 'goalSkip', {}, { cls: 'ghost tiny skip-b' }) : f.view === 'opener' ? btn(t('frame.skip'), 'openerSkip', {}, { cls: 'ghost tiny skip-b', label: t('opener.skip') }) : '<span class="skip-b" aria-hidden="true"></span>'
+    : f.view === 'goal' ? btn(t('frame.skip'), 'goalSkip', {}, { cls: 'ghost tiny skip-b' }) : '<span class="skip-b" aria-hidden="true"></span>'
   const cur = TOPICS.indexOf(f.topic)
   // On the topic-end screen only the topics before the next one are done; the plan segment is the current one.
   const upTo = TOPICS.indexOf(f.view === 'enough' ? f.next : f.topic)
@@ -60,7 +64,7 @@ export function questionBar(c, header = '') {
   return `<div class="appbar" data-q-bar="1">${header}<div class="qbar-row">${back}
     <div class="qbar-mid" role="img" aria-label="${esc(t('frame.chapter_of', { n: cur + 1, total: TOPICS.length, name: t(`topic.${f.topic}`) }))}"><small class="ch-name">${esc(t(`topic.${f.topic}`))}</small><div class="segs">${segs}</div></div>
     ${tap(icon('list-checks', 20), 'sheet', { id: 'answers' }, { cls: 'icon-tap', label: t('answers.open'), controls: s.sheet === 'answers' ? 'open' : 'shut' })}${skip}</div>
-    <div class="qbar-sub">${plan.alloc.income ? leftFigure(plan, s.move) : '<span></span>'}${s.lang === 'ar' ? `<span class="draft-chip" data-draft="1">${esc(t('frame.draft'))}</span>` : ''}${known}</div></div>`
+    <div class="qbar-sub">${plan.alloc.income ? leftFigure(plan, s.move) : '<span></span>'}${known}</div></div>`
 }
 
 /** "Left after what you must pay", slim, with the last move as was and now (document 25, point 9). */
@@ -75,7 +79,8 @@ function leftFigure(plan, move) {
 function insight(c, f) {
   const { s, plan } = c
   const k = plan.quality.known
-  if (s.down) return `<p class="insight" data-known-down="1">${esc(t('known.down', { a: s.down.part ? t(`known.part.${s.down.part}`) : labelText(s.down.label ?? '') }))}</p>`
+  if (f.changing) return ''
+  if (s.down) return `<p class="insight" data-known-down="1">${esc(t('known.down', { a: s.down.part ? t(`known.part.${s.down.part}`) : labelText(s.down.label ?? ''), from: ltr(`${s.down.from}%`), to: ltr(`${s.down.to}%`) }))}</p>`
   const last = f.last
   const line = (kind, text) => `<p class="insight" data-insight="${kind}">${esc(text)}</p>`
   if (last && last.q !== f.q?.id) {
@@ -170,7 +175,7 @@ function questionView(c, f) {
   ${answerOf(c, q)}
   ${quiet ? `<div class="quiet-row">${quiet}</div>` : ''}
   ${mine && s.mode !== 'app' ? `<div class="card sim"><div class="label">${t('build.simulation_a_s_own_answer', { a: esc(persona.name) })}</div><div class="meta">${mine.facts.filter((x) => x.domain !== 'answered').length ? mine.facts.filter((x) => x.domain !== 'answered').map((x) => esc(describe(x, { cheques: plan.n.market.legalRisk }))).join('<br>') : t('build.none')}</div>${btn(t('build.answer_as_a', { a: persona.name }), 'qPersona', { id: q.id }, { cls: 'helper' })}</div>` : ''}
-  ${primary ? `<div class="row">${primary}</div>` : ''}</div>`
+  ${primary ? `<div class="row dock">${primary}</div>` : ''}</div>`
 }
 
 /** "Plan a big goal": which goal comes first, as tiles; a new goal opens the goal sheet. Skip leaves it to Buddgy. */
@@ -189,7 +194,7 @@ function enoughView(c, f) {
   return `<div class="q-body" data-enough="1">${say('happy', t('topic.done', { a: t(`topic.${f.last.topic}`) }))}
   <h2 class="q-title" tabindex="-1">${t('enough.title')}</h2>${insight(c, f)}<p class="lead">${esc(t('enough.lead', { n: f.fresh.length }))}</p>
   <div class="quiet-row">${btn(t('enough.keep'), 'keepGoing', { id: f.next }, { cls: 'quiet' })}</div>
-  <div class="row">${btn(t('build.build_my_plan'), 'go', { to: plan.alloc.rankNeeded ? 'rank' : 'plan' }, { cls: 'primary' })}</div></div>`
+  <div class="row dock">${btn(t('build.build_my_plan'), 'go', { to: plan.alloc.rankNeeded ? 'rank' : 'plan' }, { cls: 'primary' })}</div></div>`
 }
 
 /** Nothing fresh to ask: what stays open (skipped or estimated), Build my plan, and Ask me those again. */
@@ -201,7 +206,7 @@ function endView(c, f) {
   ${insight(c, f)}<p class="lead">${open.length ? t('build.a_open_because_you_said', { a: plural(open.length, t('build.question_stays'), t('build.questions_stay')) }) : t('build.every_part_of_your_picture')}</p>
   ${open.map((x) => `<div class="line"><span>${esc(askText(x))}</span><span class="chip ${x.critical ? 'warn' : ''}">${esc(String(s.skip[x.id]).startsWith('later') ? t('q.chip_skipped') : t('q.chip_estimated'))}</span></div>`).join('')}
   ${open.length ? `<div class="quiet-row">${btn(t('build.ask_me_those_again'), 'qAgain', {}, { cls: 'quiet' })}</div>` : ''}
-  <div class="row">${btn(t('build.build_my_plan'), 'go', { to: plan.alloc.rankNeeded ? 'rank' : 'plan' }, { cls: 'primary' })}</div></div>`
+  <div class="row dock">${btn(t('build.build_my_plan'), 'go', { to: plan.alloc.rankNeeded ? 'rank' : 'plan' }, { cls: 'primary' })}</div></div>`
 }
 
 export function sQuestions(c) {
@@ -239,8 +244,9 @@ export function checklist(c) {
     return to ? tap(`${inner}${icon('next', 16, 2, 'pr-chev')}`, 'sheet', { id: to }, { cls: 'ledger-row' }) : `<div class="ledger-row">${inner}</div>`
   }
   const neededRow = (d) => {
-    const q = d.open.find((id) => plan.questions.some((x) => x.id === id))
-    const inner = `${tinted('clock', '--color-brand-amber')}<span class="lr-t"><span class="lr-name">${esc(engPlain(d.label))}</span><span class="lr-sub">${esc(t(d.status === 'needed' ? 'answers.why_needed' : 'answers.why_question', { n: d.open.length }))}</span></span>`
+    const open = d.open ?? []
+    const q = open.find((id) => plan.questions.some((x) => x.id === id))
+    const inner = `${tinted('clock', '--color-brand-amber')}<span class="lr-t"><span class="lr-name">${esc(engPlain(d.label))}</span><span class="lr-sub">${esc(t(d.status === 'needed' || !open.length ? 'answers.why_needed' : 'answers.why_question', { n: open.length }))}</span></span>`
     return q ? tap(`${inner}${icon('next', 16, 2, 'pr-chev')}`, 'qFocus', { id: q }, { cls: 'ledger-row' }) : `<div class="ledger-row">${inner}</div>`
   }
   return `${known.length ? `<h3 class="sg-l">${t('answers.known')}</h3><div class="rows">${known.map(knownRow).join('')}</div>` : ''}
@@ -256,7 +262,12 @@ function openerView(c, f) {
   const k = plan.quality.known
   const pct = k.percent === null ? t('known.none_short') : t('known.n', { n: k.percent })
   const open = s.fold.includes('checklist')
-  const found = r.found.map((x) => `<div class="kv tell-row"><span dir="auto">“${esc(x.quote)}”<small> ${money(toMinor(x.amount, plan.cur), plan.cur)}</small></span><span>${pickerRow(t('tell.what'), x.cat && x.cat !== 'dismiss' ? catName(x.cat) : t('tell.choose'), `category|tell|${x.i}`)}${x.held ? `<small class="fine">${t('tell.held')}</small>` : ''}${x.cat !== 'dismiss' ? btn(t('tell.ignore'), 'tellPick', { id: `found:${x.i}`, key: 'dismiss' }, { cls: 'ghost tiny' }) : ''}</span></div>`).join('')
+  const found = r.found.map((x) => {
+    const ignored = x.cat === 'dismiss'
+    return `<div class="tell-row"><p class="tell-q" dir="auto">“${esc(x.quote)}” <b>${money(toMinor(x.amount, plan.cur), plan.cur)}</b></p>
+    ${ignored ? `<p class="fine">${t('tell.ignored')}</p>` : `<div class="rows">${pickerRow(t('tell.what'), x.cat ? catName(x.cat) : t('tell.choose'), `category|tell|${x.i}`)}</div>${x.held ? `<small class="fine">${t('tell.held')}</small>` : ''}`}
+    <div class="row end">${ignored ? btn(t('tell.undo'), 'tellPick', { id: `found:${x.i}`, key: 'undo' }, { cls: 'ghost tiny' }) : btn(t('tell.ignore'), 'tellPick', { id: `found:${x.i}`, key: 'dismiss' }, { cls: 'ghost tiny' })}</div></div>`
+  }).join('')
   const mic = tap(icon(s.tell.listening ? 'square' : 'mic', s.tell.listening ? 16 : 20), 'tellMic', {}, { cls: `icon-tap mic${s.tell.listening ? ' on' : ''}`, label: s.tell.listening ? t('opener.mic_stop') : t('opener.mic'), pressed: Boolean(s.tell.listening) })
   return `<div class="q-body" data-opener="1">${say('talking', t('opener.say'), s.intent && !s.log.length ? t(`questions.intent_${s.intent}`) : '')}
   <h2 class="q-title" tabindex="-1">${t('opener.title')}</h2>
@@ -266,18 +277,65 @@ function openerView(c, f) {
   <div class="quiet-row">${btn(t('opener.skip'), 'openerSkip', {}, { cls: 'quiet' })}</div>
   ${tap(`<span><b>${esc(pct)}</b><small>${esc(t('opener.checklist'))}</small></span><span class="chev" aria-hidden="true">${icon(open ? 'chevron-down' : 'next', 16)}</span>`, 'fold', { id: 'checklist' }, { cls: 'tap fold-b', controls: open ? 'open' : 'shut' })}
   ${open ? `<div class="fold-body">${checklist(c)}</div>` : ''}
-  <div class="row">${btn(s.tell.read && r.found.some((x) => x.cat && x.cat !== 'dismiss' && !x.held) ? t('opener.use') : t('build.continue'), 'openerGo', {}, { cls: 'primary' })}</div></div>`
+  <div class="row dock">${btn(s.tell.read && r.found.some((x) => x.cat && x.cat !== 'dismiss' && !x.held) ? t('opener.use') : t('build.continue'), 'openerGo', {}, { cls: 'primary' })}</div></div>`
 }
 
-/** "Check my answers" (a real sheet: ModalShell + V3SheetHeader): every answer so far, each with Change, then the
- * checklist. Change takes the answer back and asks it again; the flow goes on from there. */
+/** An option that is a spending category code is shown by the category's name (screens/fields.js does the same). */
+const optName = (o) => (CATS[o] ? labelText(CATS[o].label) : engPlain(o))
+/** What was given, in words: each field of the question as it was asked, with its value. */
+function givenText(c, e) {
+  const { plan } = c
+  const num = (v) => Number(String(v).replace(/,/g, ''))
+  const parts = []
+  for (const f of e.question?.fields ?? []) {
+    const v = e.values?.[f.key]
+    if (v === undefined || v === '') continue
+    const cur = f.cur ?? plan.cur
+    const amt = (x) => (Number.isFinite(num(x)) ? money(toMinor(num(x), cur), cur) : String(x))
+    if (f.kind === 'amount') parts.push(amt(v))
+    else if (f.kind === 'choice') parts.push([].concat(v).map(optName).join(', '))
+    else if (f.kind === 'day') parts.push(t('fields.the_a', { a: ord(Number(v)) }))
+    else if (f.kind === 'date') parts.push(dayY(String(v)))
+    else if (f.kind === 'count' && f.key === 'month') parts.push(MONTHS_LONG[Number(v) - 1] ?? String(v))
+    else if (f.kind === 'rate') parts.push(ltr(`${v}%`))
+    else if (f.kind === 'list') {
+      const nameKey = f.rows.find((r) => r.kind === 'text')?.key
+      const amtKey = f.rows.find((r) => r.kind === 'amount')?.key
+      const rows = v.map((r) => [nameKey && r[nameKey] ? engPlain(r[nameKey]) : '', amtKey && r[amtKey] !== undefined ? amt(r[amtKey]) : ''].filter(Boolean).join(' ')).filter(Boolean)
+      parts.push(rows.length > 3 ? `${rows.slice(0, 3).join(', ')} +${rows.length - 3}` : rows.join(', '))
+    } else parts.push(String(v))
+  }
+  return parts.filter(Boolean).join(' · ')
+}
+/** The answer to one question as the sheet shows it: given, none, left out, estimated, skipped, or saved in a record. */
+function answerLine(c, id) {
+  const { s, persona } = c
+  const e = s.log.find((x) => x.q === id)
+  if (!e) return String(s.skip[id]).startsWith('later') ? t('answers.skipped') : t('answers.estimated', { a: '' }).replace(/\s+$/, '')
+  if (e.by === 'none') return t('answers.none_given')
+  if (e.by === 'leaveout' || e.by === 'remove') return t('answers.left_out')
+  if (e.by === 'record') return t('answers.in_app')
+  if (e.by === 'estimate') { const v = Object.values(e.values ?? {})[0]; const cur = e.question?.fields?.[0]?.cur ?? c.plan.cur; return t('answers.estimated', { a: money(toMinor(Number(v), cur), cur) }) }
+  if (e.by === 'fields') return givenText(c, e) || t('answers.recorded')
+  if (e.by === 'persona') {
+    const facts = (persona.answers[e.i]?.facts ?? []).filter((x) => x.domain !== 'answered')
+    return facts.length ? facts.slice(0, 2).map((x) => describe(x, { cheques: c.plan.n.market.legalRisk })).join('; ') : t('answers.none_given')
+  }
+  return t('answers.recorded')
+}
+
+/** "Check my answers" (a real sheet: ModalShell + V3SheetHeader): every question answered or skipped so far, in the order
+ * of the topics, each with its answer and Change, then the checklist. Change opens the question again with the old
+ * answer still held; Back keeps it. */
 export function answersSheet(c) {
   const { s } = c
-  const base = compute({ ...s, log: [], trail: [], skip: {} }).plan.questions
-  const ask = (id) => { const q = base.find((x) => x.id === id); const fam = String(id).split(':')[0]; return q ? askText(q) : `ask.${fam}` in STR && !String(id).includes(':') ? t(`ask.${fam}`, { name: '' }) : t('answers.other') }
+  const base = compute({ ...s, log: [], trail: [], skip: {}, changing: null }).plan.questions
+  const title = (id) => { const q = base.find((x) => x.id === id); return q ? titleOf(c, q, false) : String(id).startsWith('estimate.confirm:') ? t('answers.estimate_row') : t('answers.other') }
   const ids = [...new Set([...s.log.map((e) => e.q), ...Object.keys(s.skip)])].filter((id) => !String(id).startsWith('card:') || base.some((x) => x.id === id))
-  const rows = ids.map((id) => `<div class="kv"><span>${esc(ask(id))}${s.skip[id] ? ` ${chip(String(s.skip[id]).startsWith('later') ? t('q.chip_skipped') : t('q.chip_estimated'), 'warn')}` : ''}</span><span>${btn(t('answers.change'), 'qChange', { id }, { cls: 'ghost tiny', label: `${t('answers.change')}: ${ask(id)}` })}</span></div>`).join('')
-  return sheet({ title: t('answers.title'), sub: t('answers.sub'), cls: 'answers-sheet', body: `${rows ? `<h3 class="sg-l">${t('answers.yours')}</h3><div class="card">${rows}</div>` : `<p class="fine">${t('answers.none')}</p>`}
+  const topicIx = (id) => { const q = base.find((x) => x.id === id); return q ? TOPICS.indexOf(topicOf(q)) : TOPICS.length }
+  const sorted = ids.map((id, n) => ({ id, n })).sort((a, b) => topicIx(a.id) - topicIx(b.id) || a.n - b.n).map((x) => x.id)
+  const rows = sorted.map((id) => `<div class="ans-row"><div class="ans-t"><span class="ans-q">${esc(title(id))}</span><span class="ans-a">${esc(answerLine(c, id))}</span></div>${btn(t('answers.change'), 'qChange', { id }, { cls: 'ghost tiny', label: `${t('answers.change')}: ${title(id)}` })}</div>`).join('')
+  return sheet({ title: t('answers.title'), sub: t('answers.sub'), cls: 'answers-sheet', body: `${rows ? `<h3 class="sg-l">${t('answers.yours')}</h3><div class="rows">${rows}</div>` : `<p class="fine">${t('answers.none')}</p>`}
   ${checklist(c)}
   <div class="row">${btn(t('known.open'), 'sheet', { id: 'known' }, { cls: 'ghost tiny' })}</div>`, footer: btn(t('known.close'), 'sheetClose', {}, { cls: 'primary' }) })
 }

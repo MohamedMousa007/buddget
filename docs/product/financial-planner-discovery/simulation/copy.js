@@ -58,7 +58,10 @@ export const eng = (k, fallback = '') => {
   return en
 }
 /** A plain engine string with no key (an option, a checklist part, a title): the Arabic draft by its English text. */
+/** The engine's own wording for a blank form names controls this builder does not have; the page says it its own way. */
+const UI_MSG = { 'Fill in at least one, or choose None': 'form.fill_or_skip', 'This question has nothing to fill in; choose None, Not sure or Later': 'form.nothing_to_fill' }
 export function engPlain(text) {
+  if (UI_MSG[text]) return t(UI_MSG[text])
   if (LANG !== 'ar' || text == null) return text
   const x = PLAIN_AR(String(text))
   if (x === HELD) return held(String(text))
@@ -455,9 +458,9 @@ add({
   "state.offline_body": "Your plan still works here. Your words wait until you are back online.",
   "state.empty_title": "Nothing here yet",
   "state.empty_body": "Tell me what comes in, and your plan starts to appear.",
-  "plan.hero_must": "You must pay",
+  "plan.hero_must": "Must pay",
   "plan.hero_short": "Short by",
-  "plan.hero_left": "Left after that",
+  "plan.hero_left": "Left after",
   "cheer.title": "Your first plan is ready.",
   "cheer.body": "It covers everything you must pay this month. Have a look, then use it when you are ready.",
   "cheer.see": "See my plan",
@@ -511,9 +514,9 @@ add({
   "pick.choose_first": "Choose one to continue.",
   "learn.net_line": "A first, small safety net comes before paying extra on debt.",
   "learn.net_why": "Without a cushion, one surprise bill often goes back on a card or into debt. A small one first keeps a bad week from becoming new debt; the fuller one is built after.",
-  "plan.hero_label": "Your plan this month",
+  "plan.hero_label": "This month",
   "plan.hero_unit": "comes in",
-  "plan.hero_free": "No job yet",
+  "plan.hero_free": "Unplanned",
   "plan.hero_chip_ok": "Everything is covered",
   "plan.hero_chip_timing_gap": "Covered, with one short week",
   "plan.hero_chip_needs_info": "One answer needed",
@@ -730,7 +733,7 @@ add({
   "known.none_short": "Nothing yet",
   "known.nothing": "Nothing to measure yet. Start with what you earn.",
   "known.explain": "{n}% of this month's money comes from numbers you gave me; the rest is my estimate.",
-  "known.down": "Went down: {a} added as an estimate",
+  "known.down": "I added an estimate for {a}, so what I know went from {from} to {to}.",
   "known.part.housing": "home costs",
   "known.part.food": "food",
   "known.part.utilities": "bills",
@@ -1060,4 +1063,25 @@ add({
   "answers.why_needed": "The plan needs this to be right",
   "answers.why_question": "Questions left: {n}",
   "answers.other": "An earlier answer"
+})
+
+// QA round fixes: wording for Close, the answers sheet, an ignored card and a blank form.
+Object.assign(STR, {
+  "frame.close": "Close",
+  "frame.close_label": "Close: your answers are saved",
+  "answers.skipped": "Skipped",
+  "answers.estimated": "Estimated about {a}",
+  "answers.none_given": "None",
+  "answers.left_out": "Left out",
+  "answers.in_app": "Saved in your app",
+  "answers.recorded": "Answered",
+  "answers.estimate_row": "An estimate to confirm",
+  "tell.ignored": "Ignored",
+  "tell.undo": "Undo",
+  "q.keep_label": "Back: keep my earlier answer",
+  "known.part.income": "income",
+  "plan.due_short": "The plan does not cover this yet",
+  "build.not_ranked": "Not ranked: no payment is planned for it this month",
+  "form.fill_or_skip": "Type an answer, or choose Skip.",
+  "form.nothing_to_fill": "There is nothing to fill in here. Use Skip to leave it for later."
 })

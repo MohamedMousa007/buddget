@@ -62,7 +62,7 @@ export const statusBar = () => `<div class="statusbar" aria-hidden="true"><span 
 /** The mobile header (DesktopHeaderBar mobile row): wordmark, divider, the section title, the Budget button (brand
  * tint on a budget route, as BudgetHeaderButton) and the avatar. Chrome only: the controls are not part of this demo
  * screen, so they are drawn, not wired. */
-export const appHeader = (title, avatarLabel) => `<div class="hdr"><span class="hdr-logo">${wordmark(24)}</span><span class="hdr-div"></span><span class="hdr-title">${title}</span><span class="hdr-end"><span class="hdr-btn-wrap"><span class="hdr-budget">${icon('sliders-horizontal', 18, 1.75)}</span></span><span class="hdr-btn-wrap"><span class="hdr-avatar" title="${avatarLabel}">${icon('user', 16)}</span></span></span></div>`
+export const appHeader = (title, avatarLabel, extra = '') => `<div class="hdr"><span class="hdr-logo">${wordmark(24)}</span><span class="hdr-div"></span><span class="hdr-title">${title}</span><span class="hdr-end">${extra}<span class="hdr-btn-wrap"><span class="hdr-budget">${icon('sliders-horizontal', 18, 1.75)}</span></span><span class="hdr-btn-wrap"><span class="hdr-avatar" title="${avatarLabel}">${icon('user', 16)}</span></span></span></div>`
 
 /** The bottom nav (BottomNav.tsx): Flow, Accounts, the + button, Savings, Debts. None is current inside the builder. */
 export function bottomNav(labels) {

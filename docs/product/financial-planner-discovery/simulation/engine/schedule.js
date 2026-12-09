@@ -70,7 +70,8 @@ export function occurrences(c, from, to) {
   else if (c.type === 'biweekly') step(c.anchor, 14)
   // A pay that falls in a window (the 10th to the 20th) is placed on the last day of it: the latest it can arrive.
   // A monthly pay whose next date the app snapped to a working day (document 24): that month's date is the snapped one.
-  else if (c.type === 'monthly') eachMonth((y, m) => push(c.next && c.next.slice(0, 7) === `${y}-${String(m).padStart(2, '0')}` ? c.next : md(y, m, c.day ?? c.window?.[1] ?? 1)))
+  // QA1-6: nothing is paid before the next pay date the app gave: a computed date in an earlier month is not a pay day.
+  else if (c.type === 'monthly') eachMonth((y, m) => { const key = `${y}-${String(m).padStart(2, '0')}`; if (!c.next || key >= c.next.slice(0, 7)) push(c.next && c.next.slice(0, 7) === key ? c.next : md(y, m, c.day ?? c.window?.[1] ?? 1)) })
   else if (c.type === 'semimonthly') eachMonth((y, m) => c.days.forEach((day) => push(md(y, m, day))))
   else if (c.type === 'quarterly') for (let d = c.anchor, i = 0; d < to && i < 400; d = addMonths(c.anchor, 3 * ++i)) push(d)
   else if (c.type === 'annual') eachMonth((y, m) => m === c.month && push(md(y, m, c.day ?? 1)))

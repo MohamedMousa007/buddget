@@ -59,15 +59,19 @@ export function cardOf(pm, debt, prov) {
     ...(debt?.paymentDueDay ? { dueDay: debt.paymentDueDay } : {}),
   }, pm.planner)
 }
+const INSTALMENT_PER_MONTH = { weekly: 52 / 12, biweekly: 26 / 12, quarterly: 1 / 3, yearly: 1 / 12, annually: 1 / 12 }
 export const DEBT_KIND = { installment: 'installment', credit_card: 'credit_card', general: 'bank_loan' }
 export function debtOf(d, prov) {
   const kind = d.debtType === 'personal' ? (d.relationship === 'friend' ? 'friend' : 'family') : DEBT_KIND[d.debtType] ?? 'bank_loan'
   const pay = d.installmentAmount != null
+  // QA1-8: an instalment paid weekly, every two weeks, quarterly or yearly is planned at its monthly equivalent (the app
+  // holds no date for the other days, so the amount is scaled, not scheduled).
+  const perMonth = INSTALMENT_PER_MONTH[d.installmentFrequency] ?? 1
   return overlay({
     id: d.id, label: d.name, creditor: d.creditor ?? d.installmentProviderName ?? d.personName ?? d.name, kind,
     ...(d.balance != null ? { value: money(d.balance, d.currency) } : {}),
-    ...(pay ? { payment: money(d.installmentAmount, d.currency), cadence: { type: 'monthly', ...(d.paymentDueDay ? { day: d.paymentDueDay } : {}) } } : {}),
-    ...(d.installmentCount != null ? { remaining: d.installmentCount } : {}),
+    ...(pay ? { payment: money(perMonth === 1 ? d.installmentAmount : Math.round(d.installmentAmount * perMonth * 100) / 100, d.currency), cadence: { type: 'monthly', ...(d.paymentDueDay ? { day: d.paymentDueDay } : {}) } } : {}),
+    ...(d.installmentCount != null ? { remaining: perMonth === 1 ? d.installmentCount : Math.ceil(d.installmentCount / perMonth) } : {}),
     ...(d.interestFree ? { apr: 0 } : {}),
     prov,
   }, d.planner)
@@ -83,7 +87,7 @@ export function goalOf(g, prov) {
     prov,
   }, g.planner)
 }
-const CYCLE = { monthly: (s) => ({ type: 'monthly', ...(s.billingDay ? { day: s.billingDay } : {}) }), yearly: (s) => ({ type: 'annual', month: s.billingMonth ?? 1, ...(s.billingDay ? { day: s.billingDay } : {}) }), quarterly: (s) => ({ type: 'quarterly', anchor: s.nextBillingDate }), weekly: (s) => ({ type: 'weekly', anchor: s.nextBillingDate }) }
+const CYCLE = { monthly: (s) => ({ type: 'monthly', ...(s.billingDay ? { day: s.billingDay } : {}) }), yearly: (s) => ({ type: 'annual', month: s.billingMonth ?? (s.nextBillingDate ? Number(s.nextBillingDate.slice(5, 7)) : 1), ...((s.billingDay ?? (s.nextBillingDate ? Number(s.nextBillingDate.slice(8, 10)) : null)) ? { day: s.billingDay ?? Number(s.nextBillingDate.slice(8, 10)) } : {}) }), quarterly: (s) => ({ type: 'quarterly', anchor: s.nextBillingDate }), weekly: (s) => ({ type: 'weekly', anchor: s.nextBillingDate }) }
 export function subscriptionOf(s, prov) {
   return overlay({ id: s.id, cat: 'subscriptions.item', label: s.name, value: money(s.amount, s.currency), cadence: (CYCLE[s.billingCycle] ?? CYCLE.monthly)(s), prov }, s.planner)
 }
@@ -117,14 +121,17 @@ export function fromApp(app, { at = '2026-12-01' } = {}) {
     cards: pms.filter((x) => CARD_TYPES[x.type]).map((x) => cardOf(x, cardDebt(x), prov)),
     debts: [...debts.filter((d) => d.direction !== 'they_owe' && d.debtType !== 'credit_card').map((d) => debtOf(d, prov)), ...(planner.debts ?? [])],
     goals: [...(app.goals ?? []).map((g) => goalOf(g, prov)), ...(planner.goals ?? [])],
-    spend: [...(app.subscriptions ?? []).filter((s) => s.status !== 'cancelled').map((s) => subscriptionOf(s, prov)), ...(planner.spend ?? [])],
+    spend: [...(app.subscriptions ?? []).filter((s) => s.status !== 'cancelled' && s.status !== 'paused').map((s) => subscriptionOf(s, prov)), ...(planner.spend ?? [])],
   }
   // Rule 3: irregular income ("What's your income like?") with no income source is not "no income": the usual month,
   // when the tour stored one, becomes a varying income, and the slow month is asked.
+  // The tour writes `onboarding.incomeVaries { kind, average? }` (PR #144); `incomeAverage` is the older field and still counts.
   const tour = fp.onboarding?.tour ?? null
   const status = tour?.status ?? {}
-  if (!p.incomes.length && (status.income === 'none' || fp.incomeStability === 'variable') && fp.incomeAverage) {
-    p.incomes.push({ id: 'inc.varying', label: 'Income', value: money(fp.incomeAverage, app.profile.currency), cadence: { type: 'irregular' }, net: true, stability: 'variable', prov })
+  const varies = fp.onboarding?.incomeVaries ?? null
+  const average = varies?.kind === 'varies' ? varies.average : fp.incomeAverage
+  if (!p.incomes.length && (status.income === 'none' || fp.incomeStability === 'variable' || varies?.kind === 'varies') && average > 0) {
+    p.incomes.push({ id: 'inc.varying', label: 'Income', value: money(average, app.profile.currency), cadence: { type: 'irregular' }, net: true, stability: 'variable', prov })
   }
   // Rules 1, 2 and 4: a done stop closes its "do you have any" and "anyone else" questions; `none` does the same only
   // where none means none and no record says otherwise; skipped or missing closes nothing.
@@ -138,6 +145,8 @@ export function fromApp(app, { at = '2026-12-01' } = {}) {
   if (Number.isInteger(fp.dependents) && !p.household?.children) p.household = { ...(p.household ?? {}), children: Array.from({ length: fp.dependents }, () => ({})) }
   if (typeof fp.hasCar === 'boolean' && !p.car) p.car = { owned: fp.hasCar }
   if (fp.supportsOthers === false) answered.add('support.family')
+  // "I am not earning" and "someone supports me" are answers, not a gap: income is closed with nothing coming in.
+  if (!p.incomes.length && (varies?.kind === 'not_earning' || varies?.kind === 'supported')) answered.add('income.any')
   if (answered.size) p.answered = [...answered]
   else delete p.answered
   // A kind with no record is absent, as the engine's profile has it; budgetProfile.planner.$empty keeps an empty list.

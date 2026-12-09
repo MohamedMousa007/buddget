@@ -27,11 +27,20 @@ const DOMAINS = [
 ]
 const CORE = ['income', 'housing', 'food', 'debts']
 
+// QA2-7: "nothing here" is an answer. A part nobody has asked about yet (its question is not open, or not reached) is
+// still needed, never listed as known. These are the first words of the question ids that close each part.
+const CLOSED_BY = { income: ['income'], housing: ['housing'], household: ['household'], food: ['food'], utilities: ['utilities', 'bills'], transport: ['transport', 'car'], children: ['children'], debts: ['debts', 'debt', 'owed'], subscriptions: ['subs'], savings: ['savings', 'gameya'], irregular: ['irregular', 'events'], lifestyle: ['lifestyle', 'personal', 'health'], goals: ['goals', 'goal'] }
+const saidNone = (profile, id) => (profile.answered ?? []).some((a) => (CLOSED_BY[id] ?? [id]).includes(String(a).split(/[.:]/)[0]))
+
+// No question can ever close these: the household part is only asked about a second adult, and bills are asked only of
+// someone who does not live with family. With no open question there, "nothing here" is the true state.
+const cannotApply = (profile, id) => id === 'household' || (id === 'utilities' && profile.housing?.status === 'family')
+
 function checklist(profile, n, alloc, questions) {
   const estimated = new Set(alloc.lines.filter((l) => l.prov?.status === 'estimate').map((l) => l.group))
   return DOMAINS.filter(([, , , applies]) => applies(profile)).map(([id, label, has]) => {
     const open = questions.filter((x) => x.domain === id)
-    const status = open.some((x) => x.critical) ? 'needed' : open.length ? 'question' : estimated.has(id) ? 'estimated' : has(profile, n) ? 'confirmed' : 'nothing'
+    const status = open.some((x) => x.critical) ? 'needed' : open.length ? 'question' : estimated.has(id) ? 'estimated' : has(profile, n) ? 'confirmed' : saidNone(profile, id) || cannotApply(profile, id) ? 'nothing' : 'needed'
     return { id, label, status, open: open.map((x) => x.id) }
   })
 }
@@ -64,11 +73,16 @@ export function knownShare(n, alloc, questions, policy, profile = {}) {
       return { id: l.id, label: l.label, kind: l.kind, amount, ...(floor > amount ? { counts: floor } : {}), known: mine(l) }
     }),
   ]
-  const parts = [...new Set(questions.map((q) => MISSING_PART[q.id]).filter(Boolean))]
+  // QA1-13: a debt whose payment is not known is a part of life still missing, sized like the debts part.
+  const parts = [...new Set(questions.map((q) => MISSING_PART[q.id] ?? (q.id.startsWith('debt.payment:') ? 'debts' : null)).filter(Boolean))]
+  const costs = lines.reduce((t, l) => t + l.amount, 0)
   for (const part of parts) {
     const amount = partAmount(part)
     if (amount > 0) lines.push({ id: `missing.${part}`, label: part, kind: 'missing', missing: part, amount, known: false })
   }
+  // QA1-3, D42: income still to be asked is missing money, so "100% known" cannot be reached on costs alone. With no
+  // income to take a share of, it weighs what the costs already given weigh (the month's money is at least that).
+  if (questions.some((q) => q.id === 'income.any') && costs > 0) lines.push({ id: 'missing.income', label: 'income', kind: 'missing', missing: 'income', amount: costs, known: false })
   const uncapped = lines.reduce((s, l) => s + (l.counts ?? l.amount), 0)
   const cap = Math.round(KNOWN_CAP * uncapped)
   for (const l of lines) l.weight = Math.min(l.counts ?? l.amount, cap)

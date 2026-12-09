@@ -145,11 +145,15 @@ export function convert(value, snap, planCur, side) {
   const inn = fxOf(value.cur)
   if (!inn) return { error: `no rate for ${value.cur}` }
   const sided = planCur === snap.base && side ? (side === 'in' ? inn.buy : inn.sell) : null
+  // QA1-11: money in the base currency counted in a foreign plan currency goes through the bank the other way round: money
+  // coming in buys the plan currency at the bank's sell rate, money going out is paid for at its buy rate.
+  const sidedOut = value.cur === snap.base && planCur !== snap.base && side ? (side === 'in' ? out.sell : out.buy) : null
   const rate = sided ?? inn.perUnit
+  const per = sidedOut ?? out.perUnit
   return {
-    minor: Math.round(((value.amt * rate) / out.perUnit) * unitOf(planCur)),
+    minor: Math.round(((value.amt * rate) / per) * unitOf(planCur)),
     orig: value,
-    via: { kind: 'fx', rate: rate / out.perUnit, side: sided != null ? side : 'mid', asOf: inn.asOf, src: inn.src },
+    via: { kind: 'fx', rate: rate / per, side: sided != null || sidedOut != null ? side : 'mid', asOf: inn.asOf, src: inn.src },
   }
 }
 

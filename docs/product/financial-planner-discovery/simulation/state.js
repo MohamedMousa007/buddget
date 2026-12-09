@@ -32,7 +32,7 @@ export function initialState(pid = 'mohamed') {
   return {
     pid, mode: 'lab', screen: 'budget', history: [], sheet: null, welcome: false, lang: 'en',
     intent: null, intentGoal: null, newGoals: [], newGoal: { name: '', target: '', deadline: null }, approved: false, rec: {}, added: [], appf: {}, err: null,
-    log: [], skip: {}, form: {}, formErr: {}, fold: [], trail: [], ends: [], cleared: null, goalSkip: false,
+    log: [], skip: {}, form: {}, formErr: {}, fold: [], trail: [], ends: [], cleared: null, goalSkip: false, changing: null,
     debtOrder: null, trims: {}, declined: [], scenario: 'chosen', snap: 'now',
     man: { lines: [], edits: {}, paid: {}, open: null, cname: '', cgroup: null, n: 0 },
     tell: { text: '', read: false, pick: {}, lines: [], n: 0, listening: false }, opened: false,
@@ -63,23 +63,24 @@ const amountOr = (s, key, raw, ok) => {
 // moved ("was, now"), why "% known" went down, and the step on the trail Back walks (document 25).
 const logAnswer = (s, entry, how = 'answer') => {
   const before = compute(s).plan
-  const q = before.questions.find((x) => x.id === entry.q)
+  const q = questionOf(s, entry.q)
   const crit = Boolean(q?.critical)
-  let next = { ...s, log: [...s.log.filter((e) => e.q !== entry.q), { ...entry, crit }], skip: omit(s.skip, entry.q), form: omit(s.form, entry.q), formErr: omit(s.formErr, entry.q) }
+  let next = { ...s, changing: s.changing?.id === entry.q ? null : s.changing, log: [...s.log.filter((e) => e.q !== entry.q), { ...entry, crit }], skip: omit(s.skip, entry.q), form: omit(s.form, entry.q), formErr: omit(s.formErr, entry.q) }
   const after = compute(next).plan
   // An accepted estimate's "what do you actually pay?" waits for the end of this pass, listed there as estimated.
   const held = how === 'estimate' ? after.questions.filter((x) => x.id.startsWith('estimate.confirm:') && !before.questions.some((y) => y.id === x.id)).map((x) => x.id) : []
   if (held.length) next = { ...next, skip: { ...next.skip, ...Object.fromEntries(held.map((id) => [id, 'unsure'])) } }
   const was = leftOf(before)
   const now = leftOf(after)
-  return stepped({ ...next, move: was !== now ? { was, now } : null, down: knownDrop(before.quality.known, after.quality.known) }, q, how, held)
+  const drop = knownDrop(before.quality.known, after.quality.known)
+  return stepped({ ...next, move: was !== now ? { was, now } : null, down: drop ? { ...drop, from: before.quality.known.percent, to: after.quality.known.percent } : null }, q, how, held)
 }
 /** One step of the question flow on the trail (answered, none, skipped, estimated), and the topic it just finished. */
 function stepped(s, q, how, held = []) {
   if (!q) return s
   const topic = topicOf(q)
   const cleared = freshOf(compute(s), s).some((x) => topicOf(x) === topic) ? null : topic
-  return { ...s, trail: [...s.trail, { q: q.id, topic, how, ...(held.length ? { held } : {}) }].slice(-80), cleared }
+  return { ...s, trail: [...s.trail.filter((x) => x.q !== q.id), { q: q.id, topic, how, ...(held.length ? { held } : {}) }].slice(-80), cleared }
 }
 /** Rule 6: an answer to a question about a record is written to that record (null when the engine refuses it);
  * any other answer is a builder answer, kept in budgetProfile. */
@@ -88,7 +89,20 @@ const answerOrWrite = (s, entry) => {
   const write = recordWrite(s, entry)
   return write ? logAnswer(s, { q: entry.q, by: 'record', write }) : null
 }
-const questionOf = (s, id) => compute(s).plan.questions.find((x) => x.id === id) ?? null
+const questionOf = (s, id) => compute(s).plan.questions.find((x) => x.id === id) ?? (s.changing?.id === id ? changedQuestion(s) : null)
+/** The question an answer is being changed on: its definition as it was asked, with the old answer taken out only for
+ * this lookup. The old answer itself stays in the log until a new one is saved. */
+export function changedQuestion(s) {
+  const id = s.changing?.id
+  if (!id) return null
+  return compute({ ...s, changing: null, log: s.log.filter((e) => e.q !== id), skip: omit(s.skip, id) }).plan.questions.find((x) => x.id === id) ?? null
+}
+/** The typed form of an answer already given, so Change opens on it (strings, as a form holds them). */
+function formOf(entry) {
+  if (!entry?.values) return null
+  const str = (v) => (Array.isArray(v) ? v.map((r) => (r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).map(([k, x]) => [k, String(x)])) : String(r))) : String(v))
+  return Object.fromEntries(Object.entries(entry.values).map(([k, v]) => [k, str(v)]))
+}
 /** A field by key; a field inside a list row is "list.row.sub". */
 function fieldAt(q, key) {
   const [k, , sub] = String(key).split('.')
@@ -145,6 +159,7 @@ function recordedWords(s) {
   setLang(s.lang)
   try { return facts.map((f) => t('opener.said', { a: labelText(CATS[f.data.cat].label), b: Number(f.data.value.amt).toLocaleString('en-US') })).join(' ') } finally { setLang('en') }
 }
+const readFound = (s) => { const c = compute(s); return reread({ oldText: '', newText: s.tell.text, cards: [], profile: c.profile }).found.map((x, i) => ({ ...x, i })) }
 export function tellOf(s) {
   const c = compute(s)
   if (!s.tell.read || !s.tell.text.trim()) return { found: [], unread: [] }
@@ -228,7 +243,7 @@ export const HANDLERS = {
 
   // "Tell Buddgy instead": typed words, re-read deterministically; each number needs a tap; only gaps are filled.
   tellText: (s, a) => ({ ...s, tell: { ...s.tell, text: String(a.value ?? '').slice(0, 600), read: false, pick: {} } }),
-  tellPick: (s, a) => (s.tell.read ? { ...s, tell: { ...s.tell, pick: { ...s.tell.pick, [a.id]: a.key ?? a.value } } } : s),
+  tellPick: (s, a) => (!s.tell.read ? s : a.key === 'undo' ? { ...s, tell: { ...s.tell, pick: ((sug) => (sug ? { ...s.tell.pick, [a.id]: sug } : omit(s.tell.pick, a.id)))(readFound(s).find((x) => `found:${x.i}` === a.id)?.suggest) } } : { ...s, tell: { ...s.tell, pick: { ...s.tell.pick, [a.id]: a.key ?? a.value } } }),
   // The first page after an intent: Continue reads the words (each number's part of life pre-chosen where the reader
   // can tell), then confirms the cards found and goes on to the questions still open; with no words it goes straight on.
   openerSkip: (s) => ({ ...s, opened: true, tell: { ...s.tell, listening: false } }),
@@ -250,9 +265,15 @@ export const HANDLERS = {
   },
   // "Check my answers": change an answer (it is taken back and asked again, first), or go to a part still needed.
   qChange: (s, a) => {
-    if (!s.log.some((e) => e.q === a.id) && !s.skip[a.id]) return s
-    return { ...s, screen: 'questions', sheet: null, opened: true, move: null, down: null, cleared: null, log: s.log.filter((e) => e.q !== a.id), trail: s.trail.filter((x) => x.q !== a.id), skip: omit(s.skip, a.id), focus: a.id }
+    const entry = s.log.find((e) => e.q === a.id)
+    if (!entry && !s.skip[a.id]) return s
+    const open = { ...s, changing: { id: a.id } }
+    if (entry && !changedQuestion(open)) return s
+    const form = formOf(entry)
+    return { ...open, screen: 'questions', sheet: null, opened: true, move: null, down: null, cleared: null, focus: a.id, skip: omit(s.skip, a.id), form: form ? { ...s.form, [a.id]: form } : omit(s.form, a.id), formErr: omit(s.formErr, a.id) }
   },
+  // Back, or Skip, on a question being changed: the old answer was never taken away, so it simply stays.
+  qKeepOld: (s) => (s.changing ? { ...s, changing: null, focus: null, form: omit(s.form, s.changing.id), formErr: omit(s.formErr, s.changing.id), move: null, down: null } : s),
   qFocus: (s, a) => (questionOf(s, a.id) ? { ...s, screen: 'questions', sheet: null, opened: true, skip: omit(s.skip, a.id), focus: a.id } : s),
 
 
@@ -375,7 +396,7 @@ export const HANDLERS = {
   // action, is written through the same answer path as a typed amount, with provenance "estimate" and its basis.
   qUnsure: (s, a) => {
     const c = compute(s)
-    const q = c.plan.questions.find((x) => x.id === a.id)
+    const q = questionOf(s, a.id)
     const est = q && estimateFor(q, c.profile, c.plan)
     const f = q?.fields.find((x) => x.kind === 'amount' && !x.optional)
     return est && f && !recordKindOf(q) ? logAnswer(s, { q: q.id, by: 'estimate', values: { [f.key]: String(est.value.amt) }, question: q, estimate: est.basis }, 'estimate') : s
@@ -386,7 +407,7 @@ export const HANDLERS = {
     return questionOf(s, id) ? { ...go(s, 'questions'), sheet: null, skip: omit(s.skip, id), focus: id } : s
   },
   // Skip (the top bar): the question stays open in the plan.
-  qLater: (s, a) => { const q = questionOf(s, a.id); return q ? stepped({ ...s, move: null, down: null, seq: s.seq + 1, skip: { ...omit(s.skip, a.id), [a.id]: `later:${s.seq + 1}` } }, q, 'skip') : s },
+  qLater: (s, a) => { if (s.changing?.id === a.id) return HANDLERS.qKeepOld(s); const q = questionOf(s, a.id); return q ? stepped({ ...s, move: null, down: null, seq: s.seq + 1, skip: { ...omit(s.skip, a.id), [a.id]: `later:${s.seq + 1}` } }, q, 'skip') : s },
   qAgain: (s) => ({ ...s, skip: {}, ends: [], trail: s.trail.filter((x) => x.how !== 'skip') }),
   // The top bar's Back on the question card: undoes the last step (an answer, a None, a skip or an estimate).
   qUndo: (s) => {

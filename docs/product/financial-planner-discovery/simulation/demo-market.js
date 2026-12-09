@@ -8,7 +8,7 @@ export const LATER_PRICES = {
   ...SNAPSHOT,
   id: 'EG-2026-12-15-invented',
   asOf: '2026-12-15',
-  fx: { USD: { ...SNAPSHOT.fx.USD, perUnit: up(SNAPSHOT.fx.USD.perUnit, 1.06), buy: up(SNAPSHOT.fx.USD.buy, 1.06), sell: up(SNAPSHOT.fx.USD.sell, 1.06), asOf: '2026-12-15', src: 'Invented for this demonstration' } },
+  fx: { ...SNAPSHOT.fx, USD: { ...SNAPSHOT.fx.USD, perUnit: up(SNAPSHOT.fx.USD.perUnit, 1.06), buy: up(SNAPSHOT.fx.USD.buy, 1.06), sell: up(SNAPSHOT.fx.USD.sell, 1.06), asOf: '2026-12-15', src: 'Invented for this demonstration' } },
   gold: {
     ...SNAPSHOT.gold, perGram24k: up(SNAPSHOT.gold.perGram24k, 1.08), asOf: '2026-12-15', src: 'Invented for this demonstration',
     local21k: { ...SNAPSHOT.gold.local21k, price: up(SNAPSHOT.gold.local21k.price, 1.08), asOf: '2026-12-15', src: 'Invented for this demonstration' },

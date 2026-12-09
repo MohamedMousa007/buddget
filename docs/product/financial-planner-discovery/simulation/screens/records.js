@@ -136,7 +136,7 @@ function incomeSheet(c, q, r) {
   ${heroSlot(q, r, 'amount', t('app.inc.amount'), line, `<div class="rec-hero">${tile(TYPE_IC[type], TYPE_TONE[type])}${nameSlot(q, r, 'name', t('app.inc.name'), t('app.type_name'))}</div>`)}
   <section class="sg"><h3 class="sg-l">${t('app.inc.how_often')}</h3>${seg}</section>
   ${sheetGroup(rows)}${errLine(r, 'day')}${errLine(r, 'often')}
-  ${sheetGroup(`<p class="in-row">${t(pick === OFTEN.varies ? 'app.inc.no_fixed' : 'app.inc.expects')}</p>`, t(pick === OFTEN.varies ? 'app.inc.how_it_works' : salary ? 'app.inc.next_salaries' : 'app.inc.next_dates'))}
+  ${sheetGroup(`<p class="sg-body">${t(pick === OFTEN.varies ? 'app.inc.no_fixed' : 'app.inc.expects')}</p>`, t(pick === OFTEN.varies ? 'app.inc.how_it_works' : salary ? 'app.inc.next_salaries' : 'app.inc.next_dates'))}
   ${sheetGroup(textApp(c, o, 'note', t('app.inc.add_note'), t('app.inc.note_ph')))}${tail(c, r)}`
   return sheet({ title: r.lf ? t('app.inc.title') : name || t('app.inc.title'), sub: r.lf ? '' : askText(q), attrs: ' data-record="income"', body, footer: `${r.lf && !amt ? `<p class="fine wait">${t('app.inc.need_amount')}</p>` : ''}${save(q, r, t('app.inc.cta'))}` })
 }

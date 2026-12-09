@@ -401,6 +401,11 @@ export function normalize(profile, snap, policy, asOf) {
   // A payment made out of money already sent to family is inside that money: tracked, not planned again.
   // D40: what goes on a card that carries a balance is added to what is owed on it each month.
   for (const d of debts) { const r = clean.debts.find((x) => x.id === d.id); const k = cards.find((c) => c.id === d.id || c.id === r?.cardId); if (k && k.mode === 'carry' && k.spend > 0) { d.cardSpend = k.spend; d.cardId = k.id } }
+  // QA1-5, D45: what goes on a card that carries a balance is spending in its month but not cash out; the cash is the
+  // card's payment (a debt payment in the plan). So while that payment is planned, the charged lines ask nothing of
+  // this month's income (the ledger already leaves them out). With no payment planned they stay cash: nothing vanishes.
+  const paying = new Set(debts.filter((d) => d.cardSpend && d.scheduled && d.minMonthly > 0).map((d) => d.cardId))
+  for (const l of lines) if (l.paidBy && paying.has(l.paidBy)) l.onCarry = true
   for (const d of debts) { const r = clean.debts.find((x) => x.id === d.id); if (r?.paidFrom) { d.paidFrom = r.paidFrom; d.ownMonthly = d.minMonthly; d.scheduled = false; d.minMonthly = 0; d.dueAssumed = false } }
 
   // ---- known costs ----

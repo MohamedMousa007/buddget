@@ -1,6 +1,7 @@
 const cmp = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-// An unknown rate sorts as the highest: it is treated as costly until the user gives it.
-const rateOf = (d) => (d.aprUnknown ? Infinity : d.effApr ?? 0)
+// QA1-10: an unknown rate is never ranked as if it were the highest known one. Debts with a known rate come first by
+// rate; a debt with no rate yet comes after them until the person gives it (no rate is invented to rank it).
+const rateOf = (d) => (d.aprUnknown ? -1 : d.effApr ?? 0)
 /** The proposed order (D44): debts that carry legal risk first, then the highest effective rate, then the smallest. */
 export const proposed = (a, b) => Number(Boolean(b.legalRisk)) - Number(Boolean(a.legalRisk)) || rateOf(b) - rateOf(a) || (a.balance ?? 0) - (b.balance ?? 0) || cmp(a, b)
 
@@ -15,14 +16,15 @@ export function payoffTarget(debts, strategy = 'avalanche') {
  * Month-by-month payoff comparison. Each debt pays `monthly`; `extra` goes to one target at a time, chosen by the
  * strategy; a cleared debt's payment rolls to the next target. Instalment and flat-rate plans follow their contract:
  * they never take extra and a flat-rate loan reports its contractual interest. A debt with an unknown rate is
- * projected without interest and says so. A debt whose payment does not cover its interest never clears.
+ * projected without interest and says so. A debt whose payment does not cover its interest never clears. A card that
+ * carries a balance has its monthly card spending added to it (D40), so it clears only when nothing more goes on it.
  */
 export function payoffPlan(debts, extra, strategy = 'avalanche', maxMonths = 360) {
   const st = debts
     .filter((d) => d.balance > 0)
     .map((d) => ({
       id: d.id, legalRisk: d.legalRisk, bal: d.flat ? d.flat.total : d.balance, r: d.flat || d.kind === 'installment' ? 0 : d.r ?? 0, pay: d.monthly,
-      fixed: Boolean(d.flat) || d.kind === 'installment', contract: d.flat?.interest ?? 0, aprUnknown: d.aprUnknown, effApr: d.effApr, balance: d.balance, interest: 0, months: null,
+      fixed: Boolean(d.flat) || d.kind === 'installment', spend: d.cardSpend ?? 0, contract: d.flat?.interest ?? 0, aprUnknown: d.aprUnknown, effApr: d.effApr, balance: d.balance, interest: 0, months: null,
     }))
   const order = (a, b) => (strategy === 'snowball' ? a.bal - b.bal || cmp(a, b) : Number(Boolean(b.legalRisk)) - Number(Boolean(a.legalRisk)) || rateOf(b) - rateOf(a) || a.bal - b.bal || cmp(a, b))
   let month = 0
@@ -38,15 +40,17 @@ export function payoffPlan(debts, extra, strategy = 'avalanche', maxMonths = 360
       s.interest += i
       s.bal += i
       s.bal -= Math.min(s.pay, s.bal)
-      if (s.bal === 0) s.months = month
+      if (s.bal === 0 && !s.spend) s.months = month
     }
     for (const s of st.filter((x) => x.bal > 0 && !x.fixed).sort(order)) {
       if (pool <= 0) break
       const pay = Math.min(pool, s.bal)
       s.bal -= pay
       pool -= pay
-      if (s.bal === 0) s.months = month
+      if (s.bal === 0 && !s.spend) s.months = month
     }
+    // QA1-2 (D40): what goes on a card that carries a balance is added to it each month, so that card does not clear.
+    for (const s of st) if (s.spend && s.months === null) s.bal += s.spend
   }
   const out = st.map((s) => ({ id: s.id, months: s.months, interest: s.contract || s.interest, never: s.months === null, interestIncluded: !s.aprUnknown, contractual: s.contract > 0 }))
   return {

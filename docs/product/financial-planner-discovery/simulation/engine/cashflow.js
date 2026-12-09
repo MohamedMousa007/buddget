@@ -18,7 +18,8 @@ function events(n, alloc, from, to, asLived = false) {
     const cadence = i.undated ? { type: 'monthly', day: 31 } : i.cadence
     for (const date of occurrences(cadence, from, to)) {
       const amount = i.byMonth ? i.byMonth[Number(date.slice(5, 7)) - 1] : Math.round(i.perOcc * scale)
-      if (amount > 0) incomeEvents.push({ date, amount, label: i.label, undated: i.undated })
+      // A pay dated today has arrived: it is already in the balance, not income still to come.
+      if (amount > 0 && date > from) incomeEvents.push({ date, amount, label: i.label, undated: i.undated })
     }
   }
   // A certificate that matures inside the window pays into cash on its date (what it pays at maturity).
@@ -29,8 +30,12 @@ function events(n, alloc, from, to, asLived = false) {
   const dated = []
   const add = (cadence, perOcc, r, label, extra = {}) => {
     if (r <= 0) return
-    for (const date of occurrences(cadence, from, to)) if (!extra.endsOn || date <= extra.endsOn) dated.push({ date, amount: Math.round(perOcc * r), label, ...(extra.dueAssumed ? { dueAssumed: true } : {}), ...(extra.known ? { known: true } : {}) })
+    // QA2-10: a required payment leaves cash in full (B7), but the plan may not have funded it; `short` says how much of it
+    // this month's money does not cover, so a "pay this" row never contradicts a step that funds none of it.
+    const short = extra.funded !== undefined && extra.funded < 1 ? Math.round(perOcc * r * (1 - Math.max(0, extra.funded))) : 0
+    for (const date of occurrences(cadence, from, to)) if (!extra.endsOn || date <= extra.endsOn) dated.push({ date, amount: Math.round(perOcc * r), label, ...(extra.dueAssumed ? { dueAssumed: true } : {}), ...(extra.known ? { known: true } : {}), ...(short > 0 ? { short } : {}) })
   }
+  const fundedShare = (id) => { const l = line(id); return l && l.want > 0 ? l.funded / l.want : undefined }
   // As lived: lifestyle leaves cash in full too (the "as you live now" version, used for the run-out date).
   const required = (l) => asLived || l.base > 0 || Boolean(l.social)
   // D40: a cost on a card is not cash on its own day. A card paid in full leaves cash on its due day: each payment is the
@@ -42,10 +47,10 @@ function events(n, alloc, from, to, asLived = false) {
     occurrences({ type: 'monthly', day: c.dueDay ?? 28 }, from, to).forEach((date, k) => { if (rows[k]?.payment > 0) dated.push({ date, amount: rows[k].payment, label: `${c.label} payment`, ...(c.dueDay === null ? { dueAssumed: true } : {}) }) })
   }
   for (const l of n.lines) if (l.dated && !onCard(l)) add(l.cadence, l.perOcc, required(l) ? 1 : ratio(line(l.id)), l.label)
-  for (const c of n.commitments) add(c.cadence, c.perOcc, 1, c.label, { endsOn: c.endsOn, dueAssumed: c.dueAssumed })
+  for (const c of n.commitments) add(c.cadence, c.perOcc, 1, c.label, { endsOn: c.endsOn, dueAssumed: c.dueAssumed, funded: fundedShare(c.id) })
   for (const d of n.debts) {
     if (d.once) { if (!d.once.past) add({ type: 'once', date: d.once.date }, d.once.amount, 1, `${d.label} payment`, { known: true }); continue }
-    if (d.scheduled && d.minMonthly > 0) add(d.cadence, d.perOcc, 1, `${d.label} payment`, { dueAssumed: d.dueAssumed })
+    if (d.scheduled && d.minMonthly > 0) add(d.cadence, d.perOcc, 1, `${d.label} payment`, { dueAssumed: d.dueAssumed, funded: fundedShare(`${d.id}#min`) })
   }
   // A known cost leaves cash on its due date: the amount less what sits in savings for it and any payout on its way.
   for (const x of n.irregular) {

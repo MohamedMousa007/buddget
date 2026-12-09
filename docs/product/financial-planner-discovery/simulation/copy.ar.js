@@ -145,7 +145,7 @@ export const STR_AR = {
   "known.none_short": "لا شيء بعد",
   "known.nothing": "لا شيء لقياسه بعد. ابدأ بما تكسبه.",
   "known.explain": "{n}% من مال هذا الشهر من أرقام أعطيتني إياها؛ والباقي تقديري.",
-  "known.down": "نزلت: أُضيف {a} كتقدير",
+  "known.down": "أضفت تقديرًا لـ{a}، فنزل ما أعرفه من {from} إلى {to}.",
   "known.part.housing": "تكاليف السكن",
   "known.part.food": "الأكل",
   "known.part.utilities": "الفواتير",
@@ -697,9 +697,9 @@ export const STR_AR = {
   "state.offline_body": "خطتك ما زالت تعمل هنا. كلامك ينتظر حتى تعود إلى الاتصال.",
   "state.empty_title": "لا شيء هنا بعد",
   "state.empty_body": "أخبرني بدخلك، وتبدأ خطتك في الظهور.",
-  "plan.hero_must": "عليك أن تدفع",
+  "plan.hero_must": "تدفع",
   "plan.hero_short": "العجز",
-  "plan.hero_left": "المتبقي بعد ذلك",
+  "plan.hero_left": "المتبقي",
   "cheer.title": "خطتك الأولى جاهزة.",
   "cheer.body": "تغطي كل ما يجب أن تدفعه هذا الشهر. ألقِ نظرة، ثم استخدمها حين تكون مستعدًا.",
   "cheer.see": "اعرض خطتي",
@@ -753,9 +753,9 @@ export const STR_AR = {
   "pick.choose_first": "اختر واحدًا للمتابعة.",
   "learn.net_line": "مدّخرات طوارئ أولى صغيرة تأتي قبل الدفع الإضافي على الدين.",
   "learn.net_why": "بلا احتياطي، كثيرًا ما تعود فاتورة مفاجئة على بطاقة أو تتحول إلى دين. احتياطي صغير أولًا يمنع أسبوعًا صعبًا من أن يصير دينًا جديدًا؛ والأكبر يُبنى بعده.",
-  "plan.hero_label": "خطتك هذا الشهر",
+  "plan.hero_label": "هذا الشهر",
   "plan.hero_unit": "الدخل",
-  "plan.hero_free": "بلا مهمة بعد",
+  "plan.hero_free": "غير مخصص",
   "plan.hero_chip_ok": "كل شيء مغطى",
   "plan.hero_chip_timing_gap": "مغطى، مع أسبوع ناقص",
   "plan.hero_chip_needs_info": "مطلوب إجابة واحدة",
@@ -1389,6 +1389,26 @@ Object.assign(STR_AR, {
   "answers.why_needed": "تحتاج الخطة هذا لتكون صحيحة",
   "answers.why_question": "أسئلة متبقية: {n}",
   "answers.other": "إجابة سابقة"
+})
+
+Object.assign(STR_AR, {
+  "frame.close": "إغلاق",
+  "frame.close_label": "إغلاق: إجاباتك محفوظة",
+  "answers.skipped": "تم تخطيه",
+  "answers.estimated": "مقدّر بنحو {a}",
+  "answers.none_given": "لا شيء",
+  "answers.left_out": "تم استبعاده",
+  "answers.in_app": "محفوظ في تطبيقك",
+  "answers.recorded": "تمت الإجابة",
+  "answers.estimate_row": "تقدير ينتظر تأكيدك",
+  "tell.ignored": "تم تجاهله",
+  "tell.undo": "تراجع",
+  "q.keep_label": "رجوع: أبقِ إجابتي السابقة",
+  "known.part.income": "الدخل",
+  "plan.due_short": "الخطة لا تغطي هذا بعد",
+  "build.not_ranked": "غير مرتّب: لا توجد دفعة مخطط لها هذا الشهر",
+  "form.fill_or_skip": "اكتب إجابة، أو اختر «تخطَّ».",
+  "form.nothing_to_fill": "لا يوجد ما يُملأ هنا. اختر «تخطَّ» لتتركه لوقت لاحق."
 })
 
 useArabic({ STR_AR, ENGINE_AR, HELD, HELD_TEXT, HELD_NOTE, plainAr })

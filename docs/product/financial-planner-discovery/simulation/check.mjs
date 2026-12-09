@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { buildPlan, statusOf, pricesUpdated } from './engine/plan.js'
 import { SCENARIOS, MUST } from './engine/allocate.js'
-import { fmt, stable, hash, toMinor } from './engine/money.js'
+import { fmt, stable, hash, toMinor, convert } from './engine/money.js'
 import { POLICY, POLICY_BASIS } from './engine/policy.js'
 import { LEVELS } from './engine/readiness.js'
 import { REFERENCE } from './engine/reference.js'
@@ -1471,6 +1471,148 @@ test('EST-3', 'Mohamed: his food estimate, and his acceptance figures unchanged 
   ok(est.value.amt === 4400 && est.basis.pct === 14 && est.basis.size === 1, `Mohamed's food estimate ${JSON.stringify(est)}`)
   ok(Math.round(after.goals.find((g) => g.id === 'goal.dahab').needed / 100) === 2143, 'Dahab unchanged')
   ok(after.cashflow.periods.find((x) => x.income > 0)?.start === '2026-12-24', 'next payday unchanged')
+})
+
+
+// ---- QA round 7 (logic and maths, 2026-12-09): one test per finding of qa/qa1-logic.md and the engine, intake and adapter findings of qa2 and qa4.
+const { readNumber } = await import('./intake/typed.js')
+const { reread } = await import('./intake/reread.js')
+const { proposed } = await import('./engine/debts.js')
+const { occurrences } = await import('./engine/schedule.js')
+const oneDebt = (over = {}) => ({ id: 'd.c', label: 'Card', creditor: 'Bank', kind: 'credit_card', value: E(50000), payment: E(2000), cadence: monthly(5), apr: 15, rateType: 'reducing', consequence: 'standard', prov: conf, ...over })
+test('QA1-1', 'a debt paid at its minimum clears in the month its last payment covers the interest, so date and months agree with the payoff run', () => {
+  const p = base(); p.incomes[0].value = E(2000); p.debts = [oneDebt()]
+  const d = quick(p).debts.perDebt[0]
+  ok(d.months === 31 && d.date === '2029-07-01' && d.interest === 1032655, `50,000 at 15% paying 2,000: ${d.months} months, ${d.date}, interest ${d.interest} (hand: 31, 2029-07-01, 1,032,655)`)
+})
+test('QA1-1b', 'a debt row gives its date, months and interest from one run (the roll-forward), never the date of one run and the interest of another', () => {
+  const p = base(); p.incomes[0].value = E(20000)
+  p.debts = [oneDebt(), oneDebt({ id: 'd.l', label: 'Loan', kind: 'bank_loan', value: E(12000), payment: E(1500), apr: 22 })]
+  const pl = quick(p)
+  for (const d of pl.debts.perDebt) {
+    const proj = pl.projection.debts.find((x) => x.id === d.id)
+    ok(d.date === proj.date, `${d.label}: row date is the roll-forward's`)
+    if (d.date && !d.beyondProjection) ok(d.interest === proj.interest && d.interest > 0 && d.interest <= Math.round(d.balance * (d.apr / 1200) * d.months), `${d.label}: interest ${d.interest} is the roll-forward's over ${d.months} months`)
+  }
+})
+const carried = (spend = 1700) => {
+  const p = base()
+  p.cards = [{ id: 'cc', label: 'Visa', type: 'credit', limit: E(60000), balance: E(45000), paysInFull: 'no', payment: E(2250), apr: 36, dueDay: 12, prov: conf }]
+  p.spend = spend ? [{ id: 'sp.x', cat: 'food.eating_out', value: E(spend), cadence: monthly(), paidBy: 'cc', prov: conf }] : []
+  p.answered = [...p.answered, 'card.costs:cc', 'card.inFull:cc', 'debt.security:cc', 'debts.more:2']
+  return p
+}
+test('QA1-2', 'a carried card that its own spending outgrows never clears, so it prints no total interest (D40)', () => {
+  const d = quick(carried()).debts.perDebt.find((x) => x.id === 'cc')
+  ok(d.never === true && d.months === null && d.interest === null && d.date === null, `carried card: never ${d.never}, months ${d.months}, interest ${d.interest}`)
+  const free = quick(carried(0)).debts.perDebt.find((x) => x.id === 'cc')
+  ok(free.never === false && free.months > 0 && free.interest > 0, 'the same card with nothing put on it clears and has an interest total')
+})
+test('QA1-3', '"% known" is never 100 while income is still to be asked (D42), and QA1-13: a debt payment still to be asked weighs too', () => {
+  const p = base(); p.incomes = []; p.housing = { status: 'rent' }; p.spend = [{ id: 'rent', cat: 'housing.rent', value: E(5000), cadence: monthly(1), prov: conf }]
+  const k = quick(p).quality.known
+  ok(k.percent !== null && k.percent < 100 && k.lines.some((l) => l.missing === 'income' && !l.known), `rent typed, income unknown: ${k.percent}% known`)
+  ok(quick(base()).quality.knownPercent === 100, 'with income given and nothing missing it is still 100')
+  const d = base(); d.debts = [{ id: 'd', label: 'Car loan', creditor: 'Bank', kind: 'bank_loan', value: E(9000), consequence: 'standard', prov: conf }]
+  const kd = quick(d).quality.known
+  ok(kd.lines.some((l) => l.missing === 'debts') && kd.percent < 100, `a debt with no payment asked: ${kd.percent}% known`)
+})
+test('QA1-4', 'a number typed with both marks reads by the one written last: 1.234,56 is 1234.56, 1,234.56 is 1234.56, 1.234.567 is 1234567', () => {
+  for (const [raw, want] of [['1.234,56', 1234.56], ['1,234.56', 1234.56], ['1.234.567', 1234567], ['1,234,567', 1234567], ['1234,56', 1234.56], ['12,5', 12.5], ['5.000,5', 5000.5], ['1.5', 1.5]]) ok(readNumber(raw) === want, `${raw} -> ${readNumber(raw)}`)
+})
+test('QA1-5', 'D45: what goes on a carried card is spending that asks no cash of this month (the card payment is the cash); a pays-in-full card and a card with no payment keep their old behaviour', () => {
+  const on = quick(carried()); const off = quick(carried(0))
+  const l = on.alloc.lines.find((x) => x.id === 'sp.x')
+  ok(l.want === 170000 && l.funded === 0 && l.unfunded === 0 && l.onCard === 'cc', `charged line: want ${l.want}, funded ${l.funded}, on card ${l.onCard}`)
+  ok(on.alloc.free === off.alloc.free && on.alloc.lines.find((x) => x.id === 'cc#min').funded === off.alloc.lines.find((x) => x.id === 'cc#min').funded, 'free money and the card payment are the same with or without the charge')
+  ok(on.quality.known.lines.some((x) => x.id === 'sp.x' && x.amount === 170000), 'it is still a spending line in "% known"')
+  const full = carried(); full.cards[0] = { ...full.cards[0], paysInFull: 'yes' }
+  ok(quick(full).alloc.lines.find((x) => x.id === 'sp.x').funded === 170000, 'pays in full: the purchase is funded once, as before')
+  const nopay = carried(); delete nopay.cards[0].payment
+  ok(quick(nopay).alloc.lines.find((x) => x.id === 'sp.x').funded === 170000, 'no card payment known: the charge stays a cash cost, nothing vanishes')
+})
+test('QA1-6', 'a monthly pay with a given next pay date has no pay in an earlier month (Samir: 1 Jan, not also 1 Dec)', () => {
+  ok(stable(occurrences({ type: 'monthly', day: 1, next: '2027-01-01' }, '2026-12-01', '2027-03-01')) === stable(['2027-01-01', '2027-02-01']), 'pay from 1 Jan on')
+  ok(stable(occurrences({ type: 'monthly', day: 27, next: '2026-12-24' }, '2026-12-01', '2027-02-01')) === stable(['2026-12-24', '2027-01-27']), 'the snapped date is used in its own month, the day after')
+})
+test('QA1-7-9', 'adapter: a yearly subscription is due in the month of its next billing date; an instalment paid weekly is planned at its monthly equivalent; a paused subscription costs nothing', () => {
+  const app = { ...structuredClone(STARTS.mohamed), subscriptions: [
+    { id: 's.y', name: 'Yearly', amount: 1200, currency: 'EGP', billingCycle: 'yearly', nextBillingDate: '2027-08-15', status: 'active' },
+    { id: 's.p', name: 'Paused', amount: 99, currency: 'EGP', billingCycle: 'monthly', status: 'paused' }],
+  debts: [{ id: 'd.w', name: 'Weekly', debtType: 'installment', direction: 'i_owe', currency: 'EGP', balance: 12000, installmentAmount: 1000, installmentFrequency: 'weekly' }] }
+  const p = fromApp(app).profile
+  ok(stable(p.spend.find((x) => x.id === 's.y').cadence) === stable({ type: 'annual', month: 8, day: 15 }), 'yearly cadence from the next billing date')
+  ok(!p.spend.some((x) => x.id === 's.p'), 'paused subscription is left out')
+  ok(p.debts.find((x) => x.id === 'd.w').payment.amt === 4333.33, `weekly 1,000 is ${p.debts.find((x) => x.id === 'd.w').payment.amt} a month`)
+})
+test('QA1-10', 'D44 order: a debt with a known rate is ranked by rate; one with no rate yet comes after the known ones, never ahead of a 22% debt', () => {
+  const ds = [{ id: 'a', effApr: 15 }, { id: 'b', aprUnknown: true }, { id: 'c', effApr: 22 }, { id: 'd', effApr: 10, legalRisk: true }]
+  ok(ds.sort(proposed).map((x) => x.id).join('') === 'dcab', ds.map((x) => x.id).join(''))
+})
+test('QA1-11', 'money in the base currency counted in a foreign plan currency uses the bank\'s sell rate coming in and buy rate going out: EGP 32,000 in USD is 587.48', () => {
+  const inn = convert({ amt: 32000, cur: 'EGP' }, SNAPSHOT, 'USD', 'in'); const out = convert({ amt: 32000, cur: 'EGP' }, SNAPSHOT, 'USD', 'out')
+  ok(inn.minor === Math.round((32000 / SNAPSHOT.fx.USD.sell) * 100) && out.minor === Math.round((32000 / SNAPSHOT.fx.USD.buy) * 100), `in ${inn.minor}, out ${out.minor}`)
+  ok(convert({ amt: 100, cur: 'USD' }, SNAPSHOT, 'EGP', 'in').minor === Math.round(100 * SNAPSHOT.fx.USD.buy * 100), 'the old direction is unchanged')
+})
+test('QA1-16', 'with income not yet asked the status stays needs_info, never a shortfall (an answer could cover the rent)', () => {
+  const p = base(); p.incomes = []; p.housing = { status: 'rent' }; p.spend = [{ id: 'rent', cat: 'housing.rent', value: E(5000), cadence: monthly(1), prov: conf }]
+  const pl = quick(p)
+  ok(pl.status === 'needs_info' && pl.verdict.covered === null && pl.verdict.shortBy === null, `status ${pl.status}`)
+  ok(quick({ ...p, answered: [...p.answered, 'income.any'] }).status === 'shortfall', 'once income is answered as none, the rent is a real shortfall')
+})
+test('QA2-9', 'a plan with nothing in it says so (verdict.empty) and offers no income what-ifs', () => {
+  const pl = buildPlan({ ...base(), incomes: [], accounts: [], answered: [] }, SNAPSHOT, { options: false })
+  ok(pl.verdict.empty === true && pl.sensitivity.length === 0, 'empty plan')
+  ok(quick(base()).verdict.empty === false, 'a plan with income is not empty')
+})
+test('QA2-1', 'one sentence with several amounts: each is read with its own clause, its own quote and its own suggested part of life', () => {
+  const f = reread({ oldText: '', newText: 'I pay rent 4000, electricity 500, groceries 3000 and I owe my brother 2000' }).found
+  ok(f.length === 4 && f.map((x) => x.amount).join() === '4000,500,3000,2000', `${f.length} amounts`)
+  ok(f.every((x) => x.quote.includes(String(x.amount)) && f.every((y) => y === x || !x.quote.includes(String(y.amount)))), 'every quote holds its own amount only')
+  ok(f[0].suggest === 'housing.rent' && f[1].suggest === 'utilities.electricity' && f[2].suggest === 'food.groceries' && f[3].suggest === null, 'each amount suggests its own part of life, the debt none')
+  ok(reread({ oldText: '', newText: 'Rent is EGP 4,000' }).found.length === 1 && reread({ oldText: '', newText: 'I pay rent, 4000' }).found[0].suggest === 'housing.rent', 'a thousands comma is not a cut; "rent, 4000" keeps its words')
+})
+test('QA2-7', 'the checklist never lists a part nobody asked about as "nothing here": it is still needed until a record or an answer closes it', () => {
+  const omar = fromAppPlan(STARTS.omar).quality.checklist
+  ok(omar.every((d) => d.status !== 'nothing'), omar.map((d) => `${d.id}:${d.status}`).join(' '))
+  const said = quick({ ...base(), answered: [...base().answered, 'utilities.bills'] }).quality.checklist
+  ok(said.find((d) => d.id === 'utilities').status === 'nothing', 'an explicit none still closes it')
+})
+test('QA2-10', 'a required payment the plan does not fund is marked short in the dated ledger, so "pay this" never contradicts a step that funds none of it', () => {
+  const p = base(); p.incomes[0].value = E(1000); p.debts = [oneDebt({ payment: E(2000), kind: 'bank_loan' })]
+  const pl = quick(p)
+  const due = pl.cashflow.periods.flatMap((x) => x.due).find((e) => e.label === 'Card payment')
+  ok(due && due.short > 0 && due.short <= due.amount, `payment ${due?.amount}, short ${due?.short}`)
+  const q = base(); q.debts = [oneDebt({ payment: E(2000), kind: 'bank_loan' })]
+  ok(!quick(q).cashflow.periods.flatMap((x) => x.due).find((e) => e.label === 'Card payment').short, 'a funded payment has no short')
+})
+test('QA4-30', 'the adapter reads the tour\'s onboarding.incomeVaries (kind and average); not_earning and supported close income with nothing coming in', () => {
+  const vary = (iv) => fromApp(tourApp({ income: 'none' }, { fp: { onboarding: { v: 1, tour: { stop: null, paused: false, status: { income: 'none' } }, incomeVaries: iv } } })).profile
+  const v = vary({ kind: 'varies', average: 9000 })
+  ok(v.incomes?.[0]?.value.amt === 9000 && v.incomes[0].stability === 'variable', 'varies with an average becomes a varying income')
+  ok(!vary({ kind: 'varies' }).incomes?.length && !vary({ kind: 'not_earning' }).incomes?.length && vary({ kind: 'supported' }).answered.includes('income.any'), 'no average: asked; not earning or supported: income closed')
+})
+
+test('QA7-R1', 'review: Arabic digits are not cut at a thousands comma; a joined "و" starts a new item only before a part of life (وكهرباء), never inside a word (وقود)', () => {
+  const f = reread({ oldText: '', newText: 'إيجار ٤,٥٠٠ وكهرباء ٥٠٠' }).found
+  ok(f.map((x) => x.amount).join() === '4500,500' && f[1].quote.includes('٥٠٠') && !f[0].quote.includes('كهرباء'), `${f.map((x) => `${x.amount}:${x.quote}`).join(' | ')}`)
+  const g = reread({ oldText: '', newText: 'وقود ٣٠٠' }).found
+  ok(g.length === 1 && g[0].amount === 300 && g[0].quote === 'وقود ٣٠٠', 'a word that starts with و is not cut')
+})
+test('QA7-R2', 'review: a weekly instalment keeps its balance (52 payments of 1,000 are about 52,000, not 52 months of 4,333)', () => {
+  const app = { ...structuredClone(STARTS.mohamed), debts: [{ id: 'd.w', name: 'Weekly', debtType: 'installment', direction: 'i_owe', currency: 'EGP', installmentAmount: 1000, installmentFrequency: 'weekly', installmentCount: 52 }] }
+  const d = fromApp(app).profile.debts.find((x) => x.id === 'd.w')
+  const bal = d.payment.amt * d.remaining
+  ok(d.remaining === 12 && Math.abs(bal - 52000) < 50, `${d.remaining} months of ${d.payment.amt} = ${bal}`)
+})
+test('QA7-R3', 'review: household and utilities are not "needed" for ever when no question can close them', () => {
+  const fam = quick({ ...base(), household: undefined, housing: { status: 'family' } }).quality.checklist
+  ok(['household', 'utilities'].every((id) => fam.find((d) => d.id === id).status === 'nothing'), fam.map((d) => `${d.id}:${d.status}`).join(' '))
+})
+test('QA1-6b', 'a pay dated today has arrived: it is in the balance, not an income still to come', () => {
+  const p = base(); p.incomes[0].cadence = monthly(1)
+  const pl = quick(p)
+  ok(pl.cashflow.periods[0].start === '2026-12-01' && pl.cashflow.periods[0].income === 0 && pl.cashflow.periods.some((x) => x.start === '2027-01-01' && x.income > 0), `first period income ${pl.cashflow.periods[0].income}`)
 })
 
 for (const note of pageNotes) console.log(`NOTE ${note}`)

@@ -106,6 +106,7 @@ export const REAL = {
   num: 'font-mono-numbers',
   neg: `text-${C('red-text')}`,
   row: 'flex flex-wrap items-center gap-2',
+  'row dock': 'dock flex flex-wrap items-center gap-2',
   'row end': 'flex items-center justify-end gap-2',
   stack: `flex h-3 gap-0.5 overflow-hidden rounded-md bg-${C('elevated')}`,
   'seg-part': 'block h-full rounded',
@@ -150,10 +151,11 @@ export const REAL = {
   'banner good review': `${CARD('p-4', 'flex flex-col gap-3')} [&>b]:flex [&>b]:items-center [&>b]:gap-1.5 [&>b]:text-base [&>b]:font-semibold [&>b]:text-${C('text-primary')} [&>span]:text-sm [&>span]:text-${C('text-secondary')}`,
   'banner warn review': `${CARD('p-4', 'flex flex-col gap-3')} [&>b]:flex [&>b]:items-center [&>b]:gap-1.5 [&>b]:text-base [&>b]:font-semibold [&>b]:text-${C('amber')} [&>span]:text-sm [&>span]:text-${C('text-secondary')}`,
   'banner bad review': `${CARD('p-4', 'flex flex-col gap-3')} [&>b]:flex [&>b]:items-center [&>b]:gap-1.5 [&>b]:text-base [&>b]:font-semibold [&>b]:text-${C('red-text')} [&>span]:text-sm [&>span]:text-${C('text-secondary')}`,
-  legend: 'flex flex-wrap gap-x-4 gap-y-1',
-  'lg-i': `inline-flex items-center gap-1.5 text-xs text-${C('text-secondary')}`,
-  'lg-dot': 'size-2 rounded-full',
-  'lg-p': `font-mono-numbers font-semibold text-${C('text-primary')}`,
+  legend: 'flex flex-col gap-1.5',
+  'lg-i': `flex w-full items-center gap-2 text-xs text-${C('text-secondary')}`,
+  'lg-dot': 'size-2 shrink-0 rounded-full',
+  'lg-t': 'min-w-0 flex-1',
+  'lg-p': `ms-auto shrink-0 font-mono-numbers font-semibold text-${C('text-primary')}`,
   'pf-foot': `sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 bg-${C('bg')} px-4 pb-3 pt-2`,
   // budget/SegmentPage.tsx block card (in a sheet here) and budget/sheets/ActivateSheet.tsx
   'seg-card': CARD('p-4', 'flex flex-col gap-3'),
@@ -206,6 +208,7 @@ export const REAL = {
   'chip warn': `${BADGE} ${TONE.warn}`,
   'chip bad': `${BADGE} ${TONE.bad}`,
   'chip brand': `${BADGE} ${TONE.brand}`,
+  'draft-row': 'flex px-4 py-1',
   'draft-chip': `${BADGE} ${TONE.warn}`,
   // ui/button.tsx
   btn: button('outline', 'touch'),
@@ -216,15 +219,15 @@ export const REAL = {
   'btn ghost tiny link': button('link', 'touch', 'h-auto min-h-11 gap-1.5 px-0 font-semibold no-underline'),
   'btn quiet': button('link', 'touch', 'h-auto min-h-11 gap-1.5 self-center whitespace-normal font-semibold no-underline'),
   'btn helper': button('outline', 'touch', 'border-dashed text-[0.8125rem]'),
-  'btn ghost tiny unit-b': `${HIT} inline-flex items-center gap-0.5 hover:text-${C('text-secondary')} ${UNIT}`,
+  'btn ghost tiny unit-b': `${HIT} inline-flex min-h-11 items-center gap-0.5 hover:text-${C('text-secondary')} ${UNIT}`,
   'btn ghost tiny skip-b': button('ghost', 'touch', `px-3 text-${C('text-secondary')}`),
   'btn pill': `${CHIP} ${CHIP_OFF}`,
   'btn pill on': `${CHIP} ${CHIP_ON}`,
   'btn pill suggest': `${CHIP} ${CHIP_OFF}`,
-  'btn fab-b': `inline-flex h-9 items-center gap-1.5 rounded-full border border-dashed border-${C('border-strong')} bg-${C('card')} px-3 text-xs font-semibold text-${C('text-secondary')} shadow-[var(--shadow-md)]`,
   pick: 'flex flex-wrap gap-2',
   'skip-b': 'w-11 shrink-0',
   // ui/IconButton.tsx
+  'icon-tap hdr-test': `${IB0} size-11 [&_svg:not([class*='size-'])]:size-5 rounded-xl border-transparent text-${C('text-secondary')} hover:bg-${C('elevated')} hover:text-${C('text-primary')}`,
   'icon-tap': ICONBTN,
   'icon-tap tell-b': `${ICONBTN} w-auto gap-0.5 px-2.5`,
   'sh-x': SHEET_X,
@@ -240,7 +243,7 @@ export const REAL = {
   'seg done just': `h-1 flex-1 rounded-full bg-${C('primary')}`,
   'qbar-sub': `flex items-center gap-2 px-4 pb-2 pt-1.5`,
   'known-n': 'ms-auto',
-  'known-chip': `${B0} ${BS.touch} ${BV.ghost} h-9 gap-1.5 rounded-full px-2.5 font-mono-numbers text-xs text-${C('text-secondary')}`,
+  'known-chip': `${B0} ${BS.touch} ${BV.ghost} h-11 gap-1.5 rounded-full px-2.5 font-mono-numbers text-xs text-${C('text-secondary')}`,
   'left-fig good': `flex items-baseline gap-1.5 text-xs text-${C('text-secondary')} [&_b]:tabular-nums [&_b]:text-[0.9375rem] [&_b]:font-semibold [&_b]:text-${C('green')} [&_s]:tabular-nums [&_s]:text-${C('text-muted')}`,
   'left-fig warn': `flex items-baseline gap-1.5 text-xs text-${C('text-secondary')} [&_b]:tabular-nums [&_b]:text-[0.9375rem] [&_b]:font-semibold [&_b]:text-${C('amber')} [&_s]:tabular-nums [&_s]:text-${C('text-muted')}`,
   'left-fig bad': `flex items-baseline gap-1.5 text-xs text-${C('text-secondary')} [&_b]:tabular-nums [&_b]:text-[0.9375rem] [&_b]:font-semibold [&_b]:text-${C('red-text')} [&_s]:tabular-nums [&_s]:text-${C('text-muted')}`,
@@ -294,6 +297,10 @@ export const REAL = {
   segmented: `inline-flex gap-0.5 border border-${C('border')} bg-${C('elevated')} p-[3px] rounded-xl w-full`,
   'seg-b': `${SEG} text-${C('text-secondary')} hover:text-${C('text-primary')}`,
   'seg-b on': `${SEG} bg-${C('card')} text-${C('text-primary')} shadow-[var(--shadow-sm)]`,
+  // density="compact": px-2 so four or five short labels fit a phone (the label still truncates, never wraps)
+  'seg-b dense': `${SEG.replace('px-4', 'px-2')} text-${C('text-secondary')} hover:text-${C('text-primary')}`,
+  'seg-b dense on': `${SEG.replace('px-4', 'px-2')} bg-${C('card')} text-${C('text-primary')} shadow-[var(--shadow-sm)]`,
+  'seg-t': 'truncate',
   // budget/LearningNote.tsx
   learn: `flex items-start gap-2 px-1 text-[0.8125rem] leading-snug text-${C('text-secondary')} [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0`,
   why: `mt-1 text-[0.8125rem] text-${C('text-secondary')}`,
@@ -344,11 +351,11 @@ export const REAL = {
   'hero-big': 'font-mono-numbers whitespace-nowrap text-[32px] font-semibold leading-none tracking-[-0.03em]',
   'hero-unit': 'truncate text-[0.8125rem] text-[var(--flow-band-fg-2)]',
   'hero-bar': 'mt-3 flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-[var(--flow-band-mix)]',
-  'hero-cells': 'grid h-[66px] grid-cols-3 border-t border-[var(--flow-band-mix)] bg-[var(--flow-band-deep)]',
+  'hero-cells': 'hero-cells grid h-[66px] grid-cols-3 border-t border-[var(--flow-band-mix)] bg-[var(--flow-band-deep)]',
   'hero-cell': 'min-w-0 pb-[11px] pe-2.5 ps-[18px] pt-2.5',
   'hero-cell next': 'min-w-0 pb-[11px] pe-2.5 ps-[18px] pt-2.5 border-s border-[var(--flow-band-mix)]',
   'hero-cell-l': 'flex h-4 items-center gap-1.5 whitespace-nowrap text-[0.65625rem] font-bold uppercase tracking-[0.06em] text-[var(--flow-band-fg-2)] [&>span]:min-w-0 [&>span]:truncate',
-  'hero-cell-v': 'mt-1 h-6 truncate whitespace-nowrap font-mono-numbers font-bold text-base',
+  'hero-cell-v': 'hero-cell-v mt-1 h-6 whitespace-nowrap font-mono-numbers font-bold leading-6',
   'band-seg': 'block h-full',
   capsule: CARD('p-4', 'flex flex-col gap-3 shadow-md'),
   'cap-top': 'flex items-end justify-between gap-3',
@@ -392,7 +399,7 @@ export const REAL = {
   'sh-title center': `break-words text-[0.9375rem] font-bold leading-snug text-${C('text-primary')} text-center`,
   'sh-sub': `mt-0.5 text-[0.8125rem] text-${C('text-secondary')}`,
   'sh-actions': 'flex shrink-0 items-center gap-3',
-  'sh-body': 'native-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-4 pt-1',
+  'sh-body': 'native-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-4 pt-1 [&>*]:shrink-0',
   'sh-cta': `sheet-cta flex shrink-0 flex-col gap-2 border-t border-${C('border')} px-5 pb-[calc(16px+var(--sb))] pt-3`,
   'sh-note': `flex items-start gap-3 rounded-2xl bg-${C('primary-soft')} p-3 text-[0.8125rem] leading-snug text-${C('text-primary')} [&>svg]:mt-0.5 [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-${C('primary-ink')}`,
   'cheer-body': `flex flex-col items-center gap-2 px-5 pb-2 text-center [&>p]:text-[0.84375rem] [&>p]:text-${C('text-secondary')}`,
@@ -401,6 +408,13 @@ export const REAL = {
   'sg': 'flex flex-col',
   'sg-l': `${MICRO} mb-2 px-1`,
   'sg-card': CARD('p-0', `${DIVIDE} overflow-hidden`),
+  'sg-body': `px-4 py-3 text-[0.8125rem] leading-relaxed text-${C('text-secondary')}`,
+  'ans-row': `flex min-h-[52px] items-center gap-3 px-4 py-2.5`,
+  'ans-t': 'flex min-w-0 flex-1 flex-col gap-0.5',
+  'ans-q': `text-xs text-${C('text-secondary')}`,
+  'ans-a': `break-words text-[0.9375rem] font-semibold text-${C('text-primary')}`,
+  'tell-row': `flex flex-col gap-2 py-3 first:pt-0 last:pb-0 [&:not(:last-child)]:border-b [&:not(:last-child)]:border-${C('border')}`,
+  'tell-q': `text-[0.9375rem] text-${C('text-primary')} [&_b]:tabular-nums [&_b]:font-semibold`,
   'sg-note': `mt-2 px-1 text-xs text-${C('text-secondary')}`,
   // PickerRow-shaped field row with an input (InputRow / TextRow)
   'in-row': 'flex min-h-[52px] items-center gap-3 px-4',
@@ -452,7 +466,6 @@ export const REAL = {
   'prov on': `${SC} ${SC_ON}`,
   initial: `relative inline-flex size-6 shrink-0 items-center justify-center rounded-[7.68px] bg-${C('primary')} text-[0.6875rem] font-bold text-${C('on-primary')}`,
   // the Test menu (tester only, never the product)
-  'test-fab': 'test-fab absolute end-3 z-[60] bottom-[calc(var(--sb)+76px)]',
   'menu-row': 'flex flex-col gap-2',
   'helper-row': 'flex',
   'who-list': 'flex flex-col gap-2',
@@ -491,7 +504,7 @@ export function merge(str) {
 for (const k of Object.keys(REAL)) REAL[k] = merge(REAL[k])
 
 /** Hooks kept on the element next to the component classes: app.js and the frame glue find elements by them. */
-const KEEP = new Set(['frame', 'sheet', 'cheer', 'screen', 'appbar', 'q-body', 'grip', 'test-fab', 'goal-confetti'])
+const KEEP = new Set(['dock', 'hero-cell-v', 'frame', 'sheet', 'cheer', 'screen', 'appbar', 'q-body', 'grip', 'goal-confetti'])
 
 const norm = (s) => s.replace(/\s+/g, ' ').trim()
 /** Swaps every hook class for the real component's classes: the whole class attribute when it is a hook (or a hook

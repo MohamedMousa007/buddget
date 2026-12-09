@@ -27,11 +27,11 @@ export const buddgyHead = (mood, size = 44) => `<span class="bhead" data-mood="$
 
 // ---- The builder's frame: three named parts as segments (StudioPage's stage bar), Back and Skip ----
 export const CHAPTERS = ['budget', 'questions', 'plan']
-export function journeyFrame(chapter, labels, leaveOpen = false, draft = false, header = '') {
+export function journeyFrame(chapter, labels, leaveOpen = false, header = '') {
   const i = Math.max(0, CHAPTERS.indexOf(chapter))
   return `<div class="appbar">${header}<div class="qbar-row">${tap(icon('back'), 'back', {}, { cls: 'icon-tap', label: t('frame.back_label') })}
     <div class="qbar-mid" role="img" aria-label="${esc(t('frame.chapter_of', { n: i + 1, total: CHAPTERS.length, name: labels[i] }))}"><small class="ch-name">${esc(labels[i])}</small><div class="segs">${CHAPTERS.map((c, k) => `<span class="seg${k <= i ? ' on' : ''}"></span>`).join('')}</div></div>
-    ${draft ? `<span class="draft-chip" data-draft="1">${esc(t('frame.draft'))}</span>` : ''}${btn(t('frame.skip'), 'close', {}, { cls: 'ghost tiny skip-b', label: t('frame.skip_label'), controls: leaveOpen ? 'open' : 'shut' })}</div></div>`
+    ${btn(t('frame.close'), 'close', {}, { cls: 'ghost tiny skip-b', label: t('frame.close_label'), controls: leaveOpen ? 'open' : 'shut' })}</div></div>`
 }
 
 /** A sheet: ModalShell's scrim and panel with the grab strip, V3SheetHeader (title, subtitle, the round close button),
@@ -47,7 +47,7 @@ export function heroBand({ label, chip, big, unit, parts = [], cells = [] }) {
   return `<section class="hero" data-reveal="1"><div class="hero-in"><div class="hero-top"><span class="hero-label">${esc(label)}</span>${chip ? `<span class="hero-chip">${esc(chip)}</span>` : ''}</div>
     <p class="hero-num"><span class="hero-big" data-big="${esc(big)}">${esc(big)}</span><span class="hero-unit">${esc(unit)}</span></p>
     ${parts.length ? `<div class="hero-bar" aria-hidden="true">${parts.map((p) => `<span class="band-seg" style="inline-size:${Math.max(2, Math.round(p.share * 100))}%;background:var(${p.color})"></span>`).join('')}</div>` : ''}</div>
-    ${cells.length ? `<div class="hero-cells">${cells.map((c, i) => `<div class="hero-cell${i ? ' next' : ''}"><p class="hero-cell-l"><span>${esc(c.label)}</span></p><p class="hero-cell-v">${esc(c.value)}</p></div>`).join('')}</div>` : ''}</section>`
+    ${cells.length ? `<div class="hero-cells">${cells.map((c, i) => `<div class="hero-cell${i ? ' next' : ''}"><p class="hero-cell-l"><span style="--n:${String(c.label).length}">${esc(c.label)}</span></p><p class="hero-cell-v" style="--n:${String(c.value).length}">${esc(c.value)}</p></div>`).join('')}</div>` : ''}</section>`
 }
 
 // ---- FreeCapsule (builder/FreeCapsule.tsx): what is left after what must be paid, the last move as "was, now" ----
@@ -74,10 +74,11 @@ export const sheetGroup = (rows, label = '', note = '') => `<section class="sg">
 
 // ---- SegmentedControl (ui/SegmentedControl.tsx): two to five choices in one row ----
 export function segmented(name, options, value, type, params) {
-  return `<div class="segmented" role="group" aria-label="${esc(name)}">${options.map(([v, l]) => tap(esc(l), type, { ...params(v) }, { cls: `seg-b${String(v) === String(value) ? ' on' : ''}`, pressed: String(v) === String(value) })).join('')}</div>`
+  const dense = options.length > 3 ? ' dense' : ''
+  return `<div class="segmented" role="group" aria-label="${esc(name)}">${options.map(([v, l]) => tap(`<span class="seg-t">${esc(l)}</span>`, type, { ...params(v) }, { cls: `seg-b${dense}${String(v) === String(value) ? ' on' : ''}`, pressed: String(v) === String(value) })).join('')}</div>`
 }
 /** The same control drawn, not tapped, where the sheet's choice is fixed by the question being answered. */
-export const segmentedShown = (name, options, value) => `<div class="segmented" role="group" aria-label="${esc(name)}">${options.map(([v, l]) => `<span class="seg-b${String(v) === String(value) ? ' on' : ''}">${esc(l)}</span>`).join('')}</div>`
+export const segmentedShown = (name, options, value) => `<div class="segmented" role="group" aria-label="${esc(name)}">${options.map(([v, l]) => `<span class="seg-b${options.length > 3 ? ' dense' : ''}${String(v) === String(value) ? ' on' : ''}"><span class="seg-t">${esc(l)}</span></span>`).join('')}</div>`
 
 // ---- SelectableCard tiles as QuestionControl lays them out: icon tile, label, the round tick ----
 export function tiles(options, isOn, type, params) {

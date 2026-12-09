@@ -151,6 +151,10 @@ export function sPlan(c) {
   const proposed = debts.length > 1 ? (plan.debts.proposedOrder ?? []).map((id) => debts.find((d) => d.id === id)?.label).filter(Boolean) : []
   // D45: what went on cards this month and is not paid yet, beside the month's spending.
   const charged = plan.charged?.notPaid > 0 ? `<div class="kv charged" data-charged="${plan.charged.notPaid}"><span>${t('card.charged')}</span><span class="num">${f(plan.charged.notPaid)}</span></div>` : ''
+  if (plan.verdict?.empty) return `<div class="pf-head"><h2 class="pf-title" tabindex="-1">${t('plan.your_plan')}</h2></div>
+  <div class="banner warn review" data-reveal="1"><b>${t('plan.no_income_is_known_yet')}</b></div>
+  <div class="bnote" role="note">\u0002<p>${t('plan.add_an_income_to_see')}</p></div>
+  <div class="pf-foot">${btn(t('plan.add_an_income'), 'go', { to: 'questions' }, { cls: 'primary' })}</div>`
   return `${s.confetti && s.approved ? confetti() : ''}${s.approved ? `<div class="banner good" data-approved="1"><b>${t('plan.approved')}</b><span>${t('plan.approved_tour')}</span></div>` : ''}${s.snap === 'later' ? `<div class="banner good"><b>${t('plan.this_version_uses_the_prices', { a: dayY(LATER_PRICES.asOf) })}</b><span>${t('plan.made_when_you_tapped_make')}</span></div>` : ''}
   <div class="pf-head"><h2 class="pf-title" tabindex="-1">${t('plan.your_plan')}</h2></div>
   ${plan.meta.intent ? `<p class="fine" data-intent="${plan.meta.intent}">${t('plan.built_for', { a: t(`budget.${plan.meta.intent}`) })}${plan.meta.intentGoal ? ` ${t('plan.goal_first', { a: esc(plan.goals.find((g) => g.id === plan.meta.intentGoal)?.label ?? '') })}` : ''}</p>` : ''}
@@ -206,7 +210,7 @@ export function sDates(c) {
   ${cf.lean ? `<div class="banner warn" data-lean="1"><b>${esc(eng(cf.lean.strings, cf.lean.text))}</b></div>` : ''}
   ${noIncome || (!cf.firstGapDate && cf.runsOutOn) ? `<div class="banner warn"><b>${cf.runsOutOn ? `${t('plan.at_this_pace_the_money', { a: dayY(cf.runsOutOn) })}` : t('plan.no_income_is_known_yet')}</b><span>${noIncome ? t('plan.add_an_income_to_see') : t('plan.that_is_if_nothing_is')}</span></div>` : ''}
   ${cf.periods.slice(0, 8).map((p) => `<div class="card ${p === lowest(cf) ? 'lowest' : ''}">${p === lowest(cf) ? `<span class="chip warn">${t('plan.lowest_point')}</span>` : ''}<div class="top"><b>${t('plan.a_to_b', { a: day(p.start), b: day(p.end) })}</b><span class="num">${p.income ? `+${f(p.income)}` : t('plan.no_pay')}</span></div>
-    ${p.due.length ? `<div class="sublabel">${t('plan.due')}</div><div class="rows">${p.due.map((d) => `<div class="ledger-row">${tinted('calendar-days', '--color-cat-4')}<span class="lr-t"><span class="lr-name">${esc(labelText(d.label))}</span><span class="lr-sub">${day(d.date)}${d.dueAssumed ? ` · ${t('plan.day_assumed')}` : ''}</span></span><span class="lr-fig"><span class="lr-amt">${f(d.amount)}</span></span></div>`).join('')}</div>` : ''}
+    ${p.due.length ? `<div class="sublabel">${t('plan.due')}</div><div class="rows">${p.due.map((d) => `<div class="ledger-row">${tinted('calendar-days', '--color-cat-4')}<span class="lr-t"><span class="lr-name">${esc(labelText(d.label))}</span><span class="lr-sub">${day(d.date)}${d.dueAssumed ? ` · ${t('plan.day_assumed')}` : ''}${d.short ? ` · ${t('plan.due_short')}` : ''}</span></span><span class="lr-fig"><span class="lr-amt">${f(d.amount)}</span></span></div>`).join('')}</div>` : ''}
     ${(p.maturities ?? []).map((m) => `<div class="kv"><span>${t('plan.a_can_be_taken_out', { a: esc(m.label) })}</span><span>+${f(m.amount)}</span></div>`).join('')}
     ${(p.repayments ?? []).map((m) => `<div class="kv" data-repaid="1"><span>${esc(t('plan.paid_back', { a: labelText(m.label.replace(/ paid back$/, '')) }))}</span><span>+${f(m.amount)}</span></div>`).join('')}
     ${p.undatedIncome ? `<p class="fine">${t('plan.html_this_pay_has_no_fixed')}</p>` : ''}
@@ -275,7 +279,7 @@ export function movesOf(plan) {
 /** BudgetHero's SplitBar legend: each step's colour, name and share. */
 function legend(c) {
   const a = c.plan.alloc
-  return `<div class="legend">${stepParts(c.plan).map((p) => `<span class="lg-i"><span class="lg-dot" style="background:var(${p.color})"></span>${esc(STEP[p.tier] ?? '')} <b class="lg-p">${ltr(`${Math.round((100 * p.amount) / (a.income || 1))}%`)}</b></span>`).join('')}</div>`
+  return `<div class="legend">${stepParts(c.plan).map((p) => `<span class="lg-i"><span class="lg-dot" style="background:var(${p.color})"></span><span class="lg-t">${esc(STEP[p.tier] ?? '')}</span><b class="lg-p">${ltr(`${Math.round((100 * p.amount) / (a.income || 1))}%`)}</b></span>`).join('')}</div>`
 }
 
 /** ActivateSheet (budget/sheets/ActivateSheet.tsx): the plan against what is active now (nothing yet: this is the first
