@@ -54,6 +54,7 @@ export function AuthModalBody({ showBranding = true }: { showBranding?: boolean 
               otp={a.otp}
               onOtpChange={a.setOtp}
               loading={a.loading}
+              error={a.error}
               resendCooldown={a.resendCooldown}
               purpose={a.verifyPurpose}
               onVerify={() => void a.verifyOtpCode()}

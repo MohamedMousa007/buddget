@@ -470,17 +470,20 @@ export function useAuthModal() {
     else void signUp()
   }, [passwordIntent, signIn, signUp])
 
+  const verifyingRef = useRef(false)
   const verifyOtpCode = useCallback(async () => {
     if (!supabase) {
       setError(t.auth.errorFallback)
       return
     }
+    if (verifyingRef.current) return
     setError('')
     const token = toLatinDigits(otp).replace(/\D/g, '').slice(0, EMAIL_OTP_LENGTH)
     if (token.length !== EMAIL_OTP_LENGTH) {
       setError(t.auth.errorOtpIncomplete)
       return
     }
+    verifyingRef.current = true
     setLoading(true)
     // 'signup' → email confirmation; 'recovery' → password reset code;
     // '2fa' → email-OTP device challenge (Supabase type 'email').
@@ -491,8 +494,10 @@ export function useAuthModal() {
       token,
       type: otpType,
     })
+    verifyingRef.current = false
     if (e) {
       setLoading(false)
+      setOtp('')
       setError(mapAuthError(e, 'otp', t))
       return
     }

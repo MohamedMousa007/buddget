@@ -8,6 +8,14 @@ export function safeInternalPath(path: string | null | undefined): string {
   return path
 }
 
+const NATIVE_NAV_GUARD_MS = 5000
+let lastNativeNavAt = 0
+
+/** Test hook: forget the last native navigation. */
+export function resetNativeNavGuard(): void {
+  lastNativeNavAt = 0
+}
+
 /**
  * Navigate to a top-level route after a successful auth action.
  *
@@ -25,6 +33,10 @@ export function navigateAfterAuth(
 ): void {
   const target = safeInternalPath(rawTarget)
   if (isNative()) {
+    // A second hard load while the first is in flight cancels it and iOS shows "This page couldn't load".
+    const now = Date.now()
+    if (now - lastNativeNavAt < NATIVE_NAV_GUARD_MS) return
+    lastNativeNavAt = now
     const href = withTrailingSlash(target)
     if (isIOS() && document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
       const closed = waitForKeyboardClose(window.visualViewport)

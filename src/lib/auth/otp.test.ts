@@ -40,4 +40,12 @@ describe('single-input OTP (round 3)', () => {
     expect(r).toEqual({ fire: false, last: null })
     expect(nextAutoSubmit('616132', r.last, false).fire).toBe(true)
   })
+  it('a rejected code that is cleared lets the same code auto-submit again', async () => {
+    const { nextAutoSubmit } = await import('./otp')
+    let r = nextAutoSubmit('616132', null)
+    expect(r.fire).toBe(true)
+    r = nextAutoSubmit('', r.last)
+    expect(r.last).toBeNull()
+    expect(nextAutoSubmit('616132', r.last).fire).toBe(true)
+  })
 })

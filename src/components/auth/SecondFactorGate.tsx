@@ -74,6 +74,7 @@ export function SecondFactorGate() {
     const { error: e } = await createClient().auth.verifyOtp({ email, token, type: 'email' })
     if (e) {
       setLoading(false)
+      setOtp('')
       setError(sec.gateFailed)
       return
     }

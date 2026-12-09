@@ -24,6 +24,8 @@ export function AuthOtpRow({ value, onChange, disabled, onComplete }: AuthOtpRow
   const [focused, setFocused] = useState(false)
   const digits = normalizeOtp(value)
   const lastSubmitted = useRef<string | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const wasDisabled = useRef(false)
   const onCompleteRef = useRef(onComplete)
   onCompleteRef.current = onComplete
 
@@ -32,6 +34,12 @@ export function AuthOtpRow({ value, onChange, disabled, onComplete }: AuthOtpRow
     lastSubmitted.current = r.last
     if (r.fire) onCompleteRef.current?.()
   }, [digits, disabled])
+
+  // A rejected code clears the field while the verify call ends; put the caret back so the user can retype.
+  useEffect(() => {
+    if (wasDisabled.current && !disabled && digits.length === 0) inputRef.current?.focus()
+    wasDisabled.current = !!disabled
+  }, [disabled, digits])
 
   // Android: pull a freshly-copied code from the clipboard on resume.
   useOtpAutofill((code) => onChange(code), digits.length < EMAIL_OTP_LENGTH)
@@ -58,6 +66,7 @@ export function AuthOtpRow({ value, onChange, disabled, onComplete }: AuthOtpRow
         </div>
       ))}
       <input
+        ref={inputRef}
         value={digits}
         onChange={(e) => onChange(normalizeOtp(e.target.value))}
         onFocus={() => setFocused(true)}
