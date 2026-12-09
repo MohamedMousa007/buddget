@@ -224,3 +224,67 @@ P3
 - Consistency: "New budget" for every plan, mixed "EGP 5,500" (review) and "5,500 EGP" (template, plan cards); "Skip" in the top bar next to a 44px checklist button crowds the progress.
 - Contrast: dark and Arabic fine; small grey helper text and "Skipped" labels are light on the card.
 - Targets: Undo pill about 28 px tall; progress segments change width when Skip shows.
+
+## Round 5 (dev 11c606eb, dev API)
+
+Emulator `buddget_api35`, debug APK `app.buddget` (dev API). Shots in `docs/qa/device-1209/android/round5/`. Users `qa-e2e-and6-*`: f1 plain (forgot/change password), t1 staff fresh (onboarding, tour, cold starts), s1 staff seeded with income 5,500 vs must-pay 6,800 (QNB credit card 8,420, "Rent help" 3,000, "Phone installment" 9,000 left), s2 staff seeded with income 30,000. Staff rows (viewer) made before first sign-in; flag row `planner_v3` (enabled, rollout 0) inserted and deleted. Cleanup: 0 `and6` users, 0 staff rows, 0 flag rows left. React #418: 0 lines in logcat for the whole run.
+
+### Verdicts
+
+| # | Check | Verdict | Shot |
+|---|---|---|---|
+| 1 | Forgot password | PARTLY. Code accepted; reset page in its own layout (no header/tabs); "Update my password" no longer shows "Something went wrong" and the password changes (grant with new = 200, old = 400); sign-in with the new password works; #418 absent. NOT FIXED: after the update the app reloads to the signed-out sign-in screen (spinner 1.5 s, no success message, no home with header and tabs). Done twice | f-code, f-reset-page, f2-u1..u6, f2-after, f-signin-new |
+| 2 | Change password in Settings | FIXED. Update succeeds (new = 200), user stays signed in and returns to Sign-in and security. No success toast seen | f-chg-filled, f-chg-after |
+| 3 | Header below status bar | FIXED. 5 cold starts (force-stop, relaunch) + `/start` pages (welcome, basics, questions) all sit below the status bar; spot check OS dark + app light: icons readable | cold1..5-a/b, sb-osD-appL, t1-a, t1-basics |
+| 4 | Tour | FIXED. Starts on first load after the basics for a fresh staff user: 9 stops (Flow, Accounts, Bank messages, Income, Subscriptions, Savings, Debts, Goals, Budget) walked to the end with the top Skip, ends on "Reminders that matter" | tour2..tour10 |
+| 5 | Builder | PARTLY, see below | |
+| 6 | Amounts "5,500 EGP" | PARTLY. Debts, Flow rows, budget hero, Blank/Template cards, Buddgy card fine, Arabic order right (Debts, Flow `-3,290 EGP`). Still code-first or bare: builder review ("EGP 5,500"), Plan and billing ("EGP 499.99"), Insights "Debts and cards 12,000 / 1,000 / mo", Buddgy answer "16264 EGP" with no separator | amt-debts, amt-flow, amt-insights3, bd-ans |
+
+### 5. Builder re-checks
+
+FIXED
+- Deficit review: has a "Choose who is paid first" step and a ranking sheet ("This is my suggested order", up/down arrows, "Use this order"); the "Use this plan" button is disabled until chosen; Rent help and CIB overdraft listed as "not ranked: no payment planned". No promise left unkept.
+- Save more food 3,000: typed, field shows 3,000, Continue visible; "short after what you must pay" went 2,500 to 500 (rent 2,000 + food 3,000), review "What you need to live EGP 5,000", Groceries "3,000 left of 3,000" on the plan.
+- Move amounts bounded: deficit plan puts 500 to debts (short by 1,300); surplus plan moves 2,061 and 3,549 of income 30,000.
+- Copy uses current income: after changing s2's income to 20,000 the copy showed 4,482 = 22% of income.
+- Blank lines add up (2,000 + 3,000 + 1,000 + 800 = planned 6,800, left over -1,300); "EGP" shown.
+- Plan names "Save more · December 2026", "Get out of debt · December 2026", "Big goal · December 2026", copy "... copy".
+- Everyday questions asked once (each question once in both users' lists).
+- Continue visible above the keyboard on amount pages, rent page (amount + day) and the free-text field (medicine "what it is for").
+- Mascot hidden inside the builder (chooser with a plan, questions, review, template, blank) and gone from the chooser's lower edge; one "Use this plan" button (no double "See my plan"; the toast + "Your first plan is ready" + one "See my plan").
+- Arabic (dark): chooser, first questions, bills list: no placeholder text, labels not truncated. Replace via ActivateSheet works ("Make Get out of debt · December 2026 your active plan?"), Undo tapped 0.8 s after Make active restored the old plan as Active (3 plans remain).
+- Starts verified: Save more, Plan a big goal, Get out of debt, Blank, Template ("Use my data"), Copy a plan, Buddgy chat ("Open the budget builder" gives an "Open Budget Builder" card that opens the questions).
+
+NOT FIXED
+- A tapped Buddgy tip (e.g. "Will my money last until the end of the month?") is sent at once, not filled into the input; the mascot still opens with "Where did most of my money go this month?" auto-sent.
+- Mascot still shown on the no-plan Budget chooser and overlaps the left edge of the "Blank" chip; it also covers list icons on the Budget and Flow lists.
+
+### New findings
+
+P1
+- Forgot-password finish lands on the sign-in screen (check 1), not on home.
+
+P2
+- Review "When your safety net is ready" shows a raw placeholder: "A fuller one of EGP 20,400 ({b})".
+- Review "If income or prices move" expands into overlapping text ("Income 10% lower" over "What you must pay would be EGP 1,850 more than comes...") and the page becomes wider than the screen (header, tab bar shifted right).
+- "When each debt is cleared" lists 1 CIB overdraft, 2 Rent help, 3 Phone installment, 4 QNB, not the order the user chose (Phone installment, QNB).
+- Activation copy "Your first plan is ready. It covers everything you must pay this month" shown for a plan that is short by 1,300.
+- Abandoning Template or finishing a flow leaves extra drafts all named "New budget" (draft shown as "Continue New budget", Copy list "New budget", Plans 2 then 3).
+- Cold start Flow header shows only the profile ring and filter icon, no logo/title (logo appears only when the profile menu opens).
+
+P3
+- "Reminders that matter" popup returns on every cold start after "Not now" and sits over Flow; "Payday and bill reminders" sheet and "Salary 14 days late" card stack on first load.
+- ActivateSheet compares "Not known yet" for everyday spending although 3,000 food was entered; Get out of debt review is identical to Save more (same numbers) for a deficit.
+- Rent page copy "what I know went from 51% to 50%" reads as worse; first Continue tap with a keyboard open sometimes only closes the keyboard (rent page).
+- "Typical General guidance dining out" in the line sheet; Template "Grow & give" card shows "Planned 0 EGP" twice; template ignores the answers just given (Groceries 627 EGP).
+- "LEFT TO ASSIGN EGP 1,300" in red beside "Left over EGP -1,300" still reads as positive; ranking sheet labels "1. Phone instal..." truncated; arrows about 32 px wide.
+- Arabic: plan names and line names ("Big goal · Decem...", "Phone installment payment") stay English; plan cards show income 30,000 after income changed to 20,000 (cache until refresh).
+- "Money left over, with no job yet 85%" label unclear.
+
+### 7. Design critique (builder)
+- Chooser: clear; with an existing plan the "Continue New budget, your unfinished draft" row competes with the three intents and names the draft generically.
+- Review hierarchy now works: header card (income, must pay, short by), one action card ("Choose who is paid first" / "Answer it"), next three moves. The long "details" stack still repeats the same lines and hides the broken what-if card and the placeholder text.
+- Consistency: three number formats on one flow (EGP 5,500 / 5,500 EGP / bare 12,000); Skip in the top bar beside the 44 px checklist button crowds the progress segments, whose width changes when Skip appears.
+- Questions: strong single-question pages; the "Short after what you must pay" strip is a good live cue but its red/strike-through update is easy to miss; "Skipped" labels and helper text are light grey on the card.
+- Template/segment editor: 7-step "Finish and review" repeats segment cards with identical empty states; the lone-mascot template step is mostly blank.
+- Targets: Undo pill about 28 px tall and visible about 2 s (blocked behind the "Your first plan is ready" modal on the first plan).
