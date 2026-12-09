@@ -12,7 +12,7 @@ import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { Currency } from '@/lib/store/types'
 import { convertCurrency } from '@/lib/utils/currency'
 import { localTodayISO } from '@/lib/utils/localDate'
-import { formatCurrency, formatFixed2, formatWhole } from '@/lib/utils/formatters'
+import { formatFixed2, formatWhole, formatAmount, withCurrency } from '@/lib/utils/formatters'
 import { catalogRegionOf } from '@/lib/subscriptions/catalogDisplay'
 import { planForAmount } from '@/lib/subscriptions/planChange'
 import { chargesToLink, notASubscriptionKey } from '@/lib/subscriptions/smsFinds'
@@ -132,8 +132,8 @@ export function FoundSubscriptionsSheet({ open, onClose }: { open: boolean; onCl
       {finds.length === 0 ? <p className="py-6 text-center text-sm text-[var(--color-brand-text-secondary)]">{sms.none}</p> : null}
       {finds.map((f) => {
         const foreign = f.currency !== base
-        const amount = foreign ? formatCurrency(f.amount, f.currency) : formatFixed2(f.amount)
-        const approx = foreign ? `≈ ${currencyLabel(base, locale)} ${formatWhole(convertCurrency(f.amount, f.currency as Currency, base, rates))}` : null
+        const amount = foreign ? formatAmount(f.amount, f.currency) : formatFixed2(f.amount)
+        const approx = foreign ? `≈ ${withCurrency(formatWhole(convertCurrency(f.amount, f.currency as Currency, base, rates)), currencyLabel(base, locale))}` : null
         return (
           <ResolveRow
             key={f.brandKey}

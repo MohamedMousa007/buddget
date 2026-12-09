@@ -3,7 +3,7 @@
 import { AlertTriangle } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { HeroBand } from '@/components/features/hero/HeroBand'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { useNetWorth } from '@/hooks/useNetWorth'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { MASK } from '@/lib/privacy/mask'
@@ -28,11 +28,11 @@ export function ReportsNetWorthPanel({ contained = false }: { contained?: boolea
       numbers={
         <>
           <span className="min-w-0 truncate whitespace-nowrap font-mono-numbers text-[32px] font-semibold leading-none tracking-[-0.03em]">
-            {hidden ? MASK : formatCurrency(nw.netWorth, nw.baseCurrency, true)}
+            {hidden ? MASK : formatAmount(nw.netWorth, nw.baseCurrency, true)}
           </span>
           {nw.netWorthSecondary != null && secondary ? (
             <span className="shrink-0 font-mono-numbers text-[0.8125rem] text-[var(--flow-band-fg-2)]">
-              {hidden ? MASK : `(${formatCurrency(nw.netWorthSecondary, secondary, true)})`}
+              {hidden ? MASK : `(${formatAmount(nw.netWorthSecondary, secondary, true)})`}
             </span>
           ) : null}
         </>

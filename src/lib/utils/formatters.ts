@@ -80,27 +80,47 @@ function withSign(negative: boolean, body: string): string {
   return negative ? `-${body}` : body
 }
 
-/**
- * `showCents`: true (default) always shows the currency's decimals, false none, `'smart'` only when the amount has
- * cents ("1,250" but "1,250.50"); crypto keeps its own precision.
- */
-export function formatCurrency(rawAmount: number, currency: Currency | string, showCents: boolean | 'smart' = true): string {
+function moneyParts(rawAmount: number, currency: string, showCents: boolean | 'smart') {
   const amount = finite(rawAmount)
-  const loc = numberLocale()
-  if (currency === 'XAU') {
-    const grams = Math.abs(amount)
-    return withSign(amount < 0 && grams >= 0.0005, `${formatQuantity(grams, 'gold')}g`)
-  }
-
-  const symbol = CURRENCY_SYMBOLS[currency] || currency
   const abs = Math.abs(amount)
   const fiatDigits = THREE_DECIMAL_CURRENCIES.has(currency as string) ? 3 : 2
   const crypto = CRYPTO_CURRENCIES.has(currency as string)
   const cents = showCents === 'smart' ? crypto || Math.round(abs * 10 ** fiatDigits) % 10 ** fiatDigits !== 0 : showCents
   const maxDigits = !cents ? 0 : crypto ? 8 : fiatDigits
   const minDigits = cents ? fiatDigits : 0
-  const formatted = abs.toLocaleString(loc, { minimumFractionDigits: minDigits, maximumFractionDigits: maxDigits })
+  const formatted = abs.toLocaleString(numberLocale(), { minimumFractionDigits: minDigits, maximumFractionDigits: maxDigits })
   const negative = amount < 0 && Math.round(abs * 10 ** maxDigits) !== 0
+  return { negative, formatted }
+}
+
+/**
+ * The one inline order (Light touch): number, then the currency code ("5,500 EGP"), in every language.
+ * `number` is already formatted by the caller, so each surface keeps its own rounding and masking.
+ */
+export function withCurrency(number: string, currency: string): string {
+  return currency ? `${number} ${currency}` : number
+}
+
+/** `formatCurrency` rounding and sign, written inline as "-5,500.00 EGP". Gold stays "2.5g". */
+export function formatAmount(amount: number, currency: Currency | string, showCents: boolean | 'smart' = true): string {
+  if (currency === 'XAU') return formatCurrency(amount, currency)
+  const { negative, formatted } = moneyParts(amount, currency, showCents)
+  return withCurrency(withSign(negative, formatted), currency)
+}
+
+/**
+ * `showCents`: true (default) always shows the currency's decimals, false none, `'smart'` only when the amount has
+ * cents ("1,250" but "1,250.50"); crypto keeps its own precision.
+ */
+export function formatCurrency(rawAmount: number, currency: Currency | string, showCents: boolean | 'smart' = true): string {
+  const amount = finite(rawAmount)
+  if (currency === 'XAU') {
+    const grams = Math.abs(amount)
+    return withSign(amount < 0 && grams >= 0.0005, `${formatQuantity(grams, 'gold')}g`)
+  }
+
+  const symbol = CURRENCY_SYMBOLS[currency] || currency
+  const { negative, formatted } = moneyParts(amount, currency, showCents)
 
   // Single-char sign → stick (e.g. `$1,234`, `﷼500`, `₿0.01`).
   // Multi-char abbrev → space (e.g. `د.إ 1,234`, `EGP 500`).

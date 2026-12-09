@@ -9,7 +9,7 @@ import { CHECKPOINTS, coachView } from '@/lib/goals/goalDetail'
 import { periodMonths } from '@/lib/goals/goalPlan'
 import { periodKey, type AllocationRun } from '@/lib/goals/goalStatus'
 import type { Goal } from '@/lib/store/types'
-import { formatFixed2 } from '@/lib/utils/formatters'
+import { formatFixed2, withCurrency } from '@/lib/utils/formatters'
 
 export type GoalAlert =
   | { type: 'goal_behind'; dedupeKey: string; severity: 'warning'; goalId: string; name: string; count: number; quarterly: boolean; /** Counted in years (a yearly plan); `quarterly` is then false. */ yearly?: boolean; moveTo: string | null; raise: string | null }
@@ -52,7 +52,7 @@ export function evaluateGoalAlerts(i: EvaluateGoalAlertsInput): GoalAlert[] {
       quarterly: goal.frequency === 'quarterly',
       ...(goal.frequency === 'yearly' ? { yearly: true } : {}),
       moveTo: coach.options.moveDate ? format(new Date(`${coach.options.moveDate.targetDate}T00:00:00`), 'MMM yyyy') : null,
-      raise: `${goal.currency} ${formatFixed2(Math.ceil(coach.options.keepDate.perPeriod))}`,
+      raise: withCurrency(formatFixed2(Math.ceil(coach.options.keepDate.perPeriod)), goal.currency),
     })
   }
   return out
@@ -65,7 +65,7 @@ export function crossedCheckpoints(before: number, after: number, target: number
 }
 
 export function goalMilestoneAlert(goal: Goal, pct: number, saved: number): GoalAlert {
-  const amount = `${goal.currency} ${formatFixed2(saved)}`
+  const amount = withCurrency(formatFixed2(saved), goal.currency)
   return pct >= 100
     ? { type: 'goal_achieved', dedupeKey: `goal_achieved:${goal.id}`, severity: 'success', goalId: goal.id, name: goal.name, amount }
     : { type: 'goal_milestone', dedupeKey: `goal_milestone:${goal.id}:${pct}`, severity: 'success', goalId: goal.id, name: goal.name, pct, amount }

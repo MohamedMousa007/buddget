@@ -5,7 +5,7 @@ import { isWithinInterval, parseISO } from 'date-fns'
 import type { SavingsTransaction } from '@/lib/store/types'
 import { tryConvertWithGold } from '@/lib/utils/currency'
 import { useGoldQuote } from '@/hooks/useGoldQuote'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { useT } from '@/lib/i18n'
 import type { Currency } from '@/lib/store/types'
 import { isCountedSavingsFlow } from '@/lib/savings/labels'
@@ -54,19 +54,19 @@ export function ReportsSavingsPanel({
         <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3">
           <p className="text-xs text-[var(--color-brand-text-muted)]">{t.reports.savingsDeposits}</p>
           <p className="text-lg font-mono-numbers whitespace-nowrap text-[var(--color-brand-green)]">
-            {formatCurrency(deposits, baseCurrency)}
+            {formatAmount(deposits, baseCurrency)}
           </p>
         </div>
         <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3">
           <p className="text-xs text-[var(--color-brand-text-muted)]">{t.reports.savingsWithdrawals}</p>
           <p className="text-lg font-mono-numbers whitespace-nowrap text-[var(--color-brand-amber)]">
-            {formatCurrency(withdrawals, baseCurrency)}
+            {formatAmount(withdrawals, baseCurrency)}
           </p>
         </div>
         <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] p-3">
           <p className="text-xs text-[var(--color-brand-text-muted)]">{t.reports.savingsNet}</p>
           <p className="text-lg font-mono-numbers whitespace-nowrap text-[var(--color-brand-text-primary)]">
-            {formatCurrency(deposits - withdrawals, baseCurrency)}
+            {formatAmount(deposits - withdrawals, baseCurrency)}
           </p>
         </div>
       </div>

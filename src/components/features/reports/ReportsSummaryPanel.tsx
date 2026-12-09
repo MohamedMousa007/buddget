@@ -1,6 +1,6 @@
 'use client'
 
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import type { Currency, Expense } from '@/lib/store/types'
 import { useT } from '@/lib/i18n'
 import { useLocalizedFormatters } from '@/hooks/useLocalizedFormatters'
@@ -45,28 +45,28 @@ export function ReportsSummaryPanel({
         <div>
           <p className="text-xs text-[var(--color-brand-text-muted)]">{t.reports.kpiTotalInExpected}</p>
           <p className="text-lg font-bold font-mono-numbers whitespace-nowrap text-[var(--color-brand-green)]">
-            {formatCurrency(periodRecurringIncome, baseCurrency)}
+            {formatAmount(periodRecurringIncome, baseCurrency)}
           </p>
           <p className="text-[0.625rem] text-[var(--color-brand-text-muted)] mt-0.5 max-w-[14rem]">
-            {t.reports.kpiReceivedSoFar(formatCurrency(periodReceivedIncome, baseCurrency))}
+            {t.reports.kpiReceivedSoFar(formatAmount(periodReceivedIncome, baseCurrency))}
           </p>
         </div>
         <div>
           <p className="text-xs text-[var(--color-brand-text-muted)]">{t.reports.kpiSentHome}</p>
           <p className="text-lg font-bold font-mono-numbers whitespace-nowrap text-[var(--color-brand-amber)]">
-            {formatCurrency(remittances, baseCurrency)}
+            {formatAmount(remittances, baseCurrency)}
           </p>
         </div>
         <div>
           <p className="text-xs text-[var(--color-brand-text-muted)]">{t.reports.kpiTotalOut}</p>
           <p className="text-lg font-bold font-mono-numbers whitespace-nowrap text-[var(--color-brand-primary-ink)]">
-            {formatCurrency(totalExpenses, baseCurrency)}
+            {formatAmount(totalExpenses, baseCurrency)}
           </p>
         </div>
         <div>
           <p className="text-xs text-[var(--color-brand-text-muted)]">{t.reports.kpiNetCashFlow}</p>
           <p className="text-lg font-bold font-mono-numbers whitespace-nowrap text-[var(--color-brand-text-primary)]">
-            {formatCurrency(periodRecurringIncome - totalExpenses, baseCurrency)}
+            {formatAmount(periodRecurringIncome - totalExpenses, baseCurrency)}
           </p>
         </div>
         {largestExpense && largestExpenseInPrimary != null ? (
@@ -75,7 +75,7 @@ export function ReportsSummaryPanel({
             <p className="text-sm font-medium text-[var(--color-brand-text-primary)]">
               {largestExpense.description}
               <span className="text-[var(--color-brand-text-secondary)] ms-1 font-mono-numbers">
-                ({formatCurrency(largestExpenseInPrimary, baseCurrency)})
+                ({formatAmount(largestExpenseInPrimary, baseCurrency)})
               </span>
             </p>
           </div>

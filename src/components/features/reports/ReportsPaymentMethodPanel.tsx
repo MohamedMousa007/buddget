@@ -1,6 +1,6 @@
 'use client'
 
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import type { Currency } from '@/lib/store/types'
 import { useT } from '@/lib/i18n'
 
@@ -40,7 +40,7 @@ export function ReportsPaymentMethodPanel({ methods, baseCurrency }: ReportsPaym
                   {method.count} {method.count !== 1 ? t.reports.usePlural : t.reports.useSingular}
                 </span>
                 <span className="text-sm font-mono-numbers text-[var(--color-brand-text-primary)]">
-                  {formatCurrency(method.total, baseCurrency)}
+                  {formatAmount(method.total, baseCurrency)}
                 </span>
               </div>
             </div>

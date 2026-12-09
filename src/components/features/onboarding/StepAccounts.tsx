@@ -12,7 +12,7 @@ import { OptionChip } from '@/components/ui/OptionChip'
 import { useAccounts } from '@/lib/accounts/useAccounts'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { tryConvertCurrency } from '@/lib/utils/currency'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { BuddgyHead, stepLead, stepTitle } from './BuddgyHead'
 import type { StepChrome } from './chrome'
 import { JourneyFrame } from './JourneyFrame'
@@ -94,7 +94,7 @@ export function StepAccounts({ chrome }: { chrome: StepChrome }) {
             <div key={a.method.id} className="flex min-h-16 items-center gap-3.5 px-4 py-2.5">
               <BrandMark name={a.method.name} color={accountColor(a.method)} size={40} logo={a.method.type === 'cash' ? null : bankLogoForName(a.method.name)} />
               <span className="min-w-0 flex-1 truncate text-base font-semibold text-[var(--color-brand-text-primary)]">{a.method.name}</span>
-              <span className="font-mono-numbers text-base font-medium">{a.balance ? formatCurrency(a.balance.balance, a.balance.currency, false) : '-'}</span>
+              <span className="font-mono-numbers text-base font-medium">{a.balance ? formatAmount(a.balance.balance, a.balance.currency, false) : '-'}</span>
             </div>
           ))}
         </Card>
