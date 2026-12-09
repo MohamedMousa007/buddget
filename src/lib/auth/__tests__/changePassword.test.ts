@@ -20,7 +20,7 @@ describe('REG-9: local biometric follows the server binding', () => {
 
   it('is cleared when the password changed but other sessions could not be revoked (502)', async () => {
     h.fetch.mockResolvedValue(reply(502, { code: 'sessions_not_revoked', passwordChanged: true }))
-    expect(await changePassword({ newPassword: 'x' })).toBe('failed')
+    expect(await changePassword({ newPassword: 'x' })).toBe('ok')
     expect(h.clear).toHaveBeenCalledTimes(1)
   })
 

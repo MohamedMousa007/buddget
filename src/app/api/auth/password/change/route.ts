@@ -74,7 +74,9 @@ export async function POST(request: Request) {
     if (token) {
       for (let attempt = 0; attempt < 2 && !revokedOthers; attempt++) {
         const revoked = await admin.auth.admin.signOut(token, 'others')
-        if (revoked.error) console.error('[auth/password] revoking other sessions failed', revoked.error.message)
+        // The admin password update above already ends every session of the user, this one included, so GoTrue
+        // answers `session_not_found` here: there is nothing left to revoke.
+        if (revoked.error && (revoked.error as { code?: string }).code !== 'session_not_found') console.error('[auth/password] revoking other sessions failed', revoked.error.message)
         else revokedOthers = true
       }
     }

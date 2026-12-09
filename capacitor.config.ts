@@ -54,7 +54,9 @@ const config: CapacitorConfig = {
       providers: { facebook: false },
     },
     // Without this the Android SystemBars plugin defaults to the OS theme on cold start, before JS can run.
-    SystemBars: { style: 'LIGHT' },
+    // The app's viewport is `viewport-fit=cover`; saying so up front stops the plugin padding the first layout and
+    // dropping the padding after page load, which left the header under the status bar on some cold starts.
+    SystemBars: { style: 'LIGHT', initialViewportFitValueHint: 'cover' },
     // Product default theme is light; the JS layer re-syncs to the stored theme on boot (src/lib/native/statusBar.ts).
     StatusBar: {
       style: 'LIGHT',
