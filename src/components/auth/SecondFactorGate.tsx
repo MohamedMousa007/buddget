@@ -63,7 +63,17 @@ export function SecondFactorGate() {
     return () => clearTimeout(id)
   }, [cooldown])
 
+  const verifyingRef = useRef(false)
   const verify = async () => {
+    if (verifyingRef.current) return
+    verifyingRef.current = true
+    try {
+      await verifyOnce()
+    } finally {
+      verifyingRef.current = false
+    }
+  }
+  const verifyOnce = async () => {
     const token = toLatinDigits(otp).replace(/\D/g, '').slice(0, EMAIL_OTP_LENGTH)
     if (token.length !== EMAIL_OTP_LENGTH) {
       setError(t.auth.errorOtpIncomplete)

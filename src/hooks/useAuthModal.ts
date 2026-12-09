@@ -489,12 +489,16 @@ export function useAuthModal() {
     // '2fa' → email-OTP device challenge (Supabase type 'email').
     const otpType: 'signup' | 'recovery' | 'email' =
       verifyPurpose === 'signup' ? 'signup' : verifyPurpose === 'recovery' ? 'recovery' : 'email'
-    const { error: e } = await supabase.auth.verifyOtp({
-      email: email.trim(),
-      token,
-      type: otpType,
-    })
-    verifyingRef.current = false
+    let e: Awaited<ReturnType<typeof supabase.auth.verifyOtp>>['error']
+    try {
+      ;({ error: e } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: otpType }))
+    } catch (err) {
+      setLoading(false)
+      setError(t.auth.errorFallback)
+      throw err
+    } finally {
+      verifyingRef.current = false
+    }
     if (e) {
       setLoading(false)
       setOtp('')
