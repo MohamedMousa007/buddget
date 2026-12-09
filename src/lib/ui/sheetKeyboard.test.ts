@@ -59,9 +59,15 @@ describe('sheet CTA CSS contract (globals.css)', () => {
 })
 
 describe('iosAccessoryAllowance', () => {
-  it('adds the floating accessory bar only on native iOS with the keyboard up', () => {
-    expect(iosAccessoryAllowance(336, true)).toBe(IOS_ACCESSORY_BAR_PX)
-    expect(iosAccessoryAllowance(0, true)).toBe(0)
-    expect(iosAccessoryAllowance(336, false)).toBe(0)
+  it('adds the floating accessory bar on iPhone iOS 26+ with the keyboard up', () => {
+    expect(iosAccessoryAllowance(336, 26, false)).toBe(IOS_ACCESSORY_BAR_PX)
+    expect(iosAccessoryAllowance(336, 27, false)).toBe(IOS_ACCESSORY_BAR_PX)
+  })
+  it('adds nothing before iOS 26, on iPad, with no keyboard, or with an unknown version', () => {
+    expect(iosAccessoryAllowance(336, 25, false)).toBe(0)
+    expect(iosAccessoryAllowance(336, 26, true)).toBe(0)
+    expect(iosAccessoryAllowance(0, 26, false)).toBe(0)
+    expect(iosAccessoryAllowance(336, null, false)).toBe(0)
+    expect(iosAccessoryAllowance(336, undefined, false)).toBe(0)
   })
 })

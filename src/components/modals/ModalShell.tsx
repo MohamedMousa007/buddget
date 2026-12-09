@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotio
 import { cn } from '@/lib/utils'
 import { useNumpadInset } from '@/lib/ui/numpadInset'
 import { useScrollLock } from '@/lib/ui/scrollLock'
-import { isIOS, isNative } from '@/lib/native/isNative'
+import { useIosMajor } from '@/lib/native/iosVersion'
 import { iosAccessoryAllowance, isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
@@ -83,6 +83,10 @@ const mdStore = wideStore('(min-width: 768px)')
 const lgStore = wideStore('(min-width: 1024px)')
 const coarseStore = wideStore('(pointer: coarse)')
 const getWideServer = () => false
+
+function isIPad(): boolean {
+  return /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+}
 
 /** Input types that raise a soft keyboard (or a bottom-anchored picker) on mobile. */
 const TEXT_ENTRY_TYPES = new Set([
@@ -223,6 +227,7 @@ export function ModalShell({
   // shrink the panel so its content stays scrollable above the keyboard
   // instead of being clipped behind it.
   const [keyboardOffset, setKeyboardOffset] = useState(0)
+  const iosMajor = useIosMajor()
   useEffect(() => {
     if (!open) return
     if (typeof window === 'undefined') return
@@ -230,7 +235,7 @@ export function ModalShell({
     if (!vv) return
     const update = () => {
       const inset = visualKeyboardInset(window.innerHeight, vv.height, vv.offsetTop)
-      setKeyboardOffset(inset + iosAccessoryAllowance(inset, isNative() && isIOS()))
+      setKeyboardOffset(inset + iosAccessoryAllowance(inset, iosMajor, isIPad()))
     }
     update()
     vv.addEventListener('resize', update)
@@ -239,7 +244,7 @@ export function ModalShell({
       vv.removeEventListener('resize', update)
       vv.removeEventListener('scroll', update)
     }
-  }, [open])
+  }, [open, iosMajor])
 
   // Tracks whether a field the keyboard opens for currently holds focus. Deferred a frame
   // because `focusout` lands before the next `focusin`, and reading `document.activeElement`

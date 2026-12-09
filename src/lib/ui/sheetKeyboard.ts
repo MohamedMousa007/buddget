@@ -13,12 +13,14 @@ export function visualKeyboardInset(innerHeight: number, vvHeight: number, vvOff
 /**
  * iOS 26 draws the up/down/Done accessory bar as a floating pill (about 57pt with its gap) above the
  * keyboard. It is not part of the web view's visual viewport, so the panel's bottom edge, and the pinned
- * primary button, land underneath it. Added to the inset on native iOS while the keyboard is up.
+ * primary button, land underneath it. Before iOS 26 the bar is attached to the keyboard and already inside
+ * the inset; on iPad (hardware keyboard shows only a small shortcut bar) no allowance is made.
  */
 export const IOS_ACCESSORY_BAR_PX = 57
+export const FLOATING_ACCESSORY_MIN_IOS = 26
 
-export function iosAccessoryAllowance(keyboardInset: number, nativeIos: boolean): number {
-  return nativeIos && keyboardInset > 0 ? IOS_ACCESSORY_BAR_PX : 0
+export function iosAccessoryAllowance(keyboardInset: number, iosMajor: number | null | undefined, iPad: boolean): number {
+  return keyboardInset > 0 && !iPad && iosMajor != null && iosMajor >= FLOATING_ACCESSORY_MIN_IOS ? IOS_ACCESSORY_BAR_PX : 0
 }
 
 /** A window this much shorter than its tallest height at the same width means the Android keyboard is up. */
