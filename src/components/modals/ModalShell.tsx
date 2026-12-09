@@ -6,7 +6,8 @@ import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotio
 import { cn } from '@/lib/utils'
 import { useNumpadInset } from '@/lib/ui/numpadInset'
 import { useScrollLock } from '@/lib/ui/scrollLock'
-import { isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
+import { isIOS, isNative } from '@/lib/native/isNative'
+import { iosAccessoryAllowance, isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
@@ -228,7 +229,8 @@ export function ModalShell({
     const vv = window.visualViewport
     if (!vv) return
     const update = () => {
-      setKeyboardOffset(visualKeyboardInset(window.innerHeight, vv.height, vv.offsetTop))
+      const inset = visualKeyboardInset(window.innerHeight, vv.height, vv.offsetTop)
+      setKeyboardOffset(inset + iosAccessoryAllowance(inset, isNative() && isIOS()))
     }
     update()
     vv.addEventListener('resize', update)

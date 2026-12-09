@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from './sheetKeyboard'
+import { iosAccessoryAllowance, IOS_ACCESSORY_BAR_PX, isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from './sheetKeyboard'
 
 const css = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8')
 const rulesFor = (selector: RegExp) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => selector.test(m[1])).map((m) => m[2])
@@ -55,5 +55,13 @@ describe('sheet CTA CSS contract (globals.css)', () => {
   it('ModalShell marks only its own scroller (not scrollChild sheets)', () => {
     const src = readFileSync(join(process.cwd(), 'src/components/modals/ModalShell.tsx'), 'utf8')
     expect(src).toContain("data-sheet-scroll={scrollChild ? undefined : ''}")
+  })
+})
+
+describe('iosAccessoryAllowance', () => {
+  it('adds the floating accessory bar only on native iOS with the keyboard up', () => {
+    expect(iosAccessoryAllowance(336, true)).toBe(IOS_ACCESSORY_BAR_PX)
+    expect(iosAccessoryAllowance(0, true)).toBe(0)
+    expect(iosAccessoryAllowance(336, false)).toBe(0)
   })
 })
