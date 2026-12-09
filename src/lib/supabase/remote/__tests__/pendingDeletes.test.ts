@@ -54,7 +54,7 @@ function delta(over: Partial<MappedDelta>): MappedDelta {
     cursor: iso(T0), profile: null, settings: null, paymentMethods: none, incomeSources: none, incomeEvents: none, expenses: none,
     receipts: none, recurringExpenses: none, subscriptions: none, debts: none, debtPayments: none, recurringDebtPayments: none,
     savingsAccounts: none, investmentHoldings: none, savingsTransactions: none, recurringSavingsDeposits: none, goals: none,
-    buddgyMemories: none, accountAdjustments: none, budgetPlans: [], deletedBudgetPlanIds: [], budgetPlanActivations: [],
+    buddgyMemories: none, accountAdjustments: none, plannerAnswers: none, budgetPlans: [], deletedBudgetPlanIds: [], budgetPlanActivations: [],
     deletedBudgetPlanActivationIds: [], staleBefore: null, ...over,
   } as MappedDelta
 }

@@ -4,7 +4,8 @@ import { savingsAccountToRow, savingsAccountFromRow } from '../mappers/savingsAc
 import { goalToRow } from '../mappers/goalMapper'
 import { savingsTransactionFromRow } from '../mappers/savingsTransactionMapper'
 import { paymentMethodFromRow, paymentMethodToRow } from '../mappers/paymentMethodMapper'
-import type { Expense, Goal, PaymentMethod, SavingsAccount } from '@/lib/store/types'
+import { plannerAnswerFromRow, plannerAnswerToRow } from '../mappers/plannerAnswerMapper'
+import type { Expense, Goal, PaymentMethod, PlannerAnswer, SavingsAccount } from '@/lib/store/types'
 
 describe('L11/W22 sync round trip', () => {
   it('keeps expense category label, subcategory, shared plan and isRecurring', () => {
@@ -56,5 +57,13 @@ describe('L11/W22 sync round trip', () => {
     expect([back.paysFromPaymentMethodId, back.isSavings, back.isVirtual]).toEqual(['nbe', true, true])
     const plain = paymentMethodToRow({ ...pm, paysFromPaymentMethodId: undefined, isSavings: undefined, isVirtual: undefined }, 'u')
     expect([plain.pays_from_payment_method_id, plain.is_savings, plain.is_virtual]).toEqual([null, false, false])
+  })
+
+  it('S3 (0385): a planner answer keeps its question, body, answer time and edit time', () => {
+    const a: PlannerAnswer = { id: 'a', q: 'record:d1', body: { facts: { horizonMonths: 6 }, leaveout: ['x'] }, answeredAt: '2026-12-09T10:00:00.000Z', v: 1, createdAt: '2026-12-09T10:00:00.000Z', updatedAt: '2026-12-09T10:00:01.000Z' }
+    const row = plannerAnswerToRow(a, 'u')
+    expect(row).toMatchObject({ id: 'a', user_id: 'u', q: 'record:d1', answered_at: a.answeredAt, v: 1, created_at: a.createdAt, edited_at: a.updatedAt })
+    expect('updated_at' in row && 'deleted_at' in row).toBe(false)
+    expect(plannerAnswerFromRow({ ...row, updated_at: 'x', deleted_at: null } as never)).toEqual(a)
   })
 })
