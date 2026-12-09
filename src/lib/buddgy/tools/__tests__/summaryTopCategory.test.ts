@@ -43,4 +43,13 @@ describe('top category ranks raw spend, not budget-plan rows', () => {
     const block = buildLiveDataBlock(s, stats as never, '2026-10')
     expect(block).toContain('Top category this month (highest spent): Groceries 3040')
   })
+
+  it('does not list a plan row total that folds other categories in (the 3600-for-Transport case)', () => {
+    const s = useFinanceStore.getState()
+    const stats = computeMonthlyStats({ ...s, monthFilter: '2026-10', trustLocalFinance: true } as never)
+    const line = buildLiveDataBlock(s, stats as never, '2026-10').split('\n').find((l) => l.startsWith('Spent by category'))!
+    expect(line).toContain('Groceries 3040')
+    expect(line).toContain('Transport 700')
+    expect(line.indexOf('Groceries')).toBeLessThan(line.indexOf('Transport'))
+  })
 })

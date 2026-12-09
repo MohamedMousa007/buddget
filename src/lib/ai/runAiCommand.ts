@@ -47,9 +47,8 @@ export function buildLiveDataBlock(
   screen?: string,
 ): string {
   const ranked = rankSpendCategories(stats.spendingByEnum ?? stats.categorySpending)
-  const byCategory = Object.entries(stats.categorySpending)
-    .filter(([, spent]) => spent > 0)
-    .sort(([, a], [, b]) => b - a)
+  // Raw spend per category (a plan row folds related categories into itself, so row totals would overstate it).
+  const byCategory = ranked
     .map(([cat, spent]) => {
       const cap = stats.categoryBudgetCaps[cat]
       return cap ? `${cat} ${round(spent)}/${round(cap)}` : `${cat} ${round(spent)}`
@@ -69,7 +68,7 @@ export function buildLiveDataBlock(
     `Left to spend (budget minus spent): ${round(stats.leftToSpend)} (safe daily: ${round(stats.suggestedDaily)})`,
     `Net cash flow (income minus spend, savings and unfunded savings target): ${round(stats.netCashFlow)}`,
     `Pace: ${stats.paceStatus} (projected month spend ${round(stats.projectedSpend)})`,
-    `Budget rows, largest spend first (spent/budget): ${byCategory || '(nothing yet)'}`,
+    `Spent by category, largest first (spent/budget): ${byCategory || '(nothing yet)'}`,
     ...(ranked[0] ? [`Top category this month (highest spent): ${ranked[0][0]} ${round(ranked[0][1])}`] : []),
   ].join('\n')
 }
