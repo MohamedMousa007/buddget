@@ -1,0 +1,110 @@
+{
+  "id": "v10",
+  "name": "Nadine",
+  "country": "EG",
+  "region": "cairo",
+  "planCur": "USD",
+  "incomes": [
+    {
+      "id": "inc.salary",
+      "label": "Salary",
+      "value": {
+        "amt": 2600,
+        "cur": "USD"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 28
+      },
+      "net": true,
+      "accountId": "acc.usd",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.usd",
+      "label": "USD current",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 1800,
+        "cur": "USD"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.usdsave",
+      "label": "USD savings",
+      "type": "savings",
+      "role": "savings",
+      "balance": {
+        "amt": 9500,
+        "cur": "USD"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.cairo",
+      "label": "Cairo current",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 120000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.usddebit",
+      "label": "USD debit card",
+      "type": "debit",
+      "accountId": "acc.usd",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.credit",
+      "label": "USD credit card, laptop instalment plan",
+      "type": "credit",
+      "accountId": "acc.usd",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.egdebit",
+      "label": "Egyptian debit card",
+      "type": "debit",
+      "accountId": "acc.cairo",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ]
+}

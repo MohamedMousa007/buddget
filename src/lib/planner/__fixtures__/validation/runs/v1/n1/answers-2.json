@@ -1,0 +1,6 @@
+[
+{"q":"card:c18","facts":[{"choice":"keep"}]},
+{"q":"card:c19","facts":[{"choice":"keep"}]},
+{"q":"card:car.car_insurance.0","facts":[{"choice":"add"}]},
+{"q":"goal.indexed:goals.c20","facts":[{"domain":"goals","data":{"label":"Umrah","indexed":false}}]}
+]

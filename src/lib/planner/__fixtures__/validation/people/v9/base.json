@@ -1,0 +1,103 @@
+{
+  "id": "v9",
+  "name": "Heba",
+  "country": "SA",
+  "region": "riyadh",
+  "planCur": "SAR",
+  "incomes": [
+    {
+      "id": "inc.salary",
+      "label": "Salary",
+      "value": {
+        "amt": 5400,
+        "cur": "SAR"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 27
+      },
+      "net": true,
+      "accountId": "acc.riyadh",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.housing",
+      "label": "Housing allowance",
+      "value": {
+        "amt": 1500,
+        "cur": "SAR"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 27
+      },
+      "net": true,
+      "accountId": "acc.riyadh",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.riyadh",
+      "label": "Riyadh current",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 6400,
+        "cur": "SAR"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.egypt",
+      "label": "Egypt account (flat fund)",
+      "type": "bank",
+      "role": "savings",
+      "balance": {
+        "amt": 180000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.riyadh",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.egdebit",
+      "label": "Egyptian debit card",
+      "type": "debit",
+      "accountId": "acc.egypt",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ]
+}

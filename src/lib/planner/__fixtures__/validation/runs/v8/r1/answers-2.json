@@ -1,0 +1,6 @@
+[
+{"q":"gameya.payout:gameya.gameya.any.0","facts":[{"domain":"gameya","data":{"label":"Gam'eya","payout":{"amt":15000,"cur":"EGP"},"payoutDate":"2026-09-01","endsOn":"2027-04-01"}}]},
+{"q":"debt.standing:debts.debts.any.1","facts":[{"domain":"debts","data":{"creditor":"Laptop","kind":"installment","consequence":"standard"}}]},
+{"q":"debt.standing:debts.debts.any.0","facts":[{"domain":"debts","data":{"creditor":"Credit card","kind":"credit_card","consequence":"standard"}}]},
+{"q":"debt.apr:debts.debts.any.0","facts":[],"response":"unknown"}
+]

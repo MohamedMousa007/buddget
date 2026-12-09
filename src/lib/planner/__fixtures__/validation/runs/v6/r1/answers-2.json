@@ -1,0 +1,4 @@
+[
+{"q":"housing.cost","facts":[]},
+{"q":"utilities.bills","facts":[{"domain":"spend","data":{"cat":"utilities.electricity","label":"My share of home utilities and internet","value":{"amt":1500,"cur":"EGP"}}},{"domain":"spend","data":{"cat":"utilities.mobile","value":{"amt":350,"cur":"EGP"}}}]}
+]

@@ -57,6 +57,8 @@ export function DevAuthBypassSeed() {
     // Live prices (gold, stocks) for QA captures: the local server has no Supabase to read asset_prices from.
     ;(window as unknown as Record<string, unknown>).__prices = useAssetPricesStore
     ;(window as unknown as Record<string, unknown>).__qa = { plan: qaPlan, lang: (language: 'en' | 'ar') => useFinanceStore.getState().updateSettings({ language }), theme: (theme: 'light' | 'dark') => useFinanceStore.getState().updateSettings({ theme }), name: (name: string) => useFinanceStore.getState().updateProfile({ name }) }
+    // Budget Builder shadow run: counts and invariant results over the store, never an amount or a name. Loaded on call, so the engine is not in the app's bundle.
+    ;(window as unknown as Record<string, unknown>).__planner = { run: async () => (await import('@/lib/planner/qa')).runPlannerQa(useFinanceStore.getState(), new Date(), () => crypto.randomUUID()) }
     const st = useFinanceStore.getState()
     st.setDataReady(true)
     if (!st.profile.name) st.updateProfile({ name: 'Layla Hassan' })

@@ -1,0 +1,99 @@
+{
+  "id": "v2",
+  "name": "Nadia",
+  "country": "EG",
+  "region": "delta",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.irregular",
+      "label": "Irregular income",
+      "value": {
+        "amt": 2100,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "irregular"
+      },
+      "net": true,
+      "stability": "variable",
+      "accountId": "acc.cash",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.support",
+      "label": "Ex-husband support",
+      "value": {
+        "amt": 1500,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 1
+      },
+      "net": true,
+      "accountId": "acc.wallet",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "inc.brother",
+      "label": "Brother",
+      "value": {
+        "amt": 1000,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "monthly",
+        "day": 25
+      },
+      "net": true,
+      "accountId": "acc.wallet",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.cash",
+      "label": "Cash at home",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 1200,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.wallet",
+      "label": "Mobile wallet",
+      "type": "wallet",
+      "role": "spending",
+      "balance": {
+        "amt": 300,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": []
+}

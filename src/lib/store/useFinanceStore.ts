@@ -1486,6 +1486,7 @@ export const useFinanceStore = create<FinanceStore>()(
               origin: options?.origin ?? 'manual',
               rationale: options?.rationale ?? null,
               engineVersion: options?.engineVersion ?? null,
+              ...(options?.planner ? { planner: options.planner } : {}),
             },
           ],
           activeBudgetPlanId: options?.status === 'draft' ? state.activeBudgetPlanId : id,
