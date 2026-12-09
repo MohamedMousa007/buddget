@@ -1,0 +1,35 @@
+--- e2e/journeys/specs/planner/approve.spec.ts	2026-12-09 16:38:02.686996671 +0000
++++ e2e/journeys/specs/planner/zz-probe-approve.spec.ts	2026-12-09 17:02:54.708138166 +0000
+@@ -5,7 +5,7 @@
+ // S8: review and approval of the Budget Builder behind `planner_v3` (the `planner` fixture option forces it on). Written for
+ // the cloud runner against dev.buddget.app; NOT run in the session that wrote it. Selectors are the data attributes the
+ // review carries (data-review, data-approve, data-steps, data-sheet, data-rank-row, data-can-approve) and the English copy.
+-test.describe('A planner review and approval (planner_v3)', () => {
++test.describe('PROBE A planner review and approval (planner_v3)', () => {
+   test.use({ planner: true })
+ 
+   const review = (page: Page) => page.locator('[data-review="plan"]')
+@@ -31,12 +31,12 @@
+     for (let i = 0; i < 40; i++) {
+       const build = page.getByRole('button', { name: /Build my plan/i })
+       if (await build.isVisible().catch(() => false)) break
+-      const skip = page.getByRole('button', { name: 'Skip', exact: true })
++      const skip = page.getByRole('button', { name: /^Skip this question/ })
+       if (await skip.isVisible().catch(() => false)) await skip.click()
+       else await page.locator('[data-q] [role="radio"]').first().click().catch(() => undefined)
+     }
+     await page.getByRole('button', { name: /Build my plan/i }).click()
+-    await expect(page.locator('[data-planner-flow="review"]')).toBeVisible()
++    await expect(page.locator('[data-review="plan"]')).toBeVisible()
+   }
+ 
+   test('A1 first plan: Use this plan activates it directly, marks the tour Budget stop done, shows the cheer once, and Undo takes it back', async ({ page, user }) => {
+@@ -73,7 +73,7 @@
+     await page.getByRole('button', { name: /Save more/i }).first().click()
+     await page.getByRole('button', { name: /Skip, ask me instead/i }).click()
+     for (let i = 0; i < 40 && !(await page.getByRole('button', { name: /Build my plan/i }).isVisible().catch(() => false)); i++) {
+-      await page.getByRole('button', { name: 'Skip', exact: true }).click().catch(() => undefined)
++      await page.getByRole('button', { name: /^Skip this question/ }).click().catch(() => undefined)
+     }
+     await page.getByRole('button', { name: /Build my plan/i }).click()
+     await approve(page).click()

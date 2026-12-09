@@ -1,0 +1,20 @@
+--- e2e/journeys/specs/planner/chat-handoff.spec.ts	2026-12-09 16:38:02.688287238 +0000
++++ e2e/journeys/specs/planner/zz-probe-chat-handoff.spec.ts	2026-12-09 17:02:54.711785215 +0000
+@@ -30,7 +30,7 @@
+   return chat
+ }
+ 
+-test.describe('Buddgy chat hand-off to the new builder (planner_v3)', () => {
++test.describe('PROBE Buddgy chat hand-off to the new builder (planner_v3)', () => {
+   test.use({ planner: true })
+ 
+   test('H1 the budget card offers only the full builder: no in-chat questions, no AI-build cost line', async ({ page, context, user }) => {
+@@ -48,7 +48,7 @@
+     const chat = await askForBudget(page)
+     await chat.getByRole('button', { name: /^Open/ }).first().click()
+     await expect(page).toHaveURL(/\/budget-setup/, { timeout: 30_000 })
+-    await expect(page.locator('[data-planner-flow]')).toBeVisible({ timeout: 30_000 })
++    await expect(page.locator('[data-opener], [data-q], [data-review], [data-blank-builder]').first()).toBeVisible({ timeout: 30_000 })
+     const s = (await localState(page)) as any
+     expect((s.budgetPlans ?? []).length).toBe(0)
+     expect((s.plannerAnswers ?? []).length).toBe(0)

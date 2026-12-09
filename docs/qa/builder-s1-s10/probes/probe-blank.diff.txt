@@ -1,0 +1,20 @@
+--- e2e/journeys/specs/planner/blank.spec.ts	2026-12-09 16:38:02.688287238 +0000
++++ e2e/journeys/specs/planner/zz-probe-blank.spec.ts	2026-12-09 17:02:54.709558569 +0000
+@@ -5,7 +5,7 @@
+ // S9: Build it yourself (Blank) on engine v3 behind `planner_v3` (the `planner` fixture option forces it on). Written for the
+ // cloud runner against dev.buddget.app; NOT run in the session that wrote it. Selectors: data-blank-builder, data-blank-summary,
+ // data-no-income, data-review, data-approve, the amount boxes by their label ("Amount a month for <line>") and the English copy.
+-test.describe('Build it yourself on the new engine (planner_v3)', () => {
++test.describe('PROBE Build it yourself on the new engine (planner_v3)', () => {
+   test.use({ planner: true })
+ 
+   const builder = (page: Page) => page.locator('[data-blank-builder]')
+@@ -28,7 +28,7 @@
+   }
+ 
+   const addFromLibrary = async (page: Page, group: string, line: string, value: string) => {
+-    await page.getByRole('button', { name: new RegExp(`^${group}`) }).click()
++    await page.getByRole('button', { name: new RegExp(`^${group} [0-9]+ kinds`) }).click()
+     await page.getByRole('button', { name: new RegExp(line, 'i') }).first().click()
+     await amount(page, line).fill(value)
+     await page.getByRole('button', { name: /Add this line/i }).first().click()

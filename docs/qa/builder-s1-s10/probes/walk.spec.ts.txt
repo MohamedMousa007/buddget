@@ -1,0 +1,110 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- QA walk, screenshots only */
+import { mkdirSync } from 'node:fs'
+import type { BrowserContext, Page } from '@playwright/test'
+import { expect, goto as signedGoto, test } from '../../lib/fixtures'
+import { dialog } from '../../lib/ui'
+
+// QA hand walk of the Budget Builder at 393x852 from every start, EN/AR x light/dark. Screenshots plus a few measurements.
+const OUT = process.env.QA_SHOTS ?? 'e2e/journeys/test-results/planner-walk'
+mkdirSync(OUT, { recursive: true })
+const COMBOS = [{ lang: 'en', theme: 'light' }, { lang: 'en', theme: 'dark' }, { lang: 'ar', theme: 'light' }, { lang: 'ar', theme: 'dark' }] as const
+const STARTS = ['save', 'goal', 'debt', 'blank', 'chat'] as const
+
+async function stubTurn(context: BrowserContext) {
+  await context.route('**/api/buddgy/turn', async (route) => {
+    const req = route.request()
+    const cors = { 'access-control-allow-origin': req.headers()['origin'] ?? '*', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST,OPTIONS' }
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    const body = (req.postDataJSON() ?? {}) as { hop?: boolean }
+    const frames = [
+      { t: 'meta', chatId: null, newChat: true, rolled: false, soft: false, tier: 'free' },
+      ...(body.hop ? [{ t: 'text', d: 'Here is how we can build it.' }] : [{ t: 'calls', parts: [], calls: [{ name: 'start_budget_setup', args: {} }] }]),
+      { t: 'done', units: 0, finish: 'STOP', truncated: false },
+    ]
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: frames.map((f) => `data: ${JSON.stringify(f)}\n\n`).join('') })
+  })
+}
+
+async function measure(page: Page) {
+  return page.evaluate(() => {
+    const vw = innerWidth
+    const small = Array.from(document.querySelectorAll('button,a,[role="radio"],[role="button"]')).filter((e) => {
+      const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && (r.height < 43.5 || r.width < 43.5)
+    }).map((e) => `${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 30)} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`)
+    const latin = document.documentElement.lang === 'ar'
+      ? Array.from(document.querySelectorAll('main *, [role="dialog"] *')).filter((e) => e.children.length === 0 && /[A-Za-z]{4,}/.test(e.textContent ?? '') && (e as HTMLElement).offsetParent).map((e) => (e.textContent ?? '').trim().slice(0, 40)).slice(0, 12)
+      : []
+    return { overflow: document.documentElement.scrollWidth > vw + 1 ? document.documentElement.scrollWidth : 0, small: small.slice(0, 12), latin, lang: document.documentElement.lang, theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light' }
+  })
+}
+
+// After the language switch the fixture's English-only ready check does not apply: wait for the app shell instead.
+const goto = async (page: Page, path: string) => { await page.goto(path, { waitUntil: 'domcontentloaded' }); await expect(page.locator('nav').last()).toBeVisible({ timeout: 60_000 }); await page.waitForTimeout(1500) }
+
+test.describe('planner walk', () => {
+  test.use({ planner: true, viewport: { width: 393, height: 852 } })
+  for (const c of COMBOS) for (const s of STARTS) {
+    test(`walk ${c.lang}-${c.theme} ${s}`, async ({ page, context, user }) => {
+      void user
+      test.setTimeout(240_000)
+      page.setDefaultTimeout(15_000)
+      const tag = `${c.lang}-${c.theme}-${s}`
+      const shot = async (n: string) => {
+        await page.waitForTimeout(900)
+        const m = await measure(page)
+        await page.screenshot({ path: `${OUT}/${tag}-${n}.png` })
+        console.log('MEASURE', tag, n, page.url().replace(/^https?:\/\/[^/]+/, ''), JSON.stringify(m))
+      }
+      await signedGoto(page, '/settings')
+      // Preferences tiles: language toggles EN/AR, theme cycles (light/dark/system) until <html> has the class asked for.
+      if (c.lang === 'ar') { await page.getByRole('button', { name: /^Language:/ }).click(); await expect(page.locator('html')).toHaveAttribute('lang', 'ar') }
+      for (let i = 0; i < 3 && (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !== (c.theme === 'dark'); i++) { await page.getByRole('button', { name: /^(Appearance|المظهر):/ }).click(); await page.waitForTimeout(500) }
+      if (s === 'chat') {
+        await stubTurn(context)
+        await goto(page, '/flow')
+        await page.getByRole('button', { name: /Ask Buddgy|اسأل/ }).first().click()
+        const chat = page.getByRole('dialog').last()
+        await chat.getByRole('textbox').first().fill(c.lang === 'ar' ? 'اعمل لي ميزانية' : 'build me a budget')
+        await chat.getByRole('button', { name: /^(Send|إرسال|أرسل)$/ }).first().click()
+        await page.waitForTimeout(2500)
+        await shot('1-card')
+        await chat.getByRole('button').filter({ hasText: /^(Open|افتح)/ }).first().click()
+        await page.waitForTimeout(2500)
+        await shot('2-builder')
+        void dialog
+        return
+      }
+      await goto(page, '/budget-setup')
+      await shot('0-chooser')
+      if (s === 'blank') {
+        await page.locator('.grid-cols-3 button').first().click()
+        await shot('1-blank')
+        const tell = page.getByRole('button', { name: /Tell me what comes in|أخبرني/ }).first()
+        if (await tell.isVisible().catch(() => false)) { await tell.click(); await shot('2-tell-income') }
+        return
+      }
+      const idx = { save: 0, goal: 1, debt: 2 }[s]
+      await page.locator('[data-tour-target="budget-intents"] button').nth(idx).click()
+      await expect(page.locator('[data-opener]')).toBeVisible()
+      await shot('1-opener')
+      await page.getByRole('button', { name: /Skip, ask me instead|تخطَّ، اسألني/ }).first().click()
+      for (let i = 0; i < 5; i++) {
+        const q = page.locator('[data-q]').first()
+        if (!(await q.isVisible().catch(() => false))) { await shot(`q${i}-end`); break }
+        const shape = await q.getAttribute('data-shape')
+        await shot(`q${i}-${await q.getAttribute('data-q')}-${shape}`)
+        if (shape === 'choice') { await q.getByRole('radio').first().click(); await page.waitForTimeout(900); continue }
+        const box = q.getByRole('textbox').first()
+        if (await box.isVisible().catch(() => false)) { await box.fill('5000'); await page.keyboard.press('Tab') }
+        const cont = page.getByRole('button', { name: /^(Continue|متابعة|التالي)$/ }).first()
+        const was = await q.getAttribute('data-q')
+        if (await cont.isEnabled().catch(() => false)) { await cont.click(); await page.waitForTimeout(900) }
+        if ((await page.locator('[data-q]').first().getAttribute('data-q').catch(() => null)) === was) {
+          if (i === 1 || i === 2) await shot(`q${i}-blocked`)
+          await page.getByRole('button', { name: /^(Skip this question|تخطَّ هذا السؤال)/ }).first().click()
+          await page.waitForTimeout(900)
+        }
+      }
+    })
+  }
+})

@@ -1,0 +1,47 @@
+--- e2e/journeys/specs/planner/q-flow.spec.ts	2026-12-09 16:38:02.688287238 +0000
++++ e2e/journeys/specs/planner/zz-probe-q-flow.spec.ts	2026-12-09 17:02:54.713558569 +0000
+@@ -5,7 +5,7 @@
+ // S7: the Budget Builder's question flow behind `planner_v3` (the `planner` fixture option forces it on). Written for the
+ // cloud runner against dev.buddget.app; not run in the session that wrote it. Selectors are the data attributes the page
+ // carries (data-opener, data-q, data-shape, data-enough, data-end, data-q-bar, data-topic) and the English copy.
+-test.describe('Q planner question flow (planner_v3)', () => {
++test.describe('PROBE Q planner question flow (planner_v3)', () => {
+   test.use({ planner: true })
+ 
+   const INTENTS = [
+@@ -32,7 +32,7 @@
+       await start(page, card)
+       await expect(opener(page)).toBeVisible()
+       await expect(page.getByRole('textbox')).toBeVisible()
+-      await expect(page.getByRole('button', { name: /^(Use the mic|Dictate|Start recording)/i })).toBeVisible()
++      await expect(page.getByRole('button', { name: /^(Use the mic|Dictate|Start recording|Record a voice message)/i })).toBeVisible()
+       await expect(opener(page).getByRole('button', { name: /known|Nothing yet/i })).toBeVisible()
+       await expect(page.getByRole('button', { name: /Tell Buddgy/i })).toHaveCount(0)
+       await page.getByRole('button', { name: /Skip, ask me instead/i }).click()
+@@ -58,7 +58,7 @@
+     // A single-choice question saves on the tap; an amount or list question has Continue.
+     const shape = await question(page).first().getAttribute('data-shape')
+     if (shape === 'choice') await question(page).first().getByRole('radio').first().click()
+-    else await page.getByRole('button', { name: 'Skip', exact: true }).click()
++    else await page.getByRole('button', { name: /^Skip this question/ }).click()
+     await expect.poll(async () => question(page).first().getAttribute('data-q')).not.toBe(first)
+     await page.getByRole('button', { name: /^(Back|Undo)/ }).first().click()
+     await expect(question(page).first()).toHaveAttribute('data-q', first as string)
+@@ -84,7 +84,7 @@
+     await page.getByRole('button', { name: /Skip, ask me instead/i }).click()
+     await expect(question(page).first()).toBeVisible()
+     const at = await question(page).first().getAttribute('data-q')
+-    await page.getByRole('button', { name: 'Skip', exact: true }).click()
++    await page.getByRole('button', { name: /^Skip this question/ }).click()
+     await expect.poll(async () => (await draft(page))?.skip && Object.keys((await draft(page)).skip).length).toBeGreaterThan(0)
+     await bar(page).getByRole('button', { name: /^(Back|Close)/ }).first().click()
+     const ask = page.getByRole('alertdialog').or(page.getByRole('dialog')).filter({ hasText: 'Your answers are saved' })
+@@ -104,7 +104,7 @@
+   test('Q6 Arabic: the flow runs in Arabic, figures keep their direction, no English interface text beyond held legal wording', async ({ page, user }) => {
+     void user
+     await goto(page, '/settings')
+-    await page.getByRole('radio', { name: /عربي|Arabic/ }).first().click()
++    await page.getByRole('button', { name: /^Language:/ }).click()
+     await start(page, 'ادخار|Save')
+     await expect(opener(page)).toBeVisible()
+     await expect(opener(page)).toContainText(/[؀-ۿ]/)
