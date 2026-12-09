@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { getPlatform, isNative } from '@/lib/native/isNative'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import { SplashScreen } from '@capacitor/splash-screen'
+import { installIosViewportReset } from '@/lib/native/iosViewportReset'
 
 const PLATFORM_CLASSES = ['platform-ios', 'platform-android', 'platform-web', 'platform-native'] as const
 
@@ -31,6 +32,7 @@ export function PlatformBodyClass() {
       }
       SplashScreen.hide({ fadeOutDuration: 300 }).catch(() => {})
     }
+    if (platform === 'ios' && native) return installIosViewportReset()
   }, [])
 
   return null
