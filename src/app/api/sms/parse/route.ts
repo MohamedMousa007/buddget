@@ -14,6 +14,7 @@
  *  - Confidence >= 0.6 → expense/income auto-added immediately.
  *  - Confidence < 0.6 → ignored (logged but not stored as an expense).
  */
+import { withCurrency } from '@/lib/utils/formatters'
 import { gateOutdatedClient } from '@/lib/server/clientGate'
 import { NextResponse, after } from 'next/server'
 import { z } from 'zod'
@@ -1410,7 +1411,7 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
   // Localize push + notification copy to the account's language.
   const dict = getServerDictionary(await getUserLocale(service, userId))
   const np = dict.notifications.push
-  const amountStr = `${parsed.currency} ${parsed.amount.toLocaleString()}`
+  const amountStr = withCurrency(parsed.amount.toLocaleString(), parsed.currency ?? '')
   const bank = parsed.bank_name ?? ''
   const label = parsed.cleanTitle ?? parsed.merchant ?? null
   const isMovement =

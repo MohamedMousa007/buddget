@@ -24,7 +24,7 @@ import { monthKeysBetween, monthResult, type MonthResult } from '@/lib/budget/hi
 import { blockTotals, planTotal } from '@/lib/budget/blocks'
 import { summarizePlan } from '@/lib/budget/planSummary'
 import { calculateTotalSpentExcludingSavings, filterExpensesByMonth, getMonthRange } from '@/lib/utils/calculations'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { differenceInCalendarDays } from 'date-fns'
 import { blockColor } from './chromeFormat'
 import { PastPlanSheet } from './sheets/PastPlanSheet'
@@ -99,7 +99,7 @@ export function PlanHistoryPage() {
 
   const resultBadge = (r: MonthResult | null) =>
     r == null ? null : r.kind === 'over' ? (
-      <Badge variant="negative">{c.over(formatCurrency(r.amount, base, false))}</Badge>
+      <Badge variant="negative">{c.over(formatAmount(r.amount, base, false))}</Badge>
     ) : r.kind === 'kept' ? (
       <Badge variant="positive">{c.kept(r.percent)}</Badge>
     ) : (
