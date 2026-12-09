@@ -52,6 +52,7 @@ import { canHoldParts, hasAccountHistory } from '@/lib/accounts/kinds'
 import { AccountPicker } from '@/components/features/accounts/AccountPicker'
 import { asksPaysFrom } from '@/lib/accounts/cardHold'
 import { useConfirm } from '@/components/ui/dialog/DialogProvider'
+import { useDiscardPrompt } from '@/components/features/savings-v3/useDiscardPrompt'
 
 /** Banks, wallets and cash have their own sheet; this one only adds cards, and edits an account's look, never its kind. */
 const CARD_TYPES: PaymentMethodType[] = ['debit_card', 'credit_card', 'prepaid_card']
@@ -157,7 +158,12 @@ export function PaymentMethodSetupSheet({
   // The new-card debit flow: pick the bank, then its account or a new one. Edits, a card added inside an account and the
   // Debts tab's locked credit card keep their own entries.
   const debitFlow = !editing && !parentAccountId && !lockType
-  useEscapeClose(open && !providerSheetOpen && !curSheetOpen && !daySheetOpen && !accountsOf && !pendingCard && !embedded, onClose)
+  // Typed data on a new card asks before the sheet closes (X, backdrop, swipe, Escape, Android back).
+  const typedNew = !editing && !embedded && [last4, label, ccLimit, ccOutstanding, ccStatementDay, prepaidBalance].some((v) => v.trim() !== '')
+  const discard = useDiscardPrompt(typedNew, onClose)
+  // The pinned preview folds away while a text field has focus, so the keyboard leaves room for the form.
+  const [typing, setTyping] = useState(false)
+  useEscapeClose(open && !providerSheetOpen && !curSheetOpen && !daySheetOpen && !accountsOf && !pendingCard && !embedded, discard.close)
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- initialise form when the sheet opens */
@@ -381,10 +387,14 @@ export function PaymentMethodSetupSheet({
   const dueDay = parseCardDay(ccStatementDay)
 
   const body = (
-        <div className="flex min-h-0 flex-1 flex-col outline-none">
+        <div
+          className="flex min-h-0 flex-1 flex-col outline-none"
+          onFocusCapture={(e) => setTyping(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)}
+          onBlurCapture={(e) => { if (!(e.relatedTarget instanceof HTMLInputElement || e.relatedTarget instanceof HTMLTextAreaElement)) setTyping(false) }}
+        >
           {/* Light touch: X and swipe close; a pushed step (onBack) keeps its Back. */}
           <V3SheetHeader
-            onClose={onClose}
+            onClose={discard.close}
             leading={
               onBack && !lockType ? (
                 <IconButton aria-label={t.common.back} onClick={onBack} variant="sheetAction">
@@ -399,7 +409,9 @@ export function PaymentMethodSetupSheet({
 
           {/* The preview sits in the sheet's own column, outside the scroll, so it stays in view while the keyboard is up
               and while the look is picked further down (embedded too: BUD-113). */}
-          <div className="shrink-0 px-4"><CardPreview {...previewProps} /></div>
+          <div className={`grid shrink-0 px-4 transition-[grid-template-rows] duration-200 ${typing ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'}`}>
+            <div className="min-h-0 overflow-hidden"><CardPreview {...previewProps} /></div>
+          </div>
           <div className="native-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4">
             <div className="flex flex-col gap-3">
               {summary}
@@ -624,6 +636,7 @@ export function PaymentMethodSetupSheet({
     <>
       <ModalShell open={open} onBackdropClick={onClose} scrollChild zIndexClassName={z.shell} panelClassName="h-[calc(100dvh-56px)] md:h-[min(88dvh,760px)]">
         {body}
+        {discard.prompt}
       </ModalShell>
       {picker}
     </>
