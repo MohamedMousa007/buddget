@@ -3,6 +3,7 @@
 import { Loader2, Mail } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { inputClass, inputFocus, inputStyle } from '@/components/features/auth-modal/authModalTokens'
+import { AuthFormErrorAlert } from '@/components/features/auth-modal/AuthFormErrorAlert'
 import { AuthPrimaryButton } from '@/components/features/auth-modal/AuthPrimaryButton'
 import { useT } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
@@ -11,6 +12,7 @@ export interface AuthForgotStepProps {
   email: string
   onEmailChange: (v: string) => void
   loading: boolean
+  error: string
   onSendReset: () => void
   onBackToSignIn: () => void
 }
@@ -23,6 +25,7 @@ export function AuthForgotStep({
   email,
   onEmailChange,
   loading,
+  error,
   onSendReset,
   onBackToSignIn,
 }: AuthForgotStepProps) {
@@ -50,6 +53,7 @@ export function AuthForgotStep({
           />
         </div>
       </div>
+      <AuthFormErrorAlert error={error} onResendCode={() => undefined} />
       <AuthPrimaryButton disabled={loading} onClick={() => void onSendReset()}>
         {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : t.auth.forgotSendCode}
       </AuthPrimaryButton>

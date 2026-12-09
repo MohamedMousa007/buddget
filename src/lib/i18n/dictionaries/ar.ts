@@ -2339,6 +2339,7 @@ export const ar: Dictionary = {
 
     errorNetwork: 'لا يمكن الاتصال حالياً. تحقق من الإنترنت وحاول مرة أخرى.',
     errorRateLimit: 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.',
+    errorRateLimitWait: (s) => `محاولات كثيرة. حاول مرة أخرى بعد ${s} ثانية.`,
     errorBadPassword: 'البريد الإلكتروني أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد. تحقق من صندوق الوارد أو أعد تعيين كلمة المرور.',
     errorOtpExpired: 'انتهت صلاحية هذا الرمز. اطلب رمزاً جديداً.',
     errorFallback: 'حدث خطأ ما. حاول مرة أخرى.',
@@ -2388,7 +2389,7 @@ export const ar: Dictionary = {
     showPassword: 'إظهار كلمة المرور',
     hidePassword: 'إخفاء كلمة المرور',
     morphTitle: 'سجّل دخولك أو أنشئ حساباً',
-    welcomeBack: (email) => `أهلاً بعودتك، ${email}`,
+    welcomeBack: 'أهلاً بعودتك',
     createAccountFor: (email) => `أنشئ حسابك · ${email}`,
     backToEmail: 'تغيير البريد',
     continueAriaLabel: 'متابعة',

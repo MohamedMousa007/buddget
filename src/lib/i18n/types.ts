@@ -2103,6 +2103,7 @@ export interface Dictionary {
 
     errorNetwork: string
     errorRateLimit: string
+    errorRateLimitWait: (seconds: number) => string
     errorBadPassword: string
     errorOtpExpired: string
     errorFallback: string
@@ -2153,7 +2154,7 @@ export interface Dictionary {
     hidePassword: string
     // Morph form (email-first)
     morphTitle: string
-    welcomeBack: (email: string) => string
+    welcomeBack: string
     createAccountFor: (email: string) => string
     backToEmail: string
     continueAriaLabel: string

@@ -2328,6 +2328,7 @@ export const en: Dictionary = {
 
     errorNetwork: "Can\u2019t connect right now. Check your internet and try again.",
     errorRateLimit: 'Too many attempts. Wait a moment, then try again.',
+    errorRateLimitWait: (s) => `Too many attempts. Try again in ${s} seconds.`,
     errorBadPassword: "Email or password is incorrect, or the email is not confirmed yet. Check your inbox or reset your password.",
     errorOtpExpired: 'This code has expired. Request a new one.',
     errorFallback: "Something went wrong. Try again.",
@@ -2377,7 +2378,7 @@ export const en: Dictionary = {
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     morphTitle: 'Sign in or create an account',
-    welcomeBack: (email) => `Welcome back, ${email}`,
+    welcomeBack: 'Welcome back',
     createAccountFor: (email) => `Create your account · ${email}`,
     backToEmail: 'Change email',
     continueAriaLabel: 'Continue',

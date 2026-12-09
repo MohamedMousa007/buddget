@@ -86,8 +86,19 @@ export function mapAuthError(err: unknown, context: 'signin' | 'signup' | 'otp' 
   if (m.includes('fetch') || m.includes('network') || m.includes('failed to fetch')) {
     return t.auth.errorNetwork
   }
-  if (m.includes('rate limit') || m.includes('too many') || m.includes('over_email_send_rate_limit')) {
-    return t.auth.errorRateLimit
+  const status = (err as { status?: unknown })?.status
+  const code = (err as { code?: unknown })?.code
+  if (
+    status === 429 ||
+    code === 'over_email_send_rate_limit' ||
+    code === 'over_request_rate_limit' ||
+    m.includes('rate limit') ||
+    m.includes('too many') ||
+    m.includes('over_email_send_rate_limit') ||
+    /only request this after \d+ seconds?/.test(m)
+  ) {
+    const seconds = Number(/after (\d+) seconds?/.exec(m)?.[1])
+    return seconds > 0 ? t.auth.errorRateLimitWait(seconds) : t.auth.errorRateLimit
   }
   // D-1: Supabase gives the Send Email hook 5 s (fixed); a slow mail send fails the whole sign-up with this.
   if (m.includes('reach hook') || m.includes('hook_timeout') || (err as { code?: unknown })?.code === 'hook_timeout') {
