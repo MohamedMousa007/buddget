@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BuddgyIcon, type BuddgyMood } from '@/components/ai/BuddgyIcon'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { bubblePlacement, type BubbleMode, type HoleBox } from './geometry'
+import { BAR_GAP, bubblePlacement, sheetMaxHeight, type BubbleMode, type HoleBox } from './geometry'
 
 export interface TourAction {
   label: string
@@ -57,6 +57,7 @@ export function TourBubble({ title, text, mood = 'awake', primary, ghost, hole, 
   const wrapRef = useRef<HTMLDivElement>(null)
   const bubRef = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
+  const [barBottom, setBarBottom] = useState(0)
 
   useLayoutEffect(() => {
     if (bubRef.current) hug(bubRef.current)
@@ -65,18 +66,35 @@ export function TourBubble({ title, text, mood = 'awake', primary, ghost, hole, 
   useEffect(() => {
     const wrap = wrapRef.current
     if (!wrap) return
-    const ro = new ResizeObserver(() => setHeight(wrap.offsetHeight))
+    const bar = document.querySelector<HTMLElement>('.tour-bar')
+    const ro = new ResizeObserver(() => {
+      setHeight(wrap.offsetHeight)
+      setBarBottom(bar ? bar.getBoundingClientRect().bottom : 0)
+    })
     ro.observe(wrap)
+    if (bar) ro.observe(bar)
     return () => ro.disconnect()
   }, [])
 
-  const place = bubblePlacement({ mode, hole, sheetTop, vh, bubbleHeight: height })
+  const sheetAnchored = mode === 'auto' && sheetTop !== null
+  const sheetMax = sheetAnchored ? sheetMaxHeight({ vh, barBottom, bubbleHeight: height, sheetTop }) : null
+  useEffect(() => {
+    if (sheetMax === null) return
+    const root = document.documentElement
+    root.style.setProperty('--tour-sheet-max', `${sheetMax}px`)
+    return () => {
+      root.style.removeProperty('--tour-sheet-max')
+    }
+  }, [sheetMax])
+
+  const place = bubblePlacement({ mode, hole, sheetTop, vh, bubbleHeight: height, minTop: barBottom ? barBottom + BAR_GAP : 0 })
   const above = place.side !== 'below'
 
   return (
     <div
       ref={wrapRef}
       role="status"
+      data-tour-layer
       data-side={place.side}
       className={cn('tour-say fixed start-3 end-3 flex gap-2', above ? 'items-end' : 'items-start')}
       style={

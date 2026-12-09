@@ -76,8 +76,6 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
     backRef.current = backToGuide
   })
 
-  useEffect(() => () => setAccounts({ accountsArrived: false, accountsFree: false }), [setAccounts])
-
   useEffect(() => {
     setExample(beat === 'arrive')
     return () => setExample(false)
@@ -109,11 +107,18 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
     )
   }
   if (!layout) return null
-  if (beat === 'see' && newest) return <SeeBubble method={newest} layout={layout} onNext={backToGuide} onMore={() => setAccounts({ accountsFree: true })} />
+  if (beat === 'see' && newest) {
+    return (
+      <>
+        <TourSpotlight hole={null} sheetOpen={layout.sheetOpen} />
+        <SeeBubble method={newest} layout={layout} onNext={backToGuide} onMore={() => setAccounts({ accountsFree: true })} />
+      </>
+    )
+  }
 
   const bubble = ((): Omit<TourBubbleProps, 'hole' | 'sheetTop' | 'vh'> | null => {
     if (beat === 'go') return { ...copy.accountsGo, primary: { label: copy.accountsGo.cta, onClick: () => navigate(ACCOUNTS) } }
-    if (beat === 'arrive') return { ...copy.accountsArrive, primary: { label: copy.accountsArrive.cta, onClick: () => setAccounts({ accountsArrived: true }) } }
+    if (beat === 'arrive') return { ...copy.accountsArrive, mode: 'fixed' as const, primary: { label: copy.accountsArrive.cta, onClick: () => setAccounts({ accountsArrived: true }) } }
     if (beat === 'do') {
       if (!addAt) return null
       const press = () => {
@@ -129,7 +134,7 @@ export function AccountsStop({ quiet }: { quiet: boolean }) {
 
   return (
     <>
-      <TourSpotlight hole={hole} />
+      <TourSpotlight hole={hole} dim={beat !== 'arrive'} sheetOpen={layout.sheetOpen} />
       <TourBubble {...bubble} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
     </>
   )
@@ -157,6 +162,7 @@ function SeeBubble({ method, layout, onNext, onMore }: { method: PaymentMethod; 
       hole={null}
       sheetTop={layout.sheetTop}
       vh={layout.vh}
+      mode="fixed"
     />
   )
 }

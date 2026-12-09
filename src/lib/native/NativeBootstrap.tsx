@@ -11,7 +11,7 @@ import { heldRecords } from '@/lib/onboarding/held'
 import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { onboardingState } from '@/lib/onboarding/eligibility'
 import { TOUR_FLAG } from '@/lib/onboarding/tour'
-import { pushBootAction } from '@/lib/onboarding/pushPolicy'
+import { journeyHoldsPush, pushBootAction } from '@/lib/onboarding/pushPolicy'
 import { checkPushPermission } from '@/lib/native/pushPermission'
 import { PushPrePromptSheet } from '@/components/features/notifications/PushPrePromptSheet'
 import { notifyCheck } from '@/hooks/useNotifyDecision'
@@ -72,10 +72,10 @@ export function NativeBootstrap({ session }: NativeBootstrapProps) {
         const f = useFinanceStore.getState()
         const record = f.profile.financialProfile?.onboarding
         // The v2 tour asks for notifications itself at its finish, like the journey did.
-        const journeyOpen = onboardingState({
+        const journeyOpen = journeyHoldsPush(onboardingState({
           flagOn: flagOn || tourOn, profileLoaded: true, record, accountCreatedAt: createdAtRef.current,
           ...heldRecords(f),
-        }) !== 'hidden'
+        }), record)
         // The OS dialog never appears at boot: a phone that was never asked sees the app's own pre-prompt first.
         const action = pushBootAction(await checkPushPermission(), record, journeyOpen, useSettingsStore.getState().pushOptOut, Date.now())
         if (action === 'skip') return

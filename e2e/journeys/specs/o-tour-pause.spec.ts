@@ -36,11 +36,11 @@ test.describe('O4 pause, resume, back, skip with a sheet open', () => {
     await page.waitForTimeout(2500)
     await btn(page, 'Add my salary').click()
     await page.waitForTimeout(1500)
+    const beatBefore = await say(page)
     await btn(page, /^Salary/).click()
     await page.waitForTimeout(1500)
     const sheetOpen = () => page.getByText('Add income source', { exact: true }).first().isVisible().catch(() => false)
     out('P0 salary sheet open', await sheetOpen(), 'precondition')
-    const beatBefore = await say(page)
 
     // P1: with a real sheet open the bar must stay usable (X pauses, Skip skips)
     const inert = (label: string) => page.evaluate((l) => { const b = Array.from(document.querySelectorAll('.tour-bar button')).find((x) => (x.getAttribute('aria-label') || x.textContent || '').trim().startsWith(l)); return !!b?.closest('[inert]') || (b as any)?.inert === true }, label)
@@ -73,7 +73,7 @@ test.describe('O4 pause, resume, back, skip with a sheet open', () => {
     await page.waitForTimeout(2500)
     const resumed = await say(page)
     out('P4 Resume goes back to Income', (await bar(page).innerText().catch(() => '')).includes('Income'), (await bar(page).innerText().catch(() => '')).replace(/\s+/g, ' '))
-    out('P4 Resume returns to the paused beat (salary sheet beat)', resumed === beatBefore, `paused on "${beatBefore.slice(0, 50)}", resumed on "${resumed.slice(0, 50)}"`)
+    out('P4 Resume returns to the beat before the sheet', resumed === beatBefore, `paused on "${beatBefore.slice(0, 50)}", resumed on "${resumed.slice(0, 50)}"`)
 
     // P5: Skip with a sheet open closes the sheet and moves on
     await btn(page, 'Add my salary').click().catch(() => {})
@@ -91,8 +91,7 @@ test.describe('O4 pause, resume, back, skip with a sheet open', () => {
     await page.waitForTimeout(600)
     await page.locator('.tour-say').getByRole('button', { name: 'Pause', exact: true }).click()
     await page.waitForTimeout(2500)
-    const later = page.getByRole('button', { name: /Income.*Later|Later.*Income/ }).or(page.getByText('Income', { exact: true }).first())
-    await later.first().click().catch(() => {})
+    await page.getByRole('button', { name: /^Income\s+Later/ }).click()
     await page.waitForTimeout(2500)
     out('P6 Later row resumes the tour at Income', (await bar(page).innerText().catch(() => '')).includes('Income'), `bar: ${(await bar(page).innerText().catch(() => 'none')).replace(/\s+/g, ' ')}, url ${page.url().replace(/^.*buddget.app/, '')}`)
     // reopen the tour for P2

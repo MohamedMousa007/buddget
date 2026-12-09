@@ -79,6 +79,7 @@ export function SavingsStop({ quiet }: { quiet: boolean }) {
       title: pocket && name ? copy.savingsSee.held(formatWhole(pocket.currentBalance), name) : copy.savingsSee.added,
       text: pocket && name ? copy.savingsSee.heldText(name) : undefined,
       mood: 'happy',
+      mode: 'fixed',
       primary: { label: copy.savingsSee.next, onClick: () => nextTourStop() },
     }
   })()
@@ -86,7 +87,7 @@ export function SavingsStop({ quiet }: { quiet: boolean }) {
   if (quiet || !layout || !bubble) return null
   return (
     <>
-      <TourSpotlight hole={hole} />
+      <TourSpotlight hole={hole} sheetOpen={layout.sheetOpen} />
       <TourBubble {...bubble} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
     </>
   )

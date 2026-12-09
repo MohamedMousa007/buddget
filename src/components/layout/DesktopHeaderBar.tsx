@@ -20,7 +20,7 @@ export function DesktopHeaderBar() {
   return (
     <>
       {/* ─── Desktop header (lg+) ─── */}
-      <header className="hidden lg:flex fixed top-0 start-[var(--sidebar-w)] end-0 z-40 h-[var(--app-header-h-lg)] items-center justify-between px-6 bg-[var(--color-brand-card)]/90 border-b border-[var(--color-brand-border)] backdrop-blur-xl">
+      <header className="hidden lg:flex fixed top-[var(--tour-bar-h,0px)] start-[var(--sidebar-w)] end-0 z-40 h-[var(--app-header-h-lg)] items-center justify-between px-6 bg-[var(--color-brand-card)]/90 border-b border-[var(--color-brand-border)] backdrop-blur-xl">
         {desktopTitle && !pathname.startsWith('/notifications') ? (
           <h1 className="min-w-0 truncate text-base font-semibold text-[var(--color-brand-text-primary)]">
             {desktopTitle}

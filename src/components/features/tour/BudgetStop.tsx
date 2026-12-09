@@ -32,7 +32,7 @@ export function BudgetStop({ quiet }: { quiet: boolean }) {
   if (quiet || !layout || !beat) return null
   return (
     <>
-      <TourSpotlight hole={hole} />
+      <TourSpotlight hole={hole} sheetOpen={layout.sheetOpen} />
       {beat === 'go' ? (
         <TourBubble title={copy.budgetGo.title} text={copy.budgetGo.text} primary={{ label: copy.budgetGo.cta, onClick: () => navigate(BUDGET) }} ghost={later} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
       ) : (

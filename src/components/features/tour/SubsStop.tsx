@@ -49,8 +49,6 @@ export function SubsStop({ quiet }: { quiet: boolean }) {
   const layout = useTourLayout(beat === 'go' ? goAt : beat === 'do' ? 'subs-add' : null)
   const hole = layout?.target ? holeBox(layout.target, 6, layout.vw, layout.vh) : null
 
-  useEffect(() => () => setArrived({ subsArrived: false }), [setArrived])
-
   const prevBeat = useRef(beat)
   useEffect(() => {
     if (beat === 'see' && prevBeat.current === 'sheet') popTarget('subs-list')
@@ -71,7 +69,7 @@ export function SubsStop({ quiet }: { quiet: boolean }) {
 
   const bubble = ((): Omit<TourBubbleProps, 'hole' | 'sheetTop' | 'vh'> | null => {
     if (beat === 'go') return { ...copy.subsGo, primary: { label: copy.subsGo.cta, onClick: () => navigate(SUBS) } }
-    if (beat === 'arrive') return { ...copy.subsArrive, primary: { label: copy.subsArrive.cta, onClick: () => setArrived({ subsArrived: true }) } }
+    if (beat === 'arrive') return { ...copy.subsArrive, mode: 'fixed' as const, primary: { label: copy.subsArrive.cta, onClick: () => setArrived({ subsArrived: true }) } }
     if (beat === 'do') return { title: copy.subsDo.title, text: copy.subsDo.text, ghost: { label: copy.subsDo.none, onClick: () => leave(true) } }
     if (beat === 'sheet') {
       const line = STEPS.find(([id]) => id === stepAt)?.[1]
@@ -82,6 +80,7 @@ export function SubsStop({ quiet }: { quiet: boolean }) {
       title: copy.subsSee.title(count, formatFlex(hero.monthlyEquivalent), base),
       text: copy.subsSee.text(newest.name),
       mood: 'happy',
+      mode: 'fixed',
       primary: { label: copy.subsSee.next, onClick: () => leave(false) },
       ghost: { label: copy.subsSee.another, onClick: () => setAddOpen(true) },
     }
@@ -90,7 +89,7 @@ export function SubsStop({ quiet }: { quiet: boolean }) {
   if (quiet || !layout || !bubble) return null
   return (
     <>
-      <TourSpotlight hole={hole} />
+      <TourSpotlight hole={hole} dim={beat !== 'arrive'} sheetOpen={layout.sheetOpen} />
       <TourBubble {...bubble} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
     </>
   )

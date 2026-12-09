@@ -27,6 +27,8 @@ export interface TourCopy {
   flowLog: { title: string; text: string; showMe: string }
   flowMenu: { title: string; text: string }
   flowVoice: { title: string; text: string; tryIt: string }
+  /** Desktop has no + to hold: the voice practice is for the phone. */
+  flowDesktop: { title: string; text: string }
   practice: { badge: string; title: string; note: string; cash: string; today: string; tryAgain: string; done: string; said: string }
   pause: { title: string; body: (done: number, total: number) => string; keepGoing: string; pause: string }
   accountsGo: { title: string; text: string; cta: string }
@@ -116,6 +118,7 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
     flowLog: { title: 'Tap + to log anything.', text: 'An expense, money in, a receipt, a debt payment or savings.', showMe: 'Show me' },
     flowMenu: { title: 'Snap a receipt and I fill it in.', text: 'Add a card with no account, or hold + and just say it.' },
     flowVoice: { title: 'Hold + and just say it.', text: 'Try one, like “Coffee 45”. I\'ll ask for the mic first. Nothing is saved.', tryIt: 'Try it' },
+    flowDesktop: { title: 'Try it on your phone.', text: 'Holding + and saying it works in the app on your phone. Nothing to set up here.' },
     practice: {
       badge: 'Practice · nothing is saved',
       title: 'Here\'s what I heard',
@@ -328,6 +331,7 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
     flowLog: { title: 'اضغط + لتسجّل أي شيء.', text: 'مصروف أو دخل أو إيصال أو سداد دين أو ادخار.', showMe: 'أرني' },
     flowMenu: { title: 'صوّر الإيصال وأنا أعبّئه.', text: 'أضف بطاقة بدون حساب، أو اضغط مطولًا على + وقل ما تريد.' },
     flowVoice: { title: 'اضغط مطولًا على + وقلها فقط.', text: 'جرّب واحدة، مثل «قهوة 45». سأطلب الميكروفون أولًا. لن يُحفظ شيء.', tryIt: 'جرّبها' },
+    flowDesktop: { title: 'جرّبها على هاتفك.', text: 'الضغط مطولًا على + وقول ما تريد يعمل في التطبيق على هاتفك. لا شيء تُعدّه هنا.' },
     practice: {
       badge: 'تجربة · لا يُحفظ شيء',
       title: 'هذا ما سمعته',

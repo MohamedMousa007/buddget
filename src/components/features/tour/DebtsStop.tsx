@@ -45,6 +45,7 @@ export function DebtsStop({ quiet }: { quiet: boolean }) {
       title: copy.debtsSee.title,
       text: copy.debtsSee.text,
       mood: 'happy',
+      mode: 'fixed',
       primary: { label: copy.debtsSee.next, onClick: () => nextTourStop() },
       ghost: { label: copy.debtsSee.another, onClick: () => setAdding(true) },
     }
@@ -55,7 +56,7 @@ export function DebtsStop({ quiet }: { quiet: boolean }) {
       <AddDebtOptionSheet open={adding} onClose={() => setAdding(false)} />
       {!quiet && layout && bubble ? (
         <>
-          <TourSpotlight hole={hole} />
+          <TourSpotlight hole={hole} sheetOpen={layout.sheetOpen} />
           <TourBubble {...bubble} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
         </>
       ) : null}

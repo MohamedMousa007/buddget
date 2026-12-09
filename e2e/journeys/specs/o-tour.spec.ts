@@ -42,7 +42,7 @@ test.describe('O guided tour (onboarding_v2)', () => {
       await expect(bubble(page)).toContainText('Pause the tour?')
       await bubble(page).getByRole('button', { name: 'Keep going' }).click()
       await expect(bar(page)).toContainText('Accounts')
-      expect((await record(page))?.tour).toMatchObject({ stop: 'accounts', paused: false })
+      await expect.poll(async () => (await record(page))?.tour).toMatchObject({ stop: 'accounts', paused: false })
     })
 
     await test.step('Pause returns to Flow with Finish setup; Resume comes back to Accounts', async () => {
@@ -53,10 +53,10 @@ test.describe('O guided tour (onboarding_v2)', () => {
       await expect(bar(page)).toHaveCount(0)
       await expect(page.getByRole('heading', { name: 'Finish setting up' })).toBeVisible()
       await expect(page.getByText(/^1 of (8|9) done$/).first()).toBeVisible()
-      expect((await record(page))?.tour).toMatchObject({ stop: 'accounts', paused: true })
+      await expect.poll(async () => (await record(page))?.tour).toMatchObject({ stop: 'accounts', paused: true })
       await page.getByRole('button', { name: 'Resume the tour' }).click()
       await expect(bar(page)).toContainText('Accounts')
-      expect((await record(page))?.tour).toMatchObject({ stop: 'accounts', paused: false })
+      await expect.poll(async () => (await record(page))?.tour).toMatchObject({ stop: 'accounts', paused: false })
     })
 
     await test.step('browser back during a stop keeps the tour on that stop', async () => {
@@ -66,7 +66,7 @@ test.describe('O guided tour (onboarding_v2)', () => {
       await expect(page).toHaveURL(/\/flow$/)
       await expect(bar(page)).toContainText('Accounts')
       await expect(bar(page)).toContainText(/2\/(8|9)/)
-      expect((await record(page))?.tour?.stop).toBe('accounts')
+      await expect.poll(async () => (await record(page))?.tour?.stop).toBe('accounts')
     })
 
     await test.step('Skip to Budget; Later there is a skip and starts the finish', async () => {
@@ -92,7 +92,7 @@ test.describe('O guided tour (onboarding_v2)', () => {
       await expect(page.getByRole('heading', { name: 'Finish setting up' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Resume the tour' })).toHaveCount(0)
       await expect.poll(async () => (await record(page))?.doneAt ?? null).not.toBeNull()
-      expect((await record(page))?.tour).toMatchObject({ paused: false, status: { budget: 'skipped' } })
+      await expect.poll(async () => (await record(page))?.tour).toMatchObject({ paused: false, status: { budget: 'skipped' } })
     })
 
     await test.step('a reload never restarts the tour or the start screens', async () => {

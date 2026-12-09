@@ -12,6 +12,9 @@ export function deferPushPrompt(record: OnboardingRecord | undefined, openOnboar
   return false
 }
 
+/** The journey still asks for push at its own finish only while it is running: a paused tour leaves the boot pre-prompt to the app. */
+export const journeyHoldsPush = (state: string, record: OnboardingRecord | undefined): boolean => state !== 'hidden' && !record?.tour?.paused
+
 export type OsPushPermission = 'granted' | 'prompt' | 'denied'
 
 /**

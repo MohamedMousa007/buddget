@@ -1,7 +1,10 @@
 import { writeOnboardingRecord } from '@/components/features/onboarding/useOnboarding'
 import { isNative } from '@/lib/native/isNative'
+import { navigate } from '@/lib/navigation/navigate'
+import { getNavPath } from '@/lib/navigation/navStore'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { IncomeVaries, OnboardingRecord, TourRecord, TourStopId, TourStopStatus } from '@/lib/store/types'
+import { useTourSession } from './tourSession'
 import { withStatus } from './tourStatus'
 
 export { withStatus }
@@ -50,6 +53,9 @@ export const pausedTour = (t: TourRecord): TourRecord => ({ ...t, paused: true }
 /** "Keep going": back to the stop the user paused on. */
 export const resumedTour = (t: TourRecord): TourRecord => ({ ...t, paused: false })
 
+/** A Later row: the tour runs again, at that stop. Its status stays until the stop really closes. */
+export const resumedAt = (t: TourRecord, stop: TourStopId, stops: readonly TourStopId[]): TourRecord => ({ ...movedTo(t, stop, stops), paused: false })
+
 /** The tour is on screen: started, not paused and not finished. */
 export const tourRunning = (r: OnboardingRecord | undefined): boolean => !!r?.tour && !r.tour.paused && !r.doneAt
 
@@ -75,6 +81,7 @@ function update(change: (t: TourRecord, stops: readonly TourStopId[]) => TourRec
   if (!t) return undefined
   const next = change(t, tourStops(isNative()))
   writeOnboardingRecord({ tour: next })
+  if (next.stop !== t.stop) useTourSession.getState().resetStop()
   return next
 }
 
@@ -93,6 +100,16 @@ export const skipTourStop = () => update(skipped)
 export const markTourStopNone = () => update(markedNone)
 export const pauseTour = () => update(pausedTour)
 export const resumeTour = () => update(resumedTour)
+export const resumeTourAt = (stop: TourStopId) => update((t, stops) => resumedAt(t, stop, stops))
+
+/** Resume after a pause: back to the page the pause happened on (the same beat), then the tour runs again. */
+export function resumeFromPause() {
+  const session = useTourSession.getState()
+  const path = session.resumePath
+  session.setResumePath(null)
+  if (path && path !== getNavPath()) navigate(path)
+  return resumeTour()
+}
 
 /** Budget's `done` is written by the store's `activateBudgetPlan`, the one path every plan goes live through. */
 export const setTourStopStatus = (stop: TourStopId, status: TourStopStatus) => update((t) => withStatus(t, stop, status))

@@ -10,7 +10,7 @@ import { useTourStartCopy } from '@/lib/i18n/tourStartCopy'
 export function StartPage({ onBack, aside, footer, children }: { onBack?: () => void; aside?: ReactNode; footer?: ReactNode; children: ReactNode }) {
   const c = useTourStartCopy()
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col px-6 pt-[calc(env(safe-area-inset-top,0px)+0.625rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] safe-area-x">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col ps-[max(1.5rem,env(safe-area-inset-left,0px))] pe-[max(1.5rem,env(safe-area-inset-right,0px))] pt-[calc(env(safe-area-inset-top,0px)+0.625rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]">
       <div className="flex min-h-11 items-center justify-between gap-2">
         {onBack ? (
           <IconButton variant="ghost" aria-label={c.back} onClick={onBack} className="-ms-3">

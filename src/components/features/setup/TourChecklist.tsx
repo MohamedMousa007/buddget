@@ -8,7 +8,7 @@ import { SelectableCard } from '@/components/ui/SelectableCard'
 import { tourRows, useTourProgress, type TourRow } from '@/hooks/useSetupProgress'
 import { useTourCopy } from '@/lib/i18n/tourCopy'
 import { navigate } from '@/lib/navigation/navigate'
-import { resumeTour } from '@/lib/onboarding/tour'
+import { resumeFromPause, resumeTourAt } from '@/lib/onboarding/tour'
 import { useTourSession } from '@/lib/onboarding/tourSession'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { cn } from '@/lib/utils'
@@ -43,11 +43,12 @@ export function TourChecklist({ compact = false, onNavigate, className }: { comp
 
   const run = (row: TourRow) => {
     onNavigate?.()
-    navigate(TOUR_STOP_MAP[row.id].href)
+    if (row.state === 'later' && tour && !record?.doneAt) resumeTourAt(row.id)
+    else navigate(TOUR_STOP_MAP[row.id].href)
   }
   const resume = () => {
     onNavigate?.()
-    resumeTour()
+    resumeFromPause()
   }
 
   return (

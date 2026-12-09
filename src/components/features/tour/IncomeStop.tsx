@@ -75,8 +75,6 @@ export function IncomeStop({ quiet }: { quiet: boolean }) {
   const hole = layout?.target ? holeBox(layout.target, 6, layout.vw, layout.vh) : null
   const payday = useNextPayday(source)
 
-  useEffect(() => () => setArrived({ incomeArrived: false }), [setArrived])
-
   const prevBeat = useRef(beat)
   useEffect(() => {
     if (beat === 'see' && prevBeat.current === 'sheet') popTarget('income-sources')
@@ -98,11 +96,11 @@ export function IncomeStop({ quiet }: { quiet: boolean }) {
     if (beat === 'go') {
       return goAt === 'menu-income' ? copy.incomeGo : { ...copy.incomeGo, primary: { label: copy.accountsGo.cta, onClick: () => navigate(PAYDAYS) } }
     }
-    if (beat === 'arrive') return { ...copy.incomeArrive, primary: { label: copy.incomeArrive.cta, onClick: () => setArrived({ incomeArrived: true }) } }
+    if (beat === 'arrive') return { ...copy.incomeArrive, mode: 'fixed' as const, primary: { label: copy.incomeArrive.cta, onClick: () => setArrived({ incomeArrived: true }) } }
     if (beat === 'do') return { title: copy.incomeDo.title, text: copy.incomeDo.text, ghost: { label: copy.incomeDo.none, onClick: () => setAsking(true) } }
     if (beat === 'sheet') return { title: asking ? copy.incomeSheet.varies : copy.incomeSheet.payday }
     if (beat === 'none') {
-      return { ...copy.incomeNone, primary: { label: copy.incomeNone.cta, onClick: leave }, ghost: { label: copy.incomeNone.change, onClick: () => setAsking(true) } }
+      return { ...copy.incomeNone, mode: 'fixed' as const, primary: { label: copy.incomeNone.cta, onClick: leave }, ghost: { label: copy.incomeNone.change, onClick: () => setAsking(true) } }
     }
     if (!source) return null
     const moved = payday?.moved
@@ -110,6 +108,7 @@ export function IncomeStop({ quiet }: { quiet: boolean }) {
       title: payday ? copy.incomeSee.payday(payday.date) : copy.incomeSee.added(source.name),
       text: moved ? copy.incomeSee.shifted(moved.day, moved.month, moved.weekday, moved.shift) : undefined,
       mood: 'happy',
+      mode: 'fixed',
       primary: { label: copy.incomeSee.next, onClick: leave },
     }
   })()
@@ -127,7 +126,7 @@ export function IncomeStop({ quiet }: { quiet: boolean }) {
       />
       {!quiet && layout && bubble ? (
         <>
-          <TourSpotlight hole={hole} />
+          <TourSpotlight hole={hole} dim={beat !== 'arrive'} sheetOpen={layout.sheetOpen} />
           <TourBubble {...bubble} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
         </>
       ) : null}

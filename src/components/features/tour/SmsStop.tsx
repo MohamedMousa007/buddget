@@ -40,8 +40,9 @@ export function SmsStop() {
   const turnOn = async () => {
     setBusy(true)
     await sms.toggle(true)
-    // toggle() stays off quietly on a denial or a failed token fetch; the setting is the outcome.
-    leave(useFinanceStore.getState().settings.smsTrackingEnabled)
+    // toggle() stays off quietly on a denial or a failed token fetch; this phone's own state is the outcome, not the account's synced setting.
+    const { getSmsBridgeStatus } = await import('@/lib/native/smsTracker')
+    leave(!!(await getSmsBridgeStatus())?.enabled)
   }
 
   const complete = async () => {
