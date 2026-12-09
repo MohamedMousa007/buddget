@@ -335,7 +335,7 @@ export const en: Dictionary = {
     addAccountOrCard: 'Add account or card',
     addAccount: 'Add account',
     addAccountAndCard: 'Add account and a card',
-    freeLabel: (a) => `${a} free`,
+    freeLabel: (a) => `Available ${a}`,
     setBalance: 'Set balance',
     cashEstimate: 'Estimate',
     cashEstimateHint: 'An estimate from what you log. Update it when you count your cash.',

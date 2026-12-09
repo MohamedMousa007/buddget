@@ -3,6 +3,7 @@ import type { Locale } from '@/lib/i18n/types'
 import type { CardColour, CardDesign } from '@/lib/payment/cardFaces'
 import { arPlural } from '@/lib/i18n/arPlural'
 
+const AR_POCKET = { one: 'جيب', two: 'جيبين', few: 'جيوب', many: 'جيبًا' }
 const AR_PLAN = { one: 'خطة', two: 'خطتين', few: 'خطط', many: 'خطة', fem: true }
 
 /** Light touch Accounts (A2): the account and card sheets, add account, add card, Cash out, Set aside and Cash on hand. */
@@ -10,6 +11,8 @@ export interface AccountsLtCopy {
   account: {
     cashCaption: string
     free: string
+    /** What is set aside in this account and where: "500 set aside in Holiday", or "500 set aside in 3 pockets". */
+    setAsideIn: (amount: string, pockets: string[]) => string
     hint: string
     cashHint: string
     addCard: string
@@ -226,7 +229,8 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
   en: {
     account: {
       cashCaption: 'Cash, an estimate',
-      free: 'free',
+      free: 'available',
+      setAsideIn: (a, p) => `${a} set aside in ${p.length === 1 ? p[0] : `${p.length} pockets`}`,
       hint: 'Tap the amount or the currency to correct it',
       cashHint: 'Tap the amount when you count your cash',
       addCard: 'Add card',
@@ -436,6 +440,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
     account: {
       cashCaption: 'الكاش، تقديري',
       free: 'متاح',
+      setAsideIn: (a, p) => `${a} مجنَّب في ${p.length === 1 ? p[0] : arPlural(p.length, AR_POCKET)}`,
       hint: 'اضغط المبلغ أو العملة لتصحيحه',
       cashHint: 'اضغط المبلغ لما تعدّ الكاش اللي معك',
       addCard: 'أضف بطاقة',

@@ -340,7 +340,7 @@ export const ar: Dictionary = {
     addAccountOrCard: 'إضافة حساب أو بطاقة',
     addAccount: 'إضافة حساب',
     addAccountAndCard: 'إضافة الحساب وبطاقة',
-    freeLabel: (a) => `${a} متاح`,
+    freeLabel: (a) => `متاح ${a}`,
     setBalance: 'حدد الرصيد',
     cashEstimate: 'تقديري',
     cashEstimateHint: 'تقدير مما تسجّله. حدّثه عندما تعدّ نقودك.',
