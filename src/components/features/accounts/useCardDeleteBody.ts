@@ -8,6 +8,7 @@ export function useCardDeleteBody(): (paymentMethodId: string | null | undefined
   const copy = useT().paymentMethods
   return (paymentMethodId) => {
     const { debts, expenses, debtPayments, exchangeRates } = useFinanceStore.getState()
+    if (!paymentMethodId) return copy.deleteCardBody
     const debt = debts.find((d) => d.debtType === 'credit_card' && d.linkedPaymentMethodId === paymentMethodId)
     if (!debt) return copy.deleteCardBody
     const owed = computeCreditCardOutstanding(debt, expenses, debtPayments, exchangeRates, debts)
