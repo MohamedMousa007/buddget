@@ -6,7 +6,7 @@ type AnswerInsert = Database['public']['Tables']['planner_answers']['Insert']
 
 export function plannerAnswerToRow(a: PlannerAnswer, userId: string): AnswerInsert {
   return {
-    id: a.id, user_id: userId, q: a.q, body: a.body as Json, answered_at: a.answeredAt, v: a.v,
+    id: a.id, user_id: userId, q: a.q, body: a.body as NonNullable<Json>, answered_at: a.answeredAt, v: a.v,
     created_at: a.createdAt, edited_at: a.updatedAt,
   }
 }
