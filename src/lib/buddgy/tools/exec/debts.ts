@@ -913,13 +913,10 @@ const delete_debt: WriteImpl = {
     const methods = fin().paymentMethods
     fin().deleteDebt(p.d.id)
     const after = fin()
-<<<<<<< HEAD
     // Money owed to the user leaves its repayments behind as account adjustments; undo takes them back with the payments.
     const keptAsMoneyIn = new Set(after.accountAdjustments.filter((a) => !p.s.accountAdjustments.some((b) => b.id === a.id)).map((a) => a.id))
-=======
     const methodsAfter = after.paymentMethods
     const methodIds = new Set(methods.filter((m) => { const a = methodsAfter.find((x) => x.id === m.id); return !a || a.closedAt !== m.closedAt || a.isDefault !== m.isDefault }).map((m) => m.id))
->>>>>>> origin/claude/bud-118-card-debt-delete
     // Deleting the debt cleared the ids that pointed at it on expenses and income rows; undo puts them back.
     const linkKeys = {
       expenses: changedKeys(expenses, after.expenses),
