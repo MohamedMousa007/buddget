@@ -37,6 +37,8 @@ import { SectionHead } from '@/components/features/savings-v3/SavingsSections'
 import { ManualBuilder } from './builder/ManualBuilder'
 import { CreateChooser } from './builder/CreateChooser'
 import { StudioPage } from './studio/StudioPage'
+import { PlannerPage } from './planner/PlannerPage'
+import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { PlanFlow } from './PlanFlow'
 import { AdjustSheet } from './sheets/AdjustSheet'
 import { MonthCloseCard } from './MonthCloseCard'
@@ -87,6 +89,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
   )
   const { segment, setSegment, building, setBuilding, buildEmpty, creating, setCreating, studio, setStudio, review, setReview, openBuilder, startBuild, exitBuilder, finishBuild } =
     useBudgetTakeover(onActivate)
+  const plannerV3 = useFeatureFlag('planner_v3') === true
 
   const { plans, activeId, activations, rates } = useFinanceStore(
     useShallow((s) => ({
@@ -120,6 +123,19 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         onFinishBuild={(id, skipped) => {
           setBuilding(null)
           setReview({ id, aiNote: false, flagEmpty: true, skipped })
+        }}
+      />
+    )
+  }
+
+  if (studio && plannerV3 && !studio.handover) {
+    return (
+      <PlannerPage
+        intent={studio.intent}
+        onClose={() => setStudio(null)}
+        onBuilt={(id) => {
+          setStudio(null)
+          setReview({ id, aiNote: false })
         }}
       />
     )

@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import { createSafeLocalStorage } from '@/lib/store/safeLocalStorage'
 import type { IncomeSourceType, PaymentMethodType } from '@/lib/store/types'
 import type { StudioDraft } from '@/lib/budget/studioDraft'
+import type { PlannerDraft } from '@/lib/planner/flow/draft'
 import type { FlowState } from '@/lib/budget/flow/types'
 // Type-only: erased at compile time, so this does not create a runtime cycle
 // between the store and the component that renders the mood.
@@ -152,6 +153,10 @@ interface SettingsState {
   budgetStudioDraft: StudioDraft | null
   saveBudgetStudioDraft: (draft: StudioDraft) => void
   clearBudgetStudioDraft: () => void
+  /** Where the person is in the Budget Builder's question flow (flag planner_v3); the answers themselves are saved as they land (persisted). */
+  budgetPlannerDraft: PlannerDraft | null
+  saveBudgetPlannerDraft: (draft: PlannerDraft) => void
+  clearBudgetPlannerDraft: () => void
   /** What was typed on the Studio opener and not yet read, so leaving keeps it (persisted). */
   budgetOpenerText: string
   setBudgetOpenerText: (text: string) => void
@@ -297,6 +302,9 @@ export const useSettingsStore = create<SettingsState>()(
       budgetStudioDraft: null,
       saveBudgetStudioDraft: (draft) => set({ budgetStudioDraft: draft }),
       clearBudgetStudioDraft: () => set({ budgetStudioDraft: null }),
+      budgetPlannerDraft: null,
+      saveBudgetPlannerDraft: (draft) => set({ budgetPlannerDraft: draft }),
+      clearBudgetPlannerDraft: () => set({ budgetPlannerDraft: null }),
       budgetOpenerText: '',
       setBudgetOpenerText: (text) => set({ budgetOpenerText: text }),
       buddgyLearning: true,
@@ -418,7 +426,7 @@ export const useSettingsStore = create<SettingsState>()(
       reset: () => {
         get().resetSettings()
         // Persisted per-account fields: left in memory they would carry into the next sign-in in the same tab.
-        set({ budgetClosedCycles: [], budgetStudioDraft: null, budgetOpenerText: '', buddgyNotes: [], serverSyncedFor: null, dismissedBanners: [], snoozedBanners: {}, pushOptOut: false })
+        set({ budgetClosedCycles: [], budgetStudioDraft: null, budgetPlannerDraft: null, budgetOpenerText: '', buddgyNotes: [], serverSyncedFor: null, dismissedBanners: [], snoozedBanners: {}, pushOptOut: false })
       },
     }),
     {
@@ -435,6 +443,7 @@ export const useSettingsStore = create<SettingsState>()(
         buddgyNotes: state.buddgyNotes,
         budgetClosedCycles: state.budgetClosedCycles,
         budgetStudioDraft: state.budgetStudioDraft,
+        budgetPlannerDraft: state.budgetPlannerDraft,
         budgetOpenerText: state.budgetOpenerText,
         buddgyLearning: state.buddgyLearning,
         insightsSeen: state.insightsSeen,
