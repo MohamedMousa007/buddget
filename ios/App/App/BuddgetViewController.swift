@@ -19,6 +19,12 @@ class BuddgetViewController: CAPBridgeViewController {
             name: UIContentSizeCategory.didChangeNotification,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardDidHide),
+            name: UIResponder.keyboardDidHideNotification,
+            object: nil
+        )
     }
 
     deinit {
@@ -34,6 +40,22 @@ class BuddgetViewController: CAPBridgeViewController {
 
     @objc private func contentSizeCategoryChanged() {
         webView?.evaluateJavaScript("document.documentElement.style.fontSize='\(dynamicTypeRootPx)px'")
+    }
+
+    /// The keyboard shifts the WKWebView's native scroll offset to reveal the focused field. A hard page load
+    /// (sign-in redirect) while it is up keeps that offset on the new, shorter document, and no DOM call can
+    /// reset it: the header then sits under the status bar. Clamp it back into the valid range once the keyboard is gone.
+    @objc private func keyboardDidHide() {
+        clampScrollOffset()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in self?.clampScrollOffset() }
+    }
+
+    private func clampScrollOffset() {
+        guard let sv = webView?.scrollView else { return }
+        let minY = -sv.adjustedContentInset.top
+        let maxY = max(minY, sv.contentSize.height - sv.bounds.height + sv.adjustedContentInset.bottom)
+        let y = min(max(sv.contentOffset.y, minY), maxY)
+        if y != sv.contentOffset.y { sv.setContentOffset(CGPoint(x: sv.contentOffset.x, y: y), animated: false) }
     }
 
     private func disableWebViewZoomAndBounce() {
