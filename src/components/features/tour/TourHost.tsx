@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { useTourProgress } from '@/hooks/useSetupProgress'
-import { isLivePlan } from '@/lib/budget/activePlan'
+import { hasActivatedActivePlan, useTourProgress } from '@/hooks/useSetupProgress'
 import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { useTourCopy } from '@/lib/i18n/tourCopy'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
@@ -37,8 +36,10 @@ export function TourHost() {
   const flagOn = useFeatureFlag(TOUR_FLAG, !!user)
   const record = useFinanceStore((s) => s.profile.financialProfile?.onboarding)
   const path = useNavPath()
+  // The cached record can be stale: nothing renders from it until the first pull has settled it.
+  const synced = useSettingsStore((s) => !!user && s.serverSyncedFor === user.id)
   useTourGate()
-  if (flagOn !== true || !record?.tour || path === '/start') return null
+  if (flagOn !== true || !synced || !record?.tour || path === '/start') return null
   return tourRunning(record) ? <ActiveTour tour={record.tour} /> : <PauseReveal />
 }
 
@@ -53,7 +54,7 @@ function PauseReveal() {
 function ActiveTour({ tour }: { tour: TourRecord }) {
   const copy = useTourCopy()
   const progress = useTourProgress()
-  const hasActivePlan = useFinanceStore((s) => s.budgetPlans.some((p) => p.id === s.activeBudgetPlanId && isLivePlan(p)))
+  const hasActivePlan = useFinanceStore(hasActivatedActivePlan)
   const setPausedNow = useTourSession((s) => s.setPausedNow)
   const path = useNavPath()
   const [confirming, setConfirming] = useState(false)

@@ -150,3 +150,24 @@ describe('resuming', () => {
     expect(onboarding()?.tour).toMatchObject({ stop: 'income', paused: false })
   })
 })
+
+describe('undoing a budget activation', () => {
+  const plan = { id: 'b1', name: 'Plan', categories: [], createdAt: '2026-12-01T00:00:00Z', status: 'ready' } as never
+  it('puts the tour back as it was: Budget no longer done', () => {
+    startTour()
+    useFinanceStore.setState({ budgetPlans: [plan] })
+    const undo = useFinanceStore.getState().activateBudgetPlan('b1', '2026-12')
+    expect(onboarding()?.tour?.status.budget).toBe('done')
+    useFinanceStore.getState().restoreBudgetActivation(undo)
+    expect(onboarding()?.tour?.status.budget).toBeUndefined()
+    expect(useFinanceStore.getState().activeBudgetPlanId).toBeNull()
+  })
+  it('keeps a Later the user had already chosen', () => {
+    startTour()
+    setTourStopStatus('budget', 'skipped')
+    useFinanceStore.setState({ budgetPlans: [plan] })
+    const undo = useFinanceStore.getState().activateBudgetPlan('b1', '2026-12')
+    useFinanceStore.getState().restoreBudgetActivation(undo)
+    expect(onboarding()?.tour?.status.budget).toBe('skipped')
+  })
+})

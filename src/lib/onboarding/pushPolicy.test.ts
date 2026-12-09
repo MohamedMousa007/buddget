@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deferPushPrompt, pushBootAction } from './pushPolicy'
+import { deferPushPrompt, journeyHoldsPush, pushBootAction } from './pushPolicy'
 
 const NOW = Date.parse('2026-11-20T10:00:00Z')
 const base = { v: 1 as const, step: 4, startedAt: '2026-11-01T10:00:00Z' }
@@ -32,5 +32,13 @@ describe('pushBootAction', () => {
   it('holds the pre-prompt while the journey is open and after a recent "not now"', () => {
     expect(pushBootAction('prompt', base, true, false, NOW)).toBe('skip')
     expect(pushBootAction('prompt', { ...base, push: 'later', pushLaterAt: '2026-11-10T10:00:00Z' }, false, false, NOW)).toBe('skip')
+  })
+})
+
+describe('journeyHoldsPush', () => {
+  it('holds the boot pre-prompt for an open journey, but not for a paused tour', () => {
+    expect(journeyHoldsPush('resume', base)).toBe(true)
+    expect(journeyHoldsPush('resume', { ...base, tour: { stop: 'income', paused: true, status: {} } })).toBe(false)
+    expect(journeyHoldsPush('hidden', base)).toBe(false)
   })
 })
