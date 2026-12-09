@@ -27,6 +27,9 @@ interface TourSession {
   /** The tour asks the visible profile menu to open by itself (Income and Subscriptions live there). */
   menuOpen: boolean
   setMenuOpen: (open: boolean) => void
+  /** Bumped when the stop that opened the menu leaves it: the open menu closes. */
+  menuCloses: number
+  closeMenu: () => void
   /** The bottom nav's one open tab while the tour locks the rest. */
   navLock: string | null
   setNavLock: (href: string | null) => void
@@ -58,6 +61,8 @@ export const useTourSession = create<TourSession>()((set) => ({
   setSavingsExplain: (savingsExplain) => set({ savingsExplain }),
   menuOpen: false,
   setMenuOpen: (menuOpen) => set({ menuOpen }),
+  menuCloses: 0,
+  closeMenu: () => set((s) => ({ menuOpen: false, menuCloses: s.menuCloses + 1 })),
   navLock: null,
   setNavLock: (navLock) => set({ navLock }),
   pausedNow: false,

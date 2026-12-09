@@ -38,7 +38,7 @@ function Installments({ label }: { label: string }) {
           <span className="block h-full w-1/3 rounded-full bg-[var(--color-cat-3)]" />
         </span>
       </span>
-      <span className="font-mono-numbers text-[0.625rem] font-semibold text-[var(--color-brand-text-muted)]">{label}</span>
+      <span dir="auto" className="font-mono-numbers text-[0.625rem] font-semibold text-[var(--color-brand-text-muted)]">{label}</span>
     </span>
   )
 }

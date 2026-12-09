@@ -4,7 +4,7 @@ const api = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('@/lib/apiBase', () => ({ apiFetchAuth: api.fetch }))
 vi.mock('@/lib/native/isNative', () => ({ getPlatform: () => 'ios' }))
 
-import { cachedFlag, loadFlags, resetFeatureFlags } from './useFeatureFlag'
+import { cachedFlag, loadFlags, resetFeatureFlags, settleFlags } from './useFeatureFlag'
 
 const ok = (flags: Record<string, boolean>) => ({ ok: true, json: async () => ({ flags }) })
 const refused = { ok: false, json: async () => ({ error: 'Not authenticated' }) }
@@ -57,5 +57,25 @@ describe('feature flag cache', () => {
     await loadFlags('u1')
     expect(api.fetch).toHaveBeenCalledTimes(1)
     expect(cachedFlag('onboarding_v2', 'u1')).toBe(false)
+  })
+
+  it('asks again after a refused first load, so the signed-in user gets the real flag without a relaunch', async () => {
+    api.fetch.mockResolvedValueOnce(refused).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(ok({ onboarding_v2: true }))
+    const flags = await settleFlags('u1', () => true, [0, 0, 0])
+    expect(flags?.onboarding_v2).toBe(true)
+    expect(api.fetch).toHaveBeenCalledTimes(3)
+    expect(cachedFlag('onboarding_v2', 'u1')).toBe(true)
+  })
+
+  it('settles as no answer once every try failed', async () => {
+    api.fetch.mockResolvedValue(refused)
+    expect(await settleFlags('u1', () => true, [0, 0])).toBeNull()
+    expect(api.fetch).toHaveBeenCalledTimes(3)
+  })
+
+  it('stops asking when the caller no longer wants the answer', async () => {
+    api.fetch.mockResolvedValue(refused)
+    expect(await settleFlags('u1', () => false, [0, 0])).toBeNull()
+    expect(api.fetch).toHaveBeenCalledTimes(1)
   })
 })
