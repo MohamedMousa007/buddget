@@ -6,6 +6,7 @@ import { AddExpenseSheet } from './AddExpenseSheet'
 import { AddIncomeSheet } from './AddIncomeSheet'
 import { EditExpenseSheet } from './EditExpenseSheet'
 import { AIChatBubble } from '@/components/ai/AIChatBubble'
+import { useFullFlow } from '@/lib/navigation/fullFlow'
 import { QuickAddFAB } from '@/components/modals/QuickAddFAB'
 import { GoalCelebrationListener } from '@/components/features/goals/celebrate/GoalCelebrationListener'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
@@ -76,6 +77,7 @@ export function ModalProvider({ sidebar = false }: { sidebar?: boolean } = {}) {
   const { setActiveModal, openAiChatWithSeed } = useSettingsStore()
   const t = useT()
   const tourOn = useTourOn()
+  const fullFlow = useFullFlow()
   const requireAuth = useRequireAuthAction()
   useRecurringSavingsScheduler()
   useLogDueSubscriptions()
@@ -103,7 +105,7 @@ export function ModalProvider({ sidebar = false }: { sidebar?: boolean } = {}) {
       <GoalCelebrationListener />
       <AIChatBubble
         sidebar={sidebar}
-        hidden={tourOn}
+        hidden={tourOn || fullFlow}
         onOpen={(prompt) =>
           requireAuth(
             () => (prompt ? openAiChatWithSeed(prompt, true) : setActiveModal('aiChat')),

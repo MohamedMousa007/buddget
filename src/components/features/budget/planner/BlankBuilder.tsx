@@ -128,7 +128,7 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
       <div className="flex min-h-11 items-center gap-2">
         <span dir="auto" className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold text-[var(--color-brand-text-primary)]">{title}</span>
         <div className="w-40 shrink-0">
-          <AmountField value={value} onChange={onChange} currency={rowCur} decimalsFor={rowCur} size="compact" aria-label={words.t('blank.amount_label', { a: title })} />
+          <AmountField unitAs="code" value={value} onChange={onChange} currency={rowCur} decimalsFor={rowCur} size="compact" aria-label={words.t('blank.amount_label', { a: title })} />
         </div>
         {extra}
       </div>

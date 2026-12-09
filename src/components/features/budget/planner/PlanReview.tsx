@@ -139,10 +139,10 @@ export function PlanReview(p: PlanReviewProps) {
       ) : null}
       <Card padding="none"><ul className="divide-y divide-[var(--color-brand-border)]" data-steps>
         {parts.map((x) => (
-          <LedgerRowBase key={x.tier} cat={STEP_CAT[x.tier] ?? 1} icon={<StepIcon tier={x.tier} />} name={stepName(words, x.tier)} status={share(x.amount)} tone="mut" amount={f(x.amount)} ariaLabel={stepName(words, x.tier)} onOpen={() => setSheet({ kind: 'step', id: x.tier })} />
+          <LedgerRowBase wrapName key={x.tier} cat={STEP_CAT[x.tier] ?? 1} icon={<StepIcon tier={x.tier} />} name={stepName(words, x.tier)} status={share(x.amount)} tone="mut" amount={f(x.amount)} ariaLabel={stepName(words, x.tier)} onOpen={() => setSheet({ kind: 'step', id: x.tier })} />
         ))}
-        {a.undistributed ? <LedgerRowBase cat={4} icon={<StepIcon tier="held" />} name={words.t('plan.kept_aside_until_you_choose')} status={share(a.undistributed)} tone="warn" amount={f(a.undistributed)} ariaLabel={words.t('plan.seg_held')} onOpen={() => setSheet({ kind: 'step', id: 'held' })} /> : null}
-        {a.free ? <LedgerRowBase cat={1} icon={<StepIcon tier="free" />} name={words.t('plan.money_left_over_with_no')} status={share(a.free)} tone="mut" amount={f(a.free)} ariaLabel={words.t('plan.seg_free')} onOpen={() => setSheet({ kind: 'step', id: 'free' })} /> : null}
+        {a.undistributed ? <LedgerRowBase wrapName cat={4} icon={<StepIcon tier="held" />} name={words.t('plan.kept_aside_until_you_choose')} status={share(a.undistributed)} tone="warn" amount={f(a.undistributed)} ariaLabel={words.t('plan.seg_held')} onOpen={() => setSheet({ kind: 'step', id: 'held' })} /> : null}
+        {a.free ? <LedgerRowBase wrapName cat={1} icon={<StepIcon tier="free" />} name={words.t('plan.money_left_over_with_no')} status={share(a.free)} tone="mut" amount={f(a.free)} ariaLabel={words.t('plan.seg_free')} onOpen={() => setSheet({ kind: 'step', id: 'free' })} /> : null}
       </ul></Card>
       <div className="flex gap-2">
         <Button variant="outline" size="touch" onClick={p.onChange}>{words.t('plan.change_something')}</Button>

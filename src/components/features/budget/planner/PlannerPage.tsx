@@ -12,6 +12,7 @@ import { SelectableCard } from '@/components/ui/SelectableCard'
 import type { CreateIntent } from '@/lib/budget/templates'
 import { openRecordSheet, watchSavedRecord } from '@/lib/budget/recordSheets'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
+import { useFullFlowMarker } from '@/lib/navigation/fullFlow'
 import { currentAnswers, type AnswerStore } from '@/lib/planner/profile/confirmAnswer'
 import { buildPlannerPlan, liveAmountsOf, readPlanner, type PlannerState } from '@/lib/planner/profile/fromState'
 import { estimateFor } from '@/lib/planner/policy'
@@ -66,6 +67,7 @@ const heading = (text: string) => <h2 className="text-xl font-semibold leading-s
 
 /** The Budget Builder's question flow (flag planner_v3): describe it once, then one question at a time until there is enough for a solid plan. */
 export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank = false }: PlannerPageProps) {
+  useFullFlowMarker()
   const words = usePlannerCopy()
   const page = useBudgetPageCopy()
   const confirm = useConfirm()

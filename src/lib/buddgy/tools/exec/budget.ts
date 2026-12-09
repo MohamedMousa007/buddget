@@ -289,6 +289,9 @@ function resolvePlan(args: Record<string, unknown>): { plan: BudgetPlan } | { er
   }
 }
 
+/** A plan with amounts it never learned has no honest savings rate: a dash, not the inflated figure. */
+const savingsText = (sum: { savingsRate: number; unknownAny: boolean }) => (sum.unknownAny ? '—' : `${round0(sum.savingsRate)}%`)
+
 const planRows = (s: FinanceStore, plan: BudgetPlan, ctx: ToolContext, against?: BudgetPlan | null): PreviewRow[] => {
   const L = budgetLabels(ctx.locale)
   const base = s.settings.baseCurrency
@@ -299,7 +302,7 @@ const planRows = (s: FinanceStore, plan: BudgetPlan, ctx: ToolContext, against?:
     ...(against ? [{ label: L.plan, before: against.name, value: plan.name }] : []),
     row(L.planned, money(round0(now.total), base), was ? money(round0(was.total), base) : undefined),
     row(L.leftToAssign, money(round0(now.free), base), was ? money(round0(was.free), base) : undefined),
-    row(L.savingsRate, `${round0(now.savingsRate)}%`, was ? `${round0(was.savingsRate)}%` : undefined),
+    row(L.savingsRate, savingsText(now), was ? savingsText(was) : undefined),
     row(L.lines, String(now.lineCount), was ? String(was.lineCount) : undefined),
   ]
 }

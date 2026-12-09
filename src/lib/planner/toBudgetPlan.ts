@@ -5,6 +5,7 @@
 import type { BudgetBlock, BudgetLineConfidence, BudgetLinkType, BudgetPlan, BudgetPlanCategory, BudgetPlanIntent, PlannerPlanLine, PlannerPlanMeta } from '@/lib/store/types'
 import { unitOf } from './money'
 import { ledgerEntryOf } from './ledgerMap'
+import { unknownBlocks } from './review/unknown'
 import type { Intent, Loose, Plan, PlanLine } from './types'
 
 /** What `planView` reads live for a record, in minor units of the plan currency (the caller converts and rounds). */
@@ -150,12 +151,13 @@ export function toBudgetPlan(plan: Plan, ctx: MapContext): MappedPlan {
     }
   }
 
+  const unknown = unknownBlocks(plan.questions ?? [])
   // Plain JSON, as the column holds it: a value that is `undefined` here must not make a stored copy differ from this one.
   const planner: PlannerPlanMeta = JSON.parse(JSON.stringify({
     v: 1, engine: plan.meta.engine, policy: plan.meta.policy,
     snapshot: { id: ctx.snapshot.id, asOf: ctx.snapshot.asOf, snap: ctx.snapshot },
     inputHash: plan.meta.inputHash, asOf: plan.meta.asOf, scenario: plan.meta.scenario, intent: plan.meta.intent, status: plan.status,
-    missing: plan.verdict.missing ?? [], undistributed: plan.alloc.undistributed, lines,
+    missing: plan.verdict.missing ?? [], ...(unknown.length ? { unknownBlocks: unknown } : {}), undistributed: plan.alloc.undistributed, lines,
   }))
   return {
     fields: {
