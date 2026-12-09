@@ -42,6 +42,7 @@ import { pocketDisplayName } from '@/lib/savings/pocketIdentity'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { Currency, GoalCategory } from '@/lib/store/types'
 import { formatWhole } from '@/lib/utils/formatters'
+import { HeroNameField } from '@/components/ui/HeroNameField'
 
 /** The categories Add goal offers as chips: every saving goal, Other last. */
 const SAVE: GoalCategory[] = [
@@ -250,14 +251,7 @@ function Flow({ seed, onClose }: { seed: FlowSeed | null; onClose: () => void })
       ) : (
         <GoalGlyph goal={glyphGoal} size={64} />
       )}
-      <input
-        value={form.name}
-        onChange={(e) => form.setName(e.target.value)}
-        placeholder={c.namePlaceholder}
-        aria-label={c.nameAria}
-        dir="auto"
-        className="mt-3 h-11 w-full bg-transparent text-center text-[1.0625rem] font-semibold text-[var(--color-brand-text-primary)] outline-none placeholder:text-[var(--color-brand-text-muted)]"
-      />
+      <HeroNameField value={form.name} onChange={(e) => form.setName(e.target.value)} placeholder={c.namePlaceholder} aria-label={c.nameAria} containerClassName="mt-3" />
     </div>
   )
 

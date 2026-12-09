@@ -2,19 +2,21 @@ import { create } from 'zustand'
 
 export const SECOND_FACTOR_CODE = 'second_factor_required'
 export const SECOND_FACTOR_HEADER = 'x-second-factor-required'
-/** After the user dismisses or fails the challenge, the gate stays quiet this long so a refusing server cannot loop it. */
-export const SECOND_FACTOR_SUPPRESS_MS = 5 * 60_000
 
+/**
+ * While `open`, AuthProvider renders the code screen in place of the whole app (no shell, no sync), and there is no way
+ * past it except the code or signing out. `checked` is the session id the boot check has cleared or opened the gate for:
+ * until it matches the current session, nothing of the app renders either.
+ */
 interface GateState {
   open: boolean
-  suppressUntil: number
+  checked: string | null
   /** Called by a request wrapper when the server refused with second_factor_required. Idempotent. */
-  raise: (now?: number) => void
-  /** A fresh sign-in on an untrusted device needs the code now: opens even after an earlier "Not now". Idempotent. */
+  raise: () => void
+  /** A fresh sign-in on an untrusted device needs the code now. Idempotent. */
   demand: () => void
-  /** The user tried and gave up: stay quiet for a while. Local data is untouched. */
-  dismiss: (now?: number) => void
   resolve: () => void
+  markChecked: (sessionId: string) => void
 }
 
 const listeners = new Set<() => void>()
@@ -26,24 +28,21 @@ export function onSecondFactorResolved(fn: () => void): () => void {
 
 export const useSecondFactorGate = create<GateState>((set, get) => ({
   open: false,
-  suppressUntil: 0,
-  raise: (now = Date.now()) => {
-    const s = get()
-    if (s.open || now < s.suppressUntil) return
-    set({ open: true })
+  checked: null,
+  raise: () => {
+    if (!get().open) set({ open: true })
   },
-  demand: () => set({ open: true, suppressUntil: 0 }),
-  dismiss: (now = Date.now()) => set({ open: false, suppressUntil: now + SECOND_FACTOR_SUPPRESS_MS }),
+  demand: () => set({ open: true }),
   resolve: () => {
-    set({ open: false, suppressUntil: 0 })
+    set({ open: false })
     listeners.forEach((fn) => fn())
   },
+  markChecked: (sessionId) => set({ checked: sessionId }),
 }))
 
 /** True while the server is known to refuse this session: writers skip the doomed round-trip. */
-export function isSecondFactorBlocked(now = Date.now()): boolean {
-  const s = useSecondFactorGate.getState()
-  return s.open || now < s.suppressUntil
+export function isSecondFactorBlocked(): boolean {
+  return useSecondFactorGate.getState().open
 }
 
 /** Detects the refusal in any shape it arrives: a PostgREST error object, an error message, or a JSON body. */

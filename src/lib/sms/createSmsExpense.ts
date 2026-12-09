@@ -16,6 +16,7 @@ import {
 import { matchByTail, tailsMatch } from '@/lib/accounts/identity/accountRef'
 import { ensureProvisionalAccount, provisionalSpec } from './accountPlacement'
 import { toSupportedCurrency } from './ingestGuards'
+import { statedCardKind, type CardKind } from './statedCardKind'
 import { normalizeMerchant } from './merchantNormalizer'
 import { isServiceBill } from './merchantDictionary'
 import { resolveMerchantCategoryInfo, rememberMerchantCategory } from './merchantCategoryCache'
@@ -405,16 +406,18 @@ async function resolvePaymentMethodByProvider(
  * trusted stage named, or none. Without it (callers that predate the cascade) the bank is read from the sender and
  * the parsed bank name as before.
  */
-export interface SmsProvider { sender?: string | null; bankName?: string | null; bankKey?: string | null }
+export interface SmsProvider { sender?: string | null; bankName?: string | null; bankKey?: string | null; cardKind?: CardKind | null }
 
 export function bankKeyOf(p: SmsProvider | undefined): string | null {
   if (p && p.bankKey !== undefined) return p.bankKey
   return resolvePaymentBrandKey(p?.sender) ?? resolvePaymentBrandKey(p?.bankName)
 }
 
-export function providerOf(row: Pick<SmsRowData, 'sender' | 'bankName' | 'providerKey'>): SmsProvider {
-  return { sender: row.sender, bankName: row.bankName, ...(row.providerKey !== undefined ? { bankKey: row.providerKey } : {}) }
+export function providerOf(row: Pick<SmsRowData, 'sender' | 'bankName' | 'providerKey' | 'rawBody' | 'last4'>): SmsProvider {
+  return { sender: row.sender, bankName: row.bankName, cardKind: statedCardKind(row.rawBody, row.last4), ...(row.providerKey !== undefined ? { bankKey: row.providerKey } : {}) }
 }
+
+const CARD_TYPES_BY_TAIL: ReadonlySet<string> = new Set(['credit_card', 'debit_card', 'prepaid_card'])
 
 /** PostgREST code for "more than one row" on a single-row request. */
 const MULTIPLE_ROWS = 'PGRST116'
@@ -422,7 +425,8 @@ const MULTIPLE_ROWS = 'PGRST116'
 /**
  * The one registered method this tail names. An exact saved match wins. Otherwise the tail may be a shorter or longer
  * form of a saved one ("***-001" names the account saved as 0001) and exactly one method must fit. Two or more fitting
- * is ambiguous: neither is picked, because attributing money to the wrong account is worse than asking.
+ * is ambiguous: neither is picked, because attributing money to the wrong account is worse than asking. Only when
+ * every fit is a card and the message states which kind these digits are does that kind settle it (QA-165).
  */
 async function findUniqueByLast4(
   service: ServiceClient,
@@ -432,26 +436,33 @@ async function findUniqueByLast4(
 ): Promise<{ id: string | null; ambiguous: boolean }> {
   const { data, error } = await service
     .from('payment_methods')
-    .select('id, name, last4, last4_aliases, provisional, closed_at')
+    .select('id, name, type, last4, last4_aliases, provisional, closed_at')
     .eq('user_id', userId)
     .is('deleted_at', null)
   if (error) {
     console.warn('[sms/account] method lookup failed', error.message)
     return { id: null, ambiguous: false }
   }
-  type MethodRow = { id: string; name: string | null; last4: string | null; last4_aliases?: string[] | null; provisional?: boolean | null; closed_at?: string | null }
+  type MethodRow = { id: string; name: string | null; type?: string | null; last4: string | null; last4_aliases?: string[] | null; provisional?: boolean | null; closed_at?: string | null }
   const methods = ((data ?? []) as MethodRow[])
     // A provisional account the user merged away or removed can survive as a closed row (the delete guard closes an
     // account that still has history). It must not compete with the account that inherited its digits.
     .filter((m) => !(m.provisional && m.closed_at))
     .map((m) => ({
     id: m.id,
+    type: m.type,
     last4: m.last4,
     last4Aliases: m.last4_aliases,
     bankKey: resolvePaymentBrandKey(decomposePaymentMethodName((m.name ?? '').trim(), m.last4 ?? undefined).provider) ?? resolvePaymentBrandKey(m.name),
   }))
   const smsBankKey = bankKeyOf(provider)
-  return matchByTail(methods, last4, smsBankKey)
+  const match = matchByTail(methods, last4, smsBankKey)
+  if (!match.ambiguous || !provider?.cardKind) return match
+  const others = matchByTail(methods.filter((m) => !CARD_TYPES_BY_TAIL.has(m.type ?? '')), last4, smsBankKey)
+  if (others.id || others.ambiguous) return match
+  const wanted = provider.cardKind === 'credit' ? 'credit_card' : 'debit_card'
+  const narrowed = matchByTail(methods.filter((m) => m.type === wanted), last4, smsBankKey)
+  return narrowed.id ? narrowed : match
 }
 
 /**
@@ -639,6 +650,7 @@ export async function createSmsExpense(
       : await resolvePaymentMethodByLast4(service, row.userId, row.last4, {
           sender: row.sender,
           bankName: row.bankName,
+          cardKind: statedCardKind(row.rawBody, row.last4),
         }, row.noProvisionalAccount ? undefined : { currency: row.currency, rawBody: row.rawBody })
   let mappedCategory = row.categoryOverride ?? mapKindToCategory(row.kind, row.categoryHint, row.rawBody)
   // Purchases are the only merchant-bearing spend kind. What is already known about the merchant (the user's own

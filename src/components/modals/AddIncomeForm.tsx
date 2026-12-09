@@ -32,6 +32,7 @@ import { incomeSourceTypeLabel } from '@/lib/i18n/incomeSourceLabels'
 import { MANUAL_INCOME_SOURCE_TYPES } from '@/lib/constants/incomeSourceTypes'
 import { incomeTypeGridItem } from '@/lib/constants/categoryGrid'
 import { defaultMethodId } from '@/lib/accounts/resolve'
+import { HeroNameField } from '@/components/ui/HeroNameField'
 
 const HIDE_SCROLL = '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
@@ -154,18 +155,15 @@ export function AddIncomeForm({ onClose }: { onClose: () => void }) {
             className="pb-0"
           />
           <div className="flex flex-col items-center px-5 pb-5 text-center">
-            <input
+            <HeroNameField
               id="ai-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               onCompositionUpdate={(e) => setName(e.currentTarget.value)}
               onCompositionEnd={(e) => setName(e.currentTarget.value)}
               aria-label={t.addIncome.labelSource}
-              placeholder={t.addIncome.namePlaceholder}
               enterKeyHint="next"
-              dir="auto"
               maxLength={120}
-              className="w-full bg-transparent text-center text-[1.0625rem] font-semibold text-[var(--color-brand-text-primary)] outline-none placeholder:text-[var(--color-brand-text-muted)]"
             />
             <p className="mt-1 text-[0.8125rem] text-[var(--color-brand-text-secondary)]">{lt.income.lineOneTime}</p>
           </div>
