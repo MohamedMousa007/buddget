@@ -2,6 +2,12 @@
 // (simulation/copy.ar.js). ENGINE_AR is read by template (engine/keys.ts); the rest by the English text of a label.
 
 export const ENGINE_AR: Record<string, string> = {
+  // Wording about cheques and trust receipts, as a plain description with no claim about a person's standing with a lender.
+  'If {pa} is not paid, could you lose the car or the home, or did you sign cheques or a trust receipt for it?': 'إذا لم يُدفع {pa}، هل قد تفقد السيارة أو البيت، أو وقّعت عليه شيكات أو إيصال أمانة؟',
+  'Did you sign cheques or a trust receipt for {pa}?': 'هل وقّعت شيكات أو إيصال أمانة مقابل {pa}؟',
+  'A debt backed by cheques or a trust receipt carries legal risk and is flagged when you choose what to pay first.': 'الدين الذي عليه شيكات أو إيصال أمانة يظهر بعلامة حين تختار ما تدفعه أولًا.',
+  'The plan does not choose between the people and lenders you owe. Items marked as carrying legal risk are shown first as a suggestion.': 'لا تختار الخطة بين من لهم عليك دين. البنود التي عليها شيكات أو إيصال أمانة تظهر أولًا كاقتراح.',
+  'It is marked as carrying legal risk, so it was suggested first when money is short.': 'عليه شيكات أو إيصال أمانة، لذلك اقتُرح أولًا عند ضيق المال.',
   // Document 24: templates the builder's four starts reach.
   "When would you like to reach {pa}?": "متى تريد الوصول إلى {pa}؟",
   "Roughly how much does {pa} need?": "كم يحتاج {pa} تقريبًا؟",
@@ -283,6 +289,7 @@ const CAT_AR: Record<string, string> = {
   'Zakat': 'الزكاة', 'Charity': 'الصدقة', 'Other yearly cost': 'مصروف سنوي آخر', 'Starter reserve': 'أول مدّخرات للطوارئ', 'Full reserve': 'مدّخرات طوارئ أكبر',
 }
 const EXACT: Record<string, string> = {
+  'I signed cheques or a trust receipt for it': 'وقّعت عليه شيكات أو إيصال أمانة', 'Yes, cheques or a trust receipt': 'نعم، شيكات أو إيصال أمانة', 'Cheques or a trust receipt?': 'شيكات أو إيصال أمانة؟',
   // Document 24: suggested rows and options the four starts reach.
   "Bus": "أتوبيس", "Metro": "مترو", "Microbus": "ميكروباص", "Tuk-tuk": "توك توك", "Taxi": "تاكسي", "Eid": "العيد", "Clothes": "الملابس", "Going out": "الخروج", "Pocket money": "مصروف الجيب", "Parents": "الوالدان", "Paid off": "مسددة", "Instalments left": "بقيت أقساط", "Video streaming": "مشاهدة الفيديو", "Music": "الموسيقى", "Gym": "النادي الرياضي", "Cloud storage": "التخزين السحابي", "Salary": "المرتب", "Tutoring": "الدروس الخصوصية", "Clothes and things": "الملابس والأشياء", "groceries": "البقالة", "supplies": "المستلزمات", "children": "الأطفال", "The whole year": "السنة كلها", "One payment of several": "دفعة من عدة دفعات", "What I need to save": "ما أحتاج إلى ادخاره", "The full price": "السعر الكامل", "Train": "القطار", "Car tax and insurance": "ضريبة السيارة وتأمينها", "Holidays": "الإجازات", "Extra, on top of the allowance": "إضافي، فوق المصروف", "Part of the allowance: remove the line": "جزء من المصروف: احذف البند",
 
@@ -348,6 +355,7 @@ function slowLabel(x: string): string {
   return t ? `${h}؛ مع اعتبار الشهر الضعيف ${t[1]}% من المعتاد حتى تعطيني رقمه` : h
 }
 const PATTERNS: Array<[RegExp, ((m: RegExpMatchArray) => string | null) | null]> = [
+  [/^(.+) \(cheques or a trust receipt: legal risk\)$/, (m) => `${lab(m[1])} (شيكات أو إيصال أمانة)`],
   [/^Fill in "(.+)"$/, (m) => `املأ "${lab(m[1])}"`],
   [/^Use the new one for "(.+)"$/, (m) => `استخدم الجديد بدل "${m[1]}"`],
   [/^Another payment of "(.+)": one cost paid more than once a year$/, (m) => `دفعة أخرى من "${m[1]}": مصروف واحد يُدفع أكثر من مرة في السنة`],
@@ -404,13 +412,9 @@ const PATTERNS: Array<[RegExp, ((m: RegExpMatchArray) => string | null) | null]>
 const what = (s: string) => String(s).replace(/^balance of (.+)$/, 'رصيد $1').replace(/^debt (.+)$/, 'الدين $1')
 const reason = (s: string): string => ({ 'no gold price': 'لا يوجد سعر للذهب', 'nothing is owed': 'لا شيء متبقٍ', 'no local gold price held for where you live': 'لا يوجد سعر محلي للذهب لبلد إقامتك' }[s] ?? s)
 
-/** Engine text that is legal-risk wording is held: English with a note, until the lawyer and the native writer have read it (open items O5 and O7). */
-export const HELD_TEXT = /cheque|trust receipt|legal risk/i
-export const HELD_ENGINE = Symbol('held')
 
-/** Arabic for a plain engine string (an option, a label), or null when there is none. Held wording returns HELD_ENGINE. */
-export function plainAr(text: string): string | typeof HELD_ENGINE | null {
-  if (HELD_TEXT.test(text)) return HELD_ENGINE
+/** Arabic for a plain engine string (an option, a label), or null when there is none.  */
+export function plainAr(text: string): string | null {
   if (EXACT[text] !== undefined) return EXACT[text]
   if (CAT_AR[text] !== undefined) return CAT_AR[text]
   if (ENGINE_AR[text] !== undefined) return ENGINE_AR[text]

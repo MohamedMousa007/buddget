@@ -10,6 +10,7 @@ import { useBudgetPageActions } from '@/hooks/useBudgetPageActions'
 import { usePlanView } from '@/hooks/usePlanView'
 import { BUDGET_BLOCKS } from '@/lib/budget/blocks'
 import { draftToCategories, spendBasisPatch } from '@/lib/budget/draftToPlan'
+import { useFullFlowMarker } from '@/lib/navigation/fullFlow'
 import { buildFactsFromStore } from '@/lib/budget/factsFromStore'
 import { learnFromLineEdit } from '@/lib/budget/learnHooks'
 import { findLineView } from '@/lib/budget/planView'
@@ -49,6 +50,7 @@ const newId = () => crypto.randomUUID()
 
 /** The overview and the segment page in review or build mode; one workspace so both flows look and flag the same. */
 export function PlanFlow({ planId, mode, flagEmpty = false, initialSkipped = [], startEmpty = false, onClose, onActivate, onFinishBuild }: PlanFlowProps) {
+  useFullFlowMarker()
   const t = useSegmentCopy()
   const b = useBudgetBuilderCopy()
   const names = useBudgetBlocksCopy().blockName

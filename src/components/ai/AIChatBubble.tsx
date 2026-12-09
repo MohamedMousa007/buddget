@@ -18,7 +18,7 @@ import { NUDGE_RULES, type BuddgyNudge } from '@/lib/ai/buddgyIdeas'
 import { ORB_INSET, ORB_SIZE, clampOrbTop, dragLeft, orbRest, readViewport, safeAreaInsets, snapSide } from '@/components/features/ai-chat/panelGeometry'
 
 interface AIChatBubbleProps {
-  /** Opens the chat; with a prompt, sends it straight away (a tapped tip). */
+  /** Opens the chat; with a prompt (a tapped tip), the composer is pre-filled and nothing is sent until the person sends it. */
   onOpen: (prompt?: string) => void
   /** The page has the desktop sidebar, whose bottom slot the orb rests in from 1024px. */
   sidebar?: boolean

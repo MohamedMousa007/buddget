@@ -37,6 +37,7 @@ import { DescribeBox } from './DescribeBox'
 import { PlanChecklist, PlanKnownSheet } from './PlanKnownSheet'
 import { PlanQuestionField } from './PlanQuestionField'
 import { PlanReview } from './PlanReview'
+import { KeyboardFooter } from './KeyboardFooter'
 import { QuestionBar } from './QuestionBar'
 import { usePlannerCopy, type PlannerWords } from './usePlannerCopy'
 
@@ -162,7 +163,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     const st = useFinanceStore.getState()
     const now = new Date()
     const { read: r, plan: p } = buildPlannerPlan(st, now)
-    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now), typedByHand: blankMode }, { name: page.planNames.fresh, planId: savedId })
+    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now), typedByHand: blankMode }, { name: page.planNames.built(p.meta.intent, p.meta.asOf), planId: savedId })
     if (!res.ok) return setFailed(res.reason === 'blocked' ? 'blocked' : 'save')
     setSavedId(res.planId)
     setReviewing(true)
@@ -182,7 +183,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     const { read: r, plan: p } = buildPlannerPlan(st, now)
     if (!canApprove(p)) return
     setApproving(true)
-    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now) }, { name: page.planNames.fresh, planId: savedId })
+    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now) }, { name: page.planNames.built(p.meta.intent, p.meta.asOf), planId: savedId })
     if (!res.ok) {
       setApproving(false)
       return setApproveFailed(res.reason)
@@ -392,7 +393,7 @@ function QuestionScreen({ q, flow, words, plan, profile, cur, seed, progress, wh
   const intro = firstInTopic && !flow.changing ? words.t(inTopic > 1 ? (`topic.intro_many.${flow.topic}` as 'topic.intro_many.home') : (`topic.intro_one.${flow.topic}` as 'topic.intro_one.home'), { n: inTopic }) : null
   const whyText = why ? words.t('studio.why', { a: words.eng(q.strings?.why, q.why) }) : null
   const primary = q.id === 'debts.rank' || tiles || savesOnTap(q) || (list && !rows) ? null : (
-    <Button size="touch" className="w-full" onClick={() => run(onSave(form))}>{words.t('build.continue')}</Button>
+    <KeyboardFooter><Button size="touch" className="w-full" onClick={() => run(onSave(form))}>{words.t('build.continue')}</Button></KeyboardFooter>
   )
   const id = String(q.id)
 

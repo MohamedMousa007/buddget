@@ -22,7 +22,7 @@ export function progressOf(before: Loose, after: Loose, q: Loose, how: StepHow, 
     : []
   const open = { ...skip, ...Object.fromEntries(held.map((id: string) => [id, 'unsure'])) }
   const topic = topicOf(q)
-  const stillAsking = freshOf(after.questions, open).some((x) => topicOf(x) === topic)
+  const stillAsking = freshOf(after.questions, open, [{ q: q.id, topic, how }]).some((x) => topicOf(x) === topic)
   return {
     move: was !== now ? { was, now } : null,
     down: drop ? { ...drop, from: before.quality.known.percent, to: after.quality.known.percent } : null,
