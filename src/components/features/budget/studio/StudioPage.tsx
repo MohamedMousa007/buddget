@@ -40,6 +40,7 @@ import { KnownSheet, type KnownRow } from './KnownSheet'
 import { OpenerStep } from './OpenerStep'
 import { ScreenStep } from './ScreenStep'
 import { UnderstoodStep } from './UnderstoodStep'
+import { useFullFlowMarker } from '@/lib/navigation/fullFlow'
 
 const newId = () => crypto.randomUUID()
 const BUILD_TIMEOUT_MS = 30_000
@@ -72,6 +73,7 @@ export interface StudioPageProps {
 
 /** Card-by-card builder: related questions share a screen, answers are saved to the profile as they land. */
 export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPageProps) {
+  useFullFlowMarker()
   const ui = useBudgetStudioCopy()
   const page = useBudgetPageCopy()
   const store = useFinanceStore

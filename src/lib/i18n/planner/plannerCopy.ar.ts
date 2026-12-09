@@ -828,6 +828,20 @@ export const PLANNER_AR: Partial<Record<PlannerCopyKey, string>> = {
   "blank.change_elsewhere": "غيّره من المكان الذي أضفته منه",
   "blank.nothing_yet": "أضف بندًا واحدًا على الأقل لتستخدم هذه الخطة.",
   "blank.close_label": "إغلاق: بنودك محفوظة",
+  "ask.honest": "يجيب بادجي من أرقام خطتك فقط، ولا يخترع رقمًا.",
+  "build.households_like_yours_usually_spend": "الأسر المشابهة لأسرتك تنفق عادةً {a} {b} إلى {c} شهريًا على هذا ({d}، {e}). يبقى رقمك كما أدخلته؛ أسأل فقط في حال سقط رقم أو كان لفترة مختلفة.",
+  "build.legal_risk": "عليه شيكات أو إيصال أمانة",
+  "build.marked_and_shown_first_as": "يظهر أولًا كاقتراح فقط، لأن عليه شيكات أو إيصال أمانة. قد يفيد الحديث مع الجهة الدائنة مبكرًا.",
+  "build.until_you_choose_a_is": "إلى أن تختار، يبقى {a} جانبًا دون توزيع. لا يتغير شيء قبل اختيارك.",
+  "build.what_you_must_pay_this": "ما عليك دفعه هذا الشهر أكبر مما يدخل. تُدفع أولًا احتياجاتك للعيش. بعد ذلك يتبقى {a} لكل ما عليك، والاختيار في الترتيب لك لا لي.",
+  "plan.you_signed_cheques_or_a": "، وقّعت عليه شيكات أو إيصال أمانة",
+  "plan.missing_it_could_cost_you": "، وقد يؤدي التأخر فيه إلى خسارة ما يُدفع مقابله",
+  "plan.there_is_not_enough_this": "لا يكفي هذا الشهر لكل ما عليك، فيحصل هذا البند على {a} من {b} بالترتيب الذي اخترته. قد يفيد الحديث مع الجهة الدائنة قبل موعد الاستحقاق.",
+  "plan.legal_risk": "، عليه شيكات أو إيصال أمانة",
+  "plan.figures_are_for_planning_buddgy": "الأرقام للتخطيط. يقدّم بادجي معلومات لا نصيحة مالية. الأسعار المستخدمة: {a}.",
+  "standing.legal_neutral": "عليه شيكات أو إيصال أمانة",
+  "plan.extra_why_legal": "عليه شيكات أو إيصال أمانة، لذلك يأتي أولًا",
+  "plan.proposed_order": "الترتيب المقترح: الديون التي عليها شيكات أو إيصال أمانة أولًا، ثم الأعلى فائدة: {a}.",
+  "rank.suggested_why": "الديون التي عليها شيكات أو إيصال أمانة أولًا، ثم الأعلى فائدة. لا يُدفع بهذا الترتيب شيء حتى تختار استخدام هذا الترتيب.",
 }
 
-export const PLANNER_HELD: ReadonlySet<string> = new Set(["ask.honest","build.households_like_yours_usually_spend","build.legal_risk","build.marked_and_shown_first_as","build.until_you_choose_a_is","build.what_you_must_pay_this","plan.you_signed_cheques_or_a","plan.missing_it_could_cost_you","plan.there_is_not_enough_this","plan.legal_risk","plan.figures_are_for_planning_buddgy","standing.legal_neutral","plan.extra_why_legal","plan.proposed_order","rank.suggested_why"])
