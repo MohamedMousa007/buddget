@@ -1,7 +1,7 @@
 import { defineTools } from '@/lib/buddgy/tools/define'
 import { paymentLabels } from '@/lib/buddgy/tools/exec/paymentsCopy'
 import { refOf, resolveByRefOrName } from '@/lib/buddgy/tools/refs'
-import { restoreRows, revertRows } from '@/lib/buddgy/tools/exec/restoreKit'
+import { changedKeys, restoreRows, revertRows } from '@/lib/buddgy/tools/exec/restoreKit'
 import { paymentsSpecs } from '@/lib/buddgy/tools/specs/payments'
 import { fin } from '@/lib/buddgy/tools/stores'
 import type { ReadImpl, WriteImpl } from '@/lib/buddgy/tools/types'
@@ -22,6 +22,9 @@ const cascadeSlices = (s: FinanceStore) => ({
   subscriptions: s.subscriptions,
   incomeSources: s.incomeSources,
   incomeEvents: s.incomeEvents,
+  debtPayments: s.debtPayments,
+  recurringDebtPayments: s.recurringDebtPayments,
+  goals: s.goals,
 })
 
 const HEX_RE = /^#[0-9a-f]{6}$/i
@@ -277,17 +280,22 @@ const delete_payment_method: WriteImpl = {
     const now = cascadeSlices(fin())
     const keptDebtIds = new Set(now.debts.map((d) => d.id))
     const removedDebtIds = new Set(was.debts.filter((d) => !keptDebtIds.has(d.id)).map((d) => d.id))
+    const keptGoalIds = new Set(now.goals.map((g) => g.id))
+    const goalGone = new Set(was.goals.filter((g) => !keptGoalIds.has(g.id)).map((g) => g.id))
     return {
       ok: true,
       message: hit.method.name,
       undo: () =>
         useFinanceStore.setState((st) => ({
           paymentMethods: revertRows(restoreRows(st.paymentMethods, was.paymentMethods, new Set([id])), was.paymentMethods, now.paymentMethods, ['isDefault', 'closedAt', 'parentId'], true),
-          expenses: revertRows(st.expenses, was.expenses, now.expenses, ['paymentMethodId']),
-          debts: revertRows(restoreRows(st.debts, was.debts, removedDebtIds), was.debts, now.debts, ['linkedPaymentMethodId']),
+          expenses: revertRows(st.expenses, was.expenses, now.expenses, changedKeys(was.expenses, now.expenses), true),
+          debts: revertRows(restoreRows(st.debts, was.debts, removedDebtIds), was.debts, now.debts, changedKeys(was.debts, now.debts), true),
+          debtPayments: restoreRows(st.debtPayments, was.debtPayments, new Set(was.debtPayments.filter((p) => removedDebtIds.has(p.debtId)).map((p) => p.id))),
+          recurringDebtPayments: restoreRows(st.recurringDebtPayments, was.recurringDebtPayments, new Set(was.recurringDebtPayments.filter((r) => removedDebtIds.has(r.debtId)).map((r) => r.id))),
+          goals: revertRows(restoreRows(st.goals, was.goals, goalGone), was.goals, now.goals, changedKeys(was.goals, now.goals), true),
           subscriptions: revertRows(st.subscriptions, was.subscriptions, now.subscriptions, ['paymentMethodId']),
-          incomeSources: revertRows(st.incomeSources, was.incomeSources, now.incomeSources, ['paymentMethodId']),
-          incomeEvents: revertRows(st.incomeEvents, was.incomeEvents, now.incomeEvents, ['paymentMethodId']),
+          incomeSources: revertRows(st.incomeSources, was.incomeSources, now.incomeSources, changedKeys(was.incomeSources, now.incomeSources), true),
+          incomeEvents: revertRows(st.incomeEvents, was.incomeEvents, now.incomeEvents, changedKeys(was.incomeEvents, now.incomeEvents), true),
         })),
     }
   },

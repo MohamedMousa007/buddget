@@ -338,14 +338,15 @@ function unlinkCardPlans(debts: Debt[], removed: ReadonlySet<string>): Debt[] {
 }
 
 /** Drops the ids that point at a deleted debt, and at the payments that went with it, keeping every expense and income row. */
-function unlinkDebt(state: Pick<FinanceStore, 'expenses' | 'incomeEvents' | 'incomeSources' | 'debtPayments' | 'debts'>, debtId: string) {
-  const gone = new Set(state.debtPayments.filter((p) => p.debtId === debtId).map((p) => p.id))
+function unlinkDebt(state: Pick<FinanceStore, 'expenses' | 'incomeEvents' | 'incomeSources' | 'debtPayments' | 'debts'>, debtId: string, keepPayments = false) {
+  // Payments that stay keep their expense pairing: balance.ts books a payment only when no expense settles it.
+  const gone = new Set(keepPayments ? [] : state.debtPayments.filter((p) => p.debtId === debtId).map((p) => p.id))
   const at = new Date().toISOString()
   const debt = state.debts.find((d) => d.id === debtId)
   const touchesExpense = (e: Expense) => e.linkedDebtId === debtId || (!!e.linkedDebtPaymentId && gone.has(e.linkedDebtPaymentId))
   // A transfer linked as the lent principal left spending only because of the debt: with the debt gone it counts again.
   const unlinked = (e: Expense): Expense => ({
-    ...e, linkedDebtId: undefined, linkedDebtPaymentId: undefined, updatedAt: at,
+    ...e, linkedDebtId: undefined, ...(keepPayments ? {} : { linkedDebtPaymentId: undefined }), updatedAt: at,
     ...(debt && isLinkedPrincipalExpense(e, debt) ? { spendExclusion: undefined } : {}),
   })
   return {
@@ -1054,7 +1055,7 @@ export const useFinanceStore = create<FinanceStore>()(
             // history so the account balance never changes; only the owed amount is written off.
             debtPayments: target?.debtType === 'credit_card' ? state.debtPayments : state.debtPayments.filter((p) => p.debtId !== id),
             recurringDebtPayments: state.recurringDebtPayments.filter((r) => r.debtId !== id),
-            ...unlinkDebt(state, id),
+            ...unlinkDebt(state, id, target?.debtType === 'credit_card'),
             // A debt goal exists only to follow its debts: once the last one is deleted the goal goes too
             // (an achieved goal stays as history).
             goals: state.goals.flatMap((g) => {

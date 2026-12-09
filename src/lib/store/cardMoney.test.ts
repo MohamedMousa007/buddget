@@ -261,6 +261,24 @@ describe('edits and deletions', () => {
     expect(netWorth()).toBe(before.nw + 700)
   })
 
+  it('deleting a card debt keeps a paired payment (payment + expense) counted once: the bank drops once', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    const d = cardDebt(pm)!
+    s().addDebtPaymentWithExpense(
+      { debtId: d.id, date: localTodayISO(), occurredAt: new Date().toISOString(), amountPaid: 300, originalAmount: 300, paymentCurrency: base(), paymentMethodId: cib },
+      { date: localTodayISO(), description: 'Card payment', category: 'Debt', amount: 300, currency: base() as Currency, paymentMethodId: cib, isRecurring: false, isDebtPayment: true, linkedDebtId: d.id } as never,
+    )
+    expect(s().debtPayments).toHaveLength(1)
+    const before = figures(pm)
+    expect(before.cib).toBe(START - 300)
+    s().deleteDebt(d.id)
+    expect(cardDebt(pm)).toBeUndefined()
+    expect(s().debtPayments).toHaveLength(1)
+    expect(bal().balance).toBe(START - 300)
+    expect(netWorth()).toBe(before.nw + 700)
+  })
+
   it('deleting the debt of a card that still holds set-aside money changes nothing', () => {
     const pm = addCard()
     s().addSavingsAccount({ name: 'Pot', openingBalance: 100, heldInPaymentMethodId: pm } as never)
