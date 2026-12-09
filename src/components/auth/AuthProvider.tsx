@@ -39,6 +39,7 @@ import { consumeExpectedSignOut } from '@/lib/auth/intentionalSignOut'
 import { DialogProvider, useConfirm, type ConfirmOptions } from '@/components/ui/dialog/DialogProvider'
 import { settleBeforeWipe } from '@/lib/auth/signOutFlush'
 import { takePasswordUpdatedHint } from '@/components/auth/passwordUpdatedHint'
+import { withTrailingSlash } from '@/lib/navigation/navigate'
 import { isAuthGateBypassRoute } from '@/components/auth/authGateRoutes'
 
 /**
@@ -303,7 +304,7 @@ export function AuthProvider({ children, portalHost = false }: { children: React
         //   • Magic-link from email (modal closed, not already on reset page):
         //     navigate to the dedicated reset page which handles its own session.
         if (!authModalOpenRef.current && !window.location.pathname.startsWith('/reset-password')) {
-          window.location.replace('/reset-password/confirm')
+          window.location.replace(withTrailingSlash('/reset-password/confirm'))
         }
         return
       }

@@ -1,3 +1,4 @@
+import { withTrailingSlash } from '@/lib/navigation/navigate'
 import { isIOS, isNative } from '@/lib/native/isNative'
 import { resetViewport, waitForKeyboardClose } from '@/lib/native/iosViewportReset'
 
@@ -24,7 +25,7 @@ export function navigateAfterAuth(
 ): void {
   const target = safeInternalPath(rawTarget)
   if (isNative()) {
-    const href = target.endsWith('/') || target.includes('?') ? target : `${target}/`
+    const href = withTrailingSlash(target)
     if (isIOS() && document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
       const closed = waitForKeyboardClose(window.visualViewport)
       resetViewport()
