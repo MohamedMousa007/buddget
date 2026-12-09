@@ -3667,7 +3667,6 @@ export interface Dictionary {
     colour: (name: string) => string
     colourGroup: string
     otpCode: string
-    otpDigit: (n: number, total: number) => string
     skipToContent: string
     goToSlide: (n: number) => string
     filters: string

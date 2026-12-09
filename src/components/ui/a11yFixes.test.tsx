@@ -34,41 +34,34 @@ describe('A11-3 OTP inputs have names', () => {
   const html = renderToStaticMarkup(h(AuthOtpRow, { value: '12', onChange: () => {} }))
   const inputs = all(html, 'input')
 
-  it('six inputs, each named "Digit N of 6", inside a labelled group', () => {
-    expect(inputs).toHaveLength(6)
-    inputs.forEach((el, i) => expect(el.getAttribute('aria-label')).toBe(en.a11y.otpDigit(i + 1, 6)))
+  it('one input named "code", six decorative boxes, inside a labelled group', () => {
+    expect(inputs).toHaveLength(1)
+    expect(inputs[0].getAttribute('aria-label')).toBe(en.a11y.otpCode)
+    expect(all(html, 'div').filter((d) => d.getAttribute('data-otp-box') !== null)).toHaveLength(6)
     expect(all(html, 'div')[0].getAttribute('role')).toBe('group')
     expect(all(html, 'div')[0].getAttribute('aria-label')).toBe(en.a11y.otpCode)
   })
 
-  it('the first box offers the platform one-time-code autofill', () => {
+  it('the input offers the platform one-time-code autofill', () => {
     expect(inputs[0].getAttribute('autoComplete')).toBe('one-time-code')
   })
 
-  it('Arabic names exist and carry the position', () => {
-    expect(ar.a11y.otpDigit(3, 6)).toContain('3')
-    expect(ar.a11y.otpDigit(3, 6)).not.toBe(en.a11y.otpDigit(3, 6))
+  it('Arabic name exists', () => {
     expect(ar.a11y.otpCode).not.toBe(en.a11y.otpCode)
   })
 
   it('digits typed or pasted in Arabic-Indic form are kept (TZL-4)', () => {
-    const src = read('components/features/auth-modal/AuthOtpRow.tsx')
-    expect(src.match(/toLatinDigits\(/g)?.length).toBeGreaterThanOrEqual(3)
+    expect(read('lib/auth/otp.ts')).toContain('toLatinDigits(raw)')
+    expect(read('components/features/auth-modal/AuthOtpRow.tsx')).toContain('normalizeOtp(e.target.value)')
   })
 })
 
 describe('OTP digits stay visible', () => {
   const html = renderToStaticMarkup(h(AuthOtpRow, { value: '12', onChange: () => {} }))
 
-  it('every box sets its own text, caret and autofill colours (the dark auth card inherits light-theme ink)', () => {
-    for (const el of all(html, 'input')) {
-      const cls = el.getAttribute('class')!.split(' ')
-      expect(cls).toEqual(expect.arrayContaining([
-        'text-[var(--color-brand-text-primary)]',
-        'caret-[var(--color-brand-text-primary)]',
-        '[-webkit-text-fill-color:var(--color-brand-text-primary)]',
-        'autofill:shadow-[inset_0_0_0_100px_var(--color-brand-elevated)]',
-      ]))
+  it('every box sets its own text colour (the dark auth card inherits light-theme ink)', () => {
+    for (const el of all(html, 'div').filter((d) => d.getAttribute('data-otp-box') !== null)) {
+      expect(el.getAttribute('class')!.split(' ')).toContain('text-[var(--color-brand-text-primary)]')
     }
   })
 

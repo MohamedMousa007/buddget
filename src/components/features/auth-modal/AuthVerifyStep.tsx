@@ -49,7 +49,7 @@ export function AuthVerifyStep({
         <h2 className="text-lg font-semibold text-[var(--color-brand-text-primary)]">{title}</h2>
         <p className="text-sm text-[var(--color-brand-text-muted)] mt-1">{subtitle}</p>
       </div>
-      <AuthOtpRow value={otp} onChange={onOtpChange} disabled={loading} />
+      <AuthOtpRow value={otp} onChange={onOtpChange} disabled={loading} onComplete={() => void onVerify()} />
       <AuthPrimaryButton disabled={loading} onClick={() => void onVerify()}>
         {loading ? (
           <>

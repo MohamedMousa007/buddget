@@ -3960,7 +3960,6 @@ export const ar: Dictionary = {
     colour: (name) => `اللون ${name}`,
     colourGroup: 'اللون',
     otpCode: 'رمز التحقق',
-    otpDigit: (n, total) => `الرقم ${n} من ${total}`,
     skipToContent: 'تخطّي إلى المحتوى الرئيسي',
     goToSlide: (n) => `الانتقال إلى ${n}`,
     filters: 'التصفية',
