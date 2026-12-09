@@ -125,7 +125,12 @@ describe('unknownBlocks reads only questions whose answer is an amount in a bloc
     [[{ id: 'transport.any' }, { id: 'lifestyle' }, { id: 'car.fuel' }], ['everyday']],
     [[{ id: 'utilities.bills' }, { id: 'housing.cost' }], ['bills']],
     [[{ id: 'debts.any' }, { id: 'subs.any' }, { id: 'food.groceries' }], ['debts', 'everyday', 'subscriptions'].sort()],
-    [[{ id: 'plausible:spend.food' }, { id: 'estimate.confirm:x' }, { id: 'schedule.check:y' }, { id: 'goals.any' }], []],
+    [[{ id: 'plausible:spend.food' }, { id: 'estimate.confirm:x' }, { id: 'schedule.check:y' }, { id: 'due:x' }, { id: 'card:c1' }, { id: 'card.inFull:k' }, { id: 'card.due:k' }, { id: 'debt.apr:d' }, { id: 'goal.when:g' }, { id: 'goal.price:g' }, { id: 'income.slowTogether' }], []],
+    [[{ id: 'mentioned:r1', domain: 'household' }, { id: 'schedule:s1', domain: 'income' }, { id: 'event.details:baby', domain: 'irregular' }], ['bills', 'everyday', 'income']],
+    [[{ id: 'goals.any' }, { id: 'goal.details:g1' }], ['goals']],
+    [[{ id: 'savings.any' }, { id: 'account.overdraft:a' }], ['safety']],
+    [[{ id: 'income.net:i' }, { id: 'income.low:i' }], ['income']],
+    [[{ id: 'debt.payment:d' }, { id: 'card.balance:k' }], ['debts']],
     [[], []],
   ])('%j', (qs, want) => {
     expect(unknownBlocks(qs as Loose[])).toEqual(want)
@@ -145,5 +150,31 @@ describe('a plan typed by hand (Blank) has no skipped questions', () => {
     const ctx = { newId: uuid, snapshot: snapshot as MapContext['snapshot'] }
     expect(toBudgetPlan(plan, ctx).fields.planner?.unknownBlocks).toEqual(['everyday'])
     expect(toBudgetPlan(plan, { ...ctx, typedByHand: true }).fields.planner?.unknownBlocks).toBeUndefined()
+  })
+})
+
+describe('every kind of skippable answer stays unknown on the stored plan, its summary and the Activate rows', () => {
+  const rent = { id: 'sp.rent', cat: 'housing.rent', value: E(5000), cadence: { type: 'monthly', day: 1 }, prov: conf }
+  const kinds: [string, Loose, string][] = [
+    ['income', { incomes: [] }, 'income'],
+    ['income net', { incomes: [{ id: 'inc', label: 'Salary', value: E(20000), cadence: { type: 'monthly', day: 27 }, stability: 'fixed', prov: conf }] }, 'income'],
+    ['debts', { answered: without('debts.any') }, 'debts'],
+    ['subscriptions', { answered: without('subs.any') }, 'subscriptions'],
+    ['savings', { answered: without('savings.any') }, 'safety'],
+    ['accounts (overdraft limit)', { accounts: [{ id: 'acc', label: 'Bank', role: 'spending', balance: E(-200), prov: conf }] }, 'safety'],
+    ['goals', { answered: without('goals.any') }, 'goals'],
+    ['goal details', { goals: [{ id: 'g1', label: 'Trip', prov: conf }] }, 'goals'],
+    ['bills', { housing: { status: 'rent' }, spend: [rent, food], answered: without('utilities.bills') }, 'bills'],
+    ['family support', { answered: without('support.family') }, 'bills'],
+    ['credit card details', { cards: [{ id: 'k1', type: 'credit', label: 'Visa', prov: conf }] }, 'debts'],
+  ]
+  test.each(kinds)('%s', (_name, over, block) => {
+    const plan = saved(profile(over))
+    expect(plan.planner?.unknownBlocks).toContain(block)
+    const s = summarizePlan(plan, 20000, 'EGP', {})
+    expect(s.unknownAny).toBe(true)
+    expect(rowUnknown(s, 'savingsRate')).toBe(true)
+    expect(rowUnknown(s, 'extraPayoff')).toBe(true)
+    expect(rowUnknown(s, 'everyday')).toBe(block === 'everyday')
   })
 })

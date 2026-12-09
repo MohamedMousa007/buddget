@@ -609,6 +609,7 @@ export const PLANNER_EN = {
   "plan.seg_free": "No job yet",
   "plan.seg_held_why": "This money is for what you owe. It waits until you choose who is paid first.",
   "plan.seg_free_why": "Money left over, with no job yet. You can give it one, or keep it as it is.",
+  "plan.free_may_be_spoken_for": "Some amounts are still unknown to this plan, so the money left over may already be spoken for.",
   "fmt.karat.1000": "24 karat",
   "fmt.karat.999": "24 karat",
   "fmt.karat.916": "22 karat",
