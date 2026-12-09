@@ -1,7 +1,7 @@
 import { defineTools } from '@/lib/buddgy/tools/define'
 import { paymentLabels } from '@/lib/buddgy/tools/exec/paymentsCopy'
 import { refOf, resolveByRefOrName } from '@/lib/buddgy/tools/refs'
-import { restoreRows, revertRows } from '@/lib/buddgy/tools/exec/restoreKit'
+import { cascadeSlices, undoMethodCascade } from '@/lib/accounts/methodCascade'
 import { paymentsSpecs } from '@/lib/buddgy/tools/specs/payments'
 import { fin } from '@/lib/buddgy/tools/stores'
 import type { ReadImpl, WriteImpl } from '@/lib/buddgy/tools/types'
@@ -9,20 +9,10 @@ import { fail, makeProposal, ok, text } from '@/lib/buddgy/tools/writeKit'
 import { FIAT_CURRENCIES } from '@/lib/constants/finance'
 import { allowsLast4, composePaymentMethodName, decomposePaymentMethodName, PAYMENT_TYPE_META, CARD_SETUP_TYPES } from '@/lib/payment/paymentMethodDefaults'
 import { getOpenDefaultCandidate, isPaymentMethodReferenced } from '@/lib/accounts/removePaymentMethod'
-import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { Currency, FinanceStore, PaymentMethod, PaymentMethodType } from '@/lib/store/types'
 
 /** Closed accounts are gone as far as the assistant is concerned (their history stays in the ledger). */
 export const liveMethods = (s: FinanceStore): PaymentMethod[] => s.paymentMethods.filter((m) => !m.closedAt)
-
-const cascadeSlices = (s: FinanceStore) => ({
-  paymentMethods: s.paymentMethods,
-  expenses: s.expenses,
-  debts: s.debts,
-  subscriptions: s.subscriptions,
-  incomeSources: s.incomeSources,
-  incomeEvents: s.incomeEvents,
-})
 
 const HEX_RE = /^#[0-9a-f]{6}$/i
 const LAST4_RE = /^\d{4}$/
@@ -275,20 +265,10 @@ const delete_payment_method: WriteImpl = {
     const was = cascadeSlices(fin())
     if (!fin().deletePaymentMethod(id)) return { ok: false, error: 'Money is still set aside in that account. Answer "Where did this money go?" in Accounts first.' }
     const now = cascadeSlices(fin())
-    const keptDebtIds = new Set(now.debts.map((d) => d.id))
-    const removedDebtIds = new Set(was.debts.filter((d) => !keptDebtIds.has(d.id)).map((d) => d.id))
     return {
       ok: true,
       message: hit.method.name,
-      undo: () =>
-        useFinanceStore.setState((st) => ({
-          paymentMethods: revertRows(restoreRows(st.paymentMethods, was.paymentMethods, new Set([id])), was.paymentMethods, now.paymentMethods, ['isDefault', 'closedAt', 'parentId'], true),
-          expenses: revertRows(st.expenses, was.expenses, now.expenses, ['paymentMethodId']),
-          debts: revertRows(restoreRows(st.debts, was.debts, removedDebtIds), was.debts, now.debts, ['linkedPaymentMethodId']),
-          subscriptions: revertRows(st.subscriptions, was.subscriptions, now.subscriptions, ['paymentMethodId']),
-          incomeSources: revertRows(st.incomeSources, was.incomeSources, now.incomeSources, ['paymentMethodId']),
-          incomeEvents: revertRows(st.incomeEvents, was.incomeEvents, now.incomeEvents, ['paymentMethodId']),
-        })),
+      undo: undoMethodCascade(was, now, id),
     }
   },
 }

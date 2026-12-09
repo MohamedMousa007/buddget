@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { computeBalances } from '@/lib/accounts/balance'
 import { accountsBasisFor } from '@/lib/accounts/netWorthBasis'
-import { cashOut, ensureCashAccount, setOpeningBalance } from '@/lib/accounts/actions'
+import { cashOut, closeAccount, ensureCashAccount, setOpeningBalance } from '@/lib/accounts/actions'
 import { availableCredit, cardDetails } from '@/lib/accounts/cardDetails'
 import { confirmProvisional } from '@/lib/accounts/provisional'
 import { computeNetWorth } from '@/lib/savings/netWorth'
@@ -307,7 +307,7 @@ describe('edits and deletions', () => {
   it('deleting the debt of an already closed card still removes the debt (it is not a silent no-op)', () => {
     const pm = addCard()
     buy(pm, 1000)
-    s().deletePaymentMethod(pm)
+    closeAccount(pm)
     expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
     pay(pm, 300)
     const before = figures(pm)
@@ -315,6 +315,24 @@ describe('edits and deletions', () => {
     s().deleteDebt(id)
     expect(s().debts.find((d) => d.id === id)).toBeUndefined()
     expect(bal().balance).toBe(before.cib)
+    expect(netWorth()).toBe(before.nw + 700)
+  })
+
+  it('deleting a card debt keeps a paired payment (payment + expense) counted once: the bank drops once', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    const d = cardDebt(pm)!
+    s().addDebtPaymentWithExpense(
+      { debtId: d.id, date: localTodayISO(), occurredAt: new Date().toISOString(), amountPaid: 300, originalAmount: 300, paymentCurrency: base(), paymentMethodId: cib },
+      { date: localTodayISO(), description: 'Card payment', category: 'Debt', amount: 300, currency: base() as Currency, paymentMethodId: cib, isRecurring: false, isDebtPayment: true, linkedDebtId: d.id } as never,
+    )
+    expect(s().debtPayments).toHaveLength(1)
+    const before = figures(pm)
+    expect(before.cib).toBe(START - 300)
+    s().deleteDebt(d.id)
+    expect(cardDebt(pm)).toBeUndefined()
+    expect(s().debtPayments).toHaveLength(1)
+    expect(bal().balance).toBe(START - 300)
     expect(netWorth()).toBe(before.nw + 700)
   })
 
@@ -333,13 +351,26 @@ describe('edits and deletions', () => {
     expect(cardDebt(pm)).toBeUndefined()
   })
 
-  it('deleting a card with a balance closes it; the debt and net worth stay', () => {
+  it('deleting a used card (the sheet and Accounts path) closes it and writes off its debt like deleteDebt; bank unchanged', () => {
     const pm = addCard()
     buy(pm, 1000)
+    pay(pm, 300)
     const before = figures(pm)
-    s().deletePaymentMethod(pm)
+    expect(s().deletePaymentMethod(pm)).toBe(true)
     expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
-    expect(figures(pm)).toEqual(before)
+    expect(cardDebt(pm)).toBeUndefined()
+    expect(s().debtPayments).toHaveLength(1)
+    expect(bal().balance).toBe(before.cib)
+    expect(stats().totalSpentExcludingSavings).toBe(before.spend)
+    expect(netWorth()).toBe(before.nw + 700)
+  })
+
+  it('deleting a card with set-aside money is refused and keeps its debt', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    s().addSavingsAccount({ name: 'Pot', openingBalance: 100, heldInPaymentMethodId: pm } as never)
+    expect(s().deletePaymentMethod(pm)).toBe(false)
+    expect(cardDebt(pm)).toBeDefined()
   })
 
   it('a plan linked to a card debt that is deleted no longer points at it', () => {
