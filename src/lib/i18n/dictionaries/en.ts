@@ -1046,7 +1046,7 @@ export const en: Dictionary = {
     expectedPerMoLabel: 'Expected / mo',
     tapPaydayTip: 'Tap a payday to update it',
     receivedBtn: 'Received',
-    missedBtn: 'Missed',
+    missedBtn: "Won't get it",
     awaitingBtn: 'Awaiting',
     fullBtn: 'Full',
     bracketLate: '(Late!)',
@@ -3664,7 +3664,7 @@ export const en: Dictionary = {
     linkExisting: 'Link existing',
     notMine: 'Not mine',
     lateTitle: (name: string, n: number) => (n === 1 ? `${name} · 1 day late` : `${name} · ${n} days late`),
-    lateBody: (amount: string, date: string) => `Expected ${amount} on ${date}.`,
+    lateBody: (amount: string, date: string) => `Expected ${amount} on ${date}. Not sure yet? ✕ asks again later.`,
     matchBody: (amount: string, date: string, payday: string) => `${amount} arrived ${date}. Its payday was ${payday}.`,
     acctBody: (n: number) => (n === 1 ? 'Seen in 1 bank SMS this week.' : `Seen in ${n} bank SMS this week.`),
     subBody: (amount: string, day: number, n: number) => {

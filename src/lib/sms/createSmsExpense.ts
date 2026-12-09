@@ -575,11 +575,14 @@ export async function createSmsExpense(
   if (isIncomeKind(row.kind) && !row.unmatchedRefund) {
     if (row.adoptEventId) {
       // Only an event still without an SMS link is taken over; the account is set only when the message names one.
+      // A payday skipped by hand ("Won't get it") is adopted too: the money arrived, so it is received, on the SMS day.
       const accountId = await resolveCreditAccount(service, row)
       const { data: adopted, error: adoptErr } = await service
         .from('income_events')
         .update({
           amount: row.amount,
+          status: 'confirmed',
+          received_date: row.day || localTodayISO(),
           sms_log_id: row.logId ?? null,
           occurred_at: smsOccurredAt(row),
           ...(accountId ? { payment_method_id: accountId } : {}),
