@@ -11,6 +11,7 @@ import type {
   BudgetPlanSubcategory,
   BudgetHousehold,
   Currency,
+  PlannerPlanMeta,
 } from '@/lib/store/types'
 import type {
   BudgetPlanRow,
@@ -44,6 +45,8 @@ export function budgetPlanToRow(p: BudgetPlan, userId: string): BudgetPlanInsert
     income_override: p.incomeOverride ?? null,
     rationale: (p.rationale ?? null) as Json,
     engine_version: p.engineVersion ?? null,
+    // Always sent, so every plan row of a batch has the same keys. An older build never sends it and so never touches it.
+    planner: (p.planner ?? null) as Json,
     created_at: p.createdAt,
     ...(p.updatedAt ? { edited_at: p.updatedAt } : {}),
   }
@@ -154,5 +157,6 @@ export function assembleBudgetPlan({ plan, categories, subcategories }: Assemble
     incomeOverride: plan.income_override,
     rationale: (plan.rationale as BudgetPlanRationale | null) ?? null,
     engineVersion: plan.engine_version,
+    planner: (plan.planner as PlannerPlanMeta | null) ?? null,
   }
 }
