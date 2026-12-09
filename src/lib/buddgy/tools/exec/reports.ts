@@ -75,6 +75,7 @@ const get_summary: ReadImpl = (args) => {
     over_budget: Object.keys(st.categoryBudgetCaps)
       .filter((c) => st.categoryBudgetCaps[c] > 0 && (st.categorySpending[c] ?? 0) > st.categoryBudgetCaps[c])
       .sort((a, b) => st.categorySpending[b] - st.categoryBudgetCaps[b] - (st.categorySpending[a] - st.categoryBudgetCaps[a])),
+    top_category: top[0] ? { name: top[0].name, spent: top[0].spent } : undefined,
     top_categories: top,
     savings_total: r0(st.savingsTotal),
     debt_remaining: r0(st.debtRemainingTotal),
