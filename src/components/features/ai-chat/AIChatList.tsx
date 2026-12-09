@@ -51,7 +51,7 @@ export function AIChatList({ chats, activeId, onOpen, onNew, onDelete, onBack, o
         <label className="relative block">
           <span className="sr-only">{copy.search}</span>
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-brand-text-muted)]" aria-hidden />
-          <Input size="brand" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={copy.search} className="ps-9" />
+          <Input size="brand" value={query} onChange={(e) => setQuery(e.target.value)} autoCapitalize="none" placeholder={copy.search} className="ps-9" />
         </label>
       </div>
 

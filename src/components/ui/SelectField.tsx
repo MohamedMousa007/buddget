@@ -149,6 +149,7 @@ export const SelectField = forwardRef<HTMLButtonElement, SelectFieldProps>(
                     aria-hidden
                   />
                   <Combobox.Input
+                    autoCapitalize="none"
                     placeholder={t.ui.select.search}
                     className={cn(
                       'w-full bg-transparent py-2.5 ps-9 pe-3 text-sm text-[var(--color-brand-text-primary)] outline-none',

@@ -15,7 +15,7 @@ export const DEFAULT_MAX_LENGTH = 500
 // `size` must be Omit-ed before being redeclared: the DOM input attribute is a
 // number, so a plain intersection collapses to `number & string` = never and the
 // prop becomes unusable.
-function Input({ className, type, inputMode, onClick, size = "default", ...props }: Omit<React.ComponentProps<"input">, "size"> & { size?: "default" | "brand" }) {
+function Input({ className, type, inputMode, autoCapitalize, onClick, size = "default", ...props }: Omit<React.ComponentProps<"input">, "size"> & { size?: "default" | "brand" }) {
   const handleClick: React.MouseEventHandler<HTMLInputElement> = (e) => {
     if ((type === 'date' || type === 'month') && 'showPicker' in e.currentTarget) {
       try { (e.currentTarget as HTMLInputElement).showPicker() } catch { /* unsupported browser */ }
@@ -30,8 +30,11 @@ function Input({ className, type, inputMode, onClick, size = "default", ...props
   const resolvedType = numeric && !isAndroid() ? 'text' : type
   const resolvedInputMode = inputMode ?? (numeric ? 'decimal' : undefined)
 
+  const resolvedCapitalize = autoCapitalize ?? (type === 'email' || type === 'search' || type === 'url' || type === 'password' ? 'none' : undefined)
+
   return (
     <InputPrimitive
+      autoCapitalize={resolvedCapitalize}
       type={resolvedType}
       inputMode={resolvedInputMode}
       data-slot="input"
