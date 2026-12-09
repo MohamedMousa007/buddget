@@ -39,7 +39,7 @@ export function TourBar({ stop, index, total, onSkip, onClose }: TourBarProps) {
         <BuddgyIcon mood="awake" size={20} animated={false} className="shrink-0" />
         <span className="min-w-0 truncate font-semibold">
           {copy.stops[stop]}
-          <span className="ms-1 font-mono-numbers text-[color-mix(in_srgb,var(--color-brand-on-primary)_70%,transparent)]">
+          <span className="ms-1 font-mono-numbers font-normal">
             {index}/{total}
           </span>
         </span>

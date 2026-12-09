@@ -24,10 +24,12 @@ export async function GET(request: Request) {
       const { data, error } = await service.from('feature_flags').select('key, enabled, rollout_pct, platforms, plan_keys')
       if (error) throw error
       return data
-    }, FLAGS_TTL_SECONDS).catch(() => []),
+    }, FLAGS_TTL_SECONDS).catch(() => null),
     service.from('admin_staff').select('id').eq('user_id', uid).eq('status', 'active').maybeSingle(),
     getUserEntitlements(service, uid),
   ])
+  // A failed read is not "every flag off": the client keeps only a 200, so this makes it ask again.
+  if (!rows) return NextResponse.json({ error: 'Flags unavailable' }, { status: 503 })
   const ctx = { userId: uid, platform, planKey: ent.planKey, isStaff: staff.data != null }
   const flags = Object.fromEntries(rows.map((r) => [r.key, flagOn(r, ctx)]))
   return NextResponse.json({ flags }, { headers: { 'Cache-Control': 'private, no-store' } })
