@@ -31,6 +31,19 @@ export function recentPaydays(
   return out.slice(-n)
 }
 
+/** A month's paydays and the first one still unrecorded, on the same weekend rule as the hero's next date. */
+export function monthPaydays(
+  source: IncomeSource,
+  events: IncomeEvent[],
+  month: string,
+  monthStartDay: number,
+  today: Date,
+  weekendFirst?: WeekendFirstDay,
+): { occ: IncomeOccurrence[]; open: IncomeOccurrence | undefined } {
+  const occ = buildOccurrences(source, events, month, monthStartDay, today, weekendFirst)
+  return { occ, open: occ.find((o) => !isRealizedOccurrence(o)) }
+}
+
 /**
  * The payday a card or the detail should talk about: the earliest one still open and due
  * (it is what needs an answer), else the latest settled one, else the next one coming.

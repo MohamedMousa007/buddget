@@ -29,7 +29,7 @@ import { creditSenderFromTitle } from '@/lib/income/creditSender'
 import { paydayBadge } from '@/components/features/income/paydayBadge'
 import { paydayMethodId, paydayMethodLabel } from '@/lib/income/paydayMethod'
 import { paydayHeroFacts } from '@/lib/income/paydayHero'
-import { paydayState, recentPaydays } from '@/lib/income/paydaySummary'
+import { monthPaydays, paydayState, recentPaydays } from '@/lib/income/paydaySummary'
 import { moveInOrder, sortOrderPatches } from '@/lib/income/paydayOrder'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import { fillSlots } from '@/lib/ui/fillSlots'
@@ -141,12 +141,11 @@ export function PaydaysPage() {
   const home = useMemo(() => {
     const todayISO = toISODate(today)
     const per = streams.map((s) => {
-      const occ = buildOccurrences(s, incomeEvents, monthFilter, monthStartDay)
+      const { occ, open } = monthPaydays(s, incomeEvents, monthFilter, monthStartDay, today, weekendFirst)
       const e = tryConvertCurrency(s.amount, s.currency, base, rates)
       // Irregular income expects nothing: it counts only once it arrives.
       const exp = e == null || s.irregular ? 0 : e * occ.length
       const rec = e == null ? 0 : occ.filter(isRealizedOccurrence).reduce((sum, o) => sum + (tryConvertCurrency(o.amount, o.currency, base, rates) ?? 0), 0)
-      const open = occ.find((o) => !isRealizedOccurrence(o))
       const allIn = occ.length > 0 && !open
       const runAhead = recentPaydays(s, incomeEvents, format(addMonths(today, 1), 'yyyy-MM'), monthStartDay, RUN_LEN, today, weekendFirst)
       const upcoming = s.irregular ? undefined : paydayHeroFacts(runAhead, today).next
