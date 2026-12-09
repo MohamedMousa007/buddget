@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BuddgyIcon, type BuddgyMood } from '@/components/ai/BuddgyIcon'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { bubblePlacement, type BubbleMode, type HoleBox } from './geometry'
+import { BAR_GAP, bubblePlacement, sheetMaxHeight, type BubbleMode, type HoleBox } from './geometry'
 
 export interface TourAction {
   label: string
@@ -24,9 +24,6 @@ export interface TourBubbleProps {
   vh: number
   mode?: BubbleMode
 }
-
-/** Air between the tour bar and a bubble that had to move down to clear it. */
-const BAR_GAP = 8
 
 /** Shrinks the bubble to its longest wrapped line, so a short line gives a short bubble; undone if any line would rewrap. */
 function hug(bub: HTMLElement) {
@@ -78,6 +75,17 @@ export function TourBubble({ title, text, mood = 'awake', primary, ghost, hole, 
     if (bar) ro.observe(bar)
     return () => ro.disconnect()
   }, [])
+
+  const sheetAnchored = mode === 'auto' && sheetTop !== null
+  const sheetMax = sheetAnchored ? sheetMaxHeight({ vh, barBottom, bubbleHeight: height, sheetTop }) : null
+  useEffect(() => {
+    if (sheetMax === null) return
+    const root = document.documentElement
+    root.style.setProperty('--tour-sheet-max', `${sheetMax}px`)
+    return () => {
+      root.style.removeProperty('--tour-sheet-max')
+    }
+  }, [sheetMax])
 
   const place = bubblePlacement({ mode, hole, sheetTop, vh, bubbleHeight: height, minTop: barBottom ? barBottom + BAR_GAP : 0 })
   const above = place.side !== 'below'

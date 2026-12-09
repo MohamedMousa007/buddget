@@ -126,7 +126,7 @@ export function IncomeStop({ quiet }: { quiet: boolean }) {
       />
       {!quiet && layout && bubble ? (
         <>
-          <TourSpotlight hole={hole} dim={beat !== 'arrive'} />
+          <TourSpotlight hole={hole} dim={beat !== 'arrive'} sheetOpen={layout.sheetOpen} />
           <TourBubble {...bubble} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
         </>
       ) : null}

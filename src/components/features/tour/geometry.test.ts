@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bubblePlacement, holeBox, offscreen } from './geometry'
+import { bubblePlacement, holeBox, offscreen, sheetMaxHeight } from './geometry'
 
 const tab = { left: 10, top: 780, width: 60, height: 64, radius: 0 }
 
@@ -72,5 +72,19 @@ describe('a target off the screen', () => {
     expect(offscreen({ top: 300, bottom: 360 }, 852, 100)).toBe(false)
     expect(offscreen({ top: 790, bottom: 850 }, 852, 100)).toBe(true)
     expect(offscreen({ top: 40, bottom: 90 }, 852, 100)).toBe(true)
+  })
+})
+
+describe('sheetMaxHeight', () => {
+  it('caps a tall sheet so the bubble fits between the bar and its top edge', () => {
+    expect(sheetMaxHeight({ vh: 844, barBottom: 56, bubbleHeight: 120, sheetTop: 90 })).toBe(844 - (56 + 8 + 120 + 10))
+  })
+  it('leaves a sheet that already clears the bubble alone', () => {
+    expect(sheetMaxHeight({ vh: 844, barBottom: 56, bubbleHeight: 120, sheetTop: 300 })).toBeNull()
+    expect(sheetMaxHeight({ vh: 844, barBottom: 56, bubbleHeight: 120, sheetTop: null })).toBeNull()
+  })
+  it('waits for the bubble and bar to be measured, and never squeezes the sheet below a usable height', () => {
+    expect(sheetMaxHeight({ vh: 844, barBottom: 0, bubbleHeight: 120, sheetTop: 90 })).toBeNull()
+    expect(sheetMaxHeight({ vh: 568, barBottom: 56, bubbleHeight: 300, sheetTop: 90 })).toBe(320)
   })
 })

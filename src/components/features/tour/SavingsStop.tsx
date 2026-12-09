@@ -87,7 +87,7 @@ export function SavingsStop({ quiet }: { quiet: boolean }) {
   if (quiet || !layout || !bubble) return null
   return (
     <>
-      <TourSpotlight hole={hole} />
+      <TourSpotlight hole={hole} sheetOpen={layout.sheetOpen} />
       <TourBubble {...bubble} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
     </>
   )

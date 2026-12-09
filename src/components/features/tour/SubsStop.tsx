@@ -89,7 +89,7 @@ export function SubsStop({ quiet }: { quiet: boolean }) {
   if (quiet || !layout || !bubble) return null
   return (
     <>
-      <TourSpotlight hole={hole} dim={beat !== 'arrive'} />
+      <TourSpotlight hole={hole} dim={beat !== 'arrive'} sheetOpen={layout.sheetOpen} />
       <TourBubble {...bubble} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
     </>
   )

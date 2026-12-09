@@ -51,6 +51,8 @@ export interface BubblePlacement {
 }
 
 const GAP = 16
+/** Air between the tour bar and a bubble that had to move down to clear it. */
+export const BAR_GAP = 8
 const SHEET_GAP = 10
 /** Where a `fixed` bubble rests: above the 64px tab bar, plus a gap. */
 export const FIXED_BOTTOM = 76
@@ -79,6 +81,17 @@ function belowBar(p: BubblePlacement, vh: number, bubbleHeight: number, minTop: 
   }
   if (p.side === 'below' && p.top !== undefined && p.top < minTop) return { ...p, top: minTop }
   return p
+}
+
+/** A sheet never gets shorter than this for the bubble's sake: its form must stay usable. */
+const SHEET_MIN = 320
+
+/** The tallest an open sheet may be so its bubble fits between the tour bar and the sheet's top edge; null when it already fits. */
+export function sheetMaxHeight(o: { vh: number; barBottom: number; bubbleHeight: number; sheetTop: number | null }): number | null {
+  if (o.sheetTop === null || !o.bubbleHeight || !o.barBottom) return null
+  const needTop = o.barBottom + BAR_GAP + o.bubbleHeight + SHEET_GAP
+  if (o.sheetTop >= needTop) return null
+  return Math.max(SHEET_MIN, o.vh - needTop)
 }
 
 /** The target sits where the bubble and ring would be cut off or hidden behind the bar or the tab bar. */
