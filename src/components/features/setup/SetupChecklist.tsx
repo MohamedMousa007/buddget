@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import { useSetupProgress, type SetupStepId } from '@/hooks/useSetupProgress'
 
 /** The setup checklist: one card on Flow for a brand-new user, the same card in the header chip's sheet. */
-export function SetupChecklist({ onNavigate, className }: { onNavigate?: () => void; className?: string }) {
+export function SetupChecklist({ onNavigate, className, hideTitle }: { onNavigate?: () => void; className?: string; hideTitle?: boolean }) {
   const t = useT()
   const setActiveModal = useSettingsStore((s) => s.setActiveModal)
   const { steps, doneCount, pct } = useSetupProgress()
@@ -36,10 +36,10 @@ export function SetupChecklist({ onNavigate, className }: { onNavigate?: () => v
   return (
     <Card className={cn('flex flex-col gap-3', className)}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-semibold text-[var(--color-brand-text-primary)]">{t.setup.title}</h2>
-        <span className="font-mono-numbers text-[0.8125rem] text-[var(--color-brand-text-secondary)]">
+        {hideTitle ? <span /> : <h2 className="text-base font-semibold text-[var(--color-brand-text-primary)]">{t.setup.title}</h2>}
+        <bdi className="font-mono-numbers text-[0.8125rem] text-[var(--color-brand-text-secondary)]">
           {t.setup.progress(doneCount, steps.length)}
-        </span>
+        </bdi>
       </div>
       <Progress value={pct} aria-label={t.setup.title} />
       <div className="flex flex-col gap-2">

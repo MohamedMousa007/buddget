@@ -24,6 +24,8 @@ import { SubscriptionPlanChangeBanner } from '@/components/features/dashboard/Su
 import { ownsHeader } from '@/lib/navigation/ownsHeader'
 import { DesktopHeaderBar } from '@/components/layout/DesktopHeaderBar'
 import { OnboardingGate } from '@/components/features/onboarding/OnboardingGate'
+import { TourHost } from '@/components/features/tour/TourHost'
+import { useTourSession } from '@/lib/onboarding/tourSession'
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { useRates } from '@/hooks/useRates'
 import { useCycleAwareMonth } from '@/hooks/useCycleAwareMonth'
@@ -317,6 +319,7 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
   useCycleAwareMonth()
   const pathname = usePathname()
   const navPath = useNavPath()
+  const navLock = useTourSession((s) => s.navLock)
   // The admin host serves the portal at its root, which the browser still reports as "/".
   const shellPath = portalHost || navPath === '/admin' ? '/admin' : pathname
   const bare = isBareAuthRoute(shellPath)
@@ -345,7 +348,7 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
       <main
         id={MAIN_ID}
         tabIndex={-1}
-        className={`outline-none native-scroll ${ownsHeader(navPath) ? 'pt-[env(safe-area-inset-top,0px)]' : 'pt-[calc(var(--app-header-h)+env(safe-area-inset-top,0px))]'} lg:pt-[var(--app-header-h-lg)] lg:ms-[var(--sidebar-w)] pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-24 min-h-[100dvh] safe-area-x`}
+        className={`outline-none native-scroll ${ownsHeader(navPath) ? 'pt-[calc(env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]' : 'pt-[calc(var(--app-header-h)+env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]'} lg:pt-[calc(var(--app-header-h-lg)+var(--tour-bar-h,0px))] lg:ms-[var(--sidebar-w)] pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-24 min-h-[100dvh] safe-area-x`}
       >
         <PullToRefresh>
           <PendingCapturesChip />
@@ -362,10 +365,11 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
         <BannerStack />
       </TopNoticeRegion>
       <SyncFailureBanner />
-      <BottomNav />
+      <BottomNav lockedExcept={navLock ?? undefined} />
       <ModalProvider sidebar />
       <SmsStartupSync />
       <OnboardingGate />
+      <TourHost />
       <SmsNudgeSync />
       <SmsPushActionHandler />
       <AndroidBackHandler />

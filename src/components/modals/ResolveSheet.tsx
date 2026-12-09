@@ -37,6 +37,8 @@ interface ResolveSheetProps {
   secondary?: ResolveAction & { variant?: 'ghost' | 'outline' }
   /** While true the sheet cannot be closed (a request is in flight). */
   busy?: boolean
+  /** Raise the sheet when it opens over another one. */
+  zClassName?: string
   /** `ResolveRow`s and `ResolveGroupLabel`s. */
   children: ReactNode
 }
@@ -46,10 +48,10 @@ interface ResolveSheetProps {
  * with the primary answer and an optional quiet secondary. Each job keeps its own decision logic and passes rows in;
  * this component owns only the frame, so the four resolve sheets cannot drift apart again.
  */
-export function ResolveSheet({ open, onClose, title, subtitle, headerAction, field, note, primary, secondary, busy, children }: ResolveSheetProps) {
+export function ResolveSheet({ open, onClose, title, subtitle, headerAction, field, note, primary, secondary, busy, zClassName, children }: ResolveSheetProps) {
   const close = busy ? () => {} : onClose
   return (
-    <ModalShell open={open} onBackdropClick={close} scrollChild>
+    <ModalShell open={open} onBackdropClick={close} zIndexClassName={zClassName} scrollChild>
       <div className="flex min-h-0 flex-1 flex-col">
         <V3SheetHeader onClose={close}>
           <V3SheetHeader.Title>{title}</V3SheetHeader.Title>

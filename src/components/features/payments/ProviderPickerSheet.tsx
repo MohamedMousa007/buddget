@@ -176,7 +176,7 @@ export function ProviderPickerSheet({
 
   return (
     <ModalShell open={open} onBackdropClick={onClose} scrollChild zIndexClassName={zIndexClassName} panelClassName="h-[64dvh] md:w-[420px]">
-      <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
+      <div data-tour-target="provider-picker" className="flex min-h-0 flex-1 flex-col px-4 pb-4">
         <V3SheetHeader title={title ?? t.paymentMethods.chooseProvider} subtitle={subtitle} onClose={onClose}
           leading={onBack ? <IconButton aria-label={t.common.back} onClick={onBack} variant="sheetAction"><ArrowLeft className="rtl:rotate-180" /></IconButton> : undefined} />
         {hideSearch ? null : (
@@ -184,6 +184,7 @@ export function ProviderPickerSheet({
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-brand-text-muted)]" />
           <Input
             value={query} onChange={(e) => setQuery(e.target.value)}
+            autoCapitalize="none"
             placeholder={searchPlaceholder ?? t.paymentMethods.searchProviderPlaceholder}
             className="h-12 rounded-xl border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] ps-10 pe-3 text-[0.9375rem] text-[var(--color-brand-text-primary)] text-start"
           />

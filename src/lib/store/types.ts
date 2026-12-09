@@ -489,6 +489,22 @@ export interface BudgetPlanRationale {
   basis?: 'spend'
 }
 
+/**
+ * One Budget Builder answer (migration 0385). An append-only log: a changed answer removes its row and adds a new one, so two
+ * devices answering different questions both survive. `q` is the question id, `record:<id>` for a fact only the planner
+ * uses, or `prefs`. Replay order is `answeredAt`, then `id`. Written only through `confirmAnswer`.
+ */
+export interface PlannerAnswer {
+  id: string
+  q: string
+  /** `{ values?, facts?, estimate?, remove?, leaveout? }` as the planner's `applyAnswers` reads it; at most 4096 bytes. */
+  body: Record<string, unknown>
+  answeredAt: string
+  v: number
+  createdAt: string
+  updatedAt: string
+}
+
 /** Which plan was active from which cycle; each month resolves to the latest row at or before it. */
 /** One thing Buddgy remembers about the user. Written only after the user agrees; 'proposed' is reserved for pending suggestions. */
 export interface BuddgyMemory {
@@ -516,11 +532,36 @@ export interface BudgetPlanActivation {
 export interface BudgetActivationUndo {
   activeBudgetPlanId: string | null
   activations: BudgetPlanActivation[]
+  /** The tour's Budget status before the activation closed it; Undo puts it back. */
+  tourBudget?: TourStopStatus
 }
 
 /** What the budget studio learns about the user, beyond the typed profile columns. */
 /** What brings someone to the app; seeds the first budget priorities and the wording of the first card. */
 export type OnboardingGoal = 'see' | 'runout' | 'save' | 'debt' | 'budget'
+
+/** The guided tour's stops, in order. */
+export type TourStopId = 'flow' | 'accounts' | 'sms' | 'income' | 'subs' | 'savings' | 'debts' | 'goals' | 'budget'
+
+/** `none` = the user has none of it (counts as done); `skipped` = Later or Skip (does not count). */
+export type TourStopStatus = 'done' | 'none' | 'skipped'
+
+export type TourStatusMap = Partial<Record<TourStopId, TourStopStatus>>
+
+/** "What's your income like?" for someone with no fixed payday. */
+export type IncomeVariesKind = 'varies' | 'not_earning' | 'supported'
+
+export interface IncomeVaries {
+  kind: IncomeVariesKind
+  /** Rough monthly average; absent when skipped or "I'd rather not say". */
+  average?: number
+}
+
+export interface TourRecord {
+  stop: TourStopId
+  paused: boolean
+  status: TourStatusMap
+}
 
 /** Where a new account is in the first-run journey. Lives on the profile so it resumes on any device. */
 export interface OnboardingRecord {
@@ -536,6 +577,12 @@ export interface OnboardingRecord {
   pushLaterAt?: string
   doneAt?: string
   skippedAt?: string
+  /** The v2 guided tour (flag `onboarding_v2`). */
+  tour?: TourRecord
+  /** The tour's income stop answered with no fixed payday (status `none`); no income source is created. */
+  incomeVaries?: IncomeVaries
+  /** The Pro trial card was shown at the tour's finish or first pause; it never shows again. */
+  proRevealSeen?: boolean
 }
 
 /** Per budget line (`block:name`): the last close proposal and what the user did with it. */
@@ -604,6 +651,42 @@ export interface BudgetPlan {
   incomeOverride?: number | null
   rationale?: BudgetPlanRationale | null
   engineVersion?: string | null
+  /** What only a Budget Builder (v3) plan carries (migration 0384); `null` or absent on every other plan. */
+  planner?: PlannerPlanMeta | null
+}
+
+/** One stored category as the planner built it: which engine lines it holds, so a re-open can tell what moved. */
+export interface PlannerPlanLine {
+  /** Stable engine key: the record or line id, or `subscriptions` / `reserve` for the two merged categories. */
+  key: string
+  lineIds: string[]
+  tiers: string[]
+  /** What the lines asked for, minor units of the plan currency. */
+  want: number
+  /** The record the line plans for when it is left unlinked because the app's live amount differs. */
+  record: string | null
+  params: Record<string, string | number | null>
+}
+
+/** Provenance of an approved or draft v3 plan (`budget_plans.planner`, at most 32 KB). */
+export interface PlannerPlanMeta {
+  v: 1
+  engine: string
+  policy: string
+  /** The market the plan was built on, whole and small, so the plan can be rebuilt on it: a figure never moves silently. */
+  snapshot: { id: string; asOf: string; snap: Record<string, unknown> }
+  inputHash: string
+  /** The plan's today; the rebuild on re-open uses it too. */
+  asOf: string
+  scenario: 'current' | 'chosen' | 'all_trims'
+  intent: 'save' | 'goal' | 'debt' | null
+  status: string
+  /** Question ids still open when the plan was built. */
+  missing: string[]
+  undistributed: number
+  lines: Record<string, PlannerPlanLine>
+  /** The person changed a line after approval: the planner never re-derives this plan, it offers a new build. */
+  edited?: boolean
 }
 
 export type SavingsBucket = 'liquid' | 'investment'
@@ -919,7 +1002,34 @@ export interface Debt {
   principalCurrency?: DebtCurrency
   /** Instant (ISO) the principal moved. */
   principalAt?: string
+  /** Money owed to the user only (D43): when the rest was written off (the debt is then cleared) and how much, in its unit. */
+  writtenOffAt?: string
+  writtenOffAmount?: number
+
+  /**
+   * Budget Builder facts (migration 0383). `undefined` = this copy never read the column; `null` = the server says
+   * "not known". Both mean unknown to the planner, and null is kept so a round trip never invents a value.
+   */
+  /** Annual rate in percent, 0 to 200. */
+  apr?: number | null
+  rateType?: DebtRateType | null
+  /** What follows a missed payment. */
+  standing?: DebtStanding | null
+  /** A repayment schedule was agreed (family debts). */
+  repaymentAgreed?: boolean | null
+  /** Date (YYYY-MM-DD) money lent, or a family debt, is expected back. */
+  expectedBy?: string | null
+  /** Card: is the statement paid in full each month. */
+  paysInFull?: DebtPaysInFull | null
+  /** Card: the amount normally paid each month. */
+  cardPayment?: number | null
+  /** Card: day of the month the statement closes, 1 to 31. */
+  statementDay?: number | null
 }
+
+export type DebtRateType = 'reducing' | 'flat'
+export type DebtStanding = 'legal' | 'priority' | 'standard' | 'relational'
+export type DebtPaysInFull = 'yes' | 'no' | 'not_sure'
 
 export interface DebtPayment {
   occurredAt?: string
@@ -939,6 +1049,14 @@ export interface DebtPayment {
   /** The pocket withdrawal that funded this payment (`savings_transactions.id`); deleting the payment returns it. Legacy rows have none. */
   fundedFromSavingsTxId?: string
   sharedPlanId?: string | null
+  /** D47: this row is money credited to a card that was not the user paying it. It lowers what is owed and is never cash out; `cashback` also lowers spending. Set by the server; absent on a real payment. */
+  creditLabel?: 'card_credit' | 'cashback' | 'income' | 'person_repayment'
+  /** D47: classified by a learnt rule ("auto, learnt" on the row). */
+  creditAuto?: boolean
+  /** D47: the learning key of a card credit the user can answer or change; absent on a real payment. */
+  creditKey?: string
+  /** D47: when it was answered (or filled by a rule). Absent with a key: the question is waiting. */
+  creditAnsweredAt?: string
   createdAt: string
   updatedAt?: string
 }
@@ -1183,6 +1301,8 @@ export interface FinanceStore {
   budgetPlanActivations: BudgetPlanActivation[]
   buddgyMemories: BuddgyMemory[]
   accountAdjustments: AccountAdjustment[]
+  /** Budget Builder answers; read through `replayAnswers`, written only by `confirmAnswer`. */
+  plannerAnswers: PlannerAnswer[]
   savingsHoldings: SavingsHolding[]
   /** v3 investment positions (gold/crypto/stock/property), valued at quantity × live price. */
   investmentHoldings: InvestmentHolding[]
@@ -1281,6 +1401,8 @@ export interface FinanceStore {
   updateDebt: (id: string, updates: Partial<Debt>) => void
   /** Marks a debt cleared (history); does not remove payments. */
   clearDebt: (id: string, clearedAtIsoDate?: string) => void
+  /** Money owed to the user only: write off what is still owed, dated (ISO instant, default now). Past months keep it. */
+  writeOffDebt: (id: string, atIso?: string) => void
   addDebtPayment: (payment: Omit<DebtPayment, 'id' | 'createdAt'>) => void
   /**
    * Atomically records a debt payment and matching expense (e.g. debt payment → expense with `linkedDebtId`).
@@ -1333,7 +1455,7 @@ export interface FinanceStore {
   /** Creates a plan and makes it active, unless it is a draft (drafts activate only on confirm). */
   addBudgetPlan: (
     name: string,
-    options?: Partial<Pick<BudgetPlan, 'status' | 'intent' | 'origin' | 'rationale' | 'engineVersion'>>
+    options?: Partial<Pick<BudgetPlan, 'status' | 'intent' | 'origin' | 'rationale' | 'engineVersion' | 'planner'>>
   ) => string
   updateBudgetPlan: (
     planId: string,
@@ -1341,7 +1463,7 @@ export interface FinanceStore {
       Pick<
         BudgetPlan,
         | 'name' | 'categories' | 'household' | 'buddgyFlow' | 'buddgyGuidedComplete'
-        | 'status' | 'intent' | 'origin' | 'incomeOverride' | 'rationale' | 'engineVersion'
+        | 'status' | 'intent' | 'origin' | 'incomeOverride' | 'rationale' | 'engineVersion' | 'planner'
       >
     >
   ) => void
@@ -1361,6 +1483,8 @@ export interface FinanceStore {
   addBuddgyMemory: (text: string, source: BuddgyMemory['source'], kind?: BuddgyMemory['kind'], planId?: string) => string | null
   removeBuddgyMemory: (id: string) => void
   addAccountAdjustment: (a: Omit<AccountAdjustment, 'id' | 'createdAt' | 'updatedAt'>) => string
+  /** Low-level planner answer write: drops `supersedeIds`, appends `answer`, one set. Call `confirmAnswer`, not this. */
+  writePlannerAnswer: (answer: PlannerAnswer, supersedeIds: readonly string[]) => void
   addPlanCategory: (planId: string, category: Omit<BudgetPlanCategory, 'id' | 'subcategories'> & { subcategories?: BudgetPlanSubcategory[] }) => string
   updatePlanCategory: (planId: string, categoryId: string, updates: Partial<Omit<BudgetPlanCategory, 'id' | 'subcategories'>> & { subcategories?: BudgetPlanSubcategory[] }) => void
   deletePlanCategory: (planId: string, categoryId: string) => void

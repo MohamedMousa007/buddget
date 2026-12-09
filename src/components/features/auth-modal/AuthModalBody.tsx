@@ -34,6 +34,7 @@ export function AuthModalBody({ showBranding = true }: { showBranding?: boolean 
               email={a.email}
               onEmailChange={a.setEmail}
               loading={a.loading}
+              error={a.error}
               onSendReset={() => void a.sendForgot()}
               onBackToSignIn={() => {
                 a.setStep('form')

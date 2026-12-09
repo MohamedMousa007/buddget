@@ -158,6 +158,7 @@ export function SettingsSearch({ open, onClose }: { open: boolean; onClose: () =
               if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)) }
               if (e.key === 'Enter' && results[active]) { e.preventDefault(); choose(results[active]!) }
             }}
+            autoCapitalize="none"
             placeholder={copy.searchPlaceholder}
             aria-label={copy.searchLabel}
             className="h-14 rounded-2xl ps-12 pe-12 text-base shadow-[var(--shadow-lg)]"

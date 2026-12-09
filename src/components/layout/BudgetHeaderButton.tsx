@@ -28,6 +28,7 @@ export function BudgetHeaderButton() {
         aria-label={t.nav.budgetSetup}
         aria-current={on ? 'page' : undefined}
         onClick={() => navigate('/budget-setup')}
+        data-tour-target="budget"
       >
         <SlidersHorizontal className="size-[18px]" strokeWidth={1.75} />
       </IconButton>

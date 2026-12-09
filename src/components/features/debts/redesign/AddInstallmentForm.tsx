@@ -19,6 +19,7 @@ import { PickerRow } from '@/components/ui/PickerRow'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { MethodPickerRow } from '@/components/features/debts/lt/MethodPickerRow'
 import { SheetGroup } from '@/components/features/debts/lt/SheetParts'
+import { DebtPlanFields } from '@/components/features/debts/redesign/DebtPlanFields'
 import { InstallmentProviderPickerSheet } from './InstallmentProviderPickerSheet'
 import { ProviderBadge } from './ProviderBadge'
 import { coarseProvider } from '@/lib/constants/installmentProviders'
@@ -180,6 +181,8 @@ export function AddInstallmentForm({ d, locked = false }: { d: AddDebtHook; lock
           onClick={() => setSheet('every')}
         />
       </SheetGroup>
+
+      {d.planFields ? <DebtPlanFields kind="installment" value={d.plan} onChange={d.setPlan} currency={d.currency} /> : null}
 
       <InstallmentProviderPickerSheet
         open={sheet === 'provider'}

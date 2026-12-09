@@ -16,9 +16,11 @@
  *
  * `[\d*]+` — the rule this replaces — cannot match a hyphenated mask like `103-104***-110`,
  * so every learned regex for HSBC's statement family failed against its own sample and the
- * template was never stored. Four `regex_no_match` rows, twelve wasted Gemini calls.
+ * template was never stored. Four `regex_no_match` rows, twelve wasted Gemini calls. The same happened again with
+ * masks written in X letters (`XXX123`, `123XXX45XXX67`, `xxx1234`): every IPN and ATM shape of that family failed its
+ * own sample three times and was dropped from learning for good (audit 2026-12-02).
  */
-export const MASKED_ACCOUNT_CLASS = '[\\d*\\-]+'
+export const MASKED_ACCOUNT_CLASS = '[\\dXx*\\-]+'
 
 export const SMS_PARSER_SYSTEM_PROMPT = `You are extracting a single financial transaction from a short bank or merchant SMS / push notification for a user in Egypt or the GCC.
 

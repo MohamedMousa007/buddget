@@ -1,0 +1,20 @@
+[
+{"q":"card:c9","facts":[{"choice":"Same as \"Main account\": keep what I have"}]},
+{"q":"household.partner","facts":[{"domain":"set","path":"household.partner","data":{"earns":true}}]},
+{"q":"housing.status","facts":[{"domain":"set","path":"housing","data":{"status":"own_paying"}}]},
+{"q":"schedule.check:spend.c3","facts":[{"choice":"Every month"}]},
+{"q":"debt.standing:debts.c7","facts":[{"domain":"debts","data":{"creditor":"Phone seller","kind":"installment","consequence":"priority"}}]},
+{"q":"savings.any","facts":[]},
+{"q":"schedule.check:spend.c4","facts":[{"choice":"Every month"}]},
+{"q":"due:debts.c7","facts":[{"domain":"debts","data":{"creditor":"Phone seller","kind":"installment","cadence":{"type":"monthly","day":5}}}]},
+{"q":"gameya.any","facts":[]},
+{"q":"personal.any","facts":[{"domain":"spend","data":{"cat":"household.personal_care","value":{"amt":2000,"cur":"EGP"}}}]},
+{"q":"support.family","facts":[]},
+{"q":"schedule.check:spend.c8","facts":[{"choice":"Every month"}]},
+{"q":"car.car_insurance","facts":[{"domain":"spend","data":{"cat":"transport.car_insurance","value":{"amt":7800,"cur":"EGP"},"cadence":{"type":"annual","month":2,"day":20}}}]},
+{"q":"car.car_licence","facts":[]},
+{"q":"car.car_service","facts":[{"domain":"spend","data":{"cat":"transport.car_service","value":{"amt":6000,"cur":"EGP"},"cadence":{"type":"annual","month":9}}}]},
+{"q":"health.any","facts":[]},
+{"q":"car.instalment","facts":[{"domain":"set","path":"car","data":{"owned":true,"financed":false}}]},
+{"q":"goals.any","facts":[]}
+]

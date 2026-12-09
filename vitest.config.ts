@@ -19,8 +19,9 @@ export default defineConfig({
         'src/lib/debt/**',
         'src/lib/sms/**',
         'src/lib/supabase/remote/**',
+        'src/lib/planner/**',
       ],
-      exclude: ['**/*.test.ts', '**/__tests__/**'],
+      exclude: ['**/*.test.ts', '**/__tests__/**', '**/__fixtures__/**'],
       reporter: ['text-summary', 'lcov'],
       // A ratchet under the measured run (2026-11-02: lines 83.6, statements 81.1, functions 84.5, branches 74.4): raise it
       // when coverage rises, never lower it. Only these directories are measured; UI, routes and the store are not.

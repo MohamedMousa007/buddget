@@ -1,0 +1,8374 @@
+{
+"base": "https://dev.buddget.app",
+"at": "2026-11-30T20:23:41.874Z",
+"emailHits": [],
+"records": [
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S01-empty",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Egypt",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "UAE",
+"w": 56,
+"h": 40,
+"ew": 56,
+"eh": 43
+},
+{
+"t": "Saudi Arabia",
+"w": 108,
+"h": 40,
+"ew": 108,
+"eh": 43
+},
+{
+"t": "Other",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S01-empty.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S01-filled",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Egypt",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "UAE",
+"w": 56,
+"h": 40,
+"ew": 56,
+"eh": 43
+},
+{
+"t": "Saudi Arabia",
+"w": 108,
+"h": 40,
+"ew": 108,
+"eh": 43
+},
+{
+"t": "Other",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S01-filled.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S01-longname40",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Egypt",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "UAE",
+"w": 56,
+"h": 40,
+"ew": 56,
+"eh": 43
+},
+{
+"t": "Saudi Arabia",
+"w": 108,
+"h": 40,
+"ew": 108,
+"eh": 43
+},
+{
+"t": "Other",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S01-longname40.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S01-other-currency",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Egypt",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "UAE",
+"w": 56,
+"h": 40,
+"ew": 56,
+"eh": 43
+},
+{
+"t": "Saudi Arabia",
+"w": 108,
+"h": 40,
+"ew": 108,
+"eh": 43
+},
+{
+"t": "Other",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "USD",
+"w": 57,
+"h": 40,
+"ew": 57,
+"eh": 42
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S01-other-currency.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S02-0",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S02-0.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S02-2",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S02-2.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S03-empty",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Cash",
+"w": 84,
+"h": 40,
+"ew": 84,
+"eh": 43
+},
+{
+"t": "Bank account",
+"w": 138,
+"h": 40,
+"ew": 138,
+"eh": 43
+},
+{
+"t": "Wallet",
+"w": 92,
+"h": 40,
+"ew": 92,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S03-empty.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S03-sheet-cash",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Cash",
+"w": 84,
+"h": 40,
+"ew": 84,
+"eh": 40
+},
+{
+"t": "Bank account",
+"w": 138,
+"h": 40,
+"ew": 138,
+"eh": 40
+},
+{
+"t": "Wallet",
+"w": 92,
+"h": 40,
+"ew": 92,
+"eh": 40
+},
+{
+"t": "Close",
+"w": 32,
+"h": 32,
+"ew": 43,
+"eh": 43
+},
+{
+"t": "Balance today",
+"w": 25,
+"h": 40,
+"ew": 30,
+"eh": 40
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S03-sheet-cash.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S03-sheet-closed-scrolllock",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S03-list",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Cash",
+"w": 84,
+"h": 40,
+"ew": 84,
+"eh": 43
+},
+{
+"t": "Bank account",
+"w": 138,
+"h": 40,
+"ew": 138,
+"eh": 43
+},
+{
+"t": "Wallet",
+"w": 92,
+"h": 40,
+"ew": 92,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S03-list.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S03-reveal",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+},
+{
+"check": "textClipped",
+"ui": "UI-17",
+"detail": [
+"BANK ACCOUNT"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S03-reveal.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S04-empty",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 36,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 44,
+"h": 40,
+"ew": 44,
+"eh": 43
+},
+{
+"t": "25",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "28",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Steady",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S04-empty.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S04-day45",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 36,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 44,
+"h": 40,
+"ew": 44,
+"eh": 43
+},
+{
+"t": "25",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "28",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Steady",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S04-day45.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S04-day0",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 36,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 44,
+"h": 40,
+"ew": 44,
+"eh": 43
+},
+{
+"t": "25",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "28",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Steady",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S04-day0.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S04-filled",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 36,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 44,
+"h": 40,
+"ew": 44,
+"eh": 43
+},
+{
+"t": "25",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "28",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Steady",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S04-filled.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S04-reveal",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S04-reveal.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S04-reveal-today",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S04-reveal-today.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S05",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"skipped": "native only (isNative); Native verification required"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S08-chooser",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"Blank",
+"Template",
+"Copy a plan"
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Get out of debt",
+"Pay off cards and loans in the smartest "
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S08-chooser.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S09-offline",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 39
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 39,
+"eh": 39
+},
+{
+"t": "Right",
+"w": 122,
+"h": 36,
+"ew": 122,
+"eh": 43
+},
+{
+"t": "Not right",
+"w": 122,
+"h": 36,
+"ew": 122,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Continue"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S09-offline.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S09-empty",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hOverflow",
+"ui": "UI-17",
+"detail": "379>320"
+},
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "I work for a company, rent a flat, no de",
+"w": 309,
+"h": 40,
+"ew": 309,
+"eh": 40
+},
+{
+"t": "Freelancer, income changes a lot, I live",
+"w": 363,
+"h": 40,
+"ew": 363,
+"eh": 40
+},
+{
+"t": "I own my home, owe a card, want to save",
+"w": 303,
+"h": 40,
+"ew": 303,
+"eh": 40
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"I work for a company, rent a flat, no debts",
+"Freelancer, income changes a lot, I live with family",
+"I own my home, owe a card, want to save"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S09-empty.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S09-filled",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hOverflow",
+"ui": "UI-17",
+"detail": "379>320"
+},
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "I work for a company, rent a flat, no de",
+"w": 309,
+"h": 40,
+"ew": 309,
+"eh": 40
+},
+{
+"t": "Freelancer, income changes a lot, I live",
+"w": 363,
+"h": 40,
+"ew": 363,
+"eh": 40
+},
+{
+"t": "I own my home, owe a card, want to save",
+"w": 303,
+"h": 40,
+"ew": 303,
+"eh": 40
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"I work for a company, rent a flat, no debts",
+"Freelancer, income changes a lot, I live with family",
+"I own my home, owe a card, want to save"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S09-filled.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S09-failed",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hOverflow",
+"ui": "UI-17",
+"detail": "379>320"
+},
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"I work for a company, rent a flat, no debts",
+"Freelancer, income changes a lot, I live with family",
+"I own my home, owe a card, want to save"
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Try again",
+"Continue without it"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S09-failed.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S09-quota",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hOverflow",
+"ui": "UI-17",
+"detail": "379>320"
+},
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"I work for a company, rent a flat, no debts",
+"Freelancer, income changes a lot, I live with family",
+"I own my home, owe a card, want to save"
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Continue",
+"Continue without it"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S09-quota.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S09-empty",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hOverflow",
+"ui": "UI-17",
+"detail": "379>320"
+},
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"I work for a company, rent a flat, no debts",
+"Freelancer, income changes a lot, I live with family",
+"I own my home, owe a card, want to save"
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Continue",
+"Continue without it"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S09-empty.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S12-chips-1",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S12-chips-1.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S12-amounttoggle-3",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Monthly",
+"Every 3 months"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S12-amounttoggle-3.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S12-toggle-5",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Yes",
+"w": 139,
+"h": 36,
+"ew": 139,
+"eh": 43
+},
+{
+"t": "No",
+"w": 139,
+"h": 36,
+"ew": 139,
+"eh": 43
+}
+]
+},
+{
+"check": "radiogroupNoTabStop",
+"ui": "UI-02",
+"detail": [
+"Do you regularly send money to family?"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S12-toggle-5.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S12-multi-9",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S12-multi-9.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S12-amount-10",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S12-amount-10.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S12-slider-12",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S12-slider-12.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "S15-review",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Subscriptions",
+"Nothing planned",
+"0 EGP",
+"Debts"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-S15-review.png"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "UI05-review",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/flow",
+"violations": [
+{
+"check": "historyBackLeavesFlow",
+"ui": "UI-05",
+"detail": {
+"before": "/budget-setup",
+"after": "/flow",
+"screenChanged": true
+}
+}
+],
+"flagged": true,
+"before": "/budget-setup",
+"after": "/flow"
+},
+{
+"tag": "320-light-en",
+"scenario": "main",
+"state": "UI05-studio",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/flow",
+"violations": [
+{
+"check": "historyBackLeavesFlow",
+"ui": "UI-05",
+"detail": {
+"before": "/budget-setup",
+"after": "/flow",
+"screenChanged": true
+}
+}
+],
+"flagged": true,
+"before": "/budget-setup",
+"after": "/flow"
+},
+{
+"tag": "320-light-en-slider",
+"scenario": "slider",
+"state": "S12-chips-1",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-slider-S12-chips-1.png"
+},
+{
+"tag": "320-light-en-slider",
+"scenario": "slider",
+"state": "S12-amounttoggle-3",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Monthly",
+"Every 3 months"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-slider-S12-amounttoggle-3.png"
+},
+{
+"tag": "320-light-en-slider",
+"scenario": "slider",
+"state": "S12-slider-4",
+"vp": "320",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-en-slider-S12-slider-4.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S01-locale",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"lang": "ar",
+"dir": "ltr",
+"violations": [
+{
+"check": "arabicNotApplied",
+"ui": "i18n",
+"detail": {
+"lang": "ar",
+"dir": "ltr"
+}
+}
+],
+"flagged": true
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S01-empty",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0645\u0635\u0631",
+"w": 52,
+"h": 40,
+"ew": 52,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062a",
+"w": 68,
+"h": 40,
+"ew": 68,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629",
+"w": 77,
+"h": 40,
+"ew": 77,
+"eh": 43
+},
+{
+"t": "\u0623\u062e\u0631\u0649",
+"w": 57,
+"h": 40,
+"ew": 57,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S01-empty.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S01-filled",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0645\u0635\u0631",
+"w": 52,
+"h": 40,
+"ew": 52,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062a",
+"w": 68,
+"h": 40,
+"ew": 68,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629",
+"w": 77,
+"h": 40,
+"ew": 77,
+"eh": 43
+},
+{
+"t": "\u0623\u062e\u0631\u0649",
+"w": 57,
+"h": 40,
+"ew": 57,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S01-filled.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S01-longname40",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0645\u0635\u0631",
+"w": 52,
+"h": 40,
+"ew": 52,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062a",
+"w": 68,
+"h": 40,
+"ew": 68,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629",
+"w": 77,
+"h": 40,
+"ew": 77,
+"eh": 43
+},
+{
+"t": "\u0623\u062e\u0631\u0649",
+"w": 57,
+"h": 40,
+"ew": 57,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S01-longname40.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S01-other-currency",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0645\u0635\u0631",
+"w": 52,
+"h": 40,
+"ew": 52,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062a",
+"w": 68,
+"h": 40,
+"ew": 68,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629",
+"w": 77,
+"h": 40,
+"ew": 77,
+"eh": 43
+},
+{
+"t": "\u0623\u062e\u0631\u0649",
+"w": 57,
+"h": 40,
+"ew": 57,
+"eh": 43
+},
+{
+"t": "USD",
+"w": 56,
+"h": 40,
+"ew": 56,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S01-other-currency.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S02-0",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S02-0.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S02-2",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S02-2.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S03-empty",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0646\u0642\u062f",
+"w": 69,
+"h": 40,
+"ew": 69,
+"eh": 43
+},
+{
+"t": "\u062d\u0633\u0627\u0628 \u0628\u0646\u0643\u064a",
+"w": 112,
+"h": 40,
+"ew": 112,
+"eh": 43
+},
+{
+"t": "\u0645\u062d\u0641\u0638\u0629",
+"w": 89,
+"h": 40,
+"ew": 89,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S03-empty.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S03-sheet-cash",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0646\u0642\u062f",
+"w": 69,
+"h": 40,
+"ew": 69,
+"eh": 40
+},
+{
+"t": "\u062d\u0633\u0627\u0628 \u0628\u0646\u0643\u064a",
+"w": 112,
+"h": 40,
+"ew": 112,
+"eh": 40
+},
+{
+"t": "\u0645\u062d\u0641\u0638\u0629",
+"w": 89,
+"h": 40,
+"ew": 89,
+"eh": 40
+},
+{
+"t": "\u0625\u063a\u0644\u0627\u0642",
+"w": 32,
+"h": 32,
+"ew": 43,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u064a\u0648\u0645",
+"w": 25,
+"h": 40,
+"ew": 30,
+"eh": 40
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S03-sheet-cash.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S03-sheet-closed-scrolllock",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S03-list",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0646\u0642\u062f",
+"w": 69,
+"h": 40,
+"ew": 69,
+"eh": 43
+},
+{
+"t": "\u062d\u0633\u0627\u0628 \u0628\u0646\u0643\u064a",
+"w": 112,
+"h": 40,
+"ew": 112,
+"eh": 43
+},
+{
+"t": "\u0645\u062d\u0641\u0638\u0629",
+"w": 89,
+"h": 40,
+"ew": 89,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S03-list.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S03-reveal",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S03-reveal.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S04-empty",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 38,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "25",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "28",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "\u062b\u0627\u0628\u062a",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S04-empty.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S04-day45",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 38,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "25",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "28",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "\u062b\u0627\u0628\u062a",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S04-day45.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S04-day0",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 38,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "25",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "28",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "\u062b\u0627\u0628\u062a",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S04-day0.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S04-filled",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 38,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "25",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "28",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "\u062b\u0627\u0628\u062a",
+"w": 135,
+"h": 36,
+"ew": 135,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S04-filled.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S04-reveal",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S04-reveal.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S04-reveal-today",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S04-reveal-today.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S05",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"skipped": "native only (isNative); Native verification required"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S08-chooser",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u0633\u062f\u0651\u062f \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a \u0648\u0627\u0644\u0642\u0631\u0648\u0636 \u0628\u0623\u0630\u0643\u0649 \u062a\u0631\u062a\u064a\u0628."
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S08-chooser.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S09-offline",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 39
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 39,
+"eh": 43
+},
+{
+"t": "\u0635\u062d\u064a\u062d",
+"w": 122,
+"h": 36,
+"ew": 122,
+"eh": 43
+},
+{
+"t": "\u063a\u064a\u0631 \u0635\u062d\u064a\u062d",
+"w": 122,
+"h": 36,
+"ew": 122,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S09-offline.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S09-empty",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0639\u0645\u0644 \u062d\u0631\u060c \u062f\u062e\u0644\u064a \u064a\u062a\u063a\u064a\u0631 \u0643\u062b\u064a\u0631\u064b\u0627\u060c \u0623\u0639\u064a\u0634 \u0645\u0639 \u0627\u0644\u0639\u0627\u0626",
+"w": 265,
+"h": 40,
+"ew": 265,
+"eh": 40
+},
+{
+"t": "\u0623\u0645\u0644\u0643 \u0645\u0646\u0632\u0644\u064a\u060c \u0639\u0644\u064a\u0651 \u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0623\u0631\u064a\u062f \u0627\u0644\u0627\u062f\u062e\u0627\u0631",
+"w": 234,
+"h": 40,
+"ew": 234,
+"eh": 40
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S09-empty.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S09-filled",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0639\u0645\u0644 \u062d\u0631\u060c \u062f\u062e\u0644\u064a \u064a\u062a\u063a\u064a\u0631 \u0643\u062b\u064a\u0631\u064b\u0627\u060c \u0623\u0639\u064a\u0634 \u0645\u0639 \u0627\u0644\u0639\u0627\u0626",
+"w": 265,
+"h": 40,
+"ew": 265,
+"eh": 40
+},
+{
+"t": "\u0623\u0645\u0644\u0643 \u0645\u0646\u0632\u0644\u064a\u060c \u0639\u0644\u064a\u0651 \u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0623\u0631\u064a\u062f \u0627\u0644\u0627\u062f\u062e\u0627\u0631",
+"w": 234,
+"h": 40,
+"ew": 234,
+"eh": 40
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S09-filled.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S09-failed",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u062a\u0627\u0628\u0639 \u0628\u062f\u0648\u0646\u0647"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S09-failed.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S09-quota",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u0645\u062a\u0627\u0628\u0639\u0629",
+"\u062a\u0627\u0628\u0639 \u0628\u062f\u0648\u0646\u0647"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S09-quota.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S09-empty",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u0645\u062a\u0627\u0628\u0639\u0629",
+"\u062a\u0627\u0628\u0639 \u0628\u062f\u0648\u0646\u0647"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S09-empty.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S12-chips-1",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S12-chips-1.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S12-amounttoggle-3",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u0634\u0647\u0631\u064a\u064b\u0627",
+"\u0643\u0644 3 \u0623\u0634\u0647\u0631"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S12-amounttoggle-3.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S12-toggle-5",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0646\u0639\u0645",
+"w": 139,
+"h": 36,
+"ew": 139,
+"eh": 43
+},
+{
+"t": "\u0644\u0627",
+"w": 139,
+"h": 36,
+"ew": 139,
+"eh": 43
+}
+]
+},
+{
+"check": "radiogroupNoTabStop",
+"ui": "UI-02",
+"detail": [
+"\u0647\u0644 \u062a\u0631\u0633\u0644 \u0645\u0627\u0644\u064b\u0627 \u0644\u0639\u0627\u0626\u0644\u062a\u0643 \u0628\u0627\u0646\u062a\u0638\u0627\u0645\u061f"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S12-toggle-5.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S12-multi-9",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S12-multi-9.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S12-amount-10",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S12-amount-10.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S12-slider-12",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u0627\u062f\u062e\u0627\u0631 \u0642\u0648\u064a \u0623\u0645 \u0639\u064a\u0634 \u0645\u0631\u064a\u062d\u061f"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S12-slider-12.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "S15-review",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "textClipped",
+"ui": "UI-17",
+"detail": [
+"\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a \u0627\u0644\u064a\u0648\u0645\u064a\u0629"
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u0627\u0644\u062f\u064a\u0648\u0646",
+"\u0644\u0627 \u0634\u064a\u0621 \u0645\u062e\u0637\u0637",
+"0 EGP"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-S15-review.png"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "UI05-review",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/flow",
+"violations": [
+{
+"check": "historyBackLeavesFlow",
+"ui": "UI-05",
+"detail": {
+"before": "/budget-setup",
+"after": "/flow",
+"screenChanged": true
+}
+}
+],
+"flagged": true,
+"before": "/budget-setup",
+"after": "/flow"
+},
+{
+"tag": "320-light-ar",
+"scenario": "main",
+"state": "UI05-studio",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/flow",
+"violations": [
+{
+"check": "historyBackLeavesFlow",
+"ui": "UI-05",
+"detail": {
+"before": "/budget-setup",
+"after": "/flow",
+"screenChanged": true
+}
+}
+],
+"flagged": true,
+"before": "/budget-setup",
+"after": "/flow"
+},
+{
+"tag": "320-light-ar-slider",
+"scenario": "slider",
+"state": "S01-locale",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"lang": "ar",
+"dir": "ltr",
+"violations": [
+{
+"check": "arabicNotApplied",
+"ui": "i18n",
+"detail": {
+"lang": "ar",
+"dir": "ltr"
+}
+}
+],
+"flagged": true
+},
+{
+"tag": "320-light-ar-slider",
+"scenario": "slider",
+"state": "S12-chips-1",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-slider-S12-chips-1.png"
+},
+{
+"tag": "320-light-ar-slider",
+"scenario": "slider",
+"state": "S12-amounttoggle-3",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u0634\u0647\u0631\u064a\u064b\u0627",
+"\u0643\u0644 3 \u0623\u0634\u0647\u0631"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-slider-S12-amounttoggle-3.png"
+},
+{
+"tag": "320-light-ar-slider",
+"scenario": "slider",
+"state": "S12-slider-4",
+"vp": "320",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/320-light-ar-slider-S12-slider-4.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S01-empty",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Egypt",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "UAE",
+"w": 56,
+"h": 40,
+"ew": 56,
+"eh": 43
+},
+{
+"t": "Saudi Arabia",
+"w": 108,
+"h": 40,
+"ew": 108,
+"eh": 43
+},
+{
+"t": "Other",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S01-empty.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S01-filled",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Egypt",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "UAE",
+"w": 56,
+"h": 40,
+"ew": 56,
+"eh": 43
+},
+{
+"t": "Saudi Arabia",
+"w": 108,
+"h": 40,
+"ew": 108,
+"eh": 43
+},
+{
+"t": "Other",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S01-filled.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S01-longname40",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Egypt",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "UAE",
+"w": 56,
+"h": 40,
+"ew": 56,
+"eh": 43
+},
+{
+"t": "Saudi Arabia",
+"w": 108,
+"h": 40,
+"ew": 108,
+"eh": 43
+},
+{
+"t": "Other",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S01-longname40.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S01-other-currency",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Egypt",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "UAE",
+"w": 56,
+"h": 40,
+"ew": 56,
+"eh": 43
+},
+{
+"t": "Saudi Arabia",
+"w": 108,
+"h": 40,
+"ew": 108,
+"eh": 43
+},
+{
+"t": "Other",
+"w": 66,
+"h": 40,
+"ew": 66,
+"eh": 43
+},
+{
+"t": "USD",
+"w": 57,
+"h": 40,
+"ew": 57,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S01-other-currency.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S02-0",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S02-0.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S02-2",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S02-2.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S03-empty",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Cash",
+"w": 84,
+"h": 40,
+"ew": 84,
+"eh": 43
+},
+{
+"t": "Bank account",
+"w": 138,
+"h": 40,
+"ew": 138,
+"eh": 43
+},
+{
+"t": "Wallet",
+"w": 92,
+"h": 40,
+"ew": 92,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S03-empty.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S03-sheet-cash",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Cash",
+"w": 84,
+"h": 40,
+"ew": 84,
+"eh": 40
+},
+{
+"t": "Bank account",
+"w": 138,
+"h": 40,
+"ew": 138,
+"eh": 40
+},
+{
+"t": "Wallet",
+"w": 92,
+"h": 40,
+"ew": 92,
+"eh": 40
+},
+{
+"t": "Close",
+"w": 32,
+"h": 32,
+"ew": 43,
+"eh": 43
+},
+{
+"t": "Balance today",
+"w": 25,
+"h": 40,
+"ew": 30,
+"eh": 40
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S03-sheet-cash.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S03-sheet-closed-scrolllock",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S03-list",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Cash",
+"w": 84,
+"h": 40,
+"ew": 84,
+"eh": 43
+},
+{
+"t": "Bank account",
+"w": 138,
+"h": 40,
+"ew": 138,
+"eh": 43
+},
+{
+"t": "Wallet",
+"w": 92,
+"h": 40,
+"ew": 92,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S03-list.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S03-reveal",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S03-reveal.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S04-empty",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 36,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 44,
+"h": 40,
+"ew": 44,
+"eh": 43
+},
+{
+"t": "25",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "28",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Steady",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S04-empty.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S04-day45",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 36,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 44,
+"h": 40,
+"ew": 44,
+"eh": 43
+},
+{
+"t": "25",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "28",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Steady",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S04-day45.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S04-day0",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 36,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 44,
+"h": 40,
+"ew": 44,
+"eh": 43
+},
+{
+"t": "25",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "28",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Steady",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S04-day0.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S04-filled",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 36,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 44,
+"h": 40,
+"ew": 44,
+"eh": 43
+},
+{
+"t": "25",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "28",
+"w": 47,
+"h": 40,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Steady",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S04-filled.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S04-reveal",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S04-reveal.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S04-reveal-today",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S04-reveal-today.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S05",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"skipped": "native only (isNative); Native verification required"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S06-handoff",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S06-handoff.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S07-flow",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/flow",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "All",
+"w": 93,
+"h": 36,
+"ew": 93,
+"eh": 43
+},
+{
+"t": "In",
+"w": 93,
+"h": 36,
+"ew": 93,
+"eh": 43
+},
+{
+"t": "Out",
+"w": 93,
+"h": 36,
+"ew": 93,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"Add an expense",
+"Bank texts"
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Bank texts"
+]
+}
+],
+"axe": [
+{
+"id": "color-contrast",
+"impact": "serious",
+"n": 3,
+"ex": [
+".opacity-90.tracking-\\[0\\.08em\\].uppercase",
+".bg-white\\/20"
+]
+}
+],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S07-flow.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S08-chooser",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S08-chooser.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S09-offline",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 39
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 39,
+"eh": 43
+},
+{
+"t": "Right",
+"w": 150,
+"h": 36,
+"ew": 150,
+"eh": 43
+},
+{
+"t": "Not right",
+"w": 150,
+"h": 36,
+"ew": 150,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S09-offline.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S09-empty",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hOverflow",
+"ui": "UI-17",
+"detail": "379>375"
+},
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"I work for a company, rent a flat, no debts",
+"Freelancer, income changes a lot, I live with family",
+"I own my home, owe a card, want to save"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S09-empty.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S09-filled",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hOverflow",
+"ui": "UI-17",
+"detail": "379>375"
+},
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"I work for a company, rent a flat, no debts",
+"Freelancer, income changes a lot, I live with family",
+"I own my home, owe a card, want to save"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S09-filled.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S09-failed",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hOverflow",
+"ui": "UI-17",
+"detail": "379>375"
+},
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"I work for a company, rent a flat, no debts",
+"Freelancer, income changes a lot, I live with family",
+"I own my home, owe a card, want to save"
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Try again",
+"Continue without it"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S09-failed.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S09-quota",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hOverflow",
+"ui": "UI-17",
+"detail": "379>375"
+},
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"I work for a company, rent a flat, no debts",
+"Freelancer, income changes a lot, I live with family",
+"I own my home, owe a card, want to save"
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Continue",
+"Continue without it"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S09-quota.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S09-empty",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hOverflow",
+"ui": "UI-17",
+"detail": "379>375"
+},
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"I work for a company, rent a flat, no debts",
+"Freelancer, income changes a lot, I live with family",
+"I own my home, owe a card, want to save"
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Continue",
+"Continue without it"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S09-empty.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S11-understood",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S11-understood.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-chips-1",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-chips-1.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S13-known",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 36
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 36
+},
+{
+"t": "Close",
+"w": 32,
+"h": 32,
+"ew": 43,
+"eh": 44
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S13-known.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S13-known-closed-scrolllock",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-chips-2",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-chips-2.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-amounttoggle-3",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-amounttoggle-3.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-chips-4",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-chips-4.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-toggle-5",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Yes",
+"w": 167,
+"h": 36,
+"ew": 167,
+"eh": 43
+},
+{
+"t": "No",
+"w": 167,
+"h": 36,
+"ew": 167,
+"eh": 43
+}
+]
+},
+{
+"check": "radiogroupNoTabStop",
+"ui": "UI-02",
+"detail": [
+"Do you regularly send money to family?"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-toggle-5.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-chips-6",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-chips-6.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-chips-7",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-chips-7.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-chips-8",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-chips-8.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-multi-9",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-multi-9.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-amount-10",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-amount-10.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-amounttoggle-11",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Yes",
+"w": 167,
+"h": 36,
+"ew": 167,
+"eh": 43
+},
+{
+"t": "No",
+"w": 167,
+"h": 36,
+"ew": 167,
+"eh": 43
+}
+]
+},
+{
+"check": "radiogroupNoTabStop",
+"ui": "UI-02",
+"detail": [
+"Is it in the accounts you track here?"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-amounttoggle-11.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S12-slider-12",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S12-slider-12.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S14-building",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Grow & give",
+"Nothing planned",
+"0 EGP"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S14-building.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S15-review",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Grow & give",
+"Nothing planned",
+"0 EGP"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S15-review.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S17-adjust",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 36
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 36
+},
+{
+"t": "Close",
+"w": 32,
+"h": 32,
+"ew": 43,
+"eh": 44
+},
+{
+"t": "Spend less on dining",
+"w": 181,
+"h": 40,
+"ew": 181,
+"eh": 43
+},
+{
+"t": "Add 500 to savings",
+"w": 174,
+"h": 40,
+"ew": 174,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"Preview changes"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S17-adjust.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S17-adjust-closed-scrolllock",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S17-segment",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [
+{
+"id": "color-contrast",
+"impact": "serious",
+"n": 1,
+"ex": [
+".text-primary"
+]
+}
+],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S17-segment.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S17-line",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 36
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 36
+},
+{
+"t": "Delete line",
+"w": 32,
+"h": 32,
+"ew": 43,
+"eh": 43
+},
+{
+"t": "Close",
+"w": 32,
+"h": 32,
+"ew": 43,
+"eh": 43
+},
+{
+"t": "Monthly amount",
+"w": 75,
+"h": 40,
+"ew": 75,
+"eh": 40
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S17-line.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S17-line-closed-scrolllock",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S17-addline",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 36
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 36,
+"eh": 36
+},
+{
+"t": "Close",
+"w": 32,
+"h": 32,
+"ew": 43,
+"eh": 44
+},
+{
+"t": "1\u201331",
+"w": 74,
+"h": 32,
+"ew": 74,
+"eh": 43
+},
+{
+"t": "Essential",
+"w": 44,
+"h": 24,
+"ew": 65,
+"eh": 41
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"Add line"
+]
+},
+{
+"check": "slugAriaLabel",
+"ui": "UI-14",
+"detail": [
+"heart-pulse",
+"graduation-cap"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S17-addline.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S17-addline-closed-scrolllock",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "UI05-review",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/flow",
+"violations": [
+{
+"check": "historyBackLeavesFlow",
+"ui": "UI-05",
+"detail": {
+"before": "/budget-setup",
+"after": "/flow",
+"screenChanged": true
+}
+}
+],
+"flagged": true,
+"before": "/budget-setup",
+"after": "/flow"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "UI05-studio",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/flow",
+"violations": [
+{
+"check": "historyBackLeavesFlow",
+"ui": "UI-05",
+"detail": {
+"before": "/budget-setup",
+"after": "/flow",
+"screenChanged": true
+}
+}
+],
+"flagged": true,
+"before": "/budget-setup",
+"after": "/flow"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S18-probe-0",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup?plan=c22b420c-62b1-4d65-8e3f-aef714439eed",
+"route": "/budget-setup?plan=:id",
+"status": 200,
+"finalPath": "/budget-setup",
+"mainBlank": false,
+"text": "Skip to main content Budget 50% Month Plan BUDGET \u00b7 NOT APPLIED 9,000 EGP planned 0 days left This budget isn\u2019t applied ",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S18-missing-0",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup?plan=c22b420c-62b1-4d65-8e3f-aef714439eed",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Month",
+"w": 167,
+"h": 36,
+"ew": 167,
+"eh": 43
+},
+{
+"t": "Plan",
+"w": 167,
+"h": 36,
+"ew": 167,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"Groceries",
+"2,310 left of 2,310",
+"EGP"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S18-missing-0.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S18-probe-1",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup/c22b420c-62b1-4d65-8e3f-aef714439eed",
+"route": "/budget-setup/:id",
+"status": 200,
+"finalPath": "/budget-setup/c22b420c-62b1-4d65-8e3f-aef714439eed",
+"mainBlank": false,
+"text": "Skip to main content Budget 50% Page not found That page does not exist or has moved. Back to Flow Flow Accounts Savings",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S18-missing-1",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup/c22b420c-62b1-4d65-8e3f-aef714439eed",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S18-missing-1.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S18-probe-2",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget/c22b420c-62b1-4d65-8e3f-aef714439eed",
+"route": "/budget/:id",
+"status": 200,
+"finalPath": "/budget/c22b420c-62b1-4d65-8e3f-aef714439eed",
+"mainBlank": false,
+"text": "Skip to main content 50% Page not found That page does not exist or has moved. Back to Flow Flow Accounts Savings Debts",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S18-missing-2",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget/c22b420c-62b1-4d65-8e3f-aef714439eed",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [
+{
+"id": "page-has-heading-one",
+"impact": "moderate",
+"n": 1,
+"ex": [
+"html"
+]
+}
+],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-S18-missing-2.png"
+},
+{
+"tag": "375-light-en",
+"scenario": "main",
+"state": "S18-hook",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget/c22b420c-62b1-4d65-8e3f-aef714439eed",
+"finance": false,
+"note": "no plan-id route; PlanFlow !view -> null cannot be reached by URL on hosted dev"
+},
+{
+"tag": "375-light-en-noincome",
+"scenario": "noincome",
+"state": "S06-noincome-handoff",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-noincome-S06-noincome-handoff.png"
+},
+{
+"tag": "375-light-en-noincome",
+"scenario": "noincome",
+"state": "S16-chooser",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-noincome-S16-chooser.png"
+},
+{
+"tag": "375-light-en-noincome",
+"scenario": "noincome",
+"state": "S16-blank-start",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-noincome-S16-blank-start.png"
+},
+{
+"tag": "375-light-en-noincome",
+"scenario": "noincome",
+"state": "S16-template",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-noincome-S16-template.png"
+},
+{
+"tag": "375-light-en-noincome",
+"scenario": "noincome",
+"state": "S16-build-start",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-noincome-S16-build-start.png"
+},
+{
+"tag": "375-light-en-noincome",
+"scenario": "noincome",
+"state": "S16-needIncome",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"needIncomeAlert": false,
+"needIncomeAlertOnUseMyData": false,
+"flagged": false
+},
+{
+"tag": "375-light-en-conflict",
+"scenario": "conflict",
+"state": "S10-conflict",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-conflict-S10-conflict.png"
+},
+{
+"tag": "375-light-en-conflict",
+"scenario": "conflict",
+"state": "S10-other-1",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-conflict-S10-other-1.png"
+},
+{
+"tag": "375-light-en-slider",
+"scenario": "slider",
+"state": "S12-chips-1",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-slider-S12-chips-1.png"
+},
+{
+"tag": "375-light-en-slider",
+"scenario": "slider",
+"state": "S12-amounttoggle-3",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-slider-S12-amounttoggle-3.png"
+},
+{
+"tag": "375-light-en-slider",
+"scenario": "slider",
+"state": "S12-slider-4",
+"vp": "375",
+"theme": "light",
+"loc": "en",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "Skip to main content",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "Budget",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "Profile menu. 1 thing needs you",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-en-slider-S12-slider-4.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S01-locale",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"lang": "ar",
+"dir": "ltr",
+"violations": [
+{
+"check": "arabicNotApplied",
+"ui": "i18n",
+"detail": {
+"lang": "ar",
+"dir": "ltr"
+}
+}
+],
+"flagged": true
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S01-empty",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0645\u0635\u0631",
+"w": 52,
+"h": 40,
+"ew": 52,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062a",
+"w": 68,
+"h": 40,
+"ew": 68,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629",
+"w": 77,
+"h": 40,
+"ew": 77,
+"eh": 43
+},
+{
+"t": "\u0623\u062e\u0631\u0649",
+"w": 57,
+"h": 40,
+"ew": 57,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S01-empty.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S01-filled",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0645\u0635\u0631",
+"w": 52,
+"h": 40,
+"ew": 52,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062a",
+"w": 68,
+"h": 40,
+"ew": 68,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629",
+"w": 77,
+"h": 40,
+"ew": 77,
+"eh": 43
+},
+{
+"t": "\u0623\u062e\u0631\u0649",
+"w": 57,
+"h": 40,
+"ew": 57,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S01-filled.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S01-longname40",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0645\u0635\u0631",
+"w": 52,
+"h": 40,
+"ew": 52,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062a",
+"w": 68,
+"h": 40,
+"ew": 68,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629",
+"w": 77,
+"h": 40,
+"ew": 77,
+"eh": 43
+},
+{
+"t": "\u0623\u062e\u0631\u0649",
+"w": 57,
+"h": 40,
+"ew": 57,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S01-longname40.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S01-other-currency",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0645\u0635\u0631",
+"w": 52,
+"h": 40,
+"ew": 52,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062a",
+"w": 68,
+"h": 40,
+"ew": 68,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629",
+"w": 77,
+"h": 40,
+"ew": 77,
+"eh": 43
+},
+{
+"t": "\u0623\u062e\u0631\u0649",
+"w": 57,
+"h": 40,
+"ew": 57,
+"eh": 43
+},
+{
+"t": "USD",
+"w": 56,
+"h": 40,
+"ew": 56,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S01-other-currency.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S02-0",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S02-0.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S02-2",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S02-2.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S03-empty",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0646\u0642\u062f",
+"w": 69,
+"h": 40,
+"ew": 69,
+"eh": 43
+},
+{
+"t": "\u062d\u0633\u0627\u0628 \u0628\u0646\u0643\u064a",
+"w": 112,
+"h": 40,
+"ew": 112,
+"eh": 43
+},
+{
+"t": "\u0645\u062d\u0641\u0638\u0629",
+"w": 89,
+"h": 40,
+"ew": 89,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S03-empty.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S03-sheet-cash",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0646\u0642\u062f",
+"w": 69,
+"h": 40,
+"ew": 69,
+"eh": 40
+},
+{
+"t": "\u062d\u0633\u0627\u0628 \u0628\u0646\u0643\u064a",
+"w": 112,
+"h": 40,
+"ew": 112,
+"eh": 40
+},
+{
+"t": "\u0645\u062d\u0641\u0638\u0629",
+"w": 89,
+"h": 40,
+"ew": 89,
+"eh": 40
+},
+{
+"t": "\u0625\u063a\u0644\u0627\u0642",
+"w": 32,
+"h": 32,
+"ew": 43,
+"eh": 43
+},
+{
+"t": "\u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u064a\u0648\u0645",
+"w": 25,
+"h": 40,
+"ew": 30,
+"eh": 40
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S03-sheet-cash.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S03-sheet-closed-scrolllock",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [],
+"flagged": false
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S03-list",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0646\u0642\u062f",
+"w": 69,
+"h": 40,
+"ew": 69,
+"eh": 43
+},
+{
+"t": "\u062d\u0633\u0627\u0628 \u0628\u0646\u0643\u064a",
+"w": 112,
+"h": 40,
+"ew": 112,
+"eh": 43
+},
+{
+"t": "\u0645\u062d\u0641\u0638\u0629",
+"w": 89,
+"h": 40,
+"ew": 89,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S03-list.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S03-reveal",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S03-reveal.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S04-empty",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 38,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "25",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "28",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "\u062b\u0627\u0628\u062a",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S04-empty.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S04-day45",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 38,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "25",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "28",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "\u062b\u0627\u0628\u062a",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S04-day45.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S04-day0",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 38,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "25",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "28",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "\u062b\u0627\u0628\u062a",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S04-day0.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S04-filled",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "1",
+"w": 38,
+"h": 40,
+"ew": 45,
+"eh": 43
+},
+{
+"t": "15",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "25",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "28",
+"w": 46,
+"h": 40,
+"ew": 46,
+"eh": 43
+},
+{
+"t": "\u062b\u0627\u0628\u062a",
+"w": 163,
+"h": 36,
+"ew": 163,
+"eh": 43
+}
+]
+},
+{
+"check": "chipOverflow",
+"ui": "UI-01",
+"detail": [
+"1"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S04-filled.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S04-reveal",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S04-reveal.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S04-reveal-today",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S04-reveal-today.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S05",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"skipped": "native only (isNative); Native verification required"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S08-chooser",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S08-chooser.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S09-offline",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 43,
+"eh": 39
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0635\u062d\u064a\u062d",
+"w": 150,
+"h": 36,
+"ew": 150,
+"eh": 43
+},
+{
+"t": "\u063a\u064a\u0631 \u0635\u062d\u064a\u062d",
+"w": 150,
+"h": 36,
+"ew": 150,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S09-offline.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S09-empty",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0623\u0639\u0645\u0644 \u0641\u064a \u0634\u0631\u0643\u0629\u060c \u0623\u0633\u062a\u0623\u062c\u0631 \u0634\u0642\u0629\u060c \u0628\u0644\u0627 \u062f\u064a\u0648\u0646",
+"w": 233,
+"h": 40,
+"ew": 233,
+"eh": 43
+},
+{
+"t": "\u0623\u0645\u0644\u0643 \u0645\u0646\u0632\u0644\u064a\u060c \u0639\u0644\u064a\u0651 \u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0623\u0631\u064a\u062f \u0627\u0644\u0627\u062f\u062e\u0627\u0631",
+"w": 234,
+"h": 40,
+"ew": 234,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S09-empty.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S09-filled",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0623\u0639\u0645\u0644 \u0641\u064a \u0634\u0631\u0643\u0629\u060c \u0623\u0633\u062a\u0623\u062c\u0631 \u0634\u0642\u0629\u060c \u0628\u0644\u0627 \u062f\u064a\u0648\u0646",
+"w": 233,
+"h": 40,
+"ew": 233,
+"eh": 43
+},
+{
+"t": "\u0623\u0645\u0644\u0643 \u0645\u0646\u0632\u0644\u064a\u060c \u0639\u0644\u064a\u0651 \u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0623\u0631\u064a\u062f \u0627\u0644\u0627\u062f\u062e\u0627\u0631",
+"w": 234,
+"h": 40,
+"ew": 234,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S09-filled.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S09-failed",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0623\u0639\u0645\u0644 \u0641\u064a \u0634\u0631\u0643\u0629\u060c \u0623\u0633\u062a\u0623\u062c\u0631 \u0634\u0642\u0629\u060c \u0628\u0644\u0627 \u062f\u064a\u0648\u0646",
+"w": 233,
+"h": 40,
+"ew": 233,
+"eh": 43
+},
+{
+"t": "\u0623\u0645\u0644\u0643 \u0645\u0646\u0632\u0644\u064a\u060c \u0639\u0644\u064a\u0651 \u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0623\u0631\u064a\u062f \u0627\u0644\u0627\u062f\u062e\u0627\u0631",
+"w": 234,
+"h": 40,
+"ew": 234,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u064b\u0627",
+"\u062a\u0627\u0628\u0639 \u0628\u062f\u0648\u0646\u0647"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S09-failed.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S09-quota",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0623\u0639\u0645\u0644 \u0641\u064a \u0634\u0631\u0643\u0629\u060c \u0623\u0633\u062a\u0623\u062c\u0631 \u0634\u0642\u0629\u060c \u0628\u0644\u0627 \u062f\u064a\u0648\u0646",
+"w": 233,
+"h": 40,
+"ew": 233,
+"eh": 43
+},
+{
+"t": "\u0623\u0645\u0644\u0643 \u0645\u0646\u0632\u0644\u064a\u060c \u0639\u0644\u064a\u0651 \u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0623\u0631\u064a\u062f \u0627\u0644\u0627\u062f\u062e\u0627\u0631",
+"w": 234,
+"h": 40,
+"ew": 234,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u0645\u062a\u0627\u0628\u0639\u0629",
+"\u062a\u0627\u0628\u0639 \u0628\u062f\u0648\u0646\u0647"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S09-quota.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S09-empty",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0623\u0639\u0645\u0644 \u0641\u064a \u0634\u0631\u0643\u0629\u060c \u0623\u0633\u062a\u0623\u062c\u0631 \u0634\u0642\u0629\u060c \u0628\u0644\u0627 \u062f\u064a\u0648\u0646",
+"w": 233,
+"h": 40,
+"ew": 233,
+"eh": 43
+},
+{
+"t": "\u0623\u0645\u0644\u0643 \u0645\u0646\u0632\u0644\u064a\u060c \u0639\u0644\u064a\u0651 \u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0623\u0631\u064a\u062f \u0627\u0644\u0627\u062f\u062e\u0627\u0631",
+"w": 234,
+"h": 40,
+"ew": 234,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u0645\u062a\u0627\u0628\u0639\u0629",
+"\u062a\u0627\u0628\u0639 \u0628\u062f\u0648\u0646\u0647"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S09-empty.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S12-chips-1",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S12-chips-1.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S12-amounttoggle-3",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S12-amounttoggle-3.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S12-toggle-5",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0646\u0639\u0645",
+"w": 167,
+"h": 36,
+"ew": 167,
+"eh": 43
+},
+{
+"t": "\u0644\u0627",
+"w": 167,
+"h": 36,
+"ew": 167,
+"eh": 43
+}
+]
+},
+{
+"check": "radiogroupNoTabStop",
+"ui": "UI-02",
+"detail": [
+"\u0647\u0644 \u062a\u0631\u0633\u0644 \u0645\u0627\u0644\u064b\u0627 \u0644\u0639\u0627\u0626\u0644\u062a\u0643 \u0628\u0627\u0646\u062a\u0638\u0627\u0645\u061f"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S12-toggle-5.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S12-multi-9",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S12-multi-9.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S12-amount-10",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S12-amount-10.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S12-slider-12",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S12-slider-12.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "S15-review",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+},
+{
+"check": "stickyCtaOverlap",
+"ui": "UI-20",
+"detail": [
+"\u0644\u0627 \u0634\u064a\u0621 \u0645\u062e\u0637\u0637"
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-S15-review.png"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "UI05-review",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/flow",
+"violations": [
+{
+"check": "historyBackLeavesFlow",
+"ui": "UI-05",
+"detail": {
+"before": "/budget-setup",
+"after": "/flow",
+"screenChanged": true
+}
+}
+],
+"flagged": true,
+"before": "/budget-setup",
+"after": "/flow"
+},
+{
+"tag": "375-light-ar",
+"scenario": "main",
+"state": "UI05-studio",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/flow",
+"violations": [
+{
+"check": "historyBackLeavesFlow",
+"ui": "UI-05",
+"detail": {
+"before": "/budget-setup",
+"after": "/flow",
+"screenChanged": true
+}
+}
+],
+"flagged": true,
+"before": "/budget-setup",
+"after": "/flow"
+},
+{
+"tag": "375-light-ar-slider",
+"scenario": "slider",
+"state": "S01-locale",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/start",
+"lang": "ar",
+"dir": "ltr",
+"violations": [
+{
+"check": "arabicNotApplied",
+"ui": "i18n",
+"detail": {
+"lang": "ar",
+"dir": "ltr"
+}
+}
+],
+"flagged": true
+},
+{
+"tag": "375-light-ar-slider",
+"scenario": "slider",
+"state": "S12-chips-1",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-slider-S12-chips-1.png"
+},
+{
+"tag": "375-light-ar-slider",
+"scenario": "slider",
+"state": "S12-amounttoggle-3",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-slider-S12-amounttoggle-3.png"
+},
+{
+"tag": "375-light-ar-slider",
+"scenario": "slider",
+"state": "S12-slider-4",
+"vp": "375",
+"theme": "light",
+"loc": "ar",
+"url": "/budget-setup",
+"violations": [
+{
+"check": "hitTarget44",
+"ui": "a11y",
+"detail": [
+{
+"t": "\u062a\u062e\u0637\u0651\u064a \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+"w": 1,
+"h": 1,
+"ew": 1,
+"eh": 1
+},
+{
+"t": "\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+},
+{
+"t": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a. \u0623\u0645\u0631 \u0648\u0627\u062d\u062f \u0628\u062d\u0627\u062c\u0629 \u0625\u0644\u064a\u0643",
+"w": 36,
+"h": 36,
+"ew": 47,
+"eh": 43
+}
+]
+}
+],
+"axe": [],
+"flagged": true,
+"shot": "docs/qa/campaign-2026-11-30-onboarding-budget/runs/G4-ui-evidence/rerun/375-light-ar-slider-S12-slider-4.png"
+}
+]
+}

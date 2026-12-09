@@ -12,6 +12,22 @@ describe('mapOAuthCallbackReason', () => {
   })
 })
 
+describe('mapAuthError rate limit', () => {
+  const rl = Object.assign(new Error('For security purposes, you can only request this after 49 seconds.'), {
+    status: 429,
+    code: 'over_email_send_rate_limit',
+  })
+
+  it('shows the wait in seconds for the forgot-password rate limit', () => {
+    expect(mapAuthError(rl, 'forgot', en)).toBe(en.auth.errorRateLimitWait(49))
+  })
+
+  it('falls back to the generic rate-limit copy when no seconds are given', () => {
+    expect(mapAuthError(Object.assign(new Error('Email rate limit exceeded'), { status: 429 }), 'forgot', en)).toBe(en.auth.errorRateLimit)
+    expect(mapAuthError(Object.assign(new Error('x'), { code: 'over_email_send_rate_limit' }), 'resend', en)).toBe(en.auth.errorRateLimit)
+  })
+})
+
 describe('mapOAuthError', () => {
   it('returns cancelled copy', () => {
     expect(mapOAuthError(null, 'cancelled', en)).toBe(en.auth.oauthCancelled)

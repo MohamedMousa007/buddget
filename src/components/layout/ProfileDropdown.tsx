@@ -8,7 +8,8 @@ import { BarChart3, Bell, CalendarClock, LogIn, Settings, ShieldCheck, Target } 
 import { RotateCwClock } from '@/components/ui/icons/RotateCwClock'
 import { Badge } from '@/components/ui/badge'
 import { SetupChecklistSheet } from '@/components/features/setup/SetupProgressChip'
-import { useSetupProgress } from '@/hooks/useSetupProgress'
+import { useFinishSetup } from '@/hooks/useFinishSetup'
+import { useTourCopy } from '@/lib/i18n/tourCopy'
 import { useStaffAccess } from '@/hooks/useStaffAccess'
 import { usePendingEntries } from '@/lib/alerts/usePending'
 import { useShallow } from 'zustand/react/shallow'
@@ -30,6 +31,8 @@ interface ProfileDropdownProps {
   onClose: () => void
   /** Ref covering the toggle button + dropdown for outside-click detection */
   containerRef: RefObject<HTMLDivElement | null>
+  /** The tour opened the menu by itself: it eases in from the avatar. */
+  openAnimated?: boolean
 }
 
 const itemClass =
@@ -37,11 +40,14 @@ const itemClass =
 
 type Glyph = ComponentType<{ className?: string }>
 
+/** Menu rows the tour rings. */
+const TOUR_TARGETS: Record<string, string> = { '/goals': 'menu-goals', '/paydays': 'menu-income', '/subscriptions': 'menu-subs' }
+
 function Divider() {
   return <div className="border-t border-[var(--color-brand-border)]" />
 }
 
-export function ProfileDropdown({ open, onClose, containerRef }: ProfileDropdownProps) {
+export function ProfileDropdown({ open, onClose, containerRef, openAnimated = false }: ProfileDropdownProps) {
   const pathname = useNavPath()
   const t = useT()
   const copy = useSettingsHubCopy()
@@ -51,7 +57,11 @@ export function ProfileDropdown({ open, onClose, containerRef }: ProfileDropdown
   const profile = useFinanceStore(useShallow((s) => s.profile))
   const isStaff = useStaffAccess()
   const prevPathname = useRef(pathname)
-  const { pct } = useSetupProgress()
+  const finishSetup = useFinishSetup()
+  const tourCopy = useTourCopy()
+  // Under the tour, Finish setup counts its stops ("3 of 9 done"); otherwise the setup checklist's percentage.
+  const pct = finishSetup.pct
+  const setupCount = finishSetup.tour ? tourCopy.finishDone(finishSetup.doneCount, finishSetup.total) : null
   const pendingCount = usePendingEntries().length
   const [setupOpen, setSetupOpen] = useState(false)
 
@@ -106,7 +116,7 @@ export function ProfileDropdown({ open, onClose, containerRef }: ProfileDropdown
   const avatarSrc = resolveProfileAvatarSrc(profile)
   const tile = 'flex min-h-[60px] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-elevated)] px-0.5 py-1.5 text-center text-[0.625rem] font-medium leading-tight text-[var(--color-brand-text-secondary)] transition-colors hover:bg-[var(--color-brand-sunken)] hover:text-[var(--color-brand-text-primary)] [&_svg]:size-[19px] [&_svg]:text-[var(--color-brand-primary-ink)]'
   const link = (href: string, Icon: Glyph, label: string) => (
-    <Link key={href} href={href} onClick={delayedClose} className={`${tile} relative`} role="menuitem">
+    <Link key={href} href={href} onClick={delayedClose} className={`${tile} relative`} role="menuitem" data-tour-target={TOUR_TARGETS[href]}>
       <Icon />
       <span className={localeInlineLabelClass(locale)}>{label}</span>
       {href === '/reports' && insightsDot ? <span role="img" aria-label={t.insights.newBadge} className="absolute end-2 top-2 size-2 rounded-full bg-[var(--color-cat-3)]" /> : null}
@@ -118,7 +128,7 @@ export function ProfileDropdown({ open, onClose, containerRef }: ProfileDropdown
       <SetupChecklistSheet open={setupOpen} onClose={() => { setSetupOpen(false); onClose() }} />
       {open ? (
         <div
-          className="native-scroll absolute end-0 top-full z-50 mt-2 max-h-[calc(100dvh-6rem)] w-[19rem] overflow-y-auto rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[0_24px_50px_-16px_rgba(0,0,0,0.7)]"
+          className={cn('native-scroll absolute end-0 top-full z-50 mt-2 max-h-[calc(100dvh-6rem)] w-[19rem] overflow-y-auto rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[0_24px_50px_-16px_rgba(0,0,0,0.7)]', openAnimated && 'tour-menu-in')}
           role="menu"
         >
           {user && pct < 100 ? (
@@ -127,13 +137,13 @@ export function ProfileDropdown({ open, onClose, containerRef }: ProfileDropdown
                 type="button"
                 data-raw-button-ok="menu row sharing itemClass with the other profile menu items, tinted as the CTA"
                 onClick={() => setSetupOpen(true)}
-                aria-label={t.setup.chipAria(pct)}
+                aria-label={setupCount ? `${t.setup.chipLabel}, ${setupCount}` : t.setup.chipAria(pct)}
                 className={cn(itemClass, 'min-h-11 bg-[var(--color-brand-primary-soft)] font-semibold text-[var(--color-brand-primary-ink)] hover:bg-[var(--color-brand-primary-soft)]/70')}
                 role="menuitem"
               >
                 <span className={localeInlineLabelClass(locale)}>{t.setup.chipLabel}</span>
                 <span aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--color-brand-primary)_22%,transparent)]"><span className="block h-full bg-[var(--color-brand-primary)]" style={{ width: `${pct}%` }} /></span>
-                <span className="font-mono-numbers text-xs">{pct}%</span>
+                <span dir="auto" className="font-mono-numbers text-xs">{setupCount ?? `${pct}%`}</span>
               </button>
               <Divider />
             </>

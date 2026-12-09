@@ -170,7 +170,8 @@ function Flow({ seed, onClose }: { seed: FlowSeed | null; onClose: () => void })
   const [preset, setPreset] = useState<OtherKey | null>(null)
   // Typed data beyond what the seed filled in (a picked category names the goal for the user); Discard drops the saved draft too.
   const [seedName] = useState(form.name)
-  const typed = form.name.trim() !== seedName.trim() || [form.targetAmount, form.alreadySaved, form.fixedAmount, form.limit].some((v) => v.trim() !== '')
+  const [seedAmount] = useState(form.targetAmount)
+  const typed = form.name.trim() !== seedName.trim() || form.targetAmount.trim() !== seedAmount.trim() || [form.alreadySaved, form.fixedAmount, form.limit].some((v) => v.trim() !== '')
   const discard = useDiscardPrompt(typed, () => { form.discard(); onClose() })
 
   if (chat !== null) {

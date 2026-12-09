@@ -1,0 +1,21 @@
+[
+{"q":"card:c18","facts":[{"choice":"Same as \"Salary account\": keep what I have"}]},
+{"q":"card:c19","facts":[{"choice":"Same as \"Umrah savings account\": keep what I have"}]},
+{"q":"fix:accounts.c17:invalid","facts":[{"domain":"accounts","data":{"label":"Gold pounds","type":"gold","role":"store","balance":{"mg":40000,"purity":875}}}]},
+{"q":"fix:spend.c14:invalid","facts":[{"domain":"spend","data":{"cat":"giving.zakat","label":"Zakat","value":{"amt":14000,"cur":"EGP"},"cadence":{"type":"annual","month":2,"day":8}}}]},
+{"q":"account.matures:acc.certificate","facts":[{"domain":"accounts","data":{"label":"Bank certificate","matures":"2028-03-10"}}]},
+{"q":"saved.where:goals.c20","facts":[{"domain":"goals","data":{"label":"Umrah","heldIn":"Umrah savings account"}}]},
+{"q":"goals.order","facts":[{"domain":"goals","data":{"label":"Umrah","priority":1}},{"domain":"goals","data":{"label":"House deposit","priority":2}}]},
+{"q":"schedule.check:spend.c9","facts":[{"domain":"spend","data":{"cat":"food.groceries","value":{"amt":6000,"cur":"EGP"},"cadence":{"type":"monthly"}}}]},
+{"q":"schedule.check:spend.c7","facts":[{"domain":"spend","data":{"cat":"transport.fuel","value":{"amt":3200,"cur":"EGP"},"cadence":{"type":"monthly"}}}]},
+{"q":"bills.other","facts":[{"domain":"spend","data":{"cat":"utilities.internet","value":{"amt":450,"cur":"EGP"}}},{"domain":"spend","data":{"cat":"utilities.mobile","value":{"amt":400,"cur":"EGP"}}}]},
+{"q":"gameya.any","facts":[]},
+{"q":"personal.any","facts":[{"domain":"spend","data":{"cat":"household.personal_care","label":"Personal, clothes, gifts, outings","value":{"amt":4000,"cur":"EGP"}}}]},
+{"q":"support.family","facts":[]},
+{"q":"schedule.check:spend.c11","facts":[{"domain":"spend","data":{"cat":"utilities.electricity","value":{"amt":2000,"cur":"EGP"},"cadence":{"type":"monthly"}}}]},
+{"q":"schedule.check:spend.c12","facts":[{"domain":"spend","data":{"cat":"subscriptions.item","label":"Subscriptions (gym, streaming)","value":{"amt":1600,"cur":"EGP"},"cadence":{"type":"monthly"}}}]},
+{"q":"car.car_insurance","facts":[{"domain":"spend","data":{"cat":"transport.car_insurance","value":{"amt":9500,"cur":"EGP"},"cadence":{"type":"annual","month":1,"day":10}}}]},
+{"q":"car.car_licence","facts":[]},
+{"q":"health.any","facts":[]},
+{"q":"goal.details:goals.c20","facts":[{"domain":"goals","data":{"label":"Umrah","deadline":"2027-02-22"}}]}
+]

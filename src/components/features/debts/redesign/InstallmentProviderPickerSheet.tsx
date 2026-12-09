@@ -106,6 +106,7 @@ export function InstallmentProviderPickerSheet({
                 size="brand"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                autoCapitalize="none"
                 placeholder={t.searchProvider}
                 className="ps-10"
               />

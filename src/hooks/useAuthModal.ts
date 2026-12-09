@@ -10,7 +10,7 @@ import { useT } from '@/lib/i18n'
 import { apiFetch } from '@/lib/apiBase'
 import { applyDeviceTrust, checkThisDevice, trustThisDevice } from '@/lib/auth/deviceTrust'
 import { navigateAfterAuth, safeInternalPath } from '@/lib/auth/postAuthRedirect'
-import { lockScroll, unlockScroll } from '@/lib/ui/scrollLock'
+import { lockScroll } from '@/lib/ui/scrollLock'
 import { isNative } from '@/lib/native/isNative'
 import { MIN_PASSWORD_LEN } from '@/components/features/auth-modal/authModalTokens'
 import { markSessionEphemeral } from '@/hooks/useEphemeralSessionGuard'
@@ -627,10 +627,10 @@ export function useAuthModal() {
       if (e.key === 'Escape') closeAuthModal()
     }
     window.addEventListener('keydown', onKey)
-    lockScroll()
+    const release = lockScroll()
     return () => {
       window.removeEventListener('keydown', onKey)
-      unlockScroll()
+      release()
     }
   }, [closeAuthModal])
 

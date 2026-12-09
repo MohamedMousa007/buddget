@@ -11,6 +11,7 @@ import { profileToRow, profileFromRow } from './mappers/profileMapper'
 import { settingsToRow, settingsFromRow } from './mappers/settingsMapper'
 import { paymentMethodToRow, paymentMethodFromRow } from './mappers/paymentMethodMapper'
 import { accountAdjustmentToRow, accountAdjustmentFromRow } from './mappers/accountAdjustmentMapper'
+import { plannerAnswerToRow, plannerAnswerFromRow } from './mappers/plannerAnswerMapper'
 import { incomeSourceToRow, incomeSourceFromRow } from './mappers/incomeSourceMapper'
 import { incomeEventToRow, incomeEventFromRow } from './mappers/incomeEventMapper'
 import { expenseToRow, expenseFromRow } from './mappers/expenseMapper'
@@ -376,7 +377,7 @@ export async function flushDiff(
   // Writes drain tier by tier so a parent row commits before any child that references it (FK order).
   // Link-column FKs (Q9): income_sources need debts + pockets (level1), income_events need income_sources (level2),
   // and the profile points at the active plan (roots) and the carry pocket (level1), so it goes last.
-  const [roots, level1, level2, level3] = [new OpRunner(client, deletedAt), new OpRunner(client, deletedAt), new OpRunner(client, deletedAt), new OpRunner(client, deletedAt)]
+  const [roots, level1, level2, level3, level4] = [new OpRunner(client, deletedAt), new OpRunner(client, deletedAt), new OpRunner(client, deletedAt), new OpRunner(client, deletedAt), new OpRunner(client, deletedAt)]
 
   // Singletons
   const profileExtras = {
@@ -426,11 +427,13 @@ export async function flushDiff(
   emitList(level2, 'recurring_savings_deposits', next.recurringSavingsDeposits, prev.recurringSavingsDeposits, recurringSavingsDepositToRow, userId)
   emitList(roots, 'goals', next.goals, prev.goals, goalToRow, userId)
   emitList(level1, 'account_adjustments', next.accountAdjustments, prev.accountAdjustments, accountAdjustmentToRow, userId)
+  // No FK but auth.users, so it needs no parent tier; it drains last, after the profile row, as the plan flow answers after it.
+  emitList(level4, 'planner_answers', next.plannerAnswers, prev.plannerAnswers, plannerAnswerToRow, userId)
 
   flushBudgetPlans([roots, level1, level2], userId, prev, next, next.settings.baseCurrency)
   emitList(level1, 'buddgy_memories', next.buddgyMemories, prev.buddgyMemories, memoryToRow, userId)
 
-  const result = mergeResults([await roots.drain(), await level1.drain(), await level2.drain(), await level3.drain()])
+  const result = mergeResults([await roots.drain(), await level1.drain(), await level2.drain(), await level3.drain(), await level4.drain()])
   // Activations reference plans (FK), so they commit only after the plan rows above are in.
   // A re-switch in the same cycle replaces the row, and the one-live-row-per-cycle index would reject
   // the new row while the old one is still live, so the tombstone lands first.
@@ -596,6 +599,7 @@ export async function pullCore(client: Client, userId: string): Promise<Snapshot
     budgetPlanActivations: [],
     buddgyMemories: [],
     accountAdjustments: [],
+    plannerAnswers: [],
   }
 }
 
@@ -606,7 +610,7 @@ export async function pullCore(client: Client, userId: string): Promise<Snapshot
 export async function pullAll(client: Client, userId: string): Promise<Snapshot | null> {
   const [
     profileR, settingsR,
-    pmRows, incomeRows, incomeEvtRows, expenseRows, receiptRows, recExpRows, subRows, debtRows, debtPayRows, recDebtRows, saRows, shRows, stRows, rsdRows, goalRows, planRows, catRows, subcatRows, activationRows, memoryRows, adjRows,
+    pmRows, incomeRows, incomeEvtRows, expenseRows, receiptRows, recExpRows, subRows, debtRows, debtPayRows, recDebtRows, saRows, shRows, stRows, rsdRows, goalRows, planRows, catRows, subcatRows, activationRows, memoryRows, adjRows, answerRows,
   ] = await Promise.all([
     client.from('profiles').select('*').eq('id', userId).maybeSingle(),
     client.from('user_settings').select('*').eq('user_id', userId).maybeSingle(),
@@ -631,6 +635,7 @@ export async function pullAll(client: Client, userId: string): Promise<Snapshot 
     fetchLive(client, 'budget_plan_activations', userId),
     fetchLive(client, 'buddgy_memories', userId),
     fetchLive(client, 'account_adjustments', userId),
+    fetchLive(client, 'planner_answers', userId),
   ])
   throwOnError(profileR, 'profiles')
   throwOnError(settingsR, 'user_settings')
@@ -675,5 +680,6 @@ export async function pullAll(client: Client, userId: string): Promise<Snapshot 
     budgetPlanActivations: activationRows.map(activationFromRow),
     buddgyMemories: memoryRows.map(memoryFromRow),
     accountAdjustments: adjRows.map(accountAdjustmentFromRow),
+    plannerAnswers: answerRows.map(plannerAnswerFromRow),
   }
 }

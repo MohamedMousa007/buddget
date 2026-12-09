@@ -15,6 +15,8 @@ import { useActionToast } from '@/components/ui/ActionToast'
 import { removeMethodWithUndo } from '@/lib/accounts/methodUndo'
 import { cardsToFollow, changeAccountCurrency, ensureCashAccount, followsAccountCurrency, heldIn, updateBalance } from '@/lib/accounts/actions'
 import { computeBalances } from '@/lib/accounts/balance'
+import { pocketsHeldIn } from '@/lib/accounts/pocketsHeldIn'
+import { pocketDisplayName } from '@/lib/savings/pocketIdentity'
 import { allowsNegativeBalance, editedBalance } from '@/lib/accounts/balanceEdit'
 import { sheetActivity } from '@/lib/accounts/cardDetails'
 import { DEFAULT_CASH_ID, canBeParent } from '@/lib/accounts/kinds'
@@ -159,6 +161,7 @@ export function AccountDetailSheet({ open, onClose, account, masked, onMove, onA
     }]),
   ]
 
+  const where = useMemo(() => pocketsHeldIn(ledger.savingsAccounts, method.id, (p) => pocketDisplayName(p, tAll.savingsForms.systemNames)), [ledger.savingsAccounts, method.id, tAll.savingsForms.systemNames])
   const heldPct = balance && balance.balance > 0 ? Math.min(100, (balance.held / balance.balance) * 100) : 0
   const smsMatches = live.data && balance ? Math.abs(balance.balance - live.data.balance) <= Math.max(1, Math.abs(live.data.balance) * 0.005) : false
   const editing = draft !== null
@@ -203,7 +206,7 @@ export function AccountDetailSheet({ open, onClose, account, masked, onMove, onA
                 </div>
                 <div className="mt-2 flex justify-between text-xs text-[var(--color-brand-text-secondary)]">
                   <span><b className="font-mono-numbers font-semibold text-[var(--color-brand-text-primary)]">{fmt(Math.max(0, balance.free))}</b> {lt.free}</span>
-                  <span><b className="font-mono-numbers font-semibold text-[var(--color-brand-text-primary)]">{fmt(balance.held)}</b> {t.setAsideLabel}</span>
+                  <span dir="auto" className="min-w-0 text-end">{where.length ? lt.setAsideIn(fmt(balance.held), where) : <><b className="font-mono-numbers font-semibold text-[var(--color-brand-text-primary)]">{fmt(balance.held)}</b> {t.setAsideLabel}</>}</span>
                 </div>
               </div>
             ) : null}

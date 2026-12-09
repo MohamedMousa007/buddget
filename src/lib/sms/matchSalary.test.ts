@@ -259,6 +259,34 @@ describe('createSmsExpense — adopting a hand-marked payday (QA-49)', () => {
     expect(updates[0].patch).toMatchObject({ amount: 70500, sms_log_id: 'log-1' })
     expect(updates[0].filters).toEqual(expect.arrayContaining([['id', 'ev-hand'], ['user_id', 'u1'], ['is:sms_log_id', null]]))
   })
+
+  // BUD-122: "Won't get it" writes a missed event on the payday (template, occurrence, received_date = due day, no SMS).
+  // The salary SMS that then arrives adopts that row, so the adoption must make it real money on the day it landed.
+  it('a payday skipped by hand becomes received income, dated the SMS day, when its salary SMS arrives', async () => {
+    const updates: Array<Record<string, unknown>> = []
+    const svc = {
+      from: (table: string) => {
+        const c: Record<string, unknown> = {}
+        let patch: Record<string, unknown> | null = null
+        for (const m of ['select', 'eq', 'is', 'neq', 'in', 'not', 'gte', 'lte', 'order', 'limit', 'ilike']) c[m] = () => c
+        c.update = (p: Record<string, unknown>) => { patch = p; return c }
+        c.insert = () => c
+        c.maybeSingle = async () => {
+          if (table === 'income_events' && patch) { updates.push(patch); return { data: { id: 'ev-skip' }, error: null } }
+          return { data: null, error: null }
+        }
+        c.single = async () => ({ data: null, error: null })
+        c.then = (r: (v: unknown) => unknown) => r({ data: [], error: null })
+        return c
+      },
+    } as unknown as Parameters<typeof createSmsExpense>[0]
+    await createSmsExpense(svc, {
+      userId: 'u1', amount: 70000, currency: 'EGP', day: '2026-07-24', kind: 'income', cleanTitle: null, merchantNormalized: null,
+      merchant: null, bankName: null, categoryHint: null, source: 'sms', rawBody: 'credited EGP 70,000.00 salary', last4: null, counterpartyLast4: null,
+      receivedAtIso: '2026-07-24T09:00:00Z', logId: 'log-2', templateId: 'src-bi', occurrenceDate: '2026-07-20', adoptEventId: 'ev-skip',
+    } as SmsRowData)
+    expect(updates[0]).toMatchObject({ amount: 70000, sms_log_id: 'log-2', status: 'confirmed', received_date: '2026-07-24' })
+  })
 })
 
 describe('matchSalary — irregular income', () => {

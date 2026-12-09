@@ -96,7 +96,7 @@ export function CreateChooser(p: CreateChooserProps) {
             </Button>
           ))}
 
-          <div className="flex flex-col gap-3">
+          <div data-tour-target="budget-intents" className="flex flex-col gap-3 rounded-2xl">
             {CREATE_INTENTS.map((i) => {
               const ui = INTENT_UI[i]
               return (

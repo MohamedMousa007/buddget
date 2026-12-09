@@ -25,6 +25,7 @@ import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import { microClassName } from '@/lib/ui/microLabelStyle'
 import { calculateDebtRemaining, totalPaidTowardDebt } from '@/lib/utils/calculations'
+import { useCardDeleteBody } from '@/components/features/accounts/useCardDeleteBody'
 import { formatFlex, formatWhole } from '@/lib/utils/formatters'
 import { useLocale, useT } from '@/lib/i18n'
 import { formatLocalized } from '@/lib/i18n/dateFormat'
@@ -75,6 +76,7 @@ export function DebtDetailSheet({ debtId, onClose, onPay, onEdit, readOnly = fal
   const c = useDebtsV9Copy()
   const { locale } = useLocale()
   const confirm = useConfirm()
+  const cardDeleteBody = useCardDeleteBody()
   const showToast = useActionToast()
   const { removeDebtPayment } = useLinkedDelete()
   const covered = useSettingsStore((s) => s.activeModal === 'addDebt' || s.activeModal === 'editDebt')
@@ -133,14 +135,17 @@ export function DebtDetailSheet({ debtId, onClose, onPay, onEdit, readOnly = fal
           label: c.menu.settle,
           hint: owed ? c.menu.settleOwed : c.menu.settleOwe,
           icon: <CircleCheck className="size-4 shrink-0" />,
-          onSelect: () => void confirm({ title: c.menu.settleTitle(debt.name || who), body: c.menu.settleBody(`${formatWhole(left)} ${unit}`, owed), confirmLabel: c.menu.settle })
-            .then((ok) => { if (ok) { useFinanceStore.getState().clearDebt(debt.id); onClose() } }),
+          // Paid back in full is money in (D43): the Paid back form records the rest into an account, which clears it.
+          onSelect: owed
+            ? () => onPay(debt.id, true)
+            : () => void confirm({ title: c.menu.settleTitle(debt.name || who), body: c.menu.settleBody(`${formatWhole(left)} ${unit}`, owed), confirmLabel: c.menu.settle })
+              .then((ok) => { if (ok) { useFinanceStore.getState().clearDebt(debt.id); onClose() } }),
         },
     {
       label: c.menu.delete,
       destructive: true,
       icon: <Trash2 className="size-4 shrink-0" />,
-      onSelect: () => void confirm({ title: lt.deleteTitle(debt.name || who), body: debt.debtType === 'credit_card' ? t.paymentMethods.deleteCardBody : lt.deleteBody, confirmLabel: t.common.delete, destructive: true })
+      onSelect: () => void confirm({ title: lt.deleteTitle(debt.name || who), body: debt.debtType === 'credit_card' ? cardDeleteBody(debt.linkedPaymentMethodId) : lt.deleteBody, confirmLabel: t.common.delete, destructive: true })
         .then((ok) => { if (ok) { useFinanceStore.getState().deleteDebt(debt.id); onClose() } }),
     },
   ]

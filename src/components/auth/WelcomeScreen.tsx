@@ -1,5 +1,6 @@
 'use client'
 
+import { useForcedDarkStatusBar } from '@/lib/native/useForcedDarkStatusBar'
 import type { CSSProperties } from 'react'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useAuth } from '@/components/auth/auth-context'
@@ -33,6 +34,7 @@ function tickerItemStyle(delaySeconds: number): CSSProperties {
 const ACCENT: CSSProperties = { fontWeight: 700, color: 'var(--color-brand-primary-bright)' }
 
 export function WelcomeScreen() {
+  useForcedDarkStatusBar()
   const { user } = useAuth()
   const profileName = useFinanceStore((s) => s.profile.name)
   const language = useFinanceStore((s) => s.settings.language)

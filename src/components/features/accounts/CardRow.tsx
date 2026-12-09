@@ -7,7 +7,7 @@ import type { PaymentMethod } from '@/lib/store/types'
 import { useT } from '@/lib/i18n'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
 import { CardFaceChip } from './CardFaceChip'
-import { accountDisplayName, accountTitle, cardKindLabel, moneyFlex } from './accountDisplay'
+import { accountDisplayName, accountTitle, cardKindLabel, moneyFlex, nameWithKind } from './accountDisplay'
 
 interface CardRowProps {
   method: PaymentMethod
@@ -44,7 +44,7 @@ export function CardRow({ method, parent, details, masked, onOpen }: CardRowProp
     sub = [kind, String(method.currency)].filter(Boolean).join(' · ')
   }
   // The card's own Name, else the account's Name (or provider) with the kind, as the card sheet titles it.
-  const title = method.label?.trim() || (parent ? `${accountDisplayName(parent)} ${kind}` : bank)
+  const title = method.label?.trim() || (parent ? nameWithKind(accountDisplayName(parent), kind) : bank)
   return (
     <button type="button" onClick={onOpen} data-raw-button-ok="a whole-row tap target, sized by its content"
       aria-label={[bank, kind, method.last4].filter(Boolean).join(' ')}

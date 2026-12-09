@@ -32,6 +32,7 @@ export function AddCatalogStep({ form }: { form: AddSubscriptionFormReturn }) {
   const ui = t.subscriptions.ui.add
   return (
     <>
+      <span hidden data-tour-target="subs-catalog" />
       <div className="relative">
         <Search
           className="pointer-events-none absolute start-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[var(--color-brand-text-muted)]"
@@ -42,6 +43,7 @@ export function AddCatalogStep({ form }: { form: AddSubscriptionFormReturn }) {
           size="brand"
           value={form.search}
           onChange={(e) => form.setSearch(e.target.value)}
+          autoCapitalize="none"
           placeholder={ui.search}
           aria-label={ui.search}
           className="ps-10"

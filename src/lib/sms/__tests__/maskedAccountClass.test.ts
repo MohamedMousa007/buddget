@@ -17,6 +17,9 @@ const REAL_MASKS = [
   '*8639',
   'XXXX2939'.replace(/X/g, '*'),
   '4203',
+  'XXX123', // IPN / ATM family that printed its mask in X letters (audit 2026-12-02)
+  '123XXX45XXX67',
+  'xxx1234',
 ]
 
 describe('MASKED_ACCOUNT_CLASS', () => {
@@ -40,5 +43,13 @@ describe('MASKED_ACCOUNT_CLASS', () => {
 
   it('still fails with the old class, proving the fix is the hyphen', () => {
     expect(new RegExp('^[\\d*]+$').test('103-104***-110')).toBe(false)
+  })
+})
+
+describe('MASKED_ACCOUNT_CLASS on X-letter masks (audit 2026-12-02)', () => {
+  it('a regex written with the class matches its own IPN sample', () => {
+    const body = 'Transfer of EGP 310.25 has been instantly debited from your account XXX123 through IPN on 03-10-2026 08:15 with Ref. a1b2c3d4.'
+    const learned = new RegExp(`Transfer\\s+of\\s+EGP\\s+([\\d,]+\\.?\\d*)\\s+has\\s+been\\s+instantly\\s+debited\\s+from\\s+your\\s+account\\s+(${MASKED_ACCOUNT_CLASS})\\s+through\\s+IPN`)
+    expect(learned.exec(body)?.[2]).toBe('XXX123')
   })
 })

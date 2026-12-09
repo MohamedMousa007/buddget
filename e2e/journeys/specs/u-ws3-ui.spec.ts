@@ -91,10 +91,10 @@ test('U3 empty states on a fresh account: Accounts guide, Savings, Debts, Payday
     for (const n of [/^Bank account Current or savings/, /^Card Debit, credit or prepaid/, /^Wallet InstaPay/]) await expect(page.locator('main').getByRole('button', { name: n })).toBeVisible()
     await expect(page.locator('main').getByRole('link', { name: 'Turn on bank messages to fill this in' })).toBeVisible()
   })
-  await test.step('Savings: "Put money aside" with Pocket, Goal, Gold or investment; no zero hero', async () => {
+  await test.step('Savings: "Put money aside" with Pocket, Property, Gold or investment and Add savings; no zero hero', async () => {
     await page.goto('/wealth', { waitUntil: 'domcontentloaded' })
     await expect(page.locator('main').getByText('Put money aside', { exact: true })).toBeVisible({ timeout: 60_000 })
-    for (const n of [/^Pocket Money for later/, /^Goal A target amount/, /^Gold or investment/]) await expect(page.locator('main').getByRole('button', { name: n })).toBeVisible()
+    for (const n of [/^Pocket Money for later/, /^Property You set the value/, /^Gold or investment/, /^Add savings$/]) await expect(page.locator('main').getByRole('button', { name: n })).toBeVisible()
     await page.locator('main').getByRole('button', { name: /^Pocket Money for later/ }).click()
     await expect(page.getByRole('dialog').last()).toBeVisible()
     await page.keyboard.press('Escape')

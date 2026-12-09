@@ -10,6 +10,8 @@ import { accountTitle, cardKindLabel } from '@/components/features/accounts/acco
 import { BrandMark } from '@/components/features/accounts/BrandMark'
 import { bankLogoForName } from '@/lib/payment/bankLogos'
 import { DayOfMonthSheet } from '@/components/ui/DayOfMonthSheet'
+import { DebtPlanFields } from '@/components/features/debts/redesign/DebtPlanFields'
+import { EMPTY_PLAN_DRAFT, aprOutOfRange, debtPlanPatch, planDraftOfDebt, type DebtPlanDraft } from '@/lib/debts/planFields'
 import { PickerRow } from '@/components/ui/PickerRow'
 import { Pill } from '@/components/ui/PillButton'
 import { useAccountsLtCopy } from '@/lib/i18n/accountsLtCopy'
@@ -52,6 +54,7 @@ import { canHoldParts, hasAccountHistory } from '@/lib/accounts/kinds'
 import { AccountPicker } from '@/components/features/accounts/AccountPicker'
 import { asksPaysFrom } from '@/lib/accounts/cardHold'
 import { useConfirm } from '@/components/ui/dialog/DialogProvider'
+import { useDiscardPrompt } from '@/components/features/savings-v3/useDiscardPrompt'
 
 /** Banks, wallets and cash have their own sheet; this one only adds cards, and edits an account's look, never its kind. */
 const CARD_TYPES: PaymentMethodType[] = ['debit_card', 'credit_card', 'prepaid_card']
@@ -89,6 +92,8 @@ interface Props {
   onBack?: () => void
   /** Types this entry never offers, in the type chips and the provider list (the card-only form hides wallets). */
   excludeTypes?: PaymentMethodType[]
+  /** Budget Builder (flag planner_v3): a credit card also shows "For your plan" (pays in full, monthly payment, statement day, rate), saved with the card's terms in one write. Default off. */
+  planFields?: boolean
 }
 
 
@@ -99,7 +104,7 @@ interface Props {
  */
 export function PaymentMethodSetupSheet({
   open, editing, prefill, baseCurrency, onClose, onSaved, nested = false, lockType, titleOverride, parentAccountId, onDelete, deleteLabel,
-  embedded = false, summary, onBack, excludeTypes,
+  embedded = false, summary, onBack, excludeTypes, planFields = false,
 }: Props) {
   const t = useT()
   const addPaymentMethod = useFinanceStore((s) => s.addPaymentMethod)
@@ -139,6 +144,7 @@ export function PaymentMethodSetupSheet({
   const [ccLimit, setCcLimit] = useState('')
   const [ccOutstanding, setCcOutstanding] = useState('')
   const [ccStatementDay, setCcStatementDay] = useState('')
+  const [cardPlan, setCardPlan] = useState<DebtPlanDraft>(EMPTY_PLAN_DRAFT)
   // Prepaid (WS3 3d): its balance today (required, 0 allowed) and whether it is a virtual or internet card.
   const [prepaidBalance, setPrepaidBalance] = useState('')
   const [isVirtual, setIsVirtual] = useState(false)
@@ -157,7 +163,12 @@ export function PaymentMethodSetupSheet({
   // The new-card debit flow: pick the bank, then its account or a new one. Edits, a card added inside an account and the
   // Debts tab's locked credit card keep their own entries.
   const debitFlow = !editing && !parentAccountId && !lockType
-  useEscapeClose(open && !providerSheetOpen && !curSheetOpen && !daySheetOpen && !accountsOf && !pendingCard && !embedded, onClose)
+  // Typed data on a new card asks before the sheet closes (X, backdrop, swipe, Escape, Android back).
+  const typedNew = !editing && !embedded && [last4 === (prefill?.last4 ?? '') ? '' : last4, label, ccLimit, ccOutstanding, ccStatementDay, prepaidBalance].some((v) => v.trim() !== '')
+  const discard = useDiscardPrompt(typedNew, onClose)
+  // The pinned preview folds away while a text field has focus, so the keyboard leaves room for the form.
+  const [typing, setTyping] = useState(false)
+  useEscapeClose(open && !providerSheetOpen && !curSheetOpen && !daySheetOpen && !accountsOf && !pendingCard && !embedded, discard.close)
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- initialise form when the sheet opens */
@@ -178,8 +189,9 @@ export function PaymentMethodSetupSheet({
         setCcLimit(linked?.creditLimit != null ? String(linked.creditLimit) : '')
         setCcOutstanding(linked?.startingBalance ? String(linked.startingBalance) : '')
         setCcStatementDay(linked?.paymentDueDay != null ? String(linked.paymentDueDay) : '')
+        setCardPlan(linked ? planDraftOfDebt(linked) : EMPTY_PLAN_DRAFT)
       } else {
-        setCcLimit(''); setCcOutstanding(''); setCcStatementDay(''); setPaysFromId(undefined)
+        setCcLimit(''); setCcOutstanding(''); setCcStatementDay(''); setCardPlan(EMPTY_PLAN_DRAFT); setPaysFromId(undefined)
         const parent = parentAccountId ? useFinanceStore.getState().paymentMethods.find((m) => m.id === parentAccountId) : undefined
         if (parent) {
           // A card added under an account starts as that account's debit card: same bank, currency and theme.
@@ -280,7 +292,7 @@ export function PaymentMethodSetupSheet({
   const typeLock: PaymentMethodType | undefined = lockType ?? (editing && !CARD_TYPES.includes(editing.type) ? editing.type : undefined)
   const dayInvalid = type === 'credit_card' && cardDayError(ccStatementDay)
   const plan = planNewCard(type, linkedId, prepaidBalance)
-  const canSave = hasProvider && !dayInvalid && (last4 === '' || isSavableTail(last4)) && (editing || type !== 'prepaid_card' || plan.opening !== null)
+  const canSave = hasProvider && !dayInvalid && !(planFields && type === 'credit_card' && aprOutOfRange(cardPlan.apr)) && (last4 === '' || isSavableTail(last4)) && (editing || type !== 'prepaid_card' || plan.opening !== null)
   // A new debit card with no account goes on to its account step; both are saved there together.
   const needsAccount = !editing && plan.needsAccount
 
@@ -334,6 +346,7 @@ export function PaymentMethodSetupSheet({
           creditLimit: num(ccLimit),
           startingBalance: num(ccOutstanding) ?? linked.startingBalance,
           paymentDueDay: parseCardDay(ccStatementDay) ?? undefined,
+          ...(planFields ? debtPlanPatch('card', cardPlan) : {}),
         })
       }
     }
@@ -381,10 +394,14 @@ export function PaymentMethodSetupSheet({
   const dueDay = parseCardDay(ccStatementDay)
 
   const body = (
-        <div className="flex min-h-0 flex-1 flex-col outline-none">
+        <div
+          className="flex min-h-0 flex-1 flex-col outline-none"
+          onFocusCapture={(e) => setTyping(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)}
+          onBlurCapture={(e) => { if (!(e.relatedTarget instanceof HTMLInputElement || e.relatedTarget instanceof HTMLTextAreaElement)) setTyping(false) }}
+        >
           {/* Light touch: X and swipe close; a pushed step (onBack) keeps its Back. */}
           <V3SheetHeader
-            onClose={onClose}
+            onClose={discard.close}
             leading={
               onBack && !lockType ? (
                 <IconButton aria-label={t.common.back} onClick={onBack} variant="sheetAction">
@@ -399,7 +416,9 @@ export function PaymentMethodSetupSheet({
 
           {/* The preview sits in the sheet's own column, outside the scroll, so it stays in view while the keyboard is up
               and while the look is picked further down (embedded too: BUD-113). */}
-          <div className="shrink-0 px-4"><CardPreview {...previewProps} /></div>
+          <div className={`grid shrink-0 px-4 transition-[grid-template-rows] duration-200 ${typing ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'}`}>
+            <div className="min-h-0 overflow-hidden"><CardPreview {...previewProps} /></div>
+          </div>
           <div className="native-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4">
             <div className="flex flex-col gap-3">
               {summary}
@@ -527,6 +546,9 @@ export function PaymentMethodSetupSheet({
                   </Card>
                 </section>
               ) : null}
+              {type === 'credit_card' && planFields ? (
+                <DebtPlanFields kind="card" value={cardPlan} onChange={(p) => setCardPlan((cur) => ({ ...cur, ...p }))} currency={curCode} zIndexClassName={z.currency} />
+              ) : null}
 
               <section>
                 <h3 className={sectionHead}>{v9.cardFace}</h3>
@@ -624,6 +646,7 @@ export function PaymentMethodSetupSheet({
     <>
       <ModalShell open={open} onBackdropClick={onClose} scrollChild zIndexClassName={z.shell} panelClassName="h-[calc(100dvh-56px)] md:h-[min(88dvh,760px)]">
         {body}
+        {discard.prompt}
       </ModalShell>
       {picker}
     </>

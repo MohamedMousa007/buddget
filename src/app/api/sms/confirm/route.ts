@@ -43,6 +43,8 @@ const bodySchema = z
     // Optional currency confirmation/correction for `currency_provisional` rows.
     currency: z.enum(Constants.public.Enums.currency_code).optional(),
     topUp: topUpSchema.optional(),
+    // The card a confirmed card repayment pays, picked by the user; checked against their active card debts when booked.
+    cardDebtId: idSchema.optional(),
   })
   .refine((d) => !!d.logId || !!d.hash, { message: 'Provide logId or hash' })
 
@@ -216,7 +218,7 @@ export async function POST(request: Request) {
     }
     const tx = answered
       ? await bookAnswer(smsRow, answered)
-      : await createSmsTransaction(service, smsRow, { exchangeRates: DEFAULT_MARKET_RATES, userConfirmed: true })
+      : await createSmsTransaction(service, smsRow, { exchangeRates: DEFAULT_MARKET_RATES, userConfirmed: true, cardDebtId: parsed.data.cardDebtId })
     if (tx.error === 'bad_source' || tx.error === 'no_card' || tx.error === 'no_cash') return fail(tx.error, 422)
 
     const { expenseId, incomeId, debtPaymentId } = tx

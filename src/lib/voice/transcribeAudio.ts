@@ -46,14 +46,16 @@ export async function transcribeAudio(args: {
   signal: AbortSignal
   accessToken?: string | null
   errors: TranscribeErrors
+  /** The tour's voice practice: the route transcribes without booking AI usage. */
+  practice?: boolean
 }): Promise<string> {
-  const { audio, mimeType, signal, accessToken, errors } = args
+  const { audio, mimeType, signal, accessToken, errors, practice } = args
   const mime = audio.type || mimeType || 'audio/mp4'
   const bytes = new Uint8Array(await audio.arrayBuffer())
   let binary = ''
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + 8192, bytes.length)))
   const language = useFinanceStore.getState().settings.language === 'ar' ? 'ar' : 'en'
-  const body = JSON.stringify({ audio: btoa(binary), mimeType: mime, language })
+  const body = JSON.stringify({ audio: btoa(binary), mimeType: mime, language, ...(practice ? { practice: true } : {}) })
 
   const { apiFetchAuth } = await import('@/lib/apiBase')
   const headers: HeadersInit = accessToken

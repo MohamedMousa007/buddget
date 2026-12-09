@@ -7,10 +7,12 @@ import { deepEqual, diffLists } from './diff'
 import { mergeList } from './merge'
 import { noteServerTime, serverInstant } from './serverClock'
 import type { Snapshot } from './snapshot'
+import { preAuthLanguageToKeep } from './settingsLanguage'
 import { holdUnsentBalances } from './unsentLedger'
 import { withoutDeleted } from './pendingDeletes'
 import { memoryFromRow } from './mappers/buddgyMemoryMapper'
 import { accountAdjustmentFromRow } from './mappers/accountAdjustmentMapper'
+import { plannerAnswerFromRow } from './mappers/plannerAnswerMapper'
 import { activationFromRow } from './mappers/budgetActivationMapper'
 import { assembleBudgetPlan } from './mappers/budgetPlanMapper'
 import { debtFromRow } from './mappers/debtMapper'
@@ -62,6 +64,7 @@ export interface MappedDelta {
   goals: ListDelta<Snapshot['goals'][number]>
   buddgyMemories: ListDelta<Snapshot['buddgyMemories'][number]>
   accountAdjustments: ListDelta<Snapshot['accountAdjustments'][number]>
+  plannerAnswers: ListDelta<Snapshot['plannerAnswers'][number]>
   budgetPlans: BudgetPlan[]
   deletedBudgetPlanIds: string[]
   budgetPlanActivations: BudgetPlanActivation[]
@@ -143,6 +146,7 @@ export async function pullDelta(client: SupabaseClient<Database>, since: string 
     goals: listDelta(l.goals, goalFromRow),
     buddgyMemories: listDelta(l.buddgy_memories, memoryFromRow),
     accountAdjustments: listDelta(l.account_adjustments, accountAdjustmentFromRow),
+    plannerAnswers: listDelta(l.planner_answers, plannerAnswerFromRow),
     budgetPlans: p.budget_plans.map((plan) => assembleBudgetPlan({ plan, categories: p.budget_categories, subcategories: p.budget_subcategories })),
     deletedBudgetPlanIds: p.budget_plans_deleted,
     budgetPlanActivations: p.budget_plan_activations.map(activationFromRow),
@@ -192,7 +196,7 @@ export function applyDelta(local: Snapshot, d: MappedDelta, delivered?: Snapshot
   const settings: AppSettings = settingsPending
     ? local.settings
     : d.settings
-    ? { ...d.settings, weekStartDay: d.settings.weekStartDay ?? local.settings.weekStartDay, baseCurrency, secondaryCurrency }
+    ? { ...d.settings, language: preAuthLanguageToKeep(local, d.settings, delivered) ?? d.settings.language, weekStartDay: d.settings.weekStartDay ?? local.settings.weekStartDay, baseCurrency, secondaryCurrency }
     : profileResult
       ? { ...local.settings, baseCurrency, secondaryCurrency }
       : local.settings
@@ -225,6 +229,7 @@ export function applyDelta(local: Snapshot, d: MappedDelta, delivered?: Snapshot
     goals: applyList(local.goals, d.goals, delivered?.goals),
     buddgyMemories: applyList(local.buddgyMemories as WithId[], d.buddgyMemories as ListDelta<WithId>, delivered?.buddgyMemories as WithId[] | undefined) as Snapshot['buddgyMemories'],
     accountAdjustments: applyList(local.accountAdjustments as WithId[], d.accountAdjustments as ListDelta<WithId>, delivered?.accountAdjustments as WithId[] | undefined) as Snapshot['accountAdjustments'],
+    plannerAnswers: applyList(local.plannerAnswers, d.plannerAnswers, delivered?.plannerAnswers),
     budgetPlans: applyListWith(local.budgetPlans as WithId[], { upserts: d.budgetPlans as WithId[], deletedIds: d.deletedBudgetPlanIds }, null, pendingIds(local.budgetPlans as WithId[], delivered?.budgetPlans as WithId[] | undefined), deletedHere) as Snapshot['budgetPlans'],
     budgetPlanActivations: (withoutDeleted(mergeList(local.budgetPlanActivations as WithId[], d.budgetPlanActivations as WithId[], pendingIds(local.budgetPlanActivations as WithId[], delivered?.budgetPlanActivations as WithId[] | undefined)), local.budgetPlanActivations as WithId[], deletedHere) as Snapshot['budgetPlanActivations']).filter((a) => !deadPlans.has(a.planId) && !deadActivations.has(a.id)),
   }

@@ -2,7 +2,7 @@
 
 
 import { usePathname } from 'next/navigation'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { User } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useAuth } from '@/components/auth/AuthProvider'
@@ -17,21 +17,34 @@ import { isNative } from '@/lib/native/isNative'
 import { IconButton } from '@/components/ui/IconButton'
 import { Button } from '@/components/ui/button'
 import { ProgressRing } from '@/components/ui/ProgressRing'
-import { useSetupProgress } from '@/hooks/useSetupProgress'
+import { useFinishSetup } from '@/hooks/useFinishSetup'
 import { BudgetHeaderButton } from '@/components/layout/BudgetHeaderButton'
 import { usePendingEntries, usePendingSeverity } from '@/lib/alerts/usePending'
+import { useTourSession } from '@/lib/onboarding/tourSession'
 
 /** The avatar that opens ProfileDropdown — the mobile header's, and Flow's own header's. */
 function ProfileAvatarWithMenu({ className }: { className?: string }) {
   const t = useT()
   const [open, setOpen] = useState(false)
+  const [animated, setAnimated] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  // The tour asks the menu to open by itself; only the avatar on screen answers (the other header is display:none).
+  useEffect(
+    () =>
+      useTourSession.subscribe((s, prev) => {
+        if (s.menuCloses !== prev.menuCloses) setOpen(false)
+        if (!s.menuOpen || prev.menuOpen || !containerRef.current?.getClientRects().length) return
+        setOpen(true)
+        setAnimated(true)
+      }),
+    [],
+  )
   const { user } = useAuth()
   const configured = useMemo(() => isSupabaseConfigured(), [])
   const profile = useFinanceStore(useShallow((s) => s.profile))
   const src =
     configured && !user ? null : resolveProfileAvatarSrc(profile)
-  const { pct } = useSetupProgress()
+  const { pct } = useFinishSetup()
   const setupActive = pct < 100
   // Something waits on the user: amber, red once it has waited a week. The Inbox lists it.
   const waiting = usePendingEntries()
@@ -52,7 +65,8 @@ function ProfileAvatarWithMenu({ className }: { className?: string }) {
           className="pointer-events-none absolute inset-0 size-full!"
         />
         <IconButton
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => { setOpen((v) => !v); setAnimated(false) }}
+          data-tour-target="profile-avatar"
           variant="tinted"
           size="sm"
           shape="round"
@@ -91,7 +105,7 @@ function ProfileAvatarWithMenu({ className }: { className?: string }) {
           </span>
         ) : null}
       </span>
-      <ProfileDropdown open={open} onClose={() => setOpen(false)} containerRef={containerRef} />
+      <ProfileDropdown open={open} onClose={() => setOpen(false)} containerRef={containerRef} openAnimated={animated} />
     </div>
   )
 }

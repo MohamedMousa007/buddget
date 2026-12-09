@@ -849,7 +849,9 @@ const clear_debt: WriteImpl = {
     const d = found.debt
     const savedSchedules = s.recurringDebtPayments.filter((r) => r.debtId === d.id)
     for (const r of savedSchedules) if (r.isActive) s.updateRecurringDebtPayment(r.id, { isActive: false })
-    s.clearDebt(d.id)
+    // Money owed to the user that is cleared with some left is a dated write-off (D43), as the preview says.
+    if (dirOf(d) === 'they_owe') s.writeOffDebt(d.id)
+    else s.clearDebt(d.id)
     return {
       ok: true,
       message: debtTitle(d),
@@ -908,8 +910,13 @@ const delete_debt: WriteImpl = {
     const p = planDelete(proposal.args)
     if (p.error) return { ok: false, error: 'That debt no longer exists.' }
     const { debts, debtPayments, recurringDebtPayments, goals, expenses, incomeEvents, incomeSources } = p.s
+    const methods = fin().paymentMethods
     fin().deleteDebt(p.d.id)
     const after = fin()
+    // Money owed to the user leaves its repayments behind as account adjustments; undo takes them back with the payments.
+    const keptAsMoneyIn = new Set(after.accountAdjustments.filter((a) => !p.s.accountAdjustments.some((b) => b.id === a.id)).map((a) => a.id))
+    const methodsAfter = after.paymentMethods
+    const methodIds = new Set(methods.filter((m) => { const a = methodsAfter.find((x) => x.id === m.id); return !a || a.closedAt !== m.closedAt || a.isDefault !== m.isDefault }).map((m) => m.id))
     // Deleting the debt cleared the ids that pointed at it on expenses and income rows; undo puts them back.
     const linkKeys = {
       expenses: changedKeys(expenses, after.expenses),
@@ -925,8 +932,10 @@ const delete_debt: WriteImpl = {
       message: debtTitle(p.d),
       undo: () =>
         useFinanceStore.setState((st) => ({
+          paymentMethods: methodIds.size ? [...st.paymentMethods.filter((m) => !methodIds.has(m.id)), ...methods.filter((m) => methodIds.has(m.id))] : st.paymentMethods,
           debts: revertRows(restoreRows(st.debts, debts, new Set([p.d.id])), debts, after.debts, ['linkedCreditCardDebtId']),
           debtPayments: restoreRows(st.debtPayments, debtPayments, new Set(debtPayments.filter((x) => x.debtId === p.d.id).map((x) => x.id))),
+          accountAdjustments: st.accountAdjustments.filter((a) => !keptAsMoneyIn.has(a.id)),
           recurringDebtPayments: restoreRows(st.recurringDebtPayments, recurringDebtPayments, new Set(recurringDebtPayments.filter((r) => r.debtId === p.d.id).map((r) => r.id))),
           goals: revertRows(restoreRows(st.goals, goals, goalGone), goals, goalsAfter, goalKeys, true),
           expenses: revertRows(st.expenses, expenses, expensesAfter, linkKeys.expenses, true),

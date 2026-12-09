@@ -19,6 +19,7 @@ const SLICE_OF_TABLE: Record<string, keyof Snapshot> = {
   recurring_savings_deposits: 'recurringSavingsDeposits',
   goals: 'goals',
   account_adjustments: 'accountAdjustments',
+  planner_answers: 'plannerAnswers',
   buddgy_memories: 'buddgyMemories',
   budget_plans: 'budgetPlans',
   budget_categories: 'budgetPlans',

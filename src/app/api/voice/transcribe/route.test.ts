@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const h = vi.hoisted(() => ({ ctor: vi.fn(), create: vi.fn(), settle: vi.fn(), reserve: vi.fn() }))
+const h = vi.hoisted(() => ({ ctor: vi.fn(), create: vi.fn(), settle: vi.fn(), reserve: vi.fn(), limited: vi.fn() }))
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/server/clientGate', () => ({ gateOutdatedClient: async () => null }))
 vi.mock('@/lib/supabase/resolveRouteUser', () => ({ resolveRouteIdentity: async () => ({ id: 'u1', email: null, amr: [] }) }))
@@ -9,6 +9,8 @@ vi.mock('@/lib/server/ai/quota', () => ({
   settleAiQuota: h.settle,
   quotaDeniedResponse: () => new Response(null, { status: 429 }),
 }))
+vi.mock('@/lib/server/rateLimit', () => ({ isRateLimited: h.limited }))
+vi.mock('@/lib/supabase/service', () => ({ createServiceRoleClient: () => ({}) }))
 vi.mock('groq-sdk', () => ({
   default: class {
     audio = { transcriptions: { create: h.create } }
@@ -26,6 +28,7 @@ describe('POST /api/voice/transcribe', () => {
     h.create.mockReset().mockResolvedValue({ text: 'hi' })
     h.reserve.mockReset().mockResolvedValue({ allowed: true })
     h.settle.mockReset().mockResolvedValue(undefined)
+    h.limited.mockReset().mockResolvedValue(false)
     vi.stubEnv('GROQ_API_KEY', 'k')
   })
 
@@ -77,5 +80,48 @@ describe('POST /api/voice/transcribe', () => {
     await post()
     expect(h.reserve.mock.calls[0][0].estUnits).toBe(1)
     expect(h.settle.mock.calls[0][1].usage.promptTokens).toBe(1)
+  })
+
+  describe('tour voice practice', () => {
+    const practice = (bytes = 10, extra: Record<string, unknown> = { practice: true }) =>
+      POST(new Request('http://x', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ audio: Buffer.alloc(bytes).toString('base64'), mimeType: 'audio/mp4', ...extra }),
+      }) as never)
+
+    it('transcribes without reserving or settling any AI usage', async () => {
+      h.create.mockResolvedValue({ text: 'coffee 45', duration: 3 })
+      const res = await practice()
+      expect(res.status).toBe(200)
+      expect(await res.json()).toMatchObject({ text: 'coffee 45' })
+      expect(h.reserve).not.toHaveBeenCalled()
+      expect(h.settle).not.toHaveBeenCalled()
+    })
+
+    it('settles nothing when the transcription fails', async () => {
+      h.create.mockRejectedValue(Object.assign(new Error('bad'), { status: 400 }))
+      expect((await practice()).status).toBe(502)
+      expect(h.settle).not.toHaveBeenCalled()
+    })
+
+    it('refuses a clip longer than a practice run', async () => {
+      expect((await practice(400_001)).status).toBe(413)
+      expect(h.create).not.toHaveBeenCalled()
+    })
+
+    it('refuses past the daily practice limit, per user', async () => {
+      h.limited.mockResolvedValue(true)
+      expect((await practice()).status).toBe(429)
+      expect(h.limited).toHaveBeenCalledWith(expect.anything(), 'voice_practice:u1', 86_400, 3)
+      expect(h.create).not.toHaveBeenCalled()
+    })
+
+    it('a request without the practice flag is metered as before', async () => {
+      await practice(10, {})
+      expect(h.reserve).toHaveBeenCalledTimes(1)
+      expect(h.settle).toHaveBeenCalledTimes(1)
+      expect(h.limited).not.toHaveBeenCalled()
+    })
   })
 })

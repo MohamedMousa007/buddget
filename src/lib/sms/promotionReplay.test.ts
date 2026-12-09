@@ -55,4 +55,13 @@ describe('checkAndAutoPromote replay check', () => {
     await checkAndAutoPromote('BANK', service)
     expect(updates).toHaveLength(1)
   })
+
+  it('the daily sweep (sender null) promotes eligible templates of every sender, each replayed against its own sender (audit 2026-12-02)', async () => {
+    const { service, updates } = makeService()
+    ;(service.rpc as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ data: [{ template_id: 'tpl-1', sender: 'BANK' }, { template_id: 'tpl-2', sender: 'HOTLINE-19000' }] })
+    const asked: string[] = []
+    await checkAndAutoPromote(null, service, { loadReplayCases: async (s) => { asked.push(s); return [] } })
+    expect(updates).toHaveLength(2)
+    expect(asked).toEqual(['BANK', 'HOTLINE-19000'])
+  })
 })
