@@ -809,11 +809,15 @@ export const useFinanceStore = create<FinanceStore>()(
 
       deletePaymentMethod: (id) => {
         let refused = false
+        let closedCardDebt: string | undefined
         set((state) => {
           const removal = removePaymentMethod(state, id)
           if (removal === 'needs_answer') refused = true
           if (!removal || removal === 'needs_answer') return {}
-          if (removal.closed) return { paymentMethods: removal.paymentMethods }
+          if (removal.closed) {
+            closedCardDebt = state.debts.find((d) => d.debtType === 'credit_card' && d.linkedPaymentMethodId === id)?.id
+            return { paymentMethods: removal.paymentMethods }
+          }
           const dropped = new Set(state.debts.filter((d) => d.linkedPaymentMethodId === id).map((d) => d.id))
           const nextState: FinanceStore = {
             ...state,
@@ -831,6 +835,8 @@ export const useFinanceStore = create<FinanceStore>()(
             goals: reconcileGoalsForState(nextState),
           }
         })
+        // A closed card keeps no debt behind it: deleting the card writes off what it owed, the same way deleting the debt does.
+        if (closedCardDebt) get().deleteDebt(closedCardDebt)
         return !refused
       },
 
