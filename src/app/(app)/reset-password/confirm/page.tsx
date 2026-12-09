@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { isSupabaseConfigured } from '@/lib/supabase/env'
 import { clearBudgetData } from '@/lib/auth/clearBudgetData'
 import { useT } from '@/lib/i18n'
+import { withTrailingSlash } from '@/lib/navigation/navigate'
 import { MIN_PASSWORD_LEN } from '@/components/features/auth-modal/authModalTokens'
 import { PasswordStrengthMeter } from '@/components/features/auth-modal/PasswordStrengthMeter'
 import { AuthPrimaryButton } from '@/components/features/auth-modal/AuthPrimaryButton'
@@ -139,7 +140,7 @@ export default function ResetPasswordConfirmPage() {
     }
     if (fromSettings) {
       // The session survives (other devices were signed out on the server): back to the security screen.
-      window.location.replace('/settings/security')
+      window.location.replace(withTrailingSlash('/settings/security'))
       return
     }
     try {

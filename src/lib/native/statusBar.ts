@@ -1,4 +1,4 @@
-import { SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { SystemBars, SystemBarsStyle, registerPlugin } from '@capacitor/core'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import { getPlatform, isNative } from '@/lib/native/isNative'
 
@@ -9,6 +9,8 @@ export function statusBarFor(effective: Effective): { style: 'DARK' | 'LIGHT'; c
   return effective === 'dark' ? { style: 'DARK', color: '#0A100F' } : { style: 'LIGHT', color: '#F4F7F6' }
 }
 
+const SystemBarBackground = registerPlugin<{ setColor(o: { color: string }): Promise<void> }>('SystemBarBackground')
+
 let forcedDark = 0
 let appEffective: Effective | null = null
 
@@ -18,7 +20,11 @@ function applyBar(effective: Effective): void {
   // SystemBars owns the bar appearance on Android (it re-applies it on config change); without this it follows the OS theme.
   SystemBars.setStyle({ style: style === 'DARK' ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
   StatusBar.setStyle({ style: style === 'DARK' ? Style.Dark : Style.Light }).catch(() => {})
-  if (getPlatform() === 'android') StatusBar.setBackgroundColor({ color }).catch(() => {})
+  if (getPlatform() === 'android') {
+    StatusBar.setBackgroundColor({ color }).catch(() => {})
+    // Edge-to-edge ignores the call above; the strips show the window background, which only the native plugin can paint.
+    SystemBarBackground.setColor({ color }).catch(() => {})
+  }
 }
 
 function currentAppTheme(): Effective {

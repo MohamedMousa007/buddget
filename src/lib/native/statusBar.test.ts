@@ -4,6 +4,7 @@ const setStyle = vi.hoisted(() => vi.fn((_o: { style: string }) => Promise.resol
 vi.mock('@capacitor/core', () => ({
   SystemBars: { setStyle: () => Promise.resolve() },
   SystemBarsStyle: { Dark: 'DARK', Light: 'LIGHT' },
+  registerPlugin: () => ({ setColor: () => Promise.resolve() }),
 }))
 vi.mock('@capacitor/status-bar', () => ({
   StatusBar: { setStyle, setBackgroundColor: () => Promise.resolve() },
