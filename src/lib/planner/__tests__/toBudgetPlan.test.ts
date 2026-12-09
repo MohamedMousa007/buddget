@@ -160,6 +160,12 @@ describe('links: a line is linked only when the app reads the same amount live',
     const m = toBudgetPlan(built.plan, ctxOf(built.snapshot, { debts: new Map([[ROW, line!.funded]]), goals: new Map(), subscriptions: null, cardDebt: new Map([[CARD, ROW]]) }))
     expect(m.categories.find((c) => c.linkType === 'debts')).toMatchObject({ linkIds: [ROW] })
   })
+  test('a catch-up line is never linked, even when its funded amount equals the live minimum', () => {
+    const line = plan.alloc.lines.find((l) => l.id === `${D}#min`)!
+    const caught = { ...plan, alloc: { ...plan.alloc, lines: plan.alloc.lines.map((l) => (l === line ? { ...l, id: `${D}#catchup` } : l)) } } as Plan
+    const m = toBudgetPlan(caught, ctxOf(snapshot, live()))
+    expect(m.categories.filter((c) => c.linkType === 'debts')).toEqual([])
+  })
   test('the links survive the production write path (a non-uuid id would be dropped)', () => {
     const m = toBudgetPlan(plan, ctxOf(snapshot, live()))
     const rows = m.categories.map((c, i) => budgetCategoryToRow(c, 'p', 'u', i, 'EGP'))

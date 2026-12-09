@@ -49,6 +49,15 @@ describe('the store glue', () => {
     expect(live.subscriptions).toBe(16500)
   })
 
+  test('a fixed goal that sits in the savings split is read as a share, so it has no live amount to link', () => {
+    const G = uuid()
+    const goal = { id: G, name: 'Trip', type: 'saving', currency: 'EGP', targetAmount: 50000, status: 'active', fundingMode: 'fixed', monthlyContribution: 500, sharePct: null, frequency: 'monthly', linkedSavingsAccountIds: [], linkedDebtIds: [], priority: 1 }
+    const s = state({ goals: [goal] })
+    expect(liveAmountsOf(s, NOW).goals.get(G)).toBe(50000)
+    const split = { ...s, profile: { ...s.profile, savingsSplit: [{ target_id: G, pct: 20 }] } } as PlannerState
+    expect(liveAmountsOf(split, NOW).goals.has(G)).toBe(false)
+  })
+
   test('a plan built on the live store links the debt and the subscriptions with no drift', () => {
     const { read, plan } = buildPlannerPlan(state(), NOW)
     const m = toBudgetPlan(plan, { newId: uuid, snapshot: read.market, live: liveAmountsOf(state(), NOW) })
