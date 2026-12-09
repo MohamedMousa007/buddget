@@ -350,7 +350,7 @@ add({
   "plan.a_on_b_goes_straight": "{a} on {b}, goes straight to what it is for",
   "plan.back_to_the_plan": "Back to the plan",
   "plan.pay_date_by_pay_date": "Pay date by pay date",
-  "plan.a_month_can_add_up": "A month can add up and still run dry before pay day. This is the same plan on real dates, from {a}, starting with {b} in hand.",
+  "plan.a_month_can_add_up": "This is the same plan on real dates, from {a}, starting with {b} in hand.",
   "plan.what_comes_in_in_a": "What comes in, in a month you can count on",
   "plan.short_this_month": "Short this month",
   "plan.money_left_over": "Money left over",

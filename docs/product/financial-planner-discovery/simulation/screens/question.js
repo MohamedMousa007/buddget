@@ -182,7 +182,7 @@ function questionView(c, f) {
 function goalView(c) {
   const { s, app, plan } = c
   const goals = app.goals ?? []
-  return `<div class="q-body" data-goal-pick="1">${say('curious', t('questions.intent_goal'))}
+  return `<div class="q-body" data-goal-pick="1">${s.welcome ? say('awake', t('build.welcome_back'), t('build.everything_you_told_me_is')) : say('curious', t('questions.intent_goal'))}
   <h2 class="q-title" tabindex="-1">${t('goalpick.title')}</h2><p class="lead">${goals.length ? t('goalpick.lead') : t('goalpick.none')}</p>
   <div class="tiles one">${goals.map((g) => tap(`<span class="tile-ic">${icon('target', 18)}</span><span class="tile-l">${esc(g.name)}${g.targetAmount != null ? `<small> ${money(toMinor(g.targetAmount, g.currency ?? plan.cur), g.currency ?? plan.cur)}${g.targetDate ? ` · ${t('rec.by', { a: dayY(g.targetDate) })}` : ''}</small>` : ''}</span><span class="tick"></span>`, 'pickGoal', { id: g.id }, { cls: 'tile' })).join('')}
   ${tap(`<span class="tile-ic">${icon('plus', 18)}</span><span class="tile-l">${esc(t('goalpick.new'))}</span>${icon('next', 16, 2, 'pr-chev')}`, 'sheet', { id: 'goal:new' }, { cls: 'tile', controls: s.sheet === 'goal:new' ? 'open' : 'shut' })}</div></div>`
@@ -201,9 +201,11 @@ function enoughView(c, f) {
 function endView(c, f) {
   const { s, plan } = c
   const open = plan.questions.filter((x) => s.skip[x.id])
-  return `<div class="q-body" data-end="1">${s.welcome ? say('awake', t('build.welcome_back'), t('build.everything_you_told_me_is')) : say('done', plan.questions.length ? t('build.nothing_more_to_ask_right') : t('build.nothing_left_to_ask'))}
+  const lead = open.length ? t('build.a_open_because_you_said', { a: plural(open.length, t('build.question_stays'), t('build.questions_stay')) }) : t('build.every_part_of_your_picture')
+  // The title says it once; Buddgy's bubble carries the lead (the sentence under the title is the bubble's).
+  return `<div class="q-body" data-end="1">${s.welcome ? say('awake', t('build.welcome_back'), t('build.everything_you_told_me_is')) : say('done', lead)}
   <h2 class="q-title" tabindex="-1">${plan.questions.length ? t('build.nothing_more_to_ask_right') : t('build.nothing_left_to_ask')}</h2>
-  ${insight(c, f)}<p class="lead">${open.length ? t('build.a_open_because_you_said', { a: plural(open.length, t('build.question_stays'), t('build.questions_stay')) }) : t('build.every_part_of_your_picture')}</p>
+  ${insight(c, f)}${s.welcome ? `<p class="lead">${lead}</p>` : ''}
   ${open.map((x) => `<div class="line"><span>${esc(askText(x))}</span><span class="chip ${x.critical ? 'warn' : ''}">${esc(String(s.skip[x.id]).startsWith('later') ? t('q.chip_skipped') : t('q.chip_estimated'))}</span></div>`).join('')}
   ${open.length ? `<div class="quiet-row">${btn(t('build.ask_me_those_again'), 'qAgain', {}, { cls: 'quiet' })}</div>` : ''}
   <div class="row dock">${btn(t('build.build_my_plan'), 'go', { to: plan.alloc.rankNeeded ? 'rank' : 'plan' }, { cls: 'primary' })}</div></div>`
@@ -330,7 +332,7 @@ function answerLine(c, id) {
 export function answersSheet(c) {
   const { s } = c
   const base = compute({ ...s, log: [], trail: [], skip: {}, changing: null }).plan.questions
-  const title = (id) => { const q = base.find((x) => x.id === id); return q ? titleOf(c, q, false) : String(id).startsWith('estimate.confirm:') ? t('answers.estimate_row') : t('answers.other') }
+  const title = (id) => { const q = base.find((x) => x.id === id) ?? c.plan.questions.find((x) => x.id === id); return q ? titleOf(c, q, false) : String(id).startsWith('estimate.confirm:') ? t('answers.estimate_row') : t('answers.other') }
   const ids = [...new Set([...s.log.map((e) => e.q), ...Object.keys(s.skip)])].filter((id) => !String(id).startsWith('card:') || base.some((x) => x.id === id))
   const topicIx = (id) => { const q = base.find((x) => x.id === id); return q ? TOPICS.indexOf(topicOf(q)) : TOPICS.length }
   const sorted = ids.map((id, n) => ({ id, n })).sort((a, b) => topicIx(a.id) - topicIx(b.id) || a.n - b.n).map((x) => x.id)

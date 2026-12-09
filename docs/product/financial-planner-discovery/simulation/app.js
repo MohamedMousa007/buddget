@@ -57,13 +57,20 @@ function render(prev) {
   }
 }
 
+// Replacing the page removes the focused field, and some browsers fire its blur (and so its change) in the middle of
+// that: an action that arrives while a render is under way waits for it, so the page is never replaced twice at once.
+let painting = false
+const waiting = []
 function dispatch(action) {
+  if (painting) { waiting.push(action); return }
   const prev = state
   state = reduce(state, action)
   if (state === prev) return
-  render(prev)
+  painting = true
+  try { render(prev) } finally { painting = false }
   const say = announce(prev, state, action)
   if (say) { $('live').textContent = ''; requestAnimationFrame(() => { $('live').textContent = say }) }
+  while (waiting.length) dispatch(waiting.shift())
 }
 
 // Tapping a button while a field has focus fires the field's change first. That re-render replaces the button before
@@ -101,6 +108,15 @@ document.addEventListener('input', (e) => {
   if (m) m.textContent = i.value || '0'
 })
 document.addEventListener('keydown', (e) => {
+  // Enter in a question's field saves it and continues: the field commits first (blur fires its change), then the
+  // question's own Continue is pressed. Only where a question screen has one.
+  const cont = () => [...document.querySelectorAll('#phone .dock [data-act]')].find((b) => b.dataset.act === 'fSave')
+  if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT' && e.target.dataset.act && cont()) {
+    e.preventDefault()
+    e.target.blur()
+    cont()?.click()
+    return
+  }
   if (e.key !== 'Escape') return
   if (state.sheet) dispatch({ type: 'sheetClose' })
   else if ($('phone').querySelector('.sheet.cheer')) dispatch({ type: 'cheer' })

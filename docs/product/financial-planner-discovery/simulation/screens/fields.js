@@ -58,7 +58,8 @@ function control(q, f, key, value, errs, s, form, single, single1 = false) {
 /** The whole form for one question, with the person's typed values and the engine's messages kept in place. */
 export function questionForm(q, form = {}, errs = [], s = null) {
   const shown = (f, vals) => !f.when || f.when.is.includes(vals?.[f.when.key])
-  const single = q.fields.filter((f) => f.kind === 'amount' && !f.optional).length === 1 && !q.fields.some((f) => f.kind === 'list')
+  // AmountHero shows no label, so it is only used where the question has one amount; two amounts (owed and limit) are labelled rows.
+  const single = q.fields.filter((f) => f.kind === 'amount').length === 1 && !q.fields.some((f) => f.kind === 'list')
   const single1 = savesOnTap(q)
   const parts = q.fields.filter((f) => shown(f, form)).map((f) => {
     if (f.kind !== 'list') return control(q, f, f.key, form[f.key], errs, s, form, single, single1)

@@ -1,0 +1,2890 @@
+{
+ "report": [
+  {
+   "shot": "B-01-start",
+   "sig": "start~~Who would you like to test as?~|start",
+   "small": [
+    "English 139x36",
+    "العربية 139x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Invented people\"",
+    "11px \"M\"",
+    "11px \"Start A: full tour\"",
+    "11px \"R\"",
+    "11px \"Start B: part of the tour\"",
+    "11px \"O\"",
+    "11px \"Start C: no tour\"",
+    "11px \"S\"",
+    "11px \"Start D: older user\"",
+    "11px \"K\"",
+    "11px \"Family of four\"",
+    "11px \"Paid in dollars\"",
+    "11px \"H\"",
+    "11px \"Paid weekly in cash\"",
+    "11px \"N\"",
+    "11px \"Two incomes\"",
+    "11px \"Y\"",
+    "11px \"Short this month\"",
+    "11px \"L\"",
+    "11px \"First budget\"",
+    "11px \"Seasonal income\"",
+    "11px \"T\"",
+    "11px \"Said his pay twice\"",
+    "11px \"D\"",
+    "11px \"Heard wrong once\"",
+    "11px \"F\"",
+    "11px \"Lives in Saudi Arabia\"",
+    "11px \"Lives in Germany\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "F Faisal Lives in Riyadh and plans in ri",
+    "L Lena Lives in Berlin and plans in euro"
+   ],
+   "scrollable": 1811,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-02-budget",
+   "sig": "budget~~Build your budget~|budget",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Start\"",
+    "10px \"Budget builder\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Save more Build a monthly saving habit a",
+    "Build a monthly saving habit around your",
+    "Pick a starting point."
+   ],
+   "scrollable": 377,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-03-sheet-outside-template",
+   "sig": "budget~~Build your budget~S:Template|sheet-outside:template",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 377,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-04-sheet-outside-copy",
+   "sig": "budget~~Build your budget~S:Copy a plan|sheet-outside:copy",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 377,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-05-sheet-test",
+   "sig": "budget~~Build your budget~S:Test menu|sheet-test",
+   "small": [
+    "Close 32x32",
+    "Mohamed 92x40",
+    "Rana 62x40",
+    "Omar 64x40",
+    "Samir 67x40",
+    "Karim 66x40",
+    "Salma 69x40",
+    "Hassan 76x40",
+    "Nour 60x40",
+    "Youssef 79x40",
+    "Layla 63x40",
+    "Mona 65x40",
+    "Tamer 69x40",
+    "Dina 58x40",
+    "Faisal 67x40",
+    "Lena 60x40",
+    "Budget 75x40",
+    "Questions 93x40",
+    "Your plan 88x40",
+    "Pay dates 91x40",
+    "Build it yourself 128x40",
+    "English 135x36",
+    "العربية 135x36",
+    "Match device 89x36",
+    "Light 89x36",
+    "Dark 89x36",
+    "EGP 56x40",
+    "SAR 56x40",
+    "USD 57x40",
+    "EUR 56x40",
+    "KWD 60x40",
+    "Egypt 66x40",
+    "Saudi Arabia 108x40",
+    "Germany 86x40"
+   ],
+   "font": [
+    "10px \"Switch person\"",
+    "10px \"Jump to a stage\"",
+    "10px \"Language\"",
+    "10px \"Theme\"",
+    "10px \"Plan currency\"",
+    "10px \"What would change\"",
+    "10px \"Where they live\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 377,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-06-mohamed-goal",
+   "sig": "questions~opener~Tell me about your month~|mohamed-goal",
+   "small": [
+    "50% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Home\"",
+    "9.6px \"Left after what you must pay\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "In your own words sw119/cw1 clip",
+    "V In your own words sh10/ch1"
+   ],
+   "contrast": [
+    "4.20 15px \"Skip, ask me instead\""
+   ],
+   "fabOverlap": [
+    "flex field-sizing-content w-full rounded",
+    "Continue"
+   ],
+   "scrollable": 348,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-07-sheet-known",
+   "sig": "questions~opener~Tell me about your month~S:What I know|sheet-known",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"From your app\"",
+    "11px \"Debit card\"",
+    "10px \"Each part of your money\"",
+    "11px \"You told us\"",
+    "11px \"We still need this\"",
+    "11px \"One question left\"",
+    "11px \"Nothing here\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 348,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-08-sheet-answers",
+   "sig": "questions~opener~Tell me about your month~S:Your answers|sheet-answers",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Already known\"",
+    "10px \"Still needed\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 348,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-09-fold-checklist",
+   "sig": "questions~opener~Tell me about your month~|fold-checklist",
+   "small": [
+    "50% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Home\"",
+    "9.6px \"Left after what you must pay\"",
+    "10px \"Already known\"",
+    "10px \"Still needed\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "In your own words sw119/cw1 clip",
+    "V In your own words sh10/ch1"
+   ],
+   "contrast": [
+    "4.20 15px \"Skip, ask me instead\""
+   ],
+   "fabOverlap": [
+    "EGP 32,000",
+    "Continue"
+   ],
+   "scrollable": 1098,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-10-mohamed-goal",
+   "sig": "questions~goalPick~Which goal comes first?~|mohamed-goal",
+   "small": [
+    "50% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Home\"",
+    "9.6px \"Left after what you must pay\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "It gets its monthly amount before anythi",
+    "A new goal"
+   ],
+   "scrollable": 129,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "note": "stuck at questions~goalPick~Which goal comes first?~: back: ; sheet: ; goalSkip:Skip ; sheet:50% known ; pickGoal:Dahab trip EGP 15,000 · by 1 Jul 2027 ; sheet:A new goal"
+  },
+  {
+   "shot": "B-11-youssef-debt",
+   "sig": "questions~opener~Tell me about your month~|youssef-debt",
+   "small": [
+    "65% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Home\"",
+    "9.6px \"Left after what you must pay\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "In your own words sw119/cw1 clip",
+    "V In your own words sh10/ch1"
+   ],
+   "contrast": [
+    "4.20 15px \"Skip, ask me instead\""
+   ],
+   "fabOverlap": [
+    "flex field-sizing-content w-full rounded",
+    "Continue"
+   ],
+   "scrollable": 348,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-12-youssef-debt",
+   "sig": "questions~utilities.bills~What do your monthly bills come to, Yous~|youssef-debt",
+   "small": [
+    "65% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Home\"",
+    "9.6px \"Left after what you must pay\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "Your bills sw66/cw1 clip",
+    "V Your bills sh24/ch1"
+   ],
+   "contrast": [],
+   "fabOverlap": [
+    "What do your monthly bills come to, Yous",
+    "Something else"
+   ],
+   "scrollable": 270,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-13-sheet-known",
+   "sig": "questions~utilities.bills~What do your monthly bills come to, Yous~S:What I know|sheet-known",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"From your app\"",
+    "11px \"Credit card\"",
+    "10px \"Each part of your money\"",
+    "11px \"You told us\"",
+    "11px \"One question left\"",
+    "11px \"We still need this\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 270,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-14-sheet-answers",
+   "sig": "questions~utilities.bills~What do your monthly bills come to, Yous~S:Your answers|sheet-answers",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Already known\"",
+    "10px \"Still needed\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 270,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-15-learn",
+   "sig": "questions~utilities.bills~What do your monthly bills come to, Yous~|learn",
+   "small": [
+    "65% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Home\"",
+    "9.6px \"Left after what you must pay\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "Your bills sw66/cw1 clip",
+    "V Your bills sh24/ch1"
+   ],
+   "contrast": [],
+   "fabOverlap": [
+    "What do your monthly bills come to, Yous",
+    "Something else"
+   ],
+   "scrollable": 331,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-16-youssef-debt",
+   "sig": "questions~food.groceries~How much goes on food and groceries in a~|youssef-debt",
+   "small": [
+    "65% known: What I know 115x36",
+    "Food and groceries each month 25x40",
+    "EGP: change the currency 73x26",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Everyday\"",
+    "9.6px \"Left after what you must pay\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [
+    "Not sure? I'll use about EGP 4,000 for n L-8 R328"
+   ],
+   "clip": [],
+   "contrast": [
+    "4.20 15px \"Not sure? I'll use about EGP 4\""
+   ],
+   "fabOverlap": [
+    "How much goes on food and groceries in a",
+    "Continue"
+   ],
+   "scrollable": 312,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-17-youssef-debt",
+   "sig": "questions~children.costs~What do school and care for the children~|youssef-debt",
+   "small": [
+    "78% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Everyday\"",
+    "9.6px \"Left after what you must pay\"",
+    "10px \"Buddgy asks\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "Costs for the children sw158/cw1 clip",
+    "V Costs for the children sh24/ch1"
+   ],
+   "contrast": [],
+   "fabOverlap": [
+    "Tutoring"
+   ],
+   "scrollable": 305,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-18-youssef-debt",
+   "sig": "questions~lifestyle~What goes on going out, clothes and fun ~|youssef-debt",
+   "small": [
+    "78% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Everyday\"",
+    "9.6px \"Left after what you must pay\"",
+    "10px \"Buddgy asks\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "What you spend on sw140/cw1 clip",
+    "V What you spend on sh24/ch1"
+   ],
+   "contrast": [],
+   "fabOverlap": [
+    "Clothes"
+   ],
+   "scrollable": 323,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-19-youssef-debt",
+   "sig": "questions~transport.any~How do you get around, and what does it ~|youssef-debt",
+   "small": [
+    "78% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Everyday\"",
+    "9.6px \"Left after what you must pay\"",
+    "10px \"Buddgy asks\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "How you get around sw147/cw1 clip",
+    "V How you get around sh24/ch1"
+   ],
+   "contrast": [],
+   "fabOverlap": [
+    "Metro"
+   ],
+   "scrollable": 323,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-20-youssef-debt",
+   "sig": "questions~personal.any~What do you spend on yourself in a month~|youssef-debt",
+   "small": [
+    "78% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Everyday\"",
+    "9.6px \"Left after what you must pay\"",
+    "10px \"Buddgy asks\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "What you spend on sw140/cw1 clip",
+    "V What you spend on sh24/ch1"
+   ],
+   "contrast": [],
+   "fabOverlap": [
+    "Clothes"
+   ],
+   "scrollable": 323,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-21-youssef-debt",
+   "sig": "questions~health.any~Does anyone at home need regular medicin~|youssef-debt",
+   "small": [
+    "78% known: What I know 115x36",
+    "Medicine and doctors each month 25x40",
+    "EGP: change the currency 73x26",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Everyday\"",
+    "9.6px \"Left after what you must pay\"",
+    "10px \"Buddgy asks\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [
+    "Not sure? I'll use about EGP 1,200 for n L-6 R326"
+   ],
+   "clip": [],
+   "contrast": [
+    "4.20 15px \"Not sure? I'll use about EGP 1\""
+   ],
+   "fabOverlap": [
+    "Against EGP 14,000 coming in each month.",
+    "Continue"
+   ],
+   "scrollable": 413,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-22-youssef-debt",
+   "sig": "questions~subs.any~Which subscriptions do you pay for?~|youssef-debt",
+   "small": [
+    "84% known: What I know 115x36",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Everyday\"",
+    "9.6px \"Short after what you must pay\"",
+    "10px \"Buddgy asks\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Music",
+    "No subscriptions"
+   ],
+   "scrollable": 231,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-23-recsheet-new",
+   "sig": "questions~subs.any~Which subscriptions do you pay for?~S:Add a subscription|recsheet-new",
+   "small": [
+    "Close 32x32",
+    "Amount 25x40",
+    "EGP: change the currency 73x26",
+    "min-w-0 flex-1 bg-transparent text-end t 122x23",
+    "Weekly 32x36",
+    "Monthly 32x36",
+    "Quarterly 32x36",
+    "Every 6 months 32x36",
+    "Yearly 32x36",
+    "On 56x36",
+    "Off 56x36"
+   ],
+   "font": [],
+   "over": [
+    "Yearly L301 R333"
+   ],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 231,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-24-picker",
+   "sig": "questions~subs.any~Which subscriptions do you pay for?~S:Currency of this amount|picker",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Popular\"",
+    "10px \"All\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 231,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-25-youssef-debt",
+   "sig": "questions~subs.any~Which subscriptions do you pay for?~S:Add a subscription|youssef-debt",
+   "small": [
+    "Close 32x32",
+    "Amount 25x40",
+    "EGP: change the currency 73x26",
+    "min-w-0 flex-1 bg-transparent text-end t 122x23",
+    "Weekly 32x36",
+    "Monthly 32x36",
+    "Quarterly 32x36",
+    "Every 6 months 32x36",
+    "Yearly 32x36",
+    "On 56x36",
+    "Off 56x36"
+   ],
+   "font": [],
+   "over": [
+    "Yearly L301 R333"
+   ],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 231,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-26-youssef-debt",
+   "sig": "questions~card.balance:card.cc~How much is owed on Credit card now, wha~|youssef-debt",
+   "small": [
+    "88% known: What I know 115x36",
+    "Owed on it now 25x40",
+    "EGP: change the currency 73x26",
+    "Its limit (if you know it) 25x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Debts and cards\"",
+    "9.6px \"Short after what you must pay\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "How much is owed on Credit card now, wha",
+    "Continue"
+   ],
+   "scrollable": 417,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-27-mohamed-plan",
+   "sig": "plan~~Your plan~|mohamed-plan",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Everything is covered\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 32,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw106 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 14,070 sw97/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis",
+    "EGP 17,930 sw97/cw67 ellipsis",
+    "EGP 12,688 sw97/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Everything is covered\"",
+    "1.08 32px \"EGP 32,000\"",
+    "1.08 16px \"EGP 14,070\"",
+    "1.08 16px \"EGP 17,930\"",
+    "1.08 16px \"EGP 12,688\""
+   ],
+   "fabOverlap": [
+    "Use this plan"
+   ],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-28-mohamed-ask",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|mohamed-ask",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-29-mohamed-ask-askopen",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|mohamed-ask-askOpen",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-30-mohamed-ask-asktext",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|mohamed-ask-askText",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-31-mohamed-ask-asktopic",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|mohamed-ask-askTopic",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-32-mohamed-plan-sheet-step-needs",
+   "sig": "plan~~Your plan~S:What you need to live|mohamed-plan-sheet-step:needs",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [
+    "What you need to live sw210/cw182 ellipsis"
+   ],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-33-mohamed-plan-sheet-step-owed",
+   "sig": "plan~~Your plan~S:What you owe, and to family|mohamed-plan-sheet-step:owed",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [
+    "What you owe, and to family sw273/cw182 ellipsis"
+   ],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-34-mohamed-plan-sheet-step-living",
+   "sig": "plan~~Your plan~S:Your lifestyle, as you live now|mohamed-plan-sheet-step:living",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [
+    "Your lifestyle, as you live now sw286/cw182 ellipsis"
+   ],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-35-mohamed-plan-sheet-step-reserve",
+   "sig": "plan~~Your plan~S:A fuller safety net|mohamed-plan-sheet-step:reserve",
+   "small": [
+    "Close 32x32",
+    "Why 34x44"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-36-mohamed-plan-sheet-step-goals",
+   "sig": "plan~~Your plan~S:Goals, and money owed to family|mohamed-plan-sheet-step:goals",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [
+    "Goals, and money owed to family sw320/cw182 ellipsis"
+   ],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-37-mohamed-plan-sheet-step-free",
+   "sig": "plan~~Your plan~S:No job yet|mohamed-plan-sheet-step:free",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2063,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-38-mohamed-plan-fold-lines",
+   "sig": "plan~~Your plan~|mohamed-plan-fold-lines",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Everything is covered\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 32,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Food\"",
+    "11px \"You told me\"",
+    "10px \"Housing\"",
+    "10px \"Household and personal\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Subscriptions\"",
+    "11px \"From your app\"",
+    "10px \"What you owe\"",
+    "10px \"Safety net\"",
+    "11px \"Worked out\"",
+    "10px \"Goals\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw106 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 14,070 sw97/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis",
+    "EGP 17,930 sw97/cw67 ellipsis",
+    "EGP 12,688 sw97/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Everything is covered\"",
+    "1.08 32px \"EGP 32,000\"",
+    "1.08 16px \"EGP 14,070\"",
+    "1.08 16px \"EGP 17,930\"",
+    "1.08 16px \"EGP 12,688\""
+   ],
+   "fabOverlap": [
+    "EGP 4,500",
+    "Use this plan"
+   ],
+   "scrollable": 3289,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-39-mohamed-plan-fold-net",
+   "sig": "plan~~Your plan~|mohamed-plan-fold-net",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Everything is covered\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 32,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Food\"",
+    "11px \"You told me\"",
+    "10px \"Housing\"",
+    "10px \"Household and personal\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Subscriptions\"",
+    "11px \"From your app\"",
+    "10px \"What you owe\"",
+    "10px \"Safety net\"",
+    "11px \"Worked out\"",
+    "10px \"Goals\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw106 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 14,070 sw97/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis",
+    "EGP 17,930 sw97/cw67 ellipsis",
+    "EGP 12,688 sw97/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Everything is covered\"",
+    "1.08 32px \"EGP 32,000\"",
+    "1.08 16px \"EGP 14,070\"",
+    "1.08 16px \"EGP 17,930\"",
+    "1.08 16px \"EGP 12,688\""
+   ],
+   "fabOverlap": [
+    "EGP 15,000, about 4.6 weeks of what you ",
+    "A first safety net of EGP 9,741 reached",
+    "A first safety net of EGP 9,741",
+    "reached",
+    "Use this plan"
+   ],
+   "scrollable": 3502,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-40-mohamed-plan-fold-debts",
+   "sig": "plan~~Your plan~|mohamed-plan-fold-debts",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Everything is covered\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 32,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Food\"",
+    "11px \"You told me\"",
+    "10px \"Housing\"",
+    "10px \"Household and personal\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Subscriptions\"",
+    "11px \"From your app\"",
+    "10px \"What you owe\"",
+    "10px \"Safety net\"",
+    "11px \"Worked out\"",
+    "10px \"Goals\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw106 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 14,070 sw97/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis",
+    "EGP 17,930 sw97/cw67 ellipsis",
+    "EGP 12,688 sw97/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Everything is covered\"",
+    "1.08 32px \"EGP 32,000\"",
+    "1.08 16px \"EGP 14,070\"",
+    "1.08 16px \"EGP 17,930\"",
+    "1.08 16px \"EGP 12,688\""
+   ],
+   "fabOverlap": [
+    "When each goal is reached 1 goal",
+    "font-mono-numbers text-lg text-[var(--co",
+    "Use this plan"
+   ],
+   "scrollable": 3571,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-41-mohamed-plan-fold-goals",
+   "sig": "plan~~Your plan~|mohamed-plan-fold-goals",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Everything is covered\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 32,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Food\"",
+    "11px \"You told me\"",
+    "10px \"Housing\"",
+    "10px \"Household and personal\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Subscriptions\"",
+    "11px \"From your app\"",
+    "10px \"What you owe\"",
+    "10px \"Safety net\"",
+    "11px \"Worked out\"",
+    "10px \"Goals\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw106 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 14,070 sw97/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis",
+    "EGP 17,930 sw97/cw67 ellipsis",
+    "EGP 12,688 sw97/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Everything is covered\"",
+    "1.08 32px \"EGP 32,000\"",
+    "1.08 16px \"EGP 14,070\"",
+    "1.08 16px \"EGP 17,930\"",
+    "1.08 16px \"EGP 12,688\""
+   ],
+   "fabOverlap": [
+    "Money that frees up later EGP 1,000 a mo",
+    "font-mono-numbers text-lg text-[var(--co",
+    "Use this plan"
+   ],
+   "scrollable": 3647,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-42-mohamed-plan-fold-free",
+   "sig": "plan~~Your plan~|mohamed-plan-fold-free",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Everything is covered\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 32,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Food\"",
+    "11px \"You told me\"",
+    "10px \"Housing\"",
+    "10px \"Household and personal\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Subscriptions\"",
+    "11px \"From your app\"",
+    "10px \"What you owe\"",
+    "10px \"Safety net\"",
+    "11px \"Worked out\"",
+    "10px \"Goals\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw106 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 14,070 sw97/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis",
+    "EGP 17,930 sw97/cw67 ellipsis",
+    "EGP 12,688 sw97/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Everything is covered\"",
+    "1.08 32px \"EGP 32,000\"",
+    "1.08 16px \"EGP 14,070\"",
+    "1.08 16px \"EGP 17,930\"",
+    "1.08 16px \"EGP 12,688\""
+   ],
+   "fabOverlap": [
+    "If income or prices move Income 10% lowe",
+    "font-mono-numbers text-lg text-[var(--co",
+    "Use this plan"
+   ],
+   "scrollable": 3716,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-43-mohamed-plan-fold-whatif",
+   "sig": "plan~~Your plan~|mohamed-plan-fold-whatif",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Everything is covered\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 32,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Food\"",
+    "11px \"You told me\"",
+    "10px \"Housing\"",
+    "10px \"Household and personal\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Subscriptions\"",
+    "11px \"From your app\"",
+    "10px \"What you owe\"",
+    "10px \"Safety net\"",
+    "11px \"Worked out\"",
+    "10px \"Goals\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw106 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 14,070 sw97/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis",
+    "EGP 17,930 sw97/cw67 ellipsis",
+    "EGP 12,688 sw97/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Everything is covered\"",
+    "1.08 32px \"EGP 32,000\"",
+    "1.08 16px \"EGP 14,070\"",
+    "1.08 16px \"EGP 17,930\"",
+    "1.08 16px \"EGP 12,688\""
+   ],
+   "fabOverlap": [
+    "Income 20% lower everything you must pay",
+    "everything you must pay is still covered",
+    "Use this plan"
+   ],
+   "scrollable": 3842,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-44-mohamed-plan-fold-sharpen",
+   "sig": "plan~~Your plan~|mohamed-plan-fold-sharpen",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Everything is covered\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 32,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Food\"",
+    "11px \"You told me\"",
+    "10px \"Housing\"",
+    "10px \"Household and personal\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Subscriptions\"",
+    "11px \"From your app\"",
+    "10px \"What you owe\"",
+    "10px \"Safety net\"",
+    "11px \"Worked out\"",
+    "10px \"Goals\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw106 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 14,070 sw97/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis",
+    "EGP 17,930 sw97/cw67 ellipsis",
+    "EGP 12,688 sw97/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Everything is covered\"",
+    "1.08 32px \"EGP 32,000\"",
+    "1.08 16px \"EGP 14,070\"",
+    "1.08 16px \"EGP 17,930\"",
+    "1.08 16px \"EGP 12,688\""
+   ],
+   "fabOverlap": [
+    "Use this plan"
+   ],
+   "scrollable": 3954,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-45-mohamed-plan-sheet-activate",
+   "sig": "plan~~Your plan~S:Make New budget your active plan?|mohamed-plan-sheet-activate",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Active now\"",
+    "10px \"New budget\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 3954,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-46-activate",
+   "sig": "plan~~Your plan~S:Make New budget your active plan?|activate",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Active now\"",
+    "10px \"New budget\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 3954,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-47-after-activate",
+   "sig": "plan~~Your plan~S:Make New budget your active plan?|after-activate",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Active now\"",
+    "10px \"New budget\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 3954,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-48-mohamed-dates",
+   "sig": "dates~~Pay date by pay date~|mohamed-dates",
+   "small": [
+    "Why 34x44",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Lowest point\"",
+    "10px \"Due\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [
+    "4.20 15px \"Why\""
+   ],
+   "fabOverlap": [
+    "Back to the plan"
+   ],
+   "scrollable": 2024,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-49-mohamed-manual",
+   "sig": "manual~~Build it yourself~|mohamed-manual",
+   "small": [
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Use this plan"
+   ],
+   "scrollable": 2703,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-50-manedit",
+   "sig": "manual~~Build it yourself~|manEdit",
+   "small": [
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "w-full min-w-0 border bg-[var(--color-br",
+    "Electricity (EGP, each month)",
+    "Use this plan"
+   ],
+   "scrollable": 2703,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-51-mangroup-housing",
+   "sig": "manual~~Build it yourself~|manGroup-housing",
+   "small": [
+    "+ Rent 70x40",
+    "+ Home instalment 146x40",
+    "+ Building fees and upkeep 197x40",
+    "+ Property fees and tax 175x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Use this plan"
+   ],
+   "scrollable": 2839,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-52-mangroup-utilities",
+   "sig": "manual~~Build it yourself~|manGroup-utilities",
+   "small": [
+    "+ Electricity 104x40",
+    "+ Water 78x40",
+    "+ Gas 65x40",
+    "+ Home internet 129x40",
+    "+ Mobile 83x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Transport 7 kinds",
+    "Use this plan"
+   ],
+   "scrollable": 2791,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-53-mangroup-food",
+   "sig": "manual~~Build it yourself~|manGroup-food",
+   "small": [
+    "+ Groceries 100x40",
+    "+ Meals at work 128x40",
+    "+ Eating out 104x40",
+    "+ Food delivery 124x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Family and children 5 kinds",
+    "Use this plan"
+   ],
+   "scrollable": 2791,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-54-mangroup-transport",
+   "sig": "manual~~Build it yourself~|manGroup-transport",
+   "small": [
+    "+ Fuel 67x40",
+    "+ Public transport 141x40",
+    "+ Ride-hailing 115x40",
+    "+ Parking and tolls 145x40",
+    "+ Car servicing and repairs 196x40",
+    "+ Car insurance 127x40",
+    "+ Car licence 110x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "+ Car licence",
+    "Family and children 5 kinds",
+    "Use this plan"
+   ],
+   "scrollable": 2887,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-55-mangroup-family",
+   "sig": "manual~~Build it yourself~|manGroup-family",
+   "small": [
+    "+ Household allowance 173x40",
+    "+ Family support 133x40",
+    "+ Childcare 100x40",
+    "+ Children 93x40",
+    "+ Gifts and occasions 163x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Education 3 kinds",
+    "Household and personal 5 kinds",
+    "Use this plan"
+   ],
+   "scrollable": 2839,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-56-mangroup-health",
+   "sig": "manual~~Build it yourself~|manGroup-health",
+   "small": [
+    "+ Regular medication 161x40",
+    "+ Health insurance 145x40",
+    "+ Doctors and medical 168x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Household and personal 5 kinds",
+    "Use this plan"
+   ],
+   "scrollable": 2839,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-57-mangroup-education",
+   "sig": "manual~~Build it yourself~|manGroup-education",
+   "small": [
+    "+ School fees 114x40",
+    "+ Private tutoring 138x40",
+    "+ Courses 92x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Leisure 3 kinds",
+    "Subscriptions 1 kind",
+    "Use this plan"
+   ],
+   "scrollable": 2791,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-58-mangroup-household",
+   "sig": "manual~~Build it yourself~|manGroup-household",
+   "small": [
+    "+ Household supplies 163x40",
+    "+ Domestic help 130x40",
+    "+ Clothing 93x40",
+    "+ Personal care 125x40",
+    "+ Other yearly cost 148x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Leisure 3 kinds",
+    "Use this plan"
+   ],
+   "scrollable": 2839,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-59-mangroup-leisure",
+   "sig": "manual~~Build it yourself~|manGroup-leisure",
+   "small": [
+    "+ Entertainment 129x40",
+    "+ Travel 78x40",
+    "+ Hobbies 91x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Giving 2 kinds",
+    "Use this plan"
+   ],
+   "scrollable": 2791,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-60-mangroup-subscriptions",
+   "sig": "manual~~Build it yourself~|manGroup-subscriptions",
+   "small": [
+    "+ Subscription 120x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "What is it called?",
+    "w-full min-w-0 border bg-[var(--color-br",
+    "Use this plan"
+   ],
+   "scrollable": 2743,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-61-mangroup-giving",
+   "sig": "manual~~Build it yourself~|manGroup-giving",
+   "small": [
+    "+ Zakat 75x40",
+    "+ Charity 86x40",
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Left after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "What is it called?",
+    "w-full min-w-0 border bg-[var(--color-br",
+    "Use this plan"
+   ],
+   "scrollable": 2743,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-62-mohamed-manual-sheet-activate",
+   "sig": "manual~~Build it yourself~S:Make New budget your active plan?|mohamed-manual-sheet-activate",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Active now\"",
+    "10px \"New budget\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 2743,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-63-youssef-plan",
+   "sig": "plan~~Your plan~|youssef-plan",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Short this month\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Short by\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 14,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw132 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 18,000 sw97/cw68 ellipsis",
+    "EGP 4,000 sw86/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Short this month\"",
+    "1.08 32px \"EGP 14,000\"",
+    "1.08 16px \"EGP 18,000\"",
+    "1.08 16px \"EGP 4,000\"",
+    "1.08 16px \"EGP 0\""
+   ],
+   "fabOverlap": [
+    "Use this plan"
+   ],
+   "scrollable": 1925,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-64-youssef-ask",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|youssef-ask",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1925,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-65-youssef-ask-askopen",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|youssef-ask-askOpen",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1925,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-66-youssef-ask-asktext",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|youssef-ask-askText",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1925,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-67-youssef-ask-asktopic",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|youssef-ask-askTopic",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1925,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-68-youssef-plan-sheet-step-needs",
+   "sig": "plan~~Your plan~S:What you need to live|youssef-plan-sheet-step:needs",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [
+    "What you need to live sw210/cw182 ellipsis"
+   ],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1925,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-69-youssef-plan-sheet-step-owed",
+   "sig": "plan~~Your plan~S:What you owe, and to family|youssef-plan-sheet-step:owed",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [
+    "What you owe, and to family sw273/cw182 ellipsis"
+   ],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1925,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-70-youssef-plan-fold-lines",
+   "sig": "plan~~Your plan~|youssef-plan-fold-lines",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Short this month\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Short by\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 14,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Family and children\"",
+    "11px \"You told me\"",
+    "10px \"Food\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Housing\"",
+    "11px \"You wrote\"",
+    "10px \"What you owe\"",
+    "11px \"Worked out\"",
+    "11px \"in gold\"",
+    "10px \"Safety net\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw132 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 18,000 sw97/cw68 ellipsis",
+    "EGP 4,000 sw86/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Short this month\"",
+    "1.08 32px \"EGP 14,000\"",
+    "1.08 16px \"EGP 18,000\"",
+    "1.08 16px \"EGP 4,000\"",
+    "1.08 16px \"EGP 0\""
+   ],
+   "fabOverlap": [
+    "EGP 700",
+    "Use this plan"
+   ],
+   "scrollable": 3436,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-71-youssef-plan-fold-net",
+   "sig": "plan~~Your plan~|youssef-plan-fold-net",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Short this month\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Short by\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 14,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Family and children\"",
+    "11px \"You told me\"",
+    "10px \"Food\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Housing\"",
+    "11px \"You wrote\"",
+    "10px \"What you owe\"",
+    "11px \"Worked out\"",
+    "11px \"in gold\"",
+    "10px \"Safety net\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw132 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 18,000 sw97/cw68 ellipsis",
+    "EGP 4,000 sw86/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Short this month\"",
+    "1.08 32px \"EGP 14,000\"",
+    "1.08 16px \"EGP 18,000\"",
+    "1.08 16px \"EGP 4,000\"",
+    "1.08 16px \"EGP 0\""
+   ],
+   "fabOverlap": [
+    "A first safety net of EGP 4,154 not with",
+    "not within three years at this pace",
+    "Use this plan"
+   ],
+   "scrollable": 3626,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-72-youssef-plan-fold-debts",
+   "sig": "plan~~Your plan~|youssef-plan-fold-debts",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Short this month\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Short by\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 14,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Family and children\"",
+    "11px \"You told me\"",
+    "10px \"Food\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Housing\"",
+    "11px \"You wrote\"",
+    "10px \"What you owe\"",
+    "11px \"Worked out\"",
+    "11px \"in gold\"",
+    "10px \"Safety net\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw132 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 18,000 sw97/cw68 ellipsis",
+    "EGP 4,000 sw86/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Short this month\"",
+    "1.08 32px \"EGP 14,000\"",
+    "1.08 16px \"EGP 18,000\"",
+    "1.08 16px \"EGP 4,000\"",
+    "1.08 16px \"EGP 0\""
+   ],
+   "fabOverlap": [
+    "Bank debt EGP 80,000 the payment does no",
+    "the payment does not cover the interest",
+    "Use this plan"
+   ],
+   "scrollable": 3963,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-73-youssef-plan-fold-cards",
+   "sig": "plan~~Your plan~|youssef-plan-fold-cards",
+   "small": [
+    "Why 34x44",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Short this month\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Short by\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 14,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Family and children\"",
+    "11px \"You told me\"",
+    "10px \"Food\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Housing\"",
+    "11px \"You wrote\"",
+    "10px \"What you owe\"",
+    "11px \"Worked out\"",
+    "11px \"in gold\"",
+    "10px \"Safety net\"",
+    "11px \"Assumed\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw132 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 18,000 sw97/cw68 ellipsis",
+    "EGP 4,000 sw86/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Short this month\"",
+    "1.08 32px \"EGP 14,000\"",
+    "1.08 16px \"EGP 18,000\"",
+    "1.08 16px \"EGP 4,000\"",
+    "1.08 16px \"EGP 0\"",
+    "4.20 15px \"Why\""
+   ],
+   "fabOverlap": [
+    "Use this plan"
+   ],
+   "scrollable": 4384,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-74-youssef-plan-fold-free",
+   "sig": "plan~~Your plan~|youssef-plan-fold-free",
+   "small": [
+    "Why 34x44",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Short this month\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Short by\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 14,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Family and children\"",
+    "11px \"You told me\"",
+    "10px \"Food\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Housing\"",
+    "11px \"You wrote\"",
+    "10px \"What you owe\"",
+    "11px \"Worked out\"",
+    "11px \"in gold\"",
+    "10px \"Safety net\"",
+    "11px \"Assumed\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw132 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 18,000 sw97/cw68 ellipsis",
+    "EGP 4,000 sw86/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Short this month\"",
+    "1.08 32px \"EGP 14,000\"",
+    "1.08 16px \"EGP 18,000\"",
+    "1.08 16px \"EGP 4,000\"",
+    "1.08 16px \"EGP 0\"",
+    "4.20 15px \"Why\""
+   ],
+   "fabOverlap": [
+    "If income or prices move Income 10% lowe",
+    "font-mono-numbers text-lg text-[var(--co",
+    "Use this plan"
+   ],
+   "scrollable": 4453,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-75-youssef-plan-fold-whatif",
+   "sig": "plan~~Your plan~|youssef-plan-fold-whatif",
+   "small": [
+    "Why 34x44",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Short this month\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Short by\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 14,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Family and children\"",
+    "11px \"You told me\"",
+    "10px \"Food\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Housing\"",
+    "11px \"You wrote\"",
+    "10px \"What you owe\"",
+    "11px \"Worked out\"",
+    "11px \"in gold\"",
+    "10px \"Safety net\"",
+    "11px \"Assumed\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw132 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 18,000 sw97/cw68 ellipsis",
+    "EGP 4,000 sw86/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Short this month\"",
+    "1.08 32px \"EGP 14,000\"",
+    "1.08 16px \"EGP 18,000\"",
+    "1.08 16px \"EGP 4,000\"",
+    "1.08 16px \"EGP 0\"",
+    "4.20 15px \"Why\""
+   ],
+   "fabOverlap": [
+    "Income 10% lower what you must pay would",
+    "what you must pay would be EGP 5,400 mor",
+    "Income 20% lower what you must pay would",
+    "what you must pay would be EGP 6,800 mor",
+    "Use this plan"
+   ],
+   "scrollable": 4748,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-76-youssef-plan-fold-sharpen",
+   "sig": "plan~~Your plan~|youssef-plan-fold-sharpen",
+   "small": [
+    "Why 34x44",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"Short this month\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Short by\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 14,000 goes thi\"",
+    "10px \"Your next three moves\"",
+    "10px \"The details\"",
+    "10px \"Family and children\"",
+    "11px \"You told me\"",
+    "10px \"Food\"",
+    "10px \"Transport\"",
+    "10px \"Bills\"",
+    "10px \"Housing\"",
+    "11px \"You wrote\"",
+    "10px \"What you owe\"",
+    "11px \"Worked out\"",
+    "11px \"in gold\"",
+    "10px \"Safety net\"",
+    "11px \"Assumed\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw132 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "EGP 18,000 sw97/cw68 ellipsis",
+    "EGP 4,000 sw86/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"Short this month\"",
+    "1.08 32px \"EGP 14,000\"",
+    "1.08 16px \"EGP 18,000\"",
+    "1.08 16px \"EGP 4,000\"",
+    "1.08 16px \"EGP 0\"",
+    "4.20 15px \"Why\""
+   ],
+   "fabOverlap": [
+    "Does anyone owe you money? Who, how much",
+    "open",
+    "Use this plan"
+   ],
+   "scrollable": 4986,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-77-youssef-plan-sheet-activate",
+   "sig": "plan~~Your plan~S:Make New budget your active plan?|youssef-plan-sheet-activate",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Active now\"",
+    "10px \"New budget\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 4986,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-78-youssef-dates",
+   "sig": "dates~~Pay date by pay date~|youssef-dates",
+   "small": [
+    "Why 34x44",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Due\"",
+    "11px \"Lowest point\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [
+    "4.20 15px \"Why\""
+   ],
+   "fabOverlap": [
+    "Back to the plan"
+   ],
+   "scrollable": 2523,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-79-youssef-manual",
+   "sig": "manual~~Build it yourself~|youssef-manual",
+   "small": [
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Short after what you must pay\"",
+    "10px \"Already in your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Use this plan"
+   ],
+   "scrollable": 3164,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-80-youssef-manual-sheet-activate",
+   "sig": "manual~~Build it yourself~S:Make New budget your active plan?|youssef-manual-sheet-activate",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Active now\"",
+    "10px \"New budget\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 3164,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-81-omar-plan",
+   "sig": "plan~~Your plan~|omar-plan",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"One answer needed\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 0 goes this mon\"",
+    "10px \"The details\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw116 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"One answer needed\"",
+    "1.08 32px \"EGP 0\""
+   ],
+   "fabOverlap": [
+    "Use this plan"
+   ],
+   "scrollable": 1007,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-82-omar-ask",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|omar-ask",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1007,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-83-omar-ask-askopen",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|omar-ask-askOpen",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1007,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-84-omar-ask-asktext",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|omar-ask-askText",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1007,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-85-omar-ask-asktopic",
+   "sig": "plan~~Your plan~S:Ask Buddgy about your plan|omar-ask-askTopic",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1007,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-86-omar-plan-fold-lines",
+   "sig": "plan~~Your plan~|omar-plan-fold-lines",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"One answer needed\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 0 goes this mon\"",
+    "10px \"The details\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw116 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"One answer needed\"",
+    "1.08 32px \"EGP 0\""
+   ],
+   "fabOverlap": [
+    "When your safety net is ready A first sa",
+    "If income or prices move Income 10% lowe",
+    "Use this plan"
+   ],
+   "scrollable": 1023,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-87-omar-plan-fold-net",
+   "sig": "plan~~Your plan~|omar-plan-fold-net",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"One answer needed\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 0 goes this mon\"",
+    "10px \"The details\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw116 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"One answer needed\"",
+    "1.08 32px \"EGP 0\""
+   ],
+   "fabOverlap": [
+    "A first safety net of EGP 0 reached",
+    "A first safety net of EGP 0",
+    "reached",
+    "A fuller one of EGP 0 (3 months) reached",
+    "Use this plan"
+   ],
+   "scrollable": 1179,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-88-omar-plan-fold-whatif",
+   "sig": "plan~~Your plan~|omar-plan-fold-whatif",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"One answer needed\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 0 goes this mon\"",
+    "10px \"The details\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw116 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"One answer needed\"",
+    "1.08 32px \"EGP 0\""
+   ],
+   "fabOverlap": [
+    "Income 20% lower everything you must pay",
+    "everything you must pay is still covered",
+    "Use this plan"
+   ],
+   "scrollable": 1305,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-89-omar-plan-fold-sharpen",
+   "sig": "plan~~Your plan~|omar-plan-fold-sharpen",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Your plan this month\"",
+    "11px \"One answer needed\"",
+    "10.5px \"You must pay\"",
+    "10.5px \"Left after that\"",
+    "10.5px \"No job yet\"",
+    "10px \"Where your EGP 0 goes this mon\"",
+    "10px \"The details\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [
+    "YOUR PLAN THIS MONTH sw151/cw116 ellipsis",
+    "YOU MUST PAY sw84/cw68 ellipsis",
+    "LEFT AFTER THAT sw99/cw67 ellipsis"
+   ],
+   "contrast": [
+    "1.08 11px \"One answer needed\"",
+    "1.08 32px \"EGP 0\""
+   ],
+   "fabOverlap": [
+    "Where do you live: rented, your own home",
+    "needed",
+    "Use this plan"
+   ],
+   "scrollable": 1543,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-90-omar-plan-sheet-activate",
+   "sig": "plan~~Your plan~S:Make New budget your active plan?|omar-plan-sheet-activate",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Active now\"",
+    "10px \"New budget\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1543,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-91-omar-dates",
+   "sig": "dates~~Pay date by pay date~|omar-dates",
+   "small": [
+    "Why 34x44",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "11px \"Lowest point\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [
+    "4.20 15px \"Why\""
+   ],
+   "fabOverlap": [
+    "Add an income to see what each pay cover",
+    "Back to the plan"
+   ],
+   "scrollable": 324,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-92-omar-manual",
+   "sig": "manual~~Build it yourself~|omar-manual",
+   "small": [
+    "Housing 81x40",
+    "Utilities and communications 210x40",
+    "Food 61x40",
+    "Transport 90x40",
+    "Family and children 151x40",
+    "Health 71x40",
+    "Education 92x40",
+    "Household and personal 180x40",
+    "Leisure 75x40",
+    "Subscriptions 116x40",
+    "Giving 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Add a line\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Comes in",
+    "EGP 0",
+    "Use this plan"
+   ],
+   "scrollable": 1779,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  },
+  {
+   "shot": "B-93-omar-manual-sheet-activate",
+   "sig": "manual~~Build it yourself~S:Make New budget your active plan?|omar-manual-sheet-activate",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [
+    "10px \"Active now\"",
+    "10px \"New budget\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 1779,
+   "fab": "{\"x\":222.984375,\"y\":422,\"width\":85.015625,\"height\":36,\"top\":422,\"right\":308,\"bottom\":458,\"left\":222.984375}"
+  }
+ ],
+ "errs": [
+  "NotFoundError: Failed to set the 'innerHTML' property on 'Element': The node to be removed is no longer a child of this node. Perhaps it was moved in a 'blur' event handler?",
+  "NotFoundError: Failed to set the 'innerHTML' property on 'Element': The node to be removed is no longer a child of this node. Perhaps it was moved in a 'blur' event handler?",
+  "NotFoundError: Failed to set the 'innerHTML' property on 'Element': The node to be removed is no longer a child of this node. Perhaps it was moved in a 'blur' event handler?",
+  "NotFoundError: Failed to set the 'innerHTML' property on 'Element': The node to be removed is no longer a child of this node. Perhaps it was moved in a 'blur' event handler?",
+  "NotFoundError: Failed to set the 'innerHTML' property on 'Element': The node to be removed is no longer a child of this node. Perhaps it was moved in a 'blur' event handler?",
+  "NotFoundError: Failed to set the 'innerHTML' property on 'Element': The node to be removed is no longer a child of this node. Perhaps it was moved in a 'blur' event handler?",
+  "NotFoundError: Failed to set the 'innerHTML' property on 'Element': The node to be removed is no longer a child of this node. Perhaps it was moved in a 'blur' event handler?"
+ ]
+}

@@ -1,0 +1,318 @@
+{
+ "report": [
+  {
+   "shot": "FC-01-youssef-rank",
+   "sig": "rank~~When money is short~|youssef-rank",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"A few questions\"",
+    "10px \"What you need to live\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 0,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-02-youssef-trims",
+   "sig": "trims~~Suggested trims~|youssef-trims",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"A few questions\"",
+    "10px \"Three ways to run this month\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 0,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-03-states-loading",
+   "sig": "states~~Screen states~|states-loading",
+   "small": [
+    "Loading 80x40",
+    "Offline 72x40",
+    "Error on save 112x40",
+    "Empty 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Where your money goes this mon\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "WHERE YOUR MONEY GOES THIS MONTH",
+    "Back"
+   ],
+   "scrollable": 293,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-04-states-offline",
+   "sig": "states~~Screen states~|states-offline",
+   "small": [
+    "Loading 80x40",
+    "Offline 72x40",
+    "Error on save 112x40",
+    "Empty 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Back"
+   ],
+   "scrollable": 183,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-05-states-error",
+   "sig": "states~~Screen states~|states-error",
+   "small": [
+    "Loading 80x40",
+    "Offline 72x40",
+    "Error on save 112x40",
+    "Empty 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"Which day of the month is the \"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 0,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-06-states-empty",
+   "sig": "states~~Screen states~|states-empty",
+   "small": [
+    "Loading 80x40",
+    "Offline 72x40",
+    "Error on save 112x40",
+    "Empty 70x40",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"What Buddgy knows\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "Add an income and your plan appears here",
+    "Back"
+   ],
+   "scrollable": 125,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-07-prices",
+   "sig": "prices~~Prices updated on 15 Dec 2026~|prices",
+   "small": [
+    "Why 34x44",
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"Your plan\"",
+    "10px \"What changes in your plan\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [
+    "These later prices are invented for this"
+   ],
+   "scrollable": 125,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-08-sheet-leave",
+   "sig": "prices~~Prices updated on 15 Dec 2026~S:Your answers are saved. Leave for now?|sheet-leave",
+   "small": [],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 125,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-09-sheet-goal-new",
+   "sig": "prices~~Prices updated on 15 Dec 2026~S:New goal|sheet-goal:new",
+   "small": [
+    "Close 32x32",
+    "Vacation 103x36",
+    "House / Property 154x36",
+    "Car 70x36",
+    "Education / Course 167x36",
+    "Wedding 103x36",
+    "Custom goal 126x36",
+    "Goal name 230x27",
+    "Target 25x40",
+    "Share of savings 93x36",
+    "I add it myself 93x36"
+   ],
+   "font": [],
+   "over": [
+    "Education / Course L371 R538",
+    "Education / Course L406 R525",
+    "Wedding L546 R649",
+    "Wedding L581 R636",
+    "Custom goal L657 R783",
+    "Custom goal L692 R770"
+   ],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 125,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-10-sheet-ask",
+   "sig": "prices~~Prices updated on 15 Dec 2026~S:Ask Buddgy about your plan|sheet-ask",
+   "small": [
+    "Close 32x32"
+   ],
+   "font": [],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 125,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-11-karim-rank",
+   "sig": "rank~~When money is short~|karim-rank",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"A few questions\"",
+    "10px \"What you need to live\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 0,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-12-karim-trims",
+   "sig": "trims~~Suggested trims~|karim-trims",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"A few questions\"",
+    "10px \"Three ways to run this month\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 0,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-13-mohamed-rank",
+   "sig": "rank~~When money is short~|mohamed-rank",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"A few questions\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 0,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  },
+  {
+   "shot": "FC-14-mohamed-trims",
+   "sig": "trims~~Suggested trims~|mohamed-trims",
+   "small": [
+    "Test menu 85x36"
+   ],
+   "font": [
+    "10px \"A few questions\"",
+    "10px \"Three ways to run this month\"",
+    "10.5px \"Flow\"",
+    "10.5px \"Accounts\"",
+    "10.5px \"Savings\"",
+    "10.5px \"Debts\""
+   ],
+   "over": [],
+   "clip": [],
+   "contrast": [],
+   "fabOverlap": [],
+   "scrollable": 0,
+   "fab": "{\"x\":295.984375,\"y\":706,\"width\":85.015625,\"height\":36,\"top\":706,\"right\":381,\"bottom\":742,\"left\":295.984375}"
+  }
+ ],
+ "errs": []
+}

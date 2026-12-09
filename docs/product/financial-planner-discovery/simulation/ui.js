@@ -61,6 +61,11 @@ export function nameField({ id, label, type, params = {}, value = '', placeholde
   return `<div class="hn-label"><input class="hn-input" id="${esc(id)}" type="text" dir="auto" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(value)}" aria-label="${esc(label)}"${described(id, null, err)}${act(type, params)}>${pencil}</div>${notes(id, null, err)}`
 }
 
+/** CurrencyList's search: an Input (size brand) with the Search icon at its start and the label as the placeholder. */
+export function searchField({ id, label, type, value = '', icon = '' }) {
+  return `<div class="cur-search"><span class="cur-search-i" aria-hidden="true">${icon}</span><input class="input ps-10" id="${esc(id)}" type="search" inputmode="search" autocomplete="off" placeholder="${esc(label)}" aria-label="${esc(label)}" value="${esc(value)}"${act(type)}></div>`
+}
+
 /** A labelled text area: commits on change, like a field. */
 export function area({ id, label, type, params = {}, value = '', dir, lang, placeholder }) {
   return `<div class="fld"><label class="fld-l" for="${esc(id)}">${esc(label)}</label><textarea class="textarea" id="${esc(id)}" rows="6"${placeholder ? ` placeholder="${esc(placeholder)}"` : ''}${dir ? ` dir="${dir}"` : ''}${lang ? ` lang="${esc(lang)}"` : ''}${act(type, params)}>${esc(value)}</textarea></div>`

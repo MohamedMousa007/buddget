@@ -73,8 +73,8 @@ export const REAL = {
   // layout/DesktopHeaderBar.tsx (mobile row) + BudgetHeaderButton.tsx (brand variant on a budget route) + avatar
   hdr: `flex h-14 shrink-0 items-center gap-2.5 px-5 border-b border-${C('border')}`,
   'hdr-logo': 'shrink-0 py-2.5',
-  'hdr-div': `h-4 w-px shrink-0 bg-${C('border')}`,
-  'hdr-title': `min-w-0 truncate text-sm font-semibold text-${C('text-secondary')}`,
+  'hdr-div': `h-4 w-px shrink-0 max-[359px]:hidden bg-${C('border')}`,
+  'hdr-title': `min-w-0 truncate max-[359px]:hidden text-sm font-semibold text-${C('text-secondary')}`,
   'hdr-end': 'ms-auto flex shrink-0 items-center gap-1',
   'hdr-btn-wrap': 'relative inline-flex size-11 items-center justify-center',
   'hdr-budget': `flex size-9 items-center justify-center rounded-full bg-${C('primary-soft')} text-${C('primary-ink')}`,
@@ -126,9 +126,11 @@ export const REAL = {
   'card answer': `flex flex-col gap-2 rounded-2xl bg-${C('primary-soft')} p-3 text-[0.8125rem] leading-snug text-${C('text-primary')} [&>b]:font-semibold`,
   rows: CARD('p-0', `${DIVIDE} overflow-hidden`),
   kv: KV,
+  'kv stack': KV.replace('items-center justify-between gap-3', 'flex-col items-start justify-center gap-0.5').replace('[&>span:last-child]:max-w-[55%]', '[&>span:last-child]:max-w-full').replace('[&>span:last-child]:text-end', '[&>span:last-child]:text-start'),
   'kv charged': KV,
   'kv hold': KV,
-  'kv rec-row': KV,
+  // A record's row: the value and its Edit sit on one line (the figure may be long: "EGP 32,000 a month").
+  'kv rec-row': KV.replace('[&>span:last-child]:max-w-[55%]', '[&>span:last-child]:max-w-[72%] [&>span:last-child]:flex [&>span:last-child]:items-center [&>span:last-child]:justify-end [&>span:last-child]:gap-1'),
   'kv tell-row': `${KV} flex-wrap`,
   'kv tap-kv': `${KV} rounded-xl transition-colors hover:bg-${C('elevated')}`,
   line: `${LEDGER} justify-between [&>span:first-child]:min-w-0 [&>span:first-child]:flex-1 [&>span:first-child]:text-[0.9375rem] [&>span:first-child]:font-semibold [&>span:first-child]:text-${C('text-primary')} [&>span:last-child]:tabular-nums [&>span:last-child]:text-[0.9375rem] [&>span:last-child]:font-semibold`,
@@ -172,8 +174,9 @@ export const REAL = {
   'act-row': 'px-4 py-3',
   'act-l': `text-xs text-${C('text-secondary')}`,
   'act-vals': 'mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-2',
-  'act-v': `font-mono-numbers text-lg font-semibold text-${C('text-primary')}`,
-  'act-v new': `text-end font-mono-numbers text-lg font-semibold text-${C('green')}`,
+  // .font-mono-numbers sets direction: ltr, so in Arabic the cell's own start and end are left and right: mirrored here.
+  'act-v': `font-mono-numbers text-lg font-semibold rtl:text-right text-${C('text-primary')}`,
+  'act-v new': `text-end font-mono-numbers text-lg font-semibold rtl:text-left text-${C('green')}`,
   'act-note': `flex gap-3 rounded-2xl bg-${C('primary-soft')} p-3.5 [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-${C('primary-ink')} [&_b]:block [&_b]:text-sm [&_b]:font-semibold [&_b]:text-${C('text-primary')} [&_p]:text-sm [&_p]:text-${C('text-secondary')}`,
   'act-hint': `text-xs text-${C('text-muted')}`,
   'btn outline-block': button('outline', 'ctaBlock'),
@@ -225,6 +228,7 @@ export const REAL = {
   'btn pill on': `${CHIP} ${CHIP_ON}`,
   'btn pill suggest': `${CHIP} ${CHIP_OFF}`,
   pick: 'flex flex-wrap gap-2',
+  'pick lib-chips': 'flex flex-wrap gap-2 px-4 pb-4',
   'skip-b': 'w-11 shrink-0',
   // ui/IconButton.tsx
   'icon-tap hdr-test': `${IB0} size-11 [&_svg:not([class*='size-'])]:size-5 rounded-xl border-transparent text-${C('text-secondary')} hover:bg-${C('elevated')} hover:text-${C('text-primary')}`,
@@ -244,10 +248,10 @@ export const REAL = {
   'qbar-sub': `flex items-center gap-2 px-4 pb-2 pt-1.5`,
   'known-n': 'ms-auto',
   'known-chip': `${B0} ${BS.touch} ${BV.ghost} h-11 gap-1.5 rounded-full px-2.5 font-mono-numbers text-xs text-${C('text-secondary')}`,
-  'left-fig good': `flex items-baseline gap-1.5 text-xs text-${C('text-secondary')} [&_b]:tabular-nums [&_b]:text-[0.9375rem] [&_b]:font-semibold [&_b]:text-${C('green')} [&_s]:tabular-nums [&_s]:text-${C('text-muted')}`,
-  'left-fig warn': `flex items-baseline gap-1.5 text-xs text-${C('text-secondary')} [&_b]:tabular-nums [&_b]:text-[0.9375rem] [&_b]:font-semibold [&_b]:text-${C('amber')} [&_s]:tabular-nums [&_s]:text-${C('text-muted')}`,
-  'left-fig bad': `flex items-baseline gap-1.5 text-xs text-${C('text-secondary')} [&_b]:tabular-nums [&_b]:text-[0.9375rem] [&_b]:font-semibold [&_b]:text-${C('red-text')} [&_s]:tabular-nums [&_s]:text-${C('text-muted')}`,
-  moved: 'inline-flex items-baseline gap-1.5',
+  'left-fig good': `flex min-w-0 items-baseline gap-1.5 whitespace-nowrap text-xs text-${C('text-secondary')} [&_small]:min-w-0 [&_small]:truncate [&_small]:text-[0.6875rem] [&_b]:tabular-nums [&_b]:text-[0.9375rem] [&_b]:font-semibold [&_b]:text-${C('green')} [&_s]:tabular-nums [&_s]:text-${C('text-muted')}`,
+  'left-fig warn': `flex min-w-0 items-baseline gap-1.5 whitespace-nowrap text-xs text-${C('text-secondary')} [&_small]:min-w-0 [&_small]:truncate [&_small]:text-[0.6875rem] [&_b]:tabular-nums [&_b]:text-[0.9375rem] [&_b]:font-semibold [&_b]:text-${C('amber')} [&_s]:tabular-nums [&_s]:text-${C('text-muted')}`,
+  'left-fig bad': `flex min-w-0 items-baseline gap-1.5 whitespace-nowrap text-xs text-${C('text-secondary')} [&_small]:min-w-0 [&_small]:truncate [&_small]:text-[0.6875rem] [&_b]:tabular-nums [&_b]:text-[0.9375rem] [&_b]:font-semibold [&_b]:text-${C('red-text')} [&_s]:tabular-nums [&_s]:text-${C('text-muted')}`,
+  moved: 'inline-flex shrink-0 items-baseline gap-1.5',
   'q-body': 'q-body flex flex-col gap-5',
   'q-head': 'flex flex-col gap-1.5',
   'q-mark': 'flex items-end gap-3',
@@ -258,11 +262,12 @@ export const REAL = {
   'why-text': `flex flex-col gap-1 text-[0.84375rem] text-${C('text-secondary')}`,
   answer: 'flex flex-col gap-3',
   'quiet-row': '-mt-2 flex justify-center',
-  tiles: 'grid grid-cols-2 gap-2',
+  // Two columns; on a 320 px phone one, so a label such as "streaming" is never broken inside a word.
+  tiles: 'grid grid-cols-2 gap-2 max-[359px]:grid-cols-1',
   'tiles one': 'grid grid-cols-1 gap-2',
   tile: `${SC} ${SC_OFF}`,
   'tile on': `${SC} ${SC_ON}`,
-  'tile none-tile': `${SC} ${SC_OFF}`,
+  'tile none-tile': `${SC} ${SC_OFF} col-span-2`,
   'tile-ic': `flex size-8 shrink-0 items-center justify-center rounded-lg bg-${C('elevated')} text-${C('primary-ink')} [&_svg]:size-[18px]`,
   'tile-l': `min-w-0 flex-1 text-[0.90625rem] font-semibold leading-snug text-${C('text-primary')} [&_small]:block [&_small]:text-xs [&_small]:font-normal [&_small]:text-${C('text-secondary')}`,
   tick: `flex size-5 shrink-0 items-center justify-center rounded-full border border-${C('border')}`,
@@ -279,7 +284,7 @@ export const REAL = {
   'ah-row': 'flex items-baseline justify-center gap-1.5 mt-1',
   'ah-label': `flex items-baseline ${DIGITS}`,
   'ah-box': 'relative inline-block',
-  'ah-mirror': 'invisible whitespace-pre',
+  'ah-mirror': 'invisible inline-block min-w-11 whitespace-pre text-center',
   'ah-input': `absolute inset-0 w-full min-w-0 bg-transparent outline-none placeholder:text-${C('text-muted')} text-center`,
   'ah-unit': UNIT,
   'ah-line': `mt-2 min-h-5 text-[0.8125rem] text-${C('text-secondary')}`,
@@ -418,6 +423,8 @@ export const REAL = {
   'sg-note': `mt-2 px-1 text-xs text-${C('text-secondary')}`,
   // PickerRow-shaped field row with an input (InputRow / TextRow)
   'in-row': 'flex min-h-[52px] items-center gap-3 px-4',
+  // A row whose control needs the whole width (two long choices): the label above, the control under it.
+  'in-row stack': 'flex min-h-[52px] flex-col items-stretch gap-2 px-4 py-3',
   'in-row-l': ROW_L,
   'in-row-v': `min-w-0 flex-1 bg-transparent text-end text-[0.9375rem] font-medium text-${C('text-primary')} outline-none placeholder:font-normal placeholder:text-${C('text-muted')}`,
   'in-row-v amt': `min-w-0 flex-1 bg-transparent text-end text-[0.9375rem] font-medium text-${C('text-primary')} outline-none placeholder:font-normal placeholder:text-${C('text-muted')} font-mono-numbers`,
@@ -476,7 +483,26 @@ export const REAL = {
   quote: `text-[0.84375rem] text-${C('text-secondary')}`,
   tell: 'flex flex-col gap-2',
   'goal-rows': 'flex flex-col gap-2',
-  'row-del': 'absolute end-2 top-2',
+  // ui/CurrencyList.tsx: the search with its icon, the grid of common currencies and the A to Z rows
+  'cur-search': 'relative shrink-0',
+  'cur-search-i': `pointer-events-none absolute start-3.5 top-1/2 size-[18px] -translate-y-1/2 text-${C('text-muted')} [&_svg]:size-[18px]`,
+  'cur-grid': 'grid grid-cols-3 gap-1.5',
+  'cur-tile': `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 transition-colors border-${C('border')} hover:bg-${C('elevated')}`,
+  'cur-tile on': `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 transition-colors border-${C('primary')} bg-${C('primary-soft')}`,
+  'cur-code': `font-mono-numbers text-[0.625rem] font-semibold text-${C('text-muted')}`,
+  'cur-list': 'flex flex-col',
+  'cur-row': `flex min-h-12 w-full items-center gap-2 rounded-xl px-2 py-1.5 text-start transition-colors hover:bg-${C('elevated')}`,
+  'cur-row on': `flex min-h-12 w-full items-center gap-2 rounded-xl px-2 py-1.5 text-start transition-colors bg-${C('primary-soft')} [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-${C('primary-ink')}`,
+  'cur-badge': `flex w-10 shrink-0 items-center justify-center text-[22px] font-bold leading-none text-${C('text-primary')}`,
+  'cur-badge on': `flex w-10 shrink-0 items-center justify-center text-[22px] font-bold leading-none text-${C('primary-ink')}`,
+  'cur-badge code': `flex w-10 shrink-0 items-center justify-center text-[0.8125rem] font-bold leading-none text-${C('text-primary')}`,
+  'cur-badge on code': `flex w-10 shrink-0 items-center justify-center text-[0.8125rem] font-bold leading-none text-${C('primary-ink')}`,
+  'cur-badge sm': `flex h-5 w-auto items-center justify-center text-lg font-bold leading-none text-${C('text-primary')}`,
+  'cur-badge on sm': `flex h-5 w-auto items-center justify-center text-lg font-bold leading-none text-${C('primary-ink')}`,
+  'cur-badge code sm': `flex h-5 w-auto items-center justify-center text-[0.8125rem] font-bold leading-none text-${C('text-primary')}`,
+  'cur-badge on code sm': `flex h-5 w-auto items-center justify-center text-[0.8125rem] font-bold leading-none text-${C('primary-ink')}`,
+  'cur-name': `flex min-w-0 flex-1 flex-col [&>b]:overflow-hidden [&>b]:text-ellipsis [&>b]:whitespace-nowrap [&>b]:text-[0.9375rem] [&>b]:font-semibold [&>b]:text-${C('text-primary')} [&>small]:text-xs [&>small]:font-medium [&>small]:text-${C('text-muted')}`,
+  'row-del': 'flex justify-end -mb-1',
   'held': `text-xs text-${C('text-muted')}`,
   'confetti': 'pointer-events-none absolute inset-0 z-[90] overflow-hidden',
   'goal-confetti': 'goal-confetti absolute -top-3 block size-2 rounded-sm',
@@ -504,7 +530,7 @@ export function merge(str) {
 for (const k of Object.keys(REAL)) REAL[k] = merge(REAL[k])
 
 /** Hooks kept on the element next to the component classes: app.js and the frame glue find elements by them. */
-const KEEP = new Set(['dock', 'hero-cell-v', 'frame', 'sheet', 'cheer', 'screen', 'appbar', 'q-body', 'grip', 'goal-confetti'])
+const KEEP = new Set(['dock', 'hero-cell-v', 'hero-cell-l', 'frame', 'sheet', 'cheer', 'screen', 'appbar', 'q-body', 'grip', 'goal-confetti'])
 
 const norm = (s) => s.replace(/\s+/g, ' ').trim()
 /** Swaps every hook class for the real component's classes: the whole class attribute when it is a hook (or a hook

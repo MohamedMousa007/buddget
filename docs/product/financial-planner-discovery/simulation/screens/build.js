@@ -74,7 +74,7 @@ export function sManual(c) {
   const a = plan.alloc
   const planned = a.lines.filter((l) => ['spend', 'known', 'debt_min', 'commitment'].includes(l.kind)).reduce((tx, l) => tx + l.want, 0)
   const lib = LIBRARY.map((g) => `<div class="card lib">${tap(`<b>${esc(engPlain(g.label))}</b><small>${plural(g.cats.length, t('word.kind'))}</small>`, 'manGroup', { id: g.g }, { cls: 'tap row-b', controls: s.man.open === g.g ? 'open' : 'shut' })}
-    ${s.man.open === g.g ? `<div class="pick">${g.cats.map((x) => btn(`+ ${labelText(x.label)}`, 'manAdd', { id: x.cat }, { cls: 'pill' })).join('')}</div>` : ''}</div>`).join('')
+    ${s.man.open === g.g ? `<div class="pick lib-chips">${g.cats.map((x) => btn(`+ ${labelText(x.label)}`, 'manAdd', { id: x.cat }, { cls: 'pill' })).join('')}</div>` : ''}</div>`).join('')
   // Everything already saved, from the words, the answers and onboarding: the same records the guided plan uses.
   const held = [...(profile.spend ?? []), ...(profile.irregular ?? [])].filter((x) => !String(x.id).startsWith('sp.man.') && x.value?.amt !== undefined)
   const err = (k) => (s.err?.key === k ? t(s.err.text) : null)

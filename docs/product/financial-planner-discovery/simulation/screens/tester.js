@@ -39,7 +39,7 @@ export function testMenuSheet(c) {
   const row = (label, html) => `<div class="menu-row"><span class="label">${esc(label)}</span><div class="pick">${html}</div></div>`
   return sheet({ title: t('menu.title'), sub: t('menu.note'), cls: 'test-sheet', body: `${helperRow(c)}
   ${row(t('menu.person'), [...APP_PEOPLE.map((p) => choice(t(`people.${p.id}.name`), 'persona', { id: p.id }, s.pid === p.id))].join(''))}
-  <div class="row">${btn(t('menu.restart'), 'restart', {}, { cls: 'ghost tiny' })}${btn(t('menu.chooser'), 'chooser', {}, { cls: 'ghost tiny' })}</div>
+  <div class="row">${btn(t('menu.restart'), 'restart', {}, { cls: 'tiny' })}${btn(t('menu.chooser'), 'chooser', {}, { cls: 'tiny' })}</div>
   ${row(t('menu.stage'), STAGES.map(([k, to]) => choice(t(k), 'jump', { to }, s.screen === to)).join(''))}
   ${row(t('menu.language'), langToggle(s))}
   ${row(t('menu.theme'), segmented(t('menu.theme'), [['auto', t('menu.auto')], ['light', t('menu.light')], ['dark', t('menu.dark')]], s.theme, 'theme', (v) => ({ id: v })))}

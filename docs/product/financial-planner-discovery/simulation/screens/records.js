@@ -93,6 +93,8 @@ const accountApp = (c, owner, k, label, def = firstAccount(c)) => { const v = ap
 const dateApp = (c, owner, k, label, def = null) => { const v = appVal(c, owner, k, def); return pickerRow(label, v ? isoValue(v) : t('app.today'), `date|app|${owner}|${k}`, { pill: 'calendar' }) }
 const dayApp = (c, owner, k, label) => { const v = appVal(c, owner, k, null); return pickerRow(label, v ? dayValue(v) : t('app.choose'), `day|app|${owner}|${k}`, { pill: 'calendar' }) }
 const providerApp = (c, owner, k, label) => { const v = appVal(c, owner, k, null); return pickerRow(label, v ?? t('app.choose'), `provider|app|${owner}|${k}`, { empty: !v }) }
+// AddConfigureStep's "Every": a PickerRow with the value as a pill (a Repeat icon), opening an OptionSheet.
+const optApp = (c, owner, k, label, def, lab) => pickerRow(label, lab(appVal(c, owner, k, def)), `appopt|app|${owner}|${k}`, { pill: 'repeat' })
 const onOff = (c, owner, k, label, def) => `<div class="in-row"><span class="in-row-l">${esc(label)}</span><span class="pr-value">${segApp(c, owner, k, def, label, (v) => t(v === 'on' ? 'app.sub.on' : 'app.sub.off'))}</span></div>`
 
 /** Whatever the question asks that the sheet has no slot for, asked at the top of the sheet in the real controls. */
@@ -200,8 +202,8 @@ function cardSheet(c, q, r) {
 // ---- NewGoalFlow (one page): category chips, the target with the goal's tile and name, finish line, fund it ----
 const GOAL_IC = { vacation: 'plane', house: 'house', car: 'car', education: 'graduation-cap', wedding: 'heart', custom: 'coins' }
 const goalCat = (c, o) => chipsApp(c, o, 'goalCat', 'custom', t('app.goal.custom'), (v) => GOAL_IC[v])
-const fundRow = (c, o) => `<div class="in-row"><span class="in-row-l">${t('app.goal.fund_it')}</span><span class="pr-value">${segApp(c, o, 'fundIt', 'share', t('app.goal.fund_it'), (v) => t(v === 'share' ? 'app.goal.share' : 'app.goal.add_myself'))}</span></div>`
-const pocketNote = (name) => `<p class="sh-note">${icon('coins', 16)}<span dir="auto">${esc(t('app.goal.pocket', { name: name || t('app.goal.name_ph') }))}</span></p>`
+const fundRow = (c, o) => `<div class="in-row stack"><span class="in-row-l">${t('app.goal.fund_it')}</span><span class="pr-value">${segApp(c, o, 'fundIt', 'share', t('app.goal.fund_it'), (v) => t(v === 'share' ? 'app.goal.share' : 'app.goal.add_myself'))}</span></div>`
+const pocketNote = (name) => `<p class="sh-note">${icon('coins', 16)}<span dir="auto">${esc(name ? t('app.goal.pocket', { name }) : t('app.goal.pocket_unnamed'))}</span></p>`
 function goalListSheet(c, q, r) {
   const o = r.owner
   const cat = appVal(c, o, 'goalCat', 'custom')
@@ -219,7 +221,7 @@ function subSheet(c, q, r) {
   const initials = (shown || '?').slice(0, 2).toUpperCase()
   const body = `\u0001${heroSlot(q, r, 'amount', t('app.inc.amount'), '', `<div class="rec-hero"><span class="sub-tile">${esc(initials)}</span></div>`)}
   ${sheetGroup([textSlot(q, r, 'name', t('app.sub.service'), t('app.optional')), dateApp(c, o, 'firstCharge', t('app.sub.first_charge')),
-    `<div class="in-row"><span class="in-row-l">${t('app.debt.every')}</span><span class="pr-value">${segApp(c, o, 'cycle', 'monthly', t('app.debt.every'), (v) => t(`app.cycle.${v}`))}</span></div>`,
+    optApp(c, o, 'cycle', t('app.debt.every'), 'monthly', (v) => t(`app.cycle.${v}`)),
     accountApp(c, o, 'paidWith', t('app.debt.paid_with')), onOff(c, o, 'remind', t('app.sub.remind'), 'on')].join(''), '', t('app.sub.tracked'))}${tail(c, r)}`
   return sheet({ title: t('app.sub.title'), attrs: ' data-record="subscription"', body, footer: save(q, r, shown ? t('app.sub.cta', { name: shown }) : t('app.sub.title')) })
 }

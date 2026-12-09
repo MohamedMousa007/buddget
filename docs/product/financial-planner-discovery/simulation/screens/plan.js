@@ -119,6 +119,19 @@ function extraNote(plan, f) {
   return `<p class="fine" data-extra="${esc(d.id)}">${t('plan.extra_goes', { a: esc(labelText(d.label)), b: f(l.funded), c: why })}</p>`
 }
 
+/** The plan's way to the three screens behind it: who is paid first (when money is short), the suggested trims, and what
+ * later prices would change. Each shows only when it has something to say; each is a row like a fold, going there. */
+function moreRows(c) {
+  const { plan, s } = c
+  const a = plan.alloc
+  const row = (to, title, sub) => tap(`<span><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="chev" aria-hidden="true">${icon('next', 16)}</span>`, 'go', { to }, { cls: 'tap fold-b' })
+  const ranked = a.rankNeeded || (a.ranked && a.ranked.length)
+  const offered = plan.suggestions.filter((tx) => !s.declined.includes(tx.lineId) && !s.trims[tx.lineId])
+  // The later prices are worked out only in the app mockup (where there is no step list to reach that screen from).
+  const moved = s.mode === 'app' ? pricesFor(s).effects.filter((e) => e.change !== 0) : []
+  return `${ranked ? row('rank', t('state.when_money_is_short'), t(a.rankNeeded ? 'plan.rank_row_open' : 'plan.rank_row_done')) : ''}${offered.length ? row('trims', t('state.suggested_trims'), t('plan.trims_row_sub', { n: offered.length })) : ''}${moved.length ? row('prices', t('state.prices_updated'), t('plan.prices_row_sub', { n: moved.length })) : ''}`
+}
+
 export function sPlan(c) {
   const { plan, s } = c
   const a = plan.alloc
@@ -183,6 +196,7 @@ export function sPlan(c) {
   ${plan.sinking.length && s.fold.includes('bills') ? learningNote(s, 'bills', t('learn.bills_line'), t('learn.bills_why')) : ''}${plan.sinking.length ? fold('bills', t('plan.bills_with_a_date'), `${plural(plan.sinking.length, t('word.bill'))}${plan.sinking.some((x) => x.shortAtDue > 0) ? t('plan.one_or_more_short_on') : t('plan.each_ready_on_the_day')}`, plan.sinking.map((x) => rowTo(c, a.lines.find((l) => l.kind === 'known' && l.ref === x.id), `<span>${esc(labelText(x.label))}<small> ${t('plan.a_due_b', { a: f(x.amount), b: dayY(x.due) })}</small>${fillBar(x.amount ? (x.saved ?? 0) / x.amount : 0, t('plan.bill_saved', { a: f(x.saved ?? 0) }), t('plan.bill_pace', { a: f(x.pace ?? x.steady ?? 0) }))}</span><span>${x.past ? t('plan.the_date_has_passed_was') : x.shortAtDue > 0 ? t('plan.short_on_the_day', { a: f(x.shortAtDue) }) : t('plan.ready_on_the_day')}</span>`)).join('')) : ''}
   ${plan.freeing.length ? fold('free', t('plan.money_that_frees_up_later'), `${t('plan.a_a_month_from_b', { a: f(plan.freeing[0].amount), b: dayY(plan.freeing[0].date) })}${plan.freeing.length > 1 ? t('plan.and_more') : ''}`, plan.freeing.map((x) => `<div class="kv"><span>${esc(x.label)}</span><span>${t('plan.a_a_month_from_b', { a: f(x.amount), b: dayY(x.date) })}</span></div>`).join('')) : ''}
   ${sens.length ? fold('whatif', t('plan.if_income_or_prices_move'), `${engPlain(sens[0].label)}: ${sens[0].mode === 'shortfall' ? t('plan.short_word') : t('plan.still_covered')}`, sens.map((x, i) => tap(`<span>${esc(engPlain(x.label))}</span><span>${esc(whatIf(x))}</span>`, 'sheet', { id: `whatif:${i}` }, { cls: 'kv tap-kv', controls: s.sheet === `whatif:${i}` ? 'open' : 'shut' })).join('')) : ''}
+  ${moreRows(c)}
   ${sharpen ? fold('sharpen', t('plan.what_would_make_this_plan'), `${plural(plan.questions.length, t('plan.open_question'))}${q.estimates.length ? `, ${plural(q.estimates.length, t('word.estimate'))}` : ''}`, `${q.estimates.map((e) => `<div class="kv"><span>${t('plan.a_is_an_estimate', { a: esc(e.label) })}</span><span>${t('plan.your_own_figure_would_replace')}</span></div>`).join('')}${plan.questions.slice(0, 3).map((x) => `<div class="kv"><span>${esc(askText(x))}</span><span>${x.critical ? t('word.needed') : t('word.open')}</span></div>`).join('')}${plan.questions.length ? `<div class="row">${btn(t('plan.answer_them'), 'go', { to: 'questions' }, { cls: 'ghost tiny' })}</div>` : ''}`) : ''}
   <p class="fine">${t('plan.figures_are_for_planning_buddgy', { a: dayY(c.snap.asOf) })}</p>
   <div class="pf-foot">${s.approved ? btn(t('plan.see_the_pay_dates'), 'go', { to: 'dates' }, { cls: 'primary' }) : btn(t('plan.use_this_plan'), 'sheet', { id: 'activate' }, { cls: 'primary', controls: s.sheet === 'activate' ? 'open' : 'shut' })}</div>`
@@ -214,7 +228,7 @@ export function sDates(c) {
     ${(p.maturities ?? []).map((m) => `<div class="kv"><span>${t('plan.a_can_be_taken_out', { a: esc(m.label) })}</span><span>+${f(m.amount)}</span></div>`).join('')}
     ${(p.repayments ?? []).map((m) => `<div class="kv" data-repaid="1"><span>${esc(t('plan.paid_back', { a: labelText(m.label.replace(/ paid back$/, '')) }))}</span><span>+${f(m.amount)}</span></div>`).join('')}
     ${p.undatedIncome ? `<p class="fine">${t('plan.html_this_pay_has_no_fixed')}</p>` : ''}
-    <div class="kv"><span>${t('plan.everyday_spending')}</span><span>${t('plan.a_a_day_for_b', { a: f(p.perDay), b: plural(p.days, t('word.day')) })}</span></div>
+    <div class="kv stack"><span>${t('plan.everyday_spending')}</span><span>${t('plan.a_a_day_for_b', { a: f(p.perDay), b: plural(p.days, t('word.day')) })}</span></div>
     ${p.transfer || p.deferred ? `<div class="kv"><span>${t('plan.move_to_savings_and_goals')}</span><span>${p.transfer ? f(p.transfer) : t('plan.nothing_now')}${p.deferred ? `${t('plan.a_waits_for_a_later', { a: f(p.deferred) })}` : ''}</span></div>` : ''}
     ${p.holdForNext ? `<div class="kv hold"><span>${t('plan.hold_back_for_bills_due')}</span><span>${f(p.holdForNext)}</span></div>` : ''}
     <div class="kv"><span>${t('plan.left_at_the_end')}</span><span class="${p.endBalance < 0 ? 'neg' : ''}">${p.endBalance < 0 ? t('plan.short_amount', { a: f(-p.endBalance) }) : f(p.endBalance)}</span></div></div>`).join('')}
@@ -254,7 +268,17 @@ export function askSheet(c) {
   const plan = fullPlan(s)
   const topics = topicsFor(plan)
   const ans = s.ask.topic ? explain(plan, c.profile, s.ask.topic) : null
-  const list = `<div class="rows">${topics.map((x) => tap(`<span>${esc(engPlain(x.ask))}</span>${icon('next', 16, 2, 'pr-chev')}`, 'askTopic', { id: x.id }, { cls: 'line tap' })).join('')}</div>`
+  // The few that matter first, then the rest by kind; a kind with many questions (one per line of the plan) shows four
+  // and "Show all".
+  const kindOf = (id) => (id.startsWith('line:') ? 'lines' : /^(debts\.when|debt:)/.test(id) ? 'debts' : /^(card:|paidby:)/.test(id) ? 'cards' : id.startsWith('fx:') ? 'rates' : 'plan')
+  const row = (x) => tap(`<span>${esc(engPlain(x.ask))}</span>${icon('next', 16, 2, 'pr-chev')}`, 'askTopic', { id: x.id }, { cls: 'line tap' })
+  const list = ['plan', 'debts', 'cards', 'lines', 'rates'].map((g) => {
+    const xs = topics.filter((x) => kindOf(x.id) === g)
+    if (!xs.length) return ''
+    const all = s.fold.includes(`ask:${g}`)
+    const shown = all ? xs : xs.slice(0, 4)
+    return `<div class="sublabel">${t(`ask.g.${g}`)}</div><div class="rows">${shown.map(row).join('')}</div>${xs.length > 4 ? `<div class="quiet-row">${btn(all ? t('ask.show_less') : t('ask.show_all', { n: xs.length }), 'fold', { id: `ask:${g}` }, { cls: 'quiet', controls: all ? 'open' : 'shut' })}</div>` : ''}`
+  }).join('')
   return sheet({ title: t('ask.title'), sub: t('ask.honest'), body: `
   ${ans ? `<div class="card answer"><b>${esc(engPlain(ans.title))}</b>${ans.paragraphs.map((p, i) => `<p>${esc(eng(ans.paragraphKeys?.[i], p))}</p>`).join('')}</div><div class="row">${btn(t('ask.other'), 'askBack', {}, { cls: 'ghost tiny' })}</div>`
   : `${field({ id: 'f-ask', label: t('ask.type'), type: 'askText', value: s.ask.text, mode: 'text' })}
@@ -289,8 +313,8 @@ export function activateSheet(c) {
   const a = plan.alloc
   const sum = (tiers) => a.parts.filter((p) => tiers.includes(p.tier)).reduce((x, p) => x + p.funded, 0)
   const pct = (x) => ltr(`${Math.round((100 * x) / (a.income || 1))}%`)
-  const row = (label, now, next) => `<div class="act-row"><p class="act-l">${esc(label)}</p><div class="act-vals"><span class="act-v">${now}</span>${icon('arrow-right', 16, 2, 'pr-chev')}<span class="act-v new">${next}</span></div></div>`
-  const name = t('app.plan_fresh')
+  const row = (label, now, next) => `<div class="act-row"><p class="act-l">${esc(label)}</p><div class="act-vals"><span class="act-v">${now}</span>${icon('arrow-right', 16, 2, 'pr-chev rtl:rotate-180')}<span class="act-v new">${next}</span></div></div>`
+  const name = c.s.intent ? t('app.plan_of', { a: t(`budget.${c.s.intent}`) }) : t('app.plan_fresh')
   const body = `<div class="act-card"><div class="act-head"><span>${t('app.act.active_now')}</span><span></span><span>${esc(name)}</span></div>
   ${row(t('app.act.savings_rate'), '—', pct(sum(['starter', 'reserve', 'goals', 'longterm'])))}${row(t('app.act.everyday'), '—', money(sum(['living']), plan.cur))}${row(t('app.act.extra'), '—', money(a.lines.filter((l) => l.kind === 'debt_extra').reduce((x, l) => x + l.funded, 0), plan.cur))}</div>
   <div class="act-note">${icon('calendar-days', 16)}<div><b>${t('app.act.note_title')}</b><p>${t('app.act.note_body', { m: t('app.act.month') })}</p></div></div>

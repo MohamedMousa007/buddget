@@ -599,7 +599,7 @@ export const STR_AR = {
   "plan.a_on_b_goes_straight": "{a} في {b}، يذهب مباشرة لما خُصص له",
   "plan.back_to_the_plan": "العودة إلى الخطة",
   "plan.pay_date_by_pay_date": "موعد قبض بعد موعد قبض",
-  "plan.a_month_can_add_up": "قد يكفي الشهر في مجموعه وينفد المال قبل يوم القبض. هذه الخطة نفسها على تواريخ حقيقية، من {a}، وبيدك {b} في البداية.",
+  "plan.a_month_can_add_up": "هذه الخطة نفسها على تواريخ حقيقية، من {a}، وبيدك {b} في البداية.",
   "plan.what_comes_in_in_a": "الدخل في شهر تعتمد عليه",
   "plan.short_this_month": "العجز هذا الشهر",
   "plan.money_left_over": "المال المتبقي",

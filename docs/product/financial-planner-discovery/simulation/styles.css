@@ -21,9 +21,7 @@ body { margin: 0; background: var(--color-brand-bg); color: var(--color-brand-te
    is 1/3 of the band less its 28 px of padding; a digit of the mono face is about .62 em wide. */
 .frame .hero-cells { container-type: inline-size; }
 .frame .hero-cell-v { font-size: min(1rem, calc((100cqw / 3 - 28px) / (var(--n, 10) * .62))); }
-.frame .hero-cell-l > span { font-size: min(.65625rem, calc((100cqw / 3 - 28px) / (var(--n, 10) * .74))); }
-/* On a 320 px phone the header keeps the logo and its three buttons; the page title has no room. */
-@media (max-width: 359px) { .frame .hdr-title, .frame .hdr-div { display: none; } }
+.frame .hero-cell-l > span { font-size: min(.65625rem, calc((100cqw / 3 - 28px) / (var(--n, 10) * .86))); }
 [data-drag].drop-here { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
   .frame .sheet > div:last-child { animation: ob-sheet-in .28s cubic-bezier(.2, .9, .25, 1) both; }

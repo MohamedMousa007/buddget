@@ -1,17 +1,24 @@
 // The picker sheets, each reproducing an app component inside the ModalShell + PickerSheet frame: DayOfMonthSheet,
 // UnifiedDatePicker, CurrencySheet, CountrySelect, CategoryPickerSheet, ProviderPickerSheet, NumberPickerSheet,
 // OptionSheet and AccountPicker. A choice is held in the sheet; Done applies it; Close (or Escape, or Back) discards.
-import { esc, btn, tap, field } from '../ui.js'
+import { esc, btn, tap, field, searchField } from '../ui.js'
 import { t, ord, MONTHS, MONTHS_LONG, DAYS, engPlain, labelText } from '../copy.js'
 import { icon, sheet } from './kit.js'
 import { ALL_COUNTRIES, PLAN_CURRENCIES, OTHER_CURRENCIES, curName, countryName, usualCurrency, EG_BANKS, WALLETS } from '../places.js'
 import { LIBRARY } from '../model.js'
+import { APP_OPTS } from '../recmap.js'
 
 // OptionSheet's row: title, and the round tick (a dot when chosen).
 const tick = (on) => `<span class="opt-tick${on ? ' on' : ''}">${on ? '<span class="opt-dot"></span>' : ''}</span>`
 const opt = (label, value, on, extra = '') => tap(`<span class="opt-t"><span class="opt-title">${esc(label)}</span>${extra}</span>${tick(on)}`, 'pickSet', { key: value }, { cls: `pick-opt${on ? ' on' : ''}`, pressed: Boolean(on) })
 const optList = (rows) => (rows ? `<div class="opt-list">${rows}</div>` : '')
-const searchBox = (p, label) => field({ id: 'f-pick-search', label, type: 'pickSearch', value: p.search, mode: 'text' })
+const searchBox = (p, label) => searchField({ id: 'f-pick-search', label, type: 'pickSearch', value: p.search ?? '', icon: icon('search', 18) })
+/** The sign a currency is written with; the three letters when it has none (the app shows the code once, never both). */
+const SIGNS = { KWD: 'KD', QAR: 'QR', BHD: 'BD', OMR: 'RO', MAD: 'DH', TND: 'DT', JOD: 'JD', EGP: 'E£' }
+const signOf = (k) => {
+  if (SIGNS[k]) return SIGNS[k]
+  try { return new Intl.NumberFormat('en', { style: 'currency', currency: k, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((x) => x.type === 'currency')?.value ?? k } catch { return k }
+}
 const match = (p, text) => !p.search || String(text).toLowerCase().includes(p.search.toLowerCase())
 
 function body(c, p) {
@@ -44,14 +51,27 @@ function body(c, p) {
     <div class="label">${t('pick.all')}</div>${optList(ALL_COUNTRIES.filter(([k, n]) => !top.includes(k) && match(p, n)).map(([k, n]) => opt(n, k, p.value === k)).join(''))}`
   }
   if (p.kind === 'plancur' || p.kind === 'cur') {
+    // CurrencyList: search, a grid of common currencies (sign and code), then everything A to Z (sign, name, code).
     const usual = usualCurrency(c.start.country)
-    const top = [...new Set([usual, c.start.planCur, 'EGP', 'USD', 'SAR'].filter((x) => x && PLAN_CURRENCIES.includes(x)))]
+    const top = [...new Set([usual, c.start.planCur, 'EGP', 'USD', 'SAR', 'EUR', 'GBP'].filter((x) => x && PLAN_CURRENCIES.includes(x)))].slice(0, 6)
     const rest = PLAN_CURRENCIES.filter((k) => !top.includes(k) && match(p, curName(k)))
-    return `${searchBox(p, t('pick.search_currency'))}<div class="label">${t('pick.popular')}</div>${optList(top.filter((k) => match(p, curName(k))).map((k) => opt(curName(k), k, p.value === k)).join(''))}
-    <div class="label">${t('pick.all')}</div>${optList(`${rest.map((k) => opt(curName(k), k, p.value === k)).join('')}${p.kind === 'cur' ? OTHER_CURRENCIES.filter((k) => match(p, curName(k))).map((k) => opt(t('cur.no_rate', { name: curName(k) }), k, p.value === k)).join('') : ''}`)}`
+    const others = p.kind === 'cur' ? OTHER_CURRENCIES.filter((k) => match(p, curName(k))) : []
+    const bare = (k) => curName(k).replace(/ \([A-Z]{3}\)$/, '')
+    const badge = (k, on, cls = '') => { const sg = signOf(k); return `<span class="cur-badge${on ? ' on' : ''}${sg === k ? ' code' : ''}${cls}" dir="ltr">${esc(sg)}</span>` }
+    const tile = (k) => tap(`${badge(k, p.value === k, ' sm')}<span class="cur-code">${esc(k)}</span>`, 'pickSet', { key: k }, { cls: `cur-tile${p.value === k ? ' on' : ''}`, pressed: p.value === k, label: `${signOf(k)} ${k}, ${bare(k)}` })
+    const row = (k, name) => tap(`${badge(k, p.value === k)}<span class="cur-name"><b>${esc(name)}</b>${signOf(k) !== k ? `<small class="num" dir="ltr">${esc(k)}</small>` : ''}</span>${p.value === k ? icon('check', 20) : ''}`, 'pickSet', { key: k }, { cls: `cur-row${p.value === k ? ' on' : ''}`, pressed: p.value === k })
+    const shown = top.filter((k) => match(p, curName(k)))
+    return `${searchBox(p, t('pick.search_currency'))}
+    ${shown.length ? `<div class="label">${t('pick.popular')}</div><div class="cur-grid">${shown.map(tile).join('')}</div>` : ''}
+    ${rest.length || others.length ? `<div class="label">${t('pick.all')}</div><div class="cur-list">${rest.map((k) => row(k, bare(k))).join('')}${others.map((k) => row(k, t('cur.no_rate', { name: bare(k) }))).join('')}</div>` : ''}`
   }
   if (p.kind === 'category') {
     return `${LIBRARY.map((g) => `<div class="label">${esc(engPlain(g.label))}</div><div class="cat-tiles">${g.cats.map((k) => tap(`${p.value === k.cat ? icon('check', 16) : ''}<span>${esc(labelText(k.label))}</span>`, 'pickSet', { key: k.cat }, { cls: `cat-tile${p.value === k.cat ? ' on' : ''}`, pressed: p.value === k.cat })).join('')}</div>`).join('')}`
+  }
+  if (p.kind === 'appopt') {
+    // OptionSheet over one of the app's own choices (a subscription's "Every").
+    const key = p.target.split('|')[2]
+    return optList(APP_OPTS[key].map((v, n) => tap(`<span class="opt-t"><span class="opt-title">${esc(t(`app.${key}.${v}`))}</span></span>${tick(p.value === n)}`, 'pickSet', { n }, { cls: `pick-opt${p.value === n ? ' on' : ''}`, pressed: p.value === n })).join(''))
   }
   if (p.kind === 'provider') {
     const eg = c.start.country === 'EG'
@@ -76,7 +96,7 @@ function body(c, p) {
   return ''
 }
 
-const TITLE = { paidwith: 'man.paid_with', month: 'pick.month_title', day: 'pick.day_title', date: 'pick.date_title', number: 'pick.number_title', country: 'pick.country_title', plancur: 'pick.plancur_title', cur: 'pick.cur_title', category: 'pick.category_title', provider: 'pick.provider_title', account: 'pick.account_title', opt: 'pick.opt_title' }
+const TITLE = { appopt: 'app.debt.every', paidwith: 'man.paid_with', month: 'pick.month_title', day: 'pick.day_title', date: 'pick.date_title', number: 'pick.number_title', country: 'pick.country_title', plancur: 'pick.plancur_title', cur: 'pick.cur_title', category: 'pick.category_title', provider: 'pick.provider_title', account: 'pick.account_title', opt: 'pick.opt_title' }
 
 /** The open picker sheet. */
 export function pickerSheet(c) {

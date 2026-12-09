@@ -20,7 +20,7 @@ export const JOURNEY = [
 /** Screens outside the journey: reached from the reviewer panel. */
 export const EXTRA_SCREENS = [['states', t('state.screen_states')], ['start', t('state.who_to_test')]]
 /** The app mockup's Test menu stages: [label key, screen]. Later stages start from the person's recorded answers. */
-export const STAGES = [['state.budget', 'budget'], ['state.questions', 'questions'], ['state.your_plan', 'plan'], ['state.pay_dates', 'dates'], ['state.build_it_yourself', 'manual']]
+export const STAGES = [['state.budget', 'budget'], ['state.questions', 'questions'], ['state.when_money_is_short', 'rank'], ['state.suggested_trims', 'trims'], ['state.your_plan', 'plan'], ['state.pay_dates', 'dates'], ['state.prices_updated', 'prices'], ['state.build_it_yourself', 'manual']]
 export const SCREEN_IDS = new Set([...JOURNEY, ...EXTRA_SCREENS].map(([id]) => id))
 export const STATE_VIEWS = ['loading', 'offline', 'error', 'empty']
 export const DEBT_ORDERS = ['avalanche', 'snowball']
@@ -211,7 +211,7 @@ export const HANDLERS = {
   jump: (s, a) => {
     const to = STAGES.find(([, x]) => x === a.to)?.[1]
     if (!to) return s
-    const late = ['plan', 'dates', 'manual'].includes(to)
+    const late = ['rank', 'trims', 'plan', 'dates', 'prices', 'manual'].includes(to)
     return late ? { ...finishedState(s.pid, { tab: s.tab, theme: s.theme, lang: s.lang, mode: s.mode, cur: s.cur, country: s.country, intent: s.intent, intentGoal: s.intentGoal, newGoals: s.newGoals }), screen: to, cheered: true } : { ...go(s, to), sheet: null }
   },
   back: (s) => {
@@ -311,6 +311,7 @@ export const HANDLERS = {
     if (p.kind === 'paidwith' && a === 'man') return { ...closed, man: { ...closed.man, paid: { ...(closed.man.paid ?? {}), [b]: v === 'cash' ? null : v } } }
     if (p.kind === 'date' && a === 'goal') return { ...closed, newGoal: { ...closed.newGoal, deadline: v } }
     if (p.kind === 'category' && a === 'tell') return HANDLERS.tellPick(closed, { id: `found:${b}`, value: v })
+    if (p.kind === 'appopt') return HANDLERS.appPick(closed, { id: b, key: c2, n: v })
     // A picker for one of the app's own fields (app|record or question|field): the value is kept like a typed one.
     if (a === 'app') return HANDLERS.appSet(closed, { id: b, key: c2, value: String(v).startsWith('custom:') ? String(v).slice(7) : String(v) })
     if (p.kind === 'provider') {
@@ -480,7 +481,9 @@ export const HANDLERS = {
 
 export const HANDLED = new Set(Object.keys(HANDLERS))
 
-export const PICK_KINDS = new Set(['month', 'country', 'plancur', 'cur', 'day', 'date', 'number', 'opt', 'category', 'provider', 'paidwith', 'account'])
+export const PICK_KINDS = new Set(['appopt', 'month', 'country', 'plancur', 'cur', 'day', 'date', 'number', 'opt', 'category', 'provider', 'paidwith', 'account'])
+/** What an app field shows before it is touched (the default of the sheet that holds it). */
+const APP_DEFAULT = { cycle: 'monthly' }
 const shiftMonth = (ym, d) => { const [y, m] = ym.split('-').map(Number); const k = y * 12 + (m - 1) + d; return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}` }
 /** What a picker shows as chosen when it opens: the value already held. */
 function currentPick(s, kind, target) {
@@ -490,6 +493,7 @@ function currentPick(s, kind, target) {
   if (kind === 'plancur') return c.start.planCur
   if (kind === 'cur') return a === 'q' ? s.form[b]?.[`${k}@cur`] ?? null : a === 'man' ? s.man.lines.find((l) => l.id === b)?.cur ?? c.start.planCur : c.start.planCur
   if (a === 'q') { const v = s.form[b]?.[k]; return kind === 'opt' ? null : v ?? null }
+  if (kind === 'appopt') return APP_OPTS[k].indexOf(s.appf?.[b]?.[k] ?? APP_DEFAULT[k])
   if (a === 'app') return s.appf?.[b]?.[k] ?? null
   if (kind === 'date' && a === 'goal') return s.newGoal.deadline ?? '2027-12-01'
   if (kind === 'category' && a === 'tell') return s.tell.pick[`found:${b}`] ?? tellOf(s).found[Number(b)]?.suggest ?? null
