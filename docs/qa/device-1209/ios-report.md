@@ -142,3 +142,22 @@ Other findings
 - P3: cold-start splash is light with a white status bar clock (unreadable) before the sign-in screen (`cold-splash.png`).
 - P3: sign-in tagline cross-fade overlaps two lines mid-transition, and the tagline shows through the keyboard accessory bar.
 - P3: Over-budget hero shows "over by 2,600 of 1,000" with 0/day for a Transport-only plan (all spend counted against the plan cap).
+
+## Round 6 (dev b86715b3)
+
+Debug build (bundle `app.buddget`), iPhone 17 simulator, shots in `docs/qa/device-1209/ios/round6/`. One synthetic user `qa-e2e-ios6-*` (seeded: Groceries 2400 in 4 items, Transport 700, Food 500, plan with a Transport row cap 1000 and no Groceries row, salary 15,500). Deleted; 0 `qa-e2e-*` users left. Host load was high (screenshots lag several seconds). This build calls the production API (buddget.app/api), so server-side fixes are not in it: the Buddgy answers below are "prod API".
+
+| # | Check | Verdict | Evidence |
+|---|-------|---------|----------|
+| 1 | Buddgy top category in Arabic (prod API) | FIXED on prod API: Groceries named with 2,400 | `buddgy-top-ar-en.png` |
+| 2a | Code input: 6 digits typed fast, all kept, screen submits on its own | FIXED (6 digits typed in one burst; screen submitted with no tap on Confirm and signed in, which needs all 6 digits) | `code-wrong.png`, `home-after-code.png` |
+| 2b | Wrong code: error, clears, refocuses | FIXED (111111 auto-submitted, error shown, boxes empty, first box focused). Wording says "This code has expired. Request a new one." for a wrong code (P3) | `code-wrong.png` |
+| 2c | After correct code, header and tab bar below the status bar, no "page couldn't load" | NOT FIXED: no "page couldn't load", but the Flow header card starts under the status bar (clock overlaps the hero card and the "Over budget" chip sits under the island), and there is no tab bar on screen at all. Still the same 6 s and 60 s later, and after closing Buddgy the page was scrolled further up | `home-after-code.png`, `home-layout-late.png` |
+| 3 | Cold-start splash status bar | FIXED: light splash with dark clock and icons (a later frame on the dark sign-in screen shows light icons) | `splash-light.png` |
+
+Notes
+- Sign-in path: the email was an existing user, so the app offered password only; used "Forgot your password?" -> 6-digit reset code (recovery code obtained through the admin API after the app sent it). The "email code for new users" path was not exercised.
+- Arabic answer (prod API), verbatim: "أعلى فئة صرف عندك هذا الشهر هي فئة البقالة (Groceries) بمبلغ EGP 2,400.00." (Quick).
+- English (suggestion chip "Where did most of my money go this month?"): "Most of your 3,600.00 EGP went to Groceries at 2,400.00 EGP, followed by Transport at 700.00 EGP and Food at 500.00 EGP." (Quick, Checked: Spending breakdown). The exact English top-category question was not asked.
+- Buddgy input does not take focus on tap until the simulator keyboard setting is set to show (hardware keyboard attached); chips work.
+- Pasteboard needs `LC_ALL=en_US.UTF-8` or the Arabic text arrives garbled.
