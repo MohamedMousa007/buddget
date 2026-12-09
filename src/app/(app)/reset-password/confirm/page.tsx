@@ -14,6 +14,7 @@ import { AuthPasswordField } from '@/components/features/auth-modal/AuthPassword
 import { changePassword } from '@/lib/auth/changePassword'
 import { useAuthSecurityCopy } from '@/lib/i18n/authSecurityCopy'
 import { setPasswordUpdatedHint } from '@/components/auth/passwordUpdatedHint'
+import { markSessionEphemeral } from '@/hooks/useEphemeralSessionGuard'
 
 type ValidationTone = 'neutral' | 'valid' | 'error'
 
@@ -143,6 +144,8 @@ export default function ResetPasswordConfirmPage() {
       return
     }
     // changePassword signed this device back in with the new password, so home loads signed in with a success note.
+    // An old "Remember me off" marker would sign this fresh session out on the next load.
+    markSessionEphemeral(false)
     setPasswordUpdatedHint()
     window.location.replace('/')
   }

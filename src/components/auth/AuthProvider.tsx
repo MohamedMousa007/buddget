@@ -695,7 +695,8 @@ export function AuthProvider({ children, portalHost = false }: { children: React
         <Suspense fallback={null}>
           <AuthNextQuerySync configured={configured} />
         </Suspense>
-        <PasswordUpdatedNotice />
+        {/* Waits for the splash, lock and 2-step screens, so the note is not shown and gone behind them. */}
+        {!showLoadingSplash && !locked && !secondFactorHold && !showWelcomeScreen ? <PasswordUpdatedNotice /> : null}
         <Suspense fallback={null}>
           <RequestResetQuerySync />
         </Suspense>
