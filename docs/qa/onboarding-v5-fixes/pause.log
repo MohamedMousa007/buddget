@@ -1,0 +1,12 @@
+PASS	P0 salary sheet open	precondition
+PASS	P1a X is usable while a sheet is open	tour bar X is inert behind the open sheet
+PASS	P1b Skip is usable while a sheet is open	tour bar Skip is inert behind the open sheet
+PASS	P1 X shows the pause confirm	Pause the tour? 2 of 8 done. Pick it up any time from Finish setup. Keep going P
+PASS	P1 Keep going keeps the beat	beat after Keep going: "Tap Salary. I will stay with you in the form. No regular inc" (was "Tap Salary. I will stay with you in the form. No regular inc")
+PASS	P3 Pause lands on Flow	/flow
+PASS	P3 record paused at income	{"stop":"income","paused":true,"status":{"debts":"none","flow":"skipped","accounts":"skipped"}}
+PASS	P4 Resume goes back to Income	Income3/8 x Skip
+PASS	P4 Resume returns to the beat before the sheet	paused on "Tap Salary. I will stay with you in the form. No r", resumed on "Tap Salary. I will stay with you in the form. No r"
+PASS	P5 Skip moves to Subscriptions	Subscriptions4/8 x Skip
+FAIL	P6 Later row resumes the tour at Income	bar: none, url /flow
+PASS	P2 Back with the confirm open dismisses it	confirm still shown: false, url /flow -> /paydays
