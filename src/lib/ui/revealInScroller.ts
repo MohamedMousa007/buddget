@@ -10,6 +10,11 @@ export function revealDelta(field: VBox, scroller: VBox, margin: number): number
   return 0
 }
 
+/** Bottom edge of what the user can see in the scroller: a footer overlapping its lower part hides what is behind it. */
+export function visibleBottom(scrollerBottom: number, footerTop: number | null): number {
+  return footerTop !== null && footerTop < scrollerBottom ? footerTop : scrollerBottom
+}
+
 function scrollParent(el: HTMLElement, stop: HTMLElement): HTMLElement | null {
   for (let p = el.parentElement; p && p !== stop.parentElement; p = p.parentElement) {
     const oy = getComputedStyle(p).overflowY
@@ -24,6 +29,9 @@ export function revealFocusedField(panel: HTMLElement, margin = 16): void {
   if (!(el instanceof HTMLElement) || !panel.contains(el)) return
   const scroller = scrollParent(el, panel)
   if (!scroller) return
-  const delta = revealDelta(el.getBoundingClientRect(), scroller.getBoundingClientRect(), margin)
+  const sr = scroller.getBoundingClientRect()
+  const footer = panel.querySelector('.sheet-cta')
+  const footerTop = footer && footer !== el && !el.contains(footer) ? footer.getBoundingClientRect().top : null
+  const delta = revealDelta(el.getBoundingClientRect(), { top: sr.top, bottom: visibleBottom(sr.bottom, footerTop) }, margin)
   if (delta) scroller.scrollTop += delta
 }

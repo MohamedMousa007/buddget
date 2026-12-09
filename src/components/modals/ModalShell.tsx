@@ -244,23 +244,29 @@ export function ModalShell({
     // left the panel with no inset (CTA under the keyboard). Re-measure once the keyboard has settled, and
     // bring the focused field into view above it.
     const timers: number[] = []
+    const cancel = () => { timers.forEach(clearTimeout); timers.length = 0 }
     const settle = () => {
-      timers.forEach(clearTimeout)
-      timers.length = 0
+      cancel()
       for (const ms of [0, 120, 350, 700]) {
         timers.push(window.setTimeout(() => {
           update()
-          if (panelRef.current) revealFocusedField(panelRef.current)
+          const up = visualKeyboardInset(window.innerHeight, vv.height, vv.offsetTop) > 0
+          if (up && panelRef.current) revealFocusedField(panelRef.current)
         }, ms))
       }
     }
+    const panel = panelRef.current
+    panel?.addEventListener('touchstart', cancel, { passive: true })
+    panel?.addEventListener('wheel', cancel, { passive: true })
     update()
     vv.addEventListener('resize', update)
     vv.addEventListener('scroll', update)
     document.addEventListener('focusin', settle)
     document.addEventListener('focusout', settle)
     return () => {
-      timers.forEach(clearTimeout)
+      cancel()
+      panel?.removeEventListener('touchstart', cancel)
+      panel?.removeEventListener('wheel', cancel)
       vv.removeEventListener('resize', update)
       vv.removeEventListener('scroll', update)
       document.removeEventListener('focusin', settle)
