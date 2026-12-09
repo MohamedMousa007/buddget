@@ -1079,18 +1079,17 @@ export const useFinanceStore = create<FinanceStore>()(
         const card = target?.debtType === 'credit_card'
           ? st.paymentMethods.find((m) => m.id === target.linkedPaymentMethodId && !m.provisional)
           : undefined
-        // A card's debt is the card's balance, never deleted on its own: that would drop its payments (rewriting the paying
-        // account's history) and leave its purchases owed by nothing. The card is removed the one safe way instead: a used
-        // card closes and keeps what it owes; an unused one goes with its debt. An already-closed card stays as it is.
-        if (card) {
-          if (!card.closedAt) get().deletePaymentMethod(card.id)
-          return
-        }
+        // Deleting a card's debt removes the card too, the one safe way (a used card closes, an unused one goes with its
+        // debt), then the debt itself goes like any other. Money still set aside in the card refuses both.
+        if (card && !card.closedAt && !get().deletePaymentMethod(card.id)) return
+        if (!get().debts.some((d) => d.id === id)) return
         set((state) => {
           const nextState: FinanceStore = {
             ...state,
             debts: unlinkCardPlans(state.debts.filter((d) => d.id !== id), new Set([id])),
-            debtPayments: state.debtPayments.filter((p) => p.debtId !== id),
+            // A card's payments already left the bank (balance.ts books them by payment, not by debt): they stay as
+            // history so the account balance never changes; only the owed amount is written off.
+            debtPayments: target?.debtType === 'credit_card' ? state.debtPayments : state.debtPayments.filter((p) => p.debtId !== id),
             recurringDebtPayments: state.recurringDebtPayments.filter((r) => r.debtId !== id),
             accountAdjustments: [...state.accountAdjustments, ...repaymentsKeptAsMoneyIn(state, id)],
             ...unlinkDebt(state, id),
