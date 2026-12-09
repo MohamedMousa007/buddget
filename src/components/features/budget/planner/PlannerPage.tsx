@@ -20,7 +20,7 @@ import { saveEstimate, saveFields, saveNone, saveRemove, saveTold, setPrefs, typ
 import { askAgain, holdQuestions, initialDraft, keepGoing, popStep, resumeDraft, skipQuestion, stepDone, type PlannerDraft, type StepHow } from '@/lib/planner/flow/draft'
 import { formOf, type FormValues } from '@/lib/planner/flow/form'
 import { progressOf, type Progress } from '@/lib/planner/flow/progress'
-import { flowOf, isAmountScreen, leftOf, listField, noneTile, recordKindOf, savesOnTap, sheetTiles, topicOf, type Flow } from '@/lib/planner/flow/queue'
+import { flowOf, isAmountScreen, leftOf, listField, noneTile, savesOnTap, sheetTiles, topicOf, type Flow } from '@/lib/planner/flow/queue'
 import { askText } from '@/lib/planner/flow/text'
 import type { Loose } from '@/lib/planner/types'
 import { localTodayISO } from '@/lib/utils/localDate'
@@ -82,7 +82,7 @@ export function PlannerPage({ intent, onClose, onBuilt }: PlannerPageProps) {
   useEffect(() => { saveDraft({ ...draft, savedAt: Date.now() }) }, [draft, saveDraft])
   useEffect(() => {
     const wrote = stored && resumeDraft(stored, intent, Date.now())
-    if (!wrote && intent) setPrefs(useFinanceStore.getState(), { intent: intent === 'goal' ? 'goal' : intent })
+    if (!wrote) setPrefs(useFinanceStore.getState(), { intent: intent ?? null, intentGoal: null })
     // Once, on entry: a resumed draft already wrote its intent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -119,7 +119,7 @@ export function PlannerPage({ intent, onClose, onBuilt }: PlannerPageProps) {
   }
   const focusQuestion = (id: string) => {
     setSheet(null)
-    setDraft((d) => (d.skip[id] ? { ...d, skip: Object.fromEntries(Object.entries(d.skip).filter(([k]) => k !== id)) } : d))
+    setDraft((d) => ({ ...d, opened: true, goalSkip: true, skip: Object.fromEntries(Object.entries(d.skip).filter(([k]) => k !== id)) }))
     setFocus(id)
   }
   const change = (id: string) => {
@@ -135,10 +135,9 @@ export function PlannerPage({ intent, onClose, onBuilt }: PlannerPageProps) {
     setProgress(null)
     if (step.how === 'skip') return setFocus(step.q)
     if (step.how === 'record' && step.recordId) {
-      const kind = recordKindOf({ id: step.q })
-      return openRecordSheet(kind === 'income' ? 'income' : kind === 'card' ? 'card' : 'debt', { editingId: step.recordId, planFields: true })
+      return openRecordSheet(step.sheet ?? 'debt', { editingId: step.recordId, planFields: true })
     }
-    reopen(step.q)
+    if (!reopen(step.q)) setDraft(draft)
   }
 
   const build = () => {
@@ -168,7 +167,7 @@ export function PlannerPage({ intent, onClose, onBuilt }: PlannerPageProps) {
       canSkip={flow.view === 'question' && !flow.changing || flow.view === 'goal'}
       known={known} left={plan.alloc.income ? leftOf(plan) : null} cur={cur} move={progress?.move ?? null} cleared={progress?.cleared ?? null}
       onBack={back} onClose={() => void leave()}
-      onSkip={() => (flow.view === 'goal' ? setDraft((d) => ({ ...d, goalSkip: true })) : flow.q && skip(flow.q))}
+      onSkip={() => (flow.view === 'goal' ? (setPrefs(useFinanceStore.getState(), { intentGoal: null }), setDraft((d) => ({ ...d, goalSkip: true }))) : flow.q && skip(flow.q))}
       onAnswers={() => setSheet('answers')} onKnown={() => setSheet('known')}
     />
   )
@@ -252,7 +251,7 @@ export function PlannerPage({ intent, onClose, onBuilt }: PlannerPageProps) {
           const q = flow.q as Loose
           aborter.current?.abort()
           aborter.current = new AbortController()
-          void watchSavedRecord(tile.kind, { signal: aborter.current.signal }).then((id) => { if (id) setDraft((d) => stepDone(d, { q: q.id, topic: topicOf(q), how: 'record', recordId: id })) })
+          void watchSavedRecord(tile.kind, { signal: aborter.current.signal }).then((id) => { if (id) setDraft((d) => stepDone(d, { q: q.id, topic: topicOf(q), how: 'record', recordId: id, sheet: tile.kind })) })
           openRecordSheet(tile.kind, { ...(tile.preset ? { preset: tile.preset } : {}), ...(tile.lenderRow ? { lenderRow: true } : {}), planFields: true })
         }}
       />

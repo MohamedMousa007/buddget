@@ -89,7 +89,8 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
   )
   const { segment, setSegment, building, setBuilding, buildEmpty, creating, setCreating, studio, setStudio, review, setReview, openBuilder, startBuild, exitBuilder, finishBuild } =
     useBudgetTakeover(onActivate)
-  const plannerV3 = useFeatureFlag('planner_v3') === true
+  const plannerFlag = useFeatureFlag('planner_v3')
+  const plannerV3 = plannerFlag === true
 
   const { plans, activeId, activations, rates } = useFinanceStore(
     useShallow((s) => ({
@@ -127,6 +128,8 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
       />
     )
   }
+
+  if (studio && plannerFlag === null && !studio.handover) return <SkeletonList />
 
   if (studio && plannerV3 && !studio.handover) {
     return (

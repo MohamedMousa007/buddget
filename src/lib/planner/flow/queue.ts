@@ -120,7 +120,7 @@ export function flowOf({ questions, draft, focus, changing, neededCount, hasGoal
   if (draft.intent === 'goal' && !draft.intentGoal && !draft.goalSkip && hasGoals) return { ...base, view: 'goal', q, topic, changing: false }
   if (!q) return { ...base, view: 'end', q, topic: 'plan', changing: false }
   // "That's enough for a solid plan": at a topic boundary once every needed question is answered.
-  if (neededCount === 0 && last && last.topic !== topic && !draft.ends.includes(topic)) return { ...base, view: 'enough', q, topic: 'plan', changing: false, next: topic }
+  if (neededCount === 0 && !focus && last && last.topic !== topic && !draft.ends.includes(topic)) return { ...base, view: 'enough', q, topic: 'plan', changing: false, next: topic }
   return { ...base, view: 'question', q, topic, changing: false }
 }
 

@@ -85,6 +85,10 @@ describe('flowOf', () => {
     expect(f).toMatchObject({ view: 'question', changing: true, topic: 'home' })
     expect(f.q?.id).toBe('old')
   })
+  test('a focused question wins over the topic-end page', () => {
+    const d = draft({ trail: [{ q: 'z', topic: 'goals' as const, how: 'answer' as const }] })
+    expect(flowOf({ ...base, questions: qs, draft: d, neededCount: 0, focus: 'b' }).view).toBe('question')
+  })
   test('a focused question is shown first', () => {
     expect(flowOf({ ...base, questions: qs, draft: draft(), focus: 'b' }).q?.id).toBe('b')
   })
@@ -214,6 +218,14 @@ describe('writing answers', () => {
     const after = read('omar', store)
     const spend = (after.profile.spend ?? []).filter((x: Loose) => x.cat === 'food.groceries')
     expect(spend.length).toBeGreaterThan((before.profile.spend ?? []).filter((x: Loose) => x.cat === 'food.groceries').length)
+  })
+
+  test('two describe-box saves on one day never share a row', () => {
+    const store = memory()
+    const line = [{ quote: 'rent 900', amount: 900, cat: 'food.groceries' }]
+    saveTold(store, line, 'EGP', AT, deps)
+    saveTold(store, line, 'EGP', AT, deps)
+    expect(store.plannerAnswers).toHaveLength(2)
   })
 
   test('an answer too big for the server is refused, not thrown', () => {

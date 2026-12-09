@@ -68,7 +68,7 @@ export function saveTold(store: AnswerStore, lines: readonly ToldLine[], cur: st
   const stamp = at.replace(/-/g, '')
   for (const [i, l] of lines.entries()) {
     const facts = [{ domain: 'spend', data: { cat: l.cat, value: { amt: l.amount, cur }, cadence: { type: 'monthly' } } }]
-    const out = write(store, `told:${stamp}.${store.plannerAnswers.length}.${i}`, { facts }, deps)
+    const out = write(store, `told:${stamp}.${(deps?.newId ?? (() => globalThis.crypto.randomUUID()))().slice(-8)}.${i}`, { facts }, deps)
     if (!out.ok) return out
   }
   return { ok: true }

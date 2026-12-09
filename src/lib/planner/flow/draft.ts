@@ -12,6 +12,8 @@ export interface TrailStep {
   how: StepHow
   /** A record saved in its own sheet: Back reopens that record rather than the question. */
   recordId?: string
+  /** Which of the app's sheets saved it, so Back reopens that one. */
+  sheet?: 'debt' | 'card' | 'income'
   /** An accepted estimate: the "what do you actually pay" questions it held back until the end of this pass. */
   held?: string[]
 }
