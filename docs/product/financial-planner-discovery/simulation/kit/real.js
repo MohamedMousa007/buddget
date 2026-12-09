@@ -186,6 +186,11 @@ export const REAL = {
   'icon-tap mv': ICONBTN,
   // budget/sheets/LineSheet.tsx Buddgy note (BuddgyIcon on primary-soft)
   bnote: `flex items-start gap-3 rounded-2xl bg-${C('primary-soft')} p-3 [&_p]:min-w-0 [&_p]:flex-1 [&_p]:text-[0.8125rem] [&_p]:leading-snug [&_p]:text-${C('text-primary')} [&_b]:font-semibold`,
+  // ai-chat/AIChatComposer.tsx: the textarea and the mic IconButton (recording: red soft, the stop square)
+  composer: `relative flex flex-col gap-1 rounded-xl border border-${C('border')} bg-${C('elevated')} p-2 [&_textarea]:min-h-28 [&_textarea]:resize-none [&_textarea]:border-0 [&_textarea]:bg-transparent [&_textarea]:px-1.5 [&_textarea]:shadow-none [&_textarea]:focus-visible:ring-0 [&_label]:sr-only`,
+  'composer-bar': 'flex items-center justify-between gap-2',
+  'icon-tap mic': `${IB0} size-11 [&_svg:not([class*='size-'])]:size-5 rounded-xl border-transparent text-${C('text-secondary')} hover:bg-${C('card')} hover:text-${C('text-primary')}`,
+  'icon-tap mic on': `${IB0} size-11 [&_svg:not([class*='size-'])]:size-5 rounded-xl border-transparent bg-${C('red-soft')} text-${C('red')} [&_svg]:fill-current`,
   'line-hero': 'flex flex-col items-center pt-2 text-center',
   'line-big': DIGITS,
   dot: 'me-2 inline-block size-2 rounded-full align-middle',

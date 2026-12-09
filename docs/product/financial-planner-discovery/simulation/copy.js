@@ -1034,3 +1034,30 @@ add({
   "ask.irregular.any": "Any big costs once or twice a year{name}?",
   "ask.income.any": "What money comes in, and how often{name}?"
 })
+// The builder's first page (tell me about your month) and "Check my answers".
+add({
+  "opener.say": "Before I ask, tell me what you already know.",
+  "opener.title": "Tell me about your month",
+  "opener.label": "In your own words",
+  "opener.placeholder": "Tell me about your month: rent, bills, debts, anything you spend on.",
+  "opener.mic": "Record a voice message",
+  "opener.mic_stop": "Stop recording",
+  "opener.listening": "Listening. Tap the square to stop.",
+  "opener.skip": "Skip, ask me instead",
+  "opener.use": "Add these and continue",
+  "opener.checklist": "What I know and what I still need",
+  "opener.said": "{a} {b} a month.",
+  "answers.open": "Check my answers",
+  "answers.title": "Your answers",
+  "answers.sub": "Change any of them. I ask it again and carry on from there.",
+  "answers.yours": "What you told me",
+  "answers.none": "No answers yet.",
+  "answers.change": "Change",
+  "answers.known": "Already known",
+  "answers.needed": "Still needed",
+  "answers.view": "view or change",
+  "answers.answer": "answer it",
+  "answers.why_needed": "The plan needs this to be right",
+  "answers.why_question": "Questions left: {n}",
+  "answers.other": "An earlier answer"
+})

@@ -15,7 +15,7 @@ droplets dumbbell ellipsis file-plus flag fuel gamepad-2 gem gift graduation-cap
 heart heart-pulse house info key keyboard landmark laptop layers layout-template list-checks loader-circle lock
 message-square-text mic minus moon-star music newspaper package pencil pill plane plus receipt refrigerator repeat
 rotate-cw scale school search shield shield-check shopping-bag shopping-basket sliders-horizontal smartphone sofa
-sparkles sprout stethoscope sticky-note store target trash-2 trending-down trending-up triangle-alert truck tv undo-2
+sparkles sprout square stethoscope sticky-note store target trash-2 trending-down trending-up triangle-alert truck tv undo-2
 unlock user users utensils-crossed vault wallet wifi x zap`.split(/\s+/)
 const out = {}
 for (const n of ICONS) {

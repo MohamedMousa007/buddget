@@ -62,8 +62,8 @@ export function nameField({ id, label, type, params = {}, value = '', placeholde
 }
 
 /** A labelled text area: commits on change, like a field. */
-export function area({ id, label, type, params = {}, value = '', dir, lang }) {
-  return `<div class="fld"><label class="fld-l" for="${esc(id)}">${esc(label)}</label><textarea class="textarea" id="${esc(id)}" rows="6"${dir ? ` dir="${dir}"` : ''}${lang ? ` lang="${esc(lang)}"` : ''}${act(type, params)}>${esc(value)}</textarea></div>`
+export function area({ id, label, type, params = {}, value = '', dir, lang, placeholder }) {
+  return `<div class="fld"><label class="fld-l" for="${esc(id)}">${esc(label)}</label><textarea class="textarea" id="${esc(id)}" rows="6"${placeholder ? ` placeholder="${esc(placeholder)}"` : ''}${dir ? ` dir="${dir}"` : ''}${lang ? ` lang="${esc(lang)}"` : ''}${act(type, params)}>${esc(value)}</textarea></div>`
 }
 
 export const chip = (text, tone = '') => `<span class="chip ${tone}">${esc(text)}</span>`

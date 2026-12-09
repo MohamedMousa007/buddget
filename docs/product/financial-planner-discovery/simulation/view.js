@@ -8,7 +8,7 @@ import { PEOPLE } from './demo-people.js'
 import { SNAPSHOT } from './data/snapshot.js'
 import { sBudget, outsideSheet } from './screens/budget.js'
 import { sRank, sTrims, sManual } from './screens/build.js'
-import { sQuestions, questionBar, tellSheet } from './screens/question.js'
+import { sQuestions, questionBar, answersSheet } from './screens/question.js'
 import { sPlan, sDates, sPrices, lineSheet, stepSheet, whatIfSheet, askSheet, activateSheet } from './screens/plan.js'
 import { sStates, leaveSheet, cheerSheet } from './screens/after.js'
 import { knownSheet, recordSheet, editSheet, goalSheet } from './screens/records.js'
@@ -34,7 +34,7 @@ function sheetOf(c, sheet) {
   if (sheet.startsWith('whatif:')) return whatIfSheet(c, sheet.slice(7))
   if (sheet === 'pick') return pickerSheet(c)
   if (sheet === 'known') return knownSheet(c)
-  if (sheet === 'tell') return tellSheet(c)
+  if (sheet === 'answers') return answersSheet(c)
   if (sheet === 'goal:new') return goalSheet(c)
   if (sheet.startsWith('rec:')) return recordSheet(c, sheet.slice(4))
   if (sheet.startsWith('edit:')) return editSheet(c, sheet.slice(5))

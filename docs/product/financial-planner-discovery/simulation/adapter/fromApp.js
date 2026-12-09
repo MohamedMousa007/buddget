@@ -147,8 +147,9 @@ export function fromApp(app, { at = '2026-12-01' } = {}) {
 }
 
 /**
- * The builder's answers (budgetProfile.answers), in order. Each is engine facts, a question's typed fields, a removal
- * or a "leave it out"; one the engine refuses changes nothing and says why.
+ * The builder's answers (budgetProfile.answers), in order. Each is engine facts, a question's typed fields (with
+ * `estimate`, Buddgy's estimate accepted with one tap: written with its basis, never known), a removal or a "leave it
+ * out"; one the engine refuses changes nothing and says why.
  */
 export function applyAnswers(profile, answers, at) {
   let p = profile
@@ -162,7 +163,7 @@ export function applyAnswers(profile, answers, at) {
       continue
     }
     const facts = e.remove ? (() => { const t = questionTarget(p, e.q); return t ? [{ domain: t.domain, remove: true }] : [] })() : e.facts ?? []
-    const r = e.values ? answerFromFields(p, e.q, e.values, { question: e.question, at, asOf: at }) : answerChecked(p, e.q, facts, { at })
+    const r = e.values ? answerFromFields(p, e.q, e.values, { question: e.question, at, asOf: at, ...(e.estimate ? { estimate: e.estimate } : {}) }) : answerChecked(p, e.q, facts, { at })
     results.push({ q: e.q, result: r.result, reason: r.reason ?? null })
     p = r.profile
   }

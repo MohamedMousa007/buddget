@@ -7,7 +7,8 @@ import { INTENTS } from './engine/allocate.js'
 import { canPlanIn, ALL_COUNTRIES, PLAN_CURRENCIES, OTHER_CURRENCIES, WALLETS } from './places.js'
 import { APP_OPTS, OFTEN } from './recmap.js'
 import { fullPlan, compute, fitsOf, personOf, parseAmount, personaAnswer, rankOrder, leftOf, knownDrop, recordOf, recordKindOf, recordWrite, AMOUNT_FIELD, AT, LIBRARY, topicOf, freshOf, TOPICS } from './model.js'
-import { t } from './copy.js'
+import { t, setLang, labelText } from './copy.js'
+import { CATS } from './engine/catalog.js'
 import { savesOnTap } from './screens/fields.js'
 import { estimateFor } from './engine/policy.js'
 
@@ -34,7 +35,7 @@ export function initialState(pid = 'mohamed') {
     log: [], skip: {}, form: {}, formErr: {}, fold: [], trail: [], ends: [], cleared: null, goalSkip: false,
     debtOrder: null, trims: {}, declined: [], scenario: 'chosen', snap: 'now',
     man: { lines: [], edits: {}, paid: {}, open: null, cname: '', cgroup: null, n: 0 },
-    tell: { text: '', read: false, pick: {}, lines: [], n: 0 },
+    tell: { text: '', read: false, pick: {}, lines: [], n: 0, listening: false }, opened: false,
     view: 'loading', saved: false, seq: 0,
     edits: { income: 0, strategy: null, horizon: null },
     tab: 'engine', theme: 'auto',
@@ -46,7 +47,7 @@ export function initialState(pid = 'mohamed') {
 /** The person's own finished build: every recorded answer given, on the plan. */
 export function finishedState(pid, keep = {}) {
   const p = personOf(pid)
-  return { ...initialState(pid), ...keep, screen: 'plan', log: p.answers.map((a, i) => ({ q: a.q, by: 'persona', i })) }
+  return { ...initialState(pid), opened: true, ...keep, screen: 'plan', log: p.answers.map((a, i) => ({ q: a.q, by: 'persona', i })) }
 }
 
 const idx = (id) => JOURNEY.findIndex(([x]) => x === id)
@@ -126,6 +127,24 @@ const move = (list, id, d) => {
 }
 
 /** "Tell Buddgy instead" (document 24, 6.1, pending the owner): the typed words read with the deterministic re-read. */
+/** The cards found in the words and confirmed: each becomes a line of its part of life (only gaps are filled). */
+function useTold(s) {
+  const found = tellOf(s).found.filter((x) => x.cat && x.cat !== 'dismiss' && !x.held)
+  if (!found.length) return s
+  let n = s.tell.n
+  const lines = [...s.tell.lines, ...found.map((x) => ({ id: `t${++n}`, cat: x.cat, amt: x.amount, quote: x.quote }))]
+  return { ...s, tell: { text: '', read: false, pick: {}, lines, n }, sheet: null }
+}
+
+/** What a test person says into the mic: their recorded amounts, in the interface language. */
+function recordedWords(s) {
+  // What they would say about the parts still open first (their recorded answers to those questions).
+  const open = new Set(compute(s).plan.questions.map((q) => q.id))
+  const facts = (personOf(s.pid).answers ?? []).filter((x) => open.has(x.q)).flatMap((x) => x.facts ?? []).filter((f) => f.domain === 'spend' && f.data?.value?.amt && CATS[f.data.cat]).slice(0, 3)
+  if (!facts.length) return ''
+  setLang(s.lang)
+  try { return facts.map((f) => t('opener.said', { a: labelText(CATS[f.data.cat].label), b: Number(f.data.value.amt).toLocaleString('en-US') })).join(' ') } finally { setLang('en') }
+}
 export function tellOf(s) {
   const c = compute(s)
   if (!s.tell.read || !s.tell.text.trim()) return { found: [], unread: [] }
@@ -158,7 +177,8 @@ export const HANDLERS = {
   // Moving around
   go: (s, a) => go(s, a.to),
   // The Budget page's empty state (CreateChooser): an intent card opens the builder; Blank is Build it yourself.
-  intent: (s, a) => (INTENTS.includes(a.id) ? { ...go(s, 'questions'), intent: a.id, goalSkip: false } : s),
+  // An intent card opens the builder on its first page: tell Buddgy in your own words, or skip to the questions.
+  intent: (s, a) => (INTENTS.includes(a.id) ? { ...go(s, 'questions'), intent: a.id, goalSkip: false, opened: false, tell: { ...s.tell, text: '', read: false, pick: {}, listening: false } } : s),
   blank: (s) => ({ ...go(s, 'manual'), intent: null }),
   // "Plan a big goal": which goal comes first, or a new goal from the goal sheet (written as a goal record).
   pickGoal: (s, a) => (compute(s).app.goals.some((g) => g.id === a.id) && s.intentGoal !== a.id ? { ...s, intentGoal: a.id } : s),
@@ -208,15 +228,33 @@ export const HANDLERS = {
 
   // "Tell Buddgy instead": typed words, re-read deterministically; each number needs a tap; only gaps are filled.
   tellText: (s, a) => ({ ...s, tell: { ...s.tell, text: String(a.value ?? '').slice(0, 600), read: false, pick: {} } }),
-  tellRead: (s) => (s.tell.text.trim() ? { ...s, tell: { ...s.tell, read: true } } : s),
   tellPick: (s, a) => (s.tell.read ? { ...s, tell: { ...s.tell, pick: { ...s.tell.pick, [a.id]: a.key ?? a.value } } } : s),
-  tellUse: (s) => {
-    const found = tellOf(s).found.filter((x) => x.cat && x.cat !== 'dismiss' && !x.held)
-    if (!found.length) return s
-    let n = s.tell.n
-    const lines = [...s.tell.lines, ...found.map((x) => ({ id: `t${++n}`, cat: x.cat, amt: x.amount, quote: x.quote }))]
-    return { ...s, tell: { text: '', read: false, pick: {}, lines, n }, sheet: null }
+  // The first page after an intent: Continue reads the words (each number's part of life pre-chosen where the reader
+  // can tell), then confirms the cards found and goes on to the questions still open; with no words it goes straight on.
+  openerSkip: (s) => ({ ...s, opened: true, tell: { ...s.tell, listening: false } }),
+  openerGo: (s) => {
+    if (!s.tell.text.trim()) return HANDLERS.openerSkip(s)
+    if (!s.tell.read) {
+      const read = { ...s, tell: { ...s.tell, read: true, listening: false } }
+      const pick = Object.fromEntries(tellOf(read).found.filter((x) => x.suggest).map((x) => [`found:${x.i}`, x.suggest]))
+      return { ...read, tell: { ...read.tell, pick } }
+    }
+    return HANDLERS.openerSkip(useTold(s))
   },
+  // The mic in the text box (the app's voice pattern): a test person's recorded words arrive as the transcript; with
+  // nothing recorded (Start empty) it shows that it is listening, and a second tap stops.
+  tellMic: (s) => {
+    if (s.tell.listening) return { ...s, tell: { ...s.tell, listening: false } }
+    const words = recordedWords(s)
+    return words ? { ...s, tell: { ...s.tell, text: words, read: false, pick: {}, listening: false } } : { ...s, tell: { ...s.tell, listening: true } }
+  },
+  // "Check my answers": change an answer (it is taken back and asked again, first), or go to a part still needed.
+  qChange: (s, a) => {
+    if (!s.log.some((e) => e.q === a.id) && !s.skip[a.id]) return s
+    return { ...s, screen: 'questions', sheet: null, opened: true, move: null, down: null, cleared: null, log: s.log.filter((e) => e.q !== a.id), trail: s.trail.filter((x) => x.q !== a.id), skip: omit(s.skip, a.id), focus: a.id }
+  },
+  qFocus: (s, a) => (questionOf(s, a.id) ? { ...s, screen: 'questions', sheet: null, opened: true, skip: omit(s.skip, a.id), focus: a.id } : s),
+
 
   // Ask Buddgy: a fixed list of questions answered from the plan's own numbers. No model is called.
   askOpen: (s) => ({ ...s, sheet: 'ask', ask: { topic: null, text: '', miss: false } }),

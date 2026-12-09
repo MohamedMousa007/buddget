@@ -62,7 +62,7 @@ const COMBOS = [{ cur: null, country: null }, { cur: 'USD', country: 'SA' }, { c
 // painted phone carries must have a rule in the app's compiled CSS, the onboarding kit or the frame glue: a class
 // Tailwind never generated, or a hook with no entry, fails here instead of rendering unstyled.
 const CSS_CLASSES = new Set([...['kit/app.css', 'kit/kit.css', 'styles.css'].map(read).join('').matchAll(/\.((?:\\[^\s]|[\w-])+)/g)].map((m) => m[1].replace(/\\(.)/g, '$1')))
-const NO_RULE = new Set(['group/button', 'group/badge', 'appbar', 'known-sheet', 'test-sheet', 'pick-sheet', 'tell-sheet', 'grip', 'goal-confetti', 'cheer']) // markers app.js finds, not styles
+const NO_RULE = new Set(['group/button', 'group/badge', 'appbar', 'known-sheet', 'test-sheet', 'pick-sheet', 'tell-sheet', 'answers-sheet', 'grip', 'goal-confetti', 'cheer']) // markers app.js finds, not styles
 let painted = 0
 function paintCheck(phone, tag) {
   painted++
@@ -157,16 +157,21 @@ function checkPage(state, tag) {
  * an answer (tile, segment, picker, amount's currency) or an icon; the old meta-actions never as pills; the estimate only
  * on amount screens; no record-indirection text. Back and Skip live in the top bar, outside the screen. */
 let qPages = 0
+// The first page also holds the mic, the checklist's fold and rows, and the found cards' pickers and Ignore.
+const OPENER_OK = /^(icon-tap mic|icon-tap mic on|tap fold-b|ledger-row|btn ghost tiny)$/
 const QUIET_OK = /^(tile|tile on|tile none-tile|picker-row|icon-tap|icon-tap tell-b|seg-b|seg-b on|btn ghost tiny unit-b|btn helper)$/
 function questionRules(state, phone, tag) {
   qPages++
   const body = phone.split('<div class="screen"')[1].split(/<div class="test-fab"|<div class="sheet/)[0]
+  const view = flowOf({ s: state, ...compute(state) }).view
+  // The text box and its mic live on the first page only, never on a question page.
+  if (view !== 'opener' && /data-act="(tellMic|tellText)"/.test(body)) assert.fail(`${tag}: the text box or the mic on a question page`)
   let primary = 0, quiet = 0
   for (const [, attrs, inner] of body.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
     const cls = (attrs.match(/class="([^"]*)"/)?.[1] ?? '').replace(/\s+/g, ' ').trim()
     if (cls === 'btn primary') primary++
     else if (cls === 'btn quiet') quiet++
-    else if (!QUIET_OK.test(cls)) assert.fail(`${tag}: a question-screen control that is neither an answer, the primary nor the quiet action: "${cls}" ${text(inner).trim()}`)
+    else if (!QUIET_OK.test(cls) && !(view === 'opener' && OPENER_OK.test(cls))) assert.fail(`${tag}: a question-screen control that is neither an answer, the primary nor the quiet action: "${cls}" ${text(inner).trim()}`)
   }
   assert.ok(primary <= 1, `${tag}: ${primary} primary buttons on a question screen`)
   assert.ok(quiet <= 1, `${tag}: ${quiet} quiet text actions on a question screen`)
@@ -244,7 +249,7 @@ for (const p of PEOPLE) {
   for (const view of STATE_VIEWS) for (const saved of [false, true]) checkPage({ ...full, screen: 'states', view, saved }, `${p.id} states ${view}`)
   for (const l of compute(full).plan.alloc.lines) checkPage({ ...full, sheet: `line:${l.id}` }, `${p.id} sheet ${l.id}`)
   for (const t of ['needs', 'known', 'owed', 'living', 'starter', 'costly', 'reserve', 'goals', 'longterm']) checkPage({ ...full, sheet: `step:${t}` }, `${p.id} step ${t}`)
-  for (const sheet of ['leave', 'known', 'tell', 'outside:template', 'outside:copy']) checkPage({ ...full, screen: 'questions', sheet }, `${p.id} ${sheet}`)
+  for (const sheet of ['leave', 'known', 'answers', 'outside:template', 'outside:copy']) checkPage({ ...full, screen: 'questions', sheet }, `${p.id} ${sheet}`)
   for (const kind of ['paymentMethods', 'incomeSources', 'subscriptions', 'savingsAccounts', 'debts', 'goals']) for (const r of compute(full).app[kind] ?? []) checkPage({ ...full, sheet: `edit:${r.id}` }, `${p.id} edit ${r.id}`)
   const st0 = { ...initialState(p.id), screen: 'questions' }
   for (const q of compute(st0).plan.questions.filter((x) => opensSheet(x))) checkPage({ ...st0, sheet: `rec:${q.id}` }, `${p.id} record sheet ${q.id}`)
@@ -294,29 +299,66 @@ for (const p of PEOPLE) for (const combo of [COMBOS[0], COMBOS[2]]) {
   assert.ok(miss.ask.miss && renderPhone(miss).includes('I can answer these about your plan'), `${p.id}: an unmatched question lists what can be answered`)
 }
 
-// "Tell Buddgy instead" (pending the owner): typed words read deterministically; each number needs a tap; only gaps.
+// The first page after an intent card (the owner, 2026-12-09): a text box with the mic, Continue and "Skip, ask me
+// instead", and the checklist. Words are read deterministically; each number's part of life is pre-chosen where the
+// reader can tell; only gaps are filled; a confirmed card answers its question.
 {
-  let s = { ...initialState('omar'), screen: 'questions' }
+  let s = reduce({ ...initialState('omar'), screen: 'budget' }, { type: 'intent', id: 'save' })
+  assert.equal(flowOf({ s, ...compute(s) }).view, 'opener', 'an intent card opens the text page first')
   const before = JSON.stringify(compute(s).profile)
-  s = press(s, 'sheet', (c) => c.data.id === 'tell')
-  s = reduce(s, { type: 'tellText', value: 'My rent is 4000 a month and food is about 3000 a month. I pay 500 for the phone and internet. Nothing else.' })
-  s = reduce(s, { type: 'tellRead' })
-  checkPage(s, 'tell read')
+  s = press(s, 'tellMic'); assert.ok(s.tell.listening && renderPhone(s).includes('Listening'), 'Start empty: the mic shows it is listening')
+  s = press(s, 'tellMic'); assert.ok(!s.tell.listening, 'a second tap stops')
+  s = press(s, 'tellText', () => true, 'My rent is 4000 a month and food is about 3000 a month. I pay 500 for the phone and internet. Nothing else.')
+  s = press(s, 'openerGo')
+  checkPage(s, 'opener read')
   const r = tellOf(s)
   assert.equal(r.found.length, 3, 'each typed number is found')
   assert.equal(JSON.stringify(compute(s).profile), before, 'nothing is saved by reading')
   s = reduce(s, { type: 'tellPick', id: 'found:0', key: 'housing.rent' })
   s = press(s, 'pickOpen', (c) => c.data.id === 'category|tell|1'); s = press(s, 'pickSet', (c) => c.data.key === 'food.groceries'); s = press(s, 'pickDone')
   s = press(s, 'tellPick', (c) => c.data.id === 'found:2')
-  s = press(s, 'tellUse')
-  assert.deepEqual(compute(s).profile.spend.map((x) => [x.cat, x.value.amt]), [['housing.rent', 4000], ['food.groceries', 3000]], 'the numbers tapped become lines; the ignored one does not')
+  s = press(s, 'openerGo')
+  assert.deepEqual(compute(s).profile.spend.map((x) => [x.cat, x.value.amt]), [['housing.rent', 4000], ['food.groceries', 3000]], 'the numbers kept become lines; the ignored one does not')
+  assert.ok(s.opened && flowOf({ s, ...compute(s) }).view !== 'opener', 'Continue goes on to the questions still open')
   // Only gaps: a number for a part already held is shown and left as it is.
-  assert.equal(s.sheet, null, '"Add what I chose" closes the sheet')
-  s = reduce(reduce(reduce(s, { type: 'sheet', id: 'tell' }), { type: 'tellText', value: 'Rent is 9000.' }), { type: 'tellRead' })
-  s = reduce(s, { type: 'tellPick', id: 'found:0', key: 'housing.rent' })
-  assert.ok(tellOf(s).found[0].held && renderPhone(s).includes('Already in your plan'), 'a part already held is not overwritten')
-  assert.equal(reduce(s, { type: 'tellUse' }), s, 'and nothing is added')
-  preUsed.push('tellText', 'tellRead', 'askTopic', 'askText')
+  let g = { ...s, opened: false }
+  g = reduce(reduce(g, { type: 'tellText', value: 'Rent is 9000.' }), { type: 'openerGo' })
+  g = reduce(g, { type: 'tellPick', id: 'found:0', key: 'housing.rent' })
+  assert.ok(tellOf(g).found[0].held && renderPhone(g).includes('Already in your plan'), 'a part already held is not overwritten')
+  assert.deepEqual(compute(reduce(g, { type: 'openerGo' })).profile.spend.map((x) => [x.cat, x.value.amt]), compute(s).profile.spend.map((x) => [x.cat, x.value.amt]), 'and nothing is added')
+  // Skip goes straight to the questions; with no words, Continue does too.
+  const k = reduce({ ...initialState('omar'), screen: 'budget' }, { type: 'intent', id: 'debt' })
+  assert.notEqual(flowOf({ s: press(k, 'openerSkip', (c) => c.where === 'phone'), ...compute(press(k, 'openerSkip', (c) => c.where === 'phone')) }).view, 'opener', 'Skip reaches the questions')
+  assert.notEqual(flowOf({ s: reduce(k, { type: 'openerGo' }), ...compute(reduce(k, { type: 'openerGo' })) }).view, 'opener', 'Continue with no words reaches the questions')
+  // A test person's recorded words: the mic fills the box; the cards confirmed answer their questions.
+  for (const pid of ['mohamed', 'hassan']) {
+    let m = reduce({ ...initialState(pid), screen: 'budget' }, { type: 'intent', id: 'save' })
+    m = press(m, 'tellMic'); assert.ok(m.tell.text.length > 0, `${pid}: the mic fills the box with the recorded words`)
+    m = press(m, 'openerGo'); const open0 = compute(m).plan.questions.map((q) => q.id)
+    m = press(m, 'openerGo'); const open1 = compute(m).plan.questions.map((q) => q.id)
+    assert.ok(open0.some((id) => !open1.includes(id)), `${pid}: a confirmed card from the text page removes its question`)
+  }
+  // Blank skips the text page; the checklist is on it, folded under "% known".
+  assert.equal(reduce(initialState('omar'), { type: 'blank' }).screen, 'manual', 'Blank skips the text page')
+  { const o = press(reduce(initialState('mohamed'), { type: 'intent', id: 'save' }), 'fold', (c) => c.data.id === 'checklist'); const h = renderPhone(o); assert.ok(h.includes('Already known') && h.includes('Still needed'), 'the checklist: known and still needed') }
+  preUsed.push('tellText', 'askTopic', 'askText')
+}
+// "Check my answers": on every question page's top bar; Change takes an answer back and asks it again, first.
+{
+  let a = { ...finishedState('mohamed'), screen: 'questions' }
+  a = press(a, 'sheet', (c) => c.data.id === 'answers'); assert.equal(a.sheet, 'answers', 'the answers sheet opens from the top bar')
+  const q = a.log[0].q
+  a = press(a, 'qChange', (c) => c.data.id === q)
+  assert.ok(!a.log.some((e) => e.q === q) && a.sheet === null && flowOf({ s: a, ...compute(a) }).q?.id === q, 'Change asks that question again, first')
+}
+// Both pages, for every person, in both languages and in the app mockup.
+for (const p of APP_PEOPLE) for (const lang of ['en', 'ar']) {
+  const o = reduce({ ...initialState(p.id), lang, mode: 'app', screen: 'budget' }, { type: 'intent', id: 'save' })
+  assert.ok(renderPhone(o).includes('data-opener="1"') && renderPhone(o).includes('data-act="tellMic"'), `${p.id} ${lang}: the text page with its mic`)
+  checkPage(o, `${p.id} ${lang} opener`)
+  const q = press(reduce(o, { type: 'openerSkip' }), 'sheet', (c) => c.data.id === 'answers')
+  assert.equal(q.sheet, 'answers', `${p.id} ${lang}: Check my answers opens`)
+  checkPage(q, `${p.id} ${lang} answers`)
 }
 const sweep = renders
 const tSweep = Date.now() - t0
@@ -382,7 +424,7 @@ function rng(seed) {
 const TYPED = ['', 'abc', '-5', '1e12', '<b>x</b>', '١٥٠٠', '2500', '0', '999999999', '12.50', '3,200', ' 700 ']
 const RARE = new Set(['persona', 'restart', 'finish', 'tab', 'theme', 'states', 'income', 'strategy', 'horizon', 'labReset'])
 const RESETS = new Set(['restart', 'finish'])
-const ADDS = new Set(['manAdd', 'tellUse'])
+const ADDS = new Set(['manAdd', 'openerGo'])
 const visited = new Set()
 for (const a of preUsed) used.add(a)
 let walked = 0
@@ -460,7 +502,7 @@ function press(state, act, pred = () => true, value) {
   for (const w of ['template', 'copy']) { const o = press(s, 'sheet', (c) => c.data.id === `outside:${w}`); assert.ok(renderPhone(o).includes('not part of this builder'), `${w}: says it is outside the builder`); assert.equal(press(o, 'sheetClose').screen, 'budget', `${w}: back to the Budget page`) }
   assert.equal(press(press(s, 'sheet', (c) => c.data.id === 'outside:copy'), 'blank').screen, 'manual', 'the outside sheet also offers Blank')
   assert.equal(press(s, 'blank').screen, 'manual', 'Blank is Build it yourself'); assert.equal(press(s, 'blank').intent, null, 'Blank has no intent')
-  s = press(s, 'intent', (c) => c.data.id === 'goal')
+  s = press(s, 'intent', (c) => c.data.id === 'goal'); s = press(s, 'openerSkip', (c) => c.where === 'phone')
   assert.ok(s.screen === 'questions' && compute(s).plan.meta.intent === 'goal', 'an intent card opens the questions with its intent')
   // What I know: the tour's records, a correction in a record's own sheet, an added account, country and currency.
   s = press(s, 'sheet', (c) => c.data.id === 'known')
@@ -596,7 +638,7 @@ const START_IDS = ['mohamed', 'rana', 'omar', 'samir']
 {
   // Each of the four starts reaches a plan, through the Budget page and the question card.
   for (const id of START_IDS) {
-    let s = reduce(initialState(id), { type: 'intent', id: 'save' })
+    let s = reduce(reduce(initialState(id), { type: 'intent', id: 'save' }), { type: 'openerSkip' })
     s = answerAll(s, `${id} start`, (x, q, round) => { if (round % 4 === 0) checkPage(x, `${id} start ${q.id}`) })
     assert.ok(compute(s).plan.status !== 'needs_info', `${id}: the start reaches a plan (${compute(s).plan.status}: ${compute(s).plan.questions.filter((q) => q.critical).map((q) => q.id)})`)
     checkPage({ ...s, screen: 'plan', cheered: true }, `${id} start plan`)
@@ -621,18 +663,18 @@ const START_IDS = ['mohamed', 'rana', 'omar', 'samir']
     for (const intent of ['save', 'goal', 'debt']) assert.equal(JSON.stringify(before({ ...st, intent })), ref, `${id} ${intent}: the intent changed more than the shared part`)
   }
   // "Plan a big goal": pick which goal comes first, or add a new goal in the goal sheet (a goal record).
-  { let g = reduce({ ...finishedState('nour'), screen: 'budget' }, { type: 'intent', id: 'goal' })
+  { let g = reduce(reduce({ ...finishedState('nour'), screen: 'budget' }, { type: 'intent', id: 'goal' }), { type: 'openerSkip' })
     assert.ok(renderPhone(g).includes('data-goal-pick="1"'), 'the goal picker is on the card')
     const second = compute(g).app.goals[1].id
     g = press(g, 'pickGoal', (c) => c.data.id === second)
     assert.equal(compute(g).plan.meta.intentGoal, second, 'the chosen goal is recorded in the plan')
-    let n = reduce(initialState('omar'), { type: 'intent', id: 'goal' })
+    let n = reduce(reduce(initialState('omar'), { type: 'intent', id: 'goal' }), { type: 'openerSkip' })
     n = press(n, 'sheet', (c) => c.data.id === 'goal:new'); n = press(n, 'goalSave'); assert.ok(n.err, 'a goal needs a name, an amount and a date')
     n = press(n, 'goalName', () => true, 'A car'); n = press(n, 'goalTarget', () => true, '90000'); press(press(n, 'pickOpen', (c) => c.data.id === 'date|goal|deadline'), 'pickNav'); n = choose(n, 'date|goal|deadline', '2027-12-15')
     assert.equal(n.sheet, 'goal:new', 'the date picker returns to the goal sheet')
     n = press(n, 'goalSave')
     assert.ok(compute(n).app.goals.length === 1 && compute(n).plan.meta.intentGoal === compute(n).app.goals[0].id, 'a new goal is a goal record, planned first')
-    let gs = press(reduce(initialState('omar'), { type: 'intent', id: 'goal' }), 'goalSkip')
+    let gs = press(reduce(reduce(initialState('omar'), { type: 'intent', id: 'goal' }), { type: 'openerSkip' }), 'goalSkip')
     assert.equal(flowOf({ s: gs, ...compute(gs) }).view, 'question', 'Skip on the goal choice goes on to the questions') }
   // D44: on the plan, which debt gets the extra and why.
   { const d = { ...finishedState('samir'), intent: 'debt', cheered: true }; const l = compute(d).plan.alloc.lines.find((x) => x.kind === 'debt_extra' && x.funded > 0)
@@ -698,6 +740,7 @@ function tileWalk(pid, lang, mode, onStep = () => {}) {
       }
       continue
     }
+    if (f.view === 'opener') { s = press(s, tileWalks % 2 ? 'openerSkip' : 'openerGo', (c) => c.where === 'phone'); continue }
     if (f.view === 'goal') { s = press(s, 'goalSkip'); continue }
     if (f.view === 'end') { s = press(s, 'go', buildBtn); break }
     if (f.view === 'enough') { s = kept ? press(s, 'go', buildBtn) : press(s, 'keepGoing'); kept = true; continue }
@@ -742,7 +785,7 @@ function tileWalk(pid, lang, mode, onStep = () => {}) {
     const out = press(inq, 'back')
     assert.ok(out.screen === 'plan' && compute(out).plan.meta.inputHash === compute(f).plan.meta.inputHash, 'Back from the questions returns to the plan and deletes no answer') }
   // The topic-end screen: once every needed question is answered, at the next topic boundary, with Build and Keep going.
-  let m = reduce(initialState('mohamed'), { type: 'intent', id: 'save' })
+  let m = reduce(reduce(initialState('mohamed'), { type: 'intent', id: 'save' }), { type: 'openerSkip' })
   assert.ok(!renderPhone(m).includes('data-enough'), 'no topic-end screen while a needed question is open')
   m = press(m, 'fPick', (c) => c.data.id === 'housing.status' && c.data.n === '0')
   m = press(m, 'fSet', (c) => c.data.id === 'housing.cost' && c.data.key === 'amount', '7500'); m = choose(m, 'day|q|housing.cost|day', 1); m = press(m, 'fSave')
@@ -958,7 +1001,7 @@ let arRenders = 0
     for (const tp of topicsFor(fullPlan(f))) { checkPage({ ...f, sheet: 'ask', ask: { topic: tp.id, text: '', miss: false } }, `${p.id} ar ask ${tp.id}`); arRenders++ }
     checkPage({ ...f, sheet: 'ask' }, `${p.id} ar ask list`); arRenders++
     for (const st of [{ ...f, screen: 'questions', sheet: 'known' }, { ...q0 }]) for (const c of checkPage(st, `${p.id} ar pickers`).filter((x) => x.data.act === 'pickOpen')) { checkPage(reduce(st, actionFrom(c.data)), `${p.id} ar sheet ${c.data.id}`); arRenders++ }
-    { let t = { ...q0, sheet: 'tell' }; t = reduce(reduce(t, { type: 'tellText', value: 'الإيجار ٤٠٠٠ في الشهر' }), { type: 'tellRead' }); checkPage(t, `${p.id} ar tell`); arScan(t, p, renderPhone(t), `${p.id} ar tell`); arRenders++ }
+    { let t = { ...q0, intent: 'save', opened: false }; t = reduce(reduce(t, { type: 'tellText', value: 'الإيجار ٤٠٠٠ في الشهر' }), { type: 'openerGo' }); checkPage(t, `${p.id} ar tell`); arScan(t, p, renderPhone(t), `${p.id} ar tell`); arRenders++ }
   }
   // ---------- 6. The app mockup (mockup.html, state.mode 'app') ----------
   const REVIEWER = /For the reviewer|Under the hood|SIMULATION:|Simulation:|class="[^"]*reviewer|data-draft-gloss/i
@@ -1024,7 +1067,7 @@ let arRenders = 0
   // Start empty (start C): the Budget page, an intent, every question answered through its fields, the plan, leaving
   // and coming back on the question card with everything kept.
   { let e = reduce(app0, { type: 'persona', id: 'omar' })
-    e = press(e, 'intent', (c) => c.data.id === 'save')
+    e = press(e, 'intent', (c) => c.data.id === 'save'); e = press(e, 'openerSkip', (c) => c.where === 'phone')
     e = answerAll(e, 'app omar', (x, q, round) => appPage(x, personOf('omar'), `app omar question ${round}`))
     assert.ok(compute(e).plan.status !== 'needs_info', `Start empty reaches a plan (${compute(e).plan.status})`)
     for (const id of ['rank', 'trims', 'plan', 'dates', 'prices', 'manual']) appPage({ ...e, screen: id, cheered: true }, personOf('omar'), `app omar ${id}`)

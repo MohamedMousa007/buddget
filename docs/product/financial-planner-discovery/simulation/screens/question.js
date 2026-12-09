@@ -2,11 +2,11 @@
 // step), the topic segments with the live "left after what you must pay" and Skip; the screen holds the question, the
 // answer controls (tiles, one amount, a list), at most one primary and at most one quiet text action. A record's
 // "do you have any" question opens the record's own sheet from a kind tile; everything else is answered here.
-import { esc, btn, tap, area } from '../ui.js'
-import { t, STR, money, eng, engPlain, askText, plural, dayY, ltr, describe, labelText, estBasis } from '../copy.js'
-import { freshOf, topicOf, TOPICS, personaAnswer, leftOf, AT } from '../model.js'
+import { esc, btn, tap, area, chip } from '../ui.js'
+import { t, STR, money, eng, engPlain, askText, plural, dayY, ltr, describe, labelText, estBasis, STATUS } from '../copy.js'
+import { freshOf, topicOf, TOPICS, personaAnswer, leftOf, AT, compute } from '../model.js'
 import { questionForm, savesOnTap } from './fields.js'
-import { say, icon, iconFor, learningNote, pickerRow, buddgyHead, sheet } from './kit.js'
+import { say, icon, iconFor, learningNote, pickerRow, buddgyHead, sheet, tinted } from './kit.js'
 import { recordKindOf, catName } from './records.js'
 import { tellOf } from '../state.js'
 import { toMinor } from '../engine/money.js'
@@ -34,6 +34,8 @@ export function flowOf(c) {
   const last = s.trail[s.trail.length - 1] ?? null
   const needed = plan.questionSummary?.needed ?? plan.questions.filter((x) => x.critical).length
   const topic = q ? topicOf(q) : 'plan'
+  // The first page after an intent card: tell Buddgy in your own words, or skip to the questions.
+  if (s.intent && s.opened === false) return { view: 'opener', fresh, q, last, needed, topic }
   if (s.intent === 'goal' && !s.intentGoal && !s.goalSkip) return { view: 'goal', fresh, q, last, needed, topic }
   if (!q) return { view: 'end', fresh, q, last, needed, topic: 'plan' }
   // "That's enough for a solid plan": at a topic boundary once every needed question is answered.
@@ -45,10 +47,10 @@ export function flowOf(c) {
 export function questionBar(c, header = '') {
   const { s, plan } = c
   const f = flowOf(c)
-  const undo = s.trail.length && f.view !== 'goal'
+  const undo = s.trail.length && f.view !== 'goal' && f.view !== 'opener'
   const back = undo ? tap(icon('back'), 'qUndo', {}, { cls: 'icon-tap', label: t('q.back_label') }) : tap(icon('back'), 'back', {}, { cls: 'icon-tap', label: t('frame.back_label') })
   const skip = f.view === 'question' ? btn(t('frame.skip'), 'qLater', { id: f.q.id }, { cls: 'ghost tiny skip-b', label: t('q.skip_label') })
-    : f.view === 'goal' ? btn(t('frame.skip'), 'goalSkip', {}, { cls: 'ghost tiny skip-b' }) : '<span class="skip-b" aria-hidden="true"></span>'
+    : f.view === 'goal' ? btn(t('frame.skip'), 'goalSkip', {}, { cls: 'ghost tiny skip-b' }) : f.view === 'opener' ? btn(t('frame.skip'), 'openerSkip', {}, { cls: 'ghost tiny skip-b', label: t('opener.skip') }) : '<span class="skip-b" aria-hidden="true"></span>'
   const cur = TOPICS.indexOf(f.topic)
   // On the topic-end screen only the topics before the next one are done; the plan segment is the current one.
   const upTo = TOPICS.indexOf(f.view === 'enough' ? f.next : f.topic)
@@ -57,7 +59,7 @@ export function questionBar(c, header = '') {
   const known = `<span class="known-n" data-known="${k.percent ?? ''}">${tap(`<span>${esc(k.percent === null ? t('known.none_short') : t('known.n', { n: k.percent }))}</span>${icon('listchecks', 16)}`, 'sheet', { id: 'known' }, { cls: 'known-chip', label: `${k.percent === null ? t('known.none_short') : t('known.n', { n: k.percent })}: ${t('known.open')}`, controls: s.sheet === 'known' ? 'open' : 'shut' })}</span>`
   return `<div class="appbar" data-q-bar="1">${header}<div class="qbar-row">${back}
     <div class="qbar-mid" role="img" aria-label="${esc(t('frame.chapter_of', { n: cur + 1, total: TOPICS.length, name: t(`topic.${f.topic}`) }))}"><small class="ch-name">${esc(t(`topic.${f.topic}`))}</small><div class="segs">${segs}</div></div>
-    ${skip}</div>
+    ${tap(icon('list-checks', 20), 'sheet', { id: 'answers' }, { cls: 'icon-tap', label: t('answers.open'), controls: s.sheet === 'answers' ? 'open' : 'shut' })}${skip}</div>
     <div class="qbar-sub">${plan.alloc.income ? leftFigure(plan, s.move) : '<span></span>'}${s.lang === 'ar' ? `<span class="draft-chip" data-draft="1">${esc(t('frame.draft'))}</span>` : ''}${known}</div></div>`
 }
 
@@ -162,7 +164,7 @@ function questionView(c, f) {
   // the one speaker and the mark is left out.
   const mark = intro ? '' : `<div class="q-mark">${buddgyHead('curious', 44)}<p class="q-mark-l">${esc(t('app.studio.asks'))}</p>`
   return `<div class="q-body" data-q="${esc(q.id)}" data-shape="${opensSheet(q) ? 'record' : savesOnTap(q) ? 'choice' : isAmountScreen(q) ? 'amount' : listField(q) ? 'list' : 'form'}">${intro}
-  <div class="q-head">${mark || '<div class="q-mark"><span class="q-mark-l"></span>'}<div class="q-icons">${tap(icon('info', 20), 'learn', { id: `why:${q.id}` }, { cls: 'icon-tap', label: t('q.why_label'), controls: whyOpen ? 'open' : 'shut' })}${tap(`${icon('keyboard', 18)}${icon('mic', 16)}`, 'sheet', { id: 'tell' }, { cls: 'icon-tap tell-b', label: t('tell.open'), controls: s.sheet === 'tell' ? 'open' : 'shut' })}</div></div><h2 class="q-title" tabindex="-1">${esc(titleOf(c, q, first))}</h2></div>
+  <div class="q-head">${mark || '<div class="q-mark"><span class="q-mark-l"></span>'}<div class="q-icons">${tap(icon('info', 20), 'learn', { id: `why:${q.id}` }, { cls: 'icon-tap', label: t('q.why_label'), controls: whyOpen ? 'open' : 'shut' })}</div></div><h2 class="q-title" tabindex="-1">${esc(titleOf(c, q, first))}</h2></div>
   ${insight(c, f)}${why}${sub}${note}${looksOff}
   ${refused ? `<div class="banner warn"><b>${t('build.that_answer_could_not_be')}</b><span>${t('build.try_another_answer_or_not')}</span></div>` : ''}
   ${answerOf(c, q)}
@@ -204,18 +206,78 @@ function endView(c, f) {
 
 export function sQuestions(c) {
   const f = flowOf(c)
-  return f.view === 'goal' ? goalView(c) : f.view === 'end' ? endView(c, f) : f.view === 'enough' ? enoughView(c, f) : questionView(c, f)
+  return f.view === 'opener' ? openerView(c, f) : f.view === 'goal' ? goalView(c) : f.view === 'end' ? endView(c, f) : f.view === 'enough' ? enoughView(c, f) : questionView(c, f)
 }
 
-/** "Tell Buddgy instead" (document 24, 6.1 option a, pending the owner), now a sheet from the question's icon: read
- * deterministically, each number needs a tap, only gaps are filled. */
-export function tellSheet(c) {
+/** The figure of a known part: what comes in, or what the plan holds for that part of life. */
+function partFigure(c, d) {
+  const { plan } = c
+  if (d.id === 'income') return plan.alloc.income ? money(plan.alloc.income, plan.cur) : ''
+  const sum = plan.alloc.lines.filter((l) => l.group === d.id).reduce((x, l) => x + l.want, 0)
+  return sum ? money(sum, plan.cur) : ''
+}
+/** Where a known part is kept: its record's own sheet, else the plan line's sheet (LineSheet). */
+function partSheet(c, d) {
+  const { app, plan } = c
+  const rec = { income: app.incomeSources, subscriptions: app.subscriptions, debts: app.debts, goals: app.goals, savings: app.savingsAccounts }[d.id]?.[0]
+  if (rec) return `edit:${rec.id}`
+  const line = plan.alloc.lines.find((l) => l.group === d.id && l.want > 0)
+  return line ? `line:${line.id}` : null
+}
+const KNOWN = new Set(['confirmed', 'estimated', 'nothing'])
+/** The engine's checklist of the person's money (plan.quality.checklist): "Already known", with a check and the figure,
+ * opening the part's real sheet; "Still needed", with a short why, going to its question. LedgerRow rows. */
+export function checklist(c) {
+  const { plan, s } = c
+  const list = plan.quality.checklist
+  const known = list.filter((d) => KNOWN.has(d.status))
+  const needed = list.filter((d) => !KNOWN.has(d.status))
+  const knownRow = (d) => {
+    const to = partSheet(c, d)
+    const fig = partFigure(c, d)
+    const inner = `${tinted('circle-check', '--color-brand-green')}<span class="lr-t"><span class="lr-name">${esc(engPlain(d.label))}</span><span class="lr-sub">${esc(STATUS[d.status][0])}</span></span><span class="lr-fig"><span class="lr-amt">${fig}</span></span>`
+    return to ? tap(`${inner}${icon('next', 16, 2, 'pr-chev')}`, 'sheet', { id: to }, { cls: 'ledger-row' }) : `<div class="ledger-row">${inner}</div>`
+  }
+  const neededRow = (d) => {
+    const q = d.open.find((id) => plan.questions.some((x) => x.id === id))
+    const inner = `${tinted('clock', '--color-brand-amber')}<span class="lr-t"><span class="lr-name">${esc(engPlain(d.label))}</span><span class="lr-sub">${esc(t(d.status === 'needed' ? 'answers.why_needed' : 'answers.why_question', { n: d.open.length }))}</span></span>`
+    return q ? tap(`${inner}${icon('next', 16, 2, 'pr-chev')}`, 'qFocus', { id: q }, { cls: 'ledger-row' }) : `<div class="ledger-row">${inner}</div>`
+  }
+  return `${known.length ? `<h3 class="sg-l">${t('answers.known')}</h3><div class="rows">${known.map(knownRow).join('')}</div>` : ''}
+  ${needed.length ? `<h3 class="sg-l">${t('answers.needed')}</h3><div class="rows">${needed.map(neededRow).join('')}</div>` : ''}`
+}
+
+/** The first page after an intent card: Buddgy's line, a text box with the mic inside it (AIChatComposer's textarea
+ * and mic IconButton), Continue (reads the words, then confirms what it found) and "Skip, ask me instead"; and the
+ * checklist of what is known and still needed, folded under "% known". */
+function openerView(c, f) {
   const { s, plan } = c
   const r = tellOf(s)
+  const k = plan.quality.known
+  const pct = k.percent === null ? t('known.none_short') : t('known.n', { n: k.percent })
+  const open = s.fold.includes('checklist')
   const found = r.found.map((x) => `<div class="kv tell-row"><span dir="auto">“${esc(x.quote)}”<small> ${money(toMinor(x.amount, plan.cur), plan.cur)}</small></span><span>${pickerRow(t('tell.what'), x.cat && x.cat !== 'dismiss' ? catName(x.cat) : t('tell.choose'), `category|tell|${x.i}`)}${x.held ? `<small class="fine">${t('tell.held')}</small>` : ''}${x.cat !== 'dismiss' ? btn(t('tell.ignore'), 'tellPick', { id: `found:${x.i}`, key: 'dismiss' }, { cls: 'ghost tiny' }) : ''}</span></div>`).join('')
-  const ready = r.found.some((x) => x.cat && x.cat !== 'dismiss' && !x.held)
-  const action = s.tell.read ? (ready ? btn(t('tell.use'), 'tellUse', {}, { cls: 'primary' }) : '') : s.tell.text.trim() ? btn(t('tell.read'), 'tellRead', {}, { cls: 'primary' }) : ''
-  return sheet({ title: t('tell.open'), cls: 'tell-sheet', body: `<p class="lead">${t('tell.lead')}</p>${s.tell.lines.length ? `<p class="fine">${t('tell.added', { n: s.tell.lines.length })}</p>` : ''}
-  ${area({ id: 'f-tell', label: t('tell.label'), type: 'tellText', value: s.tell.text, dir: 'auto' })}
-  ${s.tell.read ? `${found || `<p class="fine">${t('tell.no_numbers')}</p>`}${r.unread.length ? `<p class="fine">${t('tell.unread', { n: r.unread.length })}</p>` : ''}` : ''}`, footer: action })
+  const mic = tap(icon(s.tell.listening ? 'square' : 'mic', s.tell.listening ? 16 : 20), 'tellMic', {}, { cls: `icon-tap mic${s.tell.listening ? ' on' : ''}`, label: s.tell.listening ? t('opener.mic_stop') : t('opener.mic'), pressed: Boolean(s.tell.listening) })
+  return `<div class="q-body" data-opener="1">${say('talking', t('opener.say'), s.intent && !s.log.length ? t(`questions.intent_${s.intent}`) : '')}
+  <h2 class="q-title" tabindex="-1">${t('opener.title')}</h2>
+  <div class="composer">${area({ id: 'f-tell', label: t('opener.label'), type: 'tellText', value: s.tell.text, dir: 'auto', placeholder: t('opener.placeholder') })}<div class="composer-bar">${s.tell.listening ? `<p class="fine">${t('opener.listening')}</p>` : '<span></span>'}${mic}</div></div>
+  ${s.tell.lines.length ? `<p class="fine">${t('tell.added', { n: s.tell.lines.length })}</p>` : ''}
+  ${s.tell.read ? `<div class="card">${found || `<p class="fine">${t('tell.no_numbers')}</p>`}${r.unread.length ? `<p class="fine">${t('tell.unread', { n: r.unread.length })}</p>` : ''}</div>` : ''}
+  <div class="quiet-row">${btn(t('opener.skip'), 'openerSkip', {}, { cls: 'quiet' })}</div>
+  ${tap(`<span><b>${esc(pct)}</b><small>${esc(t('opener.checklist'))}</small></span><span class="chev" aria-hidden="true">${icon(open ? 'chevron-down' : 'next', 16)}</span>`, 'fold', { id: 'checklist' }, { cls: 'tap fold-b', controls: open ? 'open' : 'shut' })}
+  ${open ? `<div class="fold-body">${checklist(c)}</div>` : ''}
+  <div class="row">${btn(s.tell.read && r.found.some((x) => x.cat && x.cat !== 'dismiss' && !x.held) ? t('opener.use') : t('build.continue'), 'openerGo', {}, { cls: 'primary' })}</div></div>`
+}
+
+/** "Check my answers" (a real sheet: ModalShell + V3SheetHeader): every answer so far, each with Change, then the
+ * checklist. Change takes the answer back and asks it again; the flow goes on from there. */
+export function answersSheet(c) {
+  const { s } = c
+  const base = compute({ ...s, log: [], trail: [], skip: {} }).plan.questions
+  const ask = (id) => { const q = base.find((x) => x.id === id); const fam = String(id).split(':')[0]; return q ? askText(q) : `ask.${fam}` in STR && !String(id).includes(':') ? t(`ask.${fam}`, { name: '' }) : t('answers.other') }
+  const ids = [...new Set([...s.log.map((e) => e.q), ...Object.keys(s.skip)])].filter((id) => !String(id).startsWith('card:') || base.some((x) => x.id === id))
+  const rows = ids.map((id) => `<div class="kv"><span>${esc(ask(id))}${s.skip[id] ? ` ${chip(String(s.skip[id]).startsWith('later') ? t('q.chip_skipped') : t('q.chip_estimated'), 'warn')}` : ''}</span><span>${btn(t('answers.change'), 'qChange', { id }, { cls: 'ghost tiny', label: `${t('answers.change')}: ${ask(id)}` })}</span></div>`).join('')
+  return sheet({ title: t('answers.title'), sub: t('answers.sub'), cls: 'answers-sheet', body: `${rows ? `<h3 class="sg-l">${t('answers.yours')}</h3><div class="card">${rows}</div>` : `<p class="fine">${t('answers.none')}</p>`}
+  ${checklist(c)}
+  <div class="row">${btn(t('known.open'), 'sheet', { id: 'known' }, { cls: 'ghost tiny' })}</div>`, footer: btn(t('known.close'), 'sheetClose', {}, { cls: 'primary' }) })
 }

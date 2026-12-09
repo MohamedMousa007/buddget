@@ -1364,4 +1364,31 @@ export function plainAr(text) {
   return null
 }
 
+Object.assign(STR_AR, {
+  "opener.say": "قبل أن أسأل، أخبرني بما تعرفه.",
+  "opener.title": "أخبرني عن شهرك",
+  "opener.label": "بكلماتك",
+  "opener.placeholder": "أخبرني عن شهرك: الإيجار، الفواتير، الديون، أي شيء تنفق عليه.",
+  "opener.mic": "سجّل رسالة صوتية",
+  "opener.mic_stop": "أوقف التسجيل",
+  "opener.listening": "أستمع إليك. اضغط المربع للإيقاف.",
+  "opener.skip": "تخطَّ، اسألني بدلًا من ذلك",
+  "opener.use": "أضف هذه وتابع",
+  "opener.checklist": "ما أعرفه وما أحتاجه بعد",
+  "opener.said": "{a} {b} في الشهر.",
+  "answers.open": "راجع إجاباتي",
+  "answers.title": "إجاباتك",
+  "answers.sub": "غيّر أيًا منها. سأسأله مجددًا وأكمل من هناك.",
+  "answers.yours": "ما أخبرتني به",
+  "answers.none": "لا إجابات بعد.",
+  "answers.change": "تغيير",
+  "answers.known": "معروف بالفعل",
+  "answers.needed": "ما زال مطلوبًا",
+  "answers.view": "عرض أو تغيير",
+  "answers.answer": "أجب عنه",
+  "answers.why_needed": "تحتاج الخطة هذا لتكون صحيحة",
+  "answers.why_question": "أسئلة متبقية: {n}",
+  "answers.other": "إجابة سابقة"
+})
+
 useArabic({ STR_AR, ENGINE_AR, HELD, HELD_TEXT, HELD_NOTE, plainAr })
