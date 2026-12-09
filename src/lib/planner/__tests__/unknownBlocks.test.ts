@@ -7,7 +7,7 @@ import { rowUnknown, summarizePlan } from '@/lib/budget/planSummary'
 import { assembleBudgetPlan, budgetCategoryToRow, budgetPlanToRow } from '@/lib/supabase/remote/mappers/budgetPlanMapper'
 import type { BudgetPlan } from '@/lib/store/types'
 import { savePlannerPlan } from '../savePlan'
-import type { MapContext } from '../toBudgetPlan'
+import { toBudgetPlan, type MapContext } from '../toBudgetPlan'
 import { unknownBlocks, unknownBlocksOf } from '../review/unknown'
 import type { Loose, Profile } from '../types'
 import { buildOn, uuid } from './support/plans'
@@ -136,5 +136,14 @@ describe('unknownBlocks reads only questions whose answer is an amount in a bloc
     expect(unknownBlocksOf({})).toEqual([])
     expect(unknownBlocksOf({ planner: { unknownBlocks: ['bills'], edited: true } })).toEqual([])
     expect(unknownBlocksOf({ planner: { unknownBlocks: ['bills'] } })).toEqual(['bills'])
+  })
+})
+
+describe('a plan typed by hand (Blank) has no skipped questions', () => {
+  test('open questions are not gaps when typedByHand is set', () => {
+    const { snapshot, plan } = buildOn(profile({ answered: without('food.groceries', 'lifestyle') }))
+    const ctx = { newId: uuid, snapshot: snapshot as MapContext['snapshot'] }
+    expect(toBudgetPlan(plan, ctx).fields.planner?.unknownBlocks).toEqual(['everyday'])
+    expect(toBudgetPlan(plan, { ...ctx, typedByHand: true }).fields.planner?.unknownBlocks).toBeUndefined()
   })
 })

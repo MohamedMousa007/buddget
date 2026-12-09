@@ -9,12 +9,14 @@ export function useKeyboardOpen(): boolean {
     read()
     const vv = window.visualViewport
     // Focus leaves before the next element is active, so read once the browser has settled on the new active element.
-    const out = () => { window.setTimeout(read, 0) }
+    let timer: number | undefined
+    const out = () => { timer = window.setTimeout(read, 0) }
     window.addEventListener('resize', read)
     vv?.addEventListener('resize', read)
     document.addEventListener('focusin', read)
     document.addEventListener('focusout', out)
     return () => {
+      window.clearTimeout(timer)
       window.removeEventListener('resize', read)
       vv?.removeEventListener('resize', read)
       document.removeEventListener('focusin', read)

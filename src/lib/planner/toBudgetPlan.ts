@@ -31,6 +31,8 @@ export interface MapContext {
   nameOf?: (group: LineGroup) => string
   /** The plan being replaced: a line keeps its category id, so a re-save changes nothing that did not change. */
   prior?: BudgetPlan | null
+  /** A plan typed line by line (Blank): no question was skipped, so open questions are not gaps. */
+  typedByHand?: boolean
 }
 
 /** One stored category's worth of engine lines. */
@@ -151,7 +153,7 @@ export function toBudgetPlan(plan: Plan, ctx: MapContext): MappedPlan {
     }
   }
 
-  const unknown = unknownBlocks(plan.questions ?? [])
+  const unknown = ctx.typedByHand ? [] : unknownBlocks(plan.questions ?? [])
   // Plain JSON, as the column holds it: a value that is `undefined` here must not make a stored copy differ from this one.
   const planner: PlannerPlanMeta = JSON.parse(JSON.stringify({
     v: 1, engine: plan.meta.engine, policy: plan.meta.policy,
