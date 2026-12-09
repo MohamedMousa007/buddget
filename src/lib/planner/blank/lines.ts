@@ -41,11 +41,28 @@ export function blankLinesOf(profile: Loose): BlankLine[] {
     .map((r) => ({ q: qOf(r.id), id: r.id as string, cat: r.cat as string, label: (r.label as string | undefined) ?? null, amt: r.value.amt as number, cur: r.value.cur as string }))
 }
 
-/** Everything else already in the plan as a monthly cost. Only a line the answers made can be changed here; the app's own records cannot. */
-export function heldLinesOf(profile: Loose, appIds: ReadonlySet<string>): HeldLine[] {
-  return ((profile.spend ?? []) as Loose[])
+/** The plan's lines that count as planned on this page: spending, dated costs, debt payments and commitments. */
+export const PLANNED_KINDS: readonly string[] = ['spend', 'known', 'debt_min', 'commitment']
+
+/** What "You have planned" adds up: the plan's own planned lines, in minor units of the plan currency. */
+export const plannedOf = (plan: Loose): number =>
+  ((plan.alloc?.lines ?? []) as Loose[]).filter((l) => PLANNED_KINDS.includes(l.kind)).reduce((t, l) => t + (l.want as number), 0)
+
+/**
+ * Everything else already in the plan as a monthly cost: the costs on file, then (with `plan`) the debt payments,
+ * commitments and dated costs the total counts, so what is listed is what is planned. Only a line the answers made can
+ * be changed here; the app's own records and the plan's other lines cannot.
+ */
+export function heldLinesOf(profile: Loose, appIds: ReadonlySet<string>, plan?: Loose): HeldLine[] {
+  const costs = ((profile.spend ?? []) as Loose[])
     .filter((r) => typeof r.id === 'string' && !isBlank(r.id) && r.value && typeof r.value.amt === 'number' && r.value.amt > 0)
     .map((r) => ({ id: r.id as string, cat: r.cat as string, label: (r.label as string | undefined) ?? null, amt: r.value.amt as number, cur: r.value.cur as string, editable: !appIds.has(r.id) }))
+  if (!plan) return costs
+  const unit = unitOf(plan.cur)
+  const others = ((plan.alloc?.lines ?? []) as Loose[])
+    .filter((l) => l.kind !== 'spend' && PLANNED_KINDS.includes(l.kind) && l.want > 0)
+    .map((l) => ({ id: l.id as string, cat: '', label: (l.label as string | undefined) ?? null, amt: l.want / unit, cur: plan.cur as string, editable: false }))
+  return [...costs, ...others]
 }
 
 /** The amount as typed, in major units of `cur`; null when it is not a figure above zero (0 is no amount, never a silent line of 0). */

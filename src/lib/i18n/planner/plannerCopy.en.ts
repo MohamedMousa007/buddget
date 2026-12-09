@@ -723,6 +723,7 @@ export const PLANNER_EN = {
   "head.short.run": " If nothing changes, your cash runs out on {a}.",
   "head.short.title": "What you must pay this month is {a} more than what comes in.",
   "head.short.text": "What you need to live on is paid first, in full. {rest}{run} Below is what can be paid, and what would help.",
+  "head.short.text_plain": "What you need to live on is paid first, in full. {rest}{run} Below is what can be paid.",
   "head.info.title": "One thing is still needed before I can say if this plan works.",
   "head.info.left": " Until then, {n} left out.",
   "head.info.one": "item is",

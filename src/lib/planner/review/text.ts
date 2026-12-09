@@ -5,6 +5,7 @@ import type { PlannerWords } from '@/lib/i18n/planner/plannerWords'
 import { askText } from '../flow/text'
 import { POLICY } from '../policy'
 import type { Loose, Plan, PlanLine } from '../types'
+import { helpOf, type Help } from './help'
 import { STEP_KEYS } from './steps'
 
 export type ReviewWords = PlannerWords
@@ -37,8 +38,11 @@ export function reachText(w: ReviewWords, tx: Loose, cur: string): string {
 
 export interface Headline { tone: 'good' | 'warn'; title: string; text: string; next: 'rank' | 'trims' | 'questions' | 'income' | 'dates' | null; living?: boolean; lean?: boolean }
 
-/** The plan's headline from its status. Red is for errors only, so a shortfall, a short week and a missing answer all use the amber tone. */
-export function headlineOf(w: ReviewWords, plan: Plan): Headline {
+/**
+ * The plan's headline from its status. Red is for errors only, so a shortfall, a short week and a missing answer all use
+ * the amber tone. A shortfall promises "what would help" only when `help` has something to show.
+ */
+export function headlineOf(w: ReviewWords, plan: Plan, help: Help = helpOf(plan, [], {})): Headline {
   const a = plan.alloc
   const f = (x: number) => w.money(x, plan.cur)
   const crit = plan.questions.find((q) => q.critical)
@@ -49,7 +53,7 @@ export function headlineOf(w: ReviewWords, plan: Plan): Headline {
   if (plan.status === 'shortfall') {
     const rest = a.rankNeeded ? w.t('head.short.held', { a: f(a.undistributed) }) : a.firstMissed ? w.t('head.short.first', { a: w.label(a.firstMissed) }) : ''
     const run = plan.cashflow.runsOutOn ? w.t('head.short.run', { a: w.dayY(plan.cashflow.runsOutOn) }) : ''
-    return { tone: 'warn', title: w.t('head.short.title', { a: f(a.shortfall) }), text: w.t('head.short.text', { rest, run }) + second, next: a.rankNeeded ? 'rank' : 'trims' }
+    return { tone: 'warn', title: w.t('head.short.title', { a: f(a.shortfall) }), text: w.t(help.any ? 'head.short.text' : 'head.short.text_plain', { rest, run }) + second, next: a.rankNeeded ? 'rank' : help.trims.length ? 'trims' : null }
   }
   if (plan.status === 'needs_info') {
     const held = plan.verdict.heldOut as unknown[]
