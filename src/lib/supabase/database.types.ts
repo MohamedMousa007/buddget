@@ -457,6 +457,7 @@ export type Database = {
           name: string
           permissions: string[]
           rank: number
+          updated_at: string
         }
         Insert: {
           color?: string | null
@@ -467,6 +468,7 @@ export type Database = {
           name: string
           permissions?: string[]
           rank: number
+          updated_at?: string
         }
         Update: {
           color?: string | null
@@ -477,6 +479,7 @@ export type Database = {
           name?: string
           permissions?: string[]
           rank?: number
+          updated_at?: string
         }
         Relationships: []
       }

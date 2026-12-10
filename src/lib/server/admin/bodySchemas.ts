@@ -52,7 +52,11 @@ export const staffBody = z.object({
     rank: z.number().optional(),
   }).optional(),
   key: z.string().optional(),
-  changes: z.array(z.object({ key: z.string(), permissions: z.array(z.string()).max(200) })).max(40).optional(),
+  changes: z.array(z.object({ key: z.string(), permissions: z.array(z.string()).max(200), version: z.string().max(64).optional() })).max(40).optional(),
+  /** The role's updated_at as loaded by the editor (lost-update guard for upsert_role). */
+  version: z.string().max(64).optional(),
+  /** The member's extras and denies as loaded by the editor (lost-update guard for update). */
+  base: z.object({ extraPermissions: z.array(z.string()).max(200), deniedPermissions: z.array(z.string()).max(200) }).optional(),
   deniedPermissions: z.array(z.string()).max(200).optional(),
   fromKey: z.string().optional(),
 })
