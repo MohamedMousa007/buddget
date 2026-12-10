@@ -327,3 +327,23 @@ P3
 - Buddgy answers in Arabic with English category names.
 - Mascot still covers list rows on Budget lists.
 - Plan and line names stay English in Arabic; QNB plan line says 500 while the move list says 600 when short.
+
+## Round 7 (dev 3f0f7148, dev API, final regression)
+
+Emulator `buddget_api35`, debug APK `app.buddget` (dev API). Shots in `docs/qa/device-1209/android/round7/`. Users `qa-e2e-and8-*` (t1/t2 fresh staff, a surplus with card 8,000, b deficit, g Buddgy data, forgot-password user). Staff rows (viewer) created before first sign-in; flag `planner_v3` (enabled, rollout 0) inserted, then deleted. Cleanup: 0 `and8` users, 0 staff rows, 0 flag rows. React #418: 0 lines in logcat for the whole run.
+
+| # | Check | Result |
+|---|-------|--------|
+| 1 | Onboarding EN, 9-stop tour with Next; AR first 3 steps | PASS (Arabic carried in, no truncation or placeholders; `ar-*`, `tour-*`) |
+| 2 | Forgot password, home signed in, no #418 | PARTIAL: reset to signed-in home with header and tabs PASS, #418 absent PASS; the "password is updated" toast was NOT captured (DOM polled every 150 ms through the transition; the splash showed, then home). Toast may be hidden behind the splash; `f-1..f-6` |
+| 3 | Buddgy "Where did most of my money go this month?" | PASS: "Groceries at 2,400 EGP"; splash has no email-derived name (`splash-en-noname`, `splash-ar-noname`); `bchat-2` |
+| 4 | Builder D48 user A | PASS: Get out of debt proposes to the card first, nothing moves until Accept, Accept includes it, Undo works; Save more goes to the reserve, different proposal; AR checked (`d1-*`, `d2-review1`, `ar-d48-*`) |
+| 5 | Builder user B (deficit) | PASS: no proposal, "Choose who is paid first", "Not funded this month: ..." once, replace + Undo work, Blank lines add up; tapped Buddgy tip fills input, nothing sent (`tip-2`). Short Arabic and dark pass for B NOT done |
+| 6 | Header, popup, status bar | PASS: 3 cold starts all `innerHeight*dpr` 2202, header below status bar, reminders popup absent; OS dark with app light keeps a readable light status bar (`cold-grid`, `theme-grid`). Opposite direction (app dark, OS light) NOT tested |
+| 7 | Design critique | see findings |
+
+### Findings
+- P2: header strip sometimes sits under the status bar after a login or a long session (`hdr-under-statusbar-b1`, 3 reproductions; webview height 2402 and `env(safe-area-inset-top)` 0). Fixed by a cold start or a keyboard open/close. No cold start reproduced it.
+- P3: Undo toast after the first plan activation did not respond to my tap (worked on replace); not confirmed, retest by hand.
+- P3: forgot-password success toast not observable; verify by eye on device.
+- P3: compositor glitch garbles the top header strip on the emulator (known, emulator only).
