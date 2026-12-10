@@ -66,12 +66,19 @@ After launch:
 
 The goal's start is the record's creation date, or the plan's day when the goal has no record. Measuring from the start stops the default switching off as the deadline approaches. It works as a stamp decided once, without writing anything.
 
+**Lead's substitution, not validated by council 2.** The edge validator asked for a stored stamp per goal, with goals saved before p0.5 staying fixed. That would need a write. The lead used the record's creation date instead.
+- The default still cannot switch off as the deadline nears.
+- An existing unanswered goal created at least 7 months before its deadline does reprice.
+- A saved plan is not changed: reopening it rebuilds it on its stored day and snapshot (`reopen.ts`). The moved goal line is listed as a change, and the new `rules` field (`{ before: 'p0.4', after: 'p0.5' }`) says the rules moved, not the person's inputs. The stored plan stays until the person asks for the new one.
+- Builder-only goals (with no record) are counted from the plan's day.
+
 When the default applies:
 - The goal is planned as rising with prices at the snapshot base, with the low-to-high range shown.
 - Its target is labelled "assumed until you answer".
 - The question stays open and non-critical.
 - "The price is fixed" turns the default off. "It rises with prices" keeps the target and drops the label.
 - The help text asks for today's price, so a typed future price is not raised twice.
+- **Where the label shows:** in the line's explanation sheet (on tap). A visible chip on the goal row of the review is a UI change, so it waits for the owner's mockup approval.
 
 Unchanged by the default:
 - a USD goal in an EGP plan;
@@ -141,7 +148,7 @@ Order of categories:
 |---|---|---|---|---|---|
 | a | Pre-ticked rows, before launch | After launch; cushion = starter shortfall | Pre-tick before launch, engine after | After launch; keep Accept | Upheld for after launch; the arithmetic lens overturned the cushion swap |
 | b | Rank only, before launch | Reject; make the rate a critical question | After launch; needs at least 3 primary sheets | Rank only, never size; after launch | Upheld for after launch |
-| c | Adopt before launch | Only beyond 12 months, on the CBE path; after launch | CPI default before launch, USD after | After launch; make the question required | Upheld before launch, amended: 7 whole months from the goal's start, the currency guard, the "assumed" label |
+| c | Adopt before launch | Only beyond 12 months, on the CBE path; after launch | CPI default before launch, USD after | After launch; make the question required | Upheld before launch, amended: 7 whole months, the currency guard, the "assumed" label, a stored stamp (the lead substituted the record date; see (c)) |
 | d | After launch | After launch, with (f), tariff lines only | Same | Same | Upheld |
 | e | 3+3 before launch, lean basis after | Reject the lean basis; adopt 3+3 | 3+3 before launch | Lean basis only from an observed or typed lean month; after launch | Upheld |
 | f | Amend the shape | The cron stages, a person approves | Electricity and fuel in wave 1 | Fuel, metro and internet in wave 1 | Shape upheld; wave 1 as the Critic proposed |

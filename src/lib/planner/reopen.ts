@@ -19,6 +19,8 @@ export type Reopen =
       state: 'unchanged' | 'changed'
       /** Any input differs from the one the plan was built on (a balance moved, an answer changed), shown or not. */
       inputsMoved: boolean
+      /** The plan rules changed since it was built (POLICY.version), so a moved line may be the rules, not the person. */
+      rules: { before: string; after: string } | null
       changes: LineChange[]
       status: { before: string; after: string } | null
       /** The income the plan is built on, minor units of the plan currency. */
@@ -64,5 +66,6 @@ export function reopenPlan(stored: BudgetPlan, input: ReopenInput): Reopen {
   const prices = input.market && input.market.id !== snap.id ? pricesUpdated(input.profile, snap, input.market, { scenario: meta.scenario, asOf: meta.asOf }) : null
   const shown = prices && (prices.material || prices.replanPrompt) ? prices : null
   const moved = next.meta.inputHash !== meta.inputHash
-  return { state: changes.length || status || income ? 'changed' : 'unchanged', inputsMoved: moved, changes, status, income, prices: shown, next }
+  const rules = meta.policy !== next.meta.policy ? { before: meta.policy, after: next.meta.policy } : null
+  return { state: changes.length || status || income ? 'changed' : 'unchanged', inputsMoved: moved, rules, changes, status, income, prices: shown, next }
 }

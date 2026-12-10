@@ -7,7 +7,9 @@ import type { PlannerRecords } from '../profile/fromStore'
 import { POLICY, reserveMonths } from '../policy'
 import { whyOf } from '../review/text'
 import type { Loose } from '../types'
-import { answerIn, memory, planFor } from './support/device'
+import { buildPlan } from '../engine/plan'
+import { SNAPSHOT } from '../__fixtures__/snapshot'
+import { AT, answerIn, memory, planFor, readFor } from './support/device'
 
 const EGP = 100
 // The plan's day is 2026-12-09 (support/device AT).
@@ -71,6 +73,19 @@ describe('(c) a goal rises with prices by default', () => {
 
   test('saved money above the risen target leaves nothing to pace', () => {
     expect(g0(planOf({ targetDate: '2027-12-09', manualCurrentAmount: 400000 }))).toMatchObject({ indexed: true, remaining: 0, pace: 0 })
+  })
+
+  test('saved between today\'s price and the risen target: only the gap is paced', () => {
+    const g = g0(planOf({ targetDate: '2027-12-09', manualCurrentAmount: 320000 }))
+    expect(g.indexedBy).toBe('default')
+    expect(g.remaining).toBe(g.target - 320000 * EGP)
+    expect(g.remaining).toBeGreaterThan(0)
+  })
+
+  test('no inflation in the snapshot: the typed price, no assumed label', () => {
+    const app = recordsWith({ targetDate: '2027-12-09' })
+    const plan = buildPlan(readFor(app, memory()).profile, { ...SNAPSHOT, inflation: null }, { asOf: AT }) as Loose
+    expect(g0(plan)).toMatchObject({ indexed: false, indexedBy: null, target: 300000 * EGP })
   })
 
   test('deterministic: the same inputs and snapshot give the same plan', () => {
