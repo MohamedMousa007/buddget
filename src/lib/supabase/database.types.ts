@@ -6319,6 +6319,27 @@ export type Database = {
           },
         ]
       }
+      support_upload_reservations: {
+        Row: {
+          bytes: number
+          expires_at: string
+          path: string
+          user_id: string
+        }
+        Insert: {
+          bytes: number
+          expires_at: string
+          path: string
+          user_id: string
+        }
+        Update: {
+          bytes?: number
+          expires_at?: string
+          path?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       trial_claims: {
         Row: {
           claimed_at: string
@@ -7815,6 +7836,11 @@ export type Database = {
         Returns: string | null
       }
       support_attachment_usage: { Args: { p_uid: string }; Returns: number }
+      support_release_upload: { Args: { p_path: string; p_uid: string }; Returns: undefined }
+      support_reserve_upload: {
+        Args: { p_bytes: number; p_path: string; p_quota: number; p_uid: string }
+        Returns: boolean
+      }
       support_set_priority: {
         Args: { p_accept: boolean; p_priority: string; p_staff: string; p_ticket: string }
         Returns: Database["public"]["Tables"]["support_tickets"]["Row"][]

@@ -5,11 +5,13 @@ import { createServiceRoleClient, type ServiceClient } from '@/lib/supabase/serv
 import { renderServerCopy } from '@/lib/notifications/serverCopy'
 import { getUserDictionary } from '@/lib/server/userDictionary'
 import { linearIssueUrl, parseIssueCreate } from '@/lib/support/linearLink'
+import { verifiedTicketNumber } from '@/lib/integrations/linearMarker'
 
 /**
- * Linear tells us an issue was created or moved. A new issue whose description carries `buddget-ticket: N` links that
- * ticket (only if it is not linked yet, so a replay or a second issue never steals the link). A moved issue moves the
- * matching ticket through support_transition, and the user hears when it is resolved.
+ * Linear tells us an issue was created or moved. A new issue whose description carries a server-signed
+ * `buddget-ticket: N.<tag>` links that ticket, only if it is not linked yet, so a replay or a second issue never steals
+ * the link; unsigned or forged markers link nothing. A moved issue moves the matching ticket through support_transition,
+ * and the user hears when it is resolved.
  */
 export async function POST(request: Request) {
   const secret = process.env.LINEAR_WEBHOOK_SECRET
@@ -27,7 +29,8 @@ export async function POST(request: Request) {
   const service = createServiceRoleClient()
   const created = parseIssueCreate(body)
   if (created) {
-    await linkCreatedIssue(service, created.identifier, created.ticketNumber)
+    const ticketNumber = verifiedTicketNumber(created.description, secret)
+    if (ticketNumber !== null) await linkCreatedIssue(service, created.identifier, ticketNumber)
     return NextResponse.json({ ok: true })
   }
 

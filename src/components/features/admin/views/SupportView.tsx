@@ -14,7 +14,7 @@ import { useForegroundPoll } from '@/hooks/useForegroundPoll'
 import { slaTone } from '@/lib/support/conversation'
 import { formatDuration, slaPill } from '@/lib/support/sla'
 import { mentionToken } from '@/lib/support/mentions'
-import { draftTitle, linearNewUrl } from '@/lib/support/linearLink'
+import { draftTitle } from '@/lib/support/linearLink'
 import { SignedImage } from '@/components/features/settings/hub/support/SignedImage'
 import { useAdminAction } from '../useAdminAction'
 import { AdminSheet } from '../ui/AdminSheet'
@@ -38,7 +38,7 @@ interface Ticket {
 }
 interface ListData { tickets: Ticket[]; staff: Array<{ id: string; name: string }>; counts: Record<string, number>; me: string }
 interface Message { id: string; author_type: string; author_label: string | null; body: string; internal: boolean; created_at: string; attachments?: Array<{ url: string; mime: string }> }
-interface Detail { ticket: Ticket; messages: Message[]; collaborators: string[]; staff: Array<{ id: string; name: string }>; me: string }
+interface Detail { ticket: Ticket; messages: Message[]; collaborators: string[]; staff: Array<{ id: string; name: string }>; me: string; linearDraftUrl: string | null }
 
 const VIEWS = [
   { value: 'needs_reply', label: 'Needs reply' }, { value: 'active', label: 'Active' }, { value: 'mine', label: 'Mine' }, { value: 'unassigned', label: 'Unassigned' }, { value: 'triage', label: 'Needs triage' }, { value: 'stale', label: 'Stale' },
@@ -169,7 +169,7 @@ function TicketDetail({ id, status }: { id: string; status: AdminStatus }) {
 
   if (detail.error && !detail.data) return <><BackLink /><Notice tone="negative">{detail.error}</Notice></>
   if (!detail.data) return <><BackLink /><Loading rows={6} /></>
-  const { ticket, messages, collaborators, staff, me } = detail.data
+  const { ticket, messages, collaborators, staff, me, linearDraftUrl } = detail.data
   const canReply = can('support.reply')
   const nameOf = (sid: string | null) => staff.find((s) => s.id === sid)?.name ?? 'Former teammate'
   const sla = slaPill(ticket, now)
@@ -270,8 +270,8 @@ function TicketDetail({ id, status }: { id: string; status: AdminStatus }) {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <Button variant="outline" size="touch" className="w-full" onClick={() => window.open(linearNewUrl({ number: ticket.number, category: ticket.category, priority: ticket.priority, area: ticket.kind || null, platform: ticket.platform ?? null, version: ticket.app_version ?? null, reopenCount: ticket.reopen_count ?? 0 }), '_blank', 'noopener')}>Create in Linear</Button>
-                  <p className="text-xs text-[var(--color-brand-text-muted)]">Opens Linear signed in as you, prefilled with “{draftTitle(ticket)}” and facts only, no user text. It links back here once created.</p>
+                  <Button variant="outline" size="touch" className="w-full" disabled={!linearDraftUrl} onClick={() => linearDraftUrl && window.open(linearDraftUrl, '_blank', 'noopener')}>Create in Linear</Button>
+                  <p className="text-xs text-[var(--color-brand-text-muted)]">{linearDraftUrl ? <>Opens Linear signed in as you, prefilled with “{draftTitle(ticket)}” and facts only, no user text. It links back here once created.</> : 'Linear webhook secret is not set, so a new issue could not link back. Link an existing issue instead.'}</p>
                   <div className="flex gap-2">
                     <Input aria-label="Linear issue" placeholder="BUD-412 or a linear.app link" value={linearRef} onChange={(e) => setLinearRef(e.target.value)} />
                     <Button variant="outline" size="touch" disabled={!linearRef.trim()} loading={busy === 'linear'} onClick={async () => { if (await run('linear', { op: 'linear_link', ref: linearRef }, { success: 'Linked' })) setLinearRef('') }}>Link</Button>
