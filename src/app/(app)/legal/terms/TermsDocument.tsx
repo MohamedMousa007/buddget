@@ -28,7 +28,7 @@ export function TermsDocument() {
             </p>
             <p className="text-sm text-[var(--color-brand-text-secondary)] max-w-xl">
               Please read these Terms carefully before using buddget. Also see our{' '}
-              <LegalDocLink doc="privacy" className="text-[var(--color-brand-primary-ink)] hover:underline">
+              <LegalDocLink doc="privacy" className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline">
                 Privacy Policy
               </LegalDocLink>
               .
@@ -53,7 +53,7 @@ export function TermsDocument() {
             </p>
             <p className="text-sm text-[var(--color-brand-text-secondary)] max-w-xl">
               يُرجى قراءة هذه الشروط بعناية قبل استخدام «بادجت». اطّلع أيضًا على{' '}
-              <LegalDocLink doc="privacy" className="text-[var(--color-brand-primary-ink)] hover:underline">
+              <LegalDocLink doc="privacy" className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline">
                 سياسة الخصوصية
               </LegalDocLink>
               .

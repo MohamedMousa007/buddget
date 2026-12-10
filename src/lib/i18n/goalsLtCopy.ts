@@ -285,7 +285,7 @@ const AR: GoalsLtCopy = {
   goals: {
     seeAchieved: (n) => (n === 1 ? 'حققت هدفًا واحدًا · اعرضه' : n === 2 ? 'حققت هدفين · اعرضهما' : `حققت ${arPlural(n, AR_GOAL)} · اعرضها`),
     savedLabel: 'مدخر للأهداف',
-    pctThere: (pct) => `أنجزت ${pct}%`,
+    pctThere: (pct) => `أنجزت \u2066${pct}%\u2069`,
     ofAll: (amount) => `من ${amount} إجمالًا`,
     aMonth: (amount) => `≈ ${amount} في الشهر`,
     nextFinish: (date) => `أقرب إنجاز ${date}`,
@@ -320,7 +320,7 @@ const AR: GoalsLtCopy = {
     finishedNewest: 'المكتملة، الأحدث أولًا',
     reachedLine: (date, months, deposits) => `تحقق ${date} · ${arPlural(months, AR_UNITS.month)} · ${arPlural(deposits, AR_DEPOSIT)}`,
     nextToFinish: 'التالي للإنجاز',
-    nextLine: (name, pct) => `${name} · أنجزت ${pct}%`,
+    nextLine: (name, pct) => `${name} · أنجزت \u2066${pct}%\u2069`,
     reached: 'تحقق',
     finishLine: 'خط النهاية',
     pocket: 'الجيب',
