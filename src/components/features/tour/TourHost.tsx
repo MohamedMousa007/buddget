@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { hasActivatedActivePlan, useTourProgress } from '@/hooks/useSetupProgress'
+import { doneSoFar, hasActivatedActivePlan, useTourProgress } from '@/hooks/useSetupProgress'
 import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { useTourCopy } from '@/lib/i18n/tourCopy'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
@@ -109,7 +109,7 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
         <TourBubble
           mode="mid"
           title={copy.pause.title}
-          text={copy.pause.body(progress.doneCount, progress.total)}
+          text={copy.pause.body(doneSoFar(progress, stop), progress.total)}
           primary={{ label: copy.pause.keepGoing, onClick: () => setConfirming(false) }}
           ghost={{ label: copy.pause.pause, onClick: pause }}
           hole={null}

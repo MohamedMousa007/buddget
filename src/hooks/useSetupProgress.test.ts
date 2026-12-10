@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeSetupSteps, computeTourStops, finishSetupProgress, tourRecords, tourRows, type TourInputs } from './useSetupProgress'
+import { computeSetupSteps, computeTourStops, doneSoFar, finishSetupProgress, tourRecords, tourRows, type TourInputs } from './useSetupProgress'
 import type { BudgetPlan, PaymentMethod, SavingsAccount } from '@/lib/store/types'
 
 const none = { smsAvailable: true, hasAccount: false, smsArmed: false, hasPayday: false, hasBudget: false, hasTransaction: false }
@@ -150,5 +150,23 @@ describe('finishSetupProgress', () => {
   })
   it('with the flag on and a tour, counts the tour stops', () => {
     expect(finishSetupProgress(true, true, setup, tour)).toEqual({ tour: true, doneCount: tour.doneCount, total: 9, pct: tour.pct })
+  })
+})
+
+describe('doneSoFar (the pause prompt)', () => {
+  it('reads 0 on stop 1 even with debts closed as none on the start screens', () => {
+    const tour = tourAt('flow', { debts: 'none' })
+    const p = computeTourStops({ smsAvailable: true, tour, has: noRecords })
+    expect(p.doneCount).toBe(1)
+    expect(doneSoFar(p, 'flow')).toBe(0)
+  })
+  it('on Accounts with an account added counts Flow and Accounts, matching the 2/9 label', () => {
+    const p = computeTourStops({ smsAvailable: true, tour: tourAt('accounts', { debts: 'none' }), has: { ...noRecords, accounts: true } })
+    expect(p.doneCount).toBe(3)
+    expect(doneSoFar(p, 'accounts')).toBe(2)
+  })
+  it('counts the closed debts stop once the tour reaches it', () => {
+    const p = computeTourStops({ smsAvailable: true, tour: tourAt('debts', { debts: 'none' }), has: noRecords })
+    expect(doneSoFar(p, 'debts')).toBe(2)
   })
 })
