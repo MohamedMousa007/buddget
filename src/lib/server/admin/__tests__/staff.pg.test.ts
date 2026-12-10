@@ -220,38 +220,40 @@ describe.skipIf(!pgEnabled)('team & roles (real Postgres)', () => {
     const role = { key: 'qa_team', name: 'QA', description: 'Testers', permissions: ['users.view', 'sms.view'], rank: 40 }
 
     it('creates, edits and deletes a role, with a code for create/edit', async () => {
-      expect((await act(admin, tAdmin, { op: 'upsert_role', role })).status).toBe(401)
-      expect((await act(admin, tAdmin, { op: 'upsert_role', role, code: await fresh(admin) })).status).toBe(200)
+      expect((await act(owner, tOwner, { op: 'upsert_role', role })).status).toBe(401)
+      expect((await act(owner, tOwner, { op: 'upsert_role', role, code: await fresh(owner) })).status).toBe(200)
       const [row] = await q<{ permissions: string[]; is_system: boolean; rank: number }>(`select * from admin_roles where key='qa_team'`)
       expect(row).toMatchObject({ permissions: ['users.view', 'sms.view'], is_system: false, rank: 40 })
-      expect((await act(admin, tAdmin, { op: 'upsert_role', role: { ...role, permissions: ['users.view'] }, code: await fresh(admin) })).status).toBe(200)
+      // An edit must carry the version it loaded (lost-update guard).
+      const version = (await call(staffGet, { as: owner, token: tOwner })).body.roles.find((r: { key: string }) => r.key === 'qa_team').updated_at
+      expect((await act(owner, tOwner, { op: 'upsert_role', role: { ...role, permissions: ['users.view'] }, code: await fresh(owner) })).status).toBe(409)
+      expect((await act(owner, tOwner, { op: 'upsert_role', role: { ...role, permissions: ['users.view'] }, version, code: await fresh(owner) })).status).toBe(200)
       expect((await act(admin, tAdmin, { op: 'delete_role', key: 'qa_team', code: await fresh(admin) })).status).toBe(200)
       expect(await q(`select 1 from admin_roles where key='qa_team'`)).toHaveLength(0)
     })
 
     it('forbids system roles, owner-only perms, outranking roles and permissions the author lacks', async () => {
-      const code = async () => fresh(admin)
-      expect((await act(admin, tAdmin, { op: 'upsert_role', role: { ...role, key: 'owner' }, code: await code() })).status).toBe(400)
-      expect((await act(admin, tAdmin, { op: 'upsert_role', role: { ...role, key: 'viewer' }, code: await code() })).status).toBe(403)
-      expect((await act(admin, tAdmin, { op: 'upsert_role', role: { ...role, rank: 10 }, code: await code() })).status).toBe(403)
-      expect((await act(admin, tAdmin, { op: 'upsert_role', role: { ...role, rank: 5 }, code: await code() })).status).toBe(403)
+      const code = async () => fresh(owner)
+      expect((await act(owner, tOwner, { op: 'upsert_role', role: { ...role, key: 'owner' }, code: await code() })).status).toBe(400)
+      expect((await act(owner, tOwner, { op: 'upsert_role', role: { ...role, key: 'viewer' }, code: await code() })).status).toBe(403)
+      expect((await act(owner, tOwner, { op: 'upsert_role', role: { ...role, rank: 0 }, code: await code() })).status).toBe(403)
       expect((await act(lead, tLead, { op: 'upsert_role', role, code: await code() })).status).toBe(403)
-      const withDelete = await act(admin, tAdmin, { op: 'upsert_role', role: { ...role, permissions: ['users.view', 'users.delete'] }, code: await code() })
-      // admin lacks users.delete, so it is refused rather than silently granted
-      expect(withDelete.status).toBe(200)
-      const [row] = await q<{ permissions: string[] }>(`select permissions from admin_roles where key='qa_team'`)
-      expect(row!.permissions).not.toContain('users.delete')
+      // upsert_role needs roles.manage, which only the owner holds until he hands it out
+      expect((await act(admin, tAdmin, { op: 'upsert_role', role, code: await fresh(admin) })).status).toBe(403)
+      // owner-only keys are refused outright, never silently granted
+      expect((await act(owner, tOwner, { op: 'upsert_role', role: { ...role, permissions: ['users.view', 'users.delete'] }, code: await code() })).status).toBe(403)
+      expect(await q(`select 1 from admin_roles where key='qa_team'`)).toHaveLength(0)
       expect((await act(admin, tAdmin, { op: 'delete_role', key: 'viewer' })).status).toBe(403)
     })
 
     it('will not delete a role that people hold', async () => {
-      await act(admin, tAdmin, { op: 'upsert_role', role, code: await fresh(admin) })
+      await act(owner, tOwner, { op: 'upsert_role', role, code: await fresh(owner) })
       await act(admin, tAdmin, { op: 'update', id: agent.staffId, roleKey: 'qa_team', code: await fresh(admin) })
       expect((await act(admin, tAdmin, { op: 'delete_role', key: 'qa_team' })).status).toBe(400)
     })
 
     it('gives a custom-role holder exactly the listed permissions', async () => {
-      await act(admin, tAdmin, { op: 'upsert_role', role, code: await fresh(admin) })
+      await act(owner, tOwner, { op: 'upsert_role', role, code: await fresh(owner) })
       const c = await makeStaff('qa@x.com', 'qa_team')
       const tc = await unlock(login, c)
       expect((await call(staffGet, { as: c, token: tc })).status).toBe(403)

@@ -18,6 +18,7 @@ import { smsDeviceGate } from '@/lib/sms/deviceGate'
 import { rememberOwnAnswer } from '@/lib/sms/pairing'
 import { answerOneLegQuestion } from '@/lib/sms/ownAccountAnswer'
 import { unpairOwnTransfer } from '@/lib/sms/reverse'
+import { transferCategoryFor, withCashAdvanceFlag } from '@/lib/sms/cardTransferCategory'
 import { nudgeUser } from '@/lib/server/realtime/nudge'
 
 const bodySchema = z.object({
@@ -111,12 +112,12 @@ export async function POST(request: Request) {
 
   const { data: exp, error: expErr } = await service
     .from('expenses')
-    .select('id, sms_log_id, description')
+    .select('id, sms_log_id, description, payment_method_id, to_payment_method_id, sms_flags')
     .eq('user_id', userId)
     .in('sms_log_id', ids)
     .is('deleted_at', null)
   if (expErr) return fail('Failed to load ledger')
-  const expense = ((exp ?? []) as { id: string; sms_log_id: string; description: string | null }[]).find((e) => e.description !== 'Transfer fee')
+  const expense = ((exp ?? []) as { id: string; sms_log_id: string; description: string | null; payment_method_id: string | null; to_payment_method_id: string | null; sms_flags: string[] | null }[]).find((e) => e.description !== 'Transfer fee')
   if (!expense) {
     // The row the question was about is gone: clear the question on both logs so it stops being offered.
     if (!(await setLogs(service, ids, { own_transfer_verdict: 'none' }))) return fail('Failed to update logs')
@@ -136,7 +137,10 @@ export async function POST(request: Request) {
   const liveIncome = incomes.find((i) => !i.deleted_at)
 
   if (action === 'confirm') {
-    const { error } = await service.from('expenses').update({ category: 'Transfer' }).eq('id', expense.id).eq('user_id', userId)
+    // ui-1210 T-1: confirming an own transfer out of a credit card books a cash advance, never a Transfer.
+    const { category, review } = await transferCategoryFor(service, userId, expense.payment_method_id, expense.to_payment_method_id)
+    const flags = withCashAdvanceFlag(expense.sms_flags, review)
+    const { error } = await service.from('expenses').update({ category, ...(flags ? { sms_flags: flags } : {}) }).eq('id', expense.id).eq('user_id', userId)
     if (error) return fail('Failed to update expense')
     if (liveIncome) {
       const { error: delErr } = await service.from('income_events').update({ deleted_at: new Date().toISOString(), retracted_by_sms_log_id: out.id }).eq('id', liveIncome.id).eq('user_id', userId)

@@ -49,6 +49,9 @@ export interface FlowLtCopy {
     /** L-08: where a Transfer lands, and the cue while it is not picked. */
     toAccount: string
     cueToAccount: string
+    /** T-1: a Transfer cannot leave a credit card; the button switches the row to Top up (a cash advance, D46). */
+    cardTransferBlocked: string
+    recordAsTopUp: string
     fromSms: (bank: string) => string
     fromSmsPlain: string
     fromReceipt: string
@@ -157,6 +160,8 @@ export const FLOW_LT_COPY: Record<Locale, FlowLtCopy> = {
       recordedFrom: 'Recorded from',
       toAccount: 'To account',
       cueToAccount: 'Choose the account it went to',
+      cardTransferBlocked: "A credit card can't send a transfer. Money taken from a card is a cash advance, owed on the card.",
+      recordAsTopUp: 'Record as top up',
       fromSms: (b) => `Bank SMS · ${b}`,
       fromSmsPlain: 'Bank SMS',
       fromReceipt: 'Scanned receipt',
@@ -258,6 +263,8 @@ export const FLOW_LT_COPY: Record<Locale, FlowLtCopy> = {
       recordedFrom: 'سُجّل من',
       toAccount: 'إلى حساب',
       cueToAccount: 'اختر الحساب الذي وصل إليه المبلغ',
+      cardTransferBlocked: 'لا يمكن التحويل من بطاقة ائتمان. المال المسحوب من البطاقة سحب نقدي مستحق عليها.',
+      recordAsTopUp: 'سجّله كشحن',
       fromSms: (b) => `رسالة البنك · ${b}`,
       fromSmsPlain: 'رسالة البنك',
       fromReceipt: 'إيصال ممسوح',

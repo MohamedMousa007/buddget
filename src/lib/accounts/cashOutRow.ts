@@ -22,16 +22,17 @@ export function cashOutDestination(category: string, fromId: string, transferTo:
 
 /**
  * The edit's Cash out patch, applied after the Transfer patch: a row that is (or becomes) a Cash out with no destination gets
- * Cash; a Cash out changed to anything but Transfer or Cash out stops crediting Cash. Other rows are left alone.
+ * Cash; a Cash out changed to a category that asks no destination (`asks`: a Transfer, a card Top up) stops crediting Cash.
+ * Other rows are left alone.
  */
 export function cashOutEditPatch(
   saved: Pick<Expense, 'category' | 'toPaymentMethodId'>,
-  next: { category: string; fromId: string },
+  next: { category: string; fromId: string; asks?: boolean },
   cashId: string,
 ): Pick<Expense, 'toPaymentMethodId'> | Record<string, never> {
   if (next.category === CASH_OUT_CATEGORY) {
     if (next.fromId === cashId) return saved.toPaymentMethodId ? { toPaymentMethodId: undefined } : {}
     return saved.toPaymentMethodId && saved.category === CASH_OUT_CATEGORY ? {} : { toPaymentMethodId: cashId }
   }
-  return saved.category === CASH_OUT_CATEGORY && next.category !== 'Transfer' && saved.toPaymentMethodId ? { toPaymentMethodId: undefined } : {}
+  return saved.category === CASH_OUT_CATEGORY && !next.asks && saved.toPaymentMethodId ? { toPaymentMethodId: undefined } : {}
 }

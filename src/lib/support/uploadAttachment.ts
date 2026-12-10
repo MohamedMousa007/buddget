@@ -56,8 +56,12 @@ export async function uploadSupportImage(original: File, durationMs?: number): P
     const headers: Record<string, string> = { 'Content-Type': file.type, 'x-upsert': 'false', 'cache-control': 'max-age=3600' }
     const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
     if (key) headers.apikey = key
-    const put = await fetch(signedUrl, { method: 'PUT', headers, body: file })
-    if (!put.ok) return null
+    const put = await fetch(signedUrl, { method: 'PUT', headers, body: file }).catch(() => null)
+    if (!put?.ok) {
+      // Frees the reserved quota now; it would otherwise lapse when the upload link expires.
+      void apiFetchAuth('/api/support/attachments', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path }) }).catch(() => undefined)
+      return null
+    }
     return durationMs ? { path, mime: file.type, size: file.size, duration_ms: durationMs } : { path, mime: file.type, size: file.size }
   } catch {
     return null

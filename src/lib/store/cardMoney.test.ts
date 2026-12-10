@@ -15,6 +15,7 @@ import { computeDebtPaymentRecord } from '@/lib/utils/calculations'
 import { cardPaySource, debtPayMethodId } from '@/lib/debts/debtPayMethod'
 import type { Currency, DebtCurrency, PaymentMethod } from '@/lib/store/types'
 import { cashOutDestination, cashOutEditPatch, isCashOut } from '@/lib/accounts/cashOutRow'
+import { executeActionItem, type AIActionHandlerContext } from '@/lib/ai/aiActionHandlers'
 import { logMoneyIn, moneyInDefaultMethodId } from '@/lib/cards/moneyIntoCard'
 
 /**
@@ -621,5 +622,15 @@ describe('round 4: money into a card and a Cash out typed as an expense', () => 
     expect(cashOutEditPatch({ category: 'ATM Cash Withdrawal', toPaymentMethodId: 'cash' }, { category: 'ATM Cash Withdrawal', fromId: 'card' }, 'cash')).toEqual({})
     expect(cashOutEditPatch({ category: 'ATM Cash Withdrawal', toPaymentMethodId: 'cash' }, { category: 'Shopping', fromId: 'card' }, 'cash')).toEqual({ toPaymentMethodId: undefined })
     expect(cashOutEditPatch({ category: 'Top up', toPaymentMethodId: 'wallet' }, { category: 'Top up', fromId: 'card' }, 'cash')).toEqual({})
+    // A Cash out turned into a card Top up or a Transfer: the destination patch of transferTarget decides, never cleared here.
+    expect(cashOutEditPatch({ category: 'ATM Cash Withdrawal', toPaymentMethodId: 'cash' }, { category: 'Top up', fromId: 'card', asks: true }, 'cash')).toEqual({})
+  })
+
+  it('the legacy AI never writes a Cash out or a Transfer (no destination to give): it books them as Other spending', () => {
+    const pm = addCard()
+    const ctx = () => ({ ...s() }) as unknown as AIActionHandlerContext
+    executeActionItem(ctx(), 'add_expense', { amount: 500, category: 'ATM Cash Withdrawal', paymentMethod: 'NBE Visa', description: 'ATM' })
+    executeActionItem(ctx(), 'add_expense', { amount: 200, category: 'Transfer', paymentMethod: 'NBE Visa', description: 'Move' })
+    expect(s().expenses.map((e) => [e.category, e.paymentMethodId, e.toPaymentMethodId])).toEqual([['Other', pm, undefined], ['Other', pm, undefined]])
   })
 })

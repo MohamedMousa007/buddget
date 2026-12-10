@@ -16,6 +16,7 @@ import { assignmentAllowed } from '@/lib/support/assignment'
 import { parseMentions, stripMentions } from '@/lib/support/mentions'
 import { isTicketStatus, transitionError, type TicketStatus } from '@/lib/support/transitions'
 import { linearIssueUrl, parseLinearRef } from '@/lib/support/linearLink'
+import { signedLinearDraftUrl } from '@/lib/integrations/linearMarker'
 import { readAttachments, SUPPORT_BUCKET } from '@/lib/support/attachments'
 import type { ServiceClient } from '@/lib/supabase/service'
 
@@ -42,6 +43,7 @@ export async function GET(req: Request, { params }: Params) {
     ctx.service.from('admin_staff').select('id, display_name, email').eq('status', 'active').order('display_name').limit(STAFF_LIMIT),
   ])
   if (!ticket.data) return bad('Ticket not found.', 404)
+  const t = ticket.data
   const list = messages.data ?? []
   // A teammate opening the ticket reads it for the desk: the "new reply" dot clears up to the newest message shown.
   const mark = nextReadMark(list, ticket.data.staff_last_read_at)
@@ -53,6 +55,7 @@ export async function GET(req: Request, { params }: Params) {
     events: events.data ?? [],
     staff: (staff.data ?? []).map((s) => ({ id: s.id, name: s.display_name || s.email })),
     me: ctx.staff.id,
+    linearDraftUrl: signedLinearDraftUrl({ number: t.number, category: t.category, priority: t.priority, area: t.kind || null, platform: t.platform ?? null, version: t.app_version ?? null, reopenCount: t.reopen_count ?? 0 }, process.env.LINEAR_WEBHOOK_SECRET),
   })
 }
 

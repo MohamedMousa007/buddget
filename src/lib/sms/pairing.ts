@@ -13,6 +13,7 @@ import type { SmsExpenseKind } from './createSmsExpense'
 import type { MoneyDirection } from './directionGuard'
 import { PASS_THROUGH_WINDOW_MS } from './passThrough'
 import { TOP_UP_SOURCE_HOLD } from './heldReview'
+import { transferCategoryFor, withCashAdvanceFlag } from './cardTransferCategory'
 import {
   PAYMENT_BRANDS,
   decomposePaymentMethodName,
@@ -428,9 +429,13 @@ export async function retagSiblingAsTransfer(
   sibling: PairSibling,
 ): Promise<void> {
   if (!sibling.siblingExpenseId) return
+  // ui-1210 T-1: a leg that left a credit card is a cash advance, never a Transfer.
+  const { data: leg } = await service.from('expenses').select('user_id, payment_method_id, to_payment_method_id, sms_flags').eq('id', sibling.siblingExpenseId).maybeSingle()
+  const move = leg ? await transferCategoryFor(service, leg.user_id, leg.payment_method_id, leg.to_payment_method_id) : { category: 'Transfer' as const, review: false }
+  const flags = withCashAdvanceFlag(leg?.sms_flags, move.review)
   await service
     .from('expenses')
-    .update({ category: 'Transfer' })
+    .update({ category: move.category, ...(flags ? { sms_flags: flags } : {}) })
     .eq('id', sibling.siblingExpenseId)
 }
 
