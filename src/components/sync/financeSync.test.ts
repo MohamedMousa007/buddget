@@ -41,6 +41,7 @@ vi.mock('@/lib/supabase/remote', () => ({
   pullDelta: vi.fn(async () => null),
   hasChangesSince: vi.fn(async () => true),
   applyDelta: vi.fn(),
+  profileRowDiffers: vi.fn(() => false),
   readSyncCursor: vi.fn(() => null),
   writeSyncCursor: vi.fn(),
   clearSyncCursors: vi.fn(),

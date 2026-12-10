@@ -71,7 +71,11 @@ export function usePlanActions() {
       const plan = s.budgetPlans.find((p) => p.id === id)
       if (!plan) return undefined
       const undo = s.activateBudgetPlan(id, cycleKeyOf(new Date(), s.settings.monthStartDay), statusBefore)
-      const restore = () => store.getState().restoreBudgetActivation(undo)
+      const restore = () => {
+        // Device QA: shows in the log whether an Undo ran (ids only).
+        console.info('[budget] undo activation', { planId: id, back: undo.activeBudgetPlanId, status: undo.plan?.status ?? null })
+        store.getState().restoreBudgetActivation(undo)
+      }
       if (!quiet) toast(d.activate.done(plan.name), { undoLabel: d.activate.undo, undo: restore })
       return restore
     },

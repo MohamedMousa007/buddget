@@ -1,8 +1,9 @@
 // iOS rounds 9-10: Undo right after the first plan activation. Driven through the real store actions and the real flush,
 // so what reaches the server (plan status, the activation row, the profile's active plan) is what the app sends.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { flushDiff } from '@/lib/supabase/remote/sync'
-import { snapshot } from '@/lib/supabase/remote/snapshot'
+import { applyDelta, type MappedDelta } from '@/lib/supabase/remote/delta'
+import { emptySnapshot, snapshot } from '@/lib/supabase/remote/snapshot'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { approvePlan } from '@/lib/budget/activePlan'
 
@@ -52,5 +53,36 @@ describe('Undo of the first activation reaches the server', () => {
     const profile = log.find((o) => o.table === 'profiles' && o.op === 'upsert')?.rows[0] as Record<string, unknown> | undefined
     expect(profile?.active_budget_plan_id).toBeNull()
     expect(log.some((o) => o.table === 'budget_plan_activations' && o.op === 'tombstone' && (o.rows as string[]).includes(delivered.budgetPlanActivations[0].id))).toBe(true)
+  })
+})
+
+// iOS round 10 race: a pull sent before the activation flush was acknowledged comes back after the Undo. Its baseline is
+// the pre-activation state, which the Undo restored exactly, so the profile looked "not pending" and the server's older
+// copy (active plan set) won. The activation row stays out through its pending delete (held while a pull is in flight).
+describe('a pull that raced the activation flush, merged after the Undo', () => {
+  it('keeps the Undo: no active plan, plan draft, no activation row', () => {
+    useFinanceStore.setState({ budgetPlans: [], budgetPlanActivations: [], activeBudgetPlanId: null })
+    const id = useFinanceStore.getState().addBudgetPlan('P', { status: 'draft', origin: 'ai', intent: 'debt_crusher' })
+    const pre = snapshot(useFinanceStore.getState())
+    const undo = useFinanceStore.getState().activateBudgetPlan(id, '2026-12', approvePlan(useFinanceStore.getState(), id))
+    const server = snapshot(useFinanceStore.getState())
+    vi.useFakeTimers()
+    vi.setSystemTime(Date.now() + 3000)
+    useFinanceStore.getState().restoreBudgetActivation(undo)
+    vi.useRealTimers()
+    const local = snapshot(useFinanceStore.getState())
+    const none = { upserts: [], deletedIds: [] }
+    const echo = {
+      ...Object.fromEntries(Object.keys(emptySnapshot()).map((k) => [k, none])),
+      cursor: 'c', settings: null, staleBefore: null, deletedBudgetPlanIds: [], deletedBudgetPlanActivationIds: [],
+      profile: { profile: server.profile, extras: { financialGoalsNotes: server.financialGoalsNotes, activeBudgetPlanId: id, baseCurrency: server.settings.baseCurrency, secondaryCurrency: null } },
+      budgetPlans: server.budgetPlans, budgetPlanActivations: server.budgetPlanActivations,
+    } as unknown as MappedDelta
+    const deleted = new Set(server.budgetPlanActivations.map((a) => a.id))
+    expect(applyDelta(local, echo, pre, deleted).activeBudgetPlanId).toBe(id)
+    const out = applyDelta(local, echo, pre, deleted, true)
+    expect(out.activeBudgetPlanId).toBeNull()
+    expect(out.budgetPlans[0].status).toBe('draft')
+    expect(out.budgetPlanActivations).toHaveLength(0)
   })
 })

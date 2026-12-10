@@ -181,13 +181,21 @@ function pendingIds<T extends WithId>(now: readonly T[], delivered: readonly T[]
  * without it the newer edit time decides for every row. `deletedHere` holds the ids the user deleted on this device that
  * the server has not acknowledged: a pull never brings those back (L1-B).
  */
-export function applyDelta(local: Snapshot, d: MappedDelta, delivered?: Snapshot | null, deletedHere?: ReadonlySet<string>): Snapshot {
+/** Whether the profile row (profile, notes, active plan, currencies) differs between two snapshots. */
+export const profileRowDiffers = (a: Snapshot, b: Snapshot): boolean => !(
+  deepEqual(a.profile, b.profile) && a.financialGoalsNotes === b.financialGoalsNotes && a.activeBudgetPlanId === b.activeBudgetPlanId
+  && a.settings.baseCurrency === b.settings.baseCurrency && (a.settings.secondaryCurrency ?? null) === (b.settings.secondaryCurrency ?? null)
+)
+
+/**
+ * `profileFlushedSince`: this device wrote its profile row after the pull was sent, so the pulled copy is older than the
+ * one on the server, even when the local profile is back to the pull's baseline (an Undo: iOS round 10 got its active
+ * plan back from such a pull). The same rule as deletes acked during a pull, which stay pending until it is merged.
+ */
+export function applyDelta(local: Snapshot, d: MappedDelta, delivered?: Snapshot | null, deletedHere?: ReadonlySet<string>, profileFlushedSince = false): Snapshot {
   // An edit made after the flush snapshot (or still in flight) is not on the server yet: the copy that comes down is
   // older, so the local one stays and goes out with the next flush.
-  const profilePending = !!delivered && !(
-    deepEqual(local.profile, delivered.profile) && local.financialGoalsNotes === delivered.financialGoalsNotes && local.activeBudgetPlanId === delivered.activeBudgetPlanId
-    && local.settings.baseCurrency === delivered.settings.baseCurrency && (local.settings.secondaryCurrency ?? null) === (delivered.settings.secondaryCurrency ?? null)
-  )
+  const profilePending = profileFlushedSince || (!!delivered && profileRowDiffers(local, delivered))
   const settingsPending = !!delivered && !deepEqual(local.settings, delivered.settings)
   const profileResult = profilePending ? null : d.profile
   const baseCurrency = profileResult?.extras.baseCurrency ?? local.settings.baseCurrency

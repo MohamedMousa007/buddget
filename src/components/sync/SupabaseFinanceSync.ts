@@ -14,6 +14,7 @@ import {
   pullDelta,
   hasChangesSince,
   applyDelta,
+  profileRowDiffers,
   readSyncCursor,
   writeSyncCursor,
   clearSyncCursors,
@@ -158,6 +159,8 @@ let lastPulledUserId: string | null = null
  */
 let pullsInFlight = 0
 const heldAcks: PendingDeletes[] = []
+/** Profile rows the server accepted from this device; a pull sent before the latest one carries an older profile. */
+let profileFlushes = 0
 function ackSentDeletes(userId: string, sent: PendingDeletes): void {
   if (pullsInFlight > 0) heldAcks.push(sent)
   else writePendingDeletes(userId, ackDeletes(readPendingDeletes(userId), sent))
@@ -421,6 +424,7 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
         if (!result.anyError) {
           // The deletes this flush carried are on the server now; one made or redone meanwhile stays for the next flush.
           if (hasPendingDeletes(deletes)) ackSentDeletes(userId, deletes)
+          if (profileRowDiffers(next, prev)) profileFlushes++
           // Rows the server refused on their own merit stay "unsent" in the baseline; everything else is delivered.
           const delivered = adopted.size > 0 ? { ...next, incomeEvents: next.incomeEvents.filter((e) => !adopted.has(e.id)) } : next
           prevSnap.current = holdParkedBack(delivered, prev, result.parked ?? [])
@@ -741,6 +745,7 @@ async function pullAndMerge(
   // A cursor only means something next to a store that holds this account's data.
   const hasLocalCopy = useFinanceStore.getState().profile.id === userId
   const since = hasLocalCopy ? readSyncCursor(userId, storeVersion()) : null
+  const profileFlushesAtStart = profileFlushes
   try {
     // One cheap probe first: when nothing changed since the last pull, skip the full pull (any doubt answers "changed").
     if (since && !(await hasChangesSince(supabase, since))) {
@@ -758,7 +763,7 @@ async function pullAndMerge(
       delta.recurringDebtPayments, delta.savingsAccounts, delta.savingsTransactions, delta.recurringSavingsDeposits, delta.investmentHoldings, delta.goals,
       delta.paymentMethods].flatMap((l) => l?.deletedIds ?? [])
     if (deleted.length > 0 && refusedUndos(deleted).length > 0) useSyncFailures.getState().setNotice('undoRefused')
-    const merged = applyDelta(snapshot(useFinanceStore.getState()), delta, delivered, deletedIdsOf(readPendingDeletes(userId)))
+    const merged = applyDelta(snapshot(useFinanceStore.getState()), delta, delivered, deletedIdsOf(readPendingDeletes(userId)), profileFlushes !== profileFlushesAtStart)
     applyMerged(merged, userId)
     // A cursor ahead of the stored copy would skip rows after a restart: while saves are being refused, the next pull stays a full one.
     if (hasUnpersistedWrites()) clearSyncCursors()

@@ -438,6 +438,10 @@ export async function flushDiff(
   // A re-switch in the same cycle replaces the row, and the one-live-row-per-cycle index would reject
   // the new row while the old one is still live, so the tombstone lands first.
   const activationDiff = diffLists(next.budgetPlanActivations, prev.budgetPlanActivations)
+  // Device QA: shows in the log what an activation or its Undo sent (counts only).
+  if (activationDiff.inserts.length + activationDiff.updates.length + activationDiff.deletes.length > 0) {
+    console.info('[sync] budget_plan_activations', { inserts: activationDiff.inserts.length, updates: activationDiff.updates.length, deletes: activationDiff.deletes.length, active: next.activeBudgetPlanId !== null })
+  }
   const staleRunner = new OpRunner(client, deletedAt)
   staleRunner.tombstone('budget_plan_activations', activationDiff.deletes, 'budget_plan_activations.tombstone')
   const staleResult = await staleRunner.drain()
