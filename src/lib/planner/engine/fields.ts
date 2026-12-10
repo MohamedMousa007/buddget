@@ -301,7 +301,8 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
   if (family === 'debt.payment') return S([amount('amount', 'Payment each month', rcur), day('day', 'Day it is due')], (v: Loose) => tgt({ payment: v.amount, cadence: MONTHLY(v.day) }))
   if (family === 'debt.apr' || family === 'debt.rate') return S([rate('rate', 'Interest rate'), opt(choice('type', 'How it is quoted', ['On the balance left', 'Flat'], { help: 'A flat rate is charged on the whole amount borrowed for its whole life' })), ...(family === 'debt.rate' ? [opt(amount('payment', 'Payment each month', rcur))] : [])], (v: Loose) => tgt({ apr: v.rate, ...(v.type ? { rateType: v.type.index === 1 ? 'flat' : 'reducing' } : {}), ...(v.payment ? { payment: v.payment } : {}) }))
   if (family === 'debt.flat') return S([opt(amount('borrowed', 'What you borrowed', rcur)), opt(count('left', 'Payments left'))], (v: Loose) => tgt({ ...(v.borrowed ? { value: v.borrowed } : {}), ...(v.left !== undefined ? { remaining: v.left } : {}) }))
-  if (family === 'debt.expectation') return S([date('when', 'When they expect it back', { future: true })], (v: Loose) => tgt({ agreed: false, expectedBy: v.when }))
+  // Only the date: whether a schedule was agreed stays the record's own answer, so turning it on later is not undone here.
+  if (family === 'debt.expectation') return S([date('when', 'When they expect it back', { future: true })], (v: Loose) => tgt({ expectedBy: v.when }))
   if (family === 'gameya.payout') return S([amount('payout', 'What you will collect', rcur), date('when', 'When you collect')], (v: Loose) => tgt({ payout: v.payout, payoutDate: v.when }))
   if (family === 'income.low') return S([amount('amount', 'In a slow month', rcur)], (v: Loose) => tgt({ low: v.amount }))
   if (family === 'income.window') {

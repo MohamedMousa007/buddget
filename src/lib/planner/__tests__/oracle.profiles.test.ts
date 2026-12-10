@@ -535,3 +535,15 @@ describe('Samsung round 4: pay days follow the app\'s own weekend (finding 14)',
     expect(move?.date).toBe('2026-12-27')
   })
 })
+
+describe('Samsung round 4: an earlier "expects it back" answer does not undo an agreed schedule (finding 8, existing accounts)', () => {
+  test('the brother answered "by 1 Dec 2027" while the switch was hidden, then the switch is turned on: must-pay 1,000', () => {
+    const bro = { ...STORES.P4.debts[2], name: '', standing: 'relational', repaymentAgreed: null }
+    STORES.P4old = { ...STORES.P4, debts: [STORES.P4.debts[0], STORES.P4.debts[1], bro] } as PlannerState
+    LOOKUP.P4old = [[/^debt\.expectation:d\.bro$/, { when: '2027-12-01' }], ...LOOKUP.P4]
+    const r = run('P4old', 'debt')
+    expect(r.asked).toContain('debt.expectation:d.bro=answer')
+    const flipped = { ...r, state: { ...r.state, debts: [STORES.P4.debts[0], STORES.P4.debts[1], { ...bro, repaymentAgreed: true }] } as PlannerState }
+    expect(lineOf(planOf(flipped), 'd.bro#min')).toMatchObject({ tier: 'owed', want: 1000 * EGP })
+  })
+})
