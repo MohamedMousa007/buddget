@@ -446,7 +446,7 @@ describe('P5 variable income (Save more)', () => {
     expect(pa.spare).toBeNull()
     // ENGINE BUG B4: the pay-day window is asked and lands on the income as a monthly window, the 5th to the 10th.
     expect(a.asked).toContain('income.window:inc.free=answer')
-    expect(readPlanner(stateOf(a), NOW).profile.incomes[0].cadence).toEqual({ type: 'monthly', window: [5, 10] })
+    expect(readPlanner(stateOf(a), NOW).profile.incomes[0]?.cadence).toEqual({ type: 'monthly', window: [5, 10] })
   })
 
   test('P5b slow month skipped: needs_info, 80% fallback 24,000 labelled, reading A of AMBIGUOUS-2 (lines as P5a), no proposal', () => {
