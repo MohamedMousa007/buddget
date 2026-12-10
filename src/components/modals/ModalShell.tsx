@@ -2,13 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type MutableRefObject, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, animate, motion, useDragControls, useIsPresent, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { useNumpadInset } from '@/lib/ui/numpadInset'
 import { useScrollLock } from '@/lib/ui/scrollLock'
 import { revealFocusedField } from '@/lib/ui/revealInScroller'
 import { useIosMajor } from '@/lib/native/iosVersion'
 import { iosAccessoryAllowance, isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
+import { releaseSheetDrag } from '@/lib/ui/sheetDrag'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
@@ -21,6 +22,8 @@ const OVERLAY_Z = 'z-[100]'
 // on the backdrop and instantly closes the modal (BUD-50 FAB flicker). Ignore
 // dismissal events landing within this window of the modal opening.
 const OPEN_GRACE_MS = 400
+/** A pull that does not close the sheet springs the panel back to rest (same spring as SwipeToDelete). */
+const SNAP_BACK = { type: 'spring', stiffness: 500, damping: 40 } as const
 
 /**
  * Id ModalShell generates for its dialog title, exposed to whichever header
@@ -191,13 +194,17 @@ export function ModalShell({
   const dismissGuard = useRef<DismissGuard | null>(null)
   const onBackRef = useRef(onBackdropClick)
   useEffect(() => { onBackRef.current = onBackdropClick })
-  const requestDismiss = useCallback(() => {
-    if (dismissGuard.current?.()) return
+  const openRef = useRef(open)
+  useEffect(() => { openRef.current = open }, [open])
+  /** False when the content's guard handled the request (e.g. opened an unsaved-changes confirm). */
+  const requestDismiss = useCallback((): boolean => {
+    if (dismissGuard.current?.()) return false
     onBackRef.current()
+    return true
   }, [])
-  const guardedDismiss = () => {
-    if (performance.now() - openedAtRef.current < OPEN_GRACE_MS) return
-    requestDismiss()
+  const guardedDismiss = (): boolean => {
+    if (performance.now() - openedAtRef.current < OPEN_GRACE_MS) return false
+    return requestDismiss()
   }
 
   // Android hardware-back: the topmost open sheet consumes the press and closes
@@ -389,9 +396,15 @@ export function ModalShell({
             dragElastic={{ top: 0, bottom: 0.35 }}
             onDragEnd={(_, info) => {
               if (!dragToClose) return
-              if (info.offset.y > 72 || info.velocity.y > 450) {
-                guardedDismiss()
-              }
+              releaseSheetDrag(
+                { offsetY: info.offset.y, velocityY: info.velocity.y },
+                {
+                  requestClose: guardedDismiss,
+                  isOpen: () => openRef.current,
+                  snapBack: () => { if (panelRef.current) void animate(panelRef.current, { y: 0 }, SNAP_BACK) },
+                  later: (fn, ms) => { window.setTimeout(fn, ms) },
+                },
+              )
             }}
             className={cn(
               panelStaticClasses,
