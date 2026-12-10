@@ -69,6 +69,23 @@ test.describe('RPC IDOR: B\'s ids through A\'s session', () => {
     expect((await serviceGet(`debt_payments?debt_id=eq.${B_ROWS.debt}&select=id&limit=1`)).json).toEqual([])
   })
 
+  test('legacy money RPCs are server-only (migration 0387)', async () => {
+    const id = () => crypto.randomUUID()
+    const save = { p_account_id: B_ROWS.pocket, p_amount: 1, p_currency: 'EGP', p_date: TODAY, p_transaction_id: id() }
+    const calls: Array<[string, Record<string, unknown>]> = [
+      ['deposit_to_savings', save],
+      ['withdraw_from_savings', save],
+      ['correct_savings_balance', { p_account_id: B_ROWS.pocket, p_new_balance: 0, p_transaction_id: id() }],
+      ['add_debt_payment_with_expense', { p_payment: { debt_id: B_ROWS.debt, amount: 1, currency: 'EGP' }, p_expense: { amount: 1, currency: 'EGP' } }],
+      ['add_income_with_debt', { p_income: { name: 'qa', amount: 1, currency: 'EGP' }, p_debt: { name: 'qa', amount: 1, currency: 'EGP' } }],
+      ['add_subscription_with_recurring_expense', { p_subscription: { name: 'qa', amount: 1, currency: 'EGP' }, p_recurring_expense: { description: 'qa', amount: 1, currency: 'EGP' } }],
+      ['cancel_subscription', { p_subscription_id: id() }],
+      ['reactivate_subscription', { p_subscription_id: id() }],
+      ['update_subscription_and_re', { p_subscription_id: id(), p_subscription_updates: {}, p_recurring_expense_updates: {} }],
+    ]
+    for (const [fn, args] of calls) expect.soft([401, 403], fn).toContain((await rpc(A, fn, args)).status)
+  })
+
   test('invoker SMS-pool functions cannot write (no table grant)', async () => {
     expect((await rpc(A, 'learn_sms_sender_currency', { p_user: USERS.B.id, p_sender: 'QAS8C', p_currency: 'USD', p_confirmed: true })).status).toBeGreaterThanOrEqual(400)
     expect((await rpc(A, 'bump_sms_sender', { p_sender: 'QAS8C', p_is_txn: true })).status).toBeGreaterThanOrEqual(400)
@@ -176,7 +193,7 @@ test.describe('money RPC concurrency', () => {
     expect(await bal()).toBe(10)
   })
 
-  test('parallel debt payment with the same ids lands once', async () => {
+  test('legacy add_debt_payment_with_expense is server-only (migration 0387)', async () => {
     const debt = crypto.randomUUID()
     await rest(A, 'debts', { method: 'POST', body: JSON.stringify({ id: debt, user_id: USERS.A.id, name: 'qa s8c debt', amount: 500, currency: 'EGP', direction: 'i_owe' }) })
     const payId = crypto.randomUUID(), expId = crypto.randomUUID()
@@ -184,9 +201,8 @@ test.describe('money RPC concurrency', () => {
       p_payment: { id: payId, debt_id: debt, amount: 50, currency: 'EGP', payment_date: TODAY, linked_expense_id: expId },
       p_expense: { id: expId, amount: 50, currency: 'EGP', category: 'Debt', description: 'qa s8c', expense_date: TODAY },
     })))
-    expect(rs.filter((r) => r.status === 200)).toHaveLength(1)
-    expect(rs.filter((r) => r.status >= 500)).toHaveLength(0)
-    expect((await rest(A, `debt_payments?debt_id=eq.${debt}&select=id`)).json).toHaveLength(1)
+    expect(rs.filter((r) => r.status < 400 || r.status >= 500)).toHaveLength(0)
+    expect((await rest(A, `debt_payments?debt_id=eq.${debt}&select=id`)).json).toHaveLength(0)
   })
 })
 

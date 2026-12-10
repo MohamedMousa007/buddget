@@ -43,6 +43,7 @@ export function AddCatalogStep({ form }: { form: AddSubscriptionFormReturn }) {
           size="brand"
           value={form.search}
           onChange={(e) => form.setSearch(e.target.value)}
+          autoCapitalize="none"
           placeholder={ui.search}
           aria-label={ui.search}
           className="ps-10"

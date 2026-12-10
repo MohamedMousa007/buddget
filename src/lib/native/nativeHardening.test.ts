@@ -73,6 +73,10 @@ describe('Android SMS bridge hardening (static)', () => {
     expect(activity.indexOf('WebViewOrigin.isAppOrigin(request.origin')).toBeLessThan(activity.indexOf('request.grant('))
   })
 
+  it('Android amount fields get the numeric keypad: the WebView keeps its own input connection (no captureInput)', () => {
+    expect(read('capacitor.config.ts')).not.toMatch(/captureInput:\s*true/)
+  })
+
   it('no Facebook SDK, so no advertising-ID permissions are merged in', () => {
     expect(read('capacitor.config.ts')).toMatch(/SocialLogin: \{\s*providers: \{ facebook: false \}/)
   })

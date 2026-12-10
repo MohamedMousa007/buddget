@@ -44,9 +44,10 @@ import {
   isDebtFullyPaid,
   totalPaidTowardDebt,
 } from '@/lib/utils/calculations'
-import { computeCreditCardOutstanding, creditUtilizationRatio } from '@/lib/debt/computeCreditCardBalance'
+import { computeCreditCardCredit, computeCreditCardOutstanding, creditUtilizationRatio } from '@/lib/debt/computeCreditCardBalance'
 import { clampFiatToAllowed } from '@/lib/utils/currencyPickerOptions'
 import { localTodayISO } from '@/lib/utils/localDate'
+import { cardPaySource } from '@/lib/debts/debtPayMethod'
 
 const LIST_CAP = 15
 const PAYMENTS_SHOWN = 10
@@ -124,6 +125,8 @@ const get_debt: ReadImpl = (args, ctx) => {
   const schedule = s.recurringDebtPayments.find((r) => r.debtId === d.id && r.isActive)
   const outstanding = d.debtType === 'credit_card' ? computeCreditCardOutstanding(d, s.expenses, s.debtPayments, s.exchangeRates, s.debts) : undefined
   const util = outstanding !== undefined ? creditUtilizationRatio(outstanding, d.creditLimit) : null
+  // CARD-AUDIT-1: paid in beyond what was owed; "credit on card", never cash or spendable.
+  const cardCredit = d.debtType === 'credit_card' ? round2(computeCreditCardCredit(d, s.expenses, s.debtPayments, s.exchangeRates, s.debts)) : 0
   return {
     ref: refOf(d.id),
     name: debtTitle(d),
@@ -141,7 +144,7 @@ const get_debt: ReadImpl = (args, ctx) => {
       ? { each: d.installmentAmount, count: d.installmentCount, every: d.installmentFrequency, first: d.startDate, provider: d.installmentProviderName ?? d.installmentProvider }
       : {}),
     ...(d.debtType === 'credit_card'
-      ? { limit: d.creditLimit, dueDay: d.paymentDueDay, graceDays: d.gracePeriodDays, minPercent: d.minimumPaymentPercent, usedPct: util === null ? undefined : Math.round(util * 100) }
+      ? { limit: d.creditLimit, dueDay: d.paymentDueDay, graceDays: d.gracePeriodDays, minPercent: d.minimumPaymentPercent, usedPct: util === null ? undefined : Math.round(util * 100), ...(cardCredit > 0 ? { cardCredit } : {}) }
       : {}),
     ...(d.notes ? { notes: text(d.notes, NOTE_CAP) } : {}),
     fullyPaid: isDebtFullyPaid(d, s.debtPayments, ctxBal),
@@ -574,7 +577,8 @@ function planPayment(args: Record<string, unknown>, ctx: ToolContext) {
   const useOwn = (args.method === undefined || args.method === null || args.method === '') && !!own && s.paymentMethods.some((m) => m.id === own && !m.closedAt)
   const method = resolveMethod(s, useOwn ? undefined : args.method)
   if (method.error) return { error: method.error }
-  const pmId = useOwn ? (own as string) : method.id
+  const named = !(args.method === undefined || args.method === null || args.method === '')
+  const pmId = useOwn ? (own as string) : named ? method.id : cardPaySource(debt, method.id, s)
   const computed = computeDebtPaymentRecord(debt, amount, payCur, base, s.exchangeRates, s.goldPricePerGram, s.debtPayments, ledger)
   if (!computed.ok) return { error: fail(computed.error) }
   const remaining = calculateDebtRemainingRaw(debt, s.debtPayments, ledger)
@@ -849,7 +853,9 @@ const clear_debt: WriteImpl = {
     const d = found.debt
     const savedSchedules = s.recurringDebtPayments.filter((r) => r.debtId === d.id)
     for (const r of savedSchedules) if (r.isActive) s.updateRecurringDebtPayment(r.id, { isActive: false })
-    s.clearDebt(d.id)
+    // Money owed to the user that is cleared with some left is a dated write-off (D43), as the preview says.
+    if (dirOf(d) === 'they_owe') s.writeOffDebt(d.id)
+    else s.clearDebt(d.id)
     return {
       ok: true,
       message: debtTitle(d),
@@ -908,8 +914,13 @@ const delete_debt: WriteImpl = {
     const p = planDelete(proposal.args)
     if (p.error) return { ok: false, error: 'That debt no longer exists.' }
     const { debts, debtPayments, recurringDebtPayments, goals, expenses, incomeEvents, incomeSources } = p.s
+    const methods = fin().paymentMethods
     fin().deleteDebt(p.d.id)
     const after = fin()
+    // Money owed to the user leaves its repayments behind as account adjustments; undo takes them back with the payments.
+    const keptAsMoneyIn = new Set(after.accountAdjustments.filter((a) => !p.s.accountAdjustments.some((b) => b.id === a.id)).map((a) => a.id))
+    const methodsAfter = after.paymentMethods
+    const methodIds = new Set(methods.filter((m) => { const a = methodsAfter.find((x) => x.id === m.id); return !a || a.closedAt !== m.closedAt || a.isDefault !== m.isDefault }).map((m) => m.id))
     // Deleting the debt cleared the ids that pointed at it on expenses and income rows; undo puts them back.
     const linkKeys = {
       expenses: changedKeys(expenses, after.expenses),
@@ -925,8 +936,10 @@ const delete_debt: WriteImpl = {
       message: debtTitle(p.d),
       undo: () =>
         useFinanceStore.setState((st) => ({
+          paymentMethods: methodIds.size ? [...st.paymentMethods.filter((m) => !methodIds.has(m.id)), ...methods.filter((m) => methodIds.has(m.id))] : st.paymentMethods,
           debts: revertRows(restoreRows(st.debts, debts, new Set([p.d.id])), debts, after.debts, ['linkedCreditCardDebtId']),
           debtPayments: restoreRows(st.debtPayments, debtPayments, new Set(debtPayments.filter((x) => x.debtId === p.d.id).map((x) => x.id))),
+          accountAdjustments: st.accountAdjustments.filter((a) => !keptAsMoneyIn.has(a.id)),
           recurringDebtPayments: restoreRows(st.recurringDebtPayments, recurringDebtPayments, new Set(recurringDebtPayments.filter((r) => r.debtId === p.d.id).map((r) => r.id))),
           goals: revertRows(restoreRows(st.goals, goals, goalGone), goals, goalsAfter, goalKeys, true),
           expenses: revertRows(st.expenses, expenses, expensesAfter, linkKeys.expenses, true),

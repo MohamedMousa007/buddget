@@ -92,6 +92,9 @@ function incomeBasis(f: BudgetFacts): number {
   return basis > 0 ? Math.max(1, Math.round(basis)) : Math.round(basis)
 }
 
+/** The benchmark's place in a line's reason ("Typical Cairo dining out"); the fallback has none ("Typical dining out", not "Typical General guidance dining out"). */
+const benchWord = (bench: Benchmark): string => (bench.id === 'generic' ? '' : `${bench.label} `)
+
 function fixedLines(f: BudgetFacts, bench: Benchmark, income: number): DraftLine[] {
   const lines: DraftLine[] = []
   const owns = f.housing === 'rent' || f.housing === 'own'
@@ -121,7 +124,7 @@ function fixedLines(f: BudgetFacts, bench: Benchmark, income: number): DraftLine
         amount: stated ? Math.round(f.utilitiesMonthly as number) : benchmarkUtilities(bench, f, income),
         essential: true,
         expenseCategories: ['Utilities'],
-        rationale: stated ? 'Electricity, water and gas, as you told Buddgy' : `Typical ${bench.label} utilities for a ${f.household} household, since rent excludes them`,
+        rationale: stated ? 'Electricity, water and gas, as you told Buddgy' : `Typical ${benchWord(bench)}utilities for a ${f.household} household, since rent excludes them`,
         ...(stated ? {} : { confidence: 'estimated' as const }),
       })
     )
@@ -273,15 +276,15 @@ function sizeEveryday(
       confidence: avg === undefined || evidence < 1 ? 'estimated' : 'high',
       rationale:
         kept > 0 && target === kept
-          ? `The lowest typical ${bench.label} ${name}, kept so the plan shows your full shortfall`
+          ? `The lowest typical ${benchWord(bench)}${name}, kept so the plan shows your full shortfall`
           : avg === undefined
           ? Math.abs(personal - 1) >= PERSONAL_SCALE_VISIBLE
-            ? `Typical ${bench.label} ${name}, adjusted to your usual spending (${Math.round(personal * 100)}% of typical)`
-            : `Typical ${bench.label} ${name} for your household, no spending history yet`
+            ? `Typical ${benchWord(bench)}${name}, adjusted to your usual spending (${Math.round(personal * 100)}% of typical)`
+            : `Typical ${benchWord(bench)}${name} for your household, no spending history yet`
           : weight < 1
             ? evidence >= 1
-              ? `Your ${name} average of ${money(avg)}, blended with typical ${bench.label} spending because you pay mostly in cash`
-              : `Your ${name} average of ${money(avg)} so far, blended with typical ${bench.label} spending until you have ${FULL_EVIDENCE_CYCLES} months of history`
+              ? `Your ${name} average of ${money(avg)}, blended with typical ${benchWord(bench)}spending because you pay mostly in cash`
+              : `Your ${name} average of ${money(avg)} so far, blended with typical ${benchWord(bench)}spending until you have ${FULL_EVIDENCE_CYCLES} months of history`
             : `Your 3-month average of ${money(avg)}, at ${trimPct}%`,
     })
   }

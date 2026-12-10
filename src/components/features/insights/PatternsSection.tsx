@@ -10,9 +10,10 @@ import type { Insight, InsightInput } from '@/lib/insights/types'
 import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
 import { cn } from '@/lib/utils'
-import { formatCompact, formatWhole } from '@/lib/utils/formatters'
+import { useFinanceStore } from '@/lib/store/useFinanceStore'
+import { formatCompact, withCurrency } from '@/lib/utils/formatters'
 import { ChartBox, useChartTip } from './ChartTip'
-import { LockedSection } from './InsightsParts'
+import { LockedSection, useInsightMoney } from './InsightsParts'
 
 /** The week as it runs in Egypt and the Gulf: Saturday first. */
 const WEEK = [6, 0, 1, 2, 3, 4, 5]
@@ -69,7 +70,8 @@ export function PatternsSection({ input, insights, locked, onLocked }: Props) {
   const c = useInsightsLtCopy().patterns
   const { locale } = useLocale()
   const hidden = useMask('lists')
-  const money = (n: number) => (hidden ? MASK : formatWhole(n))
+  const money = useInsightMoney(hidden)
+  const base = useFinanceStore((st) => st.settings.baseCurrency)
   if (locked) {
     const teaser = (
       <div className="grid grid-cols-2 gap-3">
@@ -113,7 +115,7 @@ export function PatternsSection({ input, insights, locked, onLocked }: Props) {
             <p className={cn('inline-flex flex-wrap items-center gap-1 font-mono-numbers text-xs font-semibold', change !== null && change < 0 ? 'text-[var(--color-brand-amber)]' : 'text-[var(--color-brand-green)]')}>
               <Trend aria-hidden className="size-3.5" />
               {change !== null ? `${Math.abs(change)}% · ` : ''}
-              {c.nwBy(hidden ? MASK : formatCompact(nw.projected, locale), formatLocalized(addMonths(new Date(), 12), 'MMM yyyy', locale))}
+              {c.nwBy(hidden ? MASK : withCurrency(formatCompact(nw.projected, locale), base), formatLocalized(addMonths(new Date(), 12), 'MMM yyyy', locale))}
             </p>
             {values.length > 1 ? <Sparkline values={values} label={c.nwAria} /> : null}
           </>

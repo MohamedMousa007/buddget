@@ -189,7 +189,7 @@ export const INSIGHTS_LT_COPY: Record<Locale, InsightsLtCopy> = {
       q: {
         whyCategory: { label: (n) => `Why is ${n} up?`, seed: (n) => `Why is ${n} up this month, and what could I change?` },
         whereCut: { label: 'Where can I cut?', seed: 'Where can I cut this month without missing anything important?' },
-        makePlan: { label: 'Make me a plan', seed: 'Make me a simple plan to land on budget this month, using get_insights and my month summary.' },
+        makePlan: { label: 'Make me a plan', seed: 'Make me a simple plan to land on budget this month, using my month summary and what you found.' },
         billsOk: { label: 'Can I cover my bills?', seed: 'Can I cover the bills due before payday and still reach payday?' },
         whatNext: { label: 'What should I do next?', seed: 'Read my month and tell me the one thing to do next.' },
       },
@@ -323,7 +323,7 @@ export const INSIGHTS_LT_COPY: Record<Locale, InsightsLtCopy> = {
       q: {
         whyCategory: { label: (n) => `ليه ${n} زاد؟`, seed: (n) => `ليه ${n} زاد الشهر ده، وأقدر أغيّر إيه؟` },
         whereCut: { label: 'أوفّر منين؟', seed: 'أقدر أوفّر منين الشهر ده من غير ما أفوّت حاجة مهمة؟' },
-        makePlan: { label: 'اعملي خطة', seed: 'اعملي خطة بسيطة أقفل بيها على الميزانية الشهر ده، استخدم get_insights وملخص شهري.' },
+        makePlan: { label: 'اعملي خطة', seed: 'اعملي خطة بسيطة أقفل بيها على الميزانية الشهر ده، استخدم ملخص شهري وملاحظاتك.' },
         billsOk: { label: 'هقدر أدفع فواتيري؟', seed: 'هقدر أدفع الفواتير المستحقة قبل الراتب وأوصل للقبض؟' },
         whatNext: { label: 'أعمل إيه بعد كده؟', seed: 'اقرا شهري وقولي حاجة واحدة أعملها دلوقتي.' },
       },

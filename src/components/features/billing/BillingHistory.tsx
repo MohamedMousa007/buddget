@@ -7,6 +7,7 @@ import { useMembershipCopy } from '@/lib/i18n/membershipCopy'
 import { useRewardsCopy, type RewardsCopy } from '@/lib/i18n/rewardsCopy'
 import type { HistoryItem } from '@/lib/loyalty/rewardsTypes'
 import { cn } from '@/lib/utils'
+import { formatAmount } from '@/lib/utils/formatters'
 
 /** What a history row is called: the Pro period for a subscription receipt, the Sparks credited for a pack. */
 export function historyLabel(item: Pick<HistoryItem, 'kind' | 'productId' | 'sparks'>, h: RewardsCopy['plan']['history']): string {
@@ -23,7 +24,7 @@ export function historySource(item: Pick<HistoryItem, 'store' | 'type'>, names: 
 
 export function historyPrice(item: Pick<HistoryItem, 'priceMicros' | 'currency'>): string {
   if (item.priceMicros === null || !item.currency) return ''
-  return `${item.currency} ${(item.priceMicros / 1_000_000).toFixed(2)}`
+  return formatAmount(item.priceMicros / 1_000_000, item.currency)
 }
 
 /** Subscription receipts and Sparks packs in one list, newest first. A returned purchase keeps its row with the price struck through. */

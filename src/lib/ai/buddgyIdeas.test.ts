@@ -21,6 +21,19 @@ describe('buddgyIdeas', () => {
   })
 })
 
+describe('over-budget wording uses real spend vs cap (QA 12-09)', () => {
+  // Shape topOverspentCategories emits: ahead of daily pace, overBy is a per-day gap, spent is far under cap.
+  const ahead = [{ category: 'Transport', spent: 700, cap: 2000, overBy: 74 }]
+  it('no chip or nudge for a category under its cap', () => {
+    expect(buddgyIdeas({ ...base, overBudgetCategories: ahead }, t).map((i) => i.id)).not.toContain('over')
+    expect(buddgyNudge({ ...base, overBudgetCategories: ahead }, t)?.id ?? '').not.toContain('over:')
+  })
+  it('picks the category most over its cap, not the pace gap', () => {
+    const n = buddgyNudge({ ...base, overBudgetCategories: [...ahead, { category: 'Food', spent: 1500, cap: 1000, overBy: 5 }] }, t)
+    expect(n?.id).toBe('over:Food')
+  })
+})
+
 describe('buddgyNudge', () => {
   it('flags overspend on money screens with the real percentage', () => {
     const n = buddgyNudge({ ...base, overBudgetCategories: [{ category: 'Food', spent: 1500, cap: 1000, overBy: 500 }] }, t)

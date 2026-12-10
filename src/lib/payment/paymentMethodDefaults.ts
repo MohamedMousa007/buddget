@@ -216,7 +216,7 @@ const CAT_RAW: Record<string, CatEntry> = {
   vodafone: { name: 'Vodafone Cash', type: 'wallet', colors: ['#E60000', '#8A1520'], country: 'EG', aliases: ['vodafone', 'vf cash', 'فودافون كاش'], alsoMerchant: true },
   orangecash: { name: 'Orange Cash', type: 'wallet', colors: ['#FF7900', '#B35500'], country: 'EG', aliases: ['orange money', 'اورنج كاش'], alsoMerchant: true },
   wepay: { name: 'WE Pay', type: 'wallet', colors: ['#5B2C91', '#371A57'], country: 'EG', aliases: ['we pay', 'telecom egypt'], alsoMerchant: true },
-  etisalatcash: { name: 'e& Cash', type: 'wallet', colors: ['#F2051A', '#8A0A10'], country: 'EG', aliases: ['etisalat cash', 'e& money egypt'], alsoMerchant: true },
+  etisalatcash: { name: 'e& Cash', type: 'wallet', colors: ['#F2051A', '#8A0A10'], country: 'EG', aliases: ['etisalat cash', 'e& money egypt', 'etisalat money'], alsoMerchant: true },
   nbe: { name: 'NBE', full: 'National Bank of Egypt', type: 'bank_account', colors: ['#2E8B57', '#1C5A38'], country: 'EG', aliases: ['al ahly', 'ahly', 'البنك الاهلي'] },
   cib: { name: 'CIB', full: 'Commercial International Bank', type: 'bank_account', colors: ['#2E5AAC', '#B23A6B'], country: 'EG', aliases: ['commercial international bank'] },
   banquemisr: { name: 'Banque Misr', type: 'bank_account', colors: ['#0E7A3B', '#0A4F26'], country: 'EG', aliases: ['بنك مصر', 'bm'] },
@@ -227,6 +227,7 @@ const CAT_RAW: Record<string, CatEntry> = {
   faisaleg: { name: 'Faisal Islamic Bank', type: 'bank_account', colors: ['#003C15', '#C47D15'], country: 'EG', aliases: ['faisal bank'] },
   adibeg: { name: 'ADIB Egypt', type: 'bank_account', colors: ['#02B3EC', '#006A8E'], country: 'EG', aliases: ['abu dhabi islamic bank egypt'] },
   albarakaeg: { name: 'Al Baraka', type: 'bank_account', colors: ['#BF0C26', '#44474D'], country: 'EG', aliases: ['al baraka bank egypt'] },
+  creditagricoleeg: { name: 'Crédit Agricole Egypt', type: 'bank_account', colors: ['#00875A', '#005A3C'], country: 'EG', aliases: ['credit agricole', 'credit agricole egypt', 'ca egypt', 'كريدي أجريكول'] },
   hsbceg: { name: 'HSBC Egypt', type: 'bank_account', colors: ['#DB0011', '#83000A'], country: 'EG', aliases: ['hsbc'] },
   meeza: { name: 'Meeza', type: 'prepaid_card', colors: ['#C6A24E', '#7A6428'], country: 'EG', aliases: ['ميزة', 'meeza card'] },
   meezadebit: { name: 'Meeza (debit)', type: 'debit_card', colors: ['#C6A24E', '#7A6428'], country: 'EG', aliases: ['meeza debit'] },
@@ -367,7 +368,11 @@ const MIN_CONTAINMENT_TOKEN = 3
 const SHORT_TOKEN_MAX = 5
 
 /** A short token must land on a word boundary; a long one may match anywhere. */
-function textMentions(raw: string, norm: string, token: string): boolean {
+function textMentions(raw: string, norm: string, token: string, source: string): boolean {
+  // A name opening on a one or two letter word ("ca egypt") would otherwise be found inside any word ending in it
+  // ("Africa Egypt"), so it has to start a word.
+  const words = source.toLowerCase().split(/[\s-]+/)
+  if (words.length > 1 && words[0]!.length <= 2) return new RegExp(`\\b${words.map(normalizeBrandToken).join('[\\W_]*')}`, 'i').test(raw)
   if (token.length > SHORT_TOKEN_MAX || /[\u0600-\u06FF]/.test(token)) return norm.includes(token)
   return new RegExp(`\\b${token}\\b`, 'i').test(raw)
 }
@@ -395,7 +400,7 @@ export function resolvePaymentBrandKey(text: string | null | undefined): string 
 
   // Forward: the text mentions a brand token ("Emirates NBD purchase" → enbd).
   // Longest-first so the most specific brand wins.
-  for (const c of candidates) if (textMentions(text, norm, c.token)) return c.id
+  for (const c of candidates) if (textMentions(text, norm, c.token, c.raw)) return c.id
 
   // Reverse: the text is a word of a brand name. Load-bearing for short SMS
   // sender IDs ("NBD" → Emirates NBD, "MISR" → Banque Misr). Guarded twice: the

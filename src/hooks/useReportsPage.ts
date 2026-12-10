@@ -5,7 +5,7 @@ import { useState, useMemo, useCallback } from 'react'
 import { isWithinInterval, parseISO } from 'date-fns'
 import { useShallow } from 'zustand/react/shallow'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
-import { formatCurrency, escapeCsvField } from '@/lib/utils/formatters'
+import { formatAmount, escapeCsvField } from '@/lib/utils/formatters'
 import {
   actualIncomeForMonth,
   cashSavingsDepositsInBaseForMonth,
@@ -149,12 +149,12 @@ export function useReportsPage() {
 
   const handleCopySummary = useCallback(async () => {
     const summary = `${t.reports.summaryHeading(formatLocalized(startDate, 'd MMM', locale), formatLocalized(endDate, 'd MMM yyyy', locale))}
-${t.reports.kpiTotalInExpected}: ${formatCurrency(periodRecurringIncome, baseCurrency)}
-${t.reports.kpiReceivedSoFar(formatCurrency(periodReceivedIncome, baseCurrency))}
-${t.reports.kpiSentHome}: ${formatCurrency(remittances, baseCurrency)}
-${t.reports.kpiTotalOut}: ${formatCurrency(totalExpenses, baseCurrency)}
-${t.reports.kpiNetCashFlow}: ${formatCurrency(periodRecurringIncome - totalExpenses, baseCurrency)}
-${largestExpense ? `${t.reports.kpiBiggestPurchase}: ${largestExpense.description} (${formatCurrency(expenseAmountInBase(largestExpense, baseCurrency, exchangeRates), baseCurrency)})` : ''}
+${t.reports.kpiTotalInExpected}: ${formatAmount(periodRecurringIncome, baseCurrency)}
+${t.reports.kpiReceivedSoFar(formatAmount(periodReceivedIncome, baseCurrency))}
+${t.reports.kpiSentHome}: ${formatAmount(remittances, baseCurrency)}
+${t.reports.kpiTotalOut}: ${formatAmount(totalExpenses, baseCurrency)}
+${t.reports.kpiNetCashFlow}: ${formatAmount(periodRecurringIncome - totalExpenses, baseCurrency)}
+${largestExpense ? `${t.reports.kpiBiggestPurchase}: ${largestExpense.description} (${formatAmount(expenseAmountInBase(largestExpense, baseCurrency, exchangeRates), baseCurrency)})` : ''}
 ${mostUsedMethod ? `${t.reports.kpiGoToPayment}: ${mostUsedMethod.name} ${t.reports.timesUsed(mostUsedMethod.count)}` : ''}`
     try {
       await navigator.clipboard.writeText(summary)

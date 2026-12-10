@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { parseISO } from 'date-fns'
 import { Car, Laptop, Package, Pencil, Refrigerator, Repeat, Smartphone, Sofa, type LucideIcon } from 'lucide-react'
 import { OptionChip } from '@/components/ui/OptionChip'
+import { HeroNameField } from '@/components/ui/HeroNameField'
 import { useDebtsV9Copy } from '@/lib/i18n/debtsV9Copy'
 import type { AddDebtHook } from '@/hooks/useAddDebtSheet'
 import type { Currency, InstallmentItemType } from '@/lib/store/types'
@@ -18,6 +19,7 @@ import { PickerRow } from '@/components/ui/PickerRow'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { MethodPickerRow } from '@/components/features/debts/lt/MethodPickerRow'
 import { SheetGroup } from '@/components/features/debts/lt/SheetParts'
+import { DebtPlanFields } from '@/components/features/debts/redesign/DebtPlanFields'
 import { InstallmentProviderPickerSheet } from './InstallmentProviderPickerSheet'
 import { ProviderBadge } from './ProviderBadge'
 import { coarseProvider } from '@/lib/constants/installmentProviders'
@@ -125,13 +127,12 @@ export function AddInstallmentForm({ d, locked = false }: { d: AddDebtHook; lock
                 </span>
               </button>
             ) : tile}
-            <input
+            <HeroNameField
               value={d.installmentItemName}
               onChange={(e) => d.setInstallmentItemName(e.target.value)}
-              placeholder={v9.namePh}
               aria-label={v9.nameAria}
-              dir="auto"
-              className="mt-3 h-11 w-full bg-transparent text-center text-[1.0625rem] font-semibold text-[var(--color-brand-text-primary)] outline-none placeholder:text-[var(--color-brand-text-muted)]"
+              enterKeyHint="done"
+              containerClassName="mt-3"
             />
           </div>
         }
@@ -180,6 +181,8 @@ export function AddInstallmentForm({ d, locked = false }: { d: AddDebtHook; lock
           onClick={() => setSheet('every')}
         />
       </SheetGroup>
+
+      {d.planFields ? <DebtPlanFields kind="installment" value={d.plan} onChange={d.setPlan} currency={d.currency} /> : null}
 
       <InstallmentProviderPickerSheet
         open={sheet === 'provider'}

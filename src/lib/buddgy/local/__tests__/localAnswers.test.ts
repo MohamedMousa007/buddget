@@ -92,3 +92,12 @@ describe('formatLocalAnswer', () => {
     expect(formatLocalAnswer('next_payday', summary, 'en')).toBeNull()
   })
 })
+
+describe('Arabic top category', () => {
+  it('names the category in Arabic, and keeps a custom one as typed', () => {
+    const answer = (name: string) => formatLocalAnswer('top_category', { currency: 'EGP', top_categories: [{ name, spent: 2400 }] }, 'ar')
+    expect(answer('Groceries')).toContain('بقالة')
+    expect(answer('Groceries')).not.toContain('Groceries')
+    expect(answer('Padel')).toContain('Padel')
+  })
+})

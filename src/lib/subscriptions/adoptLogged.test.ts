@@ -27,7 +27,7 @@ describe('adoption after a sync, as production runs it', () => {
     cursor: 'c', profile: null, settings: null,
     paymentMethods: none, incomeSources: none, incomeEvents: none, expenses: { upserts, deletedIds: [] }, receipts: none, recurringExpenses: none,
     subscriptions: none, debts: none, debtPayments: none, recurringDebtPayments: none, savingsAccounts: none, investmentHoldings: none,
-    savingsTransactions: none, recurringSavingsDeposits: none, goals: none, buddgyMemories: none, accountAdjustments: none,
+    savingsTransactions: none, recurringSavingsDeposits: none, goals: none, buddgyMemories: none, accountAdjustments: none, plannerAnswers: none,
     budgetPlans: [], deletedBudgetPlanIds: [], budgetPlanActivations: [], deletedBudgetPlanActivationIds: [], staleBefore: null,
   }) as unknown as MappedDelta
   const row = (id: string, date: string, extra = {}) => ({ id, date, updatedAt: '2026-10-01T00:00:00Z', createdAt: '2026-10-01T00:00:00Z', linkedSubscriptionId: 's1', isRecurring: true, ...extra })

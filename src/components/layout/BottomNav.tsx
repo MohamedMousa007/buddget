@@ -14,6 +14,8 @@ import { useRequireAuthAction } from '@/hooks/useRequireAuthAction'
 import { useVoiceExpense } from '@/hooks/useVoiceExpense'
 import { VoiceRecordOverlay } from '@/components/voice/VoiceRecordOverlay'
 import { useRef } from 'react'
+import { tabBarHidden, useFullFlow } from '@/lib/navigation/fullFlow'
+import { useKeyboardOpen } from '@/hooks/useKeyboardOpen'
 
 const TAB = 'flex h-16 min-w-14 flex-col items-center justify-center gap-1 transition-colors duration-200'
 const TAB_ON = 'font-bold text-[var(--color-brand-primary-ink)]'
@@ -47,8 +49,13 @@ export function BottomNav({ lockedExcept }: BottomNavProps = {}) {
     onHoldCancel: () => { void voice.cancel() },
   })
 
+  const fullFlow = useFullFlow()
+  const keyboard = useKeyboardOpen()
+
   // The first-run journey is a takeover with its own footer.
   if (pathname === '/start') return null
+  // A full-page flow (the Budget Builder) with the keyboard up: the bar would float over the field and its Continue.
+  if (tabBarHidden(fullFlow, keyboard)) return null
 
   return (
     <nav aria-label={t.common.mainNavigation} className="lg:hidden fixed bottom-0 start-0 end-0 z-50 bg-[var(--color-brand-card)] border-t border-[var(--color-brand-border)] safe-area-bottom">

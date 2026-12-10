@@ -1,4 +1,5 @@
 import { useLocale } from '@/lib/i18n'
+import { ltr } from '@/lib/i18n/bidi'
 import type { Locale } from '@/lib/i18n/types'
 
 /** Light touch `page-budget` and `s_line` strings added in conformance round 2. */
@@ -52,7 +53,7 @@ export const BUDGET_LT_COPY: Record<Locale, BudgetLtCopy> = {
   ar: {
     hero: {
       leftIn: (m) => `المتبقي للإنفاق · ${m}`,
-      of: (t) => `من ${t}`,
+      of: (t) => ltr(`من ${t}`),
       perDay: (a) => `${a}/يوم`,
       until: (d) => `حتى ${d}`,
       spent: (a) => `أُنفق ${a}`,

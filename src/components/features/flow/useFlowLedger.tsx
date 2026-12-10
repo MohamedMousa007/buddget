@@ -23,7 +23,7 @@ import { isCashOut } from '@/lib/accounts/cashOutRow'
 import { expenseAmountInBase } from '@/lib/utils/calculations'
 import { convertCurrency } from '@/lib/utils/currency'
 import { eventDaysLate } from '@/lib/utils/incomeOccurrences'
-import { formatCurrency, formatFlex, formatSignedAuto } from '@/lib/utils/formatters'
+import { formatCurrency, formatFlex, formatSignedAuto, formatAmount } from '@/lib/utils/formatters'
 import { useShortDate } from '@/hooks/useShortDate'
 import { decomposePaymentMethodName, methodDisplayName } from '@/lib/payment/paymentMethodDefaults'
 import { incomeSourceTypeLabel } from '@/lib/i18n/incomeSourceLabels'
@@ -179,9 +179,9 @@ export function useFlowLedger() {
     const sub = (amountBase: number, sign: string, original?: { amount: number; currency: string }) => {
       if (original && original.currency !== base) {
         const text = formatCurrency(original.amount, original.currency, true)
-        return text.includes(original.currency) ? text : `${text} ${original.currency}`
+        return text.includes(original.currency) ? formatAmount(original.amount, original.currency, true) : `${text} ${original.currency}`
       }
-      return secondary ? `≈ ${sign}${formatCurrency(convertCurrency(amountBase, base, secondary, rates), secondary, true)}` : undefined
+      return secondary ? `≈ ${sign}${formatAmount(convertCurrency(amountBase, base, secondary, rates), secondary, true)}` : undefined
     }
     const amountNode = (sign: string, v: number, struck: boolean) => (
       <>

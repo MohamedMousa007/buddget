@@ -19,6 +19,7 @@ vi.mock('@/lib/server/admin/credentials', () => ({
 vi.mock('@/lib/server/admin/crypto', () => ({ hashPassword: async () => 'h', verifyPassword: h.verify }))
 vi.mock('@/lib/server/admin/emailCode', () => ({ verifyEmailCode: async () => false }))
 vi.mock('@/lib/server/admin/session', () => ({ createAdminSession: h.session, sessionCookie: () => 'c=1' }))
+vi.mock('@/lib/server/admin/trustedDevice', () => ({ findTrustedDevice: async () => null, readTrustedDeviceToken: () => null, rememberDevice: vi.fn(), touchTrustedDevice: vi.fn() }))
 
 import { POST } from './route'
 import { OWNER_EMAIL } from '@/lib/admin/permissions'

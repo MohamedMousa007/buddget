@@ -6,7 +6,7 @@ import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { inlineMoney } from '@/components/features/budget/chromeFormat'
-import type { PlanSummary } from '@/lib/budget/planSummary'
+import { knownFloor, rowUnknown, type PlanSummary } from '@/lib/budget/planSummary'
 import type { BudgetPlan, Currency } from '@/lib/store/types'
 import { percentText } from '../chromeFormat'
 import { useBudgetDeckCopy } from '../useDeckCopy'
@@ -35,6 +35,7 @@ export function ActivateSheet({ open, plan, current, next, now, base, monthLabel
     next && now
       ? [
           {
+            key: 'savingsRate' as const,
             label: c.rows.savingsRate,
             from: percentText(now.savingsRate),
             to: percentText(next.savingsRate),
@@ -42,6 +43,7 @@ export function ActivateSheet({ open, plan, current, next, now, base, monthLabel
             tone: tone(next.savingsRate - now.savingsRate, true),
           },
           {
+            key: 'everyday' as const,
             label: c.rows.everyday,
             from: money(now.everyday),
             to: money(next.everyday),
@@ -49,6 +51,7 @@ export function ActivateSheet({ open, plan, current, next, now, base, monthLabel
             tone: 'neutral' as Tone,
           },
           {
+            key: 'extraPayoff' as const,
             label: c.rows.extraPayoff,
             from: money(now.extraPayoff),
             to: money(next.extraPayoff),
@@ -57,6 +60,18 @@ export function ActivateSheet({ open, plan, current, next, now, base, monthLabel
           },
         ]
       : []
+  // A plan with amounts it never learned (skipped answers) has no honest figure on a row they feed: the everyday spending
+  // itself, and the savings rate and extra payoff, which are what the missing amounts leave over. That side reads "not
+  // known" and the row claims no change. Everyday spending the plan does hold lines for shows as a floor ("At least ...").
+  const unknownText = (s: PlanSummary | null, key: (typeof rows)[number]['key']) => {
+    const floor = knownFloor(s, key)
+    return floor === null ? c.unknown : c.atLeast(money(floor))
+  }
+  const shown = rows.map((r) => {
+    const from = rowUnknown(now, r.key)
+    const to = rowUnknown(next, r.key)
+    return from || to ? { ...r, from: from ? unknownText(now, r.key) : r.from, to: to ? unknownText(next, r.key) : r.to, note: c.unknownNote, tone: 'neutral' as Tone } : r
+  })
 
   function delta(diff: number, min: number, up: (n: number) => string, down: (n: number) => string) {
     return Math.abs(diff) < min ? c.same : diff > 0 ? up(diff) : down(-diff)
@@ -82,7 +97,7 @@ export function ActivateSheet({ open, plan, current, next, now, base, monthLabel
               <span />
               <span className="truncate text-end">{plan.name}</span>
             </div>
-            {rows.map((r) => (
+            {shown.map((r) => (
               <div key={r.label} className="px-4 py-3">
                 <p className="text-xs text-[var(--color-brand-text-secondary)]">{r.label}</p>
                 <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-2">

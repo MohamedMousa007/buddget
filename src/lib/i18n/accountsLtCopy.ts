@@ -3,6 +3,7 @@ import type { Locale } from '@/lib/i18n/types'
 import type { CardColour, CardDesign } from '@/lib/payment/cardFaces'
 import { arPlural } from '@/lib/i18n/arPlural'
 
+const AR_POCKET = { one: 'جيب', two: 'جيبين', few: 'جيوب', many: 'جيبًا' }
 const AR_PLAN = { one: 'خطة', two: 'خطتين', few: 'خطط', many: 'خطة', fem: true }
 
 /** Light touch Accounts (A2): the account and card sheets, add account, add card, Cash out, Set aside and Cash on hand. */
@@ -10,6 +11,8 @@ export interface AccountsLtCopy {
   account: {
     cashCaption: string
     free: string
+    /** What is set aside in this account and where: "500 set aside in Holiday", or "500 set aside in 3 pockets". */
+    setAsideIn: (amount: string, pockets: string[]) => string
     hint: string
     cashHint: string
     addCard: string
@@ -154,6 +157,8 @@ export interface AccountsLtCopy {
     clearsWithPlans: (card: string, plans: string) => string
     clears: (amount: string) => string
     leftAfter: (amount: string) => string
+    /** Before save, when the payment is more than is owed (non-blocking, CARD-AUDIT-1). */
+    leavesCredit: (amount: string) => string
     dueNow: (amount: string) => string
     owedSplit: (card: string, plans: string, n: number) => string
     installments: string
@@ -226,7 +231,8 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
   en: {
     account: {
       cashCaption: 'Cash, an estimate',
-      free: 'free',
+      free: 'available',
+      setAsideIn: (a, p) => `${a} set aside in ${p.length === 1 ? p[0] : `${p.length} pockets`}`,
       hint: 'Tap the amount or the currency to correct it',
       cashHint: 'Tap the amount when you count your cash',
       addCard: 'Add card',
@@ -378,7 +384,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       currentAccount: (b) => `${b} Current`,
       cardLast4: 'Card last 4',
       netWorthHint: 'Add your accounts to see your net worth. Your debts are already counted.',
-      cardName: (b, k, t) => `${b} ${k}${t}`,
+      cardName: (b, k, t) => `${b.toLowerCase().includes(k.toLowerCase()) ? b : `${b} ${k}`}${t}`,
       accountLast4: 'Account last 4',
       accountNumberHint: (b) => `${b} messages show the account number`,
       track: 'Track',
@@ -414,6 +420,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       clearsWithPlans: (c, p) => `Clears what’s due now: ${c} + ${p} in installments`,
       clears: (a) => `Clears the ${a} you owe on this card`,
       leftAfter: (a) => `${a} left to pay after this`,
+      leavesCredit: (a) => `This leaves ${a} as credit on the card`,
       dueNow: (a) => `${a} due now`,
       owedSplit: (c, p, n) => `${c} on the card + ${p} in ${n} ${n === 1 ? 'plan' : 'plans'}`,
       installments: 'Installments:',
@@ -436,6 +443,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
     account: {
       cashCaption: 'الكاش، تقديري',
       free: 'متاح',
+      setAsideIn: (a, p) => `${a} مجنَّب في ${p.length === 1 ? p[0] : arPlural(p.length, AR_POCKET)}`,
       hint: 'اضغط المبلغ أو العملة لتصحيحه',
       cashHint: 'اضغط المبلغ لما تعدّ الكاش اللي معك',
       addCard: 'أضف بطاقة',
@@ -623,6 +631,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       clearsWithPlans: (c, p) => `يغطي المستحق الآن: ${c} + ${p} أقساط`,
       clears: (a) => `يغطي ${a} المستحقة على هذه البطاقة`,
       leftAfter: (a) => `يتبقى ${a} بعد هذه الدفعة`,
+      leavesCredit: (a) => `هيفضل ${a} رصيد دائن على البطاقة`,
       dueNow: (a) => `${a} مستحق الآن`,
       owedSplit: (c, p, n) => `${c} على البطاقة + ${p} في ${arPlural(n, AR_PLAN)}`,
       installments: 'الأقساط:',

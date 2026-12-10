@@ -20,7 +20,16 @@ export async function POST(request: Request) {
     if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
 
     const admin = createServiceRoleClient()
-    if (!parsed.data.enabled) {
+    if (parsed.data.enabled) {
+      // The verified mark below is only for the session that just switched 2-step on. A password-only session of a user
+      // who already has it must not earn the mark by "enabling" it again.
+      const { data: current, error: readError } = await admin.from('user_settings').select('two_factor_email_enabled').eq('user_id', identity.id).maybeSingle()
+      if (readError) {
+        console.error('[auth/two-factor] read failed', readError.message)
+        return NextResponse.json({ error: 'Could not change 2-step verification' }, { status: 500 })
+      }
+      if (current?.two_factor_email_enabled) return NextResponse.json({ ok: true, enabled: true })
+    } else {
       const { user } = await resolveRouteUser(request)
       if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
       const verdict = await verifyReauth(admin, identity, user, parsed.data.currentPassword)

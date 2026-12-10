@@ -14,7 +14,7 @@ export interface BrandedPopupProps {
   /** Default: the animated hero under the why. Compact: a short list. */
   children?: ReactNode
   primary: TourAction & { loading?: boolean }
-  /** The quiet second choice; Android back and Escape take it too. There is no close button. */
+  /** The quiet second choice; Android back and Escape take it too. There is no close button. Without it, Back and Escape are left to the page behind. */
   ghost?: TourAction
   /** Default and compact are a card over the dim; full is the whole screen under the bar (the finish line and the Pro card). */
   size?: 'default' | 'compact' | 'full'
@@ -31,7 +31,7 @@ export interface BrandedPopupProps {
 export function BrandedPopup({ title, body, mood = 'talking', children, primary, ghost, size = 'default', badge, dismissable = true }: BrandedPopupProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLElement>(null)
-  useDismissable(dismissable, () => ghost?.onClick())
+  useDismissable(dismissable && !!ghost, () => ghost?.onClick())
   useEffect(() => {
     panelRef.current?.focus()
   }, [])

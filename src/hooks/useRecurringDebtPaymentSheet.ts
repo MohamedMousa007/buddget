@@ -11,7 +11,7 @@ import {
   isDebtFullyPaid,
   type DebtBalanceContext,
 } from '@/lib/utils/calculations'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import {
   buildFiatCurrencyPickerOptions,
   clampFiatToAllowed,
@@ -118,8 +118,8 @@ export function useRecurringDebtPaymentSheet() {
     if (!isOpen) { methodPresetFor.current.clear(); return }
     if (!selectedDebt || methodPresetFor.current.has(selectedDebt.id)) return
     methodPresetFor.current.add(selectedDebt.id)
-    setPaymentMethodId(debtPayMethodId(selectedDebt, paymentMethods))
-  }, [isOpen, selectedDebt, paymentMethods])
+    setPaymentMethodId(debtPayMethodId(selectedDebt, paymentMethods, { debtPayments }))
+  }, [isOpen, selectedDebt, paymentMethods, debtPayments])
 
   const handleSubmit = useCallback(() => {
     if (!selectedDebtId || !selectedDebt || !amount) return
@@ -204,7 +204,7 @@ export function useRecurringDebtPaymentSheet() {
         exchangeRates,
         goldPricePerGram
       )
-      return `≈ ${formatCurrency(converted, selectedDebt.currency)}`
+      return `≈ ${formatAmount(converted, selectedDebt.currency)}`
     }
     return null
   }, [amount, exchangeRates, goldPricePerGram, paymentCurrency, selectedDebt, settings.baseCurrency])

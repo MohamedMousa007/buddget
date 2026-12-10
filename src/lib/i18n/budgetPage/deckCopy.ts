@@ -44,6 +44,11 @@ export interface BudgetDeckCopy {
     more: (amount: string) => string
     less: (amount: string) => string
     same: string
+    /** A figure the plan never learned (its answers were skipped): shown instead of a 0. */
+    unknown: string
+    /** Part of a figure the plan knows while the rest was skipped: a floor. */
+    atLeast: (amount: string) => string
+    unknownNote: string
     noteTitle: string
     noteBody: (month: string) => string
     hint: string
@@ -136,6 +141,9 @@ export const budgetDeckCopyEn: BudgetDeckCopy = {
     more: (a) => `${a} more`,
     less: (a) => `${a} less`,
     same: 'No change',
+    unknown: 'Not known yet',
+    atLeast: (a) => `At least ${a}`,
+    unknownNote: 'Skipped answers, so no comparison',
     noteTitle: 'What changes',
     noteBody: (month) => `It takes over ${month} and every month after. Earlier months stay with the plans that were active then.`,
     hint: 'You can switch back anytime. Every switch is saved in Plan history.',
@@ -228,6 +236,9 @@ export const budgetDeckCopyAr: BudgetDeckCopy = {
     more: (a) => `${a} أكثر`,
     less: (a) => `${a} أقل`,
     same: 'لا تغيير',
+    unknown: 'غير معروف بعد',
+    atLeast: (a) => `${a} على الأقل`,
+    unknownNote: 'إجابات تم تخطيها، فلا مقارنة',
     noteTitle: 'ما الذي يتغير',
     noteBody: (month) => `تتولى ${month} وكل شهر بعده. تبقى الأشهر السابقة مع الخطط التي كانت نشطة حينها.`,
     hint: 'يمكنك الرجوع في أي وقت. يُحفظ كل تبديل في سجل الخطط.',

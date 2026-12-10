@@ -40,4 +40,14 @@ describe('BrandedPopup back', () => {
     renderToStaticMarkup(createElement(BrandedPopup, { ...props, dismissable: false }))
     expect(dismissable).toHaveBeenLastCalledWith(false)
   })
+  it("without a ghost the back guard is not armed, so Back is not swallowed", () => {
+    dismissable.mockClear()
+    renderToStaticMarkup(createElement(BrandedPopup, { title: "T", body: "B", primary: { label: "Go", onClick: () => {} } }))
+    expect(dismissable).toHaveBeenLastCalledWith(false)
+  })
+  it("with a ghost Back and Escape take it", () => {
+    dismissable.mockClear()
+    renderToStaticMarkup(createElement(BrandedPopup, { title: "T", body: "B", primary: { label: "Go", onClick: () => {} }, ghost: { label: "Later", onClick: () => {} } }))
+    expect(dismissable).toHaveBeenLastCalledWith(true)
+  })
 })

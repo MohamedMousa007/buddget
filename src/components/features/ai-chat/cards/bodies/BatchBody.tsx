@@ -6,7 +6,7 @@ import { CategoryGlyph } from '@/components/dashboard/CategoryIcon'
 import { IconButton } from '@/components/ui/IconButton'
 import type { BatchItem } from '@/lib/buddgy/tools/proposal'
 import { useBuddgyCardCopy } from '@/lib/i18n/buddgyCardCopy'
-import { formatFixed2 } from '@/lib/utils/formatters'
+import { formatFixed2, withCurrency } from '@/lib/utils/formatters'
 import { cn } from '@/lib/utils'
 import { RecordPickers } from './RecordPickers'
 
@@ -36,7 +36,7 @@ function BatchRow({ item, onRemove, onRevise }: { item: BatchItem; onRemove: () 
           <span dir="auto" className="truncate font-semibold">{name}</span>
           <span dir="auto" className={cn('truncate text-xs', missing ? 'text-[var(--color-brand-amber)]' : 'text-[var(--color-brand-text-muted)]')}>{sub}</span>
         </button>
-        {p.amount !== undefined ? <span className="font-mono-numbers shrink-0 text-sm font-semibold tabular-nums">{formatFixed2(p.amount)}</span> : null}
+        {p.amount !== undefined ? <span className="font-mono-numbers shrink-0 text-sm font-semibold tabular-nums">{withCurrency(formatFixed2(p.amount), p.currency ?? '')}</span> : null}
         <IconButton aria-label={copy.batch.remove(name)} variant="ghost" size="md" onClick={onRemove}>
           <Trash2 />
         </IconButton>

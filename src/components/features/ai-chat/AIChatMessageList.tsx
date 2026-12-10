@@ -6,6 +6,7 @@ import { BuddgyMarkdown } from '@/components/features/ai-chat/BuddgyMarkdown'
 import { ProposalCard } from '@/components/features/ai-chat/ProposalCard'
 import { Button } from '@/components/ui/button'
 import type { BuddgyItem, ChatItem } from '@/lib/buddgy/client/chatTypes'
+import { numberThenCode } from '@/lib/buddgy/client/numberThenCode'
 import { useBuddgyChatCopy } from '@/lib/i18n/buddgyChatCopy'
 
 export interface AIChatMessageListProps {
@@ -74,7 +75,7 @@ export function AIChatMessageList({ items, step, onApply, onDismiss, onRevise, o
                   {waiting ? (
                     step ? <p className="text-[var(--color-brand-text-muted)]">{copy.checking(step)}</p> : <Dots />
                   ) : (
-                    <BuddgyMarkdown text={item.text} />
+                    <BuddgyMarkdown text={numberThenCode(item.text)} />
                   )}
                 </div>
               ) : null}

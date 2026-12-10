@@ -24,7 +24,9 @@ const read = (name: string, args: Record<string, unknown> = {}) => {
 interface BudgetRead {
   plan: { ref: string; name: string } | null
   planned: number
-  free: number
+  free: number | null
+  unknownBlocks?: string[]
+  note?: string
   lines: { ref: string; name: string; planned: number; spent?: number; left?: number; locked?: boolean; linked?: boolean }[]
   plans: { ref: string; name: string; status: string; active?: boolean; lines: number; planned: number }[]
 }
@@ -107,6 +109,15 @@ describe('get_budget', () => {
     expect(food).toMatchObject({ ref: refOf(L_FOOD), planned: 2000, spent: 300, left: 1700 })
     expect(r.lines.find((l) => l.name === 'Rent')?.locked).toBe(true)
     expect(r.lines.find((l) => l.name === 'Debt minimums')?.linked).toBe(true)
+  })
+
+  it('never reports a skipped answer as 0: free is null and the unknown blocks are named', () => {
+    useFinanceStore.setState({ budgetPlans: [plan(P1, 'October plan', { planner: { unknownBlocks: ['everyday', 'goals'] } as BudgetPlan['planner'] })] })
+    const r = read('get_budget')
+    expect(r.free).toBeNull()
+    expect(r.unknownBlocks).toEqual(['everyday', 'goals'])
+    expect(r.note).toMatch(/not zero/)
+    expect(read('get_budget').planned).toBe(7500)
   })
 
   it('filters by block', () => {

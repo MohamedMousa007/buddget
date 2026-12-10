@@ -104,7 +104,8 @@ function hasNonBalanceAmount(text: string): boolean {
   return (
     /(?:EGP|SAR|AED|KWD|QAR|OMR|BHD|USD|EUR|GBP|LE|(?<![a-z])SR)\s*[\d,]+(?:\.\d+)?/i.test(stripped) ||
     /[\d,]+(?:\.\d+)?\s*(?:EGP|SAR|AED|KWD|QAR|OMR|BHD|USD|EUR|GBP|LE|SR)\b/i.test(stripped) ||
-    /[\d,]+(?:\.\d+)?\s*(?:جني[هة]|ج\.\s?م)/i.test(stripped)
+    // "جم" is how several Egyptian banks abbreviate the pound ("خصم 120.50 جم").
+    /[\d,]+(?:\.\d+)?\s*(?:جني[هة]|ج\.\s?م|جم(?![\u0600-\u06FF]))/i.test(stripped)
   )
 }
 

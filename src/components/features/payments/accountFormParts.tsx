@@ -67,7 +67,7 @@ export function Last4Tiles({ value, onChange, label, optional = false, className
  * A typed field as one 52px row of a grouped list (Light touch): the field name, then the input at the end. The
  * placeholder carries what an empty field means ("CIB ••1234" for a Name, "30,000" for a limit).
  */
-export function InputRow({ label, value, onChange, placeholder, amountCurrency, maxLength = 40 }: {
+export function InputRow({ label, value, onChange, placeholder, amountCurrency, maxLength = 40, inputMode }: {
   label: string
   value: string
   onChange: (value: string) => void
@@ -75,6 +75,8 @@ export function InputRow({ label, value, onChange, placeholder, amountCurrency, 
   /** An amount in this currency: the app's AmountField (the NumberPad on native, the currency's decimals) instead of text. */
   amountCurrency?: string
   maxLength?: number
+  /** Keyboard for a typed (non-amount) value, e.g. 'decimal' for a rate. Default: the platform's text keyboard. */
+  inputMode?: 'decimal' | 'numeric'
 }) {
   const field = 'min-w-0 flex-1 bg-transparent text-end text-[0.9375rem] font-medium text-[var(--color-brand-text-primary)] outline-none placeholder:font-normal placeholder:text-[var(--color-brand-text-muted)]'
   return (
@@ -89,7 +91,9 @@ export function InputRow({ label, value, onChange, placeholder, amountCurrency, 
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           maxLength={maxLength}
+          inputMode={inputMode}
           autoComplete="off"
+          autoCapitalize="words"
           className={field}
         />
       )}

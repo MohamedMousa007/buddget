@@ -48,6 +48,11 @@ export function cardKindLabel(type: PaymentMethod['type'], t: KindCopy): string 
   }
 }
 
+/** The account name with the card kind after it, unless the name already says it ("QNB Credit" stays "QNB Credit"). */
+export function nameWithKind(name: string, kind: string): string {
+  return name.toLowerCase().includes(kind.toLowerCase()) ? name : `${name} ${kind}`
+}
+
 export function accountColor(m: PaymentMethod): string {
   return m.color ?? PAYMENT_TYPE_META[m.type].color
 }

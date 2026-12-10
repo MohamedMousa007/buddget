@@ -22,13 +22,14 @@ import { useLocale, useT } from '@/lib/i18n'
 import { isSupabaseConfigured } from '@/lib/supabase/env'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import { useUsageStore } from '@/lib/usage/usageStore'
+import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { navigate } from '@/lib/navigation/navigate'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { budgetStudioCopyAr, budgetStudioCopyEn } from '@/lib/i18n/budgetPage/studioCopy'
 import { buddgyPlanCopy } from '@/lib/i18n/buddgyPlanCopy'
 import type { ScreenAnswer } from '@/lib/budget/flow/flow'
-import { handoverState, initialFlow, planPhase, resumePlan, routesToPlan, setPhase, startPlan, type ChatPlan } from '@/lib/buddgy/plan/chatPlan'
+import { buildHereOffered, handoverFor, initialFlow, planPhase, resumePlan, routesToPlan, setPhase, startPlan, type ChatPlan } from '@/lib/buddgy/plan/chatPlan'
 import { submitScreen, takeBack, typedAnswer, type PlanCtx } from '@/lib/buddgy/plan/planTurns'
 
 const newId = () => crypto.randomUUID()
@@ -36,7 +37,7 @@ const newId = () => crypto.randomUUID()
 type Updater = (item: BuddgyItem) => BuddgyItem
 
 export function useBuddgyChat() {
-  const { activeModal, setActiveModal, aiChatSeed, aiChatSeedSend, clearAiChatSeed } = useSettingsStore()
+  const { activeModal, setActiveModal, aiChatSeed, clearAiChatSeed } = useSettingsStore()
   const { user, openAuthModal } = useAuth()
   const { locale } = useLocale()
   const t = useT()
@@ -64,6 +65,8 @@ export function useBuddgyChat() {
   /** This chat's id on the phone (BDG-013: chats are kept and reopened like ChatGPT and Claude); null until the first save. */
   const activeIdRef = useRef<string | null>(null)
   const createdAtRef = useRef(0)
+  const plannerFlag = useFeatureFlag('planner_v3')
+  const plannerV3 = plannerFlag === true
   const chats = useBuddgyChats((s) => s.chats)
   const activeId = useBuddgyChats((s) => s.activeId)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -282,7 +285,7 @@ export function useBuddgyChat() {
   const planCtx = useCallback(
     (): PlanCtx => ({
       ui: locale === 'ar' ? budgetStudioCopyAr : budgetStudioCopyEn,
-      money: (n) => formatCurrency(n, useFinanceStore.getState().settings.baseCurrency, false),
+      money: (n) => formatAmount(n, useFinanceStore.getState().settings.baseCurrency, false),
       now: Date.now(),
       newId,
     }),
@@ -330,16 +333,16 @@ export function useBuddgyChat() {
     if (!p || planPhase(p) !== 'ready') return
     commitPlan(setPhase(p, 'handed', Date.now()))
     setActiveModal(null)
-    useSettingsStore.getState().requestBudgetStudio(handoverState(p))
+    useSettingsStore.getState().requestBudgetStudio(handoverFor(p, plannerV3))
     navigate('/budget-setup')
-  }, [commitPlan, setActiveModal])
+  }, [commitPlan, plannerV3, setActiveModal])
 
   const send = useCallback(
     async (override?: string, opts?: { voice?: boolean; turnId?: string }) => {
       const text = (override ?? input).trim()
       if (!text || busyRef.current) return
       // A budget question is waiting: the reply answers it on the phone, with no model call and nothing counted.
-      if (routesToPlan(planRef.current)) {
+      if (!plannerV3 && routesToPlan(planRef.current)) {
         const step = typedAnswer(planRef.current, itemsRef.current, text, planCtx())
         if (!step) {
           setPlanMissed(true)
@@ -431,7 +434,7 @@ export function useBuddgyChat() {
         }
       }
     },
-    [commit, commitPlan, finishWithProposals, guardSignedIn, input, locale, online, pathname, patchBuddgy, planCtx],
+    [commit, commitPlan, finishWithProposals, guardSignedIn, input, locale, online, pathname, patchBuddgy, planCtx, plannerV3],
   )
 
   const stop = useCallback(() => abortRef.current?.abort(), [])
@@ -449,17 +452,12 @@ export function useBuddgyChat() {
 
   const keepGoing = useCallback(() => void send(t.inlineCopy.buddgyContinue), [t, send])
 
-  // A seed either pre-fills the composer (voice "Open in chat") or, from a Buddgy tip, is sent straight away.
-  const sendRef = useRef(send)
-  useEffect(() => {
-    sendRef.current = send
-  }, [send])
+  // A seed (voice "Open in chat", a tapped Buddgy tip) only pre-fills the composer: nothing is sent until the person sends it.
   useEffect(() => {
     if (!isOpen || !aiChatSeed) return
-    if (aiChatSeedSend) void sendRef.current(aiChatSeed)
-    else setInput(aiChatSeed)
+    setInput(aiChatSeed)
     clearAiChatSeed()
-  }, [isOpen, aiChatSeed, aiChatSeedSend, clearAiChatSeed])
+  }, [isOpen, aiChatSeed, clearAiChatSeed])
 
   return {
     isOpen,
@@ -487,9 +485,11 @@ export function useBuddgyChat() {
     removeBatchRow,
     undoApplied,
     bottomRef,
-    plan,
+    // Under planner_v3 an older in-chat plan is neither shown nor answered: typed text goes to Buddgy and the builder asks its own questions.
+    plan: plannerV3 ? null : plan,
     planMissed,
-    startPlanHere,
+    // Under planner_v3 the questions live in the new builder, not in the chat: the card offers only "Open the budget builder".
+    startPlanHere: buildHereOffered(plannerFlag) ? startPlanHere : undefined,
     answerPlan,
     planBack,
     pausePlan: () => setPlanPhase('paused'),

@@ -4,12 +4,17 @@ import { hashPassword, verifyPassword } from '@/lib/server/admin/crypto'
 import { verifyEmailCode } from '@/lib/server/admin/emailCode'
 import { createAdminSession, sessionCookie } from '@/lib/server/admin/session'
 import { PASSWORD_ONLY_SESSION_MS, ownerPasswordOnly } from '@/lib/server/admin/passwordOnly'
+import { findTrustedDevice, readTrustedDeviceToken, rememberDevice, touchTrustedDevice } from '@/lib/server/admin/trustedDevice'
 
 const MAX_PASSWORD_LENGTH = 200
 
-/** Sign in to the portal: staff email, admin password and the code emailed to that address. The buddget app sign-in plays no part. */
+/**
+ * Sign in to the portal: staff email, admin password and the code emailed to that address. The buddget app sign-in plays
+ * no part. A remembered device (trustedDevice.ts) of this same admin waives the code, never the password; `remember`
+ * mints that trust only after a real emailed code was verified in this request.
+ */
 export async function POST(req: Request) {
-  const body = await readJson<{ email?: string; password?: string; code?: string }>(req)
+  const body = await readJson<{ email?: string; password?: string; code?: string; remember?: boolean }>(req)
   if (typeof body?.email !== 'string' || typeof body.password !== 'string' || typeof body.code !== 'string' || body.password.length > MAX_PASSWORD_LENGTH) {
     return bad('Enter your email, password and code.')
   }
@@ -36,7 +41,9 @@ export async function POST(req: Request) {
   // Both factors are always evaluated so a wrong password and a wrong code are indistinguishable.
   const passwordOk = await verifyPassword(body.password, cred.password_hash)
   const passwordOnly = ownerPasswordOnly(ctx.user.email)
-  const codeOk = passwordOnly || (!!ctx.user.email && (await verifyEmailCode(ctx.user.email, body.code, ctx.user.id)))
+  const trustedId = passwordOk && !passwordOnly ? await findTrustedDevice(ctx.service, ctx.user.id, readTrustedDeviceToken(req)) : null
+  const emailCodeOk = !passwordOnly && !trustedId && !!ctx.user.email && (await verifyEmailCode(ctx.user.email, body.code, ctx.user.id))
+  const codeOk = passwordOnly || !!trustedId || emailCodeOk
   if (!passwordOk || !codeOk) {
     const { locked } = await recordFailure(ctx.service, cred)
     await ctx.audit('auth.login_failed', { metadata: { locked } })
@@ -46,6 +53,10 @@ export async function POST(req: Request) {
   await clearFailures(ctx.service, ctx.user.id)
   await ctx.service.from('admin_staff').update({ last_login_at: new Date().toISOString() }).eq('id', ctx.staff.id)
   const session = await createAdminSession(ctx.service, { userId: ctx.user.id, method: 'password_email', ip: ctx.ip, userAgent: ctx.userAgent, lifetimeMs: passwordOnly ? PASSWORD_ONLY_SESSION_MS : undefined })
-  await ctx.audit('auth.login', { metadata: { via: passwordOnly ? 'password_only' : 'password_email' } })
-  return json({ token: session.token, expiresAt: session.expiresAt }, { headers: { 'Set-Cookie': sessionCookie(session.token, session.expiresAt) } })
+  if (trustedId) await touchTrustedDevice(ctx.service, trustedId)
+  const remember = emailCodeOk && body.remember === true
+  await ctx.audit('auth.login', { metadata: { via: passwordOnly ? 'password_only' : trustedId ? 'trusted_device' : 'password_email', ...(remember ? { remembered: true } : {}) } })
+  const res = json({ token: session.token, expiresAt: session.expiresAt }, { headers: { 'Set-Cookie': sessionCookie(session.token, session.expiresAt) } })
+  if (remember) res.headers.append('Set-Cookie', await rememberDevice(ctx.service, ctx.user.id, ctx.userAgent))
+  return res
 }

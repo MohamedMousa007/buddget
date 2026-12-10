@@ -97,7 +97,7 @@ export function fakeEditTimeServer(clock: { now: number }) {
       expenses: { upserts: live, deletedIds: dead },
       receipts: none, recurringExpenses: none, subscriptions: none, debts: none, debtPayments: none, recurringDebtPayments: none,
       savingsAccounts: none, investmentHoldings: none, savingsTransactions: none, recurringSavingsDeposits: none, goals: none,
-      buddgyMemories: none, accountAdjustments: none, budgetPlans: [], deletedBudgetPlanIds: [], budgetPlanActivations: [],
+      buddgyMemories: none, accountAdjustments: none, plannerAnswers: none, budgetPlans: [], deletedBudgetPlanIds: [], budgetPlanActivations: [],
       deletedBudgetPlanActivationIds: [], staleBefore: null,
     } as MappedDelta
   }

@@ -207,7 +207,7 @@ export function AuthSignInUpStep({
 
             <p className="text-sm text-[var(--color-brand-text-primary)]">
               {isSignin
-                ? t.auth.welcomeBack(displayEmail)
+                ? t.auth.welcomeBack
                 : t.auth.createAccountFor(displayEmail)}
             </p>
 

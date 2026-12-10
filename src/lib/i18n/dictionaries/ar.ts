@@ -1,4 +1,5 @@
 import type { Dictionary } from '../types'
+import { ltr } from '../bidi'
 import { subscriptionsCopyAr } from '../subscriptionsCopy'
 import { voiceCopyAr } from '../voiceCopy'
 import { receiptScanCopyAr } from '../receiptCopy'
@@ -6,10 +7,11 @@ import { savingsFormsCopyAr } from '../savingsFormsCopy'
 import { systemPagesCopyAr } from '../systemPagesCopy'
 import { inlineCopyAr } from '../inlineCopy'
 import { catalogCopyAr } from '../catalogCopy'
-import { arCount } from '../arPlural'
+import { arCount, arPlural } from '../arPlural'
 
 /** Keeps the figure highlighted (`*n*`) inside a count noun that carries its number ("11 فاتورة"); 1 and 2 have no digit to mark. */
 const starNumber = (n: number, text: string): string => text.replace(String(n), `*${n}*`)
+const AR_SEC = { one: 'ثانية', two: 'ثانيتين', few: 'ثوانٍ', many: 'ثانية', fem: true }
 
 export const ar: Dictionary = {
   /** Layout stays LTR; Arabic is typography + `data-locale` text alignment only. */
@@ -81,7 +83,7 @@ export const ar: Dictionary = {
       debt: {
         type: {
           title: 'ما نوع الدين؟',
-          body: 'قرض شخصي، أقساط، دين عام، أم بطاقة ائتمان؟ يتعامل بادجت مع كل نوع بشكل مختلف.',
+          body: 'مال مستلف، أقساط، دين عام، أم بطاقة ائتمان؟ يتعامل بادجت مع كل نوع بشكل مختلف.',
         },
         balance: {
           title: 'كم المتبقّي؟',
@@ -214,6 +216,7 @@ export const ar: Dictionary = {
   },
 
   common: {
+    typeNameHere: 'اكتب الاسم هنا',
     save: 'حفظ',
     logoAlt: (name) => `شعار ${name}`,
     saveAndSync: 'حفظ ومزامنة',
@@ -273,6 +276,7 @@ export const ar: Dictionary = {
     confirmDeleteGeneric: 'هل تريد حذف هذا العنصر؟ لا يمكن التراجع عن هذا.',
     getStarted: 'ابدأ الآن',
     tryAgain: 'حاول مرة أخرى',
+    loadStalled: 'تعذّر تحميل ميزانيتك. تحقق من الاتصال وحاول مرة أخرى.',
     yearLabel: 'السنة',
     languageSwitcherAria: 'اختر لغة التطبيق',
     offlineBanner: 'أنت غير متصل — البيانات تُحفظ محلياً',
@@ -339,7 +343,7 @@ export const ar: Dictionary = {
     addAccountOrCard: 'إضافة حساب أو بطاقة',
     addAccount: 'إضافة حساب',
     addAccountAndCard: 'إضافة الحساب وبطاقة',
-    freeLabel: (a) => `${a} متاح`,
+    freeLabel: (a) => `متاح ${a}`,
     setBalance: 'حدد الرصيد',
     cashEstimate: 'تقديري',
     cashEstimateHint: 'تقدير مما تسجّله. حدّثه عندما تعدّ نقودك.',
@@ -377,6 +381,8 @@ export const ar: Dictionary = {
     recent: 'الأحدث',
     usesBalance: (a) => `تستخدم رصيد ${a}`,
     cardLimit: 'الحد',
+    cardCredit: (a) => `رصيد دائن ${a}`,
+    possibleDuplicate: 'ممكن تكون دفعة متكررة',
     matchesBuddget: 'يطابق بادجت',
     vsBuddget: (d) => `${d} مقارنة ببادجت`,
     buddgetHas: (a) => `لدى بادجت ${a}`,
@@ -1051,7 +1057,7 @@ export const ar: Dictionary = {
     expectedPerMoLabel: 'المتوقع / شهر',
     tapPaydayTip: 'اضغط على يوم دفع لتحديثه',
     receivedBtn: 'استلام',
-    missedBtn: 'فائت',
+    missedBtn: 'لن يصل',
     awaitingBtn: 'منتظر',
     fullBtn: 'كامل',
     bracketLate: '(متأخر!)',
@@ -1096,7 +1102,7 @@ export const ar: Dictionary = {
     labelSourceType: 'نوع المصدر',
     salaryRecurringHint: 'الراتب يُضبط افتراضياً كمتكرر شهري؛ يمكنك إيقاف ذلك.',
     debtDescriptionLabel: 'وصف (اختياري)',
-    debtDescriptionPlaceholder: 'ملاحظات عن هذا القرض',
+    debtDescriptionPlaceholder: 'ملاحظات عن هذا الدين',
   },
 
   addIncome: {
@@ -1115,7 +1121,7 @@ export const ar: Dictionary = {
     labelSourceType: 'نوع المصدر',
     salaryRecurringHint: 'الراتب يُضبط افتراضياً كمتكرر شهري؛ يمكنك إيقاف ذلك.',
     debtDescriptionLabel: 'وصف (اختياري)',
-    debtDescriptionPlaceholder: 'ملاحظات عن هذا القرض',
+    debtDescriptionPlaceholder: 'ملاحظات عن هذا الدين',
     labelPaymentMethod: 'يُستلم في',
     debtUsesIncomeAmount: 'المبلغ والعملة يطابقان الدخل أعلاه.',
     addSubtitleRecurring: 'مصدر يتوقعه بادجت كل شهر',
@@ -1386,7 +1392,7 @@ export const ar: Dictionary = {
     heroWithoutPlan: (n) => `${n} بلا خطة`,
     heroFirstWinLands: 'أول إنجاز لك سيظهر هنا',
     heroKeepItUp: 'واصل التقدم',
-    heroClearedPct: (pct) => `سُدد ${pct}%`,
+    heroClearedPct: (pct) => `سُدد ${ltr(`${pct}%`)}`,
     heroPaidOfTotal: (paid, total) => `${paid} من ${total}`,
     heroSetPlan: 'ضع خطة للسداد',
     heroNothingDue: 'لا شيء مستحق',
@@ -1485,6 +1491,7 @@ export const ar: Dictionary = {
     pickCardHint: 'اضغط على بطاقتك لربط الخطة بها',
     addCardHint: 'أضف بطاقة ائتمان لربط الخطة بها',
     addCreditCardBtn: 'إضافة بطاقة ائتمان',
+    editCreditCardTitle: 'تعديل بطاقة ائتمان',
     chargesTitle: 'المصروفات',
     chargesSub: 'مفلترة على هذه البطاقة',
     chargesChip: (n) => `الدفع · ${n}`,
@@ -1593,7 +1600,7 @@ export const ar: Dictionary = {
     labelPerson: 'مع مَن؟',
     placeholderPerson: 'مثال: أمي، البنك، صديق...',
     labelDescription: 'الوصف (اختياري)',
-    placeholderDescription: 'مثال: مجوهرات ذهبية، قرض زفاف...',
+    placeholderDescription: 'مثال: مجوهرات ذهبية، هدية زفاف...',
     labelGold: 'بالذهب (جرامات)؟',
     labelTotalGrams: 'إجمالي المبلغ (جرامات)',
     labelTotalAmount: 'كم إجمالي المبلغ؟',
@@ -1766,7 +1773,7 @@ export const ar: Dictionary = {
     explain: {
       title: 'اشرحلي شهري',
       sub: 'بادجي يحوّل ملاحظاتك لحكاية قصيرة',
-      seed: 'اشرحلي شهري في حكاية قصيرة: استخدم get_insights وملخص الشهر، قولي أهم 3 حاجات، وخلّيها تنتهي بحاجة واحدة أجربها.',
+      seed: 'اشرحلي شهري في حكاية قصيرة: استخدم ملخص الشهر وملاحظاتك، قولي أهم 3 حاجات، وخلّيها تنتهي بحاجة واحدة أجربها.',
     },
     areas: {
       spending: { title: 'المصروفات', sub: 'فلوسك راحت فين' },
@@ -2330,7 +2337,7 @@ export const ar: Dictionary = {
     verifying: 'جارٍ التحقق…',
     verifyConfirm: 'تأكيد والبدء',
     verifySendNew: 'أرسل رمزاً جديداً',
-    verifySendNewCooldown: (s) => `أرسل رمزاً جديداً (${s} ثانية)`,
+    verifySendNewCooldown: (s) => `أرسل رمزاً جديداً (${arPlural(s, AR_SEC)})`,
     verifyDifferentEmail: 'استخدم بريداً مختلفاً',
 
     signInInstead: 'سجل دخولك بدلاً من ذلك',
@@ -2338,8 +2345,9 @@ export const ar: Dictionary = {
 
     errorNetwork: 'لا يمكن الاتصال حالياً. تحقق من الإنترنت وحاول مرة أخرى.',
     errorRateLimit: 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.',
+    errorRateLimitWait: (s) => `محاولات كثيرة. حاول مرة أخرى بعد ${arPlural(s, AR_SEC)}.`,
     errorBadPassword: 'البريد الإلكتروني أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد. تحقق من صندوق الوارد أو أعد تعيين كلمة المرور.',
-    errorOtpExpired: 'انتهت صلاحية هذا الرمز. اطلب رمزاً جديداً.',
+    errorOtpExpired: 'الرمز غير صحيح أو انتهت صلاحيته. تأكد منه أو اطلب رمزاً جديداً.',
     errorFallback: 'حدث خطأ ما. حاول مرة أخرى.',
     errorEmailInvalid: 'أدخل بريداً إلكترونياً صحيحاً.',
     errorMissingPassword: 'أدخل بريدك وكلمة المرور للمتابعة.',
@@ -2387,7 +2395,7 @@ export const ar: Dictionary = {
     showPassword: 'إظهار كلمة المرور',
     hidePassword: 'إخفاء كلمة المرور',
     morphTitle: 'سجّل دخولك أو أنشئ حساباً',
-    welcomeBack: (email) => `أهلاً بعودتك، ${email}`,
+    welcomeBack: 'أهلاً بعودتك',
     createAccountFor: (email) => `أنشئ حسابك · ${email}`,
     backToEmail: 'تغيير البريد',
     continueAriaLabel: 'متابعة',
@@ -2416,6 +2424,7 @@ export const ar: Dictionary = {
     errorWeakPassword: 'استخدم حرفاً واحداً على الأقل ورقماً واحداً.',
     requestNewLink: 'اطلب رابطاً جديداً',
     buttonSubmit: 'تحديث كلمة المرور',
+    successSignedIn: 'تم تحديث كلمة المرور.',
     successSignInPrompt: 'تم تحديث كلمة المرور. سجّل الدخول بكلمة المرور الجديدة للمتابعة.',
   },
 
@@ -2723,6 +2732,8 @@ export const ar: Dictionary = {
     relinkBody: 'مصروفاتها اللي فاتت واللي جاية هتتحسب على {account}.',
     unlinkBody: 'مصروفاتها اللي فاتت واللي جاية مش هتتحسب على {account} تاني.',
     deleteCardBody: 'البطاقة هتختفي من قوايمك. المصروفات اللي اتسجلت عليها هتفضل في السجل.',
+    deleteCardOwedNote: 'الدين بتاعها (عليك {amount}) هيتشال كمان، ودفعاتك اللي فاتت هتفضل.',
+    deleteCardCreditNote: 'الرصيد الدائن ({amount}) هيتشال كمان، وصافي ثروتك هيقل بـ {amount}.',
     relinkConfirm: 'انقل البطاقة',
     chooseProvider: 'اختر المزوّد',
     searchProviderPlaceholder: 'ابحث في البنوك والمحافظ والبطاقات…',
@@ -3210,6 +3221,7 @@ export const ar: Dictionary = {
     heldAccountCap: 'محجوزة لأن هذا الحساب تجاوز حسابَي التتبع بالرسائل في الخطة المجانية. أكّدها يدويًا أو قلّل الحسابات المتتبَّعة.',
     heldUnverifiedReading: 'محجوزة لأن القراءة التلقائية لم تطابق نص الرسالة. راجع المبلغ قبل التأكيد.',
     heldNewSenderCredit: 'أول دفعة واردة نقرؤها من هذا المرسل. أكّد أنها صحيحة وستُسجَّل الدفعات التالية تلقائيًا.',
+    heldDirection: 'هل وصل هذا المبلغ إلى حسابك؟ أكّد فقط إذا وصل. إذا كنت حوّلته لشخص آخر فاحذفه.',
     heldAiQuota: 'محجوزة لأن حد القراءة التلقائية لليوم أو لهذا الشهر قد اكتمل. لا يمكن تسجيلها من هنا؛ تجاهلها أو أضفها يدويًا.',
     seeMessage: 'عرض الرسالة',
     hideMessage: 'إخفاء الرسالة',
@@ -3462,6 +3474,8 @@ export const ar: Dictionary = {
     // TODO(ar-review)
     budgetUsedUp: 'استُنفدت الميزانية',
     stickySpent: 'مصروف',
+    // TODO(ar-review)
+    cardsNotPaid: (amount: string) => `على البطاقات ولم يُسدَّد بعد: ${amount}`,
     stickyResults: (n: number) => arCount(n, 'result'),
     filters: 'المرشّحات',
     filtersCount: (n: number) => `المرشّحات · ${n}`,
@@ -3586,6 +3600,31 @@ export const ar: Dictionary = {
     principalDupYes: 'أيوه، نفس الفلوس',
     principalDupNo: 'لأ، حاجة تانية',
     principalDupDone: 'اتربطوا، والمبلغ بقى محسوب مرة واحدة.',
+    cardCredit: {
+      title: 'مبلغ دخل بطاقتك',
+      body: (detail: string) => `${detail}. ما هو؟`,
+      choose: 'اختر',
+      sheetTitle: 'ما هذا المبلغ؟',
+      pick: 'اختر',
+      current: 'الإجابة الحالية',
+      close: 'إغلاق',
+      section: 'مبالغ دخلت هذه البطاقة',
+      waiting: 'بانتظار إجابتك',
+      auto: 'تلقائي، تم تعلّمه',
+      saved: 'تم الحفظ',
+      failed: 'تعذّر الحفظ. حاول مرة أخرى.',
+      earlierBody: (n: number) => `هل تغيّر أيضًا العمليات الأخرى المصنّفة تلقائيًا (${n})؟`,
+      earlierApply: 'غيّرها أيضًا',
+      earlierKeep: 'اتركها',
+      labels: {
+        card_payment: 'سدادي للبطاقة',
+        refund: 'استرجاع',
+        cashback: 'استرداد نقدي أو مكافأة',
+        card_credit: 'إضافة أخرى للبطاقة',
+        income: 'دخل',
+        person_repayment: 'شخص رد لي مبلغًا',
+      },
+    },
     smsFlags: {
       badgeDuplicate: 'تكرار محتمل',
       badgeDate: 'تحقق من التاريخ',
@@ -3650,7 +3689,7 @@ export const ar: Dictionary = {
     linkExisting: 'ربط بموجود',
     notMine: 'مش بتاعي',
     lateTitle: (name: string, n: number) => `${name} · متأخر ${arCount(n, 'day')}`,
-    lateBody: (amount: string, date: string) => `المتوقع ${amount} في ${date}.`,
+    lateBody: (amount: string, date: string) => `المتوقع ${amount} في ${date}. لست متأكدًا؟ ✕ وسأسألك لاحقًا.`,
     matchBody: (amount: string, date: string, payday: string) => `وصل ${amount} في ${date}. يوم القبض كان ${payday}.`,
     acctBody: (n: number) => `ظهر في ${n === 1 ? 'رسالة بنكية واحدة' : n === 2 ? 'رسالتين بنكيتين' : `${n} ${n > 10 ? 'رسالة' : 'رسائل'} بنكية`} هذا الأسبوع.`,
     subBody: (amount: string, day: number, n: number) => `${amount} في يوم ${day}، ${n} أشهر متتالية.`,
@@ -3928,7 +3967,6 @@ export const ar: Dictionary = {
     colour: (name) => `اللون ${name}`,
     colourGroup: 'اللون',
     otpCode: 'رمز التحقق',
-    otpDigit: (n, total) => `الرقم ${n} من ${total}`,
     skipToContent: 'تخطّي إلى المحتوى الرئيسي',
     goToSlide: (n) => `الانتقال إلى ${n}`,
     filters: 'التصفية',

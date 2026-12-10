@@ -6,13 +6,16 @@ import { createClient } from '@/lib/supabase/client'
 import { isSupabaseConfigured } from '@/lib/supabase/env'
 import { clearBudgetData } from '@/lib/auth/clearBudgetData'
 import { useT } from '@/lib/i18n'
+import { withTrailingSlash } from '@/lib/navigation/navigate'
 import { MIN_PASSWORD_LEN } from '@/components/features/auth-modal/authModalTokens'
 import { PasswordStrengthMeter } from '@/components/features/auth-modal/PasswordStrengthMeter'
 import { AuthPrimaryButton } from '@/components/features/auth-modal/AuthPrimaryButton'
 import { AuthPasswordField } from '@/components/features/auth-modal/AuthPasswordField'
 import { changePassword } from '@/lib/auth/changePassword'
 import { useAuthSecurityCopy } from '@/lib/i18n/authSecurityCopy'
+import { Button } from '@/components/ui/button'
 import { setPasswordUpdatedHint } from '@/components/auth/passwordUpdatedHint'
+import { markSessionEphemeral } from '@/hooks/useEphemeralSessionGuard'
 
 type ValidationTone = 'neutral' | 'valid' | 'error'
 
@@ -36,6 +39,8 @@ export default function ResetPasswordConfirmPage() {
   // updateUser rejected with a token-expired error). Shown as a friendly error
   // screen with a "Request a new link" CTA instead of a silent redirect.
   const [linkExpired, setLinkExpired] = useState(false)
+  /** From Settings with a session that no longer works: the only way on is to sign in again. */
+  const [sessionEnded, setSessionEnded] = useState(false)
 
   useEffect(() => {
     if (!supabase) return
@@ -103,6 +108,12 @@ export default function ResetPasswordConfirmPage() {
     window.location.replace('/?requestReset=1')
   }
 
+  const signInAgain = async () => {
+    await supabase?.auth.signOut({ scope: 'local' })
+    // Full load: the signed-out shell opens sign-in and returns to the security screen afterwards.
+    window.location.replace('/?next=' + encodeURIComponent('/settings/security/'))
+  }
+
   const submit = async () => {
     setError('')
     if (password.length < MIN_PASSWORD_LEN) {
@@ -125,7 +136,6 @@ export default function ResetPasswordConfirmPage() {
     const result = await changePassword({
       newPassword: password,
       ...(fromSettings ? { currentPassword: current } : {}),
-      announce: !fromSettings,
     })
     if (result !== 'ok') {
       setLoading(false)
@@ -133,24 +143,20 @@ export default function ResetPasswordConfirmPage() {
       else if (result === 'wrong_password') setError(sec.errorWrongPassword)
       else if (result === 'reauth_required') setError(sec.errorReauthRequired)
       else if (result === 'rate_limited') setError(sec.errorTooManyAttempts)
+      // From Settings there is no link to expire: the session ended (password changed elsewhere).
+      else if (result === 'unauthenticated' && fromSettings) { setError(sec.errorReauthRequired); setSessionEnded(true) }
       else if (result === 'unauthenticated') setLinkExpired(true)
       else setError(t.resetPassword.errorUpdateFailed)
       return
     }
     if (fromSettings) {
       // The session survives (other devices were signed out on the server): back to the security screen.
-      window.location.replace('/settings/security')
+      window.location.replace(withTrailingSlash('/settings/security'))
       return
     }
-    try {
-      clearBudgetData()
-    } catch (e) {
-      console.error('[reset-password] clearBudgetData failed', e)
-    }
-    // Local scope clears this recovery session; the server has already signed out the account's other devices.
-    await supabase.auth.signOut({ scope: 'local' })
-    setLoading(false)
-    // Leaves the bare reset-password context → full load into the app shell.
+    // changePassword signed this device back in with the new password, so home loads signed in with a success note.
+    // An old "Remember me off" marker would sign this fresh session out on the next load.
+    markSessionEphemeral(false)
     setPasswordUpdatedHint()
     window.location.replace('/')
   }
@@ -252,6 +258,11 @@ export default function ResetPasswordConfirmPage() {
             t.resetPassword.buttonSubmit
           )}
         </AuthPrimaryButton>
+        {sessionEnded ? (
+          <Button type="button" variant="outline" className="w-full h-11" onClick={() => void signInAgain()}>
+            {t.auth.signInLabel}
+          </Button>
+        ) : null}
       </form>
     </div>
   )

@@ -11,10 +11,9 @@ import { useInsightsLtCopy } from '@/lib/i18n/insightsLtCopy'
 import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
 import type { Recap } from '@/lib/insights/recap'
-import { formatWhole } from '@/lib/utils/formatters'
 import { formatLocalized } from '@/lib/i18n/dateFormat'
 import { parseDateOnly } from '@/lib/time/calendarDays'
-import { DeltaChip, InsightsSection, LockedSection } from './InsightsParts'
+import { DeltaChip, InsightsSection, LockedSection, useInsightMoney } from './InsightsParts'
 
 interface Props {
   recap: Recap | null
@@ -40,6 +39,7 @@ export function RecapCards({ recap, month, locked, onUnlock }: Props) {
   const t = useT()
   const c = useInsightsLtCopy().recap
   const hidden = useMask('lists')
+  const money = useInsightMoney(hidden)
   const { locale } = useLocale()
   const toast = useActionToast()
   if (locked) {
@@ -53,7 +53,6 @@ export function RecapCards({ recap, month, locked, onUnlock }: Props) {
     return <LockedSection title={c.title(month)} what={c.lockedWhat} teaser={teaser} onUnlock={onUnlock} />
   }
   if (!recap) return null
-  const money = (n: number) => (hidden ? MASK : formatWhole(n))
   const delta = recap.spentBefore && recap.spentBefore > 0 ? Math.round(((recap.spent - recap.spentBefore) / recap.spentBefore) * 100) : null
   const kept = recap.received - recap.spent
   const keptShare = recap.received > 0 ? Math.round((Math.abs(kept) / recap.received) * 100) : null

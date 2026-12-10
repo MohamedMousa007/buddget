@@ -23,6 +23,14 @@ describe('referral_inviter_first_name (the /i/<code> landing page)', () => {
   })
 })
 
+describe('referral_inviter_first_name after 0388', () => {
+  it('is server-only: no client role keeps EXECUTE', () => {
+    const m = readFileSync('supabase/migrations/0388_referral_lookup_server_only.sql', 'utf8')
+    expect(m).toContain('revoke all on function public.referral_inviter_first_name(text) from public, anon, authenticated;')
+    expect([...m.matchAll(/grant execute on function public\.referral_inviter_first_name\(text\) to ([^;]+);/g)].map((x) => x[1])).toEqual(['service_role'])
+  })
+})
+
 describe('referral_my_summary held reason', () => {
   it('names only the two held reasons, and only for activated friends', () => {
     expect(sql).toContain("case when r.status = 'activated' and r.reason in ('awaiting_native', 'review') then r.reason end as held")

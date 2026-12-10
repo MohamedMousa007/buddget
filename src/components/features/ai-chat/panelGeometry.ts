@@ -1,4 +1,5 @@
 import type { BuddgyOrbPosition } from '@/lib/store/useSettingsStore'
+import { isViewportShrunk } from '@/lib/ui/sheetKeyboard'
 
 export const ORB_SIZE = 56
 export const ORB_INSET = 8
@@ -61,6 +62,20 @@ export function readViewport(): Viewport | null {
   const height = vv?.height ?? window.innerHeight
   const offsetTop = vv?.offsetTop ?? 0
   return { width: window.innerWidth, height, offsetTop, keyboard: keyboardOpen(window.innerHeight, height, offsetTop, textFieldFocused()) }
+}
+
+/**
+ * Android shrinks the window for the keyboard, and Back closes it while the field keeps focus, so there only a shrunken
+ * window means it is up. Remembers the tallest height at the current width.
+ */
+export function windowShrinkGate() {
+  let baseW = 0
+  let baseH = 0
+  return (width: number, height: number): boolean => {
+    if (width !== baseW) { baseW = width; baseH = 0 }
+    baseH = Math.max(baseH, height)
+    return isViewportShrunk(baseH, height)
+  }
 }
 
 /**

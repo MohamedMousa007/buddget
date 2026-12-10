@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Fingerprint, Loader2, ScanFace } from 'lucide-react'
 import { useAuth } from '@/components/auth/auth-context'
 import { authenticate, getType, type BiometryType } from '@/lib/native/biometricAuth'
+import { useForcedDarkStatusBar } from '@/lib/native/useForcedDarkStatusBar'
 import { useT } from '@/lib/i18n'
 import { BuddgetWordmark } from '@/components/brand'
 import { IconButton } from '@/components/ui/IconButton'
@@ -17,6 +18,7 @@ import { Button } from '@/components/ui/button'
  * drop the user to a full sign-out + email.
  */
 export function LockScreen() {
+  useForcedDarkStatusBar()
   const t = useT()
   const { unlock, signOut } = useAuth()
   const [type, setType] = useState<BiometryType>(null)

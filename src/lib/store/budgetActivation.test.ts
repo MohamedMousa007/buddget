@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { planForMonth } from '@/lib/budget/activations'
+import { approvePlan, selectActivePlan } from '@/lib/budget/activePlan'
 import type { BudgetPlan } from '@/lib/store/types'
 
 const plan = (id: string, createdAt: string): BudgetPlan => ({ id, name: id, categories: [], createdAt, status: 'ready' })
@@ -91,5 +92,39 @@ describe('deleteBudgetPlan', () => {
     const tour = useFinanceStore.getState().profile.financialProfile?.onboarding?.tour
     expect(tour?.status.budget).toBe('done')
     expect(tour?.stop).toBe('budget')
+  })
+})
+
+// iOS round 9: Undo on the very first activation left the plan "Active" through the live-plan fallback.
+describe('undo of a first plan approval', () => {
+  it('puts the plan back to its status before approval, so nothing is live', () => {
+    useFinanceStore.setState({ budgetPlans: [{ ...plan('first', '2026-12-01T00:00:00Z'), status: 'draft' }], budgetPlanActivations: [], activeBudgetPlanId: null })
+    useFinanceStore.getState().updateBudgetPlan('first', { status: 'ready' })
+    const undo = useFinanceStore.getState().activateBudgetPlan('first', '2026-12', 'draft')
+    useFinanceStore.getState().restoreBudgetActivation(undo)
+    const s = useFinanceStore.getState()
+    expect(s.activeBudgetPlanId).toBeNull()
+    expect(s.budgetPlans[0].status).toBe('draft')
+    expect(selectActivePlan(s.budgetPlans, s.activeBudgetPlanId)).toBeNull()
+  })
+})
+
+// Every builder (planner, PlanFlow review, ManualBuilder) approves through approvePlan, so Undo is the same on each path.
+describe('approvePlan', () => {
+  it('returns the status before approval, and Undo through it leaves nothing live', () => {
+    useFinanceStore.setState({ budgetPlans: [{ ...plan('first', '2026-12-01T00:00:00Z'), status: 'draft' }], budgetPlanActivations: [], activeBudgetPlanId: null })
+    const before = approvePlan(useFinanceStore.getState(), 'first')
+    expect(before).toBe('draft')
+    expect(useFinanceStore.getState().budgetPlans[0].status).toBe('ready')
+    useFinanceStore.getState().restoreBudgetActivation(useFinanceStore.getState().activateBudgetPlan('first', '2026-12', before))
+    const s = useFinanceStore.getState()
+    expect(s.budgetPlans[0].status).toBe('draft')
+    expect(selectActivePlan(s.budgetPlans, s.activeBudgetPlanId)).toBeNull()
+  })
+  it('an already ready plan reports nothing, so Undo leaves its status alone', () => {
+    useFinanceStore.setState({ budgetPlans: [plan('r', '2026-12-01T00:00:00Z')], budgetPlanActivations: [], activeBudgetPlanId: null })
+    expect(approvePlan(useFinanceStore.getState(), 'r')).toBeUndefined()
+    useFinanceStore.getState().restoreBudgetActivation(useFinanceStore.getState().activateBudgetPlan('r', '2026-12', undefined))
+    expect(useFinanceStore.getState().budgetPlans[0].status).toBe('ready')
   })
 })

@@ -14,6 +14,7 @@ import {
   pullDelta,
   hasChangesSince,
   applyDelta,
+  preAuthLanguageToKeep,
   readSyncCursor,
   writeSyncCursor,
   clearSyncCursors,
@@ -38,11 +39,11 @@ import { cacheOwnerMismatch } from '@/lib/auth/cacheOwnerCheck'
 import { clearBudgetData } from '@/lib/auth/clearBudgetData'
 import { markHydrated, markPulled } from '@/hooks/remote/hydrateGuard'
 import { ensureMarketDataFresh } from '@/lib/market/marketData'
-import { isSecondFactorBlocked, onSecondFactorResolved, useSecondFactorGate } from '@/lib/auth/secondFactorGate'
+import { isSecondFactorBlocked, onSecondFactorResolved } from '@/lib/auth/secondFactorGate'
 import { applyTheme } from '@/lib/theme/applyTheme'
 import { isOnline, networkReady, subscribeNetwork } from '@/hooks/useNetworkStatus'
 import type { Snapshot } from '@/lib/supabase/remote'
-import type { Expense } from '@/lib/store/types'
+import type { AppSettings, Expense } from '@/lib/store/types'
 import { adoptedLoggedIds } from '@/lib/subscriptions/adoptLogged'
 import { clearNetWorthStamps } from '@/lib/storage/removeByPrefix'
 
@@ -158,6 +159,8 @@ let lastPulledUserId: string | null = null
  */
 let pullsInFlight = 0
 const heldAcks: PendingDeletes[] = []
+/** Profile rows the server accepted from this device; a pull sent before the latest one carries an older profile. */
+let profileFlushes = 0
 function ackSentDeletes(userId: string, sent: PendingDeletes): void {
   if (pullsInFlight > 0) heldAcks.push(sent)
   else writePendingDeletes(userId, ackDeletes(readPendingDeletes(userId), sent))
@@ -183,14 +186,14 @@ type TrackedSliceKey =
   | 'activeBudgetPlanId' | 'paymentMethods' | 'incomeSources' | 'incomeEvents' | 'expenses'
   | 'recurringExpenses' | 'subscriptions' | 'debts' | 'debtPayments'
   | 'recurringDebtPayments' | 'savingsAccounts' | 'investmentHoldings' | 'receipts'
-  | 'savingsTransactions' | 'recurringSavingsDeposits' | 'goals' | 'budgetPlans' | 'budgetPlanActivations' | 'buddgyMemories' | 'accountAdjustments'
+  | 'savingsTransactions' | 'recurringSavingsDeposits' | 'goals' | 'budgetPlans' | 'budgetPlanActivations' | 'buddgyMemories' | 'accountAdjustments' | 'plannerAnswers'
 
 const TRACKED_SLICES: readonly TrackedSliceKey[] = [
   'profile', 'settings', 'financialGoalsNotes',
   'activeBudgetPlanId', 'paymentMethods', 'incomeSources', 'incomeEvents', 'expenses',
   'recurringExpenses', 'subscriptions', 'debts', 'debtPayments',
   'recurringDebtPayments', 'savingsAccounts', 'investmentHoldings', 'receipts',
-  'savingsTransactions', 'recurringSavingsDeposits', 'goals', 'budgetPlans', 'budgetPlanActivations', 'buddgyMemories', 'accountAdjustments',
+  'savingsTransactions', 'recurringSavingsDeposits', 'goals', 'budgetPlans', 'budgetPlanActivations', 'buddgyMemories', 'accountAdjustments', 'plannerAnswers',
 ]
 
 /**
@@ -322,12 +325,15 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
       ])
       let pulled = false
       let incoming: Expense[] = []
+      let heldServerLanguage: AppSettings['language'] | undefined
       try {
         // Pull before flipping dataReady, even on a warm start: lifting the splash on cached numbers and then
         // merging server rows visibly changes the dashboard totals. The pull is one small delta request.
         const first = runFullSync(supabase, userId, null, () => !cancelled)
         coldPull.current = first.catch(() => undefined)
-        incoming = (await first).incoming
+        const result = await first
+        incoming = result.incoming
+        heldServerLanguage = result.heldServerLanguage
         pulled = true
       } catch (e) {
         console.error('[finance sync] pull failed', e)
@@ -338,13 +344,15 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
         try { await marketPromise } catch { /* keep cached/default rates */ }
         // A failed pull leaves no trustworthy baseline: keep it empty so the first flush sends local state.
         prevSnap.current = baselineAfterFlush(null, snapshot(useFinanceStore.getState()), pulled)
+        // The sign-in language pick was kept over the server default: the server still holds the default, so the diff sends the pick.
+        if (heldServerLanguage && prevSnap.current) prevSnap.current = { ...prevSnap.current, settings: { ...prevSnap.current.settings, language: heldServerLanguage } }
         persistBaseline(userId, prevSnap.current)
         lastScheduleSnap.current = sliceRefs(useFinanceStore.getState())
         hydrated.current = true
         dropAdoptedLogged(incoming)
         useFinanceStore.getState().setDataReady(true)
         // This baseline is the live store, which no longer holds a pending-deleted row: only the set sends that delete.
-        if (pulled && hasPendingDeletes(readPendingDeletes(userId))) void flushFinanceNow()
+        if (pulled && (heldServerLanguage || hasPendingDeletes(readPendingDeletes(userId)))) void flushFinanceNow()
       }
     }
 
@@ -378,16 +386,6 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
     // Rows the server set aside in the last flush: they stay out of every baseline until a flush gets them through.
     let parkedNow: readonly ParkedRow[] = []
 
-    let gateTimer: ReturnType<typeof setTimeout> | null = null
-    const retryAfterSuppress = () => {
-      const { open, suppressUntil } = useSecondFactorGate.getState()
-      if (gateTimer || open) return
-      gateTimer = setTimeout(() => {
-        gateTimer = null
-        void flush()
-      }, Math.max(0, suppressUntil - Date.now()) + 50)
-    }
-
     const flushOnce = async (askedBeforeSuspend = false): Promise<boolean> => {
       if (!hydrated.current) return true
       // Offline: don't attempt a doomed flush that would raise the sync-failure
@@ -405,10 +403,7 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
       if (ownedByAnother(userId)) return true
       // The server wants the second factor: sending now would only be refused. Nothing is dropped
       // (prevSnap does not advance); the challenge resumes the sync when passed.
-      if (isSecondFactorBlocked()) {
-        retryAfterSuppress()
-        return false
-      }
+      if (isSecondFactorBlocked()) return false
       if (timer.current) {
         clearTimeout(timer.current)
         timer.current = null
@@ -434,6 +429,7 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
         if (!result.anyError) {
           // The deletes this flush carried are on the server now; one made or redone meanwhile stays for the next flush.
           if (hasPendingDeletes(deletes)) ackSentDeletes(userId, deletes)
+          if (result.profileSent) profileFlushes++
           // Rows the server refused on their own merit stay "unsent" in the baseline; everything else is delivered.
           const delivered = adopted.size > 0 ? { ...next, incomeEvents: next.incomeEvents.filter((e) => !adopted.has(e.id)) } : next
           prevSnap.current = holdParkedBack(delivered, prev, result.parked ?? [])
@@ -695,7 +691,6 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
       if (timer.current) clearTimeout(timer.current)
       if (retryTimer) clearTimeout(retryTimer)
       cancelDeltaRetry()
-      if (gateTimer) clearTimeout(gateTimer)
       if (pendingFlush === flushAcked) pendingFlush = null
       pendingSync = null
     }
@@ -724,6 +719,8 @@ function ownedByAnother(userId: string): boolean {
 interface PullResult {
   incoming: Expense[]
   serverBaseline: Snapshot | null
+  /** The language the server still holds when this pull kept the sign-in pick over it: the baseline carries this one so the pick is sent. */
+  heldServerLanguage?: AppSettings['language']
 }
 
 async function runFullSync(
@@ -755,6 +752,7 @@ async function pullAndMerge(
   // A cursor only means something next to a store that holds this account's data.
   const hasLocalCopy = useFinanceStore.getState().profile.id === userId
   const since = hasLocalCopy ? readSyncCursor(userId, storeVersion()) : null
+  const profileFlushesAtStart = profileFlushes
   try {
     // One cheap probe first: when nothing changed since the last pull, skip the full pull (any doubt answers "changed").
     if (since && !(await hasChangesSince(supabase, since))) {
@@ -772,14 +770,16 @@ async function pullAndMerge(
       delta.recurringDebtPayments, delta.savingsAccounts, delta.savingsTransactions, delta.recurringSavingsDeposits, delta.investmentHoldings, delta.goals,
       delta.paymentMethods].flatMap((l) => l?.deletedIds ?? [])
     if (deleted.length > 0 && refusedUndos(deleted).length > 0) useSyncFailures.getState().setNotice('undoRefused')
-    const merged = applyDelta(snapshot(useFinanceStore.getState()), delta, delivered, deletedIdsOf(readPendingDeletes(userId)))
+    const localNow = snapshot(useFinanceStore.getState())
+    const heldServerLanguage = preAuthLanguageToKeep(localNow, delta.settings, delivered) && delta.settings ? delta.settings.language : undefined
+    const merged = applyDelta(localNow, delta, delivered, deletedIdsOf(readPendingDeletes(userId)), profileFlushes !== profileFlushesAtStart)
     applyMerged(merged, userId)
     // A cursor ahead of the stored copy would skip rows after a restart: while saves are being refused, the next pull stays a full one.
     if (hasUnpersistedWrites()) clearSyncCursors()
     else writeSyncCursor(userId, storeVersion(), delta.cursor)
     useSettingsStore.getState().markServerSynced(userId)
     recordDeltaSuccess()
-    return { incoming: delta.expenses.upserts, serverBaseline: delivered ? applyDelta(delivered, delta, delivered) : null }
+    return { incoming: delta.expenses.upserts, serverBaseline: delivered ? applyDelta(delivered, delta, delivered) : null, heldServerLanguage }
   } catch (e) {
     if (stale()) return { incoming: [], serverBaseline: null }
     const retryIn = since ? recordDeltaFailure() : null
@@ -838,10 +838,12 @@ async function runLegacyFullSync(
   wipeOnReset(userId, stamp?.data_reset_at ?? null)
   const server = await pullAll(supabase, userId)
   if (!server || stale()) return { incoming: [], serverBaseline: null }
-  applyMerged(mergeSnapshots(snapshot(useFinanceStore.getState()), server, deletedIdsOf(readPendingDeletes(userId))), userId)
+  const localNow = snapshot(useFinanceStore.getState())
+  const heldServerLanguage = preAuthLanguageToKeep(localNow, server.settings) ? server.settings.language : undefined
+  applyMerged(mergeSnapshots(localNow, server, deletedIdsOf(readPendingDeletes(userId))), userId)
   useSettingsStore.getState().markServerSynced(userId)
   // A full pull IS the server's copy.
-  return { incoming: server.expenses, serverBaseline: server }
+  return { incoming: server.expenses, serverBaseline: server, heldServerLanguage }
 }
 
 /**
@@ -879,6 +881,7 @@ function applyMerged(merged: Snapshot, userId: string): void {
     budgetPlanActivations: merged.budgetPlanActivations,
     buddgyMemories: merged.buddgyMemories,
     accountAdjustments: merged.accountAdjustments,
+    plannerAnswers: merged.plannerAnswers,
   }))
   // Apply the server theme synchronously so the <html> class is already
   // correct before the loading splash is removed.

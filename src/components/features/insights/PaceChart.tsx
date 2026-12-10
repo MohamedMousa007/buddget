@@ -5,12 +5,10 @@ import { ChartDataTable } from '@/components/reports/ChartDataTable'
 import { useLocale } from '@/lib/i18n'
 import { formatLocalized } from '@/lib/i18n/dateFormat'
 import { useInsightsLtCopy } from '@/lib/i18n/insightsLtCopy'
-import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
-import { formatWhole } from '@/lib/utils/formatters'
 import { cn } from '@/lib/utils'
 import { ChartBox, useChartTip } from './ChartTip'
-import { InsightsSection } from './InsightsParts'
+import { InsightsSection, useInsightMoney } from './InsightsParts'
 
 interface Props {
   /** Running total from the cycle's start (index 0 = 0), one per elapsed day. */
@@ -36,7 +34,7 @@ export function PaceChart({ cumulative, totalDays, start, budget, projected }: P
   const c = useInsightsLtCopy().pace
   const { locale } = useLocale()
   const hidden = useMask('lists')
-  const money = (n: number) => (hidden ? MASK : formatWhole(n))
+  const money = useInsightMoney(hidden)
   const chart = useChartTip()
   const today = Math.max(0, cumulative.length - 1)
   const spent = cumulative[today] ?? 0

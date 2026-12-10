@@ -483,6 +483,36 @@ export type Database = {
           },
         ]
       }
+      admin_trusted_devices: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          label: string | null
+          last_used_at: string | null
+          token_hash: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          label?: string | null
+          last_used_at?: string | null
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          label?: string | null
+          last_used_at?: string | null
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_user_notes: {
         Row: {
           author_label: string | null
@@ -1360,6 +1390,7 @@ export type Database = {
           intent: string
           name: string
           origin: string
+          planner: Json | null
           rationale: Json | null
           status: string
           updated_at: string
@@ -1378,6 +1409,7 @@ export type Database = {
           intent?: string
           name: string
           origin?: string
+          planner?: Json | null
           rationale?: Json | null
           status?: string
           updated_at?: string
@@ -1396,6 +1428,7 @@ export type Database = {
           intent?: string
           name?: string
           origin?: string
+          planner?: Json | null
           rationale?: Json | null
           status?: string
           updated_at?: string
@@ -1452,6 +1485,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      card_credit_rules: {
+        Row: {
+          answers: number
+          card_payment_method_id: string
+          created_at: string
+          demoted_at: string | null
+          evidence: string[]
+          key: string
+          label: string
+          template_version: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answers?: number
+          card_payment_method_id: string
+          created_at?: string
+          demoted_at?: string | null
+          evidence?: string[]
+          key: string
+          label: string
+          template_version?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answers?: number
+          card_payment_method_id?: string
+          created_at?: string
+          demoted_at?: string | null
+          evidence?: string[]
+          key?: string
+          label?: string
+          template_version?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       client_crash_events: {
         Row: {
@@ -1566,6 +1638,11 @@ export type Database = {
           amount_in_base: number | null
           amount_in_debt_unit: number | null
           created_at: string
+          credit_answered_at: string | null
+          credit_auto: boolean
+          credit_key: string | null
+          credit_pair_category: string | null
+          credit_label: string | null
           currency: Database["public"]["Enums"]["currency_code"]
           debt_id: string
           deleted_at: string | null
@@ -1589,6 +1666,11 @@ export type Database = {
           amount_in_base?: number | null
           amount_in_debt_unit?: number | null
           created_at?: string
+          credit_answered_at?: string | null
+          credit_auto?: boolean
+          credit_key?: string | null
+          credit_pair_category?: string | null
+          credit_label?: string | null
           currency?: Database["public"]["Enums"]["currency_code"]
           debt_id: string
           deleted_at?: string | null
@@ -1614,6 +1696,11 @@ export type Database = {
           amount_in_base?: number | null
           amount_in_debt_unit?: number | null
           created_at?: string
+          credit_answered_at?: string | null
+          credit_auto?: boolean
+          credit_key?: string | null
+          credit_pair_category?: string | null
+          credit_label?: string | null
           currency?: Database["public"]["Enums"]["currency_code"]
           debt_id?: string
           deleted_at?: string | null
@@ -1654,6 +1741,14 @@ export type Database = {
       debts: {
         Row: {
           amount: number
+          apr: number | null
+          card_payment: number | null
+          expected_by: string | null
+          pays_in_full: string | null
+          rate_type: string | null
+          repayment_agreed: boolean | null
+          standing: string | null
+          statement_day: number | null
           cleared_at: string | null
           created_at: string
           credit_limit: number | null
@@ -1696,6 +1791,8 @@ export type Database = {
           person: string | null
           principal_amount: number | null
           principal_at: string | null
+          written_off_amount: number | null
+          written_off_at: string | null
           principal_currency:
             | Database["public"]["Enums"]["currency_code"]
             | null
@@ -1711,6 +1808,14 @@ export type Database = {
         }
         Insert: {
           amount: number
+          apr?: number | null
+          card_payment?: number | null
+          expected_by?: string | null
+          pays_in_full?: string | null
+          rate_type?: string | null
+          repayment_agreed?: boolean | null
+          standing?: string | null
+          statement_day?: number | null
           cleared_at?: string | null
           created_at?: string
           credit_limit?: number | null
@@ -1753,6 +1858,8 @@ export type Database = {
           person?: string | null
           principal_amount?: number | null
           principal_at?: string | null
+          written_off_amount?: number | null
+          written_off_at?: string | null
           principal_currency?:
             | Database["public"]["Enums"]["currency_code"]
             | null
@@ -1768,6 +1875,14 @@ export type Database = {
         }
         Update: {
           amount?: number
+          apr?: number | null
+          card_payment?: number | null
+          expected_by?: string | null
+          pays_in_full?: string | null
+          rate_type?: string | null
+          repayment_agreed?: boolean | null
+          standing?: string | null
+          statement_day?: number | null
           cleared_at?: string | null
           created_at?: string
           credit_limit?: number | null
@@ -1810,6 +1925,8 @@ export type Database = {
           person?: string | null
           principal_amount?: number | null
           principal_at?: string | null
+          written_off_amount?: number | null
+          written_off_at?: string | null
           principal_currency?:
             | Database["public"]["Enums"]["currency_code"]
             | null
@@ -3203,6 +3320,45 @@ export type Database = {
           type?: Database["public"]["Enums"]["notification_type"]
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      planner_answers: {
+        Row: {
+          answered_at: string
+          body: NonNullable<Json>
+          created_at: string
+          deleted_at: string | null
+          edited_at: string
+          id: string
+          q: string
+          updated_at: string
+          user_id: string
+          v: number
+        }
+        Insert: {
+          answered_at: string
+          body: NonNullable<Json>
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string
+          id?: string
+          q: string
+          updated_at?: string
+          user_id: string
+          v?: number
+        }
+        Update: {
+          answered_at?: string
+          body?: NonNullable<Json>
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string
+          id?: string
+          q?: string
+          updated_at?: string
+          user_id?: string
+          v?: number
         }
         Relationships: []
       }

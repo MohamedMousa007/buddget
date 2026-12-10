@@ -5,8 +5,10 @@ import { isShellPath } from './shellRoutes'
 import { isNativeShellBuild } from '@/lib/native/isNative'
 
 /** Add a trailing slash to the path portion (keep query/hash) so a hard load
- *  resolves the static-export file at `<route>/index.html`. Root stays `/`. */
-function withTrailingSlash(href: string): string {
+ *  resolves the static-export file at `<route>/index.html`. Root stays `/`.
+ *  Without it the Android WebView server answers every extensionless path with the root index.html, so the URL says
+ *  `/reset-password/confirm` while the home page renders. */
+export function withTrailingSlash(href: string): string {
   const m = href.match(/^([^?#]*)(.*)$/)
   const path = m ? m[1] : href
   const rest = m ? m[2] : ''

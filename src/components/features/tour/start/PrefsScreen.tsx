@@ -12,6 +12,7 @@ import { OptionChip } from '@/components/ui/OptionChip'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { defaultSecondCurrency } from '@/hooks/useSettingToggle'
 import { useLocale } from '@/lib/i18n'
+import { isAndroid } from '@/lib/native/isNative'
 import { useTourStartCopy } from '@/lib/i18n/tourStartCopy'
 import { countryForCurrency, currencyForCountry } from '@/lib/onboarding/countryCurrency'
 import { countryNameEnFromCode, resolveProfileCountryToCode } from '@/lib/profile/countryOptions'
@@ -65,6 +66,7 @@ export function PrefsScreen({ onBack, onNext }: { onBack: () => void; onNext: ()
   return (
     <StartPage
       onBack={onBack}
+      stickyFooter={isAndroid()}
       footer={<Button size="cta-block" className="rounded-full" disabled={!name.trim()} onClick={save}>{c.cont}</Button>}
     >
       <div className="flex items-start gap-3 pt-2">

@@ -2,6 +2,7 @@ import type { AIAction } from '@/lib/ai/gemini'
 import { holdsSetAside } from '@/lib/accounts/removePaymentMethod'
 import { settlesWithoutExpense } from '@/lib/debts/debtDirection'
 import { defaultMethodId, storedMethodId } from '@/lib/accounts/resolve'
+import { cardPaySource } from '@/lib/debts/debtPayMethod'
 import { localTodayISO } from '@/lib/utils/localDate'
 import { ambiguityMessage, checkAmount, checkCategory, checkDate, matchByHint, type HintMatch } from '@/lib/ai/legacyGuards'
 import { tryConvertCurrency } from '@/lib/utils/currency'
@@ -181,7 +182,7 @@ interface Target {
   match: HintMatch<unknown>
 }
 
-const money = (amount: number, currency: string) => `${currency} ${amount}`
+const money = (amount: number, currency: string) => `${amount} ${currency}`
 
 /** The record a legacy update/delete/payment action points at, resolved the same way for validation, execution and the recap. */
 export function resolveActionTarget(ctx: Targetable, action: AIAction, d: Record<string, unknown>): Target | null {
@@ -276,6 +277,7 @@ export function buildAIActionHandlerContext(store: FinanceStore): AIActionHandle
     addDebt: store.addDebt,
     deleteDebt: store.deleteDebt,
     clearDebt: store.clearDebt,
+    writeOffDebt: store.writeOffDebt,
     addIncomeSource: store.addIncomeSource,
     addIncomeEvent: store.addIncomeEvent,
     addIncomeWithDebt: store.addIncomeWithDebt,
@@ -321,6 +323,7 @@ export interface AIActionHandlerContext {
   addDebt: FinanceStore['addDebt']
   deleteDebt: FinanceStore['deleteDebt']
   clearDebt: FinanceStore['clearDebt']
+  writeOffDebt: FinanceStore['writeOffDebt']
   addIncomeSource: FinanceStore['addIncomeSource']
   addIncomeEvent: FinanceStore['addIncomeEvent']
   addIncomeWithDebt: FinanceStore['addIncomeWithDebt']
@@ -655,7 +658,7 @@ export function executeActionItem(
     // With no expense the payment itself is the account leg (money received, or a card paid): it needs its account,
     // the default one when none was named, as the sheet does. With an expense, the expense carries the account;
     // tagging both would move the balance twice.
-    const legId = pmHint && pm ? pm.id : storedMethodId(defaultMethodId(ctx.paymentMethods), ctx.paymentMethods)
+    const legId = pmHint && pm ? pm.id : cardPaySource(debt, storedMethodId(defaultMethodId(ctx.paymentMethods), ctx.paymentMethods), ctx)
     ctx.addDebtPayment({
       debtId: debt.id,
       date: dateStr,
@@ -711,7 +714,10 @@ export function executeActionItem(
   if (action === 'clear_debt') {
     const debt = resolved<Debt>(ctx, action, d)
     // A credit card revolves: it is never cleared (Buddgy refuses it too), or its balance would leave debt and net worth.
-    if (debt && debt.debtType !== 'credit_card') ctx.clearDebt(debt.id)
+    if (debt && debt.debtType !== 'credit_card') {
+      if (debt.direction === 'they_owe') ctx.writeOffDebt(debt.id)
+      else ctx.clearDebt(debt.id)
+    }
     return
   }
   if (action === 'add_income') {

@@ -6,10 +6,9 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useLocale, useT } from '@/lib/i18n'
 import { formatLocalized } from '@/lib/i18n/dateFormat'
-import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
 import { debtPayoff } from '@/lib/insights/debtWhatIf'
-import { formatWhole } from '@/lib/utils/formatters'
+import { useInsightMoney } from './InsightsParts'
 
 interface Props {
   plan: { remaining: number; monthly: number }
@@ -23,12 +22,12 @@ export function WhatIfCard({ plan, locked, onUnlock }: Props) {
   const c = useT().insights
   const { locale } = useLocale()
   const hidden = useMask('lists')
+  const money = useInsightMoney(hidden)
   const max = Math.max(100, Math.round(plan.monthly / 50) * 50)
   const step = Math.max(10, Math.round(max / 20 / 10) * 10)
   const [extra, setExtra] = useState(Math.round(max / 2 / step) * step)
   const result = debtPayoff(plan.remaining, plan.monthly, locked ? 0 : extra)
   if (!result) return null
-  const money = (n: number) => (hidden ? MASK : formatWhole(n))
   const end = (months: number) => formatLocalized(addMonths(new Date(), months), 'MMM yyyy', locale)
   return (
     <Card padding="md" className="space-y-3">

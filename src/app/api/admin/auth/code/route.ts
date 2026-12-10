@@ -3,6 +3,7 @@ import { allowAttempt, isLocked, loadCredentials, recordFailure } from '@/lib/se
 import { hashPassword, verifyPassword } from '@/lib/server/admin/crypto'
 import { sendEmailCode } from '@/lib/server/admin/emailCode'
 import { ownerPasswordOnly } from '@/lib/server/admin/passwordOnly'
+import { findTrustedDevice, readTrustedDeviceToken } from '@/lib/server/admin/trustedDevice'
 
 async function send(ctx: AdminContext) {
   if (!ctx.user.email) return bad('This account has no email.', 409)
@@ -48,7 +49,9 @@ export async function POST(req: Request) {
     await ctx.audit('auth.login_failed', { metadata: { locked, step: 'password' } })
     return bad(SIGN_IN_ERROR, 401)
   }
-  // Temporary owner password-only window (passwordOnly.ts): no code is mailed, the sign-in step takes none.
+  // Temporary owner password-only window (passwordOnly.ts), or a device this admin asked us to remember: no code is
+  // mailed. The login step checks the same again on its own, so this answer unlocks nothing by itself.
   if (ownerPasswordOnly(ctx.user.email)) return json({ ok: true, codeRequired: false })
+  if (await findTrustedDevice(ctx.service, ctx.user.id, readTrustedDeviceToken(req))) return json({ ok: true, codeRequired: false })
   return send(ctx)
 }

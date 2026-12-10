@@ -48,7 +48,7 @@ const PERSONAS: Array<{ id: string; facts: BudgetFacts; typed: Record<string, nu
   {
     id: 'family with school, health, insurance and a car loan',
     facts: applyAnswers(baseFacts(), { income: 30000, incomeType: 'salary', housing: 'rent', rent: 8000, rentIncludesUtilities: true, household: 'family', dependents: 2, youngestChild: 'school', schoolFees: 3000, healthCover: 'partial', healthCost: 400, lifeInsurance: true, insurancePremium: 500, transportMode: 'car', carOwnership: 'financed', carPayment: 1800 }),
-    typed: { Rent: 8000, School: 3000, 'Health costs': 400, Insurance: 500, 'Car loan': 1800 },
+    typed: { Rent: 8000, School: 3000, 'Health costs': 400, Insurance: 500, 'Car installment': 1800 },
   },
   {
     id: 'owner with a mortgage, upkeep and childcare',
@@ -58,7 +58,7 @@ const PERSONAS: Array<{ id: string; facts: BudgetFacts; typed: Record<string, nu
   {
     id: 'debtor behind on payments',
     facts: applyAnswers(baseFacts(), { income: 12000, incomeType: 'salary', housing: 'rent', rent: 3000, rentIncludesUtilities: true, household: 'solo', debtKinds: ['card', 'loan', 'bnpl'], cardBalance: 20000, cardMin: 1000, cardApr: 'over25', loanBalance: 60000, loanMin: 2500, bnplMonthly: 700, bnplLeft: 4, behind: true, arrears: 1500 }, 'debt'),
-    typed: { Rent: 3000, Card: 1000, Loan: 2500, Instalments: 700, 'Catch up overdue': 500 },
+    typed: { Rent: 3000, Card: 1000, 'Bank debt': 2500, Instalments: 700, 'Catch up overdue': 500 },
   },
   {
     id: 'freelancer with a tax reserve',

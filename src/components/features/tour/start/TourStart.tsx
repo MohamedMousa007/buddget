@@ -49,6 +49,8 @@ export function TourStart() {
 
   useEffect(() => begin(), [begin])
 
+  useEffect(() => { window.scrollTo(0, 0) }, [screen])
+
   useEffect(
     () =>
       registerBackGuard(() => {

@@ -1,4 +1,5 @@
 import { localTodayISO } from '@/lib/utils/localDate'
+import { ARABIC_CATEGORY_GLOSSARY } from '@/lib/i18n/categoryLabel'
 import type {
   Currency,
   PaymentMethod,
@@ -13,6 +14,7 @@ import {
 } from '@/lib/ai/generateWithFallback'
 import { apiFetch } from '@/lib/apiBase'
 import { describeActionTarget } from '@/lib/ai/aiActionHandlers'
+import { withCurrency } from '@/lib/utils/formatters'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { readGeminiText } from '@/lib/ai/geminiStream'
 
@@ -232,7 +234,7 @@ function buildEntityContext(
   const debtList = debts
     .map((d) => {
       const goldish = d.receivedVia === 'gold' || d.isGold
-      const typeStr = goldish ? `gold ${d.goldKarat || 24}K, ${d.startingBalance}g` : `${d.currency} ${d.startingBalance}`
+      const typeStr = goldish ? `gold ${d.goldKarat || 24}K, ${d.startingBalance}g` : `${d.startingBalance} ${d.currency}`
       return `${q(d.name)} (person: ${q(d.person)}, ${typeStr})`
     })
     .join(', ')
@@ -241,14 +243,14 @@ function buildEntityContext(
       (i) =>
         i.irregular
           ? `${q(i.name)} (irregular, no fixed day or amount)`
-          : `${q(i.name)} (${i.currency} ${i.amount}${i.isRecurring ? '/mo equiv' : ' one-time'})`
+          : `${q(i.name)} (${i.amount} ${i.currency}${i.isRecurring ? '/mo equiv' : ' one-time'})`
     )
     .join(', ')
   const savingsAccountList = savingsAccounts
-    .map((a) => `${q(a.name)} (${a.currency} ${a.currentBalance})`)
+    .map((a) => `${q(a.name)} (${a.currentBalance} ${a.currency})`)
     .join(', ')
   const goalsList = goals
-    .map((g) => `${q(g.name)} (${g.category}${g.targetAmount != null ? `, target ${g.currency} ${g.targetAmount}` : ''})`)
+    .map((g) => `${q(g.name)} (${g.category}${g.targetAmount != null ? `, target ${g.targetAmount} ${g.currency}` : ''})`)
     .join(', ')
   return { methodList, debtList, incomeList, savingsAccountList, goalsList }
 }
@@ -336,6 +338,8 @@ RULES:
 28. LOOKUP: when an answer needs transactions LIVE_APP_DATA doesn't have (a merchant, a past month, a date range, largest purchases, month-to-month comparison, income history, subscriptions), return ONLY {"mood":"curious","message":"One sec, checking…","action":"lookup","data":{"kind":"expenses"|"income"|"subscriptions","from":"YYYY-MM-DD","to":"YYYY-MM-DD","category":"optional","text":"optional merchant/description words","paymentMethod":"optional","groupBy":"category"|"merchant"|"month"|"day"|"none"}}. You will then get LOOKUP_RESULT — answer from it. Never invent numbers or ask the user for data you can look up.
 29. REMEMBER: when the user states a lasting fact or preference ("salary lands on the 25th", "W card is my wife's card", "I'm saving for a wedding"), add {"action":"remember","data":{"note":"short third-person fact"}} alongside any other action.
 30. Write "mood" and "message" FIRST in the JSON object, then the actions.
+31. In "message", write money as the number then the currency code ("5,500 EGP", never "EGP 5,500"), in Arabic too.
+32. When "message" is in Arabic, name categories in Arabic (${ARABIC_CATEGORY_GLOSSARY}). "data" fields keep the English values.
 ${mode === 'chat' ? `
 RESPONSE FORMAT for update_budget_plan_row:
 {"action":"update_budget_plan_row","data":{"planId":"plan-uuid","categoryId":"category-uuid","newAmount":1500},"confidence":1,"clarificationNeeded":null,"message":"short friendly confirmation"}
@@ -547,7 +551,7 @@ export function friendlyLineForActionItem(action: AIAction, d: Record<string, un
       const desc = d.description || 'expense'
       const amt = d.amount || 0
       const cur = d.currency || ''
-      return `${cur} ${amt} — ${desc}`
+      return `${withCurrency(String(amt), String(cur))} — ${desc}`
     }
     case 'update_expense': {
       const desc = d.description || 'expense'
@@ -561,7 +565,7 @@ export function friendlyLineForActionItem(action: AIAction, d: Record<string, un
       const person = d.person || d.debtName || 'debt'
       const amt = d.amount || 0
       const cur = d.currency || ''
-      return `Debt payment ${cur} ${amt} to ${person}`
+      return `Debt payment ${withCurrency(String(amt), String(cur))} to ${person}`
     }
     case 'add_debt': {
       const name = d.name || 'debt'
@@ -578,7 +582,7 @@ export function friendlyLineForActionItem(action: AIAction, d: Record<string, un
       const name = d.name || 'income'
       const amt = d.amount || 0
       const cur = d.currency || ''
-      return `Income ${cur} ${amt} from ${name}`
+      return `Income ${withCurrency(String(amt), String(cur))} from ${name}`
     }
     case 'update_income': {
       return `Update income "${d.name || ''}"`
@@ -597,7 +601,7 @@ export function friendlyLineForActionItem(action: AIAction, d: Record<string, un
       const name = d.name || 'holding'
       const amt = d.amount || 0
       const cur = d.currency || ''
-      return `Savings "${name}": ${cur} ${amt}`
+      return `Savings "${name}": ${withCurrency(String(amt), String(cur))}`
     }
     case 'add_savings_account': {
       return `Create savings account "${d.name || ''}"`

@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Fingerprint, KeyRound, LogOut, Monitor } from 'lucide-react'
+import { Fingerprint, KeyRound, Laptop, LogOut, Monitor } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useActionToast } from '@/components/ui/ActionToast'
 import { useConfirm } from '@/components/ui/dialog/DialogProvider'
 import { isAndroid } from '@/lib/native/isNative'
+import { useAdminTrustedDeviceCopy } from '@/lib/i18n/adminTrustedDeviceCopy'
 import { adminBiometricSupported, clearLocalAdminSecret, hasLocalAdminSecret, prepareAdminBiometric } from '@/lib/native/adminBiometric'
 import { adminFetch, adminPost, errorMessage, useAdminQuery } from '../adminClient'
 import { ago, dateTime } from '../format'
@@ -21,6 +22,7 @@ interface SecurityData {
   sessions: Array<{ id: string; method: string; ip: string | null; user_agent: string | null; created_at: string; last_seen_at: string; expires_at: string; current: boolean }>
   devices: Array<{ device_id: string; label: string | null; platform: string | null; created_at: string; last_used_at: string | null; current: boolean }>
   passwordChangedAt: string | null
+  trusted: Array<{ id: string; label: string | null; created_at: string; expires_at: string; last_used_at: string | null; current: boolean }>
 }
 
 const METHOD_LABEL: Record<string, string> = { password_email: 'Password + emailed code', biometric: 'Biometric', password_totp: 'Password + authenticator (retired)', recovery: 'Recovery code (retired)' }
@@ -29,6 +31,7 @@ export default function SecurityView({ status }: { status: AdminStatus }) {
   const { data, error, refresh } = useAdminQuery<SecurityData>('/api/admin/auth/sessions')
   const toast = useActionToast()
   const confirm = useConfirm()
+  const trustCopy = useAdminTrustedDeviceCopy()
   const [sheet, setSheet] = useState<'password' | null>(null)
   const [nativeBio, setNativeBio] = useState(false)
   const [localSecret, setLocalSecret] = useState(false)
@@ -94,8 +97,25 @@ export default function SecurityView({ status }: { status: AdminStatus }) {
           ) : null}
         </Panel>
 
+        <Panel title={trustCopy.panelTitle} description={trustCopy.panelDescription} className="xl:col-span-2">
+          {data.trusted.length === 0 ? <p className="text-sm text-[var(--color-brand-text-secondary)]">{trustCopy.empty}</p> : (
+            <ul className="divide-y divide-[var(--color-brand-border)]">
+              {data.trusted.map((d) => (
+                <li key={d.id} className="flex items-center gap-3 py-3 text-sm">
+                  <Laptop className="size-4 shrink-0 text-[var(--color-brand-text-muted)]" aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2"><span className="truncate">{d.label?.slice(0, 70) ?? 'Browser'}</span>{d.current ? <Pill tone="brand">{trustCopy.thisDevice}</Pill> : null}</p>
+                    <p className="text-xs text-[var(--color-brand-text-muted)]">{trustCopy.added} {ago(d.created_at)} · {trustCopy.used} {ago(d.last_used_at)} · {trustCopy.expires} {dateTime(d.expires_at)}</p>
+                  </div>
+                  <Button variant="ghost" size="touch" loading={busy === `t:${d.id}`} onClick={() => void act(`t:${d.id}`, () => adminFetch('/api/admin/auth/sessions', { method: 'DELETE', json: { trustedId: d.id } }).then(() => undefined), trustCopy.forgotten)}>{trustCopy.forget}</Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
         <Panel title="Active sessions" description="Everywhere you’re unlocked right now" className="xl:col-span-2"
-          actions={data.sessions.length > 1 ? <Button variant="outline" size="touch" loading={busy === 'all'} onClick={async () => { if (await confirm({ title: 'Sign out everywhere else?', body: 'Every other session is locked immediately.', destructive: true, confirmLabel: 'Sign out others' })) void act('all', () => adminFetch('/api/admin/auth/sessions', { method: 'DELETE', json: { all: true } }).then(() => undefined), 'Other sessions signed out') }}><LogOut />Sign out others</Button> : undefined}>
+          actions={data.sessions.length > 1 ? <Button variant="outline" size="touch" loading={busy === 'all'} onClick={async () => { if (await confirm({ title: 'Sign out everywhere else?', body: trustCopy.signOutOthersBody, destructive: true, confirmLabel: 'Sign out others' })) void act('all', () => adminFetch('/api/admin/auth/sessions', { method: 'DELETE', json: { all: true } }).then(() => undefined), 'Other sessions signed out') }}><LogOut />Sign out others</Button> : undefined}>
           <ul className="divide-y divide-[var(--color-brand-border)]">
             {data.sessions.map((s) => (
               <li key={s.id} className="flex items-center gap-3 py-3 text-sm">

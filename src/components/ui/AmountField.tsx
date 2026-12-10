@@ -45,6 +45,8 @@ interface AmountFieldProps {
   look?: 'field' | 'row'
   /** Thousands separators in the shown figure ("30,000"); `value` stays canonical. Off by default. */
   grouped?: boolean
+  /** `code`: the currency's letters ("EGP") instead of its sign ("E£"), as the inline money elsewhere reads. Default `sign`. */
+  unitAs?: 'sign' | 'code'
 }
 
 // Mirrors the shared <Input> base so call-site classNames layer on identically.
@@ -68,6 +70,7 @@ export function AmountField({
   'aria-label': ariaLabel,
   look = 'field',
   grouped = false,
+  unitAs = 'sign',
 }: AmountFieldProps) {
   const row = look === 'row'
   const padOn = useCustomNumpad()
@@ -89,7 +92,7 @@ export function AmountField({
           : { opacity: 0.6 }
       }
     >
-      {currency ? <CurrencyMark code={currency} /> : null}
+      {currency ? (unitAs === 'code' ? <span>{currency}</span> : <CurrencyMark code={currency} />) : null}
     </span>
   )
 
