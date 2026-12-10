@@ -50,7 +50,10 @@ export const staffBody = z.object({
     description: z.string().optional(),
     permissions: z.array(z.string()).max(200),
     rank: z.number().optional(),
+    color: z.string().max(8).nullable().optional(),
   }).optional(),
+  /** set_role_color: a category token (cat-1..6), or null for none. */
+  color: z.string().max(8).nullable().optional(),
   key: z.string().optional(),
   changes: z.array(z.object({ key: z.string(), permissions: z.array(z.string()).max(200), version: z.string().max(64).optional() })).max(40).optional(),
   /** The role's updated_at as loaded by the editor (lost-update guard for upsert_role). */

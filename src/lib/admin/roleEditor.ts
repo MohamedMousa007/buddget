@@ -1,4 +1,5 @@
 import { canManageRole, isOwnerActor, type Actor, type RoleRef } from './delegation'
+import { NOTIFY_EVENTS } from './notifyEvents'
 import { PERMISSIONS, PERMISSION_GROUPS, PERMISSION_KEYS, isOwnerOnly, isPermission, permissionGroup, permissionLevel, type Permission, type PermissionLevel } from './permissions'
 
 /** Pure helpers behind the full-page role editor (search, group switches, the pending diff, level counts). */
@@ -53,6 +54,38 @@ export function setGroup(current: readonly string[], keys: readonly Permission[]
   for (const p of keys) {
     if (!toggleable(p)) continue
     if (on) next.add(p)
+    else next.delete(p)
+  }
+  return [...next]
+}
+
+/** Events a role's routes can switch on and off (manual to-dos and owner-only events are fixed). */
+export const ROUTABLE_EVENTS = NOTIFY_EVENTS.filter((e) => e.key !== 'manual' && !e.forcedPermission)
+
+/**
+ * How many routable events reach each role on at least one channel, for the roles list. A missing route counts as on
+ * (DECISIONS Q1: every role gets every event unless switched off).
+ */
+export function routedEventCounts(
+  roleKeys: readonly string[],
+  routes: ReadonlyArray<{ role_key: string; event_key: string; push: boolean; email: boolean }>,
+): Record<string, number> {
+  const off = new Set(routes.filter((r) => !r.push && !r.email).map((r) => `${r.role_key}\u0000${r.event_key}`))
+  const out: Record<string, number> = {}
+  for (const k of roleKeys) out[k] = ROUTABLE_EVENTS.filter((e) => !off.has(`${k}\u0000${e.key}`)).length
+  return out
+}
+
+/**
+ * "Reset to defaults": the draft the role editor loads. Only the keys the actor may toggle move toward the defaults;
+ * anything else stays as stored, so the save stays inside the delegation bounds.
+ */
+export function resetDraft(current: readonly string[], defaults: readonly Permission[], toggleable: (p: Permission) => boolean): string[] {
+  const want = new Set<string>(defaults)
+  const next = new Set(current)
+  for (const p of PERMISSION_KEYS) {
+    if (!toggleable(p)) continue
+    if (want.has(p)) next.add(p)
     else next.delete(p)
   }
   return [...next]

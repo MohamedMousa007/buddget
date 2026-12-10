@@ -3,7 +3,7 @@
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { canManageRole } from '@/lib/admin/delegation'
-import { levelCounts } from '@/lib/admin/roleEditor'
+import { ROUTABLE_EVENTS, levelCounts } from '@/lib/admin/roleEditor'
 import { DataTable, type Column } from '../../ui/DataTable'
 import { Panel } from '../../ui/Panel'
 import { Pill } from '../../ui/Pill'
@@ -28,6 +28,12 @@ export function RolesList({ data, onOpen, onCreate, onDuplicate }: { data: Staff
   const actor = actorOf(data)
   const canEditRoles = holds(data, 'roles.manage')
   const members = (key: string) => data.staff.filter((m) => m.role_key === key).length
+  const notifications = (key: string) => {
+    if (key === 'owner') return 'All + escalations'
+    const n = data.routeCounts?.[key]
+    if (n === undefined) return '—'
+    return n === ROUTABLE_EVENTS.length ? `All ${n} events` : `${n} event${n === 1 ? '' : 's'}`
+  }
 
   const columns: Column<Role>[] = [
     { key: 'role', header: 'Role', cell: (r) => (
@@ -39,6 +45,7 @@ export function RolesList({ data, onOpen, onCreate, onDuplicate }: { data: Staff
     ) },
     { key: 'members', header: 'Members', numeric: true, cell: (r) => members(r.key) },
     { key: 'perms', header: 'Permissions', cell: (r) => <LevelPills permissions={r.permissions} /> },
+    { key: 'notify', header: 'Notifications', cell: (r) => <span className="text-[var(--color-brand-text-secondary)]">{notifications(r.key)}</span> },
     { key: 'rank', header: 'Rank', numeric: true, wide: true, cell: (r) => r.rank },
     { key: 'actions', header: '', cell: (r) => (
       // The row itself opens the role; these buttons must not also trigger it.

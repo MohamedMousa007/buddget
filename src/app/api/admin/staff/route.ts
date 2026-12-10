@@ -1,4 +1,5 @@
-import { checkMemberOverrides, checkRoleAssignment, checkRolePermissions, checkRouteEdit, type Actor } from '@/lib/admin/delegation'
+import { canManageRole, checkMemberOverrides, checkRank, checkRoleAssignment, checkRolePermissions, checkRouteEdit, defaultNewRoleRank, type Actor } from '@/lib/admin/delegation'
+import { routedEventCounts } from '@/lib/admin/roleEditor'
 import { OWNER_EMAIL, OWNER_ROLE, PERMISSIONS, can, isPermission, outranks, OWNER_ONLY } from '@/lib/admin/permissions'
 import { bad, guardAdmin, json, type AdminContext } from '@/lib/server/admin/guard'
 import { readValidated, staffBody } from '@/lib/server/admin/bodySchemas'
@@ -17,11 +18,13 @@ export async function GET(req: Request) {
   const g = await guardAdmin(req, { permission: 'staff.view' })
   if (!g.ok) return g.res
   const { service, role } = g.ctx
-  const [staff, roles, creds, sessions] = await Promise.all([
+  const [staff, roles, creds, sessions, routes] = await Promise.all([
     service.from('admin_staff').select('id, email, user_id, display_name, department, role_key, extra_permissions, denied_permissions, notify_email, status, created_at, last_login_at').order('created_at'),
     service.from('admin_roles').select('key, name, description, rank, permissions, is_system, color, updated_at').order('rank'),
     service.from('admin_credentials').select('user_id, setup_completed_at'),
     service.from('admin_sessions').select('user_id').is('revoked_at', null).gt('expires_at', new Date().toISOString()),
+    // Small table (roles x events); only the counts leave the server, for the roles list's Notifications column.
+    service.from('admin_notify_routes').select('role_key, event_key, push, email').limit(2000),
   ])
   const secured = new Set((creds.data ?? []).filter((c) => c.setup_completed_at).map((c) => c.user_id))
   const live = new Map<string, number>()
@@ -29,6 +32,7 @@ export async function GET(req: Request) {
   return json({
     staff: (staff.data ?? []).map((s) => ({ ...s, secured: !!s.user_id && secured.has(s.user_id), liveSessions: s.user_id ? (live.get(s.user_id) ?? 0) : 0, isOwner: s.role_key === OWNER_ROLE })),
     roles: roles.data ?? [],
+    routeCounts: routedEventCounts((roles.data ?? []).map((r) => r.key), routes.data ?? []),
     permissions: PERMISSIONS,
     ownerOnly: OWNER_ONLY,
     actorRank: role.rank,
@@ -60,7 +64,8 @@ function heldBy(ctx: AdminContext, perms: readonly string[]): boolean {
 }
 
 /** Changing what roles can do needs roles.manage (the owner hands it out); everything else keeps needing staff.manage. */
-const ROLE_OPS = new Set(['set_role_permissions', 'duplicate_role', 'upsert_role'])
+const ROLE_OPS = new Set(['set_role_permissions', 'duplicate_role', 'upsert_role', 'set_role_color'])
+const COLOR_RE = /^cat-[1-6]$/
 
 /** Returned when the row changed after the editor loaded it (lost-update guard). Nothing is written. */
 const STALE_ROLE = 'Someone else changed this role while you were editing. Reload to see their changes, then try again.'
@@ -106,17 +111,21 @@ export async function POST(req: Request) {
     const r = body.role
     if (!r || !KEY_RE.test(r.key) || r.key === OWNER_ROLE) return bad('Role keys use lowercase letters, numbers and underscores.')
     if (!r.name?.trim()) return bad('Give the role a name.')
-    const rank = Math.floor(r.rank ?? 50)
-    if (!Number.isFinite(rank) || !outranks(ctx.role.rank, rank)) return bad('A custom role must rank below your own.', 403)
+    if (r.color != null && !COLOR_RE.test(r.color)) return bad('Pick one of the role colours.')
     const { data: existing } = await ctx.service.from('admin_roles').select('is_system, rank, permissions, updated_at').eq('key', r.key).maybeSingle()
     if (existing?.is_system) return bad('System roles cannot be edited.', 403)
+    // DECISIONS Q5: only the owner sets a rank value; a delegate keeps the stored rank (or the default for a new role).
+    const rk = checkRank(actor, existing?.rank ?? null, r.rank, defaultNewRoleRank(ctx.role.rank))
+    if (!rk.ok) return bad(rk.reason, 403)
+    const rank = rk.rank
+    if (!outranks(ctx.role.rank, rank)) return bad('A custom role must rank below your own.', 403)
     // Bounded by the diff against what is stored: a delegate may save a lower role holding a key they lack, untouched.
     const v = checkRolePermissions(actor, { key: r.key, rank: existing?.rank ?? rank }, existing?.permissions ?? [], [...new Set(r.permissions ?? [])])
     if (!v.ok) return bad(v.reason, 403)
     if (existing && body.version !== existing.updated_at) return bad(STALE_ROLE, 409)
     if (!(await stepUp(ctx, body))) return bad(STEP_UP_ERROR, 401)
     const perms = grantable(r.permissions ?? [])
-    const row = { name: r.name.trim().slice(0, 40), description: (r.description ?? '').slice(0, 200), rank, permissions: perms }
+    const row = { name: r.name.trim().slice(0, 40), description: (r.description ?? '').slice(0, 200), rank, permissions: perms, ...(r.color !== undefined ? { color: r.color } : {}) }
     if (existing) {
       const { data: saved, error } = await ctx.service.from('admin_roles').update(row).eq('key', r.key).eq('updated_at', existing.updated_at).select('key')
       if (error) return bad('Could not save the role.', 500)
@@ -155,7 +164,7 @@ export async function POST(req: Request) {
       if (!saved?.length) return bad(STALE_ROLE, 409)
       const { data: holders } = await ctx.service.from('admin_staff').select('user_id').eq('role_key', c.key)
       for (const h of holders ?? []) if (h.user_id) await revokeAllAdminSessions(ctx.service, h.user_id)
-      await ctx.audit('staff.role_permissions', { targetType: 'role', targetId: c.key, summary: `Changed what ${c.key} can do`, metadata: { added: perms.filter((p) => !before.permissions.includes(p)), removed: before.permissions.filter((p) => !perms.includes(p)), permissions: perms, before: { permissions: before.permissions } } })
+      await ctx.audit('staff.role_permissions', { targetType: 'role', targetId: c.key, summary: `Changed what ${c.key} can do`, metadata: { added: perms.filter((p) => !before.permissions.includes(p)), removed: before.permissions.filter((p) => !(perms as string[]).includes(p)), permissions: perms, before: { permissions: before.permissions } } })
     }
     return json({ ok: true })
   }
@@ -166,8 +175,10 @@ export async function POST(req: Request) {
     if (!r.name?.trim()) return bad('Give the role a name.')
     const { data: src } = await ctx.service.from('admin_roles').select('key, rank, permissions, description, color').eq('key', body.fromKey).maybeSingle()
     if (!src || src.key === OWNER_ROLE) return bad('Unknown role.', 404)
-    const rank = Math.floor(r.rank ?? Math.max(src.rank, ctx.role.rank + 1))
-    if (!Number.isFinite(rank) || rank < 1) return bad('Rank must be 1 or more.')
+    // DECISIONS Q5: a delegate's copy takes the server's rank; only the owner may pick one.
+    const rk = checkRank(actor, null, r.rank, Math.max(src.rank, ctx.role.rank + 1))
+    if (!rk.ok) return bad(rk.reason, 403)
+    const rank = rk.rank
     const perms = [...new Set(src.permissions.filter(isPermission).filter((p) => !(OWNER_ONLY as readonly string[]).includes(p)))]
     const v = checkRolePermissions(actor, { key: r.key, rank }, [], perms)
     if (!v.ok) return bad(v.reason, 403)
@@ -178,6 +189,20 @@ export async function POST(req: Request) {
     // Routing decides what the copy sees in the Inbox, so it is copied only by someone who may edit that role's routing.
     if (srcRoutes?.length && checkRouteEdit(actor, { key: r.key, rank }).ok) await ctx.service.from('admin_notify_routes').insert(srcRoutes.map((x) => ({ ...x, role_key: r.key, updated_by: ctx.staff.id })))
     await ctx.audit('staff.role_duplicate', { targetType: 'role', targetId: r.key, summary: `Copied ${src.key} to ${r.key}`, metadata: { permissions: perms, rank } })
+    return json({ ok: true })
+  }
+
+  if (body.op === 'set_role_color') {
+    const color = body.color ?? null
+    if (!body.key || (color !== null && !COLOR_RE.test(color))) return bad('Pick one of the role colours.')
+    const { data: role } = await ctx.service.from('admin_roles').select('key, rank, color').eq('key', body.key).maybeSingle()
+    if (!role) return bad('Unknown role.', 404)
+    // Cosmetic, so no step-up, but still strictly downward like every other role edit. System roles included.
+    if (!canManageRole(actor, role)) return bad('You can only change roles ranked below your own.', 403)
+    if (role.color === color) return json({ ok: true, unchanged: true })
+    const { error } = await ctx.service.from('admin_roles').update({ color }).eq('key', role.key)
+    if (error) return bad('Could not save the colour.', 500)
+    await ctx.audit('staff.role_color', { targetType: 'role', targetId: role.key, summary: `Changed the colour of ${role.key}`, metadata: { color, before: { color: role.color } } })
     return json({ ok: true })
   }
 
