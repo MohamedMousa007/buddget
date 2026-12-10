@@ -6,7 +6,7 @@ import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import type { CreateIntent } from '@/lib/budget/templates'
-import type { BudgetBlock } from '@/lib/store/types'
+import type { BudgetBlock, BudgetPlan } from '@/lib/store/types'
 import type { FlowState } from '@/lib/budget/flow/types'
 
 type StudioTarget = { intent: CreateIntent | null; handover?: FlowState; resumeId?: string; blank?: boolean }
@@ -27,7 +27,7 @@ export interface ReviewTarget {
  * The Budget page's takeover screens (builder, guided setup, review, chooser, a segment page) are state, not routes:
  * the hardware back steps out one level instead of leaving the tab.
  */
-export function useBudgetTakeover(onActivate: (id: string) => void) {
+export function useBudgetTakeover(onActivate: (id: string, statusBefore?: BudgetPlan['status']) => void) {
   const store = useFinanceStore
   const [segment, setSegment] = useState<BudgetBlock | null>(null)
   const [building, setBuilding] = useState<string | null>(null)
@@ -79,9 +79,9 @@ export function useBudgetTakeover(onActivate: (id: string) => void) {
   }, [building, studio, review, creating, segment, exitBuilder])
 
   const finishBuild = useCallback(
-    (id: string) => {
+    (id: string, statusBefore?: BudgetPlan['status']) => {
       setBuilding(null)
-      onActivate(id)
+      onActivate(id, statusBefore)
     },
     [onActivate],
   )
