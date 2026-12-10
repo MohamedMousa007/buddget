@@ -14,7 +14,7 @@ const stamp = '2026-12-01T08:00:00.000Z'
 
 const state = (over: Partial<Record<keyof PlannerState, unknown>> = {}): PlannerState => ({
   profile: { id: 'u1', country: 'EG', financialProfile: { housing: 'rent', dependents: 0, hasCar: false, supportsOthers: false, incomeStability: 'fixed' } },
-  settings: { baseCurrency: 'EGP' },
+  settings: { baseCurrency: 'EGP', timezone: 'Africa/Cairo' },
   paymentMethods: [{ id: BANK, name: 'Main bank', type: 'bank_account', currency: 'EGP', isDefault: false, openingBalance: 40000, openingAt: '2026-01-01T00:00:00.000Z' } as PaymentMethod],
   incomeSources: [{ id: uuid(), name: 'Salary', amount: 32000, currency: 'EGP', isRecurring: true, recurringFrequency: 'monthly', dayOfMonth: 25, effectiveStart: '2026-01-01', paymentMethodId: BANK } as IncomeSource],
   subscriptions: [{ id: uuid(), name: 'Streaming', amount: 165, currency: 'EGP', billingCycle: 'monthly', status: 'active', billingDay: 3, createdAt: '2026-01-01', updatedAt: '2026-01-01' } as unknown as Subscription],
@@ -30,7 +30,8 @@ describe('the store glue', () => {
   test('records are read through the balance, debt and payday engines', () => {
     const { read } = buildPlannerPlan(state(), NOW)
     expect(read.records.paymentMethods[0].balance).toBe(40000)
-    expect(read.records.incomeSources[0].nextPayday).toBe('2026-12-25')
+    // Pay day 25 is a Friday: the Cairo weekend (Fri-Sat) moves it to Thursday 24, as the income sheet shows (device round 4).
+    expect(read.records.incomeSources[0].nextPayday).toBe('2026-12-24')
     expect(read.records.debts[0].balance).toBe(12000)
     expect(read.market.fx).toEqual({})
     expect(read.market.gold).toMatchObject({ src: 'app price table', perGram24k: 6600 })

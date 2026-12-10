@@ -66,6 +66,8 @@ Copy to check (council rule 4, 2026-12-10): row 2 reads "Add NBE Mastercard's ra
 
 ---
 
+> Screen note (device round 4, finding 13; council rule 8): the review shows free as the whole-pound remainder of the shown column, so P1 reads 36,645 (33,745 after Accept) beside the oracle's 36,643.99 (33,743.99); every sentence on the screen now says the same figure as the Unplanned tile.
+
 ## P2. Saver (intent: Save more). Tests: reserve gap row, then a dated goal row, rounding down to 50
 
 ### Inputs

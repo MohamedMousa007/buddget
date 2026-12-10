@@ -11,11 +11,11 @@ Source: Samsung device round 4, finding 10 (P2). With "How do you get around?" a
 
 Verdict, unanimous: every row answered in "How do you get around?" is a flexible transport need (funded in full, in the reserve base, never trimmed). Fuel stays the Fuel need. Ride-hailing named in the lifestyle question stays a want. Strongest dissent: a convenience taxi habit is protected and enlarges the reserve; mitigation later is an optional "a cheaper way could save about X" tip.
 
-## Round 2 (validation council, Opus: finance planner, commuter advocate, engine guard)
+## Round 2 (validation council: one Opus agent voicing three roles, finance planner, commuter advocate, engine guard)
 
 Joint verdict: **AMEND** (the decision stands, with guards):
 1. Decide the bucket once, from the question the row came from, never re-derived from a "ride-hailing" category. Done: the row is filed `transport.public` (a flexible need) when it is written from that question. Stored answers keep the typed values and are re-read through the same rule, so older answers follow it too.
-2. Where recorded spending goes when a commute taxi line and an "Uber for going out" line both exist. Checked, nothing to build: both categories map to the app's one `Transport` category (`src/lib/planner/ledgerMap.ts`), so spending is never split between them.
+2. Where recorded spending goes when a commute taxi line and an "Uber for going out" line both exist. Checked in `src/lib/planner/ledgerMap.ts` only (not `toBudgetPlan`): both categories map to the app's one `Transport` category, so spending is not split between them there. Also: a lifestyle row named "Uber" is not filed as ride-hailing at all (the lifestyle keywords have no ride word); it lands in lifestyle by its question.
 3. Fuel keeps priority. Done: a fuel or petrol row is still `transport.fuel`.
 4. Keep the user's own word on the line. Done: the line label is the typed name ("Taxi").
 5. Deferred (both rounds): the optional "cheaper way" tip. No cap, no forced cut.
@@ -24,4 +24,4 @@ Joint verdict: **AMEND** (the decision stands, with guards):
 
 - `src/lib/planner/engine/fields.ts`: the transport question no longer maps taxi words to ride-hailing.
 - Oracle: P2 answered "Taxi 1,500" now gives the P2 oracle figures (needs 11,500, lifestyle 4,600, fuller 229.17, free 26,670.83, D48 5,250 / 7,900), the same as "Bus 1,500" (`oracle.profiles.test.ts`, "Samsung round 4").
-- Not changed: the scripted persona fixture `__fixtures__/personaData.ts` (tamer, `transport.any` written as ride-hailing facts) is compared against the frozen prototype's golden output; it is a model's scripted facts, not the form path, so it stays as recorded.
+- Typed path only: the describe box (a model writing facts) can still file a commute taxi as `transport.ride_hailing`. Not changed: the scripted persona fixture `__fixtures__/personaData.ts` (tamer, `transport.any` written as ride-hailing facts) is compared against the frozen prototype's golden output; it is a model's scripted facts, not the form path, so it stays as recorded.

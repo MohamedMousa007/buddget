@@ -15,6 +15,7 @@ import { calculateDebtRemaining } from '@/lib/utils/calculations'
 import { cardPlansOf } from '@/lib/debt/computeCreditCardBalance'
 import { tryConvertCurrency } from '@/lib/utils/currency'
 import { localTodayISO } from '@/lib/utils/localDate'
+import { weekendFirstDayFor } from '@/lib/time/weekStart'
 import { paydayDatesForWindow, toISODate } from '@/lib/utils/paydaySchedule'
 import { fromStore, type BuilderAnswer, type PlannerRecords } from './fromStore'
 import { selectPlannerRecords, type StoreReads } from './selectRecords'
@@ -65,7 +66,8 @@ export function storeReadsOf(s: PlannerState, now: Date): StoreReads {
     },
     nextPayday: (src) => {
       const from = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-      const next = paydayDatesForWindow(src, from, addDays(from, 62), false).find((d) => d >= from)
+      // The person's own weekend, as the income sheet snaps pay days (device round 4, finding 14).
+      const next = paydayDatesForWindow(src, from, addDays(from, 62), false, weekendFirstDayFor(s.settings)).find((d) => d >= from)
       return next ? toISODate(next) : null
     },
   }

@@ -526,3 +526,12 @@ describe('Samsung round 4: an instalment that starts later (finding 11)', () => 
     expect(pays[0]?.date).toBe('2027-01-10')
   })
 })
+
+describe('Samsung round 4: pay days follow the app\'s own weekend (finding 14)', () => {
+  test('P2 in Cairo (Fri-Sat weekend): pay day 27 is Sunday 27 Dec, as the income sheet shows, not Friday 25', () => {
+    STORES.P2cai = { ...STORES.P2, settings: { baseCurrency: 'EGP', timezone: 'Africa/Cairo' } } as PlannerState
+    LOOKUP.P2cai = LOOKUP.P2
+    const move = movesOf(planOf(run('P2cai', 'save'))).find((m) => m.kind === 'move' && m.onPayday)
+    expect(move?.date).toBe('2026-12-27')
+  })
+})
