@@ -53,7 +53,7 @@ export interface Profile {
   pending?: ProfileRecord[]
   /** Question ids the person has answered (None counts as an answer). */
   answered?: string[]
-  prefs?: { scenario?: Scenario; intent?: Intent | null; intentGoal?: string; debtOrder?: string[]; trims?: Record<string, Loose>; [k: string]: Loose }
+  prefs?: { scenario?: Scenario; intent?: Intent | null; intentGoal?: string; debtOrder?: string[]; trims?: Record<string, Loose>; spare?: Record<string, true> | null; [k: string]: Loose }
   [k: string]: Loose
 }
 
@@ -103,6 +103,16 @@ export interface PlanLine {
   [k: string]: Loose
 }
 
+/** D48: one target of the spare-money proposal, in minor units. `id` is what `prefs.spare` stores; `line` is the plan line it tops up. */
+export interface SpareRow { id: string; kind: 'debt' | 'reserve' | 'goal'; line: string; label: string; cap: number; amount: number; estimated: boolean; top: boolean; inUse: boolean; legalRisk: boolean; accepted: boolean }
+/** D48: money left after everything, offered to the intent's targets. `left` is what stays free after every row. */
+export interface SpareProposal {
+  free: number; cushion: number; months: number; spare: number; left: number; rows: SpareRow[]
+  reason: 'no_target' | null
+  /** Save more with a costly debt open: its effective rate (null when unknown) beside what savings earn (D27). */
+  compare: { id: string; label: string; rate: number | null; saving: number | null } | null
+}
+
 export interface Plan {
   meta: { engine: string; policy: string; snapshot: string; asOf: IsoDate; scenario: Scenario; intent: Intent | null; intentGoal: string | null; inputHash: string }
   status: PlanStatus
@@ -124,5 +134,7 @@ export interface Plan {
   scenarios: Loose[]
   sensitivity: Loose
   warnings: Loose[]
+  /** D48: null outside status ok with an intent. */
+  spare?: SpareProposal | null
   [k: string]: Loose
 }

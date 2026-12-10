@@ -19,7 +19,7 @@ import { estimateFor } from '@/lib/planner/policy'
 import { reopenPlan } from '@/lib/planner/reopen'
 import { isDerivable, savePlannerPlan } from '@/lib/planner/savePlan'
 import { canApprove, withoutTrim, withTrim } from '@/lib/planner/review/choices'
-import { heldPrefs, saveDebtOrder, saveScenario, saveTrims } from '@/lib/planner/review/prefs'
+import { heldPrefs, saveDebtOrder, saveScenario, saveSpare, saveTrims } from '@/lib/planner/review/prefs'
 import { cheerBody } from '@/lib/planner/review/text'
 import { saveEstimate, saveFields, saveNone, saveRemove, saveTold, setPrefs, type FieldError, type SaveOutcome } from '@/lib/planner/flow/answers'
 import { askAgain, holdQuestions, initialDraft, keepGoing, popStep, resumeDraft, skipQuestion, stepDone, type PlannerDraft, type StepHow } from '@/lib/planner/flow/draft'
@@ -101,7 +101,8 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
   useEffect(() => { if (!resumeId && !blankMode) saveDraft({ ...draft, savedAt: Date.now() }) }, [draft, saveDraft, resumeId, blankMode])
   useEffect(() => {
     const wrote = stored && resumeDraft(stored, intent, Date.now())
-    if (!resumeId && (blank || !wrote)) setPrefs(useFinanceStore.getState(), { intent: intent ?? null, intentGoal: null })
+    // D48: a new intent starts with no spare money accepted; an acceptance never carries over to another intent.
+    if (!resumeId && (blank || !wrote)) setPrefs(useFinanceStore.getState(), { intent: intent ?? null, intentGoal: null, spare: null })
     else if (!resumeId) setPrefs(useFinanceStore.getState(), { intent: draft.intent ?? null })
     // Once, on entry: a resumed draft already wrote its intent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -195,6 +196,8 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
   }
   const chooseTrim = (lineId: string) => { setDeclined((d) => d.filter((x) => x !== lineId)); saveTrims(useFinanceStore.getState(), withTrim(plan, prefs.trims, lineId)) }
   const undoTrim = (lineId: string) => (declined.includes(lineId) ? setDeclined((d) => d.filter((x) => x !== lineId)) : void saveTrims(useFinanceStore.getState(), withoutTrim(prefs.trims, lineId)))
+  const acceptSpare = (id: string) => void saveSpare(useFinanceStore.getState(), { ...prefs.spare, [id]: true })
+  const undoSpare = (id: string) => void saveSpare(useFinanceStore.getState(), Object.fromEntries(Object.entries(prefs.spare).filter(([k]) => k !== id)))
   const backToQuestions = (id?: string) => {
     setReviewing(false)
     setApproveFailed(null)
@@ -265,7 +268,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
         <p className="text-sm text-[var(--color-brand-text-secondary)]">{words.t('goalpick.lead')}</p>
         <div className="flex flex-col gap-2">
           {goals.map((g) => (
-            <SelectableCard key={g.id} as="action" layout="list" onClick={() => { setPrefs(useFinanceStore.getState(), { intentGoal: g.id }); setDraft((d) => ({ ...d, intentGoal: g.id })) }}>
+            <SelectableCard key={g.id} as="action" layout="list" onClick={() => { setPrefs(useFinanceStore.getState(), { intentGoal: g.id, spare: null }); setDraft((d) => ({ ...d, intentGoal: g.id })) }}>
               <Target className="size-[18px]" aria-hidden /><span dir="auto" className="flex-1 text-start text-[0.9375rem] font-medium">{g.name}</span><ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
             </SelectableCard>
           ))}
@@ -324,7 +327,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
           madeOn={resumeId ? useFinanceStore.getState().budgetPlans.find((x) => x.id === resumeId)?.planner?.asOf ?? null : null} intentName={plan.meta.intent ? words.t(`budget.${plan.meta.intent}` as 'budget.save') : null}
           approving={approving} failed={approveFailed}
           onConfirmOrder={(order) => void saveDebtOrder(useFinanceStore.getState(), order)}
-          onAcceptTrim={chooseTrim} onUndoTrim={undoTrim} onDeclineTrim={(id) => setDeclined((d) => (d.includes(id) ? d : [...d, id]))}
+          onAcceptTrim={chooseTrim} onUndoTrim={undoTrim} onAcceptSpare={acceptSpare} onUndoSpare={undoSpare} onDeclineTrim={(id) => setDeclined((d) => (d.includes(id) ? d : [...d, id]))}
           onScenario={(sc) => void saveScenario(useFinanceStore.getState(), sc)}
           onChange={() => backToQuestions()} onQuestions={(id) => backToQuestions(id ?? plan.questions[0]?.id)}
           onApprove={approve} onAskChat={() => useSettingsStore.getState().openAiChatWithSeed(words.t('ask.title'))}

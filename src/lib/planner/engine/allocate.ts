@@ -1,6 +1,7 @@
 import type { Intent, Loose, Scenario } from '../types'
 import { shareCapped, amortising, toMinor } from '../money'
 import { payoffTarget, proposed } from './debts'
+import { spareProposal } from './spare'
 
 export const TIERS = {
   needs: 'Needs',
@@ -166,6 +167,17 @@ export function allocate(n: Loose, policy: Loose, snap: Loose, scenario: Loose =
   const shared = intent ? SHARED[intent] : prefs.goalBeforeReserve ? ['costly', 'goals', 'reserve', 'longterm'] : ['costly', 'reserve', 'goals', 'longterm']
   for (const k of ['living', 'catchup', 'starter', ...shared]) step[k]()
 
+  // D48: what is left after every step, offered to the intent's targets; an accepted row (prefs.spare) tops up its line.
+  const owedShort = parts.filter((p: Loose) => MUST.has(p.tier)).reduce((s: Loose, p: Loose) => s + (p.want - p.funded), 0) - undistributed
+  const spare = intent && !rankNeeded && owedShort <= 0 && avail > 0 ? spareProposal(n, policy, parts, avail, intent, chosenGoal, prefs.spare) : null
+  for (const r of spare?.rows ?? []) {
+    if (!r.accepted) continue
+    const p = parts.find((x: Loose) => x.id === r.line && (r.kind !== 'goal' || x.kind === 'goal'))
+    if (p) { p.want += r.amount; p.funded += r.amount; p.spare = (p.spare ?? 0) + r.amount }
+    else parts.push({ id: r.line, ref: r.id, kind: r.kind === 'debt' ? 'debt_extra' : r.kind, tier: r.kind === 'debt' ? 'costly' : r.kind === 'goal' ? 'goals' : 'reserve', want: r.amount, funded: r.amount, spare: r.amount })
+    avail -= r.amount
+  }
+
   // One display line per record: a spending line, a known cost or a debt gathers its steady and catch-up parts.
   const sumF = (ps: Loose) => ps.reduce((s: Loose, p: Loose) => s + p.funded, 0)
   const sumW = (ps: Loose) => ps.reduce((s: Loose, p: Loose) => s + p.want, 0)
@@ -183,7 +195,7 @@ export function allocate(n: Loose, policy: Loose, snap: Loose, scenario: Loose =
     const tier = own.find((p: Loose) => MUST.has(p.tier))?.tier ?? own[0].tier
     lines.push({ id: x.id, kind: 'known', tier, group: x.group, label: `${x.label} (due ${x.due})`, ref: x.id, want: sumW(own), funded: sumF(own), steady: x.steady, trim: 0, prov: x.prov, conv: x.conv })
   }
-  const one = (p: Loose, extra: Loose) => lines.push({ id: p.id, kind: p.kind, tier: p.tier, want: p.want, funded: p.funded, trim: 0, ...extra })
+  const one = (p: Loose, extra: Loose) => lines.push({ id: p.id, kind: p.kind, tier: p.tier, want: p.want, funded: p.funded, trim: 0, ...(p.spare ? { spare: p.spare } : {}), ...extra })
   const debt = (id: Loose) => n.debts.find((d: Loose) => d.id === id)
   for (const d of n.debts) {
     const own = parts.filter((p: Loose) => p.ref === d.id && p.kind === 'debt_min')
@@ -214,5 +226,6 @@ export function allocate(n: Loose, policy: Loose, snap: Loose, scenario: Loose =
     suggestedOrder: [...new Set(owed.map((d) => d.ref))].sort((a, b) => { const x = n.debts.find((d: Loose) => d.id === a); const y = n.debts.find((d: Loose) => d.id === b); return x && y ? proposed(x, y) : x ? -1 : y ? 1 : Number(Boolean(owed.find((d) => d.ref === b)?.legalRisk)) - Number(Boolean(owed.find((d) => d.ref === a)?.legalRisk)) || cmp({ id: a }, { id: b }) }),
     firstMissed: rankNeeded ? null : missed ? lineOf(missed)?.label ?? missed.id : null,
     costlyTarget: target?.id ?? null, costlyThreshold: n.threshold.apr, costlyBasis: n.threshold.basis, strategy,
+    spare,
   }
 }

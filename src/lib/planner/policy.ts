@@ -65,6 +65,12 @@ export const POLICY = {
   flatMismatchShare: 0.05,
   /** A family or friend debt with no agreed schedule and no stated expectation is planned over this many months. */
   informalHorizonMonths: 12,
+  /** D48: months of needs and payments kept free before spare money is proposed to an intent's targets. */
+  spareCushionMonths: { usual: 1, variableIncome: 2 },
+  /** D48: the most targets one spare-money proposal names. */
+  spareMaxRows: 3,
+  /** D48: each proposed amount is rounded down to this many major units of the plan currency. */
+  spareRoundTo: 50,
   /** Default priority of a goal, a non-essential dated cost and a flexible family debt when the user gave none (1 = first). */
   defaultPriority: { goal: 2, knownCost: 3, flexDebt: 1 },
 
@@ -143,6 +149,9 @@ export const POLICY_BASIS: Loose = {
   costlyAprFallback: { basis: 'choice', note: 'only without the user\'s own rate and without any snapshot rate' },
   flatMismatchShare: { basis: 'choice', note: 'rounding in a quoted instalment; beyond it the balance or the rate is wrong and is asked' },
   informalHorizonMonths: { basis: 'choice', note: 'used until the user says when the money is expected back' },
+  spareCushionMonths: { basis: 'choice', note: 'D48 (councils 9 and 9b): cash in hand for an Egyptian household, one month of needs and payments; two when income varies (D25, D39). It replaces a share percentage: nothing moves without Accept.' },
+  spareMaxRows: { basis: 'choice', note: 'D48: at most three proposals, so the choice stays readable on one screen.' },
+  spareRoundTo: { basis: 'choice', note: 'D48: a round amount a person can set up as a monthly transfer; rounded down once, so no target gets more than its cap.' },
   defaultPriority: { basis: 'choice', note: 'until the user orders their goals' },
   horizonDays: { basis: 'choice', note: 'about one quarter' },
   ledgerLookaheadDays: { basis: 'choice', note: 'two months: covers the next monthly and semimonthly cycle of every bill after the window' },

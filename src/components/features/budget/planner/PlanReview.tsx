@@ -10,7 +10,7 @@ import { canApprove, cardOfLine, movesOf, rankMatters, whatIfsOf, type WhatIf } 
 import { debtOrderOf, helpOf } from '@/lib/planner/review/help'
 import type { HeldPrefs } from '@/lib/planner/review/prefs'
 import { groupsOf, leftOf, mustOf, shareOf, STEP_CAT, stepParts } from '@/lib/planner/review/steps'
-import { extraNote, headlineOf, lineLabel, sourceChip, stepName } from '@/lib/planner/review/text'
+import { extraNote, headlineOf, lineLabel, sourceChip, spareRowText, spareText, stepName } from '@/lib/planner/review/text'
 import type { Loose, Plan, Profile, Scenario, Snapshot } from '@/lib/planner/types'
 import { LearningNote } from '../LearningNote'
 import { LedgerRowBase } from '../LedgerRow'
@@ -50,6 +50,9 @@ export interface PlanReviewProps {
   onUndoTrim: (lineId: string) => void
   onDeclineTrim: (lineId: string) => void
   onScenario: (s: Scenario) => void
+  /** D48: accepting a spare-money row stores only its target; the engine works out the amount each month. */
+  onAcceptSpare: (targetId: string) => void
+  onUndoSpare: (targetId: string) => void
   onChange: () => void
   onQuestions: (questionId?: string) => void
   onApprove: () => void
@@ -61,7 +64,10 @@ export function PlanReview(p: PlanReviewProps) {
   const { words, plan, prefs } = p
   const a = plan.alloc
   const [sheet, setSheet] = useState<Sheet>(null)
+  const [notNow, setNotNow] = useState<string[]>([])
   const close = () => setSheet(null)
+  const sp = plan.spare ?? null
+  const spareWords = sp ? spareText(words, plan, sp) : null
   const f = (x: number) => words.money(x, plan.cur)
   const h = headlineOf(words, plan, helpOf(plan, p.declined, prefs.trims))
   const parts = useMemo(() => stepParts(plan), [plan])
@@ -107,6 +113,32 @@ export function PlanReview(p: PlanReviewProps) {
     <div className="flex flex-col gap-3" data-review="plan" data-can-approve={ok ? 'yes' : 'no'}>
       <h2 className="text-xl font-semibold tracking-tight" tabIndex={-1}>{words.t('plan.your_plan')}</h2>
       {p.intentName ? <p className="text-xs text-[var(--color-brand-text-secondary)]" data-intent={plan.meta.intent}>{words.t('plan.built_for', { a: p.intentName })}{plan.meta.intentGoal ? ` ${words.t('plan.goal_first', { a: words.plain(plan.goals.find((g) => g.id === plan.meta.intentGoal)?.label ?? '') })}` : ''}</p> : null}
+      {sp && spareWords ? (
+        <Card padding="md" className="flex flex-col gap-2" data-spare>
+          <p className="text-sm font-semibold" dir="auto">{spareWords.head}</p>
+          {spareWords.compare ? <p className="text-xs text-[var(--color-brand-text-secondary)]" dir="auto">{spareWords.compare}</p> : null}
+          {spareWords.none ? <p className="text-sm text-[var(--color-brand-text-secondary)]" dir="auto">{spareWords.none}</p> : null}
+          {sp.rows.map((r, i) => {
+            if (!r.accepted && notNow.includes(r.id)) return null
+            const t = spareRowText(words, plan, r, i)
+            return (
+              <div key={r.id} className="flex flex-col gap-1" data-spare-row={r.id} data-spare-amount={r.amount} data-spare-accepted={r.accepted ? 'yes' : 'no'}>
+                <p className="text-sm" dir="auto">{r.accepted ? words.t('spare.accepted', { amount: f(r.amount), name: t.name }) : `${t.text}${t.why ? ` ${t.why}` : ''}`}</p>
+                {t.card ? <small className="text-xs text-[var(--color-brand-text-secondary)]" dir="auto">{t.card}</small> : null}
+                <div className="flex gap-2">
+                  {r.accepted ? <Button size="touch" variant="ghost" aria-label={`${words.t('build.undo')}: ${t.name}`} onClick={() => p.onUndoSpare(r.id)}>{words.t('build.undo')}</Button> : (
+                    <>
+                      <Button size="touch" aria-label={`${words.t('spare.accept')}: ${t.name}`} onClick={() => p.onAcceptSpare(r.id)}>{words.t('spare.accept')}</Button>
+                      <Button size="touch" variant="ghost" aria-label={`${words.t('plan.not_now')}: ${t.name}`} onClick={() => setNotNow((x) => [...x, r.id])}>{words.t('plan.not_now')}</Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+          {sp.rows.length ? <small className="text-xs text-[var(--color-brand-text-secondary)]" dir="auto">{spareWords.rest}</small> : null}
+        </Card>
+      ) : null}
       {p.prices ? (
         <PromptBanner tone="warning" title={words.t('plan.prices_updated_on_a', { a: words.dayY(p.prices.date) })} confirmLabel={words.t('plan.what_changes_in_your_plan')} onConfirm={() => setSheet({ kind: 'prices' })} />
       ) : null}

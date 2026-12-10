@@ -4,7 +4,7 @@ import { PLANNER_EN, type PlannerCopyKey } from '@/lib/i18n/planner/plannerCopy'
 import type { PlannerWords } from '@/lib/i18n/planner/plannerWords'
 import { askText } from '../flow/text'
 import { POLICY } from '../policy'
-import type { Loose, Plan, PlanLine } from '../types'
+import type { Loose, Plan, PlanLine, SpareProposal, SpareRow } from '../types'
 import { helpOf, type Help } from './help'
 import { STEP_KEYS } from './steps'
 
@@ -179,6 +179,29 @@ export function extraNote(w: ReviewWords, plan: Plan): string {
   if (!l || !d) return ''
   const why = plan.alloc.strategy === 'snowball' ? w.t('plan.extra_why_small') : d.legalRisk ? w.t('plan.extra_why_legal') : d.aprUnknown ? w.t('plan.extra_why_unknown') : w.t('plan.extra_why_rate', { a: w.ltr(`${d.effApr}%`) })
   return w.t('plan.extra_goes', { a: w.label(d.label), b: w.money(l.funded, plan.cur), c: why })
+}
+
+/** D48: one row of the spare-money proposal in the person's words: what Buddgy suggests, why, and the card caveat. */
+export function spareRowText(w: ReviewWords, plan: Plan, row: SpareRow, index: number): { name: string; text: string; why: string; card: string } {
+  const amount = w.money(row.amount, plan.cur)
+  const name = row.kind === 'reserve' ? lineLabel(w, { id: row.line, label: row.label }) : row.kind === 'goal' ? w.plain(row.label) : w.label(row.label)
+  const text = row.kind === 'reserve' ? w.t('spare.row.reserve', { amount }) : w.t(row.kind === 'debt' ? 'spare.row.debt' : 'spare.row.goal', { amount, name })
+  const why = row.kind !== 'debt' ? '' : row.legalRisk ? w.t('spare.why.legal') : row.estimated ? w.t('spare.why.unknown') : row.top ? w.t('spare.why.highest') : index > 0 ? w.t('spare.why.next') : ''
+  return { name, text, why, card: row.inUse ? w.t('spare.card') : '' }
+}
+
+/** D48: the lines around the rows: what is left, the rate comparison under Save more, what stays free, or why nothing is offered. */
+export function spareText(w: ReviewWords, plan: Plan, sp: SpareProposal): { head: string; compare: string; rest: string; none: string } {
+  const f = (x: number) => w.money(x, plan.cur)
+  const pct = (x: number) => w.ltr(`${Math.round(x * 10) / 10}%`)
+  const c = sp.compare
+  const compare = !c ? '' : c.rate === null ? w.t('spare.compare_unknown', { name: w.label(c.label) }) : c.saving === null ? '' : w.t('spare.compare', { name: w.label(c.label), rate: pct(c.rate), saving: pct(c.saving) })
+  return {
+    head: w.t('spare.head', { a: f(plan.alloc.free) }),
+    compare,
+    rest: w.t('spare.rest', { left: f(sp.left), cushion: f(sp.cushion), months: w.plural(sp.months, w.t('word.month')) }),
+    none: sp.reason === 'no_target' ? w.t(key(`spare.none.${plan.meta.intent ?? 'debt'}`)) : '',
+  }
 }
 
 /** The engine's effect names are lookup keys (pricesUpdated), not words shown. */
