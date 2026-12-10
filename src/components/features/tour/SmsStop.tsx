@@ -63,6 +63,7 @@ export function SmsStop() {
         ? { label: copy.sms.setUp, onClick: () => setGuide(true), loading: iosMajor === undefined && guide }
         : { label: copy.sms.turnOn, onClick: () => void turnOn(), loading: busy }}
       ghost={{ label: copy.later, onClick: () => leave(false) }}
+      dismissable={false}
     >
       <div className="flex h-[min(300px,36dvh)] w-full justify-center overflow-hidden bg-[var(--color-brand-bg)]">
         <SmsLockHero platform={ios ? 'ios' : 'android'} story={copy.sms.story} />

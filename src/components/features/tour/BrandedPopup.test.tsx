@@ -3,6 +3,8 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 vi.mock('@/components/ai/BuddgyIcon', () => ({ BuddgyIcon: () => null }))
+const dismissable = vi.fn()
+vi.mock('@/hooks/useDismissable', () => ({ useDismissable: (open: boolean) => dismissable(open) }))
 
 import { BrandedPopup } from './BrandedPopup'
 
@@ -23,5 +25,19 @@ describe('BrandedPopup size', () => {
     expect(out).toContain('tour-popup')
     expect(out).toContain('rounded-3xl')
     expect(out).not.toContain('tour-full')
+  })
+})
+
+describe('BrandedPopup back', () => {
+  const props = { title: 'Bank messages', body: 'Body', primary: { label: 'Turn on', onClick: () => {} }, ghost: { label: 'Later', onClick: () => {} } }
+  it('takes the ghost on back by default', () => {
+    dismissable.mockClear()
+    renderToStaticMarkup(createElement(BrandedPopup, props))
+    expect(dismissable).toHaveBeenLastCalledWith(true)
+  })
+  it('leaves back to the tour inside a running stop', () => {
+    dismissable.mockClear()
+    renderToStaticMarkup(createElement(BrandedPopup, { ...props, dismissable: false }))
+    expect(dismissable).toHaveBeenLastCalledWith(false)
   })
 })

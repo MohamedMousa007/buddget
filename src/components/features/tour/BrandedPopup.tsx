@@ -20,16 +20,18 @@ export interface BrandedPopupProps {
   size?: 'default' | 'compact' | 'full'
   /** A small mark on Buddgy's corner (the reminders bell). */
   badge?: ReactNode
+  /** False inside a running stop: back and Escape fall through to the tour, which asks to pause, instead of taking the ghost. Default true. */
+  dismissable?: boolean
 }
 
 /**
  * The tour's centred branded moment over a uniform scrim: Buddgy on top with the why, a hero, two actions. Below the
  * tour bar, so Skip and pause still work; not a `data-modal-layer`, so the tour never reads it as a sheet.
  */
-export function BrandedPopup({ title, body, mood = 'talking', children, primary, ghost, size = 'default', badge }: BrandedPopupProps) {
+export function BrandedPopup({ title, body, mood = 'talking', children, primary, ghost, size = 'default', badge, dismissable = true }: BrandedPopupProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLElement>(null)
-  useDismissable(true, () => ghost?.onClick())
+  useDismissable(dismissable, () => ghost?.onClick())
   useEffect(() => {
     panelRef.current?.focus()
   }, [])
