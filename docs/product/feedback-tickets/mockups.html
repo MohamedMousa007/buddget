@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback and tickets: mockups (user + admin)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Light-theme tokens copied from src/app/globals.css (values only; the app reads the same names). */
+:root{
+  --color-brand-primary:#0D8578;--color-brand-primary-ink:#0B7568;--color-brand-primary-soft:#E3F6F3;--color-brand-on-primary:#FFFFFF;--color-brand-primary-bright:#12B0A0;
+  --color-brand-red:#BE343A;--color-brand-red-soft:#FBE7E7;--color-brand-green:#0F7635;--color-brand-green-soft:#E3F5EA;--color-brand-amber:#8C5E0A;--color-brand-amber-soft:#FBF0DA;
+  --color-brand-bg:#F4F7F6;--color-brand-card:#FFFFFF;--color-brand-elevated:#ECF1F0;--color-brand-sunken:#E2E9E8;--color-brand-border:#DDE6E4;--color-brand-border-strong:#CBD6D3;
+  --color-brand-text-primary:#0D1A18;--color-brand-text-secondary:#566B68;--color-brand-text-muted:#5F6968;
+  --color-cat-4:#6E7BF2;--color-cat-5:#389BD9;--color-cat-3:#E5684D;
+  --font-sans:'Geist',system-ui,sans-serif;--font-ar:'IBM Plex Sans Arabic',sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EEED;font-family:var(--font-sans);color:var(--color-brand-text-primary)}
+.doc{max-width:1400px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:20px;margin:48px 0 6px}
+.lede{color:var(--color-brand-text-secondary);max-width:860px;line-height:1.5;font-size:14px}
+.note{font-size:12.5px;color:var(--color-brand-text-secondary);max-width:393px;line-height:1.45;margin-top:10px}
+.note b{color:var(--color-brand-text-primary)}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:18px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;margin-bottom:8px}
+.tag.before{background:var(--color-brand-sunken);color:var(--color-brand-text-secondary)}
+.tag.after{background:var(--color-brand-primary-soft);color:var(--color-brand-primary-ink)}
+/* Phone: real 393x852 frame */
+.phone{width:393px;height:852px;border-radius:44px;background:var(--color-brand-bg);border:10px solid #0D1A18;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(13,26,24,.18)}
+.status{height:47px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 6px;font-size:15px;font-weight:600}
+.scrim{position:absolute;inset:0;background:rgba(13,26,24,.35)}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:88%;background:var(--color-brand-card);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.grab{width:36px;height:5px;border-radius:9px;background:var(--color-brand-border-strong);margin:8px auto 4px}
+.sh{display:flex;align-items:center;gap:10px;padding:8px 16px 10px}
+.sh .t{flex:1;min-width:0}.sh .t b{display:block;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh .t small{font-size:13px;color:var(--color-brand-text-secondary);display:flex;gap:8px;align-items:center;margin-top:2px}
+.ib{width:32px;height:32px;border-radius:999px;background:var(--color-brand-elevated);display:grid;place-items:center;font-size:15px;flex:none;position:relative}
+.ib::after{content:'';position:absolute;inset:-6px}
+.body{flex:1;overflow:hidden;padding:4px 20px 20px}
+.btn{height:48px;border-radius:12px;background:var(--color-brand-primary);color:var(--color-brand-on-primary);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.btn.cta{height:52px}.btn.out{background:transparent;border:1px solid var(--color-brand-border-strong);color:var(--color-brand-text-primary)}
+.btn.soft{background:var(--color-brand-primary-soft);color:var(--color-brand-primary-ink)}
+.list{border:1px solid var(--color-brand-border);border-radius:16px;overflow:hidden;background:var(--color-brand-card)}
+.li{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--color-brand-border);min-height:64px;align-items:center}
+.li:first-child{border-top:0}
+.ic{width:36px;height:36px;border-radius:10px;background:var(--color-brand-elevated);display:grid;place-items:center;flex:none;font-size:16px}
+.ic.on{background:var(--color-brand-primary-soft)}
+.li .m{flex:1;min-width:0}.li .m b{font-size:15px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .m span{font-size:13px;color:var(--color-brand-text-secondary);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.time{font-size:12px;color:var(--color-brand-text-muted);font-family:var(--font-mono)}
+.dot{width:8px;height:8px;border-radius:9px;background:var(--color-brand-primary);display:inline-block}
+.xs{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:2.5px 8px;border-radius:999px}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.p-brand{background:var(--color-brand-primary-soft);color:var(--color-brand-primary-ink)}
+.p-warn{background:var(--color-brand-amber-soft);color:var(--color-brand-amber)}
+.p-good{background:var(--color-brand-green-soft);color:var(--color-brand-green)}
+.p-bad{background:var(--color-brand-red-soft);color:var(--color-brand-red)}
+.p-neutral{background:var(--color-brand-elevated);color:var(--color-brand-text-secondary)}
+.grp{font-size:12px;font-weight:600;color:var(--color-brand-text-secondary);margin:16px 2px 8px;display:flex;justify-content:space-between}
+.seg{display:flex;background:var(--color-brand-elevated);border-radius:12px;padding:3px;gap:3px}
+.seg div{flex:1;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;color:var(--color-brand-text-secondary)}
+.seg .sel{background:var(--color-brand-card);color:var(--color-brand-text-primary);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.inp{min-height:48px;border-radius:12px;background:var(--color-brand-elevated);border:1px solid var(--color-brand-border);padding:13px 14px;font-size:15px;color:var(--color-brand-text-muted)}
+.inp.ta{min-height:120px}
+.lbl{font-size:13px;font-weight:600;margin:14px 0 6px}
+.grid6{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{border:1px solid var(--color-brand-border);border-radius:12px;padding:11px 12px;min-height:52px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;background:var(--color-brand-card)}
+.card.sel{border:2px solid var(--color-brand-primary);background:var(--color-brand-primary-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--color-brand-elevated);color:var(--color-brand-text-secondary)}
+.hint{font-size:12.5px;color:var(--color-brand-text-muted);line-height:1.45;margin-top:10px}
+.thread{display:flex;flex-direction:column;gap:3px;padding:6px 16px}
+.day{align-self:center;font-size:11px;font-weight:600;background:var(--color-brand-elevated);color:var(--color-brand-text-secondary);border-radius:999px;padding:4px 12px;margin:10px 0}
+.b{max-width:82%;padding:9px 14px;border-radius:18px;font-size:15px;line-height:1.35}
+.b.me{align-self:flex-end;background:var(--color-brand-primary);color:var(--color-brand-on-primary)}
+.b.them{align-self:flex-start;background:var(--color-brand-elevated)}
+.who{font-size:12px;font-weight:600;color:var(--color-brand-text-secondary);margin:10px 4px 3px;display:flex;align-items:center;gap:6px}
+.av{width:22px;height:22px;border-radius:99px;background:var(--color-cat-4);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.meta{font-size:11px;color:var(--color-brand-text-muted);margin:2px 6px 0;font-family:var(--font-mono)}
+.meta.r{align-self:flex-end}
+.sys{align-self:center;font-size:12px;color:var(--color-brand-text-secondary);margin:10px 0;text-align:center}
+.composer{border-top:1px solid var(--color-brand-border);padding:8px 12px 30px;display:flex;gap:8px;align-items:flex-end;background:var(--color-brand-card)}
+.composer .inp{flex:1;min-height:44px;padding:11px 14px}
+.sq{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:18px}
+.sq.round{border-radius:999px;background:var(--color-brand-primary);color:#fff}
+.statuscard{margin:4px 16px 6px;border:1px solid var(--color-brand-border);border-radius:16px;padding:12px 14px;background:var(--color-brand-card)}
+.tl{display:flex;align-items:flex-start;margin-top:10px}
+.st{flex:1;text-align:center;font-size:11px;color:var(--color-brand-text-muted);position:relative}
+.st i{display:block;width:14px;height:14px;border-radius:99px;margin:0 auto 5px;background:var(--color-brand-sunken);border:2px solid var(--color-brand-card);box-shadow:0 0 0 1px var(--color-brand-border-strong);position:relative;z-index:1}
+.st.done i{background:var(--color-brand-primary);box-shadow:none}
+.st.now i{background:var(--color-brand-card);box-shadow:0 0 0 2px var(--color-brand-primary)}
+.st.done,.st.now{color:var(--color-brand-text-primary);font-weight:600}
+.st::before{content:'';position:absolute;top:7px;inset-inline-start:-50%;width:100%;height:2px;background:var(--color-brand-border)}
+.st:first-child::before{display:none}.st.done::before,.st.now::before{background:var(--color-brand-primary)}
+.st em{display:block;font-style:normal;font-weight:400;color:var(--color-brand-text-muted);font-family:var(--font-mono);font-size:10.5px;margin-top:1px}
+.resolve{border-top:1px solid var(--color-brand-border);padding:14px 16px 30px;background:var(--color-brand-card)}
+.faces{display:flex;justify-content:space-between;margin:10px 0}
+.face{width:56px;height:56px;border-radius:14px;border:1px solid var(--color-brand-border);display:grid;place-items:center;font-size:26px}
+.face.sel{border:2px solid var(--color-brand-primary);background:var(--color-brand-primary-soft)}
+.rtl{direction:rtl;font-family:var(--font-ar)}
+.rtl .time,.rtl .meta,.rtl .st em{direction:ltr;unicode-bidi:isolate}
+.flag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--color-brand-red);background:var(--color-brand-red-soft);border-radius:6px;padding:1px 6px;margin-inline-start:4px;vertical-align:middle}
+/* Admin desktop */
+.desk{width:1360px;min-height:820px;background:var(--color-brand-bg);border-radius:14px;border:1px solid var(--color-brand-border-strong);overflow:hidden;display:flex;box-shadow:0 20px 50px rgba(13,26,24,.12)}
+.nav{width:220px;background:var(--color-brand-card);border-inline-end:1px solid var(--color-brand-border);padding:18px 12px;font-size:14px}
+.nav .it{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-radius:10px;color:var(--color-brand-text-secondary)}
+.nav .it.on{background:var(--color-brand-primary-soft);color:var(--color-brand-primary-ink);font-weight:600}
+.nav .sub{padding-inline-start:26px;font-size:13px;height:34px}
+.cnt{font-family:var(--font-mono);font-size:12px}
+.main{flex:1;padding:24px 28px;min-width:0}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.ph h3{margin:0;font-size:22px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--color-brand-card);border:1px solid var(--color-brand-border);border-radius:16px;padding:14px}
+.kpi small{font-size:12px;color:var(--color-brand-text-secondary)}.kpi b{display:block;font-size:24px;font-family:var(--font-mono);margin-top:4px}
+.kpi em{font-style:normal;font-size:12px}
+.panel{background:var(--color-brand-card);border:1px solid var(--color-brand-border);border-radius:16px;overflow:hidden}
+.tb{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--color-brand-border);align-items:center;flex-wrap:wrap}
+.f{height:36px;border-radius:10px;border:1px solid var(--color-brand-border);padding:0 12px;display:flex;align-items:center;font-size:13px;gap:6px;background:var(--color-brand-card)}
+.f.on{border-color:var(--color-brand-primary);color:var(--color-brand-primary-ink);background:var(--color-brand-primary-soft)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:600;color:var(--color-brand-text-secondary);text-align:start;padding:10px 12px;border-bottom:1px solid var(--color-brand-border);font-size:12px}
+td{padding:10px 12px;border-bottom:1px solid var(--color-brand-border);vertical-align:middle}
+td .s{font-weight:600;font-size:14px}td .p{color:var(--color-brand-text-secondary);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.mono{font-family:var(--font-mono)}
+.chk{width:18px;height:18px;border:1.5px solid var(--color-brand-border-strong);border-radius:5px;display:inline-block;vertical-align:middle}
+.chk.on{background:var(--color-brand-primary);border-color:var(--color-brand-primary)}
+.bulk{background:var(--color-brand-text-primary);color:#fff;border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:13px;margin:12px}
+.bulk span.b2{background:rgba(255,255,255,.14);border-radius:8px;padding:6px 10px}
+.cols{display:grid;grid-template-columns:1fr 340px;gap:20px}
+.msg{padding:14px 18px;border-bottom:1px solid var(--color-brand-border);font-size:14px;line-height:1.45}
+.msg.note{background:color-mix(in oklab,var(--color-brand-amber-soft) 70%,white)}
+.msg .h{font-size:12px;color:var(--color-brand-text-muted);margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.msg .h b{color:var(--color-brand-text-primary)}
+.ev{padding:8px 18px;font-size:12px;color:var(--color-brand-text-secondary);border-bottom:1px solid var(--color-brand-border);background:var(--color-brand-bg)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--color-brand-border)}
+.tabs div{padding:10px 16px;font-size:13px;font-weight:600;color:var(--color-brand-text-secondary);border-bottom:2px solid transparent}
+.tabs .on{color:var(--color-brand-primary-ink);border-color:var(--color-brand-primary)}
+.tabs .onn{color:var(--color-brand-amber);border-color:var(--color-brand-amber)}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--color-brand-border);font-size:13px}
+.kv:first-child{border-top:0}.kv span:first-child{color:var(--color-brand-text-secondary)}
+.sel2{height:36px;border:1px solid var(--color-brand-border);border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:13px;min-width:170px;gap:6px}
+.split{display:flex}.split .btn{border-radius:12px 0 0 12px;height:44px;padding:0 16px}.split .btn+.btn{border-radius:0 12px 12px 0;border-inline-start:1px solid rgba(255,255,255,.3);padding:0 12px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:150px;padding:10px 4px 0}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.bars i{display:block;border-radius:3px 3px 0 0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--color-brand-text-secondary);padding:0 16px 12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.hbar{display:flex;align-items:center;gap:10px;font-size:13px;margin:8px 0}.hbar span{width:150px;color:var(--color-brand-text-secondary)}
+.hbar div{height:14px;border-radius:4px;background:var(--color-brand-primary-bright)}
+.reuse{font-size:12px;color:var(--color-brand-text-secondary);background:var(--color-brand-card);border:1px dashed var(--color-brand-border-strong);border-radius:12px;padding:10px 12px;max-width:1360px;margin-top:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="doc">
+<h1>Feedback and support tickets: mockups</h1>
+<p class="lede">Companion to <code>SPEC.md</code>. User screens on a real 393×852 frame (EN, plus one Arabic RTL), admin pages at desktop width. Light-theme tokens are taken from <code>globals.css</code>. <b>"Before" screens are reconstructed from the components in code</b> (<code>src/components/features/settings/hub/support/*</code>, <code>admin/views/SupportView.tsx</code>), not screenshots: rendering dev.buddget.app with a synthetic user was not possible in this session. Content is illustrative synthetic data.</p>
+
+<h2>1. Conversations list</h2>
+<div class="row">
+  <div>
+    <span class="tag before">Before (from code)</span>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="sh"><div class="t"><b>Messages</b></div><div class="ib">✕</div></div>
+        <div class="body">
+          <div class="btn" style="margin-bottom:12px">＋ New message</div>
+          <div class="list">
+            <div class="li"><div class="ic on">💬</div><div class="m"><b>SMS from CIB not added</b><span>buddget team: Could you send a screenshot of…</span></div><div class="r"><span class="time">2h <span class="dot"></span></span><span class="xs p-warn">Waiting for you</span></div></div>
+            <div class="li"><div class="ic">💬</div><div class="m"><b>Can I export to Excel?</b><span>You: Thanks!</span></div><div class="r"><span class="time">3d</span><span class="xs p-good">Resolved</span></div></div>
+            <div class="li"><div class="ic">💬</div><div class="m"><b>Dark mode on widgets</b><span>You: It would be great if…</span></div><div class="r"><span class="time">1w</span><span class="xs p-brand">Open</span></div></div>
+          </div>
+        </div>
+      </div></div>
+    <p class="note"><b>Issues:</b> 9.5px uppercase status; "Waiting for you" appears even after an acknowledgement; flat list with no grouping; the speaker prefix eats the preview; no expectation of reply time.</p>
+  </div>
+  <div>
+    <span class="tag after">After</span>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="sh"><div class="t"><b>Support</b><small>A person replies, usually within 24 hours</small></div><div class="ib">✕</div></div>
+        <div class="body">
+          <div class="btn cta">✎ Contact support</div>
+          <div class="grp"><span>Needs your reply</span><span class="mono">1</span></div>
+          <div class="list">
+            <div class="li"><div class="ic on">📨</div><div class="m"><b>SMS from CIB not added</b><span>Sara: Could you send a screenshot of the SMS?</span></div><div class="r"><span class="time">2h <span class="dot"></span></span><span class="pill p-warn">Needs your reply</span></div></div>
+          </div>
+          <div class="grp"><span>Open</span><span class="mono">1</span></div>
+          <div class="list">
+            <div class="li"><div class="ic">🛠</div><div class="m"><b>Budget total looks off</b><span>We're looking into it</span></div><div class="r"><span class="time">1d</span><span class="pill p-brand">We're on it</span></div></div>
+          </div>
+          <div class="grp"><span>Resolved and closed</span><span>Show 4 ▾</span></div>
+          <div class="hint">Ideas go to the <b style="color:var(--color-brand-primary-ink)">Ideas board</b>, where everyone can vote.</div>
+        </div>
+      </div></div>
+    <p class="note"><b>Reuses:</b> ModalShell, V3SheetHeader (+Subtitle), SettingsRow, Badge <code>sm</code> (sentence case), Button cta-block, ResolveGroupLabel-style group labels. <b>New:</b> nothing; grouping is list composition.</p>
+  </div>
+</div>
+
+<h2>2. New message</h2>
+<div class="row">
+  <div>
+    <span class="tag before">Before (from code)</span>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="sh"><div class="ib">←</div><div class="t"><b>New message</b></div><div class="ib">✕</div></div>
+        <div class="body">
+          <div class="seg"><div class="sel">🐞 Bug</div><div>💡 Idea</div><div>❓ Question</div></div>
+          <div class="inp" style="margin-top:16px">In a few words</div>
+          <div class="inp ta" style="margin-top:16px">What happened, and what did you expect?</div>
+          <div class="btn out" style="margin-top:16px">🖼 Attach a screenshot</div>
+          <div class="hint">We attach your app version, device and language so we can help faster.</div>
+          <div class="btn cta" style="margin-top:16px;opacity:.5">➤ Send message</div>
+        </div>
+      </div></div>
+    <p class="note"><b>Issues:</b> defaults to <b>Bug</b>; no Billing or Account choice; subject required; the screen context is always "/settings/help"; no reply-time expectation.</p>
+  </div>
+  <div>
+    <span class="tag after">After</span>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="sh"><div class="ib">←</div><div class="t"><b>Contact support</b></div><div class="ib">✕</div></div>
+        <div class="body">
+          <div class="lbl" style="margin-top:4px">What's it about?</div>
+          <div class="grid6">
+            <div class="card sel">🐞 Something's broken</div><div class="card">❓ Question</div>
+            <div class="card">💳 Billing & Pro</div><div class="card">🔐 Account & sign-in</div>
+            <div class="card">✉️ SMS & bank messages</div><div class="card">💡 Idea</div>
+          </div>
+          <div class="lbl">Tell us what happened</div>
+          <div class="inp ta" style="min-height:104px">A purchase SMS from CIB this morning didn't show up in Flow…</div>
+          <div class="btn out" style="margin-top:10px;height:44px">🖼 Add screenshot <span style="color:var(--color-brand-text-muted);font-weight:400">(up to 4)</span></div>
+          <div class="chips"><span class="chip">iOS 18.2</span><span class="chip">v1.0</span><span class="chip">Flow screen</span><span class="chip">English</span><span class="chip">ⓘ</span></div>
+          <div class="btn cta" style="margin-top:14px">➤ Send</div>
+          <div class="hint" style="text-align:center">A person on the team replies, usually within 24 hours. We'll notify you.</div>
+        </div>
+      </div></div>
+    <p class="note"><b>Reuses:</b> SelectableCard (2×3, no default), Textarea, AttachmentStrip, OptionChip-look context chips, Button cta-block. Subject optional (derived from the first line). The context chip "Flow screen" comes from <code>fromRoute</code> passed by the entry point.</p>
+  </div>
+</div>
+
+<h2>3. Thread with status, then the resolve card</h2>
+<div class="row">
+  <div>
+    <span class="tag before">Before (from code)</span>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="sh"><div class="ib">←</div><div class="t"><b>SMS from CIB not added</b><small><span class="mono">#124</span><span class="xs p-good">Resolved</span></small></div><div class="ib">✕</div></div>
+        <div class="thread" style="flex:1">
+          <span class="day">Today</span>
+          <div class="b me">A purchase SMS from CIB didn't show up in Flow.</div><span class="meta r">09:12 ✓</span>
+          <div class="who">buddget team · Sara</div>
+          <div class="b them">Fixed in today's update. Can you check again?</div><span class="meta">14:02</span>
+          <p class="hint" style="text-align:center;margin-top:16px">Marked resolved. Reply if you still need help and it reopens.</p>
+          <div class="statuscard" style="margin:8px 0;text-align:center"><b style="font-size:14px">How did we do?</b><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><span class="chip">👍 Good</span><span class="chip">👎 Not good</span></div></div>
+        </div>
+        <div class="composer"><div class="sq">🖼</div><div class="inp">Write a message</div><div class="sq round">➤</div></div>
+      </div></div>
+    <p class="note"><b>Issues:</b> no history; the only way to say "fixed" is to rate, and the only way to say "not fixed" is to type; the composer competes with the rating; images open outside the app.</p>
+  </div>
+  <div>
+    <span class="tag after">After: in progress</span>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="sh"><div class="ib">←</div><div class="t"><b>SMS from CIB not added</b><small><span class="mono">#124</span>· SMS & bank messages</small></div><div class="ib">⋯</div><div class="ib">✕</div></div>
+        <div class="statuscard">
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">We're on it</b><span class="pill p-brand">In progress</span></div>
+          <div class="tl"><div class="st done"><i></i>Received<em>09:12</em></div><div class="st now"><i></i>On it<em>10:30</em></div><div class="st"><i></i>Resolved</div><div class="st"><i></i>Closed</div></div>
+        </div>
+        <div class="thread" style="flex:1">
+          <span class="day">Today</span>
+          <div class="b me">A purchase SMS from CIB this morning didn't show up in Flow.</div><span class="meta r">09:12 ✓</span>
+          <span class="sys">Got it. Ticket #124. Usually a reply within 24h.</span>
+          <div class="who"><span class="av">S</span>Sara · buddget team</div>
+          <div class="b them">Thanks Mona, we can see it. Working on a fix, no action needed from you.</div><span class="meta">10:30</span>
+          <span class="sys">Sara set this to "We're on it" · 10:30</span>
+        </div>
+        <div class="composer"><div class="sq">🖼</div><div class="inp">Write a message</div><div class="sq round">➤</div></div>
+      </div></div>
+    <p class="note"><b>Reuses:</b> V3SheetHeader (leading back, ⋯ = CardActionMenu: Close conversation, Copy number), SupportThread bubbles, SupportComposer. <b>New part:</b> a status-timeline card. It is a composition of tokens, but it is used in one place only; propose it as <code>TicketStatusCard</code> under <code>support/</code>, not in <code>ui/</code>.</p>
+  </div>
+  <div>
+    <span class="tag after">After: resolved</span>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="sh"><div class="ib">←</div><div class="t"><b>SMS from CIB not added</b><small><span class="mono">#124</span>· SMS & bank messages</small></div><div class="ib">⋯</div><div class="ib">✕</div></div>
+        <div class="statuscard">
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Resolved</b><span class="pill p-good">Resolved</span></div>
+          <div class="tl"><div class="st done"><i></i>Received<em>09:12</em></div><div class="st done"><i></i>On it<em>10:30</em></div><div class="st now"><i></i>Resolved<em>14:02</em></div><div class="st"><i></i>Closed</div></div>
+        </div>
+        <div class="thread" style="flex:1">
+          <div class="who"><span class="av">S</span>Sara · buddget team</div>
+          <div class="b them">Fixed in today's update. Pull to refresh Flow and the purchase is there.</div><span class="meta">14:02</span>
+          <span class="sys">Sara marked this resolved · 14:02</span>
+        </div>
+        <div class="resolve">
+          <b style="font-size:16px">Did this solve it?</b>
+          <div style="display:flex;gap:8px;margin-top:10px"><div class="btn" style="flex:1">Yes, close it</div><div class="btn out" style="flex:1">No, I still need help</div></div>
+          <div style="margin-top:14px;font-size:13px;color:var(--color-brand-text-secondary)">How was the help? <span style="color:var(--color-brand-text-muted)">(after "Yes")</span></div>
+          <div class="faces"><div class="face">😞</div><div class="face">🙁</div><div class="face">😐</div><div class="face">🙂</div><div class="face sel">😄</div></div>
+        </div>
+      </div></div>
+    <p class="note"><b>Reuses:</b> ResolveSheet-style pinned footer (primary + quiet secondary), OptionChip faces (5 × 56px), Textarea for an optional comment. "No" reopens and focuses the composer. Auto-closes after 7 days.</p>
+  </div>
+</div>
+
+<h2>4. Arabic (RTL): thread in progress</h2>
+<div class="row">
+  <div>
+    <span class="tag after">After (AR)</span>
+    <div class="phone rtl"><div class="status" style="direction:ltr"><span>9:41</span><span>●●● ▮</span></div><div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="sh"><div class="ib">→</div><div class="t"><b>رسالة بنك CIB لم تُضف</b><small><span class="mono">#124</span>· رسائل البنك</small></div><div class="ib">⋯</div><div class="ib">✕</div></div>
+        <div class="statuscard">
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">نعمل عليها</b><span class="pill p-brand">قيد المعالجة</span></div>
+          <div class="tl"><div class="st done"><i></i>تم الاستلام<em>09:12</em></div><div class="st now"><i></i>نعمل عليها<em>10:30</em></div><div class="st"><i></i>تم الحل</div><div class="st"><i></i>مغلقة</div></div>
+        </div>
+        <div class="thread" style="flex:1">
+          <span class="day">اليوم</span>
+          <div class="b me">وصلتني رسالة شراء من CIB صباح اليوم ولم تظهر في التدفق.</div><span class="meta r" style="align-self:flex-start">09:12 ✓</span>
+          <span class="sys">وصلتنا. التذكرة رقم ‎#124‎. نردّ عادةً خلال 24 ساعة.</span>
+          <div class="who"><span class="av">س</span>سارة · فريق بادجت</div>
+          <div class="b them" style="align-self:flex-end">شكرًا منى، نرى المشكلة ونعمل على إصلاحها. لا يلزمك فعل شيء.</div><span class="meta" style="align-self:flex-end">10:30</span>
+        </div>
+        <div class="composer"><div class="sq">🖼</div><div class="inp">اكتب رسالة</div><div class="sq round" style="transform:scaleX(-1)">➤</div></div>
+      </div></div>
+    <p class="note"><b>Checks:</b> IBM Plex Sans Arabic via <code>html[data-locale='ar']</code>; numbers and times stay LTR (<code>font-mono-numbers</code>, isolated); pills in sentence form, at least 12px (no uppercase); the back arrow and send icon mirror; the timeline runs right to left.</p>
+  </div>
+</div>
+
+<h2>5. Admin: inbox</h2>
+<span class="tag before">Before (from code)</span>
+<p class="note" style="max-width:1100px">Page "Support desk": five KPI tiles; a segmented view switcher (Needs reply, Active, Mine, Unassigned, Needs triage, Resolved, Closed); one search box; a table with Ticket, Waiting (24h amber / 48h red), Status, Priority, Owner, Source, Opened. <b>Gaps:</b> no assignee, priority or category filters (the API supports two of them); no bulk actions; SLA from fixed constants, not the due columns; no "Waiting on user" or "Breaching" views; no keyboard flow.</p>
+<span class="tag after" style="margin-top:10px">After</span>
+<div class="desk">
+  <div class="nav">
+    <div style="font-weight:700;font-size:16px;padding:0 12px 14px">buddget admin</div>
+    <div class="it">Overview</div><div class="it">Users</div>
+    <div class="it on">Support desk <span class="cnt">7</span></div>
+    <div class="it sub on" style="background:none">Needs reply <span class="cnt">7</span></div>
+    <div class="it sub">Mine <span class="cnt">3</span></div>
+    <div class="it sub">Unassigned <span class="cnt" style="color:var(--color-brand-amber)">2</span></div>
+    <div class="it sub">Waiting on user <span class="cnt">5</span></div>
+    <div class="it sub">Breaching SLA <span class="cnt" style="color:var(--color-brand-red)">1</span></div>
+    <div class="it sub">Needs triage <span class="cnt">1</span></div>
+    <div class="it sub">Resolved</div><div class="it sub">All</div>
+    <div class="it sub">Analytics</div>
+    <div class="it">SMS</div><div class="it">Staff</div>
+  </div>
+  <div class="main">
+    <div class="ph"><h3>Needs reply</h3><div style="display:flex;gap:8px"><div class="btn out" style="height:40px;padding:0 14px;font-size:14px">Analytics</div><div class="btn" style="height:40px;padding:0 14px;font-size:14px">＋ New ticket</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><small>Needs reply</small><b>7</b><em style="color:var(--color-brand-text-muted)">oldest 26h</em></div>
+      <div class="kpi"><small>Breaching SLA</small><b style="color:var(--color-brand-red)">1</b><em style="color:var(--color-brand-text-muted)">first response</em></div>
+      <div class="kpi"><small>Unassigned</small><b style="color:var(--color-brand-amber)">2</b></div>
+      <div class="kpi"><small>Mine</small><b>3</b></div>
+      <div class="kpi"><small>Median first reply (7d)</small><b>3h 10m</b><em style="color:var(--color-brand-green)">▼ 22%</em></div>
+      <div class="kpi"><small>CSAT (30d)</small><b>92%</b><em style="color:var(--color-brand-text-muted)">24 ratings</em></div>
+    </div>
+    <div class="panel">
+      <div class="tb">
+        <div class="f" style="flex:1;max-width:320px">🔎 Search #number, subject, email</div>
+        <div class="f on">Assignee: Any ▾</div><div class="f">Priority ▾</div><div class="f">Category ▾</div><div class="f">Platform ▾</div><div class="f">Source ▾</div><div class="f">Created: 30d ▾</div>
+        <span style="margin-inline-start:auto;font-size:12px;color:var(--color-brand-text-muted)">j/k move · a assign me · r reply · e resolve</span>
+      </div>
+      <div class="bulk"><b>2 selected</b><span class="b2">Assign to… ▾</span><span class="b2">Status ▾</span><span class="b2">Priority ▾</span><span class="b2">Tag ▾</span><span style="margin-inline-start:auto;opacity:.7">Clear</span></div>
+      <table>
+        <tr><th style="width:36px"></th><th>Ticket</th><th>Category</th><th>Priority</th><th>SLA</th><th>Assignee</th><th>Last activity</th></tr>
+        <tr><td><span class="chk on"></span></td><td><div class="s"><span class="dot"></span> <span class="mono" style="color:var(--color-brand-text-muted)">#131</span> Charged twice for Pro</div><div class="p">User: I see two charges of 149 EGP on my card…</div></td><td><span class="pill p-neutral">Billing</span></td><td><span class="pill p-bad">Urgent</span></td><td><span class="pill p-bad">Breached 40m</span></td><td><span class="pill p-warn">Unassigned</span></td><td class="mono">4h</td></tr>
+        <tr><td><span class="chk on"></span></td><td><div class="s"><span class="dot"></span> <span class="mono" style="color:var(--color-brand-text-muted)">#129</span> Can't sign in with Google</div><div class="p">User: It says provider not available…</div></td><td><span class="pill p-neutral">Account</span></td><td><span class="pill p-warn">High</span></td><td><span class="pill p-warn">1h 20m left</span></td><td><span class="pill p-warn">Unassigned</span></td><td class="mono">6h</td></tr>
+        <tr><td><span class="chk"></span></td><td><div class="s"><span class="mono" style="color:var(--color-brand-text-muted)">#124</span> SMS from CIB not added</div><div class="p">User: Here's the screenshot 📷</div></td><td><span class="pill p-neutral">SMS</span></td><td><span class="pill p-neutral">Normal</span></td><td><span class="pill p-neutral">18h left</span></td><td>Sara</td><td class="mono">20m</td></tr>
+        <tr><td><span class="chk"></span></td><td><div class="s"><span class="mono" style="color:var(--color-brand-text-muted)">#120</span> Budget total looks off <span class="pill p-neutral" style="margin-inline-start:4px">Reopened ×1</span></div><div class="p">User: Still wrong after the update</div></td><td><span class="pill p-neutral">Bug</span></td><td><span class="pill p-neutral">Normal</span></td><td><span class="pill p-neutral">2d left</span></td><td>Omar</td><td class="mono">1d</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="reuse"><b>Reuses:</b> AdminShell nav, PageHeader, KpiGrid/StatTile, Panel, Toolbar, DataTable (row click → detail), Pill/StatusPill, SelectField filters, Input. <b>Additive:</b> DataTable <code>selectable</code> prop for bulk select (default off), and nav sub-items with counts (the existing <code>SupportDeskBadge</code> feed, extended).</div>
+
+<h2>6. Admin: ticket detail (assign, internal note, split send)</h2>
+<div class="desk">
+  <div class="nav"><div style="font-weight:700;font-size:16px;padding:0 12px 14px">buddget admin</div><div class="it">Overview</div><div class="it">Users</div><div class="it on">Support desk <span class="cnt">7</span></div><div class="it">SMS</div><div class="it">Staff</div></div>
+  <div class="main">
+    <div style="font-size:13px;color:var(--color-brand-text-secondary);margin-bottom:6px">← Needs reply</div>
+    <div class="ph"><h3><span class="mono" style="color:var(--color-brand-text-muted)">#124</span> SMS from CIB not added</h3><div style="display:flex;gap:8px"><span class="pill p-warn">Needs reply</span><span class="pill p-neutral">Normal</span><span class="pill p-neutral">18h to first-response SLA</span></div></div>
+    <div class="cols">
+      <div class="panel">
+        <div class="msg"><div class="h"><b>Mona Q.</b> · user · 09:12</div>A purchase SMS from CIB this morning didn't show up in Flow.</div>
+        <div class="ev">● Created via in-app · iOS 18.2 · v1.0 · Flow screen · auto-triaged as SMS (0.9)</div>
+        <div class="ev">● Omar assigned Sara · 09:40</div>
+        <div class="msg note"><div class="h"><b>Omar</b><span class="pill p-warn">🔒 Internal</span> 09:41</div>CIB changed the template on Dec 8. @Sara check the curated set before replying.</div>
+        <div class="msg"><div class="h"><b>Sara</b> · public · 10:30</div>Thanks Mona, could you send a screenshot of the SMS? Please hide the card digits.</div>
+        <div class="ev">● Status: Open → Waiting on user (Sara) · 10:30</div>
+        <div class="msg"><div class="h"><b>Mona Q.</b> · user · 13:51</div>Here it is 📷 <div style="margin-top:6px;width:110px;height:70px;border-radius:8px;background:var(--color-brand-sunken)"></div></div>
+        <div class="ev">● Status: Waiting on user → Open (user replied) · 13:51</div>
+        <div class="tabs"><div class="on">Reply to user</div><div>🔒 Internal note</div></div>
+        <div style="padding:14px 18px">
+          <div style="display:flex;gap:8px;margin-bottom:8px"><div class="sel2">⚡ Saved replies ▾</div><div class="sel2" style="min-width:auto">🖼 Image</div><span class="hint" style="margin:auto 0 auto auto">{{first_name}} → Mona · push in English</span></div>
+          <div class="inp ta" style="min-height:90px;color:var(--color-brand-text-primary)">Thanks {{first_name}}, we've updated the CIB template. Pull to refresh Flow and it will be there.</div>
+          <div style="display:flex;justify-content:flex-end;margin-top:10px"><div class="split"><div class="btn">Send & resolve</div><div class="btn">▾</div></div></div>
+          <div class="hint" style="text-align:end">Also: Send & wait for user (default) · Send & keep in progress</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="panel" style="padding:14px 16px">
+          <div class="kv"><span>Assignee</span><div class="sel2"><span class="av" style="width:20px;height:20px">S</span> Sara ▾</div></div>
+          <div class="kv"><span></span><span style="font-size:12px;color:var(--color-brand-primary-ink)">Assign to me</span></div>
+          <div class="kv"><span>Status</span><div class="sel2">Open ▾</div></div>
+          <div class="kv"><span>Priority</span><div class="sel2">Normal ▾</div></div>
+          <div class="kv"><span>Category</span><div class="sel2">SMS & bank ▾</div></div>
+          <div class="kv"><span>Tags</span><div class="sel2">cib, template ＋</div></div>
+        </div>
+        <div class="panel" style="padding:14px 16px">
+          <b style="font-size:14px">Follow-up</b>
+          <div style="display:flex;gap:6px;margin-top:8px"><span class="f">1 day</span><span class="f on">3 days</span><span class="f">Custom</span></div>
+          <div class="hint">Creates a to-do for you; it clears if the user replies first.</div>
+        </div>
+        <div class="panel" style="padding:14px 16px">
+          <b style="font-size:14px">SLA</b>
+          <div class="kv"><span>First response</span><span class="mono">met · 1h 18m</span></div>
+          <div class="kv"><span>Resolution due</span><span class="mono">Dec 15, 09:12</span></div>
+          <div class="kv"><span>Paused (waiting on user)</span><span class="mono">3h 21m</span></div>
+        </div>
+        <div class="panel" style="padding:14px 16px">
+          <b style="font-size:14px">Requester</b>
+          <div class="kv"><span>Plan</span><span>Free · founder</span></div>
+          <div class="kv"><span>Platform</span><span>iOS 18.2 · v1.0</span></div>
+          <div class="kv"><span>Other tickets</span><span>2 (1 open)</span></div>
+          <div class="btn out" style="height:40px;margin-top:8px;font-size:13px">Open user profile</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="reuse"><b>Reuses:</b> Panel, KeyValue, SelectField, Textarea, Pill, Button, SegmentedControl (tabs). <b>Changes:</b> the status and assignment events render inline in the thread (new event table); the Reply / Internal note tabs replace the segmented control, and the note composer takes the amber tint so the mode is visible before sending; the split send button is an additive Button group; "Save as reply" moves to an AdminSheet (no <code>window.prompt</code>); the staff list comes from <code>/api/admin/support/staff</code>, not a 200-ticket side load.</div>
+
+<h2>7. Admin: analytics</h2>
+<div class="desk">
+  <div class="nav"><div style="font-weight:700;font-size:16px;padding:0 12px 14px">buddget admin</div><div class="it">Overview</div><div class="it">Users</div><div class="it">Support desk <span class="cnt">7</span></div><div class="it sub on" style="background:var(--color-brand-primary-soft)">Analytics</div><div class="it">SMS</div><div class="it">Staff</div></div>
+  <div class="main">
+    <div class="ph"><h3>Support analytics</h3><div style="display:flex;gap:6px"><span class="f">7d</span><span class="f on">30d</span><span class="f">90d</span><span class="f">Category: All ▾</span></div></div>
+    <div class="kpis">
+      <div class="kpi"><small>Created</small><b>86</b><em style="color:var(--color-brand-text-muted)">▲ 12% vs prev.</em></div>
+      <div class="kpi"><small>Open backlog</small><b>14</b><em style="color:var(--color-brand-text-muted)">3 &gt; 3 days</em></div>
+      <div class="kpi"><small>Median first reply</small><b>3h 10m</b><em style="color:var(--color-brand-green)">▼ 22%</em></div>
+      <div class="kpi"><small>Median resolution</small><b>1d 4h</b><em style="color:var(--color-brand-green)">▼ 8%</em></div>
+      <div class="kpi"><small>SLA met</small><b>94%</b><em style="color:var(--color-brand-text-muted)">first response</em></div>
+      <div class="kpi"><small>CSAT (4-5 of 5)</small><b>92%</b><em style="color:var(--color-brand-text-muted)">reopen rate 6%</em></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+      <div class="panel"><div style="padding:14px 16px 0;font-weight:600;font-size:14px">Created vs resolved per day</div>
+        <div class="bars" style="padding:10px 16px 0">
+          <div><i style="height:30px;background:var(--color-cat-5)"></i></div><div><i style="height:52px;background:var(--color-cat-5)"></i></div><div><i style="height:40px;background:var(--color-cat-5)"></i></div><div><i style="height:76px;background:var(--color-cat-5)"></i></div><div><i style="height:60px;background:var(--color-cat-5)"></i></div><div><i style="height:44px;background:var(--color-cat-5)"></i></div><div><i style="height:90px;background:var(--color-cat-5)"></i></div><div><i style="height:70px;background:var(--color-cat-5)"></i></div><div><i style="height:56px;background:var(--color-cat-5)"></i></div><div><i style="height:38px;background:var(--color-cat-5)"></i></div><div><i style="height:64px;background:var(--color-cat-5)"></i></div><div><i style="height:82px;background:var(--color-cat-5)"></i></div><div><i style="height:48px;background:var(--color-cat-5)"></i></div><div><i style="height:58px;background:var(--color-cat-5)"></i></div>
+        </div>
+        <div class="legend" style="padding-top:10px"><span><i style="background:var(--color-cat-5)"></i>Created</span><span><i style="background:var(--color-brand-primary)"></i>Resolved (line in build)</span><span style="margin-inline-start:auto">Days in Africa/Cairo</span></div>
+      </div>
+      <div class="panel" style="padding:14px 16px"><b style="font-size:14px">By category</b>
+        <div class="hbar"><span>SMS & bank</span><div style="width:140px"></div><b class="mono">31</b></div>
+        <div class="hbar"><span>Bug</span><div style="width:100px"></div><b class="mono">22</b></div>
+        <div class="hbar"><span>Question</span><div style="width:70px"></div><b class="mono">15</b></div>
+        <div class="hbar"><span>Billing & Pro</span><div style="width:44px"></div><b class="mono">9</b></div>
+        <div class="hbar"><span>Account</span><div style="width:26px"></div><b class="mono">5</b></div>
+        <div class="hbar"><span>Idea</span><div style="width:18px"></div><b class="mono">4</b></div>
+      </div>
+      <div class="panel"><div style="padding:14px 16px;font-weight:600;font-size:14px">Per staff (30d)</div>
+        <table><tr><th>Staff</th><th>Assigned open</th><th>Replies</th><th>Median first reply</th><th>Resolved</th><th>CSAT</th></tr>
+          <tr><td>Sara</td><td class="mono">6</td><td class="mono">58</td><td class="mono">2h 05m</td><td class="mono">31</td><td><span class="pill p-good">95%</span></td></tr>
+          <tr><td>Omar</td><td class="mono">5</td><td class="mono">41</td><td class="mono">4h 40m</td><td class="mono">22</td><td><span class="pill p-good">88%</span></td></tr>
+          <tr><td>Unassigned</td><td class="mono" style="color:var(--color-brand-amber)">2</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td><td>—</td></tr>
+        </table></div>
+      <div class="panel" style="padding:14px 16px"><b style="font-size:14px">Backlog age</b>
+        <div class="hbar"><span>&lt; 1 day</span><div style="width:120px"></div><b class="mono">7</b></div>
+        <div class="hbar"><span>1-3 days</span><div style="width:70px"></div><b class="mono">4</b></div>
+        <div class="hbar"><span>3-7 days</span><div style="width:36px;background:var(--color-brand-amber)"></div><b class="mono">2</b></div>
+        <div class="hbar"><span>&gt; 7 days</span><div style="width:18px;background:var(--color-brand-red)"></div><b class="mono">1</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="reuse"><b>Reuses:</b> KpiGrid/StatTile (with delta sub-line), Panel, DataTable, SegmentedControl for the range. Charts follow the <code>dataviz</code> palette (cat ramp; red and amber only for aging). One RPC (<code>admin_support_analytics</code>) per range change; history comes from the nightly rollup.</div>
+</div>
+</body>
+</html>
