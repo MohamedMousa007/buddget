@@ -37,7 +37,7 @@ import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useUsageStore } from '@/lib/usage/usageStore'
 import { historyPrice } from './BillingHistory'
 import { PlansBlock } from './PlansBlock'
-import { BuyLine, StoreLinks, usePlanChoice } from './PlansView'
+import { BuyLine, StoreFine, StoreLinks, usePlanChoice } from './PlansView'
 import { monthView, multipleLabel } from './planBilling'
 
 /** Welcome to Pro: shown once after a first purchase, "Welcome back" after a restore. The card, three facts of the plan, one button. */
@@ -107,10 +107,10 @@ export function ProStateView({ me }: { me: BillingMe }) {
   const date = (iso: string | null) => plainDate(iso, locale)
   const inStore = android ? p.store.android : p.store.ios
 
-  const yearly = plans.find((x) => x.kind === 'annual') ?? plans[0]!
+  const yearly = plans.find((x) => x.kind === 'annual') ?? plans[0]
   const receipt = history.find((h) => h.kind === 'subscription' && h.priceMicros !== null)
-  const price = (receipt ? historyPrice(receipt) : '') || (plans.find((x) => x.kind === (view.period === 'monthly' ? 'monthly' : 'annual')) ?? yearly).price
-  const periodPrice = view.period === 'monthly' ? p.card.perMonth(price) : p.card.perYear(price)
+  const price = (receipt ? historyPrice(receipt) : '') || (plans.find((x) => x.kind === (view.period === 'monthly' ? 'monthly' : 'annual')) ?? yearly)?.price || ''
+  const periodPrice = !price ? '' : view.period === 'monthly' ? p.card.perMonth(price) : p.card.perYear(price)
   const ending = view.kind === 'canceled' || view.kind === 'issue'
 
   const purchase = async () => {
@@ -170,9 +170,11 @@ export function ProStateView({ me }: { me: BillingMe }) {
 
   const plansChoice = (
     <>
-      <PlansBlock plans={plans} selected={picked} onSelect={setPicked} disabled={busy} label={p.manage.plansTitle} />
-      <Button size="cta-block" loading={busy || shelf === 'loading'} onClick={() => void purchase()} className="font-bold">{trial ? p.keep.cta : chosen.kind === 'annual' ? p.continueYearly : p.continueMonthly}</Button>
+      <PlansBlock plans={plans} selected={picked} onSelect={setPicked} disabled={busy} pending={shelf === 'loading'} label={p.manage.plansTitle} />
+      <Button size="cta-block" loading={busy || shelf === 'loading'} disabled={!chosen} onClick={() => void purchase()} className="font-bold">{trial ? p.keep.cta : chosen?.kind === 'monthly' ? p.continueMonthly : p.continueYearly}</Button>
       <BuyLine line={line} busy={busy} />
+      <StoreFine chosen={chosen} />
+      <StoreLinks onRestore={() => void bringBack()} disabled={busy} />
     </>
   )
 
@@ -198,7 +200,7 @@ export function ProStateView({ me }: { me: BillingMe }) {
             mark: p.card.includedMark,
             included: p.card.included(Math.max(PRO_PACK_BONUS, rewards?.packBonusPercent ?? 0)),
             billing: trial
-              ? [p.card.thenPrice(yearly.price), p.card.noCharge]
+              ? [...(yearly ? [p.card.thenPrice(yearly.price)] : []), p.card.noCharge]
               : !fromStore ? [c.proName, view.until ? p.card.ends(date(view.until)) : '']
                 : [periodPrice, view.until ? (ending ? p.card.ends(date(view.until)) : p.card.next(date(view.until))) : ''],
           }}
@@ -264,8 +266,6 @@ export function ProStateView({ me }: { me: BillingMe }) {
               {sheet === 'plans' ? (
                 <>
                   <div className="grid gap-3.5 pt-2">{plansChoice}</div>
-                  <Fine>{android ? p.storeFine.android : p.storeFine.ios}</Fine>
-                  <StoreLinks onRestore={() => void bringBack()} disabled={busy} />
                 </>
               ) : stay ? (
                 <Card padding="md" className="space-y-3">

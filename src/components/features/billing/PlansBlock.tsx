@@ -1,5 +1,6 @@
 'use client'
 
+import { SkeletonList } from '@/components/ui/SkeletonList'
 import { cn } from '@/lib/utils'
 import { useRewardsCopy } from '@/lib/i18n/rewardsCopy'
 import type { PlanDisplay } from './planBilling'
@@ -9,16 +10,19 @@ interface Props {
   selected: 'annual' | 'monthly'
   onSelect: (kind: 'annual' | 'monthly') => void
   disabled?: boolean
+  /** The store has not answered yet: a placeholder stands where the prices will be. */
+  pending?: boolean
   /** Accessible name of the choice. */
   label: string
 }
 
 /**
  * The plans block of Plan and billing: yearly (gold "Best value" tag, the monthly equivalent, twelve months struck through)
- * above monthly. Prices come from `planDisplays`: the store's own when it has answered, the owner's for the region until then.
+ * above monthly. Prices come from `planDisplays`, the store's own; until it answers a skeleton stands in, and when it cannot the line under the buy button says why.
  */
-export function PlansBlock({ plans, selected, onSelect, disabled, label }: Props) {
+export function PlansBlock({ plans, selected, onSelect, disabled, pending, label }: Props) {
   const p = useRewardsCopy().plan
+  if (plans.length === 0) return pending ? <SkeletonList rows={2} /> : null
   return (
     <div role="radiogroup" aria-label={label} className="grid gap-3">
       {plans.map((plan) => {
