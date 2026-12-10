@@ -44,9 +44,10 @@ import {
   isDebtFullyPaid,
   totalPaidTowardDebt,
 } from '@/lib/utils/calculations'
-import { computeCreditCardOutstanding, creditUtilizationRatio } from '@/lib/debt/computeCreditCardBalance'
+import { computeCreditCardCredit, computeCreditCardOutstanding, creditUtilizationRatio } from '@/lib/debt/computeCreditCardBalance'
 import { clampFiatToAllowed } from '@/lib/utils/currencyPickerOptions'
 import { localTodayISO } from '@/lib/utils/localDate'
+import { cardPaySource } from '@/lib/debts/debtPayMethod'
 
 const LIST_CAP = 15
 const PAYMENTS_SHOWN = 10
@@ -124,6 +125,8 @@ const get_debt: ReadImpl = (args, ctx) => {
   const schedule = s.recurringDebtPayments.find((r) => r.debtId === d.id && r.isActive)
   const outstanding = d.debtType === 'credit_card' ? computeCreditCardOutstanding(d, s.expenses, s.debtPayments, s.exchangeRates, s.debts) : undefined
   const util = outstanding !== undefined ? creditUtilizationRatio(outstanding, d.creditLimit) : null
+  // CARD-AUDIT-1: paid in beyond what was owed; "credit on card", never cash or spendable.
+  const cardCredit = d.debtType === 'credit_card' ? round2(computeCreditCardCredit(d, s.expenses, s.debtPayments, s.exchangeRates, s.debts)) : 0
   return {
     ref: refOf(d.id),
     name: debtTitle(d),
@@ -141,7 +144,7 @@ const get_debt: ReadImpl = (args, ctx) => {
       ? { each: d.installmentAmount, count: d.installmentCount, every: d.installmentFrequency, first: d.startDate, provider: d.installmentProviderName ?? d.installmentProvider }
       : {}),
     ...(d.debtType === 'credit_card'
-      ? { limit: d.creditLimit, dueDay: d.paymentDueDay, graceDays: d.gracePeriodDays, minPercent: d.minimumPaymentPercent, usedPct: util === null ? undefined : Math.round(util * 100) }
+      ? { limit: d.creditLimit, dueDay: d.paymentDueDay, graceDays: d.gracePeriodDays, minPercent: d.minimumPaymentPercent, usedPct: util === null ? undefined : Math.round(util * 100), ...(cardCredit > 0 ? { cardCredit } : {}) }
       : {}),
     ...(d.notes ? { notes: text(d.notes, NOTE_CAP) } : {}),
     fullyPaid: isDebtFullyPaid(d, s.debtPayments, ctxBal),
@@ -574,7 +577,8 @@ function planPayment(args: Record<string, unknown>, ctx: ToolContext) {
   const useOwn = (args.method === undefined || args.method === null || args.method === '') && !!own && s.paymentMethods.some((m) => m.id === own && !m.closedAt)
   const method = resolveMethod(s, useOwn ? undefined : args.method)
   if (method.error) return { error: method.error }
-  const pmId = useOwn ? (own as string) : method.id
+  const named = !(args.method === undefined || args.method === null || args.method === '')
+  const pmId = useOwn ? (own as string) : named ? method.id : cardPaySource(debt, method.id, s)
   const computed = computeDebtPaymentRecord(debt, amount, payCur, base, s.exchangeRates, s.goldPricePerGram, s.debtPayments, ledger)
   if (!computed.ok) return { error: fail(computed.error) }
   const remaining = calculateDebtRemainingRaw(debt, s.debtPayments, ledger)

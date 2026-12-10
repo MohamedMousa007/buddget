@@ -10,7 +10,7 @@ import { canApprove, cardOfLine, movesOf, rankMatters, whatIfsOf, type WhatIf } 
 import { debtOrderOf, helpOf } from '@/lib/planner/review/help'
 import type { HeldPrefs } from '@/lib/planner/review/prefs'
 import { groupsOf, leftOf, mustOf, shareOf, STEP_CAT, stepParts } from '@/lib/planner/review/steps'
-import { extraNote, headlineOf, lineLabel, sourceChip, spareRowText, spareText, spareWhyNot, stepName } from '@/lib/planner/review/text'
+import { extraNote, headlineOf, lineLabel, sourceChip, spareRowText, spareText, spareWhyNot, stepName, goalRow } from '@/lib/planner/review/text'
 import type { Loose, Plan, Profile, Scenario, Snapshot } from '@/lib/planner/types'
 import { LearningNote } from '../LearningNote'
 import { LedgerRowBase } from '../LedgerRow'
@@ -69,6 +69,12 @@ export function PlanReview(p: PlanReviewProps) {
   const sp = plan.spare ?? null
   const spareWords = sp ? spareText(words, plan, sp) : null
   const f = (x: number) => words.money(x, plan.cur)
+  /** A hero cell's amount with its currency code small, so "11,300 EGP" fits a third of the strip (iOS round 12). */
+  const cellMoney = (x: number) => {
+    const text = f(x)
+    const at = text.lastIndexOf(' ')
+    return at < 0 ? text : <>{text.slice(0, at)}<small className="ms-1 text-[0.625rem] font-semibold">{text.slice(at + 1)}</small></>
+  }
   const h = headlineOf(words, plan, helpOf(plan, p.declined, prefs.trims))
   const parts = useMemo(() => stepParts(plan), [plan])
   const sensitivity = useMemo(() => whatIfsOf(plan), [plan])
@@ -146,9 +152,9 @@ export function PlanReview(p: PlanReviewProps) {
       <HeroBand contained label={words.t('plan.hero_label')} aside={<span className="text-[0.6875rem] font-semibold">{words.t(`plan.hero_chip_${plan.status}` as 'plan.hero_chip_ok')}</span>}
         numbers={<span className="flex items-baseline gap-1.5"><span className="font-mono-numbers text-[30px] font-semibold leading-none" dir="ltr">{f(a.income)}</span><span className="text-xs">{words.t('plan.hero_unit')}</span></span>}
         cells={[
-          { label: words.t('plan.hero_must'), value: f(mustOf(plan)) },
-          { label: leftOf(plan) < 0 ? words.t('plan.hero_short') : words.t('plan.hero_left'), value: f(Math.abs(leftOf(plan))) },
-          { label: words.t('plan.hero_free'), value: f(a.free) },
+          { label: words.t('plan.hero_must'), value: cellMoney(mustOf(plan)) },
+          { label: leftOf(plan) < 0 ? words.t('plan.hero_short') : words.t('plan.hero_left'), value: cellMoney(Math.abs(leftOf(plan))) },
+          { label: words.t('plan.hero_free'), value: cellMoney(a.free) },
         ]} />
       <PromptBanner tone={h.tone === 'good' ? 'positive' : 'warning'} title={h.title} description={h.text} confirmLabel={next?.[0]} onConfirm={next?.[1]} />
       <Card padding="md" className="flex flex-col gap-2">
@@ -168,7 +174,7 @@ export function PlanReview(p: PlanReviewProps) {
             {moves.map((m, i) => (
               <li key={`${m.kind}${m.date}${i}`} data-move-date={m.date} data-move-amount={m.amount} className="flex items-start gap-2 text-sm">
                 <CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <span><b>{words.dayY(m.date)}</b> {m.kind === 'pay' ? words.t('plan.move_pay', { label: words.label(m.label), amount: f(m.amount) }) : m.kind === 'move' ? words.t('plan.move_move', { amount: f(m.amount) }) : words.t('plan.move_hold', { amount: f(m.amount) })}</span>
+                <span><b>{words.dayY(m.date)}</b> {m.kind === 'pay' ? words.t('plan.move_pay', { label: words.label(m.label), amount: f(m.amount) }) : m.kind === 'move' ? words.t(m.onPayday ? (m.catchUp ? 'plan.move_move_catchup' : 'plan.move_move') : 'plan.move_move_now', { amount: f(m.amount), back: f(m.catchUp ?? 0) }) : words.t('plan.move_hold', { amount: f(m.amount) })}</span>
               </li>
             ))}
           </ol>
@@ -211,7 +217,7 @@ export function PlanReview(p: PlanReviewProps) {
       ) : null}
       {plan.goals.length ? (
         <ReviewFold id="goals" title={words.t('plan.when_each_goal_is_reached')} summary={words.plural(plan.goals.length, words.t('word.goal'))}>
-          {(plan.goals as Loose[]).map((g) => rowTo(a.lines.find((l) => l.kind === 'goal' && l.ref === g.id), <>{words.plain(g.label)}<small> {words.t('plan.needs_a_a_month', { a: f(g.perMonth ?? 0) })}</small></>, when(g.months ?? null, g.date ?? null)))}
+          {(plan.goals as Loose[]).map((g) => rowTo(a.lines.find((l) => l.kind === 'goal' && l.ref === g.id), <>{words.plain(g.label)}<small> {words.t('plan.needs_a_a_month', { a: f(goalRow(g).perMonth) })}</small></>, when(goalRow(g).months, goalRow(g).date)))}
         </ReviewFold>
       ) : null}
       {plan.sinking.length ? (

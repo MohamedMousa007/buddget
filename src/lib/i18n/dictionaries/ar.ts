@@ -1,4 +1,5 @@
 import type { Dictionary } from '../types'
+import { ltr } from '../bidi'
 import { subscriptionsCopyAr } from '../subscriptionsCopy'
 import { voiceCopyAr } from '../voiceCopy'
 import { receiptScanCopyAr } from '../receiptCopy'
@@ -82,7 +83,7 @@ export const ar: Dictionary = {
       debt: {
         type: {
           title: 'ما نوع الدين؟',
-          body: 'قرض شخصي، أقساط، دين عام، أم بطاقة ائتمان؟ يتعامل بادجت مع كل نوع بشكل مختلف.',
+          body: 'مال مستلف، أقساط، دين عام، أم بطاقة ائتمان؟ يتعامل بادجت مع كل نوع بشكل مختلف.',
         },
         balance: {
           title: 'كم المتبقّي؟',
@@ -275,6 +276,7 @@ export const ar: Dictionary = {
     confirmDeleteGeneric: 'هل تريد حذف هذا العنصر؟ لا يمكن التراجع عن هذا.',
     getStarted: 'ابدأ الآن',
     tryAgain: 'حاول مرة أخرى',
+    loadStalled: 'تعذّر تحميل ميزانيتك. تحقق من الاتصال وحاول مرة أخرى.',
     yearLabel: 'السنة',
     languageSwitcherAria: 'اختر لغة التطبيق',
     offlineBanner: 'أنت غير متصل — البيانات تُحفظ محلياً',
@@ -379,6 +381,8 @@ export const ar: Dictionary = {
     recent: 'الأحدث',
     usesBalance: (a) => `تستخدم رصيد ${a}`,
     cardLimit: 'الحد',
+    cardCredit: (a) => `رصيد دائن ${a}`,
+    possibleDuplicate: 'ممكن تكون دفعة متكررة',
     matchesBuddget: 'يطابق بادجت',
     vsBuddget: (d) => `${d} مقارنة ببادجت`,
     buddgetHas: (a) => `لدى بادجت ${a}`,
@@ -1098,7 +1102,7 @@ export const ar: Dictionary = {
     labelSourceType: 'نوع المصدر',
     salaryRecurringHint: 'الراتب يُضبط افتراضياً كمتكرر شهري؛ يمكنك إيقاف ذلك.',
     debtDescriptionLabel: 'وصف (اختياري)',
-    debtDescriptionPlaceholder: 'ملاحظات عن هذا القرض',
+    debtDescriptionPlaceholder: 'ملاحظات عن هذا الدين',
   },
 
   addIncome: {
@@ -1117,7 +1121,7 @@ export const ar: Dictionary = {
     labelSourceType: 'نوع المصدر',
     salaryRecurringHint: 'الراتب يُضبط افتراضياً كمتكرر شهري؛ يمكنك إيقاف ذلك.',
     debtDescriptionLabel: 'وصف (اختياري)',
-    debtDescriptionPlaceholder: 'ملاحظات عن هذا القرض',
+    debtDescriptionPlaceholder: 'ملاحظات عن هذا الدين',
     labelPaymentMethod: 'يُستلم في',
     debtUsesIncomeAmount: 'المبلغ والعملة يطابقان الدخل أعلاه.',
     addSubtitleRecurring: 'مصدر يتوقعه بادجت كل شهر',
@@ -1388,7 +1392,7 @@ export const ar: Dictionary = {
     heroWithoutPlan: (n) => `${n} بلا خطة`,
     heroFirstWinLands: 'أول إنجاز لك سيظهر هنا',
     heroKeepItUp: 'واصل التقدم',
-    heroClearedPct: (pct) => `سُدد ${pct}%`,
+    heroClearedPct: (pct) => `سُدد ${ltr(`${pct}%`)}`,
     heroPaidOfTotal: (paid, total) => `${paid} من ${total}`,
     heroSetPlan: 'ضع خطة للسداد',
     heroNothingDue: 'لا شيء مستحق',
@@ -1492,7 +1496,7 @@ export const ar: Dictionary = {
     chargesSub: 'مفلترة على هذه البطاقة',
     chargesChip: (n) => `الدفع · ${n}`,
     noCharges: 'لا مشتريات على هذه البطاقة بعد.',
-    famBorrowSub: 'مبلغ اقترضته أو أقرضته',
+    famBorrowSub: 'مبلغ استلفته أو سلّفته',
     famCardTitle: 'بطاقة ائتمان',
     famCardSub: 'دين بطاقة متجدد',
     famInstallmentSub: 'خطة تُسدد بمبالغ ثابتة',
@@ -1596,7 +1600,7 @@ export const ar: Dictionary = {
     labelPerson: 'مع مَن؟',
     placeholderPerson: 'مثال: أمي، البنك، صديق...',
     labelDescription: 'الوصف (اختياري)',
-    placeholderDescription: 'مثال: مجوهرات ذهبية، قرض زفاف...',
+    placeholderDescription: 'مثال: مجوهرات ذهبية، هدية زفاف...',
     labelGold: 'بالذهب (جرامات)؟',
     labelTotalGrams: 'إجمالي المبلغ (جرامات)',
     labelTotalAmount: 'كم إجمالي المبلغ؟',
@@ -1769,7 +1773,7 @@ export const ar: Dictionary = {
     explain: {
       title: 'اشرحلي شهري',
       sub: 'بادجي يحوّل ملاحظاتك لحكاية قصيرة',
-      seed: 'اشرحلي شهري في حكاية قصيرة: استخدم get_insights وملخص الشهر، قولي أهم 3 حاجات، وخلّيها تنتهي بحاجة واحدة أجربها.',
+      seed: 'اشرحلي شهري في حكاية قصيرة: استخدم ملخص الشهر وملاحظاتك، قولي أهم 3 حاجات، وخلّيها تنتهي بحاجة واحدة أجربها.',
     },
     areas: {
       spending: { title: 'المصروفات', sub: 'فلوسك راحت فين' },
@@ -2729,6 +2733,7 @@ export const ar: Dictionary = {
     unlinkBody: 'مصروفاتها اللي فاتت واللي جاية مش هتتحسب على {account} تاني.',
     deleteCardBody: 'البطاقة هتختفي من قوايمك. المصروفات اللي اتسجلت عليها هتفضل في السجل.',
     deleteCardOwedNote: 'الدين بتاعها (عليك {amount}) هيتشال كمان، ودفعاتك اللي فاتت هتفضل.',
+    deleteCardCreditNote: 'الرصيد الدائن ({amount}) هيتشال كمان، وصافي ثروتك هيقل بـ {amount}.',
     relinkConfirm: 'انقل البطاقة',
     chooseProvider: 'اختر المزوّد',
     searchProviderPlaceholder: 'ابحث في البنوك والمحافظ والبطاقات…',

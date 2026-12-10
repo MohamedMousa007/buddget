@@ -39,6 +39,20 @@ describe('quota-denied responses', () => {
   })
 })
 
+describe('non-quota failures in an Arabic app', () => {
+  it.each([503, 429, 500, 502])('%s reads Arabic, never the English server text', async (status) => {
+    h.lang = 'ar'
+    const res = new Response(JSON.stringify({ error: 'The AI service is busy, try again shortly', stage: 'extract' }), { status })
+    const err = await throwIfAiProxyNotOk(res).catch((e: Error) => e)
+    expect((err as Error).message).toMatch(/[؀-ۿ]/)
+    expect((err as Error).message).not.toMatch(/[A-Za-z]{4}/)
+  })
+  it('English stays as before', async () => {
+    const res = new Response(JSON.stringify({ error: 'Failed to process AI request', stage: 'extract' }), { status: 500 })
+    await expect(throwIfAiProxyNotOk(res)).rejects.toThrow('Failed to process AI request')
+  })
+})
+
 describe('quotaDeniedMessage', () => {
   it('names the reset time when known', () => {
     const msg = quotaDeniedMessage('window_5h', new Date(Date.now() + 2 * 3600_000).toISOString(), 'en')

@@ -10,7 +10,7 @@ import { BrandedPopup } from './BrandedPopup'
 
 /**
  * The compact reminders card before the finish: Buddgy with a bell, the four topics the app really sends, two actions.
- * Allow raises the OS dialog; "Not now" is asked again after a month. The tour moves on either way.
+ * Allow raises the OS dialog; "Not now" is not asked again. The tour moves on either way.
  * Showing it already counts as "Not now", so an app closed on the card (or right after it) does not raise it again.
  */
 export function NotifyPopup({ onDone }: { onDone: () => void }) {
@@ -41,9 +41,9 @@ export function NotifyPopup({ onDone }: { onDone: () => void }) {
     >
       <ul className="flex flex-col gap-1.5 rounded-2xl bg-[var(--color-brand-elevated)] px-3.5 py-3 dark:bg-[var(--color-brand-sunken)]">
         {copy.topics.map((t) => (
-          <li key={t.label} className="flex items-baseline gap-2 text-[0.8125rem] leading-snug">
+          <li key={t.label} className="flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] leading-snug">
             <span className="shrink-0 font-semibold">{t.label}</span>
-            <span dir="auto" className="min-w-0 truncate text-[var(--color-brand-text-secondary)] max-[340px]:hidden">{t.detail}</span>
+            <span dir="auto" className="min-w-0 text-[var(--color-brand-text-secondary)]">{t.detail}</span>
           </li>
         ))}
       </ul>

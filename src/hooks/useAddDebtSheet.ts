@@ -426,7 +426,7 @@ export function useAddDebtSheet() {
     const d = debts.find((x) => x.id === selectedDebtId)
     if (!d) return
     methodPresetFor.current.add(selectedDebtId)
-    setPaymentMethodId(debtPayMethodId(d, paymentMethods))
+    setPaymentMethodId(debtPayMethodId(d, paymentMethods, useFinanceStore.getState()))
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [isOpen, mode, debtSheetPaymentOnly, isPayDebtFlow, payDebtStep, selectedDebtId, debts, paymentMethods])
 

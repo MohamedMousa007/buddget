@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 const keyboard = vi.hoisted(() => ({ open: false }))
 vi.mock('@/hooks/useKeyboardOpen', () => ({ useKeyboardOpen: () => keyboard.open }))
 
-import { coveredBelow, KeyboardFooter, overlapBy } from './KeyboardFooter'
+import { clearBlockBy, coveredBelow, KeyboardFooter, keepsFocus, overlapBy } from './KeyboardFooter'
 import { PlanCheer } from './PlanCheer'
 
 describe('first-plan cheer', () => {
@@ -52,5 +52,20 @@ describe('overlapBy', () => {
   it('scrolls by how far the field reaches under the footer, and not at all when it is clear', () => {
     expect(overlapBy(480, 508, 72)).toBe(52)
     expect(overlapBy(400, 508, 72)).toBe(0)
+  })
+})
+
+// iOS round 10: the rent amount and its due-day row are one block; the footer clears both, never pushing the field off the top.
+describe('clearBlockBy', () => {
+  it('clears the whole block, capped so the focused field stays in view', () => {
+    expect(clearBlockBy(500, 300, 0, 508, 72)).toBe(72)
+    expect(clearBlockBy(900, 300, 0, 508, 72)).toBe(292)
+    expect(clearBlockBy(400, 300, 0, 508, 72)).toBe(0)
+  })
+  it('the first tap on Continue with the keyboard up keeps the field focused, so the click lands', () => {
+    const on = (field: boolean) => ({ closest: () => (field ? ({} as Element) : null) })
+    expect(keepsFocus(true, on(false))).toBe(true)
+    expect(keepsFocus(true, on(true))).toBe(false)
+    expect(keepsFocus(false, on(false))).toBe(false)
   })
 })

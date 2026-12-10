@@ -9,6 +9,10 @@ import { computeNetWorth } from '@/lib/savings/netWorth'
 import { computeMonthlyStats } from '@/lib/utils/monthlyStats'
 import { cycleKeyFor } from '@/lib/settings/payCycle'
 import { localTodayISO } from '@/lib/utils/localDate'
+import { defaultMethodId } from '@/lib/accounts/resolve'
+import { liveDebts } from '@/lib/budget/liveLinks'
+import { computeDebtPaymentRecord } from '@/lib/utils/calculations'
+import { cardPaySource, debtPayMethodId } from '@/lib/debts/debtPayMethod'
 import type { Currency, DebtCurrency, PaymentMethod } from '@/lib/store/types'
 
 /**
@@ -38,7 +42,7 @@ const netWorth = () => {
   const st = s()
   return computeNetWorth({
     ...accountsBasisFor(ledger(), base()), savingsAccounts: [], investmentHoldings: [], debts: st.debts, settings: st.settings,
-    exchangeRates: st.exchangeRates, goldPricePerGram: 0, goldPriceAvailable: false, lookup: () => null, debtRemaining: stats().debtRemainingTotal,
+    exchangeRates: st.exchangeRates, goldPricePerGram: 0, goldPriceAvailable: false, lookup: () => null, debtRemaining: stats().debtRemainingTotal, cardCredit: stats().cardCreditTotal,
   } as never).netWorth
 }
 
@@ -48,7 +52,7 @@ const cardDebt = (pm: string) => s().debts.find((d) => d.debtType === 'credit_ca
 const card = (pm: string) => {
   const c = cardDetails(s().paymentMethods.find((m) => m.id === pm)!, s().debts, s().expenses, s().debtPayments, s().exchangeRates)
   if (c.kind !== 'credit') throw new Error('not a credit card')
-  return { owed: c.outstanding, available: availableCredit(c.limit, c.outstanding) }
+  return { owed: c.outstanding, credit: c.credit ?? 0, available: availableCredit(c.limit, c.outstanding) }
 }
 /** The figures one money event moves. */
 const figures = (pm: string) => {
@@ -73,8 +77,8 @@ const trackCash = () => {
   setOpeningBalance(cash, 0, new Date(Date.now() - 10 * DAY))
   return cash
 }
-const addCard = (limit = 10_000) => {
-  const pm = s().addPaymentMethod({ name: 'NBE Visa', type: 'credit_card', currency: base(), isDefault: false, parentId: cib } as Omit<PaymentMethod, 'id'>)
+const addCard = (limit = 10_000, name = 'NBE Visa') => {
+  const pm = s().addPaymentMethod({ name, type: 'credit_card', currency: base(), isDefault: false, parentId: cib } as Omit<PaymentMethod, 'id'>)
   s().updateDebt(cardDebt(pm)!.id, { creditLimit: limit })
   return pm
 }
@@ -411,5 +415,142 @@ describe('D47 card credits in the month figures', () => {
     expect(stats().receivedIncome).toBe(0)
     buy(pm, 80)
     expect(card(pm).owed).toBe(30)
+  })
+})
+
+// Card audit 2026-12-10 (D45: paying the card is cash out and lowers what is owed; the payment is never spending).
+describe('card audit: where the money for a card payment comes from', () => {
+  /** The Debts pay sheet and the payment schedule start on `debtPayMethodId`; Buddgy and the legacy AI on `cardPaySource`. */
+  const payFromDebts = (pm: string, amount: number) => {
+    const debt = cardDebt(pm)!
+    const from = debtPayMethodId(debt, s().paymentMethods, s())
+    s().addDebtPayment({ debtId: debt.id, date: localTodayISO(), occurredAt: new Date().toISOString(), amountPaid: amount, originalAmount: amount, paymentCurrency: base(), paymentMethodId: from })
+    return from
+  }
+
+  it('the card being the default method: a payment from Debts with no pick still leaves the paying account, never the card itself', () => {
+    const pm = addCard()
+    s().updatePaymentMethod(pm, { isDefault: true })
+    expect(defaultMethodId(s().paymentMethods)).toBe(pm)
+    buy(pm, 1000)
+    const bought = figures(pm)
+    expect(payFromDebts(pm, 400)).toBe(cib)
+    expect(figures(pm)).toMatchObject({ owed: 600, cib: START - 400, spend: bought.spend, nw: bought.nw })
+  })
+
+  it('Buddgy and the legacy AI with no method named: the card becomes its paying account; a named account or another debt is untouched', () => {
+    const pm = addCard()
+    expect(cardPaySource(cardDebt(pm), pm, s())).toBe(cib)
+    expect(cardPaySource(cardDebt(pm), cib, s())).toBe(cib)
+    expect(cardPaySource({ debtType: 'personal' }, pm, s())).toBe(pm)
+  })
+
+})
+
+// CARD-AUDIT-1, decided by double council 2026-12-10 (docs/qa/prelaunch/council-card-overpay.md, option a): money paid in
+// beyond what a card owes is credit on the card. Owed floors at 0 per card; the credit is an asset in net worth, never cash.
+describe('CARD-AUDIT-1: credit on a card', () => {
+  const debtsLive = () => liveDebts(s().debts, { debtPayments: s().debtPayments, expenses: s().expenses, base: base(), rates: s().exchangeRates, goldPricePerGram: 0, goldPriceAvailable: false })
+  const details = (pm: string) => cardDetails(s().paymentMethods.find((m) => m.id === pm)!, s().debts, s().expenses, s().debtPayments, {})
+  const record = (pm: string, amount: number) => {
+    const st = s()
+    return computeDebtPaymentRecord(cardDebt(pm)!, amount, base(), base(), st.exchangeRates, 0, st.debtPayments, { expenses: st.expenses, exchangeRates: st.exchangeRates, allDebts: st.debts })
+  }
+
+  it('CARD-AUDIT-1: overpaying a card keeps net worth unchanged: owed 0, credit on the card 500, bank −1,500, debts 0', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    const bought = figures(pm)
+    pay(pm, 1500)
+    expect(figures(pm)).toMatchObject({ owed: 0, debts: 0, cib: START - 1500, nw: bought.nw, spend: bought.spend })
+    expect(card(pm)).toMatchObject({ credit: 500, available: 10_000 })
+    expect(stats().cardCreditTotal).toBe(500)
+  })
+
+  it('the credit is never cash: free to spend falls by the payment, not by the credit', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    pay(pm, 1500)
+    expect(bal().free).toBe(START - 1500)
+  })
+
+  it('later purchases use the credit first: 80 leaves 420, then 600 leaves 180 owed; net worth drops by each purchase once', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    pay(pm, 1500)
+    const before = figures(pm).nw
+    buy(pm, 80)
+    expect(card(pm)).toMatchObject({ owed: 0, credit: 420 })
+    expect(figures(pm).nw).toBe(before - 80)
+    buy(pm, 600)
+    expect(card(pm)).toMatchObject({ owed: 180, credit: 0 })
+    expect(figures(pm).nw).toBe(before - 680)
+  })
+
+  it('500 credit, then a 600 purchase owes 100', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    pay(pm, 1500)
+    buy(pm, 600)
+    expect(card(pm)).toMatchObject({ owed: 100, credit: 0 })
+  })
+
+  it('one card in credit never lowers another card\'s debt; the Debts total equals the Budget debt lines', () => {
+    const a = addCard()
+    const b = addCard(10_000, 'QNB Visa')
+    buy(a, 1000)
+    pay(a, 1500)
+    buy(b, 1000)
+    expect(card(a)).toMatchObject({ owed: 0, credit: 500 })
+    expect(stats().debtRemainingTotal).toBe(1000)
+    expect(debtsLive().reduce((sum, d) => sum + d.balance, 0)).toBe(1000)
+    expect(netWorth()).toBe(START - 1500 + 500 - 1000)
+  })
+
+  it('a plan inside the card paid beyond its remainder leaves credit on the card, counted once', () => {
+    const pm = addCard()
+    const cardId = cardDebt(pm)!.id
+    const before = figures(pm).nw
+    const plan = s().addDebt({ name: 'TV', person: 'Card plan', startingBalance: 1200, currency: base() as DebtCurrency, isGold: false, direction: 'i_owe', debtType: 'installment',
+      installmentProvider: 'credit_card', linkedCreditCardDebtId: cardId, installmentCount: 6, installmentAmount: 200, startDate: localTodayISO(), status: 'active' } as never) as unknown as string
+    buy(pm, 1200, { linkedDebtId: plan })
+    expect(stats().debtRemainingTotal).toBe(1200)
+    // The store refuses a plan overpay (overpaysDebt), so this is the synced row a bank message can still book.
+    useFinanceStore.setState((st) => ({ debtPayments: [...st.debtPayments, { id: 'plan-excess', debtId: plan, date: localTodayISO(), occurredAt: new Date().toISOString(),
+      amountPaid: 1500, originalAmount: 1500, paymentCurrency: base(), paymentMethodId: cib, createdAt: new Date().toISOString() } as never] }))
+    expect(card(pm)).toMatchObject({ owed: 0, credit: 300 })
+    expect(stats().debtRemainingTotal).toBe(0)
+    expect(stats().cardCreditTotal).toBe(300)
+    expect(figures(pm)).toMatchObject({ cib: START - 1500, nw: before - 1200 })
+  })
+
+  it('deleting the debt of a card in credit writes the credit off: net worth drops by it, the bank keeps its history', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    pay(pm, 1500)
+    const before = figures(pm)
+    s().deleteDebt(cardDebt(pm)!.id)
+    expect(stats().cardCreditTotal).toBe(0)
+    expect(bal().balance).toBe(before.cib)
+    expect(netWorth()).toBe(before.nw - 500)
+  })
+
+  it('a card payment above what is owed, or on a card owing nothing, is never refused (the rest is credit)', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    expect(record(pm, 1500).ok).toBe(true)
+    pay(pm, 1000)
+    expect(record(pm, 200).ok).toBe(true)
+  })
+
+  it('a card in credit with two equal payments within 3 days flags both as a possible duplicate', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    const one = pay(pm, 1000)
+    expect(details(pm)).not.toHaveProperty('duplicatePaymentIds')
+    const two = pay(pm, 1000)
+    const d = details(pm)
+    expect(d).toMatchObject({ kind: 'credit', credit: 1000 })
+    expect(d.kind === 'credit' ? [...(d.duplicatePaymentIds ?? [])].sort() : []).toEqual([one, two].sort())
   })
 })

@@ -45,8 +45,12 @@ export function ProReveal({ variant, onDone }: { variant: 'finish' | 'pause'; on
     onDone()
   }
   const finish = variant === 'finish'
-  // The card face keeps its embossed English date; Arabic reads its own.
-  const factDate = (iso: string | null | undefined) => (locale === 'ar' ? plainDate(iso, locale) : cardDate(iso))
+  // The card face keeps its embossed English date; Arabic reads its own, isolated right to left (the fact value is set ltr).
+  const factDate = (iso: string | null | undefined) => {
+    if (locale !== 'ar') return cardDate(iso)
+    const d = plainDate(iso, locale)
+    return d ? <bdi dir="rtl">{d}</bdi> : ''
+  }
 
   return (
     <BrandedPopup

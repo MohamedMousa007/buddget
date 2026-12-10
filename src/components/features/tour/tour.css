@@ -17,6 +17,9 @@
 .tour-full { z-index: calc(var(--z-picker) + 2); background: var(--color-brand-bg); animation: tour-fade 0.4s ease-out both; }
 /* A beat with no ring still dims the screen evenly. */
 .tour-dim { position: fixed; inset: 0; z-index: calc(var(--z-picker) + 1); pointer-events: none; background: var(--tour-dim); animation: tour-fade 0.4s ease-out both; }
+/* The pause question is modal: the dim catches taps (the avatar, the page), and over a sheet it stays clear. */
+.tour-dim[data-block] { pointer-events: auto; }
+.tour-dim[data-block][data-over-sheet] { background: transparent; }
 /* The branded pop-up: the same even dim, under the bar. */
 .tour-popup { z-index: calc(var(--z-picker) + 2); background: var(--tour-dim); animation: tour-fade 0.4s ease-out both; }
 .tour-popup > section { animation: tour-say-in 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }

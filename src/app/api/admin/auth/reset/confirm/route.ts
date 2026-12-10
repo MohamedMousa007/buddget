@@ -3,6 +3,7 @@ import { allowAttempt } from '@/lib/server/admin/credentials'
 import { hashPassword, passwordProblem } from '@/lib/server/admin/crypto'
 import { verifyEmailCode } from '@/lib/server/admin/emailCode'
 import { createAdminSession, revokeAllAdminSessions, sessionCookie } from '@/lib/server/admin/session'
+import { revokeTrustedDevices } from '@/lib/server/admin/trustedDevice'
 
 const RESET_WINDOW_MS = 15 * 60 * 1000
 const RESET_CODE_ERROR = 'That code did not match or has expired. Request a new one.'
@@ -10,8 +11,8 @@ const RESET_CODE_ERROR = 'That code did not match or has expired. Request a new 
 /**
  * Forgot password, step 2: the emailed code plus a new admin password. Same trust as first-time setup (the staff
  * mailbox). Open for 15 minutes after the request, single-use (the stamp is cleared in the write that sets the
- * password), and every failure looks the same. Success signs out every other admin session and unlinks biometric
- * devices, then opens the portal.
+ * password), and every failure looks the same. Success signs out every other admin session, unlinks biometric
+ * devices and forgets remembered devices, then opens the portal.
  */
 export async function POST(req: Request) {
   const body = await readJson<{ email?: string; code?: string; password?: string }>(req)
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
 
   await revokeAllAdminSessions(ctx.service, userId)
   await ctx.service.from('admin_biometric_devices').delete().eq('user_id', userId)
+  await revokeTrustedDevices(ctx.service, userId)
   await ctx.service.from('admin_staff').update({ last_login_at: now }).eq('id', ctx.staff.id)
   const session = await createAdminSession(ctx.service, { userId, method: 'password_email', ip: ctx.ip, userAgent: ctx.userAgent })
   await ctx.audit('auth.password_reset')

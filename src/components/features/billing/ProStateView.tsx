@@ -37,7 +37,7 @@ import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useUsageStore } from '@/lib/usage/usageStore'
 import { historyPrice } from './BillingHistory'
 import { PlansBlock } from './PlansBlock'
-import { BuyLine, StoreLinks, usePlanChoice } from './PlansView'
+import { BuyLine, StoreFine, StoreLinks, usePlanChoice } from './PlansView'
 import { monthView, multipleLabel } from './planBilling'
 
 /** Welcome to Pro: shown once after a first purchase, "Welcome back" after a restore. The card, three facts of the plan, one button. */
@@ -105,12 +105,14 @@ export function ProStateView({ me }: { me: BillingMe }) {
   const links = android ? STORE_LINKS.android : STORE_LINKS.ios
   const history = me.history ?? []
   const date = (iso: string | null) => plainDate(iso, locale)
+  // The card face keeps its embossed English date; Arabic reads its own (as the Pro reveal does).
+  const factDate = (iso: string | null | undefined) => (locale === 'ar' ? plainDate(iso, locale) : cardDate(iso))
   const inStore = android ? p.store.android : p.store.ios
 
-  const yearly = plans.find((x) => x.kind === 'annual') ?? plans[0]!
+  const yearly = plans.find((x) => x.kind === 'annual') ?? plans[0]
   const receipt = history.find((h) => h.kind === 'subscription' && h.priceMicros !== null)
-  const price = (receipt ? historyPrice(receipt) : '') || (plans.find((x) => x.kind === (view.period === 'monthly' ? 'monthly' : 'annual')) ?? yearly).price
-  const periodPrice = view.period === 'monthly' ? p.card.perMonth(price) : p.card.perYear(price)
+  const price = (receipt ? historyPrice(receipt) : '') || (plans.find((x) => x.kind === (view.period === 'monthly' ? 'monthly' : 'annual')) ?? yearly)?.price || ''
+  const periodPrice = !price ? '' : view.period === 'monthly' ? p.card.perMonth(price) : p.card.perYear(price)
   const ending = view.kind === 'canceled' || view.kind === 'issue'
 
   const purchase = async () => {
@@ -170,9 +172,11 @@ export function ProStateView({ me }: { me: BillingMe }) {
 
   const plansChoice = (
     <>
-      <PlansBlock plans={plans} selected={picked} onSelect={setPicked} disabled={busy} label={p.manage.plansTitle} />
-      <Button size="cta-block" loading={busy || shelf === 'loading'} onClick={() => void purchase()} className="font-bold">{trial ? p.keep.cta : chosen.kind === 'annual' ? p.continueYearly : p.continueMonthly}</Button>
+      <PlansBlock plans={plans} selected={picked} onSelect={setPicked} disabled={busy} pending={shelf === 'loading'} label={p.manage.plansTitle} />
+      <Button size="cta-block" loading={busy || shelf === 'loading'} disabled={!chosen} onClick={() => void purchase()} className="font-bold">{trial ? p.keep.cta : chosen?.kind === 'monthly' ? p.continueMonthly : p.continueYearly}</Button>
       <BuyLine line={line} busy={busy} />
+      <StoreFine chosen={chosen} />
+      <StoreLinks onRestore={() => void bringBack()} disabled={busy} />
     </>
   )
 
@@ -189,8 +193,8 @@ export function ProStateView({ me }: { me: BillingMe }) {
             tierLabel: rewards?.tier ? r.tierLabel(r.tiers[rewards.tier.key].name) : undefined,
             planLine: trial ? p.card.lineTrial : fromStore && view.period ? p.card.linePro(view.period === 'monthly' ? p.card.periodMonthly : p.card.periodYearly, inStore) : p.card.linePromo,
             facts: [
-              { label: p.card.memberSince, value: cardDate(view.memberSince ?? user?.created_at) || '—' },
-              { label: trial ? p.card.trialEnds : ending ? p.card.until : p.card.renews, value: cardDate(view.until) || '—' },
+              { label: p.card.memberSince, value: factDate(view.memberSince ?? user?.created_at) || '—' },
+              { label: trial ? p.card.trialEnds : ending ? p.card.until : p.card.renews, value: factDate(view.until) || '—' },
               { label: p.card.member, value: memberNumber(rewards?.memberNumber) },
             ],
           }}
@@ -198,7 +202,7 @@ export function ProStateView({ me }: { me: BillingMe }) {
             mark: p.card.includedMark,
             included: p.card.included(Math.max(PRO_PACK_BONUS, rewards?.packBonusPercent ?? 0)),
             billing: trial
-              ? [p.card.thenPrice(yearly.price), p.card.noCharge]
+              ? (yearly ? [p.card.thenPrice(yearly.price), p.card.noCharge] : [p.card.noCharge, ''])
               : !fromStore ? [c.proName, view.until ? p.card.ends(date(view.until)) : '']
                 : [periodPrice, view.until ? (ending ? p.card.ends(date(view.until)) : p.card.next(date(view.until))) : ''],
           }}
@@ -264,8 +268,6 @@ export function ProStateView({ me }: { me: BillingMe }) {
               {sheet === 'plans' ? (
                 <>
                   <div className="grid gap-3.5 pt-2">{plansChoice}</div>
-                  <Fine>{android ? p.storeFine.android : p.storeFine.ios}</Fine>
-                  <StoreLinks onRestore={() => void bringBack()} disabled={busy} />
                 </>
               ) : stay ? (
                 <Card padding="md" className="space-y-3">

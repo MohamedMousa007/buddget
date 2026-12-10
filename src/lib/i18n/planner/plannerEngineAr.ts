@@ -327,6 +327,12 @@ const EXACT: Record<string, string> = {
   // Fixed titles and topics of Ask Buddgy
   'What happens if your income drops': 'ماذا يحدث إذا قلّ دخلك', 'What is still missing': 'ما الذي ما زال ناقصًا', "What your plan's status means": 'ماذا تعني حالة خطتك', 'When each debt is cleared': 'متى يُسدَّد كل دين', 'Why your safety net target is what it is': 'لماذا هدف مدّخرات الطوارئ بهذا الرقم',
   "What does my plan's status mean?": 'ماذا تعني حالة خطتي؟', 'What happens if my income drops?': 'ماذا يحدث إذا قلّ دخلي؟', 'What is still missing?': 'ما الذي ما زال ناقصًا؟', 'When will each debt be cleared?': 'متى يُسدَّد كل دين؟', 'Why is my safety net target what it is?': 'لماذا هدف مدّخرات الطوارئ بهذا الرقم؟',
+  // Field labels a blank-field error can name
+  'Amount, if your answer needs one': 'المبلغ، إن كانت إجابتك تحتاجه', 'Karat of the gold': 'عيار الذهب', 'What you need to save toward it': 'ما تحتاج إلى ادخاره لأجله',
+  'Months they are paid, as numbers (for example 2, 9)': 'الأشهر التي تُصرف فيها، بالأرقام (مثل 2، 9)', 'Is it part of your money?': 'هل هو جزء من أموالك؟', 'Month, if once a year': 'الشهر، إن كان مرة في السنة',
+  'Is it paid?': 'هل يُدفع؟', 'Karat, for gold': 'العيار، للذهب', 'Pay each month': 'ما تدفعه كل شهر', 'When it starts': 'متى يبدأ', 'When it is': 'متى يكون',
+  'Still owed': 'المتبقي عليك', 'What you borrowed': 'ما اقترضته', 'Payments left': 'الأقساط المتبقية', 'Is it what reaches you?': 'هل هو ما يصلك فعلًا؟', 'New date': 'التاريخ الجديد',
+  'Overdraft limit': 'حد السحب على المكشوف', 'Interest on the overdraft': 'فائدة السحب على المكشوف', 'When it matures': 'متى يستحق', 'What it pays then': 'ما يدفعه عندئذٍ', 'Where it stands': 'وضعه الآن',
   // Messages from the answer checks
   'A yearly cost needs the date it is next due': 'المصروف السنوي يحتاج موعده القادم', 'Add the rows as a list': 'أضف الصفوف كقائمة', 'Choose a date': 'اختر تاريخًا', 'Choose a date after today': 'اختر تاريخًا بعد اليوم', 'Choose one': 'اختر واحدًا',
   'Fill in at least one, or choose None': 'املأ واحدًا على الأقل، أو اختر «لا شيء»', 'Give both days of the month': 'أعطِ يومَي الشهر', 'Give the date': 'أعطِ التاريخ', 'Give the date of one payment': 'أعطِ تاريخ دفعة واحدة', 'Give the month, 1 to 12': 'أعطِ الشهر، من 1 إلى 12',
@@ -365,9 +371,11 @@ function slowLabel(x: string): string {
     : head.match(/^if (.+) has a slow month$/) ? `إذا مرّ ${lab(head.match(/^if (.+) has a slow month$/)?.[1])} بشهر ضعيف` : head
   return t ? `${h}؛ مع اعتبار الشهر الضعيف ${t[1]}% من المعتاد حتى تعطيني رقمه` : h
 }
+/** A form field's label as an error names it: the engine's exact label strings first, then a category or the person's own words. */
+const fieldLabel = (s: string): string => ENGINE_AR[s] ?? EXACT[s] ?? lab(s)
 const PATTERNS: Array<[RegExp, ((m: RegExpMatchArray) => string | null) | null]> = [
   [/^(.+) \(cheques or a trust receipt: legal risk\)$/, (m) => `${lab(m[1])} (شيكات أو إيصال أمانة)`],
-  [/^Fill in "(.+)"$/, (m) => `املأ "${lab(m[1])}"`],
+  [/^Fill in "(.+)"$/, (m) => `املأ "${fieldLabel(m[1])}"`],
   [/^Use the new one for "(.+)"$/, (m) => `استخدم الجديد بدل "${m[1]}"`],
   [/^Another payment of "(.+)": one cost paid more than once a year$/, (m) => `دفعة أخرى من "${m[1]}": مصروف واحد يُدفع أكثر من مرة في السنة`],
   [/^Replace "(.+)" with separate amounts$/, (m) => `استبدل "${m[1]}" بمبالغ منفصلة`],

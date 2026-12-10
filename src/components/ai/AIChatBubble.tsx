@@ -62,6 +62,8 @@ export function AIChatBubble({ onOpen, sidebar = false, hidden = false }: AIChat
   // A screen whose controls reach the orb's spot asks it to rest at its lowest, above the tab bar (orbLow).
   const low = useOrbLow()
   const rest = orbRest(low ? { ...orb, top: clampOrbTop(Infinity, viewHeight, viewWidth, safeAreaInsets()) } : orb, viewWidth, viewHeight, sidebar)
+  // Android shrinks the window for the keyboard: draw him inside it, without saving the move (BDG-014).
+  if (!rest.docked && viewHeight) rest.top = Math.min(rest.top, clampOrbTop(Infinity, viewHeight, viewWidth, safeAreaInsets()))
   const surfaceMood = useBuddgyMood()
   const btnRef = useRef<HTMLButtonElement>(null)
   const reactRef = useRef<HTMLSpanElement>(null)

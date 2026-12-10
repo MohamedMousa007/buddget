@@ -57,6 +57,18 @@ export function sameAsStored(stored: BudgetPlan, mapped: MappedPlan): boolean {
     deepEqual(stored.planner ?? null, f.planner ?? null) && deepEqual(stored.categories.map(decided), mapped.categories.map(decided))
 }
 
+/**
+ * After approving `keepId`, the planner drafts it replaces go: a run left before approval saves a draft under the same
+ * name (intent and month), and a later run makes a new one. Only untouched planner drafts of that name are dropped.
+ */
+export function dropReplacedDrafts(store: Pick<FinanceStore, 'budgetPlans' | 'deleteBudgetPlan'>, keepId: string): void {
+  const kept = store.budgetPlans.find((p) => p.id === keepId)
+  if (!kept) return
+  store.budgetPlans
+    .filter((p) => p.id !== keepId && p.name === kept.name && p.status === 'draft' && isDerivable(p))
+    .forEach((p) => store.deleteBudgetPlan(p.id))
+}
+
 /** A line was changed after approval: from now on the planner offers a new build instead of re-deriving this plan. */
 export function markPlanEdited(store: Pick<FinanceStore, 'budgetPlans' | 'updateBudgetPlan'>, planId: string): void {
   const p = store.budgetPlans.find((x) => x.id === planId)

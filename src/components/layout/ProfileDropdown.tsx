@@ -31,7 +31,7 @@ interface ProfileDropdownProps {
   onClose: () => void
   /** Ref covering the toggle button + dropdown for outside-click detection */
   containerRef: RefObject<HTMLDivElement | null>
-  /** The tour opened the menu by itself: it eases in from the avatar. */
+  /** The tour opened the menu by itself: it eases in from the avatar, and back belongs to the tour. */
   openAnimated?: boolean
 }
 
@@ -65,11 +65,12 @@ export function ProfileDropdown({ open, onClose, containerRef, openAnimated = fa
   const pendingCount = usePendingEntries().length
   const [setupOpen, setSetupOpen] = useState(false)
 
-  // Hardware/gesture back closes the menu first instead of navigating the page.
+  // Hardware/gesture back closes the menu first instead of navigating the page. A menu the tour opened is part of its
+  // beat: back goes to the tour (the pause question, which closes the menu), never leaving the beat without its ring.
   useEffect(() => {
-    if (!open) return
+    if (!open || openAnimated) return
     return registerBackGuard(() => { onClose(); return true })
-  }, [open, onClose])
+  }, [open, onClose, openAnimated])
 
   useEffect(() => {
     if (!open) return

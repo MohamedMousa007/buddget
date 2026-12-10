@@ -50,8 +50,10 @@ export function GoalsStop({ quiet }: { quiet: boolean }) {
   const bubble = ((): Omit<TourBubbleProps, 'hole' | 'sheetTop' | 'vh'> | null => {
     if (beat === 'go') {
       const open = { label: copy.goalsGo.cta, onClick: () => navigate(GOALS) }
-      if (!newest) return { title: copy.goalsGo.empty, primary: open, ghost: skip }
-      return { title: goals.length === 1 ? copy.goalsGo.one(newest.name) : copy.goalsGo.many, text: copy.goalsGo.text, primary: open, ghost: skip }
+      // On the open menu the bubble rests below it, so it never hides the menu.
+      const mode = goAt === 'menu-goals' ? ('fixed' as const) : undefined
+      if (!newest) return { title: copy.goalsGo.empty, mode, primary: open, ghost: skip }
+      return { title: goals.length === 1 ? copy.goalsGo.one(newest.name) : copy.goalsGo.many, text: copy.goalsGo.text, mode, primary: open, ghost: skip }
     }
     if (beat === 'do') return { title: copy.goalsGo.empty, mode: 'fixed', ghost: skip }
     if (beat !== 'see') return null

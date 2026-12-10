@@ -28,7 +28,18 @@ describe('BrandedPopup size', () => {
   })
 })
 
-describe("BrandedPopup back", () => {
+describe('BrandedPopup back', () => {
+  const props = { title: 'Bank messages', body: 'Body', primary: { label: 'Turn on', onClick: () => {} }, ghost: { label: 'Later', onClick: () => {} } }
+  it('takes the ghost on back by default', () => {
+    dismissable.mockClear()
+    renderToStaticMarkup(createElement(BrandedPopup, props))
+    expect(dismissable).toHaveBeenLastCalledWith(true)
+  })
+  it('leaves back to the tour inside a running stop', () => {
+    dismissable.mockClear()
+    renderToStaticMarkup(createElement(BrandedPopup, { ...props, dismissable: false }))
+    expect(dismissable).toHaveBeenLastCalledWith(false)
+  })
   it("without a ghost the back guard is not armed, so Back is not swallowed", () => {
     dismissable.mockClear()
     renderToStaticMarkup(createElement(BrandedPopup, { title: "T", body: "B", primary: { label: "Go", onClick: () => {} } }))

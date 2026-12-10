@@ -15,21 +15,18 @@ import { useT } from '@/lib/i18n'
 import { useMembershipCopy } from '@/lib/i18n/membershipCopy'
 import { useRewardsCopy } from '@/lib/i18n/rewardsCopy'
 import { getPlatform } from '@/lib/native/isNative'
-import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useUsageStore } from '@/lib/usage/usageStore'
 import { PlansBlock } from './PlansBlock'
-import { planDisplays, priceRegion } from './planBilling'
+import { planDisplays } from './planBilling'
 import { buyLineKind } from '@/lib/billing/purchaseFlow'
 
-/** The plans a person can choose and the purchase behind them: the store's packages when it answers, the owner's prices until then. */
+/** The plans a person can choose and the purchase behind them. Only the store's packages and prices: none until the store answers. */
 export function usePlanChoice() {
   const t = useT()
   const p = useRewardsCopy().plan
   const purchase = usePlanPurchase(true, t.billing)
-  const country = useFinanceStore((s) => s.profile.country)
-  const baseCurrency = useFinanceStore((s) => s.settings.baseCurrency)
-  const plans = planDisplays(priceRegion(country, baseCurrency), purchase.options)
-  const chosen = plans.find((x) => x.kind === purchase.picked) ?? plans[0]!
+  const plans = planDisplays(purchase.options)
+  const chosen = plans.find((x) => x.kind === purchase.picked) ?? plans[0]
   const checkAgain = async () => { if (await purchase.confirm()) useUsageStore.getState().setWelcome('new') }
   const kind = buyLineKind(purchase.shelf, purchase.pending, purchase.note)
   const line: BuyLineState | null = kind === 'pending'
@@ -39,7 +36,7 @@ export function usePlanChoice() {
         : null
   /** The buy button's tap. Resolves true once the store's Pro shows; a tap that cannot buy always says why under the button. */
   const purchaseChosen = async (): Promise<boolean> => {
-    if (chosen.option) return purchase.buy(chosen.option)
+    if (chosen) return purchase.buy(chosen.option)
     if (purchase.shelf === 'unavailable') purchase.retry()
     else purchase.setNote(p.notYet)
     return false
@@ -58,6 +55,13 @@ export function BuyLine({ line, busy }: { line: BuyLineState | null; busy: boole
       {line.action ? <Button size="touch" variant="ghost" disabled={busy} onClick={line.action.onClick} className="text-xs font-semibold text-[var(--color-brand-primary-ink)]">{line.action.label}</Button> : null}
     </div>
   )
+}
+
+/** The auto-renewal terms App Review and Play expect beside a subscription purchase: the chosen plan's price per period exactly as the store gives it, renewal, cancel any time. */
+export function StoreFine({ chosen }: { chosen: { kind: 'annual' | 'monthly'; price: string } | undefined }) {
+  const p = useRewardsCopy().plan
+  const android = getPlatform() === 'android'
+  return <Fine>{`${chosen ? `${p.renewFine(chosen.price, chosen.kind)} ` : ''}${android ? p.storeFine.android : p.storeFine.ios}`}</Fine>
 }
 
 /** Restore, Terms and Privacy: the links every purchase screen carries. */
@@ -82,7 +86,6 @@ export function PlansView() {
   const { plans, chosen, picked, setPicked, busy, setNote, restore, shelf, line, purchaseChosen } = usePlanChoice()
   const refresh = useBillingStore((s) => s.refresh)
   const [starting, setStarting] = useState(false)
-  const android = getPlatform() === 'android'
 
   // Measurement only (S5c item 27): one paywall view per visit; the server reads the country and ignores it while billing is off.
   useEffect(() => {
@@ -120,14 +123,14 @@ export function PlansView() {
         <Fine>{p.trialFine}</Fine>
       </div>
       <Section title={p.orChoose}>
-        <div className="pt-1.5"><PlansBlock plans={plans} selected={picked} onSelect={setPicked} disabled={busy} label={p.orChoose} /></div>
+        <div className="pt-1.5"><PlansBlock plans={plans} selected={picked} onSelect={setPicked} disabled={busy} pending={shelf === 'loading'} label={p.orChoose} /></div>
       </Section>
       <div className="grid gap-2">
-        <Button size="touch" variant="outline" loading={busy || shelf === 'loading'} disabled={starting} onClick={() => void purchase()} className="w-full font-semibold">
-          {chosen.kind === 'annual' ? p.continueYearly : p.continueMonthly}
+        <Button size="touch" variant="outline" loading={busy || shelf === 'loading'} disabled={starting || !chosen} onClick={() => void purchase()} className="w-full font-semibold">
+          {chosen?.kind === 'monthly' ? p.continueMonthly : p.continueYearly}
         </Button>
         <BuyLine line={line} busy={busy} />
-        <Fine>{android ? p.storeFine.android : p.storeFine.ios}</Fine>
+        <StoreFine chosen={chosen} />
         <StoreLinks onRestore={() => void bringBack()} disabled={busy} />
       </div>
       <InviteCta />

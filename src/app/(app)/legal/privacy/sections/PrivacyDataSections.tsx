@@ -9,7 +9,7 @@ export function PrivacyDataSections() {
           buddget (&ldquo;we,&rdquo; &ldquo;us,&rdquo; &ldquo;our&rdquo;) is an independently operated personal finance application.
           The Service is currently operated by an individual and has not yet established a formal legal
           entity. For all privacy inquiries, contact{' '}
-          <a href="mailto:support@buddget.app" className="text-[var(--color-brand-primary-ink)] hover:underline">
+          <a href="mailto:support@buddget.app" className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline">
             support@buddget.app
           </a>
           .
@@ -153,7 +153,7 @@ export function PrivacyDataSections() {
             our behalf. Data is stored on Supabase servers in Frankfurt, Germany (EU Central region).{' '}
             <a
               href="https://supabase.com/privacy"
-              className="text-[var(--color-brand-primary-ink)] hover:underline"
+              className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -169,7 +169,7 @@ export function PrivacyDataSections() {
             your data from being used for Google model training.{' '}
             <a
               href="https://policies.google.com/privacy"
-              className="text-[var(--color-brand-primary-ink)] hover:underline"
+              className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -182,7 +182,7 @@ export function PrivacyDataSections() {
             real-time transcription and is not retained by Groq beyond processing.{' '}
             <a
               href="https://groq.com/privacy"
-              className="text-[var(--color-brand-primary-ink)] hover:underline"
+              className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -196,7 +196,7 @@ export function PrivacyDataSections() {
             Receives crash and error reports from the app, including your account identifier and device information, so we can find and fix bugs.{' '}
             <a
               href="https://sentry.io/privacy/"
-              className="text-[var(--color-brand-primary-ink)] hover:underline"
+              className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -210,7 +210,7 @@ export function PrivacyDataSections() {
             Sends account emails on our behalf (sign-in codes, password resets, support replies). Receives your email address and the message content.{' '}
             <a
               href="https://resend.com/legal/privacy-policy"
-              className="text-[var(--color-brand-primary-ink)] hover:underline"
+              className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -224,7 +224,7 @@ export function PrivacyDataSections() {
             Your feedback and support requests are forwarded to our issue tracker so we can act on them. The subject and details you write are included, together with your account ID (not your email address). Deleting your account cannot reach Linear, so a copy of what you sent stays there until you ask us to remove it.{' '}
             <a
               href="https://linear.app/privacy"
-              className="text-[var(--color-brand-primary-ink)] hover:underline"
+              className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -255,7 +255,7 @@ export function PrivacyDataSections() {
             Manages subscriptions and Sparks purchases. Receives an identifier for your account and the purchase records from the App Store or Google Play (product, price, dates, refund status). It does not receive your card details.{' '}
             <a
               href="https://www.revenuecat.com/privacy"
-              className="text-[var(--color-brand-primary-ink)] hover:underline"
+              className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -271,7 +271,7 @@ export function PrivacyDataSections() {
             Hosts our web app and servers, in Frankfurt, Germany. Requests pass through it, so it processes the same data as the app sends us, on our behalf.{' '}
             <a
               href="https://vercel.com/legal/privacy-policy"
-              className="text-[var(--color-brand-primary-ink)] hover:underline"
+              className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline"
               target="_blank"
               rel="noopener noreferrer"
             >

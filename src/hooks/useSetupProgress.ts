@@ -105,6 +105,15 @@ export function computeTourStops({ smsAvailable, tour, has }: TourInputs): TourP
   return { steps, doneCount, total: steps.length, pct: Math.round((doneCount / steps.length) * 100) }
 }
 
+/**
+ * The pause prompt's count: done stops up to the one the tour is on. A stop ahead already closed (debts answered "No debts"
+ * on the start screens) counts once the tour gets there, so the prompt never reads "1 of 9 done" on stop 1.
+ */
+export function doneSoFar(progress: TourProgress, stop: TourStopId): number {
+  const at = progress.steps.findIndex((s) => s.id === stop)
+  return progress.steps.slice(0, at + 1).filter((s) => s.done).length
+}
+
 type RecordSlices = Pick<
   FinanceStore,
   | 'paymentMethods' | 'incomeSources' | 'subscriptions' | 'investmentHoldings' | 'savingsHoldings' | 'savingsAccounts' | 'debts' | 'goals'

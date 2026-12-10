@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { hasActivatedActivePlan, useTourProgress } from '@/hooks/useSetupProgress'
+import { doneSoFar, hasActivatedActivePlan, useTourProgress } from '@/hooks/useSetupProgress'
 import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { useTourCopy } from '@/lib/i18n/tourCopy'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
@@ -77,6 +77,10 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
       return true
     })
   }, [finished])
+  // The pause question is modal: a profile menu the user opened under it closes.
+  useEffect(() => {
+    if (confirming) useTourSession.getState().closeMenu()
+  }, [confirming])
   // Browser back moves the page; the confirm still goes away with it.
   useEffect(() => {
     if (!confirming) return
@@ -104,12 +108,12 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
           closeSheets()
           skipTourStop()
         }} onClose={() => setConfirming(true)} />
-      {confirming ? <TourSpotlight hole={null} sheetOpen={layout?.sheetOpen} /> : null}
+      {confirming ? <TourSpotlight hole={null} sheetOpen={layout?.sheetOpen} block /> : null}
       {confirming ? (
         <TourBubble
           mode="mid"
           title={copy.pause.title}
-          text={copy.pause.body(progress.doneCount, progress.total)}
+          text={copy.pause.body(doneSoFar(progress, stop), progress.total)}
           primary={{ label: copy.pause.keepGoing, onClick: () => setConfirming(false) }}
           ghost={{ label: copy.pause.pause, onClick: pause }}
           hole={null}

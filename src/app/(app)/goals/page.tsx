@@ -166,7 +166,7 @@ export default function GoalsPage() {
                   <div className="mt-2.5 flex min-h-11 items-center gap-2 px-1">
                     <h2 className="text-[0.8125rem] font-bold text-[var(--color-brand-text-primary)]">{titleByView[view]}</h2>
                     <span className="font-mono-numbers text-[0.8125rem] font-semibold text-[var(--color-brand-text-muted)]">{count}</span>
-                    <Button variant="link" size="touch" onClick={() => openAdd()} className="ms-auto gap-1 px-1 font-semibold no-underline">
+                    <Button variant="link" size="touch" onClick={() => openAdd()} className="ms-auto gap-1 px-1 font-semibold text-[var(--color-brand-primary-ink)] no-underline">
                       <Plus className="size-4" aria-hidden />
                       {t.home.newGoal}
                     </Button>

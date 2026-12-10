@@ -5,7 +5,8 @@ import { Fingerprint, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AppLink } from '@/components/ui/AppLink'
-import { appOrigin } from '@/lib/apiBase'
+import { appOrigin, usesRemoteApi } from '@/lib/apiBase'
+import { useAdminTrustedDeviceCopy } from '@/lib/i18n/adminTrustedDeviceCopy'
 import { adminBiometricSupported, readAdminSecretWithBiometric } from '@/lib/native/adminBiometric'
 import { Notice } from '../ui/Panel'
 import { Field } from '../ui/Field'
@@ -25,10 +26,14 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
+  const [remember, setRemember] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [canBiometric, setCanBiometric] = useState(false)
   const passwordId = useId()
+  const trustCopy = useAdminTrustedDeviceCopy()
+  // The remembered-device cookie only travels on the portal's own origin; native calls a cross-origin API by header.
+  const canRemember = !usesRemoteApi()
 
   useEffect(() => {
     let live = true
@@ -58,13 +63,14 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
     // The server can waive the code for a while (owner password-only window): sign in straight away.
     if (res.codeRequired === false) return finish(await adminPost<SignedIn>('/api/admin/auth/login', { email, password, code: '' }))
     setCode('')
+    setRemember(false)
     setStep('code')
   })
 
   const signIn = () => run(async () => {
     if (code.replace(/\D/g, '').length < EMAIL_OTP_LENGTH) throw new Error(`Enter the ${EMAIL_OTP_LENGTH}-digit code from the email to finish signing in.`)
     try {
-      finish(await adminPost<SignedIn>('/api/admin/auth/login', { email, password, code }))
+      finish(await adminPost<SignedIn>('/api/admin/auth/login', { email, password, code, remember: canRemember && remember }))
     } catch (e) {
       setCode('')
       throw e
@@ -101,6 +107,12 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
           <EmailCodeInput
             value={code} onChange={setCode} email={email} alreadySent disabled={busy} body={{ email, password }} hideIntro
             between={<>
+              {canRemember ? (
+                <label className="flex min-h-11 cursor-pointer select-none items-start gap-3 py-2 text-sm text-[var(--color-brand-text-secondary)]">
+                  <input type="checkbox" checked={remember} disabled={busy} onChange={(e) => setRemember(e.target.checked)} className="mt-0.5 size-4 shrink-0 rounded border-[var(--color-brand-border)] accent-[var(--color-brand-primary)]" />
+                  <span><span className="block text-[var(--color-brand-text-primary)]">{trustCopy.rememberLabel}</span><span className="block text-xs text-[var(--color-brand-text-muted)]">{trustCopy.rememberHint}</span></span>
+                </label>
+              ) : null}
               {error ? <Notice tone="negative">{error}</Notice> : null}
               <Button type="submit" size="cta-block" loading={busy} loadingText="Signing in…" disabled={code.replace(/\D/g, '').length < EMAIL_OTP_LENGTH}><Lock />Sign in</Button>
             </>}

@@ -130,7 +130,7 @@ export function PlanQuestionField({ q, form, errors, words, cur, onChange, onTap
   const current = open ? fields.flatMap((f) => (f.kind === 'list' ? f.rows.map((r: Loose) => ({ ...r, __list: f.key })) : [f])).find((f) => open.path.split('.').pop() === f.key) : null
   const pathValue = open ? Number(getVal(form, open.path)) || 0 : 0
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" data-keyboard-block>
       {fields.filter((f) => shown(f, form)).map((f) => (f.kind === 'list' ? list(f) : control(f, f.key, form, single || savesOnTap(q))))}
       {open?.kind === 'day' ? <DayOfMonthSheet open value={pathValue || null} title={current ? labelOf(current) : ''} onChange={(d) => set(open.path, String(d))} onClose={() => setOpen(null)} /> : null}
       {open?.kind === 'count' ? <NumberPickerSheet open value={pathValue || 1} title={current ? labelOf(current) : ''} presets={[1, 2, 3, 4, 6, 12]} unit={(n) => words.ltr(n)} onChange={(n) => set(open.path, String(n))} onClose={() => setOpen(null)} /> : null}

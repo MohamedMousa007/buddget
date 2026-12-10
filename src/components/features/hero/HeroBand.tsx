@@ -13,7 +13,8 @@ export const BAND_MIX = 'var(--flow-band-mix)'
 
 export interface HeroBandCell {
   label: string
-  value: string
+  /** Text, or a node for an amount whose unit is drawn smaller (only text is resized by `fitCells`). */
+  value: ReactNode
   /** Money in / out gets a small arrow chip beside the label. */
   dir?: 'in' | 'out'
 }
@@ -87,7 +88,7 @@ export function HeroBand({ label, aside, numbers, afterNumbers, bar, note, extra
                 {c.dir ? <DirChip dir={c.dir} /> : null}
                 <span className="min-w-0 truncate">{c.label}</span>
               </p>
-              <p className={cn('mt-1 h-6 truncate whitespace-nowrap font-mono-numbers font-bold leading-6', fitCells ? fitCellValue(c.value) : 'text-base')}>{c.value}</p>
+              <p className={cn('mt-1 h-6 truncate whitespace-nowrap font-mono-numbers font-bold leading-6', fitCells && typeof c.value === 'string' ? fitCellValue(c.value) : 'text-base')}>{c.value}</p>
             </div>
           ))}
         </PageContainer>
