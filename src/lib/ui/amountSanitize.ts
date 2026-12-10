@@ -7,10 +7,13 @@ const PIN_LENGTH = 4
 
 /** Normalises typed/pasted text into a canonical amount string (latin digits, one '.'). */
 export function sanitizeAmount(raw: string, mode: AmountSanitizeMode = 'decimal', currency?: string): string {
-  if (mode === 'decimal') return canonicalAmount(raw, currencyDecimals(currency))
+  if (mode === 'decimal') return noLeadingZeros(canonicalAmount(raw, currencyDecimals(currency)))
   const digits = toLatin(raw).replace(/\D/g, '')
-  return digits.slice(0, mode === 'pin' ? PIN_LENGTH : MAX_DIGITS)
+  return mode === 'pin' ? digits.slice(0, PIN_LENGTH) : noLeadingZeros(digits.slice(0, MAX_DIGITS))
 }
+
+/** "003000" is 3000 (iOS round 9: a value typed over a "0" showed as "0,003,000"); one zero stays before "." or alone. */
+const noLeadingZeros = (s: string): string => s.replace(/^0+(?=\d)/, '')
 
 /** A stored amount as the text an amount field starts from: whole stays whole ("245"), else the currency's decimals ("85.50"). */
 export function amountInputText(n: number, currency?: string): string {

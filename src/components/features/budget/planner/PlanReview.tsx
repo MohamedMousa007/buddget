@@ -168,7 +168,7 @@ export function PlanReview(p: PlanReviewProps) {
             {moves.map((m, i) => (
               <li key={`${m.kind}${m.date}${i}`} data-move-date={m.date} data-move-amount={m.amount} className="flex items-start gap-2 text-sm">
                 <CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <span><b>{words.dayY(m.date)}</b> {m.kind === 'pay' ? words.t('plan.move_pay', { label: words.label(m.label), amount: f(m.amount) }) : m.kind === 'move' ? words.t('plan.move_move', { amount: f(m.amount) }) : words.t('plan.move_hold', { amount: f(m.amount) })}</span>
+                <span><b>{words.dayY(m.date)}</b> {m.kind === 'pay' ? words.t('plan.move_pay', { label: words.label(m.label), amount: f(m.amount) }) : m.kind === 'move' ? words.t(m.onPayday ? 'plan.move_move' : 'plan.move_move_now', { amount: f(m.amount) }) : words.t('plan.move_hold', { amount: f(m.amount) })}</span>
               </li>
             ))}
           </ol>

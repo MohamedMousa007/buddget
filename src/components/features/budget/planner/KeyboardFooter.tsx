@@ -15,6 +15,17 @@ export const coveredBelow = (layoutHeight: number, vvHeight: number, vvOffsetTop
 export const overlapBy = (fieldBottom: number, visibleBottom: number, footerHeight: number, gap = 8): number =>
   Math.max(0, Math.ceil(fieldBottom - (visibleBottom - footerHeight - gap)))
 
+/**
+ * How far to scroll so the focused field's whole answer block (the rent amount and its due-day row) clears the footer,
+ * never so far that the field itself leaves the top of what is visible (iOS round 10: Continue sat over the due-day row).
+ */
+export const clearBlockBy = (blockBottom: number, fieldTop: number, visibleTop: number, visibleBottom: number, footerHeight: number, gap = 8): number =>
+  Math.min(overlapBy(blockBottom, visibleBottom, footerHeight, gap), Math.max(0, Math.floor(fieldTop - visibleTop - gap)))
+
+/** Whether a press inside the footer keeps the text field focused: with the keyboard up, on anything but a field of its own. */
+export const keepsFocus = (keyboard: boolean, target: Pick<Element, 'closest'>): boolean =>
+  keyboard && !target.closest('input,textarea,select,[contenteditable]')
+
 function useCoveredBelow(on: boolean, footer: RefObject<HTMLDivElement | null>): number {
   const [covered, setCovered] = useState(0)
   useEffect(() => {
@@ -29,7 +40,8 @@ function useCoveredBelow(on: boolean, footer: RefObject<HTMLDivElement | null>):
       frame = requestAnimationFrame(() => {
         const field = document.activeElement
         if (!(field instanceof HTMLElement) || !footer.current || footer.current.contains(field)) return
-        const by = overlapBy(field.getBoundingClientRect().bottom, vv.offsetTop + vv.height, footer.current.offsetHeight)
+        const block = field.closest('[data-keyboard-block]') ?? field
+        const by = clearBlockBy(block.getBoundingClientRect().bottom, field.getBoundingClientRect().top, vv.offsetTop, vv.offsetTop + vv.height, footer.current.offsetHeight)
         if (by > 0) window.scrollBy(0, by)
       })
     }
@@ -59,6 +71,9 @@ export function KeyboardFooter({ children, tabBar = true }: { children: ReactNod
     <div
       ref={ref}
       data-keyboard-footer={keyboard ? 'up' : 'down'}
+      // The first tap on Continue with the keyboard up must not only close the keyboard: the field keeps focus, so the
+      // footer does not jump from under the finger before the click (rent page, Android round 5).
+      onMouseDown={(e) => { if (keepsFocus(keyboard, e.target as Element)) e.preventDefault() }}
       style={keyboard && covered > 0 ? { bottom: covered } : undefined}
       className={`sticky ${bottom} z-10 -mx-4 flex flex-col gap-2 bg-[var(--color-brand-bg)] px-4 pb-3 pt-2 lg:bottom-4`}
     >

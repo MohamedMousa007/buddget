@@ -32,6 +32,16 @@ describe('grouped amount entry (AmountHero shows 2,000 while typing)', () => {
     expect(groupAmountText('0.50')).toBe('0.50')
     expect(groupAmountText('999')).toBe('999')
   })
+  it('drops leading zeros, so a value typed over "0" never shows as "0,003,000" (iOS round 9, food page)', () => {
+    expect(sanitizeGroupedAmount('0003000')).toBe('3000')
+    expect(sanitizeGroupedAmount('0,003,000')).toBe('3000')
+    expect(groupAmountText(sanitizeGroupedAmount('03000'))).toBe('3,000')
+    expect(sanitizeGroupedAmount('00')).toBe('0')
+    expect(sanitizeGroupedAmount('0.5')).toBe('0.5')
+    expect(sanitizeGroupedAmount('00.5')).toBe('0.5')
+    expect(sanitizeAmount('007', 'integer')).toBe('7')
+    expect(sanitizeAmount('0012', 'pin')).toBe('0012')
+  })
   it('reads the grouped text back as the canonical amount: its commas are thousands marks', () => {
     expect(sanitizeGroupedAmount('2,0005')).toBe('20005')
     expect(sanitizeGroupedAmount('2,000.5')).toBe('2000.5')
