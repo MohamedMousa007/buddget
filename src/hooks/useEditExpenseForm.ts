@@ -17,7 +17,7 @@ import { canonicalAmount, currencyDecimals, parseLocalizedAmount } from '@/lib/u
 import { amountInputText } from '@/lib/ui/amountSanitize'
 import type { Expense, Currency, SpendExclusion } from '@/lib/store/types'
 import { clockOf, editedOccurredAt } from '@/lib/time/occurredAt'
-import { editedTransferPatch, transferDestinations } from '@/lib/accounts/transferTarget'
+import { TRANSFER_CATEGORY, editedTransferPatch, transferDestinations } from '@/lib/accounts/transferTarget'
 
 export function useEditExpenseForm(expense: Expense, onClose: () => void) {
   const { updateExpense, paymentMethods, settings, exchangeRates } = useFinanceStore(
@@ -167,7 +167,14 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
     handleSubmit,
     toMethodId,
     setToMethodId,
-    // Edit never blocks on a destination: older Transfers were saved without one.
-    transfer: { toId: toMethodId, setToId: setToMethodId, destinations: transferDestinations(paymentMethods, paymentMethodId, currency), required: false },
+    // Edit never blocks on a destination: older Transfers were saved without one. The row shows what will be saved, and a
+    // row with a booked destination amount (an SMS move) keeps its destination: that amount is in the old account's currency.
+    transfer: {
+      toId: category === TRANSFER_CATEGORY ? (editedTransferPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId }, { category, fromId: paymentMethodId, toId: toMethodId, currency }, paymentMethods).toPaymentMethodId ?? null) : toMethodId,
+      setToId: setToMethodId,
+      destinations: transferDestinations(paymentMethods, paymentMethodId, currency),
+      required: false,
+      locked: expense.toAccountAmount != null,
+    },
   }
 }

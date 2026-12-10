@@ -6,10 +6,12 @@ export const TRANSFER_CATEGORY = 'Transfer'
 
 /**
  * Accounts a manual Transfer may land in (L-08): open balance holders in the transfer's currency, minus the account the
- * money leaves (a debit card resolves to its parent). Cards are no destination: paying one off is its own category.
+ * money leaves (a debit card resolves to its parent). Cards are no destination: paying one off is its own category. A
+ * source that holds no balance (credit card, BNPL) offers none: a Transfer on a card is an open owner decision, saved as before.
  */
 export function transferDestinations(methods: readonly PaymentMethod[], fromId: string, currency: Currency): PaymentMethod[] {
   const from = resolveAccountId(fromId, methods)
+  if (!from) return []
   return methods.filter((m) => isOpenAccount(m) && m.currency === currency && m.id !== from)
 }
 

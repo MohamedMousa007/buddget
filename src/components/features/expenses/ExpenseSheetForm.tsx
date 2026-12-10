@@ -107,7 +107,7 @@ export interface ExpenseSheetFormProps {
   /** Edit-only: the row belongs to a debt payment; amount, date, account, category and whether it counts are read-only, with this line saying why. */
   lockedNote?: string
   /** L-08: where a Transfer lands. The row shows only for the Transfer category; `required` holds the save until it is picked. */
-  transfer?: { toId: string | null; setToId: (id: string) => void; destinations: PaymentMethod[]; required: boolean }
+  transfer?: { toId: string | null; setToId: (id: string) => void; destinations: PaymentMethod[]; required: boolean; locked?: boolean }
   /** Add-only: BNPL "split into installments" controls (shown when the PM is `bnpl`). */
   installment?: {
     isBnplPurchase: boolean
@@ -423,8 +423,8 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
             {showTo ? (
               <PickerRow
                 label={lt.expense.toAccount}
-                onClick={lockedNote ? undefined : () => setToOpen(true)}
-                chevron={!lockedNote}
+                onClick={lockedNote || transfer?.locked ? undefined : () => setToOpen(true)}
+                chevron={!lockedNote && !transfer?.locked}
                 value={toMethod ? <MethodValue method={toMethod} /> : <span className="text-[var(--color-brand-text-muted)]">{choose}</span>}
               />
             ) : null}

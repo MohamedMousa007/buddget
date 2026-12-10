@@ -32,3 +32,7 @@ Skeptic B, Critic B, Pragmatist A. Verdict: **Option B**.
 - Show only when `Math.round(before/unit) !== Math.round(after/unit)` (reopen itself compares minor units).
 - Call `reopenPlan` with `market: null` (no price check on the Budget page); memoise on the plan and the planner inputs.
 - Strongest objection kept on record: if testers still read Y as a contradiction of their salary, drop the note and ship only the "Plan income" label.
+
+## Build notes (lead, after self-review)
+- L-08: a source that holds no balance (credit card, BNPL, debit card with no parent) offers no destination, so the row hides and the Transfer saves as before (Transfer on a card is still an open owner decision). The row always shows the destination that will be saved. An SMS row with a booked destination amount (`to_account_amount`) shows its destination read-only, since the booked amount is in that account's currency.
+- P-17: the engine re-runs only when the active or selected plan object, the income sources or the planner answers change.

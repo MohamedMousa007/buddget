@@ -297,7 +297,8 @@ export function useAddExpenseSheet() {
     categoryChipOptions,
     handleSubmit,
     creditCardOutstandingHint,
-    transfer: { toId: toMethodId, setToId: setToMethodId, destinations: toDestinations, required: toRequired },
+    // The row shows what will be saved: a pick that no longer fits (source moved onto it) reads as not chosen.
+    transfer: { toId: toTarget ?? null, setToId: setToMethodId, destinations: toDestinations, required: toRequired },
     installment: {
       isBnplPurchase,
       enabled: splitInstallments,

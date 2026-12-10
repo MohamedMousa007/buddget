@@ -25,6 +25,10 @@ describe('transferDestinations', () => {
     expect(transferDestinations(methods, debit.id, 'EGP').map((m) => m.id)).toEqual([qnb.id])
     expect(transferDestinations(methods, qnb.id, 'EGP').map((m) => m.id)).toEqual([cib.id])
   })
+  it('a source with no balance of its own (a credit card) offers none, so nothing is required or written', () => {
+    expect(transferDestinations(methods, card.id, 'EGP')).toEqual([])
+    expect(transferTarget('Transfer', card.id, qnb.id, methods, 'EGP')).toBeUndefined()
+  })
 })
 
 describe('transferTarget (add path)', () => {
