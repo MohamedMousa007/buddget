@@ -9,13 +9,20 @@ const h = vi.hoisted(() => ({
   messages: vi.fn(),
   eqs: [] as Array<[string, unknown]>,
   orders: [] as unknown[],
+  rpc: vi.fn(),
+  events: vi.fn(),
+  verify: vi.fn(),
+  adminEvent: vi.fn(),
 }))
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/server/clientGate', () => ({ gateOutdatedClient: async () => null }))
 vi.mock('@/lib/auth/resolveApiUser', () => ({ resolveApiUserId: h.uid }))
 vi.mock('@/lib/server/rateLimit', () => ({ isRateLimited: h.limited }))
+vi.mock('@/lib/server/adminEvents', () => ({ emitAdminEvent: h.adminEvent }))
+vi.mock('@/lib/server/supportAttachments', async (orig) => ({ ...(await orig<typeof import('@/lib/server/supportAttachments')>()), verifyAttachments: h.verify }))
 vi.mock('@/lib/supabase/service', () => ({
   createServiceRoleClient: () => ({
+    rpc: h.rpc,
     storage: { from: () => ({ createSignedUrls: async (paths: string[]) => ({ data: paths.map((p) => ({ path: p, signedUrl: `https://signed/${p}` })) }) }) },
     from: (t: string) => {
       if (t === 'support_tickets') {
@@ -26,6 +33,10 @@ vi.mock('@/lib/supabase/service', () => ({
           update: (v: unknown) => { const u = { eq: () => u, then: (r: (x: unknown) => void) => r(h.update(v)) }; return u },
         }
         return q
+      }
+      if (t === 'support_ticket_events') {
+        const e = { select: () => e, eq: () => e, in: (_c: string, kinds: string[]) => { h.eqs.push(['event_kinds', kinds]); return e }, order: () => e, limit: () => h.events() }
+        return e
       }
       const m = { select: () => m, eq: () => m, order: (...a: unknown[]) => { h.orders.push(a); return m }, limit: () => h.messages(), insert: (v: unknown) => ({ select: () => ({ single: () => h.insert(v) }) }) }
       return m
@@ -44,7 +55,10 @@ const T1 = '2026-11-24T11:00:00.000Z'
 
 describe('/api/support/tickets/[number]', () => {
   beforeEach(() => {
-    for (const m of [h.uid, h.limited, h.ticket, h.insert, h.update, h.messages]) m.mockReset()
+    for (const m of [h.uid, h.limited, h.ticket, h.insert, h.update, h.messages, h.rpc, h.events, h.verify, h.adminEvent]) m.mockReset()
+    h.rpc.mockResolvedValue({ data: [], error: null })
+    h.events.mockResolvedValue({ data: [{ kind: 'created', to_value: 'open', created_at: T0 }, { kind: 'status', to_value: 'resolved', created_at: T1 }] })
+    h.verify.mockImplementation(async (_s: unknown, list: unknown[]) => list)
     h.eqs.length = 0
     h.orders.length = 0
     h.uid.mockResolvedValue(UID)
@@ -88,9 +102,46 @@ describe('/api/support/tickets/[number]', () => {
     expect(JSON.stringify(body)).not.toContain('ops@buddget.app')
   })
 
-  it('reopens a resolved ticket', async () => {
+  it('a reply reopens a resolved ticket through support_transition as the user, and tells the staff', async () => {
     expect((await post({ message: 'hi' })).status).toBe(200)
-    expect(h.update).toHaveBeenCalledWith({ status: 'open', resolved_at: null })
+    expect(h.rpc).toHaveBeenCalledWith('support_transition', { p_ticket: 't1', p_to: 'open', p_actor_type: 'user', p_actor_user: UID, p_staff: null })
+    expect(h.adminEvent).toHaveBeenCalledWith('support.reopened', 't1')
+    expect(h.update).not.toHaveBeenCalled()
+  })
+
+  it("a reply on a waiting ticket gives the turn back to the team; We're on it stays as it is", async () => {
+    h.ticket.mockResolvedValue({ data: { id: 't1', number: 5, status: 'pending' } })
+    await post({ message: 'here you go' })
+    expect(h.rpc).toHaveBeenCalledWith('support_transition', expect.objectContaining({ p_to: 'open' }))
+    expect(h.adminEvent).toHaveBeenCalledWith('support.awaiting_reply', 't1')
+    h.rpc.mockClear()
+    h.ticket.mockResolvedValue({ data: { id: 't1', number: 5, status: 'in_progress' } })
+    expect((await post({ message: 'one more thing' })).status).toBe(200)
+    expect(h.rpc).not.toHaveBeenCalled()
+  })
+
+  it('after 3 reopens a reply to a resolved ticket is refused before anything is saved', async () => {
+    h.ticket.mockResolvedValue({ data: { id: 't1', number: 5, status: 'resolved', reopen_count: 3 } })
+    const res = await post({ message: 'still broken' })
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({ error: 'reopen_limit' })
+    expect(h.insert).not.toHaveBeenCalled()
+  })
+
+  it('old clients never see in_progress; the v1 status travels in `stage`, with public events only', async () => {
+    h.ticket.mockResolvedValue({ data: { id: 't1', number: 5, status: 'in_progress', last_message_at: T1, last_message_from: 'staff', user_last_read_at: T1, csat_rating: null, reopen_count: 0 } })
+    const body = await (await get()).json()
+    expect(body.ticket).toMatchObject({ status: 'open', stage: 'in_progress', can_close: true, can_reopen: false })
+    expect(body.ticket.events).toEqual([{ kind: 'created', to: 'open', at: T0 }, { kind: 'status', to: 'resolved', at: T1 }])
+    expect(h.eqs).toContainEqual(['event_kinds', ['created', 'status', 'reopened']])
+  })
+
+  it('a file that fails the content check is left off; a reply made only of it is refused', async () => {
+    const att = { path: `${UID}/33333333-3333-4333-8333-333333333333.png`, mime: 'image/png', size: 10 }
+    h.verify.mockResolvedValue([])
+    expect((await post({ message: '', attachments: [att] })).status).toBe(400)
+    expect(await (await post({ message: 'see this', attachments: [att] })).json()).toMatchObject({ ok: true, attachmentsSaved: false })
+    expect(h.insert).toHaveBeenLastCalledWith(expect.objectContaining({ attachments: [] }))
   })
 
   it('does not reopen a closed ticket', async () => {
@@ -119,6 +170,7 @@ describe('/api/support/tickets/[number]', () => {
     h.insert.mockResolvedValue({ data: null, error: { message: 'x' } })
     expect((await post({ message: 'hi' })).status).toBe(500)
     expect(h.update).not.toHaveBeenCalled()
+    expect(h.rpc).not.toHaveBeenCalled()
   })
 
   it('fails closed when the rate limiter is down', async () => {
