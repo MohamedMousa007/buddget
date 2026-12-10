@@ -3,8 +3,9 @@ import { allowAttempt, clearFailures, isLocked, loadCredentials, recordFailure }
 import { hashPassword, passwordProblem, verifyPassword } from '@/lib/server/admin/crypto'
 import { verifyEmailCode } from '@/lib/server/admin/emailCode'
 import { revokeAllAdminSessions } from '@/lib/server/admin/session'
+import { revokeTrustedDevices } from '@/lib/server/admin/trustedDevice'
 
-/** Change the admin password. Needs the current password and an emailed code; signs every other session out. */
+/** Change the admin password. Needs the current password and an emailed code; signs every other session out and forgets every remembered device. */
 export async function POST(req: Request) {
   const g = await guardAdmin(req)
   if (!g.ok) return g.res
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
 
   await ctx.service.from('admin_credentials').update({ password_hash: await hashPassword(body.next), password_changed_at: new Date().toISOString() }).eq('user_id', ctx.user.id)
   await revokeAllAdminSessions(ctx.service, ctx.user.id, ctx.session?.id)
+  await revokeTrustedDevices(ctx.service, ctx.user.id)
   await ctx.audit('auth.password_changed')
   return json({ ok: true })
 }
