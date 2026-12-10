@@ -97,7 +97,7 @@ describe('sheetMaxHeight', () => {
 })
 
 describe('below: under a tall target, clear of the page header (device round 4, finding 21)', () => {
-  const hole = { top: 340, left: 8, width: 380, height: 340 }
+  const hole = { top: 340, left: 8, width: 380, height: 340, radius: 16 }
   it('sits under the target when it fits in the window', () => {
     expect(bubblePlacement({ mode: 'below', hole, sheetTop: null, vh: 900, bubbleHeight: 120 })).toEqual({ side: 'below', top: 696 })
   })
