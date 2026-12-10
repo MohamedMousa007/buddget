@@ -260,7 +260,7 @@ export default function ResetPasswordConfirmPage() {
         </AuthPrimaryButton>
         {sessionEnded ? (
           <Button type="button" variant="outline" className="w-full h-11" onClick={() => void signInAgain()}>
-            {t.auth.signIn}
+            {t.auth.signInLabel}
           </Button>
         ) : null}
       </form>
