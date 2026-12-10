@@ -39,6 +39,7 @@ const STASH_TARGETS = [
   { from: 'src/proxy.ts', to: '.cap-stash/proxy.ts' },
   // Integration tests import the API route handlers stashed above, so they can't type-check in this build.
   { from: 'src/lib/server/admin/__tests__', to: '.cap-stash/admin-tests' },
+  { from: 'src/lib/server/admin/trustedDevice.test.ts', to: '.cap-stash/trusted-device-test.ts' },
   // Imports the web-only site pages and sitemap stashed below.
   { from: 'src/lib/legal/legalRoutes.test.tsx', to: '.cap-stash/legal-routes-test.tsx' },
   { from: 'src/instrumentation.ts', to: '.cap-stash/instrumentation.ts' },
