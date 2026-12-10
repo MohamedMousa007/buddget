@@ -10,6 +10,7 @@ import { APP_PEOPLE } from '../__fixtures__/demoPeople'
 import { AT, STARTS } from '../__fixtures__/appRecords'
 import { fromStore } from '../profile/fromStore'
 import { selectPlannerRecords, type StoreReads, type StoreSlices } from '../profile/selectRecords'
+import { plannerDebtRemaining } from '../profile/fromState'
 
 const golden = new Map(loadGolden().cases.map((c) => [c.id, c.profile]))
 
@@ -94,5 +95,27 @@ describe('store selectors', () => {
   test("Samir's QNB account reads at 21,000", () => {
     const p: Loose = fromStore(STARTS.samir, { at: AT }).profile
     expect(p.accounts.find((a: Loose) => a.id === 'pm.qnb').balance.amt).toBe(21000)
+  })
+})
+
+// Card audit 2026-12-10: the builder reads a card the way the Debts total does (final-ui COUNCIL_DECISIONS 5 and 11: a card
+// plan is owed once, inside the card; D40: nothing is counted twice).
+describe('the builder reads card debt once', () => {
+  const card = { id: 'card', name: 'Visa', currency: 'EGP', debtType: 'credit_card', direction: 'i_owe', status: 'active', startingBalance: 0, linkedPaymentMethodId: 'pm.visa', createdAt: '2026-10-01' }
+  const tv = { id: 'tv', name: 'TV', currency: 'EGP', debtType: 'installment', installmentProvider: 'credit_card', linkedCreditCardDebtId: 'card', direction: 'i_owe', status: 'active', startingBalance: 6000, startDate: '2026-11-01', installmentCount: 6, installmentAmount: 1000, createdAt: '2026-11-01' }
+  const tvBought = { id: 'e.tv', paymentMethodId: 'pm.visa', amount: 6000, currency: 'EGP', date: '2026-11-01', linkedDebtId: 'tv', category: 'Shopping' }
+  const shoes = { id: 'e.shoes', paymentMethodId: 'pm.visa', amount: 800, currency: 'EGP', date: '2026-12-02', category: 'Shopping' }
+  const state = (debts: Loose[]) => ({ debts, debtPayments: [], expenses: [tvBought, shoes], exchangeRates: {} }) as never
+
+  test('a plan inside a card: the card carries its own charges, the plan its principal; together what the Debts total owes', () => {
+    const s = state([card, tv])
+    expect(plannerDebtRemaining(card as never, s)).toBe(800)
+    expect(plannerDebtRemaining(tv as never, s)).toBe(6000)
+  })
+  test('a card marked settled while it still owes is still read by the builder', () => {
+    const settled = { ...card, status: 'cleared' }
+    const r: StoreReads = { ...reads, debtRemaining: (d) => plannerDebtRemaining(d, state([settled])) }
+    const rec = selectPlannerRecords({ ...store(), debts: [settled] } as unknown as StoreSlices, r, '2026-12-10')
+    expect(rec.debts.map((d) => [d.id, d.balance])).toEqual([['card', 6800]])
   })
 })

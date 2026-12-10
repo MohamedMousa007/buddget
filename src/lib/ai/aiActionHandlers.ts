@@ -2,6 +2,7 @@ import type { AIAction } from '@/lib/ai/gemini'
 import { holdsSetAside } from '@/lib/accounts/removePaymentMethod'
 import { settlesWithoutExpense } from '@/lib/debts/debtDirection'
 import { defaultMethodId, storedMethodId } from '@/lib/accounts/resolve'
+import { cardPaySource } from '@/lib/debts/debtPayMethod'
 import { localTodayISO } from '@/lib/utils/localDate'
 import { ambiguityMessage, checkAmount, checkCategory, checkDate, matchByHint, type HintMatch } from '@/lib/ai/legacyGuards'
 import { tryConvertCurrency } from '@/lib/utils/currency'
@@ -657,7 +658,7 @@ export function executeActionItem(
     // With no expense the payment itself is the account leg (money received, or a card paid): it needs its account,
     // the default one when none was named, as the sheet does. With an expense, the expense carries the account;
     // tagging both would move the balance twice.
-    const legId = pmHint && pm ? pm.id : storedMethodId(defaultMethodId(ctx.paymentMethods), ctx.paymentMethods)
+    const legId = pmHint && pm ? pm.id : cardPaySource(debt, storedMethodId(defaultMethodId(ctx.paymentMethods), ctx.paymentMethods), ctx)
     ctx.addDebtPayment({
       debtId: debt.id,
       date: dateStr,
