@@ -74,7 +74,7 @@ export function SupportStatusCard({ ticket, stage, onChanged, onStartNew }: { ti
   const canClose = ticket.can_close !== false && (stage === 'received' || stage === 'in_progress' || stage === 'needs_reply')
 
   return (
-    <section aria-live="polite" aria-label={copy.stage[stage]} className="shrink-0 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4 pt-3 pb-2">
+    <section aria-live="polite" aria-label={copy.stage[stage]} className="shrink-0 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4 pt-3 pb-2 [[data-keyboard-open=true]_&]:hidden">
       <div className="flex items-start gap-3">
         <span className={cn('grid size-9 shrink-0 place-items-center rounded-full', TONE[stage])}>
           <Icon className="size-[1.125rem]" aria-hidden />

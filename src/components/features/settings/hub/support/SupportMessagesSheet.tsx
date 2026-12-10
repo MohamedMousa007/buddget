@@ -49,10 +49,12 @@ function SheetBody({ open, onClose, startNew }: { open: boolean; onClose: () => 
   const [ticket, setTicket] = useState<ThreadTicket | null>(null)
   /** Unsent words or attachments in the open view: leaving asks first, so a back press never throws them away. */
   const dirty = useRef(false)
+  const asking = useRef<Promise<boolean> | null>(null)
   const setDirty = useCallback((d: boolean) => { dirty.current = d }, [])
 
   // A tapped push or notification row, even while the sheet is already open, switches to that thread.
   if (open && pending !== null && !(view.kind === 'thread' && view.number === pending)) {
+    dirty.current = false
     setView({ kind: 'thread', number: pending })
     setTicket(null)
   }
@@ -79,9 +81,13 @@ function SheetBody({ open, onClose, startNew }: { open: boolean; onClose: () => 
   }, [open, loadList])
   useForegroundPoll(() => void loadList(), POLL_MS, open && view.kind === 'list')
 
+  // A second back or Escape while the question is up waits for the same answer instead of queueing another dialog.
   const leaveOk = useCallback(async () => {
     if (!dirty.current) return true
-    const ok = await confirm({ title: copy.discardTitle, body: copy.discardBody, confirmLabel: copy.discard, cancelLabel: copy.keepWriting, destructive: true })
+    asking.current ??= confirm({ title: copy.discardTitle, body: copy.discardBody, confirmLabel: copy.discard, cancelLabel: copy.keepWriting, destructive: true }).finally(() => {
+      asking.current = null
+    })
+    const ok = await asking.current
     if (ok) dirty.current = false
     return ok
   }, [confirm, copy])

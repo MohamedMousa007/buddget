@@ -53,7 +53,7 @@ const PRIORITIES = options(PRIORITY_LABEL)
 const STATUSES = options(STATUS_LABEL)
 const CATEGORIES = options(CATEGORY_LABEL)
 const SLA_PILL = { ok: 'neutral', warn: 'warn', breach: 'bad' } as const
-const AFTER_SEND = [{ value: 'wait', label: 'Send & wait for user' }, { value: 'progress', label: 'Send & keep in progress' }, { value: 'resolve', label: 'Send & resolve' }]
+const AFTER_SEND = [{ value: 'wait', label: 'Then wait for the user' }, { value: 'progress', label: 'Then keep in progress' }, { value: 'resolve', label: 'Then resolve' }]
 const CONTEXT_LABELS: Array<[string, string]> = [['osVersion', 'OS'], ['device', 'Device'], ['route', 'Screen'], ['locale', 'Language'], ['timezone', 'Time zone']]
 
 /** How long the user has waited for the team, coloured past 24h (warn) and 48h (breach). */
