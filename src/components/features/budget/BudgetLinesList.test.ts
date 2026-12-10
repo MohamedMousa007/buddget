@@ -16,9 +16,10 @@ describe('lineName', () => {
   it('gives the Builder-made lines their Arabic names, keeps the person\'s own words, and leaves English alone', () => {
     expect(lineName('ar', same, 'Safety net')).toBe('شبكة الأمان')
     expect(lineName('ar', same, 'Emergency fund')).toBe('صندوق الطوارئ')
-    expect(lineName('ar', same, 'Extra to QNB Credit')).toBe('دفعة إضافية على QNB Credit')
-    expect(lineName('ar', same, 'Repay Rent help')).toBe('سداد Rent help')
-    expect(lineName('ar', same, 'Phone installment payment')).toBe('قسط Phone installment')
+    expect(lineName('ar', same, 'Extra to QNB Credit', true)).toBe('دفعة إضافية على QNB Credit')
+    expect(lineName('ar', same, 'Repay Rent help', true)).toBe('سداد Rent help')
+    expect(lineName('ar', same, 'Phone installment payment', true)).toBe('قسط Phone installment')
+    expect(lineName('ar', same, 'Car payment')).toBe('Car payment')
     expect(lineName('ar', () => 'البقالة', 'Groceries')).toBe('البقالة')
     expect(lineName('en', same, 'Safety net')).toBe('Safety net')
   })

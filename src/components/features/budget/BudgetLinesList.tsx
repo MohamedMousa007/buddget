@@ -8,7 +8,7 @@ import { OptionSheet } from '@/components/ui/OptionSheet'
 import { cn } from '@/lib/utils'
 import { useCategoryLabel } from '@/hooks/useCategoryLabel'
 import { useLocale } from '@/lib/i18n'
-import { lab } from '@/lib/i18n/planner/plannerEngineAr'
+import { catAr, lab } from '@/lib/i18n/planner/plannerEngineAr'
 import { BUDGET_BLOCKS } from '@/lib/budget/blocks'
 import type { LineView, PlanView } from '@/lib/budget/planView.types'
 import type { BudgetBlock } from '@/lib/store/types'
@@ -18,16 +18,26 @@ import { useDebtsSubsLtCopy } from '@/lib/i18n/debtsSubsLtCopy'
 import { LineTile } from './LineTile'
 import { useBudgetBlocksCopy } from './useBlocksCopy'
 
-/** A line's display name: a category label, else in Arabic the Builder's name for a line it made ("Extra to X", "Safety net"). */
-export function lineName(locale: string, catLabel: (s: string) => string, name: string): string {
+/**
+ * A line's display name: a category label; in Arabic also a fixed default ("Safety net") and, for a line the Builder made
+ * under its own name (`made`), its parts ("Extra to X"). A name the person typed stays as typed.
+ */
+export function lineName(locale: string, catLabel: (s: string) => string, name: string, made = false): string {
   const c = catLabel(name)
-  return locale === 'ar' && c === name ? lab(name) : c
+  if (locale !== 'ar' || c !== name) return c
+  return made ? lab(name) : catAr(name) ?? name
 }
 
-function useLineName(): (name: string) => string {
+function useLineName(): (name: string, made?: boolean) => string {
   const catLabel = useCategoryLabel()
   const { locale } = useLocale()
-  return (name) => lineName(locale, catLabel, name)
+  return (name, made) => lineName(locale, catLabel, name, made)
+}
+
+/** Whether a stored line still carries the name the Builder gave it. */
+const builderNamed = (plan: PlanView['plan'], id: string, name: string) => {
+  const label = plan.planner?.lines?.[id]?.params?.label
+  return label != null && (name === label || name.startsWith(`${label} (`))
 }
 
 /** Brand teal, amber from 80% of the line, red once it is over (Light touch `page-budget`). */
@@ -95,7 +105,7 @@ export function BudgetLinesList({ view, onOpenBlock, onOpenLine }: { view: PlanV
           </Card>
         </section>
       ) : null}
-      {unfunded.length ? <p dir="auto" className="mx-1 mt-2 text-xs text-[var(--color-brand-text-muted)]" data-not-funded>{c.notFunded(unfunded.map((lv) => catLabel(lv.line.name)).join(', '))}</p> : null}
+      {unfunded.length ? <p dir="auto" className="mx-1 mt-2 text-xs text-[var(--color-brand-text-muted)]" data-not-funded>{c.notFunded(unfunded.map((lv) => catLabel(lv.line.name, builderNamed(view.plan, lv.line.id, lv.line.name))).join(', '))}</p> : null}
       <Button
         variant="ghost"
         size="touch"

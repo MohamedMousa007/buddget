@@ -89,8 +89,10 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
   const approvedFrom = useRef<{ id: string; status: BudgetPlan['status'] } | null>(null)
   const onActivate = useCallback(
     (id: string) => {
+      const from = approvedFrom.current
+      approvedFrom.current = null
       if (store.getState().activeBudgetPlanId) setActivateId(id)
-      else planActions.activate(id, approvedFrom.current?.id === id ? approvedFrom.current.status : undefined)
+      else planActions.activate(id, from?.id === id ? from.status : undefined)
     },
     [planActions, store],
   )

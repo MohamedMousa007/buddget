@@ -196,7 +196,9 @@ export function spareRowText(w: ReviewWords, plan: Plan, row: SpareRow, index: n
  */
 export function spareWhyNot(w: ReviewWords, plan: Plan): string {
   if (plan.spare || !plan.meta.intent) return ''
-  return w.t(plan.status === 'needs_info' ? 'spare.why_not.answer' : plan.status === 'ok' ? 'spare.why_not.cushion' : 'spare.why_not.short')
+  if (plan.status === 'needs_info') return w.t('spare.why_not.answer')
+  if (plan.status === 'shortfall') return w.t('spare.why_not.short')
+  return plan.status === 'ok' ? w.t('spare.why_not.cushion') : ''
 }
 
 /** D48: the lines around the rows: what is left, the rate comparison under Save more, what stays free, or why nothing is offered. */

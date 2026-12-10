@@ -333,6 +333,8 @@ const EXACT: Record<string, string> = {
   // The category library's groups
   'Housing': 'السكن', 'Utilities and communications': 'المرافق والاتصالات', 'Transport ': 'المواصلات', 'Family and children': 'العائلة والأطفال', 'Health': 'الصحة', 'Education': 'التعليم', 'Household and personal': 'البيت والشخصي', 'Leisure': 'الترفيه', 'Giving': 'العطاء',
 }
+/** A category's fixed Arabic name, or undefined. */
+export const catAr = (s: string): string | undefined => CAT_AR[s]
 /** A record's or category's name: a category label in Arabic, an engine-built name in parts, the person's own words as said. */
 export function lab(x: unknown): string {
   const s = String(x)

@@ -112,9 +112,13 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
   const flow: Flow = flowOf({ questions: plan.questions, draft, focus, changing: changing?.q ?? null, neededCount: plan.questionSummary?.needed ?? 0, hasGoals: goals.length > 0 })
   const at = localTodayISO()
 
+  // The draft "Build it yourself" opened with, until it is used; left unused, it goes, so empty drafts never fill Plans.
+  const blankDraft = useRef<string | null>(null)
   const leave = useCallback(async () => {
     const ok = await confirm({ title: words.t('after.your_answers_are_saved_leave'), body: words.t('after.when_you_come_back_on'), confirmLabel: words.t('after.leave'), cancelLabel: words.t('after.stay') })
-    if (ok) onClose()
+    if (!ok) return
+    if (blankDraft.current) useFinanceStore.getState().deleteBudgetPlan(blankDraft.current)
+    onClose()
   }, [confirm, onClose, words])
   useEffect(() => registerBackGuard(() => { void leave(); return true }), [leave])
 
@@ -167,6 +171,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     const { read: r, plan: p } = buildPlannerPlan(st, now)
     const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now), typedByHand: blankMode }, { name: page.planNames.built(p.meta.intent, p.meta.asOf), planId: savedId })
     if (!res.ok) return setFailed(res.reason === 'blocked' ? 'blocked' : 'save')
+    blankDraft.current = null
     setSavedId(res.planId)
     setReviewing(true)
   }
@@ -180,7 +185,9 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     const now = new Date()
     const { read: r, plan: p } = buildPlannerPlan(st, now)
     const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now), typedByHand: true }, { name: page.planNames.built(p.meta.intent, p.meta.asOf), planId: null })
-    if (res.ok) setSavedId(res.planId)
+    if (!res.ok) return
+    blankDraft.current = res.planId
+    setSavedId(res.planId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
