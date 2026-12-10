@@ -34,7 +34,7 @@ export function makePlannerWords(locale: PlannerLocale): PlannerWords {
     day,
     dayY: (iso) => `${day(iso)} ${iso.slice(0, 4)}`,
     pct: (x) => ltr(`${Math.round(x * 1000) / 10}%`),
-    plural: (n, one, many = `${one}s`) => (copy.locale === 'ar' ? `${ltr(n)} ${one}` : `${n} ${n === 1 ? one : many}`),
+    plural: (n, one, many = `${one}s`) => (copy.locale === 'ar' ? `${ltr(n)}\u00A0${one}` : `${n} ${n === 1 ? one : many}`),
     ord: (n) => (copy.locale === 'ar' ? String(n) : `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`),
   }
 }

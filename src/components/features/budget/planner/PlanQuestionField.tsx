@@ -48,6 +48,9 @@ export function PlanQuestionField({ q, form, errors, words, cur, onChange, onTap
   const labelOf = (f: Loose) => `${words.eng(f.strings?.label, f.label)}${f.optional ? words.t('fields.if_you_know_it') : ''}`
   const set = (path: string, v: string | string[]) => onChange(setVal(form, path, v))
 
+  // A row added from a suggestion keeps the engine's English name (it picks the category) and shows it in the reader's language.
+  const suggested = new Set<string>(fields.flatMap((f: Loose) => (f.kind === 'list' ? f.suggest ?? [] : [])))
+  const shownText = (v: unknown) => (suggested.has(String(v)) ? words.plain(String(v)) : String(v ?? ''))
   const control = (f: Loose, path: string, vals: Loose, alone: boolean) => {
     const value = getVal(form, path) as string | string[] | undefined
     const err = errOf(path)
@@ -63,7 +66,7 @@ export function PlanQuestionField({ q, form, errors, words, cur, onChange, onTap
       )
     }
     if (f.kind === 'rate') return <div key={path}><AmountField value={String(value ?? '')} onChange={(v) => set(path, v)} label={`${labelOf(f)} (${words.t('field.rate_unit')})`} aria-label={labelOf(f)} />{note}</div>
-    if (f.kind === 'text') return <div key={path}><label className="mb-1 block text-sm font-medium">{labelOf(f)}</label><Input dir="auto" value={String(value ?? '')} onChange={(e) => set(path, e.target.value)} aria-invalid={!!err} />{note}</div>
+    if (f.kind === 'text') return <div key={path}><label className="mb-1 block text-sm font-medium">{labelOf(f)}</label><Input dir="auto" value={shownText(value)} onChange={(e) => set(path, e.target.value)} aria-invalid={!!err} />{note}</div>
     if (f.kind === 'date') return <div key={path}><PickerRow label={labelOf(f)} value={<DatePickerField value={String(value ?? '')} onChange={(v) => set(path, v)} look="pill" withYear placeholder={words.t('fields.choose_a_date')} />} />{note}</div>
     if (f.kind === 'day') return <div key={path}><Card padding="none"><PickerRow label={labelOf(f)} value={value ? words.t('fields.the_a', { a: words.ltr(String(value)) }) : words.t('fields.choose_a_day')} onClick={() => setOpen({ path, kind: 'day' })} /></Card>{note}</div>
     if (f.kind === 'count' && f.key === 'month') return <div key={path}><Card padding="none"><PickerRow label={labelOf(f)} value={value ? monthName(String(value), words.locale) : words.t('fields.choose_a_month')} onClick={() => setOpen({ path, kind: 'month' })} /></Card>{note}</div>
