@@ -364,11 +364,11 @@ describe('QA parseTyped: chips and multi', () => {
   })
 
   it('multi splits on Latin and Arabic commas, "and", "+", "&" and "و", dedupes, and respects max', () => {
-    expect(en('debtKinds', 'Credit card ، Student debt')).toEqual(['card', 'student'])
+    expect(en('debtKinds', 'Credit card ، Student loan')).toEqual(['card', 'student'])
     expect(en('debtKinds', 'card, loan, card')).toEqual(['card', 'loan'])
     expect(en('debtKinds', 'card + loan & student')).toEqual(['card', 'loan', 'student'])
     expect(en('debtKinds', 'Buy now, pay later')).toEqual(['bnpl'])
-    expect(ar('debtKinds', 'بطاقة ائتمان و دين دراسي')).toEqual(['card', 'student'])
+    expect(ar('debtKinds', 'بطاقة ائتمان و قرض دراسي')).toEqual(['card', 'student'])
     expect(ar('debtKinds', 'اشترِ الآن وادفع لاحقًا')).toEqual(['bnpl'])
     expect(en('priorities', 'Safety net, Clear debt, Goals')).toEqual(['safety', 'debt', 'goals'])
     expect(en('priorities', 'Safety net, Clear debt, Goals, Invest')).toBeUndefined()

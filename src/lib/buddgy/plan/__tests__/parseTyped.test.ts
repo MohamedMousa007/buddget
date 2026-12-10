@@ -49,8 +49,17 @@ describe('a typed answer is read with no model call, per control', () => {
     expect(en('incomeType', 'lottery')).toBeUndefined()
   })
 
+  it('still understands "loan" typed by the user, though the app never shows it', () => {
+    expect(en('debtKinds', 'student loan')).toEqual(['student'])
+    expect(en('debtKinds', 'car loan')).toEqual(['loan'])
+    expect(en('debtKinds', 'personal loan, credit card')).toEqual(['loan', 'card'])
+    expect(ar('debtKinds', 'قرض دراسي')).toEqual(['student'])
+    expect(ar('debtKinds', 'قرض شخصي')).toEqual(['loan'])
+    expect(ar('debtKinds', 'قرض سيارة')).toEqual(['loan'])
+  })
+
   it('multi: several labels, every one must be recognised', () => {
-    expect(en('debtKinds', 'Credit card and student debt')).toEqual(['card', 'student'])
+    expect(en('debtKinds', 'Credit card and student loan')).toEqual(['card', 'student'])
     expect(en('debtKinds', 'credit card, buy now pay later')).toEqual(['card', 'bnpl'])
     expect(en('debtKinds', 'credit card and a boat')).toBeUndefined()
     expect(en('debtKinds', 'loan')).toEqual(['loan'])
