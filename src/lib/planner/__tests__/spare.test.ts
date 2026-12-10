@@ -143,7 +143,8 @@ describe('D48 accept and unaccept, through the answers', () => {
     expect(after.meta.inputHash).not.toBe(before.meta.inputHash)
     // The card clears sooner on the accepted plan.
     const when = (p: Loose) => (p.debts.perDebt as Loose[]).find((d) => d.id === 'd.qnb').date
-    expect(when(after) < when(before) || when(before) === null).toBe(true)
+    expect(when(after)).not.toBeNull()
+    expect(when(before) === null || when(after) < when(before)).toBe(true)
     expect(saveSpare(s, {})).toEqual({ ok: true })
     expect(heldPrefs(s.plannerAnswers).spare).toEqual({})
     const undone = planFor(S2, s)
@@ -165,9 +166,33 @@ describe('D48 accept and unaccept, through the answers', () => {
     const app = { ...S2, incomeSources: [{ ...S2.incomeSources[0], amount: 200000 }], goals } as unknown as PlannerRecords
     const s = device('save', app)
     const rows = planFor(app, s).spare.rows
-    saveSpare(s, { g2: true })
+    saveSpare(s, { 'reserve.full': true })
     const after = planFor(app, s)
     expect(after.spare.rows.map((r: Loose) => [r.id, r.amount])).toEqual(rows.map((r: Loose) => [r.id, r.amount]))
     expect(fundedOf(after, 'g1')).toBe(fundedOf(planFor(app, device('save', app)), 'g1'))
+    expect(fundedOf(after, 'reserve.full')).toBe(fundedOf(planFor(app, device('save', app)), 'reserve.full') + rows[0].amount)
+  })
+})
+
+describe('D48 the gate holds for an acceptance too', () => {
+  test('an accepted row moves nothing once the plan is no longer ok (a new debt with no payment)', () => {
+    const s = device('debt')
+    saveSpare(s, { 'd.qnb': true })
+    expect(fundedOf(planFor(S2, s), 'd.qnb#extra')).toBeGreaterThan(0)
+    const app = { ...S2, debts: [...S2.debts, { id: 'd.bank', name: 'Bank debt', debtType: 'general', direction: 'i_owe', currency: 'EGP', balance: 50000 }] } as unknown as PlannerRecords
+    const plan = planFor(app, s)
+    expect(plan.status).not.toBe('ok')
+    expect(plan.spare).toBeNull()
+    expect((plan.alloc.lines as Loose[]).some((l) => l.spare)).toBe(false)
+  })
+})
+
+describe('D48 Plan a big goal', () => {
+  test('the chosen goal first, then the safety net', () => {
+    const goals = [{ id: 'g.car', name: 'Car', targetAmount: 40000, targetDate: '2027-12-01', currency: 'EGP' }]
+    const app = { ...S2, incomeSources: [{ ...S2.incomeSources[0], amount: 80000 }], goals } as unknown as PlannerRecords
+    const plan = planFor(app, device('goal', app))
+    expect(plan.status).toBe('ok')
+    expect(plan.spare.rows.map((r: Loose) => r.id)).toEqual(['g.car', 'reserve.full'])
   })
 })

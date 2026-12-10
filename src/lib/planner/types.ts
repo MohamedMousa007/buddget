@@ -104,7 +104,7 @@ export interface PlanLine {
 }
 
 /** D48: one target of the spare-money proposal, in minor units. `id` is what `prefs.spare` stores; `line` is the plan line it tops up. */
-export interface SpareRow { id: string; kind: 'debt' | 'reserve' | 'goal'; line: string; label: string; cap: number; amount: number; estimated: boolean; inUse: boolean; legalRisk: boolean; accepted: boolean }
+export interface SpareRow { id: string; kind: 'debt' | 'reserve' | 'goal'; line: string; label: string; cap: number; amount: number; estimated: boolean; top: boolean; inUse: boolean; legalRisk: boolean; accepted: boolean }
 /** D48: money left after everything, offered to the intent's targets. `left` is what stays free after every row. */
 export interface SpareProposal {
   free: number; cushion: number; months: number; spare: number; left: number; rows: SpareRow[]

@@ -126,10 +126,10 @@ export function PlanReview(p: PlanReviewProps) {
                 <p className="text-sm" dir="auto">{r.accepted ? words.t('spare.accepted', { amount: f(r.amount), name: t.name }) : `${t.text}${t.why ? ` ${t.why}` : ''}`}</p>
                 {t.card ? <small className="text-xs text-[var(--color-brand-text-secondary)]" dir="auto">{t.card}</small> : null}
                 <div className="flex gap-2">
-                  {r.accepted ? <Button size="touch" variant="ghost" onClick={() => p.onUndoSpare(r.id)}>{words.t('build.undo')}</Button> : (
+                  {r.accepted ? <Button size="touch" variant="ghost" aria-label={`${words.t('build.undo')}: ${t.name}`} onClick={() => p.onUndoSpare(r.id)}>{words.t('build.undo')}</Button> : (
                     <>
-                      <Button size="touch" onClick={() => p.onAcceptSpare(r.id)}>{words.t('spare.accept')}</Button>
-                      <Button size="touch" variant="ghost" onClick={() => setNotNow((x) => [...x, r.id])}>{words.t('plan.not_now')}</Button>
+                      <Button size="touch" aria-label={`${words.t('spare.accept')}: ${t.name}`} onClick={() => p.onAcceptSpare(r.id)}>{words.t('spare.accept')}</Button>
+                      <Button size="touch" variant="ghost" aria-label={`${words.t('plan.not_now')}: ${t.name}`} onClick={() => setNotNow((x) => [...x, r.id])}>{words.t('plan.not_now')}</Button>
                     </>
                   )}
                 </div>

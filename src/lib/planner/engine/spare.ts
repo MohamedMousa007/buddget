@@ -1,8 +1,8 @@
 import type { Intent, Loose, SpareProposal, SpareRow } from '../types'
-
-type Target = Omit<SpareRow, 'amount' | 'accepted'>
 import { unitOf } from '../money'
 import { proposed } from './debts'
+
+type Target = Omit<SpareRow, 'amount' | 'accepted'>
 
 const MUST_TIERS = new Set(['needs', 'known', 'owed'])
 const byId = (a: Loose, b: Loose) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
@@ -33,13 +33,13 @@ export function spareProposal(n: Loose, policy: Loose, parts: Loose[], free: num
     .map((d: Loose) => ({
       id: d.id, kind: 'debt', line: `${d.id}#extra`, label: d.label,
       cap: d.balance + (d.aprUnknown ? 0 : Math.round(d.balance * d.r)) - funded((p) => p.ref === d.id && p.kind === 'debt_min') - funded((p) => p.id === `${d.id}#extra`),
-      estimated: Boolean(d.aprUnknown), inUse: d.kind === 'credit_card', legalRisk: Boolean(d.legalRisk),
+      estimated: Boolean(d.aprUnknown), top: !d.aprUnknown && d.effApr != null && n.debts.every((x: Loose) => x.id === d.id || !(x.balance > 0) || (x.effApr ?? -1) <= d.effApr), inUse: d.kind === 'credit_card', legalRisk: Boolean(d.legalRisk),
     }))
   const reserve = (): Target[] => [{
     id: 'reserve.full', kind: 'reserve', line: 'reserve.full', label: 'Full reserve',
-    cap: n.reserve.fullTarget - n.reserve.now - funded((p) => p.id === 'reserve.starter' || p.id === 'reserve.full'), estimated: false, inUse: false, legalRisk: false,
+    cap: n.reserve.fullTarget - n.reserve.now - funded((p) => p.id === 'reserve.starter' || p.id === 'reserve.full'), estimated: false, top: false, inUse: false, legalRisk: false,
   }]
-  const goal = (g: Loose): Target => ({ id: g.id, kind: 'goal', line: g.id, label: g.label, cap: g.remaining - funded((p) => p.kind === 'goal' && p.id === g.id), estimated: false, inUse: false, legalRisk: false })
+  const goal = (g: Loose): Target => ({ id: g.id, kind: 'goal', line: g.id, label: g.label, cap: g.remaining - funded((p) => p.kind === 'goal' && p.id === g.id), estimated: false, top: false, inUse: false, legalRisk: false })
   const open = (g: Loose) => !g.past && g.remaining > 0
   const targets = intent === 'debt' ? debts()
     : intent === 'save' ? [...reserve(), ...n.goals.filter((g: Loose) => g.deadline && open(g)).sort(byDeadline).map(goal)]
@@ -51,17 +51,22 @@ export function spareProposal(n: Loose, policy: Loose, parts: Loose[], free: num
   for (const t of targets.filter((x) => x.cap > 0)) {
     if (rows.length >= policy.spareMaxRows || left <= 0) break
     const raw = Math.min(t.cap, left)
+    const amount = Math.floor(raw / step) * step
+    if (amount <= 0) continue
     left -= raw
-    rows.push({ ...t, amount: Math.floor(raw / step) * step, accepted: false })
+    rows.push({ ...t, amount, accepted: accepted?.[t.id] === true })
   }
-  const kept = rows.filter((r) => r.amount > 0).map((r) => ({ ...r, accepted: accepted?.[r.id] === true }))
+  const kept = rows
   if (!kept.length && targets.some((x) => x.cap > 0)) return null
 
   // Save more while a costly debt is open: its rate beside what savings earn (D27). The person decides.
-  const costly = intent === 'save' ? [...n.debts].filter((d: Loose) => d.costly && d.balance > 0).sort(proposed)[0] : null
+  // The dearest open debt that could take extra: a known rate first, highest first; an unknown card rate after.
+  const known = (d: Loose) => (d.aprUnknown ? -1 : d.effApr ?? -1)
+  const costly = intent === 'save' ? n.debts.filter((d: Loose) => d.costly && d.balance > 0 && !d.flat && d.kind !== 'installment').sort((a: Loose, b: Loose) => known(b) - known(a) || byId(a, b))[0] : null
+  const saving = n.threshold?.basis === 'fallback' ? null : n.threshold?.apr ?? null
   return {
     free, cushion, months, spare, left: free - kept.reduce((t, r) => t + r.amount, 0), rows: kept,
     reason: targets.some((x) => x.cap > 0) ? null : 'no_target',
-    compare: costly ? { id: costly.id, label: costly.label, rate: costly.aprUnknown ? null : costly.effApr ?? null, saving: n.threshold?.apr ?? null } : null,
+    compare: costly ? { id: costly.id, label: costly.label, rate: costly.aprUnknown ? null : costly.effApr ?? null, saving } : null,
   }
 }

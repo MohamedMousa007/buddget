@@ -268,7 +268,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
         <p className="text-sm text-[var(--color-brand-text-secondary)]">{words.t('goalpick.lead')}</p>
         <div className="flex flex-col gap-2">
           {goals.map((g) => (
-            <SelectableCard key={g.id} as="action" layout="list" onClick={() => { setPrefs(useFinanceStore.getState(), { intentGoal: g.id }); setDraft((d) => ({ ...d, intentGoal: g.id })) }}>
+            <SelectableCard key={g.id} as="action" layout="list" onClick={() => { setPrefs(useFinanceStore.getState(), { intentGoal: g.id, spare: null }); setDraft((d) => ({ ...d, intentGoal: g.id })) }}>
               <Target className="size-[18px]" aria-hidden /><span dir="auto" className="flex-1 text-start text-[0.9375rem] font-medium">{g.name}</span><ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
             </SelectableCard>
           ))}
