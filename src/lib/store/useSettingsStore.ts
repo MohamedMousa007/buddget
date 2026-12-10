@@ -329,7 +329,8 @@ export const useSettingsStore = create<SettingsState>()(
       debtSheetGoalIntent: false,
       debtSheetPlanFields: false,
       debtSheetLenderRow: false,
-      buddgyOrb: { side: 'left', top: 620 },
+      // Starts at the lowest spot (clamped on mount to just above the tab bar), where the shell's bottom clearance keeps it off the content.
+      buddgyOrb: { side: 'left', top: 10_000 },
       setBuddgyOrb: (pos) => set({ buddgyOrb: pos }),
       buddgyActive: {},
       setBuddgyMood: (mood, active) =>

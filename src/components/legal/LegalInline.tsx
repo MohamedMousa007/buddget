@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-const LINK = 'text-[var(--color-brand-primary-ink)] hover:underline'
+const LINK = 'text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline'
 
 /** Bold lead-in label of a legal paragraph. */
 export function Strong({ children }: { children: ReactNode }) {

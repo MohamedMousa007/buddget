@@ -118,8 +118,8 @@ export function useRecurringDebtPaymentSheet() {
     if (!isOpen) { methodPresetFor.current.clear(); return }
     if (!selectedDebt || methodPresetFor.current.has(selectedDebt.id)) return
     methodPresetFor.current.add(selectedDebt.id)
-    setPaymentMethodId(debtPayMethodId(selectedDebt, paymentMethods))
-  }, [isOpen, selectedDebt, paymentMethods])
+    setPaymentMethodId(debtPayMethodId(selectedDebt, paymentMethods, { debtPayments }))
+  }, [isOpen, selectedDebt, paymentMethods, debtPayments])
 
   const handleSubmit = useCallback(() => {
     if (!selectedDebtId || !selectedDebt || !amount) return

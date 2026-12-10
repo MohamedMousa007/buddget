@@ -62,13 +62,22 @@ export function usePlanActions() {
   )
 
   const activate = useCallback(
-    /** `statusBefore`: the plan's status before it was approved, so Undo also takes the approval back. */
-    (id: string, statusBefore?: BudgetPlan['status']) => {
+    /**
+     * `statusBefore`: the plan's status before it was approved, so Undo also takes the approval back. `quiet`: no toast;
+     * the caller offers Undo itself (the first-plan cheer) with the returned undo.
+     */
+    (id: string, statusBefore?: BudgetPlan['status'], quiet = false): (() => void) | undefined => {
       const s = store.getState()
       const plan = s.budgetPlans.find((p) => p.id === id)
-      if (!plan) return
+      if (!plan) return undefined
       const undo = s.activateBudgetPlan(id, cycleKeyOf(new Date(), s.settings.monthStartDay), statusBefore)
-      toast(d.activate.done(plan.name), { undoLabel: d.activate.undo, undo: () => store.getState().restoreBudgetActivation(undo) })
+      const restore = () => {
+        // Device QA: shows in the log whether an Undo ran (ids only).
+        console.info('[budget] undo activation', { planId: id, back: undo.activeBudgetPlanId, status: undo.plan?.status ?? null })
+        store.getState().restoreBudgetActivation(undo)
+      }
+      if (!quiet) toast(d.activate.done(plan.name), { undoLabel: d.activate.undo, undo: restore })
+      return restore
     },
     [d, store, toast],
   )

@@ -17,7 +17,7 @@ import { currentAnswers, type AnswerStore } from '@/lib/planner/profile/confirmA
 import { buildPlannerPlan, liveAmountsOf, readPlanner, type PlannerState } from '@/lib/planner/profile/fromState'
 import { estimateFor } from '@/lib/planner/policy'
 import { reopenPlan } from '@/lib/planner/reopen'
-import { isDerivable, savePlannerPlan } from '@/lib/planner/savePlan'
+import { dropReplacedDrafts, isDerivable, savePlannerPlan } from '@/lib/planner/savePlan'
 import { canApprove, withoutTrim, withTrim } from '@/lib/planner/review/choices'
 import { heldPrefs, saveDebtOrder, saveScenario, saveSpare, saveTrims } from '@/lib/planner/review/prefs'
 import { cheerBody } from '@/lib/planner/review/text'
@@ -25,7 +25,7 @@ import { saveEstimate, saveFields, saveNone, saveRemove, saveTold, setPrefs, typ
 import { askAgain, holdQuestions, initialDraft, keepGoing, popStep, resumeDraft, skipQuestion, stepDone, type PlannerDraft, type StepHow } from '@/lib/planner/flow/draft'
 import { formOf, type FormValues } from '@/lib/planner/flow/form'
 import { progressOf, type Progress } from '@/lib/planner/flow/progress'
-import { flowOf, isAmountScreen, leftOf, listField, noneTile, savesOnTap, sheetTiles, topicOf, type Flow } from '@/lib/planner/flow/queue'
+import { flowOf, isAmountScreen, leftOf, listField, missingRequired, noneTile, savesOnTap, sheetTiles, topicOf, type Flow } from '@/lib/planner/flow/queue'
 import { askText } from '@/lib/planner/flow/text'
 import type { Loose } from '@/lib/planner/types'
 import { localTodayISO } from '@/lib/utils/localDate'
@@ -112,13 +112,9 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
   const flow: Flow = flowOf({ questions: plan.questions, draft, focus, changing: changing?.q ?? null, neededCount: plan.questionSummary?.needed ?? 0, hasGoals: goals.length > 0 })
   const at = localTodayISO()
 
-  // The draft "Build it yourself" opened with, until it is used; left unused, it goes, so empty drafts never fill Plans.
-  const blankDraft = useRef<string | null>(null)
   const leave = useCallback(async () => {
     const ok = await confirm({ title: words.t('after.your_answers_are_saved_leave'), body: words.t('after.when_you_come_back_on'), confirmLabel: words.t('after.leave'), cancelLabel: words.t('after.stay') })
-    if (!ok) return
-    if (blankDraft.current) useFinanceStore.getState().deleteBudgetPlan(blankDraft.current)
-    onClose()
+    if (ok) onClose()
   }, [confirm, onClose, words])
   useEffect(() => registerBackGuard(() => { void leave(); return true }), [leave])
 
@@ -171,25 +167,11 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     const { read: r, plan: p } = buildPlannerPlan(st, now)
     const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now), typedByHand: blankMode }, { name: page.planNames.built(p.meta.intent, p.meta.asOf), planId: savedId })
     if (!res.ok) return setFailed(res.reason === 'blocked' ? 'blocked' : 'save')
-    blankDraft.current = null
     setSavedId(res.planId)
     setReviewing(true)
   }
-  // iOS round 9: "Build it yourself" is a plan of its own from the first screen, listed in Plans as a draft; the active
-  // plan is never the one being edited. Once only (a ref, so a double-run effect cannot make two drafts).
-  const blankStarted = useRef(false)
-  useEffect(() => {
-    if (!blankMode || savedId || blankStarted.current) return
-    blankStarted.current = true
-    const st = useFinanceStore.getState()
-    const now = new Date()
-    const { read: r, plan: p } = buildPlannerPlan(st, now)
-    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now), typedByHand: true }, { name: page.planNames.built(p.meta.intent, p.meta.asOf), planId: null })
-    if (!res.ok) return
-    blankDraft.current = res.planId
-    setSavedId(res.planId)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // "Build it yourself" writes no plan until "Use this plan": `savedId` starts null there, so that save makes a new draft and
+  // the active plan is never the one written (iOS round 10: a draft made on open was left behind on Leave).
 
   const prefs = useMemo(() => heldPrefs(state.plannerAnswers), [state.plannerAnswers])
   const prices = useMemo(() => {
@@ -211,6 +193,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
       return setApproveFailed(res.reason)
     }
     setApproveFailed(null)
+    dropReplacedDrafts(useFinanceStore.getState(), res.planId)
     clearDraft()
     onApprove(res.planId, cheerBody(words, p))
   }
@@ -417,7 +400,7 @@ function QuestionScreen({ q, flow, words, plan, profile, cur, seed, progress, wh
   const intro = firstInTopic && !flow.changing ? words.t(inTopic > 1 ? (`topic.intro_many.${flow.topic}` as 'topic.intro_many.home') : (`topic.intro_one.${flow.topic}` as 'topic.intro_one.home'), { n: inTopic }) : null
   const whyText = why ? words.t('studio.why', { a: words.eng(q.strings?.why, q.why) }) : null
   const primary = q.id === 'debts.rank' || tiles || savesOnTap(q) || (list && !rows) ? null : (
-    <KeyboardFooter><Button size="touch" className="w-full" onClick={() => run(onSave(form))}>{words.t('build.continue')}</Button></KeyboardFooter>
+    <KeyboardFooter><Button size="touch" className="w-full" disabled={missingRequired(q, form)} onClick={() => run(onSave(form))}>{words.t('build.continue')}</Button></KeyboardFooter>
   )
   const id = String(q.id)
 
@@ -438,7 +421,7 @@ function QuestionScreen({ q, flow, words, plan, profile, cur, seed, progress, wh
         <div className="flex flex-col gap-2">
           {tiles.map((x) => (
             <SelectableCard key={x.label} as="action" layout="list" onClick={() => onRecord(x)}>
-              <span className="flex-1 text-start text-[0.9375rem] font-medium">{x.label === 'income' ? words.t('rec.tile.income') : x.label === 'lent' ? words.t('rec.tile.lent') : words.plain(x.label)}</span><ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
+              <span className="flex-1 text-start text-[0.9375rem] font-medium">{x.label === 'income' ? words.t(q.id === 'income.any' ? 'rec.tile.income_first' : 'rec.tile.income') : x.label === 'lent' ? words.t('rec.tile.lent') : words.plain(x.label)}</span><ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
             </SelectableCard>
           ))}
         </div>

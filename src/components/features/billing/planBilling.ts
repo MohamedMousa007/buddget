@@ -4,7 +4,7 @@ import type { PlanOption } from '@/lib/billing/planOptions'
 import { subscriptionView, type SubscriptionView } from '@/lib/billing/subscriptionView'
 import type { ProThisMonth } from '@/lib/loyalty/rewardsTypes'
 
-/** The owner's Pro prices (docs/launch/PRO_REWARDS_SPEC.md section 1): what the page shows until the store answers. The store's price wins. */
+/** The owner's planned launch prices (docs/launch/PRO_REWARDS_SPEC.md section 1), for the marketing site only. The in-app paywall never shows them: it shows what the store returns. */
 export type PriceRegion = 'EG' | 'AE' | 'SA' | 'QA' | 'US'
 export const PRO_ANCHORS: Record<PriceRegion, { currency: string; monthly: number; yearly: number }> = {
   EG: { currency: 'EGP', monthly: 69.99, yearly: 499.99 },
@@ -12,14 +12,6 @@ export const PRO_ANCHORS: Record<PriceRegion, { currency: string; monthly: numbe
   SA: { currency: 'SAR', monthly: 19.99, yearly: 99.99 },
   QA: { currency: 'QAR', monthly: 19.99, yearly: 99.99 },
   US: { currency: 'USD', monthly: 4.99, yearly: 24.99 },
-}
-const BY_CURRENCY: Record<string, PriceRegion> = { EGP: 'EG', AED: 'AE', SAR: 'SA', QAR: 'QA' }
-
-/** The price region for a person: their profile country first, then their base currency, else the USD prices. */
-export function priceRegion(country: string | null | undefined, baseCurrency: string | null | undefined): PriceRegion {
-  const c = country?.trim().toUpperCase()
-  if (c && c in PRO_ANCHORS && c !== 'US') return c as PriceRegion
-  return BY_CURRENCY[baseCurrency?.trim().toUpperCase() ?? ''] ?? 'US'
 }
 
 export const money = (currency: string, amount: number): string => formatAmount(amount, currency)
@@ -33,38 +25,30 @@ export interface PlanDisplay {
   struck: string | null
   /** Yearly: whole percent saved against twelve monthly payments, rounded down. 0 hides the figure. */
   savePct: number
-  /** The store package behind the plan; absent while the page shows the owner's prices. */
-  option: PlanOption | null
+  /** The store package behind the plan. */
+  option: PlanOption
 }
 
-/** Yearly then monthly. With store packages the store's own prices are shown; without them, the owner's prices for the region. */
-export function planDisplays(region: PriceRegion, options: readonly PlanOption[]): PlanDisplay[] {
+/** Yearly then monthly, at the store's own prices. Empty until the store has answered: the page never shows a price the store did not give. */
+export function planDisplays(options: readonly PlanOption[]): PlanDisplay[] {
   const yearly = options.find((o) => o.kind === 'annual')
   const monthly = options.find((o) => o.kind === 'monthly')
-  if (yearly || monthly) {
-    const y = yearly?.pkg.product
-    const m = monthly?.pkg.product
-    const out: PlanDisplay[] = []
-    if (yearly && y) {
-      const twelve = m && m.price > 0 ? m.price * 12 : 0
-      out.push({
-        kind: 'annual',
-        price: yearly.price,
-        perMonth: yearly.perMonth ?? (y.price > 0 ? money(y.currencyCode, y.price / 12) : null),
-        struck: m && twelve > y.price ? money(m.currencyCode, twelve) : null,
-        savePct: twelve > y.price ? Math.floor((1 - y.price / twelve) * 100) : 0,
-        option: yearly,
-      })
-    }
-    if (monthly) out.push({ kind: 'monthly', price: monthly.price, perMonth: null, struck: null, savePct: 0, option: monthly })
-    return out
+  const y = yearly?.pkg.product
+  const m = monthly?.pkg.product
+  const out: PlanDisplay[] = []
+  if (yearly && y) {
+    const twelve = m && m.price > 0 ? m.price * 12 : 0
+    out.push({
+      kind: 'annual',
+      price: yearly.price,
+      perMonth: yearly.perMonth ?? (y.price > 0 ? money(y.currencyCode, y.price / 12) : null),
+      struck: m && twelve > y.price ? money(m.currencyCode, twelve) : null,
+      savePct: twelve > y.price ? Math.floor((1 - y.price / twelve) * 100) : 0,
+      option: yearly,
+    })
   }
-  const a = PRO_ANCHORS[region]
-  const twelve = a.monthly * 12
-  return [
-    { kind: 'annual', price: money(a.currency, a.yearly), perMonth: money(a.currency, a.yearly / 12), struck: money(a.currency, twelve), savePct: Math.floor((1 - a.yearly / twelve) * 100), option: null },
-    { kind: 'monthly', price: money(a.currency, a.monthly), perMonth: null, struck: null, savePct: 0, option: null },
-  ]
+  if (monthly) out.push({ kind: 'monthly', price: monthly.price, perMonth: null, struck: null, savePct: 0, option: monthly })
+  return out
 }
 
 /** Which of the three drawn pages a person gets: the Free showcase, the trial page or the member page. */

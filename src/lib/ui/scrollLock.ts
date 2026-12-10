@@ -10,9 +10,14 @@ import { useEffect } from 'react'
  * the previous ad-hoc locks restored `overflow=''` on close, which clobbered a
  * still-open parent's lock. Only the first lock captures / the last release
  * restores.
+ *
+ * The lock is an attribute on <body> (`body[data-scroll-locked]` in globals.css), not an inline `overflow`.
+ * Base UI's dialogs (the delete confirm) save the body's inline overflow when they open and write it back when
+ * they close. Over an open sheet the saved value was our `hidden`, so a sheet that closed before its confirm
+ * finished closing (edit, Delete, confirm) left `hidden` on the page with no owner: Flow no longer scrolled.
  */
+const LOCK_ATTR = 'data-scroll-locked'
 const owners = new Set<symbol>()
-let saved = ''
 let savedPad = ''
 
 /** Returns an idempotent release: a double cleanup can never drop another overlay's lock. */
@@ -20,17 +25,18 @@ export function lockScroll(): () => void {
   if (typeof document === 'undefined') return () => {}
   const token = Symbol('scroll-lock')
   if (owners.size === 0) {
+    const body = document.body
     const gap = window.innerWidth - document.documentElement.clientWidth
-    // A `hidden` already on the body here is a leftover, never the page's own value.
-    saved = document.body.style.overflow === 'hidden' ? '' : document.body.style.overflow
-    savedPad = document.body.style.paddingRight
-    document.body.style.overflow = 'hidden'
-    if (gap > 0) document.body.style.paddingRight = `${gap}px`
+    // An inline `hidden` here is a leftover from an older lock, never the page's own value.
+    if (body.style.overflow === 'hidden') body.style.overflow = ''
+    savedPad = body.style.paddingRight
+    body.setAttribute(LOCK_ATTR, '')
+    if (gap > 0) body.style.paddingRight = `${gap}px`
   }
   owners.add(token)
   return () => {
     if (!owners.delete(token) || owners.size > 0) return
-    document.body.style.overflow = saved
+    document.body.removeAttribute(LOCK_ATTR)
     document.body.style.paddingRight = savedPad
   }
 }

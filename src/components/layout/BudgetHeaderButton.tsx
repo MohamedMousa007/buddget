@@ -24,7 +24,8 @@ export function BudgetHeaderButton() {
         variant={on ? 'brand' : 'tinted'}
         size="sm"
         shape="round"
-        className="size-9"
+        // 36px visible, 44px to tap (cloud U8), as the profile avatar beside it.
+        className='relative size-9 before:absolute before:-inset-1 before:content-[""]'
         aria-label={t.nav.budgetSetup}
         aria-current={on ? 'page' : undefined}
         onClick={() => navigate('/budget-setup')}

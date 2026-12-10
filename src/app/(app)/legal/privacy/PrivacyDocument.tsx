@@ -26,7 +26,7 @@ export function PrivacyDocument() {
             </p>
             <p className="text-sm text-[var(--color-brand-text-secondary)] max-w-xl">
               This policy explains how buddget collects, uses, stores, and protects your data. Also see our{' '}
-              <LegalDocLink doc="terms" className="text-[var(--color-brand-primary-ink)] hover:underline">
+              <LegalDocLink doc="terms" className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline">
                 Terms of Service
               </LegalDocLink>
               .
@@ -50,7 +50,7 @@ export function PrivacyDocument() {
             </p>
             <p className="text-sm text-[var(--color-brand-text-secondary)] max-w-xl">
               توضّح هذه السياسة كيف تجمع «بادجت» بياناتك وتستخدمها وتخزّنها وتحميها. اطّلع أيضًا على{' '}
-              <LegalDocLink doc="terms" className="text-[var(--color-brand-primary-ink)] hover:underline">
+              <LegalDocLink doc="terms" className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline">
                 شروط الخدمة
               </LegalDocLink>
               .

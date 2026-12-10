@@ -10,8 +10,9 @@ import { lookupAssetPrice } from '@/lib/prices/assetPriceLookup'
 import { ledgerOf } from '@/lib/savings/pocketHome'
 import { valueInvestmentHolding } from '@/lib/savings/holdingValuation'
 import { useAssetPricesStore } from '@/lib/store/useAssetPricesStore'
-import type { FinanceStore, PlannerAnswer } from '@/lib/store/types'
+import type { Debt, FinanceStore, PlannerAnswer } from '@/lib/store/types'
 import { calculateDebtRemaining } from '@/lib/utils/calculations'
+import { cardPlansOf } from '@/lib/debt/computeCreditCardBalance'
 import { tryConvertCurrency } from '@/lib/utils/currency'
 import { localTodayISO } from '@/lib/utils/localDate'
 import { paydayDatesForWindow, toISODate } from '@/lib/utils/paydaySchedule'
@@ -34,15 +35,27 @@ export const answersToBuilder = (rows: readonly PlannerAnswer[]): BuilderAnswer[
 
 const dayOf = (iso: string | null) => (iso ? iso.slice(0, 10) : null)
 
+/**
+ * What is left on a debt as the planner reads it. A plan inside a card (§4.10) is owed once: the planner keeps the plan with
+ * its own schedule, so the card carries what it owes minus the plan principal still unpaid (a plan with no rate is left in).
+ */
+export function plannerDebtRemaining(d: Debt, s: Pick<PlannerState, 'debts' | 'debtPayments' | 'expenses' | 'exchangeRates'>): number {
+  const ctx = { expenses: s.expenses, exchangeRates: s.exchangeRates, allDebts: s.debts }
+  const owed = calculateDebtRemaining(d, s.debtPayments, ctx)
+  if (d.debtType !== 'credit_card') return owed
+  const plans = cardPlansOf(d, s.debts, s.expenses).reduce((sum, p) =>
+    sum + (tryConvertCurrency(calculateDebtRemaining(p, s.debtPayments, ctx), p.currency, d.currency, s.exchangeRates) ?? 0), 0)
+  return Math.max(0, owed - plans)
+}
+
 /** The app's own derived values, read the way its screens read them. */
 export function storeReadsOf(s: PlannerState, now: Date): StoreReads {
   const balances = computeBalances(ledgerOf(s), now.getTime())
   const prices = useAssetPricesStore.getState().prices
   const lookup = (symbol: string, currency: string) => lookupAssetPrice(prices, symbol, currency, now)
-  const ctx = { expenses: s.expenses, exchangeRates: s.exchangeRates, allDebts: s.debts }
   return {
     balanceOf: (pm) => balances.get(pm.id)?.balance,
-    debtRemaining: (d) => calculateDebtRemaining(d, s.debtPayments, ctx),
+    debtRemaining: (d) => plannerDebtRemaining(d, s),
     holdingValue: (h) => {
       const v = valueInvestmentHolding(h, lookup)
       if (!v.priced || v.value === null) return null

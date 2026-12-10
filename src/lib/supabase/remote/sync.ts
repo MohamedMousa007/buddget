@@ -48,6 +48,8 @@ export interface FlushResult {
   skippedWrites?: number
   /** Rows the server refused for a reason only that row has (bad value, constraint). Set aside so the rest of the table still syncs. */
   parked?: ParkedRow[]
+  /** The profile row was sent in this flush (with no error, it is on the server). */
+  profileSent?: boolean
 }
 
 /** A row the server rejected on its own merit. Never carries row content, only where it is. */
@@ -397,9 +399,8 @@ export async function flushDiff(
   }
   const nextProfileSig = { profile: next.profile, extras: profileExtras }
   const nextProfileRow = profileToRow(next.profile, profileExtras, userId)
-  if (diffSingleton(nextProfileSig, prevProfileSig) != null && !sameOnServer(nextProfileRow, profileToRow(prev.profile, prevProfileSig.extras, userId))) {
-    level3.upsert('profiles', [nextProfileRow], 'profiles.upsert')
-  }
+  const profileSent = diffSingleton(nextProfileSig, prevProfileSig) != null && !sameOnServer(nextProfileRow, profileToRow(prev.profile, prevProfileSig.extras, userId))
+  if (profileSent) level3.upsert('profiles', [nextProfileRow], 'profiles.upsert')
   const nextSettingsRow = settingsToRow(next.settings, userId)
   if (diffSingleton(next.settings, prev.settings) != null && !sameOnServer(nextSettingsRow, settingsToRow(prev.settings, userId))) {
     roots.upsert('user_settings', [nextSettingsRow], 'user_settings.upsert')
@@ -438,6 +439,10 @@ export async function flushDiff(
   // A re-switch in the same cycle replaces the row, and the one-live-row-per-cycle index would reject
   // the new row while the old one is still live, so the tombstone lands first.
   const activationDiff = diffLists(next.budgetPlanActivations, prev.budgetPlanActivations)
+  // Device QA: shows in the log what an activation or its Undo sent (counts only).
+  if (activationDiff.inserts.length + activationDiff.updates.length + activationDiff.deletes.length > 0) {
+    console.info('[sync] budget_plan_activations', { inserts: activationDiff.inserts.length, updates: activationDiff.updates.length, deletes: activationDiff.deletes.length, active: next.activeBudgetPlanId !== null })
+  }
   const staleRunner = new OpRunner(client, deletedAt)
   staleRunner.tombstone('budget_plan_activations', activationDiff.deletes, 'budget_plan_activations.tombstone')
   const staleResult = await staleRunner.drain()
@@ -451,7 +456,7 @@ export async function flushDiff(
     'budget_plan_activations.upsert'
   )
   const freshResult = await freshRunner.drain()
-  return mergeResults([result, staleResult, freshResult])
+  return { ...mergeResults([result, staleResult, freshResult]), ...(profileSent ? { profileSent } : {}) }
 }
 
 function mergeResults(results: FlushResult[]): FlushResult {

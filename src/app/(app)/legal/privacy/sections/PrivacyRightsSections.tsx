@@ -98,7 +98,7 @@ export function PrivacyRightsSections() {
         </p>
         <p>
           To exercise any right, contact{' '}
-          <a href="mailto:support@buddget.app" className="text-[var(--color-brand-primary-ink)] hover:underline">
+          <a href="mailto:support@buddget.app" className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline">
             support@buddget.app
           </a>
           . We will respond within 30 days.

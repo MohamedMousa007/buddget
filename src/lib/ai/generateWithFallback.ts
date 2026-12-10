@@ -98,6 +98,10 @@ export async function generateWithFallbackFromRequest(
 export const AI_UNAVAILABLE_MANUAL_SETUP_MESSAGE =
   'AI is currently unavailable. You can still set up your budget manually using the category editor above.'
 
+const AR_UNAVAILABLE = 'الذكاء الاصطناعي غير متاح حاليًا. تقدر تجهّز ميزانيتك يدويًا من محرر الفئات أعلاه.'
+const AR_RESTING = 'نستريح قليلًا، حاول بعد لحظة 😊'
+const AR_FAILED = 'حصلت مشكلة. حاول مرة أخرى.'
+
 /** Maps failed proxy responses to a single Error for callers (Gemini vs buddget throttle). */
 export async function throwIfAiProxyNotOk(response: Response): Promise<void> {
   if (response.ok) return
@@ -107,6 +111,9 @@ export async function throwIfAiProxyNotOk(response: Response): Promise<void> {
     onLimitDenied(errorData.layer, errorData.resetAt)
     throw new Error(quotaDeniedMessage(errorData.layer, errorData.resetAt, lang))
   }
+  const lang = useFinanceStore.getState().settings.language === 'ar' ? 'ar' : 'en'
+  // The server's own texts are English; Arabic readers get fixed Arabic ones.
+  if (lang === 'ar') throw new Error(response.status === 503 ? AR_UNAVAILABLE : response.status === 429 ? AR_RESTING : AR_FAILED)
   const raw = errorData?.error || `Oops, something didn't go as planned (${response.status})`
   if (response.status === 503) {
     throw new Error(AI_UNAVAILABLE_MANUAL_SETUP_MESSAGE)

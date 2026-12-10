@@ -75,7 +75,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
   const [activateId, setActivateId] = useState<string | null>(null)
   const [compare, setCompare] = useState<{ a: string; b: string } | null>(null)
   const [upgradeLater, setUpgradeLater] = useState(false)
-  const [cheer, setCheer] = useState<string | null>(null)
+  const [cheer, setCheer] = useState<{ body: string; undo?: () => void } | null>(null)
   const [adjusting, setAdjusting] = useState(false)
   const accountClosedCycles = useFinanceStore((st) => st.profile.financialProfile?.closedCycles)
   useEffect(() => {
@@ -149,8 +149,10 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
           const first = !store.getState().activeBudgetPlanId && !store.getState().budgetPlans.some((x) => x.id !== id && x.status === 'ready')
           const before = approvePlan(store.getState(), id)
           setStudio(null)
-          finishBuild(id, before)
-          if (first) setCheer(cheerText)
+          if (!first) return finishBuild(id, before)
+          // iOS rounds 9-10: a toast's Undo under the cheer never took on the device; the cheer carries the Undo itself.
+          setBuilding(null)
+          setCheer({ body: cheerText, undo: planActions.activate(id, before, true) })
         }}
       />
     )
@@ -318,7 +320,13 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         onClose={() => setCompare(null)}
       />
       <AdjustSheet open={adjusting} view={view} onClose={() => setAdjusting(false)} />
-      {cheer ? <PlanCheer body={cheer} onDone={() => setCheer(null)} /> : null}
+      {cheer ? (
+        <PlanCheer
+          body={cheer.body}
+          onDone={() => setCheer(null)}
+          onUndo={cheer.undo ? () => { cheer.undo?.(); setCheer(null) } : undefined}
+        />
+      ) : null}
       <MonthCloseSheet
         open={closeOpen}
         close={monthClose}

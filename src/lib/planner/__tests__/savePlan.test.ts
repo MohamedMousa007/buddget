@@ -7,7 +7,7 @@ import type { BudgetPlan } from '@/lib/store/types'
 import { AT, STARTS } from '../__fixtures__/appRecords'
 import { fromStore } from '../profile/fromStore'
 import { reopenPlan } from '../reopen'
-import { isDerivable, markPlanEdited, MAX_PLANNER_BYTES, savePlannerPlan } from '../savePlan'
+import { dropReplacedDrafts, isDerivable, markPlanEdited, MAX_PLANNER_BYTES, savePlannerPlan } from '../savePlan'
 import { cutPlannerSnapshot, fxFor } from '../market/snapshot'
 import type { Loose, Profile } from '../types'
 import { buildOn, cut, uuid } from './support/plans'
@@ -223,5 +223,21 @@ describe('a blank build under an active plan', () => {
     expect(store().budgetPlans).toHaveLength(2)
     expect(JSON.stringify(planOf(first.planId))).toBe(before)
     expect(store().activeBudgetPlanId).toBe(first.planId)
+  })
+})
+
+describe('an older draft of the same name (Android round 6: Active + Draft + Ready after approving)', () => {
+  test('approving a run drops the untouched planner drafts of its name, and nothing else', () => {
+    const old = save(mohamed())
+    const manual = store().addBudgetPlan('My plan', { status: 'draft', origin: 'manual' })
+    const otherName = savePlannerPlan(store(), old.plan, mapCtx(old.snapshot), { name: 'Other plan' })
+    const edited = save(mohamed())
+    const fresh = save(mohamed())
+    if (!old.result.ok || !fresh.result.ok || !otherName.ok || !edited.result.ok) throw new Error('save failed')
+    markPlanEdited(store(), edited.result.planId)
+    dropReplacedDrafts(store(), fresh.result.planId)
+    const ids = store().budgetPlans.map((p) => p.id)
+    expect(ids).not.toContain(old.result.planId)
+    expect(ids.sort()).toEqual([fresh.result.planId, manual, otherName.planId, edited.result.planId].sort())
   })
 })

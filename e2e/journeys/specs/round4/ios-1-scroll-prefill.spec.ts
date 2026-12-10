@@ -171,7 +171,7 @@ async function scrollsToBottom(page: Page, what: string) {
     window.scrollTo(0, se.scrollHeight)
     await frame()
     document.documentElement.style.scrollBehavior = ''
-    return { max: Math.round(max), byWheel: Math.round(byWheel), y: Math.round(window.scrollY), body: document.body.style.overflow, locked: document.body.style.overflow === 'hidden' }
+    return { max: Math.round(max), byWheel: Math.round(byWheel), y: Math.round(window.scrollY), body: document.body.style.overflow, locked: document.body.style.overflow === 'hidden' || document.body.hasAttribute('data-scroll-locked') }
   })
   note('scroll', `${what}: ${JSON.stringify(r)}`)
   expect(r.locked, `${what}: body still scroll-locked ${JSON.stringify(r)}`).toBe(false)
