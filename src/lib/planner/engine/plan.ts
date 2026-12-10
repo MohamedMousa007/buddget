@@ -1,4 +1,4 @@
-import type { BuildOptions, Loose, Plan, Profile, Snapshot } from '../types'
+import type { BuildOptions, Loose, Plan, Profile, Snapshot, SpareProposal } from '../types'
 import { POLICY } from '../policy'
 import { normalize } from './normalize'
 import { allocate, SCENARIOS, SCENARIO_LABEL, INTENTS } from './allocate'
@@ -297,6 +297,16 @@ function leanOutlook(n: Loose, alloc: Loose, policy: Loose, profile: Loose) {
  * The plan carries a hash of the accepted inputs in canonical form, so any figure can be reproduced later.
  */
 export function buildPlan(profileIn: Profile, snapIn: Snapshot, opts: BuildOptions = {}): Plan {
+  // D48: the spare-money proposal is judged on the plan without any accepted row (status ok), then accepted rows apply.
+  const base = build(profileIn, snapIn, opts, false)
+  const offer: SpareProposal | null = base.status === 'ok' ? base.alloc.spare ?? null : null
+  const accepted = profileIn?.prefs?.spare
+  const plan = offer?.rows.some((r) => accepted?.[r.id] === true) ? build(profileIn, snapIn, opts, true) : base
+  const spare: SpareProposal | null = offer ? plan.alloc.spare ?? null : null
+  return { ...plan, spare }
+}
+
+function build(profileIn: Profile, snapIn: Snapshot, opts: BuildOptions, applySpare: boolean): Plan {
   let profile: Loose = profileIn
   let snap: Loose = snapIn
   const policy = { ...POLICY, ...(opts.policy ?? {}) }
@@ -306,7 +316,9 @@ export function buildPlan(profileIn: Profile, snapIn: Snapshot, opts: BuildOptio
   const asOf = opts.asOf ?? snap.asOf
   const scenario = opts.scenario ?? profile.prefs?.scenario ?? 'chosen'
   if (!SCENARIOS.includes(scenario)) throw new Error(`buildPlan: unknown version of the month "${scenario}"`)
-  const userPrefs = profile.prefs ?? {}
+  const heldPrefs = profile.prefs ?? {}
+  // Accepted spare rows apply only on the second run, once the plan without them is known to be ok (D48).
+  const userPrefs = applySpare || !heldPrefs?.spare || typeof heldPrefs !== 'object' ? heldPrefs : { ...heldPrefs, spare: null }
   const withDates = opts.options !== false
   // A record list that is not a list (a malformed write) is set aside and reported, never read.
   const broken = ['incomes', 'spend', 'debts', 'gameya', 'irregular', 'goals', 'longterm', 'accounts', 'cards', 'pending', 'answered'].filter((d) => profile[d] !== undefined && !Array.isArray(profile[d]))

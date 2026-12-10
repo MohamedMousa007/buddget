@@ -49,6 +49,35 @@ export function answer(s: AnswerStore, id: string, form: Record<string, string>)
   expect(saveFields(s, readOf(s).profile, q, form, AT, deps)).toEqual({ ok: true })
 }
 
+/** Android round 6 (s2): the same debts, 30,000 a month, and the card's debt with no card on file. */
+export const S2 = {
+  ...S1,
+  paymentMethods: S1.paymentMethods.filter((x) => x.id !== 'pm.qnb'),
+  incomeSources: [{ ...S1.incomeSources[0], amount: 30000 }],
+  debts: S1.debts.map((d) => (d.id === 'd.qnb' ? { ...d, linkedPaymentMethodId: undefined } : d)),
+} as unknown as PlannerRecords
+
+export const readFor = (app: PlannerRecords, s: AnswerStore) => fromStore(app, { at: AT, builder: { answers: answersOf(s) } })
+export const planFor = (app: PlannerRecords, s: AnswerStore, opts: Loose = {}): Loose => buildPlan(readFor(app, s).profile, SNAPSHOT, { asOf: AT, ...opts })
+
+/** `answer` for any of the device users' records. */
+export function answerIn(app: PlannerRecords, s: AnswerStore, id: string, form: Record<string, string>) {
+  const q = planFor(app, s).questions.find((x: Loose) => x.id === id)
+  expect(q, `${id} is open`).toBeTruthy()
+  expect(saveFields(s, readFor(app, s).profile, q, form, AT, deps)).toEqual({ ok: true })
+}
+
+/** The round-6 answers: rent 5,000, food 3,000, the phone instalment 1,000 a month and the card's 600. */
+export function surplus(intent: 'save' | 'debt' | 'goal' | null, app: PlannerRecords = S2): AnswerStore {
+  const s = memory()
+  if (intent) setPrefs(s, { intent }, deps)
+  answerIn(app, s, 'housing.cost', { amount: '5000', day: '1' })
+  answerIn(app, s, 'food.groceries', { amount: '3000' })
+  answerIn(app, s, 'debt.payment:d.phone', { amount: '1000', day: '10' })
+  answerIn(app, s, 'debt.payment:d.qnb', { amount: '600', day: '5' })
+  return s
+}
+
 /** The device user in a deficit: rent 5,000, the card's 800 a month and food 3,000 against 5,500 coming in. */
 export function deficit(intent: 'save' | 'debt' | null = 'debt'): AnswerStore {
   const s = memory()

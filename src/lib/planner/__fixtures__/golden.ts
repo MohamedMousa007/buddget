@@ -19,7 +19,7 @@ export interface GoldenSummary {
   hash: string
 }
 export interface GoldenCase { id: string; profile: Profile; opts: BuildOptions; expect: GoldenSummary }
-export interface Golden { meta: { source: string; sha: string; snapshot: string; cases: number }; personas: { id: string; name: string }[]; cases: GoldenCase[] }
+export interface Golden { meta: { source: string; sha: string; snapshot: string; cases: number; amended?: string }; personas: { id: string; name: string }[]; cases: GoldenCase[] }
 
 export const loadGolden = (): Golden => JSON.parse(readFileSync(join(__dirname, 'golden.json'), 'utf8'))
 
