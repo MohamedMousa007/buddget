@@ -219,14 +219,14 @@ export async function POST(req: Request) {
     }
     const touchesArrays = body.extraPermissions !== undefined || body.deniedPermissions !== undefined
     if (touchesArrays) {
-      // Lost-update guard: the editor sends the arrays it loaded; any other change to them since then is a conflict.
-      // Compared by content, not by updated_at, which also moves on sign-in and other unrelated writes.
-      if (!body.base || !sameSet(body.base.extraPermissions, member.extra_permissions) || !sameSet(body.base.deniedPermissions, member.denied_permissions)) return bad(STALE_MEMBER, 409)
       const extraAfter = body.extraPermissions !== undefined ? [...new Set(body.extraPermissions)] : member.extra_permissions
       const deniedAfter = body.deniedPermissions !== undefined ? [...new Set(body.deniedPermissions)] : member.denied_permissions
       // Bounded by the diff: adding an extra or lifting a deny is a grant, so the actor must hold the key.
       const v = checkMemberOverrides(actor, { key: member.role_key, rank: memberRole.rank }, { extraBefore: member.extra_permissions, extraAfter, deniedBefore: member.denied_permissions, deniedAfter })
       if (!v.ok) return bad(v.reason, 403)
+      // Lost-update guard: the editor sends the arrays it loaded; any other change to them since then is a conflict.
+      // Compared by content, not by updated_at, which also moves on sign-in and other unrelated writes.
+      if (!body.base || !sameSet(body.base.extraPermissions, member.extra_permissions) || !sameSet(body.base.deniedPermissions, member.denied_permissions)) return bad(STALE_MEMBER, 409)
       if (body.extraPermissions !== undefined) patch.extra_permissions = extraAfter.filter(isPermission)
       if (body.deniedPermissions !== undefined) patch.denied_permissions = deniedAfter.filter(isPermission)
       dangerGrant = v.needsStepUp

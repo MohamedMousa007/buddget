@@ -30,7 +30,8 @@ export function RoleEditor({ data, roleKey, canManage, onBack, onSaved, onEditMe
   const role = data.roles.find((r) => r.key === roleKey)
   const [tab, setTab] = useState<Tab>('permissions')
   const [visited, setVisited] = useState<ReadonlySet<Tab>>(new Set(['permissions']))
-  const [draft, setDraft] = useState<string[] | null>(null)
+  // The draft keeps the version it was started from: a refetch mid-edit must not hand an old draft a fresh stamp.
+  const [draft, setDraft] = useState<{ perms: string[]; version?: string } | null>(null)
   const stepUp = useStepUp()
   const { run, busy } = useAdminAction('/api/admin/staff', onSaved)
 
@@ -47,7 +48,8 @@ export function RoleEditor({ data, roleKey, canManage, onBack, onSaved, onEditMe
   const isOwnerRole = role.key === 'owner'
   const mayEdit = holds(data, 'roles.manage') && canManageRole(actor, role)
   const members = data.staff.filter((m) => m.role_key === role.key)
-  const value = draft ?? role.permissions
+  const value = draft?.perms ?? role.permissions
+  const stale = !!draft && draft.version !== role.updated_at
   const diff = permissionDiff(role.permissions, value)
   const signedIn = members.filter((m) => m.liveSessions > 0).length
 
@@ -55,7 +57,8 @@ export function RoleEditor({ data, roleKey, canManage, onBack, onSaved, onEditMe
   const save = async () => {
     const proof = await stepUp('Changing what a role can do signs everyone in it out of the portal. Confirm it’s you.')
     if (!proof) return
-    await run('perms', { op: 'set_role_permissions', changes: [{ key: role.key, permissions: value, version: role.updated_at }], ...proof }, { success: 'Permissions saved', then: () => setDraft(null) })
+    const ok = await run('perms', { op: 'set_role_permissions', changes: [{ key: role.key, permissions: value, version: draft?.version }], ...proof }, { success: 'Permissions saved', then: () => setDraft(null) })
+    if (!ok) await onSaved()
   }
   const remove = async () => {
     const confirm = { title: `Delete ${role.name}?`, destructive: true }
@@ -88,7 +91,8 @@ export function RoleEditor({ data, roleKey, canManage, onBack, onSaved, onEditMe
         <>
           {!mayEdit ? <div className="mb-4"><Notice tone="info">View only. You can change roles ranked below yours, and only the permissions you hold.</Notice></div> : null}
           <div hidden={tab !== 'permissions'}>
-            <RolePermissionsTab role={role} actor={actor} value={value} onChange={(next) => setDraft(diffSize(permissionDiff(role.permissions, next)) ? next : null)} />
+            {stale ? <div className="mb-4"><Notice tone="warning">Someone else changed this role while you were editing. Discard to load the latest, then make your changes again.</Notice></div> : null}
+            <RolePermissionsTab role={role} actor={actor} value={value} onChange={(next) => setDraft(diffSize(permissionDiff(role.permissions, next)) ? { perms: next, version: draft?.version ?? role.updated_at } : null)} />
             <SaveBar
               count={diffSize(diff)}
               chips={<>{diff.added.map((p) => <Pill key={p} tone="good">+ {p}</Pill>)}{diff.removed.map((p) => <Pill key={p} tone="bad">− {p}</Pill>)}</>}
