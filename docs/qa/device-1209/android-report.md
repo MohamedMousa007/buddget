@@ -288,3 +288,42 @@ P3
 - Questions: strong single-question pages; the "Short after what you must pay" strip is a good live cue but its red/strike-through update is easy to miss; "Skipped" labels and helper text are light grey on the card.
 - Template/segment editor: 7-step "Finish and review" repeats segment cards with identical empty states; the lone-mascot template step is mostly blank.
 - Targets: Undo pill about 28 px tall and visible about 2 s (blocked behind the "Your first plan is ready" modal on the first plan).
+
+## Round 6 (dev c1ae2fcd, dev API)
+
+Emulator `buddget_api35`, debug APK `app.buddget` (dev API). Shots in `docs/qa/device-1209/android/round6/` (frame bursts pruned). Users `qa-e2e-and7-*`: f1 plain, t1 staff fresh, s1 staff deficit (income 5,500 then 3,500; food 3,000; card QNB Credit 8,420 with NO card payment method, Rent help 3,000, Phone installment 9,000), s2 staff surplus (income 30,000, same debts), b1 staff with Groceries 2,400 in 4 items, Transport 700 (plan row capped 1,000), Food 500. Staff rows (viewer) made before first sign-in; flag `planner_v3` (enabled, rollout 0) inserted and deleted. Cleanup: 0 `and7` users, 0 staff rows, 0 flag rows. React #418: 0 lines in logcat for the whole run. Arabic text was entered through CDP `Input.insertText` (adb text cannot send Arabic).
+
+| # | Check | Verdict | Shot |
+|---|---|---|---|
+| 1 | Forgot password | PARTLY. Code accepted, update works, lands on home signed in with tabs (s2/b1, no relaunch; a fresh user lands in onboarding), #418 absent. NOT FIXED: no "Your password is updated" toast in 26 burst frames from the spinner to home (toast may sit under the "Salary late" card) | f-filled2, fd-end |
+| 2 | Settings password after out-of-band change | FIXED. "Sign in again to change your password." plus a Sign in button that opens the sign-in modal | chg5, chg6 |
+| 3 | Reminders popup | FIXED. Dismissed once, 3 cold starts: not back (first sign-in of a staff user still shows the "Payday and bill reminders" sheet once) | rem-dismissed, cs1-b..cs3-b |
+| 4 | Flow header logo | NOT FIXED on 3 cold starts: only the ring and filter icon, no logo/title; the logo shows only while the profile menu opens. The whole top strip (header, builder top bar) is also garbled for a moment on the emulator (compositor glitch suspected, not blank) | cs1-b, gd-kb |
+| 5 | Income without a name | FIXED. Saved ("Income added", +750 in), stored name "Other" | inc-toast, inc-in |
+| 6 | Amounts "5,500 EGP" | FIXED in Plan and billing (499.99 EGP, 41.67 EGP a month), Insights ("12,000 EGP", "1,000 EGP / mo"), Buddgy ("2,400 EGP"), builder review ("5,500 EGP comes in"); Arabic Flow rows "-3,290 EGP" in the right order. Not checked: billing history (trial user has none), store prices (no purchase flow), Arabic negative amount in a toast (none triggered) | plan1, ins-s1b, ar-ans, ar-flow |
+| 7 | Buddgy Arabic | PARTLY. "أعلى فئة صرف لديك هذا الشهر هي Groceries بمبلغ 2,400 EGP." Amount right and in the right order; category stays English (not البقالة) | ar-ans |
+| 8 | Builder | PARTLY, below | |
+| 9 | Tour first load | FIXED. Fresh staff user, after basics and 3 questions: Flow 1/9, "Add" sheet 1/9 (receipt), Accounts 2/9, Bank messages 3/9, ends on "Reminders that matter", then "You're set up", Pro trial card | tour1, tour3, sum-done |
+
+### 8. Builder
+FIXED
+- Card debt with no card method appears: "Your cards: QNB Credit carries a balance", "Extra to QNB Credit 351" (surplus), "QNB Credit payment" line once a payment is known.
+- Short (income 3,500, must pay 4,600): "Choose who is paid first" shows, ranking sheet (Phone installment 1,000, QNB 600; Rent help and overdraft "not ranked"); after moving QNB first, "When each debt is cleared" lists 1. QNB Credit, 2. Phone installment, 3. overdraft, 4. Rent help. Headline "Short this month", activation text "...1,100 EGP more than what comes in" (no "covers everything").
+- No "{b}" or any raw "{...}" (regex over the page text); safety net reads "A fuller one of 12,000 EGP (3 months)". What-if card opens with no overlap, page width 412 = viewport.
+- Abandoned run leaves a named draft ("Continue Get out of debt · December 2026"), no "New budget" drafts. Tip tapped in Buddgy (Flow and Budget tab) fills the input, nothing sent. Mascot sits below the Blank chip on the no-plan chooser. Continue sits above the keyboard (food 3,000). Everyday spending in the activate sheet shows "At least 3,000 EGP". Approve (toast + "Your first plan is ready" + See my plan), replace via Set active/Make active, Undo restores the old Active plan. Arabic and dark (chooser, plans sheet) have no truncation or overflow.
+
+NOT FIXED / still open
+- With competing debts unranked or a deficit, Get out of debt equals Save more (same amounts; only the order of lines differs). In the surplus run (30,000) both leave "Money left over, with no job yet" 22,056 EGP (74%) and give the card only 351 of 8,420.
+- Builder-tab Buddgy tip not checked separately (same component as Flow and Budget tab).
+
+### New findings
+P2
+- Surplus plan (Get out of debt) leaves 74% of income unassigned and pays the card 351/month; "Money left over, with no job yet" is unclear.
+- Get out of debt equals Save more in amounts for both a deficit and a surplus.
+- Forgot-password finish shows no "password updated" message.
+P3
+- Header logo missing on cold start (check 4).
+- After approving, an older abandoned draft of the same name stays in Plans (Active + Draft + Ready).
+- Buddgy answers in Arabic with English category names.
+- Mascot still covers list rows on Budget lists.
+- Plan and line names stay English in Arabic; QNB plan line says 500 while the move list says 600 when short.
