@@ -18,7 +18,7 @@ import { useSettingsStore } from '@/lib/store/useSettingsStore'
  * Asks, in the app's own words, before the OS permission dialog ever appears. One sheet, two steps: "allow reminders",
  * then, when another phone already gets them, "this phone too?" (it used to open a second dialog on top of this one).
  * `otherPhones` opens straight at the second step (a phone that already allows notifications, at boot).
- * "Not now" is remembered as `pushLaterAt` (same record the setup journey uses), so it is asked again only after a month.
+ * "Not now" is remembered as `push: 'later'` (same record the setup journey uses), so it is never asked again at app open.
  */
 export function PushPrePromptSheet({ open, onClose, otherPhones = null }: { open: boolean; onClose: () => void; otherPhones?: string | null }) {
   const c = useOnboardingCopy().automate

@@ -574,7 +574,7 @@ export interface OnboardingRecord {
   goals?: OnboardingGoal[]
   /** The income source the journey created, so going back edits it instead of adding another. */
   incomeSourceId?: string
-  /** 'later' = asked and declined; do not ask again before `pushLaterAt` + 30 days. */
+  /** 'later' = asked (or shown the ask) and not allowed; never asked again at app open (Settings has the switch). */
   push?: 'allowed' | 'later'
   pushLaterAt?: string
   doneAt?: string
