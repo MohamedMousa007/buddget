@@ -370,3 +370,63 @@ Emulator `buddget_api35`, debug APK `app.buddget` (dev API, built after the 7342
 - P3: tab bar stays hidden while a field keeps focus after the keyboard is closed with Back (builder free text, `27`); returns on blur.
 - P3: "Your password is updated" toast covers the wordmark on /start; Buddgy orb shows on the reset-password page.
 - P3 (emulator compositor glitch, known): garbled strips at the header and ghost duplicates during sheet transitions.
+
+## Round 9 (dev 4e7dc728)
+
+Emulator `buddget_api35`, debug APK `app.buddget` (dev API, 4e7dc728). Shots in `docs/qa/device-1209/android/round9/`. Users `qa-e2e-and10-a/b-<ts>` (a: onboarding, cold starts, Buddgy, sheets, first plan; b: first-activation Undo); staff rows (viewer, active) before first sign-in; flag `planner_v3` (enabled, rollout 0) inserted, then deleted. Cleanup: 0 `and10` users (admin API and SQL), 0 staff rows, 0 flag rows. Measured over CDP: `innerHeight` 839 = padded, 915 = unpadded; app theme switched through Settings > Appearance (a localStorage edit does not stick, the app rewrites it), OS theme with `cmd uimode night`.
+
+| # | Check | Result |
+|---|-------|--------|
+| 1 | 15 cold starts (force-stop, OS theme flipped right before launch) | FAIL: 3 of 15 unpadded (starts 3, 4, 15) |
+| 2 | /start for a fresh staff user | PASS |
+| 3 | Buddgy sheet and keyboard | PASS; open-with-keyboard-up edge noted below |
+| 4 | No double gap, light and dark | PASS |
+| 5 | Builder Undo and Blank-then-leave | PASS with P3 findings |
+
+### 1. Cold starts
+
+| # | OS | App | innerHeight | Result |
+|---|----|-----|-------------|--------|
+| 1 | light | light | 839 | ok |
+| 2 | dark | light | 839 | ok |
+| 3 | dark | light | 915 | UNPADDED (`cold3-*`: sheet and header run under the status bar and nav bar) |
+| 4 | light | light | 915 | UNPADDED (`cold4-*`) |
+| 5 | dark | light | 839 | ok |
+| 6 | light | light | 839 | ok |
+| 7 | dark | light | 839 | ok |
+| 8 | light | light | 839 | ok |
+| 9 | dark | dark | 839 | ok |
+| 10 | light | dark | 839 | ok |
+| 11 | dark | dark | 839 | ok |
+| 12 | light | dark | 839 | ok |
+| 13 | dark | dark | 839 | ok |
+| 14 | light | dark | 839 | ok |
+| 15 | dark | dark | 915 | UNPADDED (`cold15-*`), still 915 four seconds later |
+
+Header button top is 10 and the Quick add bottom is 817 on padded starts, 893 on unpadded ones (tab bar under the nav bar). Shot names for starts 3 to 5 say "dark-app" but the app theme was still light then (my localStorage switch had not stuck); the table is the true state. `dumpsys window` shows the same padded frame on good and bad starts, so it is useless as a check; `dumpsys activity top` shows `CapacitorWebView 0,0-1080,2400` when unpadded and `0,0-1080,2201` when padded. The unpadded state recovers on its own after a window focus change (notification shade down and up): innerHeight went 915 to 839. So the `SafeAreaPadding.reapply` on launch and focus still misses the first inset pass sometimes; focus-gained after the shade works. Rate 3 of 15 (20%), worse than Round 8 (1 of 12). No clear OS/app pattern.
+
+### 2. Onboarding /start
+- Intro, basics, "before we start", the three question pages: `scrollHeight` = `innerHeight` (839) on all; a swipe up on basics leaves `scrollY` 0. The old 144 px overflow is gone (`05`, `11`, `14`, `15`).
+- Scroll resets on each step: `scrollY` 0 on every page.
+- Free-text page: keyboard up (`ih` 527, `scrollY` 100 for focus), Back closes it, `ih` 839 and `scrollY` 0, back arrow present, the next pages sit correctly (`12`, `13`, `14`).
+- Basics: Continue bottom 515 with the keyboard up (window 527), above the keyboard (`06`); closing restores 839 (`07`). With the keyboard up the page can still scroll about 105 px (`scrollHeight` 632), harmless.
+
+### 3. Buddgy sheet
+- Opens at 163-763 (`30`). Keyboard up: sheet 12-515 inside the 527 window, composer visible (`31`). Back closes the keyboard, sheet returns to 163-763 and stays open (`32`). Round 8 P3 (card stays tall) is fixed.
+- Edge, keyboard already up: the orb sits at top 620, below the 527 visible area, so it cannot be tapped with the keyboard up (`35`). A programmatic click opens Buddgy; the keyboard hides and the sheet is normal (`36`); after Back closes the sheet the keyboard comes back for the focused field (`37`).
+
+### 4. Double gap
+Header (strip at the status bar, content 10 px below), tab bar (flush above the nav bar), reminders sheet (`22`), Add sheet, Expense sheet and nested payment-methods sheet, light and dark: no extra gap and no overlap (`40`-`43`, `50`-`53`). The emulator compositor garbles the header strip (known).
+
+### 5. Builder
+- User b, Blank, Rent 3,000, Use this plan (review) then Use this plan (activate). Undo tapped right away: plan back to draft in the UI ("Budget - not applied"), DB: 1 plan `draft`, the activation row soft-deleted, no extra plan (`82`, `83`). PASS.
+- Plan activation shows a "Your first plan is ready." dialog about 1 s later; its scrim covers the Undo toast (user a, `70`). After an Undo the dialog still appears with the plan back in draft (`83`).
+- User a, active plan, then New plan > Blank > Leave: the new draft is soft-deleted, 1 live plan (`74`, `75`). PASS. The Blank builder opened with the active plan's Rent 3,000 already in it, not blank (`73`).
+
+### Findings
+- P1/P2: cold start comes up unpadded in 3 of 15 starts (`cold3`, `cold4`, `cold15`); window height 915, header under the status bar, tab bar under the nav bar. Recovers after a window focus change. The launch-time reapply is not enough.
+- P3: "Your first plan is ready." dialog shows after an Undo of the first activation, with the plan back in draft; it also covers the Undo toast.
+- P3: Blank with an active plan starts with that plan's lines, not blank.
+- P3: Undo toast button is 65x28.
+- P3: Buddgy orb unreachable while the keyboard is up.
+- P3: reminders sheet appears on the first cold starts of a new user.
