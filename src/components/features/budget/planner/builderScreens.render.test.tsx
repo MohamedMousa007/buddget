@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 const keyboard = vi.hoisted(() => ({ open: false }))
 vi.mock('@/hooks/useKeyboardOpen', () => ({ useKeyboardOpen: () => keyboard.open }))
 
-import { KeyboardFooter } from './KeyboardFooter'
+import { coveredBelow, KeyboardFooter } from './KeyboardFooter'
 import { PlanCheer } from './PlanCheer'
 
 describe('first-plan cheer', () => {
@@ -28,5 +28,15 @@ describe('KeyboardFooter', () => {
     expect(up).toContain('data-keyboard-footer="up"')
     expect(up).toContain('bottom-[env(safe-area-inset-bottom,0px)]')
     expect(up).not.toContain('4.5rem')
+  })
+})
+
+// iOS round 9: iOS shrinks only the visual viewport, so the footer lifts by the part the keyboard covers.
+describe('coveredBelow', () => {
+  it('is the layout height the visual viewport no longer shows, and 0 when the window itself resized', () => {
+    expect(coveredBelow(844, 508, 0)).toBe(336)
+    expect(coveredBelow(844, 508, 120)).toBe(216)
+    expect(coveredBelow(508, 508, 0)).toBe(0)
+    expect(coveredBelow(844, 900, 0)).toBe(0)
   })
 })

@@ -206,3 +206,22 @@ describe('the snapshot cut', () => {
     expect(JSON.stringify(s).length).toBeLessThan(3000)
   })
 })
+
+// iOS round 9: "Build it yourself" under an active plan makes a draft of its own and every later save writes that draft.
+describe('a blank build under an active plan', () => {
+  test('a new draft, never the active plan', () => {
+    const first = save(mohamed()).result
+    if (!first.ok) throw new Error('save failed')
+    useFinanceStore.getState().updateBudgetPlan(first.planId, { status: 'ready' })
+    useFinanceStore.setState({ activeBudgetPlanId: first.planId })
+    const before = JSON.stringify(planOf(first.planId))
+    const blank = save(mohamed(), null).result
+    if (!blank.ok) throw new Error('blank save failed')
+    expect(blank.planId).not.toBe(first.planId)
+    expect(planOf(blank.planId).status).toBe('draft')
+    expect(save(mohamed(), blank.planId).result).toMatchObject({ ok: true, planId: blank.planId })
+    expect(store().budgetPlans).toHaveLength(2)
+    expect(JSON.stringify(planOf(first.planId))).toBe(before)
+    expect(store().activeBudgetPlanId).toBe(first.planId)
+  })
+})

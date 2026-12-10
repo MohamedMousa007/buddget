@@ -170,6 +170,19 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     setSavedId(res.planId)
     setReviewing(true)
   }
+  // iOS round 9: "Build it yourself" is a plan of its own from the first screen, listed in Plans as a draft; the active
+  // plan is never the one being edited. Once only (a ref, so a double-run effect cannot make two drafts).
+  const blankStarted = useRef(false)
+  useEffect(() => {
+    if (!blankMode || savedId || blankStarted.current) return
+    blankStarted.current = true
+    const st = useFinanceStore.getState()
+    const now = new Date()
+    const { read: r, plan: p } = buildPlannerPlan(st, now)
+    const res = savePlannerPlan(st, p, { newId: newClientId, snapshot: r.market, live: liveAmountsOf(st, now), typedByHand: true }, { name: page.planNames.built(p.meta.intent, p.meta.asOf), planId: null })
+    if (res.ok) setSavedId(res.planId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const prefs = useMemo(() => heldPrefs(state.plannerAnswers), [state.plannerAnswers])
   const prices = useMemo(() => {

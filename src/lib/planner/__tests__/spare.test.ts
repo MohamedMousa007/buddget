@@ -6,6 +6,8 @@ import { S1, S2, answerIn, deficit, deps, memory, planFor, surplus as device } f
 import { setPrefs } from '../flow/answers'
 import type { PlannerRecords } from '../profile/fromStore'
 import { heldPrefs, saveSpare } from '../review/prefs'
+import { spareWhyNot } from '../review/text'
+import { makePlannerWords } from '@/lib/i18n/planner/plannerWords'
 
 const EGP = 100
 const floor50 = (x: number) => Math.floor(x / (50 * EGP)) * 50 * EGP
@@ -194,5 +196,48 @@ describe('D48 Plan a big goal', () => {
     const plan = planFor(app, device('goal', app))
     expect(plan.status).toBe('ok')
     expect(plan.spare.rows.map((r: Loose) => r.id)).toEqual(['g.car', 'reserve.full'])
+  })
+})
+
+// iOS round 9 (Get out of debt, 30,000 in, the card's monthly payment skipped): the card question stays open, so the plan
+// needs an answer and no proposal is offered, while the card's pace line still shows. The review now says why in one line.
+describe('why there is no proposal', () => {
+  const en = makePlannerWords('en')
+  const ar = makePlannerWords('ar')
+  test('the card payment skipped: an open question, said in one line; answered, the proposal comes', () => {
+    const s = memory()
+    setPrefs(s, { intent: 'debt' }, deps)
+    answerIn(S2, s, 'housing.cost', { amount: '5000', day: '1' })
+    answerIn(S2, s, 'food.groceries', { amount: '3000' })
+    answerIn(S2, s, 'debt.payment:d.phone', { amount: '1000', day: '10' })
+    const open = planFor(S2, s)
+    expect(open.status).toBe('needs_info')
+    expect(open.spare ?? null).toBeNull()
+    expect(spareWhyNot(en, open)).toBe('No suggestion for your spare money yet: answer the open question first.')
+    expect(spareWhyNot(ar, open)).toMatch(/السؤال المفتوح/)
+    answerIn(S2, s, 'debt.payment:d.qnb', { amount: '600', day: '5' })
+    const done = planFor(S2, s)
+    expect(done.status).toBe('ok')
+    expect(done.spare.rows.map((r: Loose) => r.id)).toEqual(['d.qnb'])
+    expect(spareWhyNot(en, done)).toBe('')
+  })
+  test('short month and Blank', () => {
+    const short = planFor(S1, deficit('debt'))
+    expect(short.spare ?? null).toBeNull()
+    expect(short.status).toBe('shortfall')
+    expect(spareWhyNot(en, short)).toBe('No suggestion for spare money: this month is short.')
+    expect(spareWhyNot(en, planFor(S2, device(null)))).toBe('')
+  })
+  test('everything answered, but what is left is within the cushion', () => {
+    const s = memory()
+    setPrefs(s, { intent: 'debt' }, deps)
+    answerIn(S2, s, 'housing.cost', { amount: '12000', day: '1' })
+    answerIn(S2, s, 'food.groceries', { amount: '3000' })
+    answerIn(S2, s, 'debt.payment:d.phone', { amount: '1000', day: '10' })
+    answerIn(S2, s, 'debt.payment:d.qnb', { amount: '600', day: '5' })
+    const p = planFor(S2, s)
+    expect(p.status).toBe('ok')
+    expect(p.alloc.free).toBeGreaterThan(0)
+    expect(spareWhyNot(en, p)).toBe('No suggestion for spare money: what is left over stays as your cushion for surprises.')
   })
 })

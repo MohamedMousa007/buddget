@@ -859,4 +859,7 @@ export const PLANNER_EN = {
   "spare.none.debt": "Nothing here can take extra: instalments and money owed to family follow their own schedule.",
   "spare.none.save": "Your safety net and dated goals need nothing more this month.",
   "spare.none.goal": "Your goal and safety net need nothing more this month.",
+  "spare.why_not.answer": "No suggestion for your spare money yet: answer the open question first.",
+  "spare.why_not.short": "No suggestion for spare money: this month is short.",
+  "spare.why_not.cushion": "No suggestion for spare money: what is left over stays as your cushion for surprises.",
 } as const

@@ -278,6 +278,7 @@ export const ENGINE_AR: Record<string, string> = {
 
 // ---- Plain engine strings with no key, by their English text ----
 const CAT_AR: Record<string, string> = {
+  'Safety net': 'شبكة الأمان', 'Emergency fund': 'صندوق الطوارئ',
   'Rent': 'الإيجار', 'Home instalment': 'قسط البيت', 'Building fees and upkeep': 'مصروفات العمارة والصيانة', 'Property fees and tax': 'رسوم العقار وضرائبه',
   'Electricity': 'الكهرباء', 'Water': 'المياه', 'Gas': 'الغاز', 'Home internet': 'إنترنت البيت', 'Internet': 'الإنترنت', 'Mobile': 'المحمول', 'Groceries': 'البقالة',
   'Meals at work': 'وجبات العمل', 'Eating out': 'الأكل بالخارج', 'Food delivery': 'توصيل الطعام', 'Fuel': 'الوقود', 'Public transport': 'المواصلات العامة',

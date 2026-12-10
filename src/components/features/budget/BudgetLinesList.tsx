@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { OptionSheet } from '@/components/ui/OptionSheet'
 import { cn } from '@/lib/utils'
 import { useCategoryLabel } from '@/hooks/useCategoryLabel'
+import { useLocale } from '@/lib/i18n'
+import { lab } from '@/lib/i18n/planner/plannerEngineAr'
 import { BUDGET_BLOCKS } from '@/lib/budget/blocks'
 import type { LineView, PlanView } from '@/lib/budget/planView.types'
 import type { BudgetBlock } from '@/lib/store/types'
@@ -15,6 +17,18 @@ import { formatWhole } from '@/lib/utils/formatters'
 import { useDebtsSubsLtCopy } from '@/lib/i18n/debtsSubsLtCopy'
 import { LineTile } from './LineTile'
 import { useBudgetBlocksCopy } from './useBlocksCopy'
+
+/** A line's display name: a category label, else in Arabic the Builder's name for a line it made ("Extra to X", "Safety net"). */
+export function lineName(locale: string, catLabel: (s: string) => string, name: string): string {
+  const c = catLabel(name)
+  return locale === 'ar' && c === name ? lab(name) : c
+}
+
+function useLineName(): (name: string) => string {
+  const catLabel = useCategoryLabel()
+  const { locale } = useLocale()
+  return (name) => lineName(locale, catLabel, name)
+}
 
 /** Brand teal, amber from 80% of the line, red once it is over (Light touch `page-budget`). */
 function barColor(usedPercent: number): string {
@@ -26,7 +40,7 @@ function barColor(usedPercent: number): string {
 /** One budget line (Light touch `page-budget`; also the top lines in Flow's desktop rail): tile, name, "X left of Y" or "X over", the amount and a thin bar. */
 export function LineRow({ lv, month, base, onOpen }: { lv: LineView; month: boolean; base: string; onOpen: () => void }) {
   const c = useDebtsSubsLtCopy().line
-  const catLabel = useCategoryLabel()
+  const catLabel = useLineName()
   const left = lv.amount - lv.spent
   const over = month && left < 0
   const sub = !month ? c.planned(Math.round(lv.percent)) : over ? c.over(formatWhole(-left), formatWhole(lv.amount)) : c.leftOf(formatWhole(left), formatWhole(lv.amount))
@@ -61,7 +75,7 @@ export const isUnfunded = (lv: Pick<LineView, 'amount' | 'spent'>): boolean => l
 export function BudgetLinesList({ view, onOpenBlock, onOpenLine }: { view: PlanView; onOpenBlock: (block: BudgetBlock) => void; onOpenLine: (lineId: string) => void }) {
   const blocks = useBudgetBlocksCopy()
   const c = useDebtsSubsLtCopy().line
-  const catLabel = useCategoryLabel()
+  const catLabel = useLineName()
   const [groupsOpen, setGroupsOpen] = useState(false)
   const month = view.mode === 'month'
   const present = BUDGET_BLOCKS.filter((b) => view.blocks[b])

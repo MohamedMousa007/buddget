@@ -2,7 +2,7 @@
 
 import { planLimitReached } from '@/lib/usage/planGate'
 import { intlTag } from '@/lib/i18n/dateFormat'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { PageBody } from '@/components/layout/PageContainer'
 import { IconButton } from '@/components/ui/IconButton'
@@ -19,7 +19,7 @@ import { usePlanView } from '@/hooks/usePlanView'
 import { navigate } from '@/lib/navigation/navigate'
 import { findLineView } from '@/lib/budget/planView'
 import type { LineView, PlanMode } from '@/lib/budget/planView.types'
-import type { BudgetBlock } from '@/lib/store/types'
+import type { BudgetBlock, BudgetPlan } from '@/lib/store/types'
 import { PlanBar } from './PlanBar'
 import { BudgetLinesList } from './BudgetLinesList'
 import { SegmentPage } from './SegmentPage'
@@ -85,10 +85,12 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
   }, [accountClosedCycles])
   const monthClose = useMonthClose()
   const [closeOpen, setCloseOpen] = useState(false)
+  // The status a just-approved plan had before approval: Undo on its first activation takes the approval back too.
+  const approvedFrom = useRef<{ id: string; status: BudgetPlan['status'] } | null>(null)
   const onActivate = useCallback(
     (id: string) => {
       if (store.getState().activeBudgetPlanId) setActivateId(id)
-      else planActions.activate(id)
+      else planActions.activate(id, approvedFrom.current?.id === id ? approvedFrom.current.status : undefined)
     },
     [planActions, store],
   )
@@ -146,6 +148,8 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         onApprove={(id, cheerText) => {
           // The first plan gets the cheer; capture it before the activation changes what "first" means.
           const first = !store.getState().activeBudgetPlanId && !store.getState().budgetPlans.some((x) => x.id !== id && x.status === 'ready')
+          const before = store.getState().budgetPlans.find((x) => x.id === id)?.status
+          approvedFrom.current = before && before !== 'ready' ? { id, status: before } : null
           store.getState().updateBudgetPlan(id, { status: 'ready' })
           setStudio(null)
           finishBuild(id)

@@ -10,6 +10,7 @@ import { cycleKeyOf } from '@/lib/budget/activations'
 import { duplicatePlanCategories, duplicatePlanExtras } from '@/lib/budget/duplicatePlan'
 import { planLimitReached } from '@/lib/usage/planGate'
 import { localTodayISO } from '@/lib/utils/localDate'
+import type { BudgetPlan } from '@/lib/store/types'
 
 const newId = () => crypto.randomUUID()
 
@@ -61,11 +62,12 @@ export function usePlanActions() {
   )
 
   const activate = useCallback(
-    (id: string) => {
+    /** `statusBefore`: the plan's status before it was approved, so Undo also takes the approval back. */
+    (id: string, statusBefore?: BudgetPlan['status']) => {
       const s = store.getState()
       const plan = s.budgetPlans.find((p) => p.id === id)
       if (!plan) return
-      const undo = s.activateBudgetPlan(id, cycleKeyOf(new Date(), s.settings.monthStartDay))
+      const undo = s.activateBudgetPlan(id, cycleKeyOf(new Date(), s.settings.monthStartDay), statusBefore)
       toast(d.activate.done(plan.name), { undoLabel: d.activate.undo, undo: () => store.getState().restoreBudgetActivation(undo) })
     },
     [d, store, toast],

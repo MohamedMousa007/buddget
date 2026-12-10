@@ -534,6 +534,8 @@ export interface BudgetActivationUndo {
   activations: BudgetPlanActivation[]
   /** The tour's Budget status before the activation closed it; Undo puts it back. */
   tourBudget?: TourStopStatus
+  /** The activated plan's status before it was approved (a first plan goes draft -> ready -> active); Undo puts it back. */
+  plan?: { id: string; status: BudgetPlan['status'] }
 }
 
 /** What the budget studio learns about the user, beyond the typed profile columns. */
@@ -1469,7 +1471,7 @@ export interface FinanceStore {
   deleteBudgetPlan: (planId: string) => void
   setActiveBudgetPlanId: (id: string | null) => void
   /** Makes a plan active from `cycleKey` (`YYYY-MM`) onward and logs it. Returns what Undo needs. */
-  activateBudgetPlan: (planId: string, cycleKey: string) => BudgetActivationUndo
+  activateBudgetPlan: (planId: string, cycleKey: string, statusBefore?: BudgetPlan['status']) => BudgetActivationUndo
   restoreBudgetActivation: (undo: BudgetActivationUndo) => void
   /** Saves a remembered fact; null when it is a duplicate or the 40-fact cap is reached. */
   addBuddgyMemory: (text: string, source: BuddgyMemory['source'], kind?: BuddgyMemory['kind'], planId?: string) => string | null
