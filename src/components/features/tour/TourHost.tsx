@@ -77,6 +77,10 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
       return true
     })
   }, [finished])
+  // The pause question is modal: a profile menu the user opened under it closes.
+  useEffect(() => {
+    if (confirming) useTourSession.getState().closeMenu()
+  }, [confirming])
   // Browser back moves the page; the confirm still goes away with it.
   useEffect(() => {
     if (!confirming) return
@@ -104,7 +108,7 @@ function ActiveTour({ tour }: { tour: TourRecord }) {
           closeSheets()
           skipTourStop()
         }} onClose={() => setConfirming(true)} />
-      {confirming ? <TourSpotlight hole={null} sheetOpen={layout?.sheetOpen} /> : null}
+      {confirming ? <TourSpotlight hole={null} sheetOpen={layout?.sheetOpen} block /> : null}
       {confirming ? (
         <TourBubble
           mode="mid"
