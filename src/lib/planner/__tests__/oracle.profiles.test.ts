@@ -557,3 +557,54 @@ describe('Samsung round 4: an answered question can be skipped again (finding 16
     expect(plan.verdict.lean).toMatchObject({ income: 24000 * EGP, fallback: true })
   })
 })
+
+describe('iOS round 13b: P5a as entered on the device, no current account recorded (council-opening-balance.md)', () => {
+  const noAccount = { ...STORES.P5, paymentMethods: [], incomeSources: STORES.P5.incomeSources.map((i) => ({ ...i, paymentMethodId: undefined })) } as PlannerState
+  STORES.P5dev = noAccount
+  STORES.P5dev15 = noAccount
+  STORES.P5dev0 = noAccount
+  STORES.P5zero = { ...STORES.P5, paymentMethods: [bank('pm.cur', 0)] } as PlannerState
+  LOOKUP.P5dev = [[/^cash\.now$/, 'skip'], ...LOOKUP.P5a]
+  LOOKUP.P5dev15 = [[/^cash\.now$/, { amount: '15000' }], ...LOOKUP.P5a]
+  LOOKUP.P5dev0 = [[/^cash\.now$/, { amount: '0' }], ...LOOKUP.P5a]
+  LOOKUP.P5zero = LOOKUP.P5a
+
+  test('cash on hand not known: no short week is claimed from an assumed 0; "cash.now" is asked, not needed, with the income', () => {
+    const r = run('P5dev', 'save')
+    const plan = planOf(r)
+    expect(plan.status).toBe('ok')
+    expect(plan.verdict.cashShortOn).toBeNull()
+    expect(plan.cashflow.runsOutOn).toBeNull()
+    expect(plan.cashflow.lean).toBeNull()
+    expect(plan.cashflow.openingUnknownGap).toBeGreaterThan(0)
+    expect(plan.quality.level).toBe('indicative')
+    const q = (plan.questions as Loose[]).find((x) => x.id === 'cash.now')
+    expect(q?.critical).toBe(false)
+    expect(q?.domain).toBe('income')
+    expect(plan.questionSummary.needed).toBe(0)
+    expect(money(plan.alloc.free)).toBe(10750)
+  })
+
+  test('answered 15,000: the oracle\'s P5a (ok, the 1,682 short week covered by savings)', () => {
+    const plan = planOf(run('P5dev15', 'save'))
+    const oracle = planOf(run('P5a', 'save'))
+    expect(plan.status).toBe('ok')
+    expect(plan.questions.some((x: Loose) => x.id === 'cash.now')).toBe(false)
+    expect(plan.cashflow.timingGap).toBe(oracle.cashflow.timingGap)
+    expect(plan.cashflow.note?.amount).toBe(oracle.cashflow.note?.amount)
+    expect(money(plan.alloc.free)).toBe(money(oracle.alloc.free))
+  })
+
+  test('answered 0, or a current account recorded at 0: the short week is real and named', () => {
+    for (const id of ['P5dev0', 'P5zero']) {
+      const plan = planOf(run(id, 'save'))
+      expect(plan.status, id).toBe('timing_gap')
+      expect(plan.verdict.cashShortOn, id).toBe('2026-12-10')
+      expect(plan.questions.some((x: Loose) => x.id === 'cash.now'), id).toBe(false)
+    }
+  })
+
+  test('the oracle\'s P5a (current account 15,000) never asks it', () => {
+    expect(run('P5a', 'save').asked.some((x) => x.startsWith('cash.now'))).toBe(false)
+  })
+})

@@ -8,7 +8,7 @@ import { useNumpadInset } from '@/lib/ui/numpadInset'
 import { useScrollLock } from '@/lib/ui/scrollLock'
 import { revealFocusedField } from '@/lib/ui/revealInScroller'
 import { useIosMajor } from '@/lib/native/iosVersion'
-import { iosAccessoryAllowance, isIPad, isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
+import { isIPad, isSheetKeyboardUp, isViewportShrunk, sheetKeyboardLift, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
 import { releaseSheetDrag } from '@/lib/ui/sheetDrag'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
@@ -239,7 +239,7 @@ export function ModalShell({
     if (!vv) return
     const update = () => {
       const inset = visualKeyboardInset(window.innerHeight, vv.height, vv.offsetTop)
-      setKeyboardOffset(inset + iosAccessoryAllowance(inset, iosMajor, isIPad()))
+      setKeyboardOffset(inset)
       if (inset > 0 && panelRef.current) requestAnimationFrame(() => panelRef.current && revealFocusedField(panelRef.current))
     }
     // iOS does not always fire a visualViewport resize when focus moves between fields with different
@@ -275,7 +275,7 @@ export function ModalShell({
       document.removeEventListener('focusin', settle)
       document.removeEventListener('focusout', settle)
     }
-  }, [open, iosMajor])
+  }, [open])
 
   // Tracks whether a field the keyboard opens for currently holds focus. Deferred a frame
   // because `focusout` lands before the next `focusin`, and reading `document.activeElement`
@@ -336,7 +336,7 @@ export function ModalShell({
 
   // Lift the panel above the OS keyboard OR the glass NumberPad (same code path).
   const numpadInset = useNumpadInset()
-  const bottomInset = Math.max(keyboardOffset, numpadInset)
+  const bottomInset = Math.max(sheetKeyboardLift(keyboardOffset, textEntryFocused && touchPrimary, iosMajor, typeof navigator !== 'undefined' && isIPad()), numpadInset)
 
   // Published to CSS (`data-keyboard-open`): pinned sheet footers (`.sheet-cta`) stay on screen above the
   // keyboard with a compact bottom padding (globals.css). They are never hidden, so a misread keyboard can

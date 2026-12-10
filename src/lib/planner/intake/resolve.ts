@@ -270,6 +270,8 @@ function sameKind(domain: Loose, c: Loose, e: Loose) {
   if (domain === 'spend' || domain === 'irregular') return c.cat === e.cat || (lumpy(c) && lumpy(e) && String(c.cat).split('.')[0] === String(e.cat).split('.')[0])
   // Debts to lenders are one kind for matching: a split sentence can file one loan as an instalment and as cheques (v3).
   if (domain === 'debts') return (c.kind && c.kind === e.kind) || (c.creditor && norm(c.creditor) === norm(e.creditor)) || (!RELATIONAL.has(c.kind) && !RELATIONAL.has(e.kind))
+  // Money to spend and money put aside are never the same account, whatever their amounts (iOS round 13b, P5a: current 15,000 beside savings 15,000).
+  if (domain === 'accounts' && c.role && e.role) return c.role === e.role
   return true
 }
 // Words that show a bundle already covers a category ("Utilities, internet and mobile", "food, electricity and medicine").

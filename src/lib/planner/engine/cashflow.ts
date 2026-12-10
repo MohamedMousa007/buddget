@@ -157,9 +157,13 @@ export function cashflow(n: Loose, alloc: Loose, policy: Loose) {
   }
 
   const minBalance = shown.length ? Math.min(...shown.map((p: Loose) => p.endBalance)) : n.opening
+  const timingGap = Math.max(0, floor - minBalance)
+  // An unknown opening walked from 0 can only invent a gap (cash on hand only adds): no short date is claimed from it, and
+  // the gap is kept apart so the builder asks what is on hand (iOS round 13b, P5a; double council, council-opening-balance.md).
+  const hidden = n.openingUnknown && (timingGap > 0 || runsOutOn !== null)
   return {
-    opening: n.opening, overdraftLimit: n.overdraftLimit ?? 0, from: asOf, to: end, runTo: runEnd, periods: shown, minBalance, timingGap: Math.max(0, floor - minBalance), firstGapDate,
-    runsOutOn, runsOutBasis: 'current', runOutHorizon: outEnd,
+    opening: n.opening, overdraftLimit: n.overdraftLimit ?? 0, from: asOf, to: end, runTo: runEnd, periods: shown, minBalance, timingGap: hidden ? 0 : timingGap, firstGapDate: hidden ? null : firstGapDate,
+    runsOutOn: hidden ? null : runsOutOn, runsOutBasis: 'current', runOutHorizon: outEnd, ...(hidden ? { openingUnknownGap: Math.max(1, timingGap) } : {}),
     transfersPlanned: shown.reduce((s: Loose, p: Loose) => s + p.planned, 0), transfersMade: shown.reduce((s: Loose, p: Loose) => s + p.transfer, 0), backlog: shownBacklog,
     undatedIncome: shown.some((p: Loose) => p.undatedIncome), dueAssumed: shown.some((p: Loose) => p.due.some((e: Loose) => e.dueAssumed)),
     payouts: n.payouts.filter((p: Loose) => p.date >= asOf && p.date < end),

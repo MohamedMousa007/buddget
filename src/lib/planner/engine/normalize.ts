@@ -539,7 +539,8 @@ export function normalize(profile: Loose, snap: Loose, policy: Loose, asOf: Loos
     // D43: money someone owes the person. Its repayment is money coming back on its expected date: never income.
     receivables: accounts.filter((a: Loose) => a.type === 'receivable' && a.minor > 0).map((a: Loose) => ({ id: a.id, label: a.label, minor: a.minor, expectedBy: a.expectedBy ?? null })),
     planCur: cur, asOf, payPerMonth, market, warnings, heldOut, clean, incomes, lines, debts, commitments, payouts, pastPayouts, irregular, goals, longterm, accounts, locked, stores,
-    opening, overdraftLimit, savings, earmarked, incomeTypical, incomeBasis, essentialMonthly, knownOngoing, threshold, anyCostly, inflation: infl?.base ?? 0, inflationRange: infl ? { low: infl.low, base: infl.base, high: infl.high } : null,
+    // No spending account with a known balance: the opening cash is not known, only assumed 0 (iOS round 13b, P5a).
+    opening, ...(accounts.some((a: Loose) => a.role === 'spending') ? {} : { openingUnknown: true }), overdraftLimit, savings, earmarked, incomeTypical, incomeBasis, essentialMonthly, knownOngoing, threshold, anyCostly, inflation: infl?.base ?? 0, inflationRange: infl ? { low: infl.low, base: infl.base, high: infl.high } : null,
     flags: { twice, overlap, supportOverlap, unplaced: setAside.unplaced, pastDue, pastGoals, unknownMaturity: locked.filter((x) => !x.maturesOn).map((x) => x.id) },
     reserve: {
       now: reserveNow, starterTarget, fullTarget, starterWeeks, months: rm.months, reasons: rm.reasons, locked: locked.reduce((s, x: Loose) => s + x.minor, 0),

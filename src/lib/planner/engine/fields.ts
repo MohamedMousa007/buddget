@@ -241,7 +241,10 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
   if (qid === 'household.allowance') return S([amount('amount', 'Amount you give each month', cur)], (v: Loose) => [{ domain: 'spend', data: { cat: 'family.allowance', value: v.amount, cadence: MONTHLY() } }])
   if (qid === 'health.any') return S([amount('amount', 'Medicine and doctors each month', cur), opt(text('name', 'What it is for'))], (v: Loose) => [{ domain: 'spend', data: { cat: 'health.medication', ...(v.name ? { label: v.name } : {}), value: v.amount, cadence: MONTHLY() } }])
   if (qid === 'utilities.bills' || qid === 'bills.other') {
-    return S([list('bills', 'Your bills', [text('name', 'Bill'), amount('amount', 'Amount each month', cur)], ['Electricity', 'Water', 'Gas', 'Internet', 'Mobile'])], (v: Loose) => v.bills.map((r: Loose) => ({ domain: 'spend', data: { cat: keyed(BILLS, r.name, 'household.supplies'), label: r.name, value: r.amount, cadence: MONTHLY() } })))
+    // "Any other small bills?" leaves out the bills already answered (iOS round 13b, finding 7).
+    const had = new Set((profile.spend ?? []).map((x: Loose) => x?.cat))
+    const bills = ['Electricity', 'Water', 'Gas', 'Internet', 'Mobile'].filter((b) => qid === 'utilities.bills' || !had.has(keyed(BILLS, b, null)))
+    return S([list('bills', 'Your bills', [text('name', 'Bill'), amount('amount', 'Amount each month', cur)], bills)], (v: Loose) => v.bills.map((r: Loose) => ({ domain: 'spend', data: { cat: keyed(BILLS, r.name, 'household.supplies'), label: r.name, value: r.amount, cadence: MONTHLY() } })))
   }
   if (qid === 'subs.any') return S([list('subs', 'Your subscriptions', [text('name', 'Subscription'), amount('amount', 'Amount each month', cur)], ['Video streaming', 'Music', 'Gym', 'Cloud storage'])], (v: Loose) => v.subs.map((r: Loose) => ({ domain: 'spend', data: { cat: 'subscriptions.item', label: r.name, value: r.amount, cadence: MONTHLY() } })))
   if (qid === 'transport.any') return S([list('rides', 'How you get around', [text('name', 'Way of getting around'), amount('amount', 'Amount each month', cur)], ex.transport)], (v: Loose) => v.rides.map((r: Loose) => ({ domain: 'spend', data: { cat: keyed(TRANSPORT, r.name, 'transport.public'), label: r.name, value: r.amount, cadence: MONTHLY() } })))
@@ -253,6 +256,7 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
       (v: Loose) => v.debts.map((r: Loose) => ({ domain: 'debts', data: { label: r.name, creditor: r.name, kind: DEBT_KINDS[r.who.index][1], value: r.owed, ...(r.payment ? { payment: r.payment, cadence: MONTHLY(r.day) } : {}) } })))
   }
   if (qid === 'owed.to.you') return S([list('people', 'Who owes you', [text('name', 'Who'), amount('amount', 'How much', cur), opt(date('when', 'When you expect it', { future: true }))], [])], (v: Loose) => v.people.map((r: Loose) => ({ domain: 'accounts', data: { label: `Owed by ${r.name}`, type: 'receivable', role: 'store', balance: r.amount, owedBy: r.name, ...(r.when ? { expectedBy: r.when } : {}) } })))
+  if (qid === 'cash.now') return S([amount('amount', 'In your current account and cash now', cur, { help: '0 if there is nothing' })], (v: Loose) => [{ domain: 'accounts', data: { label: 'Current account and cash', type: 'bank', role: 'spending', balance: v.amount } }])
   if (qid === 'stock.any') return S([amount('amount', 'What the goods would sell for', cur)], (v: Loose) => [{ domain: 'accounts', data: { label: 'Goods for sale', type: 'stock', role: 'store', balance: v.amount } }])
   if (qid === 'savings.any') {
     return S([list('savings', 'Money put aside', [choice('kind', 'Kind', SAVINGS_KINDS), opt(text('name', 'Name')), amount('amount', 'Amount', cur, { help: 'For gold, the number of grams' }), ...(pack.noLocalGold ? [] : [opt(choice('karat', 'Karat, for gold', ['24 karat', '21 karat', '18 karat'], { when: { key: 'kind', is: [SAVINGS_KINDS[3]] } }))])], [])],
@@ -277,7 +281,10 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
   }
   if (qid === 'irregular.any') {
     const kinds = ['School', 'Car', 'Eid and gifts', 'Insurance', 'Other']
-    return S([list('costs', 'Big costs once or twice a year', [text('name', 'What it is'), amount('amount', 'Amount', cur), date('due', 'When it is next due', { future: true })], ex.irregular)],
+    // A car cost is suggested only to a car owner whose car costs are not yet entered (iOS rounds 13 and 13b).
+    const carCosts = [...(profile.spend ?? []), ...(profile.irregular ?? [])].some((x: Loose) => /^transport\.car_(licence|insurance)$/.test(x?.cat ?? ''))
+    const suggest = ex.irregular.filter((x: string) => !/\bcar\b/i.test(x) || (profile.car?.owned && !carCosts))
+    return S([list('costs', 'Big costs once or twice a year', [text('name', 'What it is'), amount('amount', 'Amount', cur), date('due', 'When it is next due', { future: true })], suggest)],
       (v: Loose) => v.costs.map((r: Loose) => ({ domain: 'irregular', data: { cat: keyed(KNOWN, r.name, 'household.supplies'), label: r.name, value: r.amount, due: r.due } })))
   }
   if (qid === 'goals.any') return S([list('goals', 'What you are saving toward', [text('name', 'Goal'), amount('amount', 'Roughly how much it needs', cur), opt(date('by', 'By when', { future: true }))], [])], (v: Loose) => v.goals.map((r: Loose, i: Loose) => ({ domain: 'goals', data: { label: r.name, target: r.amount, ...(r.by ? { deadline: r.by } : {}), priority: i + 1 } })))

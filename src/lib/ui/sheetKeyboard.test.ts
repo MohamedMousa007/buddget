@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { iosAccessoryAllowance, IOS_ACCESSORY_BAR_PX, isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from './sheetKeyboard'
+import { iosAccessoryAllowance, IOS_ACCESSORY_BAR_PX, isSheetKeyboardUp, sheetKeyboardLift, isViewportShrunk, visualKeyboardInset } from './sheetKeyboard'
 
 const css = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8')
 const rulesFor = (selector: RegExp) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => selector.test(m[1])).map((m) => m[2])
@@ -69,5 +69,22 @@ describe('iosAccessoryAllowance', () => {
     expect(iosAccessoryAllowance(0, 26, false)).toBe(0)
     expect(iosAccessoryAllowance(336, null, false)).toBe(0)
     expect(iosAccessoryAllowance(336, undefined, false)).toBe(0)
+  })
+})
+
+describe('sheetKeyboardLift (iOS round 13: the accessory bar alone covered Save, "Save account and card" and Done)', () => {
+  it('lifts a sheet by the accessory bar when a field is focused and only the bar shows (hardware keyboard)', () => {
+    expect(sheetKeyboardLift(0, true, 26, false)).toBe(IOS_ACCESSORY_BAR_PX)
+  })
+  it('lifts by the keyboard plus the bar with the software keyboard up', () => {
+    expect(sheetKeyboardLift(336, true, 26, false)).toBe(336 + IOS_ACCESSORY_BAR_PX)
+    expect(sheetKeyboardLift(336, false, 26, false)).toBe(336 + IOS_ACCESSORY_BAR_PX)
+  })
+  it('adds nothing with no field focused and no keyboard, before iOS 26, on iPad or off iOS', () => {
+    expect(sheetKeyboardLift(0, false, 26, false)).toBe(0)
+    expect(sheetKeyboardLift(0, true, 25, false)).toBe(0)
+    expect(sheetKeyboardLift(0, true, 26, true)).toBe(0)
+    expect(sheetKeyboardLift(0, true, null, false)).toBe(0)
+    expect(sheetKeyboardLift(300, true, null, false)).toBe(300)
   })
 })

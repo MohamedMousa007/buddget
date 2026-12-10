@@ -34,6 +34,7 @@ import { useSettingsStore } from '@/lib/store/useSettingsStore'
 import { useBudgetPageCopy } from '../usePageCopy'
 import { AnswersSheet } from './AnswersSheet'
 import { BlankBuilder } from './BlankBuilder'
+import { blankLinesOf } from '@/lib/planner/blank/lines'
 import { DescribeBox } from './DescribeBox'
 import { PlanChecklist, PlanKnownSheet } from './PlanKnownSheet'
 import { PlanQuestionField } from './PlanQuestionField'
@@ -113,13 +114,17 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
   const at = localTodayISO()
 
   const leave = useCallback(async () => {
+    // A blank plan with no line in it has no answers to keep: no "Your answers are saved" (iOS round 13, finding 6).
+    if (blankMode && !blankLinesOf(read.profile).length) return onClose()
     const ok = await confirm({ title: words.t('after.your_answers_are_saved_leave'), body: words.t('after.when_you_come_back_on'), confirmLabel: words.t('after.leave'), cancelLabel: words.t('after.stay') })
     if (ok) onClose()
-  }, [confirm, onClose, words])
+  }, [blankMode, confirm, onClose, read.profile, words])
   useEffect(() => registerBackGuard(() => { void leave(); return true }), [leave])
 
   const commit = (q: Loose, how: StepHow, write: (store: AnswerStore) => SaveOutcome): SaveOutcome => {
     const out = write(useFinanceStore.getState())
+    // On Change, the answer it already had changes nothing: the edit is done, not a dead Continue (iOS round 13b, finding 4).
+    if (!out.ok && out.reason === 'no_effect' && changing) { setChanging(null); return { ok: true } }
     if (!out.ok) return out
     const after = planNow().plan
     const pr = progressOf(plan, after, q, how, draft.skip)

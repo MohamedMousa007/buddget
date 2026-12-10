@@ -16,7 +16,7 @@ export const familyOf = (q: Loose | null | undefined) => String(q?.id ?? '').spl
 export const listField = (q: Loose | null | undefined): Loose | undefined => q?.fields?.find((f: Loose) => f.kind === 'list')
 
 /** Families whose question has a real "none" answer: it is a tile, answered through the existing None path. */
-const NONE = new Set(['debts.any', 'debts.more', 'savings.any', 'subs.any', 'goals.any', 'owed.to.you', 'support.family', 'children.costs', 'events.coming', 'gameya.any', 'irregular.any', 'health.any', 'bills.other', 'transport.any', 'personal.any', 'lifestyle', 'support.covers', 'allowance.covers', 'goal.earmark', 'stock.any', 'household.allowance', 'car.car_insurance', 'car.car_service'])
+const NONE = new Set(['debts.any', 'debts.more', 'savings.any', 'subs.any', 'goals.any', 'owed.to.you', 'support.family', 'children.costs', 'events.coming', 'gameya.any', 'irregular.any', 'health.any', 'bills.other', 'transport.any', 'personal.any', 'lifestyle', 'support.covers', 'allowance.covers', 'goal.earmark', 'stock.any', 'household.allowance', 'car.car_insurance', 'car.car_service', 'savings.rate'])
 const hasNoneOption = (q: Loose) => (q.fields ?? []).some((f: Loose) => f.kind === 'choice' && f.options.some((o: string) => /^none/i.test(o)))
 export const noneTile = (q: Loose) => NONE.has(familyOf(q)) && !hasNoneOption(q)
 

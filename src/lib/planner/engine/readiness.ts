@@ -144,6 +144,7 @@ export function readiness(profile: Loose, n: Loose, alloc: Loose, cf: Loose, sna
   capAt('indicative', 'some money was left out', n.warnings.some((w: Loose) => w.drops))
   capAt('indicative', 'a question that changes the plan is open', critical.length > 0)
   capAt('indicative', 'cash runs short before a pay day', cf.timingGap > 0 && !cf.note)
+  capAt('indicative', 'cash on hand is not known', cf.openingUnknownGap > 0)
   capAt('indicative', 'the plan explains too little of the income', asked < policy.unexplainedShare * n.incomeBasis)
   capAt('usable', 'an interest rate is unknown', n.debts.some((d: Loose) => d.aprUnknown))
   capAt('usable', 'a due day is assumed', n.debts.some((d: Loose) => d.dueAssumed) || n.commitments.some((c: Loose) => c.dueAssumed))

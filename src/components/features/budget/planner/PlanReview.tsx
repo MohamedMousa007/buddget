@@ -89,6 +89,8 @@ export function PlanReview(p: PlanReviewProps) {
   const waiting = a.lines.filter((l) => l.kind === 'debt_flex' && l.funded < l.want)
   const q = plan.quality
   const sharpen = q.estimates.length || plan.questions.length
+  // The hero's "One answer needed" counts only needed questions; the fold names how many of its open ones those are (iOS round 13b).
+  const needed: number = plan.questionSummary?.needed ?? 0
   const ok = canApprove(plan) && !p.approving
   const when = (months: number | null, date: string | null) => (months === 0 ? words.t('word.reached') : months === null || !date ? words.t('plan.not_within_three_years_at') : words.t('plan.a_in_b', { a: words.dayY(date), b: words.plural(months, words.t('word.month')) }))
   const splitParts: SplitPart[] = [
@@ -242,7 +244,7 @@ export function PlanReview(p: PlanReviewProps) {
       {offered.length ? <Kv label={<b>{words.t('state.suggested_trims')}</b>} onClick={() => setSheet({ kind: 'trims' })}>{words.t('plan.trims_row_sub', { n: offered.length })}</Kv> : null}
       {p.prices ? <Kv label={<b>{words.t('plan.prices_updated_on_a', { a: words.dayY(p.prices.date) })}</b>} onClick={() => setSheet({ kind: 'prices' })}>{words.t('plan.prices_row_sub', { n: (p.prices.effects as Loose[]).filter((e) => e.change !== 0).length })}</Kv> : null}
       {sharpen ? (
-        <ReviewFold id="sharpen" title={words.t('plan.what_would_make_this_plan')} summary={`${words.plural(plan.questions.length, words.t('plan.open_question'))}${q.estimates.length ? `, ${words.plural(q.estimates.length, words.t('word.estimate'))}` : ''}`}>
+        <ReviewFold id="sharpen" title={words.t('plan.what_would_make_this_plan')} summary={`${words.plural(plan.questions.length, words.t('plan.open_question'))}${needed ? ` (${words.t('plan.open_needed', { n: needed })})` : ''}${q.estimates.length ? `, ${words.plural(q.estimates.length, words.t('word.estimate'))}` : ''}`}>
           <Button variant="ghost" size="touch" onClick={() => p.onQuestions()}>{words.t('plan.answer_it')}</Button>
         </ReviewFold>
       ) : null}

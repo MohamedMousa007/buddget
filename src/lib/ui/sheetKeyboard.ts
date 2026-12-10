@@ -23,6 +23,14 @@ export function iosAccessoryAllowance(keyboardInset: number, iosMajor: number | 
   return keyboardInset > 0 && !iPad && iosMajor != null && iosMajor >= FLOATING_ACCESSORY_MIN_IOS ? IOS_ACCESSORY_BAR_PX : 0
 }
 
+/**
+ * How far a sheet rises: the keyboard, plus the iOS 26 accessory bar while the keyboard is up or a field is focused. The
+ * bar also shows alone (hardware keyboard), covering the pinned CTA with nothing else covered (iOS round 13).
+ */
+export function sheetKeyboardLift(keyboardInset: number, textEntryFocused: boolean, iosMajor: number | null | undefined, iPad: boolean): number {
+  return keyboardInset + iosAccessoryAllowance(textEntryFocused ? Math.max(keyboardInset, 1) : keyboardInset, iosMajor, iPad)
+}
+
 /** A window this much shorter than its tallest height at the same width means the Android keyboard is up. */
 export const ANDROID_SHRINK_PX = 120
 

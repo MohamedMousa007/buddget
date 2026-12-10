@@ -5,6 +5,7 @@ import type { Loose } from '../types'
 import { plausibility } from '../reference'
 import { fmtAmount, formatNumber } from '../money'
 import { fieldsFor } from './fields'
+import { cashflow } from './cashflow'
 import { keyed, namesOf } from '../keys'
 import { CATS } from '../catalog'
 
@@ -129,6 +130,9 @@ const RULES = [
   (p: Loose, n: Loose, a: Loose, P: Loose) => !answered(p, 'subs.any') && !spendHas(p, (s: Loose) => s.cat === 'subscriptions.item') && q('subs.any', 'subscriptions', 'Which subscriptions do you pay for each month?', 'Small monthly charges add up and are easy to forget.', { stake: Math.round(n.incomeBasis * P.questionPrior.subscriptions) }),
   (p: Loose, n: Loose, a: Loose, P: Loose) => !answered(p, 'savings.any') && !(p.accounts ?? []).some((x: Loose) => x.role === 'savings' || (x.role === 'store' && x.type !== 'receivable')) && q('savings.any', 'savings', `Do you have any money put aside: ${n.market.examples.savingsAsk}?`, 'It decides how fast a safety net needs building.', { stake: Math.round(n.incomeBasis * P.questionPrior.savings) }),
   // An overdrawn account with no stated limit: the limit decides when cash runs short.
+  // No spending account at all, and the cash walk from an assumed 0 finds a gap: what is on hand decides it (iOS round 13b,
+  // P5a; council-opening-balance.md). Not critical; asked with the income, before the "enough" screen.
+  (p: Loose, n: Loose, a: Loose, P: Loose) => { if (!n.openingUnknown || answered(p, 'cash.now') || (p.accounts ?? []).some((x: Loose) => x?.role === 'spending')) return null; const gap: number = cashflow(n, a, P).openingUnknownGap ?? 0; return gap > 0 && q('cash.now', 'income', 'How much is in your current account and cash now?', 'It decides whether cash runs short before a pay day.', { stake: gap }) },
   (p: Loose, n: Loose) => n.accounts.filter((a: Loose) => a.role === 'spending' && a.minor < 0 && !a.overdraftLimit).map((a: Loose) => q(`account.overdraft:${a.id}`, 'savings', `${a.label} is below zero. What is its overdraft limit, and what interest does it charge?`, 'Cash runs short only when the overdraft limit is passed.', { critical: true, stake: -a.minor })),
   // A credit card with nothing known about it: what is owed on it now, its limit and its rate.
   (p: Loose) => (p.cards ?? []).filter((k: Loose) => k?.type === 'credit' && !k.balance && !(p.debts ?? []).some((d: Loose) => d?.cardId === k.id || d?.kind === 'credit_card') && !answered(p, `card.balance:${k.id}`)).map((k: Loose) => q(`card.balance:${k.id}`, 'debts', `How much is owed on ${k.label} now, what is its limit, and what rate does it charge?`, 'Money owed on a card is planned like any debt.', { critical: true, stake: 1 })),
