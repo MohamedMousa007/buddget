@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/rules-of-hooks -- test code: untyped store/PostgREST JSON; Playwright fixtures call use() */
 import { test as base, expect, type Page } from '@playwright/test'
-import { PASSWORD, createConfirmedUser, deleteUser, qaEmail } from './admin'
+import { PASSWORD, createConfirmedUser, deleteUser, makeStaff, qaEmail, removeStaff } from './admin'
 import { forceFlags, installApiShim } from './apiShim'
 import { env } from './env'
 
@@ -22,15 +22,23 @@ export const test = base.extend<{ shim: void; user: QaUser; keepUser: boolean; o
       document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s))
     })
     // Onboarding is a 10% rollout. Journeys that are not about onboarding switch it off so it never steals the screen.
-    await forceFlags(context, { ...(tour ? { onboarding_v1: false, onboarding_v2: true } : { onboarding_v1: onboarding }), planner_v3: planner })
+    // QA_REAL_FLAGS=1: `planner_v3` and `onboarding_v2` come from the server for real (the user fixture makes the user staff);
+    // only the onboarding journeys a spec does not test are still switched off here.
+    if (process.env.QA_REAL_FLAGS) await forceFlags(context, tour ? { onboarding_v1: false } : { onboarding_v1: onboarding, onboarding_v2: false })
+    else await forceFlags(context, { ...(tour ? { onboarding_v1: false, onboarding_v2: true } : { onboarding_v1: onboarding }), planner_v3: planner })
     await use()
   }, { auto: true }],
-  user: async ({ page, context, keepUser }, use, info) => {
+  user: async ({ page, context, keepUser, tour, planner }, use, info) => {
     const email = qaEmail(info.title.match(/^([A-Z][0-9]?)/)?.[1]?.toLowerCase() ?? 'j')
     const id = await createConfirmedUser(email)
     info.annotations.push({ type: 'qa-user', description: `${email} ${id}` })
-    await signIn(page, email)
-    await use({ email, id })
+    const staffId = process.env.QA_REAL_FLAGS && (tour || planner) ? await makeStaff(email, id) : null
+    try {
+      await signIn(page, email)
+      await use({ email, id })
+    } finally {
+      if (staffId) await removeStaff(email, staffId)
+    }
     if (keepUser || process.env.QA_KEEP_USERS) return
     // The open page keeps pushing writes; a delete that races them fails with a 500. Stop the app first, then retry.
     await context.close()
