@@ -68,7 +68,7 @@ export function segmentStats(view: PlanView, block: BudgetBlock, t: BudgetSegmen
   const generic = (): Stat[] =>
     tracking
       ? [{ label: s.spent, value: money(b.spent) }, { label: s.left, value: money(Math.max(0, b.total - b.spent)) }, { label: s.lines, value: String(b.lines.length) }]
-      : [{ label: s.planned, value: money(b.total) }, { label: s.share, value: formatShare(b.percent) }, { label: s.lines, value: String(b.lines.length) }]
+      : [] // P-16: the hero already shows Planned and the share of income; a lone Lines tile repeats the list below.
 
   if (block === 'everyday' && tracking) {
     const p = everydayPace(view)
@@ -185,14 +185,14 @@ export function SegmentPage({ view, block, onBack, onSelect, onOpenLine, onAdd, 
             {t.buddgy.everydayOver(catLabel(over.line.name), money(over.spent - over.amount))}
           </p>
         ) : null}
-        <div className="grid grid-cols-3 gap-3">
+        {stats.length > 0 ? <div className="grid grid-cols-3 gap-3">
           {stats.map((s) => (
             <div key={s.label} className="flex min-w-0 flex-col gap-0.5">
               <span className="text-xs text-[var(--color-brand-text-secondary)]">{s.label}</span>
               <span className="font-mono-numbers truncate text-[0.9375rem] font-semibold text-[var(--color-brand-text-primary)]">{s.value}</span>
             </div>
           ))}
-        </div>
+        </div> : null}
       </Card>
 
       {review?.flagged ? (

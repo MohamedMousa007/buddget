@@ -17,6 +17,7 @@ import { canonicalAmount, currencyDecimals, parseLocalizedAmount } from '@/lib/u
 import { amountInputText } from '@/lib/ui/amountSanitize'
 import type { Expense, Currency, SpendExclusion } from '@/lib/store/types'
 import { clockOf, editedOccurredAt } from '@/lib/time/occurredAt'
+import { editedTransferPatch, transferDestinations } from '@/lib/accounts/transferTarget'
 
 export function useEditExpenseForm(expense: Expense, onClose: () => void) {
   const { updateExpense, paymentMethods, settings, exchangeRates } = useFinanceStore(
@@ -39,6 +40,7 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
   const [paymentMethodId, setPaymentMethodId] = useState(expense.paymentMethodId)
   const [isRecurring, setIsRecurring] = useState(expense.isRecurring)
   const [notes, setNotes] = useState(expense.notes || '')
+  const [toMethodId, setToMethodId] = useState<string | null>(expense.toPaymentMethodId ?? null)
   const [spendExclusion, setSpendExclusion] = useState<SpendExclusion | undefined>(expense.spendExclusion)
   const [owedBy, setOwedBy] = useState(expense.owedBy ?? '')
   const [submitError, setSubmitError] = useState('')
@@ -80,6 +82,7 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
       currency: cur,
       amountInBaseCurrency: amountInBase,
       paymentMethodId,
+      ...editedTransferPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId }, { category, fromId: paymentMethodId, toId: toMethodId, currency: cur }, paymentMethods),
       isRecurring,
       notes: notes || undefined,
       spendExclusion: exclusion,
@@ -118,6 +121,8 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
     expense.currency,
     expense.owedSettledAt,
     expense.paymentMethodId,
+    expense.toPaymentMethodId,
+    toMethodId,
     spendExclusion,
     owedBy,
     paymentMethods,
@@ -160,5 +165,9 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
     setSubmitError,
     paymentMethods,
     handleSubmit,
+    toMethodId,
+    setToMethodId,
+    // Edit never blocks on a destination: older Transfers were saved without one.
+    transfer: { toId: toMethodId, setToId: setToMethodId, destinations: transferDestinations(paymentMethods, paymentMethodId, currency), required: false },
   }
 }

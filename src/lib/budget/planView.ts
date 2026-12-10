@@ -240,6 +240,7 @@ export function buildPlanView(i: PlanViewInput): PlanView {
     mode,
     base,
     income,
+    projectedIncome: i.projectedIncome,
     free,
     balanced: isBalanced(free, income),
     totals,

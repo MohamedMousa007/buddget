@@ -9,6 +9,11 @@ export interface BudgetDeckCopy {
     draft: string
     archived: string
     income: string
+    /** P-17: the planner would build this plan on a different income today. Amounts arrive formatted. */
+    builtOn: (built: string, rebuilt: string) => string
+    rebuiltToday: (rebuilt: string) => string
+    buildNew: string
+    reviewDraft: string
     savingsRate: string
     lines: (n: number) => string
     newPlan: string
@@ -105,7 +110,11 @@ export const budgetDeckCopyEn: BudgetDeckCopy = {
     ready: 'Ready',
     draft: 'Draft',
     archived: 'Archived',
-    income: 'Income',
+    income: 'Plan income',
+    builtOn: (built, rebuilt) => `Built on ${built} · Rebuilt today: ${rebuilt}`,
+    rebuiltToday: (rebuilt) => `Rebuilt today: ${rebuilt}`,
+    buildNew: 'Build a new plan',
+    reviewDraft: 'Review plan',
     savingsRate: 'Savings rate',
     lines: (n) => (n === 1 ? '1 line' : `${n} lines`),
     newPlan: 'New plan',
@@ -200,7 +209,11 @@ export const budgetDeckCopyAr: BudgetDeckCopy = {
     ready: 'جاهزة',
     draft: 'مسودة',
     archived: 'مؤرشفة',
-    income: 'الدخل',
+    income: 'دخل الخطة',
+    builtOn: (built, rebuilt) => `مبنية على ${built} · لو أُعيد بناؤها اليوم: ${rebuilt}`,
+    rebuiltToday: (rebuilt) => `لو أُعيد بناؤها اليوم: ${rebuilt}`,
+    buildNew: 'ابنِ خطة جديدة',
+    reviewDraft: 'راجع الخطة',
     savingsRate: 'معدل الادخار',
     lines: (n) => (n === 1 ? 'بند واحد' : n === 2 ? 'بندان' : n <= 10 ? `${n} بنود` : `${n} بندًا`),
     newPlan: 'خطة جديدة',

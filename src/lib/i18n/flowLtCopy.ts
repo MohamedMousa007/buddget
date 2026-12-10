@@ -46,6 +46,9 @@ export interface FlowLtCopy {
     notCounted: string
     moneyMove: string
     recordedFrom: string
+    /** L-08: where a Transfer lands, and the cue while it is not picked. */
+    toAccount: string
+    cueToAccount: string
     fromSms: (bank: string) => string
     fromSmsPlain: string
     fromReceipt: string
@@ -152,6 +155,8 @@ export const FLOW_LT_COPY: Record<Locale, FlowLtCopy> = {
       notCounted: 'Not counted in your spending',
       moneyMove: 'Money moving between your accounts',
       recordedFrom: 'Recorded from',
+      toAccount: 'To account',
+      cueToAccount: 'Choose the account it went to',
       fromSms: (b) => `Bank SMS · ${b}`,
       fromSmsPlain: 'Bank SMS',
       fromReceipt: 'Scanned receipt',
@@ -251,6 +256,8 @@ export const FLOW_LT_COPY: Record<Locale, FlowLtCopy> = {
       notCounted: 'غير محسوب في إنفاقك',
       moneyMove: 'نقل أموال بين حساباتك',
       recordedFrom: 'سُجّل من',
+      toAccount: 'إلى حساب',
+      cueToAccount: 'اختر الحساب الذي وصل إليه المبلغ',
       fromSms: (b) => `رسالة البنك · ${b}`,
       fromSmsPlain: 'رسالة البنك',
       fromReceipt: 'إيصال ممسوح',

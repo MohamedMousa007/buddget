@@ -1,14 +1,16 @@
 'use client'
 
 import { useCallback } from 'react'
-import { Copy, GitCompare, Hammer, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react'
+import { Copy, GitCompare, Hammer, Info, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { type CardMenuItem } from '@/components/ui/CardActionMenu'
 import { IconButton } from '@/components/ui/IconButton'
 import { Input } from '@/components/ui/input'
 import { SelectableCard } from '@/components/ui/SelectableCard'
 import type { PlanSummary } from '@/lib/budget/planSummary'
+import type { IncomeDrift } from '@/lib/planner/incomeDrift'
 import type { BudgetPlan, Currency } from '@/lib/store/types'
 import { formatWhole } from '@/lib/utils/formatters'
 import { blockColor, percentText, inlineMoney } from './chromeFormat'
@@ -20,7 +22,10 @@ export interface PlanDeckProps {
   activeId: string | null
   selectedId: string
   summaries: Record<string, PlanSummary>
-  income: number
+  /** Each plan's own income (what it is sized on), by plan id. */
+  incomes: Record<string, number>
+  /** P-17: plans the planner would build on another income today, by plan id (only the active and selected ones). */
+  drift?: Record<string, IncomeDrift>
   base: Currency
   /** Month label the active plan has been active since, e.g. "Oct". */
   activeSince: string | null
@@ -36,13 +41,15 @@ export interface PlanDeckProps {
   onNew: () => void
   /** Resume the builder for a draft plan. */
   onContinue: (id: string) => void
+  /** P-17: build a new plan on today's income (a draft resumes instead). */
+  onRebuild?: (id: string) => void
   /** Adds "Ask Buddgy" to the action row (before Delete) so the row is never short of an item. */
   onAdjust?: () => void
   adjustLabel?: string
 }
 
 /** The page's compact look: tapping a card opens the sheet look on that plan. */
-export type PlanStripProps = Pick<PlanDeckProps, 'plans' | 'activeId' | 'summaries' | 'income' | 'onSelect' | 'onNew'> & { look: 'strip' }
+export type PlanStripProps = Pick<PlanDeckProps, 'plans' | 'activeId' | 'summaries' | 'incomes' | 'drift' | 'onSelect' | 'onNew'> & { look: 'strip' }
 
 /** A plan with amounts it never learned has no honest savings rate: a dash, not the inflated figure. */
 const savingsText = (s: PlanSummary | undefined) => (s?.unknownAny ? '—' : percentText(s?.savingsRate ?? 0))
@@ -88,7 +95,7 @@ function PlanStrip(p: PlanStripProps) {
         const active = plan.id === p.activeId
         const state = stateLabel(plan, p.activeId, c)
         const figures = [
-          [c.income, formatWhole(p.income)],
+          [c.income, formatWhole(p.incomes[plan.id] ?? 0)],
           [c.saves, savingsText(p.summaries[plan.id])],
         ]
         return (
@@ -120,6 +127,10 @@ function PlanStrip(p: PlanStripProps) {
                 </span>
               ))}
             </span>
+            {/* The card is a button: the note is text only here; its action lives in the switcher sheet. */}
+            {active && p.drift?.[plan.id] ? (
+              <span dir="auto" className="font-mono-numbers text-xs text-[var(--color-brand-text-secondary)]">{c.rebuiltToday(formatWhole(p.drift[plan.id].rebuilt))}</span>
+            ) : null}
           </SelectableCard>
         )
       })}
@@ -191,7 +202,7 @@ function SheetDeck(p: PlanDeckProps) {
               <span className="grid w-full grid-cols-2 gap-2">
                 <span>
                   <span className="block text-xs text-[var(--color-brand-text-muted)]">{c.income}</span>
-                  <span className="font-mono-numbers text-sm font-semibold text-[var(--color-brand-text-primary)]">{inlineMoney(p.income, p.base)}</span>
+                  <span className="font-mono-numbers text-sm font-semibold text-[var(--color-brand-text-primary)]">{inlineMoney(p.incomes[plan.id] ?? 0, p.base)}</span>
                 </span>
                 <span>
                   <span className="block text-xs text-[var(--color-brand-text-muted)]">{c.savingsRate}</span>
@@ -231,6 +242,17 @@ function SheetDeck(p: PlanDeckProps) {
                 if (e.key === 'Escape') setRenaming(null)
               }}
             />
+          ) : null}
+          {p.drift?.[selected.id] && p.onRebuild ? (
+            <Card padding="md" className="flex flex-col items-start gap-2" role="note">
+              <span className="flex items-start gap-2 text-xs text-[var(--color-brand-text-secondary)]">
+                <Info className="mt-px size-4 shrink-0" aria-hidden />
+                <span dir="auto" className="font-mono-numbers">{c.builtOn(formatWhole(p.drift[selected.id].built), formatWhole(p.drift[selected.id].rebuilt))}</span>
+              </span>
+              <Button size="touch" variant="outline" onClick={() => p.onRebuild?.(selected.id)}>
+                {selected.status === 'draft' ? c.reviewDraft : c.buildNew}
+              </Button>
+            </Card>
           ) : null}
           {selected.status === 'draft' ? (
             <Button size="cta" className="w-full" onClick={() => p.onContinue(selected.id)}>

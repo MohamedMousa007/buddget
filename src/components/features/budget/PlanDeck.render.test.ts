@@ -11,7 +11,7 @@ describe('PlanDeck with only a draft', () => {
   it('still lists the plan and offers a way to add another', () => {
     const html = renderToStaticMarkup(
       h(PlanDeck, {
-        plans: [draft], activeId: null, selectedId: 'd1', summaries: {}, income: 0, base: 'USD',
+        plans: [draft], activeId: null, selectedId: 'd1', summaries: {}, incomes: {}, base: 'USD',
         activeSince: null, renamingId: null, onRenaming: noop, onSelect: noop, onActivate: noop, onDuplicate: noop, onRename: noop, onDelete: noop,
         onCompare: noop, onNew: noop, onContinue: noop,
       }),

@@ -21,6 +21,7 @@ import { useSubmitOnce } from '@/hooks/useSubmitOnce'
 import { defaultMethodId } from '@/lib/accounts/resolve'
 import { canonicalAmount, currencyDecimals, parseLocalizedAmount } from '@/lib/ui/amountParse'
 import { manualOccurredAt } from '@/lib/time/occurredAt'
+import { TRANSFER_CATEGORY, transferDestinations, transferTarget } from '@/lib/accounts/transferTarget'
 
 /** Default BNPL first-installment due: same day next month. */
 function firstOfNextMonth(): string {
@@ -73,6 +74,8 @@ export function useAddExpenseSheet() {
   const [chosenMethodId, setPaymentMethodId] = useState<string | null>(null)
   const paymentMethodId = useMemo(() => expenseFormMethodId(chosenMethodId, paymentMethods, expenses), [chosenMethodId, paymentMethods, expenses])
   const [notes, setNotes] = useState('')
+  /** L-08: where a Transfer lands; kept across a category flip, written only for a Transfer. */
+  const [toMethodId, setToMethodId] = useState<string | null>(null)
   const [spendExclusion, setSpendExclusion] = useState<SpendExclusion | undefined>(undefined)
   const [owedBy, setOwedBy] = useState('')
   const [submitError, setSubmitError] = useState('')
@@ -87,6 +90,11 @@ export function useAddExpenseSheet() {
   const isBnplPurchase = selectedPm?.type === 'bnpl'
   const splitIssue = isBnplPurchase && splitInstallments ? bnplSplitIssue({ fundingMethodId, firstDue: installmentFirstDue, purchaseDate: date }) : null
   const splitError = splitIssue === 'funding' ? t.moneyFlows.splitNeedsFunding : splitIssue === 'firstDue' ? t.moneyFlows.splitFirstDueInvalid : undefined
+
+  const toDestinations = useMemo(() => transferDestinations(paymentMethods, paymentMethodId, currency), [paymentMethods, paymentMethodId, currency])
+  const toTarget = transferTarget(category, paymentMethodId, toMethodId, paymentMethods, currency)
+  // With nowhere else to go (one account), the Transfer saves as before; otherwise it waits for the destination.
+  const toRequired = category === TRANSFER_CATEGORY && toDestinations.length > 0 && !toTarget
 
   const creditCardOutstandingHint = useMemo(() => {
     const pm = paymentMethods.find((m) => m.id === paymentMethodId)
@@ -145,6 +153,7 @@ export function useAddExpenseSheet() {
     setSubcategory(undefined)
     setPaymentMethodId(null)
     setNotes('')
+    setToMethodId(null)
     setSpendExclusion(undefined)
     setOwedBy('')
     setSubmitError('')
@@ -173,7 +182,7 @@ export function useAddExpenseSheet() {
     const title = description.trim()
     // No category is preselected (a fast save must not file as the first one), so saving needs a pick.
     if (!title || !(parsedAmount > 0) || !category) return
-    if (splitError) return
+    if (splitError || toRequired) return
     if (!submit.claim()) return
     setSubmitError('')
     // BNPL purchase split into a plan: an `installment` debt (remaining =
@@ -216,6 +225,7 @@ export function useAddExpenseSheet() {
       amount: parsedAmount,
       currency: cur,
       paymentMethodId,
+      toPaymentMethodId: toTarget,
       isRecurring: false,
       notes: notes || undefined,
       linkedDebtId,
@@ -230,6 +240,8 @@ export function useAddExpenseSheet() {
   }, [
     expensePrefill?.currency,
     splitError,
+    toRequired,
+    toTarget,
     addExpense,
     addDebt,
     addRecurringDebtPayment,
@@ -285,6 +297,7 @@ export function useAddExpenseSheet() {
     categoryChipOptions,
     handleSubmit,
     creditCardOutstandingHint,
+    transfer: { toId: toMethodId, setToId: setToMethodId, destinations: toDestinations, required: toRequired },
     installment: {
       isBnplPurchase,
       enabled: splitInstallments,

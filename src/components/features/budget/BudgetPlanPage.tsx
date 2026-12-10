@@ -12,6 +12,8 @@ import { useBudgetPageActions } from '@/hooks/useBudgetPageActions'
 import { usePlanActions } from '@/hooks/usePlanActions'
 import { History } from 'lucide-react'
 import { summarizePlan } from '@/lib/budget/planSummary'
+import { planIncome } from '@/lib/budget/blocks'
+import { usePlanIncomeDrift } from '@/hooks/usePlanIncomeDrift'
 import { everydayPace } from '@/lib/budget/monthSummary'
 import { approvePlan, fallbackPlanId, selectActivePlan } from '@/lib/budget/activePlan'
 import { useLocale } from '@/lib/i18n'
@@ -120,6 +122,9 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
       rates: s.exchangeRates,
     })),
   )
+
+  // P-17: the planner engine runs only for the active plan and, while the switcher is open, the selected one.
+  const drift = usePlanIncomeDrift([activeId, switcherOpen ? (selectedPlanId ?? view?.plan.id) : null])
 
   const selectedLine = useMemo<LineView | null>(() => (view && lineId ? findLineView(view, lineId) : null), [view, lineId])
 
@@ -241,6 +246,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
     ? new Date(Number(monthClose.cycleKey.slice(0, 4)), Number(monthClose.cycleKey.slice(5, 7)) - 1, 1).toLocaleDateString(intlTag(locale), { month: 'long' })
     : ''
   const summaries = Object.fromEntries(plans.map((p) => [p.id, summarizePlan(p, view.income, base, rates)]))
+  const incomes = Object.fromEntries(plans.map((p) => [p.id, planIncome(p, view.projectedIncome)]))
   const sinceKey = activations
     .filter((a) => a.planId === activeId)
     .map((a) => a.effectiveFrom.slice(0, 7))
@@ -276,7 +282,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
       />
       <section>
         <SectionHead title={deckCopy.deck.plans} count={plans.length} action={{ label: deckCopy.deck.allPlans, onClick: () => openPlans(view.plan.id) }} />
-        <PlanDeck look="strip" plans={deckActions.plans} activeId={activeId} summaries={summaries} income={view.income} onSelect={openPlans} onNew={startBuild} />
+        <PlanDeck look="strip" plans={deckActions.plans} activeId={activeId} summaries={summaries} incomes={incomes} drift={drift} onSelect={openPlans} onNew={startBuild} />
       </section>
       {view.needsUpgrade && view.plan.categories.length > 0 && !upgradeLater ? (
         <UpgradeBanner lineCount={view.plan.categories.length} onReview={act.groupLegacyLines} onLater={() => setUpgradeLater(true)} />
@@ -379,7 +385,8 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
           activeId={activeId}
           selectedId={selectedPlanId ?? view.plan.id}
           summaries={summaries}
-          income={view.income}
+          incomes={incomes}
+          drift={drift}
           base={base}
           activeSince={activeSince}
           renamingId={renameId}
@@ -400,6 +407,12 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
           onContinue={(id) => {
             setSwitcherOpen(false)
             openBuilder(id)
+          }}
+          onRebuild={(id) => {
+            setSwitcherOpen(false)
+            const plan = plans.find((p) => p.id === id)
+            // A planner draft reopens on today's figures; an approved plan cannot be rewritten, so a new one is built beside it.
+            setStudio(isResumable(plan) ? { intent: null, resumeId: id } : { intent: plan?.planner?.intent ?? null })
           }}
         />
       </ModalShell>

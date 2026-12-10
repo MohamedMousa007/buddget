@@ -11,7 +11,7 @@ export interface BudgetSegmentCopy {
     perDayToSpend: (amount: string) => string
   }
   stat: {
-    spent: string; perDay: string; vsPace: string; lines: string; share: string; planned: string
+    spent: string; perDay: string; vsPace: string; lines: string
     paid: string; nextDue: string; left: string
     totalOwed: string; debtFree: string; minimums: string
     monthsHeld: string; target: string; reachedBy: string
@@ -75,7 +75,7 @@ export const budgetSegmentCopyEn: BudgetSegmentCopy = {
     perDayToSpend: (a) => `${a} a day to spend`,
   },
   stat: {
-    spent: 'Spent', perDay: 'Per day', vsPace: 'Vs pace', lines: 'Lines', share: 'Of income', planned: 'Planned',
+    spent: 'Spent', perDay: 'Per day', vsPace: 'Vs pace', lines: 'Lines',
     paid: 'Paid', nextDue: 'Next due', left: 'Left',
     totalOwed: 'Total owed', debtFree: 'Debt-free', minimums: 'Minimums',
     monthsHeld: 'Months held', target: 'Target', reachedBy: 'Reached by',
@@ -143,7 +143,7 @@ export const budgetSegmentCopyAr: BudgetSegmentCopy = {
     perDayToSpend: (a) => `${a} في اليوم للإنفاق`,
   },
   stat: {
-    spent: 'المصروف', perDay: 'في اليوم', vsPace: 'مقابل الوتيرة', lines: 'البنود', share: 'من الدخل', planned: 'المخطط',
+    spent: 'المصروف', perDay: 'في اليوم', vsPace: 'مقابل الوتيرة', lines: 'البنود',
     paid: 'المدفوع', nextDue: 'الاستحقاق التالي', left: 'المتبقي',
     totalOwed: 'إجمالي المستحق', debtFree: 'الخلو من الديون', minimums: 'الحد الأدنى',
     monthsHeld: 'أشهر محفوظة', target: 'الهدف', reachedBy: 'يتحقق في',
