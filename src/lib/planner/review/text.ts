@@ -17,6 +17,15 @@ export const stepName = (w: ReviewWords, step: string): string => w.t(key(`step.
 export const stepWhy = (w: ReviewWords, step: string): string => w.t(key(`stepwhy.${step}`))
 export const isStep = (step: string): boolean => (STEP_KEYS as readonly string[]).includes(step)
 
+/**
+ * A goal's row in "When each goal is reached": the monthly pace it needs (the engine's `needed`; the row read a
+ * `perMonth` it never sets, so it showed 0), and the date. On time, the date asked for: the plan is paced to it, and the
+ * projection's own day lands a little earlier (iOS round 12: 20 Feb 2028 asked, 10 Feb shown).
+ */
+export function goalRow(g: Loose): { perMonth: number; date: string | null; months: number | null } {
+  return { perMonth: g.needed ?? 0, date: g.onTime && g.deadline ? g.deadline : g.date ?? null, months: g.months ?? null }
+}
+
 /** A plan line's name in everyday words: the engine's two reserve lines are renamed. */
 export function lineLabel(w: ReviewWords, l: Pick<PlanLine, 'id' | 'label'>): string {
   if (l.id === 'reserve.starter') return w.t('line.starter')
