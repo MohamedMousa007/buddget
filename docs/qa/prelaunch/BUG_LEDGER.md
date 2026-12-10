@@ -10,7 +10,8 @@ Built 2026-12-10 from: `docs/qa/device-1209/android-report.md` (rounds 1-9), `io
 - OPEN: no fix commit found, or the last round after the fix still failed. Cause given where a report states one.
 - BY-DESIGN: an owner decision is cited.
 - Latest device builds: Android round 9 = `4e7dc728`; iOS round 10 = `ba44f83e`. Commits after those (e.g. `0212e85c`, `7dc45123`, `980428bc`, `c1907163`, `2c72f92b`, `69ad5732`, `aff729e8`) have no device round yet. `docs/qa/device-1209/ios/round11/` and `android-phone/r1/` hold screenshots only (untracked, no report), so they count for nothing here.
-- Linear: the Linear status file (`docs/qa/prelaunch/linear-tickets-status.md`) is NOT on any branch yet (`git log --all -- docs/qa/prelaunch/linear-tickets-status.md` is empty; no `claude/modest-leavitt-b3c369` ref). Linear-only tickets are pending Linear list; ticket IDs that appear in PR bodies are used below.
+- Real phone: `docs/qa/device-1209/android-phone-report.md` (Samsung S938B, dev 9cea5d63, real hardware) is a source; rows cite it as "Phone R1".
+- Linear (re-checked at the end of this run, still absent): the Linear status file (`docs/qa/prelaunch/linear-tickets-status.md`) is NOT on any branch yet (`git log --all -- docs/qa/prelaunch/linear-tickets-status.md` is empty; no `claude/modest-leavitt-b3c369` ref). Linear-only tickets are pending Linear list; ticket IDs that appear in PR bodies are used below.
 - Round names: A1-A9 Android, I1-I10 iOS, IT2 iOS tour round 2, W1A/W1B/W1C/W2A/W2B cloud waves, B186 builder report #186, ON1/ON2/ON3 onboarding reports #147/#154/#156.
 
 ## Owner/user reports from chat (verbatim summaries)
@@ -32,18 +33,18 @@ Built 2026-12-10 from: `docs/qa/device-1209/android-report.md` (rounds 1-9), `io
 
 | ID | Area | Bug | Sources | Status | Evidence |
 |---|---|---|---|---|---|
-| S-01 | Sheets, Android | Primary CTA vanishes on scroll or after typing / when keyboard closes with Back (Add income, Installment, Add debt, others) | U2, U5, U6, A1 s1, A2 | VERIFIED | #157 `a41fcd63` (also `6bd55338`). A2 (e2dcc686) verdict FIXED on 13 sheets; A1 (bcebb02e) PASS. Emulator only; user's store build vc15 predates the fix |
+| S-01 | Sheets, Android | Primary CTA vanishes on scroll or after typing / when keyboard closes with Back (Add income, Installment, Add debt, others) | U2, U5, U6, A1 s1, A2 | VERIFIED | #157 `a41fcd63` (also `6bd55338`). A2 (e2dcc686) verdict FIXED on 13 sheets; A1 (bcebb02e) PASS. Emulator only; user's store build vc15 predates the fix Real phone SM-S938B, dev 9cea5d63 (android-phone-report R2): Save income visible on amount/name/note and after Back, 3 of 3; R5 Add plan visible, 3 of 3). |
 | S-02 | Sheets, iOS | CTA hidden behind keyboard accessory bar: Add expense Note, Add account, Add card, Add borrow, New goal, Budget line, Confirm received | U6, I1 #4-#8, I3 | VERIFIED | #168 `5eb7aa1d`, `a4dc4ae9`. I3 (48a18acb) FIXED for these sheets |
 | S-03 | Sheets, iOS | Add to goal and Add to Bills "Add line" CTA hidden with amount focused | I1 #4/#5, I3 NOT FIXED | FIXED-UNVERIFIED | #179 `ebf89d32`, `93c7c4c4` on dev; no iOS round re-ran these two sheets |
 | S-04 | Sheets, iOS | Add income primary button hid behind accessory bar with field focused (I7 at 11c606eb) | I7 | VERIFIED | I8 (c1ae2fcd) lists it visible above the keyboard; fixing commit not isolated |
 | S-05 | Sheets | Focused field hidden under the footer or only a sliver (Add expense Note, Add borrow, Add account, Add card; Android Note 4 px under footer) | I1 #8, I3 P2, A2 | FIXED-UNVERIFIED | #179 `ebf89d32` "focused field in view", `93c7c4c4`; no later device check of these fields |
 | S-06 | Sheets, iOS | Page stops scrolling after sheet/keyboard sequences until relaunch | I3 P3 | FIXED-UNVERIFIED | #179 `ebf89d32` (scroll-lock leak); not re-observed or re-tested |
-| S-07 | Flow, Android | Deleting an entry (tap row, Delete, confirm) leaves `<body>` overflow hidden: Flow won't scroll. Cause: ModalShell lock and Base UI AlertDialog lock race | U1 | IN-PR | #201 `6d83c58b` (`scrollLock.test.ts`). Not on dev. Device check: Flow, tap expense, Delete, confirm, scroll |
-| S-08 | Sheets | Back or "Keep editing" on the discard prompt leaves a dimmed blurred screen with the sheet panel off-screen. Cause: drag release leaves the panel lowered | U3 | IN-PR | #201 `6d83c58b` (`sheetDrag.test.ts`). Not on dev |
-| S-09 | Sheets, installment | "What did you buy?" name shows no edit affordance | U4 | FIXED-UNVERIFIED | `6bd55338` `HeroNameField` (on dev and main, in every Android build from A1). No round names it; user build vc15 predates |
+| S-07 | Flow, Android | Deleting an entry (tap row, Delete, confirm) leaves `<body>` overflow hidden: Flow won't scroll. Cause: ModalShell lock and Base UI AlertDialog lock race | U1 | OPEN | #201 `6d83c58b` (`scrollLock.test.ts`). Not on dev. Device check: Flow, tap expense, Delete, confirm, scroll Real phone SM-S938B, dev 9cea5d63 (android-phone-report R1): stall reproduced 3 of 5 (swipes ignored while the Undo toast shows; one case 2 min until relaunch; recovers after a sheet open/close). Build lacks #201; #201 `6d83c58b` is the proposed fix, not on dev, so not yet tested on a device). |
+| S-08 | Sheets | Back or "Keep editing" on the discard prompt leaves a dimmed blurred screen with the sheet panel off-screen. Cause: drag release leaves the panel lowered | U3 | VERIFIED | #201 `6d83c58b` (`sheetDrag.test.ts`). Not on dev Real phone SM-S938B, dev 9cea5d63 (android-phone-report R3): Keep editing 3 of 3 and Discard on the Expense sheet, no blank dimmed screen, on 9cea5d63 without #201. #201 `6d83c58b` still carries a drag-release fix; the Add income path was not tried). |
+| S-09 | Sheets, installment | "What did you buy?" name shows no edit affordance | U4 | VERIFIED | `6bd55338` `HeroNameField` (on dev and main, in every Android build from A1). No round names it; user build vc15 predates Real phone SM-S938B, dev 9cea5d63 (android-phone-report R4): pencil, dashed underline, "Type a name here", 3 of 3). |
 | S-10 | Add card sheet | Pinned card preview takes half the visible area with the keyboard up | A1 #10 | FIXED-UNVERIFIED | `d39d07ff` (preview folds while typing); A2 shows the CTA fine, preview not specifically checked |
 | S-11 | Add account / Add card / New goal | Back or edge swipe closes with typed data and no discard prompt | A1 #11, I1 #10 | FIXED-UNVERIFIED | `d39d07ff`. A2 says the 2nd Back shows a discard prompt on sheets generally; account/card not named |
-| S-12 | Amount fields, Android | Full QWERTY keyboard for amounts | A1 #12, A2 | FIXED-UNVERIFIED | `1590756b` (`inputmode=decimal`, DOM confirmed in A3). Emulator keyboard cannot show it; needs a real device |
+| S-12 | Amount fields, Android | Full QWERTY keyboard for amounts | A1 #12, A2 | OPEN | `1590756b` (`inputmode=decimal`, DOM confirmed in A3). Emulator keyboard cannot show it; needs a real device Real phone SM-S938B, dev 9cea5d63 (android-phone-report R1 finding 3): amount fields still open the full QWERTY keyboard on a real Samsung phone, so `inputmode=decimal` is not enough). |
 | S-13 | Sheets | Buddgy orb cannot be tapped while the keyboard is up | A9 P3 | OPEN | A9: orb at top 620 below the 527 px visible area. No fix commit |
 | S-14 | Touch targets | Under 44 px: sign-in arrow and password toggle 32, sheet close 32, Undo pill 65x28, header Budget/Profile 36, ranking arrows 32, auth inputs and Google/Apple buttons 40, Remember-me 16, income dots 24 | A2, A5, A9, W2A B4 P2-3/4/5, P3-1/2/3, V8 | OPEN | No fix commit. Wave 2A static audit lists the file causes |
 | S-15 | Sheets | Zakat and "Link it?" prompts cover the header and hero on Savings/Flow first view (Arabic: 6 lines) | A3 P3, A5, A6, I1 #14, W1C P2-4, W2A V4 | OPEN | Still present at 9cea5d63 (W2A). No fix commit |
@@ -180,6 +181,16 @@ Built 2026-12-10 from: `docs/qa/device-1209/android-report.md` (rounds 1-9), `io
 | U-16 | Sign-in (iOS) | Tagline cross-fade overlaps; white spinner clock | I5 P3, I7 P3 | OPEN | No fix commit |
 | U-17 | Header | "Next Salary Dec 24" etc. and card title "Credit Credit", "Bi-wee..." truncated, repeated setup title | A1 #13 | VERIFIED | `0ca3bcfe`, `69a75199`; A3 #7 confirms the card title; others FIXED-UNVERIFIED |
 
+### Real-phone findings (Samsung S938B, dev 9cea5d63)
+
+| ID | Area | Bug | Sources | Status | Evidence |
+|---|---|---|---|---|---|
+| N-01 | Debts, installments | Plan created with Every = Quarter (12 x 28,000) is listed as "28,000 a month" (the Budget builder treats it as quarterly, 9,333 per month) | Phone R1 finding 1 | OPEN | New; no fix commit. Steps: Debts, Installments, Add, Every Quarter |
+| N-02 | Debts, installments | Empty Installments tab: only "Plans 0 / 0 + Add" and a blank area; Buddgy tip ("smartest order") does not apply | Phone R1 #4 | OPEN | No fix commit |
+| N-03 | Toasts and sheets | Toast sits over the header; Undo under 44 px; sheet header icons about 30 dp; installment name half clipped under the sticky header after the keyboard closes | Phone R1 #5-#7 | OPEN | No fix commit. Overlaps S-14 |
+| N-04 | Phone P3 | Installment row "Oth" avatar and truncated subtitle; Insights "Pharmacy 1,..." tile; "Copy a plan" clipped; Template page sparse and CTA tight to tab bar; display name "User", "Admin" label for viewer, icon-only Preferences chips; income note not shown on the row; Budget page restored scrolled down | Phone R1 #8-#14 | OPEN | No fix commit |
+| N-05 | Buddgy orb | Orb covers Blank button, "Charged to cards", MEMBERSHIP heading, list icons on a real phone | Phone R1 #2 | OPEN | Same as U-03; confirmed on hardware at 9cea5d63 |
+
 ### Performance, backend, store compliance, tests
 
 | ID | Area | Bug | Sources | Status | Evidence |
@@ -196,14 +207,14 @@ Built 2026-12-10 from: `docs/qa/device-1209/android-report.md` (rounds 1-9), `io
 
 ## Counts
 
-121 rows: BY-DESIGN 2, FIXED-UNVERIFIED 27, IN-PR 2, OPEN 44, VERIFIED 46
+126 rows: BY-DESIGN 2, FIXED-UNVERIFIED 25, OPEN 51, VERIFIED 48
 
 ## To verify on device (for the next rounds)
 
 Grouped by screen/flow. "A" = Android emulator, "I" = iOS simulator; items marked "real phone" cannot be settled on a simulator.
 
 **Flow page**
-- S-07 (IN-PR #201): tap an expense, Delete, confirm, then scroll at once. Both platforms.
+- S-07 (OPEN, #201 untested): on the real phone, delete 5 entries, swipe within 2 s each time (no screenshot first): tap an expense, Delete, confirm, then scroll at once. Both platforms.
 - M-06: two stacked prompt cards, swipe the top one up hard. Android.
 - T-03: cold start 5 times, light and dark; logo and title visible. Both, real phone.
 - G-06: Transport-only plan with Groceries spend, hero text.
