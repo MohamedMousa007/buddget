@@ -33,15 +33,15 @@ function expenseRows(userId: string, n: number, days: number) {
 test('seed small + large synthetic users', async () => {
   test.setTimeout(900_000)
   const out: any = {}
-  for (const [tag, n, days] of [['pfs', 25, 30], ['pfl', 3000, 365]] as const) {
+  for (const [tag, n, days] of [[`${process.env.QA_PREFIX ? process.env.QA_PREFIX + '-' : ''}pfs`, 25, 30], [`${process.env.QA_PREFIX ? process.env.QA_PREFIX + '-' : ''}pfl`, 3000, 365]] as const) {
     const email = qaEmail(tag)
     const id = await createConfirmedUser(email)
-    out[tag === 'pfs' ? 'small' : 'large'] = { email, id }
+    out[tag.endsWith('pfs') ? 'small' : 'large'] = { email, id }
     writeJson('users.json', out) // written early so teardown can always find them
     const rows = expenseRows(id, n, days)
     for (let i = 0; i < rows.length; i += 500) await insert('expenses', rows.slice(i, i + 500))
     // income, so Reports/Wealth have more than one series
-    const inc = Array.from({ length: tag === 'pfl' ? 12 : 1 }, (_, m) => ({
+    const inc = Array.from({ length: tag.endsWith('pfl') ? 12 : 1 }, (_, m) => ({
       id: crypto.randomUUID(), user_id: id, name: 'QA salary', amount: 30000, currency: 'EGP',
       received_date: new Date(Date.now() - m * 30 * 86400000).toISOString().slice(0, 10),
     }))

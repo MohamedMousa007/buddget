@@ -1,0 +1,633 @@
+{
+  "metrics": {
+    "cold_signedout_form_ready_ms": 4235,
+    "cold_signedout_fcp_ms": 3908,
+    "cold_signedout_lcp_ms": 3908,
+    "signin_to_shell_ms": 7563,
+    "signin_to_synced_ms": 7959,
+    "signin_to_settled_ms": 8693,
+    "signin_longtask_ms": 3569,
+    "reload_to_shell_ms": 4814,
+    "reload_fcp_ms": 4108,
+    "reload_lcp_ms": 4108,
+    "tab_accounts_ms": 504,
+    "tab_accounts_longtask_ms": 0,
+    "tab_savings_ms": 213,
+    "tab_savings_longtask_ms": 0,
+    "tab_debts_ms": 313,
+    "tab_debts_longtask_ms": 0,
+    "tab_flow_ms": 1990,
+    "tab_flow_longtask_ms": 233,
+    "reports_ms": 3368,
+    "reports_longtask_ms": 623,
+    "wealth_ms": 214,
+    "wealth_longtask_ms": 0,
+    "back_to_flow_ms": 2081,
+    "back_to_flow_longtask_ms": 193,
+    "flow_dom_rows": 329,
+    "flow_scroll_px": 8000,
+    "flow_scroll_frames": 150,
+    "flow_scroll_p95_frame_ms": 33,
+    "flow_scroll_max_frame_ms": 133,
+    "flow_scroll_janky_frames": 1,
+    "flow_scroll_longtask_ms": 123,
+    "flow_dom_rows_after_scroll": 329,
+    "open_add_sheet_ms": 1479,
+    "open_add_sheet_longtask_ms": 0,
+    "save_expense_sheet_closed_ms": 1866,
+    "save_expense_longtask_ms": 0,
+    "save_expense_row_visible_after_ms": 73
+  },
+  "net": {
+    "cold_load_signed_out": {
+      "dataRequests": 1,
+      "staticRequests": 88,
+      "staticBytes": 1994701,
+      "dataBytes": 422,
+      "byKind": {
+        "document": 3,
+        "static": 82,
+        "thirdparty": 3,
+        "api": 1
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /api/4512324513431632/envelope/": 1
+      }
+    },
+    "signin_to_flow": {
+      "dataRequests": 19,
+      "staticRequests": 98,
+      "staticBytes": 70324,
+      "dataBytes": 160075,
+      "byKind": {
+        "document": 3,
+        "static": 92,
+        "thirdparty": 3,
+        "api": 12,
+        "rpc": 3,
+        "rest": 4
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /api/4512324513431632/envelope/": 3,
+        "POST /api/auth/welcome": 1,
+        "POST /rest/v1/rpc/second_factor_status": 1,
+        "GET /api/flags": 1,
+        "GET /api/rates": 1,
+        "GET /api/gold": 1,
+        "POST /rest/v1/rpc/sync_pull_v2": 1,
+        "GET /api/ai": 1,
+        "GET /api/notifications": 1,
+        "GET /api/entitlements/me": 1,
+        "GET /rest/v1/sms_parse_log": 1,
+        "GET /rest/v1/goal_allocation_runs": 1,
+        "GET /rest/v1/asset_prices": 1,
+        "POST /api/prices/refresh": 1,
+        "POST /api/entitlements/trial": 1,
+        "POST /rest/v1/rpc/loyalty_week_summary": 1,
+        "POST /rest/v1/net_worth_snapshots": 1
+      }
+    },
+    "reload_signed_in": {
+      "dataRequests": 13,
+      "staticRequests": 98,
+      "staticBytes": -70484,
+      "dataBytes": 6838,
+      "byKind": {
+        "document": 3,
+        "static": 92,
+        "thirdparty": 3,
+        "api": 8,
+        "rest": 2,
+        "rpc": 3
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /api/4512324513431632/envelope/": 3,
+        "GET /api/ai": 1,
+        "GET /api/notifications": 1,
+        "GET /api/flags": 1,
+        "GET /api/entitlements/me": 1,
+        "GET /rest/v1/sms_parse_log": 1,
+        "GET /rest/v1/goal_allocation_runs": 1,
+        "POST /rest/v1/rpc/sync_changed_since": 1,
+        "POST /api/entitlements/trial": 1,
+        "POST /rest/v1/rpc/loyalty_week_summary": 1,
+        "POST /rest/v1/rpc/sync_pull_v2": 1
+      }
+    },
+    "tab_accounts": {
+      "dataRequests": 4,
+      "staticRequests": 0,
+      "staticBytes": 0,
+      "dataBytes": 1496,
+      "byKind": {
+        "api": 2,
+        "rest": 1,
+        "rpc": 1
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /api/4512324513431632/envelope/": 2,
+        "GET /rest/v1/asset_prices": 1,
+        "POST /rest/v1/rpc/latest_balance_reports": 1
+      }
+    },
+    "tab_savings": {
+      "dataRequests": 5,
+      "staticRequests": 0,
+      "staticBytes": 0,
+      "dataBytes": 1688,
+      "byKind": {
+        "api": 3,
+        "rest": 2
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /api/4512324513431632/envelope/": 2,
+        "POST /api/month-end": 1,
+        "POST /rest/v1/net_worth_snapshots": 1,
+        "GET /rest/v1/net_worth_snapshots": 1
+      }
+    },
+    "tab_debts": {
+      "dataRequests": 2,
+      "staticRequests": 0,
+      "staticBytes": 0,
+      "dataBytes": 112,
+      "byKind": {
+        "api": 2
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /api/4512324513431632/envelope/": 2
+      }
+    },
+    "tab_flow": {
+      "dataRequests": 3,
+      "staticRequests": 0,
+      "staticBytes": 0,
+      "dataBytes": 970,
+      "byKind": {
+        "api": 2,
+        "rest": 1
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /api/4512324513431632/envelope/": 2,
+        "GET /rest/v1/sms_parse_log": 1
+      }
+    },
+    "reports": {
+      "dataRequests": 2,
+      "staticRequests": 6,
+      "staticBytes": -4938,
+      "dataBytes": 112,
+      "byKind": {
+        "api": 2,
+        "static": 6
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /api/4512324513431632/envelope/": 2
+      }
+    },
+    "wealth": {
+      "dataRequests": 3,
+      "staticRequests": 0,
+      "staticBytes": 0,
+      "dataBytes": 615,
+      "byKind": {
+        "api": 3
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /api/4512324513431632/envelope/": 2,
+        "POST /api/month-end": 1
+      }
+    },
+    "back_to_flow": {
+      "dataRequests": 3,
+      "staticRequests": 0,
+      "staticBytes": 0,
+      "dataBytes": 767,
+      "byKind": {
+        "api": 2,
+        "rest": 1
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /api/4512324513431632/envelope/": 2,
+        "GET /rest/v1/sms_parse_log": 1
+      }
+    },
+    "save_expense": {
+      "dataRequests": 1,
+      "staticRequests": 0,
+      "staticBytes": 0,
+      "dataBytes": 623,
+      "byKind": {
+        "rest": 1
+      },
+      "duplicates": [],
+      "endpoints": {
+        "POST /rest/v1/expenses": 1
+      }
+    }
+  },
+  "requests": [
+    {
+      "step": "cold_load_signed_out",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 422
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 74
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "POST",
+      "url": "/api/auth/welcome",
+      "status": 200,
+      "bytes": 244
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "POST",
+      "url": "/rest/v1/rpc/second_factor_status",
+      "status": 200,
+      "bytes": 729
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "GET",
+      "url": "/api/flags?platform=web",
+      "status": 200,
+      "bytes": 184
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "GET",
+      "url": "/api/rates",
+      "status": 200,
+      "bytes": 2030
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "GET",
+      "url": "/api/gold",
+      "status": 200,
+      "bytes": 267
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "POST",
+      "url": "/rest/v1/rpc/sync_pull_v2",
+      "status": 200,
+      "bytes": 150262
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "GET",
+      "url": "/api/ai",
+      "status": 200,
+      "bytes": 185
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "GET",
+      "url": "/api/notifications",
+      "status": 200,
+      "bytes": 174
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "GET",
+      "url": "/api/entitlements/me",
+      "status": 200,
+      "bytes": 1843
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "GET",
+      "url": "/rest/v1/sms_parse_log?select=id%2Camount%2Ccurrency%2Creceived_at%2Cown_transfer_verdict%2Ccounterparty_last4%2Cpaired_log_id&or=%28and%28own_transfer_verdict.in.%28ask%2Csettle%29%2Cexpense_id.not.is.null%29%2Cown_transfer_verdict.eq.ask_account%29&received_at=gte.2026-11-10T06%3A46%3A47.595Z&order=received_at.desc&limit=20",
+      "status": 200,
+      "bytes": 584
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "GET",
+      "url": "/rest/v1/goal_allocation_runs?select=goal_id%2Cperiod%2Cplanned%2Camount&user_id=eq.a43849ab-64bc-4baf-8908-7c4a97ab3dc5&order=period.desc&limit=1500",
+      "status": 200,
+      "bytes": 516
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "GET",
+      "url": "/rest/v1/asset_prices?select=symbol%2Ccurrency%2Cprice%2Cas_of%2Casset_class%2Cconfidence",
+      "status": 200,
+      "bytes": 1231
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "POST",
+      "url": "/api/prices/refresh",
+      "status": 200,
+      "bytes": 186
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "POST",
+      "url": "/api/entitlements/trial",
+      "status": 200,
+      "bytes": 146
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "POST",
+      "url": "/rest/v1/rpc/loyalty_week_summary",
+      "status": 200,
+      "bytes": 853
+    },
+    {
+      "step": "signin_to_flow",
+      "method": "POST",
+      "url": "/rest/v1/net_worth_snapshots?on_conflict=user_id%2Cday",
+      "status": 200,
+      "bytes": 455
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "GET",
+      "url": "/api/ai",
+      "status": 200,
+      "bytes": 176
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "GET",
+      "url": "/api/notifications",
+      "status": 200,
+      "bytes": 137
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "GET",
+      "url": "/api/flags?platform=web",
+      "status": 200,
+      "bytes": 192
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "GET",
+      "url": "/api/entitlements/me",
+      "status": 200,
+      "bytes": 1719
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "GET",
+      "url": "/rest/v1/sms_parse_log?select=id%2Camount%2Ccurrency%2Creceived_at%2Cown_transfer_verdict%2Ccounterparty_last4%2Cpaired_log_id&or=%28and%28own_transfer_verdict.in.%28ask%2Csettle%29%2Cexpense_id.not.is.null%29%2Cown_transfer_verdict.eq.ask_account%29&received_at=gte.2026-11-10T06%3A46%3A56.427Z&order=received_at.desc&limit=20",
+      "status": 200,
+      "bytes": 602
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "GET",
+      "url": "/rest/v1/goal_allocation_runs?select=goal_id%2Cperiod%2Cplanned%2Camount&user_id=eq.a43849ab-64bc-4baf-8908-7c4a97ab3dc5&order=period.desc&limit=1500",
+      "status": 200,
+      "bytes": 754
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "POST",
+      "url": "/rest/v1/rpc/sync_changed_since",
+      "status": 200,
+      "bytes": 435
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "POST",
+      "url": "/api/entitlements/trial",
+      "status": 200,
+      "bytes": 159
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "POST",
+      "url": "/rest/v1/rpc/loyalty_week_summary",
+      "status": 200,
+      "bytes": 856
+    },
+    {
+      "step": "reload_signed_in",
+      "method": "POST",
+      "url": "/rest/v1/rpc/sync_pull_v2",
+      "status": 200,
+      "bytes": 1640
+    },
+    {
+      "step": "tab_accounts",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "tab_accounts",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "tab_accounts",
+      "method": "GET",
+      "url": "/rest/v1/asset_prices?select=symbol%2Ccurrency%2Cprice%2Cas_of%2Casset_class%2Cconfidence",
+      "status": 200,
+      "bytes": 973
+    },
+    {
+      "step": "tab_accounts",
+      "method": "POST",
+      "url": "/rest/v1/rpc/latest_balance_reports",
+      "status": 200,
+      "bytes": 411
+    },
+    {
+      "step": "tab_savings",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "tab_savings",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "tab_savings",
+      "method": "POST",
+      "url": "/api/month-end",
+      "status": 200,
+      "bytes": 409
+    },
+    {
+      "step": "tab_savings",
+      "method": "POST",
+      "url": "/rest/v1/net_worth_snapshots?on_conflict=user_id%2Cday",
+      "status": 200,
+      "bytes": 651
+    },
+    {
+      "step": "tab_savings",
+      "method": "GET",
+      "url": "/rest/v1/net_worth_snapshots?select=day%2Cnet_worth&currency=eq.EGP&basis=eq.assets&day=gte.2026-11-10&order=day.asc&limit=450",
+      "status": 200,
+      "bytes": 516
+    },
+    {
+      "step": "tab_debts",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "tab_debts",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "tab_flow",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "tab_flow",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "tab_flow",
+      "method": "GET",
+      "url": "/rest/v1/sms_parse_log?select=id%2Camount%2Ccurrency%2Creceived_at%2Cown_transfer_verdict%2Ccounterparty_last4%2Cpaired_log_id&or=%28and%28own_transfer_verdict.in.%28ask%2Csettle%29%2Cexpense_id.not.is.null%29%2Cown_transfer_verdict.eq.ask_account%29&received_at=gte.2026-11-10T06%3A47%3A09.802Z&order=received_at.desc&limit=20",
+      "status": 200,
+      "bytes": 858
+    },
+    {
+      "step": "reports",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "reports",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "wealth",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "wealth",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "wealth",
+      "method": "POST",
+      "url": "/api/month-end",
+      "status": 200,
+      "bytes": 503
+    },
+    {
+      "step": "back_to_flow",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "back_to_flow",
+      "method": "POST",
+      "url": "/api/4512324513431632/envelope/?sentry_version=7&sentry_key=60af8585ec546b95e3b705ecd74f3fc7&sentry_client=sentry.javascript.react%2F10.69.0",
+      "status": 200,
+      "bytes": 56
+    },
+    {
+      "step": "back_to_flow",
+      "method": "GET",
+      "url": "/rest/v1/sms_parse_log?select=id%2Camount%2Ccurrency%2Creceived_at%2Cown_transfer_verdict%2Ccounterparty_last4%2Cpaired_log_id&or=%28and%28own_transfer_verdict.in.%28ask%2Csettle%29%2Cexpense_id.not.is.null%29%2Cown_transfer_verdict.eq.ask_account%29&received_at=gte.2026-11-10T06%3A47%3A20.717Z&order=received_at.desc&limit=20",
+      "status": 200,
+      "bytes": 655
+    },
+    {
+      "step": "save_expense",
+      "method": "POST",
+      "url": "/rest/v1/expenses?columns=%22id%22%2C%22user_id%22%2C%22description%22%2C%22category%22%2C%22category_label%22%2C%22subcategory%22%2C%22shared_plan_id%22%2C%22is_recurring%22%2C%22amount%22%2C%22currency%22%2C%22expense_date%22%2C%22payment_method_id%22%2C%22linked_subscription_id%22%2C%22linked_debt_payment_id%22%2C%22funded_from_savings_tx_id%22%2C%22linked_debt_id%22%2C%22is_debt_payment%22%2C%22notes%22%2C%22receipt_id%22%2C%22sms_log_id%22%2C%22sms_flags_ack%22%2C%22refunded_at%22%2C%22refund_kind%22%2C%22occurred_at%22%2C%22spend_exclusion%22%2C%22category_source%22%2C%22owed_by%22%2C%22owed_settled_at%22%2C%22to_payment_method_id%22%2C%22created_at%22%2C%22deleted_at%22%2C%22edited_at%22",
+      "status": 201,
+      "bytes": 623
+    }
+  ]
+}

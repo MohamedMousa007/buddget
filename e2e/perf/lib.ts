@@ -5,7 +5,9 @@ import { resolve } from 'node:path'
 
 export const OUT = resolve(__dirname, 'out')
 mkdirSync(OUT, { recursive: true })
-export const BASE = 'http://localhost:3100'
+export const BASE = process.env.QA_BASE ?? 'http://localhost:3100'
+/** A hosted build (dev.buddget.app): sign in with an API session cookie, never a typed password (CLAUDE.md, preview rule 3). */
+export const HOSTED = !/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(BASE)
 
 /**
  * Chrome DevTools "Fast 4G" preset (Puppeteer PredefinedNetworkConditions): 9 Mbps down, 1.5 Mbps up, 165 ms RTT,

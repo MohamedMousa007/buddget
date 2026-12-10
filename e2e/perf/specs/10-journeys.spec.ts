@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- in-page globals */
 import { test, expect, type Page } from '@playwright/test'
 import { PASSWORD } from '../../journeys/lib/admin'
+import { env } from '../../journeys/lib/env'
 import { addExpenseFast, openProfileLink } from '../steps'
-import { instrument, longTaskMs, median, netLog, readUsers, settle, summarizeNet, throttle, writeJson } from '../lib'
+import { BASE, HOSTED, instrument, longTaskMs, median, netLog, readUsers, settle, summarizeNet, throttle, writeJson } from '../lib'
 
 const RUNS = 3
 const pm = (page: Page) => page.evaluate(() => (window as any).__perf)
@@ -47,11 +48,24 @@ for (const who of ['small', 'large'] as const) {
 
       // 2. sign-in -> Flow with data
       net.step = 'signin_to_flow'
-      await page.getByRole('textbox', { name: 'Email' }).fill(u.email)
-      await page.getByRole('button', { name: 'Continue', exact: true }).click()
-      await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD)
-      const tSign = Date.now()
-      await page.getByRole('button', { name: 'Sign me in' }).click()
+      let tSign: number
+      if (HOSTED) {
+        // Hosted: the auth API writes the session cookies (no password typed into the page); measured from the navigation.
+        const { createServerClient } = await import('@supabase/ssr')
+        const jar: { name: string; value: string }[] = []
+        const sb = createServerClient(env('NEXT_PUBLIC_SUPABASE_URL'), env('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'), { cookies: { getAll: () => [], setAll: (l) => { for (const c of l) jar.push(c) } } })
+        const { error } = await sb.auth.signInWithPassword({ email: u.email, password: PASSWORD })
+        if (error || !jar.length) throw new Error(`cookie sign-in failed: ${error?.message ?? 'no cookies'}`)
+        await ctx.addCookies(jar.filter((c) => c.value).map((c) => ({ name: c.name, value: c.value, url: BASE, sameSite: 'Lax' as const, secure: true })))
+        tSign = Date.now()
+        await page.goto('/flow', { waitUntil: 'commit' })
+      } else {
+        await page.getByRole('textbox', { name: 'Email' }).fill(u.email)
+        await page.getByRole('button', { name: 'Continue', exact: true }).click()
+        await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD)
+        tSign = Date.now()
+        await page.getByRole('button', { name: 'Sign me in' }).click()
+      }
       await page.getByRole('button', { name: /^Profile menu/ }).waitFor({ timeout: 120000 })
       m.signin_to_shell_ms = Date.now() - tSign
       await expect.poll(async () => page.evaluate(() => { const r = localStorage.getItem('buddget-storage'); return r ? JSON.parse(r).state?.profile?.id ?? null : null }), { timeout: 120000 }).not.toBeNull()
@@ -80,6 +94,28 @@ for (const who of ['small', 'large'] as const) {
       await timed(page, 'reports', m, net, async () => { await openProfileLink(page, 'Insights') })
       await timed(page, 'wealth', m, net, async () => { await nav.getByRole('link', { name: 'Savings', exact: true }).click() })
       await timed(page, 'back_to_flow', m, net, async () => { await nav.getByRole('link', { name: 'Flow', exact: true }).click() })
+      // 5b. ledger scroll on Flow: rows in the DOM, frame times while wheel-scrolling 20 x 400 px (wave 2B)
+      net.step = 'flow_scroll'
+      m.flow_dom_rows = await page.getByText(/^QA perf \d+$/).count()
+      await page.mouse.move(195, 500)
+      await page.evaluate(() => { const w = window as any; w.__fr = []; let prev = performance.now(); w.__frOn = true; const f = (t: number) => { w.__fr.push(t - prev); prev = t; if (w.__frOn) requestAnimationFrame(f) }; requestAnimationFrame(f) })
+      const s0 = await page.evaluate(() => performance.now())
+      const y0 = await page.evaluate(() => { const els = [document.scrollingElement, ...document.querySelectorAll('main, main *')] as Element[]; return els.reduce((a, e) => a + (e?.scrollTop ?? 0), 0) })
+      for (let i = 0; i < 20; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(100) }
+      await page.waitForTimeout(500)
+      const s1 = await page.evaluate(() => performance.now())
+      const fr: number[] = await page.evaluate(() => { const w = window as any; w.__frOn = false; return w.__fr.slice(1) })
+      const y1 = await page.evaluate(() => { const els = [document.scrollingElement, ...document.querySelectorAll('main, main *')] as Element[]; return els.reduce((a, e) => a + (e?.scrollTop ?? 0), 0) })
+      const sorted = [...fr].sort((a, b) => a - b)
+      m.flow_scroll_px = Math.round(y1 - y0)
+      m.flow_scroll_frames = fr.length
+      m.flow_scroll_p95_frame_ms = Math.round(sorted[Math.floor(sorted.length * 0.95)] ?? 0)
+      m.flow_scroll_max_frame_ms = Math.round(sorted.at(-1) ?? 0)
+      m.flow_scroll_janky_frames = fr.filter((x) => x > 50).length
+      m.flow_scroll_longtask_ms = await longTaskMs(page, s0, s1)
+      m.flow_dom_rows_after_scroll = await page.getByText(/^QA perf \d+$/).count()
+      await page.evaluate(() => { (document.scrollingElement ?? document.body).scrollTop = 0; for (const e of document.querySelectorAll('main, main *')) if (e.scrollTop) e.scrollTop = 0 })
+      await net.quiet(1200, 10000)
       // 6. add-expense sheet open, then save
       await timed(page, 'open_add_sheet', m, net, async () => {
         await page.getByRole('button', { name: 'Quick add' }).click()
