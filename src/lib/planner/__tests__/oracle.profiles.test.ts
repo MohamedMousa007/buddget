@@ -479,7 +479,7 @@ describe('P5 variable income (Save more)', () => {
 describe('Samsung round 4 (device-1210)', () => {
   test('finding 8: a brother entered on the family sheet (no "For" name, no country yet) is must-pay, named and rankable', () => {
     const bro = { ...STORES.P4.debts[2], name: '', relationship: undefined, standing: 'relational', repaymentAgreed: true }
-    STORES.P4dev = { ...STORES.P4, profile: { ...STORES.P4.profile, country: null }, debts: [STORES.P4.debts[0], STORES.P4.debts[1], bro] } as PlannerState
+    STORES.P4dev = { ...STORES.P4, profile: { ...STORES.P4.profile, country: undefined }, debts: [STORES.P4.debts[0], STORES.P4.debts[1], bro] } as PlannerState
     LOOKUP.P4dev = LOOKUP.P4
     const plan = planOf(run('P4dev', 'debt'))
     expect(lineOf(plan, 'd.bro#min')).toMatchObject({ tier: 'owed', want: 1000 * EGP, label: 'Brother payment' })
@@ -501,5 +501,28 @@ describe('Samsung round 4 (device-1210)', () => {
     expect(tier(taxi, 'living')).toBe(4600)
     expect(money(taxi.alloc.free)).toBe(money(bus.alloc.free))
     expect(taxi.spare.rows.map((x: Loose) => [x.id, money(x.amount)])).toEqual([['reserve.full', 5250], ['g.laptop', 7900]])
+  })
+})
+
+describe('Samsung round 4: one free figure per screen (finding 13)', () => {
+  const shown = (plan: Loose) => `${(shownColumn(plan).free / EGP).toLocaleString('en-US')} EGP`
+  test('P1: the headline says the free figure the Unplanned tile shows', () => {
+    const plan = planOf(run('P1', 'debt'))
+    expect(headlineOf(en, plan).text).toContain(shown(plan))
+  })
+  test('P5a: the slow-month sentence starts from the shown free figure', () => {
+    const plan = planOf(run('P5a', 'save'))
+    const slow = (shownColumn(plan).free - (plan.alloc.income - plan.verdict.lean.income)) / EGP
+    expect(leanFreeText(en, plan)).toContain(`${slow.toLocaleString('en-US')} EGP free`)
+  })
+})
+
+describe('Samsung round 4: an instalment that starts later (finding 11)', () => {
+  test('the appliance starting 10 Jan 2027 is not paid on 10 Dec 2026', () => {
+    STORES.P4late = { ...STORES.P4, debts: [{ ...STORES.P4.debts[0], startDate: '2027-01-10' }, ...STORES.P4.debts.slice(1)] } as PlannerState
+    LOOKUP.P4late = LOOKUP.P4
+    const plan = planOf(run('P4late', 'debt'))
+    const pays = (plan.cashflow.periods as Loose[]).flatMap((p) => p.due as Loose[]).filter((d) => /Appliance/.test(d.label))
+    expect(pays[0]?.date).toBe('2027-01-10')
   })
 })

@@ -42,7 +42,7 @@ exports[`P1 debt-heavy (Get out of debt) > after Accept on Card A the plan moves
   "messages": {
     "headline": {
       "next": null,
-      "text": "33,744 EGP is left over after everything.",
+      "text": "33,745 EGP is left over after everything.",
       "title": "Everything you must pay is covered.",
       "tone": "good",
     },
@@ -62,9 +62,9 @@ exports[`P1 debt-heavy (Get out of debt) > after Accept on Card A the plan moves
     ],
     "spare": {
       "compare": "",
-      "head": "33,744 EGP is left after everything.",
+      "head": "33,745 EGP is left after everything.",
       "none": "",
-      "rest": "The rest, 33,744 EGP, stays left over. At least 28,900 EGP (1 month of needs and payments) stays free.",
+      "rest": "The rest, 33,745 EGP, stays left over. At least 28,900 EGP (1 month of needs and payments) stays free.",
     },
     "spareWhyNot": "",
   },
@@ -238,7 +238,7 @@ exports[`P1 debt-heavy (Get out of debt) > the full output 1`] = `
   "messages": {
     "headline": {
       "next": null,
-      "text": "36,644 EGP is left over after everything.",
+      "text": "36,645 EGP is left over after everything.",
       "title": "Everything you must pay is covered.",
       "tone": "good",
     },
@@ -258,9 +258,9 @@ exports[`P1 debt-heavy (Get out of debt) > the full output 1`] = `
     ],
     "spare": {
       "compare": "",
-      "head": "36,644 EGP is left after everything.",
+      "head": "36,645 EGP is left after everything.",
       "none": "",
-      "rest": "The rest, 33,744 EGP, stays left over. At least 28,900 EGP (1 month of needs and payments) stays free.",
+      "rest": "The rest, 33,745 EGP, stays left over. At least 28,900 EGP (1 month of needs and payments) stays free.",
     },
     "spareWhyNot": "",
   },

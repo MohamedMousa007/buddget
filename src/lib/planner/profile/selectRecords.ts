@@ -58,6 +58,8 @@ export function selectPlannerRecords(store: StoreSlices, reads: StoreReads, asOf
       linkedPaymentMethodId: d.linkedPaymentMethodId, balance: reads.debtRemaining(d),
       apr: d.apr, rateType: d.rateType, standing: d.standing, repaymentAgreed: d.repaymentAgreed, paysInFull: d.paysInFull, cardPayment: d.cardPayment, statementDay: d.statementDay,
       ...(d.expectedBy ? { expectedBy: d.expectedBy } : {}),
+      // An instalment whose first payment is still ahead is not paid before it (device round 4, finding 11).
+      ...(d.debtType === 'installment' && d.startDate && d.startDate.slice(0, 10) > asOf ? { firstDue: d.startDate.slice(0, 10) } : {}),
     })),
     goals: store.goals.filter((g) => g.status === 'active').map((g) => ({ id: g.id, name: g.name, currency: g.currency, targetAmount: g.targetAmount, targetDate: g.targetDate, monthlyContribution: g.monthlyContribution, manualCurrentAmount: g.manualCurrentAmount, priority: g.priority, ...(g.createdAt ? { createdAt: g.createdAt } : {}) })),
   }

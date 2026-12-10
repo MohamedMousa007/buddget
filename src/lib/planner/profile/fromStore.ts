@@ -26,7 +26,7 @@ export type PocketRecord = Pick<SavingsAccount, 'id' | 'name' | 'currency' | 'cu
 export type HoldingRecord = Pick<InvestmentHolding, 'id' | 'name' | 'assetType' | 'quantity' | 'currency' | 'karat'> & Overlaid & { value?: number; priceDate?: string }
 /** A debt with what is left on it (`calculateDebtRemaining`); `expectedBy` is when money lent is expected back. */
 export type DebtRecord = Pick<Debt, 'id' | 'name' | 'currency' | 'debtType' | 'direction' | 'relationship' | 'creditor' | 'installmentProviderName' | 'personName' | 'installmentAmount' | 'installmentFrequency' | 'installmentCount' | 'paymentDueDay' | 'interestFree' | 'creditLimit' | 'linkedPaymentMethodId'>
-  & Partial<Pick<Debt, 'apr' | 'rateType' | 'standing' | 'repaymentAgreed' | 'paysInFull' | 'cardPayment' | 'statementDay'>> & Overlaid & { balance?: number; expectedBy?: string }
+  & Partial<Pick<Debt, 'apr' | 'rateType' | 'standing' | 'repaymentAgreed' | 'paysInFull' | 'cardPayment' | 'statementDay'>> & Overlaid & { balance?: number; expectedBy?: string; firstDue?: string }
 export type GoalRecord = Pick<Goal, 'id' | 'name' | 'currency'> & Partial<Pick<Goal, 'targetAmount' | 'targetDate' | 'monthlyContribution' | 'manualCurrentAmount' | 'priority' | 'createdAt'>> & Overlaid
 
 /** The tour's stops and statuses (onboarding stack, `TourRecord`); declared here so the adapter builds with or without them. */
@@ -147,7 +147,7 @@ export function debtOf(d: DebtRecord, prov: Loose): Loose {
     // A borrow's "For" field is optional: without it the debt is named after the person.
     id: d.id, label: d.name || d.personName || d.creditor || d.installmentProviderName, creditor: d.creditor ?? d.installmentProviderName ?? d.personName ?? d.name, kind,
     ...(d.balance != null ? { value: money(d.balance, d.currency) } : {}),
-    ...(pay ? { payment: money(perMonth === 1 ? d.installmentAmount : Math.round(d.installmentAmount! * perMonth * 100) / 100, d.currency), cadence: { type: 'monthly', ...(d.paymentDueDay ? { day: d.paymentDueDay } : {}) } } : {}),
+    ...(pay ? { payment: money(perMonth === 1 ? d.installmentAmount : Math.round(d.installmentAmount! * perMonth * 100) / 100, d.currency), cadence: { type: 'monthly', ...(d.paymentDueDay ? { day: d.paymentDueDay } : {}), ...(d.firstDue && perMonth === 1 ? { next: d.firstDue } : {}) } } : {}),
     ...(d.installmentCount != null ? { remaining: perMonth === 1 ? d.installmentCount : Math.ceil(d.installmentCount / perMonth) } : {}),
     ...(d.interestFree ? { apr: 0 } : {}),
     // The debt sheet's "For your plan" fields (document 26, section 3.1); null is not known.
