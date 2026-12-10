@@ -140,7 +140,7 @@ export function AIChat({ sidebar = false }: { sidebar?: boolean }) {
             {progress ? <PlanProgress n={progress.n} of={progress.of} onPause={pausePlan} /> : null}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {items.length === 0 ? (
-                <AIChatEmptyState onPickSuggestion={(prompt) => void send(prompt)} />
+                <AIChatEmptyState onPickSuggestion={setInput} />
               ) : (
                 <AIChatMessageList
                   items={items}

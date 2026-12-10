@@ -6,7 +6,7 @@ import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { inlineMoney } from '@/components/features/budget/chromeFormat'
-import { rowUnknown, type PlanSummary } from '@/lib/budget/planSummary'
+import { knownFloor, rowUnknown, type PlanSummary } from '@/lib/budget/planSummary'
 import type { BudgetPlan, Currency } from '@/lib/store/types'
 import { percentText } from '../chromeFormat'
 import { useBudgetDeckCopy } from '../useDeckCopy'
@@ -62,11 +62,15 @@ export function ActivateSheet({ open, plan, current, next, now, base, monthLabel
       : []
   // A plan with amounts it never learned (skipped answers) has no honest figure on a row they feed: the everyday spending
   // itself, and the savings rate and extra payoff, which are what the missing amounts leave over. That side reads "not
-  // known" and the row claims no change.
+  // known" and the row claims no change. Everyday spending the plan does hold lines for shows as a floor ("At least ...").
+  const unknownText = (s: PlanSummary | null, key: (typeof rows)[number]['key']) => {
+    const floor = knownFloor(s, key)
+    return floor === null ? c.unknown : c.atLeast(money(floor))
+  }
   const shown = rows.map((r) => {
     const from = rowUnknown(now, r.key)
     const to = rowUnknown(next, r.key)
-    return from || to ? { ...r, from: from ? c.unknown : r.from, to: to ? c.unknown : r.to, note: c.unknownNote, tone: 'neutral' as Tone } : r
+    return from || to ? { ...r, from: from ? unknownText(now, r.key) : r.from, to: to ? unknownText(next, r.key) : r.to, note: c.unknownNote, tone: 'neutral' as Tone } : r
   })
 
   function delta(diff: number, min: number, up: (n: number) => string, down: (n: number) => string) {

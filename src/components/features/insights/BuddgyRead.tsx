@@ -64,7 +64,7 @@ export function BuddgyReadCard({ read, month }: { read: Read; month: string }) {
                 surface="card"
                 onClick={() => {
                   track('insights.read_ask', { question: q.key })
-                  useSettingsStore.getState().openAiChatWithSeed(seed, true)
+                  useSettingsStore.getState().openAiChatWithSeed(seed)
                 }}
               >
                 {label}

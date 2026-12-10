@@ -65,8 +65,15 @@ export function formatNumber(x: number, minFrac = 0, maxFrac = 3): string {
 export const displayDigitsOf = (cur: string): number => DISPLAY_DIGITS[cur] ?? 0
 /** An amount for display only, with the currency's display digits. The plan itself is never rounded. */
 export const fmtAmount = (minor: number, cur: string): string => { const d = displayDigitsOf(cur); return formatNumber(minor / unitOf(cur), d, d) }
-/** The amount with its currency code. */
+/** The amount with its currency code, as the engine writes it into its own sentences (frozen: the golden plans hash it). */
 export const fmt = (minor: number, cur: string): string => `${cur} ${fmtAmount(minor, cur)}`
+/** The amount for a screen: the number, then the currency code ("5,500 EGP"), the app's one inline order. */
+export const fmtInline = (minor: number, cur: string): string => `${fmtAmount(minor, cur)} ${cur}`
+/** An engine amount ("EGP 5,500", from `fmt`) in the screen's order; any other text is returned as it is. */
+export const inlineOrder = (text: string): string => {
+  const m = /^([A-Z]{3}) (-?\d[\d,]*(?:\.\d+)?)$/.exec(text)
+  return m && (ISO_DECIMALS[m[1]] !== undefined || KNOWN[m[1]] !== undefined) ? `${m[2]} ${m[1]}` : text
+}
 
 /** x to a whole power n >= 0, by repeated multiplication. */
 export function powInt(x: number, n: number): number {

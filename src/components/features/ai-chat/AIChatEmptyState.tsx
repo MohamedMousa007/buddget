@@ -11,7 +11,7 @@ import { useBuddgyIdeaContext } from '@/hooks/useBuddgyIdeaContext'
 import { buddgyIdeas, type BuddgyIdea } from '@/lib/ai/buddgyIdeas'
 
 export interface AIChatEmptyStateProps {
-  /** Sends the prompt immediately — a chip starts the conversation. */
+  /** Puts the tip in the composer; nothing is sent until the person sends it. */
   onPickSuggestion: (prompt: string) => void
 }
 

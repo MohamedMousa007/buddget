@@ -68,6 +68,12 @@ export function headlineOf(w: ReviewWords, plan: Plan, help: Help = helpOf(plan,
   return { tone: 'good', title: w.t('head.ok.title'), text: a.free > 0 ? w.t('head.ok.free', { a: f(a.free) }) : w.t('head.ok.every'), next: null }
 }
 
+/** The first-plan cheer's sentence: "covers everything" only when the review's headline says so, else that headline. */
+export function cheerBody(w: ReviewWords, plan: Plan): string {
+  const h = headlineOf(w, plan)
+  return h.tone === 'good' ? w.t('cheer.body') : w.t('cheer.body_warn', { a: h.title })
+}
+
 /** The costly-debt yardstick, in words. */
 function yardstick(w: ReviewWords, plan: Plan): string {
   const tx = plan.n.threshold

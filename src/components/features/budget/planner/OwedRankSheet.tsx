@@ -70,16 +70,16 @@ function RankBody({ words, plan, saved, onConfirm, onClose }: Omit<OwedRankSheet
           <li key={o.id} data-rank-row={o.id} className="flex min-h-[52px] items-center gap-2 px-3.5 py-2">
             <TintedTile cat={3} size={36}><Landmark /></TintedTile>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span dir="auto" className="truncate text-[0.9375rem] font-semibold">{words.ltr(i + 1)}. {words.label(o.label)}</span>
+              <span dir="auto" className="break-words text-[0.9375rem] font-semibold">{words.ltr(i + 1)}. {words.label(o.label)}</span>
               {o.legalRisk ? <Badge tone="warn" size="sm" className="mt-0.5 w-fit">{words.t('build.legal_risk')}</Badge> : null}
             </span>
             <span className="flex shrink-0 flex-col items-end text-end">
               <span className="font-mono-numbers text-[0.9375rem] font-semibold">{f(settled ? fundedOf(o) : o.want)}</span>
               {settled ? <span className="text-xs text-[var(--color-brand-text-secondary)]">{words.t('build.of_a', { a: f(o.want) })}</span> : null}
             </span>
-            <span className="flex shrink-0">
-              <IconButton variant="outlined" aria-label={words.t('build.move_a_up', { a: words.label(o.label) })} disabled={i === 0} onClick={() => setOrder((x) => moveInOrder(x, o.id, -1))}><ChevronUp /></IconButton>
-              <IconButton variant="outlined" aria-label={words.t('build.move_a_down', { a: words.label(o.label) })} disabled={i === owed.length - 1} onClick={() => setOrder((x) => moveInOrder(x, o.id, 1))}><ChevronDown /></IconButton>
+            <span className="flex shrink-0 gap-1">
+              <IconButton variant="outlined" className="shrink-0" aria-label={words.t('build.move_a_up', { a: words.label(o.label) })} disabled={i === 0} onClick={() => setOrder((x) => moveInOrder(x, o.id, -1))}><ChevronUp /></IconButton>
+              <IconButton variant="outlined" className="shrink-0" aria-label={words.t('build.move_a_down', { a: words.label(o.label) })} disabled={i === owed.length - 1} onClick={() => setOrder((x) => moveInOrder(x, o.id, 1))}><ChevronDown /></IconButton>
             </span>
           </li>
         ))}

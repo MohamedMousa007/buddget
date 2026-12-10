@@ -40,6 +40,7 @@ import { KnownSheet, type KnownRow } from './KnownSheet'
 import { OpenerStep } from './OpenerStep'
 import { ScreenStep } from './ScreenStep'
 import { UnderstoodStep } from './UnderstoodStep'
+import { localTodayISO } from '@/lib/utils/localDate'
 import { useFullFlowMarker } from '@/lib/navigation/fullFlow'
 
 const newId = () => crypto.randomUUID()
@@ -239,7 +240,7 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
         const folded = refined.ok ? applyRefinement(base0, refined.data) : null
         const final = relinkDraft(folded ? repairDraft(folded, draftContext(merged, folded)).draft : base0, created.current)
         const s = store.getState()
-        const id = s.addBudgetPlan(page.planNames.fresh, {
+        const id = s.addBudgetPlan(page.planNames.built(intent, localTodayISO()), {
           status: 'draft',
           origin: 'ai',
           intent: final.intent,

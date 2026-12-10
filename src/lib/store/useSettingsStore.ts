@@ -126,7 +126,7 @@ interface SettingsState {
   /** Bring back every banner and prompt the user dismissed or snoozed. */
   restoreDismissedPrompts: () => void
   monthFilter: string
-  /** Pre-filled AI chat input (e.g. voice "Open in chat" hands off the transcript). */
+  /** Pre-filled AI chat input (voice "Open in chat", a tapped Buddgy tip); nothing is sent until the person sends it. */
   aiChatSeed: string | null
   /** An Insights finding id to scroll to when the page opens (set by Buddgy's open_screen); the page clears it. */
   focusInsightId: string | null
@@ -136,8 +136,6 @@ interface SettingsState {
   /** When the last Insights evening reminder was scheduled (persisted): at most one a week. */
   insightsRemindedAt: number | null
   setInsightsRemindedAt: (at: number) => void
-  /** Send `aiChatSeed` as soon as the chat opens instead of just pre-filling it. */
-  aiChatSeedSend: boolean
   /** Buddgy may speak up with screen-aware tips (persisted; AI settings switch). */
   buddgyNudges: boolean
   setBuddgyNudges: (on: boolean) => void
@@ -224,7 +222,7 @@ interface SettingsState {
   hideStatus: (key: string, untilISO: string) => void
   openNewPayday: (prefill?: PaydayPrefill) => void
   setMonthFilter: (month: string) => void
-  openAiChatWithSeed: (text: string, send?: boolean) => void
+  openAiChatWithSeed: (text: string) => void
   clearAiChatSeed: () => void
   setFocusInsightId: (id: string | null) => void
   openDebtSheetNew: (family?: 'personal' | 'installment', direction?: 'they_owe') => void
@@ -285,7 +283,6 @@ export const useSettingsStore = create<SettingsState>()(
       focusInsightId: null,
       insightsSeen: null,
       insightsRemindedAt: null,
-      aiChatSeedSend: false,
       buddgyNudges: true,
       setBuddgyNudges: (on) => set({ buddgyNudges: on }),
       buddgyNudgeLog: { day: '', count: 0, lastAt: 0, seen: [] },
@@ -366,8 +363,8 @@ export const useSettingsStore = create<SettingsState>()(
       hideStatus: (key, untilISO) => set((st) => ({ hiddenStatusUntil: { ...st.hiddenStatusUntil, [key]: untilISO } })),
       openNewPayday: (prefill) => set({ paydayPrefill: prefill ?? null, activeModal: 'addPayday' }),
       setMonthFilter: (month) => set({ monthFilter: month }),
-      openAiChatWithSeed: (text, send = false) => set({ activeModal: 'aiChat', aiChatSeed: text, aiChatSeedSend: send }),
-      clearAiChatSeed: () => set({ aiChatSeed: null, aiChatSeedSend: false }),
+      openAiChatWithSeed: (text) => set({ activeModal: 'aiChat', aiChatSeed: text }),
+      clearAiChatSeed: () => set({ aiChatSeed: null }),
       setFocusInsightId: (id) => set({ focusInsightId: id }),
       setInsightsSeen: (sig) => set({ insightsSeen: sig }),
       setInsightsRemindedAt: (at) => set({ insightsRemindedAt: at }),
@@ -417,7 +414,6 @@ export const useSettingsStore = create<SettingsState>()(
           accountsFoundOpen: false,
           monthFilter: getCurrentMonth(),
           aiChatSeed: null,
-          aiChatSeedSend: false,
           debtSheetPaymentOnly: false,
           debtSheetPrefillDebtId: null,
           debtSheetPayFull: false,

@@ -20,6 +20,7 @@ import { reopenPlan } from '@/lib/planner/reopen'
 import { isDerivable, savePlannerPlan } from '@/lib/planner/savePlan'
 import { canApprove, withoutTrim, withTrim } from '@/lib/planner/review/choices'
 import { heldPrefs, saveDebtOrder, saveScenario, saveTrims } from '@/lib/planner/review/prefs'
+import { cheerBody } from '@/lib/planner/review/text'
 import { saveEstimate, saveFields, saveNone, saveRemove, saveTold, setPrefs, type FieldError, type SaveOutcome } from '@/lib/planner/flow/answers'
 import { askAgain, holdQuestions, initialDraft, keepGoing, popStep, resumeDraft, skipQuestion, stepDone, type PlannerDraft, type StepHow } from '@/lib/planner/flow/draft'
 import { formOf, type FormValues } from '@/lib/planner/flow/form'
@@ -46,8 +47,8 @@ export interface PlannerPageProps {
   onClose: () => void
   /** A saved v3 draft to reopen straight on its review (Continue from the chooser). */
   resumeId?: string | null
-  /** The plan was saved and approved: the page promotes it and activates it. */
-  onApprove: (planId: string) => void
+  /** The plan was saved and approved: the page promotes it and activates it. `cheer` is the first-plan cheer's sentence, from the plan. */
+  onApprove: (planId: string, cheer: string) => void
   /** Build it yourself: the lines page instead of the questions. */
   blank?: boolean
 }
@@ -190,7 +191,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     }
     setApproveFailed(null)
     clearDraft()
-    onApprove(res.planId)
+    onApprove(res.planId, cheerBody(words, p))
   }
   const chooseTrim = (lineId: string) => { setDeclined((d) => d.filter((x) => x !== lineId)); saveTrims(useFinanceStore.getState(), withTrim(plan, prefs.trims, lineId)) }
   const undoTrim = (lineId: string) => (declined.includes(lineId) ? setDeclined((d) => d.filter((x) => x !== lineId)) : void saveTrims(useFinanceStore.getState(), withoutTrim(prefs.trims, lineId)))
