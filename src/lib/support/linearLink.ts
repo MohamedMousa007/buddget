@@ -41,7 +41,8 @@ export function draftTitle(f: Pick<DraftFacts, 'number' | 'category'>): string {
   return `Ticket #${f.number}: ${f.category}`
 }
 
-export function draftDescription(f: DraftFacts, portalUrl = 'https://admin.buddget.app'): string {
+/** `marker` is the server-signed `buddget-ticket: N.<tag>` (lib/integrations/linearMarker.ts); only it links back. */
+export function draftDescription(f: DraftFacts, marker: string, portalUrl = 'https://admin.buddget.app'): string {
   const facts = [
     `- Ticket: #${f.number}`,
     `- Priority: ${f.priority}`,
@@ -59,13 +60,17 @@ export function draftDescription(f: DraftFacts, portalUrl = 'https://admin.buddg
     '',
     `Full conversation: ${portalUrl}/?section=support (ticket #${f.number})`,
     '',
-    `${TICKET_MARKER} ${f.number}`,
+    marker,
   ].join('\n')
 }
 
-/** linear.new prefilled with title, facts and the marker. */
-export function linearNewUrl(f: DraftFacts, portalUrl?: string): string {
-  const q = new URLSearchParams({ title: draftTitle(f), description: draftDescription(f, portalUrl), priority: LINEAR_PRIORITY[f.priority] ?? 'medium' })
+/**
+ * linear.new prefilled with title, facts and the signed marker. Parameter names and priority values follow Linear's
+ * "Create issues using linear.new" (title, description, priority = urgent|high|medium|low; the team is only settable in
+ * the path, so the issue lands in the staff member's default team). Checked 2026-12-10.
+ */
+export function linearNewUrl(f: DraftFacts, marker: string, portalUrl?: string): string {
+  const q = new URLSearchParams({ title: draftTitle(f), description: draftDescription(f, marker, portalUrl), priority: LINEAR_PRIORITY[f.priority] ?? 'medium' })
   return `https://linear.new?${q.toString()}`
 }
 
@@ -84,12 +89,12 @@ export function scrubPii(text: string, names: readonly string[] = []): string {
   return s.slice(0, 2000)
 }
 
-/** Webhook: an issue was created with our marker in its description. */
-export function parseIssueCreate(body: unknown): { identifier: string; ticketNumber: number } | null {
+/** Webhook: an issue was created carrying a marker. The route checks the marker's signature before linking. */
+export function parseIssueCreate(body: unknown): { identifier: string; description: string } | null {
   const b = body as { type?: string; action?: string; data?: { identifier?: string; description?: string } } | null
   if (b?.type !== 'Issue' || b.action !== 'create') return null
   const identifier = b.data?.identifier?.toUpperCase()
-  const m = /buddget-ticket:\s*(\d{1,9})/i.exec(b.data?.description ?? '')
-  if (!identifier || !ID_RE.test(identifier) || !m) return null
-  return { identifier, ticketNumber: Number(m[1]) }
+  const description = b.data?.description ?? ''
+  if (!identifier || !ID_RE.test(identifier) || !description.toLowerCase().includes(TICKET_MARKER)) return null
+  return { identifier, description }
 }

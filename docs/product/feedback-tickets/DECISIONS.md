@@ -62,7 +62,7 @@ All three council-1 voices said "approve with changes" and cut the spec to the c
     - Up to 4 items per message, at most 1 video.
     - Images: jpeg/png/webp/heic, compressed on the device (≤ 1600 px, webp/jpeg q0.8, EXIF dropped by the re-encode), with a 5 MB server limit as the backstop for old clients that upload originals.
     - Video: mp4/mov/webm, ≤ 30 s, ≤ 25 MB, one signed single-shot upload (no resumable spike).
-    - Quota: 100 MB per 30 days per user, from `storage.objects`.
+    - Quota: 100 MB per 30 days per user, from `storage.objects` plus live reservations (migration 0402): the upload route reserves the bytes in one locked call (`support_reserve_upload`) before it signs a link, so parallel uploads cannot pass the quota. A reservation lapses with its link (2 h + 5 min) or is released when signing or the device upload fails.
     - Magic bytes are checked when a file is attached to a message. On a mismatch the object is deleted and the attachment is refused.
     - The server names every path under `<uid>/`. Bucket `allowed_mime_types` and `file_size_limit` are set on the bucket itself.
     - The `<uid>/` prefix is purged on account delete. The admin shows media only as `<img>` / `<video controls>`.
@@ -71,6 +71,8 @@ All three council-1 voices said "approve with changes" and cut the spec to the c
     - **Create issue** opens `linear.new` prefilled with the title "Ticket #N: <category>", facts (number, priority, area, platform, version) and the marker `buddget-ticket: N`. **No user text goes in the URL** (it lands in browser history).
     - A "Copy summary" button copies the first user message with PII scrubbed, for the staff member to paste after review.
     - The webhook `Issue` *create* with the marker links a ticket only when it is not linked yet (signature and timestamp checked as today).
+    - The marker is signed (2026-12-10): `buddget-ticket: N.<tag>`, where the tag is an HMAC of the ticket number under a key derived from `LINEAR_WEBHOOK_SECRET` (`src/lib/integrations/linearMarker.ts`). The server builds the `linear.new` link; without the secret there is no Create button. Unsigned or edited markers link nothing (no unsigned markers existed live: 0 linked tickets). Residual: a real marker copied into a second issue can still link its own ticket if that ticket is not linked yet.
+    - `linear.new` parameters checked against Linear's developer docs on 2026-12-10: `title`, `description`, `priority` (`urgent|high|medium|low`) are right; the team can only be set in the path (`/team/<key>/new`), so the issue lands in the staff member's default team.
     - No Linear token is stored.
 12. **Staff alerts:** one adapter, `emitAdminEvent(kind, refId)`, named after the #216 catalogue keys (`support.ticket_new`, `support.reopened`, `support.assigned`, `support.mentioned`, `support.csat_negative`, `support.awaiting_reply`). It is a no-op with a TODO naming `claude/admin-notify-roles` until that system lands on the base. It is not a second notification system.
 
