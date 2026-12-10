@@ -85,7 +85,12 @@ export function FlowStop() {
         ghost: { label: copy.later, onClick: leave },
       }
     }
-    if (beat === 'menu') return modal === 'quickAdd' ? { title: copy.flowMenu.title, text: copy.flowMenu.text } : null
+    if (beat === 'menu') {
+      // Next closes the menu; the effect above carries on to voice.
+      return modal === 'quickAdd'
+        ? { title: copy.flowMenu.title, text: copy.flowMenu.text, primary: { label: copy.next, onClick: () => useSettingsStore.getState().setActiveModal(null) } }
+        : null
+    }
     if (beat === 'voice' && desktop) {
       return { title: copy.flowDesktop.title, text: copy.flowDesktop.text, primary: { label: copy.next, onClick: leave } }
     }

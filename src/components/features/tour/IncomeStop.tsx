@@ -94,7 +94,8 @@ export function IncomeStop({ quiet }: { quiet: boolean }) {
 
   const bubble = ((): Omit<TourBubbleProps, 'hole' | 'sheetTop' | 'vh'> | null => {
     if (beat === 'go') {
-      return goAt === 'menu-income' ? copy.incomeGo : { ...copy.incomeGo, primary: { label: copy.accountsGo.cta, onClick: () => navigate(PAYDAYS) } }
+      // On the open menu the bubble rests below it, so it never hides the rows it points into.
+      return goAt === 'menu-income' ? { ...copy.incomeGo, mode: 'fixed' as const } : { ...copy.incomeGo, primary: { label: copy.accountsGo.cta, onClick: () => navigate(PAYDAYS) } }
     }
     if (beat === 'arrive') return { ...copy.incomeArrive, mode: 'fixed' as const, primary: { label: copy.incomeArrive.cta, onClick: () => setArrived({ incomeArrived: true }) } }
     if (beat === 'do') return { title: copy.incomeDo.title, text: copy.incomeDo.text, ghost: { label: copy.incomeDo.none, onClick: () => setAsking(true) } }

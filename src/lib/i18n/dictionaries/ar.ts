@@ -1496,7 +1496,7 @@ export const ar: Dictionary = {
     chargesSub: 'مفلترة على هذه البطاقة',
     chargesChip: (n) => `الدفع · ${n}`,
     noCharges: 'لا مشتريات على هذه البطاقة بعد.',
-    famBorrowSub: 'مبلغ اقترضته أو أقرضته',
+    famBorrowSub: 'مبلغ استلفته أو سلّفته',
     famCardTitle: 'بطاقة ائتمان',
     famCardSub: 'دين بطاقة متجدد',
     famInstallmentSub: 'خطة تُسدد بمبالغ ثابتة',

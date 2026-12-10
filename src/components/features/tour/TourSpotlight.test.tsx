@@ -26,4 +26,11 @@ describe('TourSpotlight', () => {
     expect(html).toContain('data-over-sheet')
     expect(render(hole)).not.toContain('data-over-sheet')
   })
+  it('a blocking beat catches taps, and stays clear over a sheet', () => {
+    const page = renderToStaticMarkup(createElement(TourSpotlight, { hole: null, block: true }))
+    expect(page).toContain('tour-dim')
+    expect(page).toContain('data-block')
+    expect(page).not.toContain('data-over-sheet')
+    expect(renderToStaticMarkup(createElement(TourSpotlight, { hole: null, block: true, sheetOpen: true }))).toContain('data-over-sheet')
+  })
 })
