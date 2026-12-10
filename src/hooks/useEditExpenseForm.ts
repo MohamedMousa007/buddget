@@ -18,6 +18,9 @@ import { amountInputText } from '@/lib/ui/amountSanitize'
 import type { Expense, Currency, SpendExclusion } from '@/lib/store/types'
 import { clockOf, editedOccurredAt } from '@/lib/time/occurredAt'
 import { TRANSFER_CATEGORY, editedTransferPatch, transferDestinations } from '@/lib/accounts/transferTarget'
+import { CASH_OUT_CATEGORY, cashOutEditPatch } from '@/lib/accounts/cashOutRow'
+import { ensureCashAccount } from '@/lib/accounts/actions'
+import { storedMethodId } from '@/lib/accounts/resolve'
 
 export function useEditExpenseForm(expense: Expense, onClose: () => void) {
   const { updateExpense, paymentMethods, settings, exchangeRates } = useFinanceStore(
@@ -83,6 +86,10 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
       amountInBaseCurrency: amountInBase,
       paymentMethodId,
       ...editedTransferPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId }, { category, fromId: paymentMethodId, toId: toMethodId, currency: cur }, paymentMethods),
+      // D46: a Cash out lands in Cash (an older one typed without a destination is healed on save).
+      ...(category === CASH_OUT_CATEGORY || expense.category === CASH_OUT_CATEGORY
+        ? cashOutEditPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId }, { category, fromId: storedMethodId(paymentMethodId, paymentMethods) }, ensureCashAccount())
+        : {}),
       isRecurring,
       notes: notes || undefined,
       spendExclusion: exclusion,

@@ -33,6 +33,7 @@ import { MANUAL_INCOME_SOURCE_TYPES } from '@/lib/constants/incomeSourceTypes'
 import { incomeTypeGridItem } from '@/lib/constants/categoryGrid'
 import { defaultMethodId } from '@/lib/accounts/resolve'
 import { HeroNameField } from '@/components/ui/HeroNameField'
+import { isCardMethod, logMoneyIn } from '@/lib/cards/moneyIntoCard'
 
 const HIDE_SCROLL = '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
@@ -48,8 +49,8 @@ export function AddIncomeForm({ onClose }: { onClose: () => void }) {
   const shortDate = useShortDate()
   const toast = useActionToast()
   const submitOnce = useSubmitOnce(true)
-  const { addIncomeEvent, settings, paymentMethods, incomeSources } = useFinanceStore(
-    useShallow((s) => ({ addIncomeEvent: s.addIncomeEvent, settings: s.settings, paymentMethods: s.paymentMethods, incomeSources: s.incomeSources })),
+  const { settings, paymentMethods, incomeSources } = useFinanceStore(
+    useShallow((s) => ({ settings: s.settings, paymentMethods: s.paymentMethods, incomeSources: s.incomeSources })),
   )
 
   const [name, setName] = useState('')
@@ -87,7 +88,9 @@ export function AddIncomeForm({ onClose }: { onClose: () => void }) {
 
   const save = () => {
     if (!valid || !submitOnce.claim()) return
-    addIncomeEvent({
+    // D47: into a credit card it lowers what the card owes (a card credit) and fills no payday.
+    const onCard = isCardMethod(paymentMethods, paymentMethodId)
+    const written = logMoneyIn({
       name: name.trim() || incomeSourceTypeLabel(t.income, sourceType),
       amount: amt,
       currency: clampFiatToAllowed(settings, currency),
@@ -97,10 +100,10 @@ export function AddIncomeForm({ onClose }: { onClose: () => void }) {
       occurredAt: manualOccurredAt(receivedDate, clock),
       status: 'confirmed',
       notes: notes.trim() || undefined,
-      ...(assigned ? { templateId: assigned.templateId, occurrenceDate: assigned.date } : {}),
+      ...(assigned && !onCard ? { templateId: assigned.templateId, occurrenceDate: assigned.date } : {}),
       ...(paymentMethodId ? { paymentMethodId } : {}),
     })
-    toast(t.common.toastIncomeAdded)
+    toast(written === 'card' ? t.common.toastCardCreditAdded : t.common.toastIncomeAdded)
     onClose()
   }
 
@@ -180,17 +183,19 @@ export function AddIncomeForm({ onClose }: { onClose: () => void }) {
               onClick={() => setMethodOpen(true)}
               value={method ? <MethodValue method={method} /> : <span className="font-semibold text-[var(--color-brand-primary-ink)]">{t.income.setAccount}</span>}
             />
-            <PickerRow
-              label={lt.income.payday}
-              onClick={() => setAssignOpen(true)}
-              value={
-                assigned ? (
-                  <span className="truncate">{[assignedSource?.name, shortDate(assigned.date)].filter(Boolean).join(' · ')}</span>
-                ) : (
-                  <span className="text-[var(--color-brand-text-muted)]">{lt.income.notLinked}</span>
-                )
-              }
-            />
+            {isCardMethod(paymentMethods, paymentMethodId) ? null : (
+              <PickerRow
+                label={lt.income.payday}
+                onClick={() => setAssignOpen(true)}
+                value={
+                  assigned ? (
+                    <span className="truncate">{[assignedSource?.name, shortDate(assigned.date)].filter(Boolean).join(' · ')}</span>
+                  ) : (
+                    <span className="text-[var(--color-brand-text-muted)]">{lt.income.notLinked}</span>
+                  )
+                }
+              />
+            )}
           </Card>
 
           <label className="mx-4 mt-3 flex min-h-12 items-start gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-4 py-3">

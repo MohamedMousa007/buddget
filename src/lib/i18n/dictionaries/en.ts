@@ -275,6 +275,7 @@ export const en: Dictionary = {
     offlineBanner: "You're offline — data is saved locally",
     toastExpenseLogged: 'Expense logged',
     toastIncomeAdded: 'Income added',
+    toastCardCreditAdded: 'Added to the card',
     toastDebtAdded: 'Debt saved',
     toastDebtPaymentRecorded: 'Payment recorded',
     toastRepaymentReceived: 'Repayment received',
@@ -3492,6 +3493,7 @@ export const en: Dictionary = {
     returnedOn: (d: string) => `↩ Returned ${d}`,
     repaymentReceived: (p) => `Repaid by ${p}`,
     repaymentNotIncome: 'Not income',
+    cardCreditBadge: 'Lowers card balance',
     askBuddgy: 'Ask Buddgy',
   },
 

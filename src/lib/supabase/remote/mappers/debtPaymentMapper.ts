@@ -22,6 +22,8 @@ export function debtPaymentToRow(p: DebtPayment, userId: string): DebtPaymentIns
     funded_from_savings: p.fundedFromSavings ?? false,
     funded_from_savings_tx_id: p.fundedFromSavingsTxId ?? null,
     occurred_at: p.occurredAt ?? null,
+    // D47: a card credit typed on the device (Money in to a card); NULL = a real payment.
+    credit_label: p.creditLabel ?? null,
     created_at: p.createdAt,
   }
 }

@@ -14,6 +14,8 @@ import { liveDebts } from '@/lib/budget/liveLinks'
 import { computeDebtPaymentRecord } from '@/lib/utils/calculations'
 import { cardPaySource, debtPayMethodId } from '@/lib/debts/debtPayMethod'
 import type { Currency, DebtCurrency, PaymentMethod } from '@/lib/store/types'
+import { cashOutDestination, cashOutEditPatch, isCashOut } from '@/lib/accounts/cashOutRow'
+import { logMoneyIn } from '@/lib/cards/moneyIntoCard'
 
 /**
  * Credit card money, end to end through the store's own write paths (LOGIC_SPEC §4.1, §4.3, §4.10): a purchase is spending in its
@@ -552,5 +554,62 @@ describe('CARD-AUDIT-1: credit on a card', () => {
     const d = details(pm)
     expect(d).toMatchObject({ kind: 'credit', credit: 1000 })
     expect(d.kind === 'credit' ? [...(d.duplicatePaymentIds ?? [])].sort() : []).toEqual([one, two].sort())
+  })
+})
+
+// Samsung round 4 (2026-12-10). D47: money logged into a card lowers what it owes; D46: a Cash out typed as an expense lands in Cash.
+describe('round 4: money into a card and a Cash out typed as an expense', () => {
+  it('Log money in, Refund 1,000, received in the card: owed −1,000, net worth +1,000, not income and not spending (D47 neutral)', () => {
+    const pm = addCard()
+    buy(pm, 3000)
+    const bought = figures(pm)
+    logMoneyIn({ name: 'Refund', amount: 1000, currency: base() as Currency, sourceType: 'refund', receivedDate: localTodayISO(), status: 'confirmed', paymentMethodId: pm })
+    expect(s().incomeEvents).toHaveLength(0)
+    expect(s().debtPayments.at(-1)).toMatchObject({ creditLabel: 'card_credit', amountPaid: 1000 })
+    expect(figures(pm)).toMatchObject({ owed: 2000, debts: 2000, spend: bought.spend, cashOut: 0, cib: START, nw: bought.nw + 1000 })
+    expect(stats().receivedIncome).toBe(0)
+  })
+
+  it('money in above what the card owes is credit on the card, never lost: net worth +amount', () => {
+    const pm = addCard()
+    buy(pm, 400)
+    const bought = figures(pm)
+    logMoneyIn({ name: 'Gift', amount: 1000, currency: base() as Currency, sourceType: 'gift', receivedDate: localTodayISO(), status: 'confirmed', paymentMethodId: pm })
+    expect(card(pm)).toMatchObject({ owed: 0, credit: 600 })
+    expect(figures(pm).nw).toBe(bought.nw + 1000)
+  })
+
+  it('money in to an account is still an income event', () => {
+    logMoneyIn({ name: 'Salary', amount: 1000, currency: base() as Currency, sourceType: 'salary', receivedDate: localTodayISO(), status: 'confirmed', paymentMethodId: cib })
+    expect(s().incomeEvents).toHaveLength(1)
+    expect(s().debtPayments).toHaveLength(0)
+  })
+
+  it('Add expense, ATM on the card (the form\'s payload): owed +500, Cash +500, net worth and spending unchanged, listed in Flow', () => {
+    const pm = addCard()
+    const cash = trackCash()
+    s().addExpense({
+      date: localTodayISO(), occurredAt: new Date().toISOString(), description: 'ATM', category: 'ATM Cash Withdrawal', amount: 500,
+      currency: base() as Currency, paymentMethodId: pm, toPaymentMethodId: cashOutDestination('ATM Cash Withdrawal', pm, undefined, cash), isRecurring: false,
+    })
+    const f = figures(pm)
+    expect(f).toMatchObject({ owed: 500, spend: 0, cib: START, nw: START })
+    expect(computeBalances(ledger()).get(cash)!.balance).toBe(500)
+    expect(isCashOut(s().expenses.at(-1)!)).toBe(true)
+  })
+
+  it('the Cash out destination: Cash for ATM from any account but Cash; any other category keeps the transfer pick', () => {
+    expect(cashOutDestination('ATM Cash Withdrawal', 'card', undefined, 'cash')).toBe('cash')
+    expect(cashOutDestination('ATM Cash Withdrawal', 'cash', undefined, 'cash')).toBeUndefined()
+    expect(cashOutDestination('Transfer', 'card', 'bank', 'cash')).toBe('bank')
+    expect(cashOutDestination('Shopping', 'card', undefined, 'cash')).toBeUndefined()
+  })
+
+  it('editing into ATM adds Cash; editing an ATM row to a spend category drops the destination; other rows keep theirs', () => {
+    expect(cashOutEditPatch({ category: 'Shopping' }, { category: 'ATM Cash Withdrawal', fromId: 'card' }, 'cash')).toEqual({ toPaymentMethodId: 'cash' })
+    expect(cashOutEditPatch({ category: 'ATM Cash Withdrawal' }, { category: 'ATM Cash Withdrawal', fromId: 'card' }, 'cash')).toEqual({ toPaymentMethodId: 'cash' })
+    expect(cashOutEditPatch({ category: 'ATM Cash Withdrawal', toPaymentMethodId: 'cash' }, { category: 'ATM Cash Withdrawal', fromId: 'card' }, 'cash')).toEqual({})
+    expect(cashOutEditPatch({ category: 'ATM Cash Withdrawal', toPaymentMethodId: 'cash' }, { category: 'Shopping', fromId: 'card' }, 'cash')).toEqual({ toPaymentMethodId: undefined })
+    expect(cashOutEditPatch({ category: 'Top up', toPaymentMethodId: 'wallet' }, { category: 'Top up', fromId: 'card' }, 'cash')).toEqual({})
   })
 })

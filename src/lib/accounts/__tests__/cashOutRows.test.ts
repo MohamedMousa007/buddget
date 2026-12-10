@@ -41,8 +41,9 @@ describe('a Cash out shows where the money went (W2)', () => {
     expect(isCashOut({ category: 'Top up', toPaymentMethodId: cash })).toBe(false)
     expect(isCashOut({ ...row, refundKind: 'declined' })).toBe(false)
     const ledger = readFileSync(join(__dirname, '../../../components/features/flow/useFlowLedger.tsx'), 'utf8')
-    expect(ledger).toContain('isInternalMoveCategory(e.category) && !isCashOut(e)) continue')
-    expect(ledger).toContain("facet: isCashOut(e) ? '' : e.category")
+    // Round 4: a Cash out typed before D46 was wired (no destination) is listed too, so it can be opened and fixed.
+    expect(ledger).toContain('isInternalMoveCategory(e.category) && e.category !== CASH_OUT_CATEGORY) continue')
+    expect(ledger).toContain("facet: e.category === CASH_OUT_CATEGORY ? '' : e.category")
     expect(ledger).toContain('counted: !dim && !nonSpend')
   })
 })

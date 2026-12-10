@@ -184,6 +184,7 @@ export interface Dictionary {
     offlineBanner: string
     toastExpenseLogged: string
     toastIncomeAdded: string
+    toastCardCreditAdded: string
     toastDebtAdded: string
     toastDebtPaymentRecorded: string
     toastRepaymentReceived: string
@@ -3220,6 +3221,7 @@ export interface Dictionary {
     returnedOn: (d: string) => string
     repaymentReceived: (person: string) => string
     repaymentNotIncome: string
+    cardCreditBadge: string
     askBuddgy: string
   }
 

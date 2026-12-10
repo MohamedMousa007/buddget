@@ -282,6 +282,7 @@ export const ar: Dictionary = {
     offlineBanner: 'أنت غير متصل — البيانات تُحفظ محلياً',
     toastExpenseLogged: 'تم تسجيل المصروف',
     toastIncomeAdded: 'تمت إضافة الدخل',
+    toastCardCreditAdded: 'أُضيفت إلى البطاقة',
     toastDebtAdded: 'تم حفظ الدين',
     toastDebtPaymentRecorded: 'تم تسجيل الدفعة',
     toastRepaymentReceived: 'تم استلام السداد',
@@ -3509,6 +3510,7 @@ export const ar: Dictionary = {
     returnedOn: (d: string) => `↩ أُعيدت ${d}`,
     repaymentReceived: (p) => `سداد من ${p}`,
     repaymentNotIncome: 'ليس دخلًا',
+    cardCreditBadge: 'يخفض المستحق على البطاقة',
     askBuddgy: 'اسأل بادجي',
   },
 

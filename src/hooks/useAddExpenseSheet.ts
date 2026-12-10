@@ -18,10 +18,12 @@ import { useActionToast } from '@/components/ui/ActionToast'
 import { useT } from '@/lib/i18n'
 import { bnplPlanDebt, bnplSplitIssue } from '@/lib/debts/bnplSplit'
 import { useSubmitOnce } from '@/hooks/useSubmitOnce'
-import { defaultMethodId } from '@/lib/accounts/resolve'
+import { defaultMethodId, storedMethodId } from '@/lib/accounts/resolve'
+import { ensureCashAccount } from '@/lib/accounts/actions'
 import { canonicalAmount, currencyDecimals, parseLocalizedAmount } from '@/lib/ui/amountParse'
 import { manualOccurredAt } from '@/lib/time/occurredAt'
 import { TRANSFER_CATEGORY, transferDestinations, transferTarget } from '@/lib/accounts/transferTarget'
+import { CASH_OUT_CATEGORY, cashOutDestination } from '@/lib/accounts/cashOutRow'
 
 /** Default BNPL first-installment due: same day next month. */
 function firstOfNextMonth(): string {
@@ -225,7 +227,7 @@ export function useAddExpenseSheet() {
       amount: parsedAmount,
       currency: cur,
       paymentMethodId,
-      toPaymentMethodId: toTarget,
+      toPaymentMethodId: category === CASH_OUT_CATEGORY ? cashOutDestination(category, storedMethodId(paymentMethodId, paymentMethods), toTarget, ensureCashAccount()) : toTarget,
       isRecurring: false,
       notes: notes || undefined,
       linkedDebtId,
