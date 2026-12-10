@@ -99,3 +99,25 @@ export function checkRouteEdit(a: Actor, role: RoleRef): { ok: true } | { ok: fa
   if (!holds(a, 'notify.routing')) return { ok: false, reason: 'Your role does not allow this.' }
   return canManageRole(a, role) ? { ok: true } : { ok: false, reason: 'You can only change notifications for roles below your own.' }
 }
+
+/** Rank a new role gets when the creator does not (or may not) choose one: well below the creator. */
+export const defaultNewRoleRank = (creatorRank: number): number => creatorRank + 40
+
+export const RANK_OWNER_ONLY = 'Only the owner can set or change a role’s rank.'
+
+/**
+ * Setting a role's rank (DECISIONS Q5: a delegate never sets a rank value). The owner may pick any rank of 1 or more.
+ * Anyone else keeps an existing role's rank, and a role they create or copy gets `fallback`; sending any other value is
+ * refused rather than silently ignored, so the editor and the API agree on what was saved.
+ */
+export function checkRank(a: Actor, current: number | null, requested: number | undefined, fallback: number): { ok: true; rank: number } | { ok: false; reason: string } {
+  const want = requested === undefined ? undefined : Math.floor(requested)
+  if (want !== undefined && !Number.isFinite(want)) return { ok: false, reason: 'Rank must be a whole number.' }
+  if (isOwnerActor(a)) {
+    const rank = want ?? current ?? fallback
+    return rank >= 1 ? { ok: true, rank } : { ok: false, reason: 'Rank must be 1 or more.' }
+  }
+  const keep = current ?? fallback
+  if (want !== undefined && want !== keep) return { ok: false, reason: RANK_OWNER_ONLY }
+  return { ok: true, rank: keep }
+}

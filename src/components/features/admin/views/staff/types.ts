@@ -8,7 +8,7 @@ export interface Member {
 /** `updated_at` is echoed back verbatim on save (lost-update guard); never parse it, JS dates drop the microseconds. */
 export interface Role { key: string; name: string; description: string; rank: number; permissions: string[]; is_system: boolean; color?: string | null; updated_at?: string }
 export interface StaffData {
-  staff: Member[]; roles: Role[]; permissions: Record<string, string>; ownerOnly: string[]; actorRank: number; ownerEmail: string
+  staff: Member[]; roles: Role[]; routeCounts?: Record<string, number>; permissions: Record<string, string>; ownerOnly: string[]; actorRank: number; ownerEmail: string
   actorIsOwner: boolean; actorRoleKey: string; actorPermissions: string[]
 }
 

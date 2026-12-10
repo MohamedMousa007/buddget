@@ -1,14 +1,16 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowLeft, Lock } from 'lucide-react'
+import { ArrowLeft, Lock, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { OptionChip } from '@/components/ui/OptionChip'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Textarea } from '@/components/ui/textarea'
-import { canManageRole } from '@/lib/admin/delegation'
+import { RANK_OWNER_ONLY, canManageRole } from '@/lib/admin/delegation'
 import { PERMISSIONS, PERMISSION_KEYS, resolvePermissions } from '@/lib/admin/permissions'
-import { diffSize, permissionDiff } from '@/lib/admin/roleEditor'
+import { canToggle, diffSize, permissionDiff, resetDraft } from '@/lib/admin/roleEditor'
+import { systemDefaults } from '@/lib/admin/systemRoles'
 import { useAdminAction } from '../../useAdminAction'
 import { AdminSheet } from '../../ui/AdminSheet'
 import { Field } from '../../ui/Field'
@@ -52,6 +54,10 @@ export function RoleEditor({ data, roleKey, canManage, onBack, onSaved, onEditMe
   const stale = !!draft && draft.version !== role.updated_at
   const diff = permissionDiff(role.permissions, value)
   const signedIn = members.filter((m) => m.liveSessions > 0).length
+  const defaults = role.is_system ? systemDefaults(role.key) : null
+  const resetTo = defaults && mayEdit ? resetDraft(value, defaults, (p) => canToggle(actor, role, p)) : null
+  const resetChanges = resetTo ? diffSize(permissionDiff(value, resetTo)) : 0
+  const setValue = (next: string[]) => setDraft(diffSize(permissionDiff(role.permissions, next)) ? { perms: next, version: draft?.version ?? role.updated_at } : null)
 
   const pickTab = (t: Tab) => { setTab(t); setVisited((v) => new Set([...v, t])) }
   const save = async () => {
@@ -92,7 +98,14 @@ export function RoleEditor({ data, roleKey, canManage, onBack, onSaved, onEditMe
           {!mayEdit ? <div className="mb-4"><Notice tone="info">View only. You can change roles ranked below yours, and only the permissions you hold.</Notice></div> : null}
           <div hidden={tab !== 'permissions'}>
             {stale ? <div className="mb-4"><Notice tone="warning">Someone else changed this role while you were editing. Discard to load the latest, then make your changes again.</Notice></div> : null}
-            <RolePermissionsTab role={role} actor={actor} value={value} onChange={(next) => setDraft(diffSize(permissionDiff(role.permissions, next)) ? { perms: next, version: draft?.version ?? role.updated_at } : null)} />
+            {resetTo ? (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-[var(--color-brand-text-secondary)]">{resetChanges ? `${resetChanges} permission${resetChanges === 1 ? ' differs' : 's differ'} from this system role’s defaults.` : 'Matches this system role’s defaults.'}</p>
+                {/* Loads the defaults into the draft only; nothing is saved until Save changes, which shows the diff. */}
+                <Button variant="outline" size="touch" disabled={!resetChanges} onClick={() => setValue(resetTo)}><RotateCcw />Reset to defaults</Button>
+              </div>
+            ) : null}
+            <RolePermissionsTab role={role} actor={actor} value={value} onChange={setValue} />
             <SaveBar
               count={diffSize(diff)}
               chips={<>{diff.added.map((p) => <Pill key={p} tone="good">+ {p}</Pill>)}{diff.removed.map((p) => <Pill key={p} tone="bad">− {p}</Pill>)}</>}
@@ -107,7 +120,7 @@ export function RoleEditor({ data, roleKey, canManage, onBack, onSaved, onEditMe
         </>
       )}
       {tab === 'members' ? <MembersTab role={role} members={members} onEdit={onEditMember} /> : null}
-      {tab === 'details' ? <DetailsTab key={role.updated_at} role={role} data={data} editable={mayEdit && !role.is_system} onSaved={onSaved} /> : null}
+      {tab === 'details' ? <DetailsTab key={role.updated_at} role={role} data={data} editable={mayEdit && !role.is_system} colorEditable={mayEdit} onSaved={onSaved} /> : null}
     </>
   )
 }
@@ -153,13 +166,36 @@ function MembersTab({ role, members, onEdit }: { role: Role; members: Member[]; 
   )
 }
 
-/** Name, description and rank. Custom roles only; saving sends the stored permissions unchanged plus the loaded version. */
-function DetailsTab({ role, data, editable, onSaved }: { role: Role; data: StaffData; editable: boolean; onSaved: () => Promise<void> }) {
+const COLORS = ['cat-1', 'cat-2', 'cat-3', 'cat-4', 'cat-5', 'cat-6'] as const
+const COLOR_NAME: Record<(typeof COLORS)[number], string> = { 'cat-1': 'Teal', 'cat-2': 'Gold', 'cat-3': 'Coral', 'cat-4': 'Indigo', 'cat-5': 'Blue', 'cat-6': 'Violet' }
+
+/** The role's colour dot, saved at once (cosmetic: no step-up). Any role the viewer may manage, system roles included. */
+function ColorPicker({ role, onSaved }: { role: Role; onSaved: () => Promise<void> }) {
+  const { run, busy } = useAdminAction('/api/admin/staff', onSaved)
+  const pick = (color: string | null) => { if (color !== (role.color ?? null)) void run('color', { op: 'set_role_color', key: role.key, color }, { success: 'Colour saved' }) }
+  return (
+    <div role="group" aria-label="Role colour" className="flex flex-wrap gap-2">
+      <OptionChip selected={!role.color} disabled={busy === 'color'} onClick={() => pick(null)}>None</OptionChip>
+      {COLORS.map((c) => (
+        <OptionChip key={c} selected={role.color === c} disabled={busy === 'color'} onClick={() => pick(c)}><RoleDot color={c} />{COLOR_NAME[c]}</OptionChip>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Name, description, rank and colour. Name, description and rank are for custom roles only; saving sends the stored
+ * permissions unchanged plus the loaded version. Only the owner changes a rank (DECISIONS Q5); the API refuses it too.
+ */
+function DetailsTab({ role, data, editable, colorEditable, onSaved }: { role: Role; data: StaffData; editable: boolean; colorEditable: boolean; onSaved: () => Promise<void> }) {
   const [name, setName] = useState(role.name)
   const [description, setDescription] = useState(role.description)
   const [rank, setRank] = useState(role.rank)
   const stepUp = useStepUp()
   const { run, busy } = useAdminAction('/api/admin/staff', onSaved)
+  const color = colorEditable ? (
+    <div className="space-y-1.5"><span className="block text-xs font-medium text-[var(--color-brand-text-secondary)]">Colour</span><ColorPicker role={role} onSaved={onSaved} /></div>
+  ) : null
   if (!editable) {
     return (
       <Panel title="Details" description={role.is_system ? 'System roles keep their key, name and rank.' : undefined}>
@@ -168,6 +204,7 @@ function DetailsTab({ role, data, editable, onSaved }: { role: Role; data: Staff
           <KeyValue label="Name">{role.name}</KeyValue>
           <KeyValue label="Description">{role.description || '—'}</KeyValue>
           <KeyValue label="Rank">{role.rank}</KeyValue>
+          {color}
         </div>
       </Panel>
     )
@@ -179,7 +216,10 @@ function DetailsTab({ role, data, editable, onSaved }: { role: Role; data: Staff
         <KeyValue label="Key" mono>{role.key}</KeyValue>
         <Field label="Name"><Input size="brand" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></Field>
         <Field label="Description"><Textarea rows={2} value={description} maxLength={200} onChange={(e) => setDescription(e.target.value)} /></Field>
-        <Field label="Rank" hint={`Must be above ${data.actorRank}. Higher numbers have less authority.`}><Input size="brand" type="number" value={rank} onChange={(e) => setRank(Number(e.target.value))} /></Field>
+        {data.actorIsOwner
+          ? <Field label="Rank" hint="Must be 1 or more. Higher numbers have less authority."><Input size="brand" type="number" value={rank} onChange={(e) => setRank(Number(e.target.value))} /></Field>
+          : <Field label="Rank" hint={RANK_OWNER_ONLY}><Input size="brand" type="number" value={role.rank} disabled readOnly /></Field>}
+        {color}
         <Button size="cta-block" disabled={!dirty || !name.trim()} loading={busy === 'details'} onClick={async () => {
           const proof = await stepUp('Changing a role changes what staff can do. Confirm it’s you.')
           if (proof) await run('details', { op: 'upsert_role', version: role.updated_at, ...proof, role: { key: role.key, name, description, rank, permissions: role.permissions } }, { success: 'Role saved' })

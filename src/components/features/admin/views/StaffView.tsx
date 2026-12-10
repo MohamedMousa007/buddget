@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { Crown, Lock, Plus, ShieldCheck } from 'lucide-react'
+import { RANK_OWNER_ONLY, defaultNewRoleRank } from '@/lib/admin/delegation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { OptionChip } from '@/components/ui/OptionChip'
@@ -93,7 +94,7 @@ export default function StaffView({ status }: { status: AdminStatus }) {
         <RoleCompare data={data} />
       ) : (
         <RolesList data={data} onOpen={(r) => adminNavigate('staff', { role: r.key })} onDuplicate={setCopyFrom}
-          onCreate={() => setRoleDraft({ key: '', name: '', description: '', rank: data.actorRank + 40, permissions: [], is_system: false })} />
+          onCreate={() => setRoleDraft({ key: '', name: '', description: '', rank: defaultNewRoleRank(data.actorRank), permissions: [], is_system: false })} />
       )}
 
       {sheets}
@@ -343,7 +344,9 @@ function RoleSheet({ role, data, onClose, onDone }: { role: Role; data: StaffDat
           <Field label="Name"><Input size="brand" value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} /></Field>
         </div>
         <Field label="Description"><Textarea rows={2} value={r.description} onChange={(e) => setR({ ...r, description: e.target.value })} /></Field>
-        <Field label="Rank" hint={`Must be above ${data.actorRank}. Higher numbers have less authority.`}><Input size="brand" type="number" value={r.rank} onChange={(e) => setR({ ...r, rank: Number(e.target.value) })} /></Field>
+        {data.actorIsOwner
+          ? <Field label="Rank" hint={`Must be above ${data.actorRank}. Higher numbers have less authority.`}><Input size="brand" type="number" value={r.rank} onChange={(e) => setR({ ...r, rank: Number(e.target.value) })} /></Field>
+          : <Field label="Rank" hint={RANK_OWNER_ONLY}><Input size="brand" type="number" value={r.rank} disabled readOnly /></Field>}
         <p className="text-xs text-[var(--color-brand-text-muted)]">The role starts with no permissions. Open it from Roles to choose what it can do.</p>
         <Button size="cta-block" loading={busy === 'role'} disabled={!r.key || !r.name.trim()} onClick={async () => {
           const proof = await stepUp('Creating a role changes what staff can do. Confirm it’s you.')

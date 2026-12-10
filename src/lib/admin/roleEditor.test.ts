@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Actor } from './delegation'
 import { PERMISSION_KEYS } from './permissions'
-import { canToggle, diffSize, levelCounts, matchesQuery, permissionDiff, setGroup, visibleGroups } from './roleEditor'
+import { ROUTABLE_EVENTS, canToggle, diffSize, levelCounts, matchesQuery, permissionDiff, resetDraft, routedEventCounts, setGroup, visibleGroups } from './roleEditor'
 
 const actor = (roleKey: string, rank: number, perms: string[]): Actor => ({ roleKey, rank, permissions: new Set(perms) })
 const owner = actor('owner', 0, ['*'])
@@ -64,5 +64,35 @@ describe('setGroup', () => {
     const allowed = (p: string) => p !== 'support.manage'
     expect(new Set(setGroup(['support.manage', 'users.view'], ['support.view', 'support.reply', 'support.manage'], true, allowed))).toEqual(new Set(['support.manage', 'users.view', 'support.view', 'support.reply']))
     expect(new Set(setGroup(['support.view', 'support.manage'], ['support.view', 'support.manage'], false, allowed))).toEqual(new Set(['support.manage']))
+  })
+})
+
+describe('routedEventCounts', () => {
+  it('counts every routable event as on unless both channels are off', () => {
+    const [a, b] = ROUTABLE_EVENTS
+    const counts = routedEventCounts(['x', 'y'], [
+      { role_key: 'x', event_key: a!.key, push: false, email: false },
+      { role_key: 'x', event_key: b!.key, push: false, email: true },
+      { role_key: 'y', event_key: 'access.financial_request', push: false, email: false },
+    ])
+    expect(counts).toEqual({ x: ROUTABLE_EVENTS.length - 1, y: ROUTABLE_EVENTS.length })
+  })
+
+  it('leaves out manual to-dos and owner-only events', () => {
+    expect(ROUTABLE_EVENTS.some((e) => e.key === 'manual' || e.forcedPermission)).toBe(false)
+  })
+})
+
+describe('resetDraft', () => {
+  it('moves only the keys the actor may toggle toward the defaults', () => {
+    const toggleable = (p: string) => canToggle(lead, agentRole, p as never)
+    const next = resetDraft(['support.view', 'users.view', 'crashes.view'], ['support.view', 'support.reply', 'users.view'], toggleable)
+    // support.reply is held by the lead, so it is added; users.view and crashes.view are not, so they stay as stored.
+    expect(new Set(next)).toEqual(new Set(['support.view', 'support.reply', 'users.view', 'crashes.view']))
+  })
+
+  it('for the owner it is exactly the defaults', () => {
+    const next = resetDraft(['support.view', 'crashes.view'], ['users.view'], (p) => canToggle(owner, agentRole, p))
+    expect(next).toEqual(['users.view'])
   })
 })

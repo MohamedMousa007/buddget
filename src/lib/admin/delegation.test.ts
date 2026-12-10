@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canManageRole, checkMemberOverrides, checkPermissionDiff, checkRoleAssignment, checkRolePermissions, checkRouteEdit, type Actor } from './delegation'
+import { RANK_OWNER_ONLY, canManageRole, checkMemberOverrides, checkPermissionDiff, checkRank, checkRoleAssignment, checkRolePermissions, checkRouteEdit, defaultNewRoleRank, type Actor } from './delegation'
 import { resolvePermissions } from './permissions'
 
 const owner: Actor = { roleKey: 'owner', rank: 0, permissions: resolvePermissions('owner', [], []) }
@@ -114,5 +114,34 @@ describe('checkRouteEdit', () => {
     expect(checkRouteEdit(lead, agent).ok).toBe(false)
     expect(checkRouteEdit(owner, { key: 'admin', rank: 10 }).ok).toBe(true)
     expect(checkRouteEdit(owner, { key: 'owner', rank: 0 }).ok).toBe(false)
+  })
+})
+
+describe('checkRank: only the owner sets a rank value (Q5)', () => {
+  const owner: Actor = { roleKey: 'owner', rank: 0, permissions: new Set(['*']) }
+  const lead: Actor = { roleKey: 'support_lead', rank: 20, permissions: new Set(['roles.manage']) }
+
+  it('a delegate keeps the stored rank of an existing role', () => {
+    expect(checkRank(lead, 40, undefined, 60)).toEqual({ ok: true, rank: 40 })
+    expect(checkRank(lead, 40, 40, 60)).toEqual({ ok: true, rank: 40 })
+    expect(checkRank(lead, 40, 41, 60)).toEqual({ ok: false, reason: RANK_OWNER_ONLY })
+    expect(checkRank(lead, 40, 39.5, 60)).toEqual({ ok: false, reason: RANK_OWNER_ONLY })
+  })
+
+  it('a delegate’s new role gets the fallback, nothing else', () => {
+    expect(checkRank(lead, null, undefined, 60)).toEqual({ ok: true, rank: 60 })
+    expect(checkRank(lead, null, 60, 60)).toEqual({ ok: true, rank: 60 })
+    expect(checkRank(lead, null, 99, 60).ok).toBe(false)
+  })
+
+  it('the owner picks any rank of 1 or more', () => {
+    expect(checkRank(owner, 40, 15, 60)).toEqual({ ok: true, rank: 15 })
+    expect(checkRank(owner, null, undefined, 40)).toEqual({ ok: true, rank: 40 })
+    expect(checkRank(owner, 40, 0, 60).ok).toBe(false)
+    expect(checkRank(owner, 40, Number.NaN, 60).ok).toBe(false)
+  })
+
+  it('the default for a new role sits well below its creator', () => {
+    expect(defaultNewRoleRank(20)).toBe(60)
   })
 })

@@ -214,3 +214,72 @@ describe('upsert_role is bounded by the diff and needs roles.manage', () => {
     expect(r.status).toBe(403)
   })
 })
+
+describe('DECISIONS Q5: only the owner sets a rank value', () => {
+  const lead = { key: 'support_lead', rank: 20, perms: ['roles.manage', 'staff.manage', 'support.view', 'support.reply', 'users.view'] }
+  beforeEach(() => { actor.current = lead })
+
+  it('refuses a delegate changing an existing role’s rank, and writes nothing', async () => {
+    const r = await post({ op: 'upsert_role', confirmed: true, version: 'v-night', role: { key: 'night', name: 'Night', permissions: ['support.view', 'users.view'], rank: 30 } })
+    expect(r.status).toBe(403)
+    expect(r.body.error).toMatch(/owner/i)
+    expect(role('night').rank).toBe(40)
+    expect(writes).toEqual([])
+  })
+
+  it('refuses a delegate pushing a role further down too (any rank value)', async () => {
+    const r = await post({ op: 'upsert_role', confirmed: true, version: 'v-night', role: { key: 'night', name: 'Night', permissions: ['support.view', 'users.view'], rank: 80 } })
+    expect(r.status).toBe(403)
+    expect(role('night').rank).toBe(40)
+  })
+
+  it('lets a delegate save details when the rank is unchanged or left out', async () => {
+    expect((await post({ op: 'upsert_role', confirmed: true, version: 'v-night', role: { key: 'night', name: 'Night A', permissions: ['support.view', 'users.view'], rank: 40 } })).status).toBe(200)
+    const v = role('night').updated_at
+    expect((await post({ op: 'upsert_role', confirmed: true, version: v, role: { key: 'night', name: 'Night B', permissions: ['support.view', 'users.view'] } })).status).toBe(200)
+    expect(role('night')).toMatchObject({ name: 'Night B', rank: 40 })
+  })
+
+  it('a delegate’s new role gets the default rank; any other value is refused', async () => {
+    expect((await post({ op: 'upsert_role', confirmed: true, role: { key: 'evening', name: 'Evening', permissions: [], rank: 21 } })).status).toBe(403)
+    expect(db.admin_roles!.some((x) => x.key === 'evening')).toBe(false)
+    expect((await post({ op: 'upsert_role', confirmed: true, role: { key: 'evening', name: 'Evening', permissions: [] } })).status).toBe(200)
+    expect(role('evening').rank).toBe(60)
+  })
+
+  it('a delegate’s copy takes the server’s rank; choosing one is refused', async () => {
+    expect((await post({ op: 'duplicate_role', fromKey: 'night', confirmed: true, role: { key: 'night2', name: 'Night 2', permissions: [], rank: 21 } })).status).toBe(403)
+    expect((await post({ op: 'duplicate_role', fromKey: 'night', confirmed: true, role: { key: 'night2', name: 'Night 2', permissions: [] } })).status).toBe(200)
+    expect(role('night2').rank).toBe(40)
+  })
+
+  it('the owner can still change a rank', async () => {
+    actor.current = { key: 'owner', rank: 0, perms: ['*'] }
+    expect((await post({ op: 'upsert_role', confirmed: true, version: 'v-night', role: { key: 'night', name: 'Night', permissions: ['support.view', 'users.view'], rank: 30 } })).status).toBe(200)
+    expect(role('night').rank).toBe(30)
+  })
+})
+
+describe('set_role_color', () => {
+  it('sets and clears a lower role’s colour, system roles included', async () => {
+    actor.current = { key: 'owner', rank: 0, perms: ['*'] }
+    expect((await post({ op: 'set_role_color', key: 'support_lead', color: 'cat-4' })).status).toBe(200)
+    expect(role('support_lead').color).toBe('cat-4')
+    expect((await post({ op: 'set_role_color', key: 'support_lead', color: null })).status).toBe(200)
+    expect(role('support_lead').color).toBeNull()
+  })
+
+  it('refuses a colour outside the tokens', async () => {
+    actor.current = { key: 'owner', rank: 0, perms: ['*'] }
+    expect((await post({ op: 'set_role_color', key: 'night', color: '#ff0000' })).status).toBe(400)
+  })
+
+  it('is strictly downward and needs roles.manage', async () => {
+    actor.current = { key: 'support_lead', rank: 20, perms: ['roles.manage', 'support.view'] }
+    expect((await post({ op: 'set_role_color', key: 'support_lead', color: 'cat-1' })).status).toBe(403)
+    expect((await post({ op: 'set_role_color', key: 'night', color: 'cat-1' })).status).toBe(200)
+    actor.current = { key: 'support_lead', rank: 20, perms: ['staff.manage', 'support.view'] }
+    expect((await post({ op: 'set_role_color', key: 'night', color: 'cat-2' })).status).toBe(403)
+    expect(role('night').color).toBe('cat-1')
+  })
+})
