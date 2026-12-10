@@ -1,0 +1,217 @@
+
+## /flow  -> /flow  load 3487-4000ms
+  TRUNC Food · NBE Payroll •• 7713 … 2 en-light@360x800 shots/en-light-360x800-flow.png
+  TRUNC طعام · NBE Payroll •• 7713 … 2 ar-light@360x800 shots/ar-light-360x800-flow.png
+
+## /accounts  -> /accounts  load 3667-4008ms
+
+## /wealth  -> /wealth  load 3644-4763ms
+  SMALL Budget 36x36 (hit 36x36) 6
+  SMALL Profile menu. 1 thing needs you 36x36 (hit 36x36) 6
+  SMALL الميزانية 36x36 (hit 36x36) 6
+  SMALL قائمة الملف الشخصي. أمر واحد بحاجة إليك 36x36 (hit 36x36) 6
+
+## /savings  -> /savings  load 3519-4716ms
+  SMALL Budget 36x36 (hit 36x36) 6
+  SMALL Profile menu. 1 thing needs you 36x36 (hit 36x36) 6
+  SMALL الميزانية 36x36 (hit 36x36) 6
+  SMALL قائمة الملف الشخصي. أمر واحد بحاجة إليك 36x36 (hit 36x36) 6
+
+## /debts  -> /debts  load 3612-6763ms
+  TRUNC Installments … 2 en-light@360x800 shots/en-light-360x800-debts.png
+
+## /goals  -> /goals  load 3651-7978ms
+
+## /budget  -> /budget-setup  load 3699-8062ms
+  TRUNC LEFT TO SPEND · DECEMBER … 2 en-light@360x800 shots/en-light-360x800-budget.png
+
+## /budget-setup  -> /budget-setup  load 3845-6183ms
+  TRUNC LEFT TO SPEND · DECEMBER … 2 en-light@360x800 shots/en-light-360x800-budget_setup.png
+
+## /budget-history  -> /budget-history  load 3838-8069ms
+
+## /paydays  -> /paydays  load 3732-5291ms
+
+## /subscriptions  -> /subscriptions  load 3511-7881ms
+
+## /expenses  -> /expenses  load 3746-5352ms
+  TRUNC Food · NBE Payroll •• 7713 … 2 en-light@360x800 shots/en-light-360x800-expenses.png
+  TRUNC طعام · NBE Payroll •• 7713 … 2 ar-light@360x800 shots/ar-light-360x800-expenses.png
+
+## /income  -> /income  load 3602-7576ms
+  TRUNC Food · NBE Payroll •• 7713 … 2 en-light@360x800 shots/en-light-360x800-income.png
+  TRUNC طعام · NBE Payroll •• 7713 … 2 ar-light@360x800 shots/ar-light-360x800-income.png
+
+## /investment  -> /investment  load 3578-4703ms
+  SMALL Budget 36x36 (hit 36x36) 6
+  SMALL Profile menu. 1 thing needs you 36x36 (hit 36x36) 6
+  SMALL الميزانية 36x36 (hit 36x36) 6
+  SMALL قائمة الملف الشخصي. أمر واحد بحاجة إليك 36x36 (hit 36x36) 6
+
+## /reports  -> /reports  load 3581-3837ms
+  OVERLAP Pay 1,600 EGP more a month on your insta <> A 0.95 top=other 6 en-light@360x800 shots/en-light-360x800-reports.png
+  OVERLAP A <> BUTTON 0.46 top=other 12 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.51 top=other 6 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.28 top=other 2 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.29 top=other 2 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.68 top=null 2 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.69 top=null 2 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.35 top=null 2 en-light@430x932 shots/en-light-430x932-reports.png
+  OVERLAP ادفع 1,600 EGP زيادة كل شهر على أقساطك <> A 0.95 top=other 2 ar-light@360x800 shots/ar-light-360x800-reports.png
+  OVERLAP ادفع 1,600 EGP زيادة كل شهر على أقساطك <> A 0.77 top=other 4 ar-light@393x852 shots/ar-light-393x852-reports.png
+  OVERLAP A <> BUTTON 0.94 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.95 top=other 4 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.65 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.77 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.78 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.67 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  OVERLAP A <> BUTTON 0.2 top=other 2 ar-light@430x932 shots/ar-light-430x932-reports.png
+  SMALL BUTTON 101x40 (hit 101x40) 2
+  SMALL BUTTON 100x40 (hit 100x40) 2
+  SMALL BUTTON 119x40 (hit 119x40) 4
+  SMALL BUTTON 89x40 (hit 89x40) 2
+  SMALL BUTTON 83x40 (hit 83x40) 2
+  SMALL BUTTON 107x40 (hit 107x40) 2
+  SMALL BUTTON 94x40 (hit 94x40) 4
+  SMALL BUTTON 84x40 (hit 84x40) 2
+  SMALL BUTTON 112x40 (hit 112x40) 2
+  SMALL BUTTON 130x40 (hit 130x40) 2
+  SMALL BUTTON 132x40 (hit 132x40) 2
+
+## /notifications  -> /notifications  load 3580-4135ms
+
+## /profile  -> /settings  load 4076-4412ms
+  SMALL SMS tracking 44x24 (hit 65x35) 2
+  SMALL SMS tracking 44x24 (hit 65x41) 4
+  SMALL تتبع الرسائل 44x24 (hit 65x41) 6
+  TRUNC qa-e2e-w2a-full-mxh6klzaoege@buddget-qa.test … 12 en-light@360x800 shots/en-light-360x800-profile.png
+
+## /settings  -> /settings  load 3906-4414ms
+  SMALL SMS tracking 44x24 (hit 65x35) 2
+  SMALL SMS tracking 44x24 (hit 65x41) 4
+  SMALL تتبع الرسائل 44x24 (hit 65x41) 6
+  TRUNC qa-e2e-w2a-full-mxh6klzaoege@buddget-qa.test … 12 en-light@360x800 shots/en-light-360x800-settings.png
+
+## /settings/about  -> /settings/about  load 3616-4133ms
+
+## /settings/ai  -> /settings/ai  load 3537-4160ms
+  SMALL Buddgy tips 44x24 (hit 65x41) 6
+  SMALL Learn from chats 44x24 (hit 65x41) 6
+  SMALL نصائح بادجي 44x24 (hit 65x41) 6
+  SMALL التعلّم من المحادثات 44x24 (hit 65x41) 6
+
+## /settings/data  -> /settings/data  load 3482-3982ms
+
+## /settings/founders  -> /settings  load 3802-4044ms
+  SMALL SMS tracking 44x24 (hit 65x35) 2
+  SMALL SMS tracking 44x24 (hit 65x41) 4
+  SMALL تتبع الرسائل 44x24 (hit 65x41) 6
+  TRUNC qa-e2e-w2a-full-mxh6klzaoege@buddget-qa.test … 12 en-light@360x800 shots/en-light-360x800-settings_founders.png
+
+## /settings/help  -> /settings/help  load 3603-3773ms
+
+## /settings/invite  -> /settings/invite  load 3680-5155ms
+
+## /settings/memory  -> /settings/memory  load 3587-4224ms
+  SMALL Gold price strip 44x24 (hit 65x41) 6
+  SMALL شريط سعر الذهب 44x24 (hit 65x41) 6
+
+## /settings/notifications  -> /settings/notifications  load 3476-4523ms
+  SMALL Notifications 44x24 (hit 65x41) 6
+  SMALL Subscription reminders 44x24 (hit 44x24) 6
+  SMALL Price-rise alerts 44x24 (hit 44x24) 6
+  SMALL Goal milestones 44x24 (hit 44x24) 6
+  SMALL Behind-plan alerts 44x24 (hit 44x24) 6
+  SMALL الإشعارات 44x24 (hit 65x41) 6
+  SMALL تذكير الاشتراكات 44x24 (hit 44x24) 6
+  SMALL تنبيهات ارتفاع السعر 44x24 (hit 44x24) 6
+  SMALL محطات الأهداف 44x24 (hit 44x24) 6
+  SMALL تنبيهات التأخر عن الخطة 44x24 (hit 44x24) 6
+
+## /settings/privacy  -> /settings/privacy  load 3596-4200ms
+  SMALL Hide amounts in notifications 44x24 (hit 65x41) 6
+  SMALL إخفاء المبالغ في الإشعارات 44x24 (hit 65x41) 6
+
+## /settings/pro  -> /settings/pro  load 3656-5119ms
+
+## /settings/pro/usage  -> /settings/pro/usage  load 3725-4028ms
+  SMALL See Pro 47x19 (hit 47x19) 2
+  SMALL شاهد برو 47x19 (hit 47x19) 2
+
+## /settings/profile  -> /settings/profile  load 3603-6567ms
+
+## /settings/rewards  -> /settings/rewards  load 3711-4258ms
+
+## /settings/security  -> /settings/security  load 3574-4400ms
+  SMALL Two-factor authentication 44x24 (hit 65x41) 6
+  SMALL المصادقة الثنائية 44x24 (hit 65x41) 6
+
+## /settings/sms  -> /settings  load 3723-7318ms
+  SMALL SMS tracking 44x24 (hit 65x41) 6
+  SMALL تتبع الرسائل 44x24 (hit 65x41) 6
+  TRUNC qa-e2e-w2a-full-mxh6klzaoege@buddget-qa.test … 12 en-light@360x800 shots/en-light-360x800-settings_sms.png
+
+## /start  -> /flow  load 3600-3842ms
+  TRUNC Food · NBE Payroll •• 7713 … 2 en-light@360x800 shots/en-light-360x800-start.png
+  TRUNC طعام · NBE Payroll •• 7713 … 2 ar-light@360x800 shots/ar-light-360x800-start.png
+
+## /offline  -> /offline  load 2779-2949ms
+
+## /privacy  -> /legal/privacy  load 3135-3492ms
+  AXE link-in-text-block (serious) Links must be distinguishable without relying on color en-light:10 en-dark:10 ar-light:13 ar-dark:13 [{"t":"section[aria-labelledby=\"1.-who-we-are\"] > .leading-relaxed.text-\\[var\\(--color-brand-text-secondary","s":"  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)","h":"<a href=\"mailto:support@buddget.app\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">support@buddget.app<
+  SMALL Terms 35x16 (hit 35x16) 6
+  SMALL Privacy 42x16 (hit 42x16) 6
+  SMALL الشروط 41x16 (hit 41x16) 6
+  SMALL الخصوصية 52x16 (hit 52x16) 6
+
+## /terms  -> /legal/terms  load 3309-3591ms
+  AXE link-in-text-block (serious) Links must be distinguishable without relying on color en-light:3 en-dark:3 ar-light:3 ar-dark:3 [{"t":".hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"privacy\"]","s":"  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)","h":"<a href=\"/legal/privacy\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Privacy Policy</a>"},{"t":"section:nth-child(4) > .le
+  SMALL Terms 35x16 (hit 35x16) 6
+  SMALL Privacy 42x16 (hit 42x16) 6
+  SMALL الشروط 41x16 (hit 41x16) 6
+  SMALL الخصوصية 52x16 (hit 52x16) 6
+
+## /legal/privacy  -> /legal/privacy  load 2888-3238ms
+  AXE link-in-text-block (serious) Links must be distinguishable without relying on color en-light:10 en-dark:10 ar-light:13 ar-dark:13 [{"t":"section[aria-labelledby=\"1.-who-we-are\"] > .leading-relaxed.text-\\[var\\(--color-brand-text-secondary","s":"  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)","h":"<a href=\"mailto:support@buddget.app\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">support@buddget.app<
+  SMALL Terms 35x16 (hit 35x16) 6
+  SMALL Privacy 42x16 (hit 42x16) 6
+  SMALL الشروط 41x16 (hit 41x16) 6
+  SMALL الخصوصية 52x16 (hit 52x16) 6
+
+## /legal/terms  -> /legal/terms  load 2834-3034ms
+  AXE link-in-text-block (serious) Links must be distinguishable without relying on color en-light:3 en-dark:3 ar-light:3 ar-dark:3 [{"t":".hover\\:underline.text-\\[var\\(--color-brand-primary-ink\\)\\][href$=\"privacy\"]","s":"  The link has insufficient color contrast of 1.01:1 with the surrounding text. (Minimum contrast is 3:1, link text: #0b7568, surrounding text: #566b68)","h":"<a href=\"/legal/privacy\" class=\"text-[var(--color-brand-primary-ink)] hover:underline\">Privacy Policy</a>"},{"t":"section:nth-child(4) > .le
+  SMALL Terms 35x16 (hit 35x16) 6
+  SMALL Privacy 42x16 (hit 42x16) 6
+  SMALL الشروط 41x16 (hit 41x16) 6
+  SMALL الخصوصية 52x16 (hit 52x16) 6
+
+## /reset-password/confirm  -> /reset-password/confirm  load 2818-3053ms
+  empty main 12
+  OVERLAP New password <> Show password 1 top=b 6 en-light@360x800 shots/en-light-360x800-reset_password_confirm.png
+  OVERLAP Confirm new password <> Show password 1 top=b 6 en-light@360x800 shots/en-light-360x800-reset_password_confirm.png
+  OVERLAP كلمة المرور الجديدة <> إظهار كلمة المرور 1 top=b 6 ar-light@360x800 shots/ar-light-360x800-reset_password_confirm.png
+  OVERLAP تأكيد كلمة المرور الجديدة <> إظهار كلمة المرور 1 top=b 6 ar-light@360x800 shots/ar-light-360x800-reset_password_confirm.png
+  SMALL New password 286x40 (hit 286x40) 2
+  SMALL Confirm new password 286x40 (hit 286x40) 2
+  SMALL New password 319x40 (hit 319x40) 2
+  SMALL Confirm new password 319x40 (hit 319x40) 2
+  SMALL New password 356x40 (hit 356x40) 2
+  SMALL Confirm new password 356x40 (hit 356x40) 2
+  SMALL كلمة المرور الجديدة 286x40 (hit 286x40) 2
+  SMALL تأكيد كلمة المرور الجديدة 286x40 (hit 286x40) 2
+  SMALL كلمة المرور الجديدة 319x40 (hit 319x40) 2
+  SMALL تأكيد كلمة المرور الجديدة 319x40 (hit 319x40) 2
+  SMALL كلمة المرور الجديدة 356x40 (hit 356x40) 2
+  SMALL تأكيد كلمة المرور الجديدة 356x40 (hit 356x40) 2
+
+## /admin  -> /admin  load 3038-3554ms
+  empty main 12
+
+## /admin/accept  -> /admin/accept  load 2854-4122ms
+  empty main 12
+
+## /i/QATEST1  -> /  load 4725-9118ms
+  TRUNC Food · NBE Payroll •• 7713 … 2 en-light@360x800 shots/en-light-360x800-i_QATEST1.png
+  TRUNC طعام · NBE Payroll •• 7713 … 2 ar-light@360x800 shots/ar-light-360x800-i_QATEST1.png
+
+## /qa-no-such-page  -> /qa-no-such-page  load 4223-6587ms
