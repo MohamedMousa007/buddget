@@ -36,6 +36,7 @@ import {
   type SmsRowData,
   type SmsExpenseKind,
 } from './createSmsExpense'
+import { adoptManualTransfer } from './manualTransferMatch'
 import { fillTopUpSource } from './heldTopUp'
 import {
   hasOppositeLegOnSameAccount,
@@ -152,6 +153,16 @@ async function postTransferFee(
     occurred_at: smsOccurredAt(row),
     sms_log_id: row.logId ?? null,
   })
+}
+
+/**
+ * A credit that confirmed the user's own manual Transfer (ui-1210 T-2): settled like a paired leg, posting nothing. The
+ * manual row's id is deliberately not handed back: the log's `expense_id` is what SMS pairing edits or retires as a
+ * sibling's row, and the user's row must never be touched by a later message. The link lives on the row
+ * (`expenses.matched_sms_log_id`).
+ */
+function adoptedLeg(kind: SmsExpenseKind): SmsTxResult {
+  return { ...base('transfer_paired', kind), category: 'Transfer' }
 }
 
 function base(outcome: SmsTxOutcome, kind: SmsExpenseKind): SmsTxResult {
@@ -621,6 +632,7 @@ async function routeSmsTransaction(service: ServiceClient, parsedRow: SmsRowData
       return paired
     }
     if (!modelOwnTransfer) {
+      if (destinationLeg && (await adoptManualTransfer(service, row))) return adoptedLeg(kind)
       const res = await createSmsExpense(service, { ...row, kind, destinationLeg })
       return {
         ...base('transfer_single', kind),
@@ -826,6 +838,8 @@ async function routeSmsTransaction(service: ServiceClient, parsedRow: SmsRowData
     if (decision.outcome === 'confirm') {
       return { ...base('income_matched', kind), matchedSourceId: decision.sourceId, confirmReason: 'salary' }
     }
+    // Not a salary: the credit may be the bank's side of a Transfer the user already entered (ui-1210 T-2).
+    if (await adoptManualTransfer(service, row)) return adoptedLeg(kind)
     const res = await createSmsExpense(service, { ...row, kind })
     return { ...base('income', kind), incomeId: res.incomeId, error: res.error }
   }

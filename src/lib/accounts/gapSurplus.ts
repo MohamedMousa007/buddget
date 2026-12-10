@@ -5,6 +5,7 @@ import { computeBalances, instantOf, type LedgerInput } from './balance'
 import { SKEW_MS, type GapResult } from './gap'
 import { isTracked } from './kinds'
 import { resolveAccountId } from './resolve'
+import { transferCategoryOn } from './transferTarget'
 import { ledgerOf } from '@/lib/savings/pocketHome'
 
 /** How the user explains a bank balance that is higher than the ledger. Each answer raises the ledger toward the bank. */
@@ -71,7 +72,7 @@ export function resolveSurplus(answer: SurplusAnswer, input: SurplusInput): bool
   }
   if (answer === 'transfer') {
     if (!input.fromAccountId) return false
-    s.addExpense({ description: 'Transfer', category: 'Transfer', amount, currency: account.currency, date: localTodayISO(at), occurredAt: at.toISOString(), paymentMethodId: input.fromAccountId, toPaymentMethodId: account.id, isRecurring: false })
+    s.addExpense({ description: 'Transfer', category: transferCategoryOn(input.fromAccountId, account.id, s.paymentMethods), amount, currency: account.currency, date: localTodayISO(at), occurredAt: at.toISOString(), paymentMethodId: input.fromAccountId, toPaymentMethodId: account.id, isRecurring: false })
     return true
   }
   if (answer === 'pocket') {

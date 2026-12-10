@@ -22,6 +22,7 @@ import { isServiceBill } from './merchantDictionary'
 import { resolveMerchantCategoryInfo, rememberMerchantCategory } from './merchantCategoryCache'
 import type { StampedFlag } from './smsFlags'
 import type { KnownSmsKind } from './smsKinds'
+import { transferCategoryFor } from './cardTransferCategory'
 
 export type SmsExpenseKind = KnownSmsKind | null
 
@@ -686,6 +687,15 @@ export async function createSmsExpense(
 
   const refundMark = row.refundMark ?? (row.unmatchedRefund ? { refundKind: 'refunded' as const, day: row.day } : null)
 
+  // ui-1210 T-1: a Transfer never leaves a credit card. A move out of one is a D46 cash advance; one into a bank or an
+  // unknown account is booked the same way and asks the user to check it.
+  let rowFlags = smsFlags
+  if (mappedCategory === 'Transfer') {
+    const move = await transferCategoryFor(service, row.userId, paymentMethodId, toPaymentMethodId)
+    mappedCategory = move.category
+    if (move.review) rowFlags = [...(rowFlags ?? []), 'card_cash_advance']
+  }
+
   const { data, error } = await service
     .from('expenses')
     .insert({
@@ -705,7 +715,7 @@ export async function createSmsExpense(
       refunded_at: refundMark ? refundMark.day : null,
       refund_kind: refundMark?.refundKind ?? null,
       refund_sms_log_id: refundMark ? row.logId ?? null : null,
-      sms_flags: smsFlags,
+      sms_flags: rowFlags,
     })
     .select('id')
     .single()

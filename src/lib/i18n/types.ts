@@ -3342,6 +3342,12 @@ export interface Dictionary {
       badgeCardLoad: string
       badgeWallet: string
       badgeTopup: string
+      /** ui-1210 T-1: an SMS move out of a credit card into a bank or unknown account, booked as a cash advance. */
+      badgeCashAdvance: string
+      cashAdvanceTitle: string
+      cashAdvanceBody: (amount: string) => string
+      cashAdvanceEdit: string
+      cashAdvanceKeep: string
       duplicateTitle: string
       duplicateBody: (detail: string) => string
       duplicateSamePhoneBody: (detail: string) => string

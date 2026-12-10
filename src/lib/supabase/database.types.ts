@@ -2385,6 +2385,7 @@ export type Database = {
           linked_debt_id: string | null
           linked_debt_payment_id: string | null
           linked_subscription_id: string | null
+          matched_sms_log_id: string | null
           notes: string | null
           occurred_at: string | null
           owed_by: string | null
@@ -2427,6 +2428,7 @@ export type Database = {
           linked_debt_id?: string | null
           linked_debt_payment_id?: string | null
           linked_subscription_id?: string | null
+          matched_sms_log_id?: string | null
           notes?: string | null
           occurred_at?: string | null
           owed_by?: string | null
@@ -2469,6 +2471,7 @@ export type Database = {
           linked_debt_id?: string | null
           linked_debt_payment_id?: string | null
           linked_subscription_id?: string | null
+          matched_sms_log_id?: string | null
           notes?: string | null
           occurred_at?: string | null
           owed_by?: string | null
@@ -2512,6 +2515,13 @@ export type Database = {
             columns: ["linked_subscription_id"]
             isOneToOne: false
             referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_matched_sms_log_id_fkey"
+            columns: ["matched_sms_log_id"]
+            isOneToOne: false
+            referencedRelation: "sms_parse_log"
             referencedColumns: ["id"]
           },
           {

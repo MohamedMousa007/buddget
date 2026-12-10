@@ -17,7 +17,7 @@ import { canonicalAmount, currencyDecimals, parseLocalizedAmount } from '@/lib/u
 import { amountInputText } from '@/lib/ui/amountSanitize'
 import type { Expense, Currency, SpendExclusion } from '@/lib/store/types'
 import { clockOf, editedOccurredAt } from '@/lib/time/occurredAt'
-import { TRANSFER_CATEGORY, editedTransferPatch, transferDestinations } from '@/lib/accounts/transferTarget'
+import { asksDestination, cardTransferBlocked, editedTransferPatch, transferDestinations } from '@/lib/accounts/transferTarget'
 
 export function useEditExpenseForm(expense: Expense, onClose: () => void) {
   const { updateExpense, paymentMethods, settings, exchangeRates } = useFinanceStore(
@@ -56,6 +56,7 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
     const parsedAmount = parseLocalizedAmount(amount, cur)
     const title = description.trim()
     if (!title || !(parsedAmount > 0)) return
+    if (cardTransferBlocked(category, paymentMethodId, paymentMethods)) return
 
     const amountInBase = tryConvertCurrency(parsedAmount, cur, settings.baseCurrency, exchangeRates)
     if (amountInBase === null) {
@@ -82,7 +83,7 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
       currency: cur,
       amountInBaseCurrency: amountInBase,
       paymentMethodId,
-      ...editedTransferPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId }, { category, fromId: paymentMethodId, toId: toMethodId, currency: cur }, paymentMethods),
+      ...editedTransferPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId, paymentMethodId: expense.paymentMethodId }, { category, fromId: paymentMethodId, toId: toMethodId, currency: cur }, paymentMethods),
       isRecurring,
       notes: notes || undefined,
       spendExclusion: exclusion,
@@ -170,11 +171,13 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
     // Edit never blocks on a destination: older Transfers were saved without one. The row shows what will be saved, and a
     // row with a booked destination amount (an SMS move) keeps its destination: that amount is in the old account's currency.
     transfer: {
-      toId: category === TRANSFER_CATEGORY ? (editedTransferPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId }, { category, fromId: paymentMethodId, toId: toMethodId, currency }, paymentMethods).toPaymentMethodId ?? null) : toMethodId,
+      toId: asksDestination(category, paymentMethodId, paymentMethods) ? (editedTransferPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId, paymentMethodId: expense.paymentMethodId }, { category, fromId: paymentMethodId, toId: toMethodId, currency }, paymentMethods).toPaymentMethodId ?? null) : toMethodId,
       setToId: setToMethodId,
-      destinations: transferDestinations(paymentMethods, paymentMethodId, currency),
+      destinations: transferDestinations(paymentMethods, paymentMethodId, currency, category),
+      asked: asksDestination(category, paymentMethodId, paymentMethods),
       required: false,
       locked: expense.toAccountAmount != null,
+      cardBlocked: cardTransferBlocked(category, paymentMethodId, paymentMethods),
     },
   }
 }

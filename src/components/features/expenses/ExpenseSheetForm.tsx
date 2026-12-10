@@ -106,8 +106,8 @@ export interface ExpenseSheetFormProps {
   saved?: { category: string; amountBase: number }
   /** Edit-only: the row belongs to a debt payment; amount, date, account, category and whether it counts are read-only, with this line saying why. */
   lockedNote?: string
-  /** L-08: where a Transfer lands. The row shows only for the Transfer category; `required` holds the save until it is picked. */
-  transfer?: { toId: string | null; setToId: (id: string) => void; destinations: PaymentMethod[]; required: boolean; locked?: boolean }
+  /** L-08: where a Transfer (or a card Top up, T-1) lands. The row shows only when `asked`; `required` holds the save until it is picked. */
+  transfer?: { toId: string | null; setToId: (id: string) => void; destinations: PaymentMethod[]; required: boolean; locked?: boolean; cardBlocked?: boolean; asked: boolean }
   /** Add-only: BNPL "split into installments" controls (shown when the PM is `bnpl`). */
   installment?: {
     isBnplPurchase: boolean
@@ -260,7 +260,7 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
   const addOnExcludedMethod = mode === 'add' && isMethodExcluded(paymentMethods, paymentMethodId)
   const amountNum = parseFloat(amount)
   const submitDisabled =
-    !amount.trim() || Number.isNaN(amountNum) || amountNum <= 0 || !description.trim() || (mode === 'add' && !category) || Boolean(transfer?.required)
+    !amount.trim() || Number.isNaN(amountNum) || amountNum <= 0 || !description.trim() || (mode === 'add' && !category) || Boolean(transfer?.required) || Boolean(transfer?.cardBlocked)
 
   const setAmt = (v: string) => {
     if (/^[0-9]*\.?[0-9]*$/.test(v)) setAmount(v)
@@ -297,7 +297,7 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
   // its saved amount back first, since the month's totals already hold it.
   const method = paymentMethods.find((m) => m.id === paymentMethodId)
   const toMethod = transfer?.toId ? paymentMethods.find((m) => m.id === transfer.toId) : undefined
-  const showTo = Boolean(transfer) && category === 'Transfer' && (transfer!.destinations.length > 0 || Boolean(toMethod))
+  const showTo = Boolean(transfer?.asked) && (transfer!.destinations.length > 0 || Boolean(toMethod))
   const excluded = exclusion.value !== undefined || addOnExcludedMethod || Boolean(refundKind)
   // Only an expense dated in the current cycle changes what is left this month.
   const cycle = getMonthRange(monthFilter, monthStartDay)
@@ -574,8 +574,15 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
                   ? t.expenseForm.cueDescription
                   : mode === 'add' && !category
                     ? t.expenseForm.cueCategory
-                    : lt.expense.cueToAccount}
+                    : transfer?.cardBlocked
+                      ? lt.expense.cardTransferBlocked
+                      : lt.expense.cueToAccount}
             </p>
+          ) : null}
+          {transfer?.cardBlocked ? (
+            <Button type="button" variant="secondary" size="cta-block" className="mb-2" onClick={() => setCategory('Top up')}>
+              {lt.expense.recordAsTopUp}
+            </Button>
           ) : null}
           <Button type="button" onClick={onSubmit} disabled={submitDisabled} size="cta-block" className="font-semibold">
             {mode === 'edit' ? t.expenseForm.saveChanges : t.expenseForm.saveExpense}

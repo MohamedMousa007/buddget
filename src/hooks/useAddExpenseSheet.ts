@@ -21,7 +21,7 @@ import { useSubmitOnce } from '@/hooks/useSubmitOnce'
 import { defaultMethodId } from '@/lib/accounts/resolve'
 import { canonicalAmount, currencyDecimals, parseLocalizedAmount } from '@/lib/ui/amountParse'
 import { manualOccurredAt } from '@/lib/time/occurredAt'
-import { TRANSFER_CATEGORY, transferDestinations, transferTarget } from '@/lib/accounts/transferTarget'
+import { asksDestination, cardTransferBlocked, transferDestinations, transferTarget } from '@/lib/accounts/transferTarget'
 
 /** Default BNPL first-installment due: same day next month. */
 function firstOfNextMonth(): string {
@@ -91,10 +91,13 @@ export function useAddExpenseSheet() {
   const splitIssue = isBnplPurchase && splitInstallments ? bnplSplitIssue({ fundingMethodId, firstDue: installmentFirstDue, purchaseDate: date }) : null
   const splitError = splitIssue === 'funding' ? t.moneyFlows.splitNeedsFunding : splitIssue === 'firstDue' ? t.moneyFlows.splitFirstDueInvalid : undefined
 
-  const toDestinations = useMemo(() => transferDestinations(paymentMethods, paymentMethodId, currency), [paymentMethods, paymentMethodId, currency])
+  const toAsked = asksDestination(category, paymentMethodId, paymentMethods)
+  const toDestinations = useMemo(() => transferDestinations(paymentMethods, paymentMethodId, currency, category), [paymentMethods, paymentMethodId, currency, category])
   const toTarget = transferTarget(category, paymentMethodId, toMethodId, paymentMethods, currency)
   // With nowhere else to go (one account), the Transfer saves as before; otherwise it waits for the destination.
-  const toRequired = category === TRANSFER_CATEGORY && toDestinations.length > 0 && !toTarget
+  const toRequired = toAsked && toDestinations.length > 0 && !toTarget
+  // T-1: a credit card or BNPL plan cannot send a Transfer; the sheet steers to Top up (a D46 cash advance).
+  const cardBlocked = cardTransferBlocked(category, paymentMethodId, paymentMethods)
 
   const creditCardOutstandingHint = useMemo(() => {
     const pm = paymentMethods.find((m) => m.id === paymentMethodId)
@@ -182,7 +185,7 @@ export function useAddExpenseSheet() {
     const title = description.trim()
     // No category is preselected (a fast save must not file as the first one), so saving needs a pick.
     if (!title || !(parsedAmount > 0) || !category) return
-    if (splitError || toRequired) return
+    if (splitError || toRequired || cardBlocked) return
     if (!submit.claim()) return
     setSubmitError('')
     // BNPL purchase split into a plan: an `installment` debt (remaining =
@@ -241,6 +244,7 @@ export function useAddExpenseSheet() {
     expensePrefill?.currency,
     splitError,
     toRequired,
+    cardBlocked,
     toTarget,
     addExpense,
     addDebt,
@@ -298,7 +302,7 @@ export function useAddExpenseSheet() {
     handleSubmit,
     creditCardOutstandingHint,
     // The row shows what will be saved: a pick that no longer fits (source moved onto it) reads as not chosen.
-    transfer: { toId: toTarget ?? null, setToId: setToMethodId, destinations: toDestinations, required: toRequired },
+    transfer: { toId: toTarget ?? null, setToId: setToMethodId, destinations: toDestinations, required: toRequired, cardBlocked, asked: toAsked },
     installment: {
       isBnplPurchase,
       enabled: splitInstallments,

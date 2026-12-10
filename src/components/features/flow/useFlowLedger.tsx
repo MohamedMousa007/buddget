@@ -203,6 +203,7 @@ export function useFlowLedger() {
       card_load: t.prompts.smsFlags.badgeCardLoad,
       wallet_unregistered: t.prompts.smsFlags.badgeWallet,
       topup_repaired: t.prompts.smsFlags.badgeTopup,
+      card_cash_advance: t.prompts.smsFlags.badgeCashAdvance,
     }
     const openFlag = (row: { smsFlags?: string[]; smsFlagsAck?: string[] } | undefined, kind: FlagRowKind) => {
       const flag = row ? firstOpenFlag(row, kind) : null
