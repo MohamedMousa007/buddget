@@ -63,12 +63,50 @@ export const PERMISSIONS = {
   'staff.manage': 'Invite staff and change their roles',
   'audit.view': 'Read the audit log',
   'security.view': 'See sessions and sign-in security events',
+  'todos.create': 'Create to-dos in the Inbox',
+  'todos.manage': 'See all open to-dos, assign anyone, dismiss',
+  'notify.routing': 'Change who gets which notification, for roles below yours',
+  'roles.manage': 'Change what roles can do, for roles below yours, granting only what you hold',
+  'notify.email_optout': 'Turn admin notification email off for a teammate',
 } as const
 
 export type Permission = keyof typeof PERMISSIONS
 
 /** Permissions only the owner holds, whatever a role says. */
-export const OWNER_ONLY: readonly Permission[] = ['users.delete', 'financial.approve']
+export const OWNER_ONLY: readonly Permission[] = ['users.delete', 'financial.approve', 'notify.email_optout']
+
+export const isOwnerOnly = (p: string): boolean => (OWNER_ONLY as readonly string[]).includes(p)
+
+/** How much a permission can do: reading, acting, or something hard to undo (granting it needs step-up). */
+export type PermissionLevel = 'view' | 'act' | 'danger'
+
+const DANGER: readonly Permission[] = [
+  'users.reset', 'users.delete', 'users.suspend', 'users.security', 'users.limits', 'billing.grant', 'billing.manage', 'sparks.manage',
+  'loyalty.manage', 'financial.approve', 'dsr.manage', 'platform.manage', 'flags.manage', 'staff.manage', 'roles.manage', 'notify.routing',
+  'emails.manage', 'notify.email_optout', 'users.pii',
+]
+
+export function permissionLevel(p: Permission): PermissionLevel {
+  if (DANGER.includes(p)) return 'danger'
+  return p.endsWith('.view') || p === 'financial.request' ? 'view' : 'act'
+}
+
+export interface PermissionGroup { key: string; label: string; prefixes: readonly string[] }
+
+/** The groups the role editor shows, in order. Every key belongs to exactly one (the first group whose prefix matches). */
+export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
+  { key: 'insights', label: 'Insights', prefixes: ['overview.', 'analytics.'] },
+  { key: 'users', label: 'Users', prefixes: ['users.', 'financial.', 'dsr.'] },
+  { key: 'support', label: 'Support desk & leads', prefixes: ['support.', 'leads.'] },
+  { key: 'inbox', label: 'Inbox & notifications', prefixes: ['todos.', 'notify.'] },
+  { key: 'health', label: 'Product health', prefixes: ['crashes.', 'sms.', 'platform.', 'emails.', 'flags.'] },
+  { key: 'money', label: 'Monetization', prefixes: ['billing.', 'sparks.', 'loyalty.', 'referrals.', 'ai.'] },
+  { key: 'governance', label: 'Governance', prefixes: ['staff.', 'roles.', 'audit.', 'security.'] },
+]
+
+export function permissionGroup(p: string): string {
+  return PERMISSION_GROUPS.find((g) => g.prefixes.some((x) => p.startsWith(x)))?.key ?? 'governance'
+}
 
 export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as Permission[]
 
@@ -88,14 +126,14 @@ export function canAny(perms: PermissionSet, needed: readonly Permission[]): boo
 }
 
 /**
- * Effective permissions of a staff member: their role's plus their individual grants.
- * Owner-only permissions are stripped from everyone but the owner.
+ * Effective permissions of a staff member: their role's plus their individual grants, minus their individual denies
+ * (a deny beats both). Owner-only permissions are stripped from everyone but the owner, whom nothing here can limit.
  */
-export function resolvePermissions(roleKey: string, rolePermissions: readonly string[], extra: readonly string[]): Set<string> {
+export function resolvePermissions(roleKey: string, rolePermissions: readonly string[], extra: readonly string[], denied: readonly string[] = []): Set<string> {
   if (roleKey === OWNER_ROLE) return new Set(['*'])
   const out = new Set<string>()
   for (const p of [...rolePermissions, ...extra]) {
-    if (isPermission(p) && !OWNER_ONLY.includes(p)) out.add(p)
+    if (isPermission(p) && !OWNER_ONLY.includes(p) && !denied.includes(p)) out.add(p)
   }
   return out
 }

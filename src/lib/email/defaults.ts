@@ -97,6 +97,11 @@ const COPY: Record<string, { en: Copy; ar: Copy; expiry: boolean }> = {
     en: { subject: 'Your buddget email was changed', preheader: 'The email address on your account changed.', title: 'Your email was changed', intro: 'The email address for your buddget account changed from {{old_email}} to {{new_email}}.', noteTitle: 'Wasn’t you?', noteText: 'Contact {{support_email}} right away.' },
     ar: { subject: 'تم تغيير بريدك في بادجت', preheader: 'تغيّر البريد الإلكتروني لحسابك.', title: 'تم تغيير بريدك الإلكتروني', intro: 'تغيّر البريد الإلكتروني لحسابك في بادجت من {{old_email}} إلى {{new_email}}.', noteTitle: 'لم تكن أنت؟', noteText: 'تواصل معنا فورًا على {{support_email}}.' },
   },
+  admin_alert: {
+    expiry: false,
+    en: { subject: '{{alert_title}}', preheader: '{{alert_severity}} · {{alert_due}}', eyebrow: 'Admin alert', title: '{{alert_title}}', intro: '{{alert_severity}} · {{alert_due}}. Open the admin Inbox for the details.', button: 'Open the Inbox', noteTitle: 'Why you got this', noteText: 'You are on the buddget admin team. Only the owner can turn these emails off.' },
+    ar: { subject: '{{alert_title}}', preheader: '{{alert_severity}} · {{alert_due}}', eyebrow: 'تنبيه الإدارة', title: '{{alert_title}}', intro: '{{alert_severity}} · {{alert_due}}. افتح صندوق الإدارة لعرض التفاصيل.', button: 'افتح الصندوق', noteTitle: 'لماذا وصلتك هذه الرسالة', noteText: 'أنت عضو في فريق إدارة بادجت. المالك وحده يمكنه إيقاف هذه الرسائل.' },
+  },
   welcome: {
     expiry: false,
     en: { subject: 'Welcome to buddget, {{first_name}}', preheader: 'We’re so glad you’re here. Here’s how to get started.', eyebrow: 'Welcome', title: 'Welcome to buddget, {{first_name}}', intro: 'We’re so glad you’re here. buddget helps you see where your money goes, plan your month and reach the goals that matter to you, without the spreadsheets.', button: 'Open buddget', buttonUrl: 'https://buddget.app', extra: 'A good first step: add your first expense, or let buddget read your bank SMS, and your month starts to take shape.', noteTitle: 'We’re here to help.', noteText: 'Questions or ideas? Write to {{support_email}}. A real person reads every message.' },

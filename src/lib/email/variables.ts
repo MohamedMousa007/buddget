@@ -14,6 +14,10 @@ export const EMAIL_VARIABLES = {
   new_email: { label: 'New email address', sample: 'sara.new@example.com' },
   old_email: { label: 'Previous email address', sample: 'sara@example.com' },
   year: { label: 'Year', sample: String(new Date().getFullYear()) },
+  alert_title: { label: 'Admin alert title', sample: 'Ticket #812 waiting for a reply' },
+  alert_severity: { label: 'Admin alert severity', sample: 'High' },
+  alert_due: { label: 'Admin alert due time', sample: 'due in 1h · to-do #209' },
+  alert_count: { label: 'Admin alert count', sample: '3' },
 } as const
 
 export type EmailVariable = keyof typeof EMAIL_VARIABLES
