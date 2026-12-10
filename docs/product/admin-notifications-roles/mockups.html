@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin notifications, to-dos and roles: mockups</title>
+<style>
+/* Light-theme tokens copied from src/app/globals.css. Everything below uses var() only. */
+:root{
+  --color-brand-primary:#0D8578; --color-brand-primary-hover:#0B7568; --color-brand-primary-ink:#0B7568;
+  --color-brand-primary-soft:#E3F6F3; --color-brand-on-primary:#FFFFFF; --color-brand-primary-bright:#12B0A0;
+  --color-brand-red:#BE343A; --color-brand-red-soft:#FBE7E7; --color-brand-green:#0F7635; --color-brand-green-soft:#E3F5EA;
+  --color-brand-amber:#8C5E0A; --color-brand-amber-soft:#FBF0DA; --color-brand-gold:#896617;
+  --color-brand-bg:#F4F7F6; --color-brand-card:#FFFFFF; --color-brand-elevated:#ECF1F0; --color-brand-sunken:#E2E9E8;
+  --color-brand-border:#DDE6E4; --color-brand-border-strong:#CBD6D3;
+  --color-brand-text-primary:#0D1A18; --color-brand-text-secondary:#566B68; --color-brand-text-muted:#5F6968;
+  --color-cat-1:#11A596; --color-cat-2:#B68E30; --color-cat-3:#E5684D; --color-cat-4:#6E7BF2; --color-cat-5:#389BD9; --color-cat-6:#8B5CF6;
+  --shadow-sm:0 1px 2px rgba(13,26,24,.06); --shadow-md:0 1px 2px rgba(13,26,24,.05),0 10px 24px -14px rgba(13,26,24,.22);
+  --shadow-lg:0 2px 6px rgba(13,26,24,.06),0 24px 48px -20px rgba(13,26,24,.28);
+  --radius-xl:12px; --radius-2xl:16px; --radius-3xl:24px;
+  --font-sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-brand-bg);color:var(--color-brand-text-primary);font:14px/1.45 var(--font-sans)}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:18px;margin:48px 0 4px} h3{font-size:15px;margin:0}
+.lede{color:var(--color-brand-text-secondary);margin:0 0 16px;max-width:860px}
+.page{padding:32px;max-width:1440px;margin:0 auto}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-brand-text-muted);margin:0 0 8px}
+.note{font-size:12px;color:var(--color-brand-text-secondary);max-width:393px;margin-top:8px}
+.muted{color:var(--color-brand-text-muted)} .sec{color:var(--color-brand-text-secondary)} .mono{font-family:var(--font-mono)}
+/* phone: real 393x852 */
+.phone{width:393px;height:852px;border-radius:48px;background:var(--color-brand-bg);box-shadow:var(--shadow-lg);border:10px solid var(--color-brand-text-primary);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 8px;font-weight:600;font-size:15px}
+.home{height:34px;flex:none;display:flex;align-items:center;justify-content:center}.home i{width:134px;height:5px;border-radius:3px;background:var(--color-brand-text-primary)}
+.scroll{flex:1;overflow:hidden;padding:0 16px}
+.lock{background:linear-gradient(160deg,var(--color-brand-primary-hover),var(--color-brand-text-primary));color:var(--color-brand-on-primary)}
+.lock .clock{text-align:center;font-size:76px;font-weight:300;line-height:1;margin-top:24px}
+.lock .date{text-align:center;font-size:17px;opacity:.85;margin-top:6px}
+.pushcard{background:rgba(255,255,255,.88);color:var(--color-brand-text-primary);border-radius:20px;padding:12px 14px;margin:10px 12px 0;box-shadow:var(--shadow-md)}
+.pushcard .hd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-brand-text-secondary)}
+.appicon{width:22px;height:22px;border-radius:6px;background:var(--color-brand-primary);display:inline-block}
+.pushcard b{display:block;font-size:15px;margin-top:4px}
+/* app chrome */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 0 12px}
+.iconbtn{width:44px;height:44px;border-radius:var(--radius-xl);background:var(--color-brand-card);border:1px solid var(--color-brand-border);display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--color-brand-text-secondary)}
+.card{background:var(--color-brand-card);border:1px solid var(--color-brand-border);border-radius:var(--radius-2xl);box-shadow:var(--shadow-sm)}
+.seg{display:flex;background:var(--color-brand-elevated);border-radius:var(--radius-xl);padding:4px;gap:4px;margin-bottom:12px}
+.seg span{flex:1;min-height:36px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-weight:500;font-size:13px;color:var(--color-brand-text-secondary);white-space:nowrap;padding:0 8px}
+.seg span.on{background:var(--color-brand-card);color:var(--color-brand-text-primary);box-shadow:var(--shadow-sm)}
+.seg .n{margin-inline-start:6px;font-size:11px;background:var(--color-brand-sunken);border-radius:999px;padding:1px 6px}
+.item{display:flex;gap:12px;padding:12px 14px;min-height:64px;border-bottom:1px solid var(--color-brand-border);align-items:flex-start}
+.item:last-child{border-bottom:0}
+.sev{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
+.s-urgent{background:var(--color-brand-red)}.s-high{background:var(--color-brand-amber)}.s-normal{background:var(--color-brand-primary-bright)}.s-low{background:var(--color-brand-border-strong)}
+.item .t{font-weight:600;font-size:14px}.item .m{font-size:12px;color:var(--color-brand-text-muted);margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;white-space:nowrap}
+.p-red{background:var(--color-brand-red-soft);color:var(--color-brand-red)}.p-amber{background:var(--color-brand-amber-soft);color:var(--color-brand-amber)}
+.p-green{background:var(--color-brand-green-soft);color:var(--color-brand-green)}.p-teal{background:var(--color-brand-primary-soft);color:var(--color-brand-primary-ink)}
+.p-grey{background:var(--color-brand-elevated);color:var(--color-brand-text-secondary)}
+.btn{min-height:44px;padding:0 16px;border-radius:var(--radius-xl);border:1px solid transparent;font:600 14px var(--font-sans);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:default}
+.b-pri{background:var(--color-brand-primary);color:var(--color-brand-on-primary)}
+.b-out{background:var(--color-brand-card);border-color:var(--color-brand-border-strong);color:var(--color-brand-text-primary)}
+.b-ghost{background:transparent;color:var(--color-brand-primary-ink)}
+.b-cta{min-height:48px;width:100%}
+.sw{width:44px;height:26px;border-radius:999px;background:var(--color-brand-border-strong);position:relative;flex:none;display:inline-block}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--color-brand-card);box-shadow:var(--shadow-sm)}
+.sw.on{background:var(--color-brand-primary)}.sw.on::after{left:21px}
+.sw.dis{opacity:.45}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--color-brand-card);border-radius:var(--radius-3xl) var(--radius-3xl) 0 0;box-shadow:var(--shadow-lg);padding:8px 16px 42px}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--color-brand-border-strong);margin:0 auto 12px}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--color-brand-border);font-size:13px}
+.tl{border-inline-start:2px solid var(--color-brand-border);margin-inline-start:6px;padding-inline-start:14px}
+.tl div{position:relative;padding:6px 0;font-size:12px;color:var(--color-brand-text-secondary)}
+.tl div::before{content:"";position:absolute;left:-20px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--color-brand-card);border:2px solid var(--color-brand-border-strong)}
+/* desktop portal */
+.desk{width:1280px;background:var(--color-brand-bg);border-radius:var(--radius-2xl);box-shadow:var(--shadow-lg);overflow:hidden;display:flex;border:1px solid var(--color-brand-border)}
+.side{width:232px;background:var(--color-brand-card);border-inline-end:1px solid var(--color-brand-border);padding:16px 12px;flex:none}
+.side .g{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-brand-text-muted);margin:14px 8px 6px}
+.side a{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 10px;border-radius:10px;color:var(--color-brand-text-secondary);text-decoration:none;font-weight:500}
+.side a.on{background:var(--color-brand-primary-soft);color:var(--color-brand-primary-ink)}
+.badge{background:var(--color-brand-red);color:var(--color-brand-on-primary);border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
+.main{flex:1;padding:24px 28px;min-width:0}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.ph p{margin:2px 0 0;color:var(--color-brand-text-secondary)}
+.panel{background:var(--color-brand-card);border:1px solid var(--color-brand-border);border-radius:var(--radius-2xl);box-shadow:var(--shadow-sm);margin-bottom:16px}
+.panel>.hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--color-brand-border)}
+.panel>.hd p{margin:2px 0 0;font-size:12px;color:var(--color-brand-text-secondary)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-brand-text-muted);text-align:start;padding:10px 16px;border-bottom:1px solid var(--color-brand-border)}
+td{padding:10px 16px;border-bottom:1px solid var(--color-brand-border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:8px;vertical-align:middle}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.permrow{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--color-brand-border);min-height:56px}
+.permrow .l{flex:1;min-width:0}.permrow .l b{font-weight:600;font-size:13px}.permrow .l span{display:block;font-size:12px;color:var(--color-brand-text-muted)}
+.input{min-height:40px;border:1px solid var(--color-brand-border-strong);border-radius:var(--radius-xl);background:var(--color-brand-elevated);padding:0 12px;display:flex;align-items:center;color:var(--color-brand-text-muted);font-size:13px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--color-brand-border);margin-bottom:16px}
+.tabs span{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;color:var(--color-brand-text-secondary);border-bottom:2px solid transparent}
+.tabs span.on{color:var(--color-brand-primary-ink);border-color:var(--color-brand-primary)}
+.sticky{display:flex;justify-content:space-between;align-items:center;background:var(--color-brand-card);border:1px solid var(--color-brand-border);border-radius:var(--radius-2xl);box-shadow:var(--shadow-md);padding:10px 16px}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--color-brand-border-strong);margin:2px}
+.chip.plus{background:var(--color-brand-green-soft);border-color:transparent;color:var(--color-brand-green)}
+.chip.minus{background:var(--color-brand-red-soft);border-color:transparent;color:var(--color-brand-red)}
+.ba{display:grid;grid-template-columns:1fr;gap:16px}
+.label-before{background:var(--color-brand-sunken);color:var(--color-brand-text-secondary)}
+.label-after{background:var(--color-brand-primary-soft);color:var(--color-brand-primary-ink)}
+.mini td,.mini th{padding:6px 10px;font-size:11px}
+.legend{font-size:12px;color:var(--color-brand-text-secondary);display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Admin notifications, to-dos and roles</h1>
+<p class="lede">Mockups for <code>SPEC.md</code> in this folder. Phones are a real 393×852 frame. Portal pages are 1280px wide. Light theme, colours from <code>globals.css</code>. Fictional staff names. Built from existing parts: <code>Panel</code>, <code>DataTable</code>, <code>Pill</code>, <code>SegmentedControl</code>, <code>Switch</code>, <code>OptionChip</code>, <code>Button</code>, <code>AdminSheet</code>, <code>Field</code>/<code>Input</code>, <code>SelectField</code>, <code>Kpi</code>. No new primitive is needed.</p>
+
+<!-- ============ 1. PHONE: push + inbox + detail ============ -->
+<h2>1. On the phone: push, inbox, to-do</h2>
+<p class="lede">The push goes to every phone signed in to the admin's Buddgy account. A tap opens <code>/admin?todo=…</code> inside the app, behind the portal's own biometric unlock. The payload carries no user data.</p>
+<div class="row">
+  <div>
+    <p class="cap">A · Lock screen</p>
+    <div class="phone lock">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="clock">9:41</div><div class="date">Thursday 10 December</div>
+      <div style="margin-top:40px">
+        <div class="pushcard"><div class="hd"><span class="appicon"></span>BUDDGET ADMIN · now</div><b>Payment webhook stuck</b>Urgent · 3 RevenueCat events not applied for 1h · to-do #214</div>
+        <div class="pushcard"><div class="hd"><span class="appicon"></span>BUDDGET ADMIN · 12m ago</div><b>Ticket #812 waiting for a reply</b>High · user replied 8h ago · reminder 2 of 3</div>
+        <div class="pushcard"><div class="hd"><span class="appicon"></span>BUDDGET ADMIN · 1h ago</div><b>Financial access request</b>Urgent · needs your approval · to-do #211</div>
+      </div>
+      <div style="flex:1"></div><div class="home"><i style="background:var(--color-brand-on-primary)"></i></div>
+    </div>
+    <p class="note">Reminders reuse the same collapse key, so a to-do shows one card that updates, not a stack.</p>
+  </div>
+
+  <div>
+    <p class="cap">B · Inbox (portal on the phone)</p>
+    <div class="phone">
+      <div class="status"><span>9:42</span><span>●●● ▮</span></div>
+      <div class="scroll">
+        <div class="topbar"><span class="iconbtn">☰</span><h3 style="font-size:20px">Inbox</h3><span class="iconbtn">＋</span></div>
+        <div class="seg"><span class="on">Mine<span class="n">4</span></span><span>Unclaimed<span class="n">3</span></span><span>Done</span></div>
+        <p class="cap">Overdue</p>
+        <div class="card" style="margin-bottom:12px">
+          <div class="item"><span class="sev s-urgent"></span><div style="flex:1"><div class="t">Payment webhook stuck</div><div class="m">#214 · Billing · due 20m ago</div></div><span class="pill p-red">Overdue</span></div>
+          <div class="item"><span class="sev s-high"></span><div style="flex:1"><div class="t">Ticket #812 waiting for a reply</div><div class="m">#209 · Support · reminded 2×</div></div><span class="pill p-amber">Escalates next</span></div>
+        </div>
+        <p class="cap">Today</p>
+        <div class="card" style="margin-bottom:12px">
+          <div class="item"><span class="sev s-urgent"></span><div style="flex:1"><div class="t">Financial access request</div><div class="m">#211 · Access · due in 40m</div></div><span class="pill p-grey">Only you</span></div>
+          <div class="item"><span class="sev s-normal"></span><div style="flex:1"><div class="t">SMS template quarantined</div><div class="m">#207 · SMS · due tomorrow</div></div></div>
+        </div>
+        <p class="cap">Snoozed</p>
+        <div class="card"><div class="item"><span class="sev s-low"></span><div style="flex:1"><div class="t">New feature idea</div><div class="m">#198 · Feedback · back Mon 09:00</div></div><span class="pill p-grey">Snoozed</span></div></div>
+      </div>
+      <div class="home"><i></i></div>
+    </div>
+    <p class="note">Each row is at least 64px tall and the whole row is the tap target. Severity is shown by a dot plus a text pill, never colour alone.</p>
+  </div>
+
+  <div>
+    <p class="cap">C · To-do detail (sheet)</p>
+    <div class="phone">
+      <div class="status"><span>9:43</span><span>●●● ▮</span></div>
+      <div class="scroll" style="opacity:.35">
+        <div class="topbar"><span class="iconbtn">☰</span><h3 style="font-size:20px">Inbox</h3><span class="iconbtn">＋</span></div>
+        <div class="card" style="height:300px"></div>
+      </div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><span class="pill p-amber">High</span><span class="pill p-amber">Due in 1h 10m</span><span class="muted" style="font-size:12px">#209</span></div>
+        <h3 style="font-size:18px;margin:6px 0 2px">Ticket #812 waiting for a reply</h3>
+        <p class="sec" style="margin:0 0 10px;font-size:13px">The user wrote last, 8 hours ago. This closes by itself when someone replies.</p>
+        <div class="kv"><span class="muted">Assigned to</span><b>Sara Adel</b></div>
+        <div class="kv"><span class="muted">Source</span><span style="color:var(--color-brand-primary-ink);font-weight:600">Open ticket #812 ›</span></div>
+        <div class="kv" style="border:0"><span class="muted">Reminders</span><span>2 of 3, then the owner</span></div>
+        <p class="cap" style="margin-top:8px">Timeline</p>
+        <div class="tl">
+          <div>09:40 · Reminder 2 sent (push 2 phones, email)</div>
+          <div>05:40 · Reminder 1 sent</div>
+          <div>01:40 · Raised · claimed by Sara Adel</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+          <span class="btn b-out">Snooze</span><span class="btn b-out">Reassign</span>
+        </div>
+        <span class="btn b-pri b-cta" style="margin-top:8px">Open ticket and reply</span>
+      </div>
+    </div>
+    <p class="note"><b>Mark done</b> is hidden while the source is still open (here, an unanswered ticket). Manual items show it in place of the main button.</p>
+  </div>
+</div>
+
+<!-- ============ 2. DESKTOP: Inbox ============ -->
+<h2>2. Portal: Inbox (new)</h2>
+<p class="lede">A new top item in the nav with a count badge. Everyone sees what is routed to them. <code>todos.manage</code> adds the <i>All open</i> tab and lets them assign anyone.</p>
+<div class="desk">
+  <div class="side">
+    <div style="font-weight:700;padding:4px 8px 8px">buddget admin</div>
+    <a class="on" href="#">Inbox <span class="badge">7</span></a>
+    <div class="g">Insights</div><a href="#">Overview</a><a href="#">Growth &amp; engagement</a>
+    <div class="g">People</div><a href="#">Users</a><a href="#">Support desk</a>
+    <div class="g">Governance</div><a href="#">Team &amp; roles</a><a href="#">Notifications</a><a href="#">Audit log</a>
+  </div>
+  <div class="main">
+    <div class="ph"><div><h1>Inbox</h1><p>Everything that needs someone. Items remind you until they are done.</p></div><span class="btn b-pri">＋ New to-do</span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+      <div class="card" style="padding:14px"><p class="cap">Open</p><div style="font-size:24px;font-weight:700">12</div></div>
+      <div class="card" style="padding:14px"><p class="cap">Overdue</p><div style="font-size:24px;font-weight:700;color:var(--color-brand-red)">2</div></div>
+      <div class="card" style="padding:14px"><p class="cap">Unclaimed</p><div style="font-size:24px;font-weight:700">3</div></div>
+      <div class="card" style="padding:14px"><p class="cap">Median time to done (7d)</p><div style="font-size:24px;font-weight:700">3h 20m</div></div>
+    </div>
+    <div class="seg" style="width:520px"><span>Mine<span class="n">4</span></span><span>Unclaimed<span class="n">3</span></span><span class="on">All open<span class="n">12</span></span><span>Done</span></div>
+    <div class="panel">
+      <table>
+        <tr><th>#</th><th>What</th><th>Area</th><th>Severity</th><th>Assignee</th><th>Due</th><th>Reminders</th><th></th></tr>
+        <tr><td class="mono">214</td><td><b>Payment webhook stuck</b></td><td>Billing</td><td><span class="pill p-red">Urgent</span></td><td class="muted">Unclaimed</td><td><span class="pill p-red">20m overdue</span></td><td>1</td><td><span class="btn b-ghost">Claim</span></td></tr>
+        <tr><td class="mono">211</td><td><b>Financial access request</b></td><td>Access</td><td><span class="pill p-red">Urgent</span></td><td>Owner</td><td>in 40m</td><td>0</td><td><span class="btn b-ghost">Open</span></td></tr>
+        <tr><td class="mono">209</td><td><b>Ticket #812 waiting for a reply</b></td><td>Support</td><td><span class="pill p-amber">High</span></td><td>Sara Adel</td><td>in 1h 10m</td><td>2 of 3</td><td><span class="btn b-ghost">Open</span></td></tr>
+        <tr><td class="mono">208</td><td><b>New crash: SyncWorker</b></td><td>Crashes</td><td><span class="pill p-amber">High</span></td><td>Omar Nabil</td><td>in 18h</td><td>0</td><td><span class="btn b-ghost">Open</span></td></tr>
+        <tr><td class="mono">207</td><td><b>SMS template quarantined</b></td><td>SMS</td><td><span class="pill p-teal">Normal</span></td><td class="muted">Unclaimed</td><td>tomorrow</td><td>0</td><td><span class="btn b-ghost">Claim</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3. DESKTOP: Notification settings ============ -->
+<h2>3. Portal: Notification settings (owner view)</h2>
+<p class="lede">Governance → Notifications. The routing mode and the per-role routes need <code>notify.routing</code>. The <b>Email</b> column is owner-only: other staff see it read-only, with "Ask the owner to turn it off".</p>
+<div class="desk">
+  <div class="side">
+    <div style="font-weight:700;padding:4px 8px 8px">buddget admin</div>
+    <a href="#">Inbox <span class="badge">7</span></a>
+    <div class="g">Governance</div><a href="#">Team &amp; roles</a><a class="on" href="#">Notifications</a><a href="#">Audit log</a>
+  </div>
+  <div class="main">
+    <div class="ph"><div><h1>Notifications</h1><p>Who hears about what, and how. Every change is audited.</p></div></div>
+    <div class="panel">
+      <div class="hd"><div><h3>Routing</h3><p>Right now every admin gets every notification. Switch to “By role” when the per-role routes are ready.</p></div>
+        <div class="seg" style="margin:0;width:300px"><span class="on">Everyone gets all</span><span>By role</span></div></div>
+      <div style="padding:12px 16px" class="sec">Always routed only to approvers: <span class="pill p-grey">Financial access request</span> &nbsp; Escalations always reach the owner.</div>
+    </div>
+    <div class="panel">
+      <div class="hd"><div><h3>Team delivery</h3><p>Push goes to every phone signed in to that teammate’s Buddgy account. Email can be turned off only by you.</p></div></div>
+      <table>
+        <tr><th>Teammate</th><th>Role</th><th>Phones</th><th>Push</th><th>Email</th><th>Quiet hours</th><th>Emails today</th></tr>
+        <tr><td><b>Owner (you)</b></td><td><span class="dot" style="background:var(--color-brand-gold)"></span>Owner</td><td>2 linked</td><td><span class="sw on"></span></td><td><span class="sw on dis" title="Escalations always email the owner"></span></td><td class="muted">Off</td><td>4 / 30</td></tr>
+        <tr><td><b>Sara Adel</b></td><td><span class="dot" style="background:var(--color-cat-1)"></span>Support lead</td><td>1 linked</td><td><span class="sw on"></span></td><td><span class="sw on"></span></td><td>22:00–08:00</td><td>6 / 30</td></tr>
+        <tr><td><b>Omar Nabil</b></td><td><span class="dot" style="background:var(--color-cat-4)"></span>Engineer</td><td>2 linked</td><td><span class="sw on"></span></td><td><span class="sw"></span> <span class="muted" style="font-size:12px">Off since 3 Dec · “uses digest only”</span></td><td class="muted">Off</td><td>0 / 30</td></tr>
+        <tr><td><b>Lina Hassan</b></td><td><span class="dot" style="background:var(--color-cat-2)"></span>Finance</td><td><span class="pill p-amber">No phone linked</span></td><td class="muted">—</td><td><span class="sw on"></span></td><td class="muted">Off</td><td>2 / 30</td></tr>
+      </table>
+      <div style="padding:12px 16px" class="muted">Turning email off asks for a reason and is written to the audit log. Urgent and high items email at once; normal and low go in one hourly digest.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 4. Roles list: BEFORE / AFTER ============ -->
+<h2>4. Team &amp; roles → Roles: before and after</h2>
+<div class="ba">
+  <div>
+    <p class="cap"><span class="pill label-before">Before (today)</span> One wide matrix: roles as columns, 43 permission rows, owner-only edits</p>
+    <div class="desk" style="width:1280px">
+      <div class="main">
+        <div class="ph"><div><h1>Team &amp; roles</h1><p>Who can see and do what. Every change here is audited.</p></div><span class="btn b-pri">＋ Add teammate</span></div>
+        <div class="seg" style="width:560px"><span>Team</span><span class="on">Roles &amp; permissions</span><span>Access review</span><span>Financial access</span></div>
+        <div class="panel">
+          <div class="hd"><div><h3>Permission matrix</h3><p>Switch a permission on or off for any role, then save. Lower rank = more power.</p></div><span class="btn b-out">＋ Custom role</span></div>
+          <table class="mini">
+            <tr><th>Permission</th><th>Owner<br>rank 0</th><th>Admin<br>rank 10</th><th>Compliance<br>20</th><th>Engineer<br>20</th><th>Growth<br>20</th><th>Finance<br>20</th><th>Data &amp; AI<br>20</th><th>Product<br>20</th><th>Support lead<br>20</th><th>Support agent<br>30</th><th>Viewer<br>90</th></tr>
+            <tr><td>overview.view</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>○</td><td>●</td></tr>
+            <tr><td>users.view</td><td>●</td><td>●</td><td>●</td><td>●</td><td>○</td><td>●</td><td>○</td><td>●</td><td>●</td><td>●</td><td>○</td></tr>
+            <tr><td>users.pii</td><td>●</td><td>●</td><td>●</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>●</td><td>○</td><td>○</td></tr>
+            <tr><td class="muted" colspan="12">… 40 more rows, keys only (e.g. “sparks.manage”), no levels, no search …</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="cap"><span class="pill label-after">After</span> A list of roles with a summary. Open one to edit it. Duplicate to start a custom role. The matrix stays as “Compare”</p>
+    <div class="desk">
+      <div class="main">
+        <div class="ph"><div><h1>Team &amp; roles</h1><p>Who can see and do what. Every change here is audited.</p></div><span class="btn b-pri">＋ Add teammate</span></div>
+        <div class="seg" style="width:640px"><span>Team</span><span class="on">Roles</span><span>Compare</span><span>Access review</span><span>Financial access</span></div>
+        <div class="panel">
+          <div class="hd"><div><h3>Roles</h3><p>Lower rank = more power. You can change roles ranked below you and grant only what you hold.</p></div><span class="btn b-pri">＋ New role</span></div>
+          <table>
+            <tr><th>Role</th><th>Members</th><th>Permissions</th><th>Notifications</th><th>Rank</th><th></th></tr>
+            <tr><td><span class="dot" style="background:var(--color-brand-gold)"></span><b>Owner</b> <span class="pill p-grey">System</span></td><td>1</td><td>Everything</td><td>All + escalations</td><td>0</td><td class="muted">Locked</td></tr>
+            <tr><td><span class="dot" style="background:var(--color-cat-6)"></span><b>Admin</b> <span class="pill p-grey">System</span></td><td>1</td><td><span class="pill p-teal">18 view</span> <span class="pill p-amber">14 act</span> <span class="pill p-red">5 danger</span></td><td>15 events</td><td>10</td><td><span class="btn b-ghost">Open</span><span class="btn b-ghost">Duplicate</span></td></tr>
+            <tr><td><span class="dot" style="background:var(--color-cat-1)"></span><b>Support lead</b> <span class="pill p-grey">System</span></td><td>1</td><td><span class="pill p-teal">8 view</span> <span class="pill p-amber">5 act</span></td><td>6 events</td><td>20</td><td><span class="btn b-ghost">Open</span><span class="btn b-ghost">Duplicate</span></td></tr>
+            <tr><td><span class="dot" style="background:var(--color-cat-4)"></span><b>Engineer</b> <span class="pill p-grey">System</span></td><td>1</td><td><span class="pill p-teal">7 view</span> <span class="pill p-amber">3 act</span></td><td>5 events</td><td>20</td><td><span class="btn b-ghost">Open</span><span class="btn b-ghost">Duplicate</span></td></tr>
+            <tr><td><span class="dot" style="background:var(--color-cat-3)"></span><b>Night support</b> <span class="pill p-teal">Custom</span></td><td>2</td><td><span class="pill p-teal">4 view</span> <span class="pill p-amber">2 act</span></td><td>3 events</td><td>40</td><td><span class="btn b-ghost">Open</span><span class="btn b-ghost">Duplicate</span><span class="btn b-ghost" style="color:var(--color-brand-red)">Delete</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 5. Role editor: Permissions ============ -->
+<h2>5. Role editor: Permissions</h2>
+<p class="lede">A full-page view. Permissions are grouped by area, with plain-language labels and a level pill (view, act, danger). Each group has a master switch, and there is search. A sticky bar shows the pending diff, and Save asks for step-up. Danger permissions are marked and need step-up to grant.</p>
+<div class="desk">
+  <div class="main">
+    <div class="ph"><div><span class="muted">Team &amp; roles › Roles ›</span><h1><span class="dot" style="background:var(--color-cat-3);width:14px;height:14px"></span>Night support</h1><p>Covers support after 18:00 Cairo. Custom role · rank 40 · 2 members</p></div><div style="display:flex;gap:8px"><span class="btn b-out">Duplicate</span><span class="btn b-out" style="color:var(--color-brand-red)">Delete role</span></div></div>
+    <div class="tabs"><span class="on">Permissions</span><span>Notifications</span><span>Members (2)</span><span>Details</span></div>
+    <div style="display:flex;gap:12px;margin-bottom:12px"><div class="input" style="flex:1">🔍  Search permissions…</div><span class="btn b-out">Show only granted</span></div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="hd"><div><h3>Support desk</h3><p>3 of 3 on</p></div><span style="display:flex;gap:8px;align-items:center" class="sec">All <span class="sw on"></span></span></div>
+        <div class="permrow"><div class="l"><b>See the support queue</b><span>support.view</span></div><span class="pill p-teal">View</span><span class="sw on"></span></div>
+        <div class="permrow"><div class="l"><b>Reply to and update tickets</b><span>support.reply</span></div><span class="pill p-amber">Act</span><span class="sw on"></span></div>
+        <div class="permrow" style="border:0"><div class="l"><b>Assign, bulk-edit and delete tickets</b><span>support.manage</span></div><span class="pill p-amber">Act</span><span class="sw on"></span></div>
+      </div>
+      <div class="panel">
+        <div class="hd"><div><h3>Users</h3><p>2 of 12 on</p></div><span style="display:flex;gap:8px;align-items:center" class="sec">All <span class="sw"></span></span></div>
+        <div class="permrow"><div class="l"><b>Browse and open user profiles</b><span>users.view</span></div><span class="pill p-teal">View</span><span class="sw on"></span></div>
+        <div class="permrow"><div class="l"><b>See full email, phone and location</b><span>users.pii</span></div><span class="pill p-amber">Act</span><span class="sw on"></span></div>
+        <div class="permrow"><div class="l"><b>Reset a user’s account</b><span>users.reset · erases all their data</span></div><span class="pill p-red">Danger</span><span class="sw"></span></div>
+        <div class="permrow" style="border:0"><div class="l"><b>Permanently delete a user</b><span>users.delete · owner only</span></div><span class="pill p-grey">Owner only</span><span class="sw dis"></span></div>
+      </div>
+      <div class="panel">
+        <div class="hd"><div><h3>Inbox &amp; notifications</h3><p>1 of 4 on · new</p></div><span style="display:flex;gap:8px;align-items:center" class="sec">All <span class="sw"></span></span></div>
+        <div class="permrow"><div class="l"><b>Create to-dos</b><span>todos.create</span></div><span class="pill p-amber">Act</span><span class="sw on"></span></div>
+        <div class="permrow"><div class="l"><b>See all open to-dos, assign anyone, dismiss</b><span>todos.manage</span></div><span class="pill p-amber">Act</span><span class="sw"></span></div>
+        <div class="permrow"><div class="l"><b>Change who gets which notification</b><span>notify.routing</span></div><span class="pill p-red">Danger</span><span class="sw"></span></div>
+        <div class="permrow" style="border:0"><div class="l"><b>Change what roles can do</b><span>roles.manage · only what you hold, only lower ranks</span></div><span class="pill p-red">Danger</span><span class="sw"></span></div>
+      </div>
+      <div class="panel">
+        <div class="hd"><div><h3>Product health</h3><p>0 of 8 on</p></div><span style="display:flex;gap:8px;align-items:center" class="sec">All <span class="sw"></span></span></div>
+        <div class="permrow"><div class="l"><b>See app crashes and errors</b><span>crashes.view</span></div><span class="pill p-teal">View</span><span class="sw"></span></div>
+        <div class="permrow" style="border:0"><div class="l"><b>See the SMS pipeline and error queue</b><span>sms.view</span></div><span class="pill p-teal">View</span><span class="sw"></span></div>
+      </div>
+    </div>
+    <div class="sticky" style="margin-top:8px"><div><b>2 changes</b> <span class="chip plus">+ support.manage</span><span class="chip minus">− users.logs</span> <span class="muted" style="font-size:12px">Saving signs the 2 members out of the portal.</span></div><div style="display:flex;gap:8px"><span class="btn b-out">Discard</span><span class="btn b-pri">Save changes</span></div></div>
+  </div>
+</div>
+
+<!-- ============ 6. Role editor: Notifications (routing per role) ============ -->
+<h2>6. Role editor: Notifications (routing for this role)</h2>
+<p class="lede">The events this role hears about, grouped by area, with Push and Email per event. These routes are inactive while the mode is “Everyone gets all”, so they can be prepared before switching. An event this role cannot open is flagged.</p>
+<div class="desk">
+  <div class="main">
+    <div class="ph"><div><span class="muted">Team &amp; roles › Roles ›</span><h1><span class="dot" style="background:var(--color-cat-3);width:14px;height:14px"></span>Night support</h1></div></div>
+    <div class="tabs"><span>Permissions</span><span class="on">Notifications</span><span>Members (2)</span><span>Details</span></div>
+    <div class="panel" style="background:var(--color-brand-amber-soft);border-color:transparent"><div style="padding:12px 16px;color:var(--color-brand-amber)"><b>Routing is “Everyone gets all” right now.</b> These settings are saved and take effect when you switch to “By role” in Notifications.</div></div>
+    <div class="panel">
+      <table>
+        <tr><th>Event</th><th>Severity</th><th>Due</th><th>Push</th><th>Email</th><th></th></tr>
+        <tr><td colspan="6" class="cap" style="padding-top:14px">Support</td></tr>
+        <tr><td><b>New ticket</b><div class="muted" style="font-size:12px">Closes on the first reply</div></td><td><span class="pill p-teal">Normal</span></td><td>4h</td><td><span class="sw on"></span></td><td><span class="sw on"></span></td><td></td></tr>
+        <tr><td><b>Ticket unassigned over 4h</b></td><td><span class="pill p-amber">High</span></td><td>2h</td><td><span class="sw on"></span></td><td><span class="sw on"></span></td><td></td></tr>
+        <tr><td><b>User waiting for a reply over 8h</b></td><td><span class="pill p-amber">High</span></td><td>4h</td><td><span class="sw on"></span></td><td><span class="sw"></span></td><td></td></tr>
+        <tr><td><b>New feature idea</b></td><td><span class="pill p-grey">Low</span></td><td>3d</td><td><span class="sw"></span></td><td><span class="sw"></span></td><td></td></tr>
+        <tr><td colspan="6" class="cap" style="padding-top:14px">Product health</td></tr>
+        <tr><td><b>New or reopened crash</b></td><td><span class="pill p-amber">High</span></td><td>24h</td><td><span class="sw"></span></td><td><span class="sw"></span></td><td><span class="pill p-amber">Role can’t open crashes</span></td></tr>
+        <tr><td><b>Payment webhook stuck</b></td><td><span class="pill p-red">Urgent</span></td><td>2h</td><td><span class="sw"></span></td><td><span class="sw"></span></td><td></td></tr>
+        <tr><td colspan="6" class="cap" style="padding-top:14px">Access</td></tr>
+        <tr><td><b>Financial access request</b><div class="muted" style="font-size:12px">Always goes to approvers only</div></td><td><span class="pill p-red">Urgent</span></td><td>1h</td><td><span class="sw dis"></span></td><td><span class="sw dis"></span></td><td><span class="pill p-grey">Fixed</span></td></tr>
+      </table>
+    </div>
+    <div class="sticky"><div><b>1 change</b> <span class="chip minus">− Email: user waiting for a reply</span></div><div style="display:flex;gap:8px"><span class="btn b-out">Discard</span><span class="btn b-pri">Save routes</span></div></div>
+  </div>
+</div>
+
+<!-- ============ 7. Role editor: Members (extras + denies) ============ -->
+<h2>7. Role editor: Members (per-person exceptions)</h2>
+<p class="lede">Per-person extras (existing) and denies (new) let one person differ from the role without cloning it. Effective permissions = role + extras − denies.</p>
+<div class="desk">
+  <div class="main">
+    <div class="tabs"><span>Permissions</span><span>Notifications</span><span class="on">Members (2)</span><span>Details</span></div>
+    <div class="panel">
+      <table>
+        <tr><th>Teammate</th><th>Extra permissions</th><th>Denied</th><th>Effective</th><th></th></tr>
+        <tr><td><b>Karim Fawzy</b><div class="muted" style="font-size:12px">Support · since Nov</div></td><td><span class="chip plus">+ crashes.view</span></td><td class="muted">None</td><td>9</td><td><span class="btn b-ghost">Edit</span></td></tr>
+        <tr><td><b>Nour Samir</b><div class="muted" style="font-size:12px">Support · trial month</div></td><td class="muted">None</td><td><span class="chip minus">− users.pii</span></td><td>7</td><td><span class="btn b-ghost">Edit</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+<p class="legend"><span>Touch targets: buttons and switches sit in rows of at least 44px. Desktop density (<code>size="sm"</code>) only where the design system allows it for admin.</span></p>
+</div>
+</body>
+</html>
