@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   const { service, role } = g.ctx
   const [staff, roles, creds, sessions] = await Promise.all([
     service.from('admin_staff').select('id, email, user_id, display_name, department, role_key, extra_permissions, denied_permissions, notify_email, status, created_at, last_login_at').order('created_at'),
-    service.from('admin_roles').select('key, name, description, rank, permissions, is_system, color').order('rank'),
+    service.from('admin_roles').select('key, name, description, rank, permissions, is_system, color, updated_at').order('rank'),
     service.from('admin_credentials').select('user_id, setup_completed_at'),
     service.from('admin_sessions').select('user_id').is('revoked_at', null).gt('expires_at', new Date().toISOString()),
   ])
@@ -60,7 +60,14 @@ function heldBy(ctx: AdminContext, perms: readonly string[]): boolean {
 }
 
 /** Changing what roles can do needs roles.manage (the owner hands it out); everything else keeps needing staff.manage. */
-const ROLE_OPS = new Set(['set_role_permissions', 'duplicate_role'])
+const ROLE_OPS = new Set(['set_role_permissions', 'duplicate_role', 'upsert_role'])
+
+/** Returned when the row changed after the editor loaded it (lost-update guard). Nothing is written. */
+const STALE_ROLE = 'Someone else changed this role while you were editing. Reload to see their changes, then try again.'
+const STALE_MEMBER = 'Someone else changed this person’s access while you were editing. Reload, then try again.'
+
+const grantable = (perms: readonly string[]) => [...new Set(perms.filter(isPermission).filter((p) => !(OWNER_ONLY as readonly string[]).includes(p)))]
+const sameSet = (a: readonly string[], b: readonly string[]) => { const x = new Set(a); const y = new Set(b); return x.size === y.size && [...x].every((p) => y.has(p)) }
 
 export async function POST(req: Request) {
   const g = await guardAdmin(req, { permission: ['staff.manage', 'roles.manage'] })
@@ -99,22 +106,28 @@ export async function POST(req: Request) {
     const r = body.role
     if (!r || !KEY_RE.test(r.key) || r.key === OWNER_ROLE) return bad('Role keys use lowercase letters, numbers and underscores.')
     if (!r.name?.trim()) return bad('Give the role a name.')
-    const perms = (r.permissions ?? []).filter(isPermission).filter((p) => !(OWNER_ONLY as readonly string[]).includes(p))
-    if (!heldBy(ctx, perms)) return bad('You can only grant permissions you hold.', 403)
     const rank = Math.floor(r.rank ?? 50)
-    if (!outranks(ctx.role.rank, rank)) return bad('A custom role must rank below your own.', 403)
-    const { data: existing } = await ctx.service.from('admin_roles').select('is_system, rank').eq('key', r.key).maybeSingle()
+    if (!Number.isFinite(rank) || !outranks(ctx.role.rank, rank)) return bad('A custom role must rank below your own.', 403)
+    const { data: existing } = await ctx.service.from('admin_roles').select('is_system, rank, permissions, updated_at').eq('key', r.key).maybeSingle()
     if (existing?.is_system) return bad('System roles cannot be edited.', 403)
-    if (existing && !outranks(ctx.role.rank, existing.rank)) return bad('You cannot edit a role at or above your level.', 403)
+    // Bounded by the diff against what is stored: a delegate may save a lower role holding a key they lack, untouched.
+    const v = checkRolePermissions(actor, { key: r.key, rank: existing?.rank ?? rank }, existing?.permissions ?? [], [...new Set(r.permissions ?? [])])
+    if (!v.ok) return bad(v.reason, 403)
+    if (existing && body.version !== existing.updated_at) return bad(STALE_ROLE, 409)
     if (!(await stepUp(ctx, body))) return bad(STEP_UP_ERROR, 401)
-    const { data: beforeRole } = await ctx.service.from('admin_roles').select('permissions, rank').eq('key', r.key).maybeSingle()
-    const { error } = await ctx.service.from('admin_roles').upsert({ key: r.key, name: r.name.trim().slice(0, 40), description: (r.description ?? '').slice(0, 200), rank, permissions: perms, is_system: false })
-    if (error) return bad('Could not save the role.', 500)
+    const perms = grantable(r.permissions ?? [])
+    const row = { name: r.name.trim().slice(0, 40), description: (r.description ?? '').slice(0, 200), rank, permissions: perms }
     if (existing) {
+      const { data: saved, error } = await ctx.service.from('admin_roles').update(row).eq('key', r.key).eq('updated_at', existing.updated_at).select('key')
+      if (error) return bad('Could not save the role.', 500)
+      if (!saved?.length) return bad(STALE_ROLE, 409)
       const { data: holders } = await ctx.service.from('admin_staff').select('user_id').eq('role_key', r.key)
       for (const h of holders ?? []) if (h.user_id) await revokeAllAdminSessions(ctx.service, h.user_id)
+    } else {
+      const { error } = await ctx.service.from('admin_roles').insert({ key: r.key, ...row, is_system: false })
+      if (error) return bad(error.code === '23505' ? 'A role with that key exists.' : 'Could not save the role.', error.code === '23505' ? 409 : 500)
     }
-    await ctx.audit('staff.role_upsert', { targetType: 'role', targetId: r.key, summary: `Saved role ${r.key}`, metadata: { permissions: perms, rank, before: beforeRole } })
+    await ctx.audit('staff.role_upsert', { targetType: 'role', targetId: r.key, summary: `Saved role ${r.key}`, metadata: { added: v.added, removed: v.removed, permissions: perms, rank, before: existing ? { permissions: existing.permissions, rank: existing.rank } : null } })
     return json({ ok: true })
   }
 
@@ -123,22 +136,26 @@ export async function POST(req: Request) {
     if (changes.length === 0 || changes.length > 40) return bad('Nothing to change.')
     if (changes.some((c) => c.key === OWNER_ROLE)) return bad('The owner role cannot be changed.', 403)
     if (new Set(changes.map((c) => c.key)).size !== changes.length) return bad('List each role once.')
-    const { data: roles } = await ctx.service.from('admin_roles').select('key, rank, permissions').in('key', changes.map((c) => c.key))
+    const { data: roles } = await ctx.service.from('admin_roles').select('key, rank, permissions, updated_at').in('key', changes.map((c) => c.key))
     if ((roles ?? []).length !== changes.length) return bad('Unknown role.', 404)
     // Strictly downward; only the keys that change are bounded by what the actor holds.
     for (const c of changes) {
       const role = roles!.find((r) => r.key === c.key)!
       const v = checkRolePermissions(actor, { key: role.key, rank: role.rank }, role.permissions, [...new Set(c.permissions)])
       if (!v.ok) return bad(`${c.key}: ${v.reason}`, 403)
+      if (c.version !== role.updated_at) return bad(STALE_ROLE, 409)
     }
     if (!(await stepUp(ctx, body))) return bad(STEP_UP_ERROR, 401)
     for (const c of changes) {
-      const perms = [...new Set(c.permissions.filter(isPermission).filter((p) => !(OWNER_ONLY as readonly string[]).includes(p)))]
-      const { error } = await ctx.service.from('admin_roles').update({ permissions: perms }).eq('key', c.key)
+      const before = roles!.find((r) => r.key === c.key)!
+      const perms = grantable(c.permissions)
+      // The stamp check is in the write itself, so an edit that lands between the read above and here still wins.
+      const { data: saved, error } = await ctx.service.from('admin_roles').update({ permissions: perms }).eq('key', c.key).eq('updated_at', before.updated_at).select('key')
       if (error) return bad('Could not save a role. Nothing after it was changed.', 500)
+      if (!saved?.length) return bad(STALE_ROLE, 409)
       const { data: holders } = await ctx.service.from('admin_staff').select('user_id').eq('role_key', c.key)
       for (const h of holders ?? []) if (h.user_id) await revokeAllAdminSessions(ctx.service, h.user_id)
-      await ctx.audit('staff.role_permissions', { targetType: 'role', targetId: c.key, summary: `Changed what ${c.key} can do`, metadata: { permissions: perms, before: { permissions: roles?.find((r) => r.key === c.key)?.permissions ?? null } } })
+      await ctx.audit('staff.role_permissions', { targetType: 'role', targetId: c.key, summary: `Changed what ${c.key} can do`, metadata: { added: perms.filter((p) => !before.permissions.includes(p)), removed: before.permissions.filter((p) => !perms.includes(p)), permissions: perms, before: { permissions: before.permissions } } })
     }
     return json({ ok: true })
   }
@@ -178,7 +195,7 @@ export async function POST(req: Request) {
   }
 
   if (!body.id || !UUID_RE.test(body.id)) return bad('Unknown staff member.')
-  const { data: member } = await ctx.service.from('admin_staff').select('id, email, user_id, role_key, extra_permissions, denied_permissions, status').eq('id', body.id).maybeSingle()
+  const { data: member } = await ctx.service.from('admin_staff').select('id, email, user_id, role_key, extra_permissions, denied_permissions, status, updated_at').eq('id', body.id).maybeSingle()
   if (!member) return bad('Staff member not found.', 404)
   if (member.role_key === OWNER_ROLE) return bad('The owner account cannot be changed.', 403)
   const memberRole = await roleRank(ctx, member.role_key)
@@ -200,12 +217,16 @@ export async function POST(req: Request) {
       if (!v.ok) return bad(v.reason, 403)
       patch.role_key = body.roleKey
     }
-    if (body.extraPermissions !== undefined || body.deniedPermissions !== undefined) {
+    const touchesArrays = body.extraPermissions !== undefined || body.deniedPermissions !== undefined
+    if (touchesArrays) {
       const extraAfter = body.extraPermissions !== undefined ? [...new Set(body.extraPermissions)] : member.extra_permissions
       const deniedAfter = body.deniedPermissions !== undefined ? [...new Set(body.deniedPermissions)] : member.denied_permissions
       // Bounded by the diff: adding an extra or lifting a deny is a grant, so the actor must hold the key.
       const v = checkMemberOverrides(actor, { key: member.role_key, rank: memberRole.rank }, { extraBefore: member.extra_permissions, extraAfter, deniedBefore: member.denied_permissions, deniedAfter })
       if (!v.ok) return bad(v.reason, 403)
+      // Lost-update guard: the editor sends the arrays it loaded; any other change to them since then is a conflict.
+      // Compared by content, not by updated_at, which also moves on sign-in and other unrelated writes.
+      if (!body.base || !sameSet(body.base.extraPermissions, member.extra_permissions) || !sameSet(body.base.deniedPermissions, member.denied_permissions)) return bad(STALE_MEMBER, 409)
       if (body.extraPermissions !== undefined) patch.extra_permissions = extraAfter.filter(isPermission)
       if (body.deniedPermissions !== undefined) patch.denied_permissions = deniedAfter.filter(isPermission)
       dangerGrant = v.needsStepUp
@@ -214,8 +235,12 @@ export async function POST(req: Request) {
     if (body.department !== undefined) patch.department = body.department.trim().slice(0, 40) || null
     if (Object.keys(patch).length === 0) return bad('Nothing to change.')
     if ((patch.role_key || patch.extra_permissions || dangerGrant) && !(await stepUp(ctx, body))) return bad(STEP_UP_ERROR, 401)
-    const { error } = await ctx.service.from('admin_staff').update(patch).eq('id', member.id)
+    // When the arrays change, the write also matches the stamp read above, so nothing can slip in between.
+    let write = ctx.service.from('admin_staff').update(patch).eq('id', member.id)
+    if (touchesArrays) write = write.eq('updated_at', member.updated_at)
+    const { data: saved, error } = await write.select('id')
     if (error) return bad('Could not update.', 500)
+    if (!saved?.length) return bad(STALE_MEMBER, 409)
     if (patch.role_key || patch.extra_permissions || patch.denied_permissions) {
       if (member.user_id) await revokeAllAdminSessions(ctx.service, member.user_id)
     }
