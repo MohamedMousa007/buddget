@@ -347,3 +347,26 @@ Emulator `buddget_api35`, debug APK `app.buddget` (dev API). Shots in `docs/qa/d
 - P3: Undo toast after the first plan activation did not respond to my tap (worked on replace); not confirmed, retest by hand.
 - P3: forgot-password success toast not observable; verify by eye on device.
 - P3: compositor glitch garbles the top header strip on the emulator (known, emulator only).
+
+## Round 8 (dev 73428603, native padding)
+
+Emulator `buddget_api35`, debug APK `app.buddget` (dev API, built after the 73428603 commit). Shots in `docs/qa/device-1209/android/round8/`. Users `qa-e2e-and9-*` (t1 and t2 fresh staff, f1 forgot-password); staff rows (viewer, active) made before first sign-in; flag `planner_v3` (enabled, rollout 0) inserted, then deleted. Cleanup: 0 `and9` users, 0 staff rows, 0 flag rows (SQL count). React #418: 0 lines in logcat. The `__qa` seed helpers do not exist in the native bundle, so data was entered through the UI (income 30,000, NBE account 5,000, one 250 expense). Measured with CDP: `innerHeight` 839 (= 2202 px / 2.625) at rest, `env(safe-area-inset-top/bottom)` 0, tab bar bottom = 839 (flush above the nav bar, no extra gap). Strip colours sampled from the screenshots.
+
+| # | Check | Result |
+|---|-------|--------|
+| 1 | No double gap, no overlap | PASS light and dark: header (Flow, Budget, Settings, Accounts, Debts, Plan and billing), tab bar, Add sheet, nested sheets (currency, payment methods, bank picker, category), reminders sheet, "setup saved" full-screen page, /start pages, sign-in; tour bar, spotlight on the + button, toasts and the Buddgy orb sit where they should (`21`, `22`, `48`, `50`, `54`, `36..40`, `20`, `18`, `57`) |
+| 2 | Keyboard | PASS: amount in the income sheet (`33`), balance in the account sheet (`42`), expense amount (`52`), builder rent page (`46`, Continue above the keyboard), builder free text (`25`), onboarding free text (`10`), Buddgy composer (`94`), bank search (`39`). Closing restores the layout on all but two: see findings 2 and 3 |
+| 3 | Bar strips = app theme | PASS: light (244,247,246) and dark (10,16,15) strips equal the page background in all four OS x app pairs; status icons stay readable (dark on light, light on dark), nav pill contrasts. Live OS switch while open repaints without a gap (`70`, `71`). Cold start flash: system splash follows the OS, not the app (see finding 4) |
+| 4 | Header after sign-in, 5 min, 3 cold starts | PARTIAL: after sign-in (06:29) and at 06:34 header below the status bar, height 839 (`92`, `107`); cold starts 1-3, 5-9 and after live OS switches all 839. One cold start (OS dark, app light, right after a theme change) came up with height 915 (2402 px): header under the status bar and the tab bar under the nav bar (`72-cold4-final`). Not reproduced in 8 more cold starts |
+| 5 | Forgot password | PASS: code, new password, "Your password is updated." visible for ~20 frames on the /start screen (fresh user) (`88`, `89`) |
+| 6 | Other | tour spotlight, toasts, orb: OK. App dark with OS light (opposite of Round 7) tested: strips and icons correct |
+
+### Findings
+- P1/P2 (intermittent, 1 of 12 cold starts): the Round 7 bug is not gone. Cold start with OS dark and app light, right after switching the app theme: window not padded (`innerHeight` 915), status icons draw over the header ring, the tab bar sits under the nav bar. `72-cold4-final.png`, `61`/`73` frames. No `SafeAreaPadding` log line to confirm; cause not found.
+- P2: onboarding (/start) pages scroll by 144 px (AppShell `pb-[9rem]` on a page with no tab bar). Open the keyboard on the free-text page and close it: `scrollY` stays 144, the back arrow is gone and every following page sits 144 px high with a blank band above the nav bar (`13`, `14`, `113`). Same after the basics name field.
+- P3: Buddgy chat card stays tall after the keyboard closes (top 45 vs 150 at rest) until it is closed and reopened (`97` vs `98`).
+- P3: cold start flash: OS-light with app-dark shows the light system splash for ~4 s before the dark app; OS-dark with app-light shows dark splash, the dark Buddgy splash, then light (`62`, `73`).
+- P3: onboarding basics: with the keyboard open the Continue button is below the fold (page 769 px tall, window 527); the user must scroll (`06`).
+- P3: tab bar stays hidden while a field keeps focus after the keyboard is closed with Back (builder free text, `27`); returns on blur.
+- P3: "Your password is updated" toast covers the wordmark on /start; Buddgy orb shows on the reset-password page.
+- P3 (emulator compositor glitch, known): garbled strips at the header and ghost duplicates during sheet transitions.
