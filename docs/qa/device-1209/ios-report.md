@@ -287,3 +287,36 @@ Arabic answer (verbatim, pasted question "ما هي أعلى فئة صرف عن�
 - P2: Save more reserve proposal (13,950) and spare proposal (8,050) differ from the brief's ~9,050 / ~7,800, and the "estimated" label is absent; may be input-dependent.
 - P3: Continue floats over the amount and due-day row on the rent page with the keyboard open.
 - P3 (test note): `simctl pbcopy` of Arabic can paste as mojibake on a first paste; pasting again after `LC_ALL=en_US.UTF-8` worked. The paste menu needs a second long-press.
+
+## Round 11 app-wide (dev 9cea5d63)
+
+Debug build, iPhone 17 simulator, dev API. Users `qa-e2e-ios11-*` (A seeded: 5 accounts incl. a credit card, 90 expenses over 2 months, salary, 2 goals, 3 debts; B created, unused). One viewer `admin_staff` row each. The owner stopped the app-wide sweep after R1-R5 and the builder re-checks; only Flow, Add-income, Installment, Debts, Savings, Accounts and the Budget builder were seen. No Arabic, no dark mode, no other screens: NOT RUN. Shots in `docs/qa/device-1209/ios/round11/`. Note: simulator screenshots lag the screen by 1-3 s, so every shot was taken after a wait; the soft keyboard did not always show (the `set_keyboard` tool failed twice with SIGTERM), see R5.
+
+| # | Check | Verdict |
+|---|-------|---------|
+| R1 | Flow: delete an entry, confirm | FAIL (3 of 3). After Delete the list stops scrolling (touch scroll does nothing) while taps still work. Try 1: stayed dead across Flow, Accounts, Savings until relaunch. Try 2: dead after Delete; opening any row sheet and closing it brought scrolling back. Control after a fresh relaunch (no delete): scrolls fine. Steps: Flow, tap row, trash icon, Delete, drag up on the list. `r1-confirm`, `r1b-confirm`, `r1b-scroll`, `r1-control`, `r1b-after-close` |
+| R2 | Add income: amount, Type, Received in, then the note | PASS. Save income stays visible with the keyboard open (above the accessory bar) and after closing it; saving was not pressed. Amount keyboard alone: CTA visible. `r2-amount-kb4`, `r2-note-kb3`, `r2-kb-closed` |
+| R3 | Unsaved input, X / swipe-down, Keep editing / Discard | PASS for X: prompt "Save your changes?" with Save income / Discard changes / Keep editing; Keep editing (3 times) returns to the intact sheet, no blank dimmed screen; Discard closes cleanly. Swipe-down on a dirty sheet (2 tries) does nothing: no prompt, no dismiss (P3, X is the only exit). `r3-prompt`, `r3-keep1`, `r3-swipe-prompt2`, `r3-discard` |
+| R4 | New installment: is the name clearly editable | PASS, weak. Name shows as italic "Type a name here" with a dashed underline and a pencil icon, but nothing says "What did you buy?"; Add plan is disabled with only the small hint "Name the item to add it." (P3). `r4-inst-sheet` |
+| R5 | Installment 28,000, 12 payments, every Quarter | PASS with a data bug. Add plan is visible at the bottom with no keyboard and saves; with the name keyboard the accessory bar covers the bottom ~15 px of the button (CTA still tappable above the bar; soft keyboard itself could not be shown, so a full keyboard is NOT verified). After saving, the Debts row says "28,000 a month" although Every is Quarter (P2). `r5-rest`, `r5-name-kb`, `r5-saved` |
+
+### Builder re-checks
+- Undo right after the FIRST activation: PASS. After "Use this plan" the modal "Your first plan is ready." shows "Undo: not active yet"; tapped, the plan list showed the plan as Draft and the DB row went `ready` -> `draft` (1 activation row kept, plan_id unchanged). Log lines: NOT captured; the WKWebView console does not reach `log stream` for `process == "App"` (0 lines containing `[budget] undo activation` or `budget_plan_activations`). `act1`, `act2`
+- Blank then leave (fresh user, no active plan): PASS. Blank opens "Build it yourself" (copy of 1 line); X then Leave; `budget_plans` stayed at 0 rows before and after. Odd copy: the Leave dialog says "Your answers are saved" though none were given (P3). Not re-run with an active plan. `blank1`, `blank2`, `blank3`
+- /budget-setup loads: PASS via New plan on the Budget page (the guided entry shows "Continue Save more" draft plus the three intents within 6 s, no endless skeleton). The URL itself was not opened. `setup1`
+
+### Findings
+| Sev | Finding | Shot / steps |
+|-----|---------|--------------|
+| P1 | Flow list stops scrolling after deleting an entry (see R1); may persist across tabs until relaunch | `r1b-scroll`; Flow, open row, trash, Delete, drag up |
+| P2 | Installment row says "28,000 a month" for a quarterly plan | `r5-saved`; New installment, Per payment 28,000, 12, Every Quarter, name, Add plan |
+| P2 | Installments empty state is blank (header "Plans 0" and Add only, no message or illustration) | `inst-empty`; Debts, Installments with a fresh user |
+| P3 | Dirty sheet ignores swipe-down (no prompt, no dismiss) | `r3-swipe-prompt2` |
+| P3 | With the keyboard open on the note, the sheet slides under the status bar (amount and X off screen) and shows list content through a translucent gap between CTA and accessory bar | `r2-note-kb3` |
+| P3 | Installment name has no "What did you buy?" prompt; disabled CTA hint is small | `r4-inst-sheet` |
+| P3 | Plan Review page: after Skip-ing every question, "20 open" questions and an "Extra to CIB Credit" not-funded line; Blank leave dialog says "answers are saved" | `save14`, `blank2` |
+| P3 | Savings first load shows a "Zakat on silver or gold?" popover that overlaps the header | `t-sav` (steps: sign in, open Savings) |
+| P3 | Accounts: two stacked "Cash is short ..." warning cards with large buttons push the account list below the fold | `r1-tab` |
+
+### Per-screen PASS (seen only)
+Flow (list, transaction sheet, delete confirm), Add sheet, Add income sheet and nested Income type / Payment methods sheets, discard prompt, Debts (Borrow, Installments), New installment sheet and How often sheet, Budget builder entry, Blank builder, guided Save more flow (home, bills, day-to-day, debts, goals, plan), plan review, activation modal, Undo. Everything else: NOT RUN.
