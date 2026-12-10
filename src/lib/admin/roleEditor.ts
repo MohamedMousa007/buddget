@@ -50,6 +50,10 @@ export function canToggle(a: Actor, role: RoleRef, p: Permission): boolean {
 /** A group's master switch: sets every key the actor may toggle, leaves the rest as they are. */
 export function setGroup(current: readonly string[], keys: readonly Permission[], on: boolean, toggleable: (p: Permission) => boolean): string[] {
   const next = new Set(current)
-  for (const p of keys) if (toggleable(p)) (on ? next.add(p) : next.delete(p))
+  for (const p of keys) {
+    if (!toggleable(p)) continue
+    if (on) next.add(p)
+    else next.delete(p)
+  }
   return [...next]
 }
