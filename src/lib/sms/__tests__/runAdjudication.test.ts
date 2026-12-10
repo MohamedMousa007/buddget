@@ -108,3 +108,21 @@ describe('N10: corrections are validated against the real body', () => {
     expect(validateCorrection(undefined, BODY)).toBeUndefined()
   })
 })
+
+describe('the NULL-template group never takes a template slot (audit 2026-12-02)', () => {
+  it('adjudicates the two real templates even when the RPC lists the NULL group first', async () => {
+    const asked: unknown[] = []
+    const service = {
+      rpc: vi.fn(async () => ({ data: [{ template_id: null }, { template_id: 't1' }, { template_id: 't2' }] })),
+      from: () => {
+        const c: Record<string, unknown> = {}
+        for (const m of ['select', 'is', 'lt', 'order', 'limit']) c[m] = () => c
+        c.eq = (col: string, v: unknown) => { if (col === 'template_id') asked.push(v); return c }
+        c.then = (res: (v: unknown) => unknown) => Promise.resolve({ data: [] }).then(res)
+        return c
+      },
+    }
+    await runAdjudication(service as never, { askModel: vi.fn() })
+    expect(asked).toEqual(['t1', 't2'])
+  })
+})

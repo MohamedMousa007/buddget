@@ -13,7 +13,7 @@ describe('the account display name (W2)', () => {
   })
   it.each([
     ['components/features/accounts/AccountRow.tsx', 'const title = accountDisplayName(method)'],
-    ['components/features/accounts/CardRow.tsx', '`${accountDisplayName(parent)} ${kind}`'],
+    ['components/features/accounts/CardRow.tsx', 'nameWithKind(accountDisplayName(parent), kind)'],
     ['components/features/expenses/MethodValue.tsx', '{accountDisplayName(method)}'],
     ['components/features/accounts/AddAccountSheet.tsx', 'saveFirstBody(label.trim() || provider.trim())'],
     ['components/features/payments/PaymentMethodPicker.tsx', '(parentOf(selPay) ?? selPay).label?.trim() ||'],

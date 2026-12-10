@@ -29,17 +29,19 @@ interface CurrencySingleProps {
   includeGold?: boolean
   /** Restrict the list to these codes (defaults to all fiat, +XAU when includeGold). */
   codes?: readonly string[]
+  /** A short caveat under a currency's name; see `CurrencyList`. */
+  note?: (code: string) => string | undefined
   zIndexClassName?: string
 }
 
-function CurrencySingleBody({ open, value, onSelect, onClose, base, includeGold, codes, zIndexClassName }: Omit<CurrencySingleProps, 'dual'>) {
+function CurrencySingleBody({ open, value, onSelect, onClose, base, includeGold, codes, note, zIndexClassName }: Omit<CurrencySingleProps, 'dual'>) {
   const c = useT().inlineCopy.currencyPicker
   useEscapeClose(open, onClose)
   return (
     <ModalShell open={open} onBackdropClick={onClose} zIndexClassName={zIndexClassName ?? 'z-[110]'} panelClassName="md:w-[440px]" padContent>
       <div className="flex min-h-0 flex-1 flex-col gap-3">
         <V3SheetHeader title={c.title} onClose={onClose} />
-        <CurrencyList value={value} onSelect={onSelect} base={base} includeGold={includeGold} codes={codes} />
+        <CurrencyList value={value} onSelect={onSelect} base={base} includeGold={includeGold} codes={codes} note={note} />
       </div>
     </ModalShell>
   )

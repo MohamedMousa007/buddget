@@ -60,12 +60,12 @@ describe('readGeminiText', () => {
 describe('runLookup', () => {
   it('filters by merchant and range, excludes refunds, groups by month', () => {
     const out = runLookup(store, { kind: 'expenses', from: '2026-08-01', to: '2026-08-31', text: 'talabat', groupBy: 'month' })
-    expect(out).toContain('2 items, total AED 200')
-    expect(out).toContain('- 2026-08: AED 200 (2)')
+    expect(out).toContain('2 items, total 200 AED')
+    expect(out).toContain('- 2026-08: 200 AED (2)')
     expect(runLookup(store, { from: '2026-09-01', to: '2026-09-30', category: 'Enjoyment' })).toContain('No expenses match')
   })
   it('filters by payment method name', () => {
-    expect(runLookup(store, { paymentMethod: 'cash', groupBy: 'none' })).toContain('1 items, total AED 40')
+    expect(runLookup(store, { paymentMethod: 'cash', groupBy: 'none' })).toContain('1 items, total 40 AED')
   })
 })
 

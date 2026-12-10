@@ -22,7 +22,11 @@ const config: CapacitorConfig = {
   },
   android: {
     allowMixedContent: false,
-    captureInput: true,
+    /**
+     * No `captureInput`: it hands every field a bare BaseInputConnection (CapacitorWebView.onCreateInputConnection)
+     * that never fills EditorInfo, so the keyboard saw plain text everywhere and `inputMode="decimal"` amount fields
+     * opened QWERTY on Android.
+     */
     minWebViewVersion: 111,
     /** Off unless explicitly requested (`CAP_WEBVIEW_DEBUG=1 npx cap sync`): a bare sync must never ship a remotely inspectable WebView. */
     webContentsDebuggingEnabled: process.env.CAP_WEBVIEW_DEBUG === '1',
@@ -53,9 +57,15 @@ const config: CapacitorConfig = {
     SocialLogin: {
       providers: { facebook: false },
     },
+    // Without this the Android SystemBars plugin defaults to the OS theme on cold start, before JS can run.
+    // The app's viewport is `viewport-fit=cover`; saying so up front stops the plugin padding the first layout and
+    // dropping the padding after page load, which left the header under the status bar on some cold starts.
+    // Insets: `SafeAreaPadding.kt` pads the window natively, so the plugin's own handling is off.
+    SystemBars: { style: 'LIGHT', insetsHandling: 'disable' },
+    // Product default theme is light; the JS layer re-syncs to the stored theme on boot (src/lib/native/statusBar.ts).
     StatusBar: {
-      style: 'DARK',
-      backgroundColor: '#0A100F',
+      style: 'LIGHT',
+      backgroundColor: '#F4F7F6',
     },
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],

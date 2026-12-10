@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { OptionSheet } from '@/components/ui/OptionSheet'
 import { cn } from '@/lib/utils'
 import { useCategoryLabel } from '@/hooks/useCategoryLabel'
+import { useLocale } from '@/lib/i18n'
+import { catAr, lab } from '@/lib/i18n/planner/plannerEngineAr'
 import { BUDGET_BLOCKS } from '@/lib/budget/blocks'
 import type { LineView, PlanView } from '@/lib/budget/planView.types'
 import type { BudgetBlock } from '@/lib/store/types'
@@ -15,6 +17,28 @@ import { formatWhole } from '@/lib/utils/formatters'
 import { useDebtsSubsLtCopy } from '@/lib/i18n/debtsSubsLtCopy'
 import { LineTile } from './LineTile'
 import { useBudgetBlocksCopy } from './useBlocksCopy'
+
+/**
+ * A line's display name: a category label; in Arabic also a fixed default ("Safety net") and, for a line the Builder made
+ * under its own name (`made`), its parts ("Extra to X"). A name the person typed stays as typed.
+ */
+export function lineName(locale: string, catLabel: (s: string) => string, name: string, made = false): string {
+  const c = catLabel(name)
+  if (locale !== 'ar' || c !== name) return c
+  return made ? lab(name) : catAr(name) ?? name
+}
+
+function useLineName(): (name: string, made?: boolean) => string {
+  const catLabel = useCategoryLabel()
+  const { locale } = useLocale()
+  return (name, made) => lineName(locale, catLabel, name, made)
+}
+
+/** Whether a stored line still carries the name the Builder gave it. */
+const builderNamed = (plan: PlanView['plan'], id: string, name: string) => {
+  const label = plan.planner?.lines?.[id]?.params?.label
+  return label != null && (name === label || name.startsWith(`${label} (`))
+}
 
 /** Brand teal, amber from 80% of the line, red once it is over (Light touch `page-budget`). */
 function barColor(usedPercent: number): string {
@@ -26,7 +50,7 @@ function barColor(usedPercent: number): string {
 /** One budget line (Light touch `page-budget`; also the top lines in Flow's desktop rail): tile, name, "X left of Y" or "X over", the amount and a thin bar. */
 export function LineRow({ lv, month, base, onOpen }: { lv: LineView; month: boolean; base: string; onOpen: () => void }) {
   const c = useDebtsSubsLtCopy().line
-  const catLabel = useCategoryLabel()
+  const catLabel = useLineName()
   const left = lv.amount - lv.spent
   const over = month && left < 0
   const sub = !month ? c.planned(Math.round(lv.percent)) : over ? c.over(formatWhole(-left), formatWhole(lv.amount)) : c.leftOf(formatWhole(left), formatWhole(lv.amount))
@@ -50,6 +74,9 @@ export function LineRow({ lv, month, base, onOpen }: { lv: LineView; month: bool
   )
 }
 
+/** A line with nothing planned and nothing spent (a short plan funds it at 0). */
+export const isUnfunded = (lv: Pick<LineView, 'amount' | 'spent'>): boolean => lv.amount === 0 && lv.spent === 0
+
 /**
  * The Budget page's list below the hero (Light touch `page-budget`): one "Categories" card with every line as a row, in
  * the plan's group order. Each group's own page (its lines and adding one) opens from a quiet row under the list, so
@@ -58,10 +85,14 @@ export function LineRow({ lv, month, base, onOpen }: { lv: LineView; month: bool
 export function BudgetLinesList({ view, onOpenBlock, onOpenLine }: { view: PlanView; onOpenBlock: (block: BudgetBlock) => void; onOpenLine: (lineId: string) => void }) {
   const blocks = useBudgetBlocksCopy()
   const c = useDebtsSubsLtCopy().line
+  const catLabel = useLineName()
   const [groupsOpen, setGroupsOpen] = useState(false)
   const month = view.mode === 'month'
   const present = BUDGET_BLOCKS.filter((b) => view.blocks[b])
-  const lines = present.flatMap((b) => view.blocks[b].lines)
+  const all = present.flatMap((b) => view.blocks[b].lines)
+  // iOS round 8: a short plan leaves some lines at 0; "0 left of 0" says nothing, so they are named once instead.
+  const unfunded = all.filter(isUnfunded)
+  const lines = all.filter((lv) => !isUnfunded(lv))
   return (
     <div className="flex flex-col">
       {lines.length > 0 ? (
@@ -74,6 +105,7 @@ export function BudgetLinesList({ view, onOpenBlock, onOpenLine }: { view: PlanV
           </Card>
         </section>
       ) : null}
+      {unfunded.length ? <p dir="auto" className="mx-1 mt-2 text-xs text-[var(--color-brand-text-muted)]" data-not-funded>{c.notFunded(unfunded.map((lv) => catLabel(lv.line.name, builderNamed(view.plan, lv.line.id, lv.line.name))).join(', '))}</p> : null}
       <Button
         variant="ghost"
         size="touch"

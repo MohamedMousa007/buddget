@@ -1,0 +1,46 @@
+{
+  "id": "v3",
+  "name": "Mostafa",
+  "country": "EG",
+  "region": "alexandria",
+  "planCur": "EGP",
+  "incomes": [
+    {
+      "id": "inc.weekly",
+      "label": "Weekly pay",
+      "value": {
+        "amt": 1800,
+        "cur": "EGP"
+      },
+      "cadence": {
+        "type": "weekly",
+        "anchor": "2026-12-03"
+      },
+      "net": true,
+      "accountId": "acc.cash",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc.cash",
+      "label": "Cash in hand",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 600,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": []
+}

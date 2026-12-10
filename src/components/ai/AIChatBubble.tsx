@@ -16,12 +16,15 @@ import { useBuddgyMood, buddgyStatusText } from '@/lib/ai/useBuddgyMood'
 import { useBuddgyLife } from '@/hooks/useBuddgyLife'
 import { NUDGE_RULES, type BuddgyNudge } from '@/lib/ai/buddgyIdeas'
 import { ORB_INSET, ORB_SIZE, clampOrbTop, dragLeft, orbRest, readViewport, safeAreaInsets, snapSide } from '@/components/features/ai-chat/panelGeometry'
+import { useOrbLow } from '@/lib/navigation/orbLow'
 
 interface AIChatBubbleProps {
-  /** Opens the chat; with a prompt, sends it straight away (a tapped tip). */
+  /** Opens the chat; with a prompt (a tapped tip), the composer is pre-filled and nothing is sent until the person sends it. */
   onOpen: (prompt?: string) => void
   /** The page has the desktop sidebar, whose bottom slot the orb rests in from 1024px. */
   sidebar?: boolean
+  /** Steps aside (nothing drawn) while something else owns the screen, such as the guided tour. */
+  hidden?: boolean
 }
 
 const TALK_MS = 1600
@@ -40,7 +43,7 @@ const onResize = (cb: () => void) => {
  * Face priority: a mood some surface owns (listening, scanning, offline…) beats
  * a tip being spoken, which beats Buddgy's own ambient life (see useBuddgyLife).
  */
-export function AIChatBubble({ onOpen, sidebar = false }: AIChatBubbleProps) {
+export function AIChatBubble({ onOpen, sidebar = false, hidden = false }: AIChatBubbleProps) {
   const t = useT()
   const [aiEnabled, setAiEnabled] = useState(false)
   const userAllowsAi = useFinanceStore((s) => s.settings.enableAI)
@@ -56,7 +59,9 @@ export function AIChatBubble({ onOpen, sidebar = false }: AIChatBubbleProps) {
   // Re-renders on resize, so the rest follows the sidebar coming and going.
   const viewWidth = useSyncExternalStore(onResize, () => window.innerWidth, () => 0)
   const viewHeight = useSyncExternalStore(onResize, () => window.innerHeight, () => 0)
-  const rest = orbRest(orb, viewWidth, viewHeight, sidebar)
+  // A screen whose controls reach the orb's spot asks it to rest at its lowest, above the tab bar (orbLow).
+  const low = useOrbLow()
+  const rest = orbRest(low ? { ...orb, top: clampOrbTop(Infinity, viewHeight, viewWidth, safeAreaInsets()) } : orb, viewWidth, viewHeight, sidebar)
   const surfaceMood = useBuddgyMood()
   const btnRef = useRef<HTMLButtonElement>(null)
   const reactRef = useRef<HTMLSpanElement>(null)
@@ -156,7 +161,7 @@ export function AIChatBubble({ onOpen, sidebar = false }: AIChatBubbleProps) {
     btn.addEventListener('lostpointercapture', end)
   }
 
-  if (!aiEnabled || !userAllowsAi) return null
+  if (!aiEnabled || !userAllowsAi || hidden) return null
 
   const mood: BuddgyMood =
     surfaceMood !== 'idle' ? surfaceMood

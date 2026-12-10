@@ -44,6 +44,9 @@ export interface PlanDeckProps {
 /** The page's compact look: tapping a card opens the sheet look on that plan. */
 export type PlanStripProps = Pick<PlanDeckProps, 'plans' | 'activeId' | 'summaries' | 'income' | 'onSelect' | 'onNew'> & { look: 'strip' }
 
+/** A plan with amounts it never learned has no honest savings rate: a dash, not the inflated figure. */
+const savingsText = (s: PlanSummary | undefined) => (s?.unknownAny ? '—' : percentText(s?.savingsRate ?? 0))
+
 export function activeFirst(plans: BudgetPlan[], activeId: string | null): BudgetPlan[] {
   return [...plans].sort((x, y) => Number(y.id === activeId) - Number(x.id === activeId))
 }
@@ -86,7 +89,7 @@ function PlanStrip(p: PlanStripProps) {
         const state = stateLabel(plan, p.activeId, c)
         const figures = [
           [c.income, formatWhole(p.income)],
-          [c.saves, percentText(p.summaries[plan.id]?.savingsRate ?? 0)],
+          [c.saves, savingsText(p.summaries[plan.id])],
         ]
         return (
           <SelectableCard
@@ -192,7 +195,7 @@ function SheetDeck(p: PlanDeckProps) {
                 </span>
                 <span>
                   <span className="block text-xs text-[var(--color-brand-text-muted)]">{c.savingsRate}</span>
-                  <span className="font-mono-numbers text-sm font-semibold text-[var(--color-brand-text-primary)]">{percentText(sum?.savingsRate ?? 0)}</span>
+                  <span className="font-mono-numbers text-sm font-semibold text-[var(--color-brand-text-primary)]">{savingsText(sum)}</span>
                 </span>
               </span>
               <span className="text-xs text-[var(--color-brand-text-secondary)]">

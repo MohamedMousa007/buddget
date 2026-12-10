@@ -8,7 +8,7 @@ import { upgradeLegacyLines } from '@/lib/budget/legacyUpgrade'
 import { patchAmountInBase } from '@/lib/budget/lineEdit'
 import { bufferAfterChange } from '@/lib/budget/bufferAbsorb'
 import { findLineView } from '@/lib/budget/planView'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { convertCurrency } from '@/lib/utils/currency'
 import type { BudgetPlanCategory } from '@/lib/store/types'
 import type { LineView, PlanView } from '@/lib/budget/planView.types'
@@ -85,7 +85,7 @@ export function useBudgetPageActions(view: PlanView | null) {
         expenseCategories: [],
       })
     }
-    toast(t.bufferMoved(formatCurrency(view.free, view.base, false)))
+    toast(t.bufferMoved(formatAmount(view.free, view.base, false)))
   }, [planId, store, t, toast, view])
 
   const groupLegacyLines = useCallback(() => {

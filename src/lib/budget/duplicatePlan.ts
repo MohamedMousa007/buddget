@@ -11,7 +11,10 @@ export function duplicatePlanCategories(plan: BudgetPlan, newId: () => string): 
   }))
 }
 
-/** The plan-level inputs a copy must keep, or its free money and percentages drift from the original. */
+/**
+ * The plan-level inputs a copy must keep, or its free money and percentages drift from the original. A plan the
+ * builder made stores the income it was built on, not one the person set: its copy is measured against income now.
+ */
 export function duplicatePlanExtras(plan: BudgetPlan): Pick<BudgetPlan, 'incomeOverride' | 'household' | 'rationale'> {
-  return { incomeOverride: plan.incomeOverride, household: plan.household, rationale: plan.rationale }
+  return { incomeOverride: plan.planner ? null : plan.incomeOverride, household: plan.household, rationale: plan.rationale }
 }

@@ -4,7 +4,7 @@
  * Answers on a flagged bank-message row that change columns only the server may write (S2c, I8):
  * `refund_match` points an unmatched refund at the purchase the user picked, and `deposit_income` turns a cash-deposit
  * transfer from the user's cash account into income, `wallet_own` turns an income credit into the user's own wallet top-up
- * (the mirror image), and `topup_undo` puts a repaired wallet top-up back as it was booked. Auth and device gate match /api/sms/own-transfer.
+ * (the mirror image), `card_credit` answers what money into a credit card was (D47), and `topup_undo` puts a repaired wallet top-up back as it was booked. Auth and device gate match /api/sms/own-transfer.
  */
 
 import { gateOutdatedClient } from '@/lib/server/clientGate'
@@ -19,12 +19,15 @@ import { nudgeUser } from '@/lib/server/realtime/nudge'
 import { restoreRetractedSibling, unpairLegs } from '@/lib/sms/pairing'
 import { repairedPrevCategory, TOPUP_PREV_PREFIX } from '@/lib/sms/smsFlags'
 import { toDbExpenseCategory } from '@/lib/supabase/remote/mappers/expenseCategoryCoercion'
+import { CARD_CREDIT_LABELS } from '@/lib/cards/creditLadder'
+import { answerCardCredit } from '@/lib/sms/cardCredit'
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('refund_match'), expenseId: z.string().uuid(), targetExpenseId: z.string().uuid() }),
   z.object({ action: z.literal('deposit_income'), expenseId: z.string().uuid() }),
   z.object({ action: z.literal('wallet_own'), incomeId: z.string().uuid() }),
   z.object({ action: z.literal('topup_undo'), expenseId: z.string().uuid() }),
+  z.object({ action: z.literal('card_credit'), paymentId: z.string().uuid(), label: z.enum(CARD_CREDIT_LABELS), applyToEarlier: z.boolean().default(false) }),
 ])
 
 type Service = ReturnType<typeof createServiceRoleClient>
@@ -298,8 +301,15 @@ export async function POST(request: Request) {
   if (!parsed.success) return fail('Invalid body', 400)
   const body = parsed.data
 
+  let earlier = 0
+  if (body.action === 'card_credit') {
+    const answer = await answerCardCredit(service, userId, body.paymentId, body.label, { applyToEarlier: body.applyToEarlier })
+    if (!answer.ok) return conflict()
+    earlier = answer.earlierAuto.length
+  }
   const refused =
-    body.action === 'refund_match' ? await refundMatch(service, userId, body.expenseId, body.targetExpenseId)
+    body.action === 'card_credit' ? null
+    : body.action === 'refund_match' ? await refundMatch(service, userId, body.expenseId, body.targetExpenseId)
     : body.action === 'deposit_income' ? await depositIncome(service, userId, body.expenseId)
     : body.action === 'wallet_own' ? await walletOwn(service, userId, body.incomeId)
     : await topupUndo(service, userId, body.expenseId)
@@ -310,5 +320,5 @@ export async function POST(request: Request) {
   } catch {
     /* best effort */
   }
-  return NextResponse.json({ ok: true, action: body.action })
+  return NextResponse.json({ ok: true, action: body.action, earlier })
 }

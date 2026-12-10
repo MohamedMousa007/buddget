@@ -11,7 +11,7 @@ import {
   isDebtFullyPaid,
   type DebtBalanceContext,
 } from '@/lib/utils/calculations'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import {
   buildFiatCurrencyPickerOptions,
   clampFiatToAllowed,
@@ -204,7 +204,7 @@ export function useRecurringDebtPaymentSheet() {
         exchangeRates,
         goldPricePerGram
       )
-      return `≈ ${formatCurrency(converted, selectedDebt.currency)}`
+      return `≈ ${formatAmount(converted, selectedDebt.currency)}`
     }
     return null
   }, [amount, exchangeRates, goldPricePerGram, paymentCurrency, selectedDebt, settings.baseCurrency])

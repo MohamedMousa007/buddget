@@ -9,6 +9,15 @@ import { cn } from '@/lib/utils'
 import { useT } from '@/lib/i18n'
 import { useInsightsLtCopy } from '@/lib/i18n/insightsLtCopy'
 import { formatChangePct } from '@/lib/utils/changePct'
+import { formatAmount } from '@/lib/utils/formatters'
+import { MASK } from '@/lib/privacy/mask'
+import { useFinanceStore } from '@/lib/store/useFinanceStore'
+
+/** Insights figures are in the base currency, written "5,500 EGP". */
+export function useInsightMoney(hidden: boolean): (n: number) => string {
+  const base = useFinanceStore((s) => s.settings.baseCurrency)
+  return (n) => (hidden ? MASK : formatAmount(n, base, false))
+}
 
 /** The tinted icon tiles the findings and examples use: amber for "watch this", teal for facts, green for good news. */
 export const TONES = {

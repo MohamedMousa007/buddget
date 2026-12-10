@@ -1,0 +1,8 @@
+[
+{"q":"debts.rank","facts":[{"choice":"Credit card payment"},{"choice":"Laptop instalment payment"},{"choice":"Gam'eya"},{"choice":"Support to parents"}]},
+{"q":"gameya.payout:gameya.gameya.any.0","facts":[{"domain":"gameya","data":{"label":"Gam'eya","payout":{"amt":15000,"cur":"EGP"},"payoutDate":"2026-09-01"}}]},
+{"q":"debt.standing:debts.debts.any.1","facts":[{"domain":"debts","data":{"creditor":"Laptop","kind":"installment","consequence":"standard"}}]},
+{"q":"debt.standing:debts.debts.any.0","facts":[{"domain":"debts","data":{"creditor":"Credit card","kind":"credit_card","consequence":"standard"}}]},
+{"q":"debt.apr:debts.debts.any.0","response":"unknown","facts":[]},
+{"q":"bills.other","facts":[{"domain":"spend","data":{"cat":"utilities.mobile","value":{"amt":250,"cur":"EGP"}}}]}
+]

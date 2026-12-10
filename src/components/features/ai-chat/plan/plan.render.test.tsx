@@ -9,7 +9,7 @@ import { ProposalCard } from '@/components/features/ai-chat/ProposalCard'
 import { PlanBlock } from '@/components/features/ai-chat/plan/PlanBlock'
 import { PlanProgress } from '@/components/features/ai-chat/plan/PlanProgress'
 import { TOOLS } from '@/lib/buddgy/tools/exec'
-import { initialFlow, setPhase, startPlan, type ChatPlan } from '@/lib/buddgy/plan/chatPlan'
+import { buildHereOffered, initialFlow, setPhase, startPlan, type ChatPlan } from '@/lib/buddgy/plan/chatPlan'
 import { applyScreen } from '@/lib/budget/flow/flow'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 
@@ -33,6 +33,15 @@ describe('budget in the chat, rendered', () => {
     expect(html).toContain('Build it here with me')
     expect(html).toContain('Open the budget builder')
     expect(html).toContain('1 AI budget build, not your chat usage')
+  })
+
+  it.each([[null, false], [true, false], [false, true]] as const)('flag %s: "Build it here" shown = %s, and the builder is always one tap away', (flag, shown) => {
+    const r = TOOLS.get('start_budget_setup')!.write!.propose({}, ctx)
+    if (!r.ok) throw new Error(r.error)
+    const html = renderToStaticMarkup(h(ProposalCard, { state: { proposal: r.proposal, status: 'pending' }, onApply: noop, onDismiss: noop, onRevise: noop, onUndo: noop, onBuildHere: buildHereOffered(flag) ? noop : undefined }))
+    expect(html.includes('Build it here with me')).toBe(shown)
+    expect(html.includes('AI budget build')).toBe(shown)
+    expect(html).toContain('Open')
   })
 
   it('the progress strip names the question and has Pause', () => {

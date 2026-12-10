@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { computeBalances } from '@/lib/accounts/balance'
 import { accountsBasisFor } from '@/lib/accounts/netWorthBasis'
-import { setOpeningBalance } from '@/lib/accounts/actions'
+import { cashOut, closeAccount, ensureCashAccount, setOpeningBalance } from '@/lib/accounts/actions'
 import { availableCredit, cardDetails } from '@/lib/accounts/cardDetails'
 import { confirmProvisional } from '@/lib/accounts/provisional'
 import { computeNetWorth } from '@/lib/savings/netWorth'
@@ -66,6 +66,12 @@ const buy = (pm: string, amount: number, extra: Record<string, unknown> = {}) =>
 const pay = (pm: string, amount: number) => {
   s().addDebtPayment({ debtId: cardDebt(pm)!.id, date: localTodayISO(), occurredAt: new Date().toISOString(), amountPaid: amount, originalAmount: amount, paymentCurrency: base(), paymentMethodId: cib })
   return s().debtPayments.at(-1)!.id
+}
+/** Cash the user tracks (with an untracked Cash the advance lowers net worth at once and the cash purchase later moves nothing). */
+const trackCash = () => {
+  const cash = ensureCashAccount()
+  setOpeningBalance(cash, 0, new Date(Date.now() - 10 * DAY))
+  return cash
 }
 const addCard = (limit = 10_000) => {
   const pm = s().addPaymentMethod({ name: 'NBE Visa', type: 'credit_card', currency: base(), isDefault: false, parentId: cib } as Omit<PaymentMethod, 'id'>)
@@ -195,12 +201,63 @@ describe('purchase, payment, refund on a card', () => {
     expect(f.nw).toBe(START - 500)
   })
 
-  it('a cash advance on the card moves money to Cash and is neither spending nor owed (accepted residual, memory 2026-07-17)', () => {
+  // D46 (council 2026-12-03, reversing memory 2026-07-17): money taken out with the card is owed on the card and lands in Cash or
+  // the wallet. It is not spending; the purchase later made with that money is, once. The old rule's double count stays guarded.
+  it('a cash advance on the card is owed and lowers the available limit; the cash lands in Cash; spending and net worth do not move', () => {
     const pm = addCard()
-    s().addExpense({ date: localTodayISO(), description: 'ATM', category: 'ATM Cash Withdrawal', amount: 500, currency: base() as Currency, paymentMethodId: pm, isRecurring: false } as never)
+    const cash = trackCash()
+    cashOut(pm, 500, base())
     const f = figures(pm)
+    expect(f.owed).toBe(500)
+    expect(card(pm).available).toBe(9_500)
+    expect(f.debts).toBe(500)
     expect(f.spend).toBe(0)
-    expect(f.owed).toBe(0)
+    expect(f.cashOut).toBe(0)
+    expect(computeBalances(ledger()).get(cash)!.balance).toBe(500)
+    expect(f.cib).toBe(START)
+    expect(f.nw).toBe(START)
+  })
+
+  it('spending the advanced cash is spending once: net worth drops by the purchase, not twice', () => {
+    const pm = addCard()
+    const cash = trackCash()
+    cashOut(pm, 500, base())
+    buy(cash, 500)
+    const f = figures(pm)
+    expect(f.spend).toBe(500)
+    expect(f.owed).toBe(500)
+    expect(f.nw).toBe(START - 500)
+  })
+
+  it('a wallet top-up paid with the card (the SMS / held top-up row) is owed on the card and lands in the wallet', () => {
+    const pm = addCard()
+    const wallet = s().addPaymentMethod({ name: 'Barq', type: 'wallet', currency: base(), isDefault: false })
+    setOpeningBalance(wallet, 0, new Date(Date.now() - 10 * DAY))
+    s().upsertServerExpense({
+      id: 'sms-topup', date: localTodayISO(), occurredAt: new Date().toISOString(), description: 'Barq top up', category: 'Top up', amount: 300,
+      currency: base() as Currency, paymentMethodId: pm, toPaymentMethodId: wallet, isRecurring: false, smsLogId: 'log-t', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    } as never)
+    const f = figures(pm)
+    expect(f.owed).toBe(300)
+    expect(f.spend).toBe(0)
+    expect(computeBalances(ledger()).get(wallet)!.balance).toBe(300)
+    expect(f.nw).toBe(START)
+  })
+
+  it('the advance fee is spending and owed; paying the bill clears the advance and the fee', () => {
+    const pm = addCard()
+    trackCash()
+    cashOut(pm, 500, base())
+    buy(pm, 25, { category: 'Other', description: 'Cash advance fee' })
+    expect(figures(pm)).toMatchObject({ owed: 525, spend: 25, nw: START - 25 })
+    pay(pm, 525)
+    expect(figures(pm)).toMatchObject({ owed: 0, spend: 25, cib: START - 525, nw: START - 25 })
+  })
+
+  it('interest the card charged is spending when charged and adds to what is owed', () => {
+    const pm = addCard()
+    buy(pm, 80, { category: 'Other', description: 'Interest charge' })
+    expect(figures(pm)).toMatchObject({ owed: 80, spend: 80, cashOut: 0, nw: START - 80 })
   })
 
   it('changing the limit changes only the available credit', () => {
@@ -232,16 +289,59 @@ describe('edits and deletions', () => {
     expect(figures(pm)).toMatchObject({ owed: 0, spend: 1000, cib: START - 1000, nw: START - 1000 })
   })
 
-  it('deleting the debt of a used card closes the card and keeps what is owed, its payments and the bank history', () => {
+  it('deleting the debt of a used card removes the debt and closes the card; purchases stay spending', () => {
     const pm = addCard()
     buy(pm, 1000)
     pay(pm, 300)
     const before = figures(pm)
     s().deleteDebt(cardDebt(pm)!.id)
     expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
-    expect(cardDebt(pm)).toBeDefined()
+    expect(cardDebt(pm)).toBeUndefined()
     expect(s().debtPayments).toHaveLength(1)
-    expect(figures(pm)).toEqual(before)
+    expect(stats().totalSpentExcludingSavings).toBe(before.spend)
+    expect(bal().balance).toBe(before.cib)
+    expect(before.owed).toBe(700)
+    expect(netWorth()).toBe(before.nw + 700)
+  })
+
+  it('deleting the debt of an already closed card still removes the debt (it is not a silent no-op)', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    closeAccount(pm)
+    expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
+    pay(pm, 300)
+    const before = figures(pm)
+    const id = cardDebt(pm)!.id
+    s().deleteDebt(id)
+    expect(s().debts.find((d) => d.id === id)).toBeUndefined()
+    expect(bal().balance).toBe(before.cib)
+    expect(netWorth()).toBe(before.nw + 700)
+  })
+
+  it('deleting a card debt keeps a paired payment (payment + expense) counted once: the bank drops once', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    const d = cardDebt(pm)!
+    s().addDebtPaymentWithExpense(
+      { debtId: d.id, date: localTodayISO(), occurredAt: new Date().toISOString(), amountPaid: 300, originalAmount: 300, paymentCurrency: base(), paymentMethodId: cib },
+      { date: localTodayISO(), description: 'Card payment', category: 'Debt', amount: 300, currency: base() as Currency, paymentMethodId: cib, isRecurring: false, isDebtPayment: true, linkedDebtId: d.id } as never,
+    )
+    expect(s().debtPayments).toHaveLength(1)
+    const before = figures(pm)
+    expect(before.cib).toBe(START - 300)
+    s().deleteDebt(d.id)
+    expect(cardDebt(pm)).toBeUndefined()
+    expect(s().debtPayments).toHaveLength(1)
+    expect(bal().balance).toBe(START - 300)
+    expect(netWorth()).toBe(before.nw + 700)
+  })
+
+  it('deleting the debt of a card that still holds set-aside money changes nothing', () => {
+    const pm = addCard()
+    s().addSavingsAccount({ name: 'Pot', openingBalance: 100, heldInPaymentMethodId: pm } as never)
+    const id = cardDebt(pm)!.id
+    s().deleteDebt(id)
+    expect(s().debts.find((d) => d.id === id)).toBeDefined()
   })
 
   it('deleting the debt of an unused card removes the card and its debt together', () => {
@@ -251,13 +351,26 @@ describe('edits and deletions', () => {
     expect(cardDebt(pm)).toBeUndefined()
   })
 
-  it('deleting a card with a balance closes it; the debt and net worth stay', () => {
+  it('deleting a used card (the sheet and Accounts path) closes it and writes off its debt like deleteDebt; bank unchanged', () => {
     const pm = addCard()
     buy(pm, 1000)
+    pay(pm, 300)
     const before = figures(pm)
-    s().deletePaymentMethod(pm)
+    expect(s().deletePaymentMethod(pm)).toBe(true)
     expect(s().paymentMethods.find((m) => m.id === pm)?.closedAt).toBeTruthy()
-    expect(figures(pm)).toEqual(before)
+    expect(cardDebt(pm)).toBeUndefined()
+    expect(s().debtPayments).toHaveLength(1)
+    expect(bal().balance).toBe(before.cib)
+    expect(stats().totalSpentExcludingSavings).toBe(before.spend)
+    expect(netWorth()).toBe(before.nw + 700)
+  })
+
+  it('deleting a card with set-aside money is refused and keeps its debt', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    s().addSavingsAccount({ name: 'Pot', openingBalance: 100, heldInPaymentMethodId: pm } as never)
+    expect(s().deletePaymentMethod(pm)).toBe(false)
+    expect(cardDebt(pm)).toBeDefined()
   })
 
   it('a plan linked to a card debt that is deleted no longer points at it', () => {
@@ -268,5 +381,35 @@ describe('edits and deletions', () => {
     } as never)
     s().deleteDebt(cardId)
     expect(s().debts.find((d) => d.id === plan)?.linkedCreditCardDebtId).toBeUndefined()
+  })
+})
+
+describe('D47 card credits in the month figures', () => {
+  const credit = (pm: string, amount: number, creditLabel: string) =>
+    useFinanceStore.setState((st) => ({ debtPayments: [...st.debtPayments, { id: `c-${creditLabel}-${amount}`, debtId: cardDebt(pm)!.id, date: localTodayISO(), amountPaid: amount, createdAt: new Date().toISOString(), creditLabel } as never] }))
+
+  it('a neutral card credit lowers what is owed and appears in no spending, income or cash', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    credit(pm, 300, 'card_credit')
+    expect(figures(pm)).toMatchObject({ owed: 700, spend: 1000, cashOut: 0, cib: START })
+    expect(stats().receivedIncome).toBe(0)
+  })
+
+  it('cashback lowers what is owed and the month\'s spending', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    credit(pm, 50, 'cashback')
+    expect(figures(pm)).toMatchObject({ owed: 950, spend: 950, cashOut: 0 })
+  })
+
+  it('the part above what is owed is an overpayment carried against later purchases, never income', () => {
+    const pm = addCard()
+    buy(pm, 100)
+    credit(pm, 150, 'card_credit')
+    expect(card(pm).owed).toBe(0)
+    expect(stats().receivedIncome).toBe(0)
+    buy(pm, 80)
+    expect(card(pm).owed).toBe(30)
   })
 })

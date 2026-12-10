@@ -181,31 +181,45 @@ const SPLIT_COLOR = {
   saving: 'var(--color-cat-1)',
 } as const
 
-/** The three-way split bar with its legend (spending, debt, saving against income). */
-export function SplitBar({ view }: { view: PlanView }) {
-  const c = useOverviewCopy().hero
-  const s = planSplit(view)
-  const denom = Math.max(view.income, s.spending + s.debt + s.saving) || 1
-  // Rounded together so a balanced plan reads 100%, never 100.3%.
-  const pcts = roundedShares([s.spending, s.debt, s.saving], view.income)
-  const parts = (['spending', 'debt', 'saving'] as const).map((k, i) => ({ k, amount: s[k], pct: pcts[i] }))
+export interface SplitPart {
+  key: string
+  label: string
+  amount: number
+  /** The share shown in the legend, already rounded. */
+  pct: number
+  color: string
+}
+
+/** The split bar and its legend with no plan behind it; bar widths are `amount` over `total`. */
+export function SplitBarView({ parts, total, ariaLabel }: { parts: readonly SplitPart[]; total: number; ariaLabel: string }) {
+  const denom = total || 1
   return (
     <>
-      <div role="img" aria-label={c.splitLabel} className="flex h-3 gap-0.5 overflow-hidden rounded-md bg-[var(--color-brand-elevated)]">
+      <div role="img" aria-label={ariaLabel} className="flex h-3 gap-0.5 overflow-hidden rounded-md bg-[var(--color-brand-elevated)]">
         {parts.map((p) => (
-          <span key={p.k} className="block h-full rounded" style={{ width: `${(p.amount / denom) * 100}%`, background: SPLIT_COLOR[p.k] }} />
+          <span key={p.key} className="block h-full rounded" style={{ width: `${(p.amount / denom) * 100}%`, background: p.color }} />
         ))}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {parts.map((p) => (
-          <span key={p.k} className="inline-flex items-center gap-1.5 text-xs text-[var(--color-brand-text-secondary)]">
-            <span className="size-2 rounded-full" style={{ background: SPLIT_COLOR[p.k] }} aria-hidden />
-            {c.split[p.k]} <span className="font-mono-numbers font-semibold text-[var(--color-brand-text-primary)]">{percentText(p.pct)}</span>
+          <span key={p.key} className="inline-flex items-center gap-1.5 text-xs text-[var(--color-brand-text-secondary)]">
+            <span className="size-2 rounded-full" style={{ background: p.color }} aria-hidden />
+            {p.label} <span className="font-mono-numbers font-semibold text-[var(--color-brand-text-primary)]">{percentText(p.pct)}</span>
           </span>
         ))}
       </div>
     </>
   )
+}
+
+/** The three-way split bar with its legend (spending, debt, saving against income). */
+export function SplitBar({ view }: { view: PlanView }) {
+  const c = useOverviewCopy().hero
+  const s = planSplit(view)
+  // Rounded together so a balanced plan reads 100%, never 100.3%.
+  const pcts = roundedShares([s.spending, s.debt, s.saving], view.income)
+  const parts = (['spending', 'debt', 'saving'] as const).map((k, i) => ({ key: k, label: c.split[k], amount: s[k], pct: pcts[i], color: SPLIT_COLOR[k] }))
+  return <SplitBarView parts={parts} total={Math.max(view.income, s.spending + s.debt + s.saving)} ariaLabel={c.splitLabel} />
 }
 
 /** The plan hero: income, saving rate, debt-free date and how the income is split three ways. */

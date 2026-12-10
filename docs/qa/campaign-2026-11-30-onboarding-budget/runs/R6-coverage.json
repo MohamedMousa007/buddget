@@ -1,0 +1,1927 @@
+{
+  "default (QA_FUZZ_N=300, QA_N default)": {
+    "walks": 720,
+    "nodes": 107,
+    "reached": 107,
+    "never": [],
+    "byIntent": {
+      "save": {
+        "count": 88,
+        "missing": [
+          "carOverlap",
+          "moreDebts",
+          "debtExtra",
+          "emergencyMonths",
+          "insurancePremium",
+          "goalKind",
+          "houseScope",
+          "educationFor",
+          "goalSaved",
+          "goalTiming",
+          "goalMonths",
+          "goalMonthly",
+          "anotherGoal",
+          "goal2Target",
+          "goal2Months",
+          "securityLean",
+          "goalAdjust",
+          "goalMonthsNew",
+          "goalTargetNew"
+        ]
+      },
+      "goal": {
+        "count": 91,
+        "missing": [
+          "transportMode",
+          "carOverlap",
+          "foodFrequency",
+          "healthCover",
+          "healthCost",
+          "chronicMeds",
+          "chronicAmount",
+          "cashHeavy",
+          "debtExtra",
+          "saveTarget",
+          "saveCustom",
+          "saveObstacle",
+          "emergencyMonths",
+          "insurancePremium",
+          "hasGoal",
+          "securityLean"
+        ]
+      },
+      "debt": {
+        "count": 94,
+        "missing": [
+          "healthCost",
+          "chronicMeds",
+          "chronicAmount",
+          "hasDebts",
+          "saveTarget",
+          "saveCustom",
+          "saveObstacle",
+          "insurancePremium",
+          "goalKind",
+          "houseScope",
+          "educationFor",
+          "goalSaved",
+          "securityLean"
+        ]
+      },
+      "mixed": {
+        "count": 94,
+        "missing": [
+          "carOverlap",
+          "healthCover",
+          "healthCost",
+          "chronicMeds",
+          "chronicAmount",
+          "debtExtra",
+          "saveTarget",
+          "saveCustom",
+          "saveObstacle",
+          "zakatAmount",
+          "houseScope",
+          "educationFor",
+          "goalMonthsNew"
+        ]
+      }
+    },
+    "classes": {
+      "income": [
+        "high",
+        "low",
+        "mid"
+      ],
+      "incomeType": [
+        "allowance",
+        "benefits",
+        "business",
+        "freelance",
+        "mixed",
+        "salary",
+        "seasonal"
+      ],
+      "incomeStability": [
+        "fixed",
+        "mixed",
+        "variable"
+      ],
+      "jobSecurity": [
+        "expecting_change",
+        "secure",
+        "uncertain"
+      ],
+      "payFrequency": [
+        "biweekly",
+        "monthly",
+        "weekly"
+      ],
+      "housing": [
+        "company",
+        "family",
+        "own",
+        "rent"
+      ],
+      "familyContribution": [
+        "false",
+        "true"
+      ],
+      "familyContributionAmount": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "housingChange": [
+        "can_reduce",
+        "lease_end",
+        "stable",
+        "will_rise"
+      ],
+      "household": [
+        "couple",
+        "family",
+        "solo"
+      ],
+      "partnerRole": [
+        "no_income",
+        "no_partner",
+        "separate",
+        "shares"
+      ],
+      "partnerSharePct": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "transportMode": [
+        "car",
+        "public",
+        "taxi",
+        "walk"
+      ],
+      "foodFrequency": [
+        "everyday",
+        "mostdays",
+        "rarely",
+        "sometimes"
+      ],
+      "lifestyle": [
+        "balanced",
+        "comfortable",
+        "minimal"
+      ],
+      "hasDebts": [
+        "false",
+        "true"
+      ],
+      "debtKinds": [
+        "many",
+        "one:bnpl",
+        "one:card",
+        "one:family",
+        "one:loan",
+        "one:student",
+        "one:tax"
+      ],
+      "cardPayFull": [
+        "false",
+        "true"
+      ],
+      "cardBalance": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "cardMin": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "cardApr": [
+        "15_25",
+        "over25",
+        "skip",
+        "under15",
+        "unknown"
+      ],
+      "bnplMonthly": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "familyOwed": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "familyMonthly": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "behind": [
+        "false",
+        "true"
+      ],
+      "debtStrategy": [
+        "avalanche",
+        "balanced",
+        "snowball"
+      ],
+      "deficitPlan": [
+        "many",
+        "none",
+        "one:extra_income",
+        "one:family_help",
+        "one:lower_rent",
+        "one:none",
+        "one:pause_goals",
+        "one:refinance"
+      ],
+      "saveTarget": [
+        "custom",
+        "p10",
+        "p20",
+        "p30",
+        "unsure"
+      ],
+      "saveCustom": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "saveObstacle": [
+        "many",
+        "none",
+        "one:bills",
+        "one:debt",
+        "one:dining",
+        "one:irregular",
+        "one:shopping",
+        "one:unplanned"
+      ],
+      "savingsOnHand": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "cutFirst": [
+        "many",
+        "none",
+        "one:dining",
+        "one:fun",
+        "one:groceries",
+        "one:shopping",
+        "one:subscriptions",
+        "one:transport"
+      ],
+      "priorities": [
+        "many",
+        "none",
+        "one:debt",
+        "one:enjoy",
+        "one:family",
+        "one:goals",
+        "one:invest",
+        "one:safety"
+      ],
+      "lowMonth": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "dependents": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "youngestChild": [
+        "adult",
+        "school",
+        "teen",
+        "under5"
+      ],
+      "childcare": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "taxSetAside": [
+        "already",
+        "not_needed",
+        "not_yet"
+      ],
+      "rent": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "rentFreq": [
+        "monthly",
+        "quarterly",
+        "yearly"
+      ],
+      "rentIncludesUtilities": [
+        "false",
+        "true"
+      ],
+      "studentBalance": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "studentMin": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "arrears": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "carOwnership": [
+        "financed",
+        "leased",
+        "owned"
+      ],
+      "carPayment": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "payday": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "schoolFees": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "loanBalance": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "loanMin": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "loanApr": [
+        "15_25",
+        "over25",
+        "skip",
+        "under15",
+        "unknown"
+      ],
+      "taxOwed": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "taxPlan": [
+        "lump_sum",
+        "none",
+        "plan"
+      ],
+      "taxPct": [
+        "max",
+        "mid",
+        "min",
+        "skip"
+      ],
+      "supportsOthers": [
+        "false",
+        "true"
+      ],
+      "supportAmount": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "extraIncome": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "ownType": [
+        "mortgage",
+        "paid_off"
+      ],
+      "propertyCosts": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "confirmIncome": [
+        "false",
+        "true"
+      ],
+      "confirmBills": [
+        "false",
+        "true"
+      ],
+      "confirmDebts": [
+        "false",
+        "true"
+      ],
+      "savingsInTracked": [
+        "false",
+        "true"
+      ],
+      "healthCover": [
+        "full",
+        "none",
+        "partial"
+      ],
+      "lifeInsurance": [
+        "false",
+        "true"
+      ],
+      "mortgagePayment": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "mortgageYears": [
+        "max",
+        "mid",
+        "min",
+        "skip"
+      ],
+      "healthCost": [
+        "high",
+        "huge",
+        "mid",
+        "skip"
+      ],
+      "chronicMeds": [
+        "false",
+        "true"
+      ],
+      "chronicAmount": [
+        "mid",
+        "zero"
+      ],
+      "rentCheck": [
+        "records",
+        "stated"
+      ],
+      "cashHeavy": [
+        "false",
+        "true"
+      ],
+      "hasGoal": [
+        "false",
+        "true"
+      ],
+      "bigSoon": [
+        "many",
+        "none",
+        "one:baby",
+        "one:car",
+        "one:medical",
+        "one:move",
+        "one:wedding"
+      ],
+      "bigSoonAmount": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "bigSoonMonths": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "investing": [
+        "already",
+        "not_now",
+        "want_to"
+      ],
+      "investMonthly": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "zakatMode": [
+        "no",
+        "yes_amount",
+        "yes_auto"
+      ],
+      "zakatAmount": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "bnplLeft": [
+        "max",
+        "mid",
+        "min",
+        "skip"
+      ],
+      "goalTarget": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "goalVsSafety": [
+        "balanced",
+        "goal_first",
+        "safety_first"
+      ],
+      "confirmGoals": [
+        "false",
+        "true"
+      ],
+      "annualKinds": [
+        "many",
+        "none",
+        "one:car_yearly",
+        "one:festive",
+        "one:home_repairs",
+        "one:medical",
+        "one:renewals",
+        "one:school_start"
+      ],
+      "annualTotal": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "retirement": [
+        "employer",
+        "none",
+        "self"
+      ],
+      "retirementAmount": [
+        "high",
+        "huge",
+        "zero"
+      ],
+      "goalKind": [
+        "business",
+        "car",
+        "education",
+        "house",
+        "other",
+        "pilgrimage",
+        "vacation",
+        "wedding"
+      ],
+      "goalSaved": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "goalTiming": [
+        "by_amount",
+        "by_date"
+      ],
+      "goalMonths": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "educationFor": [
+        "child",
+        "me"
+      ],
+      "anotherGoal": [
+        "false",
+        "true"
+      ],
+      "goalMonthly": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "goalAdjust": [
+        "extend",
+        "keep",
+        "lower"
+      ],
+      "goalTargetNew": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "houseScope": [
+        "down_payment",
+        "full_price"
+      ],
+      "goalMonthsNew": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "goal2Target": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "goal2Months": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "moreDebts": [
+        "false",
+        "true"
+      ],
+      "debtExtra": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "emergencyMonths": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "carOverlap": [
+        "listed",
+        "paid_off",
+        "separate"
+      ],
+      "securityLean": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "insurancePremium": [
+        "high",
+        "mid",
+        "zero"
+      ]
+    },
+    "unseenOptions": [
+      "annualKinds=travel"
+    ],
+    "checks": {
+      "anotherGoal": {
+        "fired": 71,
+        "notFired": 649
+      },
+      "goal2Target": {
+        "fired": 30,
+        "notFired": 690
+      },
+      "goal2Months": {
+        "fired": 30,
+        "notFired": 690
+      },
+      "housingChange": {
+        "fired": 150,
+        "notFired": 570
+      },
+      "deficitPlan": {
+        "fired": 401,
+        "notFired": 319
+      },
+      "extraIncome": {
+        "fired": 87,
+        "notFired": 633
+      },
+      "goalAdjust": {
+        "fired": 26,
+        "notFired": 694
+      },
+      "goalMonthsNew": {
+        "fired": 8,
+        "notFired": 712
+      },
+      "goalTargetNew": {
+        "fired": 10,
+        "notFired": 710
+      },
+      "goalVsSafety": {
+        "fired": 136,
+        "notFired": 584
+      },
+      "cutFirst": {
+        "fired": 413,
+        "notFired": 307
+      }
+    },
+    "skipsUsed": {
+      "cardApr": 11,
+      "schoolFees": 16,
+      "lowMonth": 64,
+      "propertyCosts": 14,
+      "taxPct": 15,
+      "healthCost": 2,
+      "bigSoonAmount": 12,
+      "mortgageYears": 5,
+      "loanApr": 20,
+      "annualTotal": 7,
+      "goalSaved": 17,
+      "bnplLeft": 12,
+      "childcare": 3,
+      "debtExtra": 32
+    },
+    "skippableNeverSkipped": [],
+    "cutAtEnd": {
+      "securityLean": 297,
+      "insurancePremium": 102,
+      "bnplLeft": 80,
+      "rentIncludesUtilities": 45,
+      "goalKind": 28,
+      "studentMin": 23,
+      "goalSaved": 21,
+      "familyMonthly": 18,
+      "annualTotal": 18,
+      "studentBalance": 17,
+      "taxPlan": 16,
+      "carOverlap": 13,
+      "mortgageYears": 12,
+      "loanApr": 10,
+      "youngestChild": 4,
+      "chronicMeds": 2,
+      "goalTiming": 2,
+      "dependents": 2,
+      "savingsInTracked": 1,
+      "partnerSharePct": 1
+    },
+    "stakeFloorCuts": {
+      "groups10": [
+        "taxPct",
+        "payFrequency",
+        "payday",
+        "rentIncludesUtilities",
+        "mortgageYears",
+        "chronicMeds",
+        "bnplLeft",
+        "insurancePremium",
+        "goalKind",
+        "educationFor",
+        "goalSaved",
+        "securityLean"
+      ],
+      "groups14": [
+        "taxSetAside",
+        "taxPct",
+        "payFrequency",
+        "payday",
+        "rentFreq",
+        "rentIncludesUtilities",
+        "mortgageYears",
+        "propertyCosts",
+        "dependents",
+        "youngestChild",
+        "partnerSharePct",
+        "healthCost",
+        "chronicMeds",
+        "chronicAmount",
+        "loanApr",
+        "bnplLeft",
+        "familyMonthly",
+        "studentBalance",
+        "studentMin",
+        "taxPlan",
+        "insurancePremium",
+        "retirementAmount",
+        "investMonthly",
+        "zakatAmount",
+        "goalKind",
+        "houseScope",
+        "educationFor",
+        "goalSaved",
+        "goalTiming",
+        "annualTotal",
+        "securityLean"
+      ],
+      "groups18": [
+        "incomeStability",
+        "lowMonth",
+        "taxSetAside",
+        "taxPct",
+        "payFrequency",
+        "payday",
+        "rentFreq",
+        "rentCheck",
+        "rentIncludesUtilities",
+        "mortgageYears",
+        "propertyCosts",
+        "familyContribution",
+        "familyContributionAmount",
+        "dependents",
+        "youngestChild",
+        "schoolFees",
+        "childcare",
+        "partnerSharePct",
+        "supportAmount",
+        "carOwnership",
+        "carOverlap",
+        "healthCost",
+        "chronicMeds",
+        "chronicAmount",
+        "debtKinds",
+        "cardPayFull",
+        "cardBalance",
+        "cardMin",
+        "cardApr",
+        "loanBalance",
+        "loanMin",
+        "loanApr",
+        "bnplMonthly",
+        "bnplLeft",
+        "familyOwed",
+        "familyMonthly",
+        "studentBalance",
+        "studentMin",
+        "taxOwed",
+        "taxPlan",
+        "behind",
+        "arrears",
+        "debtStrategy",
+        "debtExtra",
+        "savingsInTracked",
+        "insurancePremium",
+        "retirementAmount",
+        "investMonthly",
+        "zakatAmount",
+        "goalKind",
+        "houseScope",
+        "educationFor",
+        "goalTarget",
+        "goalSaved",
+        "goalTiming",
+        "goalMonths",
+        "goalMonthly",
+        "bigSoonAmount",
+        "bigSoonMonths",
+        "annualTotal",
+        "securityLean"
+      ]
+    },
+    "screens": {
+      "p50": 15,
+      "p95": 19,
+      "max": 21
+    },
+    "groupsAtEnd": {
+      "p50": 15,
+      "p95": 20,
+      "max": 22,
+      "atOrAbove18": 169
+    },
+    "openerCursor": {
+      "asked": [
+        "saveTarget",
+        "saveObstacle",
+        "savingsOnHand",
+        "emergencyMonths",
+        "retirement",
+        "zakatMode",
+        "zakatAmount",
+        "bigSoon",
+        "bigSoonAmount",
+        "bigSoonMonths",
+        "priorities"
+      ],
+      "canBuild": false,
+      "done": true
+    },
+    "problems": {}
+  },
+  "enumerate QA_N=200": {
+    "walks": 7200,
+    "nodes": 107,
+    "reached": 107,
+    "never": [],
+    "byIntent": {
+      "save": {
+        "count": 98,
+        "missing": [
+          "carOverlap",
+          "moreDebts",
+          "debtExtra",
+          "insurancePremium",
+          "goalKind",
+          "houseScope",
+          "educationFor",
+          "goalSaved",
+          "securityLean"
+        ]
+      },
+      "goal": {
+        "count": 91,
+        "missing": [
+          "transportMode",
+          "carOverlap",
+          "foodFrequency",
+          "healthCover",
+          "healthCost",
+          "chronicMeds",
+          "chronicAmount",
+          "cashHeavy",
+          "debtExtra",
+          "saveTarget",
+          "saveCustom",
+          "saveObstacle",
+          "emergencyMonths",
+          "insurancePremium",
+          "hasGoal",
+          "securityLean"
+        ]
+      },
+      "debt": {
+        "count": 95,
+        "missing": [
+          "chronicMeds",
+          "chronicAmount",
+          "hasDebts",
+          "saveTarget",
+          "saveCustom",
+          "saveObstacle",
+          "insurancePremium",
+          "goalKind",
+          "houseScope",
+          "educationFor",
+          "goalSaved",
+          "securityLean"
+        ]
+      },
+      "mixed": {
+        "count": 98,
+        "missing": [
+          "carOverlap",
+          "healthCover",
+          "healthCost",
+          "chronicMeds",
+          "chronicAmount",
+          "debtExtra",
+          "saveTarget",
+          "saveCustom",
+          "saveObstacle"
+        ]
+      }
+    },
+    "classes": {
+      "income": [
+        "high",
+        "low",
+        "mid"
+      ],
+      "incomeType": [
+        "allowance",
+        "benefits",
+        "business",
+        "freelance",
+        "mixed",
+        "salary",
+        "seasonal"
+      ],
+      "incomeStability": [
+        "fixed",
+        "mixed",
+        "variable"
+      ],
+      "jobSecurity": [
+        "expecting_change",
+        "secure",
+        "uncertain"
+      ],
+      "payFrequency": [
+        "biweekly",
+        "monthly",
+        "weekly"
+      ],
+      "housing": [
+        "company",
+        "family",
+        "own",
+        "rent"
+      ],
+      "familyContribution": [
+        "false",
+        "true"
+      ],
+      "familyContributionAmount": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "housingChange": [
+        "can_reduce",
+        "lease_end",
+        "stable",
+        "will_rise"
+      ],
+      "household": [
+        "couple",
+        "family",
+        "solo"
+      ],
+      "partnerRole": [
+        "no_income",
+        "no_partner",
+        "separate",
+        "shares"
+      ],
+      "partnerSharePct": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "transportMode": [
+        "car",
+        "public",
+        "taxi",
+        "walk"
+      ],
+      "foodFrequency": [
+        "everyday",
+        "mostdays",
+        "rarely",
+        "sometimes"
+      ],
+      "lifestyle": [
+        "balanced",
+        "comfortable",
+        "minimal"
+      ],
+      "hasDebts": [
+        "false",
+        "true"
+      ],
+      "debtKinds": [
+        "many",
+        "one:bnpl",
+        "one:card",
+        "one:family",
+        "one:loan",
+        "one:student",
+        "one:tax"
+      ],
+      "cardPayFull": [
+        "false",
+        "true"
+      ],
+      "cardBalance": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "cardMin": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "cardApr": [
+        "15_25",
+        "over25",
+        "skip",
+        "under15",
+        "unknown"
+      ],
+      "bnplMonthly": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "familyOwed": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "familyMonthly": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "behind": [
+        "false",
+        "true"
+      ],
+      "debtStrategy": [
+        "avalanche",
+        "balanced",
+        "snowball"
+      ],
+      "deficitPlan": [
+        "many",
+        "none",
+        "one:extra_income",
+        "one:family_help",
+        "one:lower_rent",
+        "one:none",
+        "one:pause_goals",
+        "one:refinance"
+      ],
+      "saveTarget": [
+        "custom",
+        "p10",
+        "p20",
+        "p30",
+        "unsure"
+      ],
+      "saveCustom": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "saveObstacle": [
+        "many",
+        "none",
+        "one:bills",
+        "one:debt",
+        "one:dining",
+        "one:irregular",
+        "one:shopping",
+        "one:unplanned"
+      ],
+      "savingsOnHand": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "cutFirst": [
+        "many",
+        "none",
+        "one:dining",
+        "one:fun",
+        "one:groceries",
+        "one:shopping",
+        "one:subscriptions",
+        "one:transport"
+      ],
+      "priorities": [
+        "many",
+        "none",
+        "one:debt",
+        "one:enjoy",
+        "one:family",
+        "one:goals",
+        "one:invest",
+        "one:safety"
+      ],
+      "lowMonth": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "dependents": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "youngestChild": [
+        "adult",
+        "school",
+        "teen",
+        "under5"
+      ],
+      "childcare": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "taxSetAside": [
+        "already",
+        "not_needed",
+        "not_yet"
+      ],
+      "rent": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "rentFreq": [
+        "monthly",
+        "quarterly",
+        "yearly"
+      ],
+      "rentIncludesUtilities": [
+        "false",
+        "true"
+      ],
+      "studentBalance": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "studentMin": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "arrears": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "carOwnership": [
+        "financed",
+        "leased",
+        "owned"
+      ],
+      "carPayment": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "payday": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "schoolFees": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "loanBalance": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "loanMin": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "loanApr": [
+        "15_25",
+        "over25",
+        "skip",
+        "under15",
+        "unknown"
+      ],
+      "taxOwed": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "taxPlan": [
+        "lump_sum",
+        "none",
+        "plan"
+      ],
+      "taxPct": [
+        "max",
+        "mid",
+        "min",
+        "skip"
+      ],
+      "supportsOthers": [
+        "false",
+        "true"
+      ],
+      "supportAmount": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "extraIncome": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "ownType": [
+        "mortgage",
+        "paid_off"
+      ],
+      "propertyCosts": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "mortgagePayment": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "mortgageYears": [
+        "max",
+        "mid",
+        "min",
+        "skip"
+      ],
+      "bnplLeft": [
+        "max",
+        "mid",
+        "min",
+        "skip"
+      ],
+      "emergencyMonths": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "confirmIncome": [
+        "false",
+        "true"
+      ],
+      "confirmBills": [
+        "false",
+        "true"
+      ],
+      "confirmDebts": [
+        "false",
+        "true"
+      ],
+      "savingsInTracked": [
+        "false",
+        "true"
+      ],
+      "healthCover": [
+        "full",
+        "none",
+        "partial"
+      ],
+      "lifeInsurance": [
+        "false",
+        "true"
+      ],
+      "healthCost": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "chronicMeds": [
+        "false",
+        "true"
+      ],
+      "chronicAmount": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "rentCheck": [
+        "records",
+        "stated"
+      ],
+      "cashHeavy": [
+        "false",
+        "true"
+      ],
+      "hasGoal": [
+        "false",
+        "true"
+      ],
+      "bigSoon": [
+        "many",
+        "none",
+        "one:baby",
+        "one:car",
+        "one:medical",
+        "one:move",
+        "one:wedding"
+      ],
+      "bigSoonAmount": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "bigSoonMonths": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "investing": [
+        "already",
+        "not_now",
+        "want_to"
+      ],
+      "investMonthly": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "zakatMode": [
+        "no",
+        "yes_amount",
+        "yes_auto"
+      ],
+      "zakatAmount": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "goalTarget": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "goalVsSafety": [
+        "balanced",
+        "goal_first",
+        "safety_first"
+      ],
+      "anotherGoal": [
+        "false",
+        "true"
+      ],
+      "goal2Target": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "goal2Months": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "goalTiming": [
+        "by_amount",
+        "by_date"
+      ],
+      "goalMonths": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "goalAdjust": [
+        "extend",
+        "keep",
+        "lower"
+      ],
+      "goalMonthsNew": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "goalMonthly": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "goalTargetNew": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "confirmGoals": [
+        "false",
+        "true"
+      ],
+      "annualKinds": [
+        "many",
+        "none",
+        "one:car_yearly",
+        "one:festive",
+        "one:home_repairs",
+        "one:medical",
+        "one:renewals",
+        "one:school_start",
+        "one:travel"
+      ],
+      "annualTotal": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "retirement": [
+        "employer",
+        "none",
+        "self"
+      ],
+      "retirementAmount": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ],
+      "goalKind": [
+        "business",
+        "car",
+        "education",
+        "house",
+        "other",
+        "pilgrimage",
+        "vacation",
+        "wedding"
+      ],
+      "goalSaved": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "educationFor": [
+        "child",
+        "me"
+      ],
+      "houseScope": [
+        "down_payment",
+        "full_price"
+      ],
+      "moreDebts": [
+        "false",
+        "true"
+      ],
+      "debtExtra": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "skip",
+        "zero"
+      ],
+      "carOverlap": [
+        "listed",
+        "paid_off",
+        "separate"
+      ],
+      "securityLean": [
+        "max",
+        "mid",
+        "min"
+      ],
+      "insurancePremium": [
+        "high",
+        "huge",
+        "low",
+        "mid",
+        "zero"
+      ]
+    },
+    "unseenOptions": [],
+    "checks": {
+      "anotherGoal": {
+        "fired": 798,
+        "notFired": 6402
+      },
+      "goal2Target": {
+        "fired": 358,
+        "notFired": 6842
+      },
+      "goal2Months": {
+        "fired": 358,
+        "notFired": 6842
+      },
+      "housingChange": {
+        "fired": 1474,
+        "notFired": 5726
+      },
+      "deficitPlan": {
+        "fired": 3937,
+        "notFired": 3263
+      },
+      "extraIncome": {
+        "fired": 985,
+        "notFired": 6215
+      },
+      "goalAdjust": {
+        "fired": 357,
+        "notFired": 6843
+      },
+      "goalMonthsNew": {
+        "fired": 111,
+        "notFired": 7089
+      },
+      "goalTargetNew": {
+        "fired": 123,
+        "notFired": 7077
+      },
+      "goalVsSafety": {
+        "fired": 1382,
+        "notFired": 5818
+      },
+      "cutFirst": {
+        "fired": 4050,
+        "notFired": 3150
+      }
+    },
+    "skipsUsed": {
+      "cardApr": 114,
+      "schoolFees": 103,
+      "lowMonth": 699,
+      "propertyCosts": 112,
+      "taxPct": 198,
+      "mortgageYears": 57,
+      "loanApr": 168,
+      "childcare": 54,
+      "healthCost": 9,
+      "bigSoonAmount": 140,
+      "bnplLeft": 102,
+      "annualTotal": 94,
+      "goalSaved": 194,
+      "debtExtra": 314
+    },
+    "skippableNeverSkipped": [],
+    "cutAtEnd": {
+      "securityLean": 3041,
+      "insurancePremium": 1094,
+      "bnplLeft": 747,
+      "rentIncludesUtilities": 413,
+      "goalKind": 306,
+      "goalSaved": 246,
+      "taxPlan": 203,
+      "familyMonthly": 160,
+      "studentMin": 158,
+      "annualTotal": 148,
+      "carOverlap": 123,
+      "goalTiming": 96,
+      "loanApr": 90,
+      "studentBalance": 83,
+      "mortgageYears": 76,
+      "chronicMeds": 39,
+      "debtStrategy": 22,
+      "savingsInTracked": 21,
+      "youngestChild": 14,
+      "arrears": 11,
+      "healthCost": 11,
+      "dependents": 8,
+      "partnerSharePct": 5,
+      "behind": 3
+    },
+    "stakeFloorCuts": {
+      "groups10": [
+        "taxPct",
+        "payFrequency",
+        "payday",
+        "rentIncludesUtilities",
+        "mortgageYears",
+        "chronicMeds",
+        "bnplLeft",
+        "insurancePremium",
+        "goalKind",
+        "educationFor",
+        "goalSaved",
+        "securityLean"
+      ],
+      "groups14": [
+        "taxSetAside",
+        "taxPct",
+        "payFrequency",
+        "payday",
+        "rentFreq",
+        "rentIncludesUtilities",
+        "mortgageYears",
+        "propertyCosts",
+        "dependents",
+        "youngestChild",
+        "partnerSharePct",
+        "healthCost",
+        "chronicMeds",
+        "chronicAmount",
+        "loanApr",
+        "bnplLeft",
+        "familyMonthly",
+        "studentBalance",
+        "studentMin",
+        "taxPlan",
+        "insurancePremium",
+        "retirementAmount",
+        "investMonthly",
+        "zakatAmount",
+        "goalKind",
+        "houseScope",
+        "educationFor",
+        "goalSaved",
+        "goalTiming",
+        "annualTotal",
+        "securityLean"
+      ],
+      "groups18": [
+        "incomeStability",
+        "lowMonth",
+        "taxSetAside",
+        "taxPct",
+        "payFrequency",
+        "payday",
+        "rentFreq",
+        "rentCheck",
+        "rentIncludesUtilities",
+        "mortgageYears",
+        "propertyCosts",
+        "familyContribution",
+        "familyContributionAmount",
+        "dependents",
+        "youngestChild",
+        "schoolFees",
+        "childcare",
+        "partnerSharePct",
+        "supportAmount",
+        "carOwnership",
+        "carOverlap",
+        "healthCost",
+        "chronicMeds",
+        "chronicAmount",
+        "debtKinds",
+        "cardPayFull",
+        "cardBalance",
+        "cardMin",
+        "cardApr",
+        "loanBalance",
+        "loanMin",
+        "loanApr",
+        "bnplMonthly",
+        "bnplLeft",
+        "familyOwed",
+        "familyMonthly",
+        "studentBalance",
+        "studentMin",
+        "taxOwed",
+        "taxPlan",
+        "behind",
+        "arrears",
+        "debtStrategy",
+        "debtExtra",
+        "savingsInTracked",
+        "insurancePremium",
+        "retirementAmount",
+        "investMonthly",
+        "zakatAmount",
+        "goalKind",
+        "houseScope",
+        "educationFor",
+        "goalTarget",
+        "goalSaved",
+        "goalTiming",
+        "goalMonths",
+        "goalMonthly",
+        "bigSoonAmount",
+        "bigSoonMonths",
+        "annualTotal",
+        "securityLean"
+      ]
+    },
+    "screens": {
+      "p50": 15,
+      "p95": 19,
+      "max": 24
+    },
+    "groupsAtEnd": {
+      "p50": 15,
+      "p95": 20,
+      "max": 24,
+      "atOrAbove18": 1647
+    },
+    "openerCursor": {
+      "asked": [
+        "saveTarget",
+        "saveObstacle",
+        "savingsOnHand",
+        "emergencyMonths",
+        "retirement",
+        "zakatMode",
+        "zakatAmount",
+        "bigSoon",
+        "bigSoonAmount",
+        "bigSoonMonths",
+        "priorities"
+      ],
+      "canBuild": false,
+      "done": true
+    },
+    "problems": {}
+  }
+}

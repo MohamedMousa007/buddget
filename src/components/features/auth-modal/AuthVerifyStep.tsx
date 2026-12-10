@@ -1,6 +1,7 @@
 'use client'
 
 import { Loader2 } from 'lucide-react'
+import { AuthFormErrorAlert } from '@/components/features/auth-modal/AuthFormErrorAlert'
 import { AuthOtpRow } from '@/components/features/auth-modal/AuthOtpRow'
 import { AuthPrimaryButton } from '@/components/features/auth-modal/AuthPrimaryButton'
 import { useT } from '@/lib/i18n'
@@ -12,6 +13,7 @@ export interface AuthVerifyStepProps {
   otp: string
   onOtpChange: (v: string) => void
   loading: boolean
+  error?: string
   resendCooldown: number
   purpose?: AuthVerifyPurpose
   onVerify: () => void
@@ -28,6 +30,7 @@ export function AuthVerifyStep({
   otp,
   onOtpChange,
   loading,
+  error = '',
   resendCooldown,
   purpose = 'signup',
   onVerify,
@@ -49,7 +52,8 @@ export function AuthVerifyStep({
         <h2 className="text-lg font-semibold text-[var(--color-brand-text-primary)]">{title}</h2>
         <p className="text-sm text-[var(--color-brand-text-muted)] mt-1">{subtitle}</p>
       </div>
-      <AuthOtpRow value={otp} onChange={onOtpChange} disabled={loading} />
+      <AuthOtpRow value={otp} onChange={onOtpChange} disabled={loading} onComplete={() => void onVerify()} />
+      <AuthFormErrorAlert error={error} onResendCode={onResend} />
       <AuthPrimaryButton disabled={loading} onClick={() => void onVerify()}>
         {loading ? (
           <>

@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, type ReactNode } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { getNavPath, useNavPath } from '@/lib/navigation/navStore'
 import { createViewRegistry, type ViewLoader } from './viewRegistry'
 
@@ -95,6 +95,13 @@ function warmRemainingViews(current: string): () => void {
  */
 export function AppViewRouter({ children }: { children: ReactNode }) {
   const path = useNavPath()
+  const first = useRef(true)
+  // navigate() scrolls before the new view mounts; the swap itself can leave the old offset (the shorter view clamps it
+  // partway down), so land every new view at its top once it is in place.
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return }
+    window.scrollTo(0, 0)
+  }, [path])
   // Mount-only: the warm-up walks every view, whichever path the session started on.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => warmRemainingViews(path), [])

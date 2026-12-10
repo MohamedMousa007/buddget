@@ -1,0 +1,12 @@
+[
+  { "id": "c1", "domain": "set", "path": "housing", "data": { "status": "family" }, "certainty": "explicit", "assumed": [], "quote": "قاعدة في بيت أبويا" },
+  { "id": "c2", "domain": "set", "path": "household.children", "data": [{}, {}], "certainty": "explicit", "assumed": [], "quote": "عندي ولدين" },
+  { "id": "c3", "domain": "incomes", "data": { "label": "Day work (sewing and cleaning)", "value": { "amt": 3000, "cur": "EGP" }, "cadence": { "type": "irregular" }, "stability": "variable", "low": { "amt": 1000, "cur": "EGP" } }, "certainty": "approximate", "assumed": ["currency"], "quote": "في أحسن شهر باخد تلات تلاف وفي أوحش شهر ألف" },
+  { "id": "c4", "domain": "incomes", "data": { "label": "Alimony from ex-husband", "value": { "amt": 1500, "cur": "EGP" }, "cadence": { "type": "irregular" }, "stability": "variable" }, "certainty": "explicit", "assumed": [], "quote": "طليقي المفروض يبعت ألف وخمسميت جنيه نفقة" },
+  { "id": "c5", "domain": "incomes", "data": { "label": "Money from brother", "value": { "amt": 1000, "cur": "EGP" }, "cadence": { "type": "monthly" } }, "certainty": "explicit", "assumed": [], "quote": "أخويا في القاهرة بيبعتلي ألف جنيه كل شهر" },
+  { "id": "c6", "domain": "spend", "data": { "cat": "education.tutoring", "label": "Youssef's lessons", "value": { "amt": 500, "cur": "EGP" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "درس يوسف خمسميت" },
+  { "id": "c7", "domain": "spend", "data": { "cat": "family.childcare", "label": "Salma's nursery", "value": { "amt": 450, "cur": "EGP" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "حضانة سلمى أربعميت وخمسين" },
+  { "id": "c8", "domain": "debts", "data": { "label": "Washing machine instalment", "creditor": "Washing machine shop", "kind": "installment", "payment": { "amt": 450, "cur": "EGP" }, "remaining": 8 }, "certainty": "explicit", "assumed": ["currency"], "quote": "قسط الغسالة أربعميت وخمسين وفاضل عليه تمن شهور" },
+  { "id": "c9", "domain": "gameya", "data": { "label": "Gam'eya", "contribution": { "amt": 400, "cur": "EGP" }, "cadence": { "type": "monthly" } }, "certainty": "explicit", "assumed": ["currency"], "quote": "عليا جمعية أربعميت في الشهر" },
+  { "id": "c10", "domain": "spend", "data": { "cat": "food.groceries", "label": "Food", "value": { "amt": 3000, "cur": "EGP" } }, "certainty": "approximate", "assumed": ["currency"], "quote": "والأكل حوالي تلات تلاف" }
+]

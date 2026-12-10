@@ -64,14 +64,16 @@ export function AddDebtSheet() {
   const requestClose = () => (d.hasUnsavedDraft ? setAsking(true) : d.closeSheet())
 
   const presetFamily = useSettingsStore((s) => s.debtSheetPresetFamily)
+  const presetDirection = useSettingsStore((s) => s.debtSheetPresetDirection)
   const [familyStep, setFamilyStep] = useState<'pick' | 'form'>('pick')
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- reset/preset step when the sheet toggles */
     if (!d.isOpen) { setFamilyStep('pick'); setAsking(false); setAddPickOpen(false); return }
     // A preset (e.g. the Installments empty-state CTA) jumps straight to that form.
     if (presetFamily) { d.setDebtType(presetFamily); setFamilyStep('form') }
+    if (presetFamily === 'personal' && presetDirection) d.setDirection(presetDirection)
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [d.isOpen, presetFamily]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [d.isOpen, presetFamily, presetDirection]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const recurring = useFinanceStore((s) => s.recurringDebtPayments)
   const tp = t.debtPicker

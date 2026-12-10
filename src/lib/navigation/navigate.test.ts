@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { normalizePath, getNavPath, setNavPath, shellPathFor } from './navStore'
 import { isShellPath } from './shellRoutes'
-import { navigate } from './navigate'
+import { navigate, withTrailingSlash } from './navigate'
 
 describe('normalizePath', () => {
   it('keeps root as /', () => {
@@ -85,4 +85,14 @@ describe('shellPathFor', () => {
     expect(shellPathFor('/', 'localhost')).toBe('/')
     expect(shellPathFor('/admin/accept', 'admin.buddget.app')).toBe('/admin/accept')
   })
+})
+
+describe('withTrailingSlash', () => {
+  it.each([
+    ['/reset-password/confirm', '/reset-password/confirm/'],
+    ['/reset-password/confirm?from=settings', '/reset-password/confirm/?from=settings'],
+    ['/reset-password/confirm/', '/reset-password/confirm/'],
+    ['/', '/'],
+    ['/?requestReset=1', '/?requestReset=1'],
+  ])('%s -> %s', (input, out) => expect(withTrailingSlash(input)).toBe(out))
 })

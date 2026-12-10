@@ -24,6 +24,9 @@ import { HIT_AREA } from '@/lib/ui/hitArea'
 import { FlowTabIcon } from '@/components/icons/FlowTabIcon'
 import { activeNavHref } from '@/lib/navigation/isTabActive'
 
+/** The rows the guided tour rings on desktop, named as the phone's tabs and menu rows are. */
+const TOUR_TARGETS: Record<string, string> = { '/flow': 'flow', '/budget-setup': 'budget', '/accounts': 'accounts', '/wealth': 'wealth', '/debts': 'debts', '/goals': 'menu-goals', '/paydays': 'menu-income', '/subscriptions': 'menu-subs' }
+
 interface NavItem {
   href: string
   label: string
@@ -59,6 +62,7 @@ export function Sidebar() {
       <Link
         key={item.href}
         href={item.href}
+        data-tour-target={TOUR_TARGETS[item.href]}
         aria-current={isActive ? 'page' : undefined}
         className={cn(
           'flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200',

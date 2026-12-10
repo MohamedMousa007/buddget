@@ -4,7 +4,7 @@ import { TransactionRow } from '@/components/transactions/TransactionRow'
 import { useSubscriptionDates } from '@/hooks/useSubscriptionDates'
 import { useT } from '@/lib/i18n'
 import type { RowModel } from '@/lib/subscriptions/subscriptionRows'
-import { formatCurrency, formatFlex, formatWhole } from '@/lib/utils/formatters'
+import { formatCurrency, formatFlex, formatWhole, formatAmount } from '@/lib/utils/formatters'
 import { BrandTile } from './BrandTile'
 import { StatusChip } from './StatusChip'
 import { chipLabel, noteLabel } from './subscriptionLabels'
@@ -33,7 +33,7 @@ export function SubscriptionRow({ row, onOpen, paid = false }: { row: RowModel; 
   const figure = row.approx ? formatWhole(row.amount) : formatFlex(row.amount)
   const foreignText = (a: number, c: string) => {
     const s = formatCurrency(a, c)
-    return s.includes(c) ? s : `${s} ${c}`
+    return s.includes(c) ? formatAmount(a, c) : `${s} ${c}`
   }
   return (
     <TransactionRow

@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
+import { isolateNegatives } from '@/lib/utils/bidi'
 import { useT } from '@/lib/i18n'
 import { ChartDataTable } from '@/components/reports/ChartDataTable'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
@@ -68,7 +69,7 @@ export function MonthlyChart({ data, currency }: MonthlyChartProps) {
                   borderRadius: '12px',
                   color: 'var(--color-brand-text-primary)',
                 }}
-                formatter={(value, name) => [formatCurrency(Number(value), currency), name]}
+                formatter={(value, name) => [isolateNegatives(formatAmount(Number(value), currency)), name]}
               />
               <Legend
                 wrapperStyle={{ color: 'var(--color-brand-text-secondary)', fontSize: 12 }}
@@ -84,7 +85,7 @@ export function MonthlyChart({ data, currency }: MonthlyChartProps) {
         <ChartDataTable
           caption={c.monthTitle}
           headers={[c.monthColumn, t.reports.kpiTotalInExpected, c.received, c.moneyOut, c.saved]}
-          rows={data.map((d) => [d.month, formatCurrency(d.income, currency), formatCurrency(d.received, currency), formatCurrency(d.expenses, currency), formatCurrency(d.savings, currency)])}
+          rows={data.map((d) => [d.month, formatAmount(d.income, currency), formatAmount(d.received, currency), formatAmount(d.expenses, currency), formatAmount(d.savings, currency)])}
         />
         </>
       )}

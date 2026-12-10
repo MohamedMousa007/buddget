@@ -7,10 +7,12 @@ import { deepEqual, diffLists } from './diff'
 import { mergeList } from './merge'
 import { noteServerTime, serverInstant } from './serverClock'
 import type { Snapshot } from './snapshot'
+import { preAuthLanguageToKeep } from './settingsLanguage'
 import { holdUnsentBalances } from './unsentLedger'
 import { withoutDeleted } from './pendingDeletes'
 import { memoryFromRow } from './mappers/buddgyMemoryMapper'
 import { accountAdjustmentFromRow } from './mappers/accountAdjustmentMapper'
+import { plannerAnswerFromRow } from './mappers/plannerAnswerMapper'
 import { activationFromRow } from './mappers/budgetActivationMapper'
 import { assembleBudgetPlan } from './mappers/budgetPlanMapper'
 import { debtFromRow } from './mappers/debtMapper'
@@ -62,6 +64,7 @@ export interface MappedDelta {
   goals: ListDelta<Snapshot['goals'][number]>
   buddgyMemories: ListDelta<Snapshot['buddgyMemories'][number]>
   accountAdjustments: ListDelta<Snapshot['accountAdjustments'][number]>
+  plannerAnswers: ListDelta<Snapshot['plannerAnswers'][number]>
   budgetPlans: BudgetPlan[]
   deletedBudgetPlanIds: string[]
   budgetPlanActivations: BudgetPlanActivation[]
@@ -143,6 +146,7 @@ export async function pullDelta(client: SupabaseClient<Database>, since: string 
     goals: listDelta(l.goals, goalFromRow),
     buddgyMemories: listDelta(l.buddgy_memories, memoryFromRow),
     accountAdjustments: listDelta(l.account_adjustments, accountAdjustmentFromRow),
+    plannerAnswers: listDelta(l.planner_answers, plannerAnswerFromRow),
     budgetPlans: p.budget_plans.map((plan) => assembleBudgetPlan({ plan, categories: p.budget_categories, subcategories: p.budget_subcategories })),
     deletedBudgetPlanIds: p.budget_plans_deleted,
     budgetPlanActivations: p.budget_plan_activations.map(activationFromRow),
@@ -178,13 +182,21 @@ function pendingIds<T extends WithId>(now: readonly T[], delivered: readonly T[]
  * without it the newer edit time decides for every row. `deletedHere` holds the ids the user deleted on this device that
  * the server has not acknowledged: a pull never brings those back (L1-B).
  */
-export function applyDelta(local: Snapshot, d: MappedDelta, delivered?: Snapshot | null, deletedHere?: ReadonlySet<string>): Snapshot {
+/** Whether the profile row (profile, notes, active plan, currencies) differs between two snapshots. */
+const profileRowDiffers = (a: Snapshot, b: Snapshot): boolean => !(
+  deepEqual(a.profile, b.profile) && a.financialGoalsNotes === b.financialGoalsNotes && a.activeBudgetPlanId === b.activeBudgetPlanId
+  && a.settings.baseCurrency === b.settings.baseCurrency && (a.settings.secondaryCurrency ?? null) === (b.settings.secondaryCurrency ?? null)
+)
+
+/**
+ * `profileFlushedSince`: this device wrote its profile row after the pull was sent, so the pulled copy is older than the
+ * one on the server, even when the local profile is back to the pull's baseline (an Undo: iOS round 10 got its active
+ * plan back from such a pull). The same rule as deletes acked during a pull, which stay pending until it is merged.
+ */
+export function applyDelta(local: Snapshot, d: MappedDelta, delivered?: Snapshot | null, deletedHere?: ReadonlySet<string>, profileFlushedSince = false): Snapshot {
   // An edit made after the flush snapshot (or still in flight) is not on the server yet: the copy that comes down is
   // older, so the local one stays and goes out with the next flush.
-  const profilePending = !!delivered && !(
-    deepEqual(local.profile, delivered.profile) && local.financialGoalsNotes === delivered.financialGoalsNotes && local.activeBudgetPlanId === delivered.activeBudgetPlanId
-    && local.settings.baseCurrency === delivered.settings.baseCurrency && (local.settings.secondaryCurrency ?? null) === (delivered.settings.secondaryCurrency ?? null)
-  )
+  const profilePending = profileFlushedSince || (!!delivered && profileRowDiffers(local, delivered))
   const settingsPending = !!delivered && !deepEqual(local.settings, delivered.settings)
   const profileResult = profilePending ? null : d.profile
   const baseCurrency = profileResult?.extras.baseCurrency ?? local.settings.baseCurrency
@@ -192,7 +204,7 @@ export function applyDelta(local: Snapshot, d: MappedDelta, delivered?: Snapshot
   const settings: AppSettings = settingsPending
     ? local.settings
     : d.settings
-    ? { ...d.settings, weekStartDay: d.settings.weekStartDay ?? local.settings.weekStartDay, baseCurrency, secondaryCurrency }
+    ? { ...d.settings, language: preAuthLanguageToKeep(local, d.settings, delivered) ?? d.settings.language, weekStartDay: d.settings.weekStartDay ?? local.settings.weekStartDay, baseCurrency, secondaryCurrency }
     : profileResult
       ? { ...local.settings, baseCurrency, secondaryCurrency }
       : local.settings
@@ -225,6 +237,7 @@ export function applyDelta(local: Snapshot, d: MappedDelta, delivered?: Snapshot
     goals: applyList(local.goals, d.goals, delivered?.goals),
     buddgyMemories: applyList(local.buddgyMemories as WithId[], d.buddgyMemories as ListDelta<WithId>, delivered?.buddgyMemories as WithId[] | undefined) as Snapshot['buddgyMemories'],
     accountAdjustments: applyList(local.accountAdjustments as WithId[], d.accountAdjustments as ListDelta<WithId>, delivered?.accountAdjustments as WithId[] | undefined) as Snapshot['accountAdjustments'],
+    plannerAnswers: applyList(local.plannerAnswers, d.plannerAnswers, delivered?.plannerAnswers),
     budgetPlans: applyListWith(local.budgetPlans as WithId[], { upserts: d.budgetPlans as WithId[], deletedIds: d.deletedBudgetPlanIds }, null, pendingIds(local.budgetPlans as WithId[], delivered?.budgetPlans as WithId[] | undefined), deletedHere) as Snapshot['budgetPlans'],
     budgetPlanActivations: (withoutDeleted(mergeList(local.budgetPlanActivations as WithId[], d.budgetPlanActivations as WithId[], pendingIds(local.budgetPlanActivations as WithId[], delivered?.budgetPlanActivations as WithId[] | undefined)), local.budgetPlanActivations as WithId[], deletedHere) as Snapshot['budgetPlanActivations']).filter((a) => !deadPlans.has(a.planId) && !deadActivations.has(a.id)),
   }

@@ -42,8 +42,8 @@ describe('AmountField call sites (FRM-6)', () => {
     expect(tags.length).toBeGreaterThan(20)
   })
   it('every money box is told its currency, so KWD / BHD / OMR / JOD / TND accept the third decimal', () => {
-    // A plan length in months is a decimal-mode number but not money.
-    const notMoney = (t: string) => t.includes('fPlanLength')
+    // A plan length in months, and an interest rate in percent, are decimal-mode numbers but not money.
+    const notMoney = (t: string) => t.includes('fPlanLength') || t.includes('field.rate_unit')
     const missing = tags
       .filter(({ tag }) => mode(tag) === 'decimal' && !notMoney(tag) && !/\b(currency|decimalsFor)=/.test(tag))
       .map(({ file }) => file)

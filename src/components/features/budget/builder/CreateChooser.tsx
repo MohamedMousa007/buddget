@@ -7,6 +7,8 @@ import { PageBody } from '@/components/layout/PageContainer'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/IconButton'
+import { useFullFlowMarker } from '@/lib/navigation/fullFlow'
+import { useOrbLowMarker } from '@/lib/navigation/orbLow'
 import { buildFactsFromStore } from '@/lib/budget/factsFromStore'
 import { CREATE_INTENTS, type CreateIntent } from '@/lib/budget/templates'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
@@ -35,6 +37,10 @@ export interface CreateChooserProps {
 
 /** Intent-first entry to making a budget; the build-it-yourself paths sit below. */
 export function CreateChooser(p: CreateChooserProps) {
+  // Opened over the Budget page (a close button): a full-page flow. With no budget yet it is the tab itself, and the orb stays.
+  useFullFlowMarker(p.onClose !== undefined)
+  // As the tab, its Blank, Template and Copy row reaches the orb's usual spot: the orb rests lower, never over them.
+  useOrbLowMarker(p.onClose === undefined)
   const copy = useBudgetBuilderCopy()
   const c = copy.create
   const closeLabel = copy.close
@@ -96,7 +102,7 @@ export function CreateChooser(p: CreateChooserProps) {
             </Button>
           ))}
 
-          <div className="flex flex-col gap-3">
+          <div data-tour-target="budget-intents" className="flex flex-col gap-3 rounded-2xl">
             {CREATE_INTENTS.map((i) => {
               const ui = INTENT_UI[i]
               return (

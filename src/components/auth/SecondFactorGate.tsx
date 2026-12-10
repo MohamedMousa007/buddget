@@ -1,10 +1,13 @@
 'use client'
 
+import { isIOS } from '@/lib/native/isNative'
+import { resetViewport } from '@/lib/native/iosViewportReset'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { apiFetchAuth } from '@/lib/apiBase'
 import { mapAuthError } from '@/components/auth/authErrors'
 import { useAuth } from '@/components/auth/auth-context'
+import { useForcedDarkStatusBar } from '@/lib/native/useForcedDarkStatusBar'
 import { useT } from '@/lib/i18n'
 import { useAuthSecurityCopy } from '@/lib/i18n/authSecurityCopy'
 import { useSecondFactorGate } from '@/lib/auth/secondFactorGate'
@@ -23,6 +26,7 @@ import { toLatinDigits } from '@/lib/utils/formatters'
  * upgrades this same sign-in (no local data touched), the server is told, and the app mounts.
  */
 export function SecondFactorGate() {
+  useForcedDarkStatusBar()
   const t = useT()
   const sec = useAuthSecurityCopy()
   const { user, signOut } = useAuth()
@@ -59,7 +63,17 @@ export function SecondFactorGate() {
     return () => clearTimeout(id)
   }, [cooldown])
 
+  const verifyingRef = useRef(false)
   const verify = async () => {
+    if (verifyingRef.current) return
+    verifyingRef.current = true
+    try {
+      await verifyOnce()
+    } finally {
+      verifyingRef.current = false
+    }
+  }
+  const verifyOnce = async () => {
     const token = toLatinDigits(otp).replace(/\D/g, '').slice(0, EMAIL_OTP_LENGTH)
     if (token.length !== EMAIL_OTP_LENGTH) {
       setError(t.auth.errorOtpIncomplete)
@@ -70,6 +84,7 @@ export function SecondFactorGate() {
     const { error: e } = await createClient().auth.verifyOtp({ email, token, type: 'email' })
     if (e) {
       setLoading(false)
+      setOtp('')
       setError(sec.gateFailed)
       return
     }
@@ -87,6 +102,7 @@ export function SecondFactorGate() {
     }
     await trustThisDevice()
     setLoading(false)
+    if (isIOS()) resetViewport()
     useSecondFactorGate.getState().resolve()
   }
 

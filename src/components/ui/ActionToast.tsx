@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useT } from '@/lib/i18n'
 import { pushToast, toastDuration, type ToastItem } from './toastQueue'
 import { Button } from './button'
+import { isolateNegatives } from '@/lib/utils/bidi'
 
 interface ToastOptions {
   undo?: () => void
@@ -24,6 +25,7 @@ let nextId = 1
 
 function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => void }) {
   const t = useT()
+  const message = isolateNegatives(item.message)
   // An action button reads like Undo's: the same pill, and the same longer time to reach it.
   const hasUndo = !!item.undo || !!item.action
   const remaining = useRef(toastDuration(hasUndo))
@@ -70,7 +72,7 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
             : 'bg-[var(--color-brand-green)] text-[var(--color-brand-on-green)] px-4 py-2'
       }`}
     >
-      {hasUndo || item.tone === 'warning' ? <span>{item.message}</span> : <span><span aria-hidden>✓ </span>{item.message}</span>}
+      {hasUndo || item.tone === 'warning' ? <span>{message}</span> : <span><span aria-hidden>✓ </span>{message}</span>}
       {hasUndo ? (
         <Button
           size="sm"
@@ -101,7 +103,7 @@ export function ActionToastProvider({ children }: { children: React.ReactNode })
     <ToastContext.Provider value={show}>
       {children}
       {/* One live region that is always mounted: screen readers only announce text added to a region that already exists. */}
-      <div data-toast-region role="status" aria-live="polite" className="fixed top-[calc(env(safe-area-inset-top)+1rem+var(--top-notices-h,0px))] inset-x-0 transition-[top] duration-200 z-[var(--z-toast)] flex flex-col items-center gap-2 pointer-events-none px-4">
+      <div data-toast-region role="status" aria-live="polite" className="fixed top-[calc(env(safe-area-inset-top)+1rem+var(--top-notices-h,0px)+var(--tour-bar-h,0px))] inset-x-0 transition-[top] duration-200 z-[var(--z-toast)] flex flex-col items-center gap-2 pointer-events-none px-4">
         {toasts.map((item) => (
           <ToastCard key={item.id} item={item} onDone={done} />
         ))}

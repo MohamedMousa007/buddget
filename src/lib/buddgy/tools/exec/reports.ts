@@ -8,6 +8,7 @@ import type { ReadImpl } from '@/lib/buddgy/tools/types'
 import { countedDebtPayments, countedDebts } from '@/lib/spending/exclusion'
 import { computeMonthlyStats } from '@/lib/utils/monthlyStats'
 import { isNonSpendExpense } from '@/lib/constants/categoryMeta'
+import { rankSpendCategories } from '@/lib/utils/topCategories'
 import { expenseAmountInBase } from '@/lib/utils/calculations'
 import type { Expense, FinanceStore } from '@/lib/store/types'
 import { useBillingStore } from '@/lib/billing/billingStore'
@@ -55,11 +56,9 @@ const get_summary: ReadImpl = (args) => {
     monthFilter,
     trustLocalFinance: true,
   })
-  const top = Object.entries(st.categorySpending)
-    .filter(([, spent]) => spent > 0)
-    .sort(([, a], [, b]) => b - a)
+  const top = rankSpendCategories(st.spendingByEnum)
     .slice(0, 6)
-    .map(([name, spent]) => ({ name, spent: r0(spent), cap: st.categoryBudgetCaps[name] ? r0(st.categoryBudgetCaps[name]) : undefined }))
+    .map(([name, spent]) => ({ name, spent: r0(spent) }))
   return {
     month: monthFilter,
     currency: st.baseCurrency,
@@ -72,7 +71,10 @@ const get_summary: ReadImpl = (args) => {
     days_left: st.daysLeft,
     pace: st.paceStatus,
     projected_spend: r0(st.projectedSpend),
-    over_budget: st.overBudgetCategories.map((c) => c.category),
+    over_budget: Object.keys(st.categoryBudgetCaps)
+      .filter((c) => st.categoryBudgetCaps[c] > 0 && (st.categorySpending[c] ?? 0) > st.categoryBudgetCaps[c])
+      .sort((a, b) => st.categorySpending[b] - st.categoryBudgetCaps[b] - (st.categorySpending[a] - st.categoryBudgetCaps[a])),
+    top_category: top[0] ? { name: top[0].name, spent: top[0].spent } : undefined,
     top_categories: top,
     savings_total: r0(st.savingsTotal),
     debt_remaining: r0(st.debtRemainingTotal),
@@ -135,7 +137,7 @@ const search_expenses: ReadImpl = (args) => {
       date: e.date,
       desc: e.description,
       amount: r2(amount),
-      ...(e.currency !== base ? { original: `${e.currency} ${e.amount}` } : {}),
+      ...(e.currency !== base ? { original: `${e.amount} ${e.currency}` } : {}),
       category: e.category,
       method: methodName.get(e.paymentMethodId) ?? undefined,
     })),

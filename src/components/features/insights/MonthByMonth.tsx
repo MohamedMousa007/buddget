@@ -9,12 +9,10 @@ import { useLocale } from '@/lib/i18n'
 import { formatLocalized } from '@/lib/i18n/dateFormat'
 import { useInsightsLtCopy } from '@/lib/i18n/insightsLtCopy'
 import { monthsStory } from '@/lib/insights/charts'
-import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
 import { cn } from '@/lib/utils'
-import { formatWhole } from '@/lib/utils/formatters'
 import { ChartBox, useChartTip } from './ChartTip'
-import { Emphasis, InsightsSection } from './InsightsParts'
+import { Emphasis, InsightsSection, useInsightMoney } from './InsightsParts'
 
 interface Props {
   /** Oldest first; the last is the running cycle. */
@@ -32,7 +30,7 @@ export function MonthByMonth({ months, yearKeys, budget, yearLocked, onLocked }:
   const c = useInsightsLtCopy().months
   const { locale } = useLocale()
   const hidden = useMask('lists')
-  const money = (n: number) => (hidden ? MASK : formatWhole(n))
+  const money = useInsightMoney(hidden)
   const chart = useChartTip()
   const [year, setYear] = useState(false)
   const yearOn = year && !yearLocked

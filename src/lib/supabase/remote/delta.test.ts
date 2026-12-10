@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { settingsFromRow } from './mappers/settingsMapper'
 import { applyDelta, hasChangesSince, pullDelta, type MappedDelta } from './delta'
 import { emptySnapshot, type Snapshot } from './snapshot'
 import { readSyncCursor, writeSyncCursor, clearSyncCursors } from './cursor'
@@ -11,7 +12,7 @@ function noDelta(over: Partial<MappedDelta> = {}): MappedDelta {
     cursor: '2026-10-20T10:00:00Z', profile: null, settings: null,
     paymentMethods: none, incomeSources: none, incomeEvents: none, expenses: none, receipts: none, recurringExpenses: none,
     subscriptions: none, debts: none, debtPayments: none, recurringDebtPayments: none, savingsAccounts: none, investmentHoldings: none,
-    savingsTransactions: none, recurringSavingsDeposits: none, goals: none, buddgyMemories: none, accountAdjustments: none,
+    savingsTransactions: none, recurringSavingsDeposits: none, goals: none, buddgyMemories: none, accountAdjustments: none, plannerAnswers: none,
     budgetPlans: [], deletedBudgetPlanIds: [], budgetPlanActivations: [], deletedBudgetPlanActivationIds: [], staleBefore: null,
     ...over,
   }
@@ -239,5 +240,32 @@ describe('a pocket balance is not taken from the server while this device holds 
     const delivered = snap([pocket({})], [tx('t1', 'deposit', 500)])
     const local = snap([pocket({})], [{ ...tx('t1', 'deposit', 500), notes: 'renamed' }])
     expect(applyDelta(local, serverPocket({ currentBalance: 650 }), delivered).savingsAccounts[0].currentBalance).toBe(650)
+  })
+})
+
+describe('sign-in language on a first pull', () => {
+  const row = (over: Record<string, unknown> = {}) => ({
+    user_id: 'u', theme: 'light', language: 'en', enable_ai: true, ai_provider: 'gemini', month_start_day: 1, budget_entry_mode: 'amount',
+    show_secondary_currency: false, show_cents_in_dashboard: true, show_all_currencies_in_forms: true, no_income_declared: false,
+    two_factor_email_enabled: false, dashboard_layout: 'standard', tutorials_completed: [], tutorial_current_step: null, sms_tracking_enabled: false,
+    wealth_gold_strip: 'collapsed', sub_due_reminders: true, sub_price_alerts: true, goal_progress_alerts: true, goal_alerts: true,
+    privacy: {}, prompt_state: {}, timezone: null, week_start_day: null, updated_at: '2026-12-09T10:00:00Z', ...over,
+  })
+  const serverDelta = (over?: Record<string, unknown>) => noDelta({ settings: settingsFromRow(row(over) as never, { baseCurrency: 'EGP', secondaryCurrency: null }) })
+  const local = (language: 'ar' | 'en', id = 'local'): Snapshot => {
+    const e = emptySnapshot()
+    return { ...e, profile: { ...e.profile, id }, settings: { ...e.settings, language } }
+  }
+
+  it('a new account keeps the language picked at sign-in over the untouched server default', () => {
+    expect(applyDelta(local('ar'), serverDelta()).settings.language).toBe('ar')
+  })
+  it('an existing user on a new device gets the language saved on the server', () => {
+    expect(applyDelta(local('en'), serverDelta({ language: 'ar' })).settings.language).toBe('ar')
+    expect(applyDelta(local('ar'), serverDelta({ language: 'en', theme: 'dark' })).settings.language).toBe('en')
+  })
+  it('a returning device (delivered baseline) takes the server value', () => {
+    const delivered = local('en', 'u')
+    expect(applyDelta(local('en', 'u'), serverDelta({ language: 'ar' }), delivered).settings.language).toBe('ar')
   })
 })

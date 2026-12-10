@@ -14,9 +14,9 @@ interface InlinePromptBannerProps {
   /** Optional supporting line. Keep it to one sentence. */
   description?: ReactNode
   icon?: ReactNode
-  /** The action that resolves the prompt. */
-  confirmLabel: string
-  onConfirm: () => void
+  /** The action that resolves the prompt. Leave both out for a text-only banner. */
+  confirmLabel?: string
+  onConfirm?: () => void
   /**
    * The answer that also resolves it. REQUIRED when the prompt can recur:
    * a dismiss that silently returns next month is worse than no banner, so the
@@ -24,7 +24,7 @@ interface InlinePromptBannerProps {
    */
   dismissLabel?: string
   onDismiss?: () => void
-  tone?: 'brand' | 'warning' | 'negative'
+  tone?: 'brand' | 'positive' | 'warning' | 'negative'
   className?: string
 }
 
@@ -162,6 +162,11 @@ const TONE = {
     icon: 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]',
     title: 'text-[var(--color-brand-text-primary)]',
   },
+  positive: {
+    surface: 'border-transparent bg-[var(--color-brand-green-soft)]',
+    icon: 'bg-[var(--color-brand-green)] text-[var(--color-brand-on-green)]',
+    title: 'text-[var(--color-brand-text-primary)]',
+  },
   warning: {
     surface: 'border-transparent bg-[var(--color-brand-amber-soft)]',
     icon: 'bg-[var(--color-brand-amber)] text-[var(--color-brand-on-amber)]',
@@ -221,16 +226,20 @@ function InlinePromptBanner({
           ) : null}
         </div>
       </div>
-      <div className="mt-3 flex gap-2">
-        <Button size="touch" onClick={onConfirm} className="flex-1">
-          {confirmLabel}
-        </Button>
-        {dismissLabel && onDismiss ? (
-          <Button size="touch" variant="ghost" onClick={onDismiss} className="flex-1">
-            {dismissLabel}
-          </Button>
-        ) : null}
-      </div>
+      {(confirmLabel && onConfirm) || (dismissLabel && onDismiss) ? (
+        <div className="mt-3 flex gap-2">
+          {confirmLabel && onConfirm ? (
+            <Button size="touch" onClick={onConfirm} className="flex-1">
+              {confirmLabel}
+            </Button>
+          ) : null}
+          {dismissLabel && onDismiss ? (
+            <Button size="touch" variant="ghost" onClick={onDismiss} className="flex-1">
+              {dismissLabel}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </Card>
   )
 }

@@ -2,6 +2,7 @@
 @config "../../tailwind.config.ts";
 @import "tw-animate-css";
 @import "./buddgy-motion.css";
+@import "../components/features/tour/tour.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -587,6 +588,12 @@ html {
   overscroll-behavior-y: none;
 }
 
+/* The overlay scroll lock (src/lib/ui/scrollLock.ts). An attribute, not inline style: Base UI dialogs save and
+   restore the body's inline overflow, and an inline lock of ours could be written back after we released it. */
+body[data-scroll-locked] {
+  overflow: hidden;
+}
+
 /* ── Capacitor / native shell tweaks ── */
 body.platform-native {
   -webkit-tap-highlight-color: transparent;
@@ -738,11 +745,23 @@ html[data-locale='ar'] .prose-rtl {
   85% { opacity: 1 }
   100% { inset-inline-start: calc(100% - 6px); opacity: 0 }
 }
-/* Pinned sheet footer (the primary CTA). While the soft keyboard or the glass NumberPad is
-   up, the footer leaves the layout instead of floating above it — the button is pressed once
-   the fields are done, and pinning it there costs the form ~64px of the little space left.
+/* Pinned sheet footer (the primary CTA). It never leaves the layout: hiding it while the keyboard
+   was up (ee69a6f0) stranded sheets with no CTA whenever keyboard detection misfired, and testers
+   could not find Save. While the soft keyboard or the glass NumberPad is up it rides on top of it
+   with a compact bottom padding (the home-indicator inset is under the keyboard then).
    ModalShell stamps data-keyboard-open on the panel; see its `keyboardUp`. */
-[data-keyboard-open='true'] .sheet-cta { display: none; }
+[data-keyboard-open='true'] .sheet-cta { padding-bottom: 0.75rem; }
+/* In a sheet whose content ModalShell scrolls (no `scrollChild`), the footer sits inside that
+   scroller: stick it to the bottom so scrolling never carries the CTA out of view. The shadow
+   paints the card over the scroller's bottom padding, so rows never show below a stuck footer;
+   at rest it lands on empty card and the look is unchanged. */
+[data-sheet-scroll] .sheet-cta {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background-color: var(--color-brand-card);
+  box-shadow: 0 1.25rem 0 var(--color-brand-card);
+}
 
 .np-key {
   display: flex; align-items: center; justify-content: center;

@@ -14,6 +14,7 @@
  *  - Confidence >= 0.6 → expense/income auto-added immediately.
  *  - Confidence < 0.6 → ignored (logged but not stored as an expense).
  */
+import { withCurrency } from '@/lib/utils/formatters'
 import { gateOutdatedClient } from '@/lib/server/clientGate'
 import { NextResponse, after } from 'next/server'
 import { z } from 'zod'
@@ -37,7 +38,7 @@ import { applyMappingRules, type MappingRules } from '@/lib/sms/templateApply'
 import { isSmsExpenseKind } from '@/lib/sms/smsKinds'
 import { namesUntrackedAccount, type SmsExpenseKind } from '@/lib/sms/createSmsExpense'
 import { guardWordsIn, storedGuardWords, wordingGuardDiverts, WORDING_GUARD_ENFORCED } from '@/lib/sms/wordingGuard'
-import { maskForModel, maskForParse, type ModelView } from '@/lib/sms/maskForModel'
+import { generaliseStandIns, maskForModel, maskForParse, type ModelView } from '@/lib/sms/maskForModel'
 import { maskTemplateSample } from '@/lib/sms/templateSample'
 import { execBounded } from '@/lib/sms/boundedRegex'
 import { isSafeRegexPattern, MAX_TEMPLATE_INPUT_CHARS } from '@/lib/sms/safeRegex'
@@ -64,6 +65,7 @@ import { SKIPPED_COOLDOWN, classifyLearnStatus, encodeLearnStatus, planLearnAtte
 import { loadReplayCases } from '@/lib/sms/replayLoader'
 import { bumpTemplateFailure } from '@/lib/sms/bumpTemplateFailure'
 import { checkAndAutoPromote } from '@/lib/sms/promotionChecker'
+import { receivingTailKnown } from '@/lib/sms/ownAccounts'
 import { lookupKeys, effectiveSender } from '@/lib/sms/routingKey'
 import { fetchCorrectionExemplar } from '@/lib/sms/correctionExemplar'
 import { createSmsTransaction, extractIpnReference, type SmsTxResult } from '@/lib/sms/dispatch'
@@ -457,6 +459,7 @@ async function generateMatchingRegex(
   if (!learned.regex_pattern || !learned.mapping_rules?.amount) {
     return { ok: false, status: 'no_regex_or_amount' }
   }
+  learned.regex_pattern = generaliseStandIns(learned.regex_pattern)
   if (!isSafeRegexPattern(learned.regex_pattern)) {
     return { ok: false, status: 'regex_unsafe' }
   }
@@ -472,7 +475,9 @@ async function generateMatchingRegex(
     return { ok: false, status: 'regex_timeout' }
   }
   if (!hit) {
-    return { ok: false, status: 'regex_no_match' }
+    // The only clue to why it missed. Staff without a financial grant see learn_status, and a model can still write a
+    // card tail or a date into a regex, so every digit is blanked; the structure (classes, literals) stays readable.
+    return { ok: false, status: `regex_no_match: ${learned.regex_pattern.replace(/\d/g, '#')}`.slice(0, 180) }
   }
 
   // Matching is not enough. A regex can match its own sample while its capture groups point at
@@ -632,7 +637,7 @@ Rules:
 - Use numbered capture groups (NOT named groups)
 - Escape ALL literal special regex chars: . * ( ) [ ] { } + ? ^ $ |
 - Replace EVERY run of whitespace with \\s+ (SMS spacing is irregular — double spaces, tabs, RTL marks between words)
-- Replace masked account/card numbers ENTIRELY with ${MASKED_ACCOUNT_CLASS} — a mask may contain hyphens as well as stars and digits (507803******6685, 103-104***-110). Never use a class without the hyphen: it cannot match a hyphenated account and the regex then fails against its own sample.
+- Replace masked account/card numbers ENTIRELY with ${MASKED_ACCOUNT_CLASS} — a mask may contain hyphens and X letters as well as stars and digits (507803******6685, 103-104***-110, XXX123, xxx1234). Never use a narrower class: it cannot match such an account and the regex then fails against its own sample.
 - Use [\\d,]+\\.?\\d* for amounts that may contain comma separators
 - Replace transaction-specific values (names, amounts, reference numbers, dates, times) with flexible patterns like \\S+, .+?, or \\d+
 - Do NOT use ^ or $ anchors
@@ -1199,7 +1204,10 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
   // a well-formed forgery passes the grounding check above (QA-14, decision 7.3).
   const aiCreditHeld = !senderHeld && !capHeld && parseMethod === 'ai_new' && isCreditKind(parsed.kind)
     && !(await senderKnownForUser(service, userId, senderKey))
-  const tx: SmsTxResult = senderHeld || capHeld || aiCreditHeld ? heldForConfirmation(parsed.kind) : await createSmsTransaction(service, {
+  // Wording that reads as money in or money out depending on whose account it names: ask until the digits are known.
+  const directionHeld = !senderHeld && !capHeld && !!curated?.askUnlessOwnTail
+    && !(await receivingTailKnown(service, userId, cleanLast4, curated.patternId))
+  const tx: SmsTxResult = senderHeld || capHeld || aiCreditHeld || directionHeld ? heldForConfirmation(parsed.kind) : await createSmsTransaction(service, {
     userId,
     amount: parsed.amount,
     currency: parsed.currency,
@@ -1303,7 +1311,7 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
       templateId: matchedTemplateId,
       // resolveCurrency guarantees a supported code; the DB column is an enum.
       // A held message does not make its sender known (S8A M-1): sms_sender_currency is what the new-sender hold reads.
-      currency: success && senderKey && !senderHeld && !capHeld && !aiCreditHeld ? { value: parsed.currency as Database['public']['Enums']['currency_code'], confirmed: !currencyProvisional } : null,
+      currency: success && senderKey && !senderHeld && !capHeld && !aiCreditHeld && !directionHeld ? { value: parsed.currency as Database['public']['Enums']['currency_code'], confirmed: !currencyProvisional } : null,
       isTransaction: success,
       parsedOk: success,
       kind: tx.kind ?? parsed.kind ?? null,
@@ -1320,7 +1328,7 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
   if (aiLearn) {
     const { key: learnKey, apiKey } = aiLearn
     // Booked means a row was posted or the message settled as the second leg of a pair; every hold is excluded.
-    const bookedNoHold = !addFailed && !senderHeld && !capHeld && !aiCreditHeld && !debtAwaitingUser && !salaryAwaitingUser && !provisionalConfirm
+    const bookedNoHold = !addFailed && !senderHeld && !capHeld && !aiCreditHeld && !directionHeld && !debtAwaitingUser && !salaryAwaitingUser && !provisionalConfirm
       && (postedSomething || intentionalNoPost)
     if (bookedNoHold) {
       learnStatus = 'pending' // learnPattern overwrites with its real outcome
@@ -1340,7 +1348,7 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
       status: addFailed ? 'add_failed' : tx.outcome === 'transfer_paired' ? 'paired' : preAck ? 'confirmed' : 'logged',
       ...(preAck && tx.outcome !== 'transfer_paired' ? { acked_at: new Date().toISOString(), confirmed_at: new Date().toISOString() } : {}),
       harvested_at: new Date().toISOString(),
-      failure_code: senderHeld ? 'sender_mismatch' : capHeld ? 'sms_account_cap' : aiCreditHeld ? 'ai_credit_new_sender' : addFailed ? 'insert_failed' : provisionalConfirm ? 'currency_provisional' : debtAwaitingUser ? (tx.confirmReason === 'top_up_source' ? TOP_UP_SOURCE_HOLD : 'debt_unassigned') : null,
+      failure_code: senderHeld ? 'sender_mismatch' : capHeld ? 'sms_account_cap' : aiCreditHeld ? 'ai_credit_new_sender' : directionHeld ? 'direction_unconfirmed' : addFailed ? 'insert_failed' : provisionalConfirm ? 'currency_provisional' : debtAwaitingUser ? (tx.confirmReason === 'top_up_source' ? TOP_UP_SOURCE_HOLD : 'debt_unassigned') : null,
       confidence: parsed.confidence,
       amount: parsed.amount,
       currency: parsed.currency,
@@ -1403,7 +1411,7 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
   // Localize push + notification copy to the account's language.
   const dict = getServerDictionary(await getUserLocale(service, userId))
   const np = dict.notifications.push
-  const amountStr = `${parsed.currency} ${parsed.amount.toLocaleString()}`
+  const amountStr = withCurrency(parsed.amount.toLocaleString(), parsed.currency ?? '')
   const bank = parsed.bank_name ?? ''
   const label = parsed.cleanTitle ?? parsed.merchant ?? null
   const isMovement =
@@ -1425,7 +1433,7 @@ async function ingestOne(input: IngestBase & { rawMessage: string; identity: str
       data: { kind: SMS_SENDER_HELD_PUSH_KIND, hash, logId, amount: String(parsed.amount), currency: parsed.currency },
       collapseKey: `sms-held-${hash.slice(0, 12)}`,
     }
-  } else if (addFailed || debtAwaitingUser || capHeld) {
+  } else if (addFailed || debtAwaitingUser || capHeld || directionHeld) {
     pushArgs = {
       userId,
       title: np.smsConfirmTitle,

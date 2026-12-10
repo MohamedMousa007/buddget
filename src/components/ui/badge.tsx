@@ -3,6 +3,7 @@ import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
+import { isolateChildren } from "@/lib/utils/bidi"
 
 const badgeVariants = cva(
   "group/badge [unicode-bidi:plaintext] inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
@@ -117,7 +118,8 @@ function Badge({
       {
         className: badgeClasses({ variant, tone, size, bordered, className }),
       },
-      props
+      // Only when given: an undefined `children` would override the `render` element's own.
+      props.children === undefined ? props : { ...props, children: isolateChildren(props.children) }
     ),
     render,
     state: {

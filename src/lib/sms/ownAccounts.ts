@@ -65,6 +65,25 @@ export async function readOwnAccount(service: ServiceClient, userId: string, tai
 }
 
 /**
+ * Whether money named as arriving at `tail` can be booked without asking: the digits are one of the user's accounts, or
+ * the user has already confirmed a message of this pattern for them. A failed read answers "no", so the user is asked.
+ */
+export async function receivingTailKnown(service: ServiceClient, userId: string, tail: string | null, patternId: string): Promise<boolean> {
+  if (!tail) return false
+  if ((await readOwnAccount(service, userId, tail)).account) return true
+  const { data, error } = await service
+    .from('sms_parse_log')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('pattern_id', patternId)
+    .eq('account_last4', tail)
+    .not('user_confirmed_at', 'is', null)
+    .limit(1)
+  if (error) console.warn('[sms/ownAccounts] confirmed-tail lookup failed', error.message)
+  return !!data?.length
+}
+
+/**
  * The pair of tails a one-leg transfer's remembered answer is stored under. The message's own tail may be unknown, so
  * '-' stands in for it: the answer is then still stored and found. '-' sorts before every digit, as the stored pair's
  * ordering needs.

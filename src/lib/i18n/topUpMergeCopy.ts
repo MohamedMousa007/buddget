@@ -104,8 +104,8 @@ const COPY: Record<Locale, TopUpMergeCopy> = {
       failed: 'تعذّر الحفظ. حاول مرة أخرى.',
     },
     merge: {
-      rowTitle: (p, t) => `هل ${p} هو ${t}؟`,
-      rowTitleMany: (p, bank) => `هل ${p} أحد حساباتك في ${bank}؟`,
+      rowTitle: (p, t) => `هل \u2068${p}\u2069 هو حسابك \u2068${t}\u2069؟`,
+      rowTitleMany: (p, bank) => `هل \u2068${p}\u2069 أحد حساباتك في \u2068${bank}\u2069؟`,
       rowSub: (n) => `${arPlural(n, AR_TX)} بانتظارك`,
       title: (bank, last4) => (last4 ? `هل هذا حسابك في ${bank} ••${last4}؟` : `هل هذا حسابك في ${bank}؟`),
       subtitle: 'استخدمت رسالة من البنك هذا الرقم.',

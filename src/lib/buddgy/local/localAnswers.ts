@@ -1,3 +1,4 @@
+import { categoryLabelFor } from '@/lib/i18n/categoryLabel'
 import { foldArabic, normalizeText } from './text'
 
 export type LocalAnswerId = 'spent_month' | 'left_to_spend' | 'next_payday' | 'top_category' | 'safe_daily'
@@ -160,7 +161,7 @@ export function formatLocalAnswer(
     const entry = top as { name?: unknown; spent?: unknown } | undefined
     if (typeof entry?.name !== 'string' || !isNum(entry.spent)) return null
     return ar
-      ? `أكثر فئة صرفت عليها هذا الشهر هي ${entry.name}: ${money(entry.spent, currency)}.`
+      ? `أكثر فئة صرفت عليها هذا الشهر هي ${categoryLabelFor('ar', entry.name)}: ${money(entry.spent, currency)}.`
       : `Your top category this month is ${entry.name} at ${money(entry.spent, currency)}.`
   }
   return null

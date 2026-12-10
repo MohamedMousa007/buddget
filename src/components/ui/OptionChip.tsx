@@ -4,6 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '@/lib/utils'
 import { HIT_AREA } from '@/lib/ui/hitArea'
+import { isolateChildren } from '@/lib/utils/bidi'
 
 const optionChipVariants = cva(
   'inline-flex shrink-0 items-center justify-center gap-1.5 border font-semibold whitespace-nowrap transition-colors outline-none select-none ' +
@@ -91,6 +92,7 @@ export function OptionChip({
   surface,
   as = 'toggle',
   type = 'button',
+  children,
   ...props
 }: OptionChipProps) {
   return (
@@ -100,7 +102,9 @@ export function OptionChip({
       aria-pressed={as === 'toggle' ? Boolean(selected) : undefined}
       className={cn(optionChipVariants({ size, selected, surface }), className)}
       {...props}
-    />
+    >
+      {isolateChildren(children)}
+    </button>
   )
 }
 

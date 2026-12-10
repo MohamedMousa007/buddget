@@ -1,0 +1,79 @@
+{
+  "id": "v8",
+  "name": "Mariam",
+  "country": "EG",
+  "region": "greater_cairo",
+  "planCur": "EGP",
+  "incomes": [],
+  "accounts": [
+    {
+      "id": "acc.current",
+      "label": "Current account",
+      "type": "bank",
+      "role": "spending",
+      "balance": {
+        "amt": 38400,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.certificate",
+      "label": "Certificate",
+      "type": "certificate",
+      "role": "savings",
+      "balance": {
+        "amt": 50000,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "acc.cash",
+      "label": "Cash",
+      "type": "cash",
+      "role": "spending",
+      "balance": {
+        "amt": 1500,
+        "cur": "EGP"
+      },
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.debit",
+      "label": "Debit card",
+      "type": "debit",
+      "accountId": "acc.current",
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    },
+    {
+      "id": "card.credit",
+      "label": "Credit card",
+      "type": "credit",
+      "accountId": null,
+      "prov": {
+        "source": "question",
+        "status": "confirmed",
+        "at": "2026-12-01"
+      }
+    }
+  ]
+}

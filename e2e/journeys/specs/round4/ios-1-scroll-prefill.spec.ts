@@ -171,7 +171,7 @@ async function scrollsToBottom(page: Page, what: string) {
     window.scrollTo(0, se.scrollHeight)
     await frame()
     document.documentElement.style.scrollBehavior = ''
-    return { max: Math.round(max), byWheel: Math.round(byWheel), y: Math.round(window.scrollY), body: document.body.style.overflow, locked: document.body.style.overflow === 'hidden' }
+    return { max: Math.round(max), byWheel: Math.round(byWheel), y: Math.round(window.scrollY), body: document.body.style.overflow, locked: document.body.style.overflow === 'hidden' || document.body.hasAttribute('data-scroll-locked') }
   })
   note('scroll', `${what}: ${JSON.stringify(r)}`)
   expect(r.locked, `${what}: body still scroll-locked ${JSON.stringify(r)}`).toBe(false)
@@ -349,7 +349,7 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
     await reach(addTo, 'segment page "Add to everyday"')
     await scrollsToBottom(page, 'segment page')
 
-    // Line sheet: Save is a .sheet-cta, hidden on purpose while the keyboard is up (globals.css:745); after blur it must be reachable.
+    // Line sheet: Save is a .sheet-cta; since SHEET-CTA it stays on screen with the keyboard up, and after blur it must be reachable.
     const line = main(page).getByRole('button', { name: /^groceries/i }).first()
     if (await line.count()) {
       await line.click()
@@ -361,7 +361,7 @@ test.describe('IOS-1 web path: every primary CTA can be reached', () => {
       const down = await keyboardUp(page, 'overlay')
       // R8: hidden (display:none) while typing, so role queries cannot see it; measure it by CSS.
       const saveCss = page.locator('[role="dialog"] button', { hasText: /^\s*Save\s*$/ }).last()
-      note('S2', `LineSheet Save while the amount is focused: ${(await saveCss.count()) ? JSON.stringify(await measure(saveCss, SAFE_BOTTOM())) : 'not rendered'} (hidden by design while typing)`)
+      note('S2', `LineSheet Save while the amount is focused: ${(await saveCss.count()) ? JSON.stringify(await measure(saveCss, SAFE_BOTTOM())) : 'not rendered'} (stays on screen since SHEET-CTA)`)
       await down()
       await blur(page)
       await reach(save, 'LineSheet Save after the keyboard closes')
@@ -623,7 +623,7 @@ test.describe('IOS-1 app path (simulated iOS bridge): money fields with custom_n
     await field.fill('1234')
     await expect(padDialog(page), 'no NumberPad opens').toHaveCount(0)
     await expect(field, 'the typed number replaces the prefill').toHaveValue(/^1,?234$/)
-    // Save sits in .sheet-cta, hidden while the keyboard is up (globals.css:745): drop focus as a user closing the keyboard would.
+    // Save sits in .sheet-cta (on screen with the keyboard up since SHEET-CTA): drop focus as a user closing the keyboard would.
     await blur(page)
     await reach(save, 'LineSheet Save after the keyboard closes')
     await save.click()

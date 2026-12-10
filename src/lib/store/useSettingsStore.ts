@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import { createSafeLocalStorage } from '@/lib/store/safeLocalStorage'
 import type { IncomeSourceType, PaymentMethodType } from '@/lib/store/types'
 import type { StudioDraft } from '@/lib/budget/studioDraft'
+import type { PlannerDraft } from '@/lib/planner/flow/draft'
 import type { FlowState } from '@/lib/budget/flow/types'
 // Type-only: erased at compile time, so this does not create a runtime cycle
 // between the store and the component that renders the mood.
@@ -125,7 +126,7 @@ interface SettingsState {
   /** Bring back every banner and prompt the user dismissed or snoozed. */
   restoreDismissedPrompts: () => void
   monthFilter: string
-  /** Pre-filled AI chat input (e.g. voice "Open in chat" hands off the transcript). */
+  /** Pre-filled AI chat input (voice "Open in chat", a tapped Buddgy tip); nothing is sent until the person sends it. */
   aiChatSeed: string | null
   /** An Insights finding id to scroll to when the page opens (set by Buddgy's open_screen); the page clears it. */
   focusInsightId: string | null
@@ -135,8 +136,6 @@ interface SettingsState {
   /** When the last Insights evening reminder was scheduled (persisted): at most one a week. */
   insightsRemindedAt: number | null
   setInsightsRemindedAt: (at: number) => void
-  /** Send `aiChatSeed` as soon as the chat opens instead of just pre-filling it. */
-  aiChatSeedSend: boolean
   /** Buddgy may speak up with screen-aware tips (persisted; AI settings switch). */
   buddgyNudges: boolean
   setBuddgyNudges: (on: boolean) => void
@@ -152,6 +151,10 @@ interface SettingsState {
   budgetStudioDraft: StudioDraft | null
   saveBudgetStudioDraft: (draft: StudioDraft) => void
   clearBudgetStudioDraft: () => void
+  /** Where the person is in the Budget Builder's question flow (flag planner_v3); the answers themselves are saved as they land (persisted). */
+  budgetPlannerDraft: PlannerDraft | null
+  saveBudgetPlannerDraft: (draft: PlannerDraft) => void
+  clearBudgetPlannerDraft: () => void
   /** What was typed on the Studio opener and not yet read, so leaving keeps it (persisted). */
   budgetOpenerText: string
   setBudgetOpenerText: (text: string) => void
@@ -178,8 +181,14 @@ interface SettingsState {
   debtSheetPayFull: boolean
   /** When opening add-debt, jump straight to this family's form (skip the picker). */
   debtSheetPresetFamily: 'personal' | 'installment' | null
+  /** With a preset family: open the borrow form on "Owed to me" (the tour's "Money I lent"). */
+  debtSheetPresetDirection: 'they_owe' | null
   /** Edit sheet opened from a card's "Set a payoff goal" CTA: open with the goal toggle on. */
   debtSheetGoalIntent: boolean
+  /** Budget Builder (flag planner_v3): the debt and card sheets show their "For your plan" group. Set by `openRecordSheet`. */
+  debtSheetPlanFields: boolean
+  /** Budget Builder: the borrow form asks whether the lender is a person or a bank or company. */
+  debtSheetLenderRow: boolean
   openDebtGoalEdit: (debtId: string) => void
   /** Draggable Buddgy orb resting position (persisted). */
   buddgyOrb: BuddgyOrbPosition
@@ -213,10 +222,10 @@ interface SettingsState {
   hideStatus: (key: string, untilISO: string) => void
   openNewPayday: (prefill?: PaydayPrefill) => void
   setMonthFilter: (month: string) => void
-  openAiChatWithSeed: (text: string, send?: boolean) => void
+  openAiChatWithSeed: (text: string) => void
   clearAiChatSeed: () => void
   setFocusInsightId: (id: string | null) => void
-  openDebtSheetNew: (family?: 'personal' | 'installment') => void
+  openDebtSheetNew: (family?: 'personal' | 'installment', direction?: 'they_owe') => void
   openPayDebtSheet: () => void
   openDebtSheetRecordPayment: (debtId: string, full?: boolean) => void
   resetDebtSheetIntent: () => void
@@ -274,7 +283,6 @@ export const useSettingsStore = create<SettingsState>()(
       focusInsightId: null,
       insightsSeen: null,
       insightsRemindedAt: null,
-      aiChatSeedSend: false,
       buddgyNudges: true,
       setBuddgyNudges: (on) => set({ buddgyNudges: on }),
       buddgyNudgeLog: { day: '', count: 0, lastAt: 0, seen: [] },
@@ -291,6 +299,9 @@ export const useSettingsStore = create<SettingsState>()(
       budgetStudioDraft: null,
       saveBudgetStudioDraft: (draft) => set({ budgetStudioDraft: draft }),
       clearBudgetStudioDraft: () => set({ budgetStudioDraft: null }),
+      budgetPlannerDraft: null,
+      saveBudgetPlannerDraft: (draft) => set({ budgetPlannerDraft: draft }),
+      clearBudgetPlannerDraft: () => set({ budgetPlannerDraft: null }),
       budgetOpenerText: '',
       setBudgetOpenerText: (text) => set({ budgetOpenerText: text }),
       buddgyLearning: true,
@@ -314,7 +325,10 @@ export const useSettingsStore = create<SettingsState>()(
       debtSheetPrefillDebtId: null,
       debtSheetPayFull: false,
       debtSheetPresetFamily: null,
+      debtSheetPresetDirection: null,
       debtSheetGoalIntent: false,
+      debtSheetPlanFields: false,
+      debtSheetLenderRow: false,
       buddgyOrb: { side: 'left', top: 620 },
       setBuddgyOrb: (pos) => set({ buddgyOrb: pos }),
       buddgyActive: {},
@@ -349,17 +363,18 @@ export const useSettingsStore = create<SettingsState>()(
       hideStatus: (key, untilISO) => set((st) => ({ hiddenStatusUntil: { ...st.hiddenStatusUntil, [key]: untilISO } })),
       openNewPayday: (prefill) => set({ paydayPrefill: prefill ?? null, activeModal: 'addPayday' }),
       setMonthFilter: (month) => set({ monthFilter: month }),
-      openAiChatWithSeed: (text, send = false) => set({ activeModal: 'aiChat', aiChatSeed: text, aiChatSeedSend: send }),
-      clearAiChatSeed: () => set({ aiChatSeed: null, aiChatSeedSend: false }),
+      openAiChatWithSeed: (text) => set({ activeModal: 'aiChat', aiChatSeed: text }),
+      clearAiChatSeed: () => set({ aiChatSeed: null }),
       setFocusInsightId: (id) => set({ focusInsightId: id }),
       setInsightsSeen: (sig) => set({ insightsSeen: sig }),
       setInsightsRemindedAt: (at) => set({ insightsRemindedAt: at }),
-      openDebtSheetNew: (family) =>
+      openDebtSheetNew: (family, direction) =>
         set({
           debtSheetPaymentOnly: false,
           debtSheetPrefillDebtId: null,
           debtSheetPayFull: false,
           debtSheetPresetFamily: family ?? null,
+          debtSheetPresetDirection: direction ?? null,
           activeModal: 'addDebt',
         }),
       openPayDebtSheet: () =>
@@ -379,7 +394,7 @@ export const useSettingsStore = create<SettingsState>()(
       openDebtGoalEdit: (debtId) =>
         set({ editingDebtId: debtId, debtSheetGoalIntent: true, debtSheetPaymentOnly: false, debtSheetPrefillDebtId: null, activeModal: 'editDebt' }),
       resetDebtSheetIntent: () =>
-        set({ debtSheetPaymentOnly: false, debtSheetPrefillDebtId: null, debtSheetPayFull: false, debtSheetPresetFamily: null, debtSheetGoalIntent: false }),
+        set({ debtSheetPaymentOnly: false, debtSheetPrefillDebtId: null, debtSheetPayFull: false, debtSheetPresetFamily: null, debtSheetPresetDirection: null, debtSheetGoalIntent: false, debtSheetPlanFields: false, debtSheetLenderRow: false }),
       resetSettings: () =>
         set({
           sidebarOpen: false,
@@ -399,7 +414,6 @@ export const useSettingsStore = create<SettingsState>()(
           accountsFoundOpen: false,
           monthFilter: getCurrentMonth(),
           aiChatSeed: null,
-          aiChatSeedSend: false,
           debtSheetPaymentOnly: false,
           debtSheetPrefillDebtId: null,
           debtSheetPayFull: false,
@@ -408,7 +422,7 @@ export const useSettingsStore = create<SettingsState>()(
       reset: () => {
         get().resetSettings()
         // Persisted per-account fields: left in memory they would carry into the next sign-in in the same tab.
-        set({ budgetClosedCycles: [], budgetStudioDraft: null, budgetOpenerText: '', buddgyNotes: [], serverSyncedFor: null, dismissedBanners: [], snoozedBanners: {}, pushOptOut: false })
+        set({ budgetClosedCycles: [], budgetStudioDraft: null, budgetPlannerDraft: null, budgetOpenerText: '', buddgyNotes: [], serverSyncedFor: null, dismissedBanners: [], snoozedBanners: {}, pushOptOut: false })
       },
     }),
     {
@@ -425,6 +439,7 @@ export const useSettingsStore = create<SettingsState>()(
         buddgyNotes: state.buddgyNotes,
         budgetClosedCycles: state.budgetClosedCycles,
         budgetStudioDraft: state.budgetStudioDraft,
+        budgetPlannerDraft: state.budgetPlannerDraft,
         budgetOpenerText: state.budgetOpenerText,
         buddgyLearning: state.buddgyLearning,
         insightsSeen: state.insightsSeen,

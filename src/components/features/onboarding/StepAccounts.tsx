@@ -12,11 +12,12 @@ import { OptionChip } from '@/components/ui/OptionChip'
 import { useAccounts } from '@/lib/accounts/useAccounts'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { tryConvertCurrency } from '@/lib/utils/currency'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { BuddgyHead, stepLead, stepTitle } from './BuddgyHead'
 import type { StepChrome } from './chrome'
 import { JourneyFrame } from './JourneyFrame'
 import { BandBar, RevealScreen } from './RevealScreen'
+import { createCloseGuard } from './tapGuard'
 import { useOnboardingCopy } from './useOnboardingCopy'
 
 type Kind = 'bank_account' | 'wallet' | 'cash'
@@ -33,6 +34,7 @@ export function StepAccounts({ chrome }: { chrome: StepChrome }) {
   const rates = useFinanceStore((s) => s.exchangeRates)
   const [adding, setAdding] = useState<Kind | null>(null)
   const [reveal, setReveal] = useState(false)
+  const [closeGuard] = useState(() => createCloseGuard())
 
   const rows = model.accounts
   const withBalance = rows.filter((a) => a.balance)
@@ -67,10 +69,10 @@ export function StepAccounts({ chrome }: { chrome: StepChrome }) {
       {...chrome}
       footer={
         <>
-          <Button size="cta" className="w-full" onClick={() => (rows.length > 0 ? setReveal(true) : chrome.next())} disabled={rows.length === 0}>
+          <Button size="cta" className="w-full" onClick={closeGuard.guard(() => (rows.length > 0 ? setReveal(true) : chrome.next()))} disabled={rows.length === 0}>
             {c.cont}
           </Button>
-          <Button variant="ghost" size="touch" className="w-full" onClick={chrome.next}>
+          <Button variant="ghost" size="touch" className="w-full" onClick={closeGuard.guard(chrome.next)}>
             {c.accounts.later}
           </Button>
         </>
@@ -94,7 +96,7 @@ export function StepAccounts({ chrome }: { chrome: StepChrome }) {
             <div key={a.method.id} className="flex min-h-16 items-center gap-3.5 px-4 py-2.5">
               <BrandMark name={a.method.name} color={accountColor(a.method)} size={40} logo={a.method.type === 'cash' ? null : bankLogoForName(a.method.name)} />
               <span className="min-w-0 flex-1 truncate text-base font-semibold text-[var(--color-brand-text-primary)]">{a.method.name}</span>
-              <span className="font-mono-numbers text-base font-medium">{a.balance ? formatCurrency(a.balance.balance, a.balance.currency, false) : '-'}</span>
+              <span className="font-mono-numbers text-base font-medium">{a.balance ? formatAmount(a.balance.balance, a.balance.currency, false) : '-'}</span>
             </div>
           ))}
         </Card>
@@ -105,7 +107,7 @@ export function StepAccounts({ chrome }: { chrome: StepChrome }) {
         {c.accounts.why}
       </p>
 
-      {adding ? <AddAccountSheet key={adding} open initialKind={adding} onClose={() => setAdding(null)} /> : null}
+      {adding ? <AddAccountSheet key={adding} open initialKind={adding} onClose={() => { closeGuard.arm(); setAdding(null) }} /> : null}
     </JourneyFrame>
   )
 }

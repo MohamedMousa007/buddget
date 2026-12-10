@@ -37,12 +37,14 @@ export interface ContextInput {
 const r0 = (n: number) => Math.round(n)
 
 export function renderContext(i: ContextInput): string {
+  // Already in the order the reply should use, so the model can quote it as it stands.
+  const amt = (n: number) => `${r0(n).toLocaleString('en-US')} ${i.baseCurrency}`
   const lines = [
     `${format(i.now, 'yyyy-MM-dd EEE HH:mm')} · cycle ${i.cycleStart}→${i.cycleEnd} (day ${i.cycleDay}/${i.cycleLength})`,
     `user ${i.firstName || '—'} · lang ${i.language} · base ${i.baseCurrency}${i.secondaryCurrency ? ` · also ${i.secondaryCurrency}` : ''}`,
     i.hideAmounts
       ? `month: amounts ${HIDDEN} · pace ${i.pace}`
-      : `month: income ${r0(i.income)} · spent ${r0(i.spent)} · left ${r0(i.leftToSpend)}${i.safeDaily > 0 ? ` · safe/day ${r0(i.safeDaily)}` : ''} · pace ${i.pace}`,
+      : `month: income ${amt(i.income)} · spent ${amt(i.spent)} · left ${amt(i.leftToSpend)}${i.safeDaily > 0 ? ` · safe/day ${amt(i.safeDaily)}` : ''} · pace ${i.pace}`,
     `on ${i.route}${i.sheet ? ` · sheet ${i.sheet}` : ''}`,
     `has ${i.counts.debts} debts · ${i.counts.subscriptions} subs · ${i.counts.goals} goals · ${i.counts.paymentMethods} methods`,
   ]

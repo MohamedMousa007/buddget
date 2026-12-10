@@ -5,6 +5,7 @@ vi.mock('react', async (orig) => {
   const { hooks } = await import('@/hooks/__tests__/liteReact')
   return { ...o, ...hooks, default: { ...o, ...hooks } }
 })
+vi.mock('@/lib/navigation/fullFlow', () => ({ useFullFlowMarker: () => {} }))
 vi.mock('zustand/react/shallow', () => ({ useShallow: (f: unknown) => f }))
 vi.mock('@/lib/i18n', () => ({ useLocale: () => ({ locale: 'en' }), useT: () => new Proxy({}, { get: () => new Proxy({}, { get: () => 'x' }) }) }))
 const refine = vi.hoisted(() => ({ resolve: (_: unknown) => {} }))

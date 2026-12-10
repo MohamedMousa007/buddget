@@ -32,6 +32,8 @@ export interface RewardsCopy {
     continueYearly: string
     continueMonthly: string
     storeFine: { ios: string; android: string }
+    /** The plan's price per period as the store gives it, when it is charged and that it can be cancelled. */
+    renewFine: (price: string, kind: 'annual' | 'monthly') => string
     restoreLink: string
     /** The store as a sentence names it. */
     store: { ios: string; android: string }
@@ -329,6 +331,7 @@ const en: RewardsCopy = {
       ios: 'Billed through the App Store. Renews until you cancel in Settings → Apple Account.',
       android: 'Billed through Google Play. Renews until you cancel in Google Play → Subscriptions.',
     },
+    renewFine: (price, kind) => `${price} per ${kind === 'annual' ? 'year' : 'month'}, charged when you subscribe and again at each renewal. Cancel any time.`,
     restoreLink: 'Restore purchases',
     store: { ios: 'the App Store', android: 'Google Play' },
     notYet: 'Buying isn’t available on this device yet. Your plan stays as it is.',
@@ -439,8 +442,8 @@ const en: RewardsCopy = {
     removeLimits: 'Remove these limits with Pro',
   },
   rewards: {
-    title: 'Rewards',
-    flip: (tier) => `Your buddget rewards card, ${tier} tier. Tap to see its perks`,
+    title: 'Tiers',
+    flip: (tier) => `Your buddget tier card, ${tier} tier. Tap to see its perks`,
     pts: 'pts',
     toNext: (points, name) => `${points} pts to ${name}`,
     topPro: 'The top tier for Pro members',
@@ -505,9 +508,9 @@ const en: RewardsCopy = {
       error: 'Couldn’t use your points. Nothing was changed. Try again.',
     },
     apply: { use: 'Use it', standard: 'Back to standard', done: 'Done.', fail: 'Couldn’t change it. Try again.' },
-    hubRow: 'Rewards',
-    off: 'Rewards are resting for now. Your points are safe.',
-    loading: 'Loading your rewards…',
+    hubRow: 'Tiers',
+    off: 'Tiers are resting for now. Your points are safe.',
+    loading: 'Loading your tier…',
   },
   founders: {
     flip: (n) => `Your founder card, number ${n}. Tap to flip`,
@@ -672,6 +675,7 @@ const ar: RewardsCopy = {
       ios: 'الدفع عبر App Store. يتجدد حتى تلغيه من الإعدادات ← حساب Apple.',
       android: 'الدفع عبر Google Play. يتجدد حتى تلغيه من Google Play ← الاشتراكات.',
     },
+    renewFine: (price, kind) => `${price} ${kind === 'annual' ? 'كل سنة' : 'كل شهر'}، تُحصَّل عند الاشتراك وعند كل تجديد. ألغِ في أي وقت.`,
     restoreLink: 'استعادة المشتريات',
     store: { ios: 'App Store', android: 'Google Play' },
     notYet: 'الشراء غير متاح على هذا الجهاز بعد. خطتك تبقى كما هي.',
@@ -782,8 +786,8 @@ const ar: RewardsCopy = {
     removeLimits: 'أزل هذه الحدود مع برو',
   },
   rewards: {
-    title: 'المكافآت',
-    flip: (tier) => `بطاقة مكافآتك في بادجت، المستوى ${tier}. اضغط لعرض مزاياها`,
+    title: 'المستويات',
+    flip: (tier) => `بطاقة مستواك في بادجت، المستوى ${tier}. اضغط لعرض مزاياها`,
     pts: 'نقطة',
     toNext: (points, name) => `${points} نقطة إلى ${name}`,
     topPro: 'أعلى مستوى لأعضاء برو',
@@ -848,9 +852,9 @@ const ar: RewardsCopy = {
       error: 'تعذّر استخدام نقاطك. لم يتغير شيء. حاول مرة أخرى.',
     },
     apply: { use: 'استخدمه', standard: 'عُد إلى الأساسي', done: 'تم.', fail: 'تعذّر التغيير. حاول مرة أخرى.' },
-    hubRow: 'المكافآت',
-    off: 'المكافآت متوقفة مؤقتاً. نقاطك محفوظة.',
-    loading: 'جارٍ تحميل مكافآتك…',
+    hubRow: 'المستويات',
+    off: 'المستويات متوقفة مؤقتاً. نقاطك محفوظة.',
+    loading: 'جارٍ تحميل مستواك…',
   },
   founders: {
     flip: (n) => `بطاقة المؤسس، رقم ${n}. اضغط لقلبها`,

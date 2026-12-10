@@ -22,7 +22,8 @@ import { useChatVoice } from '@/hooks/useChatVoice'
 import { NoticeBanners } from '@/components/features/usage/NoticeHost'
 import { useDismissable } from '@/hooks/useDismissable'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
-import { computePanel, orbRest, pressGate, readViewport, safeAreaInsets, type PanelGeometry } from '@/components/features/ai-chat/panelGeometry'
+import { isAndroid } from '@/lib/native/isNative'
+import { computePanel, orbRest, pressGate, readViewport, safeAreaInsets, windowShrinkGate, type PanelGeometry } from '@/components/features/ai-chat/panelGeometry'
 
 /**
  * Buddgy assistant panel. Opens anchored to the draggable Buddgy orb's
@@ -48,10 +49,14 @@ export function AIChat({ sidebar = false }: { sidebar?: boolean }) {
     return view && computePanel(orbRest(orb, view.width, window.innerHeight, sidebar), view, safeAreaInsets())
   })
 
+  const [windowShrunk] = useState(windowShrinkGate)
+
   // BDG-014: iOS fires no window resize for the keyboard; the visual viewport and focus changes say when it comes and goes.
   useEffect(() => {
     const recompute = () => {
       const view = readViewport()
+      const shrunk = windowShrunk(window.innerWidth, window.innerHeight)
+      if (view && isAndroid()) view.keyboard = view.keyboard && shrunk
       if (view) setPanel(computePanel(orbRest(orb, view.width, window.innerHeight, sidebar), view, safeAreaInsets()))
     }
     recompute()
@@ -75,7 +80,7 @@ export function AIChat({ sidebar = false }: { sidebar?: boolean }) {
       document.removeEventListener('focusin', gate.focusChanged)
       document.removeEventListener('focusout', gate.focusChanged)
     }
-  }, [orb, sidebar])
+  }, [orb, sidebar, windowShrunk])
 
   /** The chat list replaces the conversation inside the same pop-up (BDG-013). */
   const [showList, setShowList] = useState(false)
@@ -140,7 +145,7 @@ export function AIChat({ sidebar = false }: { sidebar?: boolean }) {
             {progress ? <PlanProgress n={progress.n} of={progress.of} onPause={pausePlan} /> : null}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {items.length === 0 ? (
-                <AIChatEmptyState onPickSuggestion={(prompt) => void send(prompt)} />
+                <AIChatEmptyState onPickSuggestion={setInput} />
               ) : (
                 <AIChatMessageList
                   items={items}

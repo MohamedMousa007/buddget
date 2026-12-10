@@ -17,7 +17,7 @@ import { useExpenseFilterStore, amountIsFiltered } from '@/lib/store/useExpenseF
 import { expenseAmountInBase, isExpenseUnconverted } from '@/lib/utils/calculations'
 import { isNonSpendExpense } from '@/lib/constants/categoryMeta'
 import { convertCurrency } from '@/lib/utils/currency'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import type { Expense } from '@/lib/store/types'
 import { useLocale, useT } from '@/lib/i18n'
 import { formatLocalized } from '@/lib/i18n/dateFormat'
@@ -147,7 +147,7 @@ export function ExpenseDayList({ expenses }: { expenses: Expense[] }) {
               const baseVal = expenseAmountInBase(e, base, exchangeRates, !!e.refundKind)
               const netZero = !!e.refundKind
               const usd = showSecondary && secondary
-                ? formatCurrency(convertCurrency(baseVal, base, secondary, exchangeRates), secondary)
+                ? formatAmount(convertCurrency(baseVal, base, secondary, exchangeRates), secondary)
                 : null
               const statusDate = formatLocalized(parseISO(e.refundedAt ?? e.date), 'MMM d', locale)
               const nonSpend = isNonSpendExpense(e)

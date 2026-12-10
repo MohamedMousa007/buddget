@@ -89,7 +89,7 @@ export function QuickAddFAB() {
     const Icon = tile.icon
     return (
       <div key={tile.id} className={tiles.length % 2 === 1 && index === tiles.length - 1 ? 'col-span-2 min-w-0' : 'min-w-0'}>
-        <SelectableCard as="action" surface="elevated" layout="row" onClick={() => runTile(tile.id)} className="h-full w-full min-w-0">
+        <SelectableCard as="action" surface="elevated" layout="row" onClick={() => runTile(tile.id)} className="h-full w-full min-w-0" data-tour-target={`quickadd-${tile.id}`}>
           <span className="flex w-full min-w-0 items-center gap-2.5 overflow-hidden text-start">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px]" style={{ background: tile.bg, color: tile.fg }}>
               <Icon className="size-[19px]" strokeWidth={1.75} aria-hidden />

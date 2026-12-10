@@ -323,3 +323,16 @@ describe('calculateCashOutflow', () => {
     ).toBe(0)
   })
 })
+
+describe('D47 card credits are not cash', () => {
+  const card = { id: 'dc', debtType: 'credit_card', currency: 'EGP', linkedPaymentMethodId: 'pm' } as never
+  const run = (creditLabel?: string) => calculateCashOutflow({
+    monthExpenses: [], debts: [card], monthSavingsDeposits: 0, baseCurrency: 'EGP', exchangeRates: {},
+    monthDebtPayments: [{ id: 'p', debtId: 'dc', date: '2026-12-01', amountPaid: 100, createdAt: '', creditLabel } as never],
+  })
+  it('a labelled credit lowers the card without leaving the user\'s money; a real payment is cash out', () => {
+    expect(run('card_credit')).toBe(0)
+    expect(run('cashback')).toBe(0)
+    expect(run(undefined)).toBe(100)
+  })
+})

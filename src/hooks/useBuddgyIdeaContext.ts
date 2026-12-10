@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useCategoryLabel } from '@/hooks/useCategoryLabel'
 import { useMonthlyStats } from '@/hooks/useMonthlyStats'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { screenFromPath, type BuddgyIdeaContext } from '@/lib/ai/buddgyIdeas'
 
 /** What Buddgy knows about where the user is and how their month looks. */
@@ -26,7 +26,7 @@ export function useBuddgyIdeaContext(): BuddgyIdeaContext {
       hasGoals,
       hasSpending: stats.totalSpentExcludingSavings > 0,
       dailyAllowance:
-        stats.suggestedDaily > 0 ? formatCurrency(Math.round(stats.suggestedDaily), stats.baseCurrency, false) : null,
+        stats.suggestedDaily > 0 ? formatAmount(Math.round(stats.suggestedDaily), stats.baseCurrency, false) : null,
     }),
     [pathname, stats, hasDebts, hasGoals, catLabel],
   )

@@ -1,12 +1,13 @@
 'use client'
 
 import { useLayoutEffect, useRef, type ComponentProps } from 'react'
+import { amountKeyboardAttrs } from '@/lib/ui/amountKeyboard'
 import {
   amountCharsBefore, caretInGrouped, groupAmountText, sanitizeAmount, sanitizeGroupedAmount, type AmountSanitizeMode,
 } from '@/lib/ui/amountSanitize'
 
 interface AmountTextInputProps
-  extends Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'type' | 'inputMode' | 'size'> {
+  extends Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'type' | 'inputMode' | 'pattern' | 'size'> {
   value: string
   onChange: (next: string) => void
   mode?: AmountSanitizeMode
@@ -36,7 +37,7 @@ export function AmountTextInput({ value, onChange, mode = 'decimal', currency, g
       {...props}
       ref={grouped ? ref : props.ref}
       type="text"
-      inputMode={mode === 'decimal' ? 'decimal' : 'numeric'}
+      {...amountKeyboardAttrs(mode)}
       autoComplete="off"
       autoCorrect="off"
       spellCheck={false}
