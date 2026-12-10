@@ -284,6 +284,10 @@ export interface Dictionary {
     recent: string
     usesBalance: (account: string) => string
     cardLimit: string
+    /** Credit sitting on a credit card (CARD-AUDIT-1); never cash. */
+    cardCredit: (amount: string) => string
+    /** A card credit next to a same-amount payment within 3 days. */
+    possibleDuplicate: string
     matchesBuddget: string
     vsBuddget: (diff: string) => string
     buddgetHas: (amount: string) => string
@@ -2493,6 +2497,8 @@ export interface Dictionary {
     deleteCardBody: string
     /** Appended when the card owes money: its debt goes with it. {amount} is the owed figure. */
     deleteCardOwedNote: string
+    /** `{amount}`: the credit on the card, written off with it. */
+    deleteCardCreditNote: string
     relinkConfirm: string
     chooseProvider: string
     searchProviderPlaceholder: string

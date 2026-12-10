@@ -5,6 +5,7 @@ import { allowAttempt } from '@/lib/server/admin/credentials'
 import { sendStaffInviteEmail } from '@/lib/server/admin/inviteEmail'
 import { STEP_UP_ERROR, stepUp } from '@/lib/server/admin/stepUp'
 import { revokeAllAdminSessions } from '@/lib/server/admin/session'
+import { revokeTrustedDevices } from '@/lib/server/admin/trustedDevice'
 import { UUID_RE } from '@/lib/server/admin/targets'
 import { holdsAllPermissions } from '@/lib/server/admin/staffActionGuards'
 
@@ -185,7 +186,10 @@ export async function POST(req: Request) {
     const status = body.op === 'suspend' ? 'suspended' : 'active'
     const { error: statusError } = await ctx.service.from('admin_staff').update({ status }).eq('id', member.id)
     if (statusError) return bad(`Could not ${body.op} them.`, 500)
-    if (status === 'suspended' && member.user_id) await revokeAllAdminSessions(ctx.service, member.user_id)
+    if (status === 'suspended' && member.user_id) {
+      await revokeAllAdminSessions(ctx.service, member.user_id)
+      await revokeTrustedDevices(ctx.service, member.user_id)
+    }
     await ctx.audit(`staff.${body.op}`, { ...target, summary: `${body.op === 'suspend' ? 'Suspended' : 'Restored'} ${member.email}`, metadata: { before: { status: member.status } } })
     return json({ ok: true })
   }
@@ -196,6 +200,7 @@ export async function POST(req: Request) {
       await revokeAllAdminSessions(ctx.service, member.user_id)
       await ctx.service.from('admin_credentials').delete().eq('user_id', member.user_id)
       await ctx.service.from('admin_biometric_devices').delete().eq('user_id', member.user_id)
+      await revokeTrustedDevices(ctx.service, member.user_id)
     }
     await ctx.audit('staff.reset_credentials', { ...target, summary: `Reset security for ${member.email}; they must set up again` })
     return json({ ok: true })
@@ -207,6 +212,7 @@ export async function POST(req: Request) {
       await revokeAllAdminSessions(ctx.service, member.user_id)
       await ctx.service.from('admin_credentials').delete().eq('user_id', member.user_id)
       await ctx.service.from('admin_biometric_devices').delete().eq('user_id', member.user_id)
+      await revokeTrustedDevices(ctx.service, member.user_id)
     }
     await ctx.service.from('admin_staff').delete().eq('id', member.id)
     await ctx.audit('staff.remove', { ...target, summary: `Removed ${member.email} from the team` })

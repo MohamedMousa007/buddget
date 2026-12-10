@@ -35,9 +35,11 @@ export function CardRow({ method, parent, details, masked, onOpen }: CardRowProp
     const limit = details.limit != null ? `${t.cardLimit} ${fmt(details.limit, details.currency)}` : null
     const due = details.dueDay != null ? `${dueDayLabel} ${details.dueDay}` : null
     const rest = [limit, due].filter(Boolean).join(' · ')
+    const credit = details.credit ? t.cardCredit(fmt(details.credit, details.currency)) : null
+    const flag = details.duplicatePaymentIds ? t.possibleDuplicate : null
     sub = owed > 0
       ? <>{t.owed} <b className="font-mono-numbers font-semibold text-[var(--color-brand-amber)]">{fmt(owed, details.currency)}</b>{rest ? ` · ${rest}` : ''}</>
-      : rest || kind
+      : [credit, flag, rest || (credit ? null : kind)].filter(Boolean).join(' · ')
   } else if (method.type === 'bnpl') {
     sub = [kind, details?.kind === 'bnpl' ? `${details.paid}/${details.count}` : null, t.planInDebts].filter(Boolean).join(' · ')
   } else {

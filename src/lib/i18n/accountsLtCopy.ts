@@ -157,6 +157,8 @@ export interface AccountsLtCopy {
     clearsWithPlans: (card: string, plans: string) => string
     clears: (amount: string) => string
     leftAfter: (amount: string) => string
+    /** Before save, when the payment is more than is owed (non-blocking, CARD-AUDIT-1). */
+    leavesCredit: (amount: string) => string
     dueNow: (amount: string) => string
     owedSplit: (card: string, plans: string, n: number) => string
     installments: string
@@ -418,6 +420,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       clearsWithPlans: (c, p) => `Clears what’s due now: ${c} + ${p} in installments`,
       clears: (a) => `Clears the ${a} you owe on this card`,
       leftAfter: (a) => `${a} left to pay after this`,
+      leavesCredit: (a) => `This leaves ${a} as credit on the card`,
       dueNow: (a) => `${a} due now`,
       owedSplit: (c, p, n) => `${c} on the card + ${p} in ${n} ${n === 1 ? 'plan' : 'plans'}`,
       installments: 'Installments:',
@@ -628,6 +631,7 @@ export const ACCOUNTS_LT_COPY: Record<Locale, AccountsLtCopy> = {
       clearsWithPlans: (c, p) => `يغطي المستحق الآن: ${c} + ${p} أقساط`,
       clears: (a) => `يغطي ${a} المستحقة على هذه البطاقة`,
       leftAfter: (a) => `يتبقى ${a} بعد هذه الدفعة`,
+      leavesCredit: (a) => `هيفضل ${a} رصيد دائن على البطاقة`,
       dueNow: (a) => `${a} مستحق الآن`,
       owedSplit: (c, p, n) => `${c} على البطاقة + ${p} في ${arPlural(n, AR_PLAN)}`,
       installments: 'الأقساط:',

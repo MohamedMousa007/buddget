@@ -93,10 +93,12 @@ export function isCardPlanTick(p: Pick<DebtPayment, 'paymentMethodId' | 'fundedF
 }
 
 /**
- * owed(c) (§4.1): starting balance + card charges − payments to the card − payments to its plans. The plan purchase is
- * one full-price charge; an instalment row on the card (legacy `Debt` charge or a new `Installment` one) is not a charge.
+ * The card's signed balance (§4.1): starting balance + card charges − payments to the card − payments to its plans. The plan
+ * purchase is one full-price charge; an instalment row on the card (legacy `Debt` charge or a new `Installment` one) is not
+ * a charge. Below 0 the card holds a credit (CARD-AUDIT-1): money paid in beyond what was owed, used by later purchases first.
+ * Read it through {@link cardOwed} and {@link cardCredit}, never summed signed across cards.
  */
-export function cardOwed(card: Debt, rows: CardRows, convert: Convert): number {
+export function cardBalance(card: Debt, rows: CardRows, convert: Convert): number {
   if (card.debtType !== 'credit_card') return card.startingBalance
   const plans = cardPlansOf(card, rows.debts, rows.expenses)
   const planIds = new Set(plans.map((p) => p.id))
@@ -111,7 +113,30 @@ export function cardOwed(card: Debt, rows: CardRows, convert: Convert): number {
     const paid = rows.payments.filter((p) => p.debtId === plan.id && !isCardPlanTick(p, card)).reduce((sum, p) => sum + p.amountPaid, 0)
     balance -= plan.currency === card.currency ? paid : (convert(paid, plan.currency, card.currency) ?? 0)
   }
-  return Math.max(0, balance)
+  return balance
+}
+
+/** owed(c): what the card owes, floored at 0 per card (a credit never lowers another card's or debt's total). */
+export function cardOwed(card: Debt, rows: CardRows, convert: Convert): number {
+  return Math.max(0, cardBalance(card, rows, convert))
+}
+
+/**
+ * Credit on the card (council 2026-12-10, CARD-AUDIT-1): the part paid in beyond what was owed, in the card's currency. An
+ * asset in net worth ("Credit on cards"), never cash and never available to spend. 0 for anything but a credit card.
+ */
+export function cardCredit(card: Debt, rows: CardRows, convert: Convert): number {
+  return card.debtType === 'credit_card' ? Math.max(0, -cardBalance(card, rows, convert)) : 0
+}
+
+/** Σ {@link cardCredit} over the credit cards in `debts`, in `base`; a card with no rate to `base` is left out. */
+export function totalCardCredit(debts: readonly Debt[], rows: CardRows, convert: Convert, base: string): number {
+  let total = 0
+  for (const card of debts) {
+    const credit = cardCredit(card, { ...rows, debts: rows.debts ?? debts }, convert)
+    if (credit > 0) total += convert(credit, card.currency, base) ?? 0
+  }
+  return total
 }
 
 /**
@@ -160,6 +185,17 @@ export function computeCreditCardOutstanding(
   debts: readonly Debt[] = []
 ): number {
   return cardOwed(debt, { expenses, payments, debts }, (a, from, to) => tryConvertCurrency(a, from, to, exchangeRates))
+}
+
+/** {@link cardCredit} with the store's rate table. */
+export function computeCreditCardCredit(
+  debt: Debt,
+  expenses: Expense[],
+  payments: DebtPayment[],
+  exchangeRates: Record<string, number>,
+  debts: readonly Debt[] = []
+): number {
+  return cardCredit(debt, { expenses, payments, debts }, (a, from, to) => tryConvertCurrency(a, from, to, exchangeRates))
 }
 
 const dayKey = (d: Date) => format(d, 'yyyy-MM-dd')
