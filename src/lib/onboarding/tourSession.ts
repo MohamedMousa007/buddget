@@ -39,6 +39,9 @@ interface TourSession {
   /** Where Resume returns to: the page the pause happened on. Null after a pause over a sheet, which resumes at the stop's first beat. */
   resumePath: string | null
   setResumePath: (path: string | null) => void
+  /** The first plan's cheer is open: the finish waits, so it never covers the cheer's Undo (BO-02). Raised before the activation that reaches the finish. */
+  holdFinish: boolean
+  setHoldFinish: (on: boolean) => void
   /** The tour moved to another stop: what the old one remembered is dropped. A pause keeps it, so Resume returns to the same beat. */
   resetStop: () => void
 }
@@ -69,5 +72,7 @@ export const useTourSession = create<TourSession>()((set) => ({
   setPausedNow: (pausedNow) => set({ pausedNow }),
   resumePath: null,
   setResumePath: (resumePath) => set({ resumePath }),
+  holdFinish: false,
+  setHoldFinish: (holdFinish) => set({ holdFinish }),
   resetStop: () => set({ flowBeat: 'intro', accountsArrived: false, accountsFree: false, incomeArrived: false, subsArrived: false, resumePath: null }),
 }))

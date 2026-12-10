@@ -32,6 +32,14 @@ function nonBnplDefaultId(pms: PaymentMethod[], expenses: readonly Expense[]): s
   return defaultMethodId(pms.filter((m) => m.type !== 'bnpl'), expenses)
 }
 
+/**
+ * The form's method: the one the user picked (or a prefill set), else the current default. The sheet is mounted once with
+ * the app, so a default copied into state at mount would ignore one set later (Samsung round 3: a default card opened on Cash).
+ */
+export function expenseFormMethodId(chosen: string | null, pms: readonly PaymentMethod[], expenses: readonly Expense[]): string {
+  return chosen ?? defaultMethodId(pms, expenses)
+}
+
 export function useAddExpenseSheet() {
   const showToast = useActionToast()
   const t = useT()
@@ -62,9 +70,8 @@ export function useAddExpenseSheet() {
   const [currency, setCurrency] = useState<Currency>(settings.baseCurrency)
   const [category, setCategory] = useState<string>('')
   const [subcategory, setSubcategory] = useState<string | undefined>(undefined)
-  const [paymentMethodId, setPaymentMethodId] = useState(
-    defaultMethodId(paymentMethods, expenses)
-  )
+  const [chosenMethodId, setPaymentMethodId] = useState<string | null>(null)
+  const paymentMethodId = useMemo(() => expenseFormMethodId(chosenMethodId, paymentMethods, expenses), [chosenMethodId, paymentMethods, expenses])
   const [notes, setNotes] = useState('')
   const [spendExclusion, setSpendExclusion] = useState<SpendExclusion | undefined>(undefined)
   const [owedBy, setOwedBy] = useState('')
@@ -136,7 +143,7 @@ export function useAddExpenseSheet() {
     setCurrency(settings.baseCurrency)
     setCategory('')
     setSubcategory(undefined)
-    setPaymentMethodId(defaultMethodId(paymentMethods, useFinanceStore.getState().expenses))
+    setPaymentMethodId(null)
     setNotes('')
     setSpendExclusion(undefined)
     setOwedBy('')

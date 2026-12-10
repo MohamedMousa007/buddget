@@ -14,6 +14,13 @@ type StudioTarget = { intent: CreateIntent | null; handover?: FlowState; resumeI
 /** What a chat request opens. Under planner_v3 the chat's collected answers are dropped: the new builder reads the person's own records and asks its own questions. */
 export const chatStudioTarget = (handover: FlowState | null, plannerV3: boolean): StudioTarget => (handover && !plannerV3 ? { intent: null, handover } : { intent: null })
 
+/**
+ * Where Blank goes for this planner_v3 answer. While the flag is loading it waits: the old builder writes a draft on open,
+ * so guessing "off" left the old builder and an orphan draft for users on the new one (BO-01, P-14).
+ */
+export const blankRoute = (plannerFlag: boolean | null): 'wait' | 'planner' | 'legacy' =>
+  plannerFlag === null ? 'wait' : plannerFlag ? 'planner' : 'legacy'
+
 export interface ReviewTarget {
   id: string
   aiNote: boolean
