@@ -30,4 +30,18 @@ describe('permissions', () => {
     expect(outranks(10, 20)).toBe(true)
     expect(outranks(10, 10)).toBe(false)
   })
+
+  it('a deny beats the role and an extra; the owner is unaffected', () => {
+    const perms = resolvePermissions('support_lead', ['support.view', 'users.view'], ['leads.view'], ['users.view', 'leads.view'])
+    expect([...perms].sort()).toEqual(['support.view'])
+    expect(can(resolvePermissions('owner', [], [], ['users.view']), 'users.view')).toBe(true)
+  })
+
+  it('owner-only keys are never granted to anyone else, by role, extra or anything', () => {
+    for (const p of ['users.delete', 'financial.approve', 'notify.email_optout'] as const) {
+      expect(isPermission(p)).toBe(true)
+      expect(can(resolvePermissions('admin', [p], [p]), p)).toBe(false)
+      expect(can(resolvePermissions('owner', [], []), p)).toBe(true)
+    }
+  })
 })

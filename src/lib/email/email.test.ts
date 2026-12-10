@@ -63,7 +63,7 @@ describe('built-in templates', () => {
     const s = BUILTIN_SCENARIOS.find((x) => x.key === key)!
     const t = render(key, locale)
     expect(hasErrors(validateTemplate(s, t))).toBe(false)
-    const vars = withDefaults({ code: '123456', link: 'https://x.test/?a=1&b=2', inviter_name: 'Mo', role: 'Admin', new_email: 'n@x.com', old_email: 'o@x.com' }, locale)
+    const vars = withDefaults({ code: '123456', link: 'https://x.test/?a=1&b=2', inviter_name: 'Mo', role: 'Admin', new_email: 'n@x.com', old_email: 'o@x.com', alert_title: 'New app crash', alert_severity: 'High', alert_due: 'due in 1h', alert_count: '1' }, locale)
     expect(missingVariables(t, vars)).toEqual([])
     expect(renderTemplate(t, vars).html).not.toContain('{{')
   })

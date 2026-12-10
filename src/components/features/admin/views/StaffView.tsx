@@ -24,13 +24,16 @@ import type { AdminStatus } from '../types'
 
 interface Member {
   id: string; email: string; user_id: string | null; display_name: string | null; department: string | null; role_key: string
-  extra_permissions: string[]; status: 'active' | 'suspended'; created_at: string; last_login_at: string | null
+  extra_permissions: string[]; denied_permissions: string[]; status: 'active' | 'suspended'; created_at: string; last_login_at: string | null
   secured: boolean; liveSessions: number; isOwner: boolean
 }
-interface Role { key: string; name: string; description: string; rank: number; permissions: string[]; is_system: boolean }
-interface StaffData { staff: Member[]; roles: Role[]; permissions: Record<string, string>; ownerOnly: string[]; actorRank: number; ownerEmail: string; actorIsOwner: boolean }
+interface Role { key: string; name: string; description: string; rank: number; permissions: string[]; is_system: boolean; color?: string | null }
+interface StaffData { staff: Member[]; roles: Role[]; permissions: Record<string, string>; ownerOnly: string[]; actorRank: number; ownerEmail: string; actorIsOwner: boolean; actorPermissions: string[] }
 
 const groupOf = (perm: string) => perm.split('.')[0]!
+/** Role colour dot: a category token (cat-1..6) from admin_roles.color. */
+const RoleDot = ({ color }: { color?: string | null }) => (color ? <span aria-hidden className="me-1.5 inline-block size-2 rounded-full" style={{ background: `var(--color-${color})` }} /> : null)
+const holds = (d: StaffData, p: string) => d.actorIsOwner || d.actorPermissions.includes(p)
 
 export default function StaffView({ status }: { status: AdminStatus }) {
   const { data, error, refresh } = useAdminQuery<StaffData>('/api/admin/staff')
@@ -189,7 +192,8 @@ function RolesTab({ data, canManage, onEdit, onCreate, onSaved }: { data: StaffD
   const [draft, setDraft] = useState<Record<string, string[]>>({})
   const stepUp = useStepUp()
   const { run, busy } = useAdminAction('/api/admin/staff', async () => { setDraft({}); await onSaved() })
-  const editable = canManage && data.actorIsOwner
+  const editable = holds(data, 'roles.manage')
+  const [copying, setCopying] = useState(false)
   const changed = Object.keys(draft).length
   const held = (r: Role) => draft[r.key] ?? r.permissions
 
@@ -211,12 +215,13 @@ function RolesTab({ data, canManage, onEdit, onCreate, onSaved }: { data: StaffD
     <div className="space-y-6">
       <Panel
         title="Permission matrix"
-        description={editable ? 'Switch a permission on or off for any role, then save. Lower rank = more power.' : 'Lower rank = more power. Only the owner can change what a role can do.'}
+        description={editable ? 'Switch a permission on or off for roles below yours, then save. You can only hand out what you hold. Lower rank = more power.' : 'Lower rank = more power.'}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {changed > 0 ? <Button variant="outline" size="touch" onClick={() => setDraft({})}>Discard</Button> : null}
             {changed > 0 ? <Button size="touch" loading={busy === 'perms'} onClick={() => void save()}>Save {changed} role{changed === 1 ? '' : 's'}</Button> : null}
             {canManage ? <Button variant="outline" size="touch" onClick={onCreate}><Plus />Custom role</Button> : null}
+            {editable ? <Button variant="outline" size="touch" onClick={() => setCopying(true)}>Duplicate</Button> : null}
           </div>
         }
         flush
@@ -228,6 +233,7 @@ function RolesTab({ data, canManage, onEdit, onCreate, onSaved }: { data: StaffD
                 <th className="px-4 py-2.5 text-start text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]">Permission</th>
                 {data.roles.map((r) => (
                   <th key={r.key} className="px-2 py-2.5 text-center">
+                    <RoleDot color={r.color} />
                     {canManage && !r.is_system && r.rank > data.actorRank ? <button type="button" data-raw-button-ok="role header opens the editor" onClick={() => onEdit(r)} className="font-semibold text-[var(--color-brand-primary-ink)] hover:underline">{r.name}</button> : <span className="font-semibold text-[var(--color-brand-text-primary)]">{r.name}</span>}
                     <span className="block font-normal text-[var(--color-brand-text-muted)]">rank {r.rank}{draft[r.key] ? ' · edited' : ''}</span>
                   </th>
@@ -242,7 +248,32 @@ function RolesTab({ data, canManage, onEdit, onCreate, onSaved }: { data: StaffD
           </table>
         </div>
       </Panel>
+      {copying ? <DuplicateSheet data={data} onClose={() => setCopying(false)} onDone={onSaved} /> : null}
     </div>
+  )
+}
+
+function DuplicateSheet({ data, onClose, onDone }: { data: StaffData; onClose: () => void; onDone: () => Promise<void> }) {
+  const { run, busy } = useAdminAction('/api/admin/staff', async () => { await onDone(); onClose() })
+  const stepUp = useStepUp()
+  const sources = data.roles.filter((r) => r.key !== 'owner')
+  const [from, setFrom] = useState(sources.find((r) => r.rank > data.actorRank)?.key ?? sources[0]?.key ?? '')
+  const [key, setKey] = useState('')
+  const [name, setName] = useState('')
+  const save = async () => {
+    const proof = await stepUp('Copying a role can hand out sensitive permissions. Confirm it’s you.')
+    if (proof) await run('copy', { op: 'duplicate_role', fromKey: from, role: { key, name, permissions: [] }, ...proof }, { success: 'Role copied' })
+  }
+  return (
+    <AdminSheet open title="Duplicate a role" onClose={onClose}>
+      <div className="space-y-4">
+        <Field label="Copy from"><SelectField aria-label="Copy from" value={from} onChange={setFrom} items={sources.map((r) => ({ value: r.key, label: r.name }))} className="h-12 w-full" /></Field>
+        <Field label="New key" hint="Lowercase letters, numbers and underscores."><Input size="brand" value={key} maxLength={32} onChange={(e) => setKey(e.target.value)} /></Field>
+        <Field label="Name"><Input size="brand" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></Field>
+        <p className="text-xs text-[var(--color-brand-text-muted)]">The copy ranks below you and keeps the source’s notification routing.</p>
+        <Button size="cta-block" disabled={!key || !name.trim()} loading={busy === 'copy'} onClick={() => void save()}>Duplicate</Button>
+      </div>
+    </AdminSheet>
   )
 }
 
@@ -259,7 +290,7 @@ function GroupRows({ group, data, editable, held, onToggle }: { group: string; d
             {data.roles.map((r) => {
               const isOwnerRole = r.permissions.includes('*')
               const has = isOwnerRole ? !ownerOnly || r.key === 'owner' : held(r).includes(p)
-              const canToggle = editable && !isOwnerRole && !ownerOnly
+              const canToggle = editable && !isOwnerRole && !ownerOnly && (data.actorIsOwner || r.rank > data.actorRank) && holds(data, p)
               return (
                 <td key={r.key} className="px-2 py-2 text-center">
                   {canToggle ? (
@@ -337,6 +368,7 @@ function MemberSheet({ member, data, canManage, onClose, onDone }: { member: Mem
   const [department, setDepartment] = useState(member.department ?? '')
   const [roleKey, setRoleKey] = useState(member.role_key)
   const [extra, setExtra] = useState(member.extra_permissions)
+  const [denied, setDenied] = useState(member.denied_permissions ?? [])
   const roles = assignable(data)
   const currentRole = data.roles.find((r) => r.key === roleKey)
   const editable = canManage && !member.isOwner && (data.roles.find((r) => r.key === member.role_key)?.rank ?? 0) > data.actorRank
@@ -356,13 +388,14 @@ function MemberSheet({ member, data, canManage, onClose, onDone }: { member: Mem
         </div>
         {!member.isOwner ? <Field label="Role"><SelectField aria-label="Role" value={roleKey} onChange={setRoleKey} items={roles.some((r) => r.value === roleKey) ? roles : [...roles, { value: roleKey, label: data.roles.find((r) => r.key === roleKey)?.name ?? roleKey, description: '' }]} className="h-12 w-full" disabled={!editable} /></Field> : null}
         {!member.isOwner ? <div><p className="mb-2 text-xs font-medium text-[var(--color-brand-text-secondary)]">Extra permissions on top of the role</p><PermissionPicker data={data} value={extra} onChange={setExtra} inherited={currentRole?.permissions ?? []} /></div> : null}
+        {!member.isOwner ? <div><p className="mb-2 text-xs font-medium text-[var(--color-brand-text-secondary)]">Blocked for this person, even if the role has it</p><PermissionPicker data={data} value={denied} onChange={setDenied} /></div> : null}
         <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-brand-text-muted)]">
           <Pill tone={member.secured ? 'good' : 'warn'}>{member.secured ? 'Set up' : 'Not secured yet'}</Pill>
           <span>{member.liveSessions} active session{member.liveSessions === 1 ? '' : 's'} · last sign-in {ago(member.last_login_at)}</span>
         </div>
         {editable ? (
           <div className="space-y-3 border-t border-[var(--color-brand-border)] pt-4">
-            <Button size="cta-block" loading={busy === 'save'} onClick={() => void guarded('save', { op: 'update', displayName: name, department, roleKey, extraPermissions: extra }, 'Changing a role or permissions signs that person out of the portal. Confirm it’s you.', { success: 'Saved' })}>Save changes</Button>
+            <Button size="cta-block" loading={busy === 'save'} onClick={() => void guarded('save', { op: 'update', displayName: name, department, roleKey, extraPermissions: extra, deniedPermissions: denied }, 'Changing a role or permissions signs that person out of the portal. Confirm it’s you.', { success: 'Saved' })}>Save changes</Button>
             <div className="flex flex-wrap gap-2">
               {member.status === 'active'
                 ? <Button variant="outline" size="touch" loading={busy === 'suspend'} onClick={() => void run('suspend', { op: 'suspend', id: member.id }, { success: 'Suspended', confirm: { title: `Suspend ${member.display_name?.trim() || member.email}?`, body: 'They lose portal access immediately.', destructive: true } })}>Suspend</Button>
