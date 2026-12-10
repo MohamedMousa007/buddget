@@ -320,3 +320,64 @@ Debug build, iPhone 17 simulator, dev API. Users `qa-e2e-ios11-*` (A seeded: 5 a
 
 ### Per-screen PASS (seen only)
 Flow (list, transaction sheet, delete confirm), Add sheet, Add income sheet and nested Income type / Payment methods sheets, discard prompt, Debts (Borrow, Installments), New installment sheet and How often sheet, Budget builder entry, Blank builder, guided Save more flow (home, bills, day-to-day, debts, goals, plan), plan review, activation modal, Undo. Everything else: NOT RUN.
+
+## Round 12 onboarding + builder (dev 60353166)
+
+Installed debug build of dev 60353166 (dev has newer fixes; not re-tested), iPhone 17 simulator, dev API. Users `qa-e2e-ios12-t1/t2/p3-*` (one viewer `admin_staff` row each, before first sign-in); flag `planner_v3` inserted by me (enabled, rollout 0) and deleted; `onboarding_v2` already existed and was not touched. Cleanup: 0 `ios12` users, 0 staff rows, `planner_v3` gone, simulator shut down. Shots in `docs/qa/device-1209/ios/round12/` (many intermediate frames). Host load was 100-165 at the start, so typed digits were dropped often (re-typed). NOT RUN: oracle profiles P1, P2, P4, P5a, P5b (budget of the session ran out), builder P1 extras (Accept proposal, approve, what changed, Blank-leave, Copy, the four starts), second tour pass in EN dark, AR end of tour (Debts to Pro reveal). Part B was run for P3 only.
+
+### Part A: onboarding
+EN light, user t1, full v5 tour to the end: sign-in -> "Hi, I'm Buddy" -> basics (name, country, currency, look) -> "I've got a few questions" -> goal question (Not right now) -> debts question (No debts) -> "Debt-free" -> tour 9 stops: Flow 1/9 (3 beats), Accounts 2/9 (add account CIB 20,000), Bank messages 3/9 (Later), Income 4/9 (salary 30,000 added), Subscriptions 5/9 (none), Savings 6/9 (none), Debts 7/9 (No debts), Goals 8/9 (Skip), Budget 9/9 (Later) -> Reminders sheet (Not now) -> "You're set up" summary -> Pro trial reveal -> Flow with "Finish setting up 6 of 9". PASS end to end. Shots `t1-00-first` ... `t1-42`.
+- Money map at the end: NOT shown (summary list + Pro card only). Fact, no spec checked.
+- Debts asked twice: YES. Question screen "Do you have any debts?" and then tour stop Debts 7/9 "Debts live here ... No debts / Take me there" (`t1-07`, `t1-35`); a third time in the builder ("Do you owe money to anyone?", `p3-43`, user who skipped the tour).
+- Back / swipe-back: tap Back on the goal question returns to "before we start" (PASS `t1-05-back`). iOS edge swipe-back at Accounts 2/9 opens "Pause the tour? 3 of 9 done" with Keep going / Pause (PASS `t1-21-swipeback`); the same prompt in AR (`t2-ar-07-pause`).
+- Dark tour counter: readable. White "1/9 المعاملات" on the teal bar (`t2-ar-14-resume-dark`).
+- Coachmarks: Accounts bubble covers the NBE example row (explained row is partly hidden, `t1-14-accounts`); Subscriptions empty-state bubble covers the title and text of the card it explains (`t1-32`); Income bubble covers the profile menu rows (`t1-23`); Budget bubble covers the Budget page heading (`t1-38-budget`); bank picker bubble covers "Banque Misr" row (`t1-18-bankpick`). Rings land on the right element in each stop.
+- Keyboard: Basics Continue bottom ~15 px under the accessory bar (`t1-02-basics-kb`); Add account sheet "Add account" and Add income source CTA hidden behind the accessory bar (`t1-17-addacct-kb`, `t1-27-income-kb`, `p3-12-acct-kb`); builder pages keep Continue visible above the bar (`p3-19-rent-kb`, `p3-22-bills-kb`). On builder pages the first tap on Continue only dismisses the keyboard, a second tap is needed (`p3-23`, `p3-36`).
+- Counter vs prompt: step label "Accounts 2/9" while the prompt says "3 of 9 done" and the ring 33% (`t1-21-swipeback`).
+
+### Part B: builder, P3 (Plan a big goal), oracle vs app
+Start type C (explore on my own), income sheet needed a name and an account before "Add income source" enabled (account created through card flow "Add method" -> "Next: the account").
+| Line | Oracle | App (`p3-64-review`, `p3-65-review2`, `p3-66-lines`) | Result |
+|---|---|---|---|
+| Needs | 11,300.00 | What you need to live 11,300 (25%) | MATCH |
+| Lifestyle | 4,500.00 | 4,500 (10%) | MATCH |
+| Starter reserve | 0 | not a line; "A first safety net is in place" | MATCH |
+| Wedding pace | 21,428.58 | 21,429 (48%) | MATCH (display rounded, AMBIGUOUS-8) |
+| Fuller reserve | 579.17 | 579 (1%) | MATCH (rounded) |
+| Free | 7,192.25 | Left over after everything 7,192 (16%), "Unplanned 7,192" | MATCH |
+| Status | ok | "Everything you must pay is covered" | MATCH |
+| Spare-money proposal | none | "No suggestion for spare money: what is left over stays as your cushion" | MATCH |
+| Wedding on time (Feb 2028) | on time | "10 Feb 2028, in 14 months", "needs 0 EGP a month" | DIFFERS: date 10 Feb (entered 20 Feb 2028, chip "Sun, 20 Feb"), pace shown 0 |
+| Pay-day transfer | goal 21,428.58 + reserve 579.17 = 22,007.75 | "28 Dec 2026 On pay day, move 28,993 EGP to savings and goals" | DIFFERS (not oracled; 28,993 equals neither 22,008 nor 29,200) |
+Other: "Must pay 11,300 E..." truncated in hero (`p3-64-review`). Builder said "enough for a solid plan" after income, rent and bills with "14 more" questions. "Left after what you must pay" ran 45,000 -> 40,000 -> 39,200 -> 35,700 -> 33,700 as rent, bills, groceries, transport were entered. Bills asked twice ("monthly bills", then "Any other small bills?" with the same rows). Goal name field kept "WWedding" (my typing under load). Goal date chip shows day and month without the year.
+Undo after the first activation: PASS in this path (Use this plan -> "Your first plan is ready" -> Undo: not active yet -> `budget_plans` row status `draft`), `p3-70-activate`, `p3-71-undo`.
+
+### Part C: ledger re-checks (FIXED-UNVERIFIED rows)
+| Row | Result |
+|---|---|
+| O-02 | AR Pro trial card is Arabic (PASS, `t2-ar-09`); AR language carried from sign-in; Goals stop in AR not reached: NOT RUN. Date on card "10 ديسمبر, 2026" renders month-first/garbled order (FAIL, bidi) |
+| O-06 | Budget beat ring on mobile PASS (`t1-38-budget`); Subscriptions tall-sheet overlap and Pro shadow not reproduced/checked: NOT RUN |
+| O-07 | iOS swipe-back during a ring beat opens pause prompt: PASS (`t1-21-swipeback`); Android hardware Back: NOT RUN |
+| O-11 | Basics Continue still partly under the accessory bar (FAIL, minor, `t1-02-basics-kb`); double-tap on Add account: NOT RUN |
+| P-13 | PASS on the Plan-a-goal path (see above) |
+| P-14 | NOT RUN |
+| P-18..P-20 | cloud/web rows: NOT RUN; "Nothing to measure yet" appears once ("Nothing to measure yet. Your answers fill this in.", `p3-04`); "Tell me about your month" appears once |
+| U-02 | tour counter "1/9 المعاملات" fine; card dates garbled; back chevrons and the header not mirrored (see findings) |
+
+### Findings
+| Sev | Finding | Shot / steps |
+|---|---|---|
+| P2 | Goal shown "10 Feb 2028 ... needs 0 EGP a month" in "When each goal is reached" though entered 20 Feb 2028 | `p3-68-goal`; goal Wedding 300,000, 20 Feb 2028, build plan, Review > When each goal is reached |
+| P2 | Accessory bar covers the CTA on Add account, Add income source and Add account (builder card sheet) | `t1-17-addacct-kb`, `t1-27-income-kb`, `p3-12-acct-kb` |
+| P2 | Basics "Look: Dark" toggle does nothing (3 taps, AR); dark works later from Settings | `t2-ar-03-dark` |
+| P2 | Pay-day transfer 28,993 differs from plan lines | `p3-65-review2` |
+| P2 | Debts asked on question screen, again as tour stop 7/9 (and in the builder) | `t1-07`, `t1-35` |
+| P2 | Pause prompt is not modal: avatar tap opened the profile menu behind it | `t2-ar-08-menu` |
+| P3 | Add sheet beat "Snap a receipt" has no Next; swipe-down does nothing, only tapping the backdrop advances | `t1-10-showme`, `t1-11b` |
+| P3 | Income sheet in the builder: Add disabled until a name is typed, hint says only "Enter an amount to continue"; "Into" needs an account first, opening the card flow | `p3-07`, `p3-09` |
+| P3 | Hero "MUST PAY 11,300 E..." truncates | `p3-64-review` |
+| P3 | AR: back chevron stays at left and points left, tab bar and header not mirrored, card dates garbled | `t2-ar-01`, `t2-ar-06-tour1`, `t2-ar-09` |
+| P3 | Tour coachmarks cover the content they explain (Subscriptions empty state, Budget heading, NBE row) | `t1-32`, `t1-38-budget`, `t1-14-accounts` |
+| P3 | Step label "2/9" vs "3 of 9 done" | `t1-21-swipeback` |
+| P3 | Bills question asked twice | `p3-24` |
+| P3 | Goal date chip without year | `p3-60` |
