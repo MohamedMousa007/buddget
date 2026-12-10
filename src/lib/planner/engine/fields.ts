@@ -50,7 +50,9 @@ const keyed = (table: Loose, name: Loose, fallback: Loose) => {
   return fallback
 }
 const BILLS = [[['electric'], 'utilities.electricity'], [['water'], 'utilities.water'], [['gas', 'cylinder'], 'utilities.gas'], [['internet', 'wifi'], 'utilities.internet'], [['mobile', 'phone'], 'utilities.mobile']]
-const TRANSPORT = [[['taxi', 'uber', 'careem', 'ride'], 'transport.ride_hailing'], [['fuel', 'petrol'], 'transport.fuel']]
+// Council (docs/qa/prelaunch/council-taxi-need.md): every way of getting around is a need, a taxi too; ride-hailing
+// stays a want only when it is named as lifestyle.
+const TRANSPORT = [[['fuel', 'petrol'], 'transport.fuel']]
 const PERSONAL = [[['eating', 'restaurant', 'coffee', 'cafe'], 'food.eating_out'], [['cloth'], 'household.clothing'], [['personal', 'pocket', 'care'], 'household.personal_care'], [['gift', 'occasion'], 'family.gifts']]
 const CHILDREN = [[['school', 'fees'], 'education.school'], [['tutor', 'lesson'], 'education.tutoring'], [['nursery', 'childcare', 'nanny'], 'family.childcare']]
 const KNOWN = [[['school'], 'education.school'], [['car', 'licence', 'license'], 'transport.car_licence'], [['eid', 'gift', 'ramadan'], 'family.gifts'], [['insurance'], 'health.insurance']]

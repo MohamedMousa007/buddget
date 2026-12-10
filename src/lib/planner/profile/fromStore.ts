@@ -144,7 +144,8 @@ export function debtOf(d: DebtRecord, prov: Loose): Loose {
   // holds no date for the other days, so the amount is scaled, not scheduled).
   const perMonth = INSTALMENT_PER_MONTH[d.installmentFrequency ?? ''] ?? 1
   return overlay({
-    id: d.id, label: d.name, creditor: d.creditor ?? d.installmentProviderName ?? d.personName ?? d.name, kind,
+    // A borrow's "For" field is optional: without it the debt is named after the person.
+    id: d.id, label: d.name || d.personName || d.creditor || d.installmentProviderName, creditor: d.creditor ?? d.installmentProviderName ?? d.personName ?? d.name, kind,
     ...(d.balance != null ? { value: money(d.balance, d.currency) } : {}),
     ...(pay ? { payment: money(perMonth === 1 ? d.installmentAmount : Math.round(d.installmentAmount! * perMonth * 100) / 100, d.currency), cadence: { type: 'monthly', ...(d.paymentDueDay ? { day: d.paymentDueDay } : {}) } } : {}),
     ...(d.installmentCount != null ? { remaining: perMonth === 1 ? d.installmentCount : Math.ceil(d.installmentCount / perMonth) } : {}),

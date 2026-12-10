@@ -161,7 +161,7 @@ let n = 0
 const deps = { newId: () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`, now: () => new Date(NOW.getTime() + n * 1000) }
 
 function run(profile: string, intent: 'debt' | 'save' | 'goal', intentGoal: string | null = null): Run {
-  const state = STORES[profile.slice(0, 2)]
+  const state = STORES[profile] ?? STORES[profile.slice(0, 2)]
   const store: AnswerStore = { plannerAnswers: [], writePlannerAnswer: (a, drop) => { store.plannerAnswers = [...store.plannerAnswers.filter((x) => !drop.includes(x.id)), a] } }
   const r: Run = { store, asked: [], state }
   setPrefs(store, { intent, intentGoal, spare: null }, deps)
@@ -473,5 +473,33 @@ describe('P5 variable income (Save more)', () => {
     expect(record(pb).open).toEqual(['income.low:inc.free!'])
     // Council rule 2: the slow month's figure is shown beside free.
     expect(leanFreeText(en, pb)).toBe('In a slow month (24,000 EGP, assumed): 4,750 EGP free')
+  })
+})
+
+describe('Samsung round 4 (device-1210)', () => {
+  test('finding 8: a brother entered on the family sheet (no "For" name, no country yet) is must-pay, named and rankable', () => {
+    const bro = { ...STORES.P4.debts[2], name: '', relationship: undefined, standing: 'relational', repaymentAgreed: true }
+    STORES.P4dev = { ...STORES.P4, profile: { ...STORES.P4.profile, country: null }, debts: [STORES.P4.debts[0], STORES.P4.debts[1], bro] } as PlannerState
+    LOOKUP.P4dev = LOOKUP.P4
+    const plan = planOf(run('P4dev', 'debt'))
+    expect(lineOf(plan, 'd.bro#min')).toMatchObject({ tier: 'owed', want: 1000 * EGP, label: 'Brother payment' })
+    expect(money(plan.alloc.shortfall)).toBe(1200)
+    // Finding 9: the appliance the user marked "Legal action" comes first, as the sheet's own copy says.
+    expect(rankOrder(plan, null)).toEqual(['d.app', 'pm.card', 'd.bro'])
+  })
+
+  test('finding 10 (council-taxi-need): Taxi answered to "How do you get around?" plans exactly like Bus', () => {
+    const as = (way: string): Loose => {
+      const key = `P2${way}`
+      STORES[key] = STORES.P2
+      LOOKUP[key] = [[/^transport\.any$/, { rides: [{ name: way, amount: '1500' }] }], ...LOOKUP.P2]
+      return planOf(run(key, 'save'))
+    }
+    const taxi = as('Taxi')
+    const bus = as('Bus')
+    expect(tier(taxi, 'needs')).toBe(11500)
+    expect(tier(taxi, 'living')).toBe(4600)
+    expect(money(taxi.alloc.free)).toBe(money(bus.alloc.free))
+    expect(taxi.spare.rows.map((x: Loose) => [x.id, money(x.amount)])).toEqual([['reserve.full', 5250], ['g.laptop', 7900]])
   })
 })

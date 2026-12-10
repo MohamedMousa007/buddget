@@ -55,6 +55,9 @@ export function planDraftOfDebt(d: Debt): DebtPlanDraft {
   }
 }
 
+/** A borrow whose lender is a person (not a bank or company): the agreed schedule and the expected date are asked. */
+export const personLender = (direction: 'i_owe' | 'they_owe' | undefined, lenderCompany: boolean): boolean => direction === 'i_owe' && !lenderCompany
+
 export type PlanFieldsKind = 'borrow' | 'installment' | 'card'
 
 /**
