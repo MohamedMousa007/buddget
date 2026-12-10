@@ -1,4 +1,4 @@
--- 0387_admin_trusted_devices.sql  (admin portal "remember this device for 30 days", owner request 2026-12-10)
+-- 0389_admin_trusted_devices.sql  (admin portal "remember this device for 30 days", owner request 2026-12-10)
 -- After the password and the emailed code, a staff member can tick "Remember this device". The server mints a random
 -- 256-bit token, keeps only its SHA-256 here, and sets it as an HttpOnly __Host- cookie. On a later sign-in the password
 -- is still required; a matching, unexpired row for the SAME admin skips the emailed code. Rows are revoked on a password
@@ -13,7 +13,7 @@
 -- AFTER APPLY: regenerate database.types.ts, run get_advisors, EXPLAIN (no ANALYZE) on live:
 --   select id from public.admin_trusted_devices where token_hash = 'x' and user_id = '<uuid>' and expires_at > now();
 --   delete from public.admin_trusted_devices where user_id = '<uuid>' and expires_at < now();
--- SAFE TO RE-RUN. ROLLBACK: supabase/migrations/rollback/0387_rollback.sql
+-- SAFE TO RE-RUN. ROLLBACK: supabase/migrations/rollback/0389_rollback.sql
 
 create table if not exists public.admin_trusted_devices (
   id           uuid primary key default gen_random_uuid(),
