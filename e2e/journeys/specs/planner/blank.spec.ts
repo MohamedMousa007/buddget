@@ -74,7 +74,8 @@ test.describe('Build it yourself on the new engine (planner_v3)', () => {
     await seedIncome(page, user.id, 20000)
     await openBlank(page)
     await page.getByLabel(/What is it called/i).fill('Bus pass')
-    await page.getByRole('button', { name: 'Transport', exact: true }) // the group chip under "Which group does it belong to?", not the library card "Transport 7 kinds".click()
+    // The group chip under "Which group does it belong to?", not the library card "Transport 7 kinds".
+    await page.getByRole('button', { name: 'Transport', exact: true }).click()
     await page.getByRole('button', { name: /Add this line/i }).last().click()
     await amount(page, 'Bus pass').fill('300')
     await page.getByRole('button', { name: /Add this line/i }).first().click()
