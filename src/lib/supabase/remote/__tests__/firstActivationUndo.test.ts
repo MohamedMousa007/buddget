@@ -47,6 +47,8 @@ describe('Undo of the first activation reaches the server', () => {
     const log: Op[] = []
     const res = await flushDiff(recordingClient(log) as never, 'user-1', delivered, next)
     expect(res.anyError).toBe(false)
+    expect(res.profileSent).toBe(true)
+    expect((await flushDiff(recordingClient([]) as never, 'user-1', next, next)).profileSent).toBeUndefined()
 
     const plan = log.find((o) => o.table === 'budget_plans' && o.op === 'upsert')?.rows[0] as Record<string, unknown> | undefined
     expect(plan?.status).toBe('draft')

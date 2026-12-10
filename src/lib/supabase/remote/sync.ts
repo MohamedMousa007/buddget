@@ -48,6 +48,8 @@ export interface FlushResult {
   skippedWrites?: number
   /** Rows the server refused for a reason only that row has (bad value, constraint). Set aside so the rest of the table still syncs. */
   parked?: ParkedRow[]
+  /** The profile row was sent in this flush (with no error, it is on the server). */
+  profileSent?: boolean
 }
 
 /** A row the server rejected on its own merit. Never carries row content, only where it is. */
@@ -397,9 +399,8 @@ export async function flushDiff(
   }
   const nextProfileSig = { profile: next.profile, extras: profileExtras }
   const nextProfileRow = profileToRow(next.profile, profileExtras, userId)
-  if (diffSingleton(nextProfileSig, prevProfileSig) != null && !sameOnServer(nextProfileRow, profileToRow(prev.profile, prevProfileSig.extras, userId))) {
-    level3.upsert('profiles', [nextProfileRow], 'profiles.upsert')
-  }
+  const profileSent = diffSingleton(nextProfileSig, prevProfileSig) != null && !sameOnServer(nextProfileRow, profileToRow(prev.profile, prevProfileSig.extras, userId))
+  if (profileSent) level3.upsert('profiles', [nextProfileRow], 'profiles.upsert')
   const nextSettingsRow = settingsToRow(next.settings, userId)
   if (diffSingleton(next.settings, prev.settings) != null && !sameOnServer(nextSettingsRow, settingsToRow(prev.settings, userId))) {
     roots.upsert('user_settings', [nextSettingsRow], 'user_settings.upsert')
@@ -455,7 +456,7 @@ export async function flushDiff(
     'budget_plan_activations.upsert'
   )
   const freshResult = await freshRunner.drain()
-  return mergeResults([result, staleResult, freshResult])
+  return { ...mergeResults([result, staleResult, freshResult]), ...(profileSent ? { profileSent } : {}) }
 }
 
 function mergeResults(results: FlushResult[]): FlushResult {

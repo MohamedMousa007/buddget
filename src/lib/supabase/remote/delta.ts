@@ -183,7 +183,7 @@ function pendingIds<T extends WithId>(now: readonly T[], delivered: readonly T[]
  * the server has not acknowledged: a pull never brings those back (L1-B).
  */
 /** Whether the profile row (profile, notes, active plan, currencies) differs between two snapshots. */
-export const profileRowDiffers = (a: Snapshot, b: Snapshot): boolean => !(
+const profileRowDiffers = (a: Snapshot, b: Snapshot): boolean => !(
   deepEqual(a.profile, b.profile) && a.financialGoalsNotes === b.financialGoalsNotes && a.activeBudgetPlanId === b.activeBudgetPlanId
   && a.settings.baseCurrency === b.settings.baseCurrency && (a.settings.secondaryCurrency ?? null) === (b.settings.secondaryCurrency ?? null)
 )

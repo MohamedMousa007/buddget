@@ -14,7 +14,6 @@ import {
   pullDelta,
   hasChangesSince,
   applyDelta,
-  profileRowDiffers,
   preAuthLanguageToKeep,
   readSyncCursor,
   writeSyncCursor,
@@ -430,7 +429,7 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
         if (!result.anyError) {
           // The deletes this flush carried are on the server now; one made or redone meanwhile stays for the next flush.
           if (hasPendingDeletes(deletes)) ackSentDeletes(userId, deletes)
-          if (profileRowDiffers(next, prev)) profileFlushes++
+          if (result.profileSent) profileFlushes++
           // Rows the server refused on their own merit stay "unsent" in the baseline; everything else is delivered.
           const delivered = adopted.size > 0 ? { ...next, incomeEvents: next.incomeEvents.filter((e) => !adopted.has(e.id)) } : next
           prevSnap.current = holdParkedBack(delivered, prev, result.parked ?? [])
