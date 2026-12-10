@@ -211,6 +211,8 @@ export interface DebtsSubsLtCopy {
     openBlock: (name: string) => string
     /** The one list head on the Budget page (mockup `page-budget`). */
     categories: string
+    /** A short plan: lines with nothing planned and nothing spent, named once. */
+    notFunded: (names: string) => string
     /** The quiet row under the list that opens a group's page (bills, subscriptions, debts, everyday). */
     groups: string
   }
@@ -445,6 +447,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       planned: (p) => `${p}% of your income`,
       openBlock: (n) => `Open ${n}`,
       categories: 'Categories',
+      notFunded: (n) => `Not funded this month: ${n}`,
       groups: 'Budget groups',
     },
     payday: {
@@ -688,6 +691,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       planned: (p) => `${p}% من دخلك`,
       openBlock: (n) => `فتح ${n}`,
       categories: 'الفئات',
+      notFunded: (n) => `بلا تمويل هذا الشهر: ${n}`,
       groups: 'مجموعات الميزانية',
     },
     payday: {

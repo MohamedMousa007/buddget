@@ -50,6 +50,9 @@ export function LineRow({ lv, month, base, onOpen }: { lv: LineView; month: bool
   )
 }
 
+/** A line with nothing planned and nothing spent (a short plan funds it at 0). */
+export const isUnfunded = (lv: Pick<LineView, 'amount' | 'spent'>): boolean => lv.amount === 0 && lv.spent === 0
+
 /**
  * The Budget page's list below the hero (Light touch `page-budget`): one "Categories" card with every line as a row, in
  * the plan's group order. Each group's own page (its lines and adding one) opens from a quiet row under the list, so
@@ -58,10 +61,14 @@ export function LineRow({ lv, month, base, onOpen }: { lv: LineView; month: bool
 export function BudgetLinesList({ view, onOpenBlock, onOpenLine }: { view: PlanView; onOpenBlock: (block: BudgetBlock) => void; onOpenLine: (lineId: string) => void }) {
   const blocks = useBudgetBlocksCopy()
   const c = useDebtsSubsLtCopy().line
+  const catLabel = useCategoryLabel()
   const [groupsOpen, setGroupsOpen] = useState(false)
   const month = view.mode === 'month'
   const present = BUDGET_BLOCKS.filter((b) => view.blocks[b])
-  const lines = present.flatMap((b) => view.blocks[b].lines)
+  const all = present.flatMap((b) => view.blocks[b].lines)
+  // iOS round 8: a short plan leaves some lines at 0; "0 left of 0" says nothing, so they are named once instead.
+  const unfunded = all.filter(isUnfunded)
+  const lines = all.filter((lv) => !isUnfunded(lv))
   return (
     <div className="flex flex-col">
       {lines.length > 0 ? (
@@ -74,6 +81,7 @@ export function BudgetLinesList({ view, onOpenBlock, onOpenLine }: { view: PlanV
           </Card>
         </section>
       ) : null}
+      {unfunded.length ? <p dir="auto" className="mx-1 mt-2 text-xs text-[var(--color-brand-text-muted)]" data-not-funded>{c.notFunded(unfunded.map((lv) => catLabel(lv.line.name)).join(', '))}</p> : null}
       <Button
         variant="ghost"
         size="touch"
