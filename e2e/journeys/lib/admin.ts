@@ -24,7 +24,7 @@ function guard(email: string) {
  */
 export const USER_LEDGER = process.env.QA_USER_LEDGER ?? resolve(__dirname, '../../.qa-users.local.txt')
 export function qaEmail(tag: string): string {
-  const email = `qa-e2e-${tag}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}${QA_DOMAIN}`
+  const email = `qa-e2e-${process.env.QA_TAG_PREFIX ? `${process.env.QA_TAG_PREFIX}-` : ''}${tag}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}${QA_DOMAIN}`
   try { appendFileSync(USER_LEDGER, `${email}\n`) } catch { /* the ledger is a convenience; the fixture still deletes its user */ }
   return email
 }
@@ -100,6 +100,22 @@ export async function deleteUser(email: string): Promise<void> {
   guard(email)
   const id = await findUserId(email)
   if (id) await call(`/auth/v1/admin/users/${id}`, { method: 'DELETE' })
+}
+
+/**
+ * Makes a synthetic user staff (one `admin_staff` row, lowest role `viewer`, active), so `/api/flags` turns on every enabled
+ * flag for it whatever the rollout: the real path a staff tester takes before launch. Returns the row id for `removeStaff`.
+ */
+export async function makeStaff(email: string, userId: string): Promise<string> {
+  guard(email)
+  const r = await call('/rest/v1/admin_staff', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ email, user_id: userId, role_key: 'viewer', status: 'active', display_name: 'QA synthetic' }) })
+  return (r as { id: string }[])[0].id
+}
+
+/** Removes the staff row `makeStaff` made, by its id and synthetic email together. */
+export async function removeStaff(email: string, staffId: string): Promise<void> {
+  guard(email)
+  await call(`/rest/v1/admin_staff?id=eq.${staffId}&email=eq.${encodeURIComponent(email)}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
 }
 
 /** Marks a synthetic user's email confirmed (used when the app's own code step cannot be completed, see E2E-001). */

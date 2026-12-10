@@ -19,8 +19,10 @@ import { toMinor, unitOf } from '@/lib/planner/money'
 import { mustOf, stepParts } from '@/lib/planner/review/steps'
 import type { Loose } from '@/lib/planner/types'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
+import { useKeyboardOpen } from '@/hooks/useKeyboardOpen'
 import type { Currency } from '@/lib/store/types'
 import type { PlannerWords } from './usePlannerCopy'
+import { keepsFocus } from './KeyboardFooter'
 
 export interface BlankBuilderProps {
   words: PlannerWords
@@ -52,6 +54,7 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
   const [group, setGroup] = useState<string | null>(null)
   const [saveError, setSaveError] = useState(false)
   const seq = useRef(0)
+  const keyboard = useKeyboardOpen()
 
   const unit = unitOf(cur)
   const income: number = plan.alloc.income
@@ -236,7 +239,9 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
         ))}
       </section>
 
-      <Card padding="md" className="flex flex-col gap-3">
+      {/* B4: a group chip pressed right after typing the name must not blur the name first. The blur closes the keyboard and
+          brings the tab bar back, the page moves under the finger, and the tap lands on nothing (KeyboardFooter precedent). */}
+      <Card padding="md" className="flex flex-col gap-3" onMouseDown={(e) => { if (keepsFocus(keyboard, e.target as Element)) e.preventDefault() }}>
         <b className="text-[0.9375rem]">{words.t('build.something_not_in_the_list')}</b>
         <label className="flex flex-col gap-1 text-sm">
           <span>{words.t('build.what_is_it_called')}</span>

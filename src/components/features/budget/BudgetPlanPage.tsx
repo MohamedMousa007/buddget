@@ -23,7 +23,7 @@ import type { BudgetBlock, BudgetPlan } from '@/lib/store/types'
 import { PlanBar } from './PlanBar'
 import { BudgetLinesList } from './BudgetLinesList'
 import { SegmentPage } from './SegmentPage'
-import { useBudgetTakeover } from './useBudgetTakeover'
+import { blankRoute, useBudgetTakeover } from './useBudgetTakeover'
 import { FlowStrip } from './FlowStrip'
 import { UpgradeBanner } from './UpgradeBanner'
 import { LineSheet } from './sheets/LineSheet'
@@ -50,6 +50,7 @@ import { useMonthClose } from '@/hooks/useMonthClose'
 import { mergeClosedCycles, nextCloseMemory } from '@/lib/budget/closeMemory'
 import { learnFromClose, learnFromLineEdit } from '@/lib/budget/learnHooks'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
+import { useTourSession } from '@/lib/onboarding/tourSession'
 import { useBudgetDeckCopy } from './useDeckCopy'
 import { useBudgetStudioCopy } from './useStudioCopy'
 
@@ -97,6 +98,17 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
     useBudgetTakeover(onActivate)
   const plannerFlag = useFeatureFlag('planner_v3')
   const plannerV3 = plannerFlag === true
+  // Blank waits on the flag (see `blankRoute`); once it reads off, the old builder opens with its draft.
+  useEffect(() => {
+    if (!studio?.blank || blankRoute(plannerFlag) !== 'legacy') return
+    setStudio(null)
+    openBuilder(planActions.createDraft(null), true)
+  }, [studio, plannerFlag, setStudio, openBuilder, planActions])
+  const closeCheer = useCallback(() => {
+    setCheer(null)
+    useTourSession.getState().setHoldFinish(false)
+  }, [])
+  useEffect(() => () => useTourSession.getState().setHoldFinish(false), [])
 
   const { plans, activeId, activations, rates } = useFinanceStore(
     useShallow((s) => ({
@@ -135,7 +147,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
     )
   }
 
-  if (studio && plannerFlag === null && !studio.handover) return <SkeletonList />
+  if (studio && !studio.handover && (plannerFlag === null || (studio.blank && !plannerV3))) return <SkeletonList />
 
   if (studio && plannerV3 && !studio.handover) {
     return (
@@ -152,6 +164,8 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
           if (!first) return finishBuild(id, before)
           // iOS rounds 9-10: a toast's Undo under the cheer never took on the device; the cheer carries the Undo itself.
           setBuilding(null)
+          // Raised before the activation that brings the tour to its finish, so the finish never mounts over the cheer (BO-02).
+          useTourSession.getState().setHoldFinish(true)
           setCheer({ body: cheerText, undo: planActions.activate(id, before, true) })
         }}
       />
@@ -199,7 +213,8 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
       }}
       onBlank={() => {
         if (planLimitReached()) return
-        if (plannerV3) { setCreating(false); setStudio({ intent: null, blank: true }) } else openBuilder(planActions.createDraft(null), true)
+        setCreating(false)
+        setStudio({ intent: null, blank: true })
       }}
       onTemplate={() => { if (!planLimitReached()) openBuilder(planActions.createDraft('template')) }}
       onCopy={(id) => {
@@ -323,8 +338,8 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
       {cheer ? (
         <PlanCheer
           body={cheer.body}
-          onDone={() => setCheer(null)}
-          onUndo={cheer.undo ? () => { cheer.undo?.(); setCheer(null) } : undefined}
+          onDone={closeCheer}
+          onUndo={cheer.undo ? () => { cheer.undo?.(); closeCheer() } : undefined}
         />
       ) : null}
       <MonthCloseSheet

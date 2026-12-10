@@ -168,6 +168,15 @@ export function PaymentMethodSetupSheet({
   const discard = useDiscardPrompt(typedNew, onClose)
   // The pinned preview folds away while a text field has focus, so the keyboard leaves room for the form.
   const [typing, setTyping] = useState(false)
+  // S-10 (Samsung round 3): at full size the pinned preview left the Limit three swipes down. Scrolled into the form it
+  // shrinks but stays in view, so the face is still seen while it is picked (BUD-113).
+  const [compact, setCompact] = useState(false)
+  const onFormScroll = (el: HTMLDivElement) => {
+    // Overflow measured at full preview size: shrink only when the form still scrolls after the preview gives its room back,
+    // or the clamp to the top would grow it again under the finger.
+    const room = el.scrollHeight - el.clientHeight + (compact ? PREVIEW_COMPACT_SAVES : 0)
+    setCompact(el.scrollTop > 8 && room > PREVIEW_COMPACT_SAVES + 8)
+  }
   useEscapeClose(open && !providerSheetOpen && !curSheetOpen && !daySheetOpen && !accountsOf && !pendingCard && !embedded, discard.close)
 
   useEffect(() => {
@@ -417,9 +426,9 @@ export function PaymentMethodSetupSheet({
           {/* The preview sits in the sheet's own column, outside the scroll, so it stays in view while the keyboard is up
               and while the look is picked further down (embedded too: BUD-113). */}
           <div className={`grid shrink-0 px-4 transition-[grid-template-rows] duration-200 ${typing ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'}`}>
-            <div className="min-h-0 overflow-hidden"><CardPreview {...previewProps} /></div>
+            <div className="min-h-0 overflow-hidden"><CardPreview {...previewProps} compact={compact} /></div>
           </div>
-          <div className="native-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          <div className="native-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4" onScroll={(e) => onFormScroll(e.currentTarget)}>
             <div className="flex flex-col gap-3">
               {summary}
 
@@ -655,8 +664,12 @@ export function PaymentMethodSetupSheet({
 
 // ── Card preview (in the sheet's column, never floating) ───────────
 const PREVIEW_W = 280
+const PREVIEW_COMPACT_SCALE = 0.55
+/** Height the preview gives back when compact: the 176px card scaled, and the bottom margin halved. */
+const PREVIEW_COMPACT_SAVES = Math.round(176 * (1 - PREVIEW_COMPACT_SCALE)) + 8
 
-function CardPreview(face: {
+function CardPreview({ compact = false, ...face }: {
+  compact?: boolean
   theme: CardThemeKey
   style: CardStyle
   bank: string
@@ -667,7 +680,8 @@ function CardPreview(face: {
 }) {
   // Always a live card (reflects face/type/digits/currency immediately), with its colour's soft halo behind it.
   return (
-    <div className="relative mx-auto my-4 h-[176px] w-[280px] shrink-0">
+    <div className="transition-[height] duration-200" style={{ height: compact ? 208 - PREVIEW_COMPACT_SAVES : 208 }}>
+    <div className="relative mx-auto my-4 h-[176px] w-[280px] shrink-0 origin-top transition-transform duration-200" style={compact ? { transform: `scale(${PREVIEW_COMPACT_SCALE})` } : undefined}>
     <div
       aria-hidden
       className="pointer-events-none absolute"
@@ -678,6 +692,7 @@ function CardPreview(face: {
       }}
     />
     <CardFace {...face} scale={PREVIEW_W / FACE_W} />
+    </div>
     </div>
   )
 }
