@@ -479,6 +479,146 @@ td .s{font-weight:600;font-size:14px}td .p{color:var(--color-brand-text-secondar
   </div>
 </div>
 <div class="reuse"><b>Reuses:</b> KpiGrid/StatTile (with delta sub-line), Panel, DataTable, SegmentedControl for the range. Charts follow the <code>dataviz</code> palette (cat ramp; red and amber only for aging). One RPC (<code>admin_support_analytics</code>) per range change; history comes from the nightly rollup.</div>
+
+<h2>8. User: photos and a short video (owner addition)</h2>
+<div class="row">
+  <div>
+    <span class="tag after">After: composer with media</span>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="sh"><div class="ib">←</div><div class="t"><b>Contact support</b></div><div class="ib">✕</div></div>
+        <div class="body">
+          <div class="lbl" style="margin-top:4px">Tell us what happened</div>
+          <div class="inp ta" style="min-height:96px;color:var(--color-brand-text-primary)">The budget screen freezes when I swipe between months.</div>
+          <div class="lbl">Photos or video</div>
+          <div style="display:flex;gap:8px">
+            <div style="width:76px;height:76px;border-radius:12px;background:var(--color-brand-sunken);position:relative"><span style="position:absolute;top:4px;inset-inline-end:4px" class="ib">✕</span></div>
+            <div style="width:76px;height:76px;border-radius:12px;background:#0D1A18;position:relative;display:grid;place-items:center;color:#fff;font-size:20px">▶<span style="position:absolute;bottom:5px;inset-inline-start:6px;font-size:11px;font-family:var(--font-mono)">0:18</span></div>
+            <div style="width:76px;height:76px;border-radius:12px;border:1.5px dashed var(--color-brand-border-strong);display:grid;place-items:center;font-size:22px;color:var(--color-brand-text-secondary)">＋</div>
+          </div>
+          <div style="margin-top:8px;height:6px;border-radius:9px;background:var(--color-brand-elevated);overflow:hidden"><div style="width:64%;height:100%;background:var(--color-brand-primary)"></div></div>
+          <div class="hint" style="margin-top:6px">Compressing video… 64% · 6.1 MB</div>
+          <div class="hint">Up to 4 photos or 1 video of 30 seconds. We shrink them on your phone and remove location data. Files are deleted 90 days after the conversation closes.</div>
+          <div class="btn cta" style="margin-top:14px;opacity:.5">➤ Send <span style="font-weight:400">(after upload)</span></div>
+        </div>
+      </div></div>
+    <p class="note"><b>Reuses:</b> AttachmentStrip (tiles gain a video variant: poster + duration, additive), Button, the progress track from the existing upload state. Limits are stated up front (Council 2). Bytes go straight to Storage through a signed token; the row stores only path, mime, size and duration.</p>
+  </div>
+  <div>
+    <span class="tag after">After: video in the thread</span>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="sh"><div class="ib">←</div><div class="t"><b>Budget freezes on swipe</b><small><span class="mono">#133</span>· Something's broken</small></div><div class="ib">⋯</div><div class="ib">✕</div></div>
+        <div class="thread" style="flex:1">
+          <span class="day">Today</span>
+          <div style="align-self:flex-end;width:220px;height:140px;border-radius:16px;background:#0D1A18;display:grid;place-items:center;color:#fff;font-size:28px;position:relative">▶<span style="position:absolute;bottom:8px;inset-inline-end:10px;font-size:11px;font-family:var(--font-mono)">0:18</span></div>
+          <div class="b me">The budget screen freezes when I swipe between months.</div><span class="meta r">11:04 ✓</span>
+          <span class="sys">Got it. Ticket #133. Usually a reply within 24h.</span>
+          <div style="align-self:flex-start;margin-top:10px;font-size:12px;color:var(--color-brand-text-muted);border:1px dashed var(--color-brand-border-strong);border-radius:12px;padding:8px 12px">🖼 Attachment expired (older than 90 days)</div>
+        </div>
+        <div class="composer"><div class="sq">📎</div><div class="inp">Write a message</div><div class="sq round">➤</div></div>
+      </div></div>
+    <p class="note"><b>Reuses:</b> SupportThread bubbles; video plays inline in an in-app viewer (no <code>_blank</code>). Expired media leaves a quiet placeholder so the thread still reads.</p>
+  </div>
+</div>
+
+<h2>9. Admin: triage, owner + collaborators, @-mention note, Linear panel</h2>
+<div class="desk">
+  <div class="nav"><div style="font-weight:700;font-size:16px;padding:0 12px 14px">buddget admin</div><div class="it">Inbox <span class="cnt">4</span></div><div class="it">Overview</div><div class="it">Users</div><div class="it on">Support desk <span class="cnt">7</span></div><div class="it">SMS</div><div class="it">Staff</div></div>
+  <div class="main">
+    <div class="ph"><h3><span class="mono" style="color:var(--color-brand-text-muted)">#131</span> Charged twice for Pro</h3><div style="display:flex;gap:8px"><span class="pill p-warn">Needs reply</span><span class="pill p-bad">Urgent</span><span class="pill p-bad">Breached 40m</span></div></div>
+    <div class="cols">
+      <div class="panel">
+        <div class="msg"><div class="h"><b>User</b> · in-app · 08:02</div>I see two charges of 149 EGP on my card for Pro this month.</div>
+        <div class="ev">● Created · Android 15 · v1.0 · Paywall screen · rules: billing, "charged twice", Pro user → Urgent (0.86)</div>
+        <div class="ev">● Ahmed claimed ownership · 08:40 · added Omar as collaborator</div>
+        <div class="msg note"><div class="h"><b>Ahmed</b><span class="pill p-warn">🔒 Internal</span> 08:42</div><span style="background:var(--color-brand-primary-soft);color:var(--color-brand-primary-ink);border-radius:6px;padding:0 5px;font-weight:600">@Omar</span> can you check RevenueCat for a duplicate transaction on this account?</div>
+        <div class="tabs"><div>Reply to user</div><div class="onn">🔒 Internal note</div></div>
+        <div style="padding:14px 18px;background:color-mix(in oklab,var(--color-brand-amber-soft) 55%,white)">
+          <div class="inp ta" style="min-height:70px;color:var(--color-brand-text-primary);background:var(--color-brand-card)">Refund issued in Play Console, <span style="background:var(--color-brand-primary-soft);color:var(--color-brand-primary-ink);border-radius:6px;padding:0 5px;font-weight:600">@Sa</span>|</div>
+          <div class="panel" style="width:240px;margin-top:6px;box-shadow:0 8px 24px rgba(0,0,0,.1)">
+            <div class="kv" style="padding:9px 12px"><span style="color:var(--color-brand-text-primary)"><span class="av" style="display:inline-grid;width:20px;height:20px;margin-inline-end:6px">S</span>Sara · Support lead</span></div>
+            <div class="kv" style="padding:9px 12px"><span style="color:var(--color-brand-text-primary)"><span class="av" style="display:inline-grid;width:20px;height:20px;margin-inline-end:6px;background:var(--color-cat-3)">S</span>Samir · Finance</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="hint" style="margin:0">Only staff see notes. A mention sends that person a to-do.</span><div class="btn" style="height:44px;padding:0 16px;background:var(--color-brand-amber)">🔒 Add note</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="panel" style="padding:14px 16px">
+          <b style="font-size:14px">Triage</b>
+          <div style="margin-top:8px;padding:10px;border-radius:12px;background:var(--color-brand-primary-soft)">
+            <div style="font-size:13px">Suggested: <b>Urgent</b> · Billing</div>
+            <div class="chips"><span class="chip">charged twice</span><span class="chip">Pro user</span><span class="chip">rules 0.86</span></div>
+            <div style="display:flex;gap:8px;margin-top:8px"><div class="btn" style="height:36px;padding:0 12px;font-size:13px">Accept</div><div class="sel2" style="min-width:120px">Change ▾</div></div>
+          </div>
+          <div class="kv" style="margin-top:6px"><span>First response</span><span class="pill p-bad">Breached 40m</span></div>
+          <div class="kv"><span>Resolution due</span><span class="mono">Dec 11, 08:02</span></div>
+        </div>
+        <div class="panel" style="padding:14px 16px">
+          <b style="font-size:14px">People</b>
+          <div class="kv"><span>Owner</span><div class="sel2"><span class="av" style="width:20px;height:20px;background:var(--color-cat-5)">A</span> Ahmed ▾</div></div>
+          <div class="kv"><span>Collaborators</span><span style="display:flex;gap:4px;align-items:center"><span class="av" style="width:22px;height:22px">O</span><span class="chip">＋ Add</span></span></div>
+          <div class="kv"><span></span><span style="font-size:12px;color:var(--color-brand-primary-ink)">Assign to me · Reassign owner</span></div>
+        </div>
+        <div class="panel" style="padding:14px 16px">
+          <b style="font-size:14px">Linear</b>
+          <div class="hint" style="margin-top:4px">Not linked yet.</div>
+          <div style="display:flex;gap:8px;margin-top:8px"><div class="btn" style="height:40px;flex:1;font-size:13px">Create Linear issue</div><div class="btn out" style="height:40px;flex:1;font-size:13px">Link existing</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="reuse"><b>Reuses:</b> Panel, KeyValue, SelectField, Pill, OptionChip-look chips, the admin thread. <b>New, small:</b> a staff mention picker (a popover list built from the existing AdminSearch result rows), and mention chips rendered from the stored token. The amber note tab makes "who will see this" unmistakable before sending.</div>
+
+<h2>10. Admin: Create Linear issue (modal), then linked</h2>
+<div class="row">
+  <div class="desk" style="width:900px;min-height:700px;display:block;position:relative;background:rgba(13,26,24,.35)">
+    <div style="position:absolute;inset:40px 80px;background:var(--color-brand-card);border-radius:20px;padding:22px 24px;box-shadow:0 30px 70px rgba(0,0,0,.25)">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Create Linear issue</b><div class="ib">✕</div></div>
+      <div class="hint" style="margin-top:2px">Review before it leaves the portal. Personal details are already removed; edit anything.</div>
+      <div class="lbl">Title</div><div class="inp" style="color:var(--color-brand-text-primary);min-height:44px;padding:11px 14px">[#131] Billing: charged twice for Pro (Android)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px">
+        <div><div class="lbl">Team</div><div class="sel2">Buddget ▾</div></div>
+        <div><div class="lbl">Priority</div><div class="sel2">🔴 Urgent ▾</div></div>
+        <div><div class="lbl">Labels</div><div class="chips" style="margin-top:0"><span class="chip">User feedback ✕</span><span class="chip">Bug ✕</span><span class="chip">＋</span></div></div>
+      </div>
+      <div class="lbl">Description (Markdown)</div>
+      <div class="inp ta" style="min-height:220px;font-family:var(--font-mono);font-size:12.5px;line-height:1.55;color:var(--color-brand-text-primary);white-space:pre-line">**Summary**
+User reports two Pro charges of 149 EGP this month on [redacted] card.
+
+**Steps / expected / actual**
+Expected one monthly charge; saw two.
+
+**Facts**
+Ticket #131 · severity critical · area billing · Android 15 · v1.0 · screen /paywall · reported 2026-12-10 08:02 · reopened 0
+Attachments: 1 in the portal
+
+Portal: https://admin.buddget.app/?section=support&amp;ticket=…
+buddget-ticket: 131</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+        <span class="hint" style="margin:0">Opens Linear signed in as you. Not a member? Linear will offer sign-in or a request to join.</span>
+        <div style="display:flex;gap:8px"><div class="btn out" style="height:44px;padding:0 14px">Copy Markdown</div><div class="btn" style="height:44px;padding:0 16px">Open in Linear ↗</div></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="panel" style="padding:14px 16px;width:340px">
+      <b style="font-size:14px">Linear</b>
+      <div style="margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--color-brand-border);display:flex;gap:10px;align-items:center">
+        <span class="pill p-brand">BUD-412</span><div style="flex:1;font-size:13px">In progress · Omar<br><span style="color:var(--color-brand-text-muted);font-size:12px">Linked by Ahmed · 09:10 · 2 tickets linked</span></div><span style="font-size:13px;color:var(--color-brand-primary-ink)">Open ↗</span>
+      </div>
+      <div class="hint">When BUD-412 is done, you get a to-do to confirm with the user before resolving.</div>
+    </div>
+    <div class="panel" style="padding:14px 16px;width:340px;margin-top:14px">
+      <b style="font-size:14px">Waiting for the link…</b>
+      <div class="hint" style="margin-top:4px">We link it as soon as Linear tells us (usually a few seconds after you create it).</div>
+      <div class="lbl">Or paste the issue link</div><div class="inp" style="min-height:44px;padding:11px 14px">BUD-412 or https://linear.app/…</div>
+    </div>
+    <p class="note"><b>Chosen path:</b> prefilled <code>linear.new</code> under the staff member's own Linear session, auto-linked back through the signed webhook by the <code>buddget-ticket:</code> marker. No Linear tokens stored. In-portal OAuth create is Phase 2 (SPEC 3.12).</p>
+  </div>
+</div>
+<div class="reuse"><b>Reuses:</b> AdminSheet / modal frame, Input, Textarea, SelectField, chips, Pill, Button. The template is <code>buildIssue()</code> in <code>src/lib/integrations/linear.ts</code>, extended with Summary, Steps and the marker.</div>
 </div>
 </body>
 </html>
