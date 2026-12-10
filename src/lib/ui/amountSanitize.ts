@@ -7,10 +7,20 @@ const PIN_LENGTH = 4
 
 /** Normalises typed/pasted text into a canonical amount string (latin digits, one '.'). */
 export function sanitizeAmount(raw: string, mode: AmountSanitizeMode = 'decimal', currency?: string): string {
-  if (mode === 'decimal') return canonicalAmount(raw, currencyDecimals(currency))
-  const digits = toLatin(raw).replace(/\D/g, '')
-  return digits.slice(0, mode === 'pin' ? PIN_LENGTH : MAX_DIGITS)
+  return sanitizeFrom(raw, raw, mode, currency)
 }
+
+/** `typed`: the text as it was in the field, which decides whether its leading zeros go. */
+function sanitizeFrom(raw: string, typed: string, mode: AmountSanitizeMode, currency?: string): string {
+  const out = mode === 'decimal' ? canonicalAmount(raw, currencyDecimals(currency)) : toLatin(raw).replace(/\D/g, '').slice(0, mode === 'pin' ? PIN_LENGTH : MAX_DIGITS)
+  return mode === 'pin' ? out : noLeadingZeros(out, typed)
+}
+
+/**
+ * "003000" is 3000 (iOS round 9: a value typed over a "0" showed as "0,003,000"); one zero stays before "." or alone.
+ * Only when the text itself starts with a zero: ",000" left by deleting the "1" of "1,000" keeps its zeros for the next digit.
+ */
+const noLeadingZeros = (s: string, raw: string): string => (/^\s*[0٠۰]/.test(raw) ? s.replace(/^0+(?=\d)/, '') : s)
 
 /** A stored amount as the text an amount field starts from: whole stays whole ("245"), else the currency's decimals ("85.50"). */
 export function amountInputText(n: number, currency?: string): string {
@@ -34,7 +44,7 @@ export function groupAmountText(canonical: string): string {
  * are dropped before the text is read ("2,0005" is 20005, not 2.0005). Only "." (or the Arabic "٫") is a decimal mark.
  */
 export function sanitizeGroupedAmount(raw: string, mode: AmountSanitizeMode = 'decimal', currency?: string): string {
-  return sanitizeAmount(toLatin(raw).replace(/,/g, ''), mode, currency)
+  return sanitizeFrom(toLatin(raw).replace(/,/g, ''), raw, mode, currency)
 }
 
 /** How many characters of a typed amount count toward the caret (digits in any script and the decimal mark, not commas). */

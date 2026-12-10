@@ -17,7 +17,7 @@ import { currentAnswers, type AnswerStore } from '@/lib/planner/profile/confirmA
 import { buildPlannerPlan, liveAmountsOf, readPlanner, type PlannerState } from '@/lib/planner/profile/fromState'
 import { estimateFor } from '@/lib/planner/policy'
 import { reopenPlan } from '@/lib/planner/reopen'
-import { isDerivable, savePlannerPlan } from '@/lib/planner/savePlan'
+import { dropReplacedDrafts, isDerivable, savePlannerPlan } from '@/lib/planner/savePlan'
 import { canApprove, withoutTrim, withTrim } from '@/lib/planner/review/choices'
 import { heldPrefs, saveDebtOrder, saveScenario, saveSpare, saveTrims } from '@/lib/planner/review/prefs'
 import { cheerBody } from '@/lib/planner/review/text'
@@ -25,7 +25,7 @@ import { saveEstimate, saveFields, saveNone, saveRemove, saveTold, setPrefs, typ
 import { askAgain, holdQuestions, initialDraft, keepGoing, popStep, resumeDraft, skipQuestion, stepDone, type PlannerDraft, type StepHow } from '@/lib/planner/flow/draft'
 import { formOf, type FormValues } from '@/lib/planner/flow/form'
 import { progressOf, type Progress } from '@/lib/planner/flow/progress'
-import { flowOf, isAmountScreen, leftOf, listField, noneTile, savesOnTap, sheetTiles, topicOf, type Flow } from '@/lib/planner/flow/queue'
+import { flowOf, isAmountScreen, leftOf, listField, missingRequired, noneTile, savesOnTap, sheetTiles, topicOf, type Flow } from '@/lib/planner/flow/queue'
 import { askText } from '@/lib/planner/flow/text'
 import type { Loose } from '@/lib/planner/types'
 import { localTodayISO } from '@/lib/utils/localDate'
@@ -193,6 +193,7 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
       return setApproveFailed(res.reason)
     }
     setApproveFailed(null)
+    dropReplacedDrafts(useFinanceStore.getState(), res.planId)
     clearDraft()
     onApprove(res.planId, cheerBody(words, p))
   }
@@ -399,7 +400,7 @@ function QuestionScreen({ q, flow, words, plan, profile, cur, seed, progress, wh
   const intro = firstInTopic && !flow.changing ? words.t(inTopic > 1 ? (`topic.intro_many.${flow.topic}` as 'topic.intro_many.home') : (`topic.intro_one.${flow.topic}` as 'topic.intro_one.home'), { n: inTopic }) : null
   const whyText = why ? words.t('studio.why', { a: words.eng(q.strings?.why, q.why) }) : null
   const primary = q.id === 'debts.rank' || tiles || savesOnTap(q) || (list && !rows) ? null : (
-    <KeyboardFooter><Button size="touch" className="w-full" onClick={() => run(onSave(form))}>{words.t('build.continue')}</Button></KeyboardFooter>
+    <KeyboardFooter><Button size="touch" className="w-full" disabled={missingRequired(q, form)} onClick={() => run(onSave(form))}>{words.t('build.continue')}</Button></KeyboardFooter>
   )
   const id = String(q.id)
 
@@ -420,7 +421,7 @@ function QuestionScreen({ q, flow, words, plan, profile, cur, seed, progress, wh
         <div className="flex flex-col gap-2">
           {tiles.map((x) => (
             <SelectableCard key={x.label} as="action" layout="list" onClick={() => onRecord(x)}>
-              <span className="flex-1 text-start text-[0.9375rem] font-medium">{x.label === 'income' ? words.t('rec.tile.income') : x.label === 'lent' ? words.t('rec.tile.lent') : words.plain(x.label)}</span><ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
+              <span className="flex-1 text-start text-[0.9375rem] font-medium">{x.label === 'income' ? words.t(q.id === 'income.any' ? 'rec.tile.income_first' : 'rec.tile.income') : x.label === 'lent' ? words.t('rec.tile.lent') : words.plain(x.label)}</span><ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
             </SelectableCard>
           ))}
         </div>

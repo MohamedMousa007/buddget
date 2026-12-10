@@ -45,7 +45,7 @@ export function withoutTrim(chosen: Record<string, number>, lineId: string): Rec
   return Object.fromEntries(Object.entries(chosen).filter(([id]) => id !== lineId))
 }
 
-export interface Move { kind: 'pay' | 'move' | 'hold'; date: string; amount: number; label: string }
+export interface Move { kind: 'pay' | 'move' | 'hold'; date: string; amount: number; label: string; /** Pay lands that day (the first period starts today, not on a pay day). */ onPayday?: boolean }
 
 /** "Your next three moves" from the dated ledger: what to pay, what to move on pay day, what to keep back. */
 export function movesOf(plan: Plan): Move[] {
@@ -53,7 +53,7 @@ export function movesOf(plan: Plan): Move[] {
   const periods = plan.cashflow.periods as Loose[]
   for (const [i, p] of periods.entries()) {
     for (const d of p.due as Loose[]) out.push({ kind: 'pay', date: d.date, amount: d.amount, label: d.label })
-    if (p.transfer > 0) out.push({ kind: 'move', date: p.start, amount: p.transfer, label: '' })
+    if (p.transfer > 0) out.push({ kind: 'move', date: p.start, amount: p.transfer, label: '', onPayday: p.income > 0 })
     const hold = holdOf(periods, i, plan.alloc.mode === 'shortfall')
     if (hold > 0) out.push({ kind: 'hold', date: p.start, amount: hold, label: '' })
     if (out.length >= 3) break

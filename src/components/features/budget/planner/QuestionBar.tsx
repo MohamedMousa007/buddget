@@ -52,7 +52,7 @@ export function QuestionBar({ words, topic, upTo, back, canSkip, known, left, cu
           </div>
         </div>
         <IconButton variant="outlined" aria-label={words.t('answers.open')} onClick={onAnswers}><ListChecks /></IconButton>
-        <Button variant="ghost" size="touch" aria-label={words.t('q.skip_label')} onClick={onSkip} className={canSkip ? undefined : 'invisible'} aria-hidden={canSkip ? undefined : true} tabIndex={canSkip ? undefined : -1}>{words.t('frame.skip')}</Button>
+        <Button variant="ghost" size="touch" aria-label={words.t('q.skip_label')} onClick={onSkip} className={cn('px-2', !canSkip && 'invisible')} aria-hidden={canSkip ? undefined : true} tabIndex={canSkip ? undefined : -1}>{words.t('frame.skip')}</Button>
       </div>
       <div className="flex items-center justify-between gap-2 text-xs">
         {left !== null ? (
