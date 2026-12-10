@@ -42,7 +42,7 @@ const list = (key: Loose, label: Loose, rows: Loose, suggest: Loose = [], extra:
 const opt = (f: Loose) => ({ ...f, optional: true })
 
 const MONTHLY = (d?: Loose) => (d ? { type: 'monthly', day: d } : { type: 'monthly' })
-const ANNUAL = (iso: Loose) => ({ type: 'annual', month: Number(iso.slice(5, 7)), day: Number(iso.slice(8, 10)) })
+const ANNUAL = (iso: Loose) => ({ type: 'annual', month: Number(iso.slice(5, 7)), day: Number(iso.slice(8, 10)), next: iso })
 const money = (amt: Loose, cur: Loose) => ({ amt, cur })
 const keyed = (table: Loose, name: Loose, fallback: Loose) => {
   const n = norm(name)

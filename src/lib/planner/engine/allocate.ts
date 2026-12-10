@@ -214,7 +214,10 @@ export function allocate(n: Loose, policy: Loose, snap: Loose, scenario: Loose =
 
   const must = parts.filter((p: Loose) => MUST.has(p.tier))
   const shortfall = must.reduce((s: Loose, p: Loose) => s + (p.want - p.funded), 0) - undistributed
-  const missed = must.find((p: Loose) => p.funded < p.want)
+  // Owed payments are looked at in the person's own order, so the first one not met is named by that order (08 §5.2).
+  const unmet = (p: Loose) => p.funded < p.want
+  const owedInOrder = ranked ? (ranked as Loose[]).map((ref: Loose) => must.find((p: Loose) => p.tier === 'owed' && p.ref === ref)) : must.filter((p: Loose) => p.tier === 'owed')
+  const missed = must.find((p: Loose) => p.tier !== 'owed' && unmet(p)) ?? owedInOrder.find((p: Loose) => p && unmet(p))
   const lineOf = (p: Loose) => lines.find((l: Loose) => l.id === (p.kind === 'spend' || p.kind === 'known' ? p.ref : p.kind === 'debt_min' ? `${p.ref}#min` : p.id))
   return {
     scenario, income: n.incomeBasis, lines, parts, free: avail, undistributed, shortfall, mode: shortfall > 0 ? 'shortfall' : 'ok',

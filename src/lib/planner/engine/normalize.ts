@@ -242,7 +242,9 @@ export function normalize(profile: Loose, snap: Loose, policy: Loose, asOf: Loos
     // A yearly bill is saved for by its next due date, not by a flat twelfth; a one-off is a known cost on its date. A
     // yearly or one-off commitment (zakat, support) stays a commitment to people (B2).
     if (cadence.type === 'annual' || cadence.type === 'quarterly' || cadence.type === 'once') {
-      const due = cadence.type === 'once' ? cadence.date : occurrences(cadence, asOf, addMonths(asOf, policy.knownCostLookaheadMonths))[0]
+      // A yearly bill whose next due date was given is looked for from that date, however far out it is.
+      const from = cadence.next > asOf ? cadence.next : asOf
+      const due = cadence.type === 'once' ? cadence.date : occurrences(cadence, from, addMonths(from, policy.knownCostLookaheadMonths))[0]
       lumpy.push({ id: s.id, cat: s.cat, label, value: s.value, due, cadence, social, // A yearly or one-off cost the person says they pay is a known cost, whatever its category (N2-9); only a
       // goal is a wish.
       essential: true, paceAfter: cadence.type === 'once' ? null : perMonth(c.minor, cadence), prov: s.prov })

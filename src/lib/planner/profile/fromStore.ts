@@ -25,7 +25,8 @@ export type PocketRecord = Pick<SavingsAccount, 'id' | 'name' | 'currency' | 'cu
 /** A holding with its value at the app's price and that price's date; no value = not priced. */
 export type HoldingRecord = Pick<InvestmentHolding, 'id' | 'name' | 'assetType' | 'quantity' | 'currency' | 'karat'> & Overlaid & { value?: number; priceDate?: string }
 /** A debt with what is left on it (`calculateDebtRemaining`); `expectedBy` is when money lent is expected back. */
-export type DebtRecord = Pick<Debt, 'id' | 'name' | 'currency' | 'debtType' | 'direction' | 'relationship' | 'creditor' | 'installmentProviderName' | 'personName' | 'installmentAmount' | 'installmentFrequency' | 'installmentCount' | 'paymentDueDay' | 'interestFree' | 'creditLimit' | 'linkedPaymentMethodId'> & Overlaid & { balance?: number; expectedBy?: string }
+export type DebtRecord = Pick<Debt, 'id' | 'name' | 'currency' | 'debtType' | 'direction' | 'relationship' | 'creditor' | 'installmentProviderName' | 'personName' | 'installmentAmount' | 'installmentFrequency' | 'installmentCount' | 'paymentDueDay' | 'interestFree' | 'creditLimit' | 'linkedPaymentMethodId'>
+  & Partial<Pick<Debt, 'apr' | 'rateType' | 'standing' | 'repaymentAgreed' | 'paysInFull' | 'cardPayment' | 'statementDay'>> & Overlaid & { balance?: number; expectedBy?: string }
 export type GoalRecord = Pick<Goal, 'id' | 'name' | 'currency'> & Partial<Pick<Goal, 'targetAmount' | 'targetDate' | 'monthlyContribution' | 'manualCurrentAmount' | 'priority'>> & Overlaid
 
 /** The tour's stops and statuses (onboarding stack, `TourRecord`); declared here so the adapter builds with or without them. */
@@ -126,6 +127,12 @@ export function cardOf(pm: AccountRecord, debt: DebtRecord | null | undefined, p
     ...(debt?.creditLimit != null ? { limit: money(debt.creditLimit, debt.currency) } : {}),
     ...(debt?.balance != null ? { balance: money(debt.balance, debt.currency) } : {}),
     ...(debt?.paymentDueDay ? { dueDay: debt.paymentDueDay } : {}),
+    // The card sheet's "For your plan" fields (document 26, section 3.1); null is not known.
+    ...(debt?.apr != null ? { apr: debt.apr } : {}),
+    ...(debt?.cardPayment != null ? { payment: money(debt.cardPayment, debt.currency) } : {}),
+    ...(debt?.paysInFull ? { paysInFull: debt.paysInFull } : {}),
+    ...(debt?.statementDay ? { statementDay: debt.statementDay } : {}),
+    ...(debt?.standing ? { consequence: debt.standing } : {}),
   }, pm.planner)
 }
 const INSTALMENT_PER_MONTH: Record<string, number> = { weekly: 52 / 12, biweekly: 26 / 12, quarterly: 1 / 3, yearly: 1 / 12, annually: 1 / 12 }
@@ -142,6 +149,12 @@ export function debtOf(d: DebtRecord, prov: Loose): Loose {
     ...(pay ? { payment: money(perMonth === 1 ? d.installmentAmount : Math.round(d.installmentAmount! * perMonth * 100) / 100, d.currency), cadence: { type: 'monthly', ...(d.paymentDueDay ? { day: d.paymentDueDay } : {}) } } : {}),
     ...(d.installmentCount != null ? { remaining: perMonth === 1 ? d.installmentCount : Math.ceil(d.installmentCount / perMonth) } : {}),
     ...(d.interestFree ? { apr: 0 } : {}),
+    // The debt sheet's "For your plan" fields (document 26, section 3.1); null is not known.
+    ...(d.apr != null ? { apr: d.apr } : {}),
+    ...(d.rateType ? { rateType: d.rateType } : {}),
+    ...(d.standing ? { consequence: d.standing } : {}),
+    ...(d.repaymentAgreed != null ? { agreed: d.repaymentAgreed } : {}),
+    ...(d.expectedBy ? { expectedBy: d.expectedBy } : {}),
     prov,
   }, d.planner)
 }
