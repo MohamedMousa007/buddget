@@ -13,3 +13,10 @@ describe('Add card, Debit: the bank picker lists banks only (QA #6)', () => {
     expect(items.filter((i) => i.group === 'Popular').map((i) => i.id)).toEqual(['nbe', 'cib'])
   })
 })
+
+describe('Arabic bank subtitles (device round 4, finding 19)', () => {
+  it('the kind in the reader language, no English legal name', () => {
+    const ar = debitBankItems(['cib'], [], new Map(), { popular: 'p', all: 'a', accounts: (n) => `${n}`, kind: () => 'حساب بنكي', fullName: false })
+    expect(ar.find((i) => i.id === 'cib')?.subtitle).toBe('حساب بنكي')
+  })
+})

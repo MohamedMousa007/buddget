@@ -20,7 +20,10 @@ export function dfLocale(locale: AppLocale): Locale {
  */
 export function formatLocalized(date: Date, pattern: string, locale: AppLocale): string {
   if (Number.isNaN(date.getTime())) return ''
-  const p = locale === 'ar' ? pattern.replace(/(?<![M])MMM(?!M)/g, 'MMMM') : pattern
+  // Arabic reads "الخميس، 10 ديسمبر 2026": full names, day before month, Arabic comma (device round 4, finding 19).
+  const p = locale === 'ar'
+    ? pattern.replace(/(?<![M])MMMM?(?!M)/g, 'MMMM').replace(/(?<!E)EEE(?!E)/g, 'EEEE').replace(/MMMM d(?!d)/g, 'd MMMM').replace(/d MMMM, y/g, 'd MMMM y').replace(/, /g, '، ')
+    : pattern
   const out = format(date, p, { locale: dfLocale(locale) })
   return locale === 'ar' ? toLatinDigits(out) : out
 }

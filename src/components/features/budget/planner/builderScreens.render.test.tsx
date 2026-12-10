@@ -28,7 +28,7 @@ describe('KeyboardFooter', () => {
     keyboard.open = false
     const down = renderToStaticMarkup(h(KeyboardFooter, null, h('button', null, 'Continue')))
     expect(down).toContain('data-keyboard-footer="down"')
-    expect(down).toContain('bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]')
+    expect(down).toContain('bottom-[calc(4rem+env(safe-area-inset-bottom,0px))]')
     keyboard.open = true
     const up = renderToStaticMarkup(h(KeyboardFooter, null, h('button', null, 'Continue')))
     expect(up).toContain('data-keyboard-footer="up"')

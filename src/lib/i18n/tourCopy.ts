@@ -362,7 +362,8 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
       card: 'الخصم يُنفق من رصيدك. والائتمان يزيد ما عليك.',
     },
     accountsSee: {
-      title: (name, money) => (money ? `أُضيف ${name}: ${money}.` : `أُضيف ${name}.`),
+      // Isolated, so a Latin bank name before the colon cannot pull the amount across it (device round 4, finding 19).
+      title: (name, money) => (money ? `أُضيف \u2068${name}\u2069: \u2068${money}\u2069.` : `أُضيف \u2068${name}\u2069.`),
       money: (amount, currency) => `${amount} ${currency === 'EGP' ? 'جنيهًا' : currency}`,
       text: 'اضغط على بنك لترى بطاقاته. خانة + تضيف بطاقة في أي وقت.',
       more: 'أضف المزيد',

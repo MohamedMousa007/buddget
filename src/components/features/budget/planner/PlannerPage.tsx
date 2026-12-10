@@ -21,7 +21,7 @@ import { dropReplacedDrafts, isDerivable, savePlannerPlan } from '@/lib/planner/
 import { canApprove, withoutTrim, withTrim } from '@/lib/planner/review/choices'
 import { heldPrefs, saveDebtOrder, saveScenario, saveSpare, saveTrims } from '@/lib/planner/review/prefs'
 import { cheerBody } from '@/lib/planner/review/text'
-import { saveEstimate, saveFields, saveNone, saveRemove, saveTold, setPrefs, type FieldError, type SaveOutcome } from '@/lib/planner/flow/answers'
+import { saveEstimate, saveFields, saveNone, saveRemove, saveSkip, saveTold, setPrefs, type FieldError, type SaveOutcome } from '@/lib/planner/flow/answers'
 import { askAgain, holdQuestions, initialDraft, keepGoing, popStep, resumeDraft, skipQuestion, stepDone, type PlannerDraft, type StepHow } from '@/lib/planner/flow/draft'
 import { formOf, type FormValues } from '@/lib/planner/flow/form'
 import { progressOf, type Progress } from '@/lib/planner/flow/progress'
@@ -228,10 +228,16 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     <QuestionBar
       words={words} topic={flow.topic} upTo={flow.view === 'enough' && flow.next ? flow.next : flow.topic}
       back={flow.changing ? 'keep' : draft.trail.length && flow.view !== 'goal' && flow.view !== 'opener' ? 'undo' : 'none'}
-      canSkip={flow.view === 'question' && !flow.changing || flow.view === 'goal'}
+      canSkip={flow.view === 'question' || flow.view === 'goal'}
       known={known} left={plan.alloc.income ? leftOf(plan) : null} cur={cur} move={progress?.move ?? null} cleared={progress?.cleared ?? null}
       onBack={back} onClose={() => void leave()}
-      onSkip={() => (flow.view === 'goal' ? (setPrefs(useFinanceStore.getState(), { intentGoal: null }), setDraft((d) => ({ ...d, goalSkip: true }))) : flow.q && skip(flow.q))}
+      onSkip={() => {
+        if (flow.view === 'goal') return (setPrefs(useFinanceStore.getState(), { intentGoal: null }), setDraft((d) => ({ ...d, goalSkip: true })))
+        if (!flow.q) return
+        // Skip on Change (device round 4, finding 16): the earlier answer stops counting and the question waits as skipped.
+        if (flow.changing) { saveSkip(useFinanceStore.getState(), flow.q.id as string); setChanging(null) }
+        skip(flow.q)
+      }}
       onAnswers={() => setSheet('answers')} onKnown={() => setSheet('known')}
     />
   )

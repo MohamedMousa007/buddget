@@ -38,7 +38,7 @@ export function BudgetStop({ quiet }: { quiet: boolean }) {
       {beat === 'go' ? (
         <TourBubble title={copy.budgetGo.title} text={desktop ? copy.budgetGo.textDesktop : copy.budgetGo.text} primary={{ label: copy.budgetGo.cta, onClick: () => navigate(BUDGET) }} ghost={later} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
       ) : (
-        <TourBubble title={copy.budgetArrive.title} text={copy.budgetArrive.text} ghost={later} hole={hole} sheetTop={null} vh={layout.vh} mode="above" />
+        <TourBubble title={copy.budgetArrive.title} text={copy.budgetArrive.text} ghost={later} hole={hole} sheetTop={null} vh={layout.vh} mode="below" />
       )}
     </>
   )

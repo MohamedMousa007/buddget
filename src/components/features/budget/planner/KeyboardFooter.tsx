@@ -84,7 +84,9 @@ export function KeyboardFooter({ children, tabBar = true, keepFocus = true }: {
   const keyboard = useKeyboardOpen()
   const ref = useRef<HTMLDivElement>(null)
   const covered = useCoveredBelow(keyboard, ref)
-  const bottom = keyboard || !tabBar ? 'bottom-[env(safe-area-inset-bottom,0px)]' : 'bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]'
+  const onBar = !keyboard && tabBar
+  // On the tab bar (h-16) itself, so no strip of the page shows between them; pb-5 keeps the button where it was and clear of the raised + button.
+  const bottom = onBar ? 'bottom-[calc(4rem+env(safe-area-inset-bottom,0px))]' : 'bottom-[env(safe-area-inset-bottom,0px)]'
   return (
     <div
       ref={ref}
@@ -93,7 +95,7 @@ export function KeyboardFooter({ children, tabBar = true, keepFocus = true }: {
       // footer does not jump from under the finger before the click (rent page, Android round 5).
       onMouseDown={(e) => { if (keepFocus && keepsFocus(keyboard, e.target as Element)) e.preventDefault() }}
       style={keyboard && covered > 0 ? { bottom: covered } : undefined}
-      className={`sticky ${bottom} z-10 -mx-4 flex flex-col gap-2 bg-[var(--color-brand-bg)] px-4 pb-3 pt-2 lg:bottom-4`}
+      className={`sticky ${bottom} z-10 -mx-4 flex flex-col gap-2 bg-[var(--color-brand-bg)] px-4 ${onBar ? 'pb-5' : 'pb-3'} pt-2 lg:bottom-4`}
     >
       {children}
     </div>

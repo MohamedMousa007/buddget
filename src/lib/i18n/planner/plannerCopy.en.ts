@@ -117,7 +117,7 @@ export const PLANNER_EN = {
   "known.none_short": "Nothing yet",
   "known.nothing": "Nothing to measure yet. Your answers fill this in.",
   "known.explain": "{n}% of this month's money comes from numbers you gave me; the rest is my estimate.",
-  "known.down": "I added an estimate for {a}, so what I know went from {from} to {to}.",
+  "known.down": "I used an estimate for {a}. An estimate is less sure than your own figure, so what I know is {to} now, not {from}. Your own number brings it back up.",
   "known.part.housing": "home costs",
   "known.part.food": "food",
   "known.part.utilities": "bills",

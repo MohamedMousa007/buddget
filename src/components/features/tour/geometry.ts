@@ -40,7 +40,7 @@ export function holeBox(t: TargetRect, pad: number, vw: number, vh: number): Hol
   return { left: l, top, width: r - l, height, radius: Math.min((t.radius || FALLBACK_RADIUS) + pad, height / 2) }
 }
 
-export type BubbleMode = 'auto' | 'fixed' | 'mid' | 'above'
+export type BubbleMode = 'auto' | 'fixed' | 'mid' | 'above' | 'below'
 
 export interface BubblePlacement {
   side: 'above' | 'below' | 'mid'
@@ -117,6 +117,12 @@ function placement(o: {
   const { mode, hole, sheetTop, vh, bubbleHeight } = o
   if (mode === 'mid') return { side: 'mid' }
   if (mode === 'above' && hole) return { side: 'above', bottom: vh - hole.top + GAP }
+  // Under a tall target whose page header carries its own Buddgy (the dimmed tab bar may sit under it); above it again
+  // only when it would leave the window.
+  if (mode === 'below' && hole) {
+    const top = hole.top + hole.height + GAP
+    return top + bubbleHeight <= vh - GAP ? { side: 'below', top } : { side: 'above', bottom: vh - hole.top + GAP }
+  }
   if (mode === 'fixed') {
     const restTop = vh - FIXED_BOTTOM - bubbleHeight
     const covers = hole && restTop < hole.top + hole.height && vh - FIXED_BOTTOM > hole.top

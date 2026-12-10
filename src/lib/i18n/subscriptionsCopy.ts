@@ -427,7 +427,7 @@ export const subscriptionsCopyEn: SubscriptionsCopy = {
 
 export const subscriptionsCopyAr: SubscriptionsCopy = {
   hero: {
-    label: 'مستحق خلال 30 يومًا القادمة',
+    label: 'مستحق خلال الأيام الثلاثين القادمة',
     monthlyEquivalent: 'شهريًا',
     perYear: 'في السنة',
     nextCharge: 'الخصم القادم',
@@ -487,7 +487,7 @@ export const subscriptionsCopyAr: SubscriptionsCopy = {
     plan: (n, p) => `يبدو أن ${n} انتقل إلى ${p}`,
   },
   rail: {
-    next30: 'الـ 30 يومًا القادمة',
+    next30: 'الأيام الثلاثون القادمة',
     priceChange: 'تغيّر السعر',
     trialEnding: 'تجربة تنتهي',
     priceMove: (f, t, p) => `${f} ← ${t} · ${p}`,

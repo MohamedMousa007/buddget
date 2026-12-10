@@ -43,6 +43,11 @@ export function saveNone(store: AnswerStore, profile: Loose, q: Loose, at: strin
   return write(store, q.id, leaveOut ? { leaveout: true } : { facts: [] }, deps)
 }
 
+/** Skip on Change: the question goes back to unanswered (its earlier answer no longer applies), so it is asked again later. */
+export function saveSkip(store: AnswerStore, q: string, deps?: ConfirmDeps): SaveOutcome {
+  return write(store, q, { skipped: true }, deps)
+}
+
 /** "Leave it out": the engine's own way out of a question whose figure looks wrong. */
 export function saveRemove(store: AnswerStore, profile: Loose, q: Loose, deps?: ConfirmDeps): SaveOutcome {
   if (!questionTarget(profile, q.id)) return { ok: false, errors: [], reason: 'rejected' }
