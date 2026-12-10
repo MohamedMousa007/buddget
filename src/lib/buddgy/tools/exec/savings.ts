@@ -123,6 +123,7 @@ const get_net_worth: ReadImpl = () => {
     lookup: priceLookup(),
     debtRemaining: stats.debtRemainingTotal,
     receivablesRemaining: stats.receivableRemainingTotal,
+    cardCredit: stats.cardCreditTotal,
   })
   if (!nw.hasAssets) return { currency: nw.baseCurrency, debt: r0(nw.totalDebt), no_tracked_assets: true }
   return {
@@ -132,6 +133,7 @@ const get_net_worth: ReadImpl = () => {
     investments: r0(nw.totalInvestments),
     debt: r0(nw.totalDebt),
     ...(nw.totalReceivables > 0 ? { owed_to_you: r0(nw.totalReceivables) } : {}),
+    ...(nw.totalCardCredit > 0 ? { credit_on_cards: r0(nw.totalCardCredit) } : {}),
     ...(nw.accountsTotal !== null ? { accounts_total: r0(nw.accountsTotal) } : { no_tracked_accounts: true }),
     ...(nw.netWorthIncomplete ? { incomplete: true } : {}),
   }

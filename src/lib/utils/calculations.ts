@@ -899,7 +899,9 @@ export function computeDebtPaymentRecord(
     return { ok: false, error: 'Invalid payment amount.' }
   }
 
-  if (isDebtFullyPaid(debt, debtPayments, balanceCtx)) {
+  // A card revolves and may be paid above what it owes: the rest is credit on the card (CARD-AUDIT-1), never refused.
+  const card = debt.debtType === 'credit_card'
+  if (!card && isDebtFullyPaid(debt, debtPayments, balanceCtx)) {
     return { ok: false, error: 'This debt is already fully paid.' }
   }
 
@@ -948,7 +950,7 @@ export function computeDebtPaymentRecord(
 
   const rateAtEntry = amount > 0 ? amountInBase / amount : 1
   const remainingRaw = calculateDebtRemainingRaw(debt, debtPayments, balanceCtx)
-  if (amountInDebtUnit > remainingRaw + debtPaidEps(debt)) {
+  if (!card && amountInDebtUnit > remainingRaw + debtPaidEps(debt)) {
     const unit = debt.isGold ? 'g' : debt.currency
     return {
       ok: false,
