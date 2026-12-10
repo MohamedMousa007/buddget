@@ -16,7 +16,7 @@ export function SetupChecklistSheet({ open, onClose }: { open: boolean; onClose:
   return (
     <ModalShell open={open} onBackdropClick={onClose} padContent>
       <V3SheetHeader title={tour ? tourCopy.setup.title : t.setup.title} onClose={onClose} />
-      {tour ? <TourChecklist onNavigate={onClose} className="border-0 p-0" /> : <SetupChecklist onNavigate={onClose} className="border-0 p-0" />}
+      {tour ? <TourChecklist onNavigate={onClose} className="border-0 p-0" /> : <SetupChecklist onNavigate={onClose} className="border-0 p-0" hideTitle />}
     </ModalShell>
   )
 }

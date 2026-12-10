@@ -1,5 +1,6 @@
 'use client'
 
+import { mainBottomPadding } from '@/components/layout/mainBottomPadding'
 import { BillingHost } from '@/components/features/billing/BillingHost'
 import { NetWorthSnapshotHost } from '@/components/features/wealth/NetWorthSnapshotHost'
 import { InsightsReminderHost } from '@/components/features/insights/InsightsReminderHost'
@@ -344,11 +345,10 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
       <RouteAnnouncer />
       <Sidebar />
       <DesktopHeaderBar />
-      {/* Phone bottom clearance 9rem = tab bar clear (76) + Buddgy orb at its lowest (56) + 12 gap, so the last card scrolls clear of both. */}
       <main
         id={MAIN_ID}
         tabIndex={-1}
-        className={`outline-none native-scroll ${ownsHeader(navPath) ? 'pt-[calc(env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]' : 'pt-[calc(var(--app-header-h)+env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]'} lg:pt-[calc(var(--app-header-h-lg)+var(--tour-bar-h,0px))] lg:ms-[var(--sidebar-w)] pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-24 min-h-[100dvh] safe-area-x`}
+        className={`outline-none native-scroll ${ownsHeader(navPath) ? 'pt-[calc(env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]' : 'pt-[calc(var(--app-header-h)+env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]'} lg:pt-[calc(var(--app-header-h-lg)+var(--tour-bar-h,0px))] lg:ms-[var(--sidebar-w)] ${mainBottomPadding(navPath)} min-h-[100dvh] safe-area-x`}
       >
         <PullToRefresh>
           <PendingCapturesChip />

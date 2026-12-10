@@ -1,15 +1,22 @@
 const KEY = 'bdg-pw-updated'
 
-/** Set just before the reset flow's full reload, so the next page asks the server about the one-shot cookie (HttpOnly, so unreadable here). */
+/** Changes with every full page load, so it tells the page that set the hint apart from the next one. */
+const thisLoad = () => String(performance.timeOrigin)
+
+/** Set just before a full reload that follows a password reset, so the next page can say it worked. */
 export function setPasswordUpdatedHint(): void {
-  try { sessionStorage.setItem(KEY, '1') } catch { /* private mode: the message is skipped, the password is still changed */ }
+  try { sessionStorage.setItem(KEY, thisLoad()) } catch { /* private mode: the message is skipped, the password is still changed */ }
 }
 
-/** True once per hint; clears it. A forged hint only costs one request that answers `pending: false`. */
+/**
+ * True once, on a later page load; clears it. The page that set the hint keeps it: signing back in can re-mount the
+ * reader there, and a note shown on a page that is about to unload is never seen.
+ */
 export function takePasswordUpdatedHint(): boolean {
   try {
-    const set = sessionStorage.getItem(KEY) === '1'
-    if (set) sessionStorage.removeItem(KEY)
-    return set
+    const setBy = sessionStorage.getItem(KEY)
+    if (setBy === null || setBy === thisLoad()) return false
+    sessionStorage.removeItem(KEY)
+    return true
   } catch { return false }
 }

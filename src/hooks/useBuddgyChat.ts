@@ -25,7 +25,7 @@ import { useUsageStore } from '@/lib/usage/usageStore'
 import { useFeatureFlag } from '@/lib/flags/useFeatureFlag'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { navigate } from '@/lib/navigation/navigate'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { budgetStudioCopyAr, budgetStudioCopyEn } from '@/lib/i18n/budgetPage/studioCopy'
 import { buddgyPlanCopy } from '@/lib/i18n/buddgyPlanCopy'
 import type { ScreenAnswer } from '@/lib/budget/flow/flow'
@@ -285,7 +285,7 @@ export function useBuddgyChat() {
   const planCtx = useCallback(
     (): PlanCtx => ({
       ui: locale === 'ar' ? budgetStudioCopyAr : budgetStudioCopyEn,
-      money: (n) => formatCurrency(n, useFinanceStore.getState().settings.baseCurrency, false),
+      money: (n) => formatAmount(n, useFinanceStore.getState().settings.baseCurrency, false),
       now: Date.now(),
       newId,
     }),

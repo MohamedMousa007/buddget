@@ -1,23 +1,46 @@
 import { describe, expect, it } from 'vitest'
-import { placeOtpDigit } from './otp'
+import { nextAutoSubmit, normalizeOtp } from './otp'
 
-describe('placeOtpDigit (BUD-111)', () => {
-  it('types digit by digit and moves focus on', () => {
-    expect(placeOtpDigit('', 0, '6')).toEqual({ code: '6', focus: 1 })
-    expect(placeOtpDigit('61613', 5, '2')).toEqual({ code: '616132', focus: 5 })
+describe('single-input OTP (round 3)', () => {
+  it('normalizeOtp keeps Latin digits, drops the rest, caps at 6', () => {
+    expect(normalizeOtp('٦١٦-132 9')).toBe('616132')
+    expect(normalizeOtp('12a')).toBe('12')
   })
-  it('typing over a filled box replaces that digit instead of wiping the code', () => {
-    expect(placeOtpDigit('616', 1, '17')).toEqual({ code: '676', focus: 2 })
-    expect(placeOtpDigit('616', 1, '71')).toEqual({ code: '676', focus: 2 })
+  it('six keystrokes fired without a render in between keep every digit and submit once', () => {
+    let value = ''
+    let last: string | null = null
+    const submits: string[] = []
+    for (const d of '616132') {
+      value = normalizeOtp(value + d)
+      const r = nextAutoSubmit(value, last)
+      last = r.last
+      if (r.fire) submits.push(value)
+    }
+    expect(value).toBe('616132')
+    expect(submits).toEqual(['616132'])
   })
-  it('a digit typed past the first empty box lands in that box', () => {
-    expect(placeOtpDigit('6', 4, '1')).toEqual({ code: '61', focus: 2 })
+  it('does not resubmit an unchanged failed code, resubmits after it changes', () => {
+    let r = nextAutoSubmit('616132', null)
+    expect(r.fire).toBe(true)
+    r = nextAutoSubmit('616132', r.last)
+    expect(r.fire).toBe(false)
+    r = nextAutoSubmit('61613', r.last)
+    expect(r).toEqual({ fire: false, last: null })
+    expect(nextAutoSubmit('616133', r.last).fire).toBe(true)
   })
-  it('a full code in one box (autofill, QuickType) fills every box', () => {
-    expect(placeOtpDigit('', 0, '616132')).toEqual({ code: '616132', focus: 5 })
-    expect(placeOtpDigit('6', 0, '616132')).toEqual({ code: '616132', focus: 5 })
+  it('a sentence pasted around the code still yields the code', () => {
+    expect(normalizeOtp('Your code is 616132')).toBe('616132')
   })
-  it('clearing a box removes its digit', () => {
-    expect(placeOtpDigit('616', 2, '')).toEqual({ code: '61', focus: 2 })
+  it('a code completed while disabled is not marked sent and fires once enabled', () => {
+    const r = nextAutoSubmit('616132', null, true)
+    expect(r).toEqual({ fire: false, last: null })
+    expect(nextAutoSubmit('616132', r.last, false).fire).toBe(true)
+  })
+  it('a rejected code that is cleared lets the same code auto-submit again', () => {
+    let r = nextAutoSubmit('616132', null)
+    expect(r.fire).toBe(true)
+    r = nextAutoSubmit('', r.last)
+    expect(r.last).toBeNull()
+    expect(nextAutoSubmit('616132', r.last).fire).toBe(true)
   })
 })

@@ -29,6 +29,7 @@ import {
   createFreshDefaultProfile,
 } from './defaultFinanceData'
 import type {
+  AccountAdjustment,
   BudgetActivationUndo,
   BudgetPlanCategory,
   Currency,
@@ -74,7 +75,9 @@ import { buildGoalProgressContext } from '@/lib/goals/computeGoalProgress'
 import { keepAchieved, reconcileAchievedGoals } from '@/lib/goals/reconcileAchievedGoals'
 import { isMonthlySavingsPart } from '@/lib/savings/canDeletePocket'
 import { withAchievedKept } from '@/lib/goals/achievedWins'
-import { clearIfFullyPaid, isDebtFullyPaid } from '@/lib/utils/calculations'
+import { calculateDebtRemaining, clearIfFullyPaid, isDebtFullyPaid } from '@/lib/utils/calculations'
+import { isOwedToUser } from '@/lib/debts/debtDirection'
+import { paidAsEntered } from '@/lib/debts/paymentAmounts'
 import { advanceRecurringDebtDueDate, scheduledDueDate } from '@/lib/utils/recurringDebtPayments'
 import { overpaysDebt } from '@/lib/debts/overpaysDebt'
 import { withGoalDefaults } from '@/lib/goals/goalDefaults'
@@ -339,15 +342,38 @@ function unlinkCardPlans(debts: Debt[], removed: ReadonlySet<string>): Debt[] {
   return debts.map((d) => (d.linkedCreditCardDebtId && removed.has(d.linkedCreditCardDebtId) ? { ...d, linkedCreditCardDebtId: undefined, updatedAt: at } : d))
 }
 
+/**
+ * Deleting money owed to the user (D43) leaves what was already paid back as plain money in: one account adjustment per
+ * repayment that reached an account, on its own day, linked to nothing (never income). Other debts keep no trace.
+ */
+function repaymentsKeptAsMoneyIn(state: Pick<FinanceStore, 'debts' | 'debtPayments' | 'paymentMethods' | 'exchangeRates'>, debtId: string): AccountAdjustment[] {
+  const debt = state.debts.find((d) => d.id === debtId)
+  if (!debt || !isOwedToUser(debt)) return []
+  const now = new Date().toISOString()
+  return state.debtPayments.flatMap((p) => {
+    const account = p.debtId === debtId && !p.fundedFromSavings ? state.paymentMethods.find((m) => m.id === p.paymentMethodId) : undefined
+    if (!account || (debt.isGold && p.originalAmount == null)) return []
+    const paid = paidAsEntered(p, String(debt.currency))
+    const delta = paid.currency === String(account.currency) ? paid.amount : tryConvertCurrency(paid.amount, paid.currency, String(account.currency), state.exchangeRates)
+    if (delta == null || !(delta > 0)) return []
+    return [{
+      id: generateId(), paymentMethodId: account.id, delta, reason: 'manual_update' as const,
+      occurredAt: p.occurredAt ?? new Date(`${p.date.slice(0, 10)}T12:00:00`).toISOString(),
+      note: `Paid back by ${debt.personName || debt.person || debt.name}`.slice(0, 120), createdAt: now, updatedAt: now,
+    }]
+  })
+}
+
 /** Drops the ids that point at a deleted debt, and at the payments that went with it, keeping every expense and income row. */
-function unlinkDebt(state: Pick<FinanceStore, 'expenses' | 'incomeEvents' | 'incomeSources' | 'debtPayments' | 'debts'>, debtId: string) {
-  const gone = new Set(state.debtPayments.filter((p) => p.debtId === debtId).map((p) => p.id))
+function unlinkDebt(state: Pick<FinanceStore, 'expenses' | 'incomeEvents' | 'incomeSources' | 'debtPayments' | 'debts'>, debtId: string, keepPayments = false) {
+  // Payments that stay keep their expense pairing: balance.ts books a payment only when no expense settles it.
+  const gone = new Set(keepPayments ? [] : state.debtPayments.filter((p) => p.debtId === debtId).map((p) => p.id))
   const at = new Date().toISOString()
   const debt = state.debts.find((d) => d.id === debtId)
   const touchesExpense = (e: Expense) => e.linkedDebtId === debtId || (!!e.linkedDebtPaymentId && gone.has(e.linkedDebtPaymentId))
   // A transfer linked as the lent principal left spending only because of the debt: with the debt gone it counts again.
   const unlinked = (e: Expense): Expense => ({
-    ...e, linkedDebtId: undefined, linkedDebtPaymentId: undefined, updatedAt: at,
+    ...e, linkedDebtId: undefined, ...(keepPayments ? {} : { linkedDebtPaymentId: undefined }), updatedAt: at,
     ...(debt && isLinkedPrincipalExpense(e, debt) ? { spendExclusion: undefined } : {}),
   })
   return {
@@ -812,11 +838,15 @@ export const useFinanceStore = create<FinanceStore>()(
 
       deletePaymentMethod: (id) => {
         let refused = false
+        let closedCardDebt: string | undefined
         set((state) => {
           const removal = removePaymentMethod(state, id)
           if (removal === 'needs_answer') refused = true
           if (!removal || removal === 'needs_answer') return {}
-          if (removal.closed) return { paymentMethods: removal.paymentMethods }
+          if (removal.closed) {
+            closedCardDebt = state.debts.find((d) => d.debtType === 'credit_card' && d.linkedPaymentMethodId === id)?.id
+            return { paymentMethods: removal.paymentMethods }
+          }
           const dropped = new Set(state.debts.filter((d) => d.linkedPaymentMethodId === id).map((d) => d.id))
           const nextState: FinanceStore = {
             ...state,
@@ -834,6 +864,8 @@ export const useFinanceStore = create<FinanceStore>()(
             goals: reconcileGoalsForState(nextState),
           }
         })
+        // A closed card keeps no debt behind it: deleting the card writes off what it owed, the same way deleting the debt does.
+        if (closedCardDebt) get().deleteDebt(closedCardDebt)
         return !refused
       },
 
@@ -972,6 +1004,23 @@ export const useFinanceStore = create<FinanceStore>()(
           ),
         })),
 
+      writeOffDebt: (id, atIso) =>
+        set((state) => {
+          const debt = state.debts.find((d) => d.id === id)
+          if (!debt || !isOwedToUser(debt) || debt.status === 'cleared') return state
+          const at = atIso ?? new Date().toISOString()
+          const left = calculateDebtRemaining(debt, state.debtPayments)
+          // Nothing left: it was simply paid back, not written off.
+          const writeOff = left > 0 ? { writtenOffAt: at, writtenOffAmount: left } : {}
+          return {
+            debts: state.debts.map((d) =>
+              d.id === id
+                ? { ...d, status: 'cleared' as const, clearedAt: localTodayISO(new Date(at)), ...writeOff, updatedAt: new Date().toISOString() }
+                : d
+            ),
+          }
+        }),
+
       addDebtPaymentWithExpense: (payment, expense) => {
         const { exchangeRates, settings } = get()
         const converted = tryConvertCurrency(
@@ -1039,20 +1088,20 @@ export const useFinanceStore = create<FinanceStore>()(
         const card = target?.debtType === 'credit_card'
           ? st.paymentMethods.find((m) => m.id === target.linkedPaymentMethodId && !m.provisional)
           : undefined
-        // A card's debt is the card's balance, never deleted on its own: that would drop its payments (rewriting the paying
-        // account's history) and leave its purchases owed by nothing. The card is removed the one safe way instead: a used
-        // card closes and keeps what it owes; an unused one goes with its debt. An already-closed card stays as it is.
-        if (card) {
-          if (!card.closedAt) get().deletePaymentMethod(card.id)
-          return
-        }
+        // Deleting a card's debt removes the card too, the one safe way (a used card closes, an unused one goes with its
+        // debt), then the debt itself goes like any other. Money still set aside in the card refuses both.
+        if (card && !card.closedAt && !get().deletePaymentMethod(card.id)) return
+        if (!get().debts.some((d) => d.id === id)) return
         set((state) => {
           const nextState: FinanceStore = {
             ...state,
             debts: unlinkCardPlans(state.debts.filter((d) => d.id !== id), new Set([id])),
-            debtPayments: state.debtPayments.filter((p) => p.debtId !== id),
+            // A card's payments already left the bank (balance.ts books them by payment, not by debt): they stay as
+            // history so the account balance never changes; only the owed amount is written off.
+            debtPayments: target?.debtType === 'credit_card' ? state.debtPayments : state.debtPayments.filter((p) => p.debtId !== id),
             recurringDebtPayments: state.recurringDebtPayments.filter((r) => r.debtId !== id),
-            ...unlinkDebt(state, id),
+            accountAdjustments: [...state.accountAdjustments, ...repaymentsKeptAsMoneyIn(state, id)],
+            ...unlinkDebt(state, id, target?.debtType === 'credit_card'),
             // A debt goal exists only to follow its debts: once the last one is deleted the goal goes too
             // (an achieved goal stays as history).
             goals: state.goals.flatMap((g) => {
@@ -1065,6 +1114,7 @@ export const useFinanceStore = create<FinanceStore>()(
             debts: nextState.debts,
             debtPayments: nextState.debtPayments,
             recurringDebtPayments: nextState.recurringDebtPayments,
+            accountAdjustments: nextState.accountAdjustments,
             expenses: nextState.expenses,
             incomeEvents: nextState.incomeEvents,
             incomeSources: nextState.incomeSources,
@@ -1089,7 +1139,7 @@ export const useFinanceStore = create<FinanceStore>()(
           const reopens = debt?.status === 'cleared'
           const debts = state.debts.map((d) =>
             d.id === payment.debtId && d.status === 'cleared'
-              ? { ...d, status: 'active' as const, clearedAt: undefined, updatedAt: new Date().toISOString() }
+              ? { ...d, status: 'active' as const, clearedAt: undefined, writtenOffAt: undefined, writtenOffAmount: undefined, updatedAt: new Date().toISOString() }
               : d
           )
           // Only an unambiguous case wakes anything: a debt with several schedules, or an active one

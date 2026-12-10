@@ -250,6 +250,34 @@ describe('delete_payment_method', () => {
     expect(state().expenses.find((e) => e.id === 'e2e2e2e2-0')?.paymentMethodId).toBe(CIB)
   })
 
+  it('undo of a used card puts back its debt, payments, schedule, goal and the links the write-off cleared', () => {
+    const card = state().addPaymentMethod({ name: 'Visa', type: 'credit_card', currency: 'EGP', isDefault: false })
+    const debt = state().debts.find((d) => d.linkedPaymentMethodId === card)!
+    const payment = { id: 'p1p1p1p1-0', debtId: debt.id, date: '2026-10-11', amountPaid: 50, createdAt: '2026-10-11T10:00:00.000Z' }
+    const paired = { ...expense('e4e4e4e4-0', NBE), category: 'Debt', linkedDebtId: debt.id, linkedDebtPaymentId: payment.id }
+    useFinanceStore.setState((s) => ({
+      expenses: [...s.expenses, expense('e5e5e5e5-0', card), paired],
+      debtPayments: [payment as never],
+      recurringDebtPayments: [{ id: 'r1r1r1r1-0', debtId: debt.id } as never],
+      goals: [{ id: 'g1g1g1g1-0', name: 'Debt free', category: 'debt_freedom', status: 'active', linkedDebtIds: [debt.id] } as never],
+    }))
+    const del = write('delete_payment_method')
+    const p = del.propose({ ref: refOf(card) }, ctx)
+    if (!p.ok) throw new Error('propose failed')
+    const applied = del.apply(p.proposal, ctx)
+    expect(applied.ok).toBe(true)
+    expect(state().debts.some((d) => d.id === debt.id)).toBe(false)
+    expect(state().goals).toHaveLength(0)
+    expect(state().expenses.find((e) => e.id === paired.id)?.linkedDebtId).toBeUndefined()
+    if (applied.ok) applied.undo?.()
+    expect(state().debts.some((d) => d.id === debt.id)).toBe(true)
+    expect(state().debtPayments.map((x) => x.id)).toEqual([payment.id])
+    expect(state().recurringDebtPayments.map((r) => r.id)).toEqual(['r1r1r1r1-0'])
+    expect(state().goals.map((g) => g.id)).toEqual(['g1g1g1g1-0'])
+    expect(state().expenses.find((e) => e.id === paired.id)).toMatchObject({ linkedDebtId: debt.id, linkedDebtPaymentId: payment.id })
+    expect(state().paymentMethods.find((m) => m.id === card)?.closedAt).toBeUndefined()
+  })
+
   it('refuses to delete cash, fails on unknown and on stale proposals', () => {
     const del = write('delete_payment_method')
     expect(del.propose({ ref: refOf(DEFAULT_CASH_ID) }, ctx).ok).toBe(false)

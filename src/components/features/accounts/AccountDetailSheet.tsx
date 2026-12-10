@@ -15,6 +15,8 @@ import { useActionToast } from '@/components/ui/ActionToast'
 import { removeMethodWithUndo } from '@/lib/accounts/methodUndo'
 import { cardsToFollow, changeAccountCurrency, ensureCashAccount, followsAccountCurrency, heldIn, updateBalance } from '@/lib/accounts/actions'
 import { computeBalances } from '@/lib/accounts/balance'
+import { pocketsHeldIn } from '@/lib/accounts/pocketsHeldIn'
+import { pocketDisplayName } from '@/lib/savings/pocketIdentity'
 import { allowsNegativeBalance, editedBalance } from '@/lib/accounts/balanceEdit'
 import { sheetActivity } from '@/lib/accounts/cardDetails'
 import { DEFAULT_CASH_ID, canBeParent } from '@/lib/accounts/kinds'
@@ -32,7 +34,7 @@ import { useLocale, useT } from '@/lib/i18n'
 import { paymentTypeIcon } from '@/lib/constants/categoryGrid'
 import { bankLogoForName } from '@/lib/payment/bankLogos'
 import { cn } from '@/lib/utils'
-import { accountColor, accountTitle, cardKindLabel, moneyFlex } from './accountDisplay'
+import { accountColor, accountTitle, cardKindLabel, moneyFlex, nameWithKind } from './accountDisplay'
 import { BrandMark } from './BrandMark'
 import { CardFaceChip } from './CardFaceChip'
 import { InlineBalanceEdit, type BalanceDraft } from './InlineBalanceEdit'
@@ -159,6 +161,7 @@ export function AccountDetailSheet({ open, onClose, account, masked, onMove, onA
     }]),
   ]
 
+  const where = useMemo(() => pocketsHeldIn(ledger.savingsAccounts, method.id, (p) => pocketDisplayName(p, tAll.savingsForms.systemNames)), [ledger.savingsAccounts, method.id, tAll.savingsForms.systemNames])
   const heldPct = balance && balance.balance > 0 ? Math.min(100, (balance.held / balance.balance) * 100) : 0
   const smsMatches = live.data && balance ? Math.abs(balance.balance - live.data.balance) <= Math.max(1, Math.abs(live.data.balance) * 0.005) : false
   const editing = draft !== null
@@ -203,7 +206,7 @@ export function AccountDetailSheet({ open, onClose, account, masked, onMove, onA
                 </div>
                 <div className="mt-2 flex justify-between text-xs text-[var(--color-brand-text-secondary)]">
                   <span><b className="font-mono-numbers font-semibold text-[var(--color-brand-text-primary)]">{fmt(Math.max(0, balance.free))}</b> {lt.free}</span>
-                  <span><b className="font-mono-numbers font-semibold text-[var(--color-brand-text-primary)]">{fmt(balance.held)}</b> {t.setAsideLabel}</span>
+                  <span dir="auto" className="min-w-0 text-end">{where.length ? lt.setAsideIn(fmt(balance.held), where) : <><b className="font-mono-numbers font-semibold text-[var(--color-brand-text-primary)]">{fmt(balance.held)}</b> {t.setAsideLabel}</>}</span>
                 </div>
               </div>
             ) : null}
@@ -329,7 +332,7 @@ export function AccountDetailSheet({ open, onClose, account, masked, onMove, onA
         onSave={() => answer(true)} onDiscard={() => answer(false)} onKeep={keepEditing}>
         <ul className="mt-3 space-y-1 text-sm font-medium text-[var(--color-brand-text-primary)]">
           {pending?.cards.map((c) => (
-            <li key={c.id} dir="auto">{c.label?.trim() || `${accountTitle(method)} ${cardKindLabel(c.type, t)}`}{c.last4 ? <span dir="ltr" className="font-mono-numbers text-[var(--color-brand-text-muted)]"> {'\u2022\u2022'}{c.last4}</span> : null}</li>
+            <li key={c.id} dir="auto">{c.label?.trim() || nameWithKind(accountTitle(method), cardKindLabel(c.type, t))}{c.last4 ? <span dir="ltr" className="font-mono-numbers text-[var(--color-brand-text-muted)]"> {'\u2022\u2022'}{c.last4}</span> : null}</li>
           ))}
         </ul>
       </UnsavedChangesDialog>

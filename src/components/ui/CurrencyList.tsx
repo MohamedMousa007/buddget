@@ -103,6 +103,7 @@ export function CurrencyList({ value, onSelect, base, includeGold = false, codes
         <Input
           size="brand"
           type="search"
+          autoCapitalize="none"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={cp.searchPlaceholder}

@@ -50,11 +50,11 @@ function useCoveredBelow(on: boolean, footer: RefObject<HTMLDivElement | null>):
  * top while the keyboard is up and the tab bar has stepped aside. Same sticky footer as the plan review (`PlanFlow`), with
  * the keyboard case added.
  */
-export function KeyboardFooter({ children }: { children: ReactNode }) {
+export function KeyboardFooter({ children, tabBar = true }: { children: ReactNode; /** False on a page with no tab bar to clear. */ tabBar?: boolean }) {
   const keyboard = useKeyboardOpen()
   const ref = useRef<HTMLDivElement>(null)
   const covered = useCoveredBelow(keyboard, ref)
-  const bottom = keyboard ? 'bottom-[env(safe-area-inset-bottom,0px)]' : 'bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]'
+  const bottom = keyboard || !tabBar ? 'bottom-[env(safe-area-inset-bottom,0px)]' : 'bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]'
   return (
     <div
       ref={ref}

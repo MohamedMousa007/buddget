@@ -32,6 +32,7 @@ function ProfileAvatarWithMenu({ className }: { className?: string }) {
   useEffect(
     () =>
       useTourSession.subscribe((s, prev) => {
+        if (s.menuCloses !== prev.menuCloses) setOpen(false)
         if (!s.menuOpen || prev.menuOpen || !containerRef.current?.getClientRects().length) return
         setOpen(true)
         setAnimated(true)

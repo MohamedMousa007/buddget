@@ -482,7 +482,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
     },
     received: {
       title: (n, m) => `${n} · ${m}`,
-      expected: (a) => `Expected ${a} · full amount`,
+      expected: (a) => `Expected ${a} · type what arrived`,
       short: (s) => `${s} short of expected`,
       full: (a) => `Full ${a}`,
       half: (a) => `Half ${a}`,
@@ -726,7 +726,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
     },
     received: {
       title: (n, m) => `${n} · ${m}`,
-      expected: (a) => `المتوقع ${a} · المبلغ كاملًا`,
+      expected: (a) => `المتوقع ${a} · اكتب المبلغ الذي وصل`,
       short: (s) => `أقل من المتوقع بـ ${s}`,
       full: (a) => `كامل ${a}`,
       half: (a) => `نصف ${a}`,

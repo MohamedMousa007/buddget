@@ -26,7 +26,7 @@ describe('deletePaymentMethod cascade', () => {
     expect(s.paymentMethods.find((m) => m.id === 'pm2')).toMatchObject({ isDefault: true, updatedAt: expect.any(String) })
     expect(s.expenses[0].paymentMethodId).toBe('pm1')
     expect(s.subscriptions[0].paymentMethodId).toBe('pm1')
-    expect(s.debts).toHaveLength(1)
+    expect(s.debts).toHaveLength(0)
   })
 
   it('hard-deletes an unreferenced card with its auto-created debt and promotes a default', () => {
@@ -38,12 +38,12 @@ describe('deletePaymentMethod cascade', () => {
     expect(s.debts).toHaveLength(0)
   })
 
-  it('closes an unused card whose debt carries a balance, and keeps the debt', () => {
+  it('closes an unused card whose debt carries a balance, and writes the debt off', () => {
     seed({ expenses: [], subscriptions: [], debts: [{ id: 'd1', debtType: 'credit_card', linkedPaymentMethodId: 'pm1', startingBalance: 500 } as Debt] })
     useFinanceStore.getState().deletePaymentMethod('pm1')
     const s = useFinanceStore.getState()
     expect(s.paymentMethods.find((m) => m.id === 'pm1')?.closedAt).toEqual(expect.any(String))
-    expect(s.debts).toHaveLength(1)
+    expect(s.debts).toHaveLength(0)
   })
 
   it('never removes Cash and detaches child cards', () => {

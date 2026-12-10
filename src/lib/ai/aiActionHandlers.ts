@@ -181,7 +181,7 @@ interface Target {
   match: HintMatch<unknown>
 }
 
-const money = (amount: number, currency: string) => `${currency} ${amount}`
+const money = (amount: number, currency: string) => `${amount} ${currency}`
 
 /** The record a legacy update/delete/payment action points at, resolved the same way for validation, execution and the recap. */
 export function resolveActionTarget(ctx: Targetable, action: AIAction, d: Record<string, unknown>): Target | null {
@@ -276,6 +276,7 @@ export function buildAIActionHandlerContext(store: FinanceStore): AIActionHandle
     addDebt: store.addDebt,
     deleteDebt: store.deleteDebt,
     clearDebt: store.clearDebt,
+    writeOffDebt: store.writeOffDebt,
     addIncomeSource: store.addIncomeSource,
     addIncomeEvent: store.addIncomeEvent,
     addIncomeWithDebt: store.addIncomeWithDebt,
@@ -321,6 +322,7 @@ export interface AIActionHandlerContext {
   addDebt: FinanceStore['addDebt']
   deleteDebt: FinanceStore['deleteDebt']
   clearDebt: FinanceStore['clearDebt']
+  writeOffDebt: FinanceStore['writeOffDebt']
   addIncomeSource: FinanceStore['addIncomeSource']
   addIncomeEvent: FinanceStore['addIncomeEvent']
   addIncomeWithDebt: FinanceStore['addIncomeWithDebt']
@@ -711,7 +713,10 @@ export function executeActionItem(
   if (action === 'clear_debt') {
     const debt = resolved<Debt>(ctx, action, d)
     // A credit card revolves: it is never cleared (Buddgy refuses it too), or its balance would leave debt and net worth.
-    if (debt && debt.debtType !== 'credit_card') ctx.clearDebt(debt.id)
+    if (debt && debt.debtType !== 'credit_card') {
+      if (debt.direction === 'they_owe') ctx.writeOffDebt(debt.id)
+      else ctx.clearDebt(debt.id)
+    }
     return
   }
   if (action === 'add_income') {

@@ -13,6 +13,8 @@ export interface NetWorthInput {
   goldPriceAvailable: boolean
   lookup: PriceLookup
   debtRemaining: number
+  /** Money others still owe the user, in base (D43): an asset. Absent = 0. */
+  receivablesRemaining?: number
   /**
    * Sum of tracked account balances in base currency; absent (0) when no account is tracked. The pockets listed in
    * `heldInPocketIds` are skipped (their money already sits inside an account balance).
@@ -31,6 +33,8 @@ export interface NetWorthResult {
   totalSavings: number
   totalInvestments: number
   totalDebt: number
+  /** Money others still owe the user (an asset, already inside `netWorth`). */
+  totalReceivables: number
   /** Tracked accounts total (base currency), when the accounts basis is in use. */
   accountsTotal: number | null
   baseCurrency: Currency
@@ -44,7 +48,7 @@ export interface NetWorthResult {
 }
 
 /**
- * Net worth: pockets + investments + tracked account balances − debt. Only balances count: with no tracked
+ * Net worth: pockets + investments + tracked account balances + money owed to the user − debt. Only balances count: with no tracked
  * account, cash the app cannot see is not guessed from this month's income and spending.
  */
 export function computeNetWorth(i: NetWorthInput): NetWorthResult {
@@ -75,7 +79,7 @@ export function computeNetWorth(i: NetWorthInput): NetWorthResult {
   if (holdingsInBase === null) valuationIncomplete = true
   else totalInvestments += holdingsInBase
 
-  const netWorth = totalSavings + totalInvestments + (i.accountsBasis ?? 0) - i.debtRemaining
+  const netWorth = totalSavings + totalInvestments + (i.accountsBasis ?? 0) + (i.receivablesRemaining ?? 0) - i.debtRemaining
 
   const netWorthSecondary =
     settings.showSecondaryCurrency && settings.secondaryCurrency
@@ -92,6 +96,7 @@ export function computeNetWorth(i: NetWorthInput): NetWorthResult {
     totalSavings,
     totalInvestments,
     totalDebt: i.debtRemaining,
+    totalReceivables: i.receivablesRemaining ?? 0,
     accountsTotal: i.accountsBasis ?? null,
     baseCurrency: base,
     netWorthGoldIncomplete,

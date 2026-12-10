@@ -86,7 +86,7 @@ export function AmountHero({
             type="button"
             onClick={openPad}
             aria-label={value ? `${name}: ${value}` : name}
-            className={cn('flex items-baseline', digits)}
+            className={cn(HIT_AREA, 'flex items-baseline', digits)}
           >
             {sign}
             <span className={cn(!value && 'text-[var(--color-brand-text-muted)]', isOpen && 'underline decoration-[var(--color-brand-primary)] decoration-2 underline-offset-8')}>
@@ -108,7 +108,8 @@ export function AmountHero({
                 grouped
                 currency={currency || undefined}
                 placeholder={placeholder}
-                className={cn('absolute inset-0 w-full min-w-0 bg-transparent outline-none placeholder:text-[var(--color-brand-text-muted)]', sign ? 'text-left' : 'text-center')}
+                /* Wider and taller than the digits, padded back by the same 12px: an empty "0" is still a 44x44 tap target. */
+                className={cn('absolute -left-3 -top-0.5 h-[calc(100%+0.25rem)] w-[calc(100%+1.5rem)] min-w-0 bg-transparent px-3 outline-none placeholder:text-[var(--color-brand-text-muted)]', sign ? 'text-left' : 'text-center')}
               />
             </span>
           </label>

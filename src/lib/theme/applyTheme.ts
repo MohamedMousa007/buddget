@@ -1,3 +1,5 @@
+import { syncStatusBar } from '@/lib/native/statusBar'
+
 type ThemeSetting = 'dark' | 'light' | 'system'
 
 function resolveEffective(setting: ThemeSetting): 'dark' | 'light' {
@@ -20,6 +22,7 @@ export function applyTheme(setting: ThemeSetting): void {
   root.classList.toggle('dark', effective === 'dark')
   root.setAttribute('data-theme', effective)
   root.style.colorScheme = effective === 'dark' ? 'dark' : 'light'
+  syncStatusBar(effective)
 }
 
 /**

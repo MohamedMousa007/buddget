@@ -48,6 +48,23 @@ describe('Undo after deleting a card or closing an account (W2)', () => {
     expect(s().debts.some((d) => d.id === debtId)).toBe(true)
     expect(s().paymentMethods.some((m) => m.id === cc)).toBe(true)
   })
+
+  it('deleting a used card removes its debt goal and clears links; Undo brings the goal and the links back', () => {
+    const debtId = s().addCreditCardDebt({ name: 'CIB Credit', startingBalance: 0, currency: 'EGP', creditLimit: 30000 } as never, { name: 'CIB Credit', last4: '7781' })
+    const cc = s().debts.find((d) => d.id === debtId)!.linkedPaymentMethodId!
+    s().addExpense({ date: new Date().toISOString().slice(0, 10), description: 'Shirt', category: 'Shopping', amount: 50, currency: 'EGP', paymentMethodId: cc, isRecurring: false, linkedDebtId: debtId } as never)
+    const goalId = s().addGoal({
+      name: 'Clear card', emoji: 'x', category: 'debt_freedom', currency: 'EGP', priority: 0, status: 'active', notes: null, targetAmount: 100, targetDate: '2028-01-01',
+      monthlySpendingLimit: null, linkedSavingsAccountIds: [], linkedDebtIds: [debtId], fundingMode: 'manual', sharePct: null, monthlyContribution: null, frequency: 'monthly',
+    })
+    const undo = removeMethodWithUndo(cc, 'delete')
+    expect(s().goals.some((g) => g.id === goalId)).toBe(false)
+    expect(s().expenses.find((e) => e.description === 'Shirt')?.linkedDebtId).toBeUndefined()
+    undo!()
+    expect(s().goals.find((g) => g.id === goalId)?.linkedDebtIds).toEqual([debtId])
+    expect(s().expenses.find((e) => e.description === 'Shirt')?.linkedDebtId).toBe(debtId)
+    expect(s().debts.some((d) => d.id === debtId)).toBe(true)
+  })
 })
 
 describe('a goal pocket name never repeats "pocket" (W2)', () => {

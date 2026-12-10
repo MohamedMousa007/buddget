@@ -161,15 +161,17 @@ export function AddLineForm({ block, suggestions, onClose, onAdd, addAnotherLabe
         </div>
       </div>
 
-      <Button type="button" size="cta-block" disabled={!canAdd} onClick={() => add()}>
-        <Plus aria-hidden />
-        {c.add.add}
-      </Button>
-      {addAnotherLabel ? (
-        <Button type="button" size="touch" variant="outline" className="w-full" disabled={!canAdd} onClick={() => add(true)}>
-          {addAnotherLabel}
+      <div className="sheet-cta flex flex-col gap-2">
+        <Button type="button" size="cta-block" disabled={!canAdd} onClick={() => add()}>
+          <Plus aria-hidden />
+          {c.add.add}
         </Button>
-      ) : null}
+        {addAnotherLabel ? (
+          <Button type="button" size="touch" variant="outline" className="w-full" disabled={!canAdd} onClick={() => add(true)}>
+            {addAnotherLabel}
+          </Button>
+        ) : null}
+      </div>
     </div>
   )
 }

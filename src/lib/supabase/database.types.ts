@@ -1456,6 +1456,45 @@ export type Database = {
           },
         ]
       }
+      card_credit_rules: {
+        Row: {
+          answers: number
+          card_payment_method_id: string
+          created_at: string
+          demoted_at: string | null
+          evidence: string[]
+          key: string
+          label: string
+          template_version: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answers?: number
+          card_payment_method_id: string
+          created_at?: string
+          demoted_at?: string | null
+          evidence?: string[]
+          key: string
+          label: string
+          template_version?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answers?: number
+          card_payment_method_id?: string
+          created_at?: string
+          demoted_at?: string | null
+          evidence?: string[]
+          key?: string
+          label?: string
+          template_version?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       client_crash_events: {
         Row: {
           crash_id: string
@@ -1569,6 +1608,11 @@ export type Database = {
           amount_in_base: number | null
           amount_in_debt_unit: number | null
           created_at: string
+          credit_answered_at: string | null
+          credit_auto: boolean
+          credit_key: string | null
+          credit_pair_category: string | null
+          credit_label: string | null
           currency: Database["public"]["Enums"]["currency_code"]
           debt_id: string
           deleted_at: string | null
@@ -1592,6 +1636,11 @@ export type Database = {
           amount_in_base?: number | null
           amount_in_debt_unit?: number | null
           created_at?: string
+          credit_answered_at?: string | null
+          credit_auto?: boolean
+          credit_key?: string | null
+          credit_pair_category?: string | null
+          credit_label?: string | null
           currency?: Database["public"]["Enums"]["currency_code"]
           debt_id: string
           deleted_at?: string | null
@@ -1617,6 +1666,11 @@ export type Database = {
           amount_in_base?: number | null
           amount_in_debt_unit?: number | null
           created_at?: string
+          credit_answered_at?: string | null
+          credit_auto?: boolean
+          credit_key?: string | null
+          credit_pair_category?: string | null
+          credit_label?: string | null
           currency?: Database["public"]["Enums"]["currency_code"]
           debt_id?: string
           deleted_at?: string | null
@@ -1707,6 +1761,8 @@ export type Database = {
           person: string | null
           principal_amount: number | null
           principal_at: string | null
+          written_off_amount: number | null
+          written_off_at: string | null
           principal_currency:
             | Database["public"]["Enums"]["currency_code"]
             | null
@@ -1772,6 +1828,8 @@ export type Database = {
           person?: string | null
           principal_amount?: number | null
           principal_at?: string | null
+          written_off_amount?: number | null
+          written_off_at?: string | null
           principal_currency?:
             | Database["public"]["Enums"]["currency_code"]
             | null
@@ -1837,6 +1895,8 @@ export type Database = {
           person?: string | null
           principal_amount?: number | null
           principal_at?: string | null
+          written_off_amount?: number | null
+          written_off_at?: string | null
           principal_currency?:
             | Database["public"]["Enums"]["currency_code"]
             | null

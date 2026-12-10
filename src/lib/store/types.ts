@@ -1009,6 +1009,9 @@ export interface Debt {
   principalCurrency?: DebtCurrency
   /** Instant (ISO) the principal moved. */
   principalAt?: string
+  /** Money owed to the user only (D43): when the rest was written off (the debt is then cleared) and how much, in its unit. */
+  writtenOffAt?: string
+  writtenOffAmount?: number
 
   /**
    * Budget Builder facts (migration 0383). `undefined` = this copy never read the column; `null` = the server says
@@ -1053,6 +1056,14 @@ export interface DebtPayment {
   /** The pocket withdrawal that funded this payment (`savings_transactions.id`); deleting the payment returns it. Legacy rows have none. */
   fundedFromSavingsTxId?: string
   sharedPlanId?: string | null
+  /** D47: this row is money credited to a card that was not the user paying it. It lowers what is owed and is never cash out; `cashback` also lowers spending. Set by the server; absent on a real payment. */
+  creditLabel?: 'card_credit' | 'cashback' | 'income' | 'person_repayment'
+  /** D47: classified by a learnt rule ("auto, learnt" on the row). */
+  creditAuto?: boolean
+  /** D47: the learning key of a card credit the user can answer or change; absent on a real payment. */
+  creditKey?: string
+  /** D47: when it was answered (or filled by a rule). Absent with a key: the question is waiting. */
+  creditAnsweredAt?: string
   createdAt: string
   updatedAt?: string
 }
@@ -1397,6 +1408,8 @@ export interface FinanceStore {
   updateDebt: (id: string, updates: Partial<Debt>) => void
   /** Marks a debt cleared (history); does not remove payments. */
   clearDebt: (id: string, clearedAtIsoDate?: string) => void
+  /** Money owed to the user only: write off what is still owed, dated (ISO instant, default now). Past months keep it. */
+  writeOffDebt: (id: string, atIso?: string) => void
   addDebtPayment: (payment: Omit<DebtPayment, 'id' | 'createdAt'>) => void
   /**
    * Atomically records a debt payment and matching expense (e.g. debt payment → expense with `linkedDebtId`).

@@ -1,3 +1,4 @@
+import { tryConvertCurrency } from '@/lib/utils/currency'
 import type { BudgetPlanCategory, FinanceStore } from '@/lib/store/types'
 import { isOwedToUser } from '@/lib/debts/debtDirection'
 import { planForMonth } from '@/lib/budget/activations'
@@ -108,6 +109,7 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
       categoryBudgetCaps: {} as Record<string, number>,
       debtRemainingTotal: 0,
       debtRemainingIncomplete: false,
+      receivableRemainingTotal: 0,
       baseCurrency: settings.baseCurrency,
       incomeBlocked: false,
       daysElapsed: 1,
@@ -146,11 +148,15 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
     ? 0
     : actualIncomeForMonth(incomeSources, incomeEvents, settings.baseCurrency, exchangeRates, monthFilter, settings.monthStartDay, true)
   const totalSpent = calculateTotalSpent(monthlyExpenses, settings.baseCurrency, exchangeRates)
-  const totalSpentForExpenseBudget = calculateTotalSpentExcludingSavings(
+  // D47: cashback a card received this month is a spending reduction (it has no category of its own).
+  const cashback = filterDebtPaymentsByMonth(debtPayments, monthFilter, settings.monthStartDay)
+    .filter((p) => p.creditLabel === 'cashback')
+    .reduce((sum, p) => sum + (tryConvertCurrency(p.amountPaid, debts.find((d) => d.id === p.debtId)?.currency ?? settings.baseCurrency, settings.baseCurrency, exchangeRates) ?? 0), 0)
+  const totalSpentForExpenseBudget = Math.max(0, calculateTotalSpentExcludingSavings(
     monthlyExpenses,
     settings.baseCurrency,
     exchangeRates
-  )
+  ) - cashback)
   // A past month is judged by the plan that was active then; the current month by the active plan.
   const activePlan = planForMonth(budgetPlans, budgetPlanActivations, monthFilter, activeBudgetPlanId)
   /** Plan drives dashboard category rows only when it has at least one category row. */
@@ -267,6 +273,10 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
     goldOk,
     expenses
   )
+  // Money owed to the user (D43): an asset, never part of what they owe. Written off or settled = cleared = 0.
+  const { total: receivableRemainingTotal } = totalDebtRemainingDetail(
+    debts.filter(isOwedToUser), debtPayments, settings.baseCurrency, exchangeRates, goldPricePerGram, goldOk, expenses
+  )
 
   // Cash that actually left the account this month — the flow side of net worth.
   // Distinct from `totalSpentExcludingSavings` (consumption), which every budget/pace
@@ -355,6 +365,8 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
     debtRemainingTotal,
     /** True when an owed gold debt is left out of the total because gold has no live price. */
     debtRemainingIncomplete,
+    /** What others still owe the user, in base currency: an asset in net worth. */
+    receivableRemainingTotal,
     cashOutflow,
     baseCurrency: settings.baseCurrency,
     incomeBlocked,

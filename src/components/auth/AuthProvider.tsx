@@ -38,7 +38,8 @@ import { useEphemeralSessionGuard } from '@/hooks/useEphemeralSessionGuard'
 import { consumeExpectedSignOut } from '@/lib/auth/intentionalSignOut'
 import { DialogProvider, useConfirm, type ConfirmOptions } from '@/components/ui/dialog/DialogProvider'
 import { settleBeforeWipe } from '@/lib/auth/signOutFlush'
-import { takePasswordUpdatedHint } from '@/components/auth/passwordUpdatedHint'
+import { PasswordUpdatedNotice } from '@/components/auth/PasswordUpdatedNotice'
+import { withTrailingSlash } from '@/lib/navigation/navigate'
 import { isAuthGateBypassRoute } from '@/components/auth/authGateRoutes'
 
 /**
@@ -56,40 +57,6 @@ function AuthLoadingSplash() {
       />
     </div>
   )
-}
-
-/**
- * After a successful password reset, `/reset-password/confirm` sets an
- * HttpOnly `buddget_password_updated` cookie (via POST /api/auth/password-updated)
- * and redirects to `/`. On the next mount we ask the server whether the cookie
- * is present; if so, open the sign-in modal with the success message and let
- * the server clear the cookie in the same GET. One-shot per reset.
- */
-function PasswordUpdatedCookieSync() {
-  const { openAuthModal } = useAuth()
-  const t = useT()
-  const handled = useRef(false)
-
-  useEffect(() => {
-    if (handled.current) return
-    handled.current = true
-    if (!takePasswordUpdatedHint()) return
-    void (async () => {
-      try {
-        const { apiFetch } = await import('@/lib/apiBase')
-        const res = await apiFetch('/api/auth/password-updated', { method: 'GET' })
-        if (!res.ok) return
-        const body = (await res.json()) as { pending?: boolean }
-        if (body.pending === true) {
-          openAuthModal('/', t.resetPassword.successSignInPrompt, 'signin')
-        }
-      } catch {
-        /* silent — worst case the user just sees the landing without the toast */
-      }
-    })()
-  }, [openAuthModal, t.resetPassword.successSignInPrompt])
-
-  return null
 }
 
 /**
@@ -303,7 +270,7 @@ export function AuthProvider({ children, portalHost = false }: { children: React
         //   • Magic-link from email (modal closed, not already on reset page):
         //     navigate to the dedicated reset page which handles its own session.
         if (!authModalOpenRef.current && !window.location.pathname.startsWith('/reset-password')) {
-          window.location.replace('/reset-password/confirm')
+          window.location.replace(withTrailingSlash('/reset-password/confirm'))
         }
         return
       }
@@ -703,7 +670,8 @@ export function AuthProvider({ children, portalHost = false }: { children: React
         <Suspense fallback={null}>
           <AuthNextQuerySync configured={configured} />
         </Suspense>
-        <PasswordUpdatedCookieSync />
+        {/* Waits for the splash, lock and 2-step screens, so the note is not shown and gone behind them. */}
+        {!showLoadingSplash && !locked && !secondFactorHold && !showWelcomeScreen ? <PasswordUpdatedNotice /> : null}
         <Suspense fallback={null}>
           <RequestResetQuerySync />
         </Suspense>

@@ -71,7 +71,7 @@ export interface TourCopy {
   goalsGo: { one: (name: string) => string; many: string; text: string; empty: string; cta: string; skip: string }
   goalsSee: { title: string; pace: (name: string, amount: string, month: string) => string; next: string }
   sms: { title: string; bodyAndroid: string; bodyIos: string; turnOn: string; setUp: string; story: LockStory }
-  budgetGo: { title: string; text: string; cta: string }
+  budgetGo: { title: string; text: string; textDesktop: string; cta: string }
   budgetArrive: { title: string; text: string }
   /** The compact reminders pop-up: the four topics the app really sends. */
   notify: { title: string; body: string; topics: readonly { label: string; detail: string }[]; allow: string; notNow: string }
@@ -259,7 +259,7 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
         detail: 'Subscriptions · Card ••7302',
       },
     },
-    budgetGo: { title: 'Your budget lives here.', text: 'Tap Budget, top right, any time.', cta: 'Open it' },
+    budgetGo: { title: 'Your budget lives here.', text: 'Tap Budget, top right, any time.', textDesktop: 'Open Budget from the sidebar, any time.', cta: 'Open it' },
     budgetArrive: { title: 'This is your budget.', text: 'Pick a starting point. I only ask what I don\'t know yet.' },
     notify: {
       title: 'Reminders that matter',
@@ -473,7 +473,7 @@ export const TOUR_COPY: Record<Locale, TourCopy> = {
         detail: 'اشتراكات · بطاقة ••7302',
       },
     },
-    budgetGo: { title: 'ميزانيتك هنا.', text: 'اضغط «الميزانية» في أعلى اليمين في أي وقت.', cta: 'افتحها' },
+    budgetGo: { title: 'ميزانيتك هنا.', text: 'اضغط «الميزانية» في أعلى اليمين في أي وقت.', textDesktop: 'افتح «الميزانية» من الشريط الجانبي في أي وقت.', cta: 'افتحها' },
     budgetArrive: { title: 'هذه ميزانيتك.', text: 'اختر نقطة بداية. لن أسأل إلا عمّا لا أعرفه بعد.' },
     notify: {
       title: 'تذكيرات تهمّك',

@@ -39,6 +39,7 @@ vi.mock('@/lib/store/useSyncFailures', () => ({
 vi.mock('@/lib/supabase/remote', () => ({
   pullAll: vi.fn(),
   pullDelta: vi.fn(async () => null),
+  preAuthLanguageToKeep: vi.fn(() => false),
   hasChangesSince: vi.fn(async () => true),
   applyDelta: vi.fn(),
   profileRowDiffers: vi.fn(() => false),

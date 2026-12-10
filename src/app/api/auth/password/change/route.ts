@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isAuthSessionMissingError } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { z } from 'zod'
 import { createServiceRoleClient } from '@/lib/supabase/service'
@@ -21,7 +22,7 @@ const strongEnough = (p: string) => /[A-Za-z]/.test(p) && /\d/.test(p)
  * Changes the password. Needs the current password, or a recovery / email-code sign-in from the last ten minutes.
  * Order matters: the biometric and trusted-device bindings go first, then the password changes, then every OTHER session
  * is revoked; revoking sessions first would let a bound device mint a fresh session through /api/biometric/signin.
- * This device stays signed in and is re-trusted. Its biometric binding is cleared with the rest on purpose (decision: password change
+ * The password update ends this device's session too, so the client signs in again; the device is re-trusted. Its biometric binding is cleared with the rest on purpose (decision: password change
  * clears every biometric binding); it re-enrols on the next biometric prompt. A failed revoke answers with an error, not ok.
  */
 export async function POST(request: Request) {
@@ -74,7 +75,9 @@ export async function POST(request: Request) {
     if (token) {
       for (let attempt = 0; attempt < 2 && !revokedOthers; attempt++) {
         const revoked = await admin.auth.admin.signOut(token, 'others')
-        if (revoked.error) console.error('[auth/password] revoking other sessions failed', revoked.error.message)
+        // The admin password update above already ends every session of the user, this one included, so GoTrue
+        // answers `session_not_found` (an AuthSessionMissingError) here: there is nothing left to revoke.
+        if (revoked.error && !isAuthSessionMissingError(revoked.error)) console.error('[auth/password] revoking other sessions failed', revoked.error.message)
         else revokedOthers = true
       }
     }

@@ -1,3 +1,4 @@
+import { AuthSessionMissingError } from '@supabase/supabase-js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({
@@ -5,6 +6,7 @@ const h = vi.hoisted(() => ({
   order: [] as string[],
   cookieSet: vi.fn(),
   revokeFails: false,
+  sessionGone: false,
   tokensFail: false,
 }))
 vi.mock('server-only', () => ({}))
@@ -24,7 +26,7 @@ vi.mock('@/lib/supabase/service', () => ({
     auth: {
       admin: {
         updateUserById: async () => { h.order.push('password'); return { error: null } },
-        signOut: async (_t: string, scope: string) => { h.order.push(`signOut:${scope}`); return { error: h.revokeFails ? { message: 'boom' } : null } },
+        signOut: async (_t: string, scope: string) => { h.order.push(`signOut:${scope}`); return { error: h.sessionGone ? new AuthSessionMissingError() : h.revokeFails ? { message: 'boom' } : null } },
       },
     },
   }),
@@ -38,6 +40,7 @@ describe('POST /api/auth/password/change', () => {
   beforeEach(() => {
     h.order.length = 0
     h.revokeFails = false
+    h.sessionGone = false
     h.tokensFail = false
     Object.values(h).forEach((m) => typeof m === 'function' && 'mockReset' in m && m.mockReset())
     h.identity.mockResolvedValue({ id: 'u1', email: 'a@x.com', sessionId: 's1', amr: [] })
@@ -71,6 +74,13 @@ describe('POST /api/auth/password/change', () => {
     const res = await call({ newPassword: 'newpass123', currentPassword: 'old' })
     expect(res.status).toBe(500)
     expect(h.order).not.toContain('password')
+  })
+
+  it('is a success when the password update already ended every session', async () => {
+    h.sessionGone = true
+    const res = await call({ newPassword: 'newpass123', currentPassword: 'old' })
+    expect(res.status).toBe(200)
+    expect((await res.json()).ok).toBe(true)
   })
 
   it('answers with an error, not ok, when the other sessions cannot be revoked', async () => {

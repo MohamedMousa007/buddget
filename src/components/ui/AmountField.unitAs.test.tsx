@@ -12,8 +12,8 @@ describe('AmountField unitAs', () => {
     expect(html('code')).not.toContain('E£')
   })
 
-  it('keeps the sign by default, so every other field looks the same', () => {
-    expect(html()).toContain('E£')
-    expect(html('sign')).toContain('E£')
+  it('shows the same letters by default: EGP has no separate sign any more', () => {
+    expect(html()).toContain('EGP')
+    expect(html('sign')).not.toContain('E£')
   })
 })

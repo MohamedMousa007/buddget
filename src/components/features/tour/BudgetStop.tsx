@@ -7,6 +7,7 @@ import { skipTourStop } from '@/lib/onboarding/tour'
 import { holeBox } from './geometry'
 import { TourBubble } from './TourBubble'
 import { TourSpotlight } from './TourSpotlight'
+import { useDesktop } from './useDesktop'
 import { usePresentTarget } from './usePresentTarget'
 import { useTourLayout } from './useTourLayout'
 
@@ -21,6 +22,7 @@ const NONE: string[] = []
  */
 export function BudgetStop({ quiet }: { quiet: boolean }) {
   const copy = useTourCopy()
+  const desktop = useDesktop()
   const path = useNavPath()
   const onPage = path === BUDGET
   const intentsAt = usePresentTarget(onPage ? INTENTS : NONE)
@@ -34,7 +36,7 @@ export function BudgetStop({ quiet }: { quiet: boolean }) {
     <>
       <TourSpotlight hole={hole} sheetOpen={layout.sheetOpen} />
       {beat === 'go' ? (
-        <TourBubble title={copy.budgetGo.title} text={copy.budgetGo.text} primary={{ label: copy.budgetGo.cta, onClick: () => navigate(BUDGET) }} ghost={later} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
+        <TourBubble title={copy.budgetGo.title} text={desktop ? copy.budgetGo.textDesktop : copy.budgetGo.text} primary={{ label: copy.budgetGo.cta, onClick: () => navigate(BUDGET) }} ghost={later} hole={hole} sheetTop={layout.sheetTop} vh={layout.vh} />
       ) : (
         <TourBubble title={copy.budgetArrive.title} text={copy.budgetArrive.text} ghost={later} hole={hole} sheetTop={null} vh={layout.vh} mode="above" />
       )}

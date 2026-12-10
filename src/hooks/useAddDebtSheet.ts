@@ -14,7 +14,7 @@ import {
   isDebtFullyPaid,
   type DebtBalanceContext,
 } from '@/lib/utils/calculations'
-import { formatCurrency, formatFlex } from '@/lib/utils/formatters'
+import { formatFlex, formatAmount } from '@/lib/utils/formatters'
 import { isSettlementPlan } from '@/lib/debt/bnpl'
 import { isOwedToUser, settlesWithoutExpense } from '@/lib/debts/debtDirection'
 import { parseCardDay, parseCardPercent } from '@/lib/debts/cardTerms'
@@ -928,7 +928,7 @@ export function useAddDebtSheet() {
         exchangeRates,
         goldPricePerGram
       )
-      return `≈ ${formatCurrency(converted, selectedDebt.currency)}`
+      return `≈ ${formatAmount(converted, selectedDebt.currency)}`
     }
     return null
   }, [

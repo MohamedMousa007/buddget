@@ -6,6 +6,9 @@ import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotio
 import { cn } from '@/lib/utils'
 import { useNumpadInset } from '@/lib/ui/numpadInset'
 import { useScrollLock } from '@/lib/ui/scrollLock'
+import { revealFocusedField } from '@/lib/ui/revealInScroller'
+import { useIosMajor } from '@/lib/native/iosVersion'
+import { iosAccessoryAllowance, isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
@@ -81,6 +84,10 @@ const mdStore = wideStore('(min-width: 768px)')
 const lgStore = wideStore('(min-width: 1024px)')
 const coarseStore = wideStore('(pointer: coarse)')
 const getWideServer = () => false
+
+function isIPad(): boolean {
+  return /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+}
 
 /** Input types that raise a soft keyboard (or a bottom-anchored picker) on mobile. */
 const TEXT_ENTRY_TYPES = new Set([
@@ -221,23 +228,51 @@ export function ModalShell({
   // shrink the panel so its content stays scrollable above the keyboard
   // instead of being clipped behind it.
   const [keyboardOffset, setKeyboardOffset] = useState(0)
+  const iosMajor = useIosMajor()
   useEffect(() => {
     if (!open) return
     if (typeof window === 'undefined') return
     const vv = window.visualViewport
     if (!vv) return
     const update = () => {
-      const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
-      setKeyboardOffset(inset)
+      const inset = visualKeyboardInset(window.innerHeight, vv.height, vv.offsetTop)
+      setKeyboardOffset(inset + iosAccessoryAllowance(inset, iosMajor, isIPad()))
+      if (inset > 0 && panelRef.current) requestAnimationFrame(() => panelRef.current && revealFocusedField(panelRef.current))
     }
+    // iOS does not always fire a visualViewport resize when focus moves between fields with different
+    // keyboards (text to decimal pad) or when a field is focused while the sheet is still sliding in, which
+    // left the panel with no inset (CTA under the keyboard). Re-measure once the keyboard has settled, and
+    // bring the focused field into view above it.
+    const timers: number[] = []
+    const cancel = () => { timers.forEach(clearTimeout); timers.length = 0 }
+    const settle = () => {
+      cancel()
+      for (const ms of [0, 120, 350, 700]) {
+        timers.push(window.setTimeout(() => {
+          update()
+          const up = visualKeyboardInset(window.innerHeight, vv.height, vv.offsetTop) > 0
+          if (up && panelRef.current) revealFocusedField(panelRef.current)
+        }, ms))
+      }
+    }
+    const panel = panelRef.current
+    panel?.addEventListener('touchstart', cancel, { passive: true })
+    panel?.addEventListener('wheel', cancel, { passive: true })
     update()
     vv.addEventListener('resize', update)
     vv.addEventListener('scroll', update)
+    document.addEventListener('focusin', settle)
+    document.addEventListener('focusout', settle)
     return () => {
+      cancel()
+      panel?.removeEventListener('touchstart', cancel)
+      panel?.removeEventListener('wheel', cancel)
       vv.removeEventListener('resize', update)
       vv.removeEventListener('scroll', update)
+      document.removeEventListener('focusin', settle)
+      document.removeEventListener('focusout', settle)
     }
-  }, [open])
+  }, [open, iosMajor])
 
   // Tracks whether a field the keyboard opens for currently holds focus. Deferred a frame
   // because `focusout` lands before the next `focusin`, and reading `document.activeElement`
@@ -271,7 +306,7 @@ export function ModalShell({
     const update = () => {
       if (window.innerWidth !== baseW) { baseW = window.innerWidth; baseH = window.innerHeight }
       baseH = Math.max(baseH, window.innerHeight)
-      setViewportShrunk(baseH - window.innerHeight > 120)
+      setViewportShrunk(isViewportShrunk(baseH, window.innerHeight))
     }
     window.addEventListener('resize', update)
     return () => {
@@ -300,11 +335,10 @@ export function ModalShell({
   const numpadInset = useNumpadInset()
   const bottomInset = Math.max(keyboardOffset, numpadInset)
 
-  // Published to CSS so pinned sheet footers (`.sheet-cta`) drop out of the layout while the
-  // keyboard is up: a submit button is pressed once the fields are done, so floating it above
-  // the keyboard only steals rows of screen from the fields still being filled in.
-  // Desktop keeps the footer — there is no keyboard eating the viewport there.
-  const keyboardUp = !desktopFadePanel && (bottomInset > 0 || (textEntryFocused && touchPrimary && viewportShrunk))
+  // Published to CSS (`data-keyboard-open`): pinned sheet footers (`.sheet-cta`) stay on screen above the
+  // keyboard with a compact bottom padding (globals.css). They are never hidden, so a misread keyboard can
+  // no longer strand a sheet without its CTA.
+  const keyboardUp = isSheetKeyboardUp({ desktop: desktopFadePanel, bottomInset, textEntryFocused, touchPrimary, viewportShrunk })
 
   // Portal to <body> so the sheet's `position: fixed` always resolves against
   // the viewport — a CSS transform on any ancestor (a parent framer-drag panel,
@@ -393,8 +427,9 @@ export function ModalShell({
                     <div className="h-1 w-9 rounded-full bg-[var(--color-brand-border-strong)]" />
                   </div>
                   <div
+                    data-sheet-scroll={scrollChild ? undefined : ''}
                     className={cn(
-                      'flex min-h-0 flex-1 flex-col',
+                      'flex min-h-[9rem] flex-1 flex-col',
                       !scrollChild && 'overflow-y-auto overscroll-y-contain touch-pan-y',
                       corner ? 'lg:pt-4' : 'md:pt-4',
                       padContent && 'px-5 pb-5',

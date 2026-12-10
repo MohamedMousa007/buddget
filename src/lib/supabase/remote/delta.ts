@@ -7,6 +7,7 @@ import { deepEqual, diffLists } from './diff'
 import { mergeList } from './merge'
 import { noteServerTime, serverInstant } from './serverClock'
 import type { Snapshot } from './snapshot'
+import { preAuthLanguageToKeep } from './settingsLanguage'
 import { holdUnsentBalances } from './unsentLedger'
 import { withoutDeleted } from './pendingDeletes'
 import { memoryFromRow } from './mappers/buddgyMemoryMapper'
@@ -203,7 +204,7 @@ export function applyDelta(local: Snapshot, d: MappedDelta, delivered?: Snapshot
   const settings: AppSettings = settingsPending
     ? local.settings
     : d.settings
-    ? { ...d.settings, weekStartDay: d.settings.weekStartDay ?? local.settings.weekStartDay, baseCurrency, secondaryCurrency }
+    ? { ...d.settings, language: preAuthLanguageToKeep(local, d.settings, delivered) ?? d.settings.language, weekStartDay: d.settings.weekStartDay ?? local.settings.weekStartDay, baseCurrency, secondaryCurrency }
     : profileResult
       ? { ...local.settings, baseCurrency, secondaryCurrency }
       : local.settings

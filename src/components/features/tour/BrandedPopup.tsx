@@ -51,11 +51,11 @@ export function BrandedPopup({ title, body, mood = 'talking', children, primary,
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          'flex w-full flex-col overflow-hidden text-[var(--color-brand-text-primary)] outline-none',
+          'flex w-full flex-col text-[var(--color-brand-text-primary)] outline-none',
           full
             ? 'mx-auto min-h-0 max-w-md flex-1'
             : cn(
-                'max-h-full rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[var(--shadow-lg)] dark:border-[var(--color-brand-border-strong)] dark:bg-[var(--color-brand-elevated)]',
+                'max-h-full overflow-hidden rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-card)] shadow-[var(--shadow-lg)] dark:border-[var(--color-brand-border-strong)] dark:bg-[var(--color-brand-elevated)]',
                 compact ? 'max-w-[320px]' : 'max-w-[360px]',
               ),
         )}

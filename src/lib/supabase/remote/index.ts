@@ -9,3 +9,4 @@ export { pullDelta, applyDelta, hasChangesSince, profileRowDiffers } from './del
 export type { MappedDelta } from './delta'
 export { readSyncCursor, writeSyncCursor, clearSyncCursors } from './cursor'
 export { decideReset, readResetSeen, writeResetSeen } from './resetEpoch'
+export { preAuthLanguageToKeep } from './settingsLanguage'

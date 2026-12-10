@@ -339,3 +339,18 @@ describe('POST /api/sms/flag-action', () => {
     })
   })
 })
+
+describe('card_credit answers (D47)', () => {
+  beforeEach(() => {
+    h.caller.mockResolvedValue({ userId: 'u1', deviceId: null, viaJwt: true })
+    h.writes.length = 0
+    h.db = { debt_payments: [{ id: TARGET, user_id: 'someone-else', credit_key: 'k', deleted_at: null }] }
+  })
+  it('refuses a label outside the fixed list', async () => {
+    expect((await call({ action: 'card_credit', paymentId: TARGET, label: 'salary' })).status).toBe(400)
+  })
+  it('refuses another user\'s row and writes nothing', async () => {
+    expect((await call({ action: 'card_credit', paymentId: TARGET, label: 'income' })).status).toBe(409)
+    expect(h.writes).toHaveLength(0)
+  })
+})

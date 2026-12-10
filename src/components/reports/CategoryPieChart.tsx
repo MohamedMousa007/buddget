@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { ChartDataTable } from '@/components/reports/ChartDataTable'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { useT } from '@/lib/i18n'
 
 interface CategoryPieChartProps {
@@ -74,7 +74,7 @@ export function CategoryPieChart({ data, currency }: CategoryPieChartProps) {
                   borderRadius: '12px',
                   color: 'var(--color-brand-text-primary)',
                 }}
-                formatter={(value, name) => [`${formatCurrency(Number(value), currency)} (${total > 0 ? Math.round((Number(value) / total) * 100) : 0}%)`, name]}
+                formatter={(value, name) => [`${formatAmount(Number(value), currency)} (${total > 0 ? Math.round((Number(value) / total) * 100) : 0}%)`, name]}
               />
               <Legend
                 wrapperStyle={{ color: 'var(--color-brand-text-secondary)', fontSize: 12 }}
@@ -86,7 +86,7 @@ export function CategoryPieChart({ data, currency }: CategoryPieChartProps) {
         <ChartDataTable
           caption={c.pieTitle}
           headers={[c.categoryColumn, c.amountColumn]}
-          rows={slices.map((d) => [d.name, formatCurrency(d.value, currency)])}
+          rows={slices.map((d) => [d.name, formatAmount(d.value, currency)])}
         />
         </>
       )}

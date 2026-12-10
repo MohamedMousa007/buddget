@@ -43,6 +43,7 @@ import { track } from '@/lib/analytics/events'
 import { WhatIfCard } from '@/components/features/insights/WhatIfCard'
 import { RecapCards } from '@/components/features/insights/RecapCards'
 import { buildRecap } from '@/lib/insights/recap'
+import { useChargedToCardsNotPaid } from '@/hooks/useChargedToCardsNotPaid'
 
 const MonthlyChart = dynamic(
   () => import('@/components/reports/MonthlyChart').then((m) => ({ default: m.MonthlyChart })),
@@ -106,6 +107,7 @@ export default function ReportsPage() {
   const startDay = r.settings.monthStartDay
   const cycleKey = budgetMonthKeyFor(new Date(), startDay)
   const cycleFirst = parseISO(`${cycleKey}-01`)
+  const cardsNotPaid = useChargedToCardsNotPaid(cycleKey)
   const monthName = (d: Date) => formatLocalized(d, 'MMMM', locale)
   const month = monthName(cycleFirst)
   const plan: PlanFigures = {
@@ -228,6 +230,7 @@ export default function ReportsPage() {
               onSeePro={() => openLocked()}
               onAddIncome={addIncome}
               onSetBudget={plan.budget > 0 ? undefined : () => navigate('/budget-setup')}
+              cardsNotPaid={cardsNotPaid}
             />
 
             {advanced ? read && <BuddgyReadCard read={read} month={month} /> : <ExplainMonthCard onSeePro={() => openLocked()} />}
