@@ -117,7 +117,7 @@ export const PLANNER_AR: Partial<Record<PlannerCopyKey, string>> = {
   "known.none_short": "لا شيء بعد",
   "known.nothing": "لا شيء لقياسه بعد. إجاباتك تملأ هذا.",
   "known.explain": "{n}% من مال هذا الشهر من أرقام أعطيتني إياها؛ والباقي تقديري.",
-  "known.down": "أضفت تقديرًا لـ{a}، فنزل ما أعرفه من {from} إلى {to}.",
+  "known.down": "استخدمت تقديرًا لـ{a}. التقدير أقل يقينًا من رقمك أنت، فصار ما أعرفه {to} بدل {from}. رقمك أنت يرفعه من جديد.",
   "known.part.housing": "تكاليف السكن",
   "known.part.food": "الأكل",
   "known.part.utilities": "الفواتير",
