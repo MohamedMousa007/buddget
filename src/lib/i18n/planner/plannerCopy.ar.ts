@@ -594,6 +594,7 @@ export const PLANNER_AR: Partial<Record<PlannerCopyKey, string>> = {
   "plan.move_pay": "ادفع {label}: {amount}",
   "plan.move_move": "يوم القبض، انقل {amount} إلى المدّخرات والأهداف",
   "plan.move_move_now": "انقل {amount} إلى المدّخرات والأهداف",
+  "plan.move_move_catchup": "يوم القبض، انقل {amount} إلى المدّخرات والأهداف (منها {back} عن الأيام قبل هذا القبض)",
   "plan.move_hold": "احتفظ بـ{amount} لفواتير بعد قبضك القادم",
   "plan.bill_saved": "مدّخر: {a}",
   "plan.bill_pace": "{a} في الشهر",
