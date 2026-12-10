@@ -10,7 +10,7 @@ export function TermsIntroSectionsAr() {
         <p>
           بوصولك إلى «بادجت» (buddget) («الخدمة» أو «نحن» أو «لنا») أو استخدامك لها، فإنك تؤكد أنك قرأت شروط الخدمة هذه
           («الشروط») و
-          <LegalDocLink doc="privacy" className="text-[var(--color-brand-primary-ink)] hover:underline">
+          <LegalDocLink doc="privacy" className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline">
             سياسة الخصوصية
           </LegalDocLink>{' '}
           الخاصة بنا وفهمتها وتوافق على الالتزام بها. إذا لم توافق على هذه الشروط، فلا تصل إلى الخدمة ولا تستخدمها.

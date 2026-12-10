@@ -173,18 +173,18 @@ export function answeredDebts(a: Answers): FactDebt[] {
   if (kinds.includes('card') && a.cardPayFull !== true && owed('cardBalance', 'cardMin'))
     out.push({ id: 'answered-card', name: 'Card', kind: 'credit_card', balance: num(a, 'cardBalance') ?? 0, minimum: num(a, 'cardMin') ?? 0, apr: apr('cardApr') })
   if (kinds.includes('loan') && owed('loanBalance', 'loanMin'))
-    out.push({ id: 'answered-loan', name: 'Loan', kind: 'loan', balance: num(a, 'loanBalance') ?? 0, minimum: num(a, 'loanMin') ?? 0, apr: apr('loanApr') })
+    out.push({ id: 'answered-loan', name: 'Bank debt', kind: 'loan', balance: num(a, 'loanBalance') ?? 0, minimum: num(a, 'loanMin') ?? 0, apr: apr('loanApr') })
   if (kinds.includes('bnpl') && (num(a, 'bnplMonthly') ?? 0) > 0)
     out.push({ id: 'answered-bnpl', name: 'Instalments', kind: 'installment', balance: (num(a, 'bnplMonthly') as number) * (num(a, 'bnplLeft') ?? 6), minimum: num(a, 'bnplMonthly') as number, apr: 0 })
   if (kinds.includes('family') && owed('familyOwed', 'familyMonthly'))
     out.push({ id: 'answered-family', name: 'Family and friends', kind: 'personal', balance: num(a, 'familyOwed') ?? 0, minimum: num(a, 'familyMonthly') ?? 0, apr: 0 })
   if (kinds.includes('student') && owed('studentBalance', 'studentMin'))
-    out.push({ id: 'answered-student', name: 'Student loan', kind: 'loan', balance: num(a, 'studentBalance') ?? 0, minimum: num(a, 'studentMin') ?? 0, apr: 5 })
+    out.push({ id: 'answered-student', name: 'Student debt', kind: 'loan', balance: num(a, 'studentBalance') ?? 0, minimum: num(a, 'studentMin') ?? 0, apr: 5 })
   if (kinds.includes('tax') && (num(a, 'taxOwed') ?? 0) > 0)
     out.push({ id: 'answered-tax', name: 'Back taxes', kind: 'personal', balance: num(a, 'taxOwed') as number, minimum: 0, apr: 20 })
   const carSeparate = a.carOverlap !== undefined ? a.carOverlap === 'separate' : a.carOwnership === 'financed' || a.carOwnership === 'leased'
   if (carSeparate && (num(a, 'carPayment') ?? 0) > 0)
-    out.push({ id: 'answered-car', name: 'Car loan', kind: 'loan', balance: 0, minimum: num(a, 'carPayment') as number, apr: null })
+    out.push({ id: 'answered-car', name: 'Car installment', kind: 'loan', balance: 0, minimum: num(a, 'carPayment') as number, apr: null })
   return out.map((d) => (d.balance > 0 ? { ...d, minimum: debtMonthlyPayment(d), ...(d.minimum > 0 ? {} : { estimated: true }) } : d))
 }
 

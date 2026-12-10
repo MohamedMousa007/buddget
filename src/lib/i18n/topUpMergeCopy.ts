@@ -107,7 +107,7 @@ const COPY: Record<Locale, TopUpMergeCopy> = {
       rowTitle: (p, t) => `هل \u2068${p}\u2069 هو حسابك \u2068${t}\u2069؟`,
       rowTitleMany: (p, bank) => `هل \u2068${p}\u2069 أحد حساباتك في \u2068${bank}\u2069؟`,
       rowSub: (n) => `${arPlural(n, AR_TX)} بانتظارك`,
-      title: (bank, last4) => (last4 ? `هل هذا حسابك في ${bank} ••${last4}؟` : `هل هذا حسابك في ${bank}؟`),
+      title: (bank, last4) => (last4 ? `هل هذا حسابك في \u2068${bank} ••${last4}\u2069؟` : `هل هذا حسابك في \u2068${bank}\u2069؟`),
       subtitle: 'استخدمت رسالة من البنك هذا الرقم.',
       moves: (n, t) => `تنتقل ${arPlural(n, AR_TX)} إلى ${t}`,
       learns: 'يتعلّم الرقم',

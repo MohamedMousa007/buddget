@@ -13,6 +13,7 @@ export function DebtFamilyTabs({ active, onChange }: { active: DebtFamily; onCha
     <SegmentedControl<DebtFamily>
       ariaLabel={aria}
       value={active}
+      density="compact"
       onChange={onChange}
       options={[
         { value: 'borrow', label: tabs.borrow },

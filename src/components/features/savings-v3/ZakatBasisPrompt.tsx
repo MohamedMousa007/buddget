@@ -41,7 +41,7 @@ export function ZakatBasisPrompt({ context, silverNisab, goldNisab, onPick }: Za
           tone: 'brand',
           icon: Moon,
           title: t.title,
-          description: `${sub} ${t.hadith} ${t.hadithSource} ${t.jurists} ${t.nisabLine(silverNisab, goldNisab)}`,
+          description: `${sub} ${t.nisabLine(silverNisab, goldNisab)}`,
           actions: [
             { label: t.silver, variant: 'default', onPress: () => pick('silver') },
             { label: t.gold, variant: 'secondary', onPress: () => pick('gold') },

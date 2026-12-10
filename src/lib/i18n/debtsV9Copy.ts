@@ -1,4 +1,5 @@
 import { useLocale } from '@/lib/i18n'
+import { ltr } from '@/lib/i18n/bidi'
 import type { Locale } from '@/lib/i18n/types'
 import { AR_UNITS, arPlural } from '@/lib/i18n/arPlural'
 
@@ -262,10 +263,10 @@ export const DEBTS_V9_COPY: Record<Locale, DebtsV9Copy> = {
       due: (d) => `مستحق ${d}`,
       expected: (d) => `متوقع ${d}`,
       noDue: 'بلا تاريخ استحقاق',
-      leftOfN: (l, n) => `باقي ${l} من ${n}`,
-      paidOf: (p, t) => `${p} من ${t} مدفوع`,
-      backOf: (p, t) => `${p} من ${t} رجع`,
-      pctOfLimit: (p, l) => `${p}% من حد ${l}`,
+      leftOfN: (l, n) => ltr(`باقي ${l} من ${n}`),
+      paidOf: (p, t) => ltr(`${p} من ${t} مدفوع`),
+      backOf: (p, t) => ltr(`${p} من ${t} رجع`),
+      pctOfLimit: (p, l) => ltr(`${p}% من حد ${l}`),
       plansOnCard: (n, card) => `${arPlural(n, AR_PLAN)} على ${card}`,
       plansSub: (m, l) => `${m} في الشهر · باقي ${l}`,
       planLine: (n, m, l) => `التقسيط: ${arPlural(n, AR_PLAN)} · ${m} في الشهر · باقي ${l}`,

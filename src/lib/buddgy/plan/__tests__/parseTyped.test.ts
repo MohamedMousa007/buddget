@@ -50,7 +50,7 @@ describe('a typed answer is read with no model call, per control', () => {
   })
 
   it('multi: several labels, every one must be recognised', () => {
-    expect(en('debtKinds', 'Credit card and student loan')).toEqual(['card', 'student'])
+    expect(en('debtKinds', 'Credit card and student debt')).toEqual(['card', 'student'])
     expect(en('debtKinds', 'credit card, buy now pay later')).toEqual(['card', 'bnpl'])
     expect(en('debtKinds', 'credit card and a boat')).toBeUndefined()
     expect(en('debtKinds', 'loan')).toEqual(['loan'])

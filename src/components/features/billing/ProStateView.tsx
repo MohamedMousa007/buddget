@@ -105,6 +105,8 @@ export function ProStateView({ me }: { me: BillingMe }) {
   const links = android ? STORE_LINKS.android : STORE_LINKS.ios
   const history = me.history ?? []
   const date = (iso: string | null) => plainDate(iso, locale)
+  // The card face keeps its embossed English date; Arabic reads its own (as the Pro reveal does).
+  const factDate = (iso: string | null | undefined) => (locale === 'ar' ? plainDate(iso, locale) : cardDate(iso))
   const inStore = android ? p.store.android : p.store.ios
 
   const yearly = plans.find((x) => x.kind === 'annual') ?? plans[0]!
@@ -189,8 +191,8 @@ export function ProStateView({ me }: { me: BillingMe }) {
             tierLabel: rewards?.tier ? r.tierLabel(r.tiers[rewards.tier.key].name) : undefined,
             planLine: trial ? p.card.lineTrial : fromStore && view.period ? p.card.linePro(view.period === 'monthly' ? p.card.periodMonthly : p.card.periodYearly, inStore) : p.card.linePromo,
             facts: [
-              { label: p.card.memberSince, value: cardDate(view.memberSince ?? user?.created_at) || '—' },
-              { label: trial ? p.card.trialEnds : ending ? p.card.until : p.card.renews, value: cardDate(view.until) || '—' },
+              { label: p.card.memberSince, value: factDate(view.memberSince ?? user?.created_at) || '—' },
+              { label: trial ? p.card.trialEnds : ending ? p.card.until : p.card.renews, value: factDate(view.until) || '—' },
               { label: p.card.member, value: memberNumber(rewards?.memberNumber) },
             ],
           }}
