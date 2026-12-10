@@ -119,7 +119,7 @@ export const ENGINE_AR: Record<string, string> = {
   'What your savings earn': 'عائد مدّخراتك',
   'Will the price of {pa} rise with prices in Egypt, or is it fixed?': 'هل سيرتفع سعر {pa} مع الأسعار في مصر، أم أنه ثابت؟',
   'Will the price of {pa} rise with prices where you live, or is it fixed?': 'هل سيرتفع سعر {pa} مع الأسعار في بلدك، أم أنه ثابت؟',
-  'A price that rises is planned at its expected price on the day.': 'السعر الذي يرتفع يُخطَّط بسعره المتوقع في يومه.',
+  'Give the price as it is today: a price that rises is planned at its expected price on the day. Until you answer, a goal 7 months or more away is planned as rising.': 'أدخل سعر اليوم: السعر الذي يرتفع يُخطَّط بسعره المتوقع في يومه. وحتى تجيب، يُخطَّط الهدف الذي يبعد 7 أشهر أو أكثر على أنه يرتفع.',
   'Will the price rise?': 'هل سيرتفع السعر؟',
   'How much is owed on {pa} now, what is its limit, and what rate does it charge?': 'كم عليك الآن في {pa}، وما حدها، وما سعر فائدتها؟',
   'Money owed on a card is planned like any debt.': 'ما عليك في البطاقة يُخطَّط مثل أي دين.',

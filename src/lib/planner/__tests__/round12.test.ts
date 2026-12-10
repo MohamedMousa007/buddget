@@ -22,6 +22,8 @@ const plan = (() => {
   const s = memory()
   setPrefs(s, { intent: 'goal' }, deps)
   answerIn(P3, s, 'housing.cost', { amount: '5000', day: '1' })
+  // As in the oracle, P3 answers that the wedding's price is fixed (an unanswered price rises by default: expert review (c)).
+  answerIn(P3, s, 'goal.indexed:g.wed', { choice: 'The price is fixed' })
   return planFor(P3, s)
 })()
 

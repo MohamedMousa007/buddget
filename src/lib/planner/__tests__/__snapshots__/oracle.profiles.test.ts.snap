@@ -400,6 +400,7 @@ exports[`P2 saver (Save more) > the full output 1`] = `
       "funded": 500000,
       "id": "g.laptop",
       "indexed": false,
+      "indexedBy": null,
       "inflow": 0,
       "label": "Laptop",
       "months": 6,
@@ -587,6 +588,7 @@ exports[`P3 goal-focused (Plan a big goal) > the full output 1`] = `
       "funded": 2142858,
       "id": "g.wed",
       "indexed": false,
+      "indexedBy": null,
       "inflow": 0,
       "label": "Wedding",
       "months": 14,
@@ -943,7 +945,7 @@ exports[`P5 variable income (Save more) > the full output 1`] = `
   },
   "debtOrder": [],
   "firstMissed": null,
-  "free": 11312.5,
+  "free": 10750,
   "goals": [],
   "income": 30000,
   "lines": [
@@ -954,12 +956,12 @@ exports[`P5 variable income (Save more) > the full output 1`] = `
     "needs spend.utilities.bills.0 want 1000 funded 1000",
     "living sub.adobe want 1000 funded 1000",
     "starter reserve.starter want 0 funded 0",
-    "reserve reserve.full want 2187.5 funded 2187.5",
+    "reserve reserve.full want 2750 funded 2750",
   ],
   "messages": {
     "headline": {
       "next": null,
-      "text": "11,313 EGP is left over after everything.",
+      "text": "10,750 EGP is left over after everything.",
       "title": "Everything you must pay is covered.",
       "tone": "good",
     },
@@ -974,11 +976,11 @@ exports[`P5 variable income (Save more) > the full output 1`] = `
     "essentialMonthly": 13500,
     "knownOngoing": 0,
     "reserve": {
-      "fullPace": 218750,
-      "fullTarget": 6750000,
+      "fullPace": 275000,
+      "fullTarget": 8100000,
       "horizon": 24,
       "locked": 0,
-      "months": 5,
+      "months": 6,
       "now": 1500000,
       "reasons": [
         {
@@ -986,7 +988,7 @@ exports[`P5 variable income (Save more) > the full output 1`] = `
           "why": "starting point for one steady income",
         },
         {
-          "months": 2,
+          "months": 3,
           "why": "income varies from month to month",
         },
       ],
@@ -1073,7 +1075,7 @@ exports[`P5 variable income (Save more) > the full output 2`] = `
   },
   "debtOrder": [],
   "firstMissed": null,
-  "free": 11312.5,
+  "free": 10750,
   "goals": [],
   "income": 30000,
   "lines": [
@@ -1084,7 +1086,7 @@ exports[`P5 variable income (Save more) > the full output 2`] = `
     "needs spend.utilities.bills.0 want 1000 funded 1000",
     "living sub.adobe want 1000 funded 1000",
     "starter reserve.starter want 0 funded 0",
-    "reserve reserve.full want 2187.5 funded 2187.5",
+    "reserve reserve.full want 2750 funded 2750",
   ],
   "messages": {
     "headline": {
@@ -1106,11 +1108,11 @@ exports[`P5 variable income (Save more) > the full output 2`] = `
     "essentialMonthly": 13500,
     "knownOngoing": 0,
     "reserve": {
-      "fullPace": 218750,
-      "fullTarget": 6750000,
+      "fullPace": 275000,
+      "fullTarget": 8100000,
       "horizon": 24,
       "locked": 0,
-      "months": 5,
+      "months": 6,
       "now": 1500000,
       "reasons": [
         {
@@ -1118,7 +1120,7 @@ exports[`P5 variable income (Save more) > the full output 2`] = `
           "why": "starting point for one steady income",
         },
         {
-          "months": 2,
+          "months": 3,
           "why": "income varies from month to month",
         },
       ],

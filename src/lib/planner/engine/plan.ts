@@ -86,7 +86,7 @@ function goalOutlook(n: Loose, alloc: Loose, proj: Loose, options: Loose) {
     const funded = fundedOf(alloc, g.id)
     const date = proj.goals.find((x: Loose) => x.id === g.id)?.date ?? null
     return {
-      id: g.id, label: g.label, targetToday: g.targetToday, target: g.target, indexed: g.indexed, saved: g.saved, inflow: g.inflow, remaining: g.remaining,
+      id: g.id, label: g.label, targetToday: g.targetToday, target: g.target, indexed: g.indexed, indexedBy: g.indexedBy, saved: g.saved, inflow: g.inflow, remaining: g.remaining,
       deadline: g.deadline, past: g.past, needed: g.pace, targetRange: g.targetRange, funded, shortBy: Math.max(0, g.pace - funded),
       date, months: monthsTo(n.asOf, date), onTime: g.deadline && !g.past ? date !== null && date <= g.deadline : null,
       options: options[g.id] ?? null, payDays: g.payDays ?? null, beforePayday: Boolean(g.beforePayday), fewerPaydays: Boolean(g.fewerPaydays),

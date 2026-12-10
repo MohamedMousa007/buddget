@@ -59,6 +59,6 @@ export function selectPlannerRecords(store: StoreSlices, reads: StoreReads, asOf
       apr: d.apr, rateType: d.rateType, standing: d.standing, repaymentAgreed: d.repaymentAgreed, paysInFull: d.paysInFull, cardPayment: d.cardPayment, statementDay: d.statementDay,
       ...(d.expectedBy ? { expectedBy: d.expectedBy } : {}),
     })),
-    goals: store.goals.filter((g) => g.status === 'active').map((g) => ({ id: g.id, name: g.name, currency: g.currency, targetAmount: g.targetAmount, targetDate: g.targetDate, monthlyContribution: g.monthlyContribution, manualCurrentAmount: g.manualCurrentAmount, priority: g.priority })),
+    goals: store.goals.filter((g) => g.status === 'active').map((g) => ({ id: g.id, name: g.name, currency: g.currency, targetAmount: g.targetAmount, targetDate: g.targetDate, monthlyContribution: g.monthlyContribution, manualCurrentAmount: g.manualCurrentAmount, priority: g.priority, ...(g.createdAt ? { createdAt: g.createdAt } : {}) })),
   }
 }

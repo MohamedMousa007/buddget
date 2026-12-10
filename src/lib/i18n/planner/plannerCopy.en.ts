@@ -390,6 +390,7 @@ export const PLANNER_EN = {
   "plan.a_small_cushion_so_one": "A small cushion, so one surprise bill does not become a new debt: {a} of what you need and must pay{b}, which is {c}. You hold {d}. Built over {e} months.",
   "plan.a_fuller_cushion_of_a": "A fuller cushion of {a} ({b}), which is {c}. Many guides say three to six months; your figure comes from your own situation, and you can change it.",
   "plan.a_in_today_s_prices": "({a} in today's prices; prices rise, and nobody knows exactly how fast, so between {b} and {c} a year is assumed, {d} in the middle)",
+  "plan.goal_assumed_rising": "Assumed until you answer: tell me if the price is fixed.",
   "plan.the_plan_can_give_it": "The plan can give it {a}.",
   "plan.a_b_c_d_it": "{a}{b}{c}. {d}It needs {e} a month.{f}",
   "plan.this_month_there_is_not_2": " This month there is not.",

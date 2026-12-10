@@ -6,7 +6,7 @@ import type { Loose } from './types'
 import { unitOf } from './money'
 
 export const POLICY = {
-  version: 'p0.4',
+  version: 'p0.5',
 
   // The ladder (document 21, K3). These steps must be paid; anything unfunded there is the shortfall. Needs, then the
   // steady pace of essential known costs, then one list of everything else owed (debts of every standing, circle
@@ -55,7 +55,9 @@ export const POLICY = {
   /** Months over which the full reserve is built after the starter. */
   reserveHorizonMonths: 24,
   /** Months of needs the full reserve aims for: a base plus stated reasons, capped. */
-  reserveMonths: { base: 3, variableIncome: 2, dependants: 1, singleEarner: 1, cap: 9 },
+  reserveMonths: { base: 3, variableIncome: 3, dependants: 1, singleEarner: 1, cap: 9 },
+  /** Expert review (c): an unanswered goal in the plan currency rises with prices by default when its start and deadline are at least this many whole months apart. */
+  indexDefaultMonths: 7,
 
   /** A costly debt is paid down on an amortising schedule over this many months. */
   costlyDebtMonths: 24,
@@ -144,7 +146,8 @@ export const POLICY_BASIS: Loose = {
   starterWeeksWithCostlyDebt: { basis: 'choice', note: 'research/01 section C, stage 0: one week while a costly debt exists, so the buffer does not cost more in interest than it saves.' },
   starterFundMonths: { basis: 'choice', note: 'pace, shown with its effect on the date' },
   reserveHorizonMonths: { basis: 'choice', note: 'pace, shown with its effect on the date' },
-  reserveMonths: { basis: 'practice', note: 'research/01 S28: "3 to 6 months" is a convention with no primary origin found. Shown with its reasons; the user sets the target.' },
+  reserveMonths: { basis: 'practice', note: 'research/01 S28: "3 to 6 months" is a convention with no primary origin found. Shown with its reasons; the user sets the target. Varying income adds 3 (expert review (e), 2026-12-10: a sole trader is advised 6 to 12 months).' },
+  indexDefaultMonths: { basis: 'choice', note: 'Expert review (c), 2026-12-10 (DECISIONS-expert-review.md): urban CPI 12.7% loses about 7% of a goal\'s price in 7 months. Counted from the goal\'s start (its record date), so the default does not switch off as the deadline nears. The person\'s answer always wins; until then the target is labelled assumed.' },
   costlyDebtMonths: { basis: 'choice', note: 'pace; an amortising payment at the debt\'s own rate, so the debt really clears in this many months' },
   costlyAprFallback: { basis: 'choice', note: 'only without the user\'s own rate and without any snapshot rate' },
   flatMismatchShare: { basis: 'choice', note: 'rounding in a quoted instalment; beyond it the balance or the rate is wrong and is asked' },

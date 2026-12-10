@@ -350,6 +350,19 @@ describe('P3 goal-focused (Plan a big goal)', () => {
     expect(c.steps.reduce((t, x) => t + x.amount, 0) + c.held + c.free).toBe(45000 * EGP)
   })
 
+  test('expert review (c): the price question unanswered, the wedding (14 months away) rises at the 12.7% base, labelled as assumed', () => {
+    const s = stateOf(r)
+    const open = buildPlannerPlan({ ...s, plannerAnswers: s.plannerAnswers.filter((a) => !a.q.startsWith('goal.indexed')) } as PlannerState, NOW).plan as Loose
+    const g = open.n.goals[0]
+    expect(g).toMatchObject({ indexed: true, indexedBy: 'default', targetToday: 300000 * EGP })
+    // 300,000 × (1 + monthly 12.7%)^14; paced over 14 pay days; free is what is left. Still no proposal (free < cushion).
+    expect(money(g.target)).toBe(344904.74)
+    expect(funded(open, 'g.wed')).toBe(24636.06)
+    expect(money(open.alloc.free)).toBe(3984.77)
+    expect(open.spare).toBeNull()
+    expect(balanced(open)).toBe(open.alloc.income)
+  })
+
   test('council rule 19: the first pay-day move is the regular amount, 22,007.75, with no catch-up; 14 pay days to the date', () => {
     const first = movesOf(plan).find((m) => m.kind === 'move')!
     expect(first).toMatchObject({ date: '2026-12-28', amount: 2200775, onPayday: true })
@@ -434,14 +447,16 @@ describe('P5 variable income (Save more)', () => {
     expect({ asked: b.asked, ...record(pb) }).toMatchSnapshot()
   })
 
-  test('P5a slow month answered: the usual month (D39), 5 months of reserve, lean covered, no proposal (2-month cushion)', () => {
+  test('P5a slow month answered: the usual month (D39), 6 months of reserve (expert review (e): 3 + 3; was 5), lean covered, no proposal (2-month cushion)', () => {
     expect(pa.status).toBe('ok')
     expect(money(pa.alloc.income)).toBe(30000)
     expect(tier(pa, 'needs')).toBe(13500)
     // AMBIGUOUS-13: Adobe is a subscription, planned as lifestyle.
     expect(tier(pa, 'living')).toBe(3000)
-    expect(funded(pa, 'reserve.full')).toBe(2187.5)
-    expect(money(pa.alloc.free)).toBe(11312.5)
+    // Expert review (e): (13,500 × 6 − 15,000) ÷ 24 = 2,750 (was 2,187.50 on 5 months); free 10,750 (was 11,312.50).
+    expect(pa.n.reserve.months).toBe(6)
+    expect(funded(pa, 'reserve.full')).toBe(2750)
+    expect(money(pa.alloc.free)).toBe(10750)
     expect(pa.verdict.lean).toMatchObject({ income: 22000 * EGP, shortOnNeeds: 0, fallback: false })
     expect(pa.spare).toBeNull()
     // ENGINE BUG B4: the pay-day window is asked and lands on the income as a monthly window, the 5th to the 10th.
@@ -453,10 +468,10 @@ describe('P5 variable income (Save more)', () => {
     expect(pb.status).toBe('needs_info')
     expect(pb.verdict.lean).toMatchObject({ income: 24000 * EGP, fallback: true })
     expect(pb.verdict.covered).toBeNull()
-    expect(money(pb.alloc.free)).toBe(11312.5)
+    expect(money(pb.alloc.free)).toBe(10750)
     expect(pb.spare).toBeNull()
     expect(record(pb).open).toEqual(['income.low:inc.free!'])
     // Council rule 2: the slow month's figure is shown beside free.
-    expect(leanFreeText(en, pb)).toBe('In a slow month (24,000 EGP, assumed): 5,313 EGP free')
+    expect(leanFreeText(en, pb)).toBe('In a slow month (24,000 EGP, assumed): 4,750 EGP free')
   })
 })

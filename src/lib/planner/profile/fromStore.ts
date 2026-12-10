@@ -27,7 +27,7 @@ export type HoldingRecord = Pick<InvestmentHolding, 'id' | 'name' | 'assetType' 
 /** A debt with what is left on it (`calculateDebtRemaining`); `expectedBy` is when money lent is expected back. */
 export type DebtRecord = Pick<Debt, 'id' | 'name' | 'currency' | 'debtType' | 'direction' | 'relationship' | 'creditor' | 'installmentProviderName' | 'personName' | 'installmentAmount' | 'installmentFrequency' | 'installmentCount' | 'paymentDueDay' | 'interestFree' | 'creditLimit' | 'linkedPaymentMethodId'>
   & Partial<Pick<Debt, 'apr' | 'rateType' | 'standing' | 'repaymentAgreed' | 'paysInFull' | 'cardPayment' | 'statementDay'>> & Overlaid & { balance?: number; expectedBy?: string }
-export type GoalRecord = Pick<Goal, 'id' | 'name' | 'currency'> & Partial<Pick<Goal, 'targetAmount' | 'targetDate' | 'monthlyContribution' | 'manualCurrentAmount' | 'priority'>> & Overlaid
+export type GoalRecord = Pick<Goal, 'id' | 'name' | 'currency'> & Partial<Pick<Goal, 'targetAmount' | 'targetDate' | 'monthlyContribution' | 'manualCurrentAmount' | 'priority' | 'createdAt'>> & Overlaid
 
 /** The tour's stops and statuses (onboarding stack, `TourRecord`); declared here so the adapter builds with or without them. */
 export type TourStop = 'flow' | 'accounts' | 'sms' | 'income' | 'subs' | 'savings' | 'debts' | 'goals' | 'budget'
@@ -166,6 +166,7 @@ export function goalOf(g: GoalRecord, prov: Loose): Loose {
     ...(g.monthlyContribution != null ? { monthly: money(g.monthlyContribution, g.currency) } : {}),
     ...(g.manualCurrentAmount != null && g.manualCurrentAmount > 0 ? { saved: money(g.manualCurrentAmount, g.currency) } : {}),
     ...(g.priority != null ? { priority: g.priority } : {}),
+    ...(g.createdAt ? { since: g.createdAt.slice(0, 10) } : {}),
     prov,
   }, g.planner)
 }
