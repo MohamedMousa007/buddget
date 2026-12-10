@@ -1,4 +1,4 @@
-import { apiFetchAuth } from '@/lib/apiBase'
+import { apiFetch, apiFetchAuth } from '@/lib/apiBase'
 import { createClient } from '@/lib/supabase/client'
 import type { ReferralStatus } from './rules'
 
@@ -39,11 +39,13 @@ export async function fetchReferralSummary(): Promise<ReferralSummary | null> {
   return error || !data ? null : (data as unknown as ReferralSummary)
 }
 
-/** The first word of the inviter's name behind an invite code, for the /i/<code> page (callable signed out). Null when unknown. */
+/** The first word of the inviter's name behind an invite code, for the /i/<code> page (signed out, via the rate-limited server route). Null when unknown. */
 export async function fetchInviterFirstName(code: string): Promise<string | null> {
   try {
-    const { data, error } = await createClient().rpc('referral_inviter_first_name', { p_code: code })
-    return error || typeof data !== 'string' ? null : data.trim() || null
+    const res = await apiFetch(`/api/site/waitlist/pass?code=${encodeURIComponent(code)}`)
+    if (!res.ok) return null
+    const { name } = (await res.json()) as { name?: unknown }
+    return typeof name === 'string' ? name.trim() || null : null
   } catch {
     return null
   }

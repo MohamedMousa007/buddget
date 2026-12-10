@@ -117,18 +117,16 @@ test('I1 /i/<code>: a valid code serves the noindex guest pass page (the page sa
   }
 })
 
-test('I2 referral_inviter_first_name: anon gets one word or null, never more', async () => {
-  for (const code of ['ZZZZZZ-000', 'junk', '', 'AB-123;select']) {
+test('I2 referral_inviter_first_name is server-only (0388): anon and signed-in callers are refused', async () => {
+  for (const code of ['ZZZZZZ-000', 'junk']) {
     const r = await rpc(null, 'referral_inviter_first_name', { p_code: code })
-    expect.soft(r.status, code).toBe(200)
-    expect.soft(r.json, code).toBeNull()
+    expect.soft([401, 403], code).toContain(r.status)
   }
   const inviter = await makeUser('i2')
   try {
     const code = (await rpc(inviter.token, 'referral_my_summary')).json.code as string
-    const r = await rpc(null, 'referral_inviter_first_name', { p_code: code.toLowerCase() })
-    expect(r.status).toBe(200)
-    if (r.json !== null) expect(r.json).toMatch(/^\S{1,40}$/)
+    const r = await rpc(inviter.token, 'referral_inviter_first_name', { p_code: code })
+    expect([401, 403]).toContain(r.status)
   } finally {
     await dropUser(inviter)
   }

@@ -20,6 +20,16 @@ const NONE = new Set(['debts.any', 'debts.more', 'savings.any', 'subs.any', 'goa
 const hasNoneOption = (q: Loose) => (q.fields ?? []).some((f: Loose) => f.kind === 'choice' && f.options.some((o: string) => /^none/i.test(o)))
 export const noneTile = (q: Loose) => NONE.has(familyOf(q)) && !hasNoneOption(q)
 
+/**
+ * Whether a field the engine needs is still empty, so Continue waits for it (housing cost: before the due day is picked,
+ * Continue was a dead tap with an error). Same rule as the engine's check (engine/fields.ts): a field off screen, an
+ * optional one and the rows of a list are not judged here.
+ */
+export function missingRequired(q: Loose, form: Record<string, unknown>): boolean {
+  const empty = (x: unknown) => x === undefined || x === null || (typeof x === 'string' && x.trim() === '') || (Array.isArray(x) && x.length === 0)
+  return (q.fields as Loose[]).some((f) => f.kind !== 'list' && !f.optional && !(f.when && !f.when.is.includes(form[f.when.key])) && empty(form[f.key]))
+}
+
 /** Up to this many options a single choice is tiles; beyond it, the option sheet. */
 export const CHOICE_MAX = 6
 /** A question that is one single choice and nothing else saves on the tap. */
