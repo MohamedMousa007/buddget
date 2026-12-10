@@ -124,3 +124,15 @@ Councils (two in a row) stand in for any decision that would otherwise wait for 
 5. Synthetic users are cleaned up (0 left), advisors are clean, and Sentry shows no new error class.
 6. `pr-order.md` is final, and every PR is mergeable in that order.
 7. What remains is the owner's manual test, the merges and the release build.
+
+## Added 2026-12-10 (owner)
+### A. Admin notifications, reminders and to-dos
+- Nothing sits in limbo: every item that needs an admin action (ticket, feedback, failed job, review, owner item) creates a to-do with an owner, a due time and reminders until closed.
+- Delivery: push to every admin's phone that has the app, plus email. Email can be turned off per admin only on request to the owner (owner-controlled setting).
+- Now: all admins get all notifications. Built so the owner (and roles he grants) can later route notifications by role from the admin portal.
+### B. Roles and permissions rework
+- Reorganise roles and permissions in the admin portal: fully customisable (custom roles, per-permission toggles, per-role notification routing), simple UI, owner + granted roles manage it.
+### C. User feedback and tickets
+- Review and test the user-facing feedback/ticket flow: UI/UX, looks, smoothness, clarity, easy follow-up (status, replies, notifications to the user).
+- Admin side: same quality; assign staff to tickets; replies and follow-ups; status flow; ticket/feedback analytics (volume, progress, status, response and resolution times); notifications wired to A.
+- Tests: deep technical parts (permissions, notification routing, assignment, status transitions) get automated tests; UI gets mockups first (council-approved), then device checks.
