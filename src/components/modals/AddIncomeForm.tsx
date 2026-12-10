@@ -81,13 +81,14 @@ export function AddIncomeForm({ onClose }: { onClose: () => void }) {
   const method = paymentMethods.find((m) => m.id === paymentMethodId)
   const assignedSource = assigned ? incomeSources.find((s) => s.id === assigned.templateId) : undefined
   const amt = parseFloat(amount)
-  const valid = name.trim().length > 0 && !Number.isNaN(amt) && amt > 0
+  // No name typed: the income is called after its type, so Save is never greyed out without a reason on screen.
+  const valid = !Number.isNaN(amt) && amt > 0
   const unsaved = Boolean(amount.trim() || name.trim() || notes.trim())
 
   const save = () => {
     if (!valid || !submitOnce.claim()) return
     addIncomeEvent({
-      name: name.trim(),
+      name: name.trim() || incomeSourceTypeLabel(t.income, sourceType),
       amount: amt,
       currency: clampFiatToAllowed(settings, currency),
       sourceType,

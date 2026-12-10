@@ -1,4 +1,5 @@
 import { localTodayISO } from '@/lib/utils/localDate'
+import { categoryLabelFor } from '@/lib/i18n/categoryLabel'
 import type {
   Currency,
   PaymentMethod,
@@ -254,6 +255,10 @@ function buildEntityContext(
   return { methodList, debtList, incomeList, savingsAccountList, goalsList }
 }
 
+const ARABIC_CATEGORIES = ['Rent', 'Transport', 'Food', 'Groceries', 'Fuel', 'Enjoyment', 'Shopping', 'Health', 'Education', 'Utilities', 'Subscription', 'Debt', 'Remittance', 'Other']
+  .map((c) => `${c} = ${categoryLabelFor('ar', c)}`)
+  .join(', ')
+
 export function buildSystemPrompt(
   baseCurrency: Currency,
   paymentMethods: PaymentMethod[],
@@ -338,6 +343,7 @@ RULES:
 29. REMEMBER: when the user states a lasting fact or preference ("salary lands on the 25th", "W card is my wife's card", "I'm saving for a wedding"), add {"action":"remember","data":{"note":"short third-person fact"}} alongside any other action.
 30. Write "mood" and "message" FIRST in the JSON object, then the actions.
 31. In "message", write money as the number then the currency code ("5,500 EGP", never "EGP 5,500"), in Arabic too.
+32. When "message" is in Arabic, name categories in Arabic (${ARABIC_CATEGORIES}). "data" fields keep the English values.
 ${mode === 'chat' ? `
 RESPONSE FORMAT for update_budget_plan_row:
 {"action":"update_budget_plan_row","data":{"planId":"plan-uuid","categoryId":"category-uuid","newAmount":1500},"confidence":1,"clarificationNeeded":null,"message":"short friendly confirmation"}
