@@ -161,3 +161,38 @@ Notes
 - English (suggestion chip "Where did most of my money go this month?"): "Most of your 3,600.00 EGP went to Groceries at 2,400.00 EGP, followed by Transport at 700.00 EGP and Food at 500.00 EGP." (Quick, Checked: Spending breakdown). The exact English top-category question was not asked.
 - Buddgy input does not take focus on tap until the simulator keyboard setting is set to show (hardware keyboard attached); chips work.
 - Pasteboard needs `LC_ALL=en_US.UTF-8` or the Arabic text arrives garbled.
+
+## Round 7 (dev 11c606eb, dev API)
+
+Debug build (bundle `app.buddget`), iPhone 17 simulator, shots in `docs/qa/device-1209/ios/round7/` (intermediate frames pruned). Users `qa-e2e-ios7-a/b/c-*` (a and c with one active viewer `admin_staff` row each, inserted before first sign-in; b plain). Flag `planner_v3` inserted (enabled, rollout 0) for the run. Everything deleted in the end: 0 `qa-e2e-*` users, 0 staff rows, 0 `planner_v3` rows left. Host load average was 50-75, so typing dropped characters often (select-all and retype fixed it); that is the simulator driver under load, not an app bug. The control tool refuses non-ASCII text; the Arabic question was pasted through `simctl pbcopy` (worked once with the long-press Paste menu).
+
+| # | Check | Verdict | Evidence |
+|---|-------|---------|----------|
+| 1 | Forgot password | FIXED: after the code the app shows the "Choose a new password" page (no tab bar, expected for the bare reset page), the update works, then it lands on the sign-in screen (signed out). No success message was visible in the frames taken (the sign-in screen shows nothing like "password updated"), so the success-message sub-check is NOT FIXED / not seen. New password signs in (API 200 and in-app); header and tab bar sit below the status bar after that sign-in | frames pruned (none kept); `pwchange-b.png` is the caveat page |
+| 2 | Wrong code message | FIXED: "This code is wrong or has expired. Check it or request a new one." | `wrongcode.png` |
+| 3 | Settings change password stays signed in | FIXED on a fresh session (password changed, back on Sign-in & security, still signed in). Caveat: if the account's password was changed through the admin API after the session started, the in-app change shows "Reset link expired" (server 401 maps to that page), the password is not changed and the session stays | `pwchange.png` (the caveat page) |
+| 4 | Tour on first load, fresh staff user, password sign-in | FIXED: Buddgy intro -> basics -> 3 questions -> tour 1/9 to 9/9 (Flow, +, Accounts, Bank messages, Income, Subscriptions, Savings, Debts, Goals/Budget) -> "You're set up" summary -> Pro trial card -> Flow. Reminders sheet appears after the tour | `tourend.png`, `tourend2.png`, `tourend3.png` |
+| 5 | Buddgy top category, Arabic | FIXED: Groceries with 2,400 | `buddgy-top-ar.png` |
+| 6 | Builder walk | see below | |
+| 7 | Amounts "5,500 EGP" order | FIXED on Flow rows, Insights/reports, Debts (number then EGP, in Arabic); NOT FIXED in the Buddgy chat answer, which writes "EGP 2,400" (currency first); the Flow hero shows bare numbers | `ar-flow.png`, `ar-debts.png`, `ar-reports.png` |
+
+Arabic answer (verbatim, pasted question "ما هي أعلى فئة صرف عندي"): "أعلى فئة صرف لديك هذا الشهر هي Groceries بإجمالي EGP 2,400." (Quick). The same chat's earlier chip answer: "ذهب معظم أموالك هذا الشهر في قطاع Groceries بإجمالي EGP 2,400، تلاه قطاع Transport بـ 700 EGP، ثم Food بـ EGP 500." Category stays in English (not البقالة) and the currency comes first.
+
+### Check 6 (staff user c: salary 8,000, spending 8,100, credit card 18,000, car loan 3,200/month, personal 3,000)
+- Keyboard on input pages (food 3,000 typed, home bills 3,500, income amount): Continue stays visible and the tab bar is replaced by the keyboard accessory bar. OK. On the Add income sheet the primary button hid behind the accessory bar while the field had focus.
+- Save more: 14 questions skipped, then the "Nothing more to ask right now" list marks skipped ones "Skipped"; the plan review and the replace dialog show "Not known yet" for skipped answers. No raw "{...}" placeholder anywhere. Review: This month EGP 8,000, Must pay 6,200, Left after 1,800, Unplanned 238; "One answer still needed"; lines Groceries 3,000, Car loan 3,200, Repay Ahmed 250, safety nets 715/596. Approve -> toast "Save more - December 2026 is now active" with Undo, modal "Your first plan is ready". `save-review-top.png`, `save-lines.png`, `kb-home.png`, `kb-food.png`
+- Replace + Undo: "Make Get out of debt active?" dialog shows Not known yet -> Not known yet rows; Make active then Undo tapped at once: Save more stayed Active, Get out of debt stayed Ready (Undo worked). `replace1.png`, `undo1.png`
+- Get out of debt: the first screen is "Tell me about your month" (with 72% already known), NOT "Choose who is paid first", which never appeared in the whole walk. The resulting plan is identical to Save more (same 6,200/1,800/238 and same lines).
+- Blank: opens "Build it yourself" prefilled with the guided plan (Groceries 3000, Car loan 3,200; Left to assign 1,800), not an empty plan. (frame pruned)
+- Buddgy "Open the budget builder": reply card "Build your budget" with Open Budget Builder / Not now, the button opens the builder. `bchat3.png`
+- Arabic and dark pass (in-app theme and language): Budget, builder home and first question render with no overflow or truncation. The plan carousel starts at the left edge in Arabic (not mirrored). `ar-builder.png`, `ar-builder2.png`
+
+### New findings
+- P2: the credit card debt (QNB 18,000) is missing from the plan: "When each debt is cleared" counts 2 debts of 3 and no card payment line exists; seeded without a minimum payment, so check whether a card with no minimum should still get a line.
+- P2: Get out of debt builds the same plan as Save more, with no debt ordering step ("Choose who is paid first" never shows).
+- P2: reset-password success: no "password updated" message on the sign-in screen after the reset.
+- P3: Settings change password after an out-of-band password change shows "Reset link expired" (misleading wording for a 401).
+- P3: Buddgy answer: currency before the number ("EGP 2,400") and English category name in an Arabic reply.
+- P3: Blank prefilled; skipped list wording "Skipped" vs "Not known yet" elsewhere; add-income primary button disabled with no hint until a name is typed (hint "Enter an amount to continue" disappears).
+- P3: transient light spinner after the reset shows a white status bar clock (unreadable) for a moment.
+- P3: Insights shows the raw word "circle" next to a category (seed icon name; may be a seed artifact).
