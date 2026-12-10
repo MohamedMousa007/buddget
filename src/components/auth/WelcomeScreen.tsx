@@ -3,8 +3,6 @@
 import { useForcedDarkStatusBar } from '@/lib/native/useForcedDarkStatusBar'
 import type { CSSProperties } from 'react'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
-import { useAuth } from '@/components/auth/auth-context'
-import { emailLocalPart } from '@/lib/auth/emailLocalPart'
 import { BuddgetWordmark } from '@/components/brand'
 
 function getGreeting(hour: number, isArabic: boolean): string {
@@ -35,15 +33,12 @@ const ACCENT: CSSProperties = { fontWeight: 700, color: 'var(--color-brand-prima
 
 export function WelcomeScreen() {
   useForcedDarkStatusBar()
-  const { user } = useAuth()
   const profileName = useFinanceStore((s) => s.profile.name)
   const language = useFinanceStore((s) => s.settings.language)
   const isArabic = language === 'ar'
 
-  // Personal greeting from the first frame: the real name once the profile has
-  // loaded, otherwise the signed-in user's own email local-part (their own
-  // address — no privacy concern). Never blank on first sign-in.
-  const name = profileName?.trim() || emailLocalPart(user?.email ?? '')
+  // No name yet or none saved: the greeting stands alone, never the email's local part.
+  const name = profileName?.trim()
 
   const hour = new Date().getHours()
   const greeting = getGreeting(hour, isArabic)

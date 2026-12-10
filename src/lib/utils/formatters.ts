@@ -45,7 +45,7 @@ export function formatCompact(n: number, locale: 'en' | 'ar' = 'en'): string {
  * exists (₮), otherwise a close-enough sign ($ for USDC since it's USD-
  * pegged).
  */
-const CURRENCY_SYMBOLS: Record<string, string> = {
+export const CURRENCY_SYMBOLS: Record<string, string> = {
   // AED uses the Central Bank of the UAE's March-2025 dirham mark, rendered
   // via inline SVG in `CurrencyLabel` since font support is still rare.
   // The string form "Dh" below is the plain-text fallback used anywhere
