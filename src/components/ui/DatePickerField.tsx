@@ -61,7 +61,7 @@ export function DatePickerField({
     ? (placeholder ?? t.common.selectDate)
     : mode === 'month'
       ? `${(locale === 'ar' ? MON_AR : MONS)[Number(value.slice(5, 7)) - 1]} ${value.slice(0, 4)}`
-      : `${formatDatePillLabel(value, locale, t.expenseForm.today)}${withYear ? ` ${value.slice(0, 4)}` : ''}`
+      : ((day) => (withYear && day !== t.expenseForm.today ? `${day} ${value.slice(0, 4)}` : day))(formatDatePillLabel(value, locale, t.expenseForm.today))
   const clock = time ? time.value || (time.defaultNow ? nowClock() : '') : ''
   const clockAt = time && mode === 'day' && value ? mergeDayTime(value, clock) : undefined
   const shown = clockAt ? `${label} · ${formatClock(new Date(clockAt), locale)}` : label

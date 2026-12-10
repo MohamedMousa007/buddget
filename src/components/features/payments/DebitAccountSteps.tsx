@@ -22,7 +22,7 @@ export const isDebitBank = (id: string): boolean => PAYMENT_BRANDS[id]?.type ===
  */
 export function debitBankItems(
   popularIds: readonly string[], excludeTypes: readonly PaymentMethodType[] | undefined, counts: ReadonlyMap<string, number>,
-  labels: { popular: string; all: string; accounts: (n: number) => string },
+  labels: { popular: string; all: string; accounts: (n: number) => string; kind?: (type: PaymentMethodType) => string; fullName?: boolean },
 ): ProviderPickerItem[] {
   const ids = Object.keys(PAYMENT_BRANDS).filter((id) => !excludeTypes?.includes(PAYMENT_BRANDS[id].type) && !PAYMENT_BRANDS[id].retired
     && isDebitBank(id))
@@ -33,7 +33,7 @@ export function debitBankItems(
     const n = counts.get(id) ?? 0
     return {
       id, group, name: b.name,
-      subtitle: n > 0 ? labels.accounts(n) : `${PAYMENT_TYPE_META[b.type].label}${b.full ? ` · ${b.full}` : ''}`,
+      subtitle: n > 0 ? labels.accounts(n) : `${labels.kind?.(b.type) ?? PAYMENT_TYPE_META[b.type].label}${b.full && labels.fullName !== false ? ` · ${b.full}` : ''}`,
       glyph: <BrandMark name={b.name} color={b.colors[0]} size={38} logo={bankLogoSrc(id)} />,
       trailing: n > 0 ? <ChevronRight aria-hidden className="size-4 shrink-0 text-[var(--color-brand-text-muted)] rtl:rotate-180" /> : undefined,
     }

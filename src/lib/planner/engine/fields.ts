@@ -49,7 +49,8 @@ const keyed = (table: Loose, name: Loose, fallback: Loose) => {
   for (const [words, cat] of table) if (words.some((w: Loose) => n.includes(w))) return cat
   return fallback
 }
-const BILLS = [[['electric'], 'utilities.electricity'], [['water'], 'utilities.water'], [['gas', 'cylinder'], 'utilities.gas'], [['internet', 'wifi'], 'utilities.internet'], [['mobile', 'phone'], 'utilities.mobile']]
+// Arabic names too: the bill rows show the Arabic name, and an edit stores what is typed (device round 4, finding 19).
+const BILLS = [[['electric', 'كهرباء'], 'utilities.electricity'], [['water', 'مياه', 'مية'], 'utilities.water'], [['gas', 'cylinder', 'غاز', 'أنبوبة', 'انبوبة'], 'utilities.gas'], [['internet', 'wifi', 'إنترنت', 'انترنت', 'النت', 'واي فاي'], 'utilities.internet'], [['mobile', 'phone', 'محمول', 'موبايل', 'هاتف', 'تليفون'], 'utilities.mobile']]
 // Council (docs/qa/prelaunch/council-taxi-need.md): every way of getting around is a need, a taxi too; ride-hailing
 // stays a want only when it is named as lifestyle.
 const TRANSPORT = [[['fuel', 'petrol'], 'transport.fuel']]

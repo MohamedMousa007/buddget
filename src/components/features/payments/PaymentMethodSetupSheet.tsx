@@ -35,7 +35,7 @@ import { CARD_THEMES, cardLook, nearestCardTheme, type CardStyle, type CardTheme
 import { useEscapeClose } from '@/hooks/useEscapeClose'
 import { ProviderPickerSheet } from '@/components/features/payments/ProviderPickerSheet'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
-import { useT } from '@/lib/i18n'
+import { useLocale, useT } from '@/lib/i18n'
 import { cardDayError, parseCardDay } from '@/lib/debts/cardTerms'
 import {
   PAYMENT_TYPE_META, CARD_SETUP_TYPES, PAYMENT_BRANDS, QUICK_ADD, QUICK_ADD_BLEND, asCardType,
@@ -107,6 +107,7 @@ export function PaymentMethodSetupSheet({
   embedded = false, summary, onBack, excludeTypes, planFields = false,
 }: Props) {
   const t = useT()
+  const { locale } = useLocale()
   const addPaymentMethod = useFinanceStore((s) => s.addPaymentMethod)
   const updatePaymentMethod = useFinanceStore((s) => s.updatePaymentMethod)
   const updateDebt = useFinanceStore((s) => s.updateDebt)
@@ -391,7 +392,7 @@ export function PaymentMethodSetupSheet({
   const parentAccount = parentAccountId ? paymentMethods.find((m) => m.id === parentAccountId) : undefined
   const debitItems = useMemo(
     () => (debitFlow && type === 'debit_card'
-      ? debitBankItems(popularIdsOf(baseCurrency), excludeTypes, new Map([...byBrand].map(([k, v]) => [k, v.length])), { popular: t.paymentMethods.popularOptions, all: t.paymentMethods.allProviders, accounts: flow.accountsCount })
+      ? debitBankItems(popularIdsOf(baseCurrency), excludeTypes, new Map([...byBrand].map(([k, v]) => [k, v.length])), { popular: t.paymentMethods.popularOptions, all: t.paymentMethods.allProviders, accounts: flow.accountsCount, kind: (k) => t.expenseForm.paymentTypeLabels[k], fullName: locale !== 'ar' })
       : undefined),
     [debitFlow, type, baseCurrency, excludeTypes, byBrand, t, flow],
   )

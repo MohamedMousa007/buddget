@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/input'
 import { useLocale, useT } from '@/lib/i18n'
-import { cardKindLabel } from '@/components/features/accounts/accountDisplay'
 import { PAYMENT_BRANDS, brandIssuesType } from '@/lib/payment/paymentMethodDefaults'
 import { rgba } from '@/lib/utils/color'
 import type { PaymentMethodType } from '@/lib/store/types'
@@ -238,7 +237,7 @@ export function ProviderPickerSheet({
                   <span className="block truncate text-[0.90625rem] font-semibold text-[var(--color-brand-text-primary)]">{b.name}</span>
                   <span className="block text-[0.6875rem] font-medium text-[var(--color-brand-text-muted)]">
                     {/* Device round 4, finding 19: the kind in the reader's language; the English legal name only in English. */}
-                    {cardKindLabel(issuesType ?? b.type, t.accountsPage)}{b.full && locale !== 'ar' ? ` · ${b.full}` : ''}
+                    {t.expenseForm.paymentTypeLabels[issuesType ?? b.type]}{b.full && locale !== 'ar' ? ` · ${b.full}` : ''}
                   </span>
                 </span>
                 {sel && <Check className="h-[18px] w-[18px] shrink-0 text-[var(--color-brand-primary-ink)]" />}
