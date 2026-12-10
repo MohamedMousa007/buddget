@@ -2,7 +2,7 @@
 
 import { planLimitReached } from '@/lib/usage/planGate'
 import { intlTag } from '@/lib/i18n/dateFormat'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { PageBody } from '@/components/layout/PageContainer'
 import { IconButton } from '@/components/ui/IconButton'
@@ -13,7 +13,7 @@ import { usePlanActions } from '@/hooks/usePlanActions'
 import { History } from 'lucide-react'
 import { summarizePlan } from '@/lib/budget/planSummary'
 import { everydayPace } from '@/lib/budget/monthSummary'
-import { fallbackPlanId, selectActivePlan } from '@/lib/budget/activePlan'
+import { approvePlan, fallbackPlanId, selectActivePlan } from '@/lib/budget/activePlan'
 import { useLocale } from '@/lib/i18n'
 import { usePlanView } from '@/hooks/usePlanView'
 import { navigate } from '@/lib/navigation/navigate'
@@ -85,14 +85,11 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
   }, [accountClosedCycles])
   const monthClose = useMonthClose()
   const [closeOpen, setCloseOpen] = useState(false)
-  // The status a just-approved plan had before approval: Undo on its first activation takes the approval back too.
-  const approvedFrom = useRef<{ id: string; status: BudgetPlan['status'] } | null>(null)
+  // `statusBefore`: a just-approved plan's status before approval, so Undo on its first activation takes the approval back.
   const onActivate = useCallback(
-    (id: string) => {
-      const from = approvedFrom.current
-      approvedFrom.current = null
+    (id: string, statusBefore?: BudgetPlan['status']) => {
       if (store.getState().activeBudgetPlanId) setActivateId(id)
-      else planActions.activate(id, from?.id === id ? from.status : undefined)
+      else planActions.activate(id, statusBefore)
     },
     [planActions, store],
   )
@@ -150,11 +147,9 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         onApprove={(id, cheerText) => {
           // The first plan gets the cheer; capture it before the activation changes what "first" means.
           const first = !store.getState().activeBudgetPlanId && !store.getState().budgetPlans.some((x) => x.id !== id && x.status === 'ready')
-          const before = store.getState().budgetPlans.find((x) => x.id === id)?.status
-          approvedFrom.current = before && before !== 'ready' ? { id, status: before } : null
-          store.getState().updateBudgetPlan(id, { status: 'ready' })
+          const before = approvePlan(store.getState(), id)
           setStudio(null)
-          finishBuild(id)
+          finishBuild(id, before)
           if (first) setCheer(cheerText)
         }}
       />
@@ -183,9 +178,9 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         flagEmpty={review.flagEmpty}
         initialSkipped={review.skipped}
         onClose={() => setReview(null)}
-        onActivate={(id) => {
+        onActivate={(id, before) => {
           setReview(null)
-          finishBuild(id)
+          finishBuild(id, before)
         }}
         onFinishBuild={() => undefined}
       />

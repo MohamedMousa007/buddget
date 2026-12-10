@@ -17,7 +17,8 @@ import { findLineView } from '@/lib/budget/planView'
 import { canActivate, flaggedBlocks, nextEmpty, nextFlagged, reviewSummary } from '@/lib/budget/reviewState'
 import { templateDraft } from '@/lib/budget/templates'
 import { useLocale } from '@/lib/i18n'
-import type { BudgetBlock } from '@/lib/store/types'
+import type { BudgetBlock, BudgetPlan } from '@/lib/store/types'
+import { approvePlan } from '@/lib/budget/activePlan'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { SplitBar } from './BudgetHero'
 import { monthKeyLabel, inlineMoney } from './chromeFormat'
@@ -41,7 +42,8 @@ export interface PlanFlowProps {
   /** Skip the "Use my data" start screen. */
   startEmpty?: boolean
   onClose: () => void
-  onActivate: (planId: string) => void
+  /** `statusBefore`: the plan's status before this approval, for Undo. */
+  onActivate: (planId: string, statusBefore?: BudgetPlan['status']) => void
   /** Build mode: done with every segment; the plan moves on to review. */
   onFinishBuild: (planId: string, skipped: BudgetBlock[]) => void
 }
@@ -97,8 +99,7 @@ export function PlanFlow({ planId, mode, flagEmpty = false, initialSkipped = [],
   const activate = () => {
     if (busy.current || !canActivate(view, flagged)) return
     busy.current = true
-    useFinanceStore.getState().updateBudgetPlan(planId, { status: 'ready' })
-    onActivate(planId)
+    onActivate(planId, approvePlan(useFinanceStore.getState(), planId))
   }
 
   const lookRight = (blk: BudgetBlock) => {
