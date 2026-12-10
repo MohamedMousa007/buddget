@@ -64,3 +64,52 @@ export function triage({ chosen, title, body }: { chosen: Chosen; title: string;
   const state = confidence >= AUTO_THRESHOLD ? 'auto_triaged' : 'needs_human'
   return { kind, area, severity, state, confidence, toLinear: kind === 'bug' && (state === 'auto_triaged' || severity === 'high' || severity === 'critical') }
 }
+
+// ---- Priority suggestion (DECISIONS.md item 6): a suggestion with reasons, never applied without a person ----------------
+
+export type Priority = 'low' | 'normal' | 'high' | 'urgent'
+const STEPS: readonly Priority[] = ['low', 'normal', 'high', 'urgent']
+export const TRIAGE_TEXT_MAX = 4000
+
+/** Folds Arabic spelling variants so one pattern matches them all: diacritics and tatweel out, alef/ya/ta marbuta unified. */
+export function normalizeArabic(s: string): string {
+  return s
+    .replace(/[ً-ْٰـ]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+}
+
+// Arabic alternatives are written in the normalized form.
+const SIGNALS: Array<{ re: RegExp; priority: Priority; reason: string }> = [
+  { re: /\b(charged twice|double charged|paid twice|refund|paid but (not|no) pro)\b|خصم مرتين|اتخصم مرتين|استرداد|دفعت ولم|دفعت ومش/i, priority: 'urgent', reason: 'Money: charge or refund' },
+  { re: /\b(lost (all )?(my )?data|data (is )?(gone|lost|missing)|transactions? (disappeared|vanished|are gone)|everything (is )?gone)\b|اختفت بياناتي|ضاعت بياناتي|البيانات اختفت|المعاملات اختفت/i, priority: 'urgent', reason: 'Data loss' },
+  { re: /\b(crash(es|ed|ing)?|can'?t (open|sign in|log ?in)|cannot (open|sign in|log ?in)|won'?t open|blank screen|locked out)\b|يتعطل|مش بيفتح|لا يفتح|لا استطيع (تسجيل )?الدخول|مش قادر ادخل/i, priority: 'high', reason: "Can't use the app" },
+  { re: /\b(wrong balance|balance (is )?wrong|duplicate[ds]? (transactions?|entries)|missing money|out of sync)\b|الرصيد غلط|رصيد خطا|مكرره/i, priority: 'high', reason: 'Wrong balance or sync' },
+]
+
+export interface PrioritySuggestion {
+  priority: Priority
+  reasons: string[]
+}
+
+/**
+ * Impact signals from the words, then the kind, then one step up for a paying user (capped at high: only the words can
+ * make a ticket urgent). Staff see it with Accept; it never sets the ticket's priority by itself.
+ */
+export function suggestPriority({ kind, text, isPro }: { kind: TicketKind; text: string; isPro: boolean }): PrioritySuggestion {
+  const folded = normalizeArabic(text.slice(0, TRIAGE_TEXT_MAX))
+  const reasons: string[] = []
+  let priority: Priority = kind === 'feature' || kind === 'praise' ? 'low' : 'normal'
+  if (priority === 'low') reasons.push('Idea or praise')
+  for (const s of SIGNALS) {
+    if (!s.re.test(folded)) continue
+    reasons.push(s.reason)
+    if (STEPS.indexOf(s.priority) > STEPS.indexOf(priority)) priority = s.priority
+  }
+  if (isPro && (priority === 'normal' || priority === 'high')) {
+    if (priority === 'normal') reasons.push('Pro subscriber')
+    priority = 'high'
+  }
+  return { priority, reasons: reasons.slice(0, 5) }
+}

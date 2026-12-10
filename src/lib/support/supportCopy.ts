@@ -24,13 +24,6 @@ export interface SupportCopy {
   closedNotSent: string
   startNew: string
   kindLabel: string
-  bug: string
-  idea: string
-  question: string
-  subject: string
-  subjectHint: string
-  details: string
-  detailsHint: string
   start: string
   startFailed: string
   attachNotSaved: string
@@ -39,6 +32,12 @@ export interface SupportCopy {
   attachSize: string
   attachCount: (max: number) => string
   attachFailed: string
+  attachDuration: string
+  attachVideoSize: string
+  attachOneVideo: string
+  video: string
+  topics: Record<'problem' | 'question' | 'idea' | 'billing', string>
+  messageHint: string
   csatAsk: string
   csatUp: string
   csatDown: string
@@ -66,7 +65,7 @@ const en: SupportCopy = {
   unread: 'Unread',
   composer: 'Write a message',
   send: 'Send',
-  attach: 'Attach a screenshot',
+  attach: 'Add a screenshot or video',
   removeAttachment: (n) => `Remove image ${n}`,
   sending: 'Sending…',
   failed: 'Not sent',
@@ -75,21 +74,20 @@ const en: SupportCopy = {
   closedNotSent: 'Not sent: this conversation is closed.',
   startNew: 'Start a new conversation',
   kindLabel: 'What is it about?',
-  bug: 'Bug',
-  idea: 'Idea',
-  question: 'Question',
-  subject: 'Subject',
-  subjectHint: 'In a few words',
-  details: 'Details',
-  detailsHint: 'What happened, and what did you expect?',
   start: 'Send message',
   startFailed: 'That did not send. Check your connection and try again.',
   attachNotSaved: 'Your message was sent, but the screenshots did not attach. Add them in the conversation.',
   contextNote: 'We attach your app version, device and language so we can help faster.',
-  attachType: 'Only images can be attached.',
+  attachType: 'Only photos and short videos can be attached.',
   attachSize: 'That image is over 5 MB.',
   attachCount: (max) => `Up to ${max} images per message.`,
-  attachFailed: 'The image did not upload. Try again.',
+  attachFailed: 'That file did not upload. Try again.',
+  attachDuration: 'Videos can be up to 30 seconds.',
+  attachVideoSize: 'That video is over 25 MB.',
+  attachOneVideo: 'One video per message.',
+  video: 'Video',
+  topics: { problem: 'Something is wrong', question: 'A question', idea: 'An idea', billing: 'Billing & Pro' },
+  messageHint: 'Tell us what happened, in your own words',
   csatAsk: 'How did we do?',
   csatUp: 'Good',
   csatDown: 'Not good',
@@ -117,7 +115,7 @@ const ar: SupportCopy = {
   unread: 'غير مقروءة',
   composer: 'اكتب رسالة',
   send: 'إرسال',
-  attach: 'أرفق لقطة شاشة',
+  attach: 'أضف لقطة شاشة أو فيديو',
   removeAttachment: (n) => `إزالة الصورة ${n}`,
   sending: 'جارٍ الإرسال…',
   failed: 'لم تُرسل',
@@ -126,21 +124,20 @@ const ar: SupportCopy = {
   closedNotSent: 'لم تُرسل: هذه المحادثة مغلقة.',
   startNew: 'ابدأ محادثة جديدة',
   kindLabel: 'عن ماذا؟',
-  bug: 'مشكلة',
-  idea: 'فكرة',
-  question: 'سؤال',
-  subject: 'الموضوع',
-  subjectHint: 'في كلمات قليلة',
-  details: 'التفاصيل',
-  detailsHint: 'ماذا حدث، وماذا كنت تتوقع؟',
   start: 'أرسل الرسالة',
   startFailed: 'لم تُرسل. تحقّق من الاتصال وحاول مجددًا.',
   attachNotSaved: 'أُرسلت رسالتك، لكن لقطات الشاشة لم تُرفق. أضفها في المحادثة.',
   contextNote: 'نرفق إصدار التطبيق والجهاز واللغة لنساعدك أسرع.',
-  attachType: 'يمكن إرفاق الصور فقط.',
+  attachType: 'يمكن إرفاق الصور ومقاطع الفيديو القصيرة فقط.',
   attachSize: 'حجم الصورة أكبر من 5 ميجابايت.',
   attachCount: (max) => `حتى ${max} صور في الرسالة.`,
-  attachFailed: 'لم تُرفع الصورة. حاول مجددًا.',
+  attachFailed: 'لم يُرفع الملف. حاول مجددًا.',
+  attachDuration: 'الفيديو حتى 30 ثانية.',
+  attachVideoSize: 'حجم الفيديو أكبر من 25 ميجابايت.',
+  attachOneVideo: 'فيديو واحد في الرسالة.',
+  video: 'فيديو',
+  topics: { problem: 'هناك مشكلة', question: 'سؤال', idea: 'فكرة', billing: 'الاشتراك والدفع' },
+  messageHint: 'أخبرنا بما حدث، بكلماتك',
   csatAsk: 'كيف كانت تجربتك معنا؟',
   csatUp: 'جيدة',
   csatDown: 'غير جيدة',

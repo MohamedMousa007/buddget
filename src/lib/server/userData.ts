@@ -241,6 +241,23 @@ export async function removeAvatarObject(admin: ServiceClient, uid: string): Pro
   }
 }
 
+/** Every photo and video the user attached to support messages (`support-attachments/<uid>/`), in batches of 100. */
+export async function removeSupportMedia(admin: ServiceClient, uid: string): Promise<string[]> {
+  try {
+    const bucket = admin.storage.from('support-attachments')
+    for (let round = 0; round < 50; round++) {
+      const { data, error } = await bucket.list(uid, { limit: 100 })
+      if (error) return [`support media: ${error.message}`]
+      if (!data?.length) return []
+      const { error: removeError } = await bucket.remove(data.map((f) => `${uid}/${f.name}`))
+      if (removeError) return [`support media: ${removeError.message}`]
+    }
+    return ['support media: more files left than one pass removes']
+  } catch (e) {
+    return [`support media: ${e instanceof Error ? e.message : 'removal failed'}`]
+  }
+}
+
 /**
  * Stamps the reset so every other device of the account drops its local copy instead of pushing it back up.
  * Also blanks what the profile learned from the data (household, rent, budget answers, active plan).

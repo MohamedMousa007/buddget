@@ -19,7 +19,12 @@ export const ticketCreateBody = z.object({
 })
 
 export const ticketUpdateBody = z.object({
-  op: z.enum(['reply', 'update', 'board', 'delete']).optional(),
+  op: z.enum(['reply', 'update', 'board', 'delete', 'assign', 'triage_accept', 'linear_link', 'linear_unlink']).optional(),
+  /** After a public reply: wait for the user (default), keep in progress, or resolve. */
+  then: z.enum(['wait', 'progress', 'resolve']).optional(),
+  role: z.enum(['owner', 'collaborator', 'remove']).optional(),
+  targetId: z.string().nullable().optional(),
+  ref: z.string().max(300).optional(),
   boardState: z.string().optional(),
   boardTitle: z.string().optional(),
   boardSummary: z.string().optional(),
