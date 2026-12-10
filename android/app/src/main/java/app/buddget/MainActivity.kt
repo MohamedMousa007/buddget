@@ -49,6 +49,12 @@ class MainActivity : BridgeActivity() {
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig) // SystemBars repaints the bar strips in the OS theme colour here
         SystemBarBackgroundPlugin.repaint(this)
+        SafeAreaPadding.reapply(this)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) SafeAreaPadding.reapply(this)
     }
 
     override fun onRequestPermissionsResult(

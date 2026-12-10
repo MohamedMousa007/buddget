@@ -24,6 +24,15 @@ object SafeAreaPadding {
                 .setInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
                 .build()
         }
-        ViewCompat.requestApplyInsets(decor)
+        reapply(activity)
+    }
+
+    /**
+     * Asks for a fresh inset pass once the window is up. A cold start straight after a theme switch could come up unpadded
+     * because the first pass was missed, and nothing asked again until the keyboard moved.
+     */
+    fun reapply(activity: Activity) {
+        val decor = activity.window.decorView
+        decor.post { ViewCompat.requestApplyInsets(decor) }
     }
 }
