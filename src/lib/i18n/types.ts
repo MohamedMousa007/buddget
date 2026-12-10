@@ -176,6 +176,7 @@ export interface Dictionary {
     confirmDeleteGeneric: string
     getStarted: string
     tryAgain: string
+    loadStalled: string
     /** Month/year picker — year dropdown label */
     yearLabel: string
     /** Accessible label for EN/AR language control */
