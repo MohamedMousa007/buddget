@@ -46,11 +46,28 @@ export type FlowLedgerLook = 'flush' | 'card'
  * amountColor and dimmed. The ledger cross-fades (120 ms) when its content changes.
  */
 export const FLOW_LEDGER_PAGE_DAYS = 40
+/** A page also stops once it holds this many rows (whole days only): a dense ledger mounts ~8 rows a day. */
+export const FLOW_LEDGER_PAGE_ROWS = 60
+
+/** How many leading day groups `pages` pages show: up to `pages` × the day cap and × the row cap, never fewer than one. */
+export function visibleDayCount(groups: readonly FlowLedgerGroup[], pages: number): number {
+  const maxDays = pages * FLOW_LEDGER_PAGE_DAYS
+  const maxRows = pages * FLOW_LEDGER_PAGE_ROWS
+  let rows = 0
+  let n = 0
+  while (n < groups.length && n < maxDays) {
+    rows += groups[n].rows.length
+    if (n > 0 && rows > maxRows) break
+    n++
+  }
+  return n
+}
 
 export function FlowLedger({ groups, fadeKey, look = 'flush' }: { groups: FlowLedgerGroup[]; fadeKey?: string; look?: FlowLedgerLook }) {
   const t = useT()
   const [open, setOpen] = useState<{ key: string; side: SwipeSide } | null>(null)
-  const [limit, setLimit] = useState(FLOW_LEDGER_PAGE_DAYS)
+  const [pages, setPages] = useState(1)
+  const limit = visibleDayCount(groups, pages)
   return (
     <motion.div
       key={fadeKey}
@@ -63,7 +80,7 @@ export function FlowLedger({ groups, fadeKey, look = 'flush' }: { groups: FlowLe
         <DayGroup key={g.key} group={g} open={open} setOpen={setOpen} look={look} />
       ))}
       {groups.length > limit ? (
-        <Button variant="ghost" size="touch" onClick={() => setLimit((n) => n + FLOW_LEDGER_PAGE_DAYS)} className="mx-auto mt-3 flex font-semibold">
+        <Button variant="ghost" size="touch" onClick={() => setPages((n) => n + 1)} className="mx-auto mt-3 flex font-semibold">
           {t.common.showMore}
         </Button>
       ) : null}
