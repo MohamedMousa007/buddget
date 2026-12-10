@@ -192,7 +192,7 @@ function RolesTab({ data, canManage, onEdit, onCreate, onSaved }: { data: StaffD
   const [draft, setDraft] = useState<Record<string, string[]>>({})
   const stepUp = useStepUp()
   const { run, busy } = useAdminAction('/api/admin/staff', async () => { setDraft({}); await onSaved() })
-  const editable = data.actorIsOwner || (canManage || holds(data, 'roles.manage'))
+  const editable = holds(data, 'roles.manage')
   const [copying, setCopying] = useState(false)
   const changed = Object.keys(draft).length
   const held = (r: Role) => draft[r.key] ?? r.permissions

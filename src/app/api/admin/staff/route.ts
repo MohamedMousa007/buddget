@@ -1,4 +1,4 @@
-import { checkMemberOverrides, checkRoleAssignment, checkRolePermissions, type Actor } from '@/lib/admin/delegation'
+import { checkMemberOverrides, checkRoleAssignment, checkRolePermissions, checkRouteEdit, type Actor } from '@/lib/admin/delegation'
 import { OWNER_EMAIL, OWNER_ROLE, PERMISSIONS, can, isPermission, outranks, OWNER_ONLY } from '@/lib/admin/permissions'
 import { bad, guardAdmin, json, type AdminContext } from '@/lib/server/admin/guard'
 import { readValidated, staffBody } from '@/lib/server/admin/bodySchemas'
@@ -59,7 +59,7 @@ function heldBy(ctx: AdminContext, perms: readonly string[]): boolean {
   return ctx.role.key === OWNER_ROLE || perms.every((p) => isPermission(p) && can(ctx.permissions, p))
 }
 
-/** Role-shape ops that roles.manage alone may run; everything about people needs staff.manage. */
+/** Changing what roles can do needs roles.manage (the owner hands it out); everything else keeps needing staff.manage. */
 const ROLE_OPS = new Set(['set_role_permissions', 'duplicate_role'])
 
 export async function POST(req: Request) {
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   const { ctx } = g
   const body = await readValidated(req, staffBody)
   if (!body?.op) return bad('Unknown action.')
-  if (!can(ctx.permissions, 'staff.manage') && !(ROLE_OPS.has(body.op) && can(ctx.permissions, 'roles.manage'))) return bad('Your role does not allow this.', 403)
+  if (!can(ctx.permissions, ROLE_OPS.has(body.op) ? 'roles.manage' : 'staff.manage')) return bad('Your role does not allow this.', 403)
   const actor: Actor = { roleKey: ctx.role.key, rank: ctx.role.rank, permissions: ctx.permissions }
 
   if (body.op === 'invite') {
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     if (!target || body.roleKey === OWNER_ROLE) return bad('Pick a role.')
     if (!outranks(ctx.role.rank, target.rank)) return bad('You can only assign roles below your own.', 403)
     if (!holdsAllPermissions(ctx, target.permissions)) return bad('You can only assign a role whose permissions you hold yourself.', 403)
-    const extra = (body.extraPermissions ?? []).filter(isPermission)
+    const extra = (body.extraPermissions ?? []).filter(isPermission).filter((p) => !(OWNER_ONLY as readonly string[]).includes(p))
     if (!heldBy(ctx, extra)) return bad('You can only grant permissions you hold.', 403)
     const { error } = await ctx.service.from('admin_staff').insert({
       email,
@@ -150,6 +150,7 @@ export async function POST(req: Request) {
     const { data: src } = await ctx.service.from('admin_roles').select('key, rank, permissions, description, color').eq('key', body.fromKey).maybeSingle()
     if (!src || src.key === OWNER_ROLE) return bad('Unknown role.', 404)
     const rank = Math.floor(r.rank ?? Math.max(src.rank, ctx.role.rank + 1))
+    if (!Number.isFinite(rank) || rank < 1) return bad('Rank must be 1 or more.')
     const perms = [...new Set(src.permissions.filter(isPermission).filter((p) => !(OWNER_ONLY as readonly string[]).includes(p)))]
     const v = checkRolePermissions(actor, { key: r.key, rank }, [], perms)
     if (!v.ok) return bad(v.reason, 403)
@@ -157,7 +158,8 @@ export async function POST(req: Request) {
     const { error } = await ctx.service.from('admin_roles').insert({ key: r.key, name: r.name.trim().slice(0, 40), description: (r.description ?? src.description ?? '').slice(0, 200), rank, permissions: perms, is_system: false, color: src.color })
     if (error) return bad(error.code === '23505' ? 'A role with that key exists.' : 'Could not copy the role.', error.code === '23505' ? 409 : 500)
     const { data: srcRoutes } = await ctx.service.from('admin_notify_routes').select('event_key, push, email').eq('role_key', src.key).limit(100)
-    if (srcRoutes?.length) await ctx.service.from('admin_notify_routes').insert(srcRoutes.map((x) => ({ ...x, role_key: r.key, updated_by: ctx.staff.id })))
+    // Routing decides what the copy sees in the Inbox, so it is copied only by someone who may edit that role's routing.
+    if (srcRoutes?.length && checkRouteEdit(actor, { key: r.key, rank }).ok) await ctx.service.from('admin_notify_routes').insert(srcRoutes.map((x) => ({ ...x, role_key: r.key, updated_by: ctx.staff.id })))
     await ctx.audit('staff.role_duplicate', { targetType: 'role', targetId: r.key, summary: `Copied ${src.key} to ${r.key}`, metadata: { permissions: perms, rank } })
     return json({ ok: true })
   }
