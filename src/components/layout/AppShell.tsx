@@ -344,11 +344,12 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
       <RouteAnnouncer />
       <Sidebar />
       <DesktopHeaderBar />
-      {/* Phone bottom clearance 9rem = tab bar clear (76) + Buddgy orb at its lowest (56) + 12 gap, so the last card scrolls clear of both. */}
+      {/* Phone bottom clearance 9rem = tab bar clear (76) + Buddgy orb at its lowest (56) + 12 gap, so the last card scrolls clear of both.
+          /start has neither and pads itself, so it gets none (iOS keeps it, as before). */}
       <main
         id={MAIN_ID}
         tabIndex={-1}
-        className={`outline-none native-scroll ${ownsHeader(navPath) ? 'pt-[calc(env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]' : 'pt-[calc(var(--app-header-h)+env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]'} lg:pt-[calc(var(--app-header-h-lg)+var(--tour-bar-h,0px))] lg:ms-[var(--sidebar-w)] pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-24 min-h-[100dvh] safe-area-x`}
+        className={`outline-none native-scroll ${ownsHeader(navPath) ? 'pt-[calc(env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]' : 'pt-[calc(var(--app-header-h)+env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]'} lg:pt-[calc(var(--app-header-h-lg)+var(--tour-bar-h,0px))] lg:ms-[var(--sidebar-w)] ${navPath === '/start' ? 'pb-0 max-lg:[.platform-ios_&]:pb-[calc(9rem+env(safe-area-inset-bottom,0px))]' : 'pb-[calc(9rem+env(safe-area-inset-bottom,0px))]'} lg:pb-24 min-h-[100dvh] safe-area-x`}
       >
         <PullToRefresh>
           <PendingCapturesChip />

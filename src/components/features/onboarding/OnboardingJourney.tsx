@@ -35,6 +35,8 @@ export function OnboardingJourney() {
   const key = steps.includes(stored) ? stored : (steps.find((s) => STEPS.indexOf(s) > STEPS.indexOf(stored)) ?? steps[steps.length - 1])
   const index = steps.indexOf(key)
 
+  useEffect(() => window.scrollTo(0, 0), [key])
+
   const seen = useRef<StepKey | null>(null)
   useEffect(() => {
     if (seen.current === key) return
