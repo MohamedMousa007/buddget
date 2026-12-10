@@ -34,7 +34,17 @@ vi.mock('@/lib/server/admin/guard', () => {
       maybeSingle: async () => ({ data: name === 'profiles' ? h.profile : name === 'user_settings' ? { language: h.language } : h.ticket }),
       insert: (v: unknown) => { h.inserts.push([name, v]); return name === 'support_ticket_messages' ? h.insert(v) : Promise.resolve({ error: null }) },
       limit: async () => ({ data: name === 'support_ticket_messages' ? h.media : [] }),
-      update: (v: unknown) => { h.updates.push(v); return { eq: async () => ({ error: null }) } },
+      update: (v: unknown) => {
+        h.updates.push(v)
+        // Awaitable after .eq() (plain updates) and chainable to .is().select() (conditional updates).
+        const u: Record<string, unknown> = {
+          eq: () => u,
+          is: () => u,
+          select: async () => ({ data: h.ticket.linear_issue_id ? [] : [{ id: h.ticket.id }], error: null }),
+          then: (res: (r: { error: null }) => unknown) => res({ error: null }),
+        }
+        return u
+      },
       delete: () => ({ eq: async () => ({ error: null }) }),
     })
     return q
@@ -48,6 +58,7 @@ vi.mock('@/lib/server/admin/guard', () => {
 })
 
 import { POST } from './route'
+import { verifiedTicketMarker } from '@/lib/integrations/linearMarker'
 
 const ID = '11111111-1111-4111-8111-111111111111'
 const call = () => POST(new Request('http://x', { method: 'POST' }), { params: Promise.resolve({ id: ID }) })
@@ -283,7 +294,7 @@ describe('Linear link', () => {
   it('stores only a validated identifier and a link built from it', async () => {
     h.body = { op: 'linear_link', ref: 'https://linear.app/buddget/issue/BUD-412/sms-not-added' }
     expect(await (await call()).json()).toEqual({ ok: true, identifier: 'BUD-412', url: 'https://linear.app/buddget/issue/BUD-412' })
-    expect(h.updates).toContainEqual({ linear_issue_id: 'BUD-412', linear_issue_url: 'https://linear.app/buddget/issue/BUD-412' })
+    expect(h.updates).toContainEqual({ linear_issue_id: 'BUD-412', linear_issue_url: 'https://linear.app/buddget/issue/BUD-412', linear_marker_nonce: null })
     expect(h.inserts).toContainEqual(['support_ticket_events', expect.objectContaining({ kind: 'linked', to_value: 'BUD-412' })])
   })
   it('refuses anything that is not a Linear issue', async () => {
@@ -295,6 +306,41 @@ describe('Linear link', () => {
     h.perms = ['support.view', 'support.reply']
     h.body = { op: 'linear_unlink' }
     expect((await call()).status).toBe(403)
+  })
+})
+
+describe('Create in Linear draft (single-use marker nonce)', () => {
+  it('stores a fresh nonce and returns a linear.new link whose marker carries it', async () => {
+    vi.stubEnv('LINEAR_WEBHOOK_SECRET', 'whsec-test')
+    h.body = { op: 'linear_draft' }
+    const res = await call()
+    expect(res.status).toBe(200)
+    const { url } = (await res.json()) as { url: string }
+    const nonce = (h.updates[0] as { linear_marker_nonce: string }).linear_marker_nonce
+    expect(nonce).toMatch(/^[0-9a-f]{16}$/)
+    const marker = verifiedTicketMarker(new URL(url).searchParams.get('description')!, 'whsec-test')
+    expect(marker).toEqual({ number: 7, nonce })
+    vi.unstubAllEnvs()
+  })
+  it('each click rotates the nonce', async () => {
+    vi.stubEnv('LINEAR_WEBHOOK_SECRET', 'whsec-test')
+    h.body = { op: 'linear_draft' }
+    await call()
+    await call()
+    const [a, b] = h.updates as Array<{ linear_marker_nonce: string }>
+    expect(a!.linear_marker_nonce).not.toBe(b!.linear_marker_nonce)
+    vi.unstubAllEnvs()
+  })
+  it('refuses on a linked ticket and without the webhook secret', async () => {
+    vi.stubEnv('LINEAR_WEBHOOK_SECRET', 'whsec-test')
+    h.body = { op: 'linear_draft' }
+    h.ticket = { ...h.ticket, linear_issue_id: 'BUD-1' }
+    expect((await call()).status).toBe(409)
+    vi.stubEnv('LINEAR_WEBHOOK_SECRET', '')
+    h.ticket = { ...h.ticket, linear_issue_id: null }
+    expect((await call()).status).toBe(503)
+    expect(h.updates).toEqual([])
+    vi.unstubAllEnvs()
   })
 })
 

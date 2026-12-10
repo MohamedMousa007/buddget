@@ -5,7 +5,7 @@ import { createServiceRoleClient, type ServiceClient } from '@/lib/supabase/serv
 import { renderServerCopy } from '@/lib/notifications/serverCopy'
 import { getUserDictionary } from '@/lib/server/userDictionary'
 import { linearIssueUrl, parseIssueCreate } from '@/lib/support/linearLink'
-import { verifiedTicketNumber } from '@/lib/integrations/linearMarker'
+import { verifiedTicketMarker } from '@/lib/integrations/linearMarker'
 
 /**
  * Linear tells us an issue was created or moved. A new issue whose description carries a server-signed
@@ -29,8 +29,8 @@ export async function POST(request: Request) {
   const service = createServiceRoleClient()
   const created = parseIssueCreate(body)
   if (created) {
-    const ticketNumber = verifiedTicketNumber(created.description, secret)
-    if (ticketNumber !== null) await linkCreatedIssue(service, created.identifier, ticketNumber)
+    const marker = verifiedTicketMarker(created.description, secret)
+    if (marker) await linkCreatedIssue(service, created.identifier, marker)
     return NextResponse.json({ ok: true })
   }
 
@@ -59,11 +59,13 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true })
 }
 
-async function linkCreatedIssue(service: ServiceClient, identifier: string, ticketNumber: number) {
+async function linkCreatedIssue(service: ServiceClient, identifier: string, marker: { number: number; nonce: string }) {
+  // One conditional update: the nonce must still be the ticket's live one, and linking clears it (single use).
   const { data: linked } = await service
     .from('support_tickets')
-    .update({ linear_issue_id: identifier, linear_issue_url: linearIssueUrl(identifier, process.env.LINEAR_WORKSPACE || undefined) })
-    .eq('number', ticketNumber)
+    .update({ linear_issue_id: identifier, linear_issue_url: linearIssueUrl(identifier, process.env.LINEAR_WORKSPACE || undefined), linear_marker_nonce: null })
+    .eq('number', marker.number)
+    .eq('linear_marker_nonce', marker.nonce)
     .is('linear_issue_id', null)
     .select('id')
   const ticketId = linked?.[0]?.id

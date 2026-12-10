@@ -5950,6 +5950,7 @@ export type Database = {
           last_message_preview: string | null
           linear_issue_id: string | null
           linear_issue_url: string | null
+          linear_marker_nonce: string | null
           number: number
           platform: string | null
           priority: string
@@ -5999,6 +6000,7 @@ export type Database = {
           last_message_preview?: string | null
           linear_issue_id?: string | null
           linear_issue_url?: string | null
+          linear_marker_nonce?: string | null
           number?: never
           platform?: string | null
           priority?: string
@@ -6048,6 +6050,7 @@ export type Database = {
           last_message_preview?: string | null
           linear_issue_id?: string | null
           linear_issue_url?: string | null
+          linear_marker_nonce?: string | null
           number?: never
           platform?: string | null
           priority?: string
