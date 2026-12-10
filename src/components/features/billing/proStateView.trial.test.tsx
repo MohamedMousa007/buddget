@@ -25,7 +25,7 @@ import { buyLineKind, shelfOf } from '@/lib/billing/purchaseFlow'
 const trialMe = { planKey: 'plus_trial', planName: 'Pro trial', status: 'trialing', trialEndsAt: '2026-12-30T00:00:00Z', billingEnabled: true, sparks: null } as unknown as BillingMe
 
 const option = (kind: 'annual' | 'monthly', price: number, priceString: string): PlanOption => ({ kind, price: priceString, perMonth: null, pkg: { product: { price, currencyCode: 'USD', priceString } } as PlanOption['pkg'] })
-const A_PRICE = /\d[.,]\d{2}/
+const A_PRICE = /\d[.,]\d{2}\s?(EGP|AED|SAR|QAR|USD|\$)|(EGP|AED|SAR|QAR|USD|\$)\s?\d/
 
 beforeEach(() => { h.available = true; h.status = 'idle' })
 
