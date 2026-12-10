@@ -22,8 +22,20 @@ export const isStep = (step: string): boolean => (STEP_KEYS as readonly string[]
  * `perMonth` it never sets, so it showed 0), and the date. On time, the date asked for: the plan is paced to it, and the
  * projection's own day lands a little earlier (iOS round 12: 20 Feb 2028 asked, 10 Feb shown).
  */
-export function goalRow(g: Loose): { perMonth: number; date: string | null; months: number | null } {
-  return { perMonth: g.needed ?? 0, date: g.onTime && g.deadline ? g.deadline : g.date ?? null, months: g.months ?? null }
+export function goalRow(g: Loose): { perMonth: number; date: string | null; months: number | null; beforePayday: boolean; fewerPaydays: boolean } {
+  return { perMonth: g.needed ?? 0, date: g.onTime && g.deadline ? g.deadline : g.date ?? null, months: g.months ?? null, beforePayday: Boolean(g.beforePayday), fewerPaydays: Boolean(g.fewerPaydays) }
+}
+
+/**
+ * Council rule 2: with a varying income, what is free in a slow month, shown beside free (the slow month the person gave,
+ * or the labelled fallback). Empty when no income varies or the slow month leaves nothing free (the headline says so).
+ */
+export function leanFreeText(w: ReviewWords, plan: Plan): string {
+  const lean = (plan.verdict as Loose)?.lean
+  if (!lean || !(plan.n.incomes as Loose[]).some((i) => i.varying)) return ''
+  const free = plan.alloc.free - (plan.alloc.income - lean.income)
+  if (free < 0) return ''
+  return w.t(lean.fallback ? 'plan.lean_free_assumed' : 'plan.lean_free', { a: w.money(lean.income, plan.cur), b: w.money(free, plan.cur) })
 }
 
 /** A plan line's name in everyday words: the engine's two reserve lines are renamed. */
@@ -194,6 +206,7 @@ export function extraNote(w: ReviewWords, plan: Plan): string {
 export function spareRowText(w: ReviewWords, plan: Plan, row: SpareRow, index: number): { name: string; text: string; why: string; card: string } {
   const amount = w.money(row.amount, plan.cur)
   const name = row.kind === 'reserve' ? lineLabel(w, { id: row.line, label: row.label }) : row.kind === 'goal' ? w.plain(row.label) : w.label(row.label)
+  if (row.needsRate) return { name, text: w.t('spare.row.rate', { name }), why: '', card: '' }
   const text = row.kind === 'reserve' ? w.t('spare.row.reserve', { amount }) : w.t(row.kind === 'debt' ? 'spare.row.debt' : 'spare.row.goal', { amount, name })
   const why = row.kind !== 'debt' ? '' : row.legalRisk ? w.t('spare.why.legal') : row.estimated ? w.t('spare.why.unknown') : row.top ? w.t('spare.why.highest') : index > 0 ? w.t('spare.why.next') : ''
   return { name, text, why, card: row.inUse ? w.t('spare.card') : '' }

@@ -54,9 +54,11 @@ describe('D48 the spare-money proposal is the first item on the review', () => {
       expect(seen).toEqual([])
       expect(html).not.toMatch(TOKEN)
       expect(html).toContain('data-spare-row="d.qnb"')
-      expect(html).toContain('7,800 EGP')
+      // Council rule 4: the card's rate is unknown, so its row asks for the rate and has no amount and no Accept.
+      expect(html).toContain('data-spare-amount="0"')
       expect(html.indexOf('data-spare')).toBeLessThan(html.indexOf('data-steps'))
-      if (locale === 'en') expect(html).toMatch(/Accept/)
+      if (locale === 'en') expect(html).toContain('Add QNB')
+      if (locale === 'en') expect(html).not.toMatch(/>Accept</)
     })
   }
 })

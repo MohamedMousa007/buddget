@@ -222,6 +222,14 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
   if (qid === 'car.owned') return S([choice('choice', 'Do you have a car?', ['Yes', 'No'])], (v: Loose) => [{ domain: 'set', path: 'car', data: { owned: v.choice.index === 0 } }])
   if (qid === 'car.instalment') return S([choice('choice', 'Is the car paid off?', ['Paid off', 'Instalments left'])], (v: Loose) => [{ domain: 'set', path: 'car', data: { owned: true, financed: v.choice.index === 1 } }])
   if (qid === 'car.fuel') return S([amount('amount', 'Fuel each month', cur)], (v: Loose) => [{ domain: 'spend', data: { cat: 'transport.fuel', value: v.amount, cadence: MONTHLY() } }])
+  // Council rule 13: servicing is paid each month by some and once a year by others; the person says which.
+  if (qid === 'car.car_service') {
+    return S([amount('amount', 'Amount', cur), choice('often', 'How often', OFTEN), opt(date('due', 'When it is next due', { future: true, when: { key: 'often', is: ['Each year'] } }))], (v: Loose, errors: Loose) => {
+      if (v.often.index === 0) return [{ domain: 'spend', data: { cat: 'transport.car_service', value: v.amount, cadence: MONTHLY() } }]
+      if (!v.due) { errors.push({ key: 'due', message: 'A yearly cost needs the date it is next due' }); return [] }
+      return [{ domain: 'spend', data: { cat: 'transport.car_service', value: v.amount, cadence: ANNUAL(v.due) } }]
+    })
+  }
   if (['car.car_service', 'car.car_licence', 'car.car_insurance'].includes(qid)) {
     const cat = `transport.${qid.slice(4)}`
     return S([amount('amount', 'Cost each year', cur), date('due', 'When it is next due', { future: true })], (v: Loose) => [{ domain: 'spend', data: { cat, value: v.amount, cadence: ANNUAL(v.due) } }])
@@ -303,6 +311,7 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
       return tgt({ cadence: { type: 'monthly', window: [v.from, v.to] } })
     })
   }
+  if (family === 'support.relies') return S([choice('choice', 'Would they rely on it?', ['Yes', 'No'])], (v: Loose) => tgt({ relies: v.choice.index === 0 }))
   if (family === 'income.net') return S([choice('choice', 'Is it what reaches you?', ['Yes, after tax and insurance', 'No, it is before deductions'])], (v: Loose) => tgt({ net: v.choice.index === 0 }))
   if (family === 'goal.details') return S([opt(amount('amount', 'Roughly how much it needs', rcur)), opt(date('by', 'By when', { future: true }))], (v: Loose) => tgt({ ...(v.amount ? { target: v.amount } : {}), ...(v.by ? { deadline: v.by } : {}) }))
   if (family === 'goal.past') return S([date('by', 'New date', { future: true })], (v: Loose) => tgt({ deadline: v.by }))

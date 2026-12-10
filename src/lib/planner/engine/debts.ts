@@ -3,8 +3,12 @@ const cmp = (a: Loose, b: Loose) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 // QA1-10: an unknown rate is never ranked as if it were the highest known one. Debts with a known rate come first by
 // rate; a debt with no rate yet comes after them until the person gives it (no rate is invented to rank it).
 const rateOf = (d: Loose) => (d.aprUnknown ? -1 : d.effApr ?? 0)
-/** The proposed order (D44): debts that carry legal risk first, then the highest effective rate, then the smallest. */
-export const proposed = (a: Loose, b: Loose) => Number(Boolean(b.legalRisk)) - Number(Boolean(a.legalRisk)) || rateOf(b) - rateOf(a) || (a.balance ?? 0) - (b.balance ?? 0) || cmp(a, b)
+// Council rule 17: within a legal-risk tier, known rates first (highest first), then debts that could take extra whose
+// rate is unknown (cards, bank debts), then debts that never take extra (instalments, flat-rate, family and friends).
+const neverExtra = (d: Loose) => Boolean(d.flat) || d.standing === 'relational' || ['installment', 'overdraft', 'family', 'friend'].includes(d.kind)
+const classOf = (d: Loose) => (neverExtra(d) ? 2 : d.aprUnknown ? 1 : 0)
+/** The proposed order (D44): legal risk first, then the class above, the highest rate, the smaller balance, then id. */
+export const proposed = (a: Loose, b: Loose) => Number(Boolean(b.legalRisk)) - Number(Boolean(a.legalRisk)) || classOf(a) - classOf(b) || rateOf(b) - rateOf(a) || (a.balance ?? 0) - (b.balance ?? 0) || cmp(a, b)
 
 /** The one debt extra money goes to first. Only debts that can take extra (not instalment or flat-rate plans). */
 export function payoffTarget(debts: Loose, strategy: Loose = 'avalanche') {

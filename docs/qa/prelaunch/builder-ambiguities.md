@@ -1,5 +1,7 @@
 # Budget builder: open decisions from the oracle check
 
+> **Decided 2026-12-10** by a double council: `docs/qa/prelaunch/council-builder-ambiguities.md`. The engine follows its final rules (13, 15, 4, 8, 17, 19 and the lean figure of 2; 10, 1, 14, 16 and 18 confirmed). The options below are kept as the record of what was weighed.
+
 Written 2026-12-10. Source: the five oracle profiles (`docs/qa/prelaunch/builder-oracle.md` on `claude/buddget-financial-planning-arch-d0a0d2`) run through the app's own entry (`buildPlannerPlan`, the PlannerPage path) in `src/lib/planner/__tests__/oracle.profiles.test.ts`, on `claude/planner-spare` plus the fixes in this branch. Each item below is a place where the written rules are silent or disagree with each other. The engine's current behaviour is asserted in the test, with the item's id, and is left as it is until a council decides.
 
 Ids `AMBIGUOUS-n` are the oracle's own numbers. `AMBIGUOUS-17` and `-18` are new.

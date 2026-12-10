@@ -41,13 +41,13 @@ describe('the wedding in "When each goal is reached"', () => {
 })
 
 describe('the pay-day move', () => {
-  test('names the catch-up for the days before the first pay, so it reads against the monthly lines', () => {
+  // Council rule 19 supersedes the catch-up: the first pay-day move is the regular monthly amount.
+  test('the first pay-day move is the regular amount, with no catch-up for the days before it', () => {
     const periods = plan.cashflow.periods as Loose[]
     const first = movesOf(plan).find((m) => m.kind === 'move')!
     const p = periods.find((x) => x.start === first.date)!
     expect(p.income).toBeGreaterThan(0)
-    expect(first.catchUp).toBeGreaterThan(0)
-    expect(first.amount).toBe(Math.min(p.transfer, p.planned + first.catchUp!))
-    expect(first.catchUp).toBe(p.transfer - p.planned)
+    expect(first.amount).toBe(p.planned)
+    expect('catchUp' in first).toBe(false)
   })
 })

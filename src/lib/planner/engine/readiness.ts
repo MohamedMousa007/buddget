@@ -148,6 +148,8 @@ export function readiness(profile: Loose, n: Loose, alloc: Loose, cf: Loose, sna
   capAt('usable', 'an interest rate is unknown', n.debts.some((d: Loose) => d.aprUnknown))
   capAt('usable', 'a due day is assumed', n.debts.some((d: Loose) => d.dueAssumed) || n.commitments.some((c: Loose) => c.dueAssumed))
   capAt('usable', 'some market data is out of date', stale)
+  // Council rule 18: never "detailed" while a pay-day range is still to be asked (the household part already holds it back).
+  capAt('usable', 'a pay-day range is not asked yet', questions.some((x: Loose) => x.id.startsWith('income.window:')))
   if (level !== 'needs_clarification') for (const c of caps) if (LEVELS.indexOf(c.level) < LEVELS.indexOf(level)) level = c.level
 
   const known = knownShare(n, alloc, questions, policy, profile)

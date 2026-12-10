@@ -12,10 +12,11 @@ import type { Debt, Goal, IncomeSource, PaymentMethod, PlannerAnswer, SavingsAcc
 import { saveFields, saveNone, setPrefs } from '../flow/answers'
 import type { AnswerStore } from '../profile/confirmAnswer'
 import { buildPlannerPlan, readPlanner, type PlannerState } from '../profile/fromState'
-import { rankOrder } from '../review/choices'
+import { movesOf, rankOrder } from '../review/choices'
 import { debtOrderOf } from '../review/help'
 import { saveDebtOrder, saveSpare } from '../review/prefs'
-import { headlineOf, spareRowText, spareText, spareWhyNot } from '../review/text'
+import { goalRow, headlineOf, leanFreeText, spareRowText, spareText, spareWhyNot } from '../review/text'
+import { shownColumn } from '../review/steps'
 import type { Loose } from '../types'
 
 // Midday UTC: the local day is 2026-12-10 in Cairo and in New York alike.
@@ -99,8 +100,8 @@ const LOOKUP: Record<string, [RegExp, Reply][]> = {
     [/^utilities\.bills$/, { bills: [{ name: 'Electricity', amount: '700' }, { name: 'Water', amount: '100' }, { name: 'Gas', amount: '100' }, { name: 'Internet', amount: '350' }, { name: 'Mobile', amount: '250' }] }],
     [/^food\.groceries$/, { amount: '5000' }],
     [/^car\.owned$/, { choice: 'Yes' }], [/^car\.instalment$/, { choice: 'Instalments left' }], [/^car\.fuel$/, { amount: '2500' }],
-    // AMBIGUOUS-13: the service question takes only a yearly cost with its date, so "250 a month" is entered as 3,000 a year.
-    [/^car\.car_service$/, { amount: '3000', due: '2027-12-20' }],
+    // Council rule 13: the service question asks each month or each year; P1 pays 250 each month.
+    [/^car\.car_service$/, { amount: '250', often: 'Each month' }],
     [/^car\.car_licence$/, { amount: '1200', due: '2027-12-20' }], [/^car\.car_insurance$/, { amount: '6000', due: '2027-12-20' }],
     [/^debt\.standing:d\.car$/, { choice: ['I could lose the car, the home or a service'] }], [/^debt\.standing:/, { choice: ['Neither'] }],
     // Card B's rate: "I don't know" is leaving the (non-critical) question open.
@@ -113,7 +114,7 @@ const LOOKUP: Record<string, [RegExp, Reply][]> = {
     [/^housing\.status$/, { choice: 'Rented' }], [/^housing\.cost$/, { amount: '6000', day: '5' }],
     [/^utilities\.bills$/, { bills: [{ name: 'Electricity', amount: '400' }, { name: 'Water', amount: '100' }, { name: 'Gas', amount: '100' }, { name: 'Internet', amount: '250' }, { name: 'Mobile', amount: '150' }] }],
     [/^food\.groceries$/, { amount: '3000' }], [/^car\.owned$/, { choice: 'No' }], [/^transport\.any$/, { rides: [{ name: 'Transport', amount: '1500' }] }],
-    [/^support\.family$/, { people: [{ name: 'Parents', amount: '2000' }] }],
+    [/^support\.family$/, { people: [{ name: 'Parents', amount: '2000' }] }], [/^support\.relies:/, { choice: 'No' }],
     [/^lifestyle$|^personal\.any$/, { items: [monthly('Eating out', '2500'), monthly('Clothes', '1500')] }],
     [/^goal\.indexed:/, { choice: 'The price is fixed' }],
   ],
@@ -148,6 +149,7 @@ const LOOKUP: Record<string, [RegExp, Reply][]> = {
     [/^lifestyle$|^personal\.any$/, { items: [monthly('Eating out', '2000')] }],
   ],
 }
+LOOKUP.P2y = [[/^support\.relies:/, { choice: 'Yes' }], ...LOOKUP.P2]
 LOOKUP.P5b = [[/^income\.low:/, 'skip'], ...LOOKUP.P5a.slice(1)]
 
 // ---- the run: the store's answers are the store's own log, written through the flow ----
@@ -236,47 +238,42 @@ describe('P1 debt-heavy (Get out of debt)', () => {
     expect(plan.n.irregular.find((x: Loose) => x.id === 'spend.car.car_licence.0').due).toBe('2027-12-20')
   })
 
-  test('needs, known costs, owed list, lifestyle', () => {
-    // AMBIGUOUS-13: car service is a yearly known cost (250 a month), not a need, so needs are 19,000 and known 850; the
-    // oracle's 19,250 and 600 sum to the same 19,850.
-    expect(tier(plan, 'needs')).toBe(19000)
-    expect(tier(plan, 'known')).toBe(850)
+  test('needs, known costs, owed list, lifestyle (council rule 13: a monthly service is a need)', () => {
+    expect(tier(plan, 'needs')).toBe(19250)
+    expect(tier(plan, 'known')).toBe(600)
     expect(tier(plan, 'owed')).toBe(9050)
     expect(tier(plan, 'living')).toBe(5000)
   })
 
   test('reserve and costly debt', () => {
-    // AMBIGUOUS-1 (12/52) and -13: monthly must 28,050 → starter 28,050 × 12/52 / 6 = 1,078.85 (oracle 1,088.47 on 28,300).
-    expect(funded(plan, 'reserve.starter')).toBe(1078.85)
+    // Council rules 1 and 13: 28,300 × 12/52 = 6,530.77, paced 1,088.47; fuller 3,340.39; free 36,643.99, as in the oracle.
+    expect(funded(plan, 'reserve.starter')).toBe(1088.47)
     expect(funded(plan, 'pm.a#extra')).toBe(27.15)
     expect(funded(plan, 'pm.b#extra')).toBe(0)
-    // 3 × (28,050 + 850) = 86,700 − 6,473.08 = 80,226.92 / 24 = 3,342.79 (oracle 3,340.39 from its starter target).
-    expect(funded(plan, 'reserve.full')).toBe(3342.79)
-    expect(plan.alloc.free).toBe(3665121)
+    expect(funded(plan, 'reserve.full')).toBe(3340.39)
+    expect(plan.alloc.free).toBe(3664399)
   })
 
-  test('D44 order: Card A (highest known rate) before Card B (rate unknown)', () => {
-    const order = plan.debts.proposedOrder as string[]
-    expect(order.indexOf('pm.a')).toBeLessThan(order.indexOf('pm.b'))
+  test('council rule 17: known rates, then unknown rates that can take extra, then instalments by smaller balance', () => {
+    expect(plan.debts.proposedOrder).toEqual(['pm.a', 'pm.b', 'd.app', 'd.car'])
   })
 
-  test('D48: cushion 28,900, Card A 2,900, Card B 4,800 (estimated, AMBIGUOUS-4: no interest month in the cap), instalments excluded', () => {
+  test('council rule 4: Card B (rate unknown) gets no amount, only its rate question; left over 33,743.99', () => {
     const sp = plan.spare
     expect(sp.cushion).toBe(28900 * EGP)
-    expect(sp.rows.map((x: Loose) => [x.id, money(x.amount), x.estimated])).toEqual([['pm.a', 2900, false], ['pm.b', 4800, true]])
+    expect(sp.rows.map((x: Loose) => [x.id, money(x.amount), Boolean(x.needsRate)])).toEqual([['pm.a', 2900, false], ['pm.b', 0, true]])
     expect(money(sp.rows[0].cap)).toBe(2912.85)
-    // AMBIGUOUS-4: an unknown rate adds no interest month: 8,000 − 400 = 7,600.
-    expect(money(sp.rows[1].cap)).toBe(7600)
-    expect(sp.left).toBeGreaterThanOrEqual(sp.cushion)
+    expect(money(sp.left)).toBe(33743.99)
+    expect(spareRowText(en, plan, sp.rows[1], 1).text).toBe("Add NBE Mastercard's rate to size this.")
   })
 
-  test('after Accept on both rows the plan moves exactly those amounts', () => {
+  test('after Accept on Card A the plan moves exactly that amount; the rate row cannot be accepted', () => {
     const before = plan.alloc.free
     expect(saveSpare(r.store, { 'pm.a': true, 'pm.b': true })).toEqual({ ok: true })
     const after = planOf(r)
     expect(funded(after, 'pm.a#extra')).toBe(27.15 + 2900)
-    expect(funded(after, 'pm.b#extra')).toBe(4800)
-    expect(after.alloc.free).toBe(before - 7700 * EGP)
+    expect(funded(after, 'pm.b#extra')).toBe(0)
+    expect(after.alloc.free).toBe(before - 2900 * EGP)
     expect(balanced(after)).toBe(after.alloc.income)
     expect(record(after)).toMatchSnapshot()
     saveSpare(r.store, {})
@@ -302,18 +299,25 @@ describe('P2 saver (Save more)', () => {
     expect(balanced(plan)).toBe(plan.alloc.income)
   })
 
-  test('AMBIGUOUS-15: supporting parents counts as a dependant (+1 month): 4 × 13,500 = 54,000, pace 791.67 (oracle 229.17 on 3 months)', () => {
-    expect(plan.n.reserve.months).toBe(4)
-    expect(funded(plan, 'reserve.full')).toBe(791.67)
-    expect(money(plan.alloc.free)).toBe(26108.33)
+  test('council rule 15: the parents would not rely on the money, so no extra month: 3 × 13,500 = 40,500, pace 229.17', () => {
+    expect(plan.n.reserve.months).toBe(3)
+    expect(funded(plan, 'reserve.full')).toBe(229.17)
+    expect(money(plan.alloc.free)).toBe(26670.83)
   })
 
-  test('D48: AMBIGUOUS-10 support counts in the cushion (13,500); under AMBIGUOUS-15 the reserve row takes all the spare, so there is no laptop row', () => {
+  test('D48 (council rule 10: support counts in the cushion): reserve 5,250 and laptop 7,900', () => {
     const sp = plan.spare
     expect(money(sp.cushion)).toBe(13500)
-    expect(sp.rows.map((x: Loose) => [x.id, money(x.amount)])).toEqual([['reserve.full', 12600]])
-    expect(money(sp.rows[0].cap)).toBe(54000 - 35000 - 791.67)
-    expect(money(sp.left)).toBe(13508.33)
+    expect(sp.rows.map((x: Loose) => [x.id, money(x.amount)])).toEqual([['reserve.full', 5250], ['g.laptop', 7900]])
+  })
+
+  test('council rule 15, yes: they would rely on it, +1 month with its reason: 54,000, pace 791.67, one reserve row of 12,600', () => {
+    const y = planOf(run('P2y', 'save'))
+    expect(y.n.reserve.months).toBe(4)
+    expect(y.n.reserve.reasons.map((x: Loose) => x.why)).toContain('family relies on you')
+    expect(funded(y, 'reserve.full')).toBe(791.67)
+    expect(money(y.alloc.free)).toBe(26108.33)
+    expect(y.spare.rows.map((x: Loose) => [x.id, money(x.amount)])).toEqual([['reserve.full', 12600]])
   })
 })
 
@@ -338,9 +342,35 @@ describe('P3 goal-focused (Plan a big goal)', () => {
     expect(balanced(plan)).toBe(plan.alloc.income)
   })
 
-  test('AMBIGUOUS-8: the plan keeps piastres, the screen shows whole pounds', () => {
+  test('council rule 8: the plan keeps piastres; the shown column is whole pounds and adds up to the income', () => {
     expect(lineOf(plan, 'g.wed').funded).toBe(2142858)
     expect(headlineOf(en, plan).text).toContain('7,192 EGP')
+    const c = shownColumn(plan)
+    expect(c.free).toBe(7192 * EGP)
+    expect(c.steps.reduce((t, x) => t + x.amount, 0) + c.held + c.free).toBe(45000 * EGP)
+  })
+
+  test('council rule 19: the first pay-day move is the regular amount, 22,007.75, with no catch-up; 14 pay days to the date', () => {
+    const first = movesOf(plan).find((m) => m.kind === 'move')!
+    expect(first).toMatchObject({ date: '2026-12-28', amount: 2200775, onPayday: true })
+    expect('catchUp' in first).toBe(false)
+    expect(plan.n.goals[0]).toMatchObject({ payDays: 14, pace: 2142858, beforePayday: false, fewerPaydays: false })
+  })
+
+  test('council rule 19: a date before the next pay day gets no pace and says so; the status does not change', () => {
+    const s = stateOf(r)
+    const early = buildPlannerPlan({ ...s, goals: [{ ...s.goals[0], targetDate: '2026-12-20' }] } as PlannerState, NOW).plan as Loose
+    expect(early.n.goals[0]).toMatchObject({ payDays: 0, pace: 0, beforePayday: true })
+    expect(early.status).toBe('ok')
+    expect(goalRow(early.goals[0]).beforePayday).toBe(true)
+  })
+
+  test('council rule 19: a second income on the same pay date does not double the pace', () => {
+    const s = stateOf(r)
+    const second = { ...s.incomeSources[0], id: 'inc.side', name: 'Side job', amount: 1000 }
+    const two = buildPlannerPlan({ ...s, incomeSources: [...s.incomeSources, second] } as PlannerState, NOW).plan as Loose
+    expect(two.n.payPerMonth).toBe(1)
+    expect(two.n.goals[0]).toMatchObject({ payDays: 14, pace: 2142858 })
   })
 })
 
@@ -426,5 +456,7 @@ describe('P5 variable income (Save more)', () => {
     expect(money(pb.alloc.free)).toBe(11312.5)
     expect(pb.spare).toBeNull()
     expect(record(pb).open).toEqual(['income.low:inc.free!'])
+    // Council rule 2: the slow month's figure is shown beside free.
+    expect(leanFreeText(en, pb)).toBe('In a slow month (24,000 EGP, assumed): 5,313 EGP free')
   })
 })

@@ -24,16 +24,16 @@ export function spareProposal(n: Loose, policy: Loose, parts: Loose[], free: num
   if (spare <= 0) return null
 
   // Debts that can take extra (not an instalment, overdraft, flat-rate or family debt), in the D44 proposed order. Cap:
-  // balance + one month's interest at its rate (none when the rate is unknown: the row is an estimate) - this month's
-  // minimum - the pace extra already planned. A card is taken as still in use (D40/D45): the plan cannot know it is not, and
+  // balance + one month's interest at its rate - this month's minimum - the pace extra already planned, never below 0.
+  // Council rule 4 (D12): a debt whose rate is unknown gets no amount, only a row asking for its rate. A card is taken as still in use (D40/D45): the plan cannot know it is not, and
   // "it reaches 0 only if new charges are paid in full" is true either way.
   const debts = (): Target[] => n.debts
     .filter((d: Loose) => d.balance > 0 && !d.balanceUnknown && !d.flat && d.standing !== 'relational' && !['installment', 'overdraft', 'family', 'friend'].includes(d.kind))
     .sort(proposed)
     .map((d: Loose) => ({
       id: d.id, kind: 'debt', line: `${d.id}#extra`, label: d.label,
-      cap: d.balance + (d.aprUnknown ? 0 : Math.round(d.balance * d.r)) - funded((p) => p.ref === d.id && p.kind === 'debt_min') - funded((p) => p.id === `${d.id}#extra`),
-      estimated: Boolean(d.aprUnknown), top: !d.aprUnknown && d.effApr != null && n.debts.every((x: Loose) => x.id === d.id || !(x.balance > 0) || (x.effApr ?? -1) <= d.effApr), inUse: d.kind === 'credit_card', legalRisk: Boolean(d.legalRisk),
+      cap: d.aprUnknown ? 0 : Math.max(0, d.balance + Math.round(d.balance * d.r) - funded((p) => p.ref === d.id && p.kind === 'debt_min') - funded((p) => p.id === `${d.id}#extra`)),
+      estimated: false, ...(d.aprUnknown ? { needsRate: true } : {}), top: !d.aprUnknown && d.effApr != null && n.debts.every((x: Loose) => x.id === d.id || !(x.balance > 0) || (x.effApr ?? -1) <= d.effApr), inUse: d.kind === 'credit_card', legalRisk: Boolean(d.legalRisk),
     }))
   const reserve = (): Target[] => [{
     id: 'reserve.full', kind: 'reserve', line: 'reserve.full', label: 'Full reserve',
@@ -48,8 +48,10 @@ export function spareProposal(n: Loose, policy: Loose, parts: Loose[], free: num
   const step = policy.spareRoundTo * unitOf(n.planCur)
   const rows: SpareRow[] = []
   let left = spare
-  for (const t of targets.filter((x) => x.cap > 0)) {
-    if (rows.length >= policy.spareMaxRows || left <= 0) break
+  for (const t of targets) {
+    if (t.needsRate) { rows.push({ ...t, amount: 0, accepted: false }); continue }
+    if (!(t.cap > 0)) continue
+    if (rows.filter((r) => r.amount > 0).length >= policy.spareMaxRows || left <= 0) break
     const raw = Math.min(t.cap, left)
     const amount = Math.floor(raw / step) * step
     if (amount <= 0) continue
@@ -57,7 +59,7 @@ export function spareProposal(n: Loose, policy: Loose, parts: Loose[], free: num
     rows.push({ ...t, amount, accepted: accepted?.[t.id] === true })
   }
   const kept = rows
-  if (!kept.length && targets.some((x) => x.cap > 0)) return null
+  if (!kept.some((r) => r.amount > 0 || r.needsRate) && targets.some((x) => x.cap > 0)) return null
 
   // Save more while a costly debt is open: its rate beside what savings earn (D27). The person decides.
   // The dearest open debt that could take extra: a known rate first, highest first; an unknown card rate after.
@@ -66,7 +68,7 @@ export function spareProposal(n: Loose, policy: Loose, parts: Loose[], free: num
   const saving = n.threshold?.basis === 'fallback' ? null : n.threshold?.apr ?? null
   return {
     free, cushion, months, spare, left: free - kept.reduce((t, r) => t + r.amount, 0), rows: kept,
-    reason: targets.some((x) => x.cap > 0) ? null : 'no_target',
+    reason: kept.length || targets.some((x) => x.cap > 0) ? null : 'no_target',
     compare: costly ? { id: costly.id, label: costly.label, rate: costly.aprUnknown ? null : costly.effApr ?? null, saving } : null,
   }
 }

@@ -171,7 +171,7 @@ export function allocate(n: Loose, policy: Loose, snap: Loose, scenario: Loose =
   const owedShort = parts.filter((p: Loose) => MUST.has(p.tier)).reduce((s: Loose, p: Loose) => s + (p.want - p.funded), 0) - undistributed
   const spare = intent && !rankNeeded && owedShort <= 0 && avail > 0 ? spareProposal(n, policy, parts, avail, intent, chosenGoal, prefs.spare) : null
   for (const r of spare?.rows ?? []) {
-    if (!r.accepted) continue
+    if (!r.accepted || !(r.amount > 0)) continue
     const p = parts.find((x: Loose) => x.id === r.line && (r.kind !== 'goal' || x.kind === 'goal'))
     if (p) { p.want += r.amount; p.funded += r.amount; p.spare = (p.spare ?? 0) + r.amount }
     else parts.push({ id: r.line, ref: r.id, kind: r.kind === 'debt' ? 'debt_extra' : r.kind, tier: r.kind === 'debt' ? 'costly' : r.kind === 'goal' ? 'goals' : 'reserve', want: r.amount, funded: r.amount, spare: r.amount })
