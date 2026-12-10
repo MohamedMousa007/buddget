@@ -200,7 +200,7 @@ export function ProStateView({ me }: { me: BillingMe }) {
             mark: p.card.includedMark,
             included: p.card.included(Math.max(PRO_PACK_BONUS, rewards?.packBonusPercent ?? 0)),
             billing: trial
-              ? [...(yearly ? [p.card.thenPrice(yearly.price)] : []), p.card.noCharge]
+              ? (yearly ? [p.card.thenPrice(yearly.price), p.card.noCharge] : [p.card.noCharge, ''])
               : !fromStore ? [c.proName, view.until ? p.card.ends(date(view.until)) : '']
                 : [periodPrice, view.until ? (ending ? p.card.ends(date(view.until)) : p.card.next(date(view.until))) : ''],
           }}
