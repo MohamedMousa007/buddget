@@ -15,6 +15,8 @@ export interface NetWorthInput {
   debtRemaining: number
   /** Money others still owe the user, in base (D43): an asset. Absent = 0. */
   receivablesRemaining?: number
+  /** Credit on credit cards in base (CARD-AUDIT-1): an asset, never cash. Absent = 0. */
+  cardCredit?: number
   /**
    * Sum of tracked account balances in base currency; absent (0) when no account is tracked. The pockets listed in
    * `heldInPocketIds` are skipped (their money already sits inside an account balance).
@@ -35,6 +37,8 @@ export interface NetWorthResult {
   totalDebt: number
   /** Money others still owe the user (an asset, already inside `netWorth`). */
   totalReceivables: number
+  /** Credit on cards: paid in beyond what was owed (an asset line, already inside `netWorth`). */
+  totalCardCredit: number
   /** Tracked accounts total (base currency), when the accounts basis is in use. */
   accountsTotal: number | null
   baseCurrency: Currency
@@ -79,7 +83,7 @@ export function computeNetWorth(i: NetWorthInput): NetWorthResult {
   if (holdingsInBase === null) valuationIncomplete = true
   else totalInvestments += holdingsInBase
 
-  const netWorth = totalSavings + totalInvestments + (i.accountsBasis ?? 0) + (i.receivablesRemaining ?? 0) - i.debtRemaining
+  const netWorth = totalSavings + totalInvestments + (i.accountsBasis ?? 0) + (i.receivablesRemaining ?? 0) + (i.cardCredit ?? 0) - i.debtRemaining
 
   const netWorthSecondary =
     settings.showSecondaryCurrency && settings.secondaryCurrency
@@ -97,6 +101,7 @@ export function computeNetWorth(i: NetWorthInput): NetWorthResult {
     totalInvestments,
     totalDebt: i.debtRemaining,
     totalReceivables: i.receivablesRemaining ?? 0,
+    totalCardCredit: i.cardCredit ?? 0,
     accountsTotal: i.accountsBasis ?? null,
     baseCurrency: base,
     netWorthGoldIncomplete,

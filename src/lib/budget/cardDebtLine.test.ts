@@ -32,6 +32,11 @@ describe('budget line spend for a credit card', () => {
     expect(debtLineSpendByDebt([card], ctx([credit, pay('b', 'card', '2026-10-15', 1000)]), MONTH, 1).card).toBe(1000)
   })
 
+  it('CARD-AUDIT-1: paying 1,500 on a carried 1,000 counts 1,000 on the line; the extra is credit on the card, not a debt cost', () => {
+    const card = debt({ id: 'card', debtType: 'credit_card', startingBalance: 1000, linkedPaymentMethodId: 'pm' })
+    expect(debtLineSpendByDebt([card], ctx([pay('p', 'card', '2026-10-15', 1500)]), MONTH, 1).card).toBe(1000)
+  })
+
   it('counts the part of a payment that pays down the balance carried in at setup, oldest balance first', () => {
     const card = debt({ id: 'card', debtType: 'credit_card', startingBalance: 2000, linkedPaymentMethodId: 'pm' })
     const payments = [pay('a', 'card', '2026-09-15', 1500), pay('b', 'card', '2026-10-15', 1000)]

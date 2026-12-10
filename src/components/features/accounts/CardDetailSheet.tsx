@@ -139,6 +139,12 @@ export function CardDetailSheet({ open, onClose, card, parent, masked, onEdit, o
             {v9.owedSplit(money(Math.max(0, owed - plans.left), details.currency), money(plans.left, details.currency), plans.plans.length)}
           </p>
         ) : null}
+        {details.credit ? (
+          <p dir="auto" className="mt-1 text-end text-xs text-[var(--color-brand-text-secondary)]">
+            {t.cardCredit(money(details.credit, details.currency))}
+            {details.duplicatePaymentIds ? ` · ${t.possibleDuplicate}` : ''}
+          </p>
+        ) : null}
         {facts ? <p dir="auto" className="mt-2 text-xs text-[var(--color-brand-text-secondary)]">{facts}</p> : null}
         {plans && plans.plans.length > 0 ? (
           <div className="mt-3 border-t border-[var(--color-brand-border)] pt-3">

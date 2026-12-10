@@ -1,4 +1,5 @@
 import { tryConvertCurrency } from '@/lib/utils/currency'
+import { totalCardCredit } from '@/lib/debt/computeCreditCardBalance'
 import type { BudgetPlanCategory, FinanceStore } from '@/lib/store/types'
 import { isOwedToUser } from '@/lib/debts/debtDirection'
 import { planForMonth } from '@/lib/budget/activations'
@@ -110,6 +111,7 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
       debtRemainingTotal: 0,
       debtRemainingIncomplete: false,
       receivableRemainingTotal: 0,
+      cardCreditTotal: 0,
       baseCurrency: settings.baseCurrency,
       incomeBlocked: false,
       daysElapsed: 1,
@@ -277,6 +279,9 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
   const { total: receivableRemainingTotal } = totalDebtRemainingDetail(
     debts.filter(isOwedToUser), debtPayments, settings.baseCurrency, exchangeRates, goldPricePerGram, goldOk, expenses
   )
+  // Credit on cards (CARD-AUDIT-1): paid in beyond what was owed. An asset in net worth, never cash or spendable.
+  const cardCreditTotal = totalCardCredit(debts.filter((d) => !isOwedToUser(d)), { expenses, payments: debtPayments, debts },
+    (a, from, to) => tryConvertCurrency(a, from, to, exchangeRates), settings.baseCurrency)
 
   // Cash that actually left the account this month — the flow side of net worth.
   // Distinct from `totalSpentExcludingSavings` (consumption), which every budget/pace
@@ -367,6 +372,8 @@ export function computeMonthlyStats(input: MonthlyStatsInput) {
     debtRemainingIncomplete,
     /** What others still owe the user, in base currency: an asset in net worth. */
     receivableRemainingTotal,
+    /** Credit sitting on credit cards (paid in beyond what was owed), in base currency: an asset in net worth. */
+    cardCreditTotal,
     cashOutflow,
     baseCurrency: settings.baseCurrency,
     incomeBlocked,

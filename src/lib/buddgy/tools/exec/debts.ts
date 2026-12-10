@@ -44,7 +44,7 @@ import {
   isDebtFullyPaid,
   totalPaidTowardDebt,
 } from '@/lib/utils/calculations'
-import { computeCreditCardOutstanding, creditUtilizationRatio } from '@/lib/debt/computeCreditCardBalance'
+import { computeCreditCardCredit, computeCreditCardOutstanding, creditUtilizationRatio } from '@/lib/debt/computeCreditCardBalance'
 import { clampFiatToAllowed } from '@/lib/utils/currencyPickerOptions'
 import { localTodayISO } from '@/lib/utils/localDate'
 import { cardPaySource } from '@/lib/debts/debtPayMethod'
@@ -125,6 +125,8 @@ const get_debt: ReadImpl = (args, ctx) => {
   const schedule = s.recurringDebtPayments.find((r) => r.debtId === d.id && r.isActive)
   const outstanding = d.debtType === 'credit_card' ? computeCreditCardOutstanding(d, s.expenses, s.debtPayments, s.exchangeRates, s.debts) : undefined
   const util = outstanding !== undefined ? creditUtilizationRatio(outstanding, d.creditLimit) : null
+  // CARD-AUDIT-1: paid in beyond what was owed; "credit on card", never cash or spendable.
+  const cardCredit = d.debtType === 'credit_card' ? round2(computeCreditCardCredit(d, s.expenses, s.debtPayments, s.exchangeRates, s.debts)) : 0
   return {
     ref: refOf(d.id),
     name: debtTitle(d),
@@ -142,7 +144,7 @@ const get_debt: ReadImpl = (args, ctx) => {
       ? { each: d.installmentAmount, count: d.installmentCount, every: d.installmentFrequency, first: d.startDate, provider: d.installmentProviderName ?? d.installmentProvider }
       : {}),
     ...(d.debtType === 'credit_card'
-      ? { limit: d.creditLimit, dueDay: d.paymentDueDay, graceDays: d.gracePeriodDays, minPercent: d.minimumPaymentPercent, usedPct: util === null ? undefined : Math.round(util * 100) }
+      ? { limit: d.creditLimit, dueDay: d.paymentDueDay, graceDays: d.gracePeriodDays, minPercent: d.minimumPaymentPercent, usedPct: util === null ? undefined : Math.round(util * 100), ...(cardCredit > 0 ? { cardCredit } : {}) }
       : {}),
     ...(d.notes ? { notes: text(d.notes, NOTE_CAP) } : {}),
     fullyPaid: isDebtFullyPaid(d, s.debtPayments, ctxBal),
