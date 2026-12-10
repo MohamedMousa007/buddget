@@ -354,8 +354,102 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_notification_deliveries: {
+        Row: {
+          channel: string
+          created_at: string
+          detail: string | null
+          id: number
+          sent_at: string | null
+          staff_id: string
+          status: string
+          step: number
+          todo_id: string
+        }
+        Insert: {
+          channel: string
+          created_at?: string
+          detail?: string | null
+          id?: number
+          sent_at?: string | null
+          staff_id: string
+          status?: string
+          step: number
+          todo_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          detail?: string | null
+          id?: number
+          sent_at?: string | null
+          staff_id?: string
+          status?: string
+          step?: number
+          todo_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_notification_deliveries_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "admin_staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_notification_deliveries_todo_id_fkey"
+            columns: ["todo_id"]
+            isOneToOne: false
+            referencedRelation: "admin_todos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_notify_routes: {
+        Row: {
+          email: boolean
+          event_key: string
+          push: boolean
+          role_key: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          email?: boolean
+          event_key: string
+          push?: boolean
+          role_key: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          email?: boolean
+          event_key?: string
+          push?: boolean
+          role_key?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_notify_routes_role_key_fkey"
+            columns: ["role_key"]
+            isOneToOne: false
+            referencedRelation: "admin_roles"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "admin_notify_routes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "admin_staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_roles: {
         Row: {
+          color: string | null
           created_at: string
           description: string
           is_system: boolean
@@ -365,6 +459,7 @@ export type Database = {
           rank: number
         }
         Insert: {
+          color?: string | null
           created_at?: string
           description?: string
           is_system?: boolean
@@ -374,6 +469,7 @@ export type Database = {
           rank: number
         }
         Update: {
+          color?: string | null
           created_at?: string
           description?: string
           is_system?: boolean
@@ -425,6 +521,8 @@ export type Database = {
       }
       admin_staff: {
         Row: {
+          notify_email: boolean
+          denied_permissions: string[]
           created_at: string
           department: string | null
           display_name: string | null
@@ -439,6 +537,8 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          notify_email?: boolean
+          denied_permissions?: string[]
           created_at?: string
           department?: string | null
           display_name?: string | null
@@ -453,6 +553,8 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          notify_email?: boolean
+          denied_permissions?: string[]
           created_at?: string
           department?: string | null
           display_name?: string | null
@@ -480,6 +582,121 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "admin_roles"
             referencedColumns: ["key"]
+          },
+        ]
+      }
+      admin_todos: {
+        Row: {
+          assignee_staff_id: string | null
+          backup_escalated_at: string | null
+          body: string | null
+          close_reason: string | null
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          created_by: string | null
+          dedupe_key: string
+          due_at: string
+          escalated_at: string | null
+          escalated_count: number | null
+          event_key: string
+          id: string
+          last_notified_at: string | null
+          next_remind_at: string | null
+          number: number
+          ref_number: number | null
+          remind_count: number
+          severity: string
+          snooze_reason: string | null
+          snoozed_until: string | null
+          source_gen: string
+          source_id: string | null
+          source_num: number | null
+          source_type: string | null
+          source_uuid: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assignee_staff_id?: string | null
+          backup_escalated_at?: string | null
+          body?: string | null
+          close_reason?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          dedupe_key: string
+          due_at: string
+          escalated_at?: string | null
+          escalated_count?: number | null
+          event_key: string
+          id?: string
+          last_notified_at?: string | null
+          next_remind_at?: string | null
+          ref_number?: number | null
+          remind_count?: number
+          severity: string
+          snooze_reason?: string | null
+          snoozed_until?: string | null
+          source_gen?: string
+          source_id?: string | null
+          source_type?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_staff_id?: string | null
+          backup_escalated_at?: string | null
+          body?: string | null
+          close_reason?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          dedupe_key?: string
+          due_at?: string
+          escalated_at?: string | null
+          escalated_count?: number | null
+          event_key?: string
+          id?: string
+          last_notified_at?: string | null
+          next_remind_at?: string | null
+          ref_number?: number | null
+          remind_count?: number
+          severity?: string
+          snooze_reason?: string | null
+          snoozed_until?: string | null
+          source_gen?: string
+          source_id?: string | null
+          source_type?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_todos_assignee_staff_id_fkey"
+            columns: ["assignee_staff_id"]
+            isOneToOne: false
+            referencedRelation: "admin_staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_todos_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "admin_staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_todos_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "admin_staff"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -6523,6 +6740,7 @@ export type Database = {
         }[]
       }
       admin_billing_counts: { Args: { p_days?: number }; Returns: Json }
+      admin_deliveries_mark: { Args: { p: Json }; Returns: number }
       admin_email_status_counts: {
         Args: {
           p_from?: string
@@ -6577,6 +6795,8 @@ export type Database = {
           platform: string
         }[]
       }
+      admin_notify_retention: { Args: never; Returns: undefined }
+      admin_notify_tick: { Args: never; Returns: boolean }
       admin_rate_hit: {
         Args: { p_key: string; p_max_hits: number; p_window_seconds: number }
         Returns: boolean
@@ -6707,6 +6927,7 @@ export type Database = {
           granted: number
         }[]
       }
+      admin_todos_mark_notified: { Args: { p: Json }; Returns: number }
       admin_user_directory: {
         Args: {
           p_limit?: number
