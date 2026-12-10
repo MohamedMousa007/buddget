@@ -472,14 +472,18 @@ export function normalize(profile: Loose, snap: Loose, policy: Loose, asOf: Loos
     const today = t?.minor ?? null
     // Only a goal priced in the planning currency follows local inflation; a dollar or riyal price follows its own
     // currency. Planned on the base of the range, with the low and high shown beside it (A7).
-    const indexable = today !== null && g.indexed && months && infl && t.orig.cur === cur
+    // Expert review (c): unanswered, a goal priced in the pack's own currency at least `indexDefaultMonths` from its start
+    // rises by default, labelled as assumed until the person answers.
+    const since = typeof g.since === 'string' && g.since < asOf ? g.since : asOf
+    const byDefault = g.indexed === undefined && Boolean(months) && market.currency === cur && Boolean(g.deadline) && monthsUntil(since, g.deadline) >= policy.indexDefaultMonths
+    const indexable = today !== null && (g.indexed || byDefault) && months && infl && t.orig.cur === cur
     const target = indexable ? grow(today, infl.base, months) : today
     const inflow = inflowFor(g.id, g.deadline)
     const remaining = target === null ? null : Math.max(0, target - saved - inflow)
     const stated = g.monthly ? conv(g.monthly, g.id, `monthly for "${g.label}"`, 'out')?.minor ?? 0 : 0
     const payDays = g.deadline && !past ? payDaysTo(g.deadline) : null
     goals.push({
-      id: g.id, label: g.label, targetToday: today, target, indexed: Boolean(indexable),
+      id: g.id, label: g.label, targetToday: today, target, indexed: Boolean(indexable), indexedBy: indexable ? (g.indexed ? 'answer' : 'default') : null,
       targetRange: indexable ? { low: grow(today, infl.low, months), high: grow(today, infl.high, months) } : null,
       saved, heldIn: g.heldIn ?? null, inflow, remaining,
       deadline: g.deadline ?? null, months, past, pace: past ? 0 : remaining !== null && months ? (payDays === null ? Math.ceil(remaining / months) : payDays > 0 ? payPace(remaining, payDays) : 0) : stated,

@@ -273,7 +273,8 @@ test('R-15', 'dated goals across months: both met (P14); dates from the roll-for
   const p = base(); p.incomes[0].value = E(15500)
   p.spend = [{ id: 'sp.rent', cat: 'housing.rent', value: E(5000), cadence: monthly(1), prov: conf }, { id: 'sp.food', cat: 'food.groceries', value: E(5000), cadence: monthly(), prov: conf }]
   p.accounts = [{ id: 'acc', label: 'Bank', role: 'spending', balance: E(5000), prov: conf }, { id: 'sav', label: 'Savings', role: 'savings', balance: E(200000), prov: conf }]
-  p.goals = [{ id: 'g.a', label: 'A', target: E(60000), deadline: '2027-12-01', priority: 1, prov: conf }, { id: 'g.b', label: 'B', target: E(4000), deadline: '2027-02-01', priority: 2, prov: conf }]
+  // Fixed prices: this case is about two dated goals sharing months, not inflation (expert review (c) would raise A by default).
+  p.goals = [{ id: 'g.a', label: 'A', target: E(60000), deadline: '2027-12-01', priority: 1, indexed: false, prov: conf }, { id: 'g.b', label: 'B', target: E(4000), deadline: '2027-02-01', priority: 2, indexed: false, prov: conf }]
   ok(quick(p).goals.every((g: Loose) => g.onTime), 'both goals are met')
   const nour = buildPlan(S2('nour'), SNAPSHOT, { sensitivity: false })
   ok(nour.goals.some((g) => g.date !== null), 'Nour: goals get dates')

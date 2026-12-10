@@ -511,7 +511,9 @@ test('ACCEPT-A', 'start A (Mohamed, full tour) against the onboarding mockup: fr
   const had = new Set(k.lines.filter((l: Loose) => !l.known).map((l: Loose) => l.id))
   const fresh = rent.lines.find((l: Loose) => !l.known && !had.has(l.id))
   ok(free === 2919900, `free to spend ${free}`)
-  ok(Math.round(dahab.needed / 100) === 2143, `Dahab ${dahab.needed}`)
+  // Expert review (c): the Dahab price question is unanswered and the trip is 7 months away, so it rises by default:
+  // 2,298 a month (the mockup's 2,143 is the typed price, which "The price is fixed" still gives).
+  ok(Math.round(dahab.needed / 100) === 2298, `Dahab ${dahab.needed}`)
   ok(k.percent !== null && k.percent < 100, '% known is a number below 100 at entry')
   // The app's payday model snaps the 25th (a Friday) to Thursday 24 December; the record's next payday is used as given.
   ok(nextPay === '2026-12-24' && nextPay === snapped, `payday: engine ${nextPay}, app ${snapped}`)
@@ -567,7 +569,7 @@ test('EST-3', 'Mohamed: his food estimate, and his acceptance figures unchanged 
   const p = fromApp(STARTS.mohamed).profile
   const { est, after } = acceptEst(p, 'food.groceries')
   ok(est.value.amt === 4400 && est.basis.pct === 14 && est.basis.size === 1, `Mohamed's food estimate ${JSON.stringify(est)}`)
-  ok(Math.round(after.goals.find((g: Loose) => g.id === 'goal.dahab').needed / 100) === 2143, 'Dahab unchanged')
+  ok(Math.round(after.goals.find((g: Loose) => g.id === 'goal.dahab').needed / 100) === 2298, 'Dahab unchanged')
   ok(after.cashflow.periods.find((x: Loose) => x.income > 0)?.start === '2026-12-24', 'next payday unchanged')
 })
 

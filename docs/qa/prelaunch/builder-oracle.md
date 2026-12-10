@@ -137,6 +137,16 @@ If support is not counted in the cushion (AMBIGUOUS-10): cushion 11,500, spare 1
 
 ---
 
+### P3, price question left unanswered (expert review (c), 2026-12-10)
+The wedding is 14 months away (at least 7), in EGP, so it rises with prices by default at the snapshot base (12.7%), labelled "Assumed until you answer".
+
+| | Expected |
+|---|---|
+| Wedding target | **344,904.74** = 300,000 × (1 + monthly 12.7%)^14, with the low-to-high range |
+| Wedding pace | **24,636.06** over 14 pay days |
+| Free | **3,984.77** |
+| D48 | **No proposal** (free below the cushion) |
+
 ## P4. Shortfall (no intent needed; tested under Get out of debt). Tests: K3 one owed list, legal-risk flag, ranking, first unmet payment
 
 ### Inputs
@@ -201,19 +211,19 @@ Trims: none can help. Lifestyle sits below the owed list and needs are never cut
 | 1 | Needs | **13,500.00** | 7,000 + 1,000 + 4,000 + 1,500 |
 | 4 | Lifestyle | **3,000.00** | Pool after = 30,000 − 16,500 = 13,500 |
 | 5 | Starter | 0 | 3 weeks: 13,500 × 36/52 = 9,346.15. Held 15,000 ≥ |
-| 6 | Fuller reserve (first, Save more) | **2,187.50** | 3 + 2 (varies) = 5 months × 13,500 = 67,500. Gap 67,500 − 15,000 = 52,500. 52,500/24 = 2,187.50 |
-| 7 | **Free** | **11,312.50** | Check 18,687.50 + 11,312.50 = 30,000 ✓ |
+| 6 | Fuller reserve (first, Save more) | **2,750.00** | 3 + 3 (varies; expert review (e), 2026-12-10, was 3 + 2) = 6 months × 13,500 = 81,000. Gap 81,000 − 15,000 = 66,000. 66,000/24 = 2,750.00 (was 2,187.50) |
+| 7 | **Free** | **10,750.00** | Check 19,250 + 10,750 = 30,000 ✓ (was 11,312.50) |
 | | Lean check | Covered | Needs + known costs 13,500 ≤ 22,000, so "covered" is allowed and there is no hold-back line (D39) |
 | | Status | **ok** | |
-| | D48 | **No proposal** | cushion = **2** months × 13,500 = 27,000; spare = 11,312.50 − 27,000 < 0. With 1 month it would still be ≤ 0 |
+| | D48 | **No proposal** | cushion = **2** months × 13,500 = 27,000; spare = 10,750 − 27,000 < 0. With 1 month it would still be ≤ 0 |
 
 ### P5b: slow month skipped (the needed answer left open)
 | | Expected |
 |---|---|
 | Status | **needs_info** (D25, 08 §14.3: "with no slow figure the labelled 80% fallback stays and the status is needs_info") |
 | Fallback | 80% × 30,000 = **24,000**, labelled "an assumption" |
-| Reading A (D39: plan on the usual month, fallback as the lean figure) | Lines as in P5a; free **11,312.50**; lean 24,000 ≥ 13,500 |
-| Reading B (D25: fallback is the basis) | Pool = 24,000 − 16,500 = 7,500; fuller 2,187.50; free **5,312.50**. Check 18,687.50 + 5,312.50 = 24,000 |
+| Reading A (D39: plan on the usual month, fallback as the lean figure) | Lines as in P5a; free **10,750.00**; lean 24,000 ≥ 13,500; slow-month text "4,750 EGP free" |
+| Reading B (D25: fallback is the basis) | Pool = 24,000 − 16,500 = 7,500; fuller 2,750; free **4,750**. Check 19,250 + 4,750 = 24,000 |
 | D48 | **No proposal** in either reading (the status is not ok) |
 | Review | Lists the slow month as the needed question ("Answer 1 quick question", 07 §9). `verdict.covered` is not "everything is covered" (08 §5.3) |
 

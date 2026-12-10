@@ -154,7 +154,7 @@ export function whyOf(w: ReviewWords, l: PlanLine, plan: Plan, inflation: { low:
     if (!g) return stepWhy(w, 'goals')
     return w.t('plan.a_b_c_d_it', {
       a: f(g.target),
-      b: g.target !== g.targetToday && inflation ? ` ${w.t('plan.a_in_today_s_prices', { a: f(g.targetToday), b: w.pct(inflation.low), c: w.pct(inflation.high), d: w.pct(inflation.base) })}` : '',
+      b: g.target !== g.targetToday && inflation ? ` ${w.t('plan.a_in_today_s_prices', { a: f(g.targetToday), b: w.pct(inflation.low), c: w.pct(inflation.high), d: w.pct(inflation.base) })}${g.indexedBy === 'default' ? ` ${w.t('plan.goal_assumed_rising')}` : ''}` : '',
       c: g.deadline ? ` ${w.t('rec.by', { a: w.dayY(g.deadline) })}` : '',
       d: g.saved ? `${w.t('plan.goal_saved', { a: f(g.saved) })} ` : '',
       e: f(g.needed),

@@ -10,7 +10,9 @@ import { reopenPlan } from '../reopen'
 import { dropReplacedDrafts, isDerivable, markPlanEdited, MAX_PLANNER_BYTES, savePlannerPlan } from '../savePlan'
 import { cutPlannerSnapshot, fxFor } from '../market/snapshot'
 import type { Loose, Profile } from '../types'
-import { buildOn, cut, uuid } from './support/plans'
+import { buildOn, cut, NOW, uuid } from './support/plans'
+import { buildPlan } from '../engine/plan'
+import { POLICY } from '../policy'
 
 const mohamed = () => fromStore(STARTS.mohamed, { at: AT }).profile as Profile
 const store = () => useFinanceStore.getState()
@@ -113,6 +115,25 @@ describe('re-opening', () => {
     if (r.state === 'not_derivable') throw new Error('should derive')
     expect(r.next.meta.inputHash).toBe(plan.meta.inputHash)
     expect(r).toMatchObject({ state: 'unchanged', inputsMoved: false, changes: [], status: null, income: null, prices: null })
+  })
+
+  test('expert review: a plan saved under the old rules comes back changed, names the rule change, and the stored plan stays', () => {
+    // Built as p0.4 built it: no goal rises by default, varying income adds 2 months.
+    const snapshot = cut(mohamed())
+    const oldRules = { version: 'p0.4', indexDefaultMonths: 9999, reserveMonths: { ...POLICY.reserveMonths, variableIncome: 2 } }
+    const plan = buildPlan(mohamed(), snapshot, { asOf: NOW, sensitivity: false, options: false, policy: oldRules })
+    const res = savePlannerPlan(store(), plan, mapCtx(snapshot), { name: 'My plan' })
+    if (!res.ok) throw new Error('save failed')
+    const stored = syncRoundTrip(planOf(res.planId))
+    const before = JSON.stringify(stored)
+    const r = reopenPlan(stored, { profile: mohamed(), market: null })
+    if (r.state === 'not_derivable') throw new Error('should derive')
+    expect(r.rules).toEqual({ before: 'p0.4', after: 'p0.5' })
+    expect(r.state).toBe('changed')
+    // Dahab's price question is unanswered and the trip is 7 months away: listed as a change, not applied.
+    expect(r.changes.some((c) => c.kind === 'changed' && /dahab/i.test(c.key + c.label))).toBe(true)
+    expect(JSON.stringify(stored)).toBe(before)
+    expect(reopenPlan(saved().stored, { profile: mohamed(), market: null })).toMatchObject({ rules: null })
   })
 
   test('a changed income is shown as a change, never applied silently', () => {
