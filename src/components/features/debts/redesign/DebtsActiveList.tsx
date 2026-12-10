@@ -146,7 +146,7 @@ export function DebtsActiveList({ family, borrow, installments, cards, onAdd, on
     amount: vm.remaining,
     baseAmount: vm.remainingBase,
     currency: vm.currency,
-    line2: [lt.perMonth(formatWhole(vm.per)), vm.overdueDays > 0 ? lt.late(vm.overdueDays) : vm.next ? c.due(vm.next) : ''].filter(Boolean).join(' · '),
+    line2: [lt.perCycle(formatWhole(vm.per), vm.every), vm.overdueDays > 0 ? lt.late(vm.overdueDays) : vm.next ? c.due(vm.next) : ''].filter(Boolean).join(' · '),
     line3: c.leftOfN(Math.max(0, vm.count - vm.paid), vm.count),
     pct: vm.count > 0 ? clampPct((vm.paid / vm.count) * 100) : 0,
     barTone: BRAND,

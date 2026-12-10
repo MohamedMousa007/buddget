@@ -170,7 +170,7 @@ Brain on the server, hands on the device. Full guide: `docs/buddgy/INTERNAL_GUID
 - App ID: `app.buddget` (iOS bundle and Android package) · Web dir: `out/` · schemes `https`
 - Allowed navigation: `buddget.app`, `*.buddget.app`
 - Splash bg and status bar: `#0A100F` (status bar style `DARK`)
-- iOS: `contentInset: 'never'` (CSS `env(safe-area-inset-*)` owns every inset) · Android: `captureInput: true`, `minWebViewVersion: 111`, WebView debugging off unless `CAP_WEBVIEW_DEBUG=1`
+- iOS: `contentInset: 'never'` (CSS `env(safe-area-inset-*)` owns every inset) · Android: no `captureInput` (it forces a text keyboard on every field), `minWebViewVersion: 111`, WebView debugging off unless `CAP_WEBVIEW_DEBUG=1`
 - Social login: Facebook off, so no advertising-ID permissions are merged; `AD_ID` is also removed explicitly in `AndroidManifest.xml`
 - Privacy declarations for the stores: `docs/launch/PRIVACY_DECLARATIONS.md`
 

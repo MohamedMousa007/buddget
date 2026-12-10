@@ -18,6 +18,8 @@ export interface DebtsSubsLtCopy {
     addInstallment: { title: string; sub: string }
     addCard: { title: string; sub: string }
     perMonth: (amount: string) => string
+    /** An instalment amount with its own cycle (a quarterly plan is not "a month"). */
+    perCycle: (amount: string, every: 'weekly' | 'monthly' | 'quarterly' | 'annually') => string
     leftOf: (left: number | string, of: number | string) => string
     statementDue: (date: string) => string
     usedPct: (pct: number) => string
@@ -234,6 +236,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       addInstallment: { title: 'Installment plan', sub: 'valU, Contact, Souhoola and others' },
       addCard: { title: 'Credit card', sub: 'Limit, owed now and due day' },
       perMonth: (a) => `${a} a month`,
+      perCycle: (a, e) => `${a} ${{ weekly: 'a week', monthly: 'a month', quarterly: 'a quarter', annually: 'a year' }[e]}`,
       leftOf: (l, o) => `${l} of ${o} left`,
       statementDue: (d) => `Statement due ${d}`,
       usedPct: (p) => `${p}% used`,
@@ -457,6 +460,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       addInstallment: { title: 'خطة تقسيط', sub: 'ڤاليو وكونتكت وسهولة وغيرها' },
       addCard: { title: 'بطاقة ائتمان', sub: 'الحد والمستحق الآن ويوم الاستحقاق' },
       perMonth: (a) => `${a} في الشهر`,
+      perCycle: (a, e) => `${a} ${{ weekly: 'في الأسبوع', monthly: 'في الشهر', quarterly: 'كل ربع سنة', annually: 'في السنة' }[e]}`,
       leftOf: (l, o) => `باقي ${l} من ${o}`,
       statementDue: (d) => `كشف الحساب مستحق ${d}`,
       usedPct: (p) => `${p}% مستخدم`,

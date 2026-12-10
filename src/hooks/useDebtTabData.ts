@@ -92,6 +92,7 @@ export interface InstallmentVM {
   count: number
   paid: number
   per: number
+  every: NonNullable<Debt['installmentFrequency']>
   remaining: number
   remainingBase: number
   currency: string
@@ -304,6 +305,7 @@ export function useDebtTabData() {
           count,
           paid,
           per,
+          every: d.installmentFrequency ?? 'monthly',
           remaining,
           remainingBase: leftInBase(d, remaining),
           currency: d.currency,

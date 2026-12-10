@@ -22,7 +22,11 @@ const config: CapacitorConfig = {
   },
   android: {
     allowMixedContent: false,
-    captureInput: true,
+    /**
+     * No `captureInput`: it hands every field a bare BaseInputConnection (CapacitorWebView.onCreateInputConnection)
+     * that never fills EditorInfo, so the keyboard saw plain text everywhere and `inputMode="decimal"` amount fields
+     * opened QWERTY on Android.
+     */
     minWebViewVersion: 111,
     /** Off unless explicitly requested (`CAP_WEBVIEW_DEBUG=1 npx cap sync`): a bare sync must never ship a remotely inspectable WebView. */
     webContentsDebuggingEnabled: process.env.CAP_WEBVIEW_DEBUG === '1',
