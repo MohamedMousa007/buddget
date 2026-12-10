@@ -110,3 +110,6 @@ Failures are the PR check results at the time of writing; GitHub Actions is othe
 ## Drafts and reports (out of the list)
 
 Drafts in range are not merge candidates (#137 design docs; QA-report PRs #147, #154, #116-#120, #126, #127 close after reading).
+
+## Post-merge steps
+- After #212 is merged to main and deployed: apply `supabase/migrations/0388` (revoke anon on `referral_inviter_first_name`). Not before: production still calls it signed out.
