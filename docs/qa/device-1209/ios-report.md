@@ -263,3 +263,27 @@ Arabic answer (verbatim, pasted question "ما هي أعلى فئة صرف عن�
 - P3: the amount field on the food page showed "0,003,000" after the first typed value landed late (leading zeros); cleared and retyped fine.
 - P3: Blank under an active plan edits the active plan instead of making a new one (no "New plan" in Plans).
 - P3 (test note): the paste menu in password fields appears only on the second tap and applies a few seconds later; soft keyboard must be enabled with `set_keyboard show` or the page shows only the accessory bar.
+
+## Round 10 (dev ba44f83e, dev API)
+
+Debug build, iPhone 17 simulator. Users `qa-e2e-ios10-a/b/g2/l-*` (a surplus, b deficit income 5,500, g2 Buddgy data, l surplus for the skip run). One viewer `admin_staff` row each; flag `planner_v3` inserted for the run. Cleanup: 0 `ios10` users, 0 staff rows, 0 flag rows; simulator shut down; no qemu. Shots in `docs/qa/device-1209/ios/round10/`. Check 6 (legacy path, flag deleted) was NOT run: out of time.
+
+| # | Check | Verdict |
+|---|-------|---------|
+| 1 | D48 user A, all questions answered (card payment 400 on day 25, interest 36, pay-in-full No) | PARTLY. The proposal card shows FIRST on the review: "19,875 EGP is left after everything. Buddgy suggests 8,050 EGP more to QNB Credit each month ... reaches 0 only if what you charge to it each month is paid in full." Accept works ("Accepted: 8,050 EGP a month to QNB Credit", Undo, left-over 11,825). No "estimated" wording on the card; 8,050 not ~7,800 (inputs differ). Save more proposes "more to your safety net" 13,950 (5,925 left), not ~9,050. `d48-review1`, `d48-review2` |
+| 1b | Same, card payment question skipped (user l) | PASS. One line "No suggestion for your spare money yet: answer the open question first." plus "Answer it". `skip-review-top` |
+| 2 | Undo after FIRST activation | FAIL / not working. Toast "Get out of debt is now active" with Undo shown over the "Your first plan is ready" modal; tapping Undo (burst-timed, user b) left the plan Active in the UI and the activation row in the DB (plan status `ready`, 1 activation) after 15 s. `undo1`, `undo2` |
+| 3 | Blank with an active plan (user a) | PARTLY. Opens "Build it yourself" as a copy of the active plan's lines; active plan unchanged (PASS). Leaving ("Leave") with no changes left an extra DRAFT row "My own budget" (8 lines) in `budget_plans` (FAIL: orphan draft, hidden from the Plans list). `blank1`, `blank3` |
+| 4 | Rent page, keyboard open | PASS. Continue is visible above the keyboard without scrolling; it overlaps the amount and the "Day it is due" row (P3). `rent-kb` |
+| 5a | Arabic "Not funded this month" (user b) | PASS. Line is Arabic for builder lines ("دفعة إضافية على QNB Credit, سداد Rent help, شبكة الأمان, صندوق الطوارئ"); only user-entered names stay Latin. `ar-budget` |
+| 5b | Buddgy chat in Arabic | PASS. "2,400 EGP" order. `g-answer` |
+| 6 | Legacy path (flag deleted), approve first plan, Undo | NOT RUN |
+
+Arabic answer (verbatim, pasted question "ما هي أعلى فئة صرف عندي"): "أعلى فئة صرف لديك هذا الشهر هي البقالة بـ 2,400 EGP." (Quick, Checked: Spending breakdown).
+
+### Findings
+- P1/P2: Undo on the first plan activation does nothing (plan stays Active, activation row kept). Same as round 9.
+- P2: leaving a Blank draft with no changes leaves an orphan draft plan in `budget_plans`.
+- P2: Save more reserve proposal (13,950) and spare proposal (8,050) differ from the brief's ~9,050 / ~7,800, and the "estimated" label is absent; may be input-dependent.
+- P3: Continue floats over the amount and due-day row on the rent page with the keyboard open.
+- P3 (test note): `simctl pbcopy` of Arabic can paste as mojibake on a first paste; pasting again after `LC_ALL=en_US.UTF-8` worked. The paste menu needs a second long-press.
