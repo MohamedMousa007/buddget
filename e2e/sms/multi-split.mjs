@@ -9,7 +9,7 @@ import { admin } from './lib.mjs'
 
 const BASE = process.env.QA_SMS_BASE ?? 'http://localhost:3100'
 const db = admin()
-const email = `qa-e2e-sms-split-${Date.now().toString(36)}@buddget-qa.test`
+const email = `qa-e2e-${process.env.QA_TAG_PREFIX ?? ''}sms-split-${Date.now().toString(36)}@buddget-qa.test`
 const DEVICE = 'qa-split-iphone'
 const failures = []
 const check = (label, cond, extra = '') => { console.log(cond ? 'ok  ' : 'FAIL', label, cond ? '' : extra); if (!cond) failures.push(label) }
@@ -47,7 +47,7 @@ try {
   const at1 = '2026-11-16T08:31:00+02:00'
   const ev = randomUUID()
   const r1 = await post(TWO, at1, ev)
-  check('two-movement SMS accepted with two segments', r1.status === 200 && Array.isArray(r1.body?.segments) && r1.body.segments.length === 2, JSON.stringify(r1.body))
+  check('two-movement SMS accepted with two segments', r1.status === 200 && Array.isArray(r1.body?.segments) && r1.body.segments.length === 2, JSON.stringify({ status: r1.status, body: r1.body }))
   let uber = await expenses('%QAUBER%')
   let star = await expenses('%QASTARBUCKS%')
   check('first movement booked once (100)', uber.length === 1 && Number(uber[0].amount) === 100, JSON.stringify(uber))
@@ -56,7 +56,7 @@ try {
 
   // 2. Resend: the phone retries the same message (same capture id). A new capture id is a new purchase by design (QA-31).
   const r2 = await post(TWO, at1, ev)
-  check('retry with the same event id answers ok', r2.status === 200, JSON.stringify(r2.body))
+  check('retry with the same event id answers ok', r2.status === 200, JSON.stringify({ status: r2.status, body: r2.body }))
   uber = await expenses('%QAUBER%')
   star = await expenses('%QASTARBUCKS%')
   check('retry booked no duplicate of the first movement', uber.length === 1, `got ${uber.length}`)
@@ -77,7 +77,7 @@ try {
   const ONE = 'Account ***3307 was debited EGP 45.00 for purchase at QATWINCAFE on 16-11-2026 10:00.'
   const a = await post(ONE, '2026-11-16T10:00:05+02:00', randomUUID(), null)
   const b = await post(ONE, '2026-11-16T10:00:15+02:00', randomUUID(), null)
-  check('both captures answered ok', a.status === 200 && b.status === 200, JSON.stringify([a.body, b.body]))
+  check('both captures answered ok', a.status === 200 && b.status === 200, JSON.stringify([a.status, a.body, b.status, b.body]))
   const twins = await expenses('%QATWINCAFE%')
   check('second capture booked, not dropped', twins.length === 2, `got ${twins.length}`)
   const l5 = await logs(since4)

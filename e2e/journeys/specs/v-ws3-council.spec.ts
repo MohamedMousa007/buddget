@@ -98,7 +98,7 @@ test('V3 top-up "My account" defaults to the card-currency account with the most
   const sheet = dialog(page, 'Top up 500 EGP')
   await expect(sheet.getByRole('radio', { name: /^My account/ })).toHaveAttribute('aria-checked', 'true')
   const from = sheet.getByRole('button', { name: /^From / })
-  await expect(from).toHaveAccessibleName(/^From NBE 31,400 EGP free/)
+  await expect(from).toHaveAccessibleName(/^From NBE (Available )?31,400 EGP( free)?/) // BUD-119 (b6c8506c): "Available 31,400 EGP"
   await expect(from).not.toHaveAccessibleName(/HSBC/)
 })
 

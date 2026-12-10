@@ -24,7 +24,8 @@ export const PW = ENV.QA_PW
 export const BASE = process.env.QA_BASE ?? 'http://localhost:3100'
 if (!SB_URL?.includes('tzioppxwsljhlglyducm')) throw new Error('not the Frankfurt project')
 
-export const QA_PREFIX = 'qa-e2e-pr-'
+// QA_TAG_PREFIX (e.g. `rr-`) scopes one run's users to `qa-e2e-rr-pr-*`, so its own checks never count another runner's.
+export const QA_PREFIX = `qa-e2e-${process.env.QA_TAG_PREFIX ?? ''}pr-`
 const DOMAIN = '@buddget-qa.test'
 const REGISTRY = process.env.QA_REGISTRY ?? resolve(__dirname, 'test-results/users.log')
 

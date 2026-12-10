@@ -20,8 +20,8 @@ const hourAgo = () => new Date(Date.now() - 3_600_000).toISOString()
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })
 
 const COPY = {
-  en: { addMoney: 'Add money', del: 'Delete', from: 'From', transfer: 'From QNB Alahli', over: /Only 1,000(\.00)? EGP is available in QNB Alahli/, stays: 'stays in CIB', leaves: 'will leave your net worth', notIncome: 'Not income' },
-  ar: { addMoney: 'إضافة مال', del: 'حذف', from: 'من', transfer: 'من QNB Alahli', over: /المتاح في QNB Alahli هو/, stays: 'في CIB ويعود متاحًا', leaves: 'من صافي ثروتك', notIncome: 'ليس دخلًا' },
+  en: { addMoney: 'Add money', sheetAdd: /^\s*Add money$/, more: 'More actions', del: 'Delete', from: 'From', transfer: 'From QNB Alahli', over: /Only 1,000(\.00)? EGP is available in QNB Alahli/, stays: 'stays in CIB', leaves: 'will leave your net worth', notIncome: 'Not income' },
+  ar: { addMoney: 'إضافة مال', sheetAdd: /^\s*(أضف مالًا|إضافة مال)$/, more: 'إجراءات أخرى', del: 'حذف', from: 'من', transfer: 'من QNB Alahli', over: /المتاح في QNB Alahli هو/, stays: 'في CIB ويعود متاحًا', leaves: 'من صافي ثروتك', notIncome: 'ليس دخلًا' },
 }
 type Lang = keyof typeof COPY
 
@@ -57,9 +57,16 @@ async function useLanguage(page: Page, userId: string, lang: Lang) {
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
 }
 
-async function pocketMenu(page: Page, pocket: string, item: string) {
+/**
+ * Wave 1 re-run: a pocket now opens its detail sheet (savings v3), not a menu. "Add money" is a button on the sheet; Edit and
+ * Delete sit behind its "More actions" menu.
+ */
+async function pocketMenu(page: Page, pocket: string, item: string, c: (typeof COPY)[Lang]) {
   await open(page, '/wealth')
   await page.getByRole('button', { name: new RegExp(pocket) }).first().click()
+  const sheet = page.getByRole('dialog').filter({ hasText: pocket }).last()
+  if (item === c.addMoney) return sheet.getByRole('button', { name: c.sheetAdd }).click()
+  await sheet.getByRole('button', { name: c.more }).click()
   await page.getByRole('menuitem', { name: item, exact: true }).click()
 }
 
@@ -86,7 +93,7 @@ for (const lang of ['en', 'ar'] as const) {
     await useLanguage(page, user.id, lang)
 
     // A: the holder is the default source; nothing moves between accounts.
-    await pocketMenu(page, HELD, c.addMoney)
+    await pocketMenu(page, HELD, c.addMoney, c)
     const d = dialog(page, c.addMoney)
     await d.getByRole('textbox').first().fill('2000')
     await blur(page)
@@ -105,12 +112,12 @@ for (const lang of ['en', 'ar'] as const) {
     await page.keyboard.press('Escape')
 
     // C: the warning follows the net worth change.
-    await pocketMenu(page, HELD, c.del)
+    await pocketMenu(page, HELD, c.del, c)
     const stays = page.getByRole('alertdialog')
     await expect(stays).toContainText(c.stays)
     await shot(page, `l1c-delete-held-stays-${lang}`)
     await page.keyboard.press('Escape')
-    await pocketMenu(page, LOOSE, c.del)
+    await pocketMenu(page, LOOSE, c.del, c)
     const leaves = page.getByRole('alertdialog')
     await expect(leaves).toContainText(c.leaves)
     await shot(page, `l1c-delete-outside-leaves-${lang}`)

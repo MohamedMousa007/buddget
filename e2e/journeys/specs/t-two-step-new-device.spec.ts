@@ -42,12 +42,18 @@ test('T1 2-step account on a new device: code screen stays up, code signs in, de
     })
 
     await test.step('the emailed code signs in and the app loads', async () => {
+      // Wave 1 re-run: record any alert already on the code screen before a code is typed (#188 P2-4).
+      const alert = codeScreen(page).getByRole('alert')
+      const before = (await alert.allTextContents()).map((t) => t.trim()).filter(Boolean)
+      test.info().annotations.push({ type: 'alert-before-typing', description: before.join(' | ') || 'none' })
       const code = await signInOtp(email)
-      const boxes = codeScreen(page).getByRole('group', { name: 'Verification code' }).getByRole('textbox')
-      await expect(boxes).toHaveCount(code.length)
-      await boxes.first().click()
+      // 8a28749b: the code is one input (drawn as six boxes) that submits itself when complete; it was six inputs.
+      const box = codeScreen(page).getByRole('group', { name: 'Verification code' }).getByRole('textbox')
+      await expect(box).toHaveCount(1)
+      await box.click()
       await page.keyboard.type(code)
-      await codeScreen(page).getByRole('button', { name: 'Confirm & get started' }).click()
+      const confirm = codeScreen(page).getByRole('button', { name: 'Confirm & get started' })
+      if (await confirm.isEnabled({ timeout: 1000 }).catch(() => false)) await confirm.click().catch(() => undefined)
       await expect(codeScreen(page)).toHaveCount(0, { timeout: 20_000 })
       await expect(signedIn(page)).toBeVisible({ timeout: 60_000 })
       await waitSynced(page)

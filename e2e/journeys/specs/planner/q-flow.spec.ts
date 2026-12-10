@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads the untyped persisted store */
 import type { Page } from '@playwright/test'
 import { expect, goto, localState, test } from '../../lib/fixtures'
+import { useArabic } from './seed'
 
 // S7: the Budget Builder's question flow behind `planner_v3` (the `planner` fixture option forces it on). Written for the
 // cloud runner against dev.buddget.app; not run in the session that wrote it. Selectors are the data attributes the page
@@ -32,7 +33,7 @@ test.describe('Q planner question flow (planner_v3)', () => {
       await start(page, card)
       await expect(opener(page)).toBeVisible()
       await expect(page.getByRole('textbox')).toBeVisible()
-      await expect(page.getByRole('button', { name: /^(Use the mic|Dictate|Start recording)/i })).toBeVisible()
+      await expect(page.getByRole('button', { name: /^(Use the mic|Dictate|Start recording|Record a voice message)/i })).toBeVisible()
       await expect(opener(page).getByRole('button', { name: /known|Nothing yet/i })).toBeVisible()
       await expect(page.getByRole('button', { name: /Tell Buddgy/i })).toHaveCount(0)
       await page.getByRole('button', { name: /Skip, ask me instead/i }).click()
@@ -58,7 +59,7 @@ test.describe('Q planner question flow (planner_v3)', () => {
     // A single-choice question saves on the tap; an amount or list question has Continue.
     const shape = await question(page).first().getAttribute('data-shape')
     if (shape === 'choice') await question(page).first().getByRole('radio').first().click()
-    else await page.getByRole('button', { name: 'Skip', exact: true }).click()
+    else await page.getByRole('button', { name: /^Skip this question/ }).click()
     await expect.poll(async () => question(page).first().getAttribute('data-q')).not.toBe(first)
     await page.getByRole('button', { name: /^(Back|Undo)/ }).first().click()
     await expect(question(page).first()).toHaveAttribute('data-q', first as string)
@@ -84,28 +85,31 @@ test.describe('Q planner question flow (planner_v3)', () => {
     await page.getByRole('button', { name: /Skip, ask me instead/i }).click()
     await expect(question(page).first()).toBeVisible()
     const at = await question(page).first().getAttribute('data-q')
-    await page.getByRole('button', { name: 'Skip', exact: true }).click()
-    await expect.poll(async () => (await draft(page))?.skip && Object.keys((await draft(page)).skip).length).toBeGreaterThan(0)
-    await bar(page).getByRole('button', { name: /^(Back|Close)/ }).first().click()
+    // Wave 1 re-run: on the web the bar offers Close ("Close: your answers are saved") only on the first question; past it the
+    // button is Back, which undoes the last step (QuestionBar.tsx, back === 'none'). The leave confirm is reached from there.
+    const close = bar(page).getByRole('button', { name: /^Close/ })
+    await close.click()
     const ask = page.getByRole('alertdialog').or(page.getByRole('dialog')).filter({ hasText: 'Your answers are saved' })
     await expect(ask).toBeVisible()
     await ask.getByRole('button', { name: 'Stay' }).click()
-    await expect(question(page).first()).toBeVisible()
-    await bar(page).getByRole('button', { name: /^(Back|Close)/ }).first().click()
+    await expect(question(page).first()).toHaveAttribute('data-q', at as string)
+    await close.click()
     await ask.getByRole('button', { name: 'Leave' }).click()
     await expect(question(page)).toHaveCount(0)
-    await expect(page.getByRole('button', { name: /Save more/i }).first()).toBeVisible()
-    await page.getByRole('button', { name: /Save more/i }).first().click()
-    // The skipped question stays skipped (it comes back at the end), the opener is not asked again.
+    await expect(page.getByRole('button', { name: /Continue|Save more/i }).first()).toBeVisible()
+    await page.getByRole('button', { name: /Continue|Save more/i }).first().click()
+    // The draft is resumed: the opener is not asked again, the same question is back.
     await expect(opener(page)).toHaveCount(0)
-    await expect(question(page).first()).not.toHaveAttribute('data-q', at as string)
+    await expect(question(page).first()).toHaveAttribute('data-q', at as string)
   })
 
   test('Q6 Arabic: the flow runs in Arabic, figures keep their direction, no English interface text beyond held legal wording', async ({ page, user }) => {
-    void user
-    await goto(page, '/settings')
-    await page.getByRole('radio', { name: /عربي|Arabic/ }).first().click()
-    await start(page, 'ادخار|Save')
+    await goto(page, '/flow')
+    // Wave 1 re-run: Settings has no language radio (it is a toggle in Preferences); set Arabic as the app stores it.
+    await useArabic(page, user.id)
+    // `goto` waits for the English "Profile menu"; in Arabic wait for the intent card itself.
+    await page.goto('/budget-setup', { waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: /ادخار|Save/ }).first().click({ timeout: 60_000 })
     await expect(opener(page)).toBeVisible()
     await expect(opener(page)).toContainText(/[؀-ۿ]/)
     await page.getByRole('button', { name: /تخطَّ|خذني إلى الأسئلة|Skip/ }).first().click()

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads and seeds the untyped persisted store */
 import type { Page } from '@playwright/test'
 import { expect, goto, localState, test } from '../../lib/fixtures'
+import { seedIncome } from './seed'
 
 // S9: Build it yourself (Blank) on engine v3 behind `planner_v3` (the `planner` fixture option forces it on). Written for the
 // cloud runner against dev.buddget.app; NOT run in the session that wrote it. Selectors: data-blank-builder, data-blank-summary,
@@ -11,16 +12,6 @@ test.describe('Build it yourself on the new engine (planner_v3)', () => {
   const builder = (page: Page) => page.locator('[data-blank-builder]')
   const amount = (page: Page, name: string) => page.getByRole('textbox', { name: `Amount a month for ${name}` })
 
-  const seedIncome = async (page: Page, income: number) => {
-    await page.evaluate((inc) => {
-      const key = 'buddget-storage'
-      const raw = JSON.parse(localStorage.getItem(key) ?? '{"state":{}}')
-      raw.state.incomeSources = [{ id: crypto.randomUUID(), name: 'Salary', amount: inc, currency: 'EGP', frequency: 'monthly', payDay: 27, isActive: true, type: 'salary' }]
-      localStorage.setItem(key, JSON.stringify(raw))
-    }, income)
-    await page.reload()
-  }
-
   const openBlank = async (page: Page) => {
     await goto(page, '/budget-setup')
     await page.getByRole('button', { name: /^Blank/i }).first().click()
@@ -28,7 +19,7 @@ test.describe('Build it yourself on the new engine (planner_v3)', () => {
   }
 
   const addFromLibrary = async (page: Page, group: string, line: string, value: string) => {
-    await page.getByRole('button', { name: new RegExp(`^${group}`) }).click()
+    await page.getByRole('button', { name: new RegExp(`^${group} [0-9]+ kinds`) }).click()
     await page.getByRole('button', { name: new RegExp(line, 'i') }).first().click()
     await amount(page, line).fill(value)
     await page.getByRole('button', { name: /Add this line/i }).first().click()
@@ -47,9 +38,8 @@ test.describe('Build it yourself on the new engine (planner_v3)', () => {
   })
 
   test('B2 add a line from the library: it is saved at once, survives a reload, and the left figure moves', async ({ page, user }) => {
-    void user
     await goto(page, '/budget-setup')
-    await seedIncome(page, 20000)
+    await seedIncome(page, user.id, 20000)
     await openBlank(page)
     const before = await page.locator('[data-left]').getAttribute('data-left')
     await addFromLibrary(page, 'Food', 'Groceries', '4000')
@@ -63,9 +53,8 @@ test.describe('Build it yourself on the new engine (planner_v3)', () => {
   })
 
   test('B3 change an amount (saved after a short pause, one answer, no duplicate), 0 is refused and keeps the amount, remove takes the line out', async ({ page, user }) => {
-    void user
     await goto(page, '/budget-setup')
-    await seedIncome(page, 20000)
+    await seedIncome(page, user.id, 20000)
     await openBlank(page)
     await addFromLibrary(page, 'Food', 'Groceries', '4000')
     await amount(page, 'Groceries').fill('5200')
@@ -81,12 +70,11 @@ test.describe('Build it yourself on the new engine (planner_v3)', () => {
   })
 
   test('B4 a line of your own takes the group it belongs to and keeps its name', async ({ page, user }) => {
-    void user
     await goto(page, '/budget-setup')
-    await seedIncome(page, 20000)
+    await seedIncome(page, user.id, 20000)
     await openBlank(page)
     await page.getByLabel(/What is it called/i).fill('Bus pass')
-    await page.getByRole('button', { name: /^Transport/ }).click()
+    await page.getByRole('button', { name: 'Transport', exact: true }) // the group chip under "Which group does it belong to?", not the library card "Transport 7 kinds".click()
     await page.getByRole('button', { name: /Add this line/i }).last().click()
     await amount(page, 'Bus pass').fill('300')
     await page.getByRole('button', { name: /Add this line/i }).first().click()
@@ -95,9 +83,8 @@ test.describe('Build it yourself on the new engine (planner_v3)', () => {
   })
 
   test('B5 Use this plan goes to the review (S8), the line is in the plan, Change something returns to the lines, approving saves a custom plan', async ({ page, user }) => {
-    void user
     await goto(page, '/budget-setup')
-    await seedIncome(page, 20000)
+    await seedIncome(page, user.id, 20000)
     await openBlank(page)
     await addFromLibrary(page, 'Housing', 'Rent', '7000')
     await page.getByRole('button', { name: /Use this plan/i }).click()

@@ -24,7 +24,8 @@ function guard(email: string) {
  */
 export const USER_LEDGER = process.env.QA_USER_LEDGER ?? resolve(__dirname, '../../.qa-users.local.txt')
 export function qaEmail(tag: string): string {
-  const email = `qa-e2e-${tag}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}${QA_DOMAIN}`
+  // QA_TAG_PREFIX (e.g. `rr-`) marks one run's users (`qa-e2e-rr-*`), so a count or a sweep can tell them from other runners'.
+  const email = `qa-e2e-${process.env.QA_TAG_PREFIX ?? ''}${tag}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}${QA_DOMAIN}`
   try { appendFileSync(USER_LEDGER, `${email}\n`) } catch { /* the ledger is a convenience; the fixture still deletes its user */ }
   return email
 }

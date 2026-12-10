@@ -8,7 +8,7 @@ export const BASE = process.env.QA_BASE ?? 'https://buddget-git-integration-ws3-
 const SB = process.env.NEXT_PUBLIC_SUPABASE_URL, KEY = process.env.SUPABASE_SECRET_KEY, PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 export const PW = 'Qa-E2e-Ws3-Design-2026!x'
 const DOMAIN = '@buddget-qa.test'
-const LEDGER = new URL('../../.qa-users.local.txt', import.meta.url).pathname
+const LEDGER = process.env.QA_USER_LEDGER ?? new URL('../../.qa-users.local.txt', import.meta.url).pathname
 const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }
 
 async function call(path, init = {}) {
@@ -18,7 +18,7 @@ async function call(path, init = {}) {
   return b
 }
 export async function newUser(tag) {
-  const email = `qa-e2e-ws3-${tag}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}${DOMAIN}`
+  const email = `qa-e2e-${process.env.QA_TAG_PREFIX ?? ''}ws3-${tag}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}${DOMAIN}`
   appendFileSync(LEDGER, email + '\n')
   const u = await call('/auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ email, password: PW, email_confirm: true }) })
   return { email, id: u.id }
@@ -69,7 +69,8 @@ export async function signIn(ctx, email) {
 }
 export async function go(page, path) {
   await page.goto(path, { waitUntil: 'domcontentloaded' })
-  await page.locator('main').first().waitFor()
+  // The page holds a hidden `main` too; waiting on the first one stalls each load for the full timeout.
+  await page.locator('main').filter({ visible: true }).first().waitFor()
   await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {})
   await page.waitForTimeout(1200)
 }

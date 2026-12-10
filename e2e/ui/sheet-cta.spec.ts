@@ -5,7 +5,7 @@
 // and "shrink" (the window shrinks: Android adjustResize). Native verification required on a real phone.
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../journeys/lib/fixtures'
-import { dialog, quickAdd } from '../journeys/lib/ui'
+import { dialog, pickCategory, quickAdd } from '../journeys/lib/ui'
 
 const KEYBOARD = 300
 type KbMode = 'overlay' | 'shrink'
@@ -43,13 +43,24 @@ async function makeLong(cta: Locator) {
     const filler = document.createElement('div')
     filler.setAttribute('data-qa-filler', '')
     filler.style.cssText = 'height:1400px;flex-shrink:0;background:repeating-linear-gradient(transparent 0 40px,rgba(127,127,127,.2) 40px 80px)'
-    footer.parentElement!.insertBefore(filler, footer)
+    // Wave 1 re-run (#185 P3-9): the filler goes inside the sheet's scroller. A footer inside ModalShell's own scroller
+    // (Payment methods) takes it just above itself; a `scrollChild` form (Add expense) keeps its footer outside the scroller,
+    // so the filler goes at the end of that scroller. Before, it went into the outer non-scrolling column and pushed the
+    // footer off-screen, which no user can reach.
+    const own = footer.closest('[data-sheet-scroll]')
+    if (own) { footer.parentElement!.insertBefore(filler, footer); return }
+    const sheet = (footer.closest('[role=dialog]') ?? document.body) as HTMLElement
+    const scroller = [...sheet.querySelectorAll<HTMLElement>('*')].find((e) => !e.contains(footer) && /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.clientHeight > 40)
+    if (!scroller) throw new Error('sheet has no scroller for the filler')
+    scroller.appendChild(filler)
   })
 }
 
 /** The CTA is rendered, inside the visible viewport (above the keyboard) and is what a tap at its centre lands on. */
 async function expectReachable(cta: Locator, label: string) {
-  const r = await cta.evaluate((el) => {
+  // Wave 1 re-run: the sheet resizes for a moment after the filler goes in (its height animates); measure once it has
+  // settled (up to 2.5 s) instead of on the first frame. A CTA that never reaches the screen still fails below.
+  const measure = () => cta.evaluate((el) => {
     const b = el.getBoundingClientRect()
     const vv = window.visualViewport!
     const top = vv.offsetTop
@@ -57,6 +68,11 @@ async function expectReachable(cta: Locator, label: string) {
     const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
     return { top: b.top, bottom: b.bottom, height: b.height, visTop: top, visBottom: bottom, hit: !!hit && el.contains(hit) }
   })
+  let r = await measure()
+  for (let t = 0; t < 10 && !(r.height > 0 && r.top >= r.visTop - 1 && r.bottom <= r.visBottom + 1 && r.hit); t++) {
+    await cta.page().waitForTimeout(250)
+    r = await measure()
+  }
   const where = `${label}: ${JSON.stringify(r)}`
   expect(r.height, where).toBeGreaterThan(0)
   expect(r.top, where).toBeGreaterThanOrEqual(r.visTop - 1)
@@ -101,6 +117,12 @@ test.describe('SHEET-CTA the primary button stays on screen', () => {
     const add = dialog(page, 'Add expense')
     const save = add.getByRole('button', { name: 'Save expense' })
     await expect(save).toBeVisible()
+    // Wave 1 re-run: with no amount, description or category Save is disabled, and a disabled button takes no taps
+    // (pointer-events: none), so the hit test could never pass. Fill them first; nothing is saved (Save is never tapped).
+    await add.getByRole('textbox', { name: 'Amount' }).fill('25')
+    await add.getByRole('textbox', { name: 'Description' }).fill('QA cta')
+    await pickCategory(page, add, 'Food')
+    await expect(save).toBeEnabled()
     await makeLong(save)
     await exercise(page, add, save, add.getByRole('textbox', { name: 'Description' }), 'Add expense Save')
 

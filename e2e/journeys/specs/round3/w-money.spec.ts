@@ -247,7 +247,8 @@ test('W8 lending from a tracked account takes the money out of it; the repayment
   await test.step('CIB and net worth are 5,000 lower; Money in is untouched', async () => {
     await goto(page, '/accounts')
     await expect(page.getByRole('button', { name: /^CIB/ }).first()).toContainText(shown('15,000'))
-    await expect.poll(() => netWorth(page)).toBe(15000)
+    // D43 (6263a572): money owed to you is an asset, so net worth is CIB 15,000 + 5,000 owed = 20,000 (wave 1 re-run).
+    await expect.poll(() => netWorth(page)).toBe(20000)
     await goto(page, '/flow')
     expect(await moneyIn(page)).toBe(0)
   })
@@ -347,11 +348,12 @@ test('W10 a late bank row after a lend with a leg: Flow asks "same money?", Yes 
   await shot(card, 'w10-flow-same-money-prompt')
   await card.getByRole('button', { name: 'Yes, same money' }).click()
   await expect(prompt).toBeHidden()
-  // One debit: the bank row stays and becomes the principal, the leg goes. 20,000 - 5,000 = 15,000; net worth 15,000.
+  // One debit: the bank row stays and becomes the principal, the leg goes. CIB 20,000 - 5,000 = 15,000.
   await serverRows('debts', user.id, `id=eq.${debt.id}`, (r: any[]) => r[0]?.principal_payment_method_id === null && r[0]?.principal_amount === null)
   await serverRows('expenses', user.id, `id=eq.${late.id}`, (r: any[]) => r[0]?.linked_debt_id === debt.id && r[0]?.spend_exclusion === 'manual')
   await expect.poll(() => cibRow(page)).toMatch(shown('15,000'))
-  await expect.poll(() => netWorth(page)).toBe(15000)
+  // D43 (6263a572): the 5,000 still owed to you counts as an asset: 15,000 + 5,000 = 20,000 (wave 1 re-run).
+  await expect.poll(() => netWorth(page)).toBe(20000)
 })
 
 test('W11 a late bank row after a lend with a leg: No keeps both and is not asked again [council Q4]', async ({ page, user }) => {

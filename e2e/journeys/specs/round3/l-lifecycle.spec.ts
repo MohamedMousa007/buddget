@@ -36,7 +36,9 @@ async function row(page: Page, name: RegExp): Promise<{ balance: number; free: n
   const m = t.match(/([−-])?([\d,]+(?:\.\d+)?) ?EGP/)
   const balance = (m?.[1] ? -1 : 1) * Number(m?.[2].replace(/,/g, ''))
   // WS3 row: "CIB 1 account · 0 cards 20,000 EGP 17,000 free" (older builds: "· 3,000 set aside").
-  const freeTxt = t.match(/([−-]?[\d,]+(?:\.\d+)?) free\b/)?.[1]
+  // BUD-119 (b6c8506c) renamed it: "Available 17,000" (or "17,000 available"); the wave 1 re-run matches all three.
+  const fm = t.match(/([−-]?[\d,]+(?:\.\d+)?) (?:free|available)\b/i) ?? t.match(/Available ([−-]?[\d,]+(?:\.\d+)?)/) // textContent runs spans together ("EGPAvailable"): no \b
+  const freeTxt = fm?.[1]
   const held = t.match(/([\d,]+(?:\.\d+)?) set aside/)?.[1]
   if (freeTxt) return { balance, free: Number(freeTxt.replace(/[−]/, '-').replace(/,/g, '')) }
   return { balance, free: held ? balance - Number(held.replace(/,/g, '')) : null }

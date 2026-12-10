@@ -7,7 +7,7 @@ import { admin } from './lib.mjs'
 
 const BASE = process.env.QA_SMS_BASE ?? 'http://localhost:3100'
 const db = admin()
-const email = `qa-e2e-sms-first-${Date.now().toString(36)}@buddget-qa.test`
+const email = `qa-e2e-${process.env.QA_TAG_PREFIX ?? ''}sms-first-${Date.now().toString(36)}@buddget-qa.test`
 const PHONES = ['qa-first-iphone-a', 'qa-first-iphone-b']
 const failures = []
 const check = (label, cond) => { console.log(cond ? 'ok  ' : 'FAIL', label); if (!cond) failures.push(label) }
@@ -34,6 +34,8 @@ try {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokens[device]}` },
       body: JSON.stringify({ message, sender: 'CIB', source: 'sms', receivedAt, eventId: randomUUID() }),
     })
+    // Wave 1 re-run (F-5): log the status and body of any post that is not ok, so a transient failure is captured.
+    if (!res.ok) console.log(`  post ${device}: ${res.status} ${(await res.text().catch(() => '')).slice(0, 200)} ${res.headers.get('x-vercel-id') ?? ''}`)
     return res.ok
   }
   const row = async (device) => {

@@ -97,6 +97,14 @@ test('H2b debit at a bank with no account: "Next: the account", back keeps the c
     await expect(cardSheet(page).getByRole('button', { name: 'Next: the account' })).toBeEnabled()
   }
   const accountStep = () => dialog(page, 'NBE account')
+  /** The discard guard's confirm: required when `must`, otherwise answered only if it shows. */
+  const discardWhenAsked = async (must: boolean) => {
+    const ask = page.getByRole('alertdialog').or(page.getByRole('dialog')).filter({ hasText: 'Discard this?' })
+    const shown = await ask.first().waitFor({ timeout: must ? 10_000 : 3000 }).then(() => true, () => false)
+    if (must) expect(shown, 'X on a filled card form asks "Discard this?" first').toBe(true)
+    if (shown) await ask.first().getByRole('button', { name: 'Discard', exact: true }).click()
+  }
+
   const nothingSaved = async (where: string) => {
     await page.waitForTimeout(1500)
     expect((await localMethods(page)).length, `${where}: store`).toBe(before)
@@ -106,6 +114,8 @@ test('H2b debit at a bank with no account: "Next: the account", back keeps the c
   await test.step('leaving the card form (X) saves nothing', async () => {
     await fillCard()
     await cardSheet(page).getByRole('button', { name: 'Close' }).first().click()
+    // Wave 1 re-run: a filled sheet now asks "Discard this?" first (discard guard on sheets); Discard closes it.
+    await discardWhenAsked(true)
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await nothingSaved('card X')
   })
@@ -133,6 +143,7 @@ test('H2b debit at a bank with no account: "Next: the account", back keeps the c
     await cardSheet(page).getByRole('button', { name: 'Next: the account' }).click()
     await accountStep().getByRole('textbox', { name: 'Balance today' }).fill('3000')
     await accountStep().getByRole('button', { name: 'Close' }).click()
+    await discardWhenAsked(false)
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await nothingSaved('account X')
   })
