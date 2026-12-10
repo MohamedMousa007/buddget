@@ -18,7 +18,7 @@ async function call(path, init = {}) {
   return b
 }
 export async function newUser(tag) {
-  const email = `qa-e2e-ws3-${tag}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}${DOMAIN}`
+  const email = `qa-e2e-${process.env.QA_PREFIX ?? 'ws3'}-${tag}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}${DOMAIN}`
   appendFileSync(LEDGER, email + '\n')
   const u = await call('/auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ email, password: PW, email_confirm: true }) })
   return { email, id: u.id }
