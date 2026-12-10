@@ -17,7 +17,7 @@ import { countryForCurrency, currencyForCountry } from '@/lib/onboarding/country
 import { countryNameEnFromCode, resolveProfileCountryToCode } from '@/lib/profile/countryOptions'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { Currency } from '@/lib/store/types'
-import { applyTheme } from '@/lib/theme/applyTheme'
+import { applyTheme, resolveEffective } from '@/lib/theme/applyTheme'
 import { StartPage } from './StartPage'
 import { signInName } from './WelcomeScreen'
 
@@ -36,9 +36,13 @@ export function PrefsScreen({ onBack, onNext }: { onBack: () => void; onNext: ()
   const [second, setSecond] = useState<Currency | null>(() => (settings.showSecondaryCurrency ? settings.secondaryCurrency : defaultSecondCurrency(settings.baseCurrency)))
   const [secondTouched, setSecondTouched] = useState(false)
   const [picking, setPicking] = useState(false)
-  const [theme, setTheme] = useState(settings.theme)
+  // The first look offered is the phone's own mode (device round 4, finding 20); Continue saves whichever is picked.
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => resolveEffective('system'))
   // Look previews at once; leaving without Continue (Back, hardware back) puts the saved theme back.
-  useEffect(() => () => applyTheme(useFinanceStore.getState().settings.theme), [])
+  useEffect(() => {
+    applyTheme(theme)
+    return () => applyTheme(useFinanceStore.getState().settings.theme)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once, on arrival
   const pickTheme = (next: typeof theme) => {
     setTheme(next)
     applyTheme(next)

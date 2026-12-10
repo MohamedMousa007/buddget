@@ -2,7 +2,8 @@ import { syncStatusBar } from '@/lib/native/statusBar'
 
 type ThemeSetting = 'dark' | 'light' | 'system'
 
-function resolveEffective(setting: ThemeSetting): 'dark' | 'light' {
+/** The phone's own light or dark mode: the first-run default for Appearance (device round 4, finding 20). */
+export function resolveEffective(setting: ThemeSetting): 'dark' | 'light' {
   if (setting === 'system') {
     return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'dark'
