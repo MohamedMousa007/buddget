@@ -36,7 +36,7 @@ export function TermsLegalSections() {
       <LegalSection title="15. Dispute Resolution and Governing Law">
         <p>
           We encourage you to contact us first at{' '}
-          <a href="mailto:support@buddget.app" className="text-[var(--color-brand-primary-ink)] hover:underline">
+          <a href="mailto:support@buddget.app" className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline">
             support@buddget.app
           </a>{' '}
           to resolve any dispute informally before pursuing formal proceedings.
@@ -65,7 +65,7 @@ export function TermsLegalSections() {
         <p>buddget is operated as an independent product. For all inquiries including legal matters:</p>
         <p>
           <strong className="text-[var(--color-brand-text-primary)]">Email:</strong>{' '}
-          <a href="mailto:support@buddget.app" className="text-[var(--color-brand-primary-ink)] hover:underline">
+          <a href="mailto:support@buddget.app" className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline">
             support@buddget.app
           </a>
         </p>
@@ -73,7 +73,7 @@ export function TermsLegalSections() {
           <strong className="text-[var(--color-brand-text-primary)]">Website:</strong>{' '}
           <a
             href="https://buddget.app"
-            className="text-[var(--color-brand-primary-ink)] hover:underline"
+            className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline"
             target="_blank"
             rel="noopener noreferrer"
           >

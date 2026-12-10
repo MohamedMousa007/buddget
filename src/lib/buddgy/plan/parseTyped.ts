@@ -38,7 +38,17 @@ function option(opts: readonly string[], copy: FlowQuestionCopy, text: string): 
   if (exact.length === 1) return exact[0].o
   if (t.length < 3) return undefined
   const partial = labels.filter((x) => x.l.includes(t) || t.includes(x.l) || x.v === t)
-  return partial.length === 1 ? partial[0].o : undefined
+  if (partial.length === 1) return partial[0].o
+  const said = readLoanWord(t)
+  if (said === t) return undefined
+  const words = said.split(' ')
+  const byWords = labels.filter((x) => words.every((w) => x.l.split(' ').includes(w)))
+  return byWords.length === 1 ? byWords[0].o : undefined
+}
+
+/** People still say "loan" / "قرض": understood as input and read as the app's own word (debt / installment). The app never shows it. */
+function readLoanWord(t: string): string {
+  return t.replace(/\bloans?\b/g, 'debt').replace(/قرض(?= سياره)/g, 'قسط').replace(/قروض|قرض/g, 'دين')
 }
 
 /**

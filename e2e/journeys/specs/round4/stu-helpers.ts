@@ -316,7 +316,7 @@ const OPT_EN: Record<string, Record<string, string>> = {
   loanApr: { under15: 'Under 15%', '15_25': '15 to 25%', over25: 'Over 25%', unknown: 'Not sure' },
   taxPlan: { plan: 'A payment plan', lump_sum: 'One payment soon', none: 'Nothing arranged' },
   debtStrategy: { avalanche: 'Highest interest first', snowball: 'Smallest balance first', balanced: 'You choose for me' },
-  debtKinds: { card: 'Credit card', loan: 'Personal or car loan', bnpl: 'Buy now, pay later', family: 'Family or friends', student: 'Student loan', tax: 'Taxes or fines' },
+  debtKinds: { card: 'Credit card', loan: 'Personal or car debt', bnpl: 'Buy now, pay later', family: 'Family or friends', student: 'Student debt', tax: 'Taxes or fines' },
   saveTarget: { p10: '10% of income', p20: '20% of income', p30: '30% of income', custom: 'An amount I choose', unsure: 'Not sure' },
   saveObstacle: { dining: 'Eating out', shopping: 'Shopping', bills: 'Heavy bills', irregular: 'Irregular income', debt: 'Debt payments', unplanned: 'Unplanned spending' },
   retirement: { employer: 'Employer plan or social insurance', self: 'I save for it myself', none: 'Nothing yet' },

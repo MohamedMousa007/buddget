@@ -682,7 +682,7 @@ const ar: RewardsCopy = {
     card: {
       flip: 'بطاقة عضويتك في بادجت برو. اضغط لقلبها',
       markPro: 'PRO',
-      markTrial: 'PRO TRIAL',
+      markTrial: 'تجربة برو',
       lineTrial: 'تجربة 30 يوماً · بلا بطاقة مسجلة',
       linePro: (period, store) => `برو ${period} · الدفع عبر ${store}`,
       linePromo: 'بادجت برو · هدية من بادجت',

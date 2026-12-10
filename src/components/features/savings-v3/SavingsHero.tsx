@@ -7,7 +7,8 @@ import { fitBigNumber } from '@/components/features/hero/fitText'
 import { useShrinkToFit } from '@/components/features/hero/useShrinkToFit'
 import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
-import { useT } from '@/lib/i18n'
+import { useLocale, useT } from '@/lib/i18n'
+import { ltr } from '@/lib/i18n/bidi'
 
 export interface HeroSplitSegment {
   key: string
@@ -57,6 +58,8 @@ export function SavingsHero({
   total, currency, totalPrefix, netWorth, netWorthPrefix, split, netWorthTrend, badges, label, note,
 }: SavingsHeroProps) {
   const t = useT().wealthPage
+  const { locale } = useLocale()
+  const pct = (n: number) => (locale === 'ar' ? ltr(`${Math.round(n)}%`) : `${Math.round(n)}%`)
   const hidden = useMask('hero')
   const { line: lineRef, figure: figureRef, unit: unitRef } = useShrinkToFit()
   const prefix = (p?: '≈' | 'At least') => (p === 'At least' ? '≥ ' : p ? `${p} ` : '')
@@ -95,7 +98,7 @@ export function SavingsHero({
                 {shown.map((s, i) => (
                   <span key={s.key} dir="auto" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
                     <span aria-hidden className="size-2 rounded-[2px]" style={{ background: TONES[i % TONES.length] }} />
-                    {s.label} {Math.round(s.pct)}%
+                    {s.label} {pct(s.pct)}
                   </span>
                 ))}
               </span>
@@ -106,7 +109,7 @@ export function SavingsHero({
       note={
         <BandNoteLine
           parts={note !== undefined ? [note] : shown.map((s) => (
-            <span key={s.key} dir="auto">{s.label} <b className="font-mono-numbers font-semibold text-[var(--flow-band-fg)]">{Math.round(s.pct)}%</b></span>
+            <span key={s.key} dir="auto">{s.label} <b className="font-mono-numbers font-semibold text-[var(--flow-band-fg)]">{pct(s.pct)}</b></span>
           ))}
         />
       }

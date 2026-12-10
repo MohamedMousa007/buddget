@@ -76,7 +76,7 @@ export const en: Dictionary = {
       debt: {
         type: {
           title: 'What kind of debt?',
-          body: 'Personal loan, installment plan, general debt, or a credit card? buddget tracks each differently.',
+          body: 'Borrowed money, installment plan, general debt, or a credit card? buddget tracks each differently.',
         },
         balance: {
           title: 'How much is left?',
@@ -1092,7 +1092,7 @@ export const en: Dictionary = {
     labelSourceType: 'Source type',
     salaryRecurringHint: 'Salary defaults to recurring monthly; you can turn it off.',
     debtDescriptionLabel: 'Description (optional)',
-    debtDescriptionPlaceholder: 'Notes about this loan',
+    debtDescriptionPlaceholder: 'Notes about this debt',
   },
 
   addIncome: {
@@ -1111,7 +1111,7 @@ export const en: Dictionary = {
     labelSourceType: 'Source type',
     salaryRecurringHint: 'Salary defaults to recurring monthly; you can turn it off.',
     debtDescriptionLabel: 'Description (optional)',
-    debtDescriptionPlaceholder: 'Notes about this loan',
+    debtDescriptionPlaceholder: 'Notes about this debt',
     labelPaymentMethod: 'Received into',
     debtUsesIncomeAmount: 'Amount and currency match the income above.',
     addSubtitleRecurring: 'A source buddget projects each month',
@@ -1580,11 +1580,11 @@ export const en: Dictionary = {
     titlePayment: 'Log a payment',
     titlePayDebt: 'Pay a debt',
     labelName: 'Debt name',
-    placeholderName: "e.g. Mom\u2019s loan",
+    placeholderName: "e.g. Mom\u2019s balance",
     labelPerson: 'Who is this with?',
     placeholderPerson: 'e.g. Mom, Bank, Friend...',
     labelDescription: 'Description (optional)',
-    placeholderDescription: 'e.g. Gold jewelry, Wedding loan...',
+    placeholderDescription: 'e.g. Gold jewelry, Wedding gift...',
     labelGold: 'Tracked in gold grams?',
     labelTotalGrams: 'Total amount (grams)',
     labelTotalAmount: "What\u2019s the total amount?",
