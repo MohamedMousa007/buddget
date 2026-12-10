@@ -8,7 +8,7 @@ import { useNumpadInset } from '@/lib/ui/numpadInset'
 import { useScrollLock } from '@/lib/ui/scrollLock'
 import { revealFocusedField } from '@/lib/ui/revealInScroller'
 import { useIosMajor } from '@/lib/native/iosVersion'
-import { iosAccessoryAllowance, isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
+import { iosAccessoryAllowance, isIPad, isSheetKeyboardUp, isViewportShrunk, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
 import { releaseSheetDrag } from '@/lib/ui/sheetDrag'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
@@ -87,10 +87,6 @@ const mdStore = wideStore('(min-width: 768px)')
 const lgStore = wideStore('(min-width: 1024px)')
 const coarseStore = wideStore('(pointer: coarse)')
 const getWideServer = () => false
-
-function isIPad(): boolean {
-  return /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-}
 
 /** Input types that raise a soft keyboard (or a bottom-anchored picker) on mobile. */
 const TEXT_ENTRY_TYPES = new Set([

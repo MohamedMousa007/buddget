@@ -43,3 +43,7 @@ export function isSheetKeyboardUp(s: {
 }): boolean {
   return !s.desktop && (s.bottomInset > 0 || (s.textEntryFocused && s.touchPrimary && s.viewportShrunk))
 }
+
+export function isIPad(): boolean {
+  return /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+}

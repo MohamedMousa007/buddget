@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useKeyboardOpen } from '@/hooks/useKeyboardOpen'
+import { useIosMajor } from '@/lib/native/iosVersion'
+import { iosAccessoryAllowance, isIPad } from '@/lib/ui/sheetKeyboard'
 
 /**
  * How much of the layout viewport the keyboard covers. iOS shrinks only the visual viewport, so a sticky `bottom` sits
@@ -10,6 +12,13 @@ import { useKeyboardOpen } from '@/hooks/useKeyboardOpen'
  */
 export const coveredBelow = (layoutHeight: number, vvHeight: number, vvOffsetTop: number): number =>
   Math.max(0, Math.round(layoutHeight - vvHeight - vvOffsetTop))
+
+/**
+ * What the footer has to rise by while a field is focused: the keyboard, plus the floating accessory bar iOS 26 draws above
+ * it. The bar also shows alone (hardware keyboard), so it is counted even when nothing else is covered.
+ */
+export const footerLift = (covered: number, iosMajor: number | null | undefined, iPad: boolean): number =>
+  covered + iosAccessoryAllowance(Math.max(covered, 1), iosMajor, iPad)
 
 /** How far to scroll so a focused field's bottom clears the footer's top (iOS round 10: Continue sat over the amount). */
 export const overlapBy = (fieldBottom: number, visibleBottom: number, footerHeight: number, gap = 8): number =>
@@ -28,20 +37,23 @@ export const keepsFocus = (keyboard: boolean, target: Pick<Element, 'closest'>):
 
 function useCoveredBelow(on: boolean, footer: RefObject<HTMLDivElement | null>): number {
   const [covered, setCovered] = useState(0)
+  const iosMajor = useIosMajor()
   useEffect(() => {
     const vv = window.visualViewport
     // Off, the stale value is ignored by the caller; opening again reads afresh.
     if (!on || !vv) return
     let frame = 0
     const read = () => {
-      setCovered(coveredBelow(window.innerHeight, vv.height, vv.offsetTop))
+      const below = coveredBelow(window.innerHeight, vv.height, vv.offsetTop)
+      const lift = footerLift(below, iosMajor, isIPad())
+      setCovered(lift)
       cancelAnimationFrame(frame)
       // Once the footer has moved, the focused field is brought out from under it.
       frame = requestAnimationFrame(() => {
         const field = document.activeElement
         if (!(field instanceof HTMLElement) || !footer.current || footer.current.contains(field)) return
         const block = field.closest('[data-keyboard-block]') ?? field
-        const by = clearBlockBy(block.getBoundingClientRect().bottom, field.getBoundingClientRect().top, vv.offsetTop, vv.offsetTop + vv.height, footer.current.offsetHeight)
+        const by = clearBlockBy(block.getBoundingClientRect().bottom, field.getBoundingClientRect().top, vv.offsetTop, vv.offsetTop + vv.height - (lift - below), footer.current.offsetHeight)
         if (by > 0) window.scrollBy(0, by)
       })
     }
@@ -53,7 +65,7 @@ function useCoveredBelow(on: boolean, footer: RefObject<HTMLDivElement | null>):
       vv.removeEventListener('resize', read)
       vv.removeEventListener('scroll', read)
     }
-  }, [on])
+  }, [on, iosMajor])
   return covered
 }
 
