@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useForegroundPoll } from '@/hooks/useForegroundPoll'
 import { useLocalizedFormatters } from '@/hooks/useLocalizedFormatters'
 import { apiFetchAuth } from '@/lib/apiBase'
-import type { Attachment } from '@/lib/support/attachments'
+import { isVideo, type Attachment } from '@/lib/support/attachments'
 import { refreshSupportUnread } from '@/lib/support/openThread'
 import { useSupportCopy } from '@/lib/support/supportCopy'
 import { cn } from '@/lib/utils'
@@ -23,7 +23,7 @@ interface Bubble {
   name: string | null
   body: string
   at: string
-  images: string[]
+  images: Array<{ src: string; video: boolean }>
   pending?: PendingMessage
 }
 
@@ -72,9 +72,9 @@ export function SupportThread({ number, onTicket, onStartNew }: { number: number
       name: m.author_type === 'staff' ? m.author_name : null,
       body: m.attachments.length && m.body === PHOTO_ONLY_BODY ? '' : m.body,
       at: m.created_at,
-      images: m.attachments.map((a) => a.url),
+      images: m.attachments.map((a) => ({ src: a.url, video: isVideo(a.mime) })),
     })),
-    ...pending.map((p) => ({ key: p.localId, mine: true, name: null, body: p.body, at: p.created_at, images: p.previews, pending: p })),
+    ...pending.map((p) => ({ key: p.localId, mine: true, name: null, body: p.body, at: p.created_at, images: p.previews.map((src, k) => ({ src, video: isVideo(p.attachments[k]?.mime ?? '') })), pending: p })),
   ]
 
   // Follow the conversation to its newest message whenever one arrives.
@@ -158,11 +158,15 @@ export function SupportThread({ number, onTicket, onStartNew }: { number: number
                   ) : null}
                   {b.images.length ? (
                     <div className={cn('mb-1 grid gap-1', b.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1')}>
-                      {b.images.map((src, k) => (
-                        <a key={`${b.key}-${k}`} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl" aria-label={`${copy.photo} ${k + 1}`}>
-                          <SignedImage src={src} className="max-h-48 w-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10" />
-                        </a>
-                      ))}
+                      {b.images.map(({ src, video }, k) =>
+                        video ? (
+                          <video key={`${b.key}-${k}`} src={src} controls playsInline preload="metadata" aria-label={`${copy.video} ${k + 1}`} className="max-h-64 w-full rounded-xl bg-black" />
+                        ) : (
+                          <a key={`${b.key}-${k}`} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl" aria-label={`${copy.photo} ${k + 1}`}>
+                            <SignedImage src={src} className="max-h-48 w-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10" />
+                          </a>
+                        ),
+                      )}
                     </div>
                   ) : null}
                   {b.body ? (

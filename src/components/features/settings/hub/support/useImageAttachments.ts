@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { beginNativeFlow, endNativeFlow } from '@/lib/native/appLockPolicy'
-import { attachmentProblem, MAX_ATTACHMENTS, type Attachment } from '@/lib/support/attachments'
-import { uploadSupportImage } from '@/lib/support/uploadAttachment'
+import { attachmentProblem, isVideo, MAX_ATTACHMENTS, MAX_VIDEOS, type Attachment } from '@/lib/support/attachments'
+import { uploadSupportImage, videoDurationMs } from '@/lib/support/uploadAttachment'
 import { useSupportCopy } from '@/lib/support/supportCopy'
 import type { CarriedDraft } from './types'
 
 export interface PickedImage {
   id: string
   preview: string
+  video: boolean
   uploaded: Attachment | null
   state: 'uploading' | 'ready' | 'failed'
 }
@@ -18,7 +19,7 @@ export interface PickedImage {
 export function useImageAttachments(seed?: Pick<CarriedDraft, 'attachments' | 'previews'>) {
   const copy = useSupportCopy()
   const [items, setItems] = useState<PickedImage[]>(() =>
-    (seed?.attachments ?? []).map((a, i) => ({ id: crypto.randomUUID(), preview: seed?.previews[i] ?? '', uploaded: a, state: 'ready' as const })),
+    (seed?.attachments ?? []).map((a, i) => ({ id: crypto.randomUUID(), preview: seed?.previews[i] ?? '', video: isVideo(a.mime), uploaded: a, state: 'ready' as const })),
   )
   const [error, setError] = useState<string | null>(null)
   const [input, setInput] = useState<HTMLInputElement | null>(null)
@@ -29,20 +30,28 @@ export function useImageAttachments(seed?: Pick<CarriedDraft, 'attachments' | 'p
   useEffect(() => () => itemsRef.current.forEach((i) => URL.revokeObjectURL(i.preview)), [])
 
   const add = useCallback(
-    (files: FileList | null) => {
+    async (files: FileList | null) => {
       setError(null)
       const list = Array.from(files ?? [])
       const room = MAX_ATTACHMENTS - itemsRef.current.length
       if (list.length > room) setError(copy.attachCount(MAX_ATTACHMENTS))
+      let videos = itemsRef.current.filter((i) => i.video).length
       for (const file of list.slice(0, Math.max(0, room))) {
-        const problem = attachmentProblem(file)
-        if (problem) {
-          setError(problem === 'type' ? copy.attachType : copy.attachSize)
+        const video = isVideo(file.type)
+        if (video && videos >= MAX_VIDEOS) {
+          setError(copy.attachOneVideo)
           continue
         }
+        const durationMs = video ? ((await videoDurationMs(file)) ?? undefined) : undefined
+        const problem = attachmentProblem({ type: file.type, size: file.size, durationMs })
+        if (problem) {
+          setError(problem === 'type' ? copy.attachType : problem === 'duration' ? copy.attachDuration : video ? copy.attachVideoSize : copy.attachSize)
+          continue
+        }
+        if (video) videos++
         const id = crypto.randomUUID()
-        setItems((prev) => [...prev, { id, preview: URL.createObjectURL(file), uploaded: null, state: 'uploading' }])
-        void uploadSupportImage(file).then((uploaded) => {
+        setItems((prev) => [...prev, { id, preview: URL.createObjectURL(file), video, uploaded: null, state: 'uploading' }])
+        void uploadSupportImage(file, durationMs).then((uploaded) => {
           if (!uploaded) setError(copy.attachFailed)
           setItems((prev) => prev.map((i) => (i.id === id ? { ...i, uploaded, state: uploaded ? 'ready' : 'failed' } : i)))
         })
