@@ -52,6 +52,7 @@ function givenText(words: Words, fields: readonly Loose[], values: Record<string
 export function answerLine(words: Words, entry: PlannerAnswer | null | undefined, asked: Loose | null | undefined, skip: string | undefined, cur: string): string {
   if (!entry) return String(skip).startsWith('later') ? words.t('answers.skipped') : words.t('answers.estimated', { a: '' }).replace(/\s+$/, '')
   const body = entry.body as Loose
+  if (body.skipped) return words.t('answers.skipped')
   if (body.remove) return words.t('answers.left_out')
   if (body.estimate !== undefined) {
     const v = Object.values((body.values ?? {}) as Record<string, unknown>)[0]

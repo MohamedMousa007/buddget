@@ -9,7 +9,7 @@
 import { describe, expect, test } from 'vitest'
 import { makePlannerWords } from '@/lib/i18n/planner/plannerWords'
 import type { Debt, Goal, IncomeSource, PaymentMethod, PlannerAnswer, SavingsAccount, Subscription } from '@/lib/store/types'
-import { saveFields, saveNone, setPrefs } from '../flow/answers'
+import { saveFields, saveNone, saveSkip, setPrefs } from '../flow/answers'
 import type { AnswerStore } from '../profile/confirmAnswer'
 import { buildPlannerPlan, readPlanner, type PlannerState } from '../profile/fromState'
 import { movesOf, rankOrder } from '../review/choices'
@@ -545,5 +545,15 @@ describe('Samsung round 4: an earlier "expects it back" answer does not undo an 
     expect(r.asked).toContain('debt.expectation:d.bro=answer')
     const flipped = { ...r, state: { ...r.state, debts: [STORES.P4.debts[0], STORES.P4.debts[1], { ...bro, repaymentAgreed: true }] } as PlannerState }
     expect(lineOf(planOf(flipped), 'd.bro#min')).toMatchObject({ tier: 'owed', want: 1000 * EGP })
+  })
+})
+
+describe('Samsung round 4: an answered question can be skipped again (finding 16)', () => {
+  test('P5a: the slow month answered, then skipped on Change, reads as P5b (open, 80% fallback)', () => {
+    const r = run('P5a', 'save')
+    expect(saveSkip(r.store, 'income.low:inc.free', deps)).toEqual({ ok: true })
+    const plan = planOf(r)
+    expect(record(plan).open).toEqual(['income.low:inc.free!'])
+    expect(plan.verdict.lean).toMatchObject({ income: 24000 * EGP, fallback: true })
   })
 })

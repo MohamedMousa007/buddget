@@ -66,6 +66,8 @@ export interface BuilderAnswer {
   estimate?: Loose
   remove?: boolean
   leaveout?: boolean
+  /** Skipped on Change: the question is open again. */
+  skipped?: boolean
   /** A cost the person wrote down himself (Build it yourself): kept as it is, never matched with or merged into another. */
   record?: { domain: 'spend'; data: Loose } | null
 }
@@ -266,6 +268,7 @@ export function applyAnswers(profile: Profile, answers: BuilderAnswer[], at: str
   let p: Loose = profile
   const results: AnswerResult[] = []
   for (const e of answers) {
+    if (e.skipped) continue
     if (e.leaveout) {
       const id = e.q.slice(5)
       p = { ...p, pending: (p.pending ?? []).filter((x: Loose) => x.id !== id), rejected: [...(p.rejected ?? []), { id, quote: null, at }], answered: [...new Set([...(p.answered ?? []), e.q])] }
