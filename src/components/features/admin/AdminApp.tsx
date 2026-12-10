@@ -17,6 +17,8 @@ import { Loading } from './ui/Panel'
 import type { AdminStatus } from './types'
 
 const LOADERS: Record<string, () => Promise<{ default: ComponentType<{ status: AdminStatus }> }>> = {
+  inbox: () => import('./views/InboxView'),
+  notifications: () => import('./views/NotifySettingsView'),
   overview: () => import('./views/OverviewView'),
   analytics: () => import('./views/AnalyticsView'),
   users: () => import('./views/UsersView'),

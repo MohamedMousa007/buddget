@@ -422,6 +422,10 @@ function SmsPushActionHandler() {
       } else if (kind === 'sms_salary_matched') {
         // No row created (matched to declared salary) — open income.
         navigate('/paydays')
+      } else if (kind === 'admin_todo') {
+        // Staff alert: open the portal's Inbox (the portal re-checks the admin session and visibility).
+        const todo = typeof data.todoId === 'string' && /^[0-9a-f-]{36}$/i.test(data.todoId) ? `&todo=${data.todoId}` : ''
+        window.location.assign(`/admin?s=inbox${todo}`)
       } else if (ticketFromPushData(data) !== null) {
         openSupportThread(ticketFromPushData(data)!)
       } else if (kind === 'notification') {
