@@ -269,6 +269,7 @@ export const en: Dictionary = {
     confirmDeleteGeneric: 'Delete this? This can’t be undone.',
     getStarted: 'Get started',
     tryAgain: 'Try again',
+    loadStalled: 'Could not load your budget. Check your connection and try again.',
     yearLabel: 'Year',
     languageSwitcherAria: 'Choose app language',
     offlineBanner: "You're offline — data is saved locally",

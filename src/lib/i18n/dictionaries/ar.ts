@@ -275,6 +275,7 @@ export const ar: Dictionary = {
     confirmDeleteGeneric: 'هل تريد حذف هذا العنصر؟ لا يمكن التراجع عن هذا.',
     getStarted: 'ابدأ الآن',
     tryAgain: 'حاول مرة أخرى',
+    loadStalled: 'تعذّر تحميل ميزانيتك. تحقق من الاتصال وحاول مرة أخرى.',
     yearLabel: 'السنة',
     languageSwitcherAria: 'اختر لغة التطبيق',
     offlineBanner: 'أنت غير متصل — البيانات تُحفظ محلياً',
