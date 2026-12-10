@@ -2,7 +2,7 @@
 
 import { planLimitReached } from '@/lib/usage/planGate'
 import { intlTag } from '@/lib/i18n/dateFormat'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { PageBody } from '@/components/layout/PageContainer'
 import { IconButton } from '@/components/ui/IconButton'
@@ -99,8 +99,10 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
   const plannerFlag = useFeatureFlag('planner_v3')
   const plannerV3 = plannerFlag === true
   // Blank waits on the flag (see `blankRoute`); once it reads off, the old builder opens with its draft.
+  const blankHandled = useRef<object | null>(null)
   useEffect(() => {
-    if (!studio?.blank || blankRoute(plannerFlag) !== 'legacy') return
+    if (!studio?.blank || blankRoute(plannerFlag) !== 'legacy' || blankHandled.current === studio) return
+    blankHandled.current = studio
     setStudio(null)
     openBuilder(planActions.createDraft(null), true)
   }, [studio, plannerFlag, setStudio, openBuilder, planActions])

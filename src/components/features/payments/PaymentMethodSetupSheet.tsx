@@ -183,7 +183,7 @@ export function PaymentMethodSetupSheet({
     /* eslint-disable react-hooks/set-state-in-effect -- initialise form when the sheet opens */
     if (open && !prevOpen.current) {
       setProviderSheetOpen(false); setCurSheetOpen(false); setDaySheetOpen(false); setThemePicked(false); setCurTouched(false)
-      setPrepaidBalance(''); setIsVirtual(!!editing?.isVirtual); setAccountsOf(null); setPendingCard(null); setCurFromAccount(false)
+      setPrepaidBalance(''); setIsVirtual(!!editing?.isVirtual); setAccountsOf(null); setPendingCard(null); setCurFromAccount(false); setCompact(false)
       if (editing) {
         const { provider, tag: decTag } = decomposePaymentMethodName(editing.name, editing.last4)
         // A label an older version folded into the name ("CIB · Salary") is shown as the label it always was.
@@ -680,7 +680,7 @@ function CardPreview({ compact = false, ...face }: {
 }) {
   // Always a live card (reflects face/type/digits/currency immediately), with its colour's soft halo behind it.
   return (
-    <div className="transition-[height] duration-200" style={{ height: compact ? 208 - PREVIEW_COMPACT_SAVES : 208 }}>
+    <div className="flow-root transition-[height] duration-200" style={{ height: compact ? 208 - PREVIEW_COMPACT_SAVES : 208 }}>
     <div className="relative mx-auto my-4 h-[176px] w-[280px] shrink-0 origin-top transition-transform duration-200" style={compact ? { transform: `scale(${PREVIEW_COMPACT_SCALE})` } : undefined}>
     <div
       aria-hidden

@@ -7,7 +7,7 @@ const read = (rel: string) => readFileSync(path.join(__dirname, '../../..', rel)
 
 describe('portrait lock', () => {
   it('Android pins MainActivity to portrait', () => {
-    const activity = read('android/app/src/main/AndroidManifest.xml').match(/<activity[^>]*android:name="\.MainActivity"[^>]*>/s)?.[0] ?? ''
+    const activity = read('android/app/src/main/AndroidManifest.xml').match(/<activity[^>]*android:name="\.MainActivity"[^>]*>/)?.[0] ?? ''
     expect(activity).toContain('android:screenOrientation="portrait"')
   })
   it('iPhone supports portrait only', () => {
