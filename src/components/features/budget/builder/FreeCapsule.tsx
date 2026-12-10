@@ -6,9 +6,8 @@ import { OptionChip } from '@/components/ui/OptionChip'
 import { BUDGET_BLOCKS } from '@/lib/budget/blocks'
 import type { PlanView } from '@/lib/budget/planView.types'
 import { microClassName } from '@/lib/ui/microLabelStyle'
-import { formatCurrency } from '@/lib/utils/formatters'
 import type { Currency } from '@/lib/store/types'
-import { blockColor, percentText } from '../chromeFormat'
+import { blockColor, inlineMoney, percentText } from '../chromeFormat'
 import { useBudgetBuilderCopy } from '../useBuilderCopy'
 
 export interface FreeCapsuleViewProps {
@@ -37,15 +36,15 @@ export function FreeCapsuleView({ free, income, base, balanced, planned, segment
     <Card padding="md" className="sticky top-[calc(var(--app-header-h)+env(safe-area-inset-top,0px))] z-10 lg:top-[var(--app-header-h-lg)] flex flex-col gap-3 shadow-md">
       <div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <span className={microClassName}>{c.left}</span>
+          <span className={microClassName}>{over ? c.over : c.left}</span>
           <span className="font-mono-numbers text-[28px] font-semibold leading-none tracking-[-0.02em]" style={{ color: tone }}>
-            {formatCurrency(Math.abs(free), base, false)}
+            <bdi dir="ltr">{inlineMoney(Math.abs(free), base)}</bdi>
           </span>
           {move ? (
             <span dir="auto" className="font-mono-numbers flex items-center gap-1 text-xs text-[var(--color-brand-text-secondary)]">
-              {formatCurrency(Math.abs(move.was), base, false)}
+              {inlineMoney(Math.abs(move.was), base)}
               <ArrowRight className="size-3 rtl:rotate-180" aria-hidden />
-              {formatCurrency(Math.abs(move.now), base, false)}
+              {inlineMoney(Math.abs(move.now), base)}
             </span>
           ) : null}
         </div>

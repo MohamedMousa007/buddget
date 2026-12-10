@@ -37,7 +37,7 @@ const newId = () => crypto.randomUUID()
 type Updater = (item: BuddgyItem) => BuddgyItem
 
 export function useBuddgyChat() {
-  const { activeModal, setActiveModal, aiChatSeed, aiChatSeedSend, clearAiChatSeed } = useSettingsStore()
+  const { activeModal, setActiveModal, aiChatSeed, clearAiChatSeed } = useSettingsStore()
   const { user, openAuthModal } = useAuth()
   const { locale } = useLocale()
   const t = useT()
@@ -452,17 +452,12 @@ export function useBuddgyChat() {
 
   const keepGoing = useCallback(() => void send(t.inlineCopy.buddgyContinue), [t, send])
 
-  // A seed either pre-fills the composer (voice "Open in chat") or, from a Buddgy tip, is sent straight away.
-  const sendRef = useRef(send)
-  useEffect(() => {
-    sendRef.current = send
-  }, [send])
+  // A seed (voice "Open in chat", a tapped Buddgy tip) only pre-fills the composer: nothing is sent until the person sends it.
   useEffect(() => {
     if (!isOpen || !aiChatSeed) return
-    if (aiChatSeedSend) void sendRef.current(aiChatSeed)
-    else setInput(aiChatSeed)
+    setInput(aiChatSeed)
     clearAiChatSeed()
-  }, [isOpen, aiChatSeed, aiChatSeedSend, clearAiChatSeed])
+  }, [isOpen, aiChatSeed, clearAiChatSeed])
 
   return {
     isOpen,

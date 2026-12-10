@@ -75,7 +75,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
   const [activateId, setActivateId] = useState<string | null>(null)
   const [compare, setCompare] = useState<{ a: string; b: string } | null>(null)
   const [upgradeLater, setUpgradeLater] = useState(false)
-  const [cheer, setCheer] = useState(false)
+  const [cheer, setCheer] = useState<string | null>(null)
   const [adjusting, setAdjusting] = useState(false)
   const accountClosedCycles = useFinanceStore((st) => st.profile.financialProfile?.closedCycles)
   useEffect(() => {
@@ -143,13 +143,13 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         resumeId={studio.resumeId ?? null}
         blank={studio.blank === true}
         onClose={() => setStudio(null)}
-        onApprove={(id) => {
+        onApprove={(id, cheerText) => {
           // The first plan gets the cheer; capture it before the activation changes what "first" means.
           const first = !store.getState().activeBudgetPlanId && !store.getState().budgetPlans.some((x) => x.id !== id && x.status === 'ready')
           store.getState().updateBudgetPlan(id, { status: 'ready' })
           setStudio(null)
           finishBuild(id)
-          if (first) setCheer(true)
+          if (first) setCheer(cheerText)
         }}
       />
     )
@@ -196,9 +196,9 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
       }}
       onBlank={() => {
         if (planLimitReached()) return
-        if (plannerV3) { setCreating(false); setStudio({ intent: null, blank: true }) } else openBuilder(planActions.createDraft(), true)
+        if (plannerV3) { setCreating(false); setStudio({ intent: null, blank: true }) } else openBuilder(planActions.createDraft(null), true)
       }}
-      onTemplate={() => { if (!planLimitReached()) openBuilder(planActions.createDraft()) }}
+      onTemplate={() => { if (!planLimitReached()) openBuilder(planActions.createDraft('template')) }}
       onCopy={(id) => {
         const copy = planActions.duplicate(id)
         if (copy) openBuilder(copy)
@@ -317,7 +317,7 @@ export function BudgetPlanPage({ ready }: { ready: boolean }) {
         onClose={() => setCompare(null)}
       />
       <AdjustSheet open={adjusting} view={view} onClose={() => setAdjusting(false)} />
-      {cheer ? <PlanCheer onDone={() => setCheer(false)} /> : null}
+      {cheer ? <PlanCheer body={cheer} onDone={() => setCheer(null)} /> : null}
       <MonthCloseSheet
         open={closeOpen}
         close={monthClose}

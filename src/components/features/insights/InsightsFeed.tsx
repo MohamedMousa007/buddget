@@ -100,7 +100,7 @@ export function InsightsFeed({ insights, currency, advanced, onLocked }: Props) 
               askLabel={c.askBuddgy}
               onAsk={() => {
                 track('insights.finding_ask', { kind: f.kind })
-                useSettingsStore.getState().openAiChatWithSeed(copy.seed(sent), true)
+                useSettingsStore.getState().openAiChatWithSeed(copy.seed(sent))
               }}
               onUnlock={() => {
                 track('insights.locked_tap', { kind: f.kind })

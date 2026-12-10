@@ -9,6 +9,7 @@ import { useBudgetPageCopy } from '@/components/features/budget/usePageCopy'
 import { cycleKeyOf } from '@/lib/budget/activations'
 import { duplicatePlanCategories, duplicatePlanExtras } from '@/lib/budget/duplicatePlan'
 import { planLimitReached } from '@/lib/usage/planGate'
+import { localTodayISO } from '@/lib/utils/localDate'
 
 const newId = () => crypto.randomUUID()
 
@@ -41,9 +42,9 @@ export function usePlanActions() {
     s.updateBudgetPlan(id, { status: 'ready' })
   }, [page, store])
 
-  /** A draft the manual builder fills in; it stays out of the way until the user finishes it. */
+  /** A draft the manual builder fills in; it stays out of the way until the user finishes it. Named like a finished plan ("Template · December 2026"), never a bare "New budget". */
   const createDraft = useCallback(
-    () => store.getState().addBudgetPlan(page.planNames.fresh, { status: 'draft', origin: 'manual' }),
+    (start: 'template' | null) => store.getState().addBudgetPlan(page.planNames.built(start, localTodayISO()), { status: 'draft', origin: 'manual' }),
     [page, store],
   )
 

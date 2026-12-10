@@ -3,11 +3,13 @@
 import { PLANNER_EN, type PlannerCopy, type PlannerCopyKey } from '@/lib/i18n/planner/plannerCopy'
 import type { PlannerAnswer } from '@/lib/store/types'
 import { CATS } from '../catalog'
-import { toMinor, fmt } from '../money'
+import { toMinor, fmtInline } from '../money'
 import type { Loose } from '../types'
 import { familyOf } from './queue'
 
-type Words = Pick<PlannerCopy, 't' | 'eng' | 'plain' | 'label'>
+type Words = Pick<PlannerCopy, 'locale' | 't' | 'eng' | 'plain' | 'label'>
+/** An amount number first; isolated left to right inside an Arabic sentence, which would otherwise lay it out code first. */
+const money = (words: Words, minor: number, cur: string) => (words.locale === 'ar' ? `\u2066${fmtInline(minor, cur)}\u2069` : fmtInline(minor, cur))
 
 const isCopyKey = (key: string): key is PlannerCopyKey => key in PLANNER_EN
 
@@ -15,7 +17,7 @@ const isCopyKey = (key: string): key is PlannerCopyKey => key in PLANNER_EN
 export function askText(words: Words, q: Loose, cur: string, name = ''): string {
   const id = String(q.id)
   if (id.startsWith('card:removed.')) return words.t('card.removed_ask')
-  if (q.estimate) return words.t('est.real_ask', { a: words.label(q.estimate.label), b: fmt(q.estimate.amount, q.estimate.cur ?? cur) })
+  if (q.estimate) return words.t('est.real_ask', { a: words.label(q.estimate.label), b: money(words, q.estimate.amount, q.estimate.cur ?? cur) })
   const key = `ask.${familyOf(q)}`
   if (!id.includes(':') && isCopyKey(key)) return words.t(key, { name: name ? words.t('q.name', { a: name }) : '' })
   return words.eng(q.strings?.ask, q.ask)
@@ -31,7 +33,7 @@ function givenText(words: Words, fields: readonly Loose[], values: Record<string
     const v = values[f.key]
     if (v === undefined || v === '') continue
     const c = f.cur ?? cur
-    const amt = (x: unknown) => (Number.isFinite(num(x)) ? fmt(toMinor(num(x), c), c) : String(x))
+    const amt = (x: unknown) => (Number.isFinite(num(x)) ? money(words, toMinor(num(x), c), c) : String(x))
     if (f.kind === 'amount') parts.push(amt(v))
     else if (f.kind === 'choice') parts.push(([] as string[]).concat(v as string | string[]).map((o) => optionName(words, o)).join(', '))
     else if (f.kind === 'day') parts.push(words.t('fields.the_a', { a: String(v) }))
@@ -54,7 +56,7 @@ export function answerLine(words: Words, entry: PlannerAnswer | null | undefined
   if (body.estimate !== undefined) {
     const v = Object.values((body.values ?? {}) as Record<string, unknown>)[0]
     const c = asked?.fields?.[0]?.cur ?? cur
-    return words.t('answers.estimated', { a: Number.isFinite(Number(v)) ? fmt(toMinor(Number(v), c), c) : '' })
+    return words.t('answers.estimated', { a: Number.isFinite(Number(v)) ? money(words, toMinor(Number(v), c), c) : '' })
   }
   if (body.values && asked) return givenText(words, asked.fields ?? [], body.values, cur) || words.t('answers.recorded')
   if (Array.isArray(body.facts) && body.facts.length === 0) return words.t('answers.none_given')

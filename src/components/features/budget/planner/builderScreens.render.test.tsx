@@ -11,7 +11,7 @@ import { PlanCheer } from './PlanCheer'
 
 describe('first-plan cheer', () => {
   it('has exactly one See my plan button', () => {
-    const html = renderToStaticMarkup(h(PlanCheer, { onDone: () => undefined }))
+    const html = renderToStaticMarkup(h(PlanCheer, { body: 'It covers everything you must pay this month.', onDone: () => undefined }))
     expect(html.match(/See my plan/g)).toHaveLength(1)
     expect(html.match(/<button/g)).toHaveLength(1)
   })

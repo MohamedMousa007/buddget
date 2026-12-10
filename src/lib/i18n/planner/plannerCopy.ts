@@ -2,6 +2,7 @@
 // sentences and labels read in the person's language. The engine takes no locale; it hands over { key, template, params }
 // (planner/keys.ts) and the page renders the template here.
 import { render } from '@/lib/planner/keys'
+import { inlineOrder } from '@/lib/planner/money'
 import { PLANNER_EN } from './plannerCopy.en'
 import { PLANNER_AR } from './plannerCopy.ar'
 import { ENGINE_AR, lab, plainAr } from './plannerEngineAr'
@@ -41,12 +42,16 @@ export function createPlannerCopy(locale: PlannerLocale): PlannerCopy {
     const x = plainAr(String(text))
     return x ?? String(text)
   }
+  // An Arabic sentence lays a bare "5,500 EGP" out right to left ("EGP 5,500"): a turned amount is isolated left to right.
+  const isolate = (turned: string, was: string) => (ar && turned !== was ? `\u2066${turned}\u2069` : turned)
   const eng: PlannerCopy['eng'] = (k, fallback = '') => {
     if (!k) return plain(fallback)
-    const en = render(k.template, k.params)
+    // The engine writes amounts code first ("EGP 5,500"); a screen shows them number first, like the rest of the app.
+    const params = Object.fromEntries(Object.entries(k.params).map(([p, v]) => [p, isolate(inlineOrder(v), v)]))
+    const en = render(k.template, params)
     if (!ar) return en
     const hit = ENGINE_AR[k.template]
-    if (hit !== undefined) return render(hit, k.params)
+    if (hit !== undefined) return render(hit, params)
     const x = plainAr(en)
     return x ?? en
   }

@@ -68,7 +68,7 @@ export function PlanReview(p: PlanReviewProps) {
   const sensitivity = useMemo(() => whatIfsOf(plan), [plan])
   const moves = useMemo(() => movesOf(plan), [plan])
   const groups = groupsOf(plan)
-  const debts = debtOrderOf(plan)
+  const debts = debtOrderOf(plan, prefs.debtOrder)
   const r = plan.reserve
   const lineOf = (id: string) => a.lines.find((l) => l.id === id)
   const offered = plan.suggestions.filter((tx) => !p.declined.includes(tx.lineId) && prefs.trims[tx.lineId] === undefined)
@@ -164,7 +164,7 @@ export function PlanReview(p: PlanReviewProps) {
       <ReviewFold id="net" title={words.t('plan.when_your_safety_net_is')} summary={r.starterMonths === 0 ? words.t('plan.a_first_safety_net_is') : words.t('plan.first_net_when', { a: when(r.starterMonths, r.starterDate) })}>
         <Kv label={words.t('plan.you_hold')}>{f(r.now)}</Kv>
         {rowTo(lineOf('reserve.starter'), words.t('plan.a_first_safety_net_of', { a: f(r.starterTarget) }), when(r.starterMonths, r.starterDate))}
-        {rowTo(lineOf('reserve.full'), words.t('plan.a_fuller_one_of_a', { a: f(r.fullTarget) }), when(r.fullMonths, r.fullDate))}
+        {rowTo(lineOf('reserve.full'), words.t('plan.a_fuller_one_of_a', { a: f(r.fullTarget), b: words.plural(r.months, words.t('word.month')) }), when(r.fullMonths, r.fullDate))}
       </ReviewFold>
       {debts.length ? (
         <ReviewFold id="debts" title={words.t('plan.when_each_debt_is_cleared')} summary={words.plural(debts.length, words.t('word.debt'))}>

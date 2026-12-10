@@ -7,15 +7,18 @@ import { offeredTrims, rankMatters } from './choices'
 export interface DebtStep { id: string; label: string; date: string | null; months: number | null; interest: number | null }
 
 /**
- * The debts still owed, in the order Buddgy proposes clearing them (D44: legal risk first, then the highest effective
- * rate). A suggestion to read, never applied: what is paid when money is short is still the person's own ranking.
+ * The debts still owed: first in the order the person confirmed (`chosen`, their ranking), then the rest in the order
+ * Buddgy proposes (D44: legal risk first, then the highest effective rate). The proposal is a suggestion to read, never
+ * applied: once the person ranks, their order is the one shown.
  */
-export function debtOrderOf(plan: Plan): DebtStep[] {
+export function debtOrderOf(plan: Plan, chosen: readonly string[] | null = null): DebtStep[] {
   const owed = (plan.debts.perDebt as Loose[]).filter((d) => d.balance === null || d.balance > 0)
-  const at = (id: string) => { const k = ((plan.debts.proposedOrder ?? []) as string[]).indexOf(id); return k < 0 ? Infinity : k }
+  const at = (list: readonly string[], id: string) => { const k = list.indexOf(id); return k < 0 ? Infinity : k }
+  const proposed = (plan.debts.proposedOrder ?? []) as string[]
+  const mine = chosen ?? []
   return owed
     .map((d, k) => ({ d, k }))
-    .sort((a, b) => at(a.d.id) - at(b.d.id) || a.k - b.k)
+    .sort((a, b) => at(mine, a.d.id) - at(mine, b.d.id) || at(proposed, a.d.id) - at(proposed, b.d.id) || a.k - b.k)
     .map(({ d }) => ({ id: d.id, label: d.label, date: d.date ?? null, months: d.months ?? null, interest: d.interest ?? null }))
 }
 

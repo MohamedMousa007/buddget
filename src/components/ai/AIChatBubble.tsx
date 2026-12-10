@@ -16,6 +16,7 @@ import { useBuddgyMood, buddgyStatusText } from '@/lib/ai/useBuddgyMood'
 import { useBuddgyLife } from '@/hooks/useBuddgyLife'
 import { NUDGE_RULES, type BuddgyNudge } from '@/lib/ai/buddgyIdeas'
 import { ORB_INSET, ORB_SIZE, clampOrbTop, dragLeft, orbRest, readViewport, safeAreaInsets, snapSide } from '@/components/features/ai-chat/panelGeometry'
+import { useOrbLow } from '@/lib/navigation/orbLow'
 
 interface AIChatBubbleProps {
   /** Opens the chat; with a prompt (a tapped tip), the composer is pre-filled and nothing is sent until the person sends it. */
@@ -58,7 +59,9 @@ export function AIChatBubble({ onOpen, sidebar = false, hidden = false }: AIChat
   // Re-renders on resize, so the rest follows the sidebar coming and going.
   const viewWidth = useSyncExternalStore(onResize, () => window.innerWidth, () => 0)
   const viewHeight = useSyncExternalStore(onResize, () => window.innerHeight, () => 0)
-  const rest = orbRest(orb, viewWidth, viewHeight, sidebar)
+  // A screen whose controls reach the orb's spot asks it to rest at its lowest, above the tab bar (orbLow).
+  const low = useOrbLow()
+  const rest = orbRest(low ? { ...orb, top: clampOrbTop(Infinity, viewHeight, viewWidth, safeAreaInsets()) } : orb, viewWidth, viewHeight, sidebar)
   const surfaceMood = useBuddgyMood()
   const btnRef = useRef<HTMLButtonElement>(null)
   const reactRef = useRef<HTMLSpanElement>(null)

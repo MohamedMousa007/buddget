@@ -3,7 +3,7 @@
 // savings rate and extra payoff it inflates) as a figure. Runs the production path: engine plan, `savePlannerPlan` into a
 // store, the row round trip, then the summary the Activate sheet reads.
 import { describe, expect, test } from 'vitest'
-import { rowUnknown, summarizePlan } from '@/lib/budget/planSummary'
+import { knownFloor, rowUnknown, summarizePlan } from '@/lib/budget/planSummary'
 import { assembleBudgetPlan, budgetCategoryToRow, budgetPlanToRow } from '@/lib/supabase/remote/mappers/budgetPlanMapper'
 import type { BudgetPlan } from '@/lib/store/types'
 import { savePlannerPlan } from '../savePlan'
@@ -45,6 +45,7 @@ describe('a skipped answer stays unknown through the stored plan and its summary
     expect(plan.planner?.unknownBlocks).toEqual(['everyday'])
     const s = summarizePlan(plan, 20000, 'EGP', {})
     expect(s.everyday).toBe(0)
+    expect(knownFloor(s, 'everyday')).toBeNull()
     expect(s.unknownEveryday).toBe(true)
     expect(s.unknownAny).toBe(true)
   })
@@ -54,6 +55,10 @@ describe('a skipped answer stays unknown through the stored plan and its summary
     const s = summarizePlan(plan, 20000, 'EGP', {})
     expect(s.everyday).toBeGreaterThan(0)
     expect(s.unknownEveryday).toBe(true)
+    // Device round 5: the Activate sheet shows what it does know as a floor, not "Not known yet" on both sides.
+    expect(knownFloor(s, 'everyday')).toBe(s.everyday)
+    expect(knownFloor(s, 'savingsRate')).toBeNull()
+    expect(knownFloor(s, 'extraPayoff')).toBeNull()
   })
 
   test('answered with an amount, or answered "none" (a real zero): known', () => {

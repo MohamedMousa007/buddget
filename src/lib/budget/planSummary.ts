@@ -30,6 +30,14 @@ export type SummaryRow = 'savingsRate' | 'everyday' | 'extraPayoff'
 export const rowUnknown = (s: Pick<PlanSummary, 'unknownEveryday' | 'unknownAny'> | null, row: SummaryRow): boolean =>
   (row === 'everyday' ? s?.unknownEveryday : s?.unknownAny) === true
 
+/**
+ * The part of an unknown row the plan does know: everyday spending it holds lines for is a floor ("At least 3,000 EGP")
+ * when other everyday answers were skipped. Null for every other case: the savings rate and the extra payoff are what
+ * the missing amounts leave over, so they are inflated, not a floor.
+ */
+export const knownFloor = (s: Pick<PlanSummary, 'unknownEveryday' | 'everyday'> | null, row: SummaryRow): number | null =>
+  s && row === 'everyday' && s.unknownEveryday && s.everyday > 0 ? s.everyday : null
+
 /** The few numbers a plan card and the activation compare need, without building a whole PlanView. */
 export function summarizePlan(plan: BudgetPlan, income: number, base: Currency, rates: Record<string, number>): PlanSummary {
   const totals = blockTotals(plan, base, rates)

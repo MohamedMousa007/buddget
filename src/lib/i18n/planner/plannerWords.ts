@@ -1,5 +1,5 @@
 // The Budget Builder's words with the figure and date formats a screen needs (flag planner_v3). No React: tests use it directly.
-import { fmt } from '@/lib/planner/money'
+import { fmtInline } from '@/lib/planner/money'
 import { createPlannerCopy, type PlannerCopy, type PlannerLocale } from './plannerCopy'
 
 export type PlannerWords = PlannerCopy & {
@@ -30,7 +30,7 @@ export function makePlannerWords(locale: PlannerLocale): PlannerWords {
   return {
     ...copy,
     ltr,
-    money: (minor, cur) => ltr(fmt(minor, cur)),
+    money: (minor, cur) => ltr(fmtInline(minor, cur)),
     day,
     dayY: (iso) => `${day(iso)} ${iso.slice(0, 4)}`,
     pct: (x) => ltr(`${Math.round(x * 1000) / 10}%`),
