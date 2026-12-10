@@ -394,7 +394,7 @@ export function PaymentMethodSetupSheet({
     () => (debitFlow && type === 'debit_card'
       ? debitBankItems(popularIdsOf(baseCurrency), excludeTypes, new Map([...byBrand].map(([k, v]) => [k, v.length])), { popular: t.paymentMethods.popularOptions, all: t.paymentMethods.allProviders, accounts: flow.accountsCount, kind: (k) => t.expenseForm.paymentTypeLabels[k], fullName: locale !== 'ar' })
       : undefined),
-    [debitFlow, type, baseCurrency, excludeTypes, byBrand, t, flow],
+    [debitFlow, type, baseCurrency, excludeTypes, byBrand, t, flow, locale],
   )
   const payers = asksPaysFrom({ type, parentId: linkedId }) ? paymentMethods.filter((m) => canHoldParts(m)) : []
   // A debit card spending from an account takes that account's currency (locked); one standing alone picks its own.
