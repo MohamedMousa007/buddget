@@ -64,10 +64,10 @@ Run: `QA_BASE=https://dev.buddget.app QA_WORKERS=1 npx playwright test e2e/journ
 | onb-8-native-sim | N1-ios, N1-android | `@native-sim` 6 steps, Automate 5 of 6 with both cards, budget 6 of 6 |
 | | N2 / N3 | Android SMS Turn on: granted (Done, token, gate) / denied (stays off) |
 | | N4-ios, N4-android | ONB-04 pinned: SMS Not now leaves the step, push never answered |
-| onb-9-continue-crash | ONB-9 | About -> Continue reaches the next step: no "buddget hit a problem" screen and no "is not a function" page error (wave 1 re-run P1, scrollTo effect returned a Promise as cleanup) |
 | | N5 / N6 / N7 / N8 | push allowed / Not now (later + time) / OS denied / plugin rejects (UI-06 note) |
 | | N9 | iOS armed, no SMS: "Not confirmed yet" |
 | | N10 | app record at Automate resumes on the web at budget (5 of 5) |
+| onb-9-continue-crash | ONB-9 | About -> Continue reaches the next step: no "buddget hit a problem" screen and no "is not a function" page error (wave 1 re-run P1, scrollTo effect returned a Promise as cleanup) |
 
 ## Not covered
 - Matrix rows 10, 12-16, 17 as journeys (equivalent classes covered by M-rows, I3/I8, G3).
