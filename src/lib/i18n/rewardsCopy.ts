@@ -32,6 +32,8 @@ export interface RewardsCopy {
     continueYearly: string
     continueMonthly: string
     storeFine: { ios: string; android: string }
+    /** The plan's price per period as the store gives it, when it is charged and that it can be cancelled. */
+    renewFine: (price: string, kind: 'annual' | 'monthly') => string
     restoreLink: string
     /** The store as a sentence names it. */
     store: { ios: string; android: string }
@@ -329,6 +331,7 @@ const en: RewardsCopy = {
       ios: 'Billed through the App Store. Renews until you cancel in Settings → Apple Account.',
       android: 'Billed through Google Play. Renews until you cancel in Google Play → Subscriptions.',
     },
+    renewFine: (price, kind) => `${price} per ${kind === 'annual' ? 'year' : 'month'}, charged when you subscribe and again at each renewal. Cancel any time.`,
     restoreLink: 'Restore purchases',
     store: { ios: 'the App Store', android: 'Google Play' },
     notYet: 'Buying isn’t available on this device yet. Your plan stays as it is.',
@@ -672,6 +675,7 @@ const ar: RewardsCopy = {
       ios: 'الدفع عبر App Store. يتجدد حتى تلغيه من الإعدادات ← حساب Apple.',
       android: 'الدفع عبر Google Play. يتجدد حتى تلغيه من Google Play ← الاشتراكات.',
     },
+    renewFine: (price, kind) => `${price} ${kind === 'annual' ? 'كل سنة' : 'كل شهر'}، تُحصَّل عند الاشتراك وعند كل تجديد. ألغِ في أي وقت.`,
     restoreLink: 'استعادة المشتريات',
     store: { ios: 'App Store', android: 'Google Play' },
     notYet: 'الشراء غير متاح على هذا الجهاز بعد. خطتك تبقى كما هي.',

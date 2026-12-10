@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Sparkles } from 'lucide-react'
-import { priceRegion } from '@/components/features/billing/planBilling'
 import { MembershipHero } from '@/components/features/membership/MembershipHero'
 import { MembershipPanel } from '@/components/features/membership/PointsList'
 import { SparksPacks, packTotalSparks } from '@/components/features/membership/SparksPacks'
@@ -12,6 +11,7 @@ import { NoticeBanners } from '@/components/features/usage/NoticeHost'
 import { packLists } from '@/components/features/usage/packList'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { SkeletonList } from '@/components/ui/SkeletonList'
 import { PlanPending } from '@/components/features/billing/PlanPending'
 import { billingOn, useBillingStore, type UsageWindow } from '@/lib/billing/billingStore'
 import { PRO_PACK_BONUS } from '@/lib/billing/packBonus'
@@ -21,7 +21,6 @@ import { useLocale } from '@/lib/i18n'
 import { useRewardsCopy } from '@/lib/i18n/rewardsCopy'
 import { useUsageCopy } from '@/lib/i18n/usageCopy'
 import { navigate } from '@/lib/navigation/navigate'
-import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { featureShares } from '@/lib/usage/featureShares'
 import { clock, weekdayDate } from '@/lib/usage/format'
 import { cn } from '@/lib/utils'
@@ -58,8 +57,6 @@ export default function UsagePage() {
   const { locale } = useLocale()
   const me = useBillingStore((s) => s.me)
   const refresh = useBillingStore((s) => s.refresh)
-  const country = useFinanceStore((s) => s.profile.country)
-  const baseCurrency = useFinanceStore((s) => s.settings.baseCurrency)
   const on = billingOn(me)
   const store = useSparksPacks(on)
   const [picked, setPicked] = useState<string | null>(null)
@@ -73,8 +70,8 @@ export default function UsagePage() {
   const products = me?.sparkProducts
   const storePacks = store.packs
   const lists = useMemo(
-    () => packLists((products ?? []).map((p) => ({ ...p, countries: p.countries ?? null })), priceRegion(country, baseCurrency), store.available ? new Map(storePacks.map((p) => [p.id, p.price])) : null, u.packs.egypt),
-    [products, country, baseCurrency, store.available, storePacks, u.packs.egypt],
+    () => packLists((products ?? []).map((p) => ({ ...p, countries: p.countries ?? null })), store.available ? new Map(storePacks.map((p) => [p.id, p.price])) : null, u.packs.egypt),
+    [products, store.available, storePacks, u.packs.egypt],
   )
   const all = [...lists.main, ...lists.extra]
   const selected = all.find((p) => p.id === picked) ?? all.find((p) => p.id === lists.popularId) ?? null
@@ -138,8 +135,12 @@ export default function UsagePage() {
                 upsell={bonus > 0 ? undefined : { text: u.withPro(packTotalSparks(selected, PRO_PACK_BONUS)), actionLabel: u.seePro, onAction: () => navigate('/settings/pro') }}
                 finePrint={bonus > 0 ? u.packsFine(bonus) : undefined}
               />
-            ) : null}
-            {note ? <p role="status" dir="auto" className="text-center text-xs text-[var(--color-brand-text-secondary)]">{note}</p> : null}
+            ) : store.loading ? (
+              <SkeletonList rows={3} />
+            ) : (
+              <p role="status" dir="auto" className="text-center text-xs text-[var(--color-brand-text-secondary)]">{u.unavailable}</p>
+            )}
+            {note ?<p role="status" dir="auto" className="text-center text-xs text-[var(--color-brand-text-secondary)]">{note}</p> : null}
           </MembershipPanel>
 
           <Section title={u.wentTitle}>

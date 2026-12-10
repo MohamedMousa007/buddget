@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { BillingMe } from '@/lib/billing/billingStore'
 import type { PlanOption } from '@/lib/billing/planOptions'
 import type { ProThisMonth } from '@/lib/loyalty/rewardsTypes'
-import { isStoreSubscriber, monthView, multipleLabel, planDisplays, planPageStateOf, priceRegion } from './planBilling'
+import { isStoreSubscriber, monthView, multipleLabel, planDisplays, planPageStateOf } from './planBilling'
 
 const me = (over: Partial<BillingMe>): BillingMe => ({ planKey: 'free', planName: 'Free', status: 'active', trialEndsAt: null, billingEnabled: true, sparks: null, ...over })
 const sub = { fromStore: true, billingIssue: false, graceEndsAt: null, willRenew: true, renewsAt: '2027-11-17T00:00:00Z', productId: 'pro_annual', memberSince: '2026-11-17T00:00:00Z' }
@@ -26,24 +26,14 @@ describe('which Plan and billing page a person gets', () => {
 })
 
 describe('the plans block prices', () => {
-  it('the region follows the country, then the base currency, else USD', () => {
-    expect(priceRegion('EG', 'USD')).toBe('EG')
-    expect(priceRegion('ae', null)).toBe('AE')
-    expect(priceRegion('FR', 'SAR')).toBe('SA')
-    expect(priceRegion(undefined, 'QAR')).toBe('QA')
-    expect(priceRegion('FR', 'EUR')).toBe('US')
-  })
-  it('without the store, the owner’s prices: Egypt yearly 499.99 against twelve months, saving 40%', () => {
-    const [yearly, monthly] = planDisplays('EG', [])
-    expect(yearly).toMatchObject({ kind: 'annual', price: 'EGP 499.99', perMonth: 'EGP 41.67', struck: 'EGP 839.88', savePct: 40, option: null })
-    expect(monthly).toMatchObject({ kind: 'monthly', price: 'EGP 69.99', savePct: 0 })
-    expect(planDisplays('US', [])[0]).toMatchObject({ price: 'USD 24.99', struck: 'USD 59.88', savePct: 58 })
+  it('before the store answers there are no plans, so no price can be shown', () => {
+    expect(planDisplays([])).toEqual([])
   })
   it('the store price wins once the store answers', () => {
     const option = (kind: 'annual' | 'monthly', price: number, priceString: string): PlanOption => ({ kind, price: priceString, perMonth: null, pkg: { product: { price, currencyCode: 'AED', priceString } } as PlanOption['pkg'] })
-    const [yearly, monthly] = planDisplays('EG', [option('annual', 120, 'AED 120.00'), option('monthly', 20, 'AED 20.00')])
+    const [yearly, monthly] = planDisplays([option('annual', 120, 'AED 120.00'), option('monthly', 20, 'AED 20.00')])
     expect(yearly).toMatchObject({ price: 'AED 120.00', perMonth: 'AED 10.00', struck: 'AED 240.00', savePct: 50 })
-    expect(yearly!.option).not.toBeNull()
+    expect(yearly!.option.kind).toBe('annual')
     expect(monthly!.price).toBe('AED 20.00')
   })
 })
