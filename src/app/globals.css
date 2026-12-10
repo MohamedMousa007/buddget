@@ -588,6 +588,12 @@ html {
   overscroll-behavior-y: none;
 }
 
+/* The overlay scroll lock (src/lib/ui/scrollLock.ts). An attribute, not inline style: Base UI dialogs save and
+   restore the body's inline overflow, and an inline lock of ours could be written back after we released it. */
+body[data-scroll-locked] {
+  overflow: hidden;
+}
+
 /* ── Capacitor / native shell tweaks ── */
 body.platform-native {
   -webkit-tap-highlight-color: transparent;
