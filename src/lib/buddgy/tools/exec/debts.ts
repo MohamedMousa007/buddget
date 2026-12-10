@@ -47,6 +47,7 @@ import {
 import { computeCreditCardOutstanding, creditUtilizationRatio } from '@/lib/debt/computeCreditCardBalance'
 import { clampFiatToAllowed } from '@/lib/utils/currencyPickerOptions'
 import { localTodayISO } from '@/lib/utils/localDate'
+import { cardPaySource } from '@/lib/debts/debtPayMethod'
 
 const LIST_CAP = 15
 const PAYMENTS_SHOWN = 10
@@ -574,7 +575,8 @@ function planPayment(args: Record<string, unknown>, ctx: ToolContext) {
   const useOwn = (args.method === undefined || args.method === null || args.method === '') && !!own && s.paymentMethods.some((m) => m.id === own && !m.closedAt)
   const method = resolveMethod(s, useOwn ? undefined : args.method)
   if (method.error) return { error: method.error }
-  const pmId = useOwn ? (own as string) : method.id
+  const named = !(args.method === undefined || args.method === null || args.method === '')
+  const pmId = useOwn ? (own as string) : named ? method.id : cardPaySource(debt, method.id, s)
   const computed = computeDebtPaymentRecord(debt, amount, payCur, base, s.exchangeRates, s.goldPricePerGram, s.debtPayments, ledger)
   if (!computed.ok) return { error: fail(computed.error) }
   const remaining = calculateDebtRemainingRaw(debt, s.debtPayments, ledger)

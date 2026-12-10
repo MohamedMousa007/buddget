@@ -31,7 +31,8 @@ const ongoing = (s: IncomeSource, asOf: string) => s.isRecurring && !(s.effectiv
 
 export function selectPlannerRecords(store: StoreSlices, reads: StoreReads, asOf: string): PlannerRecords {
   const fp = store.profile.financialProfile ?? null
-  const debts = store.debts.filter((d) => d.status !== 'cleared')
+  // A card revolves: marked settled it still owes what is on it (as the debts total counts it).
+  const debts = store.debts.filter((d) => d.status !== 'cleared' || d.debtType === 'credit_card')
   return {
     id: store.profile.id,
     profile: {

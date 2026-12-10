@@ -9,6 +9,8 @@ import { computeNetWorth } from '@/lib/savings/netWorth'
 import { computeMonthlyStats } from '@/lib/utils/monthlyStats'
 import { cycleKeyFor } from '@/lib/settings/payCycle'
 import { localTodayISO } from '@/lib/utils/localDate'
+import { defaultMethodId } from '@/lib/accounts/resolve'
+import { cardPaySource, debtPayMethodId } from '@/lib/debts/debtPayMethod'
 import type { Currency, DebtCurrency, PaymentMethod } from '@/lib/store/types'
 
 /**
@@ -411,5 +413,44 @@ describe('D47 card credits in the month figures', () => {
     expect(stats().receivedIncome).toBe(0)
     buy(pm, 80)
     expect(card(pm).owed).toBe(30)
+  })
+})
+
+// Card audit 2026-12-10 (D45: paying the card is cash out and lowers what is owed; the payment is never spending).
+describe('card audit: where the money for a card payment comes from', () => {
+  /** The Debts pay sheet and the payment schedule start on `debtPayMethodId`; Buddgy and the legacy AI on `cardPaySource`. */
+  const payFromDebts = (pm: string, amount: number) => {
+    const debt = cardDebt(pm)!
+    const from = debtPayMethodId(debt, s().paymentMethods, s())
+    s().addDebtPayment({ debtId: debt.id, date: localTodayISO(), occurredAt: new Date().toISOString(), amountPaid: amount, originalAmount: amount, paymentCurrency: base(), paymentMethodId: from })
+    return from
+  }
+
+  it('the card being the default method: a payment from Debts with no pick still leaves the paying account, never the card itself', () => {
+    const pm = addCard()
+    s().updatePaymentMethod(pm, { isDefault: true })
+    expect(defaultMethodId(s().paymentMethods)).toBe(pm)
+    buy(pm, 1000)
+    const bought = figures(pm)
+    expect(payFromDebts(pm, 400)).toBe(cib)
+    expect(figures(pm)).toMatchObject({ owed: 600, cib: START - 400, spend: bought.spend, nw: bought.nw })
+  })
+
+  it('Buddgy and the legacy AI with no method named: the card becomes its paying account; a named account or another debt is untouched', () => {
+    const pm = addCard()
+    expect(cardPaySource(cardDebt(pm), pm, s())).toBe(cib)
+    expect(cardPaySource(cardDebt(pm), cib, s())).toBe(cib)
+    expect(cardPaySource({ debtType: 'personal' }, pm, s())).toBe(pm)
+  })
+
+  // CARD-AUDIT-1, open (needs an owner decision on where the card credit shows): paying more than is owed moves money
+  // from the bank onto the card, so net worth must not move. The card clamps what it owes at 0, so the carried credit is
+  // counted nowhere until a later purchase uses it.
+  it.fails('CARD-AUDIT-1: overpaying a card keeps net worth unchanged (the overpayment is a credit on the card)', () => {
+    const pm = addCard()
+    buy(pm, 1000)
+    const bought = figures(pm)
+    pay(pm, 1500)
+    expect(figures(pm)).toMatchObject({ owed: 0, cib: START - 1500, nw: bought.nw })
   })
 })
