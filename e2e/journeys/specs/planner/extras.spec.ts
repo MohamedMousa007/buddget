@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads the untyped persisted store */
 import type { Page } from '@playwright/test'
 import { expect, goto, localState, test } from '../../lib/fixtures'
+import { patchProfile } from '../round4/onb-helpers'
 import { SEED, seedRows } from '../round4/stu-helpers'
 
 // Pre-launch checks of the Budget Builder behind `planner_v3` (2026-12-10, builder + onboarding suites on dev): Blank then
@@ -137,4 +138,59 @@ test.describe('X planner pre-launch extras (planner_v3)', () => {
       await expect(row).toHaveAttribute('data-spare-accepted', 'yes')
     })
   }
+
+  test.describe('on the tour', () => {
+    test.use({ tour: true })
+
+    /** Seeds a tour waiting at Budget and income, builds a Save more plan with every question skipped, and approves it. */
+    const approveOnTour = async (page: Page, userId: string) => {
+      // The start screens and the first eight stops are already behind this user: the tour waits at Budget.
+      const skipped = Object.fromEntries(['flow', 'accounts', 'sms', 'income', 'subs', 'savings', 'debts', 'goals'].map((k) => [k, 'skipped']))
+      await patchProfile(userId, { financial_profile: { onboarding: { v: 1, step: 0, startedAt: new Date().toISOString(), tour: { stop: 'budget', paused: false, status: skipped } } }, updated_at: new Date(Date.now() + 5000).toISOString() })
+      await seedRows(page, userId, 'income_sources', [SEED.income(20000)])
+      await expect.poll(async () => (await tourOf(page))?.tour?.stop).toBe('budget')
+      const flags = flagsAnswered(page)
+      await page.goto('/budget-setup', { waitUntil: 'domcontentloaded' })
+      await flags
+      await page.getByRole('button', { name: /^Save more(?! ·)/ }).first().click()
+      await page.getByRole('button', { name: /Skip, ask me instead/ }).click()
+      const build = page.getByRole('button', { name: /Build my plan/ })
+      for (let i = 0; i < 50 && !(await build.isVisible()); i++) await page.getByRole('button', { name: /^Skip this question/ }).click({ timeout: 3000 }).catch(() => undefined)
+      await build.click()
+      await page.locator('[data-approve]').click()
+      await expect(page.getByText('Your first plan is ready.')).toBeVisible()
+      await expect.poll(async () => (await localState(page)).activeBudgetPlanId).not.toBeNull()
+      const rec = await tourOf(page)
+      test.info().annotations.push({ type: 'record after approve', description: JSON.stringify({ tour: rec?.tour, doneAt: rec?.doneAt ?? null }) })
+      expect(rec?.tour?.status?.budget, 'Budget stop after the first plan').toBe('done')
+    }
+    const tourOf = async (page: Page) => (await localState(page))?.profile?.financialProfile?.onboarding
+
+    test('X5 BO-02: on the tour, the first plan cheer Undo can be tapped (the finish You are set up opens over it) (open bug)', async ({ page, user }) => {
+      test.fail()
+      await approveOnTour(page, user.id)
+      await expect(page.getByRole('dialog', { name: "You're set up." })).toBeVisible()
+      await page.getByRole('button', { name: /^Undo: not active yet/ }).click({ timeout: 8000 })
+      await expect.poll(async () => (await localState(page)).activeBudgetPlanId).toBeNull()
+    })
+
+    test('X6 on the tour, after Start using buddget the first plan stays active, the tour is finished, and the cheer Undo (if still shown) takes the plan back', async ({ page, user }) => {
+      await approveOnTour(page, user.id)
+      await page.getByRole('dialog', { name: "You're set up." }).getByRole('button', { name: 'Start using buddget' }).click()
+      // The Pro trial card follows the finish while the trial runs; the record is finished from there.
+      const pro = page.getByRole('dialog', { name: 'Your Pro trial is on' })
+      if (await pro.isVisible({ timeout: 5000 }).catch(() => false)) await pro.getByRole('button', { name: 'Start using buddget' }).click()
+      await expect.poll(async () => (await tourOf(page))?.doneAt ?? null).not.toBeNull()
+      expect((await localState(page)).activeBudgetPlanId).not.toBeNull()
+      const undo = page.getByRole('button', { name: /^Undo: not active yet/ })
+      const shown = await undo.isVisible({ timeout: 3000 }).catch(() => false)
+      test.info().annotations.push({ type: 'cheer after finish', description: `cheer Undo shown: ${shown}; url ${page.url()}` })
+      if (shown) {
+        await undo.click()
+        await expect.poll(async () => (await localState(page)).activeBudgetPlanId).toBeNull()
+        const rec = await tourOf(page)
+        test.info().annotations.push({ type: 'record after undo', description: JSON.stringify({ tour: rec?.tour, doneAt: rec?.doneAt ?? null }) })
+      }
+    })
+  })
 })
