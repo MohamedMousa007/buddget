@@ -43,15 +43,15 @@ for (const [name, body] of [
 }
 console.log('balance after wrong inputs', await bal())
 
-// 5. Debt payment with linked expense: same ids submitted 6x concurrently.
+// 5. Legacy add_debt_payment_with_expense is server-only since migration 0387: 6 concurrent user calls are all refused, nothing lands.
 const payId = crypto.randomUUID(), expId = crypto.randomUUID()
 const pay = () => rest('rpc/add_debt_payment_with_expense', { method: 'POST', body: JSON.stringify({
   p_payment: { id: payId, debt_id: DEBT, amount: 100, currency: 'EGP', payment_date: '2026-11-18', payment_method_id: PM, linked_expense_id: expId },
   p_expense: { id: expId, amount: 100, currency: 'EGP', category: 'debt_payment', description: 'QA loan payment', expense_date: '2026-11-18', payment_method_id: PM },
 }) })
 const r5 = await Promise.all(Array.from({ length: 6 }, pay))
-console.log('6x debt payment same ids   ', JSON.stringify(tally(r5)), r5.find((r) => r.status >= 400)?.t ?? '', '| ok sample', r5.find((r) => r.status < 300)?.t ?? '')
+console.log('6x debt payment (revoked)  ', JSON.stringify(tally(r5)), '(expect only 401/403)', r5.find((r) => r.status < 400 || r.status >= 500)?.t ?? '')
 const debt = await rest(`debts?id=eq.${DEBT}&select=remaining_amount`)
-const pays = await rest(`debt_payments?debt_id=eq.${DEBT}&select=id`)
+const pays = await rest(`debt_payments?id=eq.${payId}&select=id`)
 const exps = await rest(`expenses?id=eq.${expId}&select=id`)
-console.log('debt remaining', debt.j?.[0]?.remaining_amount, 'payments', pays.j?.length, 'expenses', exps.j?.length, '(expect 900 / 1 / 1)')
+console.log('debt remaining', debt.j?.[0]?.remaining_amount, 'payments', pays.j?.length, 'expenses', exps.j?.length, '(expect 0 payments / 0 expenses)')

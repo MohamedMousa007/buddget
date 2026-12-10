@@ -2,7 +2,7 @@
 
 Live project `tzioppxwsljhlglyducm`. Scope: every `public` SECURITY DEFINER function that `anon` or `authenticated` could execute (`pg_proc` + `has_function_privilege`): 25 functions, 1 of them anon-callable. Each definition was read with `pg_get_functiondef`. Callers were found by grepping `src/`, `supabase/functions` and `e2e/` on `origin/dev`, by scanning `prosrc` for DB callers, and by one bounded `pg_stat_statements` lookup.
 
-Result: **16 SAFE, 9 FIX (revoked live by 0387), 1 FIX recommended (the anon lookup, not applied).** All 25 already pin `search_path` and are owned by `postgres`.
+Result: **16 SAFE, 9 FIX (revoked live by 0387), 1 FIX for the anon lookup (route change + 0388, applied after the dev deploy).** All 25 already pin `search_path` and are owned by `postgres`.
 
 | Function | Callers | Verdict | Issue | Fix |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ Result: **16 SAFE, 9 FIX (revoked live by 0387), 1 FIX recommended (the anon loo
 | `loyalty_shop_buy` | `loyaltyApi.ts` | SAFE | caller only, `FOR UPDATE`, balance check, ledger row | none |
 | `loyalty_apply_cosmetic` | `loyaltyApi.ts` | SAFE | ownership of the item checked | none |
 | `referral_my_summary` | `referralsApi.ts` | SAFE | the caller's code and the first names of their own invitees (max 50) | none |
-| `referral_inviter_first_name` (**anon**) | `InviteLanding.tsx` via `fetchInviterFirstName` (browser, signed out); `/api/site/waitlist/pass` (service role) | FIX (recommended, not applied) | Anyone with the public key can call it with no rate limit and map a code to the first word of the owner's name. Codes look like `NAME6-XXX` (3 to 5 base-36 suffix characters), so a known prefix takes at most about 46k guesses. Today: 66 codes, 0 names that look like an email. The code prefix already carries part of the name, so the extra leak is small | Point `fetchInviterFirstName` at `/api/site/waitlist/pass?code=` (rate-limited at 30/min per IP; it already handles app codes). Once the native builds that call the RPC directly are retired, revoke `anon` and `authenticated` (service_role only). Returning only an initial would weaken the guest-pass copy and still leak, so it is not recommended |
+| `referral_inviter_first_name` (**anon**) | `InviteLanding.tsx` via `fetchInviterFirstName` (browser, signed out); `/api/site/waitlist/pass` (service role) | FIX (route change in this PR; 0388 revoke pending dev deploy) | Anyone with the public key can call it with no rate limit and map a code to the first word of the owner's name. Codes look like `NAME6-XXX` (3 to 5 base-36 suffix characters), so a known prefix takes at most about 46k guesses. Today: 66 codes, 0 names that look like an email. The code prefix already carries part of the name, so the extra leak is small | Point `fetchInviterFirstName` at `/api/site/waitlist/pass?code=` (rate-limited at 30/min per IP; it already handles app codes). Once the native builds that call the RPC directly are retired, revoke `anon` and `authenticated` (service_role only). Returning only an initial would weaken the guest-pass copy and still leak, so it is not recommended |
 
 ## Applied live
 
@@ -40,6 +40,9 @@ Result: **16 SAFE, 9 FIX (revoked live by 0387), 1 FIX recommended (the anon loo
 
 ## Follow-ups (not done here)
 
-- `e2e/api/money-rpc.mjs` step 5 calls `add_debt_payment_with_expense` as a user and will now get 403s. Drop that step or turn it into a denial check.
 - Decide whether the v2 savings RPCs stay client-callable once no suite needs them.
-- The anon referral lookup change above.
+- Older native builds still call `referral_inviter_first_name` directly; after 0388 their invite page shows the no-name title (graceful, null on error).
+
+## Anon lookup (0388)
+
+`fetchInviterFirstName` now calls `GET /api/site/waitlist/pass?code=` (rate-limited, service role). `0388_referral_lookup_server_only.sql` revokes the function from public, anon and authenticated; apply it only after the route change is live on dev. The e2e tests expect denial: `adversarial.spec.ts` (the 9 RPCs), `money-rpc.mjs` step 5, and `pro-rewards/10-access.spec.ts` I2.
