@@ -196,3 +196,44 @@ Arabic answer (verbatim, pasted question "ما هي أعلى فئة صرف عن�
 - P3: Blank prefilled; skipped list wording "Skipped" vs "Not known yet" elsewhere; add-income primary button disabled with no hint until a name is typed (hint "Enter an amount to continue" disappears).
 - P3: transient light spinner after the reset shows a white status bar clock (unreadable) for a moment.
 - P3: Insights shows the raw word "circle" next to a category (seed icon name; may be a seed artifact).
+
+## Round 8 (dev c1ae2fcd, dev API)
+
+Debug build (bundle `app.buddget`), iPhone 17 simulator, shots in `docs/qa/device-1209/ios/round8/` (intermediate frames pruned). Users `qa-e2e-ios8-t1/s1/b1-*` (t1 fresh, s1 deficit: income 5,500, card QNB Credit 8,420 with NO card payment method, Rent help 3,000, Phone installment 1,000/month, food/rent typed in the builder; b1: Groceries 2,400 in 4 items, Transport 700 with a plan row capped 1,000, Food 500), each with one active viewer `admin_staff` row inserted before first sign-in. Flag `planner_v3` inserted for the run. Cleanup: 0 `ios8` users, 0 staff rows, 0 flag rows; simulator shut down; no qemu. Arabic was pasted with `simctl pbcopy` under `LC_ALL=en_US.UTF-8` (without it the text arrives as mojibake) and inserted with the keyboard's "Paste from CoreSimulatorBridge" suggestion.
+
+| # | Check | Verdict | Evidence |
+|---|-------|---------|----------|
+| 1 | Forgot password | PARTLY. Code accepted, reset page, new password, lands on home signed in, header and tab bar below the status bar. NOT FIXED: no "Your password is updated" in a 40-frame burst from the tap on Update (spinner, white frame, dark splash, home). | `pw-spinner`, `pw-splash`, `pw-home`, `pw-burst-sheet` |
+| 2 | Settings password after admin-API change | FIXED. "Sign in again to change your password." plus a Sign in button that opens the sign-in modal; signing in again returns to Sign-in & security | `l8`, `l9` |
+| 3 | Reminders popup over 3 cold starts | FIXED. Shown on every cold start until "Not now" is tapped once, then absent on 3 cold starts | `cs4`-`cs6` |
+| 4 | Add income without a name | FIXED. "Income added", row "Other" +750; Save income enabled with only an amount | `inc3` |
+| 5 | Amounts "5,500 EGP" | FIXED on Flow rows ("-600 EGP", Arabic "-3,290 EGP"), builder ("Against 5,500 EGP coming in", "5,500 EGP comes in", "2,000 EGP more than what comes in"), what-if ("2,550 EGP short"). NOT FIXED in the Buddgy chat answer ("EGP 2,400", currency first). Insights was in its learning state with no real amounts to check; store prices not reachable | `flow`, `b21`, `whatif`, `buddgy-ar` |
+| 6 | Buddgy Arabic | PARTLY. Category now Arabic (البقالة), amount 2,400 correct, but currency before the number | `buddgy-ar` |
+| 7 | Builder | see below | |
+| 8 | Tour on first load | FIXED. After basics and 3 questions: Flow 1/9, "+" 1/9 (Tap + to log anything), Add sheet "Snap a receipt and I fill it in" 1/9, then Accounts 2/9. Closing mid-tour shows "Pause the tour?" and a saved-setup summary with the Pro trial card | `tour1`-`tour3` |
+
+Arabic answer (verbatim, pasted question "ما هي أعلى فئة صرف عندي"): "أعلى فئة صرف لديك هذا الشهر هي البقالة بـ EGP 2,400." (Quick, "Checked: Spending breakdown").
+
+### 7. Builder (s1: income 5,500, rent 3,500, food 3,000, no card payment known)
+FIXED
+- Card debt in the plan: "Extra to QNB Credit" line, "Your cards: QNB Credit carries a balance", QNB listed 4th in "When each debt is cleared" (4 debts); plus "Phone installment payment" and "Repay Rent help" lines.
+- Short state: headline "Short this month", Must pay 7,500 / Short by 2,000 / Unplanned 0, text "You must pay this month is 2,000 EGP more than what comes in", "Left after what you must pay" turned "Short after what you must pay 2,000 EGP" once food 3,000 was entered. No "covers everything" wording. No raw "{...}" anywhere in the walk (questions, list, plan, dialogs).
+- What-if card opens with no overlap (Income 10% lower 2,550 EGP short, 20% lower 3,100 EGP short).
+- Continue sits above the keyboard on the amount pages (rent, food); the Add income primary button too.
+- No stray "New budget" drafts: Plans shows 1 then 2 (the copy), both named "Get out of debt · December 2026".
+- Approve: toast "Get out of debt · December 2026 is now active" with Undo, modal "Your first plan is ready". Replace: dialog "Make ... copy your active plan?" (Not known yet / 2,000 EGP rows), Make active, toast "... copy is now active" with Undo; Undo restored the original plan as Active (card "Saves —" instead of "0%").
+- Short Arabic and dark pass: Settings and Flow in Arabic + dark render with no truncation (`st3`, `ar-flow-dark`). The Arabic builder was not walked.
+
+NOT FIXED / not seen
+- "Choose who is paid first" never appeared: in this case must-pay (7,500, with rent and food) already exceeds income, so nothing is left to rank, and the card has no known payment; the cleared order is a fixed list (overdraft, Rent help, Phone installment, QNB). The Android scenario (income 3,500, QNB payment known) was not reproduced, so this is "not exercised", not proof of a regression.
+- Tip tapped in Buddgy fills the chat without sending: no tip bubble appeared on Flow or Budget, so not checked.
+- Undo tapped on the very first activation (modal still on screen) left the plan Active; a second tap may have missed the toast, so unproven.
+
+### New findings
+- P2: reset-password success: still no "Your password is updated" message (40 frames, same as Android round 6).
+- P3: Buddgy chat answers "EGP 2,400" (currency first) in Arabic and English.
+- P3: the post-sign-in splash greets the email local part ("Good morning, qa-e2e-ios8-b1-mxgvscat") instead of the name.
+- P3: Budget plan lines include "Extra to QNB Credit 0 left of 0" and "Phone installment payment 0 left of 0" when short; zero-planned rows add noise.
+- P3: Flow hero shows bare numbers (3,600.00, "of 1,000 budget") with no currency, unlike the rows.
+- P3: the Buddgy chat input sits behind the keyboard accessory bar for a moment after focus (settles after about 2 s).
+- P3 (test note): after an out-of-band password change the sync banner "1 change not saved yet, retrying" shows until sign-in; expected.
