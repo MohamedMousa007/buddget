@@ -10,7 +10,7 @@ import { BuddgetWordmark } from '@/components/brand'
 import { useSettingsHubCopy } from '@/lib/i18n/settingsHubCopy'
 import { SupportBoardSheet } from './SupportBoardSheet'
 import { SupportMessagesSheet } from './support/SupportMessagesSheet'
-import { Badge } from '@/components/ui/badge'
+import { SupportUnreadTrailing } from './support/SupportUnreadTrailing'
 import { useSupportCopy } from '@/lib/support/supportCopy'
 import { useSupportUnread } from '@/lib/support/openThread'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
@@ -62,7 +62,7 @@ export function HelpCard({ part }: { part: 'support' | 'about' }) {
               title={support.inbox}
               subtitle={unread ? support.unreadHint(unread) : support.inboxHint}
               onClick={() => openSheet('inbox')}
-              trailing={unread ? <Badge tone="brand" size="sm" bordered={false} className="font-mono-numbers">{unread}</Badge> : undefined}
+              trailing={<SupportUnreadTrailing />}
             />
             <SettingsRow icon={ListChecks} tone={tone} title={copy.help.board} subtitle={copy.help.boardHint} onClick={() => openSheet('board')} settingId="board" />
           </>

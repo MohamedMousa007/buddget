@@ -46,7 +46,10 @@ export function SupportThread({ number, onTicket, onStartNew, onDirtyChange }: {
   /** Rated in this view: the CSAT card stays to say thanks even after the next poll reports it answered. */
   const [rated, setRated] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
   const seen = useRef(0)
+  /** The view sits at the newest message: content that grows later (a photo loading, the status card) keeps it there. */
+  const pinned = useRef(true)
 
   const load = useCallback(async () => {
     try {
@@ -89,7 +92,21 @@ export function SupportThread({ number, onTicket, onStartNew, onDirtyChange }: {
     if (!el || bubbles.length === seen.current) return
     seen.current = bubbles.length
     el.scrollTop = el.scrollHeight
+    pinned.current = true
   })
+
+  const hasMessages = messages !== null
+  useEffect(() => {
+    const el = scrollRef.current
+    const content = contentRef.current
+    if (!el || !content || typeof ResizeObserver === 'undefined') return
+    const follow = new ResizeObserver(() => {
+      if (pinned.current) el.scrollTop = el.scrollHeight
+    })
+    follow.observe(el)
+    follow.observe(content)
+    return () => follow.disconnect()
+  }, [hasMessages])
 
   const post = useCallback(
     async (p: PendingMessage) => {
@@ -145,7 +162,8 @@ export function SupportThread({ number, onTicket, onStartNew, onDirtyChange }: {
 
   return (
     <>
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-3" aria-live="polite" aria-relevant="additions">
+      <div ref={scrollRef} onScroll={(e) => { const el = e.currentTarget; pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48 }} className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-3" aria-live="polite" aria-relevant="additions">
+        <div ref={contentRef}>
         <ol className="flex flex-col">
           {bubbles.map((b, i) => {
             const prev = bubbles[i - 1]
@@ -220,7 +238,8 @@ export function SupportThread({ number, onTicket, onStartNew, onDirtyChange }: {
             )
           })}
         </ol>
-        {ticket?.can_rate || rated ? <div className="mt-5"><SupportCsat number={number} onDone={() => setRated(true)} /></div> : null}
+        {(ticket?.can_rate && stage === 'closed') || rated ? <div className="mt-5"><SupportCsat number={number} onDone={() => setRated(true)} /></div> : null}
+        </div>
       </div>
       {ticket && stage ? <SupportStatusCard ticket={ticket} stage={stage} onChanged={load} onStartNew={() => onStartNew()} /> : null}
       {replyOpen ? (

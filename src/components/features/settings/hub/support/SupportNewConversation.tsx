@@ -74,7 +74,7 @@ export function SupportNewConversation({ onCreated, fromRoute, draft, onDirtyCha
     <form onSubmit={(e) => void submit(e)} className="flex min-h-0 flex-1 flex-col" noValidate>
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-y-contain px-5 pt-1 pb-4">
         <fieldset className="space-y-2.5">
-          <legend id={ids.topic} className="mb-2.5 text-sm font-semibold text-[var(--color-brand-text-primary)]">{copy.kindLabel}</legend>
+          <legend id={ids.topic} dir="auto" className="mb-2.5 text-left text-sm font-semibold text-[var(--color-brand-text-primary)]">{copy.kindLabel}</legend>
           <div role="radiogroup" aria-labelledby={ids.topic} className="grid grid-cols-2 gap-2.5">
             {TOPICS.map((t) => (
               <SelectableCard key={t} layout="stack" selected={topic === t} onClick={() => setTopic(t)} className="min-h-[5.5rem] gap-1.5 p-3.5">
@@ -88,7 +88,7 @@ export function SupportNewConversation({ onCreated, fromRoute, draft, onDirtyCha
                   {TOPIC_ICON[t]}
                 </span>
                 <span className="text-sm font-semibold leading-tight text-[var(--color-brand-text-primary)]">{copy.topics[t]}</span>
-                <span className="text-xs leading-snug text-[var(--color-brand-text-secondary)] [text-wrap:pretty]">{copy.topicHints[t]}</span>
+                <span dir="auto" className="text-xs leading-snug text-[var(--color-brand-text-secondary)] [text-wrap:pretty]">{copy.topicHints[t]}</span>
               </SelectableCard>
             ))}
           </div>
@@ -108,28 +108,28 @@ export function SupportNewConversation({ onCreated, fromRoute, draft, onDirtyCha
             className="min-h-32 resize-none rounded-xl border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-4 py-3 text-[0.9375rem] leading-relaxed"
           />
           <p id={ids.counter} className="flex justify-between gap-3 text-xs text-[var(--color-brand-text-muted)]">
-            <span className="[text-wrap:pretty]">{copy.stageNote.received}</span>
+            <span dir="auto" className="text-left [text-wrap:pretty]">{copy.stageNote.received}</span>
             {left > 0 && message.length > 0 ? <span className="shrink-0 font-mono-numbers" aria-live="polite">{copy.moreChars(left)}</span> : null}
           </p>
         </div>
 
         <div className="space-y-1.5">
-          <p id={ids.attachments} className="flex items-baseline justify-between gap-3">
+          <p id={ids.attachments} className="flex flex-col gap-0.5">
             <span className="text-sm font-semibold text-[var(--color-brand-text-primary)]">{copy.attachmentsLabel}</span>
-            <span className="text-xs text-[var(--color-brand-text-muted)]">{copy.attachLimits}</span>
+            <span dir="auto" className="text-left text-xs text-[var(--color-brand-text-muted)]">{copy.attachLimits}</span>
           </p>
           <div role="group" aria-labelledby={ids.attachments}>
             <AttachmentStrip att={att} addTile />
           </div>
         </div>
 
-        <p className="text-xs leading-snug text-[var(--color-brand-text-muted)] [text-wrap:pretty]">{copy.contextNote}</p>
+        <p dir="auto" className="text-left text-xs leading-snug text-[var(--color-brand-text-muted)] [text-wrap:pretty]">{copy.contextNote}</p>
       </div>
 
       <div className="sheet-cta shrink-0 space-y-2 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        {error ? <p role="alert" className="text-sm text-[var(--color-brand-red)]">{error}</p> : hint ? <p id={ids.hint} className="text-center text-xs text-[var(--color-brand-text-muted)]">{hint}</p> : null}
+        {error ? <p role="alert" dir="auto" className="text-left text-sm text-[var(--color-brand-red)]">{error}</p> : hint ? <p id={ids.hint} dir="auto" className="text-center text-xs text-[var(--color-brand-text-muted)]">{hint}</p> : null}
         <Button type="submit" size="cta-block" loading={sending} disabled={blocker !== null} aria-describedby={hint && !error ? ids.hint : undefined}>
-          <Send className="rtl:-scale-x-100" aria-hidden />{copy.start}
+          {sending ? null : <Send className="rtl:-scale-x-100" aria-hidden />}{copy.start}
         </Button>
       </div>
     </form>

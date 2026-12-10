@@ -1,5 +1,6 @@
 'use client'
 
+import { isToday, parseISO } from 'date-fns'
 import { AlertCircle, MessageCircle, MessagesSquare, Plus, RotateCw, WifiOff } from 'lucide-react'
 import { SettingsRow } from '@/components/features/settings/SettingsRow'
 import { SkeletonList } from '@/components/ui/SkeletonList'
@@ -11,6 +12,9 @@ import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { useSupportCopy } from '@/lib/support/supportCopy'
 import { groupConversations, userStage, type UserStage } from '@/lib/support/userStage'
 import type { ConversationRow } from './types'
+
+/** First-strong isolate (U+2068 … U+2069): the text takes its own direction without reordering what sits around it. */
+const isolate = (text: string) => `\u2068${text}\u2069`
 
 export const STAGE_TONE: Record<UserStage, 'brand' | 'warn' | 'positive' | 'neutral' | 'soft'> = {
   received: 'soft',
@@ -69,19 +73,22 @@ export function SupportConversationList({ rows, onOpen, onNew, onRetry }: { rows
             {list.map((r) => {
               const stage = userStage(r)
               const who = r.last_message_from === 'staff' ? copy.team : r.last_message_from === 'user' ? copy.you : null
-              const preview = r.last_message_preview ? `${who ? `${who}: ` : ''}${r.last_message_preview.slice(0, 90)}` : undefined
+              // Each part in its own bidi isolate, so an Arabic label beside an English reply (or the reverse) keeps its order.
+              const preview = r.last_message_preview ? `${who ? `${isolate(who)}: ` : ''}${isolate(r.last_message_preview.slice(0, 200))}` : undefined
+              const at = r.last_message_at ?? r.created_at
               return (
                 <li key={r.number}>
                   <SettingsRow
                     icon={MessageCircle}
                     tone={r.unread ? 1 : 'neutral'}
-                    title={r.subject}
+                    title={isolate(r.subject)}
                     subtitle={preview}
+                    clamp
                     onClick={() => onOpen(r.number)}
                     trailing={
                       <span className="flex shrink-0 flex-col items-end gap-1.5">
                         <span className="flex items-center gap-1.5">
-                          <span className="font-mono-numbers text-[0.6875rem] text-[var(--color-brand-text-muted)]">{fmt.formatRelativeTime(r.last_message_at ?? r.created_at)}</span>
+                          <span className="font-mono-numbers text-[0.6875rem] text-[var(--color-brand-text-muted)]">{isToday(parseISO(at)) ? fmt.formatTime(at) : fmt.formatDayMonth(at)}</span>
                           {r.unread ? <span className="size-2 rounded-full bg-[var(--color-brand-primary)]" role="img" aria-label={copy.unread} /> : null}
                         </span>
                         <Badge tone={STAGE_TONE[stage]} size="sm" bordered={false}>{copy.stage[stage]}</Badge>
