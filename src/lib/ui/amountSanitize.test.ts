@@ -41,6 +41,9 @@ describe('grouped amount entry (AmountHero shows 2,000 while typing)', () => {
     expect(sanitizeGroupedAmount('00.5')).toBe('0.5')
     expect(sanitizeAmount('007', 'integer')).toBe('7')
     expect(sanitizeAmount('0012', 'pin')).toBe('0012')
+    // Deleting the 1 of "1,000" leaves ",000": its zeros stay, so typing 2 at the start makes 2,000, not 20.
+    expect(sanitizeGroupedAmount(',000')).toBe('000')
+    expect(sanitizeGroupedAmount('2,000')).toBe('2000')
   })
   it('reads the grouped text back as the canonical amount: its commas are thousands marks', () => {
     expect(sanitizeGroupedAmount('2,0005')).toBe('20005')

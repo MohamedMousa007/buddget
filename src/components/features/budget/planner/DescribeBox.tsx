@@ -84,7 +84,7 @@ export function DescribeBox({ words, cur, text, onText, onUse, onSkip, intro, ch
         </Card>
       ) : null}
       {children}
-      <KeyboardFooter>
+      <KeyboardFooter keepFocus={false}>
         <Button variant="ghost" size="touch" onClick={onSkip}>{words.t('opener.skip')}</Button>
         <Button size="touch" className="w-full" disabled={voice.state === 'transcribing'} onClick={go}>{usable.length ? words.t('opener.use') : words.t('build.continue')}</Button>
       </KeyboardFooter>

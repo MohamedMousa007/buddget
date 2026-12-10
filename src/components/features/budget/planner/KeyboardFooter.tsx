@@ -62,7 +62,13 @@ function useCoveredBelow(on: boolean, footer: RefObject<HTMLDivElement | null>):
  * top while the keyboard is up and the tab bar has stepped aside. Same sticky footer as the plan review (`PlanFlow`), with
  * the keyboard case added.
  */
-export function KeyboardFooter({ children, tabBar = true }: { children: ReactNode; /** False on a page with no tab bar to clear. */ tabBar?: boolean }) {
+export function KeyboardFooter({ children, tabBar = true, keepFocus = true }: {
+  children: ReactNode
+  /** False on a page with no tab bar to clear. */
+  tabBar?: boolean
+  /** False where Continue stays on the page and shows results the keyboard would cover (DescribeBox). */
+  keepFocus?: boolean
+}) {
   const keyboard = useKeyboardOpen()
   const ref = useRef<HTMLDivElement>(null)
   const covered = useCoveredBelow(keyboard, ref)
@@ -73,7 +79,7 @@ export function KeyboardFooter({ children, tabBar = true }: { children: ReactNod
       data-keyboard-footer={keyboard ? 'up' : 'down'}
       // The first tap on Continue with the keyboard up must not only close the keyboard: the field keeps focus, so the
       // footer does not jump from under the finger before the click (rent page, Android round 5).
-      onMouseDown={(e) => { if (keepsFocus(keyboard, e.target as Element)) e.preventDefault() }}
+      onMouseDown={(e) => { if (keepFocus && keepsFocus(keyboard, e.target as Element)) e.preventDefault() }}
       style={keyboard && covered > 0 ? { bottom: covered } : undefined}
       className={`sticky ${bottom} z-10 -mx-4 flex flex-col gap-2 bg-[var(--color-brand-bg)] px-4 pb-3 pt-2 lg:bottom-4`}
     >
