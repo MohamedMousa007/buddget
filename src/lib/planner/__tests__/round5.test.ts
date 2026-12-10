@@ -7,7 +7,9 @@ import { rankOrder } from '../review/choices'
 import { debtOrderOf } from '../review/help'
 import { heldPrefs, saveDebtOrder } from '../review/prefs'
 import { cheerBody } from '../review/text'
-import { answer, deficit, planOf } from './support/device'
+import { AT, S1, answer, deficit, deps, memory, planOf } from './support/device'
+import { setPrefs } from '../flow/answers'
+import { fromStore, type PlannerRecords } from '../profile/fromStore'
 import { loadGolden } from '../__fixtures__/golden'
 import { SNAPSHOT } from '../__fixtures__/snapshot'
 import { buildPlan } from '../engine/plan'
@@ -83,5 +85,44 @@ describe('P2 a template draft is named like a finished plan, never "New budget"'
     const all = (['save', 'goal', 'debt', 'template', null] as const).map((x) => budgetPageCopyEn.planNames.built(x, '2026-12-09'))
     expect(new Set(all).size).toBe(5)
     expect(all).not.toContain(budgetPageCopyEn.planNames.fresh)
+  })
+})
+
+describe('iOS round 7: a credit card debt with no card on file is still in the plan', () => {
+  test('the unlinked card debt is owed, with its balance', () => {
+    const app = { ...S1, paymentMethods: S1.paymentMethods.filter((x) => x.id !== 'pm.qnb'), debts: S1.debts.map((d) => (d.id === 'd.qnb' ? { ...d, linkedPaymentMethodId: undefined, balance: 18000 } : d)) } as unknown as PlannerRecords
+    const plan = buildPlan(fromStore(app, { at: AT }).profile, SNAPSHOT, { asOf: AT })
+    const owed = plan.debts.perDebt as Loose[]
+    const card = owed.find((d) => d.id === 'd.qnb')
+    expect(card?.kind).toBe('credit_card')
+    expect(card?.balance).toBe(1800000)
+    expect(owed.filter((d) => ['d.qnb', 'd.rent', 'd.phone'].includes(d.id))).toHaveLength(3)
+  })
+
+  // The iOS user c: salary 8,000, a card owing 18,000 (no card on file), a car instalment 3,200 a month, 3,000 to family.
+  const C = {
+    ...S1,
+    paymentMethods: S1.paymentMethods.filter((x) => x.id !== 'pm.qnb'),
+    incomeSources: [{ ...S1.incomeSources[0], amount: 8000 }],
+    debts: [
+      { id: 'd.qnb', name: 'QNB', debtType: 'credit_card', direction: 'i_owe', currency: 'EGP', balance: 18000 },
+      { id: 'd.car', name: 'Car loan', debtType: 'installment', direction: 'i_owe', currency: 'EGP', balance: 60000, installmentAmount: 3200, installmentFrequency: 'monthly' },
+      { id: 'd.ahmed', name: 'Ahmed', debtType: 'personal', direction: 'i_owe', personName: 'Ahmed', currency: 'EGP', balance: 3000 },
+    ],
+  } as unknown as PlannerRecords
+  const planFor = (intent: 'save' | 'debt') => {
+    const s = memory()
+    setPrefs(s, { intent }, deps)
+    const answers = s.plannerAnswers.map((a) => ({ q: a.q, ...(a.body as object) }))
+    return buildPlan(fromStore(C, { at: AT, builder: { answers } }).profile, SNAPSHOT, { asOf: AT })
+  }
+  test('the card is a costly debt, so "Get out of debt" shares money to it before the safety net and "Save more" after (document 24, 5.3)', () => {
+    const at = (p: Loose, id: string) => (p.alloc.lines as Loose[]).findIndex((l) => l.id === id)
+    const debt = planFor('debt')
+    const save = planFor('save')
+    expect(at(debt, 'd.qnb#extra')).toBeGreaterThanOrEqual(0)
+    expect(at(debt, 'd.qnb#extra')).toBeLessThan(at(debt, 'reserve.full'))
+    expect(at(save, 'reserve.full')).toBeGreaterThanOrEqual(0)
+    expect(at(save, 'd.qnb#extra')).toBeGreaterThan(at(save, 'reserve.full'))
   })
 })
