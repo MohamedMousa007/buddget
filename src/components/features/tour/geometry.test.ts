@@ -95,3 +95,13 @@ describe('sheetMaxHeight', () => {
     expect(sheetMaxHeight({ vh: 568, barBottom: 56, bubbleHeight: 300, sheetTop: 90 })).toBe(320)
   })
 })
+
+describe('below: under a tall target, clear of the page header (device round 4, finding 21)', () => {
+  const hole = { top: 340, left: 8, width: 380, height: 340 }
+  it('sits under the target when it fits in the window', () => {
+    expect(bubblePlacement({ mode: 'below', hole, sheetTop: null, vh: 900, bubbleHeight: 120 })).toEqual({ side: 'below', top: 696 })
+  })
+  it('goes back above when it would leave the window', () => {
+    expect(bubblePlacement({ mode: 'below', hole, sheetTop: null, vh: 900, bubbleHeight: 220 }).side).toBe('above')
+  })
+})
