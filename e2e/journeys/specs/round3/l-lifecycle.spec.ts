@@ -350,7 +350,8 @@ test('L1 one user, the whole money lifecycle: pockets, goal, reserve cap, lendin
     const debt = await localWait(page, (s) => s.debts.find((x: any) => x.name === 'QA L1 lend'))
     await serverRows('debts', user.id, `id=eq.${debt.id}`, (r: any[]) => r[0]?.principal_payment_method_id === cib.id && Number(r[0]?.principal_amount) === 5000)
     // The money left: CIB 17,000 - 5,000 = 12,000 (11,000 set aside, free 1,000); net worth 30,000 - 5,000 = 25,000.
-    const lent: Expected = { cib: [12000, 11000], qnb: [13000, 7000], pockets: { [RAINY]: 11000, [GOAL]: 7000, [TRIP]: 0 }, netWorth: 25000 }
+    // Wave 1 re-run: D43 (6263a572) counts money owed to you as an asset, so lending moves cash and keeps net worth.
+    const lent: Expected = { cib: [12000, 11000], qnb: [13000, 7000], pockets: { [RAINY]: 11000, [GOAL]: 7000, [TRIP]: 0 }, netWorth: 30000 }
     await check(page, user.id, ids, lent)
     await checkFromServer(browser, user.email, lent)
 

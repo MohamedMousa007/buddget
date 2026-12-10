@@ -89,6 +89,8 @@ test.describe('Build it yourself on the new engine (planner_v3)', () => {
     await addFromLibrary(page, 'Housing', 'Rent', '7000')
     await page.getByRole('button', { name: /Use this plan/i }).click()
     await expect(page.locator('[data-review="plan"]')).toBeVisible()
+    // Wave 1 re-run: lines sit in the "Every line, by kind" fold, closed by default.
+    await page.locator('[data-review="plan"]').getByRole('button', { name: /Every line, by kind/i }).click()
     await expect(page.locator('[data-review="plan"]').getByText(/Rent/i).first()).toBeVisible()
     await page.getByRole('button', { name: /Change something/i }).click()
     await expect(builder(page)).toBeVisible()
