@@ -14,6 +14,8 @@ import { TOUR_FLAG } from '@/lib/onboarding/tour'
 import { journeyHoldsPush, pushBootAction } from '@/lib/onboarding/pushPolicy'
 import { checkPushPermission } from '@/lib/native/pushPermission'
 import { PushPrePromptSheet } from '@/components/features/notifications/PushPrePromptSheet'
+import { writeOnboardingRecord } from '@/components/features/onboarding/useOnboarding'
+import { pushAnswer } from '@/lib/notifications/pushPermission'
 import { notifyCheck } from '@/hooks/useNotifyDecision'
 
 interface NativeBootstrapProps {
@@ -77,9 +79,11 @@ export function NativeBootstrap({ session }: NativeBootstrapProps) {
           ...heldRecords(f),
         }), record)
         // The OS dialog never appears at boot: a phone that was never asked sees the app's own pre-prompt first.
-        const action = pushBootAction(await checkPushPermission(), record, journeyOpen, useSettingsStore.getState().pushOptOut, Date.now())
+        const action = pushBootAction(await checkPushPermission(), record, journeyOpen, useSettingsStore.getState().pushOptOut)
         if (action === 'skip') return
         if (action === 'ask') {
+          // Showing the ask counts as "Not now", so an app closed on the sheet does not raise it on the next open.
+          writeOnboardingRecord(record ? pushAnswer(false) : { ...pushAnswer(false), doneAt: new Date().toISOString() })
           setAskPush(true)
           return
         }

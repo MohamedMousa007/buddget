@@ -62,6 +62,8 @@ export function PayCardSheet({ open, onClose, debt, name, owed, dueNow, plansDue
 
   const line = currency !== cur || !(typed > 0)
     ? c.dueNow(money(full))
+    : typed > owed + 0.005
+      ? c.leavesCredit(money(typed - owed))
     : typed >= full - 0.005
       ? (plansDue > 0 ? c.clearsWithPlans(money(Math.max(0, full - plansDue)), money(plansDue)) : c.clears(money(full)))
       : c.leftAfter(money(Math.max(0, full - typed)))

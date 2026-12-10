@@ -10,7 +10,7 @@ import { BrandedPopup } from './BrandedPopup'
 
 /**
  * The compact reminders card before the finish: Buddgy with a bell, the four topics the app really sends, two actions.
- * Allow raises the OS dialog; "Not now" is asked again after a month. The tour moves on either way.
+ * Allow raises the OS dialog; "Not now" is not asked again. The tour moves on either way.
  * Showing it already counts as "Not now", so an app closed on the card (or right after it) does not raise it again.
  */
 export function NotifyPopup({ onDone }: { onDone: () => void }) {

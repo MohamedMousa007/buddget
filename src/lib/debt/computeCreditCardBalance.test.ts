@@ -1,7 +1,7 @@
 import { format } from 'date-fns'
 import { describe, expect, it } from 'vitest'
 import type { Debt, DebtPayment, Expense } from '@/lib/store/types'
-import { cardChargedNotPaid, chargedToCardsNotPaid, computeCreditCardOutstanding, getCurrentBillingCycleExpenses, getNextCreditCardDueDate } from './computeCreditCardBalance'
+import { cardBalance, cardChargedNotPaid, cardCredit, cardOwed, chargedToCardsNotPaid, computeCreditCardOutstanding, totalCardCredit, getCurrentBillingCycleExpenses, getNextCreditCardDueDate } from './computeCreditCardBalance'
 
 const RATES = { USD_EGP: 50 }
 const PM = 'pm_card'
@@ -162,5 +162,30 @@ describe('charged to cards, not paid yet (D45)', () => {
     const gbp = card({ id: 'debt_gbp', currency: 'GBP', linkedPaymentMethodId: 'pm_gbp' })
     const expenses = [charge({ amount: 100 }), charge({ amount: 10, currency: 'USD', paymentMethodId: 'pm_usd' }), charge({ amount: 10, currency: 'GBP', paymentMethodId: 'pm_gbp' })]
     expect(chargedToCardsNotPaid([card(), usd, gbp], { expenses, payments: [] }, same, JULY, 'EGP')).toBe(600)
+  })
+})
+
+// CARD-AUDIT-1 (council 2026-12-10): one signed balance per card, split into owed and credit, never netted across cards.
+describe('card balance split into owed and credit', () => {
+  const convert = (a: number, from: string, to: string) => (from === to ? a : from === 'USD' && to === 'EGP' ? a * 50 : null)
+  const paid = (amountPaid: number, debtId = 'debt_card'): DebtPayment => ({ id: `p_${debtId}_${amountPaid}`, debtId, date: '2026-07-20', amountPaid, createdAt: '' })
+  it.each([
+    ['owes', 1000, 400, 600, 600, 0],
+    ['settled exactly', 1000, 1000, 0, 0, 0],
+    ['overpaid', 1000, 1500, -500, 0, 500],
+  ])('%s: charged %d, paid %d', (_label, charged, payment, signed, owed, credit) => {
+    const rows = { expenses: [charge({ amount: charged as number })], payments: [paid(payment as number)] }
+    expect(cardBalance(card(), rows, convert)).toBe(signed)
+    expect(cardOwed(card(), rows, convert)).toBe(owed)
+    expect(cardCredit(card(), rows, convert)).toBe(credit)
+  })
+  it('a debt that is not a card has no card credit', () => {
+    expect(cardCredit(card({ debtType: 'general', startingBalance: 100 }), { expenses: [], payments: [paid(300)] }, convert)).toBe(0)
+  })
+  it('totals credit per card in base: a foreign card converts, a card with no rate is left out', () => {
+    const usd = card({ id: 'debt_usd', currency: 'USD', linkedPaymentMethodId: 'pm_usd' })
+    const gbp = card({ id: 'debt_gbp', currency: 'GBP', linkedPaymentMethodId: 'pm_gbp' })
+    const rows = { expenses: [charge({ amount: 100 })], payments: [paid(300), paid(10, 'debt_usd'), paid(5, 'debt_gbp')] }
+    expect(totalCardCredit([card(), usd, gbp], rows, convert, 'EGP')).toBe(200 + 500)
   })
 })

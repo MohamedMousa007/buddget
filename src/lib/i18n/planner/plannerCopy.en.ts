@@ -603,6 +603,7 @@ export const PLANNER_EN = {
   "plan.move_pay": "Pay {label}: {amount}",
   "plan.move_move": "On pay day, move {amount} to savings and goals",
   "plan.move_move_now": "Move {amount} to savings and goals",
+  "plan.move_move_catchup": "On pay day, move {amount} to savings and goals ({back} of it is for the days before this pay)",
   "plan.move_hold": "Keep {amount} back for bills after your next pay",
   "plan.bill_saved": "{a} set aside",
   "plan.bill_pace": "{a} a month",
