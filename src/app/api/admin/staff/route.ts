@@ -1,3 +1,4 @@
+import { checkMemberOverrides, checkRoleAssignment, checkRolePermissions, type Actor } from '@/lib/admin/delegation'
 import { OWNER_EMAIL, OWNER_ROLE, PERMISSIONS, can, isPermission, outranks, OWNER_ONLY } from '@/lib/admin/permissions'
 import { bad, guardAdmin, json, type AdminContext } from '@/lib/server/admin/guard'
 import { readValidated, staffBody } from '@/lib/server/admin/bodySchemas'
@@ -17,8 +18,8 @@ export async function GET(req: Request) {
   if (!g.ok) return g.res
   const { service, role } = g.ctx
   const [staff, roles, creds, sessions] = await Promise.all([
-    service.from('admin_staff').select('id, email, user_id, display_name, department, role_key, extra_permissions, status, created_at, last_login_at').order('created_at'),
-    service.from('admin_roles').select('key, name, description, rank, permissions, is_system').order('rank'),
+    service.from('admin_staff').select('id, email, user_id, display_name, department, role_key, extra_permissions, denied_permissions, notify_email, status, created_at, last_login_at').order('created_at'),
+    service.from('admin_roles').select('key, name, description, rank, permissions, is_system, color').order('rank'),
     service.from('admin_credentials').select('user_id, setup_completed_at'),
     service.from('admin_sessions').select('user_id').is('revoked_at', null).gt('expires_at', new Date().toISOString()),
   ])
@@ -33,6 +34,8 @@ export async function GET(req: Request) {
     actorRank: role.rank,
     ownerEmail: OWNER_EMAIL,
     actorIsOwner: g.ctx.role.key === OWNER_ROLE,
+    actorRoleKey: g.ctx.role.key,
+    actorPermissions: [...g.ctx.permissions],
   })
 }
 
@@ -56,12 +59,17 @@ function heldBy(ctx: AdminContext, perms: readonly string[]): boolean {
   return ctx.role.key === OWNER_ROLE || perms.every((p) => isPermission(p) && can(ctx.permissions, p))
 }
 
+/** Role-shape ops that roles.manage alone may run; everything about people needs staff.manage. */
+const ROLE_OPS = new Set(['set_role_permissions', 'duplicate_role'])
+
 export async function POST(req: Request) {
-  const g = await guardAdmin(req, { permission: 'staff.manage' })
+  const g = await guardAdmin(req, { permission: ['staff.manage', 'roles.manage'] })
   if (!g.ok) return g.res
   const { ctx } = g
   const body = await readValidated(req, staffBody)
   if (!body?.op) return bad('Unknown action.')
+  if (!can(ctx.permissions, 'staff.manage') && !(ROLE_OPS.has(body.op) && can(ctx.permissions, 'roles.manage'))) return bad('Your role does not allow this.', 403)
+  const actor: Actor = { roleKey: ctx.role.key, rank: ctx.role.rank, permissions: ctx.permissions }
 
   if (body.op === 'invite') {
     const email = body.email?.trim().toLowerCase()
@@ -111,12 +119,18 @@ export async function POST(req: Request) {
   }
 
   if (body.op === 'set_role_permissions') {
-    if (ctx.role.key !== OWNER_ROLE) return bad('Only the owner can change what a role can do.', 403)
     const changes = (body.changes ?? []).filter((c) => c && typeof c.key === 'string' && Array.isArray(c.permissions))
     if (changes.length === 0 || changes.length > 40) return bad('Nothing to change.')
     if (changes.some((c) => c.key === OWNER_ROLE)) return bad('The owner role cannot be changed.', 403)
-    const { data: roles } = await ctx.service.from('admin_roles').select('key, permissions').in('key', changes.map((c) => c.key))
+    if (new Set(changes.map((c) => c.key)).size !== changes.length) return bad('List each role once.')
+    const { data: roles } = await ctx.service.from('admin_roles').select('key, rank, permissions').in('key', changes.map((c) => c.key))
     if ((roles ?? []).length !== changes.length) return bad('Unknown role.', 404)
+    // Strictly downward; only the keys that change are bounded by what the actor holds.
+    for (const c of changes) {
+      const role = roles!.find((r) => r.key === c.key)!
+      const v = checkRolePermissions(actor, { key: role.key, rank: role.rank }, role.permissions, [...new Set(c.permissions)])
+      if (!v.ok) return bad(`${c.key}: ${v.reason}`, 403)
+    }
     if (!(await stepUp(ctx, body))) return bad(STEP_UP_ERROR, 401)
     for (const c of changes) {
       const perms = [...new Set(c.permissions.filter(isPermission).filter((p) => !(OWNER_ONLY as readonly string[]).includes(p)))]
@@ -126,6 +140,25 @@ export async function POST(req: Request) {
       for (const h of holders ?? []) if (h.user_id) await revokeAllAdminSessions(ctx.service, h.user_id)
       await ctx.audit('staff.role_permissions', { targetType: 'role', targetId: c.key, summary: `Changed what ${c.key} can do`, metadata: { permissions: perms, before: { permissions: roles?.find((r) => r.key === c.key)?.permissions ?? null } } })
     }
+    return json({ ok: true })
+  }
+
+  if (body.op === 'duplicate_role') {
+    const r = body.role
+    if (!body.fromKey || !r || !KEY_RE.test(r.key) || r.key === OWNER_ROLE) return bad('Role keys use lowercase letters, numbers and underscores.')
+    if (!r.name?.trim()) return bad('Give the role a name.')
+    const { data: src } = await ctx.service.from('admin_roles').select('key, rank, permissions, description, color').eq('key', body.fromKey).maybeSingle()
+    if (!src || src.key === OWNER_ROLE) return bad('Unknown role.', 404)
+    const rank = Math.floor(r.rank ?? Math.max(src.rank, ctx.role.rank + 1))
+    const perms = [...new Set(src.permissions.filter(isPermission).filter((p) => !(OWNER_ONLY as readonly string[]).includes(p)))]
+    const v = checkRolePermissions(actor, { key: r.key, rank }, [], perms)
+    if (!v.ok) return bad(v.reason, 403)
+    if (v.needsStepUp && !(await stepUp(ctx, body))) return bad(STEP_UP_ERROR, 401)
+    const { error } = await ctx.service.from('admin_roles').insert({ key: r.key, name: r.name.trim().slice(0, 40), description: (r.description ?? src.description ?? '').slice(0, 200), rank, permissions: perms, is_system: false, color: src.color })
+    if (error) return bad(error.code === '23505' ? 'A role with that key exists.' : 'Could not copy the role.', error.code === '23505' ? 409 : 500)
+    const { data: srcRoutes } = await ctx.service.from('admin_notify_routes').select('event_key, push, email').eq('role_key', src.key).limit(100)
+    if (srcRoutes?.length) await ctx.service.from('admin_notify_routes').insert(srcRoutes.map((x) => ({ ...x, role_key: r.key, updated_by: ctx.staff.id })))
+    await ctx.audit('staff.role_duplicate', { targetType: 'role', targetId: r.key, summary: `Copied ${src.key} to ${r.key}`, metadata: { permissions: perms, rank } })
     return json({ ok: true })
   }
 
@@ -143,7 +176,7 @@ export async function POST(req: Request) {
   }
 
   if (!body.id || !UUID_RE.test(body.id)) return bad('Unknown staff member.')
-  const { data: member } = await ctx.service.from('admin_staff').select('id, email, user_id, role_key, extra_permissions, status').eq('id', body.id).maybeSingle()
+  const { data: member } = await ctx.service.from('admin_staff').select('id, email, user_id, role_key, extra_permissions, denied_permissions, status').eq('id', body.id).maybeSingle()
   if (!member) return bad('Staff member not found.', 404)
   if (member.role_key === OWNER_ROLE) return bad('The owner account cannot be changed.', 403)
   const memberRole = await roleRank(ctx, member.role_key)
@@ -156,29 +189,35 @@ export async function POST(req: Request) {
   }
 
   if (body.op === 'update') {
-    const patch: { role_key?: string; extra_permissions?: string[]; display_name?: string | null; department?: string | null } = {}
-    if (body.roleKey !== undefined) {
+    const patch: { role_key?: string; extra_permissions?: string[]; denied_permissions?: string[]; display_name?: string | null; department?: string | null } = {}
+    let dangerGrant = false
+    if (body.roleKey !== undefined && body.roleKey !== member.role_key) {
       const next = await roleRank(ctx, body.roleKey)
       if (!next || body.roleKey === OWNER_ROLE) return bad('Pick a role.')
-      if (!outranks(ctx.role.rank, next.rank)) return bad('You can only assign roles below your own.', 403)
-      if (!holdsAllPermissions(ctx, next.permissions)) return bad('You can only assign a role whose permissions you hold yourself.', 403)
+      const v = checkRoleAssignment(actor, { key: member.role_key, rank: memberRole.rank }, { key: body.roleKey, rank: next.rank, permissions: next.permissions })
+      if (!v.ok) return bad(v.reason, 403)
       patch.role_key = body.roleKey
     }
-    if (body.extraPermissions !== undefined) {
-      const extra = body.extraPermissions.filter(isPermission)
-      if (!heldBy(ctx, extra)) return bad('You can only grant permissions you hold.', 403)
-      patch.extra_permissions = extra
+    if (body.extraPermissions !== undefined || body.deniedPermissions !== undefined) {
+      const extraAfter = body.extraPermissions !== undefined ? [...new Set(body.extraPermissions)] : member.extra_permissions
+      const deniedAfter = body.deniedPermissions !== undefined ? [...new Set(body.deniedPermissions)] : member.denied_permissions
+      // Bounded by the diff: adding an extra or lifting a deny is a grant, so the actor must hold the key.
+      const v = checkMemberOverrides(actor, { key: member.role_key, rank: memberRole.rank }, { extraBefore: member.extra_permissions, extraAfter, deniedBefore: member.denied_permissions, deniedAfter })
+      if (!v.ok) return bad(v.reason, 403)
+      if (body.extraPermissions !== undefined) patch.extra_permissions = extraAfter.filter(isPermission)
+      if (body.deniedPermissions !== undefined) patch.denied_permissions = deniedAfter.filter(isPermission)
+      dangerGrant = v.needsStepUp
     }
     if (body.displayName !== undefined) patch.display_name = body.displayName.trim().slice(0, 60) || null
     if (body.department !== undefined) patch.department = body.department.trim().slice(0, 40) || null
     if (Object.keys(patch).length === 0) return bad('Nothing to change.')
-    if ((patch.role_key || patch.extra_permissions) && !(await stepUp(ctx, body))) return bad(STEP_UP_ERROR, 401)
+    if ((patch.role_key || patch.extra_permissions || dangerGrant) && !(await stepUp(ctx, body))) return bad(STEP_UP_ERROR, 401)
     const { error } = await ctx.service.from('admin_staff').update(patch).eq('id', member.id)
     if (error) return bad('Could not update.', 500)
-    if (patch.role_key || patch.extra_permissions) {
+    if (patch.role_key || patch.extra_permissions || patch.denied_permissions) {
       if (member.user_id) await revokeAllAdminSessions(ctx.service, member.user_id)
     }
-    await ctx.audit('staff.update', { ...target, summary: `Updated ${member.email}`, metadata: { ...patch, before: { role_key: member.role_key, extra_permissions: member.extra_permissions } } })
+    await ctx.audit('staff.update', { ...target, summary: `Updated ${member.email}`, metadata: { ...patch, before: { role_key: member.role_key, extra_permissions: member.extra_permissions, denied_permissions: member.denied_permissions } } })
     return json({ ok: true })
   }
 
