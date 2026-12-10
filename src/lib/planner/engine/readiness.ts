@@ -33,14 +33,15 @@ const CORE = ['income', 'housing', 'food', 'debts']
 const CLOSED_BY: Loose = { income: ['income'], housing: ['housing'], household: ['household'], food: ['food'], utilities: ['utilities', 'bills'], transport: ['transport', 'car'], children: ['children'], debts: ['debts', 'debt', 'owed'], subscriptions: ['subs'], savings: ['savings', 'gameya'], irregular: ['irregular', 'events'], lifestyle: ['lifestyle', 'personal', 'health'], goals: ['goals', 'goal'] }
 const saidNone = (profile: Loose, id: Loose) => (profile.answered ?? []).some((a: Loose) => (CLOSED_BY[id] ?? [id]).includes(String(a).split(/[.:]/)[0]))
 
-// No question can ever close these: the household part is only asked about a second adult, and bills are asked only of
+// No open question is left on these: the household part once its size is answered or left, and bills are asked only of
 // someone who does not live with family. With no open question there, "nothing here" is the true state.
 const cannotApply = (profile: Loose, id: Loose) => id === 'household' || (id === 'utilities' && profile.housing?.status === 'family')
 
 function checklist(profile: Loose, n: Loose, alloc: Loose, questions: Loose) {
   const estimated = new Set(alloc.lines.filter((l: Loose) => l.prov?.status === 'estimate').map((l: Loose) => l.group))
   return DOMAINS.filter(([, , , applies]) => applies(profile)).map(([id, label, has]) => {
-    const open = questions.filter((x: Loose) => x.domain === id)
+    // A question that only sharpens a known fact (`sharpens`) leaves its part known.
+    const open = questions.filter((x: Loose) => x.domain === id && !x.sharpens)
     const status = open.some((x: Loose) => x.critical) ? 'needed' : open.length ? 'question' : estimated.has(id) ? 'estimated' : has(profile, n) ? 'confirmed' : saidNone(profile, id) || cannotApply(profile, id) ? 'nothing' : 'needed'
     return { id, label, status, open: open.map((x: Loose) => x.id) }
   })

@@ -274,6 +274,11 @@ export const ENGINE_AR: Record<string, string> = {
   'Everything that must be paid this month is covered, and cash does not run short before a pay day.': 'كل ما يجب دفعه هذا الشهر مغطى، ولا ينقص المال النقدي قبل يوم قبض.',
   'What must be paid this month is more than the income the plan counts on.': 'ما يجب دفعه هذا الشهر أكثر من الدخل الذي تعتمد عليه الخطة.',
   'The gap is {pa} against an income of {pb}.': 'العجز {pa} مقابل دخل قدره {pb}.',
+  // Who lives at home (A6, A9) and a pay day that falls in a range of days (B11).
+  'How many adults live in your household, including you, and how many children?': 'كم بالغًا يعيش في بيتك، وأنت منهم، وكم طفلًا؟',
+  'It decides whose needs the plan covers and how long its reserve should last.': 'يحدد احتياجات من تغطيها الخطة، وكم يجب أن يكفي احتياطيها.',
+  'Is there a range of days in the month when {pa} is paid?': 'هل هناك أيام محددة في الشهر يصلك فيها {pa}؟',
+  'With a range, the plan expects the pay on its last day, the latest it can arrive.': 'مع هذه الأيام، تنتظر الخطة المبلغ في آخر يوم منها، أي أبعد موعد لوصوله.',
 }
 
 // ---- Plain engine strings with no key, by their English text ----
@@ -330,6 +335,9 @@ const EXACT: Record<string, string> = {
   'Type a whole number': 'اكتب عددًا صحيحًا', 'Type the amount as a number': 'اكتب المبلغ بالأرقام', 'Type the currency as a three-letter code, for example USD': 'اكتب العملة برمز من ثلاثة أحرف، مثل USD', 'Type the rate as a percent a year, for example 18': 'اكتب السعر كنسبة سنوية، مثل 18',
   'base': 'العملة الأساسية', 'local prices': 'الأسعار المحلية',
   'A separate savings balance': 'رصيد ادخار منفصل', 'It is the dollar account I already added': 'إنه حساب الدولار الذي أضفته بالفعل',
+  'Adults, including you': 'البالغون، وأنت منهم', 'Just me': 'أنا فقط', 'One': 'واحد', 'Two': 'اثنان', 'Three': 'ثلاثة', 'Four': 'أربعة', 'Five or more': 'خمسة أو أكثر',
+  'Is there a range of days?': 'هل هناك أيام محددة؟', 'First day': 'أول يوم', 'Last day': 'آخر يوم',
+  'Give the first and the last day': 'اكتب أول يوم وآخر يوم', 'The last day cannot come before the first': 'آخر يوم لا يمكن أن يأتي قبل أول يوم',
   // The category library's groups
   'Housing': 'السكن', 'Utilities and communications': 'المرافق والاتصالات', 'Transport ': 'المواصلات', 'Family and children': 'العائلة والأطفال', 'Health': 'الصحة', 'Education': 'التعليم', 'Household and personal': 'البيت والشخصي', 'Leisure': 'الترفيه', 'Giving': 'العطاء',
 }

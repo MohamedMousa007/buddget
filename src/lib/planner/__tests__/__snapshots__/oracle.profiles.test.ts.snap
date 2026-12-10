@@ -169,6 +169,7 @@ exports[`P1 debt-heavy (Get out of debt) > the full output 1`] = `
   "asked": [
     "housing.status!=answer",
     "housing.cost!=answer",
+    "household.size=answer",
     "food.groceries=answer",
     "debt.security:d.car=none",
     "car.owned=answer",
@@ -363,6 +364,7 @@ exports[`P2 saver (Save more) > the full output 1`] = `
   "asked": [
     "housing.status!=answer",
     "housing.cost!=answer",
+    "household.size=answer",
     "food.groceries=answer",
     "car.owned=answer",
     "debts.any=none",
@@ -533,6 +535,7 @@ exports[`P3 goal-focused (Plan a big goal) > the full output 1`] = `
     "housing.cost!=answer",
     "goal.indexed:g.wed=answer",
     "goal.earmark:g.wed=none",
+    "household.size=answer",
     "food.groceries=answer",
     "car.owned=answer",
     "debts.any=none",
@@ -665,7 +668,7 @@ exports[`P4 shortfall (Get out of debt) > after Confirm with the pre-filled orde
   "income": 17000,
   "lines": [
     "needs spend.children.costs.0 want 1500 funded 1500",
-    "needs spend.food.groceries.0 want 5000 funded 5000",
+    "needs spend.household.allowance.0 want 5000 funded 5000",
     "needs spend.housing.cost.0 want 4500 funded 4500",
     "living spend.lifestyle.0 want 500 funded 0",
     "needs spend.transport.any.0 want 1000 funded 1000",
@@ -675,7 +678,7 @@ exports[`P4 shortfall (Get out of debt) > after Confirm with the pre-filled orde
     "owed pm.card#min want 1500 funded 1300",
     "starter reserve.starter want 700 funded 0",
     "costly pm.card#extra want 0 funded 0",
-    "reserve reserve.full want 2858.34 funded 0",
+    "reserve reserve.full want 3616.67 funded 0",
   ],
   "messages": {
     "headline": {
@@ -699,11 +702,11 @@ exports[`P4 shortfall (Get out of debt) > after Confirm with the pre-filled orde
     "essentialMonthly": 18200,
     "knownOngoing": 0,
     "reserve": {
-      "fullPace": 285834,
-      "fullTarget": 7280000,
+      "fullPace": 361667,
+      "fullTarget": 9100000,
       "horizon": 24,
       "locked": 0,
-      "months": 4,
+      "months": 5,
       "now": 0,
       "reasons": [
         {
@@ -713,6 +716,10 @@ exports[`P4 shortfall (Get out of debt) > after Confirm with the pre-filled orde
         {
           "months": 1,
           "why": "other people depend on this income",
+        },
+        {
+          "months": 1,
+          "why": "one income supports the household",
         },
       ],
       "starterPace": 70000,
@@ -752,9 +759,13 @@ exports[`P4 shortfall (Get out of debt) > the full output, before ranking 1`] = 
   "asked": [
     "housing.status!=answer",
     "housing.cost!=answer",
-    "food.groceries=answer",
+    "household.size=answer",
+    "household.partner!=answer",
+    "food.groceries=none",
+    "household.allowance=answer",
     "debt.security:pm.card=none",
     "car.owned=answer",
+    "allowance.covers=answer",
     "children.costs=answer",
     "debts.more:2=none",
     "owed.to.you=none",
@@ -790,7 +801,7 @@ exports[`P4 shortfall (Get out of debt) > the full output, before ranking 1`] = 
   "income": 17000,
   "lines": [
     "needs spend.children.costs.0 want 1500 funded 1500",
-    "needs spend.food.groceries.0 want 5000 funded 5000",
+    "needs spend.household.allowance.0 want 5000 funded 5000",
     "needs spend.housing.cost.0 want 4500 funded 4500",
     "living spend.lifestyle.0 want 500 funded 0",
     "needs spend.transport.any.0 want 1000 funded 1000",
@@ -800,7 +811,7 @@ exports[`P4 shortfall (Get out of debt) > the full output, before ranking 1`] = 
     "owed pm.card#min want 1500 funded 0",
     "starter reserve.starter want 700 funded 0",
     "costly pm.card#extra want 0 funded 0",
-    "reserve reserve.full want 2858.34 funded 0",
+    "reserve reserve.full want 3616.67 funded 0",
   ],
   "messages": {
     "headline": {
@@ -826,11 +837,11 @@ exports[`P4 shortfall (Get out of debt) > the full output, before ranking 1`] = 
     "essentialMonthly": 18200,
     "knownOngoing": 0,
     "reserve": {
-      "fullPace": 285834,
-      "fullTarget": 7280000,
+      "fullPace": 361667,
+      "fullTarget": 9100000,
       "horizon": 24,
       "locked": 0,
-      "months": 4,
+      "months": 5,
       "now": 0,
       "reasons": [
         {
@@ -840,6 +851,10 @@ exports[`P4 shortfall (Get out of debt) > the full output, before ranking 1`] = 
         {
           "months": 1,
           "why": "other people depend on this income",
+        },
+        {
+          "months": 1,
+          "why": "one income supports the household",
         },
       ],
       "starterPace": 70000,
@@ -882,6 +897,7 @@ exports[`P5 variable income (Save more) > the full output 1`] = `
     "income.low:inc.free!=answer",
     "housing.status!=answer",
     "housing.cost!=answer",
+    "household.size=answer",
     "food.groceries=answer",
     "car.owned=answer",
     "debts.any=none",
@@ -895,6 +911,7 @@ exports[`P5 variable income (Save more) > the full output 1`] = `
     "support.family=none",
     "health.any=none",
     "goals.any=none",
+    "income.window:inc.free=answer",
   ],
   "costly": {
     "basis": "term",
@@ -961,7 +978,7 @@ exports[`P5 variable income (Save more) > the full output 1`] = `
   "suggestedOrder": [],
   "undistributed": 0,
   "verdict": {
-    "cashShortOn": null,
+    "cashShortOn": "2027-01-04",
     "covered": true,
     "empty": false,
     "fits": true,
@@ -997,7 +1014,7 @@ exports[`P5 variable income (Save more) > the full output 1`] = `
     "livingText": null,
     "missing": [],
     "rankNeeded": false,
-    "runsOutOn": null,
+    "runsOutOn": "2027-01-04",
     "shortBy": null,
     "undistributed": 0,
   },
@@ -1010,6 +1027,7 @@ exports[`P5 variable income (Save more) > the full output 2`] = `
     "income.low:inc.free!=skip",
     "housing.status!=answer",
     "housing.cost!=answer",
+    "household.size=answer",
     "food.groceries=answer",
     "car.owned=answer",
     "debts.any=none",
@@ -1023,6 +1041,7 @@ exports[`P5 variable income (Save more) > the full output 2`] = `
     "support.family=none",
     "health.any=none",
     "goals.any=none",
+    "income.window:inc.free=answer",
   ],
   "costly": {
     "basis": "term",
@@ -1091,7 +1110,7 @@ exports[`P5 variable income (Save more) > the full output 2`] = `
   "suggestedOrder": [],
   "undistributed": 0,
   "verdict": {
-    "cashShortOn": null,
+    "cashShortOn": "2027-01-04",
     "covered": null,
     "empty": false,
     "fits": null,
@@ -1131,7 +1150,7 @@ exports[`P5 variable income (Save more) > the full output 2`] = `
       "income.low:inc.free",
     ],
     "rankNeeded": false,
-    "runsOutOn": null,
+    "runsOutOn": "2027-01-04",
     "shortBy": null,
     "undistributed": 0,
   },

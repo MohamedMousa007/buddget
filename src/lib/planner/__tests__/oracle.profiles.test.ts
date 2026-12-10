@@ -69,11 +69,9 @@ const STORES: Record<string, PlannerState> = {
     paymentMethods: [bank('pm.cur', 8000)], savingsAccounts: [pocket('sv.1', 20000)], incomeSources: [salary(45000, 28, 'pm.cur')],
     goals: [goal('g.wed', 'Wedding', 300000, '2028-02-20')],
   }),
-  // The builder never asks how many adults or children live in the household (ENGINE BUG B2, not fixed here), so a start
-  // C user cannot reach the partner, allowance or children questions. Substitution: two children come from the profile's
-  // `dependents` (what an older onboarding wrote), and the 5,000 allowance that covers groceries is entered as groceries.
+  // The household (2 adults, 2 children) is answered in the builder (ENGINE BUG B2), which opens the partner, allowance
+  // and children questions.
   P4: storeOf({
-    profile: { id: 'u1', country: 'EG', financialProfile: { dependents: 2 } },
     paymentMethods: [bank('pm.cur', 2000), card('pm.card', 'Credit card')], incomeSources: [salary(17000, 1, 'pm.cur')],
     debts: [
       debt({ id: 'd.app', name: 'Appliance', debtType: 'installment', startingBalance: 20000, installmentAmount: 2500, installmentFrequency: 'monthly', installmentCount: 8, paymentDueDay: 10, installmentProviderName: 'Shop', standing: 'legal' }),
@@ -94,6 +92,7 @@ type Reply = Form | 'none' | 'skip'
 const monthly = (name: string, amount: string) => ({ name, amount, often: 'Each month' })
 const LOOKUP: Record<string, [RegExp, Reply][]> = {
   P1: [
+    [/^household\.size$/, { adults: 'Just me', children: 'None' }],
     // The rest of each card and debt was entered on its sheet; these only answer if the builder asks again.
     [/^debt\.payment:pm\.a$/, { amount: '150', day: '5' }], [/^debt\.payment:pm\.b$/, { amount: '400', day: '15' }],
     [/^housing\.status$/, { choice: 'Rented' }], [/^housing\.cost$/, { amount: '10000', day: '1' }],
@@ -110,6 +109,7 @@ const LOOKUP: Record<string, [RegExp, Reply][]> = {
     [/^lifestyle$/, { items: [monthly('Eating out', '3000'), monthly('Clothes and personal', '2000')] }],
   ],
   P2: [
+    [/^household\.size$/, { adults: 'Just me', children: 'None' }],
     [/^housing\.status$/, { choice: 'Rented' }], [/^housing\.cost$/, { amount: '6000', day: '5' }],
     [/^utilities\.bills$/, { bills: [{ name: 'Electricity', amount: '400' }, { name: 'Water', amount: '100' }, { name: 'Gas', amount: '100' }, { name: 'Internet', amount: '250' }, { name: 'Mobile', amount: '150' }] }],
     [/^food\.groceries$/, { amount: '3000' }], [/^car\.owned$/, { choice: 'No' }], [/^transport\.any$/, { rides: [{ name: 'Transport', amount: '1500' }] }],
@@ -118,6 +118,7 @@ const LOOKUP: Record<string, [RegExp, Reply][]> = {
     [/^goal\.indexed:/, { choice: 'The price is fixed' }],
   ],
   P3: [
+    [/^household\.size$/, { adults: 'Just me', children: 'None' }],
     [/^housing\.status$/, { choice: 'Rented' }], [/^housing\.cost$/, { amount: '5000', day: '1' }],
     [/^utilities\.bills$/, { bills: [{ name: 'Utilities', amount: '800' }] }],
     [/^food\.groceries$/, { amount: '3500' }], [/^car\.owned$/, { choice: 'No' }], [/^transport\.any$/, { rides: [{ name: 'Transport', amount: '2000' }] }],
@@ -128,8 +129,9 @@ const LOOKUP: Record<string, [RegExp, Reply][]> = {
     [/^debt\.payment:pm\.card$/, { amount: '1500', day: '20' }],
     [/^housing\.status$/, { choice: 'Rented' }], [/^housing\.cost$/, { amount: '4500', day: '1' }],
     [/^utilities\.bills$/, { bills: [{ name: 'Utilities', amount: '1200' }] }],
-    // Substitution for the allowance (see the store): groceries 5,000.
-    [/^food\.groceries$/, { amount: '5000' }],
+    [/^household\.size$/, { adults: 'Two', children: 'Two' }],
+    [/^household\.partner$/, { choice: 'No, not working at the moment' }],
+    [/^household\.allowance$/, { amount: '5000' }], [/^allowance\.covers$/, { choice: ['Groceries'] }],
     [/^children\.costs$/, { items: [monthly('Tutoring', '1500')] }],
     [/^car\.owned$/, { choice: 'No' }], [/^transport\.any$/, { rides: [{ name: 'Transport', amount: '1000' }] }],
     [/^debt\.standing:d\.app$/, { choice: ['I signed cheques or a trust receipt for it'] }], [/^debt\.standing:/, { choice: ['Neither'] }],
@@ -138,7 +140,8 @@ const LOOKUP: Record<string, [RegExp, Reply][]> = {
     [/^lifestyle$|^personal\.any$/, { items: [monthly('Outings', '500')] }],
   ],
   P5a: [
-    [/^income\.low:/, { amount: '22000' }],
+    [/^income\.low:/, { amount: '22000' }], [/^income\.window:/, { choice: 'Yes', from: '5', to: '10' }],
+    [/^household\.size$/, { adults: 'Just me', children: 'None' }],
     [/^housing\.status$/, { choice: 'Rented' }], [/^housing\.cost$/, { amount: '7000', day: '1' }],
     [/^utilities\.bills$/, { bills: [{ name: 'Utilities', amount: '1000' }] }],
     [/^food\.groceries$/, { amount: '4000' }], [/^car\.owned$/, { choice: 'No' }], [/^transport\.any$/, { rides: [{ name: 'Transport', amount: '1500' }] }],
@@ -341,7 +344,6 @@ describe('P3 goal-focused (Plan a big goal)', () => {
   })
 })
 
-// The household is entered through the substitution described at the store (ENGINE BUG B2).
 describe('P4 shortfall (Get out of debt)', () => {
   const r = run('P4', 'debt')
   const plan = planOf(r)
@@ -351,6 +353,10 @@ describe('P4 shortfall (Get out of debt)', () => {
 
   test('before ranking: needs in full, 3,800 not yet shared out, short 1,200, the appliance flagged legal and suggested first', () => {
     expect(plan.status).toBe('shortfall')
+    // ENGINE BUG B2: the household is asked, so the partner, allowance and its cover are reached; groceries are not asked.
+    // AMBIGUOUS-18 (question order): groceries come before the allowance, so they are asked and answered None.
+    expect(r.asked.filter((x) => /^(household|allowance|food)\./.test(x))).toEqual(['household.size=answer', 'household.partner!=answer', 'food.groceries=none', 'household.allowance=answer', 'allowance.covers=answer'])
+    expect(readPlanner(stateOf(r), NOW).profile.household).toMatchObject({ adults: 2, children: [{}, {}], partner: { earns: false }, allowanceCovers: ['groceries'] })
     expect(tier(plan, 'needs')).toBe(13200)
     expect(money(plan.alloc.undistributed)).toBe(3800)
     expect(money(plan.alloc.shortfall)).toBe(1200)
@@ -408,8 +414,9 @@ describe('P5 variable income (Save more)', () => {
     expect(money(pa.alloc.free)).toBe(11312.5)
     expect(pa.verdict.lean).toMatchObject({ income: 22000 * EGP, shortOnNeeds: 0, fallback: false })
     expect(pa.spare).toBeNull()
-    // The oracle's pay-day window question (income.window) is never asked: the income has no window (no money effect).
-    expect(a.asked.some((x) => x.startsWith('income.window'))).toBe(false)
+    // ENGINE BUG B4: the pay-day window is asked and lands on the income as a monthly window, the 5th to the 10th.
+    expect(a.asked).toContain('income.window:inc.free=answer')
+    expect(readPlanner(stateOf(a), NOW).profile.incomes[0].cadence).toEqual({ type: 'monthly', window: [5, 10] })
   })
 
   test('P5b slow month skipped: needs_info, 80% fallback 24,000 labelled, reading A of AMBIGUOUS-2 (lines as P5a), no proposal', () => {
