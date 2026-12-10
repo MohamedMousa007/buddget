@@ -20,7 +20,8 @@ const STATUS_TONE: Record<string, Tone> = {
   processing: 'warn', rejected: 'neutral', failed: 'bad', add_failed: 'bad',
 }
 
-export function StatusPill({ status }: { status: string | null | undefined }) {
+/** `label` replaces the raw value as the text (e.g. "Waiting on user" for `pending`); the tone still follows the value. */
+export function StatusPill({ status, label }: { status: string | null | undefined; label?: string }) {
   if (!status) return <Pill>—</Pill>
-  return <Pill tone={STATUS_TONE[status] ?? 'neutral'}>{status.replace(/_/g, ' ')}</Pill>
+  return <Pill tone={STATUS_TONE[status] ?? 'neutral'}>{label ?? status.replace(/_/g, ' ')}</Pill>
 }
