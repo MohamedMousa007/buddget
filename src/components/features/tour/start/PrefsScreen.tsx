@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Moon, Plus, Sun, X } from 'lucide-react'
 import { BuddgyIcon } from '@/components/ai/BuddgyIcon'
 import { Button } from '@/components/ui/button'
@@ -23,7 +23,7 @@ import { signInName } from './WelcomeScreen'
 
 const label = 'mb-2 block text-xs font-semibold text-[var(--color-brand-text-secondary)]'
 
-/** Name, where you live (the main currency follows), an optional second currency and Light or Dark. Saved only on Continue. */
+/** Name, where you live (the main currency follows), an optional second currency and Light or Dark (previewed at once). Saved only on Continue. */
 export function PrefsScreen({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   const c = useTourStartCopy().prefs
   const { locale } = useLocale()
@@ -37,6 +37,12 @@ export function PrefsScreen({ onBack, onNext }: { onBack: () => void; onNext: ()
   const [secondTouched, setSecondTouched] = useState(false)
   const [picking, setPicking] = useState(false)
   const [theme, setTheme] = useState(settings.theme)
+  // Look previews at once; leaving without Continue (Back, hardware back) puts the saved theme back.
+  useEffect(() => () => applyTheme(useFinanceStore.getState().settings.theme), [])
+  const pickTheme = (next: typeof theme) => {
+    setTheme(next)
+    applyTheme(next)
+  }
 
   const pickCountry = (nameEn: string) => {
     setCountry(nameEn)
@@ -118,7 +124,7 @@ export function PrefsScreen({ onBack, onNext }: { onBack: () => void; onNext: ()
           <SegmentedControl
             ariaLabel={c.look}
             value={theme}
-            onChange={setTheme}
+            onChange={pickTheme}
             options={[
               { value: 'light', label: c.light, icon: <Sun className="size-4" /> },
               { value: 'dark', label: c.dark, icon: <Moon className="size-4" /> },
