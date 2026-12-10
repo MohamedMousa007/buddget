@@ -176,7 +176,7 @@ test.describe('money RPC concurrency', () => {
     expect(await bal()).toBe(10)
   })
 
-  test('parallel debt payment with the same ids lands once', async () => {
+  test('legacy add_debt_payment_with_expense is server-only (migration 0387)', async () => {
     const debt = crypto.randomUUID()
     await rest(A, 'debts', { method: 'POST', body: JSON.stringify({ id: debt, user_id: USERS.A.id, name: 'qa s8c debt', amount: 500, currency: 'EGP', direction: 'i_owe' }) })
     const payId = crypto.randomUUID(), expId = crypto.randomUUID()
@@ -184,9 +184,8 @@ test.describe('money RPC concurrency', () => {
       p_payment: { id: payId, debt_id: debt, amount: 50, currency: 'EGP', payment_date: TODAY, linked_expense_id: expId },
       p_expense: { id: expId, amount: 50, currency: 'EGP', category: 'Debt', description: 'qa s8c', expense_date: TODAY },
     })))
-    expect(rs.filter((r) => r.status === 200)).toHaveLength(1)
-    expect(rs.filter((r) => r.status >= 500)).toHaveLength(0)
-    expect((await rest(A, `debt_payments?debt_id=eq.${debt}&select=id`)).json).toHaveLength(1)
+    expect(rs.filter((r) => r.status < 400 || r.status >= 500)).toHaveLength(0)
+    expect((await rest(A, `debt_payments?debt_id=eq.${debt}&select=id`)).json).toHaveLength(0)
   })
 })
 
