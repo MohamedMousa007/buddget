@@ -66,7 +66,7 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
       onTouchEnd={resume}
       className={`flex items-center gap-3 rounded-full shadow-lg pointer-events-auto text-sm font-medium ${
         hasUndo
-          ? 'bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-primary)] border border-[var(--color-brand-border)] ps-4 pe-1.5 py-1.5'
+          ? 'bg-[var(--color-brand-elevated)] text-[var(--color-brand-text-primary)] border border-[var(--color-brand-border)] ps-4 pe-1 py-1'
           : item.tone === 'warning'
             ? 'border border-[color-mix(in_oklab,var(--color-brand-amber)_50%,transparent)] bg-[color-mix(in_oklab,var(--color-brand-amber)_18%,var(--color-brand-card))] text-[var(--color-brand-text-primary)] px-4 py-2'
             : 'bg-[var(--color-brand-green)] text-[var(--color-brand-on-green)] px-4 py-2'
@@ -75,7 +75,7 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
       {hasUndo || item.tone === 'warning' ? <span>{message}</span> : <span><span aria-hidden>✓ </span>{message}</span>}
       {hasUndo ? (
         <Button
-          size="sm"
+          size="touch"
           className="rounded-full px-4"
           onClick={() => {
             if (item.undo) item.undo()
