@@ -17,6 +17,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(SystemBarBackgroundPlugin::class.java)
         super.onCreate(savedInstanceState)
         bridge.setWebViewClient(StaticRouteWebViewClient(bridge))
+        SafeAreaPadding.install(this)
         // Android WebView denies getUserMedia unless the host app grants the
         // RESOURCE_AUDIO_CAPTURE resource here — even when RECORD_AUDIO is held.
         // Capacitor's default WebChromeClient does not do this, so we override it.

@@ -25,7 +25,7 @@ describe('password-updated hint (QA-83)', () => {
 describe('public pages make no unrelated API calls (QA-83)', () => {
   const read = (rel: string) => readFileSync(join(__dirname, '../..', rel), 'utf8')
   it('the password note does its work only when the hint is set', () => {
-    expect(read('components/auth/AuthProvider.tsx')).toMatch(/if \(!takePasswordUpdatedHint\(\)\) return/)
+    expect(read('components/auth/PasswordUpdatedNotice.tsx')).toMatch(/if \(!takePasswordUpdatedHint\(\)\) return/)
   })
   it('the Buddgy orb checks AI status only for a signed-in user', () => {
     const src = read('components/ai/AIChatBubble.tsx')

@@ -25,7 +25,6 @@ import { AuthModal } from '@/components/features/auth-modal/AuthModal'
 import { LockScreen } from '@/components/auth/LockScreen'
 import { AuthContext, type AuthContextValue, type AuthMode, useAuth } from '@/components/auth/auth-context'
 import { clearBudgetData } from '@/lib/auth/clearBudgetData'
-import { useActionToast } from '@/components/ui/ActionToast'
 import { reconcileCacheOwner } from '@/lib/auth/cacheOwner'
 import { readSplashDone, writeSplashDone } from '@/lib/auth/splashLatch'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
@@ -39,7 +38,7 @@ import { useEphemeralSessionGuard } from '@/hooks/useEphemeralSessionGuard'
 import { consumeExpectedSignOut } from '@/lib/auth/intentionalSignOut'
 import { DialogProvider, useConfirm, type ConfirmOptions } from '@/components/ui/dialog/DialogProvider'
 import { settleBeforeWipe } from '@/lib/auth/signOutFlush'
-import { takePasswordUpdatedHint } from '@/components/auth/passwordUpdatedHint'
+import { PasswordUpdatedNotice } from '@/components/auth/PasswordUpdatedNotice'
 import { withTrailingSlash } from '@/lib/navigation/navigate'
 import { isAuthGateBypassRoute } from '@/components/auth/authGateRoutes'
 
@@ -58,30 +57,6 @@ function AuthLoadingSplash() {
       />
     </div>
   )
-}
-
-/**
- * After a password reset `/reset-password/confirm` signs this device back in and hard-loads `/`. Say it worked; if the
- * sign-in did not stick, open the sign-in modal with the "sign in with your new password" prompt instead.
- */
-function PasswordUpdatedNotice() {
-  const { openAuthModal } = useAuth()
-  const showToast = useActionToast()
-  const t = useT()
-  const handled = useRef(false)
-
-  useEffect(() => {
-    if (handled.current) return
-    handled.current = true
-    if (!takePasswordUpdatedHint()) return
-    void (async () => {
-      const { data } = await createClient().auth.getSession()
-      if (data.session) showToast(t.resetPassword.successSignedIn)
-      else openAuthModal('/', t.resetPassword.successSignInPrompt, 'signin')
-    })()
-  }, [openAuthModal, showToast, t.resetPassword.successSignedIn, t.resetPassword.successSignInPrompt])
-
-  return null
 }
 
 /**
