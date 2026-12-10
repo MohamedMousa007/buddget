@@ -5822,6 +5822,60 @@ export type Database = {
           },
         ]
       }
+      support_ticket_assignees: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          staff_id: string
+          ticket_id: string
+        }
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          staff_id: string
+          ticket_id: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          staff_id?: string
+          ticket_id?: string
+        }
+        Relationships: []
+      }
+      support_ticket_events: {
+        Row: {
+          actor_staff_id: string | null
+          actor_type: string
+          created_at: string
+          from_value: string | null
+          id: number
+          kind: string
+          ticket_id: string
+          to_value: string | null
+        }
+        Insert: {
+          actor_staff_id?: string | null
+          actor_type: string
+          created_at?: string
+          from_value?: string | null
+          id?: never
+          kind: string
+          ticket_id: string
+          to_value?: string | null
+        }
+        Update: {
+          actor_staff_id?: string | null
+          actor_type?: string
+          created_at?: string
+          from_value?: string | null
+          id?: never
+          kind?: string
+          ticket_id?: string
+          to_value?: string | null
+        }
+        Relationships: []
+      }
       support_ticket_messages: {
         Row: {
           attachments: Json
@@ -5915,6 +5969,13 @@ export type Database = {
           user_id: string | null
           user_last_read_at: string | null
           votes: number
+          closed_by: string | null
+          priority_reasons: string[]
+          priority_suggested: string | null
+          reopen_count: number
+          sla_paused_at: string | null
+          sla_paused_seconds: number
+          sla_started_at: string | null
         }
         Insert: {
           app_version?: string | null
@@ -5957,6 +6018,13 @@ export type Database = {
           user_id?: string | null
           user_last_read_at?: string | null
           votes?: number
+          closed_by?: string | null
+          priority_reasons?: string[]
+          priority_suggested?: string | null
+          reopen_count?: number
+          sla_paused_at?: string | null
+          sla_paused_seconds?: number
+          sla_started_at?: string | null
         }
         Update: {
           app_version?: string | null
@@ -5999,6 +6067,13 @@ export type Database = {
           user_id?: string | null
           user_last_read_at?: string | null
           votes?: number
+          closed_by?: string | null
+          priority_reasons?: string[]
+          priority_suggested?: string | null
+          reopen_count?: number
+          sla_paused_at?: string | null
+          sla_paused_seconds?: number
+          sla_started_at?: string | null
         }
         Relationships: [
           {
@@ -7504,6 +7579,16 @@ export type Database = {
       }
       stay_offer_claim: { Args: { p_user: string }; Returns: Json }
       stay_offer_state: { Args: { p_user: string }; Returns: Json }
+      support_assign: {
+        Args: { p_actor: string; p_role: string; p_target: string | null; p_ticket: string }
+        Returns: string | null
+      }
+      support_attachment_usage: { Args: { p_uid: string }; Returns: number }
+      support_set_priority: {
+        Args: { p_accept: boolean; p_priority: string; p_staff: string; p_ticket: string }
+        Returns: Database["public"]["Tables"]["support_tickets"]["Row"][]
+      }
+      support_sla_hours: { Args: { p_priority: string; p_which: string }; Returns: number }
       support_submit: {
         Args: {
           p_area: string
@@ -7524,6 +7609,32 @@ export type Database = {
           ticket_id: string
           ticket_number: number
         }[]
+      }
+      support_submit_v2: {
+        Args: {
+          p_area: string
+          p_body: string
+          p_confidence: number
+          p_context: Json
+          p_email: string
+          p_kind: string
+          p_platform: string
+          p_reasons: string[]
+          p_severity: string
+          p_state: string
+          p_subject: string
+          p_suggested: string
+          p_user: string
+          p_version: string
+        }
+        Returns: {
+          ticket_id: string
+          ticket_number: number
+        }[]
+      }
+      support_transition: {
+        Args: { p_actor_type: string; p_actor_user: string | null; p_staff: string | null; p_ticket: string; p_to: string }
+        Returns: Database["public"]["Tables"]["support_tickets"]["Row"][]
       }
       sync_changed_since: { Args: { p_since: string }; Returns: boolean }
       sync_pull: { Args: { p_since?: string }; Returns: Json }
