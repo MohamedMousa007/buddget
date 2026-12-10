@@ -4,6 +4,7 @@ import { can } from '@/lib/admin/permissions'
 import { readValidated, ticketUpdateBody } from '@/lib/server/admin/bodySchemas'
 import { bad, guardAdmin, json, maskIf } from '@/lib/server/admin/guard'
 import { UUID_RE } from '@/lib/server/admin/targets'
+import { assignAdminTodos, resolveAdminTodos } from '@/lib/server/admin/todos'
 import { supportRecipient } from '@/lib/server/supportRecipient'
 import { getUserDictionary } from '@/lib/server/userDictionary'
 import { renderServerCopy } from '@/lib/notifications/serverCopy'
@@ -79,6 +80,8 @@ export async function POST(req: Request, { params }: Params) {
         })
       }
     }
+    // Answering closes the ticket's "new" and "waiting for a reply" to-dos at once, not at the next tick.
+    if (!internal) await resolveAdminTodos(ctx.service, 'support_ticket', id)
     await ctx.audit(internal ? 'support.note' : 'support.reply', { ...target, summary: `${internal ? 'Noted' : 'Replied on'} ticket #${ticket.number}` })
     return json({ ok: true })
   }
@@ -119,6 +122,8 @@ export async function POST(req: Request, { params }: Params) {
         push: { data: { kind: 'support_resolved', ticketNumber: String(ticket.number) } },
       })
     }
+    if (patch.assignee_id !== undefined) await assignAdminTodos(ctx.service, 'support_ticket', id, patch.assignee_id)
+    await resolveAdminTodos(ctx.service, 'support_ticket', id)
     await ctx.audit('support.ticket_update', { ...target, summary: `Updated ticket #${ticket.number}`, metadata: patch })
     return json({ ok: true })
   }
@@ -132,6 +137,7 @@ export async function POST(req: Request, { params }: Params) {
     const summary = String(body.boardSummary ?? '').trim().slice(0, 400)
     const { error } = await ctx.service.from('support_tickets').update({ board_state: state, board_title: title || null, board_summary: summary || null }).eq('id', id)
     if (error) return bad('Update failed.', 500)
+    await resolveAdminTodos(ctx.service, 'support_ticket', id)
     await ctx.audit('support.board', { ...target, summary: `Set ticket #${ticket.number} on the feedback board to ${state}` })
     return json({ ok: true })
   }
@@ -141,6 +147,7 @@ export async function POST(req: Request, { params }: Params) {
     // A hard delete leaves no copy: the audit row keeps what was lost (no body text, no address).
     const { count } = await ctx.service.from('support_ticket_messages').select('id', { count: 'exact', head: true }).eq('ticket_id', id)
     await ctx.service.from('support_tickets').delete().eq('id', id)
+    await resolveAdminTodos(ctx.service, 'support_ticket', id)
     await ctx.audit('support.ticket_delete', {
       ...target,
       summary: `Deleted ticket #${ticket.number}`,

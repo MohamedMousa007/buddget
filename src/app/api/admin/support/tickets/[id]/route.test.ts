@@ -16,6 +16,7 @@ vi.mock('@/lib/server/notificationDedupe', () => ({ contentDedupeKey: () => 'k' 
 vi.mock('@/lib/server/userDictionary', () => ({ getUserDictionary: async () => ({ serverNotifications: { supportResolvedTitle: (s: string) => `Resolved: ${s}`, supportResolvedBody: (n: number) => `#${n}` } }) }))
 vi.mock('@/lib/admin/permissions', () => ({ can: () => true }))
 vi.mock('@/lib/server/admin/targets', () => ({ UUID_RE: /^[0-9a-f-]{36}$/i }))
+vi.mock('@/lib/server/admin/todos', () => ({ resolveAdminTodos: async () => 0, assignAdminTodos: async () => undefined }))
 vi.mock('@/lib/server/admin/bodySchemas', () => ({ ticketUpdateBody: {}, readValidated: async () => h.body }))
 vi.mock('@/lib/server/admin/guard', () => {
   const table = (name: string) => {

@@ -79,7 +79,7 @@ export async function dispatchAdminNotifications(service: ServiceClient, opts: {
   const setting = (k: string) => settings?.find((s) => s.key === k)?.value
   if (setting('admin_notify_enabled') !== true) return result
   result.enabled = true
-  const backupRoleKey = typeof setting('admin_notify_escalation_backup_role') === 'string' ? (setting('admin_notify_escalation_backup_role') as string) : null
+  const backupRoleKey = typeof setting('admin_notify_escalation_backup_role') === 'string' ? (setting('admin_notify_escalation_backup_role') as string) || null : null
 
   const [{ data: dueRows }, { staff, emails }, routes] = await Promise.all([
     service.from('admin_todos').select(TODO_COLUMNS).eq('status', 'open').lte('next_remind_at', new Date(now).toISOString()).order('next_remind_at').limit(DUE_LIMIT),
