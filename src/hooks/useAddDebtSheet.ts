@@ -45,7 +45,7 @@ import { principalDuplicateKey } from '@/lib/debts/principalDuplicate'
 import { debtPayMethodId } from '@/lib/debts/debtPayMethod'
 import { switchBorrowGold, type GoldSwitchMemo } from '@/lib/debts/borrowGold'
 import { BLANK_DEBT_DRAFT, debtDraftDirty, debtDraftMissing, draftOfDebt } from '@/lib/debts/debtDraft'
-import { EMPTY_PLAN_DRAFT, aprOutOfRange, debtPlanPatch, planDraftOfDebt, type DebtPlanDraft } from '@/lib/debts/planFields'
+import { EMPTY_PLAN_DRAFT, aprOutOfRange, debtPlanPatch, personLender, planDraftOfDebt, type DebtPlanDraft } from '@/lib/debts/planFields'
 import { bookCardPlanPurchase } from '@/lib/debts/cardPlanPurchase'
 import { findPrincipalMatch, linkedExpensePatch, linkedIncomePatch, principalAccount, principalLegAt, principalLegFields, principalMovesByDefault } from '@/lib/debts/principalLeg'
 
@@ -644,7 +644,7 @@ export function useAddDebtSheet() {
     const lenderIsCompany = lenderRow && debtType === 'personal' && direction === 'i_owe' && lenderCompany
     if (lenderIsCompany) payload.debtType = 'general'
     if (planFields && (debtType === 'personal' || debtType === 'installment')) {
-      Object.assign(payload, debtPlanPatch(debtType === 'installment' ? 'installment' : 'borrow', plan, { direction, family: lenderRow && direction === 'i_owe' && !lenderCompany, payment: !isGold }))
+      Object.assign(payload, debtPlanPatch(debtType === 'installment' ? 'installment' : 'borrow', plan, { direction, family: personLender(direction, lenderRow && lenderCompany), payment: !isGold }))
     }
 
     if (isEditFlow && editingDebt) {

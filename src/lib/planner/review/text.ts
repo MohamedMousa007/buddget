@@ -6,7 +6,7 @@ import { askText } from '../flow/text'
 import { POLICY } from '../policy'
 import type { Loose, Plan, PlanLine, SpareProposal, SpareRow } from '../types'
 import { helpOf, type Help } from './help'
-import { STEP_KEYS } from './steps'
+import { STEP_KEYS, shownColumn } from './steps'
 
 export type ReviewWords = PlannerWords
 
@@ -86,7 +86,8 @@ export function headlineOf(w: ReviewWords, plan: Plan, help: Help = helpOf(plan,
     const t = plan.verdict.livingText
     return { tone: 'warn', living: true, title: t ? w.eng(t.strings, t.text) : w.t('head.living.title', { a: f(plan.verdict.livingShort) }), text: w.t('head.living.text'), next: 'trims' }
   }
-  return { tone: 'good', title: w.t('head.ok.title'), text: a.free > 0 ? w.t('head.ok.free', { a: f(a.free) }) : w.t('head.ok.every'), next: null }
+  // Free in words is the whole-pound figure the Unplanned tile and the Left over line show (council rule 8), never 1 apart.
+  return { tone: 'good', title: w.t('head.ok.title'), text: a.free > 0 ? w.t('head.ok.free', { a: f(shownColumn(plan).free) }) : w.t('head.ok.every'), next: null }
 }
 
 /** The first-plan cheer's sentence: "covers everything" only when the review's headline says so, else that headline. */
@@ -229,10 +230,11 @@ export function spareText(w: ReviewWords, plan: Plan, sp: SpareProposal): { head
   const pct = (x: number) => w.ltr(`${Math.round(x * 10) / 10}%`)
   const c = sp.compare
   const compare = !c ? '' : c.rate === null ? w.t('spare.compare_unknown', { name: w.label(c.label) }) : c.saving === null ? '' : w.t('spare.compare', { name: w.label(c.label), rate: pct(c.rate), saving: pct(c.saving) })
+  const shownFree = shownColumn(plan).free
   return {
-    head: w.t('spare.head', { a: f(plan.alloc.free) }),
+    head: w.t('spare.head', { a: f(shownFree) }),
     compare,
-    rest: w.t('spare.rest', { left: f(sp.left), cushion: f(sp.cushion), months: w.plural(sp.months, w.t('word.month')) }),
+    rest: w.t('spare.rest', { left: f(sp.left + shownFree - plan.alloc.free), cushion: f(sp.cushion), months: w.plural(sp.months, w.t('word.month')) }),
     none: sp.reason === 'no_target' ? w.t(key(`spare.none.${plan.meta.intent ?? 'debt'}`)) : '',
   }
 }

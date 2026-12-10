@@ -8,7 +8,10 @@ const rateOf = (d: Loose) => (d.aprUnknown ? -1 : d.effApr ?? 0)
 const neverExtra = (d: Loose) => Boolean(d.flat) || d.standing === 'relational' || ['installment', 'overdraft', 'family', 'friend'].includes(d.kind)
 const classOf = (d: Loose) => (neverExtra(d) ? 2 : d.aprUnknown ? 1 : 0)
 /** The proposed order (D44): legal risk first, then the class above, the highest rate, the smaller balance, then id. */
-export const proposed = (a: Loose, b: Loose) => Number(Boolean(b.legalRisk)) - Number(Boolean(a.legalRisk)) || classOf(a) - classOf(b) || rateOf(b) - rateOf(a) || (a.balance ?? 0) - (b.balance ?? 0) || cmp(a, b)
+// A debt the person marked "Legal action" leads the order in every country, as the ranking screen says; legalRisk (the
+// market's cheques and trust receipt model) only adds the wording.
+const legalFirst = (d: Loose) => Number(Boolean(d.legalRisk) || d.standing === 'legal')
+export const proposed = (a: Loose, b: Loose) => legalFirst(b) - legalFirst(a) || classOf(a) - classOf(b) || rateOf(b) - rateOf(a) || (a.balance ?? 0) - (b.balance ?? 0) || cmp(a, b)
 
 /** The one debt extra money goes to first. Only debts that can take extra (not instalment or flat-rate plans). */
 export function payoffTarget(debts: Loose, strategy: Loose = 'avalanche') {

@@ -16,6 +16,7 @@ import { accountTitle } from '@/components/features/accounts/accountDisplay'
 import { MethodPickerRow } from '@/components/features/debts/lt/MethodPickerRow'
 import { SheetGroup, TextRow } from '@/components/features/debts/lt/SheetParts'
 import { DebtPlanFields } from '@/components/features/debts/redesign/DebtPlanFields'
+import { personLender } from '@/lib/debts/planFields'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { goalAmountPerPayment, goalPaymentCount } from '@/lib/debts/borrowGoal'
 import { goldGramsToMoney } from '@/lib/utils/calculations'
@@ -165,7 +166,7 @@ export function AddBorrowForm({ d, locked = false }: { d: AddDebtHook; locked?: 
           onChange={d.setPlan}
           currency={isGold ? base : d.currency}
           direction={d.direction}
-          family={d.lenderRow && owe && !d.lenderCompany}
+          family={personLender(d.direction, d.lenderRow && d.lenderCompany)}
           payment={!isGold}
         />
       ) : null}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Debt } from '@/lib/store/types'
 import { debtFromRow, debtToRow } from '@/lib/supabase/remote/mappers/debtMapper'
-import { EMPTY_PLAN_DRAFT, aprOutOfRange, debtPlanPatch, parseOptionalNumber, planDraftOfDebt, type DebtPlanDraft } from './planFields'
+import { EMPTY_PLAN_DRAFT, aprOutOfRange, debtPlanPatch, parseOptionalNumber, personLender, planDraftOfDebt, type DebtPlanDraft } from './planFields'
 
 const draft = (o: Partial<DebtPlanDraft>): DebtPlanDraft => ({ ...EMPTY_PLAN_DRAFT, ...o })
 const base = { id: 'd', name: 'Visa', person: 'Bank', startingBalance: 5000, currency: 'EGP', createdAt: '2026-01-01T00:00:00.000Z' } as unknown as Debt
@@ -38,6 +38,12 @@ describe('debtPlanPatch', () => {
   it('borrow: one patch carries rate, standing, schedule, expected date, payment and due day', () => {
     const p = debtPlanPatch('borrow', draft({ apr: '18', rateType: 'reducing', standing: 'legal', agreed: true, expectedBy: '2027-05-01', payment: '1,500', dueDay: 5 }), { direction: 'i_owe', family: true })
     expect(p).toEqual({ apr: 18, rateType: 'reducing', standing: 'legal', repaymentAgreed: true, expectedBy: '2027-05-01', installmentAmount: 1500, paymentDueDay: 5 })
+  })
+
+  it('the lender is a person (the agreed schedule is asked) for the family tile too, not only after "Person" is picked (device round 4, P4)', () => {
+    expect(personLender('i_owe', false)).toBe(true)
+    expect(personLender('i_owe', true)).toBe(false)
+    expect(personLender('they_owe', false)).toBe(false)
   })
 
   it('borrow: a bank lender is never "agreed"; money lent writes no payment or due day', () => {

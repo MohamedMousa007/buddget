@@ -66,6 +66,8 @@ Copy to check (council rule 4, 2026-12-10): row 2 reads "Add NBE Mastercard's ra
 
 ---
 
+> Screen note (device round 4, finding 13; council rule 8): the review shows free as the whole-pound remainder of the shown column, so P1 reads 36,645 (33,745 after Accept) beside the oracle's 36,643.99 (33,743.99); every sentence on the screen now says the same figure as the Unplanned tile.
+
 ## P2. Saver (intent: Save more). Tests: reserve gap row, then a dated goal row, rounding down to 50
 
 ### Inputs
@@ -76,7 +78,7 @@ Copy to check (council rule 4, 2026-12-10): row 2 reads "Add NBE Mastercard's ra
 | Accounts | Current account 10,000; **savings account 35,000** (reserve) |
 | Housing | Rent 6,000, due day 5 |
 | Utilities | Electricity 400, water 100, gas 100, internet 250, mobile 150 (= 1,000) |
-| Groceries / transport | 3,000 / 1,500 (no car) |
+| Groceries / transport | 3,000 / 1,500 (no car). Any way of getting around is a need, a taxi too (council-taxi-need.md): "Taxi 1,500" gives the same figures as "Bus 1,500" |
 | Support | Sends parents 2,000 a month; it pays for nothing on file |
 | Debts / circle / yearly costs / events | No debts / no / none / none |
 | Subscription | Gym 600 a month |

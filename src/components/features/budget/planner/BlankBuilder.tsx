@@ -245,7 +245,7 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
         <b className="text-[0.9375rem]">{words.t('build.something_not_in_the_list')}</b>
         <label className="flex flex-col gap-1 text-sm">
           <span>{words.t('build.what_is_it_called')}</span>
-          <Input value={name} maxLength={NAME_MAX} dir="auto" onChange={(e) => setName(e.target.value)} />
+          <Input size="brand" value={name} maxLength={NAME_MAX} dir="auto" onChange={(e) => setName(e.target.value)} />
         </label>
         <div className="flex flex-col gap-1.5">
           <span className="text-sm">{words.t('build.which_group_does_it_belong')}</span>
