@@ -588,6 +588,7 @@ export const PLANNER_EN = {
   "cheer.body": "It covers everything you must pay this month. Have a look, then use it when you are ready.",
   "cheer.body_warn": "{a} Have a look at your plan to see what can be paid and what would help.",
   "cheer.see": "See my plan",
+  "cheer.undo": "Undo: not active yet",
   "trims.now": "Now",
   "trims.with_trim": "With this trim",
   "plan.hero_label": "This month",

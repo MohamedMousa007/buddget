@@ -579,6 +579,7 @@ export const PLANNER_AR: Partial<Record<PlannerCopyKey, string>> = {
   "cheer.body": "تغطي كل ما يجب أن تدفعه هذا الشهر. ألقِ نظرة، ثم استخدمها حين تكون مستعدًا.",
   "cheer.body_warn": "{a} ألقِ نظرة على خطتك لترى ما يمكن دفعه وما قد يساعد.",
   "cheer.see": "اعرض خطتي",
+  "cheer.undo": "تراجع: ليست نشطة بعد",
   "trims.now": "الآن",
   "trims.with_trim": "مع هذا التخفيض",
   "plan.hero_label": "هذا الشهر",

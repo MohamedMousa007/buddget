@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 const keyboard = vi.hoisted(() => ({ open: false }))
 vi.mock('@/hooks/useKeyboardOpen', () => ({ useKeyboardOpen: () => keyboard.open }))
 
-import { coveredBelow, KeyboardFooter } from './KeyboardFooter'
+import { coveredBelow, KeyboardFooter, overlapBy } from './KeyboardFooter'
 import { PlanCheer } from './PlanCheer'
 
 describe('first-plan cheer', () => {
@@ -14,6 +14,12 @@ describe('first-plan cheer', () => {
     const html = renderToStaticMarkup(h(PlanCheer, { body: 'It covers everything you must pay this month.', onDone: () => undefined }))
     expect(html.match(/See my plan/g)).toHaveLength(1)
     expect(html.match(/<button/g)).toHaveLength(1)
+  })
+  // iOS rounds 9-10: the first activation's Undo lives on the cheer itself, not in a toast behind it.
+  it('carries the Undo of the first activation when given one', () => {
+    const html = renderToStaticMarkup(h(PlanCheer, { body: 'b', onDone: () => undefined, onUndo: () => undefined }))
+    expect(html).toContain('Undo: not active yet')
+    expect(html.match(/<button/g)).toHaveLength(2)
   })
 })
 
@@ -38,5 +44,13 @@ describe('coveredBelow', () => {
     expect(coveredBelow(844, 508, 120)).toBe(216)
     expect(coveredBelow(508, 508, 0)).toBe(0)
     expect(coveredBelow(844, 900, 0)).toBe(0)
+  })
+})
+
+// iOS round 10: with the footer lifted, the focused amount row is scrolled out from under it.
+describe('overlapBy', () => {
+  it('scrolls by how far the field reaches under the footer, and not at all when it is clear', () => {
+    expect(overlapBy(480, 508, 72)).toBe(52)
+    expect(overlapBy(400, 508, 72)).toBe(0)
   })
 })
