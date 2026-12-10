@@ -60,7 +60,7 @@ export function LineRow({ lv, month, base, onOpen }: { lv: LineView; month: bool
       <LineTile line={lv.line} block={lv.block} className="size-10 rounded-[11px] [&_svg]:size-5" />
       <span className="min-w-0 flex-1">
         <span dir="auto" className="block truncate text-[0.9375rem] font-semibold text-[var(--color-brand-text-primary)]">{catLabel(lv.line.name)}</span>
-        <span dir="auto" className="mt-1 block truncate text-xs font-medium" style={{ color: over ? 'var(--color-brand-red-text)' : 'var(--color-brand-text-muted)' }}>{sub}</span>
+        <span dir="auto" className="mt-1 line-clamp-2 text-xs font-medium" style={{ color: over ? 'var(--color-brand-red-text)' : 'var(--color-brand-text-muted)' }}>{sub}</span>
         {month ? (
           <span aria-hidden className="mt-2 block h-1 overflow-hidden rounded-full bg-[var(--color-brand-elevated)]">
             <span className="block h-full rounded-full" style={{ width: `${fill}%`, background: barColor(lv.usedPercent) }} />

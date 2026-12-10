@@ -152,6 +152,20 @@ describe('moves and what-ifs', () => {
     }
   })
 
+  // Android round 2: "9 Dec ... On pay day" for a move dated today. A move is on a pay day only when pay lands that day.
+  test('a move says "on pay day" only on a day pay comes in', () => {
+    let seen = 0
+    for (const persona of PERSONAS) {
+      const plan = build(stages(persona).s2)
+      const periods = plan.cashflow.periods as Loose[]
+      for (const m of movesOf(plan).filter((x) => x.kind === 'move')) {
+        seen++
+        expect(m.onPayday).toBe((periods.find((p) => p.start === m.date)?.income ?? 0) > 0)
+      }
+    }
+    expect(seen).toBeGreaterThan(0)
+  })
+
   test('what-ifs read a missing shortfall or reduced list as zero and empty, never undefined', () => {
     for (const persona of PERSONAS) {
       for (const w of whatIfsOf(build(stages(persona).s2))) {

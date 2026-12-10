@@ -50,7 +50,7 @@ Extends the global master at `~/.claude/CLAUDE.md` (behaviour, token economy, co
 - Order: migration -> apply with `execute_sql` -> regenerate `database.types.ts` -> then code. Never write UI against a column the live DB lacks.
 - Adding a field to a type in `src/lib/store/types.ts` or a mapper: check whether a SQL migration is needed.
 - Before drop/alter column: run a `SELECT` for row counts and data-loss risk.
-- A restore, project copy or region move resets every grant to the platform default (it happened on the Frankfurt move). After one, re-apply `0315_function_lockdown.sql` and `0316_table_grants_restore.sql` (both are safe to run again), then check `get_advisors`.
+- A restore, project copy or region move resets every grant to the platform default (it happened on the Frankfurt move). After one, re-apply `0315_function_lockdown.sql`, `0316_table_grants_restore.sql`, then `0387_definer_hardening.sql` and `0388_referral_lookup_server_only.sql` (all safe to run again; 0387/0388 must follow 0315), then check `get_advisors`.
 - New tables get nothing for `anon` by default (0316); grant only what a policy needs.
 - New functions get no `EXECUTE` for `anon`/`authenticated` by default (migration 0315). Grant it in the same migration, to the narrowest role that calls it; server-only functions get `service_role` only.
 - `net.*` (pg_net) stays executable by `PUBLIC`: the objects belong to `supabase_admin`, so our revoke is a no-op (tried 2026-11-19, QA-101, accepted). Never add `net` to the exposed API schemas in the dashboard.
