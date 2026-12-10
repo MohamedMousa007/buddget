@@ -19,6 +19,10 @@ Legend: **NOW PASSES**, **STILL FAILS** (with evidence), **TEST BUG** (spec was 
 - Cause, read from the code: dd78f578 added `useEffect(() => window.scrollTo(0, 0), [key])` at `src/components/features/onboarding/OnboardingJourney.tsx:38` and `useEffect(() => window.scrollTo(0, 0), [screen])` at `src/components/features/tour/start/TourStart.tsx:52`. The arrow returns what `scrollTo` returns; in this Chromium (158) that is a Promise, React treats it as the effect's cleanup and calls it on the next step. A block body (`() => { window.scrollTo(0, 0) }`) avoids it. Which shipping WebViews return a Promise was not checked.
 - Every wave 1 onboarding journey that goes past About is blocked by this until it is fixed.
 
+## New finding (P2): Blank can open the old builder while the flag loads
+
+- Planner B4: "Blank" on `/budget-setup` opened the old builder ("My own budget · December 2026") in 2 of 5 runs. `BudgetPlanPage.tsx:99` treats a `planner_v3` flag that is still loading (`null`) as off, and the Blank handler (:202) then creates an old draft. See the B4 row below. `evidence/B4-blank-opens-old-builder.png`
+
 ## CANNOT-TELL items from the triage (29)
 
 ### #185 (wave 1C)
@@ -87,7 +91,7 @@ Sweep: 16 routes x en/ar x light/dark x 360/393/430 (`e2e/ui/prelaunch/sweep.mjs
 | V3 | TEST BUG, now passes | Source row reads "From NBE Available 31,400 EGP" |
 | H2b | TEST BUG, now passes | answers the "Discard this?" dialog after closing the card sheet |
 | L2 | TEST BUG, now passes | free amount read from "Available …" (textContent has no space: "EGPAvailable") |
-| L1 | TEST BUG (fixed); final result below | lending keeps net worth at 30,000 (D43) |
+| L1 | TEST BUG, now passes | lending keeps net worth at 30,000 (D43). One earlier run timed out on a server wait at step 1 (see P2-1) |
 | A3, C9b, N9 | STILL FAILS | P1 onboarding crash |
 
 ### #186 (builder S1-S10)
@@ -138,3 +142,8 @@ Sweep: 16 routes x en/ar x light/dark x 360/393/430 (`e2e/ui/prelaunch/sweep.mjs
 - **Blocked / not run:** #186 U9 (no spec), #187 F-3, F-4, D8 (fixed-user suite).
 
 ## Cleanup
+
+- Every journey ledger of this run (10 files, 106 entries): `cleanup.ts --check-mine` reports 0 still on the server for each.
+- Live count, `select count(*) from auth.users where email like 'qa-e2e-rr-%'`: **0**.
+- At most 4 `qa-e2e-rr-*` users alive at any time (jobs chained so they did not overlap above that).
+- The temporary `.env.local` used for the SMS drivers was deleted at the end of that job.
