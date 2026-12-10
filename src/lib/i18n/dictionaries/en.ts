@@ -1755,7 +1755,7 @@ export const en: Dictionary = {
     explain: {
       title: 'Explain my month',
       sub: 'Buddgy turns your findings into a short story',
-      seed: 'Explain my month in a short story: use get_insights and my month summary, name the 3 things that matter most, and end with one thing to try next.',
+      seed: 'Explain my month in a short story: use my month summary and what you found, name the 3 things that matter most, and end with one thing to try next.',
     },
     areas: {
       spending: { title: 'Spending', sub: 'Where your money went' },
