@@ -53,6 +53,35 @@ export const staffBody = z.object({
   }).optional(),
   key: z.string().optional(),
   changes: z.array(z.object({ key: z.string(), permissions: z.array(z.string()).max(200) })).max(40).optional(),
+  deniedPermissions: z.array(z.string()).max(200).optional(),
+  fromKey: z.string().optional(),
+})
+
+export const inboxBody = z.object({
+  op: z.literal('create'),
+  title: z.string().max(160),
+  body: z.string().max(500).optional(),
+  severity: z.enum(['urgent', 'high', 'normal', 'low']),
+  dueHours: z.number().min(0.25).max(24 * 30),
+  assigneeStaffId: z.string().nullable().optional(),
+})
+
+export const inboxItemBody = z.object({
+  op: z.enum(['claim', 'assign', 'snooze', 'done', 'reopen', 'dismiss', 'comment']),
+  staffId: z.string().nullable().optional(),
+  snooze: z.enum(['1h', '4h', 'tomorrow', 'next_week', 'custom']).optional(),
+  until: z.string().max(40).optional(),
+  reason: z.string().max(300).optional(),
+  note: z.string().max(500).optional(),
+})
+
+export const notifyBody = z.object({
+  op: z.enum(['set_routes', 'set_email', 'set_backup_role', 'set_enabled']),
+  changes: z.array(z.object({ eventKey: z.string(), roleKey: z.string(), push: z.boolean(), email: z.boolean() })).max(500).optional(),
+  staffId: z.string().optional(),
+  enabled: z.boolean().optional(),
+  reason: z.string().max(300).optional(),
+  roleKey: z.string().nullable().optional(),
 })
 
 export const flagsBody = z.object({
