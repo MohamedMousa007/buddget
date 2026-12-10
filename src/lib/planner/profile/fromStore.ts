@@ -202,7 +202,12 @@ export function fromStore(app: PlannerRecords, { at, builder = {} }: { at: strin
       ...debts.filter((d) => d.direction === 'they_owe').map((d) => lentOf(d, prov)),
       ...(planner.accounts ?? []),
     ],
-    cards: pms.filter((x) => CARD_TYPES[x.type]).map((x) => cardOf(x, cardDebt(x), prov)),
+    cards: [
+      ...pms.filter((x) => CARD_TYPES[x.type]).map((x) => cardOf(x, cardDebt(x), prov)),
+      // iOS round 7: a card debt whose card is not on file (never linked, or linked to a card that is gone) is still owed.
+      ...debts.filter((d) => d.debtType === 'credit_card' && d.direction !== 'they_owe' && !pms.some((x) => CARD_TYPES[x.type] && x.id === d.linkedPaymentMethodId))
+        .map((d) => cardOf({ id: d.id, name: d.name, type: 'credit_card', currency: d.currency, parentId: null, planner: d.planner } as AccountRecord, d, prov)),
+    ],
     debts: [...debts.filter((d) => d.direction !== 'they_owe' && d.debtType !== 'credit_card').map((d) => debtOf(d, prov)), ...(planner.debts ?? [])],
     goals: [...app.goals.map((g) => goalOf(g, prov)), ...(planner.goals ?? [])],
     spend: [...app.subscriptions.filter((s) => s.status !== 'cancelled' && s.status !== 'paused').map((s) => subscriptionOf(s, prov)), ...(planner.spend ?? [])],
