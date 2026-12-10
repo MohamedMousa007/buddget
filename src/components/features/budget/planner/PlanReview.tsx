@@ -10,7 +10,7 @@ import { canApprove, cardOfLine, movesOf, rankMatters, whatIfsOf, type WhatIf } 
 import { debtOrderOf, helpOf } from '@/lib/planner/review/help'
 import type { HeldPrefs } from '@/lib/planner/review/prefs'
 import { groupsOf, leftOf, mustOf, shareOf, STEP_CAT, stepParts } from '@/lib/planner/review/steps'
-import { extraNote, headlineOf, lineLabel, sourceChip, spareRowText, spareText, stepName } from '@/lib/planner/review/text'
+import { extraNote, headlineOf, lineLabel, sourceChip, spareRowText, spareText, spareWhyNot, stepName } from '@/lib/planner/review/text'
 import type { Loose, Plan, Profile, Scenario, Snapshot } from '@/lib/planner/types'
 import { LearningNote } from '../LearningNote'
 import { LedgerRowBase } from '../LedgerRow'
@@ -113,6 +113,7 @@ export function PlanReview(p: PlanReviewProps) {
     <div className="flex flex-col gap-3" data-review="plan" data-can-approve={ok ? 'yes' : 'no'}>
       <h2 className="text-xl font-semibold tracking-tight" tabIndex={-1}>{words.t('plan.your_plan')}</h2>
       {p.intentName ? <p className="text-xs text-[var(--color-brand-text-secondary)]" data-intent={plan.meta.intent}>{words.t('plan.built_for', { a: p.intentName })}{plan.meta.intentGoal ? ` ${words.t('plan.goal_first', { a: words.plain(plan.goals.find((g) => g.id === plan.meta.intentGoal)?.label ?? '') })}` : ''}</p> : null}
+      {!sp && spareWhyNot(words, plan) ? <p className="text-sm text-[var(--color-brand-text-secondary)]" dir="auto" data-spare-why-not={plan.status}>{spareWhyNot(words, plan)}</p> : null}
       {sp && spareWords ? (
         <Card padding="md" className="flex flex-col gap-2" data-spare>
           <p className="text-sm font-semibold" dir="auto">{spareWords.head}</p>

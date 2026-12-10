@@ -190,6 +190,17 @@ export function spareRowText(w: ReviewWords, plan: Plan, row: SpareRow, index: n
   return { name, text, why, card: row.inUse ? w.t('spare.card') : '' }
 }
 
+/**
+ * D48, iOS round 9: with an intent and no proposal, the one line that says why (an open question, a short month, or too
+ * little left over beyond the cushion). Empty when there is a proposal or no intent (Blank).
+ */
+export function spareWhyNot(w: ReviewWords, plan: Plan): string {
+  if (plan.spare || !plan.meta.intent) return ''
+  if (plan.status === 'needs_info') return w.t('spare.why_not.answer')
+  if (plan.status === 'shortfall') return w.t('spare.why_not.short')
+  return plan.status === 'ok' ? w.t('spare.why_not.cushion') : ''
+}
+
 /** D48: the lines around the rows: what is left, the rate comparison under Save more, what stays free, or why nothing is offered. */
 export function spareText(w: ReviewWords, plan: Plan, sp: SpareProposal): { head: string; compare: string; rest: string; none: string } {
   const f = (x: number) => w.money(x, plan.cur)

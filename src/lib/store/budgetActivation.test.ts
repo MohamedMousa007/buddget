@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { planForMonth } from '@/lib/budget/activations'
+import { selectActivePlan } from '@/lib/budget/activePlan'
 import type { BudgetPlan } from '@/lib/store/types'
 
 const plan = (id: string, createdAt: string): BudgetPlan => ({ id, name: id, categories: [], createdAt, status: 'ready' })
@@ -91,5 +92,19 @@ describe('deleteBudgetPlan', () => {
     const tour = useFinanceStore.getState().profile.financialProfile?.onboarding?.tour
     expect(tour?.status.budget).toBe('done')
     expect(tour?.stop).toBe('budget')
+  })
+})
+
+// iOS round 9: Undo on the very first activation left the plan "Active" through the live-plan fallback.
+describe('undo of a first plan approval', () => {
+  it('puts the plan back to its status before approval, so nothing is live', () => {
+    useFinanceStore.setState({ budgetPlans: [{ ...plan('first', '2026-12-01T00:00:00Z'), status: 'draft' }], budgetPlanActivations: [], activeBudgetPlanId: null })
+    useFinanceStore.getState().updateBudgetPlan('first', { status: 'ready' })
+    const undo = useFinanceStore.getState().activateBudgetPlan('first', '2026-12', 'draft')
+    useFinanceStore.getState().restoreBudgetActivation(undo)
+    const s = useFinanceStore.getState()
+    expect(s.activeBudgetPlanId).toBeNull()
+    expect(s.budgetPlans[0].status).toBe('draft')
+    expect(selectActivePlan(s.budgetPlans, s.activeBudgetPlanId)).toBeNull()
   })
 })

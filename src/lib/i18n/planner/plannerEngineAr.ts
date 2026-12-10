@@ -278,6 +278,7 @@ export const ENGINE_AR: Record<string, string> = {
 
 // ---- Plain engine strings with no key, by their English text ----
 const CAT_AR: Record<string, string> = {
+  'Safety net': 'شبكة الأمان', 'Emergency fund': 'صندوق الطوارئ',
   'Rent': 'الإيجار', 'Home instalment': 'قسط البيت', 'Building fees and upkeep': 'مصروفات العمارة والصيانة', 'Property fees and tax': 'رسوم العقار وضرائبه',
   'Electricity': 'الكهرباء', 'Water': 'المياه', 'Gas': 'الغاز', 'Home internet': 'إنترنت البيت', 'Internet': 'الإنترنت', 'Mobile': 'المحمول', 'Groceries': 'البقالة',
   'Meals at work': 'وجبات العمل', 'Eating out': 'الأكل بالخارج', 'Food delivery': 'توصيل الطعام', 'Fuel': 'الوقود', 'Public transport': 'المواصلات العامة',
@@ -332,6 +333,8 @@ const EXACT: Record<string, string> = {
   // The category library's groups
   'Housing': 'السكن', 'Utilities and communications': 'المرافق والاتصالات', 'Transport ': 'المواصلات', 'Family and children': 'العائلة والأطفال', 'Health': 'الصحة', 'Education': 'التعليم', 'Household and personal': 'البيت والشخصي', 'Leisure': 'الترفيه', 'Giving': 'العطاء',
 }
+/** A category's fixed Arabic name, or undefined. */
+export const catAr = (s: string): string | undefined => CAT_AR[s]
 /** A record's or category's name: a category label in Arabic, an engine-built name in parts, the person's own words as said. */
 export function lab(x: unknown): string {
   const s = String(x)

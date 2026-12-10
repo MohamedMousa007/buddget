@@ -1658,11 +1658,12 @@ export const useFinanceStore = create<FinanceStore>()(
 
       setActiveBudgetPlanId: (id) => set({ activeBudgetPlanId: id }),
 
-      activateBudgetPlan: (planId, cycleKey) => {
+      activateBudgetPlan: (planId, cycleKey, statusBefore) => {
         const undo: BudgetActivationUndo = {
           activeBudgetPlanId: get().activeBudgetPlanId,
           activations: get().budgetPlanActivations,
           tourBudget: get().profile.financialProfile?.onboarding?.tour?.status.budget,
+          ...(statusBefore ? { plan: { id: planId, status: statusBefore } } : {}),
         }
         set((state) => {
           const now = new Date().toISOString()
@@ -1689,10 +1690,13 @@ export const useFinanceStore = create<FinanceStore>()(
       restoreBudgetActivation: (undo) =>
         set((state) => {
           const live = new Set(state.budgetPlanActivations.map((a) => a.id))
+          const back = undo.plan
           return {
             activeBudgetPlanId: undo.activeBudgetPlanId,
             budgetPlanActivations: undo.activations.map((a) => (live.has(a.id) ? a : restoredNow(a))),
             profile: profileWithTourStatus(state.profile, 'budget', undo.tourBudget),
+            // iOS round 9: a first plan stays "Active" through the live-plan fallback unless its approval is undone too.
+            ...(back ? { budgetPlans: state.budgetPlans.map((p) => (p.id === back.id ? { ...p, status: back.status, updatedAt: new Date().toISOString() } : p)) } : {}),
           }
         }),
 
