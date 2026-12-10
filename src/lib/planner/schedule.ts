@@ -49,6 +49,7 @@ export function cadenceError(c: Cadence | null | undefined, allowed: string[]): 
   if (c.type === 'semimonthly' && !(Array.isArray(c.days) && c.days.length > 0 && c.days.every(dayOk))) return 'a twice-monthly schedule needs its two days'
   if (c.type === 'annual' && !(Number.isInteger(c.month) && c.month! >= 1 && c.month! <= 12)) return 'a yearly schedule needs its month'
   if (c.type === 'annual' && c.day !== undefined && !dayOk(c.day)) return 'the day of the month is not between 1 and 31'
+  if (c.type === 'annual' && c.next !== undefined && !isDate(c.next)) return 'the next due date is not a valid date'
   if (c.type === 'once' && !isDate(c.date)) return 'a one-off needs a valid date'
   return null
 }
@@ -75,7 +76,7 @@ export function occurrences(c: Cadence, from: IsoDate, to: IsoDate): IsoDate[] {
   else if (c.type === 'monthly') eachMonth((y: number, m: number) => { const key = `${y}-${String(m).padStart(2, '0')}`; if (!c.next || key >= c.next.slice(0, 7)) push(c.next && c.next.slice(0, 7) === key ? c.next : md(y, m, c.day ?? c.window?.[1] ?? 1)) })
   else if (c.type === 'semimonthly') eachMonth((y: number, m: number) => c.days!.forEach((day: number) => push(md(y, m, day))))
   else if (c.type === 'quarterly') for (let d = c.anchor!, i = 0; d < to && i < 400; d = addMonths(c.anchor!, 3 * ++i)) push(d)
-  else if (c.type === 'annual') eachMonth((y: number, m: number) => m === c.month && push(md(y, m, c.day ?? 1)))
+  else if (c.type === 'annual') eachMonth((y: number, m: number) => { const d = md(y, m, c.day ?? 1); if (m === c.month && (!c.next || d >= c.next)) push(d) })
   else if (c.type === 'once') push(c.date)
   return out.sort()
 }

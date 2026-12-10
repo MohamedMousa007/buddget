@@ -15,9 +15,18 @@ const lineOf = (plan: Loose, id: string) => (plan.alloc.lines as Loose[]).find((
 const fundedOf = (plan: Loose, id: string) => lineOf(plan, id)?.funded ?? 0
 const mustOf = (plan: Loose) => (plan.alloc.parts as Loose[]).filter((p) => ['needs', 'known', 'owed'].includes(p.tier)).reduce((t, p) => t + p.want, 0)
 
+// The card's rate, answered, so D48 can size it (council rule 4: an unknown rate gets no amount).
+const rated = (intent: 'debt' | 'save') => { const s = device(intent); answerIn(S2, s, 'debt.apr:d.qnb', { rate: '36' }); return s }
+
 describe('D48 the device case (Android round 6, income 30,000)', () => {
+  test('council rule 4: with the rate unknown, the card gets no amount, only a row asking for its rate', () => {
+    const sp = planFor(S2, device('debt')).spare
+    expect(sp.rows.map((r: Loose) => [r.id, r.amount, r.needsRate])).toEqual([['d.qnb', 0, true]])
+    expect(sp.left).toBe(sp.free)
+  })
+
   test('Get out of debt: the card gets about 7,900, its net cap rounded down to 50; the instalment and the family debt are not targets', () => {
-    const plan = planFor(S2, device('debt'))
+    const plan = planFor(S2, rated('debt'))
     expect(plan.status).toBe('ok')
     const sp = plan.spare
     expect(sp).toBeTruthy()
@@ -27,13 +36,13 @@ describe('D48 the device case (Android round 6, income 30,000)', () => {
     expect(sp.rows.map((r: Loose) => r.id)).toEqual(['d.qnb'])
     const card = sp.rows[0]
     const debt = (plan.n.debts as Loose[]).find((d) => d.id === 'd.qnb')
-    // Balance + one month's interest (none: the rate is unknown, so the row is an estimate) - the minimum - the pace already planned.
-    const cap = debt.balance - fundedOf(plan, 'd.qnb#min') - fundedOf(plan, 'd.qnb#extra')
+    // Balance + one month's interest at 36% - the minimum - the pace already planned.
+    const cap = debt.balance + Math.round(debt.balance * debt.r) - fundedOf(plan, 'd.qnb#min') - fundedOf(plan, 'd.qnb#extra')
     expect(card.cap).toBe(cap)
     expect(card.amount).toBe(floor50(cap))
     expect(card.amount).toBeGreaterThanOrEqual(7700 * EGP)
     expect(card.amount).toBeLessThanOrEqual(8100 * EGP)
-    expect(card.estimated).toBe(true)
+    expect(card.estimated).toBe(false)
     expect(card.inUse).toBe(true)
     expect(card.accepted).toBe(false)
     expect(sp.left).toBe(sp.free - card.amount)
@@ -133,7 +142,7 @@ describe('D48 caps, rounding, rows and cushion', () => {
 
 describe('D48 accept and unaccept, through the answers', () => {
   test('accepting a row moves its amount each month; undoing it moves it back', () => {
-    const s = device('debt')
+    const s = rated('debt')
     const before = planFor(S2, s)
     const row = before.spare.rows[0]
     expect(saveSpare(s, { 'd.qnb': true })).toEqual({ ok: true })
@@ -178,7 +187,7 @@ describe('D48 accept and unaccept, through the answers', () => {
 
 describe('D48 the gate holds for an acceptance too', () => {
   test('an accepted row moves nothing once the plan is no longer ok (a new debt with no payment)', () => {
-    const s = device('debt')
+    const s = rated('debt')
     saveSpare(s, { 'd.qnb': true })
     expect(fundedOf(planFor(S2, s), 'd.qnb#extra')).toBeGreaterThan(0)
     const app = { ...S2, debts: [...S2.debts, { id: 'd.bank', name: 'Bank debt', debtType: 'general', direction: 'i_owe', currency: 'EGP', balance: 50000 }] } as unknown as PlannerRecords

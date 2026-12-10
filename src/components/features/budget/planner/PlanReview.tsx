@@ -9,8 +9,8 @@ import { PromptBanner } from '@/components/ui/PromptBanner'
 import { canApprove, cardOfLine, movesOf, rankMatters, whatIfsOf, type WhatIf } from '@/lib/planner/review/choices'
 import { debtOrderOf, helpOf } from '@/lib/planner/review/help'
 import type { HeldPrefs } from '@/lib/planner/review/prefs'
-import { groupsOf, leftOf, mustOf, shareOf, STEP_CAT, stepParts } from '@/lib/planner/review/steps'
-import { extraNote, headlineOf, lineLabel, sourceChip, spareRowText, spareText, spareWhyNot, stepName, goalRow } from '@/lib/planner/review/text'
+import { groupsOf, leftOf, mustOf, shareOf, shownColumn, STEP_CAT } from '@/lib/planner/review/steps'
+import { extraNote, headlineOf, leanFreeText, lineLabel, sourceChip, spareRowText, spareText, spareWhyNot, stepName, goalRow } from '@/lib/planner/review/text'
 import type { Loose, Plan, Profile, Scenario, Snapshot } from '@/lib/planner/types'
 import { LearningNote } from '../LearningNote'
 import { LedgerRowBase } from '../LedgerRow'
@@ -76,7 +76,9 @@ export function PlanReview(p: PlanReviewProps) {
     return at < 0 ? text : <>{text.slice(0, at)}<small className="ms-1 text-[0.625rem] font-semibold">{text.slice(at + 1)}</small></>
   }
   const h = headlineOf(words, plan, helpOf(plan, p.declined, prefs.trims))
-  const parts = useMemo(() => stepParts(plan), [plan])
+  const shown = useMemo(() => shownColumn(plan), [plan])
+  const parts = shown.steps
+  const shownFree = shown.free
   const sensitivity = useMemo(() => whatIfsOf(plan), [plan])
   const moves = useMemo(() => movesOf(plan), [plan])
   const groups = groupsOf(plan)
@@ -132,14 +134,14 @@ export function PlanReview(p: PlanReviewProps) {
               <div key={r.id} className="flex flex-col gap-1" data-spare-row={r.id} data-spare-amount={r.amount} data-spare-accepted={r.accepted ? 'yes' : 'no'}>
                 <p className="text-sm" dir="auto">{r.accepted ? words.t('spare.accepted', { amount: f(r.amount), name: t.name }) : `${t.text}${t.why ? ` ${t.why}` : ''}`}</p>
                 {t.card ? <small className="text-xs text-[var(--color-brand-text-secondary)]" dir="auto">{t.card}</small> : null}
-                <div className="flex gap-2">
+                {r.needsRate ? null : <div className="flex gap-2">
                   {r.accepted ? <Button size="touch" variant="ghost" aria-label={`${words.t('build.undo')}: ${t.name}`} onClick={() => p.onUndoSpare(r.id)}>{words.t('build.undo')}</Button> : (
                     <>
                       <Button size="touch" aria-label={`${words.t('spare.accept')}: ${t.name}`} onClick={() => p.onAcceptSpare(r.id)}>{words.t('spare.accept')}</Button>
                       <Button size="touch" variant="ghost" aria-label={`${words.t('plan.not_now')}: ${t.name}`} onClick={() => setNotNow((x) => [...x, r.id])}>{words.t('plan.not_now')}</Button>
                     </>
                   )}
-                </div>
+                </div>}
               </div>
             )
           })}
@@ -154,7 +156,7 @@ export function PlanReview(p: PlanReviewProps) {
         cells={[
           { label: words.t('plan.hero_must'), value: cellMoney(mustOf(plan)) },
           { label: leftOf(plan) < 0 ? words.t('plan.hero_short') : words.t('plan.hero_left'), value: cellMoney(Math.abs(leftOf(plan))) },
-          { label: words.t('plan.hero_free'), value: cellMoney(a.free) },
+          { label: words.t('plan.hero_free'), value: cellMoney(shownFree) },
         ]} />
       <PromptBanner tone={h.tone === 'good' ? 'positive' : 'warning'} title={h.title} description={h.text} confirmLabel={next?.[0]} onConfirm={next?.[1]} />
       <Card padding="md" className="flex flex-col gap-2">
@@ -174,7 +176,7 @@ export function PlanReview(p: PlanReviewProps) {
             {moves.map((m, i) => (
               <li key={`${m.kind}${m.date}${i}`} data-move-date={m.date} data-move-amount={m.amount} className="flex items-start gap-2 text-sm">
                 <CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <span><b>{words.dayY(m.date)}</b> {m.kind === 'pay' ? words.t('plan.move_pay', { label: words.label(m.label), amount: f(m.amount) }) : m.kind === 'move' ? words.t(m.onPayday ? (m.catchUp ? 'plan.move_move_catchup' : 'plan.move_move') : 'plan.move_move_now', { amount: f(m.amount), back: f(m.catchUp ?? 0) }) : words.t('plan.move_hold', { amount: f(m.amount) })}</span>
+                <span><b>{words.dayY(m.date)}</b> {m.kind === 'pay' ? words.t('plan.move_pay', { label: words.label(m.label), amount: f(m.amount) }) : m.kind === 'move' ? words.t(m.onPayday ? 'plan.move_move' : 'plan.move_move_now', { amount: f(m.amount) }) : words.t('plan.move_hold', { amount: f(m.amount) })}</span>
               </li>
             ))}
           </ol>
@@ -185,7 +187,8 @@ export function PlanReview(p: PlanReviewProps) {
           <LedgerRowBase wrapName key={x.tier} cat={STEP_CAT[x.tier] ?? 1} icon={<StepIcon tier={x.tier} />} name={stepName(words, x.tier)} status={share(x.amount)} tone="mut" amount={f(x.amount)} ariaLabel={stepName(words, x.tier)} onOpen={() => setSheet({ kind: 'step', id: x.tier })} />
         ))}
         {a.undistributed ? <LedgerRowBase wrapName cat={4} icon={<StepIcon tier="held" />} name={words.t('plan.kept_aside_until_you_choose')} status={share(a.undistributed)} tone="warn" amount={f(a.undistributed)} ariaLabel={words.t('plan.seg_held')} onOpen={() => setSheet({ kind: 'step', id: 'held' })} /> : null}
-        {a.free ? <LedgerRowBase wrapName cat={1} icon={<StepIcon tier="free" />} name={words.t('plan.money_left_over_with_no')} status={share(a.free)} tone="mut" amount={f(a.free)} ariaLabel={words.t('plan.seg_free')} onOpen={() => setSheet({ kind: 'step', id: 'free' })} /> : null}
+        {a.free ? <LedgerRowBase wrapName cat={1} icon={<StepIcon tier="free" />} name={words.t('plan.money_left_over_with_no')} status={share(a.free)} tone="mut" amount={f(shownFree)} ariaLabel={words.t('plan.seg_free')} onOpen={() => setSheet({ kind: 'step', id: 'free' })} /> : null}
+        {leanFreeText(words, plan) ? <li className="px-4 py-2 text-xs text-[var(--color-brand-text-secondary)]" dir="auto" data-lean-free>{leanFreeText(words, plan)}</li> : null}
       </ul></Card>
       <div className="flex gap-2">
         <Button variant="outline" size="touch" onClick={p.onChange}>{words.t('plan.change_something')}</Button>
@@ -217,7 +220,7 @@ export function PlanReview(p: PlanReviewProps) {
       ) : null}
       {plan.goals.length ? (
         <ReviewFold id="goals" title={words.t('plan.when_each_goal_is_reached')} summary={words.plural(plan.goals.length, words.t('word.goal'))}>
-          {(plan.goals as Loose[]).map((g) => rowTo(a.lines.find((l) => l.kind === 'goal' && l.ref === g.id), <>{words.plain(g.label)}<small> {words.t('plan.needs_a_a_month', { a: f(goalRow(g).perMonth) })}</small></>, when(goalRow(g).months, goalRow(g).date)))}
+          {(plan.goals as Loose[]).map((g) => rowTo(a.lines.find((l) => l.kind === 'goal' && l.ref === g.id), <>{words.plain(g.label)}<small> {goalRow(g).beforePayday ? words.t('plan.goal_before_payday') : words.t('plan.needs_a_a_month', { a: f(goalRow(g).perMonth) })}{goalRow(g).fewerPaydays ? ` ${words.t('plan.goal_fewer_paydays')}` : ''}</small></>, when(goalRow(g).months, goalRow(g).date)))}
         </ReviewFold>
       ) : null}
       {plan.sinking.length ? (

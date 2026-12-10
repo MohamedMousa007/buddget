@@ -220,8 +220,10 @@ export function reserveMonths(profile: Loose, policy: Loose) {
   const reasons = [{ months: rm.base, why: 'starting point for one steady income' }]
   if ((profile.incomes ?? []).some((i: Loose) => i.stability === 'variable')) reasons.push({ months: rm.variableIncome, why: 'income varies from month to month' })
   const kids = profile.household?.children?.length ?? 0
-  const supports = (profile.spend ?? []).some((s: Loose) => s.cat === 'family.support')
-  if (kids > 0 || supports) reasons.push({ months: rm.dependants, why: 'other people depend on this income' })
+  // Council rule 15: support adds the month only when the person said they would rely on it if the income stopped.
+  const relies = (profile.spend ?? []).some((s: Loose) => s.cat === 'family.support' && s.relies === true)
+  if (kids > 0) reasons.push({ months: rm.dependants, why: 'other people depend on this income' })
+  else if (relies) reasons.push({ months: rm.dependants, why: 'family relies on you' })
   const earners = (profile.incomes ?? []).length > 1 || profile.household?.partner?.earns
   if ((profile.household?.adults ?? 1) > 1 && !earners) reasons.push({ months: rm.singleEarner, why: 'one income supports the household' })
   return { months: Math.min(rm.cap, reasons.reduce((s, r) => s + r.months, 0)), reasons }

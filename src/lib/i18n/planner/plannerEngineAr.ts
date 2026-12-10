@@ -87,7 +87,7 @@ export const ENGINE_AR: Record<string, string> = {
   'Cost each year': 'التكلفة كل سنة',
   'When it is next due': 'موعده القادم',
   'What does the car cost you for the licence renewal?': 'كم يكلّفك تجديد رخصة السيارة؟',
-  'What does the car cost you for servicing and repairs in a year?': 'كم تكلّفك صيانة السيارة وإصلاحاتها في السنة؟',
+  'What does the car cost you for servicing and repairs?': 'كم تكلّفك صيانة السيارة وإصلاحاتها؟',
   'Does anyone at home need regular medicine or doctor visits, and what do they cost in a month?': 'هل يحتاج أحد في البيت إلى دواء منتظم أو زيارات للطبيب، وكم تكلّف في الشهر؟',
   'Medicine is paid before most other things.': 'الدواء يُدفع قبل معظم الأشياء الأخرى.',
   'Medicine and doctors each month': 'الدواء والأطباء كل شهر',
@@ -274,6 +274,14 @@ export const ENGINE_AR: Record<string, string> = {
   'Everything that must be paid this month is covered, and cash does not run short before a pay day.': 'كل ما يجب دفعه هذا الشهر مغطى، ولا ينقص المال النقدي قبل يوم قبض.',
   'What must be paid this month is more than the income the plan counts on.': 'ما يجب دفعه هذا الشهر أكثر من الدخل الذي تعتمد عليه الخطة.',
   'The gap is {pa} against an income of {pb}.': 'العجز {pa} مقابل دخل قدره {pb}.',
+  // Who lives at home (A6, A9) and a pay day that falls in a range of days (B11).
+  'How many adults live in your household, including you, and how many children?': 'كم بالغًا يعيش في بيتك، وأنت منهم، وكم طفلًا؟',
+  'It decides whose needs the plan covers and how long its reserve should last.': 'يحدد احتياجات من تغطيها الخطة، وكم يجب أن يكفي احتياطيها.',
+  'If your income stopped, would they rely on {pa}?': 'إذا توقف دخلك، هل سيعتمدون على {pa}؟',
+  'If your income stopped, would they rely on this money?': 'إذا توقف دخلك، هل سيعتمدون على هذا المال؟',
+  'If they would, the reserve keeps one more month.': 'إذا كانوا سيعتمدون عليه، يحتفظ الاحتياطي بشهر إضافي.',
+  'Is there a range of days in the month when {pa} is paid?': 'هل هناك أيام محددة في الشهر يصلك فيها {pa}؟',
+  'With a range, the plan expects the pay on its last day, the latest it can arrive.': 'مع هذه الأيام، تنتظر الخطة المبلغ في آخر يوم منها، أي أبعد موعد لوصوله.',
 }
 
 // ---- Plain engine strings with no key, by their English text ----
@@ -317,7 +325,7 @@ const EXACT: Record<string, string> = {
   // Checklist parts
   'Bills and utilities': 'الفواتير والمرافق', 'Debts': 'الديون', 'Goals': 'الأهداف', 'Home': 'السكن', 'Household': 'البيت', 'Income': 'الدخل', 'Lifestyle': 'أسلوب الحياة', 'Savings': 'المدّخرات', 'Subscriptions': 'الاشتراكات', 'Transport': 'المواصلات', 'Yearly costs': 'المصروفات السنوية',
   // Reserve reasons and income bases
-  'income varies from month to month': 'الدخل يتغير من شهر لآخر', 'one income supports the household': 'دخل واحد يعول البيت', 'other people depend on this income': 'آخرون يعتمدون على هذا الدخل', 'starting point for one steady income': 'نقطة البداية لدخل واحد ثابت',
+  'income varies from month to month': 'الدخل يتغير من شهر لآخر', 'one income supports the household': 'دخل واحد يعول البيت', 'other people depend on this income': 'آخرون يعتمدون على هذا الدخل', 'family relies on you': 'عائلتك تعتمد عليك', 'starting point for one steady income': 'نقطة البداية لدخل واحد ثابت',
   'averaged over the year; the pay-date view shows the slow months': 'متوسط على السنة؛ وتُظهر صفحة مواعيد القبض الشهور الضعيفة', 'planned at 80% of a typical month until you give a slow month': 'مُخطَّط على 80% من شهر عادي حتى تعطيني شهرًا ضعيفًا', 'planned on the slow month you gave': 'مُخطَّط على الشهر الضعيف الذي أعطيته',
   // Fixed titles and topics of Ask Buddgy
   'What happens if your income drops': 'ماذا يحدث إذا قلّ دخلك', 'What is still missing': 'ما الذي ما زال ناقصًا', "What your plan's status means": 'ماذا تعني حالة خطتك', 'When each debt is cleared': 'متى يُسدَّد كل دين', 'Why your safety net target is what it is': 'لماذا هدف مدّخرات الطوارئ بهذا الرقم',
@@ -336,6 +344,9 @@ const EXACT: Record<string, string> = {
   'Type a whole number': 'اكتب عددًا صحيحًا', 'Type the amount as a number': 'اكتب المبلغ بالأرقام', 'Type the currency as a three-letter code, for example USD': 'اكتب العملة برمز من ثلاثة أحرف، مثل USD', 'Type the rate as a percent a year, for example 18': 'اكتب السعر كنسبة سنوية، مثل 18',
   'base': 'العملة الأساسية', 'local prices': 'الأسعار المحلية',
   'A separate savings balance': 'رصيد ادخار منفصل', 'It is the dollar account I already added': 'إنه حساب الدولار الذي أضفته بالفعل',
+  'Adults, including you': 'البالغون، وأنت منهم', 'Just me': 'أنا فقط', 'One': 'واحد', 'Two': 'اثنان', 'Three': 'ثلاثة', 'Four': 'أربعة', 'Five or more': 'خمسة أو أكثر',
+  'Is there a range of days?': 'هل هناك أيام محددة؟', 'Would they rely on it?': 'هل سيعتمدون عليه؟', 'First day': 'أول يوم', 'Last day': 'آخر يوم',
+  'Give the first and the last day': 'اكتب أول يوم وآخر يوم', 'The last day cannot come before the first': 'آخر يوم لا يمكن أن يأتي قبل أول يوم',
   // The category library's groups
   'Housing': 'السكن', 'Utilities and communications': 'المرافق والاتصالات', 'Transport ': 'المواصلات', 'Family and children': 'العائلة والأطفال', 'Health': 'الصحة', 'Education': 'التعليم', 'Household and personal': 'البيت والشخصي', 'Leisure': 'الترفيه', 'Giving': 'العطاء',
 }

@@ -1,6 +1,7 @@
 // The steps of a v3 plan as the review shows them: the order money reaches them, their colour slot, and the figures
 // behind the split bar and the step rows. Pure: everything is read from the engine's plan, in minor units.
 import type { Loose, Plan } from '../types'
+import { displayDigitsOf, unitOf } from '../money'
 
 export const STEP_KEYS = ['needs', 'known', 'owed', 'living', 'catchup', 'starter', 'costly', 'reserve', 'goals', 'longterm'] as const
 export type StepKey = (typeof STEP_KEYS)[number]
@@ -42,4 +43,23 @@ export function groupsOf(plan: Plan): [string, Loose[]][] {
   const groups = new Map<string, Loose[]>()
   for (const l of plan.alloc.lines) if (l.want > 0) groups.set(l.group, [...(groups.get(l.group) ?? []), l])
   return [...groups]
+}
+
+/**
+ * Council rule 8: the column as the screen shows it, in whole display units (half up). The plan keeps piastres; free on
+ * screen is the income less the shown steps, so the column adds up. When the plan's own free is not negative, the
+ * shown free is never below 0: the difference comes off the lifestyle step (or the largest step without one).
+ */
+export function shownColumn(plan: Plan): { steps: StepPart[]; held: number; free: number } {
+  const unit = unitOf(plan.cur) / 10 ** displayDigitsOf(plan.cur)
+  const round = (x: number) => Math.round(x / unit) * unit
+  const steps = stepParts(plan).map((x) => ({ ...x, amount: round(x.amount) }))
+  const held = round(plan.alloc.undistributed ?? 0)
+  let free = round(plan.alloc.income) - steps.reduce((t, x) => t + x.amount, 0) - held
+  if (plan.alloc.free >= 0 && free < 0 && steps.length) {
+    const from = steps.find((x) => x.tier === 'living') ?? steps.reduce((m, x) => (x.amount > m.amount ? x : m))
+    from.amount += free
+    free = 0
+  }
+  return { steps, held, free }
 }

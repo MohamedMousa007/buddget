@@ -84,6 +84,9 @@ export function cashflow(n: Loose, alloc: Loose, policy: Loose) {
   // Transfers are planned in proportion to time, so pay that arrives unevenly (a yearly bonus) cannot hide money.
   const transfersMonthly = alloc.lines.filter((l: Loose) => TRANSFER_KINDS.has(l.kind)).reduce((s: Loose, l: Loose) => s + l.funded, 0)
   const plannedTo = (k: Loose) => Math.round((transfersMonthly * 12 * k) / 365)
+  // Council rule 19: each pay day moves its regular share and nothing is moved before the first pay (no catch-up from
+  // the day the plan is built). With no pay day at all, transfers keep their share of the days.
+  const perPay = n.payPerMonth > 0 ? Math.round(transfersMonthly / n.payPerMonth) : null
 
   const paydays = [...new Set(incomeEvents.map((e) => e.date))].sort()
   const bounds = [asOf, ...paydays.filter((d) => d > asOf), runEnd]
@@ -98,7 +101,7 @@ export function cashflow(n: Loose, alloc: Loose, policy: Loose) {
       start, end: stop, days: to - from, income: pays.filter((e) => !e.repayment).reduce((s, e) => s + e.amount, 0), incomeLabels: pays.filter((e) => !e.repayment).map((e) => e.label),
       repaid: pays.filter((e) => e.repayment).reduce((s, e) => s + e.amount, 0), repayments: pays.filter((e) => e.repayment).map((e) => ({ label: e.label, amount: e.amount })),
       undatedIncome: pays.some((e) => e.undated), maturities: pays.filter((e) => e.maturity).map((e) => ({ label: e.label, amount: e.amount })), due, dueTotal: due.reduce((s, e) => s + e.amount, 0), spread, perDay: Math.round(spread / (to - from)),
-      planned: plannedTo(to) - plannedTo(from),
+      planned: perPay === null ? plannedTo(to) - plannedTo(from) : pays.some((e) => !e.repayment && !e.maturity) ? perPay : 0,
     }
   })
 

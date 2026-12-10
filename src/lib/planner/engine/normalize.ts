@@ -1,6 +1,6 @@
 import type { Loose } from '../types'
 import { convert, powInt, monthlyOfYearly, impliedMonthlyRate } from '../money'
-import { addMonths, isDate, monthlyFactor, monthsUntil, occurrences, cadenceError } from '../schedule'
+import { addDays, addMonths, isDate, monthlyFactor, monthsUntil, occurrences, cadenceError } from '../schedule'
 import { CATS, groupOf, DEFAULT_CUT_ORDER, SOCIAL_KIND, ALLOWANCE_COVERS } from '../catalog'
 import { reserveMonths } from '../policy'
 import { packFor } from '../market/packs'
@@ -158,6 +158,17 @@ export function normalize(profile: Loose, snap: Loose, policy: Loose, asOf: Loos
     incomes.push({ id: i.id, label: i.label, typical, basis, basisNote, basisFallback, varying: varying || (Boolean(yearly) && i.stability === 'variable'), slow: varying || yearly ? slow : null, monthVec: byMonth ?? yearly, perOcc: c.minor, byMonth, lowMonths, cadence: i.cadence, undated, accountId: i.accountId ?? null, prov: i.prov, conv: c })
   }
 
+  // Council rule 19: a dated pace is spread over the pay days after today up to and including its date (undated pay on
+  // the last day of the month, as the ledger places it). `payPerMonth` turns a per-pay-day share into a monthly figure.
+  // Pay days are distinct dates with money on them (a seasonal month with nothing paid is not one), so two incomes on the
+  // same date count once, both here and in the ledger's per-pay-day transfers.
+  const payers = incomes.filter((i: Loose) => i.typical > 0)
+  const payDates = (from: Loose, to: Loose) => new Set(payers.flatMap((i: Loose) => occurrences(i.undated ? { type: 'monthly', day: 31 } : i.cadence, from, to).filter((d: Loose) => !i.byMonth || i.byMonth[Number(d.slice(5, 7)) - 1] > 0)))
+  const payPerMonth = payDates(addDays(asOf, 1), addDays(addMonths(asOf, 12), 1)).size / 12
+  // A pay dated today has already arrived (it is in the balance), so counting starts tomorrow.
+  const payDaysTo = (date: Loose) => (payPerMonth > 0 ? payDates(addDays(asOf, 1), addDays(date, 1)).size : null)
+  const payPace = (amount: Loose, days: Loose) => Math.ceil((amount * payPerMonth) / days)
+
   // K5: a cost with no schedule in the words is taken as monthly and flagged for correction, unless its category is
   // commonly yearly or termly, its amount is large against income, or the words named another schedule: then it is
   // held and asked before it is planned.
@@ -242,7 +253,9 @@ export function normalize(profile: Loose, snap: Loose, policy: Loose, asOf: Loos
     // A yearly bill is saved for by its next due date, not by a flat twelfth; a one-off is a known cost on its date. A
     // yearly or one-off commitment (zakat, support) stays a commitment to people (B2).
     if (cadence.type === 'annual' || cadence.type === 'quarterly' || cadence.type === 'once') {
-      const due = cadence.type === 'once' ? cadence.date : occurrences(cadence, asOf, addMonths(asOf, policy.knownCostLookaheadMonths))[0]
+      // A yearly bill whose next due date was given is looked for from that date, however far out it is.
+      const from = cadence.next > asOf ? cadence.next : asOf
+      const due = cadence.type === 'once' ? cadence.date : occurrences(cadence, from, addMonths(from, policy.knownCostLookaheadMonths))[0]
       lumpy.push({ id: s.id, cat: s.cat, label, value: s.value, due, cadence, social, // A yearly or one-off cost the person says they pay is a known cost, whatever its category (N2-9); only a
       // goal is a wish.
       essential: true, paceAfter: cadence.type === 'once' ? null : perMonth(c.minor, cadence), prov: s.prov })
@@ -429,7 +442,9 @@ export function normalize(profile: Loose, snap: Loose, policy: Loose, asOf: Loos
     const months: Loose = past ? null : monthsUntil(asOf, x.due)
     const inflow = past ? 0 : inflowFor(x.id, x.due)
     const fromCash = Math.max(0, c.minor - saved - inflow)
-    const pace = past ? 0 : Math.ceil(fromCash / months)
+    // Rule 19 by pay days; a cost due before the next pay day keeps the calendar pace (it is paid from cash in hand).
+    const payDays = past ? null : payDaysTo(x.due)
+    const pace = past ? 0 : payDays ? payPace(fromCash, payDays) : Math.ceil(fromCash / months)
     const paceAfter = x.paceAfter ?? null
     // The month is judged on the steady pace (B6): a recurring bill's monthly share, a one-off spread over at least a
     // year. What the due date needs on top is a catch-up, funded after lifestyle; the ledger judges the date itself.
@@ -462,11 +477,14 @@ export function normalize(profile: Loose, snap: Loose, policy: Loose, asOf: Loos
     const inflow = inflowFor(g.id, g.deadline)
     const remaining = target === null ? null : Math.max(0, target - saved - inflow)
     const stated = g.monthly ? conv(g.monthly, g.id, `monthly for "${g.label}"`, 'out')?.minor ?? 0 : 0
+    const payDays = g.deadline && !past ? payDaysTo(g.deadline) : null
     goals.push({
       id: g.id, label: g.label, targetToday: today, target, indexed: Boolean(indexable),
       targetRange: indexable ? { low: grow(today, infl.low, months), high: grow(today, infl.high, months) } : null,
       saved, heldIn: g.heldIn ?? null, inflow, remaining,
-      deadline: g.deadline ?? null, months, past, pace: past ? 0 : remaining !== null && months ? Math.ceil(remaining / months) : stated,
+      deadline: g.deadline ?? null, months, past, pace: past ? 0 : remaining !== null && months ? (payDays === null ? Math.ceil(remaining / months) : payDays > 0 ? payPace(remaining, payDays) : 0) : stated,
+      payDays, beforePayday: payDays === 0 && remaining !== null && remaining > 0,
+      fewerPaydays: Boolean(payDays && remaining && months && payPace(remaining, payDays) > Math.ceil(remaining / months)),
       priority: g.priority ?? policy.defaultPriority.goal, priorityGiven: g.priority != null, prov: g.prov,
     })
   }
@@ -516,7 +534,7 @@ export function normalize(profile: Loose, snap: Loose, policy: Loose, asOf: Loos
     lean, cards,
     // D43: money someone owes the person. Its repayment is money coming back on its expected date: never income.
     receivables: accounts.filter((a: Loose) => a.type === 'receivable' && a.minor > 0).map((a: Loose) => ({ id: a.id, label: a.label, minor: a.minor, expectedBy: a.expectedBy ?? null })),
-    planCur: cur, asOf, market, warnings, heldOut, clean, incomes, lines, debts, commitments, payouts, pastPayouts, irregular, goals, longterm, accounts, locked, stores,
+    planCur: cur, asOf, payPerMonth, market, warnings, heldOut, clean, incomes, lines, debts, commitments, payouts, pastPayouts, irregular, goals, longterm, accounts, locked, stores,
     opening, overdraftLimit, savings, earmarked, incomeTypical, incomeBasis, essentialMonthly, knownOngoing, threshold, anyCostly, inflation: infl?.base ?? 0, inflationRange: infl ? { low: infl.low, base: infl.base, high: infl.high } : null,
     flags: { twice, overlap, supportOverlap, unplaced: setAside.unplaced, pastDue, pastGoals, unknownMaturity: locked.filter((x) => !x.maturesOn).map((x) => x.id) },
     reserve: {

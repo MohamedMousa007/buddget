@@ -14,7 +14,7 @@ const norm = (s: Loose) => fold(String(s ?? '')).trim().toLowerCase().replace(/\
 /** The fields each kind of record may carry. Anything else is a typo or an unknown idea, and is refused. */
 export const FIELDS: Loose = {
   incomes: ['label', 'value', 'cadence', 'net', 'stability', 'low', 'observedLow', 'byMonth', 'accountId', 'priority'],
-  spend: ['cat', 'label', 'value', 'cadence', 'need', 'protect', 'covers', 'paidFrom', 'partOf', 'paidBy'],
+  spend: ['cat', 'label', 'value', 'cadence', 'need', 'protect', 'covers', 'paidFrom', 'partOf', 'paidBy', 'relies'],
   irregular: ['cat', 'label', 'value', 'due', 'saved', 'heldIn', 'priority', 'partOf', 'payments', 'monthsAssumed'],
   debts: ['label', 'creditor', 'kind', 'value', 'payment', 'remaining', 'apr', 'rateType', 'cadence', 'consequence', 'agreed', 'horizonMonths', 'expectedBy', 'priority', 'cardId', 'limit', 'paidFrom'],
   gameya: ['label', 'contribution', 'cadence', 'payout', 'payoutDate', 'payoutTo', 'endsOn'],

@@ -282,13 +282,14 @@ test('R-15', 'dated goals across months: both met (P14); dates from the roll-for
   ok(late && late.options.slips.length > 0, 'putting a late goal first moves it earlier and says what slips')
 })
 
-test('R-16', 'transfers are planned by time, not by pay (Q6)', () => {
+// Council rule 19 replaces Q6: each pay day moves its share of the month (transfers / pay days a month), none before the first pay.
+test('R-16', 'transfers are planned per pay day, none before the first pay (council rule 19)', () => {
   const p = base(); p.incomes.push({ id: 'inc.bonus', label: 'Yearly bonus', value: E(60000), cadence: { type: 'annual', month: 7 }, net: true, stability: 'fixed', prov: conf })
   p.goals = [{ id: 'g', label: 'Flat deposit', target: E(400000), deadline: '2028-12-01', priority: 1, prov: conf }]
   const plan = quick(p)
   const monthlyT = plan.alloc.lines.filter((l: Loose) => ['reserve', 'goal', 'debt_extra', 'debt_flex', 'longterm'].includes(l.kind)).reduce((s: Loose, l: Loose) => s + l.funded, 0)
-  const days = plan.cashflow.periods.reduce((s: Loose, q: Loose) => s + q.days, 0)
-  ok(Math.abs(plan.cashflow.transfersPlanned - (monthlyT * 12 * days) / 365) <= 1, 'planned transfers follow the days covered')
+  const perPay = Math.round(monthlyT / plan.n.payPerMonth)
+  for (const q of plan.cashflow.periods) ok(q.planned === (q.income > 0 ? perPay : 0), `period ${q.start}: ${q.planned} vs ${q.income > 0 ? perPay : 0}`)
 })
 
 test('R-17', 'the backward pass sees past the window (Q7)', () => {
@@ -908,7 +909,9 @@ test('QA2-10', 'a required payment the plan does not fund is marked short in the
 })
 test('QA7-R3', 'review: household and utilities are not "needed" for ever when no question can close them', () => {
   const fam = quick({ ...base(), household: undefined, housing: { status: 'family' } }).quality.checklist
-  ok(['household', 'utilities'].every((id) => fam.find((d: Loose) => d.id === id).status === 'nothing'), fam.map((d: Loose) => `${d.id}:${d.status}`).join(' '))
+  // B2: the household's size is now asked, so the household part carries that open question; it is never "needed".
+  const st = (id: Loose) => fam.find((d: Loose) => d.id === id).status
+  ok(st('household') === 'question' && st('utilities') === 'nothing', fam.map((d: Loose) => `${d.id}:${d.status}`).join(' '))
 })
 test('QA1-6b', 'a pay dated today has arrived: it is in the balance, not an income still to come', () => {
   const p = base(); p.incomes[0].cadence = monthly(1)

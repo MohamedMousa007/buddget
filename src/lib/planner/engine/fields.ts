@@ -42,7 +42,7 @@ const list = (key: Loose, label: Loose, rows: Loose, suggest: Loose = [], extra:
 const opt = (f: Loose) => ({ ...f, optional: true })
 
 const MONTHLY = (d?: Loose) => (d ? { type: 'monthly', day: d } : { type: 'monthly' })
-const ANNUAL = (iso: Loose) => ({ type: 'annual', month: Number(iso.slice(5, 7)), day: Number(iso.slice(8, 10)) })
+const ANNUAL = (iso: Loose) => ({ type: 'annual', month: Number(iso.slice(5, 7)), day: Number(iso.slice(8, 10)), next: iso })
 const money = (amt: Loose, cur: Loose) => ({ amt, cur })
 const keyed = (table: Loose, name: Loose, fallback: Loose) => {
   const n = norm(name)
@@ -208,6 +208,13 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
     const rent = profile.housing?.status === 'rent'
     return S([amount('amount', rent ? 'Rent each month' : 'Home instalment each month', cur), day('day', 'Day it is due')], (v: Loose) => [{ domain: 'spend', data: { cat: rent ? 'housing.rent' : 'housing.mortgage', value: v.amount, cadence: MONTHLY(v.day) } }])
   }
+  if (qid === 'household.size') {
+    const kids = profile.household?.children === undefined
+    return S([choice('adults', 'Adults, including you', ['Just me', 'Two', 'Three', 'Four', 'Five or more']), ...(kids ? [choice('children', 'Children', ['None', 'One', 'Two', 'Three', 'Four', 'Five or more'])] : [])], (v: Loose) => [
+      { domain: 'set', path: 'household.adults', data: v.adults.index + 1 },
+      ...(kids ? [{ domain: 'set', path: 'household.children', data: Array.from({ length: v.children.index }, () => ({})) }] : []),
+    ])
+  }
   if (qid === 'household.partner') {
     const labels = ['Yes, and we share costs', 'Yes, kept separate', 'No, not working at the moment']
     return S([choice('choice', 'Does your partner earn?', labels)], (v: Loose) => [{ domain: 'set', path: 'household.partner', data: { earns: v.choice.index < 2, shares: v.choice.index === 0 } }])
@@ -215,6 +222,14 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
   if (qid === 'car.owned') return S([choice('choice', 'Do you have a car?', ['Yes', 'No'])], (v: Loose) => [{ domain: 'set', path: 'car', data: { owned: v.choice.index === 0 } }])
   if (qid === 'car.instalment') return S([choice('choice', 'Is the car paid off?', ['Paid off', 'Instalments left'])], (v: Loose) => [{ domain: 'set', path: 'car', data: { owned: true, financed: v.choice.index === 1 } }])
   if (qid === 'car.fuel') return S([amount('amount', 'Fuel each month', cur)], (v: Loose) => [{ domain: 'spend', data: { cat: 'transport.fuel', value: v.amount, cadence: MONTHLY() } }])
+  // Council rule 13: servicing is paid each month by some and once a year by others; the person says which.
+  if (qid === 'car.car_service') {
+    return S([amount('amount', 'Amount', cur), choice('often', 'How often', OFTEN), opt(date('due', 'When it is next due', { future: true, when: { key: 'often', is: ['Each year'] } }))], (v: Loose, errors: Loose) => {
+      if (v.often.index === 0) return [{ domain: 'spend', data: { cat: 'transport.car_service', value: v.amount, cadence: MONTHLY() } }]
+      if (!v.due) { errors.push({ key: 'due', message: 'A yearly cost needs the date it is next due' }); return [] }
+      return [{ domain: 'spend', data: { cat: 'transport.car_service', value: v.amount, cadence: ANNUAL(v.due) } }]
+    })
+  }
   if (['car.car_service', 'car.car_licence', 'car.car_insurance'].includes(qid)) {
     const cat = `transport.${qid.slice(4)}`
     return S([amount('amount', 'Cost each year', cur), date('due', 'When it is next due', { future: true })], (v: Loose) => [{ domain: 'spend', data: { cat, value: v.amount, cadence: ANNUAL(v.due) } }])
@@ -287,6 +302,16 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
   if (family === 'debt.expectation') return S([date('when', 'When they expect it back', { future: true })], (v: Loose) => tgt({ agreed: false, expectedBy: v.when }))
   if (family === 'gameya.payout') return S([amount('payout', 'What you will collect', rcur), date('when', 'When you collect')], (v: Loose) => tgt({ payout: v.payout, payoutDate: v.when }))
   if (family === 'income.low') return S([amount('amount', 'In a slow month', rcur)], (v: Loose) => tgt({ low: v.amount }))
+  if (family === 'income.window') {
+    const yes = { when: { key: 'choice', is: ['Yes'] } }
+    return S([choice('choice', 'Is there a range of days?', ['Yes', 'No']), opt(day('from', 'First day', yes)), opt(day('to', 'Last day', yes))], (v: Loose, errors: Loose) => {
+      if (v.choice.index === 1) return [{ domain: 'answered', data: qid }]
+      if (!v.from || !v.to) { errors.push({ key: v.from ? 'to' : 'from', message: 'Give the first and the last day' }); return [] }
+      if (v.from > v.to) { errors.push({ key: 'to', message: 'The last day cannot come before the first' }); return [] }
+      return tgt({ cadence: { type: 'monthly', window: [v.from, v.to] } })
+    })
+  }
+  if (family === 'support.relies') return S([choice('choice', 'Would they rely on it?', ['Yes', 'No'])], (v: Loose) => tgt({ relies: v.choice.index === 0 }))
   if (family === 'income.net') return S([choice('choice', 'Is it what reaches you?', ['Yes, after tax and insurance', 'No, it is before deductions'])], (v: Loose) => tgt({ net: v.choice.index === 0 }))
   if (family === 'goal.details') return S([opt(amount('amount', 'Roughly how much it needs', rcur)), opt(date('by', 'By when', { future: true }))], (v: Loose) => tgt({ ...(v.amount ? { target: v.amount } : {}), ...(v.by ? { deadline: v.by } : {}) }))
   if (family === 'goal.past') return S([date('by', 'New date', { future: true })], (v: Loose) => tgt({ deadline: v.by }))
