@@ -84,8 +84,8 @@ export function SupportStatusCard({ ticket, stage, onChanged, onStartNew }: { ti
             <span>{resolved ? copy.stageNote.resolved : copy.stage[stage]}</span>
             {at ? <span className="font-mono-numbers text-[0.6875rem] font-normal text-[var(--color-brand-text-muted)]">{fmt.formatRelativeTime(at)}</span> : null}
           </p>
-          {!resolved ? <p className="mt-0.5 text-[0.8125rem] leading-snug text-[var(--color-brand-text-secondary)] [text-wrap:pretty]">{copy.stageNote[stage]}</p> : null}
-          {resolved && ticket.can_reopen === false ? <p className="mt-0.5 text-[0.8125rem] leading-snug text-[var(--color-brand-text-secondary)] [text-wrap:pretty]">{copy.reopenLimit}</p> : null}
+          {!resolved && stage !== 'closed' ? <p dir="auto" className="mt-0.5 text-left text-[0.8125rem] leading-snug text-[var(--color-brand-text-secondary)] [text-wrap:pretty]">{copy.stageNote[stage]}</p> : null}
+          {resolved && ticket.can_reopen === false ? <p dir="auto" className="mt-0.5 text-left text-[0.8125rem] leading-snug text-[var(--color-brand-text-secondary)] [text-wrap:pretty]">{copy.reopenLimit}</p> : null}
         </div>
         {canClose ? (
           <Button variant="ghost" size="touch" className="-me-2 shrink-0 px-2 text-[0.8125rem] text-[var(--color-brand-text-secondary)]" loading={busy === 'close'} onClick={() => void askClose()}>

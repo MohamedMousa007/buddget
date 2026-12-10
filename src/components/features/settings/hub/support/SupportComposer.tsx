@@ -35,7 +35,7 @@ export function SupportComposer({ onSend, onDirtyChange }: { onSend: (body: stri
   return (
     <div className="shrink-0 space-y-2 bg-[var(--color-brand-card)] px-3 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] [[data-keyboard-open=true]_&]:pb-3">
       <AttachmentStrip att={att} size="sm" />
-      {!online ? <p role="status" className="px-1 text-xs text-[var(--color-brand-amber)]">{copy.offlineSend}</p> : null}
+      {!online ? <p role="status" dir="auto" className="px-1 text-left text-xs text-[var(--color-brand-amber)]">{copy.offlineSend}</p> : null}
       <div className="flex items-end gap-2">
         <IconButton onClick={att.pick} disabled={att.full} aria-label={copy.attach} size="md" className="shrink-0">
           <ImagePlus className="size-5" aria-hidden />

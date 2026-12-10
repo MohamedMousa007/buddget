@@ -4,15 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { ModalShell, useDismissGuard } from '@/components/modals/ModalShell'
 import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
-import { Badge } from '@/components/ui/badge'
 import { IconButton } from '@/components/ui/IconButton'
 import { useConfirm } from '@/components/ui/dialog/DialogProvider'
 import { useForegroundPoll } from '@/hooks/useForegroundPoll'
 import { apiFetchAuth } from '@/lib/apiBase'
 import { useSupportThreadStore } from '@/lib/support/openThread'
 import { useSupportCopy } from '@/lib/support/supportCopy'
-import { userStage } from '@/lib/support/userStage'
-import { STAGE_TONE, SupportConversationList, type ConversationRows } from './SupportConversationList'
+import { SupportConversationList, type ConversationRows } from './SupportConversationList'
 import { SupportNewConversation } from './SupportNewConversation'
 import { SupportThread } from './SupportThread'
 import type { CarriedDraft, ConversationRow, ThreadTicket } from './types'
@@ -122,18 +120,13 @@ function SheetBody({ open, onClose, startNew }: { open: boolean; onClose: () => 
       <ArrowLeft className="h-full w-full rtl:rotate-180" />
     </IconButton>
   )
-  const stage = ticket ? userStage(ticket) : null
-
   return (
     <>
       <V3SheetHeader onClose={() => void close()} leading={leading}>
         <V3SheetHeader.Title size="compact">{title}</V3SheetHeader.Title>
-        {view.kind === 'thread' && ticket && stage ? (
+        {view.kind === 'thread' && ticket ? (
           <V3SheetHeader.Subtitle>
-            <span className="inline-flex items-center gap-2">
-              <bdi className="font-mono-numbers">#{ticket.number}</bdi>
-              <Badge tone={STAGE_TONE[stage]} size="sm" bordered={false}>{copy.stage[stage]}</Badge>
-            </span>
+            <bdi className="font-mono-numbers">#{ticket.number}</bdi>
           </V3SheetHeader.Subtitle>
         ) : null}
       </V3SheetHeader>

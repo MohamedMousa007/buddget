@@ -24,7 +24,7 @@ export function AttachmentStrip({ att, addTile = false, size = 'md' }: { att: Im
     <>
       <input ref={bindInput} type="file" accept={ACCEPT} multiple className="hidden" tabIndex={-1} aria-hidden onChange={(e) => { void add(e.target.files); e.target.value = '' }} />
       {items.length || addTile ? (
-        <ul className="-mx-2 flex gap-2.5 overflow-x-auto px-2 pt-2 pb-1 hide-scrollbar">
+        <ul className="-mx-2 flex gap-4 overflow-x-auto px-2 pt-2 pb-1 hide-scrollbar">
           {items.map((item, i) => (
             <li key={item.id} className={cn('relative shrink-0', tile)}>
               <Thumb item={item} n={i + 1} onRetry={() => retry(item.id)} />
@@ -48,7 +48,7 @@ export function AttachmentStrip({ att, addTile = false, size = 'md' }: { att: Im
           ) : null}
         </ul>
       ) : null}
-      {error ? <p role="alert" className="text-xs leading-snug text-[var(--color-brand-red)] [text-wrap:pretty]">{error}</p> : null}
+      {error ? <p role="alert" dir="auto" className="text-left text-xs leading-snug text-[var(--color-brand-red)] [text-wrap:pretty]">{error}</p> : null}
     </>
   )
 }
