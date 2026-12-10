@@ -11,7 +11,7 @@ Built 2026-12-10 from: `docs/qa/device-1209/android-report.md` (rounds 1-9), `io
 - BY-DESIGN: an owner decision is cited.
 - Latest device builds: Android round 9 = `4e7dc728`; iOS round 10 = `ba44f83e`. Commits after those (e.g. `0212e85c`, `7dc45123`, `980428bc`, `c1907163`, `2c72f92b`, `69ad5732`, `aff729e8`) have no device round yet. `docs/qa/device-1209/ios/round11/` and `android-phone/r1/` hold screenshots only (untracked, no report), so they count for nothing here.
 - Real phone: `docs/qa/device-1209/android-phone-report.md` (Samsung S938B, dev 9cea5d63, real hardware) is a source; rows cite it as "Phone R1".
-- Linear (re-checked at the end of this run, still absent): the Linear status file (`docs/qa/prelaunch/linear-tickets-status.md`) is NOT on any branch yet (`git log --all -- docs/qa/prelaunch/linear-tickets-status.md` is empty; no `claude/modest-leavitt-b3c369` ref). Linear-only tickets are pending Linear list; ticket IDs that appear in PR bodies are used below.
+- Linear: all 27 tickets are in the Linear section below, taken from the Linear session's status file.
 - Round names: A1-A9 Android, I1-I10 iOS, IT2 iOS tour round 2, W1A/W1B/W1C/W2A/W2B cloud waves, B186 builder report #186, ON1/ON2/ON3 onboarding reports #147/#154/#156.
 
 ## Owner/user reports from chat (verbatim summaries)
@@ -115,7 +115,7 @@ Built 2026-12-10 from: `docs/qa/device-1209/android-report.md` (rounds 1-9), `io
 | M-10 | Flow | Flow "left of X" vs Budget "left of Y" unlabelled | A1 #8, A2, A3 #7 | OPEN | `055c3389` fixed the label ("of N budget", A3 #7 VERIFIED). Totals still differ because Budget counts everyday lines only (A3 P3); no decision recorded |
 | M-11 | Goals/Accounts | Wedding goal "30,510 saved" with "54,000 in NBE Payroll"; NBE "Short 23,490" | W2A | OPEN | Reported as a money-math question; may come from the seed. Not investigated |
 | M-12 | Debts | Card with no payment method missing from the plan; zero rows "0 left of 0"; "4 debts" for 3 | I7 P2, I8, A4 P2 | VERIFIED | `a4125a84`, `817a42c3`. I8/I9 and A6 PASS |
-| M-13 | Android | ENG-21 no-income dead end; "IOS number pad" (store-time items) | memory, A1 s2 | OPEN | Not exercised in A1; no later mention. Pending Linear list |
+| M-13 | Android | ENG-21 no-income dead end; "IOS number pad" (store-time items) | memory, A1 s2 | OPEN | Not exercised in A1; no later mention. see L-14 |
 
 ### Buddgy
 
@@ -191,6 +191,32 @@ Built 2026-12-10 from: `docs/qa/device-1209/android-report.md` (rounds 1-9), `io
 | N-04 | Phone P3 | Installment row "Oth" avatar and truncated subtitle; Insights "Pharmacy 1,..." tile; "Copy a plan" clipped; Template page sparse and CTA tight to tab bar; display name "User", "Admin" label for viewer, icon-only Preferences chips; income note not shown on the row; Budget page restored scrolled down | Phone R1 #8-#14 | OPEN | No fix commit |
 | N-05 | Buddgy orb | Orb covers Blank button, "Charged to cards", MEMBERSHIP heading, list icons on a real phone | Phone R1 #2 | OPEN | Same as U-03; confirmed on hardware at 9cea5d63 |
 
+### Linear tickets (27 since 2026-11-29; source `docs/qa/prelaunch/linear-tickets-status.md` on `origin/claude/linear-tickets-status`, commit 1f7b75fa)
+
+Covered by earlier rows (Linear status in brackets): BUD-115 (In Review) M-07; BUD-118, BUD-120, BUD-121 (In Progress / Backlog / Todo, duplicates of BUD-118) M-01; BUD-119 (In Progress) M-03; BUD-122 (In Progress) M-04; QA-130 (In Review) M-06; QA-165 (In Review) M-05. BUD-120/121: the Debts-section delete path was not shown as tested on a device. Linear "Passed QA" is a tester comment, not a device round here.
+
+| ID | Area | Bug | Sources | Status | Evidence |
+|---|---|---|---|---|---|
+| L-01 | Linear BUD-68 | Sign-up quotes line hidden with keyboard up | BUD-68 | FIXED-UNVERIFIED | 08b31020 (b353c0b7). Linear Passed QA 11-29, no device report |
+| L-02 | Linear BUD-107 | You devices: same device duplicates after reinstall | BUD-107 | FIXED-UNVERIFIED | #38 merged, 0bc3e710. Linear tester comment only |
+| L-03 | Linear BUD-110 | Deleted cards still shown as payment methods | BUD-110 | FIXED-UNVERIFIED | 92bc7af6. Linear Passed QA, no device report |
+| L-04 | Linear BUD-111 | Sign-up 6-digit code box broken (typing over a filled box) | BUD-111 | FIXED-UNVERIFIED | 92bc7af6; OTP later reworked (A-06 VERIFIED covers the code screen) |
+| L-05 | Linear BUD-112 | Salary received prompt allows future dates | BUD-112 | FIXED-UNVERIFIED | 92bc7af6. Linear Passed QA, no device report |
+| L-06 | Linear BUD-113 | Add card: card preview movable while scrolling (PC) | BUD-113 | FIXED-UNVERIFIED | 92bc7af6; see also S-10 |
+| L-07 | Linear BUD-114 | Transfer to credit card not logged into the debt | BUD-114 | OPEN | Linear Backlog; #140 1f924f17 on dev, 'already covered' not proven; hold not reproduced |
+| L-08 | Linear BUD-116 | Transfer between two accounts does not work | BUD-116 | OPEN | No fix, no reproducible code bug per Linear comment |
+| L-09 | Linear BUD-117 | (Beta) cannot add expenses manually | BUD-117 | OPEN | Nothing linked; related: Add expense Save visible after #157/#168 (A1, I3) |
+| L-10 | Linear BUD-123 | Boxes for numbers and description | BUD-123 | OPEN | No fix; needs steps (related to BUD-115) |
+| L-11 | Linear QA-74 | iPad allows all orientations | QA-74 | FIXED-UNVERIFIED | 92bc7af6; tester could not test on iPad |
+| L-12 | Linear QA-159 | Budget Studio stale follow-ups after a changed answer (old studio) | QA-159 | FIXED-UNVERIFIED | #100 aeebb864 on dev; no device report |
+| L-13 | Linear QA-160 | Budget amounts changed by the AI / double counts (old studio) | QA-160 | FIXED-UNVERIFIED | #99, #105 on dev; no device report |
+| L-14 | Linear QA-161 | No regular income: can build and activate a budget (ENG-21) | QA-161 | FIXED-UNVERIFIED | #103 d0ca7681 on dev; A1 did not exercise it. Same as M-13 |
+| L-15 | Linear QA-162 | Amount fields use the phone keyboard instead of the custom pad (IOS-01/02) | QA-162 | FIXED-UNVERIFIED | #101, #104 on dev; not exercised in A1; real phone shows QWERTY (S-12) |
+| L-16 | Linear QA-163 | Leaving the Studio mid-build leaves a draft | QA-163 | FIXED-UNVERIFIED | #101 f7aebae3 on dev; browser runs only |
+| L-17 | Linear QA-164 | New benchmark amounts (Egypt utilities, Saudi dependants) | QA-164 | FIXED-UNVERIFIED | #106 bb4ceb5f; a benchmark update, not a bug |
+| L-18 | Linear QA-166 | Manual debt payment: paying account shows overdrawn | QA-166 | OPEN | No fix; likely balance-0 account, not proven |
+| L-19 | Linear QA-167 | Scroll down not working efficiently | QA-167 | OPEN | Nothing linked; related to S-07 and S-06 |
+
 ### Performance, backend, store compliance, tests
 
 | ID | Area | Bug | Sources | Status | Evidence |
@@ -207,7 +233,7 @@ Built 2026-12-10 from: `docs/qa/device-1209/android-report.md` (rounds 1-9), `io
 
 ## Counts
 
-126 rows: BY-DESIGN 2, FIXED-UNVERIFIED 25, OPEN 51, VERIFIED 48
+145 rows: BY-DESIGN 2, FIXED-UNVERIFIED 38, OPEN 57, VERIFIED 48
 
 ## To verify on device (for the next rounds)
 
