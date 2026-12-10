@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({
   cred: null as Record<string, unknown> | null,
-  recordFailure: vi.fn(), clearFailures: vi.fn(), verify: vi.fn(), code: vi.fn(),
+  recordFailure: vi.fn(), clearFailures: vi.fn(), verify: vi.fn(), code: vi.fn(), revokeTrusted: vi.fn(),
 }))
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/server/admin/guard', () => ({
@@ -21,6 +21,7 @@ vi.mock('@/lib/server/admin/credentials', () => ({
 vi.mock('@/lib/server/admin/crypto', () => ({ hashPassword: async () => 'h', passwordProblem: () => null, verifyPassword: h.verify }))
 vi.mock('@/lib/server/admin/emailCode', () => ({ verifyEmailCode: h.code }))
 vi.mock('@/lib/server/admin/session', () => ({ revokeAllAdminSessions: async () => undefined }))
+vi.mock('@/lib/server/admin/trustedDevice', () => ({ revokeTrustedDevices: h.revokeTrusted }))
 
 import { POST } from './route'
 
@@ -29,7 +30,7 @@ const post = () => POST(new Request('http://x', { method: 'POST', body: JSON.str
 describe('POST /api/admin/auth/password lockout (API-11)', () => {
   beforeEach(() => {
     h.cred = { user_id: 'a1', password_hash: 'x', setup_completed_at: 'now', failed_attempts: 0, locked_until: null }
-    h.recordFailure.mockReset(); h.clearFailures.mockReset()
+    h.recordFailure.mockReset(); h.clearFailures.mockReset(); h.revokeTrusted.mockReset()
     h.verify.mockReset().mockResolvedValue(true)
     h.code.mockReset().mockResolvedValue(true)
   })
@@ -38,6 +39,12 @@ describe('POST /api/admin/auth/password lockout (API-11)', () => {
     h.verify.mockResolvedValue(false)
     expect((await post()).status).toBe(401)
     expect(h.recordFailure).toHaveBeenCalledTimes(1)
+    expect(h.revokeTrusted).not.toHaveBeenCalled()
+  })
+
+  it('forgets every remembered device of this admin when the password changes', async () => {
+    expect((await post()).status).toBe(200)
+    expect(h.revokeTrusted).toHaveBeenCalledWith(expect.anything(), 'a1')
   })
 
   it('refuses while the account is locked', async () => {
