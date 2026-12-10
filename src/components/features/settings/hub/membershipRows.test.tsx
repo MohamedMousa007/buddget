@@ -3,10 +3,10 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 // A server render reads a zustand store's initial state, so the store hook is replaced by a plain holder.
-const h = vi.hoisted(() => ({ me: null as unknown }))
+const h = vi.hoisted(() => ({ me: null as unknown, error: false }))
 vi.mock('@/lib/billing/billingStore', async (actual) => ({
   ...(await actual<typeof import('@/lib/billing/billingStore')>()),
-  useBillingStore: Object.assign((select: (s: { me: unknown }) => unknown) => select({ me: h.me }), { setState: (s: { me: unknown }) => { h.me = s.me }, getState: () => ({ reset: () => { h.me = null } }) }),
+  useBillingStore: Object.assign((select: (s: { me: unknown; error: boolean }) => unknown) => select({ me: h.me, error: h.error }), { setState: (s: { me: unknown; error?: boolean }) => { h.me = s.me; h.error = s.error ?? false }, getState: () => ({ reset: () => { h.me = null; h.error = false } }) }),
 }))
 
 import { ProfileMemberHead } from '@/components/features/settings/ProfileMemberHead'
@@ -25,6 +25,13 @@ const me = (over: Partial<BillingMe>): BillingMe => ({ planKey: 'free', planName
 beforeEach(() => useBillingStore.getState().reset())
 
 describe('the membership rows of the settings hub', () => {
+  it('holds its space while the plan is unread, and gives it up when the read failed', () => {
+    const pending = renderToStaticMarkup(createElement(MembershipRows))
+    expect(pending).toContain('data-testid="membership-pending"')
+    expect(pending.match(/animate-pulse/g)).toHaveLength(3)
+    useBillingStore.setState({ me: null, error: true })
+    expect(renderToStaticMarkup(createElement(MembershipRows))).toBe('')
+  })
   it('nothing while billing is off', () => {
     useBillingStore.setState({ me: me({ billingEnabled: false }) })
     expect(renderToStaticMarkup(createElement(MembershipRows))).toBe('')
