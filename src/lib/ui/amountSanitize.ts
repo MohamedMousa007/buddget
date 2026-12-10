@@ -7,8 +7,13 @@ const PIN_LENGTH = 4
 
 /** Normalises typed/pasted text into a canonical amount string (latin digits, one '.'). */
 export function sanitizeAmount(raw: string, mode: AmountSanitizeMode = 'decimal', currency?: string): string {
+  return sanitizeFrom(raw, raw, mode, currency)
+}
+
+/** `typed`: the text as it was in the field, which decides whether its leading zeros go. */
+function sanitizeFrom(raw: string, typed: string, mode: AmountSanitizeMode, currency?: string): string {
   const out = mode === 'decimal' ? canonicalAmount(raw, currencyDecimals(currency)) : toLatin(raw).replace(/\D/g, '').slice(0, mode === 'pin' ? PIN_LENGTH : MAX_DIGITS)
-  return mode === 'pin' ? out : noLeadingZeros(out, raw)
+  return mode === 'pin' ? out : noLeadingZeros(out, typed)
 }
 
 /**
@@ -39,7 +44,7 @@ export function groupAmountText(canonical: string): string {
  * are dropped before the text is read ("2,0005" is 20005, not 2.0005). Only "." (or the Arabic "٫") is a decimal mark.
  */
 export function sanitizeGroupedAmount(raw: string, mode: AmountSanitizeMode = 'decimal', currency?: string): string {
-  return sanitizeAmount(toLatin(raw).replace(/,/g, ''), mode, currency)
+  return sanitizeFrom(toLatin(raw).replace(/,/g, ''), raw, mode, currency)
 }
 
 /** How many characters of a typed amount count toward the caret (digits in any script and the decimal mark, not commas). */
