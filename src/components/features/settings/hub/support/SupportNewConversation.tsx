@@ -1,29 +1,28 @@
 'use client'
 
 import { useState } from 'react'
-import { Bug, ImagePlus, Lightbulb, MessageCircleQuestion, Send } from 'lucide-react'
+import { Bug, CreditCard, ImagePlus, Lightbulb, MessageCircleQuestion, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { SelectableCard } from '@/components/ui/SelectableCard'
 import { Textarea } from '@/components/ui/textarea'
 import { apiFetchAuth } from '@/lib/apiBase'
 import { useActionToast } from '@/components/ui/ActionToast'
 import { useLocale } from '@/lib/i18n'
 import { collectSupportContext } from '@/lib/support/clientContext'
 import { useSupportCopy } from '@/lib/support/supportCopy'
+import { MESSAGE_MIN, TOPICS, type Topic } from '@/lib/support/topics'
 import { AttachmentStrip } from './AttachmentStrip'
 import { useImageAttachments } from './useImageAttachments'
 import type { CarriedDraft } from './types'
 
-type Kind = 'bug' | 'idea' | 'question'
+const TOPIC_ICON: Readonly<Record<Topic, React.ReactNode>> = { problem: <Bug />, question: <MessageCircleQuestion />, idea: <Lightbulb />, billing: <CreditCard /> }
 
-/** Starts a conversation: what it is about, a subject, details, screenshots. Device context rides along. */
+/** Starts a conversation: one of four topics, one message, photos or a short video. The subject comes from the message; device context rides along. */
 export function SupportNewConversation({ onCreated, fromRoute, draft }: { onCreated: (number: number) => void; fromRoute?: string; draft?: CarriedDraft }) {
   const copy = useSupportCopy()
   const { locale } = useLocale()
-  const [kind, setKind] = useState<Kind>('bug')
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState(draft?.body ?? '')
+  const [topic, setTopic] = useState<Topic>('problem')
+  const [message, setMessage] = useState(draft?.body ?? '')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const att = useImageAttachments(draft)
@@ -39,7 +38,7 @@ export function SupportNewConversation({ onCreated, fromRoute, draft }: { onCrea
       const res = await apiFetchAuth('/api/support/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chosen: kind, title, description, context, attachments: att.ready }),
+        body: JSON.stringify({ topic, message, context, attachments: att.ready }),
       })
       if (!res.ok) throw new Error(String(res.status))
       const data = (await res.json()) as { number?: number; attachmentsSaved?: boolean }
@@ -56,23 +55,20 @@ export function SupportNewConversation({ onCreated, fromRoute, draft }: { onCrea
 
   return (
     <form onSubmit={(e) => void submit(e)} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-y-contain px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-      <SegmentedControl<Kind>
-        ariaLabel={copy.kindLabel}
-        value={kind}
-        onChange={setKind}
-        options={[
-          { value: 'bug', label: copy.bug, icon: <Bug /> },
-          { value: 'idea', label: copy.idea, icon: <Lightbulb /> },
-          { value: 'question', label: copy.question, icon: <MessageCircleQuestion /> },
-        ]}
-      />
-      <Input size="brand" dir="auto" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={copy.subjectHint} aria-label={copy.subject} required minLength={3} maxLength={200} />
+      <div role="radiogroup" aria-label={copy.kindLabel} className="grid grid-cols-2 gap-2">
+        {TOPICS.map((t) => (
+          <SelectableCard key={t} layout="tile" selected={topic === t} onClick={() => setTopic(t)} className="[&_svg]:size-5">
+            {TOPIC_ICON[t]}
+            <span className="text-sm font-semibold text-[var(--color-brand-text-primary)]">{copy.topics[t]}</span>
+          </SelectableCard>
+        ))}
+      </div>
       <Textarea
         dir="auto"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder={copy.detailsHint}
-        aria-label={copy.details}
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+        placeholder={copy.messageHint}
+        aria-label={copy.composer}
         rows={5}
         maxLength={5000}
         className="resize-none rounded-xl border-[var(--color-brand-border)] bg-[var(--color-brand-elevated)] px-4 py-3"
@@ -83,7 +79,7 @@ export function SupportNewConversation({ onCreated, fromRoute, draft }: { onCrea
       </Button>
       <p className="text-xs text-[var(--color-brand-text-muted)] [text-wrap:pretty]">{copy.contextNote}</p>
       {error ? <p role="alert" className="text-sm text-[var(--color-brand-red)]">{error}</p> : null}
-      <Button type="submit" size="cta-block" loading={sending} disabled={title.trim().length < 3 || att.busy}>
+      <Button type="submit" size="cta-block" loading={sending} disabled={message.trim().length < MESSAGE_MIN || att.busy}>
         <Send className="rtl:-scale-x-100" />{copy.start}
       </Button>
     </form>

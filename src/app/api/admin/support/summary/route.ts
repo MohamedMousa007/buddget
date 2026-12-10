@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const { data } = await g.ctx.service
     .from('support_tickets')
     .select('status, last_message_at, last_message_from, staff_last_read_at')
-    .in('status', ['open', 'pending'])
+    .in('status', ['open', 'in_progress', 'pending'])
     .eq('last_message_from', 'user')
     .order('last_message_at', { ascending: true })
     .limit(500)

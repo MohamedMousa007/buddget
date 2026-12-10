@@ -14,13 +14,17 @@ export function AttachmentStrip({ att }: { att: ImageAttachments }) {
   const { bindInput, items, error, add, remove } = att
   return (
     <>
-      <input ref={bindInput} type="file" accept={ACCEPT} multiple className="hidden" onChange={(e) => { add(e.target.files); e.target.value = '' }} />
+      <input ref={bindInput} type="file" accept={ACCEPT} multiple className="hidden" onChange={(e) => { void add(e.target.files); e.target.value = '' }} />
       {items.length ? (
         <ul className="flex gap-2 overflow-x-auto pb-1">
           {items.map((item, i) => (
             <li key={item.id} className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-[var(--color-brand-elevated)]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL, not an optimisable asset */}
-              <img src={item.preview} alt="" className="size-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10" />
+              {item.video ? (
+                <video src={item.preview} muted playsInline preload="metadata" className="size-full object-cover" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- a local object URL, not an optimisable asset
+                <img src={item.preview} alt="" className="size-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10" />
+              )}
               {item.state !== 'ready' ? (
                 <span className="absolute inset-0 grid place-items-center bg-black/40 text-white" aria-hidden>
                   {item.state === 'uploading' ? <Loader2 className="size-5 animate-spin" /> : <AlertCircle className="size-5" />}
