@@ -1,6 +1,8 @@
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import type { DebtPayment, IncomeEvent, IncomeSourceType } from '@/lib/store/types'
 import { tryConvertCurrency } from '@/lib/utils/currency'
+import { defaultMethodId } from '@/lib/accounts/resolve'
+import { receivingAccounts } from '@/lib/debts/receivingAccounts'
 
 type MoneyIn = Omit<IncomeEvent, 'id' | 'createdAt' | 'updatedAt'>
 
@@ -14,6 +16,17 @@ const labelFor = (type: IncomeSourceType | undefined) => (type && LABEL[type]) ?
 /** True when Money in received in this method becomes a card credit rather than an income event. */
 export const isCardMethod = (methods: readonly { id: string; type: string }[], id: string | undefined) =>
   !!id && methods.some((m) => m.id === id && m.type === 'credit_card')
+
+/**
+ * Where Money in starts: the default method, but never a credit card (a salary saved without a look would become a card credit
+ * and leave Money in). A default card starts on the account it sits under, else the first account money can arrive in.
+ */
+export function moneyInDefaultMethodId(methods: Parameters<typeof receivingAccounts>[0]): string {
+  const id = defaultMethodId(methods)
+  if (!isCardMethod(methods, id)) return id
+  const parent = methods.find((m) => m.id === id)?.parentId
+  return (parent && receivingAccounts(methods).some((m) => m.id === parent) ? parent : receivingAccounts(methods)[0]?.id) ?? id
+}
 
 /**
  * Money in received in a credit card (D47): a card credit on its card debt, never an income event (a card holds no balance, so

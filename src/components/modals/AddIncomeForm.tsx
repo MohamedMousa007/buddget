@@ -31,9 +31,8 @@ import { IncomeTypeIcon } from '@/components/features/income/IncomeTypeIcon'
 import { incomeSourceTypeLabel } from '@/lib/i18n/incomeSourceLabels'
 import { MANUAL_INCOME_SOURCE_TYPES } from '@/lib/constants/incomeSourceTypes'
 import { incomeTypeGridItem } from '@/lib/constants/categoryGrid'
-import { defaultMethodId } from '@/lib/accounts/resolve'
 import { HeroNameField } from '@/components/ui/HeroNameField'
-import { isCardMethod, logMoneyIn } from '@/lib/cards/moneyIntoCard'
+import { isCardMethod, logMoneyIn, moneyInDefaultMethodId } from '@/lib/cards/moneyIntoCard'
 
 const HIDE_SCROLL = '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
@@ -60,7 +59,7 @@ export function AddIncomeForm({ onClose }: { onClose: () => void }) {
   const [receivedDate, setReceivedDate] = useState(localTodayISO)
   /** A time picked in the date card (`HH:mm`); '' = the current time, as the pill shows. */
   const [clock, setClock] = useState('')
-  const [paymentMethodId, setPaymentMethodId] = useState(() => defaultMethodId(paymentMethods))
+  const [paymentMethodId, setPaymentMethodId] = useState(() => moneyInDefaultMethodId(paymentMethods))
   const [notes, setNotes] = useState('')
   const [assigned, setAssigned] = useState<{ templateId: string; date: string } | null>(null)
   const [calOpen, setCalOpen] = useState(false)

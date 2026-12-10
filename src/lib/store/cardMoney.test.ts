@@ -15,7 +15,7 @@ import { computeDebtPaymentRecord } from '@/lib/utils/calculations'
 import { cardPaySource, debtPayMethodId } from '@/lib/debts/debtPayMethod'
 import type { Currency, DebtCurrency, PaymentMethod } from '@/lib/store/types'
 import { cashOutDestination, cashOutEditPatch, isCashOut } from '@/lib/accounts/cashOutRow'
-import { logMoneyIn } from '@/lib/cards/moneyIntoCard'
+import { logMoneyIn, moneyInDefaultMethodId } from '@/lib/cards/moneyIntoCard'
 
 /**
  * Credit card money, end to end through the store's own write paths (LOGIC_SPEC §4.1, §4.3, §4.10): a purchase is spending in its
@@ -577,6 +577,16 @@ describe('round 4: money into a card and a Cash out typed as an expense', () => 
     logMoneyIn({ name: 'Gift', amount: 1000, currency: base() as Currency, sourceType: 'gift', receivedDate: localTodayISO(), status: 'confirmed', paymentMethodId: pm })
     expect(card(pm)).toMatchObject({ owed: 0, credit: 600 })
     expect(figures(pm).nw).toBe(bought.nw + 1000)
+  })
+
+  it('the card being the default method: Money in starts on its account, so a salary saved untouched is still income', () => {
+    const pm = addCard()
+    s().updatePaymentMethod(pm, { isDefault: true })
+    const start = moneyInDefaultMethodId(s().paymentMethods)
+    expect(start).toBe(cib)
+    logMoneyIn({ name: 'Salary', amount: 1000, currency: base() as Currency, sourceType: 'salary', receivedDate: localTodayISO(), status: 'confirmed', paymentMethodId: start })
+    expect(stats().receivedIncome).toBe(1000)
+    expect(card(pm).owed).toBe(0)
   })
 
   it('money in to an account is still an income event', () => {
