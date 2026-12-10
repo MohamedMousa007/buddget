@@ -44,7 +44,7 @@ export function videoDurationMs(file: File): Promise<number | null> {
 export type UploadProblem = 'quota' | 'rate' | 'type' | 'size' | 'duration' | 'network'
 export type UploadResult = { ok: true; attachment: Attachment } | { ok: false; problem: UploadProblem }
 
-/** The server's refusal as a reason the person can act on: the monthly limit, too many uploads, or the file itself. */
+/** The upload route's refusal (`problem`: quota | type | size | duration, or 429) as a reason the person can act on. */
 export function uploadProblem(status: number, body: unknown): UploadProblem {
   if (status === 429) return 'rate'
   const p = (body as { problem?: unknown } | null)?.problem
@@ -82,7 +82,11 @@ export async function uploadSupportAttachment(original: File, durationMs?: numbe
     const headers: Record<string, string> = { 'Content-Type': file.type, 'x-upsert': 'false', 'cache-control': 'max-age=3600' }
     const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
     if (key) headers.apikey = key
-    if (!(await putWithProgress(signedUrl, headers, file, onProgress))) return { ok: false, problem: 'network' }
+    if (!(await putWithProgress(signedUrl, headers, file, onProgress))) {
+      // Frees the reserved quota now; it would otherwise lapse when the upload link expires.
+      void apiFetchAuth('/api/support/attachments', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path }) }).catch(() => undefined)
+      return { ok: false, problem: 'network' }
+    }
     const attachment: Attachment = durationMs ? { path, mime: file.type, size: file.size, duration_ms: durationMs } : { path, mime: file.type, size: file.size }
     return { ok: true, attachment }
   } catch {

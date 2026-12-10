@@ -15,6 +15,7 @@ import { assignmentAllowed } from '@/lib/support/assignment'
 import { parseMentions, stripMentions } from '@/lib/support/mentions'
 import { isTicketStatus, transitionError, type TicketStatus } from '@/lib/support/transitions'
 import { linearIssueUrl, parseLinearRef } from '@/lib/support/linearLink'
+import { newMarkerNonce, signedLinearDraftUrl } from '@/lib/integrations/linearMarker'
 import { readAttachments, SUPPORT_BUCKET } from '@/lib/support/attachments'
 import type { ServiceClient } from '@/lib/supabase/service'
 
@@ -41,17 +42,21 @@ export async function GET(req: Request, { params }: Params) {
     ctx.service.from('admin_staff').select('id, display_name, email').eq('status', 'active').order('display_name').limit(STAFF_LIMIT),
   ])
   if (!ticket.data) return bad('Ticket not found.', 404)
+  const t = ticket.data
   const list = messages.data ?? []
   // A teammate opening the ticket reads it for the desk: the "new reply" dot clears up to the newest message shown.
   const mark = nextReadMark(list, ticket.data.staff_last_read_at)
   if (mark) await ctx.service.from('support_tickets').update({ staff_last_read_at: mark }).eq('id', id)
+  // The marker nonce stays server-side; the draft link is issued per click by the `linear_draft` op.
+  const { linear_marker_nonce: _nonce, ...shown } = t
   return json({
-    ticket: { ...ticket.data, requester_email: maskIf(ctx, ticket.data.requester_email) },
+    ticket: { ...shown, requester_email: maskIf(ctx, t.requester_email) },
     messages: await signThreadAttachments(ctx.service, list),
     collaborators: (collaborators.data ?? []).map((c) => c.staff_id),
     events: events.data ?? [],
     staff: (staff.data ?? []).map((s) => ({ id: s.id, name: s.display_name || s.email })),
     me: ctx.staff.id,
+    linearDraftAvailable: Boolean(process.env.LINEAR_WEBHOOK_SECRET),
   })
 }
 
@@ -88,7 +93,7 @@ export async function POST(req: Request, { params }: Params) {
 
   const { data: ticket } = await ctx.service
     .from('support_tickets')
-    .select('id, number, user_id, subject, status, priority, priority_suggested, category, created_at, first_response_at, assignee_id, linear_issue_id')
+    .select('id, number, user_id, subject, status, priority, priority_suggested, category, created_at, first_response_at, assignee_id, linear_issue_id, kind, platform, app_version, reopen_count')
     .eq('id', id)
     .maybeSingle()
   if (!ticket) return bad('Ticket not found.', 404)
@@ -198,13 +203,27 @@ export async function POST(req: Request, { params }: Params) {
     return json({ ok: true })
   }
 
+  if (body?.op === 'linear_draft') {
+    // A fresh single-use nonce per click: the webhook links only with the latest one and consumes it on the first link.
+    const secret = process.env.LINEAR_WEBHOOK_SECRET
+    if (!secret) return bad('Linear webhook secret is not set. Link an existing issue instead.', 503)
+    if (ticket.linear_issue_id) return bad('This ticket is already linked to Linear.', 409)
+    const nonce = newMarkerNonce()
+    const { data: issued, error } = await ctx.service.from('support_tickets').update({ linear_marker_nonce: nonce }).eq('id', id).is('linear_issue_id', null).select('id')
+    if (error) return bad('Update failed.', 500)
+    if (!issued?.length) return bad('This ticket is already linked to Linear.', 409)
+    const url = signedLinearDraftUrl({ number: ticket.number, category: ticket.category, priority: ticket.priority, area: ticket.kind || null, platform: ticket.platform ?? null, version: ticket.app_version ?? null, reopenCount: ticket.reopen_count ?? 0 }, nonce, secret)
+    return json({ ok: true, url })
+  }
+
   if (body?.op === 'linear_link') {
     const ref = parseLinearRef(body.ref ?? '')
     if (!ref) return bad('Paste a Linear issue id like BUD-412, or its linear.app link.')
     // Re-pointing an existing link moves which issue drives the ticket: the same right as unlinking.
     if (ticket.linear_issue_id && !canManage) return bad('Your role does not allow this.', 403)
     const url = linearIssueUrl(ref.identifier, ref.workspace ?? process.env.LINEAR_WORKSPACE ?? undefined)
-    const { error } = await ctx.service.from('support_tickets').update({ linear_issue_id: ref.identifier, linear_issue_url: url }).eq('id', id)
+    // A manual link also retires any marker issued for this ticket.
+    const { error } = await ctx.service.from('support_tickets').update({ linear_issue_id: ref.identifier, linear_issue_url: url, linear_marker_nonce: null }).eq('id', id)
     if (error) return bad('Update failed.', 500)
     await ctx.service.from('support_ticket_events').insert({ ticket_id: id, kind: 'linked', to_value: ref.identifier, actor_type: 'staff', actor_staff_id: ctx.staff.id })
     await ctx.audit('support.linear_link', { ...target, summary: `Linked ticket #${ticket.number} to ${ref.identifier}` })

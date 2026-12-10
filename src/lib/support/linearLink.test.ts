@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { draftDescription, linearIssueUrl, linearNewUrl, parseIssueCreate, parseLinearRef, scrubPii, TICKET_MARKER } from './linearLink'
 
+const MARKER = `${'buddget-ticket:'} 124.0123456789abcdef0123456789abcdef`
 const facts = { number: 124, category: 'bug', priority: 'high', area: 'sms', platform: 'ios', version: '1.0.3', reopenCount: 0 }
 
 describe('parseLinearRef', () => {
@@ -21,20 +22,25 @@ describe('parseLinearRef', () => {
 })
 
 describe('linear.new draft', () => {
-  it('carries facts and the marker, never user text', () => {
-    const url = new URL(linearNewUrl(facts))
+  it('carries facts and the given signed marker, never user text', () => {
+    const url = new URL(linearNewUrl(facts, MARKER))
     expect(url.origin).toBe('https://linear.new')
     expect(url.searchParams.get('title')).toBe('Ticket #124: bug')
     expect(url.searchParams.get('priority')).toBe('high')
     const d = url.searchParams.get('description')!
-    expect(d).toContain(`${TICKET_MARKER} 124`)
+    expect(d.endsWith(MARKER)).toBe(true)
     expect(d).toContain('Area: sms')
     expect(url.toString().length).toBeLessThan(7000)
   })
   it('maps normal to Linear medium', () => {
-    expect(new URL(linearNewUrl({ ...facts, priority: 'normal' })).searchParams.get('priority')).toBe('medium')
+    expect(new URL(linearNewUrl({ ...facts, priority: 'normal' }, MARKER)).searchParams.get('priority')).toBe('medium')
   })
-  it('notes a reopened ticket', () => expect(draftDescription({ ...facts, reopenCount: 2 })).toContain('Reopened: 2x'))
+  it('uses only the parameters Linear documents for linear.new, with its priority values', () => {
+    const url = new URL(linearNewUrl(facts, MARKER))
+    expect([...url.searchParams.keys()].sort()).toEqual(['description', 'priority', 'title'])
+    for (const p of ['urgent', 'high', 'normal', 'low']) expect(['urgent', 'high', 'medium', 'low']).toContain(new URL(linearNewUrl({ ...facts, priority: p }, MARKER)).searchParams.get('priority'))
+  })
+  it('notes a reopened ticket', () => expect(draftDescription({ ...facts, reopenCount: 2 }, MARKER)).toContain('Reopened: 2x'))
 })
 
 describe('scrubPii', () => {
@@ -53,7 +59,7 @@ describe('scrubPii', () => {
 
 describe('parseIssueCreate (webhook)', () => {
   const body = (over: object = {}) => ({ type: 'Issue', action: 'create', data: { identifier: 'BUD-412', description: `stuff\n\n${TICKET_MARKER} 124` }, ...over })
-  it('links by the marker', () => expect(parseIssueCreate(body())).toEqual({ identifier: 'BUD-412', ticketNumber: 124 }))
+  it('hands a marked description to the route, which verifies the signature', () => expect(parseIssueCreate(body())).toEqual({ identifier: 'BUD-412', description: `stuff\n\n${TICKET_MARKER} 124` }))
   it('ignores updates, other types, missing markers and bad identifiers', () => {
     expect(parseIssueCreate(body({ action: 'update' }))).toBeNull()
     expect(parseIssueCreate(body({ type: 'Comment' }))).toBeNull()
