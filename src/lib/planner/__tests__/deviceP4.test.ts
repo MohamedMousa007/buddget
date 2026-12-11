@@ -8,6 +8,8 @@ import { debtPlanPatch, EMPTY_PLAN_DRAFT, personLender } from '@/lib/debts/planF
 import { debtFromRow, debtToRow } from '@/lib/supabase/remote/mappers/debtMapper'
 import { buildPlannerPlan, type PlannerState } from '../profile/fromState'
 import { rankOrder } from '../review/choices'
+import { saveFields } from '../flow/answers'
+import type { AnswerStore } from '../profile/confirmAnswer'
 import type { Loose } from '../types'
 
 const NOW = new Date('2026-12-11T12:00:00Z')
@@ -63,5 +65,30 @@ describe('P4 on the device records', () => {
 
   test('the instalment marked Legal action is suggested first', () => {
     expect(rankOrder(plan, null)).toEqual(['d.app', 'pm.card', 'd.bro'])
+  })
+})
+
+// iOS recheck (dev b0c051c4): the builder asked the instalment's standing first ("Neither"); later the Debts sheet set
+// "Legal action". The record is the source of truth for what its sheet holds: a standing on the record overrides an
+// older builder answer about the same debt (the question is not asked again once the record has one).
+describe('a standing set on the debt sheet after the builder answered "Neither"', () => {
+  const open = synced({ ...fridge, standing: null } as Debt)
+  const s0 = { ...state, debts: [open, card, brother] } as PlannerState
+  const store: AnswerStore = { plannerAnswers: [], writePlannerAnswer: (a, drop) => { store.plannerAnswers = [...store.plannerAnswers.filter((x) => !drop.includes(x.id)), a] } }
+  let n = 0
+  const deps = { newId: () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`, now: () => new Date(NOW.getTime() + n * 1000) }
+
+  test('the later Legal action on the record wins and the instalment leads the order again', () => {
+    const { read, plan } = buildPlannerPlan(s0, NOW)
+    const q = (plan.questions as Loose[]).find((x) => /^debt\.(standing|security):d\.app$/.test(x.id))
+    expect(q, 'the builder asks the instalment standing').toBeTruthy()
+    const neither = (q.options as string[]).find((o) => /^(Neither|No)$/.test(o))!
+    expect(saveFields(store, read.profile, q, { choice: q.id.startsWith('debt.standing') ? [neither] : neither } as never, AT, deps)).toEqual({ ok: true })
+    const answered = { ...s0, plannerAnswers: store.plannerAnswers } as PlannerState
+    expect(rankOrder(buildPlannerPlan(answered, NOW).plan, null)[0]).not.toBe('d.app')
+    // Later, on the Debts tab: Edit > If a payment is missed > Legal action (debtPlanPatch through updateDebt and sync).
+    const edited = synced({ ...open, ...debtPlanPatch('installment', { ...EMPTY_PLAN_DRAFT, standing: 'legal' }) } as Debt)
+    const after = buildPlannerPlan({ ...answered, debts: [edited, card, brother] } as PlannerState, NOW).plan
+    expect(rankOrder(after, null)[0]).toBe('d.app')
   })
 })

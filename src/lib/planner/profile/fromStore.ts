@@ -256,7 +256,22 @@ export function fromStore(app: PlannerRecords, { at, builder = {} }: { at: strin
   // A kind with no record is absent, as the engine's profile has it; `planner.$empty` keeps an empty list.
   for (const k of LISTS) if (!p[k].length && !(planner.$empty ?? ['incomes', 'accounts']).includes(k)) delete p[k]
   delete p.$empty
-  return applyAnswers(p, builder.answers ?? [], at)
+  return applyAnswers(p, (builder.answers ?? []).filter((e) => !recordHoldsStanding(e.q, debts, pms)), at)
+}
+
+/**
+ * The record is the source of truth for what its own sheet holds: once a debt (or a card's debt) carries "If a payment
+ * is missed", an older builder answer that the record now settles no longer applies. The standing question is not
+ * asked while the record has one, and the cheques question not once it says legal action or a relationship, so the
+ * record's value is always the later word. A cheques answer on a debt the record calls standard still adds to it.
+ */
+function recordHoldsStanding(q: string, debts: DebtRecord[], pms: AccountRecord[]): boolean {
+  const m = /^debt\.(standing|security):(.+)$/.exec(q)
+  if (!m) return false
+  const id = m[2]
+  const debt = debts.find((d) => d.id === id) ?? (pms.some((x) => x.id === id) ? debts.find((d) => d.debtType === 'credit_card' && d.linkedPaymentMethodId === id) : undefined)
+  if (!debt?.standing) return false
+  return m[1] === 'standing' || debt.standing === 'legal' || debt.standing === 'relational'
 }
 
 /**
