@@ -907,3 +907,18 @@ test('QA1-6b', 'a pay dated today has arrived: it is in the balance, not an inco
   const pl = quick(p)
   ok(pl.cashflow.periods[0].start === '2026-12-01' && pl.cashflow.periods[0].income === 0 && pl.cashflow.periods.some((x: Loose) => x.start === '2027-01-01' && x.income > 0), `first period income ${pl.cashflow.periods[0].income}`)
 })
+test('BUD-130', 'a quarterly cost with no due date inside the look-ahead is left out and said so, never planned with no date (web crash, Dec 9)', () => {
+  const quarterly = (anchor: Loose): Loose => ({ id: 'sp.club', cat: 'subscriptions.item', label: 'Club', value: E(900), cadence: { type: 'quarterly', anchor }, prov: conf })
+  // Starts more than the 13-month look-ahead out; dates so old that the quarterly cap (400) never reaches today.
+  for (const anchor of ['2028-06-15', '1900-01-01']) {
+    const p = base(); p.spend = [quarterly(anchor)]
+    const pl = quick(p, { asOf: '2026-12-01' })
+    ok(!pl.n.irregular.some((x: Loose) => x.id === 'sp.club') && pl.n.irregular.every((x: Loose) => typeof x.due === 'string'), `${anchor}: not a known cost with no date`)
+    const w = pl.warnings.find((x: Loose) => x.id === 'sp.club')
+    ok(w?.code === 'not_due_yet' && w.drops === false, `${anchor}: said so, without holding money out (${w?.code})`)
+  }
+  // Inside the look-ahead it is still a known cost on its first date.
+  const p = base(); p.spend = [quarterly('2027-06-15')]
+  const pl = quick(p, { asOf: '2026-12-01' })
+  ok(pl.n.irregular.find((x: Loose) => x.id === 'sp.club')?.due === '2027-06-15' && !pl.warnings.some((x: Loose) => x.code === 'not_due_yet'), 'due on its start date')
+})

@@ -255,7 +255,11 @@ export function normalize(profile: Loose, snap: Loose, policy: Loose, asOf: Loos
     if (cadence.type === 'annual' || cadence.type === 'quarterly' || cadence.type === 'once') {
       // A yearly bill whose next due date was given is looked for from that date, however far out it is.
       const from = cadence.next > asOf ? cadence.next : asOf
-      const due = cadence.type === 'once' ? cadence.date : occurrences(cadence, from, addMonths(from, policy.knownCostLookaheadMonths))[0]
+      const until = addMonths(from, policy.knownCostLookaheadMonths)
+      const due = cadence.type === 'once' ? cadence.date : occurrences(cadence, from, until)[0]
+      // BUD-130: a quarterly cost that first falls due beyond the look-ahead has no due date to save towards yet. It is
+      // not due within the plan's window, so it is left out and said so, never carried on with no date.
+      if (due === undefined) { warn('not_due_yet', s.id, `"${label}"`, `nothing is due before ${until}, so it is not planned yet`, false); continue }
       lumpy.push({ id: s.id, cat: s.cat, label, value: s.value, due, cadence, social, // A yearly or one-off cost the person says they pay is a known cost, whatever its category (N2-9); only a
       // goal is a wish.
       essential: true, paceAfter: cadence.type === 'once' ? null : perMonth(c.minor, cadence), prov: s.prov })
