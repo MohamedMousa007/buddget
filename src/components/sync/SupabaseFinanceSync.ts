@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { useSyncFailures } from '@/lib/store/useSyncFailures'
-import { baselineAfterFlush, flushRetryDelay } from './flushBaseline'
+import { baselineAfterFlush, flushRetryDelay, reconnectDelay } from './flushBaseline'
 import { countReplaced, sentRows, type SentRows } from './replacedEdits'
 import { refusedUndos } from '@/lib/store/undoWatch'
 import { baselineForBoot, saveFingerprint } from './flushedFingerprint'
@@ -643,7 +643,7 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
     // Reconnect trigger: when the device comes back online, push queued local
     // edits + pull server truth (same parallel path as pull-to-refresh), then
     // replay any SMS the native bridge queued while offline. Debounced 2 s so
-    // a flapping connection doesn't stampede the server. Never touches
+    // a flapping connection doesn't stampede the server, plus up to 3 s of jitter (reconnectDelay). Never touches
     // dataReady — rows merge in place with no loading state.
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null
     const unsubNet = subscribeNetwork((online) => {
@@ -672,7 +672,7 @@ export function SupabaseFinanceSync({ userId }: { userId: string }) {
             }
           } catch { /* next app open drains */ }
         })()
-      }, 2000)
+      }, reconnectDelay())
     })
 
     return () => {

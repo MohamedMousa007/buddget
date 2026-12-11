@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { baselineAfterFlush, flushRetryDelay } from './flushBaseline'
+import { baselineAfterFlush, flushRetryDelay, reconnectDelay } from './flushBaseline'
 import { emptySnapshot } from '@/lib/supabase/remote/snapshot'
 
 describe('baselineAfterFlush', () => {
@@ -29,5 +29,13 @@ describe('flushRetryDelay', () => {
     expect([0, 1, 2, 3, 4].map(flushRetryDelay)).toEqual([2_000, 6_000, 15_000, 30_000, 60_000])
     expect(flushRetryDelay(5)).toBe(60_000)
     expect(flushRetryDelay(500)).toBe(60_000)
+  })
+})
+
+describe('reconnectDelay (BUD-127)', () => {
+  it('keeps the 2 s debounce and spreads devices over the next 3 s', () => {
+    expect(reconnectDelay(() => 0)).toBe(2_000)
+    expect(reconnectDelay(() => 0.5)).toBe(3_500)
+    expect(reconnectDelay(() => 0.999)).toBe(4_997)
   })
 })

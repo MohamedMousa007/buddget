@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { observeRequest } from '@/hooks/useNetworkStatus'
 
 export const SECOND_FACTOR_CODE = 'second_factor_required'
 export const SECOND_FACTOR_HEADER = 'x-second-factor-required'
@@ -94,7 +95,8 @@ export async function noteSecondFactorResponse(res: Response, checkBody = true):
 
 /** fetch for supabase-js: every PostgREST/sync call passes through here. Never alters the response. */
 export const secondFactorAwareFetch: typeof fetch = async (input, init) => {
-  const res = await fetch(input, init)
+  // BUD-127: a Supabase answer is proof the network works; a failure may ask for one reachability check.
+  const res = await observeRequest(() => fetch(input, init))
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   return noteSecondFactorResponse(res, url.includes('/rest/v1/'))
 }

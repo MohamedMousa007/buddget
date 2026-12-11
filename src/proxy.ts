@@ -93,6 +93,12 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
+  // BUD-127: the app's reachability probe. Answer it before any Supabase work (no session refresh, no auth read), so a
+  // fleet of devices checking their connection never costs the database anything. CORS lets the app read the `ok` body.
+  if (pathname === '/api/health') {
+    return withNativeApiCors(request, NextResponse.next())
+  }
+
   let supabaseResponse = next()
   const cookieDomain = supabaseCookieDomain(request.nextUrl.hostname)
   const writtenAuthCookies = new Set<string>()

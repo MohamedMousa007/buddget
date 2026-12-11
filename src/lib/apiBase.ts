@@ -1,4 +1,5 @@
 import { noteSecondFactorResponse } from '@/lib/auth/secondFactorGate'
+import { observeRequest } from '@/hooks/useNetworkStatus'
 import { appHostFor, appHostForRedirects, configuredAdminHost, normalizeHost } from '@/lib/admin/host'
 
 /**
@@ -97,10 +98,10 @@ export async function buildAuthHeaders(init?: HeadersInit): Promise<Headers> {
 /** Authenticated fetch — Bearer JWT on Capacitor, cookies on web. */
 export async function apiFetchAuth(input: string, init?: RequestInit): Promise<Response> {
   const headers = await buildAuthHeaders(init?.headers)
-  return noteSecondFactorResponse(await fetch(apiUrl(input), { ...init, headers }))
+  return noteSecondFactorResponse(await observeRequest(() => fetch(apiUrl(input), { ...init, headers })))
 }
 
 /** Convenience wrapper around `fetch` that prepends the API base when present. */
 export function apiFetch(input: string, init?: RequestInit): Promise<Response> {
-  return fetch(apiUrl(input), init)
+  return observeRequest(() => fetch(apiUrl(input), init))
 }

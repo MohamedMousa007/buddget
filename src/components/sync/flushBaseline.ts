@@ -20,3 +20,14 @@ const RETRY_DELAYS_MS = [2_000, 6_000, 15_000, 30_000, 60_000]
 export function flushRetryDelay(attempt: number): number {
   return RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)]
 }
+
+const RECONNECT_BASE_MS = 2_000
+const RECONNECT_SPREAD_MS = 3_000
+
+/**
+ * Wait before the reconnect sync (BUD-127): the 2 s debounce against a flapping connection, plus up to 3 s of jitter so
+ * devices that come back together (an outage ends, a probe flips many apps online at once) don't hit the database in step.
+ */
+export function reconnectDelay(random: () => number = Math.random): number {
+  return RECONNECT_BASE_MS + Math.floor(random() * RECONNECT_SPREAD_MS)
+}
