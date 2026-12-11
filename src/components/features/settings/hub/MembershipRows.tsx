@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Crown } from 'lucide-react'
 import { ProPlanRow } from '@/components/features/membership/ProPlanRow'
 import { TierBadge } from '@/components/features/membership/TierBadge'
@@ -13,7 +14,11 @@ import { useRewardsCopy } from '@/lib/i18n/rewardsCopy'
 import { useSettingsHubCopy } from '@/lib/i18n/settingsHubCopy'
 import { formatFounderNumber } from '@/lib/loyalty/loyaltyApi'
 import { useLocale } from '@/lib/i18n'
+import { SkeletonList } from '@/components/ui/SkeletonList'
 import { cn } from '@/lib/utils'
+
+/** A plan read that never settles (stalled connection) stops holding the space after this long. */
+const PENDING_MAX_MS = 8000
 
 /** The Membership group of the settings hub: the Pro row, Rewards with the tier badge, Invite friends, and the Founders club for founders and beta testers. Absent while billing is off. */
 export function MembershipRows() {
@@ -23,6 +28,23 @@ export function MembershipRows() {
   const { locale } = useLocale()
   const Chevron = locale === 'ar' ? ChevronLeft : ChevronRight
   const me = useBillingStore((s) => s.me)
+  const failed = useBillingStore((s) => s.error)
+  const pending = me === null && !failed
+  const [stalled, setStalled] = useState(false)
+  useEffect(() => {
+    if (!pending) return
+    const id = window.setTimeout(() => setStalled(true), PENDING_MAX_MS)
+    return () => window.clearTimeout(id)
+  }, [pending])
+  // Hold the group's space until the plan is read: appearing late pushed every section below it (CLS 0.200 on /settings).
+  if (pending && !stalled) {
+    return (
+      <section aria-hidden data-testid="membership-pending">
+        <p className="px-1 pb-1.5 pt-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--color-brand-text-muted)]">{hub.page.membership}</p>
+        <SkeletonList rows={3} />
+      </section>
+    )
+  }
   if (!billingOn(me)) return null
   const rewards = me?.rewards ?? null
   const tier = rewards?.tier?.key
