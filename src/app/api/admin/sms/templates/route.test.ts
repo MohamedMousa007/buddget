@@ -10,6 +10,8 @@ const state = vi.hoisted(() => ({
   filters: [] as Array<[string, unknown[]]>,
   report: { ok: true, checked: 0, regressions: [] as unknown[] },
   cases: [{}, {}, {}] as unknown[],
+  /** Rows an update's `.select()` returns; null keeps the default (the patch itself). */
+  updated: null as unknown,
 }))
 
 vi.mock('@/lib/server/admin/guard', async () => {
@@ -33,7 +35,7 @@ const from = (table: string) => {
   c.update = (r: Record<string, unknown>) => { row = r; state.updates.push({ table, row: r }); return c }
   c.single = async () => state.template
   c.then = (res: (v: unknown) => unknown) =>
-    Promise.resolve(table === 'sms_parse_log' ? { data: state.flagged, error: null } : { data: row ?? state.list, error: null }).then(res)
+    Promise.resolve(table === 'sms_parse_log' ? { data: state.flagged, error: null } : { data: row ? (state.updated ?? row) : state.list, error: null }).then(res)
   return c
 }
 
@@ -51,6 +53,7 @@ beforeEach(() => {
   state.rpc = { data: [{ template_id: 't1' }], error: null }
   state.list = []
   state.report = { ok: true, checked: 0, regressions: [] }
+  state.updated = null
   invalidate.mockReset()
   audit.mockReset()
   stepUp.mockReset().mockResolvedValue(true)
@@ -169,5 +172,76 @@ describe('delete (N11b)', () => {
   it('busts the curated cache', async () => {
     await POST(post({ op: 'delete', id: 't1' }))
     expect(invalidate).toHaveBeenCalled()
+  })
+})
+
+describe('retire and release (BUD-133)', () => {
+  const quarantined = { status: 'quarantined', tier: 'template', prev_tier: 'curated_db', quarantined_at: '2026-08-05T14:58:05Z', failure_count: 5, hard_fail: true }
+  beforeEach(() => {
+    state.template = { data: { ...quarantined }, error: null }
+    state.updated = [{ id: 't1' }]
+  })
+
+  it('retire leaves the row a shadow disagreement leaves, keeping it, and audits it', async () => {
+    const res = await POST(post({ op: 'retire', id: 't1', code: '123456' }))
+    expect(res.status).toBe(200)
+    expect(state.updates).toHaveLength(1)
+    const row = state.updates[0]!.row
+    expect(row).toEqual({ status: 'retired', retired_at: expect.any(String), ai_enabled: false, updated_at: row.retired_at })
+    expect(state.filters).toContainEqual(['eq', ['status', 'quarantined']])
+    expect(invalidate).toHaveBeenCalled()
+    expect(audit).toHaveBeenCalledWith('sms.template_retire', expect.objectContaining({ targetType: 'sms_template', targetId: 't1', metadata: expect.objectContaining({ failureCount: 5, hardFail: true, status: 'retired' }) }))
+  })
+
+  it('release leaves the row a shadow exoneration leaves: previous tier back, counters cleared', async () => {
+    const res = await POST(post({ op: 'release', id: 't1', code: '123456' }))
+    expect(res.status).toBe(200)
+    const row = state.updates[0]!.row
+    expect(row).toEqual({ status: 'active', tier: 'curated_db', prev_tier: null, shadow_agreements: 0, failure_count: 0, hard_fail: false, quarantined_at: null, updated_at: expect.any(String) })
+    expect(audit).toHaveBeenCalledWith('sms.template_release', expect.objectContaining({ metadata: expect.objectContaining({ tier: 'curated_db', status: 'active' }) }))
+  })
+
+  it('release keeps the current tier when none was remembered', async () => {
+    state.template = { data: { ...quarantined, prev_tier: null, quarantined_at: null, failure_count: 0, hard_fail: false }, error: null }
+    await POST(post({ op: 'release', id: 't1', code: '123456' }))
+    expect(state.updates[0]!.row).toMatchObject({ tier: 'template', status: 'active' })
+  })
+
+  it.each(['active', 'retired', 'exported'])('refuses a %s template and asks for no step-up', async (status) => {
+    state.template = { data: { ...quarantined, status }, error: null }
+    for (const op of ['retire', 'release']) {
+      const res = await POST(post({ op, id: 't1' }))
+      expect(res.status).toBe(400)
+    }
+    expect(stepUp).not.toHaveBeenCalled()
+    expect(state.updates).toHaveLength(0)
+    expect(audit).not.toHaveBeenCalled()
+  })
+
+  it('needs a step-up and changes nothing without one', async () => {
+    stepUp.mockResolvedValue(false)
+    expect((await POST(post({ op: 'retire', id: 't1' }))).status).toBe(401)
+    expect((await POST(post({ op: 'release', id: 't1' }))).status).toBe(401)
+    expect(state.updates).toHaveLength(0)
+    expect(audit).not.toHaveBeenCalled()
+  })
+
+  it('is forbidden without sms.manage', async () => {
+    state.guard = guard(['sms.view'])
+    expect((await POST(post({ op: 'release', id: 't1' }))).status).toBe(403)
+    expect(state.updates).toHaveLength(0)
+  })
+
+  it('reports a conflict when a shadow verdict got there first', async () => {
+    state.updated = []
+    const res = await POST(post({ op: 'retire', id: 't1', code: '123456' }))
+    expect(res.status).toBe(409)
+    expect(audit).not.toHaveBeenCalled()
+    expect(invalidate).not.toHaveBeenCalled()
+  })
+
+  it('returns 404 for an unknown template', async () => {
+    state.template = { data: null, error: { code: 'PGRST116' } }
+    expect((await POST(post({ op: 'retire', id: 'nope' }))).status).toBe(404)
   })
 })

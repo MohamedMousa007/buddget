@@ -4,6 +4,7 @@ import {
   statusChip,
   failureRate,
   matchesFilter,
+  quarantineSummary,
   type TemplateFilter,
 } from './templateHealthDisplay'
 
@@ -72,5 +73,27 @@ describe('filters', () => {
   it('needs-attention catches anything not actively parsing, at either reach', () => {
     // The quarantined Template and the retired Curated DB row — both need a human.
     expect(count('unhealthy')).toBe(2)
+  })
+})
+
+describe('quarantineSummary (BUD-133)', () => {
+  const now = Date.parse('2026-12-11T12:00:00Z')
+  const q = (over: Record<string, unknown>) => ({ quarantined_at: null, failure_count: 0, match_count: 0, hard_fail: false, ...over }) as never
+
+  it('gives the failures behind a soft quarantine and its age in days', () => {
+    expect(quarantineSummary(q({ quarantined_at: '2026-08-05T14:58:05Z', failure_count: 5, match_count: 5 }), now)).toEqual({ reason: '5 of 5 matches failed', age: '127 days' })
+  })
+
+  it('names a hard signal first', () => {
+    expect(quarantineSummary(q({ quarantined_at: '2026-12-10T12:00:00Z', failure_count: 1, match_count: 9, hard_fail: true }), now)).toEqual({ reason: 'Hard signal', age: '1 day' })
+  })
+
+  it('says when no date and no failure were recorded instead of looking new', () => {
+    expect(quarantineSummary(q({}), now)).toEqual({ reason: 'No failure recorded', age: 'Date not recorded' })
+  })
+
+  it('reads a quarantine from earlier today as today, never as negative', () => {
+    expect(quarantineSummary(q({ quarantined_at: '2026-12-11T11:00:00Z' }), now).age).toBe('Since today')
+    expect(quarantineSummary(q({ quarantined_at: '2026-12-11T13:00:00Z' }), now).age).toBe('Since today')
   })
 })

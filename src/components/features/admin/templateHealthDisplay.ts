@@ -81,3 +81,24 @@ export function matchesFilter(
   if (filter === 'unhealthy') return tpl.status !== 'active'
   return tpl.tier === filter
 }
+
+const DAY_MS = 86_400_000
+
+/**
+ * BUD-133: why a quarantined template is held and since when, for the Health cell. A quarantine with no recorded date
+ * says so plainly rather than looking new, since the admin to-do only fires for dated ones.
+ */
+export function quarantineSummary(
+  tpl: Pick<SmsTemplateRow, 'quarantined_at' | 'failure_count' | 'match_count' | 'hard_fail'>,
+  now: number = Date.now(),
+): { reason: string; age: string } {
+  const reason = tpl.hard_fail
+    ? 'Hard signal'
+    : tpl.failure_count > 0
+      ? `${tpl.failure_count} of ${tpl.match_count} matches failed`
+      : 'No failure recorded'
+  const since = tpl.quarantined_at ? Date.parse(tpl.quarantined_at) : NaN
+  if (Number.isNaN(since)) return { reason, age: 'Date not recorded' }
+  const days = Math.max(0, Math.floor((now - since) / DAY_MS))
+  return { reason, age: days === 0 ? 'Since today' : `${days} ${days === 1 ? 'day' : 'days'}` }
+}
