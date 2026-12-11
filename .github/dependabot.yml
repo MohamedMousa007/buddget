@@ -6,8 +6,16 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      sentry:
+        patterns: ["@sentry/*"]
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # 7.1 / 16.5 add React Compiler lint errors on 33 existing sites; lift after that cleanup.
+      - dependency-name: eslint-plugin-react-hooks
+        versions: [">=7.1.0"]
+      - dependency-name: eslint-config-next
+        versions: [">=16.5.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
