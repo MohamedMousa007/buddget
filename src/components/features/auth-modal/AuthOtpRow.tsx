@@ -27,7 +27,7 @@ export function AuthOtpRow({ value, onChange, disabled, onComplete }: AuthOtpRow
   const inputRef = useRef<HTMLInputElement>(null)
   const wasDisabled = useRef(false)
   const onCompleteRef = useRef(onComplete)
-  onCompleteRef.current = onComplete
+  useEffect(() => { onCompleteRef.current = onComplete })
 
   useEffect(() => {
     const r = nextAutoSubmit(digits, lastSubmitted.current, !!disabled)

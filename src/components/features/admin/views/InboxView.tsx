@@ -45,6 +45,7 @@ export default function InboxView() {
   const route = useAdminRoute()
   const [tab, setTab] = useState<Tab>('mine')
   const [creating, setCreating] = useState(false)
+  const [now] = useState(Date.now) // ponytail: frozen at mount; the list refetches, a stale "stale" count for one view is fine
   const { data, error, loading, refresh } = useAdminQuery<ListData>(`/api/admin/inbox?tab=${tab}`)
   const openId = route.params.todo ?? null
   const open = (id: string | null) => adminNavigate('inbox', id ? { todo: id } : {}, { replace: true })
@@ -57,7 +58,7 @@ export default function InboxView() {
   ]
 
   const items = data?.items ?? []
-  const stale = items.filter((i) => i.status === 'open' && Date.now() - Date.parse(i.dueAt) > DAY).length
+  const stale = items.filter((i) => i.status === 'open' && now - Date.parse(i.dueAt) > DAY).length
   const failed = items.filter((i) => i.deliveryFailed).length
   const tabs = [
     { value: 'mine' as const, label: 'Mine', count: data?.counts.mine },

@@ -62,7 +62,7 @@ test.describe('O4 pause, resume, back, skip with a sheet open', () => {
     // P3: Pause lands on Flow with progress; record keeps stop and paused
     await page.locator('.tour-say').getByRole('button', { name: 'Pause', exact: true }).click()
     await page.waitForTimeout(2500)
-    let rec = await record(page)
+    const rec = await record(page)
     out('P3 Pause lands on Flow', /\/flow/.test(page.url()), page.url().replace(/^.*buddget.app/, ''))
     out('P3 record paused at income', rec?.tour?.paused === true && rec?.tour?.stop === 'income', JSON.stringify(rec?.tour))
 

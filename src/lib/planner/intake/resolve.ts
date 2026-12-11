@@ -166,7 +166,7 @@ export function guard(c: Loose, { utterance, guided = false }: Loose = {}) {
   const fractions: Loose = [[/(^|[^a-z؀-ۿ])(نصها|نصه|نصهم|نص|نصف|half)(?![a-z])/, 0.5], [/(^|[^a-z؀-ۿ])(ربعها|ربعه|ربع|quarter)(?![a-z])/, 0.25], [/(^|[^a-z؀-ۿ])(تلتها|تلته|تلت|ثلث|third)(?![a-z])/, 1 / 3]].filter(([re]: Loose) => re.test(fq)).map(([, x]: Loose) => x)
   const unread = new Set<Loose>()
   for (const f of fields) {
-    let i = nums.findIndex((t: Loose) => fits(f, t))
+    const i = nums.findIndex((t: Loose) => fits(f, t))
     if (i === -1 && f.what === 'amount') {
       const k = nums.findIndex((t: Loose) => t.unit === 'plain' && fractions.some((x: Loose) => cents(t.value * x) === cents(f.value)))
       if (k !== -1) { used.add(k); spoken = true; continue }
