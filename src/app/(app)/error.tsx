@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
-import { captureAppError } from '@/lib/crash/init'
+import { captureAppError, reportIdOf, subscribeReports } from '@/lib/crash/init'
 import { useT } from '@/lib/i18n'
 
 export default function RouteError({
@@ -13,11 +13,11 @@ export default function RouteError({
   reset: () => void
 }) {
   const t = useT().systemPages.routeError
-  const [reportId, setReportId] = useState<string | undefined>()
+  const reportId = useSyncExternalStore(subscribeReports, () => reportIdOf(error), () => undefined)
 
   useEffect(() => {
     console.error(error)
-    setReportId(captureAppError(error, 'route'))
+    captureAppError(error, 'route')
   }, [error])
 
   return (

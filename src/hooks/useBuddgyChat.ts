@@ -118,25 +118,31 @@ export function useBuddgyChat() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [items, step])
 
-  const newChat = useCallback(() => {
+  /** Lets go of the current chat outside React state: the turn in flight, the saved-chat pointer, the per-chat refs. */
+  const leaveChat = useCallback(() => {
     abortRef.current?.abort()
     // BDG-015: a yes to move the user belongs to one chat.
     resetNavConsent()
     activeIdRef.current = null
     planRef.current = null
-    setPlan(null)
-    setPlanMissed(false)
+    itemsRef.current = []
     useBuddgyChats.getState().setActive(null)
-    commit([])
     chatIdRef.current = null
     softRef.current = false
     taintedRef.current = false
     turnSeqRef.current += 1
     busyRef.current = false
+  }, [])
+
+  const newChat = useCallback(() => {
+    leaveChat()
+    setPlan(null)
+    setPlanMissed(false)
+    setItems([])
     setBusy(false)
     setStep(null)
     setBeat(null)
-  }, [commit])
+  }, [leaveChat])
 
   /** Opens a saved chat: it continues on the same server chat; a change left waiting is now out of date. */
   const openChat = useCallback(
@@ -170,16 +176,30 @@ export function useBuddgyChat() {
 
   // The saved chats belong to whoever is signed in; on sign-in the last chat is reopened.
   const userId = user?.id ?? null
+  const signedOut = !userId && supabaseConfigured
+  const [wasSignedOut, setWasSignedOut] = useState(signedOut)
+  // Signing out empties the chat on screen in the same render; the effect below lets go of the rest.
+  if (signedOut !== wasSignedOut) {
+    setWasSignedOut(signedOut)
+    if (signedOut) {
+      setPlan(null)
+      setPlanMissed(false)
+      setItems([])
+      setBusy(false)
+      setStep(null)
+      setBeat(null)
+    }
+  }
   useEffect(() => {
-    if (!userId && supabaseConfigured) {
-      newChat()
+    if (signedOut) {
+      leaveChat()
       return
     }
     const store = useBuddgyChats.getState()
     store.claim(userId)
     const last = store.activeId
     if (last && last !== activeIdRef.current) openChat(last)
-  }, [userId, supabaseConfigured, newChat, openChat])
+  }, [userId, signedOut, leaveChat, openChat])
 
   const guardSignedIn = useCallback(() => {
     if (!supabaseConfigured || user) return true
@@ -453,10 +473,15 @@ export function useBuddgyChat() {
   const keepGoing = useCallback(() => void send(t.inlineCopy.buddgyContinue), [t, send])
 
   // A seed (voice "Open in chat", a tapped Buddgy tip) only pre-fills the composer: nothing is sent until the person sends it.
-  useEffect(() => {
-    if (!isOpen || !aiChatSeed) return
+  const [seedTaken, setSeedTaken] = useState<string | null>(null)
+  if (isOpen && aiChatSeed && aiChatSeed !== seedTaken) {
+    setSeedTaken(aiChatSeed)
     setInput(aiChatSeed)
-    clearAiChatSeed()
+  }
+  // Cleared seeds forget the last one, so the same tip tapped again fills the composer again.
+  if (!aiChatSeed && seedTaken !== null) setSeedTaken(null)
+  useEffect(() => {
+    if (isOpen && aiChatSeed) clearAiChatSeed()
   }, [isOpen, aiChatSeed, clearAiChatSeed])
 
   return {

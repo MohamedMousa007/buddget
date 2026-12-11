@@ -165,7 +165,7 @@ export function useVoiceExpense({ practice = false }: UseVoiceExpenseOptions = {
   const monthFilter = useSettingsStore((s) => s.monthFilter)
   const stats = useMonthlyStats()
   const statsRef = useRef<AiCommandStats>(stats)
-  statsRef.current = stats
+  useEffect(() => { statsRef.current = stats }, [stats])
 
   const recorder = useVoiceRecorder()
   const { start: recStart, stop: recStop, cancel: recCancel, requestPermission: recRequestPermission } = recorder
@@ -348,7 +348,7 @@ export function useVoiceExpense({ practice = false }: UseVoiceExpenseOptions = {
       abortRef.current = null
     }
   }, [monthFilter, recStop, session, vt, stageFormat, practice])
-  stopRef.current = stop
+  useEffect(() => { stopRef.current = stop }, [stop])
 
   const cancel = useCallback(async () => {
     clearTimeout(practiceTimer.current)

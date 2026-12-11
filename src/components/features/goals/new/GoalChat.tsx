@@ -33,8 +33,6 @@ export function GoalChat({ form, firstText, onContinue, onManual }: { form: Form
   const [text, setText] = useState('')
   const end = useRef<HTMLDivElement>(null)
   const started = useRef(false)
-  const history = useRef<Msg[]>(msgs)
-  history.current = msgs
 
   const draftNow = () => ({
     category: form.category, name: form.name || 'My goal', target: num(form.targetAmount) || undefined, date: form.targetDate,
@@ -59,7 +57,7 @@ export function GoalChat({ form, firstText, onContinue, onManual }: { form: Form
   useEffect(() => {
     if (started.current || !firstText) return
     started.current = true
-    void ask(history.current)
+    void ask(msgs)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once for the opening message
   }, [])
 
@@ -114,7 +112,7 @@ export function GoalChat({ form, firstText, onContinue, onManual }: { form: Form
           <div className="flex flex-col items-start gap-2 rounded-2xl bg-[var(--color-brand-elevated)] px-3.5 py-2.5">
             <p className="text-sm text-[var(--color-brand-text-secondary)]">{t.chat.failed}</p>
             <div className="flex gap-2">
-              <OptionChip size="sm" onClick={() => { setFailed(false); setBusy(true); void ask(history.current) }}>
+              <OptionChip size="sm" onClick={() => { setFailed(false); setBusy(true); void ask(msgs) }}>
                 {t.chat.retry}
               </OptionChip>
               <OptionChip size="sm" onClick={onManual}>

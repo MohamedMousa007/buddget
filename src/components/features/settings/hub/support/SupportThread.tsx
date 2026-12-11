@@ -51,23 +51,23 @@ export function SupportThread({ number, onTicket, onStartNew, onDirtyChange }: {
   /** The view sits at the newest message: content that grows later (a photo loading, the status card) keeps it there. */
   const pinned = useRef(true)
 
-  const load = useCallback(async () => {
-    try {
-      const res = await apiFetchAuth(`/api/support/tickets/${number}`, { cache: 'no-store' })
-      if (!res.ok) throw new Error(String(res.status))
-      const data = (await res.json()) as { ticket: ThreadTicket; messages: ThreadMessage[] }
-      setTicket(data.ticket)
-      setMessages((prev) => {
-        // Opening the thread (or a new reply arriving while it is open) moved the read mark on the server: the badge follows.
-        if (!prev || data.messages.length !== prev.length) void refreshSupportUnread()
-        return data.messages
-      })
-      setFailed(false)
-      onTicket(data.ticket)
-    } catch {
-      setFailed(true)
-    }
-  }, [number, onTicket])
+  const load = useCallback(
+    () =>
+      apiFetchAuth(`/api/support/tickets/${number}`, { cache: 'no-store' })
+        .then((res) => (res.ok ? (res.json() as Promise<{ ticket: ThreadTicket; messages: ThreadMessage[] }>) : Promise.reject(new Error(String(res.status)))))
+        .then((data) => {
+          setTicket(data.ticket)
+          setMessages((prev) => {
+            // Opening the thread (or a new reply arriving while it is open) moved the read mark on the server: the badge follows.
+            if (!prev || data.messages.length !== prev.length) void refreshSupportUnread()
+            return data.messages
+          })
+          setFailed(false)
+          onTicket(data.ticket)
+        })
+        .catch(() => setFailed(true)),
+    [number, onTicket],
+  )
 
   useEffect(() => {
     void load()

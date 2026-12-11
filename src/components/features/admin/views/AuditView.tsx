@@ -24,27 +24,29 @@ export default function AuditView() {
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<number | null>(null)
 
-  const load = useCallback(async (append: boolean, from: number | null) => {
-    setLoading(true)
-    try {
-      const p = new URLSearchParams({ limit: '50' })
-      if (applied.action) p.set('action', applied.action)
-      if (applied.actor) p.set('actor', applied.actor)
-      if (append && from) p.set('cursor', String(from))
-      const res = await adminFetch<{ rows: AuditRow[]; nextCursor: number | null }>(`/api/admin/audit?${p}`)
-      setRows((prev) => (append ? [...prev, ...res.rows] : res.rows))
-      setCursor(res.nextCursor)
-      setError(null)
-    } catch (e) {
-      setError(errorMessage(e))
-    } finally {
-      setLoading(false)
-    }
+  const fetchPage = useCallback((append: boolean, from: number | null) => {
+    const p = new URLSearchParams({ limit: '50' })
+    if (applied.action) p.set('action', applied.action)
+    if (applied.actor) p.set('actor', applied.actor)
+    if (append && from) p.set('cursor', String(from))
+    return adminFetch<{ rows: AuditRow[]; nextCursor: number | null }>(`/api/admin/audit?${p}`)
+      .then((res) => {
+        setRows((prev) => (append ? [...prev, ...res.rows] : res.rows))
+        setCursor(res.nextCursor)
+        setError(null)
+      })
+      .catch((e: unknown) => setError(errorMessage(e)))
+      .finally(() => setLoading(false))
   }, [applied])
 
   useEffect(() => {
-    void load(false, null)
-  }, [load])
+    void fetchPage(false, null)
+  }, [fetchPage])
+
+  const loadOlder = (from: number) => {
+    setLoading(true)
+    void fetchPage(true, from)
+  }
 
   const columns: Column<AuditRow>[] = [
     { key: 'when', header: 'When', cell: (r) => <span className="whitespace-nowrap text-[var(--color-brand-text-secondary)]">{dateTime(r.created_at)}</span> },
@@ -63,7 +65,7 @@ export default function AuditView() {
       <PageHeader title="Audit log" description="Every privileged action, who did it and when. Append-only: entries can’t be edited or deleted." />
       <Panel flush>
         <Toolbar>
-          <form className="flex flex-1 flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); setApplied({ action: action.trim(), actor: actor.trim() }) }}>
+          <form className="flex flex-1 flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); setLoading(true); setApplied({ action: action.trim(), actor: actor.trim() }) }}>
             <Input aria-label="Action prefix" placeholder="Action, e.g. user. or auth.login" value={action} onChange={(e) => setAction(e.target.value)} className="h-10 min-w-[200px] flex-1" />
             <Input aria-label="Actor" placeholder="Actor email" value={actor} onChange={(e) => setActor(e.target.value)} className="h-10 min-w-[200px] flex-1" />
             <Button type="submit" variant="outline" size="touch">Filter</Button>
@@ -71,7 +73,7 @@ export default function AuditView() {
         </Toolbar>
         {error ? <div className="p-5"><Notice tone="negative">{error}</Notice></div> : null}
         <DataTable rows={rows} columns={columns} rowKey={(r) => String(r.id)} loading={loading} onRowClick={(r) => setOpen(open === r.id ? null : r.id)} />
-        {cursor ? <div className="border-t border-[var(--color-brand-border)] p-4"><Button variant="outline" size="touch" className="w-full" loading={loading} onClick={() => void load(true, cursor)}>Load older</Button></div> : null}
+        {cursor ? <div className="border-t border-[var(--color-brand-border)] p-4"><Button variant="outline" size="touch" className="w-full" loading={loading} onClick={() => loadOlder(cursor)}>Load older</Button></div> : null}
       </Panel>
     </>
   )

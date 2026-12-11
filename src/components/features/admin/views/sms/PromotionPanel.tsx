@@ -50,9 +50,13 @@ export function PromotionPanel({ canManage }: { canManage: boolean }) {
     }
   }, [])
 
+  // The first read is not an action: no button waits on it, so it bypasses `call` and its busy flag.
   useEffect(() => {
-    void call('get', { op: 'get' }).then((r) => r && setDraft(r.config as SmsPromotionConfig))
-  }, [call])
+    adminPost<{ config: SmsPromotionConfig }>('/api/admin/sms/promotion', { op: 'get' }).then(
+      (r) => setDraft(r.config),
+      (e: unknown) => setMessage({ tone: 'negative', text: errorMessage(e) }),
+    )
+  }, [])
 
   useEffect(() => {
     void adminPost<{ candidates: PromotionCandidate[] }>('/api/admin/sms/templates', { op: 'candidates' }).then((r) => setCandidates(r.candidates)).catch(() => null)

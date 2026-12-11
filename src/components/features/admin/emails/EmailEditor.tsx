@@ -56,19 +56,17 @@ export function EmailEditor({ scenarioKey, canManage, onBack }: { scenarioKey: s
   const [history, setHistory] = useState(false)
   const lastField = useRef<TextField | null>(null)
 
-  const load = useCallback(async (only?: EmailLocale) => {
-    try {
-      const d = await adminFetch<TemplateDetail>(`/api/admin/emails?key=${encodeURIComponent(scenarioKey)}`)
-      setDetail(d)
-      setSamples((s) => s ?? { en: d.samples, ar: { ...d.samples, ...ARABIC_SAMPLES } })
-      setWork((prev) => ({
-        en: !prev || only === 'en' ? initial(d, 'en') : prev.en,
-        ar: !prev || only === 'ar' ? initial(d, 'ar') : prev.ar,
-      }))
-    } catch (e) {
-      setError(errorMessage(e))
-    }
-  }, [scenarioKey])
+  const load = useCallback((only?: EmailLocale) =>
+    adminFetch<TemplateDetail>(`/api/admin/emails?key=${encodeURIComponent(scenarioKey)}`)
+      .then((d) => {
+        setDetail(d)
+        setSamples((s) => s ?? { en: d.samples, ar: { ...d.samples, ...ARABIC_SAMPLES } })
+        setWork((prev) => ({
+          en: !prev || only === 'en' ? initial(d, 'en') : prev.en,
+          ar: !prev || only === 'ar' ? initial(d, 'ar') : prev.ar,
+        }))
+      })
+      .catch((e: unknown) => setError(errorMessage(e))), [scenarioKey])
 
   useEffect(() => {
     void load()

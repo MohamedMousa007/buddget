@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { ModalShell, useDismissGuard } from '@/components/modals/ModalShell'
 import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
@@ -52,10 +52,13 @@ function SheetBody({ open, onClose, startNew }: { open: boolean; onClose: () => 
 
   // A tapped push or notification row, even while the sheet is already open, switches to that thread.
   if (open && pending !== null && !(view.kind === 'thread' && view.number === pending)) {
-    dirty.current = false
     setView({ kind: 'thread', number: pending })
     setTicket(null)
   }
+  // A new view starts clean; layout effects run before the new view's composer reports its own draft.
+  useLayoutEffect(() => {
+    dirty.current = false
+  }, [view])
   useEffect(() => {
     if (open && pending !== null) useSupportThreadStore.setState({ pending: null })
   }, [open, pending])

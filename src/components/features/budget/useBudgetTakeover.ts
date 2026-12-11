@@ -45,15 +45,19 @@ export function useBudgetTakeover(onActivate: (id: string, statusBefore?: Budget
 
   // Buddgy's chat can start the guided setup; the request is honoured once, here, and cleared.
   const studioRequested = useSettingsStore((s) => s.budgetStudioRequested)
+  const handover = useSettingsStore((s) => s.budgetStudioHandover)
   const plannerFlag = useFeatureFlag('planner_v3')
-  useEffect(() => {
-    if (!studioRequested) return
-    const handover = useSettingsStore.getState().budgetStudioHandover
-    // A hand-over waits for the flag, so it can never open the old Studio for someone who is on the new builder.
-    if (handover && plannerFlag === null) return
-    useSettingsStore.getState().clearBudgetStudioRequest()
+  // A hand-over waits for the flag, so it can never open the old Studio for someone who is on the new builder.
+  const studioReady = studioRequested && !(handover && plannerFlag === null)
+  const [studioTaken, setStudioTaken] = useState(false)
+  if (studioReady && !studioTaken) {
+    setStudioTaken(true)
     setStudio(chatStudioTarget(handover, plannerFlag === true))
-  }, [studioRequested, plannerFlag])
+  }
+  if (!studioRequested && studioTaken) setStudioTaken(false)
+  useEffect(() => {
+    if (studioReady) useSettingsStore.getState().clearBudgetStudioRequest()
+  }, [studioReady])
 
   const openBuilder = useCallback((id: string, empty = false) => {
     setCreating(false)

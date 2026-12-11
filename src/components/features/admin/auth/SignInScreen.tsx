@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import { Fingerprint, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,12 +34,6 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
   const trustCopy = useAdminTrustedDeviceCopy()
   // The remembered-device cookie only travels on the portal's own origin; native calls a cross-origin API by header.
   const canRemember = !usesRemoteApi()
-
-  useEffect(() => {
-    let live = true
-    void adminBiometricSupported().then((ok) => live && setCanBiometric(ok && biometricEnrolled))
-    return () => { live = false }
-  }, [biometricEnrolled])
 
   const finish = useCallback((res: SignedIn) => {
     setAdminToken(res.token)
@@ -92,9 +86,18 @@ export function SignInScreen({ biometricEnrolled, sessionEnded = false, onSigned
     }
   }, [finish])
 
+  // Once the device says biometrics work here, ask for them straight away, once per check.
+  const promptBiometric = useEffectEvent(() => void biometric())
   useEffect(() => {
-    if (canBiometric) void biometric()
-  }, [canBiometric, biometric])
+    let live = true
+    void adminBiometricSupported().then((ok) => {
+      if (!live) return
+      const can = ok && biometricEnrolled
+      setCanBiometric(can)
+      if (can) promptBiometric()
+    })
+    return () => { live = false }
+  }, [biometricEnrolled])
 
   const backLink = (
     <AppLink href={`${appOrigin()}/`} className="flex min-h-11 items-center justify-center text-xs text-[var(--color-brand-text-muted)] hover:text-[var(--color-brand-text-secondary)]">← Back to buddget</AppLink>

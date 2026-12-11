@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronRight, Plus, Trash2, X } from 'lucide-react'
 import { FreeCapsuleView } from '@/components/features/budget/builder/FreeCapsule'
 import { AmountField } from '@/components/ui/AmountField'
@@ -64,16 +64,13 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
   const store = () => useFinanceStore.getState()
   const done = (out: BlankOutcome) => { setSaveError(!out.ok); return out.ok }
 
-  const latest = useRef({ blank, held, texts })
-  latest.current = { blank, held, texts }
   /** Writes every typed amount that is a real figure; one that is not stays on screen with its message and the saved amount stays in the plan. */
   const commit = (): boolean => {
     let ok = true
-    const { blank: b, held: h, texts: t } = latest.current
     const written: string[] = []
-    const lines: (BlankLine | HeldLine)[] = [...b, ...h]
+    const lines: (BlankLine | HeldLine)[] = [...blank, ...held]
     for (const l of lines) {
-      const typed = t[l.id]
+      const typed = texts[l.id]
       if (typed === undefined) continue
       const amount = amountOf(typed, l.cur)
       if (amount === null) continue
@@ -83,12 +80,11 @@ export function BlankBuilder({ words, plan, profile, appIds, cur, failed, onUse,
     if (written.length) setTexts((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !written.includes(k))))
     return ok
   }
+  const commitLater = useEffectEvent(() => { commit() })
   useEffect(() => {
     if (!Object.keys(texts).length) return
-    const t = window.setTimeout(commit, DEBOUNCE_MS)
+    const t = window.setTimeout(commitLater, DEBOUNCE_MS)
     return () => window.clearTimeout(t)
-    // `commit` reads the latest values through a ref.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [texts])
 
   const invalid = (id: string, l: { cur: string }) => texts[id] !== undefined && amountOf(texts[id], l.cur) === null

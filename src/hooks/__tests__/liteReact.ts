@@ -15,7 +15,8 @@ class Runner<T = unknown> {
     }
     throw new Error('render loop')
   }
-  schedule() { this.dirty = true; if (this.batching === 0 && this.mounted) this.render() }
+  // A set during this runner's own render (the render-phase reset pattern) is picked up by the render loop, not nested.
+  schedule() { this.dirty = true; if (this.batching === 0 && this.mounted && cur !== this) this.render() }
 }
 const slot = <S,>(init: () => S): [S, Runner] => {
   const r = cur!; const idx = r.i++
@@ -58,6 +59,11 @@ export const hooks = {
     const [box, r] = slot(() => ({ on: false }))
     if (!box.on) { box.on = true; r.unsubs.push(subscribe(() => r.schedule())) }
     return getSnapshot()
+  },
+  useEffectEvent<A extends unknown[], R>(fn: (...a: A) => R) {
+    const [box] = slot(() => { const b = { fn, call: (...a: A) => b.fn(...a) }; return b })
+    box.fn = fn
+    return box.call
   },
   useDebugValue() {}, useId: () => 'lite-id',
   useContext: (ctx: object) => contextValues.get(ctx),

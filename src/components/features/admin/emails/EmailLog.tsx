@@ -31,26 +31,35 @@ export function EmailLog({ scenarios }: { scenarios: ScenarioSummary[] }) {
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<LogRow | null>(null)
 
-  const load = useCallback(async (cursor: string | null) => {
+  const [requested, setRequested] = useState(applied)
+  // New filters show the table loading from this render on; the effect below fetches their first page.
+  if (requested !== applied) {
+    setRequested(applied)
     setLoading(true)
-    try {
-      const p = new URLSearchParams()
-      for (const [k, v] of Object.entries(applied)) if (v) p.set(k, k === 'from' || k === 'to' ? new Date(v + (k === 'to' ? 'T23:59:59' : 'T00:00:00')).toISOString() : v)
-      if (cursor) p.set('cursor', cursor)
-      const res = await adminFetch<LogData>(`/api/admin/emails/log?${p}`)
-      setData(res)
-      setRows((prev) => (cursor ? [...prev, ...res.rows] : res.rows))
-      setError(null)
-    } catch (e) {
-      setError(errorMessage(e))
-    } finally {
-      setLoading(false)
-    }
+  }
+
+  const fetchPage = useCallback((cursor: string | null) => {
+    const p = new URLSearchParams()
+    for (const [k, v] of Object.entries(applied)) if (v) p.set(k, k === 'from' || k === 'to' ? new Date(v + (k === 'to' ? 'T23:59:59' : 'T00:00:00')).toISOString() : v)
+    if (cursor) p.set('cursor', cursor)
+    return adminFetch<LogData>(`/api/admin/emails/log?${p}`)
+      .then((res) => {
+        setData(res)
+        setRows((prev) => (cursor ? [...prev, ...res.rows] : res.rows))
+        setError(null)
+      })
+      .catch((e: unknown) => setError(errorMessage(e)))
+      .finally(() => setLoading(false))
   }, [applied])
 
   useEffect(() => {
-    void load(null)
-  }, [load])
+    void fetchPage(null)
+  }, [fetchPage])
+
+  const loadOlder = (cursor: string | null) => {
+    setLoading(true)
+    void fetchPage(cursor)
+  }
 
   const columns: Column<LogRow>[] = [
     { key: 'when', header: 'When', cell: (r) => <span className="whitespace-nowrap text-[var(--color-brand-text-secondary)]">{dateTime(r.created_at)}</span> },
@@ -97,7 +106,7 @@ export function EmailLog({ scenarios }: { scenarios: ScenarioSummary[] }) {
         </Toolbar>
         {error ? <div className="p-5"><Notice tone="negative">{error}</Notice></div> : null}
         <DataTable rows={rows} columns={columns} rowKey={(r) => r.id} loading={loading} onRowClick={setOpen} empty={<div className="px-5 py-12 text-center text-sm text-[var(--color-brand-text-muted)]">No emails match.</div>} />
-        {data?.nextCursor ? <div className="border-t border-[var(--color-brand-border)] p-4"><Button variant="outline" size="touch" className="w-full" loading={loading} onClick={() => void load(data.nextCursor)}>Load older</Button></div> : null}
+        {data?.nextCursor ? <div className="border-t border-[var(--color-brand-border)] p-4"><Button variant="outline" size="touch" className="w-full" loading={loading} onClick={() => loadOlder(data.nextCursor)}>Load older</Button></div> : null}
       </Panel>
 
       {open ? (

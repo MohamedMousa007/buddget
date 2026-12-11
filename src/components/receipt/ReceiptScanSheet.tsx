@@ -1,7 +1,7 @@
 'use client'
 
 import { formatFixed2 } from '@/lib/utils/formatters'
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, useCallback } from 'react'
 import { localTodayISO } from '@/lib/utils/localDate'
 import { Camera, Check, X, ScanLine, ReceiptText, RefreshCcw, Images } from 'lucide-react'
 import Image from 'next/image'
@@ -102,20 +102,34 @@ export function ReceiptScanSheet({ open, onClose, seed, onConfirmed }: ReceiptSc
     })),
   )
 
-  const reset = useCallback(() => {
+  /** Stops a scan in flight and forgets the last save, outside React state. */
+  const dropScan = useCallback(() => {
     scanAbortRef.current?.abort()
     scanAbortRef.current = null
+    savedRef.current = false
+  }, [])
+  const clearScan = () => {
     setState('idle')
     setPhotos([])
     setPreview(null)
     setResult(null)
     setError(null)
-    savedRef.current = false
-  }, [])
+  }
+  const reset = () => {
+    dropScan()
+    clearScan()
+  }
 
+  // Closing empties the sheet in the same render; opening with a stored photo, or on a phone, starts the scan at once.
+  const [wasOpen, setWasOpen] = useState(false)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (!open) clearScan()
+    else if (seed || isNative()) setState('scanning')
+  }
   useEffect(() => {
-    if (!open) reset()
-  }, [open, reset])
+    if (!open) dropScan()
+  }, [open, dropScan])
 
   // Android hardware back closes the sheet instead of navigating underneath it
   // (matters for the PendingCapturesChip instance, which isn't activeModal-driven).
@@ -179,62 +193,69 @@ export function ReceiptScanSheet({ open, onClose, seed, onConfirmed }: ReceiptSc
    * the AI. The scanner already owns multi-page capture, cropping and gallery
    * import, so there's no separate in-app review step.
    */
-  const runScan = useCallback(async (source: 'camera' | 'gallery') => {
+  const scanFrom = useCallback((source: 'camera' | 'gallery') =>
+    scanDocument(source)
+      .then((captured) => {
+        if (captured.length === 0) throw new ReceiptCaptureCancelled()
+        void haptic()
+        setPhotos(captured)
+        return submitPhotos(captured)
+      })
+      .catch((e: unknown) => {
+        if (e instanceof ReceiptCaptureCancelled) {
+          // Intentional back-out: close on native, return to idle on web. Show nothing.
+          if (isNative()) onClose()
+          else setState('idle')
+          return
+        }
+        setError(e instanceof Error ? e.message : rc.errors.scannerFallback)
+        setState('error')
+      }), [onClose, submitPhotos, rc])
+  const runScan = useCallback((source: 'camera' | 'gallery') => {
     setError(null)
     setState('scanning')
-    try {
-      const captured = await scanDocument(source)
-      if (captured.length === 0) throw new ReceiptCaptureCancelled()
-      void haptic()
-      setPhotos(captured)
-      await submitPhotos(captured)
-    } catch (e) {
-      if (e instanceof ReceiptCaptureCancelled) {
-        // Intentional back-out: close on native, return to idle on web. Show nothing.
-        if (isNative()) onClose()
-        else setState('idle')
-        return
-      }
-      setError(e instanceof Error ? e.message : rc.errors.scannerFallback)
-      setState('error')
-    }
-  }, [onClose, submitPhotos, rc])
+    return scanFrom(source)
+  }, [scanFrom])
 
-  /** Handles seeded (offline-queued) review: parses the stored photo immediately. */
-  const startSeedScan = useCallback(async () => {
+  /** Handles seeded (offline-queued) review: parses the stored photo immediately. The opening render already shows 'scanning'. */
+  const startSeedScan = useCallback(() => {
     if (!seed) return
-    setState('scanning')
     const ctrl = new AbortController()
     scanAbortRef.current = ctrl
-    try {
-      const blob = await fetch(seed.dataUrl).then(r => r.blob())
-      if (ctrl.signal.aborted) return
-      setPreview(seed.dataUrl)
-      setState('parsing')
-      const form = new FormData()
-      form.append('image', blob)
-      const { apiFetchAuth } = await import('@/lib/apiBase')
-      const res = await apiFetchAuth('/api/receipt/scan', { method: 'POST', body: form, credentials: 'include', signal: ctrl.signal })
-      if (!res.ok) throw new Error(res.status === 413 ? rc.errors.tooLarge : rc.errors.scanFailed(res.status))
-      const data = (await res.json()) as { receipt?: Record<string, unknown> | null }
-      if (!data.receipt) throw new Error(rc.errors.storedImageUnreadable)
-      if (ctrl.signal.aborted) return
-      const normalised = normaliseReceipt(data.receipt, baseCurrency)
-      setResult(normalised)
-      setState(normalised.isReceipt ? 'result' : 'notReceipt')
-    } catch (e) {
-      if (ctrl.signal.aborted) return
-      setError(e instanceof Error ? e.message : rc.errors.scanFallback)
-      setState('error')
-    }
+    void fetch(seed.dataUrl)
+      .then((r) => r.blob())
+      .then(async (blob) => {
+        if (ctrl.signal.aborted) return
+        setPreview(seed.dataUrl)
+        setState('parsing')
+        const form = new FormData()
+        form.append('image', blob)
+        const { apiFetchAuth } = await import('@/lib/apiBase')
+        const res = await apiFetchAuth('/api/receipt/scan', { method: 'POST', body: form, credentials: 'include', signal: ctrl.signal })
+        if (!res.ok) throw new Error(res.status === 413 ? rc.errors.tooLarge : rc.errors.scanFailed(res.status))
+        const data = (await res.json()) as { receipt?: Record<string, unknown> | null }
+        if (!data.receipt) throw new Error(rc.errors.storedImageUnreadable)
+        if (ctrl.signal.aborted) return
+        const normalised = normaliseReceipt(data.receipt, baseCurrency)
+        setResult(normalised)
+        setState(normalised.isReceipt ? 'result' : 'notReceipt')
+      })
+      .catch((e: unknown) => {
+        if (ctrl.signal.aborted) return
+        setError(e instanceof Error ? e.message : rc.errors.scanFallback)
+        setState('error')
+      })
   }, [seed, baseCurrency, rc])
 
   // ponytail: web auto-start skipped — input.click() from useEffect lacks user gesture on mobile browsers
+  // One scan per opening: the opening render already shows 'scanning' (above), so only the scan itself starts here.
+  const autoStart = useEffectEvent(() => {
+    if (seed) startSeedScan()
+    else if (isNative()) void scanFrom('camera')
+  })
   useEffect(() => {
-    if (!open || state !== 'idle') return
-    if (seed) void startSeedScan()
-    else if (isNative()) void runScan('camera')
-  }, [open, state, seed, startSeedScan, runScan])
+    if (open) autoStart()
+  }, [open])
 
   const confirm = () => {
     if (!result || !(result.amount > 0) || savedRef.current) return

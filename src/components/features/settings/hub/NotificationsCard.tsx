@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { SettingsSection } from '@/components/features/settings/SettingsSection'
 import { SettingsSwitchRow } from '@/components/features/settings/SettingsSwitchRow'
 import { SettingsToggleRow } from '@/components/features/settings/SettingsToggleRow'
@@ -37,11 +37,9 @@ export function NotificationsCard() {
   const language = useFinanceStore((s) => s.settings.language)
   const optOut = useSettingsStore((s) => s.pushOptOut)
   const setOptOut = useSettingsStore((s) => s.setPushOptOut)
-  const [granted, setGranted] = useState<boolean | null>(null)
-  useEffect(() => {
-    if (permission === 'allowed') setGranted(true)
-    else if (permission === 'blocked' || permission === 'notAsked') setGranted(false)
-  }, [permission])
+  /** The person's answer to our own prompt; until then the checked permission decides. */
+  const [answered, setAnswered] = useState<boolean | null>(null)
+  const granted = answered ?? (permission === 'allowed' ? true : permission === 'blocked' || permission === 'notAsked' ? false : null)
 
   const on = granted === true && !optOut
   const blocked = permission === 'blocked' && granted !== true
@@ -73,7 +71,7 @@ export function NotificationsCard() {
         const { data } = await createClient().auth.getSession()
         const session = data.session
         const ok = session ? await registerPushNotifications({ accessToken: session.access_token, userId: session.user.id, locale: language, notify: decision.explicit ? true : undefined }) : false
-        setGranted(ok)
+        setAnswered(ok)
         if (ok) {
           setOptOut(false)
           if (!decision.explicit) await reportThisDevice(null)
@@ -81,7 +79,7 @@ export function NotificationsCard() {
         return
       }
       const ok = granted === true || (await askPermission())
-      setGranted(ok)
+      setAnswered(ok)
       if (ok) setOptOut(false)
     },
     [granted, setOptOut, decide, toast, copy.devices.keptQuiet, language],

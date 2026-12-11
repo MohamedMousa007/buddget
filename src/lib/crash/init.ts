@@ -51,7 +51,7 @@ async function loadSentry(): Promise<void> {
   loaded = { Sentry, SentryReact }
   Sentry.setTag('platform', getPlatform())
   Sentry.setUser(pendingUserId ? { id: pendingUserId } : null)
-  for (const { error, area } of pendingErrors.splice(0)) SentryReact.captureException(error, { tags: { area } })
+  for (const { error, area } of pendingErrors.splice(0)) noteReport(error, SentryReact.captureException(error, { tags: { area } }))
   void tagDevice(Sentry)
 }
 
@@ -85,9 +85,31 @@ export function setCrashUser(userId: string | null): void {
   loaded?.Sentry.setUser(userId ? { id: userId } : null)
 }
 
+// The id each reported error got, for the error screens: an error held until Sentry loads gets its id when it is sent.
+const reportIds = new WeakMap<object, string>()
+const reportListeners = new Set<() => void>()
+
+function noteReport(error: unknown, id: string): string {
+  if (typeof error === 'object' && error !== null) {
+    reportIds.set(error, id)
+    reportListeners.forEach((listener) => listener())
+  }
+  return id
+}
+
+export function subscribeReports(listener: () => void): () => void {
+  reportListeners.add(listener)
+  return () => reportListeners.delete(listener)
+}
+
+/** The report id the person can quote to support, once the error has been sent. */
+export function reportIdOf(error: unknown): string | undefined {
+  return typeof error === 'object' && error !== null ? reportIds.get(error) : undefined
+}
+
 /** Reports a caught error from an error boundary and returns the id the person can quote to support. */
 export function captureAppError(error: unknown, area: string): string | undefined {
-  if (loaded) return loaded.SentryReact.captureException(error, { tags: { area } })
+  if (loaded) return noteReport(error, loaded.SentryReact.captureException(error, { tags: { area } }))
   if (started && pendingErrors.length < MAX_PENDING_ERRORS) pendingErrors.push({ error, area })
   return undefined
 }

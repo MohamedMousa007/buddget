@@ -72,7 +72,9 @@ export function AIChatBubble({ onOpen, sidebar = false, hidden = false }: AIChat
   /** While dragged, or gliding to its edge after release: where the orb is drawn. */
   const [drag, setDrag] = useState<{ left: number; top: number; settling?: boolean } | null>(null)
   const [nudge, setNudge] = useState<BuddgyNudge | null>(null)
-  const [talking, setTalking] = useState(false)
+  /** The tip that has finished talking: a new tip talks until its own beat is up. */
+  const [talked, setTalked] = useState<BuddgyNudge | null>(null)
+  const talking = nudge !== null && talked !== nudge
 
   // Signed out the orb cannot open (it goes through requireAuth), so there is nothing to ask the server.
   const signedIn = Boolean(useOptionalAuth()?.user)
@@ -85,8 +87,7 @@ export function AIChatBubble({ onOpen, sidebar = false, hidden = false }: AIChat
   useEffect(() => {
     if (!nudge) return
     life.react('jump')
-    setTalking(true)
-    const talk = window.setTimeout(() => setTalking(false), TALK_MS)
+    const talk = window.setTimeout(() => setTalked(nudge), TALK_MS)
     const hide = window.setTimeout(() => setNudge(null), NUDGE_RULES.visibleMs)
     return () => {
       window.clearTimeout(talk)
@@ -110,9 +111,7 @@ export function AIChatBubble({ onOpen, sidebar = false, hidden = false }: AIChat
   }, [setBuddgyOrb])
 
   // Any sheet opening makes the tip stale.
-  useEffect(() => {
-    if (anyModal) setNudge(null)
-  }, [anyModal])
+  if (anyModal && nudge) setNudge(null)
 
   const handlePointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const btn = btnRef.current

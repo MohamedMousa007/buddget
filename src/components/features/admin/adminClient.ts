@@ -105,41 +105,59 @@ function fetchOnce<T>(path: string): Promise<T> {
   return p
 }
 
+const cachedFor = (path: string | null) => (path !== null ? responseCache.get(path) : undefined)
+const isFresh = (path: string | null) => {
+  const cached = cachedFor(path)
+  return cached !== undefined && Date.now() - cached.at < STALE_MS
+}
+
 /** GET a admin endpoint; refetches when `path` changes. Shows the last response for that path immediately, then revalidates. */
 export function useAdminQuery<T>(path: string | null): Query<T> {
-  const [data, setData] = useState<T | null>(() => (path !== null ? ((responseCache.get(path)?.data as T | undefined) ?? null) : null))
+  const [data, setData] = useState<T | null>(() => (cachedFor(path)?.data as T | undefined) ?? null)
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(path !== null)
+  const [loading, setLoading] = useState(() => path !== null && !isFresh(path))
+  const [shownPath, setShownPath] = useState(path)
   const seq = useRef(0)
 
-  const load = useCallback(async (force = false) => {
-    if (path === null) return
-    const mine = ++seq.current
-    const cached = responseCache.get(path)
+  // A new path shows its cached copy at once, and is loading unless that copy is fresh.
+  if (path !== shownPath) {
+    setShownPath(path)
+    const cached = cachedFor(path)
     if (cached !== undefined) setData(cached.data as T)
-    if (!force && cached !== undefined && Date.now() - cached.at < STALE_MS) {
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    try {
-      const next = await fetchOnce<T>(path)
-      remember(path, next)
-      if (mine === seq.current) {
-        setData(next)
-        setError(null)
-      }
-    } catch (e) {
-      if (mine === seq.current) setError(errorMessage(e))
-    } finally {
-      if (mine === seq.current) setLoading(false)
-    }
+    setLoading(path !== null && !isFresh(path))
+  }
+
+  const revalidate = useCallback((force: boolean): Promise<void> => {
+    if (path === null) return Promise.resolve()
+    // Counted before the freshness check: a fresh copy for this path must still win over an older path's late answer.
+    const mine = ++seq.current
+    if (!force && isFresh(path)) return Promise.resolve()
+    return fetchOnce<T>(path)
+      .then(
+        (next) => {
+          remember(path, next)
+          if (mine === seq.current) {
+            setData(next)
+            setError(null)
+          }
+        },
+        (e: unknown) => {
+          if (mine === seq.current) setError(errorMessage(e))
+        },
+      )
+      .finally(() => {
+        if (mine === seq.current) setLoading(false)
+      })
   }, [path])
 
   useEffect(() => {
-    void load()
-  }, [load])
+    void revalidate(false)
+  }, [revalidate])
 
-  const refresh = useCallback(() => load(true), [load])
+  const refresh = useCallback((): Promise<void> => {
+    if (path === null) return Promise.resolve()
+    setLoading(true)
+    return revalidate(true)
+  }, [path, revalidate])
   return { data, error, loading, refresh }
 }

@@ -65,15 +65,26 @@ export default function FinancialTab({ id }: { id: string }) {
   }, [id])
 
   const readable = Boolean(data && !data.excluded && (data.isOwner || data.mine?.state === 'active'))
+  const [wasReadable, setWasReadable] = useState(readable)
+  // Access closing drops the figures in the same render; access opening starts a fresh read with no old problem showing.
+  if (readable !== wasReadable) {
+    setWasReadable(readable)
+    if (readable) setProblem(null)
+    else setSnapshot(null)
+  }
   useEffect(() => {
-    if (!readable) {
-      setSnapshot(null)
-      return
-    }
-    void act('read', { op: 'read' })
+    if (!readable) return
+    let live = true
+    adminPost<{ snapshot?: Snapshot }>(`/api/admin/users/${id}/financial`, { op: 'read' }).then(
+      (res) => { if (live && res.snapshot) setSnapshot(res.snapshot) },
+      (e: unknown) => { if (live) setProblem(errorMessage(e)) },
+    )
     const t = setInterval(() => setNow(Date.now()), 30_000)
-    return () => clearInterval(t)
-  }, [readable, act])
+    return () => {
+      live = false
+      clearInterval(t)
+    }
+  }, [readable, id])
 
   if (error && !data) return <Notice tone="negative">{error}</Notice>
   if (!data) return null

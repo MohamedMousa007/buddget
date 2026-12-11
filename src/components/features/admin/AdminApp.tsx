@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { canAny, type Permission } from '@/lib/admin/permissions'
 import { ADMIN_NAV } from '@/lib/admin/nav'
 import { Button } from '@/components/ui/button'
@@ -43,15 +43,24 @@ const VIEWS: Record<string, ComponentType<{ status: AdminStatus }>> = Object.fro
 const STATUS_CACHE = 'bdg-admin-status'
 
 /** The last unlocked status, so the portal can paint at once and confirm with the server behind it. */
-function readCachedStatus(): AdminStatus | null {
+function readCachedRaw(): string | null {
   try {
-    const raw = sessionStorage.getItem(STATUS_CACHE)
+    return sessionStorage.getItem(STATUS_CACHE)
+  } catch {
+    return null
+  }
+}
+
+function parseCachedStatus(raw: string | null): AdminStatus | null {
+  try {
     const cached = raw ? (JSON.parse(raw) as AdminStatus) : null
     return cached?.isStaff && cached.session && new Date(cached.session.expiresAt).getTime() > Date.now() ? cached : null
   } catch {
     return null
   }
 }
+
+const noSubscription = () => () => {}
 
 function writeCachedStatus(status: AdminStatus | null) {
   try {
@@ -73,7 +82,11 @@ function firstAllowed(perms: ReadonlySet<string>): string {
 type Phase = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; status: AdminStatus }
 
 export function AdminApp() {
-  const [phase, setPhase] = useState<Phase>({ kind: 'loading' })
+  const [loaded, setPhase] = useState<Phase>({ kind: 'loading' })
+  // The server render has no session storage; the client paints the last known status right after hydration.
+  const cachedRaw = useSyncExternalStore(noSubscription, readCachedRaw, () => null)
+  const cached = useMemo(() => parseCachedStatus(cachedRaw), [cachedRaw])
+  const phase: Phase = loaded.kind === 'loading' && cached ? { kind: 'ready', status: cached } : loaded
   const [flow, setFlow] = useState<'setup' | 'reset' | null>(null)
   // Whether this tab had the portal open, so a session that runs out says so instead of just showing sign-in.
   const unlockedRef = useRef(false)
@@ -100,12 +113,9 @@ export function AdminApp() {
   }, [])
 
   useEffect(() => {
-    // Paint the portal from the last known status and load the section's code while the server confirms.
-    const cached = readCachedStatus()
-    if (cached) {
-      unlockedRef.current = true
-      setPhase({ kind: 'ready', status: cached })
-    }
+    // The portal is painted from the last known status (above); load the section's code while the server confirms.
+    // Read here, not from render: during hydration the render still holds the server's empty snapshot.
+    if (parseCachedStatus(readCachedRaw())) unlockedRef.current = true
     void LOADERS[route.section]?.()
     void refresh()
     const onLocked = () => void refresh()

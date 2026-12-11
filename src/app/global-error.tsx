@@ -1,14 +1,16 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
-import { captureAppError } from '@/lib/crash/init'
+import { captureAppError, reportIdOf, subscribeReports } from '@/lib/crash/init'
 import { en } from '@/lib/i18n/dictionaries/en'
 import { ar } from '@/lib/i18n/dictionaries/ar'
 import { readStoredLocale } from '@/lib/i18n/readStoredLocale'
 import type { Locale } from '@/lib/i18n/types'
 import { appFontClasses } from '@/lib/fonts/appFonts'
 import './globals.css'
+
+const noSubscription = () => () => {}
 
 /** Shown when the root layout itself fails, so it carries its own html and body. */
 export default function GlobalError({
@@ -18,17 +20,14 @@ export default function GlobalError({
   error: Error & { digest?: string }
   reset: () => void
 }) {
-  const [reportId, setReportId] = useState<string | undefined>()
-  const [locale, setLocale] = useState<Locale>('en')
+  const reportId = useSyncExternalStore(subscribeReports, () => reportIdOf(error), () => undefined)
+  // The server render has no stored settings: English there, the stored language once on the device.
+  const locale = useSyncExternalStore<Locale>(noSubscription, readStoredLocale, () => 'en')
   const t = (locale === 'ar' ? ar : en).systemPages.rootError
 
   useEffect(() => {
-    setLocale(readStoredLocale())
-  }, [])
-
-  useEffect(() => {
     console.error(error)
-    setReportId(captureAppError(error, 'root'))
+    captureAppError(error, 'root')
   }, [error])
 
   return (

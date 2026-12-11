@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-vi.mock('@/lib/crash/init', () => ({ captureAppError: () => undefined }))
+vi.mock('@/lib/crash/init', () => ({ captureAppError: () => undefined, subscribeReports: () => () => {}, reportIdOf: () => undefined }))
 vi.mock('@/lib/fonts/appFonts', () => ({ appFontClasses: '' }))
 vi.mock('./globals.css', () => ({}))
 

@@ -72,6 +72,13 @@ async function fetchLegacyLastSms(userId: string): Promise<string | null> {
   return data?.received_at ?? null
 }
 
+/** This phone's SMS facts; the account-wide legacy reading only for a phone with none of its own. */
+async function readDeviceSms(currentUserId: () => Promise<string | null>): Promise<SmsDeviceFacts> {
+  const own = await fetchThisDeviceSms()
+  const uid = needsLegacyReading(own) ? await currentUserId() : null
+  return { firstSmsAt: own?.firstAt ?? null, lastSmsAt: own?.lastAt ?? null, legacyLastSmsAt: uid ? await fetchLegacyLastSms(uid) : null }
+}
+
 /**
  * The iPhone setup claim (guide Finish or confirmed skip): stores the ingest token, then records the claim and arms.
  * Returns the token, or null when it could not be issued or stored; then nothing is claimed or armed (BDG-008).
@@ -107,6 +114,8 @@ export function useSmsTracking({ withDeviceSms = false }: { withDeviceSms?: bool
   const [todayCount, setTodayCount] = useState(0)
   const [deviceStatus, setDeviceStatus] = useState<SmsBridgeStatus | null>(null)
   const [deviceSms, setDeviceSms] = useState<SmsDeviceFacts>(NO_DEVICE_FACTS)
+  /** When the device facts were last read: the setup state's day counts are measured from it. */
+  const [now, setNow] = useState(() => Date.now())
 
   // Per-device truth: on native the bridge state is authoritative (a synced
   // setting from another device must not show "on" until this device is armed).
@@ -116,10 +125,16 @@ export function useSmsTracking({ withDeviceSms = false }: { withDeviceSms?: bool
   // Both are device facts that survive account switches. Android/web always show it.
   const isSetup = isNative() && isIOS() ? iosSetUpHere(deviceStatus) : true
 
-  const refreshStatus = useCallback(async () => {
-    if (!isNative()) return
-    setDeviceStatus(await getSmsBridgeStatus())
-  }, [])
+  const refreshStatus = useCallback(
+    (): Promise<void> =>
+      isNative()
+        ? getSmsBridgeStatus().then((status) => {
+            setDeviceStatus(status)
+            setNow(Date.now())
+          })
+        : Promise.resolve(),
+    [],
+  )
 
   // Current account id — owner-stamps the natively stored ingest token so an
   // account switch can detect and drop a token that belongs to the old user.
@@ -128,11 +143,12 @@ export function useSmsTracking({ withDeviceSms = false }: { withDeviceSms?: bool
     return data.session?.user?.id ?? null
   }, [])
 
-  const refreshDeviceSms = useCallback(async () => {
-    if (!withDeviceSms || !isNative() || !isIOS()) return
-    const own = await fetchThisDeviceSms()
-    const uid = needsLegacyReading(own) ? await currentUserId() : null
-    setDeviceSms({ firstSmsAt: own?.firstAt ?? null, lastSmsAt: own?.lastAt ?? null, legacyLastSmsAt: uid ? await fetchLegacyLastSms(uid) : null })
+  const refreshDeviceSms = useCallback((): Promise<void> => {
+    if (!withDeviceSms || !isNative() || !isIOS()) return Promise.resolve()
+    return readDeviceSms(currentUserId).then((facts) => {
+      setDeviceSms(facts)
+      setNow(Date.now())
+    })
   }, [withDeviceSms, currentUserId])
 
   useEffect(() => {
@@ -342,6 +358,6 @@ export function useSmsTracking({ withDeviceSms = false }: { withDeviceSms?: bool
     todayCount,
     permission: deviceStatus?.permission,
     /** The five iPhone facts (BDG-008). Server facts are empty unless `withDeviceSms` is set. */
-    setup: deriveSmsSetupState(settings.smsTrackingEnabled, deviceStatus, deviceSms, Date.now()),
+    setup: deriveSmsSetupState(settings.smsTrackingEnabled, deviceStatus, deviceSms, now),
   }
 }

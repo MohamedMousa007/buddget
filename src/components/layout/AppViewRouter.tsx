@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, type ComponentType, type ReactNode } from 'react'
 import { getNavPath, useNavPath } from '@/lib/navigation/navStore'
 import { createViewRegistry, type ViewLoader } from './viewRegistry'
 
@@ -51,6 +51,8 @@ const VIEW_LOADERS: Record<string, ViewLoader> = {
 }
 
 const registry = createViewRegistry()
+// Built once, so every render of a path gets the same component and aliases share one (Flow never remounts between `/` and `/flow`).
+const VIEWS: Record<string, ComponentType> = Object.fromEntries(Object.entries(VIEW_LOADERS).map(([path, loader]) => [path, registry.viewFor(loader)]))
 
 /** Loads a shell path's view ahead of its first render (no-op for any other path). */
 export function preloadView(path: string): Promise<unknown> {
@@ -105,9 +107,8 @@ export function AppViewRouter({ children }: { children: ReactNode }) {
   // Mount-only: the warm-up walks every view, whichever path the session started on.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => warmRemainingViews(path), [])
-  const loader = VIEW_LOADERS[path]
-  if (!loader) return <>{children}</>
-  const View = registry.viewFor(loader)
+  const View = VIEWS[path]
+  if (!View) return <>{children}</>
   return (
     <Suspense fallback={null}>
       <View />

@@ -112,21 +112,25 @@ export function useAuthModal() {
   const emailCacheRef = useRef<Map<string, CachedEmailResult>>(new Map())
   const oauthFailureHandled = useRef(false)
 
-  useEffect(() => {
-    if (oauthFailureHandled.current) return
-    const errParam = searchParams.get('error')
-    if (errParam !== 'oauth' && errParam !== 'auth') return
-    oauthFailureHandled.current = true
-    const reason = mapOAuthCallbackReason(searchParams.get('reason'))
-    setError(mapOAuthError(null, reason, t))
+  // A failed OAuth return lands here with ?error=…: it shows once, in the same render the URL brings it.
+  const oauthErrParam = searchParams.get('error')
+  const oauthFailed = oauthErrParam === 'oauth' || oauthErrParam === 'auth'
+  const [oauthFailureShown, setOauthFailureShown] = useState(false)
+  if (oauthFailed && !oauthFailureShown) {
+    setOauthFailureShown(true)
+    setError(mapOAuthError(null, mapOAuthCallbackReason(searchParams.get('reason')), t))
     setEmailStep('collect')
     setStep('form')
+  }
+  useEffect(() => {
+    if (oauthFailureHandled.current || !oauthFailed) return
+    oauthFailureHandled.current = true
     const qs = new URLSearchParams(searchParams.toString())
     qs.delete('error')
     qs.delete('reason')
     const q = qs.toString()
     router.replace(q ? `${pathname}?${q}` : pathname)
-  }, [pathname, router, searchParams, t])
+  }, [oauthFailed, pathname, router, searchParams])
 
   useEffect(() => {
     if (resendCooldown <= 0) return

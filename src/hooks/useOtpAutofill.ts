@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { EMAIL_OTP_LENGTH } from '@/lib/auth/otp'
 import { isAndroid } from '@/lib/native/isNative'
 
@@ -18,8 +18,7 @@ import { isAndroid } from '@/lib/native/isNative'
  * there would trigger a paste-permission prompt.
  */
 export function useOtpAutofill(onCode: (code: string) => void, enabled = true) {
-  const cb = useRef(onCode)
-  cb.current = onCode
+  const fill = useEffectEvent(onCode)
 
   useEffect(() => {
     if (!enabled || !isAndroid()) return
@@ -32,7 +31,7 @@ export function useOtpAutofill(onCode: (code: string) => void, enabled = true) {
         const { value, type } = await Clipboard.read()
         if (cancelled || (type && !type.includes('text'))) return
         const m = (value ?? '').match(new RegExp(`\\b(\\d{${EMAIL_OTP_LENGTH}})\\b`))
-        if (m) cb.current(m[1])
+        if (m) fill(m[1])
       } catch {
         /* clipboard unavailable */
       }

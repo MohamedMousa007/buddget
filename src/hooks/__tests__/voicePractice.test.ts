@@ -141,4 +141,18 @@ describe('tour voice practice writes nothing', () => {
     expect(h.result.current.state).toBe('error')
     expect(m.runAiCommand).not.toHaveBeenCalled()
   })
+
+  it('a practice recording left running stops itself at the limit and shows what was heard', async () => {
+    vi.useFakeTimers()
+    try {
+      const h = renderLite(() => useVoiceExpense({ practice: true }))
+      await h.actAsync(() => h.result.current.start())
+      expect(m.transcribeAudio).not.toHaveBeenCalled()
+      await h.actAsync(async () => { await vi.runAllTimersAsync() })
+      expect(m.transcribeAudio).toHaveBeenCalledTimes(1)
+      expect(h.result.current.state).toBe('practice')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

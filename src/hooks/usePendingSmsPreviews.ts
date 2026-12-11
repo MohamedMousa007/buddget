@@ -30,34 +30,36 @@ export interface PendingSmsPreview {
   } | null
 }
 
+/** The native pending queue as preview cards, matched locally against the curated patterns. */
+async function readPreviews(): Promise<PendingSmsPreview[]> {
+  const { peekPendingSms } = await import('@/lib/native/smsTracker')
+  const items = await peekPendingSms()
+  const next: PendingSmsPreview[] = []
+  for (const [i, item] of items.entries()) {
+    // Obvious non-transactions (OTPs, balance checks) never become cards.
+    if (isNonTransaction(item.message)) continue
+    const m = matchCuratedPattern(item.message, item.sender || null, item.receivedAt)
+    next.push({
+      key: `${item.receivedAt}-${i}`,
+      receivedAt: item.receivedAt,
+      parsed: m
+        ? {
+            bank: m.bank,
+            kind: m.kind,
+            amount: m.amount,
+            currency: m.currency,
+            counterparty: m.counterparty,
+          }
+        : null,
+    })
+  }
+  return next
+}
+
 export function usePendingSmsPreviews(): PendingSmsPreview[] {
   const [previews, setPreviews] = useState<PendingSmsPreview[]>([])
 
-  const refresh = useCallback(async () => {
-    if (!isNative()) return
-    const { peekPendingSms } = await import('@/lib/native/smsTracker')
-    const items = await peekPendingSms()
-    const next: PendingSmsPreview[] = []
-    for (const [i, item] of items.entries()) {
-      // Obvious non-transactions (OTPs, balance checks) never become cards.
-      if (isNonTransaction(item.message)) continue
-      const m = matchCuratedPattern(item.message, item.sender || null, item.receivedAt)
-      next.push({
-        key: `${item.receivedAt}-${i}`,
-        receivedAt: item.receivedAt,
-        parsed: m
-          ? {
-              bank: m.bank,
-              kind: m.kind,
-              amount: m.amount,
-              currency: m.currency,
-              counterparty: m.counterparty,
-            }
-          : null,
-      })
-    }
-    setPreviews(next)
-  }, [])
+  const refresh = useCallback((): Promise<void> => (isNative() ? readPreviews().then(setPreviews) : Promise.resolve()), [])
 
   useEffect(() => {
     if (!isNative()) return

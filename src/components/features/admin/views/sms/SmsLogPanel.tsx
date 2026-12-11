@@ -33,28 +33,39 @@ export function SmsLogPanel({ queue: initial, userId, canTicket }: { queue: Queu
   const [revealing, setRevealing] = useState<string | null>(null)
   const [revealError, setRevealError] = useState<string | null>(null)
 
-  const load = useCallback(async (append: boolean, from: string | null) => {
+  const filterKey = `${queue}|${userId ?? ''}|${appliedSender}`
+  const [requested, setRequested] = useState(filterKey)
+  // A new queue or sender shows the list loading from this render on; the effect below fetches its first page.
+  if (requested !== filterKey) {
+    setRequested(filterKey)
     setLoading(true)
     setError(null)
-    try {
-      const p = new URLSearchParams({ queue, limit: '50' })
-      if (userId) p.set('userId', userId)
-      if (appliedSender) p.set('sender', appliedSender)
-      if (append && from) p.set('cursor', from)
-      const res = await adminFetch<{ rows: SmsTrackedRow[]; nextCursor: string | null }>(`/api/admin/sms/logs?${p}`)
-      setRows((prev) => (append ? [...prev, ...res.rows] : res.rows))
-      setCursor(res.nextCursor)
-      setNow(Date.now())
-    } catch (e) {
-      setError(errorMessage(e))
-    } finally {
-      setLoading(false)
-    }
+  }
+
+  const fetchPage = useCallback((append: boolean, from: string | null) => {
+    const p = new URLSearchParams({ queue, limit: '50' })
+    if (userId) p.set('userId', userId)
+    if (appliedSender) p.set('sender', appliedSender)
+    if (append && from) p.set('cursor', from)
+    return adminFetch<{ rows: SmsTrackedRow[]; nextCursor: string | null }>(`/api/admin/sms/logs?${p}`)
+      .then((res) => {
+        setRows((prev) => (append ? [...prev, ...res.rows] : res.rows))
+        setCursor(res.nextCursor)
+        setNow(Date.now())
+      })
+      .catch((e: unknown) => setError(errorMessage(e)))
+      .finally(() => setLoading(false))
   }, [queue, userId, appliedSender])
 
   useEffect(() => {
-    void load(false, null)
-  }, [load])
+    void fetchPage(false, null)
+  }, [fetchPage])
+
+  const load = (append: boolean, from: string | null) => {
+    setLoading(true)
+    setError(null)
+    void fetchPage(append, from)
+  }
 
   const { run, busy } = useAdminAction('/api/admin/sms/logs')
   const failed = rows.filter((r) => isFailedRow(r.status)).length
