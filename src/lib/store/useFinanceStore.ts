@@ -86,6 +86,7 @@ import { availableIn, correctionRefusal, depositLegId, depositRefusal, ledgerOf,
 import { labelRow, moveAmount, movePocket, release, spent, type LabelSource } from '@/lib/savings/labels'
 import { canHoldParts } from '@/lib/accounts/kinds'
 import { resolveAccountId } from '@/lib/accounts/resolve'
+import { cashOpeningPatch } from '@/lib/accounts/cashOpening'
 import { entryOccurredAt } from '@/lib/time/occurredAt'
 import { dropExpenseReceipt, restoreExpenseReceipt } from '@/lib/receipt/receiptCascade'
 import { migrateIdsToUuid } from '@/lib/store/migrations/v17_uuid_remap'
@@ -458,6 +459,12 @@ export const useFinanceStore = create<FinanceStore>()(
             },
           ],
         }))
+        get().startCashTracking()
+      },
+
+      startCashTracking: () => {
+        const c = cashOpeningPatch(get())
+        if (c) get().updatePaymentMethod(c.id, c.patch)
       },
 
       upsertServerExpense: (expense) =>
@@ -503,7 +510,7 @@ export const useFinanceStore = create<FinanceStore>()(
           return { receipts: next }
         }),
 
-      updateExpense: (id, patch) =>
+      updateExpense: (id, patch) => {
         set((state) => ({
           expenses: state.expenses.map((e) => {
             if (e.id !== id) return e
@@ -517,7 +524,9 @@ export const useFinanceStore = create<FinanceStore>()(
               updatedAt: new Date().toISOString(),
             }
           }),
-        })),
+        }))
+        get().startCashTracking()
+      },
 
       deleteExpense: (id) => {
         const removed = get().expenses.find((e) => e.id === id)
