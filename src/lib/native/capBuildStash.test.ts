@@ -48,9 +48,8 @@ function importsOfStashed(): string[] {
   return [...new Set(found)]
 }
 
-// BUD-127 (7e8ffc26) added a test that imports the stashed `src/proxy.ts`; it is not in STASH_TARGETS. Tracked by the
-// `it.fails` below; remove the entry here (and the `.fails`) once it is stashed or no longer imports the proxy.
-const KNOWN_OPEN = new Set(['src/proxyHealth.test.ts imports @/proxy'])
+// Imports that are allowed to stay open. Empty: every file that imports a stashed one is stashed too.
+const KNOWN_OPEN = new Set<string>()
 
 describe('the native build stash (scripts/capacitor-build.mjs)', () => {
   it('reads the stash list and walks the source tree', () => {
@@ -64,9 +63,9 @@ describe('the native build stash (scripts/capacitor-build.mjs)', () => {
     expect(importsOfStashed().filter((x) => !KNOWN_OPEN.has(x))).toEqual([])
   })
 
-  // Open bug: `src/proxyHealth.test.ts` stays in the tree during cap:build and imports `@/proxy`, which is stashed, so the
-  // build's type-check reports "Cannot find module '@/proxy'". Flip to `it` once fixed.
-  it.fails('no known exception is left open', () => {
+  // src/proxyHealth.test.ts imports `@/proxy`; it is stashed with it, or cap:build's type-check fails.
+  it('no known exception is left open', () => {
+    expect(stashed(resolve(ROOT, 'src/proxyHealth.test.ts'))).toBe(true)
     expect(importsOfStashed()).toEqual([])
   })
 })

@@ -93,8 +93,9 @@ export function stuckReason(d: WatchDevice, now = Date.now()): StuckReason {
   const r = d.sms_last_result ?? ''
   if (/http_40[13]|no_token/.test(r)) return 'sign_in'
   if (/claim_in_progress/.test(r)) return 'in_progress'
-  if (/network|queued/.test(r)) return 'network'
+  // A refusal is recorded as queued_http_4xx too, so test it before the generic queued/network match.
   if (/http_4\d\d/.test(r)) return 'refused'
+  if (/network|queued/.test(r)) return 'network'
   return 'unknown'
 }
 

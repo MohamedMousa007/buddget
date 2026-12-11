@@ -109,10 +109,9 @@ describe('stuckReason and watchFindings edges (BUD-129, BUD-128)', () => {
     expect(r(null)).toBe('unknown')
   })
 
-  // BUG (BUD-129): the Shortcut records "queued_http_<status>" when the server answered with an error, and the app adds
-  // " drain:<outcome>" after a capture result. /network|queued/ is tested before /http_4\d\d/, so a message the server
-  // refused (422) is shown to staff as a network problem. Expected 'refused'; got 'network'.
-  it.fails('a message the server refused is "refused", even when the capture result says it was queued', () => {
+  // The Shortcut records "queued_http_<status>" when the server answered with an error, and the app adds " drain:<outcome>"
+  // after a capture result. A refusal must not be shown to staff as a network problem.
+  it('a message the server refused is "refused", even when the capture result says it was queued', () => {
     expect(stuckReason(waiting({ sms_last_result: 'queued_http_422' }), NOW)).toBe('refused')
     expect(stuckReason(waiting({ sms_last_result: 'queued drain:http_422' }), NOW)).toBe('refused')
   })

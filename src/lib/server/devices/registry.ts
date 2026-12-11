@@ -122,6 +122,9 @@ export async function upsertSelf(service: ServiceClient, userId: string, deviceI
       collects_sms: report.collectsSms ?? (report.collects === true || (await accountWantsSms(service, userId))), last_seen_at: now,
       push_permission: report.pushPermission ?? null,
       session_id: report.sessionId ?? null,
+      // A queue report can be this phone's first request for the account (reinstall, or a new account signed in), when it
+      // beats the heartbeat. Dropping it here would still answer 200 and the phone would not resend it (BUD-129).
+      ...(report.smsQueue ? smsQueueColumns(report.smsQueue, now) : {}),
     }
     if (predecessor) {
       // The key moves with the roles inside the RPC; the unique index allows one live row per key.

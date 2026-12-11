@@ -105,11 +105,9 @@ describe.skipIf(!pgEnabled)('SMS queue report (migration 0409, real Postgres)', 
     expect(await device(ben)).toMatchObject({ user_id: ben.id, device_id: PHONE })
   })
 
-  // BUG (BUD-129): when the queue report is the first request that registers this phone for the account (a reinstall or
-  // another account signing in, with the report racing the un-awaited heartbeat in AppShell), upsertSelf takes its insert
-  // branch, which builds the row without smsQueueColumns. The route still answers 200, so the phone counts the report as
-  // saved and does not resend it while the numbers stay the same. Expected the counts stored; got the column defaults.
-  it.fails('the first queue report from a phone new to this account is saved, not dropped behind a 200', async () => {
+  // The queue report can be the first request that registers this phone for the account (a reinstall or another account
+  // signing in, racing the un-awaited heartbeat in AppShell). It must be stored, not dropped behind a 200 (BUD-129).
+  it('the first queue report from a phone new to this account is saved, not dropped behind a 200', async () => {
     expect((await patch(ben, queue({ pending: 9, own: 9, other: 0, unowned: 0 })))?.status).toBe(200)
     expect(await device(ben)).toMatchObject({ sms_queue_pending: 9, sms_queue_own_count: 9 })
   })
