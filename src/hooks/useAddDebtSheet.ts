@@ -45,7 +45,7 @@ import { principalDuplicateKey } from '@/lib/debts/principalDuplicate'
 import { debtPayMethodId } from '@/lib/debts/debtPayMethod'
 import { switchBorrowGold, type GoldSwitchMemo } from '@/lib/debts/borrowGold'
 import { BLANK_DEBT_DRAFT, debtDraftDirty, debtDraftMissing, draftOfDebt } from '@/lib/debts/debtDraft'
-import { EMPTY_PLAN_DRAFT, aprOutOfRange, debtPlanPatch, personLender, planDraftOfDebt, type DebtPlanDraft } from '@/lib/debts/planFields'
+import { EMPTY_PLAN_DRAFT, aprOutOfRange, debtPlanPatch, personLender, planDraftOfDebt, showsPlanFields, type DebtPlanDraft } from '@/lib/debts/planFields'
 import { bookCardPlanPurchase } from '@/lib/debts/cardPlanPurchase'
 import { findPrincipalMatch, linkedExpensePatch, linkedIncomePatch, principalAccount, principalLegAt, principalLegFields, principalMovesByDefault } from '@/lib/debts/principalLeg'
 
@@ -116,11 +116,12 @@ export function useAddDebtSheet() {
     editingDebtId,
     setEditingDebtId,
     debtSheetGoalIntent: goalIntent,
-    debtSheetPlanFields: planFields,
+    debtSheetPlanFields: fromBuilder,
     debtSheetLenderRow: lenderRow,
   } = useSettingsStore()
   const isPayDebtFlow = activeModal === 'payDebt'
   const isEditFlow = activeModal === 'editDebt'
+  const planFields = showsPlanFields(fromBuilder, isEditFlow)
   const isOpen = activeModal === 'addDebt' || activeModal === 'payDebt' || activeModal === 'editDebt'
   const editingDebt = isEditFlow ? debts.find((d) => d.id === editingDebtId) : undefined
   const submit = useSubmitOnce(isOpen)
@@ -503,8 +504,8 @@ export function useAddDebtSheet() {
   // Did creating this debt move an account? Asked only for a new personal debt through a tracked account of the
   // user's own (never a credit card, BNPL or gold). A ledger row that already is this money is linked instead.
   const principalAcct = useMemo(
-    () => (!isEditFlow && debtType === 'personal' && !isGold ? principalAccount(paymentMethodId, paymentMethods) : null),
-    [isEditFlow, debtType, isGold, paymentMethodId, paymentMethods],
+    () => (!isEditFlow && debtType === 'personal' && !isGold ? principalAccount(paymentMethodId, paymentMethods, direction) : null),
+    [isEditFlow, debtType, isGold, paymentMethodId, paymentMethods, direction],
   )
   const principalMatch = useMemo(() => {
     const amount = parseFloat(startingBalance)

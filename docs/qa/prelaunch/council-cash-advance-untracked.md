@@ -21,8 +21,8 @@ Not validated as first written. Required: (a) keep the opening at the earliest i
 - Runs after every `addExpense` and `updateExpense` in the store, and once after each pull (`useEnsureSystemCash`), which is the catch-up for existing users and for rows that arrive by sync, SMS included, from another device.
 - No new UI. Cash then shows its balance with the existing "Estimate" chip; "Update balance" corrects it. The ask-once sheet does not show for a tracked Cash.
 - No migration: the client fixes affected users on their next open.
+- Follow-up (same day): a borrow "Received in" an untracked Cash follows the same rule. The borrow sheet now offers the leg into the untracked Cash (`principalAccount(..., 'i_owe')`, default "it arrived"), and the leg starts tracking Cash like an advance (`addDebt` and `updateDebt` run the same pass). Money lent out of an untracked Cash still writes no leg.
 
 ## Open
 - Cash moved in by a server-only write (SMS ingest) is fixed only when the app next opens.
-- A borrow "Received in Cash" with Cash untracked has the same shape (debt counted, Cash not). Not in this change.
 - A tracked estimate can go below zero when later cash spending is more than what was moved in. Accepted: it is labelled Estimate.

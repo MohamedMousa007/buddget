@@ -13,18 +13,20 @@ const RECEIVED = new Set(['confirmed', 'late', 'partial'])
 /**
  * The account a debt's principal can move through the picked method: an open, tracked balance holder (bank, cash,
  * wallet, prepaid; a debit card stands for its parent). Null for a credit card, BNPL, an untracked or closed account:
- * those never get a principal leg.
+ * those never get a principal leg. Money borrowed into an untracked Cash is the exception (`direction` 'i_owe'): its
+ * leg starts tracking Cash (`cashOpeningPatch`), so the debt and the cash arrive together and net worth does not move.
  */
-export function principalAccount(methodId: string | undefined, methods: readonly PaymentMethod[]): PaymentMethod | null {
+export function principalAccount(methodId: string | undefined, methods: readonly PaymentMethod[], direction?: 'i_owe' | 'they_owe'): PaymentMethod | null {
   const id = resolveAccountId(methodId, methods)
   if (!id || id === DEFAULT_CASH_ID) return null
   const pm = methods.find((m) => m.id === id)
-  return pm && isTracked(pm) && !pm.closedAt ? pm : null
+  if (!pm || pm.closedAt) return null
+  return isTracked(pm) || (direction === 'i_owe' && pm.type === 'cash') ? pm : null
 }
 
-/** Default answer to "did the money move now?": yes only when the account's balance already runs at that instant. */
+/** Default answer to "did the money move now?": yes when the account's balance already runs at that instant, or it is the untracked Cash it starts. */
 export const principalMovesByDefault = (account: Pick<PaymentMethod, 'openingAt'>, at: number): boolean =>
-  account.openingAt != null && at > new Date(account.openingAt).getTime()
+  account.openingAt == null || at > new Date(account.openingAt).getTime()
 
 export type PrincipalMatch = { kind: 'expense' | 'income'; id: string; date: string }
 

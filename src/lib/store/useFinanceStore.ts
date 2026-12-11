@@ -891,6 +891,7 @@ export const useFinanceStore = create<FinanceStore>()(
             },
           ],
         }))
+        get().startCashTracking()
         return id
       },
 
@@ -983,7 +984,7 @@ export const useFinanceStore = create<FinanceStore>()(
         return debtId
       },
 
-      updateDebt: (id, updates) =>
+      updateDebt: (id, updates) => {
         set((state) => {
           const edited = state.debts.map((d) =>
             d.id === id ? { ...d, ...updates, updatedAt: new Date().toISOString() } : d
@@ -997,7 +998,9 @@ export const useFinanceStore = create<FinanceStore>()(
               : d
           )
           return { debts }
-        }),
+        })
+        get().startCashTracking()
+      },
 
       clearDebt: (id, clearedAtIsoDate) =>
         set((state) => ({
