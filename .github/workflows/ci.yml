@@ -123,7 +123,6 @@ jobs:
   # stable on a real runner (it could only be validated locally, not on GitHub Actions).
   pg-admin-tests:
     runs-on: ubuntu-latest
-    continue-on-error: true
     services:
       postgres:
         image: postgres:16
@@ -169,4 +168,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo '${{ toJSON(needs) }}' | node -e "const n=JSON.parse(require('fs').readFileSync(0,'utf8'));const bad=Object.entries(n).filter(([k,v])=>k!=='pg-admin-tests'&&v.result!=='success');if(bad.length){console.error('failed:',bad.map(([k,v])=>k+'='+v.result).join(', '));process.exit(1)}"
+          echo '${{ toJSON(needs) }}' | node -e "const n=JSON.parse(require('fs').readFileSync(0,'utf8'));const bad=Object.entries(n).filter(([k,v])=>v.result!=='success');if(bad.length){console.error('failed:',bad.map(([k,v])=>k+'='+v.result).join(', '));process.exit(1)}"
