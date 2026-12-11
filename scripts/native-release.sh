@@ -63,7 +63,10 @@ echo "== iOS archive"
   CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$TEAM" SENTRY_DSN="$SENTRY_DSN" archive) > "$WORK/ios-archive.log" 2>&1 || { tail -30 "$WORK/ios-archive.log"; echo "iOS archive failed (log: $WORK/ios-archive.log)" >&2; exit 1; }
 
 echo "== iOS dSYMs to Sentry"
-sentry-cli debug-files upload --include-sources "$WORK/App.xcarchive/dSYMs" > "$WORK/dsym.log" 2>&1 || echo "WARNING: dSYM upload failed (see $WORK/dsym.log); iOS native stacks will be unreadable." >&2
+# Without the dSYMs every iOS native stack in Sentry is bare addresses, so a failed upload stops the release before
+# anything ships (the version bump is reverted and the trap keeps dsym.log in $WORK).
+ls -d "$WORK"/App.xcarchive/dSYMs/*.dSYM >/dev/null 2>&1 || { echo "iOS archive has no dSYMs: native stacks could not be symbolicated. Release stopped." >&2; exit 1; }
+sentry-cli debug-files upload --include-sources "$WORK/App.xcarchive/dSYMs" > "$WORK/dsym.log" 2>&1 || { tail -30 "$WORK/dsym.log"; echo "dSYM upload to Sentry failed (log: $WORK/dsym.log). Release stopped: fix sentry-cli and run again." >&2; exit 1; }
 
 echo "== iOS upload to TestFlight"
 (cd ios/App && xcodebuild -exportArchive -archivePath "$WORK/App.xcarchive" -exportPath "$WORK/export" \

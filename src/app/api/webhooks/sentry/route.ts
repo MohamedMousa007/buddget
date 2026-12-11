@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { freshHook, parseCrashEvent, validSignature } from '@/lib/integrations/sentryWebhook'
+import { freshHook, fromProduction, parseCrashEvent, validSignature } from '@/lib/integrations/sentryWebhook'
 import { createServiceRoleClient } from '@/lib/supabase/service'
 
 // Native crash events carry every thread and the loaded-image list, well past 200 KB; Vercel's own cap is 4.5 MB.
@@ -28,6 +28,11 @@ export async function POST(request: Request) {
   if (!freshHook(request.headers.get('sentry-hook-timestamp'), Date.now(), eventTime)) return NextResponse.json({ error: 'Stale' }, { status: 400 })
   const crash = parseCrashEvent(body)
   if (!crash) return NextResponse.json({ ok: true })
+  // Debug builds (Xcode Debug, next dev) report as development: acknowledge them so Sentry does not retry, but keep them out.
+  if (!fromProduction(crash)) {
+    console.info(`[sentry-webhook] skipped env=${JSON.stringify(crash.environment)} issue=${crash.issueId ?? '-'}`)
+    return NextResponse.json({ ok: true, skipped: 'environment' })
+  }
 
   const service = createServiceRoleClient()
   // The client writes the Sentry event (the DSN is public), so its user id is only a hint: keep it when the device tag is

@@ -18,6 +18,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             SentrySDK.start { options in
                 options.dsn = dsn
                 options.sendDefaultPii = false
+                // Without this every event files under "production", so Xcode Debug runs (image App.debug) polluted the
+                // crash data. The JS side tags its events the same way (src/lib/crash/init.ts).
+                #if DEBUG
+                options.environment = "development"
+                #else
+                options.environment = "production"
+                #endif
                 // Native reports bypass the JS scrubber (src/lib/crash/scrub.ts): keep type, stack and thread, drop free text that could carry SMS content or amounts.
                 options.beforeSend = { event in
                     event.exceptions?.forEach { $0.value = "" }
