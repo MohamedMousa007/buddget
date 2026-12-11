@@ -6,8 +6,8 @@ import { makeUser, resetWorld, type TestUser } from '@/lib/server/admin/__tests_
 
 /**
  * RLS, triggers, grants and sync registration of migrations 0383 to 0385 (Budget Builder S3).
- * Runs only when the database has them: the local QA database stops at migration 0130, so this stays skipped until it is
- * brought up to date (then run `PLANNER_S3_APPLIED=1 npm run test:pg`) or the lead has applied them to the target database.
+ * Runs only when the database has them (`PLANNER_S3_APPLIED=1`). The QA schema snapshot has them since Dec 11, and CI sets
+ * the flag; set it locally once your QA database is rebuilt from that snapshot.
  */
 const applied = pgEnabled && process.env.PLANNER_S3_APPLIED === '1'
 

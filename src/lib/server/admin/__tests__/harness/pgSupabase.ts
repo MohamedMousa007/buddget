@@ -7,8 +7,18 @@
  */
 import { Pool, types } from 'pg'
 
-types.setTypeParser(1184, (v) => new Date(v).toISOString())
-types.setTypeParser(1114, (v) => new Date(v + 'Z').toISOString())
+/**
+ * ISO text like PostgREST's, keeping microseconds: a value read back and sent in a filter (a lost-update guard's
+ * `.eq('updated_at', …)`) must match the stored timestamp exactly. Values with no sub-millisecond part read as toISOString.
+ */
+export function isoMicros(v: string, utc = false): string {
+  const iso = new Date(utc ? v + 'Z' : v).toISOString()
+  const micros = (/\.(\d+)/.exec(v)?.[1] ?? '').padEnd(6, '0').slice(3, 6)
+  return micros === '000' ? iso : iso.replace('Z', `${micros}Z`)
+}
+
+types.setTypeParser(1184, (v) => isoMicros(v))
+types.setTypeParser(1114, (v) => isoMicros(v, true))
 types.setTypeParser(1082, (v) => v)
 types.setTypeParser(1700, (v) => Number(v))
 types.setTypeParser(20, (v) => Number(v))

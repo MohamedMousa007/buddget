@@ -162,6 +162,8 @@ export async function POST(req: Request, { params }: Params) {
   }
 
   if (body?.op === 'update') {
+    // An empty update would still audit and clear the ticket's to-dos, so refuse it.
+    if ([body.status, body.priority, body.assigneeId, body.category, body.tags].every((v) => v === undefined)) return bad('Nothing to update.')
     if (body.status !== undefined) {
       if (!isTicketStatus(body.status)) return bad('Invalid status.')
       if (body.status !== ticket.status) {

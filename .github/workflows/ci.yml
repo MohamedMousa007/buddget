@@ -140,6 +140,8 @@ jobs:
       PGPORT: '5432'
       PGUSER: postgres
       QA_PG_URL: postgres://postgres@localhost:5432/qa
+      # The schema snapshot (Dec 11) includes migrations 0383 to 0385, so the planner suite runs instead of skipping.
+      PLANNER_S3_APPLIED: '1'
       TZ: Africa/Cairo
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

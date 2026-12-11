@@ -1,4 +1,4 @@
-import { canManageRole, checkMemberOverrides, checkRank, checkRoleAssignment, checkRolePermissions, checkRouteEdit, defaultNewRoleRank, type Actor } from '@/lib/admin/delegation'
+import { canManageRole, checkMemberOverrides, checkPermissionDiff, checkRank, checkRoleAssignment, checkRolePermissions, checkRouteEdit, defaultNewRoleRank, type Actor } from '@/lib/admin/delegation'
 import { routedEventCounts } from '@/lib/admin/roleEditor'
 import { OWNER_EMAIL, OWNER_ROLE, PERMISSIONS, can, isPermission, outranks, OWNER_ONLY } from '@/lib/admin/permissions'
 import { bad, guardAdmin, json, type AdminContext } from '@/lib/server/admin/guard'
@@ -58,11 +58,6 @@ async function roleRank(ctx: AdminContext, key: string): Promise<{ rank: number;
   return data
 }
 
-/** A non-owner can only hand out permissions they hold themselves. */
-function heldBy(ctx: AdminContext, perms: readonly string[]): boolean {
-  return ctx.role.key === OWNER_ROLE || perms.every((p) => isPermission(p) && can(ctx.permissions, p))
-}
-
 /** Changing what roles can do needs roles.manage (the owner hands it out); everything else keeps needing staff.manage. */
 const ROLE_OPS = new Set(['set_role_permissions', 'duplicate_role', 'upsert_role', 'set_role_color'])
 const COLOR_RE = /^cat-[1-6]$/
@@ -91,8 +86,10 @@ export async function POST(req: Request) {
     if (!target || body.roleKey === OWNER_ROLE) return bad('Pick a role.')
     if (!outranks(ctx.role.rank, target.rank)) return bad('You can only assign roles below your own.', 403)
     if (!holdsAllPermissions(ctx, target.permissions)) return bad('You can only assign a role whose permissions you hold yourself.', 403)
-    const extra = (body.extraPermissions ?? []).filter(isPermission).filter((p) => !(OWNER_ONLY as readonly string[]).includes(p))
-    if (!heldBy(ctx, extra)) return bad('You can only grant permissions you hold.', 403)
+    // Same rule as every other grant path: owner-only keys and keys the inviter lacks are refused, never silently dropped.
+    const ex = checkPermissionDiff(actor, [], [...new Set((body.extraPermissions ?? []).filter(isPermission))])
+    if (!ex.ok) return bad(ex.reason, 403)
+    const extra = ex.added
     const { error } = await ctx.service.from('admin_staff').insert({
       email,
       display_name: body.displayName?.trim().slice(0, 60) || null,

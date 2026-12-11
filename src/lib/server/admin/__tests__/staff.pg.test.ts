@@ -130,10 +130,12 @@ describe.skipIf(!pgEnabled)('team & roles (real Postgres)', () => {
       expect((await act(lead, tLead, { op: 'invite', email: 'z@x.com', roleKey: 'viewer' })).status).toBe(403)
     })
 
-    it('lets the owner grant any permission and any non-owner role', async () => {
-      expect((await act(owner, tOwner, { op: 'invite', email: 'ops@x.com', roleKey: 'admin', extraPermissions: ['users.delete'] })).status).toBe(200)
+    it('lets the owner grant any grantable permission and any non-owner role, but never an owner-only one', async () => {
+      expect((await act(owner, tOwner, { op: 'invite', email: 'ops@x.com', roleKey: 'admin', extraPermissions: ['users.delete'] })).status).toBe(403)
+      expect(await q(`select 1 from admin_staff where email='ops@x.com'`)).toHaveLength(0)
+      expect((await act(owner, tOwner, { op: 'invite', email: 'ops@x.com', roleKey: 'admin', extraPermissions: ['roles.manage'] })).status).toBe(200)
       const [row] = await q<{ extra_permissions: string[] }>(`select extra_permissions from admin_staff where email='ops@x.com'`)
-      expect(row!.extra_permissions).toEqual(['users.delete'])
+      expect(row!.extra_permissions).toEqual(['roles.manage'])
     })
   })
 
