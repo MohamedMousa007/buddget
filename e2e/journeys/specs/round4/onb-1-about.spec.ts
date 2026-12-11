@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 // Onboarding step 1 (about you): name rules, country, Other + currency, language. Discovery section 1 and 3.3.
 import { rows } from '../../lib/admin'
 import { localState, localWait } from '../../lib/fixtures'

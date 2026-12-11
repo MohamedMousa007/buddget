@@ -1,8 +1,7 @@
 // Empty, API-error and offline states. Needs e2e/ui/.st1.json (seeded user, `seed.ts`) and creates one empty synthetic user (.st2.json).
 // Output: e2e/ui/out/states.json + screenshots. Reports page errors, console errors, and whether the screen shows any text.
-import {chromium,open,BASE,SHOTS,PW} from './lib.mjs'
+import { chromium, open, BASE, SHOTS } from './lib.mjs'
 import fs from 'node:fs'
-import {createRequire} from 'node:module'
 const axeSrc=fs.readFileSync('node_modules/axe-core/axe.min.js','utf8')
 const ROUTES=(process.env.ROUTES||'flow,accounts,wealth,debts,subscriptions,goals,reports,budget-setup,notifications,settings').split(',')
 const out=[]

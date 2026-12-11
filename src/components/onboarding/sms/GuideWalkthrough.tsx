@@ -34,6 +34,7 @@ export function GuideWalkthrough({ stops, tips, aspect, maxHeight = 440 }: { sto
               className={cn(s.stop, i === index ? s.stopActive : i === prev && stops.length > 1 ? s.stopPrev : null)}
               style={{ '--x': `${stop.x}%`, '--y': `${stop.y}%`, '--w': `${stop.w}%`, '--h': `${stop.h}%`, '--r': `${stop.radius}px`, '--z': stop.zoom, '--ty': `${stop.tipY}%` } as CSSProperties}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element -- a bundled app asset in a static export (images are unoptimized), sized by CSS */}
               <img className={s.shot} src={stop.src} alt="" draggable={false} />
               <div className={s.spot} />
               {stop.tap === false ? null : <div className={s.tap} />}

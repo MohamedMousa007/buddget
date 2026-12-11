@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 // Onboarding step 3 (accounts): kinds, balances, reveal screen, later path, mixed currency, duplicates.
 import { systemCashId } from '../../../../src/lib/accounts/systemCash'
 import { expect, test } from './guard'

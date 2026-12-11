@@ -14,7 +14,7 @@ for(const vp of ['tablet','landscape','desktop']){ const c=await open(b,vp); awa
   await c.close() }
 { const c=await open(b,'mobile'); await c.addInitScript(hide); const p=await c.newPage(); out.clearance={}
   for(const r of ['flow','accounts','wealth','debts','goals','reports','settings']){ await p.goto(BASE+'/'+r,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(3000)
-    await p.evaluate(()=>{const els=[document.scrollingElement,...document.querySelectorAll('main,[class*=overflow-y]')];for(const e of els)e&&(e.scrollTop=e.scrollHeight)}); await p.waitForTimeout(500)
+    await p.evaluate(()=>{const els=[document.scrollingElement,...document.querySelectorAll('main,[class*=overflow-y]')];for(const e of els){if(e)e.scrollTop=e.scrollHeight}}); await p.waitForTimeout(500)
     out.clearance[r]=await p.evaluate(()=>{const bd=[...document.querySelectorAll('button')].find(x=>/buddgy|بادجي/i.test(x.getAttribute('aria-label')||''));if(!bd)return 'no mascot';const m=bd.getBoundingClientRect();const tab=document.querySelector('nav')?.getBoundingClientRect();const last=[...document.querySelectorAll('main *')].filter(e=>e.children.length===0&&e.textContent.trim()&&e.getBoundingClientRect().height>0).map(e=>e.getBoundingClientRect()).filter(r=>r.bottom<(tab?.top??innerHeight)+1&&r.left<m.right&&r.right>m.left);const overlaps=last.filter(r=>r.top<m.bottom&&r.bottom>m.top).length;return {mascotTop:Math.round(m.top),overlappingTextNodes:overlaps}}) }
   await c.close() }
 await b.close(); console.log(JSON.stringify(out,null,0))

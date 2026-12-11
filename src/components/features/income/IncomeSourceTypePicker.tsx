@@ -4,7 +4,6 @@ import type { Dictionary } from '@/lib/i18n/types'
 import { incomeSourceTypeLabel } from '@/lib/i18n/incomeSourceLabels'
 import { MANUAL_INCOME_SOURCE_TYPES, ALL_INCOME_SOURCE_TYPES } from '@/lib/constants/incomeSourceTypes'
 import { incomeTypeGridItem } from '@/lib/constants/categoryGrid'
-import { rgba } from '@/lib/utils/color'
 import type { IncomeSourceType } from '@/lib/store/types'
 import { AccentTile, accentTileGridClass, accentTileGridStyle } from '@/components/ui/AccentTile'
 

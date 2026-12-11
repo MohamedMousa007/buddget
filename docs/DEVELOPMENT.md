@@ -21,7 +21,7 @@ npm run build   # must pass before deploy
 
 Before merging or deploying, confirm:
 
-- **Tailwind:** `tailwind.config.ts` exists; `src/app/globals.css` includes `@config` pointing at it.
+- **Tailwind:** `tailwind.config.mts` exists; `src/app/globals.css` includes `@config` pointing at it.
 - **PWA:** `next.config.ts` wraps config with `next-pwa`; `package.json` uses `next build --webpack` (Turbopack conflicts with the PWA webpack hook).
 - **Fonts:** `src/app/layout.tsx` wires DM Sans (sans + heading) and JetBrains Mono.
 - **Navigation:** `BottomNav` is five items; secondary routes via sidebar / settings on small screens.

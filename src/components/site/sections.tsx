@@ -6,8 +6,6 @@ import { STORE_LINKS, type SiteLocale } from '@/lib/site/config'
 import { reviewsFor } from '@/lib/site/content/reviews'
 import type { Faq } from '@/lib/site/content/types'
 import { pathFor, siteContent } from '@/lib/site/routes'
-import type { ScreenKey } from '@/lib/site/screens'
-import { PhoneShot } from './PhoneShot'
 import { ButtonLink, Card, Container, Eyebrow, H1, H3, Lede, Section, Ticks } from './ui'
 
 export function Crumbs({ locale, trail }: { locale: SiteLocale; trail: { label: string; slug?: string }[] }) {

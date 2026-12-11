@@ -58,6 +58,8 @@ const planOf = (g: GoalRow['goal'], otherShare: number): FundPlan => ({
   frequency: g.frequency,
 })
 
+const NO_RUNS: never[] = []
+
 /** Goal detail: one number, one bar with its milestones, the plan, and (when behind) Buddgy's two ways back. */
 export function GoalDetailSheet({ row, onClose, onAddMoney }: { row: GoalRow; onClose: () => void; onAddMoney: () => void }) {
   const { goal, current, percent, status } = row
@@ -66,7 +68,7 @@ export function GoalDetailSheet({ row, onClose, onAddMoney }: { row: GoalRow; on
   const lt = useGoalsLtCopy()
   const fundSummary = useFundSummary()
   const { locale } = useLocale()
-  const runs = useGoalAllocationRuns()[goal.id] ?? []
+  const runs = useGoalAllocationRuns()[goal.id] ?? NO_RUNS
   const s = useFinanceStore(
     useShallow((st) => ({
       incomeEvents: st.incomeEvents, incomeSources: st.incomeSources, expenses: st.expenses,

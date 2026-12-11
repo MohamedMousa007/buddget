@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 import type { Page } from '@playwright/test'
-import { appNav, expect, goto, localWait, signIn, test, tile, netWorth } from '../lib/fixtures'
+import { appNav, expect, goto, localWait, signIn, test, netWorth } from '../lib/fixtures'
 import { serverRows } from '../lib/server'
 import { addAccount, addExpense, dialog, shown } from '../lib/ui'
 

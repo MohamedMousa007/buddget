@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto'
 import * as L from './lib.mjs'
 const u = await L.newUser(process.argv[2] ?? 'full')
 const uid = u.id
-const now = new Date(); const iso = (d) => d.toISOString()
+const iso = (d) => d.toISOString()
 const daysAgo = (n) => iso(new Date(Date.now() - n * 864e5))
 const opening = daysAgo(40)
 const pm = (o) => ({ currency: 'EGP', color: '#1f6feb', opening_at: opening, ...o })

@@ -13,7 +13,7 @@ for(const loc of locs){
       await p.goto(BASE+'/'+r,{waitUntil:'domcontentloaded',timeout:60000}); await p.waitForTimeout(3500)
       const res=await p.evaluate(()=>{
         const els=[...document.querySelectorAll('button,a[href],[role=button],[role=switch],[role=tab],[role=radio],[role=checkbox],input:not([type=hidden])')].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&!e.closest('[aria-hidden=true],nextjs-portal')&&!e.closest('.sr-only')&&!(e.className||'').toString().includes('sr-only')&&!e.disabled})
-        const bad=[];const nav=document.querySelector('nav')
+        const bad=[]
         for(const e of els){
           e.scrollIntoView({block:'center',inline:'center'})
           const r=e.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue

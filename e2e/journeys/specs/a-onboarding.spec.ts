@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 import type { Page } from '@playwright/test'
 import { PASSWORD, deleteUser, qaEmail, signupOtp } from '../lib/admin'
-import { HOSTED, expect, goto, knownBug, localState, localWait, test, tile, moneyIn, netWorth, inAccounts } from '../lib/fixtures'
+import { HOSTED, expect, goto, localState, localWait, test, moneyIn, netWorth, inAccounts } from '../lib/fixtures'
 import { serverRows } from '../lib/server'
 import { addAccount, addBorrow, addExpense, addMoneyIn, blur, dialog, fillAccountSheet, pickMethod, shown } from '../lib/ui'
 
@@ -75,7 +75,7 @@ test.describe('A registration and onboarding', () => {
     await expect(page.locator('main')).toContainText('QNB Alahli')
   }
 
-  test('A2 onboarding accounts > income > budget studio keeps net worth at the money entered [QA-001]', async ({ page, user }) => {
+  test('A2 onboarding accounts > income > budget studio keeps net worth at the money entered [QA-001]', async ({ page, user: _user }) => {
     await onboardingAccounts(page)
     await test.step('accounts reveal 1,400, income 5,000 on the 25th', async () => {
       await page.getByRole('button', { name: 'Continue' }).click()

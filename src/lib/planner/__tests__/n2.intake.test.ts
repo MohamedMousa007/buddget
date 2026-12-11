@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { test as vtest } from 'vitest'
 import type { Loose } from '../types'
 import { imp } from './support/modules'
-import { brokenTexts, rawKeys } from './support/texts'
 const ok = (cond: Loose, msg?: Loose) => assert.ok(cond, msg)
 const test = (id: string, name: string, fn: () => unknown) => { vtest(`${id} ${name}`, fn as () => Promise<void>) }
 
@@ -14,12 +13,8 @@ const conf: Loose = { source: 'question', status: 'confirmed', at: '2026-12-01' 
 const monthly = (day?: Loose) => (day ? { type: 'monthly', day } : { type: 'monthly' })
 
 
-const TEXT_KEYS = new Set(['text', 'ask', 'why', 'detail', 'what', 'reason', 'note', 'template', 'title', 'label', 'basisNote', 'help'])
-
-
   const { buildPlan } = await imp('./engine/plan.js')
   const { SNAPSHOT } = await imp('./data/snapshot.js')
-  const money = await imp('./engine/money.js')
   const R = await imp('./intake/resolve.js')
   const quick = (p: Loose, opts: Loose = {}) => buildPlan(p, SNAPSHOT, { sensitivity: false, options: false, ...opts })
   const person = (extra: Loose = {}) => ({
@@ -30,13 +25,6 @@ const TEXT_KEYS = new Set(['text', 'ask', 'why', 'detail', 'what', 'reason', 'no
     answered: ['subs.any', 'irregular.any', 'goals.any', 'lifestyle', 'support.family', 'food.groceries', 'transport.any', 'personal.any', 'bills.other', 'health.any', 'events.coming', 'owed.to.you', 'savings.any'],
     ...extra,
   })
-  const shuffled = (p: Loose, seed: Loose) => {
-    let s = seed
-    const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296)
-    const out = structuredClone(p)
-    for (const k of Object.keys(out)) if (Array.isArray(out[k])) { const a = out[k]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } }
-    return out
-  }
 
 
   await test('N2-2', 'a card tapped at setup and the same card in the words are one thing; card questions update the card; no nested ids; "anyone else?" at most twice', async () => {

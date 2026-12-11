@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto'
 import { createClient } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
 import { applyDelta, emptySnapshot, flushDiff, pullDelta, type Snapshot } from '@/lib/supabase/remote'
-import type { Expense, IncomeEvent } from '@/lib/store/types'
+import type { Expense } from '@/lib/store/types'
 import { liveClient, PUBLISHABLE_KEY, SUPABASE_URL } from '../liveClient'
 
 /** S8b round 2: adversarial sync against the live project, one synthetic user (QA_SYNC_EMAIL_3, qa-e2e-*). */

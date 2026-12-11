@@ -1,4 +1,3 @@
-/* eslint-disable no-empty-pattern -- Playwright fixture functions take an empty first argument */
 // Studio intents: which module follows income for save / goal / debt (chooser) and mixed (onboarding hand-off),
 // the save, goal and debt presets, and the build refinement failure modes (500, malformed, 30 s hang) falling back to the engine.
 // Intent questions are proved by the headings shown; the opener is skipped (a failed read), so no described answer moves

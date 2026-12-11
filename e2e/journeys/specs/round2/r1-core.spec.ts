@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 import type { Page } from '@playwright/test'
-import { appNav, expect, goto, localState, localWait, signIn, test, tile, moneyIn, netWorth } from '../../lib/fixtures'
+import { appNav, expect, goto, localState, localWait, signIn, test, moneyIn, netWorth } from '../../lib/fixtures'
 import { rows } from '../../lib/admin'
 import { serverRows } from '../../lib/server'
 import { installApiShim, forceFlags } from '../../lib/apiShim'
@@ -363,7 +363,7 @@ test('R17 S8d-6: a reload with no edit sends no writes', async ({ page, user }) 
     // What the next boot diffs against: the stored fingerprint and the persisted rows (synthetic user, no personal data).
     await page.reload({ waitUntil: 'domcontentloaded' })
     // Read what the app booted on: copied by an init script before any app code ran.
-    boot.push(await page.evaluate((uid) => {
+    boot.push(await page.evaluate((_uid) => {
       const b = (window as any).__qaBoot ?? {}
       const raw = b.fp as string | null
       const fp = raw ? JSON.parse(raw) : null

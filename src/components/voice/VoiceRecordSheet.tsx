@@ -318,7 +318,7 @@ function RecordingView({
 // ── Permission ───────────────────────────────────────────────────────────────
 
 function PermissionView({ onRequest }: { onRequest: () => void }) {
-  const { voice: v, a11y: a } = useT()
+  const { voice: v } = useT()
   return (
     <div className="flex flex-col items-center gap-4 py-6 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-brand-elevated)] border border-[var(--color-brand-border)]">
@@ -438,7 +438,7 @@ function ClarifyView({
   onAnswer: () => void
   onCancel: () => void
 }) {
-  const { voice: v, a11y: a } = useT()
+  const { voice: v } = useT()
   return (
     <div className="w-full text-center">
       <span className="inline-flex text-[var(--color-brand-text)]"><BuddgyIcon mood="curious" size={48} strokeWidth={1.5} filled alive /></span>
@@ -467,7 +467,7 @@ function ClarifyView({
 // ── Error ────────────────────────────────────────────────────────────────────
 
 function QueuedView({ onClose }: { onClose: () => void }) {
-  const { voice: v, a11y: a } = useT()
+  const { voice: v } = useT()
   return (
     <div className="flex flex-col items-center gap-3 py-4 text-center">
       <CheckCircle2 className="h-8 w-8 text-[var(--color-brand-green)]" />
@@ -493,7 +493,7 @@ function ErrorView({
   onRetry: () => void
   onClose: () => void
 }) {
-  const { voice: v, a11y: a } = useT()
+  const { voice: v } = useT()
   return (
     <div className="flex flex-col items-center gap-3 py-4 text-center">
       <span className="text-[var(--color-brand-text)]"><BuddgyIcon mood="worried" size={48} strokeWidth={1.5} filled alive /></span>

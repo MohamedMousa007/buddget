@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks -- Playwright fixtures call use() */
 // Campaign 2026-11-30 guard: every round4 spec imports `test` from here, never from lib/fixtures directly.
 // - Aborts every request to a GoTrue endpoint that can send email, and fails the test if one was attempted.
 // - Refuses to run against anything but dev.buddget.app (owner rule 2026-11-29).

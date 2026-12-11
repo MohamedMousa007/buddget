@@ -1,6 +1,6 @@
 'use client'
 
-import { countedDebtPayments, countedDebts } from '@/lib/spending/exclusion'
+import { countedDebts } from '@/lib/spending/exclusion'
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'

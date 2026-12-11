@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { executeActionItem, validateActionItem, type AIActionHandlerContext } from '@/lib/ai/aiActionHandlers'
+import { validateActionItem, type AIActionHandlerContext } from '@/lib/ai/aiActionHandlers'
 
 const base = () => {
   const calls: Record<string, unknown[]> = { updateIncomeSource: [], updateExpense: [], updateGoal: [] }

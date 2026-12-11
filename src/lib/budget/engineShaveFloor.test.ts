@@ -8,7 +8,6 @@ const base: BudgetFacts = {
   bills: [], subscriptionsMonthly: 0, subscriptionCount: 0, debts: [], goals: [], liquidSavings: 0, essentialsMonthly: null, emergencyTargetMonths: 3,
   zakatMonthly: 0, averages: {}, priorities: [], securityLean: 50, investInterest: false,
 }
-const amt = (p: PlanDraft, n: string) => p.lines.find((l) => l.name === n)?.amount ?? 0
 const ev = (p: PlanDraft) => Object.fromEntries(p.lines.filter((l) => l.block === 'everyday').map((l) => [l.name, l.amount]))
 
 describe('shave: everyday line whose target is below its floor', () => {

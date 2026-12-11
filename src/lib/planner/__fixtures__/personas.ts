@@ -1,6 +1,6 @@
 // The eight demonstration people at their three stages (s0 as written, s1 after the told card, s2 after the recorded
 // answers), as the frozen intake produced them: read from golden.json, so S1 needs no intake code.
-import type { Loose, Profile } from '../types'
+import type { Profile } from '../types'
 import { loadGolden } from './golden'
 
 const golden = loadGolden()

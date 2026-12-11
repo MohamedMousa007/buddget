@@ -17,7 +17,7 @@ vi.mock('@/lib/server/devices/registry', () => ({
 }))
 vi.mock('@/lib/supabase/service', () => ({
   createServiceRoleClient: () => ({
-    from: (table: string) => {
+    from: () => {
       const filters: ((r: Row) => boolean)[] = []
       let mode: 'select' | 'insert' | 'update' = 'select'
       let values: Row = {}

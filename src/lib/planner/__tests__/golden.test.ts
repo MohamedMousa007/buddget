@@ -1,6 +1,5 @@
 // The port reproduces the frozen JavaScript engine: every golden case gives the same figures and the same hash of the
 // whole plan (document 26, section 2.2). Regenerate the fixture with simulation/export-golden.mjs, never by hand.
-import type { Loose } from '../types'
 import { describe, expect, test } from 'vitest'
 import { buildPlan } from '../engine/plan'
 import { hash, stable } from '../money'

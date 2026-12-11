@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test as vtest } from 'vitest'
 import type { Loose } from '../types'
 import { imp } from './support/modules'
-import { brokenTexts, rawKeys } from './support/texts'
+import { rawKeys } from './support/texts'
 const ok = (cond: Loose, msg?: Loose) => assert.ok(cond, msg)
 const test = (id: string, name: string, fn: () => unknown) => { vtest(`${id} ${name}`, fn as () => Promise<void>) }
 import { cardsResolve, edgeStates } from './support/cards'
@@ -11,7 +11,6 @@ const E = (amt: Loose, cur = 'EGP') => ({ amt, cur })
 const conf: Loose = { source: 'question', status: 'confirmed', at: '2026-12-01' }
 const monthly = (day?: Loose) => (day ? { type: 'monthly', day } : { type: 'monthly' })
 const DONE: Loose = ['subs.any', 'irregular.any', 'goals.any', 'lifestyle', 'support.family', 'food.groceries', 'transport.any', 'personal.any', 'bills.other', 'health.any', 'events.coming', 'owed.to.you', 'savings.any', 'debts.any', 'gameya.any', 'stock.any', 'utilities.bills', 'debts.more:no']
-const RAW_KEY = /\b[a-z]+\.[a-z_]+[a-z]\b|\b[a-z]+_[a-z_]+\b/
   const { buildPlan } = await imp('./engine/plan.js')
   const { SNAPSHOT } = await imp('./data/snapshot.js')
   const R = await imp('./intake/resolve.js')

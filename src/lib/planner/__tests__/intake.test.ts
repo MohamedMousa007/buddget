@@ -3,24 +3,18 @@
 import assert from 'node:assert/strict'
 import { test as vtest } from 'vitest'
 import type { Loose } from '../types'
-import { imp, SNAPSHOT, SNAPSHOT_V } from './support/modules'
-import { buildPlan, statusOf, pricesUpdated } from '../engine/plan'
-import { SCENARIOS, MUST } from '../engine/allocate'
-import { fmt, stable, hash, toMinor, convert } from '../money'
+import { SNAPSHOT, SNAPSHOT_V } from './support/modules'
+import { buildPlan } from '../engine/plan'
+import { MUST } from '../engine/allocate'
+import { stable } from '../money'
 import { POLICY, POLICY_BASIS } from '../policy'
-import { LEVELS } from '../engine/readiness'
-import { REFERENCE } from '../reference'
 import { PERSONAS, stages } from '../__fixtures__/personaData'
 const ok = (cond: Loose, msg?: Loose) => assert.ok(cond, msg)
 const test = (id: string, name: string, fn: () => unknown) => { vtest(`${id} ${name}`, fn as () => Promise<void>) }
-
-
-const shuffle = (xs: Loose) => [...(xs ?? [])].reverse()
 const E = (amt: Loose): Loose => ({ amt, cur: 'EGP' })
 const conf: Loose = { source: 'question', status: 'confirmed', at: '2026-12-01' }
 const line = (plan: Loose, id: Loose) => plan.alloc.lines.find((l: Loose) => l.id === id)
 const part = (plan: Loose, id: Loose) => plan.alloc.parts.find((p: Loose) => p.id === id)
-const S2: Loose = (id: Loose) => structuredClone(stages(PERSONAS.find((p: Loose) => p.id === id)).s2)
 const monthly = (day?: Loose) => (day ? { type: 'monthly', day } : { type: 'monthly' })
 const base = (): Loose => ({
   id: 'x', country: 'EG', planCur: 'EGP', household: { adults: 1 }, housing: { status: 'family' }, car: { owned: false },
@@ -510,6 +504,7 @@ test('ACCEPT-A', 'start A (Mohamed, full tour) against the onboarding mockup: fr
   const rent = buildPlan({ ...fromApp(STARTS.mohamed).profile, housing: { status: 'rent' } }, SNAPSHOT, { sensitivity: false }).quality.known
   const had = new Set(k.lines.filter((l: Loose) => !l.known).map((l: Loose) => l.id))
   const fresh = rent.lines.find((l: Loose) => !l.known && !had.has(l.id))
+  ok(fresh, 'renting adds a part that is still missing')
   ok(free === 2919900, `free to spend ${free}`)
   // Expert review (c): the Dahab price question is unanswered and the trip is 7 months away, so it rises by default:
   // 2,298 a month (the mockup's 2,143 is the typed price, which "The price is fixed" still gives).

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
-import { expect, goto, localWait, test, tile, netWorth } from '../lib/fixtures'
+import { expect, goto, localWait, test, netWorth } from '../lib/fixtures'
 import { serverRows } from '../lib/server'
 import { addAccount, dialog } from '../lib/ui'
 

@@ -1,4 +1,3 @@
-/* eslint-disable no-empty-pattern -- Playwright fixture functions take an empty first argument */
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store JSON */
 // Studio review (PlanFlow mode "review"): the seven segments, flagged estimated lines and "Looks right", Activate gated by
 // flags and over-income, a no-income spend-basis plan that activates (ENG-21 fixed), editing and deleting a line, a double tap

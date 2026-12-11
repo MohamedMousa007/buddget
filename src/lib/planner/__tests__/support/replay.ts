@@ -83,7 +83,7 @@ export function replay(id: Loose, run: Loose, { extra = [], snap = SNAPSHOT_VALI
     } catch (e: Loose) { crashes++; notApplied.push({ q: a.q, from: a.from, why: `threw: ${e.message}` }) }
   }
   let plan = null
-  try { plan = buildPlan(state, snap, { sensitivity: false }) } catch (e: Loose) { crashes++ }
+  try { plan = buildPlan(state, snap, { sensitivity: false }) } catch { crashes++ }
   return { state, plan, cards, notApplied, crashes, results }
 }
 

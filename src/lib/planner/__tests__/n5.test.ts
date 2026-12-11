@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test as vtest } from 'vitest'
 import type { Loose } from '../types'
 import { imp } from './support/modules'
-import { brokenTexts, rawKeys } from './support/texts'
 const ok = (cond: Loose, msg?: Loose) => assert.ok(cond, msg)
 const test = (id: string, name: string, fn: () => unknown) => { vtest(`${id} ${name}`, fn as () => Promise<void>) }
 
@@ -27,7 +26,6 @@ const DONE = ['subs.any', 'irregular.any', 'goals.any', 'lifestyle', 'support.fa
     ...extra,
   })
   const card = (extra: Loose = {}): Loose => ({ id: 'card.credit', label: 'Credit card', type: 'credit', accountId: 'acc', balance: E(31000), limit: E(45000), apr: 36, consequence: 'standard', prov: conf, ...extra })
-  const openOf = (p: Loose) => quick(p).questions.map((q: Loose) => q.id)
 
   // ---- D40: credit cards ----
   const payer = (mode: Loose, extra: Loose = {}) => person({

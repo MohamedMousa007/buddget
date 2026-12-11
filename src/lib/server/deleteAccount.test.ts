@@ -52,7 +52,7 @@ describe('deleteUserCompletely', () => {
   })
 
   it('scrubs personal text, then deletes the sign-in first, then sweeps account tables', async () => {
-    const { admin, calls, deleteUser } = fakeAdmin(null)
+    const { admin, calls } = fakeAdmin(null)
     await deleteUserCompletely(admin, 'u1', { keepStaffAccess: true })
     const firstWipe = calls.findIndex((c) => c.op === 'delete' && !WEBSITE_LEADS.includes(c.table))
     expect(calls.findIndex((c) => c.table === 'email_log' && c.op === 'update')).toBeLessThan(firstWipe)

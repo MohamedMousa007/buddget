@@ -324,7 +324,7 @@ export function NoticeHost() {
         setSheet(n)
       }
     }
-  }, [state, events, holding, sheet, screen, toast, copy, locale, end])
+  }, [state, events, holding, sheet, setSheet, screen, toast, copy, locale, end])
 
   if (!state) return null
   if (sheet) return <LimitSheet notice={sheet} state={state} onClose={() => { setSheet(null); useUsageStore.getState().setPacksOpen(false) }} />

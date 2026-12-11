@@ -1,4 +1,4 @@
-import {chromium,open,SHOTS,BASE,VP} from './lib.mjs'
+import { chromium, open, SHOTS, BASE } from './lib.mjs'
 import fs from 'node:fs'
 const axeSrc=fs.readFileSync('node_modules/axe-core/axe.min.js','utf8')
 const ROUTES=['flow','accounts','wealth','debts','budget-setup','budget-history','paydays','subscriptions','goals','reports','notifications','settings','settings/security','settings/pro','settings/pro/sparks','settings/founders','settings/profile','settings/sms','settings/memory','profile','expenses','income','savings','investment']
@@ -21,7 +21,7 @@ for(const vp of vps)for(const theme of themes)for(const loc of locs){
       const m=await p.evaluate(()=>{
         const de=document.documentElement
         const eff=(el)=>{const r=el.getBoundingClientRect();const cx=r.x+r.width/2,cy=r.y+r.height/2;const hit=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&(t===el||el.contains(t)||t.contains(el)&&t!==document.body&&t.tagName!=='MAIN'&&t.getBoundingClientRect().width<=r.width+80)}
-          let w=r.width,h=r.height; // expand
+          // expand
           let l=0;while(l<30&&hit(r.x-l-1,cy))l++;let rr=0;while(rr<30&&hit(r.right+rr+1,cy))rr++;let u=0;while(u<30&&hit(cx,r.y-u-1))u++;let d=0;while(d<30&&hit(cx,r.bottom+d+1))d++
           return [Math.round(r.width+l+rr),Math.round(r.height+u+d)]}
         const small=[...document.querySelectorAll('button,a[href],[role=button],[role=switch],[role=tab],input:not([type=hidden])')].filter(e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&r.y<innerHeight*3&&!e.closest('[aria-hidden=true]')&&e.id!=='nextjs-portal'&&!e.closest('nextjs-portal')&&(r.width<44||r.height<44)}).map(e=>{const r=e.getBoundingClientRect();const [ew,eh]=eff(e);return {t:(e.getAttribute('aria-label')||e.innerText||e.tagName).replace(/\s+/g,' ').slice(0,40),w:Math.round(r.width),h:Math.round(r.height),ew,eh,cls:(e.className||'').toString().slice(0,60)}}).filter(x=>x.ew<44||x.eh<44)

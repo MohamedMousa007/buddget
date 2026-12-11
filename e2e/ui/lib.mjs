@@ -23,13 +23,11 @@ export async function ctx(b,vp,{dark=false,locale='en'}={}){
   return c
 }
 
-import fs from 'node:fs'
 export async function session(b,vp,opts={}){
   const c=await ctx(b,vp,opts)
-  const st='e2e/ui/.cookies-'+(opts.user||1)+'.json'
   return c
 }
-export async function open(b,vp,{user=1,dark=false,locale='en'}={}){
+export async function open(b,vp,{user=1,locale='en'}={}){
   const c=await b.newContext({viewport:VP[vp],locale:locale==='ar'?'ar-EG':'en-US',bypassCSP:true,storageState:`e2e/ui/.st${user}.json`})
   await c.route('https://buddget.app/api/**',async r=>{try{const u=r.request().url().replace('https://buddget.app',BASE);await r.fulfill({response:await r.fetch({url:u})})}catch{}})
   return c

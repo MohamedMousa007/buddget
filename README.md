@@ -16,7 +16,7 @@ Personal finance app (Next.js): expenses, income, budgets, debts, savings, repor
 ## Stack
 
 - **Next.js 16** (App Router), React 19, TypeScript  
-- **Tailwind CSS v4** — tokens in `src/app/globals.css` + `tailwind.config.ts` (`@config`)  
+- **Tailwind CSS v4** — tokens in `src/app/globals.css` + `tailwind.config.mts` (`@config`)  
 - **Zustand** + `localStorage` persistence  
 - **PWA** — `next-pwa` generates `public/sw.js` on production build (ignored in git). **Icons:** commit `public/favicon.ico` and `public/icons/` (`icon-16.png`, `icon-32.png`, `apple-touch-icon.png`, `apple-touch-icon.svg`) — wired in `src/app/layout.tsx` and `public/manifest.json`.  
 - **Base UI** primitives under `src/components/ui/`

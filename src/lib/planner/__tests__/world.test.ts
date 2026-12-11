@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test as vtest } from 'vitest'
 import type { Loose } from '../types'
 import { imp } from './support/modules'
-import { brokenTexts, rawKeys } from './support/texts'
 const ok = (cond: Loose, msg?: Loose) => assert.ok(cond, msg)
 const test = (id: string, name: string, fn: () => unknown) => { vtest(`${id} ${name}`, fn as () => Promise<void>) }
 
@@ -13,7 +12,7 @@ const conf = { source: 'question', status: 'confirmed', at: '2026-12-01' }
 const monthly = (day?: Loose) => (day ? { type: 'monthly', day } : { type: 'monthly' })
 
 
-  const { buildPlan, pricesUpdated } = await imp('./engine/plan.js')
+  const { buildPlan } = await imp('./engine/plan.js')
   const { SNAPSHOT } = await imp('./data/snapshot.js')
   const { PERSONAS, stages } = await imp('./data/personas.js')
   const money = await imp('./engine/money.js')

@@ -65,7 +65,7 @@ function useCoveredBelow(on: boolean, footer: RefObject<HTMLDivElement | null>):
       vv.removeEventListener('resize', read)
       vv.removeEventListener('scroll', read)
     }
-  }, [on, iosMajor])
+  }, [on, iosMajor, footer])
   return covered
 }
 

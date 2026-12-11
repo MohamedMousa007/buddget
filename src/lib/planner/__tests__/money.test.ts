@@ -1,6 +1,5 @@
 // The engine's number text no longer asks the runtime's locale data; it must still print exactly what the prototype
 // printed with toLocaleString('en-US').
-import type { Loose } from '../types'
 import { describe, expect, test } from 'vitest'
 import { fmt, fmtAmount, formatNumber, toMinor, unitOf } from '../money'
 import { addMonths, occurrences } from '../schedule'

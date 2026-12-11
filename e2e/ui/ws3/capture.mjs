@@ -39,7 +39,7 @@ async function open(email, scheme, width, height) {
 }
 const settle = async (page, ms = 900) => { await page.waitForTimeout(ms) }
 async function dismissNoise(page) {
-  for (const name of [/^Close$/]) {
+  for (const _name of [/^Close$/]) {
     const pop = page.getByText('Zakat on silver or gold?')
     if (await pop.isVisible().catch(() => false)) await page.getByRole('button', { name: 'Gold', exact: true }).click().catch(() => {})
   }

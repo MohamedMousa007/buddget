@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { test as vtest } from 'vitest'
 import type { Loose } from '../types'
 import { imp } from './support/modules'
-import { brokenTexts, rawKeys } from './support/texts'
 const ok = (cond: Loose, msg?: Loose) => assert.ok(cond, msg)
 const test = (id: string, name: string, fn: () => unknown) => { vtest(`${id} ${name}`, fn as () => Promise<void>) }
 
@@ -19,7 +18,6 @@ const DONE: Loose = ['subs.any', 'irregular.any', 'goals.any', 'lifestyle', 'sup
   const { SNAPSHOT } = await imp('./data/snapshot.js')
   const R = await imp('./intake/resolve.js')
   const A = await imp('./intake/answers.js')
-  const { explain, topicsFor } = await imp('./engine/explain.js')
   const quick = (p: Loose, opts: Loose = {}) => buildPlan(p, SNAPSHOT, { sensitivity: false, options: false, ...opts })
   const person = (extra: Loose = {}) => ({
     id: 'n', country: 'EG', planCur: 'EGP', household: { adults: 1 }, housing: { status: 'rent' }, car: { owned: false },
