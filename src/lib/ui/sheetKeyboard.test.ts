@@ -15,6 +15,12 @@ describe('visualKeyboardInset (iOS overlay keyboard)', () => {
     expect(visualKeyboardInset(852, 852, 0)).toBe(0)
     expect(visualKeyboardInset(852, 852, 40)).toBe(0)
   })
+  it('Android: the sub-pixel gap between a rounded innerHeight and a fractional visualViewport is no keyboard', () => {
+    expect(visualKeyboardInset(783, 782.9333, 0)).toBe(0)
+    expect(visualKeyboardInset(783, 782.01, 0)).toBe(0)
+    const bottomInset = sheetKeyboardLift(visualKeyboardInset(783, 782.9333, 0), false, null, false)
+    expect(isSheetKeyboardUp({ desktop: false, bottomInset, textEntryFocused: false, touchPrimary: true, viewportShrunk: false })).toBe(false)
+  })
 })
 
 describe('isViewportShrunk (Android resized WebView)', () => {

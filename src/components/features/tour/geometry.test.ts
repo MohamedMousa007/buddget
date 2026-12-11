@@ -101,7 +101,25 @@ describe('below: under a tall target, clear of the page header (device round 4, 
   it('sits under the target when it fits in the window', () => {
     expect(bubblePlacement({ mode: 'below', hole, sheetTop: null, vh: 900, bubbleHeight: 120 })).toEqual({ side: 'below', top: 696 })
   })
-  it('goes back above when it would leave the window', () => {
-    expect(bubblePlacement({ mode: 'below', hole, sheetTop: null, vh: 900, bubbleHeight: 220 }).side).toBe('above')
+  it('rests on the window bottom when it would leave the window, never back above', () => {
+    expect(bubblePlacement({ mode: 'below', hole, sheetTop: null, vh: 900, bubbleHeight: 220 })).toEqual({ side: 'below', bottom: 16, rest: true })
+  })
+})
+
+describe('below: the Budget stop never covers the builder header, in either language (device final check)', () => {
+  // Hole = the intent cards; EN's bubble is taller than AR's. Header = everything above hole.top.
+  const cases = [
+    { name: 'Android 384x783 EN', vh: 783, hole: { top: 324, left: 8, width: 368, height: 318, radius: 22 }, bubbleHeight: 149, minTop: 94 },
+    { name: 'Android 384x783 AR', vh: 783, hole: { top: 324, left: 8, width: 368, height: 300, radius: 22 }, bubbleHeight: 128, minTop: 94 },
+    { name: 'iPhone 393x852 EN', vh: 852, hole: { top: 360, left: 8, width: 377, height: 330, radius: 22 }, bubbleHeight: 149, minTop: 110 },
+    { name: 'iPhone 393x852 AR', vh: 852, hole: { top: 360, left: 8, width: 377, height: 300, radius: 22 }, bubbleHeight: 128, minTop: 110 },
+    { name: 'iPhone SE 375x667 EN, scrolled', vh: 667, hole: { top: 140, left: 8, width: 359, height: 380, radius: 22 }, bubbleHeight: 160, minTop: 94 },
+  ]
+  it.each(cases)('$name: under the intents or on the bottom edge, its top below the header', ({ vh, hole, bubbleHeight, minTop }) => {
+    const p = bubblePlacement({ mode: 'below', hole, sheetTop: null, vh, bubbleHeight, minTop })
+    expect(p.side).toBe('below')
+    const top = p.top ?? vh - (p.bottom ?? 0) - bubbleHeight
+    expect(top).toBeGreaterThanOrEqual(hole.top)
+    expect(top + bubbleHeight).toBeLessThanOrEqual(vh)
   })
 })

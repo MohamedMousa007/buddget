@@ -1,13 +1,21 @@
 /**
+ * Android rounds `innerHeight` to a whole px while `visualViewport.height` keeps the fraction (783 vs 782.93 at a
+ * 2.8125 dpr), which read as a 0.07px keyboard and kept every sheet in its keyboard state with none up (Samsung
+ * final check). A real keyboard or accessory bar is tens of px.
+ */
+export const SUBPIXEL_NOISE_PX = 1
+
+/**
  * Keyboard geometry for bottom sheets (ModalShell).
  *
  * iOS WKWebView and mobile Safari overlay the keyboard: the layout viewport keeps its height and only
  * `visualViewport` shrinks, so the part of a `bottom: 0` panel hidden behind the keyboard is what lies
  * below the visual viewport. Android resizes the WebView itself (adjustResize + Capacitor SystemBars IME
- * padding), so the two viewports match and this reads 0 there.
+ * padding), so the two viewports match and this reads 0 there (sub-pixel rounding included).
  */
 export function visualKeyboardInset(innerHeight: number, vvHeight: number, vvOffsetTop: number): number {
-  return Math.max(0, innerHeight - vvHeight - vvOffsetTop)
+  const inset = innerHeight - vvHeight - vvOffsetTop
+  return inset < SUBPIXEL_NOISE_PX ? 0 : inset
 }
 
 /**

@@ -117,11 +117,12 @@ function placement(o: {
   const { mode, hole, sheetTop, vh, bubbleHeight } = o
   if (mode === 'mid') return { side: 'mid' }
   if (mode === 'above' && hole) return { side: 'above', bottom: vh - hole.top + GAP }
-  // Under a tall target whose page header carries its own Buddgy (the dimmed tab bar may sit under it); above it again
-  // only when it would leave the window.
+  // Under a tall target whose page header carries its own Buddgy (the dimmed tab bar may sit under it). When it does not
+  // fit, it rests on the window's bottom edge, over the target's lower end, never back up on the header: going above
+  // flipped it between languages, since the longer English bubble missed the room by a few px (device final check).
   if (mode === 'below' && hole) {
     const top = hole.top + hole.height + GAP
-    return top + bubbleHeight <= vh - GAP ? { side: 'below', top } : { side: 'above', bottom: vh - hole.top + GAP }
+    return top + bubbleHeight <= vh - GAP ? { side: 'below', top } : { side: 'below', bottom: GAP, rest: true }
   }
   if (mode === 'fixed') {
     const restTop = vh - FIXED_BOTTOM - bubbleHeight
