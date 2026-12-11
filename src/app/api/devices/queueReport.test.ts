@@ -52,7 +52,7 @@ describe('BUD-129: the iPhone queue report is saved when the queue is empty', ()
 
   it('an empty oldest time from iOS (builds up to 162) is stored as null and the report lands', async () => {
     const res = await PATCH(patchReq({ platform: 'ios', smsQueue: { pending: 0, oldestAt: '', lastResult: '', evicted: 0 } }))
-    expect(res.status).toBe(200)
+    expect(res?.status).toBe(200)
     expect(phone().sms_queue_pending).toBe(0)
     expect(phone().sms_queue_oldest_at).toBeNull()
     expect(phone().sms_last_result).toBeNull()
