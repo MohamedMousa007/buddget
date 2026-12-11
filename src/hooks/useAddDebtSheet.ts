@@ -734,6 +734,10 @@ export function useAddDebtSheet() {
     principalMatch,
     updateExpense,
     updateIncomeEvent,
+    plan,
+    planFields,
+    lenderRow,
+    lenderCompany,
   ])
 
   const handleAddPayment = useCallback(() => {
@@ -862,10 +866,6 @@ export function useAddDebtSheet() {
     showToast,
     tI18n,
     submit,
-    plan,
-    planFields,
-    lenderRow,
-    lenderCompany,
   ])
 
   // Gold-backed on: the typed money becomes grams of the chosen karat at today's price; off again: back to money.

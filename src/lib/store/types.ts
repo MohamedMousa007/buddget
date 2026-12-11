@@ -1347,6 +1347,8 @@ export interface FinanceStore {
   /** `amountInBaseCurrency` is computed in the store from rates + base currency. */
   /** `id` is only for charges that must be the same row on every device (a log-mode subscription cycle). */
   addExpense: (expense: Omit<Expense, 'id' | 'createdAt' | 'updatedAt' | 'amountInBaseCurrency'> & { id?: string }) => void
+  /** Money moved into an untracked Cash starts tracking it at 0 just before that row (D46, `cashOpeningPatch`). */
+  startCashTracking: () => void
   updateExpense: (id: string, updates: Partial<Expense>) => void
   deleteExpense: (id: string) => void
   /** Re-inserts a just-deleted expense VERBATIM (same id/timestamps) — powers Undo. */
