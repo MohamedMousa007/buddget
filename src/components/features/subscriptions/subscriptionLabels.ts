@@ -3,7 +3,7 @@ import type { SubscriptionsCopy } from '@/lib/i18n/subscriptionsCopy'
 import type { Chip, AmountNote } from '@/lib/subscriptions/subscriptionRows'
 import type { SubscriptionBillingCycle, SubscriptionTracking } from '@/lib/store/types'
 import type { PriceLabel } from '@/lib/subscriptions/catalogDisplay'
-import { formatFixed2, formatWhole } from '@/lib/utils/formatters'
+import { formatFixed2, formatWhole, withCurrency } from '@/lib/utils/formatters'
 
 export const TRACKING_ICON: Record<SubscriptionTracking, LucideIcon> = {
   sms: MessageSquare,
@@ -74,5 +74,5 @@ export const currencyLabel = (code: string, locale: string) => (code === 'EGP' &
 /** What a catalog tile quotes: `EGP 190.00`, `≈ EGP 99.00`, `≈ $20`. */
 export function tilePriceText(p: PriceLabel, locale: string): string {
   if (p.currency === 'USD') return `≈ $${formatWhole(p.amount)}`
-  return `${p.approx ? '≈ ' : ''}${currencyLabel(p.currency, locale)} ${formatFixed2(p.amount)}`
+  return `${p.approx ? '≈ ' : ''}${withCurrency(formatFixed2(p.amount), currencyLabel(p.currency, locale))}`
 }

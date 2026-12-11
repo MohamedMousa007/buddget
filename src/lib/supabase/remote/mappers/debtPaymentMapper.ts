@@ -22,6 +22,8 @@ export function debtPaymentToRow(p: DebtPayment, userId: string): DebtPaymentIns
     funded_from_savings: p.fundedFromSavings ?? false,
     funded_from_savings_tx_id: p.fundedFromSavingsTxId ?? null,
     occurred_at: p.occurredAt ?? null,
+    // D47: a card credit typed on the device (Money in to a card); NULL = a real payment.
+    credit_label: p.creditLabel ?? null,
     created_at: p.createdAt,
   }
 }
@@ -42,6 +44,10 @@ export function debtPaymentFromRow(row: DebtPaymentRow): DebtPayment {
     fundedFromSavings: row.funded_from_savings ?? undefined,
     fundedFromSavingsTxId: row.funded_from_savings_tx_id ?? undefined,
     occurredAt: row.occurred_at ?? undefined,
+    creditLabel: (row.credit_label as DebtPayment['creditLabel']) ?? undefined,
+    creditAuto: row.credit_auto || undefined,
+    creditKey: row.credit_key ?? undefined,
+    creditAnsweredAt: row.credit_answered_at ?? undefined,
     createdAt: row.created_at,
     updatedAt: row.edited_at,
   }

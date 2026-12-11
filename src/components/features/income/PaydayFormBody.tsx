@@ -132,6 +132,7 @@ export function PaydayFormBody(p: PaydayFormBodyProps) {
         <h3 className={`${microClassName} mb-2 px-1`}>{f.howOften}</h3>
         <SegmentedControl<FormFrequency>
           ariaLabel={f.howOften}
+          density="compact"
           value={p.frequency}
           onChange={p.onFrequency}
           options={FREQS.map((fr) => ({

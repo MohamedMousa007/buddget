@@ -1,6 +1,7 @@
 import { bad, guardAdmin, json, readJson } from '@/lib/server/admin/guard'
 import { auditPiiRead } from '@/lib/server/admin/staffActionGuards'
 import { UUID_RE } from '@/lib/server/admin/targets'
+import { resolveAdminTodos } from '@/lib/server/admin/todos'
 
 const STATUSES = ['new', 'acknowledged', 'resolved'] as const
 const DAY_MS = 86_400_000
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
   if (typeof body?.id !== 'string' || !UUID_RE.test(body.id) || !(STATUSES as readonly string[]).includes(body.status ?? '')) return bad('Unknown action.')
   const { error } = await ctx.service.from('client_crashes').update({ status: body.status }).eq('id', body.id)
   if (error) return bad('Could not update the crash.', 500)
+  await resolveAdminTodos(ctx.service, 'client_crash', body.id)
   await ctx.audit('crash.status', { targetType: 'crash', targetId: body.id, summary: `Marked a crash ${body.status}` })
   return json({ ok: true })
 }

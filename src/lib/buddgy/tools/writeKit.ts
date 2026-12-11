@@ -1,6 +1,6 @@
 import type { PreviewModel, Proposal, ProposeResult } from '@/lib/buddgy/tools/proposal'
 import type { ToolRisk } from '@/lib/buddgy/tools/spec'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 
 /** Shared building blocks for write tools, so every domain proposes and fails the same way. */
 
@@ -32,7 +32,7 @@ export const fail = (error: string, hint?: string, choices?: { id: string; label
   ...(choices ? { choices } : {}),
 })
 
-export const money = (amount: number, currency: string): string => formatCurrency(amount, currency, !Number.isInteger(amount))
+export const money = (amount: number, currency: string): string => formatAmount(amount, currency, !Number.isInteger(amount))
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 

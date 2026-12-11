@@ -21,13 +21,28 @@ function fakeAdmin(staffRole: string | null, opts: { deleteUserError?: string; f
       in: async (_c: string, ids: string[]) => { calls.push({ table, op: 'update', payload: { ...(payload as object), ids } }); return { error: null } },
     }),
   })
-  return { admin: { from, auth: { admin: { deleteUser, getUserById } } } as unknown as ServiceClient, calls, deleteUser }
+  const storage = {
+    from: (bucket: string) => ({
+      list: async () => ({ data: bucket === 'support-attachments' && !calls.some((c) => c.table === 'storage:support-attachments') ? [{ name: 'f1.webp' }, { name: 'f2.mp4' }] : [], error: null }),
+      remove: async (paths: string[]) => { calls.push({ table: `storage:${bucket}`, op: 'remove', payload: paths }); return { error: null } },
+    }),
+  }
+  return { admin: { from, storage, auth: { admin: { deleteUser, getUserById } } } as unknown as ServiceClient, calls, deleteUser }
 }
 
 /** Email-keyed website rows, cleared before the sign-in is deleted. */
 const WEBSITE_LEADS = ['site_leads', 'waitlist_signups']
 
 describe('deleteUserCompletely', () => {
+  it("removes the user's support photos and videos from the bucket, in both deletion modes", async () => {
+    for (const role of [null, 'support'] as const) {
+      const { admin, calls } = fakeAdmin(role)
+      const r = await deleteUserCompletely(admin, 'u1', { keepStaffAccess: true })
+      expect(r.ok).toBe(true)
+      expect(calls.find((c) => c.table === 'storage:support-attachments')?.payload).toEqual(['u1/f1.webp', 'u1/f2.mp4'])
+    }
+  })
+
   it('removes a regular user entirely, including the sign-in', async () => {
     const { admin, calls, deleteUser } = fakeAdmin(null)
     const r = await deleteUserCompletely(admin, 'u1', { keepStaffAccess: true })

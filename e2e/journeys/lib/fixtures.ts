@@ -1,16 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/rules-of-hooks -- test code: untyped store/PostgREST JSON; Playwright fixtures call use() */
 import { test as base, expect, type Page } from '@playwright/test'
-import { PASSWORD, createConfirmedUser, deleteUser, qaEmail } from './admin'
+import { PASSWORD, createConfirmedUser, deleteUser, makeStaff, qaEmail, removeStaff } from './admin'
 import { forceFlags, installApiShim } from './apiShim'
 import { env } from './env'
 
 export interface QaUser { email: string; id: string }
 
 /** Every journey gets its own synthetic account (created confirmed via the admin API, no email sent), signed in through the UI. */
-export const test = base.extend<{ shim: void; user: QaUser; keepUser: boolean; onboarding: boolean }>({
+export const test = base.extend<{ shim: void; user: QaUser; keepUser: boolean; onboarding: boolean; tour: boolean; planner: boolean }>({
   keepUser: [false, { option: true }],
   onboarding: [false, { option: true }],
-  shim: [async ({ context, onboarding }, use) => {
+  /** The v2 guided tour (`onboarding_v2`) forced on; the v1 journey stays off so it never takes the screen. */
+  tour: [false, { option: true }],
+  /** The v3 Budget Builder (`planner_v3`) forced on. */
+  planner: [false, { option: true }],
+  shim: [async ({ context, onboarding, tour, planner }, use) => {
     await installApiShim(context)
     // Dev-only Next.js overlay badge sits on top of the bottom-left tab at phone width; hide it so clicks reach the app.
     await context.addInitScript(() => {
@@ -18,15 +22,23 @@ export const test = base.extend<{ shim: void; user: QaUser; keepUser: boolean; o
       document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s))
     })
     // Onboarding is a 10% rollout. Journeys that are not about onboarding switch it off so it never steals the screen.
-    await forceFlags(context, { onboarding_v1: onboarding })
+    // QA_REAL_FLAGS=1: `planner_v3` and `onboarding_v2` come from the server for real (the user fixture makes the user staff);
+    // only the onboarding journeys a spec does not test are still switched off here.
+    if (process.env.QA_REAL_FLAGS) await forceFlags(context, tour ? { onboarding_v1: false } : { onboarding_v1: onboarding, onboarding_v2: false })
+    else await forceFlags(context, { ...(tour ? { onboarding_v1: false, onboarding_v2: true } : { onboarding_v1: onboarding }), planner_v3: planner })
     await use()
   }, { auto: true }],
-  user: async ({ page, context, keepUser }, use, info) => {
+  user: async ({ page, context, keepUser, tour, planner }, use, info) => {
     const email = qaEmail(info.title.match(/^([A-Z][0-9]?)/)?.[1]?.toLowerCase() ?? 'j')
     const id = await createConfirmedUser(email)
     info.annotations.push({ type: 'qa-user', description: `${email} ${id}` })
-    await signIn(page, email)
-    await use({ email, id })
+    const staffId = process.env.QA_REAL_FLAGS && (tour || planner) ? await makeStaff(email, id) : null
+    try {
+      await signIn(page, email)
+      await use({ email, id })
+    } finally {
+      if (staffId) await removeStaff(email, staffId)
+    }
     if (keepUser || process.env.QA_KEEP_USERS) return
     // The open page keeps pushing writes; a delete that races them fails with a 500. Stop the app first, then retry.
     await context.close()
@@ -54,7 +66,7 @@ async function signInWithCookie(page: Page, email: string, password: string) {
   if (error || !jar.length) throw new Error(`cookie sign-in failed: ${error?.message ?? 'no cookies written'}`)
   await page.context().addCookies(jar.filter((c) => c.value).map((c) => ({ name: c.name, value: c.value, url: base, sameSite: 'Lax' as const, secure: base.startsWith('https') })))
   await page.goto('/flow', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('button', { name: /^Profile menu/ }).or(page.getByRole('heading', { name: /What should I call you/ }))).toBeVisible({ timeout: 90_000 })
+  await expect(page.getByRole('button', { name: /^Profile menu/ }).or(page.getByRole('heading', { name: /What should I call you/ })).or(page.getByRole('button', { name: "I'll explore on my own" })).first()).toBeVisible({ timeout: 90_000 })
   await waitSynced(page)
   // The auth session is written to storage asynchronously; give it a beat before the first full navigation.
   await page.waitForTimeout(1500)

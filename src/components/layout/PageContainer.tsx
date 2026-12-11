@@ -1,4 +1,4 @@
-import type { ElementType, ReactNode } from 'react'
+import type { ElementType, HTMLAttributes, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
  *   the header or hero, no bottom padding: AppShell owns the bottom clearance).
  * - PageDivider: the lg-only hairline between major sections.
  */
-export interface PageContainerProps {
+export interface PageContainerProps extends Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> {
   /** Use the wide cap (`--page-max-wide`) instead of `--page-max`. */
   wide?: boolean
   as?: ElementType
@@ -20,9 +20,10 @@ export interface PageContainerProps {
   children: ReactNode
 }
 
-export function PageContainer({ wide = false, as: Tag = 'div', className, children }: PageContainerProps) {
+export function PageContainer({ wide = false, as: Tag = 'div', className, children, ...rest }: PageContainerProps) {
   return (
     <Tag
+      {...rest}
       className={cn(
         'mx-auto w-full px-4 lg:px-6',
         // Tablet (below lg) keeps the phone-width column, centred; the wide cap starts with the sidebar layout at lg.
@@ -35,16 +36,17 @@ export function PageContainer({ wide = false, as: Tag = 'div', className, childr
   )
 }
 
-export interface PageBodyProps {
+export interface PageBodyProps extends Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> {
   /** Cap at `--page-max` instead of `--page-max-wide`. */
   narrow?: boolean
   className?: string
   children: ReactNode
 }
 
-export function PageBody({ narrow = false, className, children }: PageBodyProps) {
+export function PageBody({ narrow = false, className, children, ...rest }: PageBodyProps) {
   return (
     <PageContainer
+      {...rest}
       wide={!narrow}
       className={cn('pt-4 lg:pt-[var(--page-body-pt)]', className)}
     >

@@ -23,6 +23,11 @@ beforeEach(() => {
 })
 
 describe('add_expense bounds', () => {
+  it('never writes a Cash out or a Transfer (no destination to give; D46, ui-1210 T-1)', () => {
+    expect(add({ description: 'ATM', amount: 500, category: 'ATM Cash Withdrawal' }).ok).toBe(false)
+    expect(add({ description: 'Move', amount: 500, category: 'Transfer' }).ok).toBe(false)
+  })
+
   it('rejects an absurd amount', () => {
     expect(add({ description: 'x', amount: 1e300 }).ok).toBe(false)
   })

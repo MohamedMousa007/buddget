@@ -440,7 +440,8 @@ function EditIncomeEventForm({ event, onClose }: { event: IncomeEvent; onClose: 
     <SelectPaymentMethodSheet
       open={methodOpen}
       value={paymentMethodId}
-      paymentMethods={paymentMethods}
+      // D47: money into a card is a card credit, logged from Money in; an income event on a card would move nothing.
+      paymentMethods={paymentMethods.filter((m) => m.type !== 'credit_card' || m.id === paymentMethodId)}
       onSelect={setPaymentMethodId}
       onClose={() => setMethodOpen(false)}
     />

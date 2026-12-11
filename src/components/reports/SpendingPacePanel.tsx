@@ -1,7 +1,7 @@
 'use client'
 
 import { categoryLabel } from '@/lib/i18n/categoryLabel'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { useT } from '@/lib/i18n'
 import type { PaceStatus, OverspentCategory } from '@/lib/utils/spendingPace'
 import { Badge } from '@/components/ui/badge'
@@ -76,13 +76,13 @@ export function SpendingPacePanel({
         <div>
           <p className="text-xs text-[var(--color-brand-text-muted)] mb-0.5">{t.reports.avgDailySpend}</p>
           <p className={`text-lg font-semibold font-mono-numbers ${statusColor[paceStatus]}`}>
-            {formatCurrency(dailyRate, currency)}
+            {formatAmount(dailyRate, currency)}
           </p>
         </div>
         <div>
           <p className="text-xs text-[var(--color-brand-text-muted)] mb-0.5">{t.reports.projectedTotal}</p>
           <p className={`text-lg font-semibold font-mono-numbers ${statusColor[paceStatus]}`}>
-            {formatCurrency(projectedSpend, currency)}
+            {formatAmount(projectedSpend, currency)}
           </p>
         </div>
       </div>
@@ -92,7 +92,7 @@ export function SpendingPacePanel({
         <div className="space-y-1">
           <div className="flex justify-between text-[0.625rem] text-[var(--color-brand-text-muted)]">
             <span>{t.reports.projectedTotal}</span>
-            <span>{formatCurrency(totalExpenseBudget, currency)}</span>
+            <span>{formatAmount(totalExpenseBudget, currency)}</span>
           </div>
           <div className="h-2 rounded-full bg-[var(--color-brand-border)] overflow-hidden">
             <div
@@ -105,7 +105,7 @@ export function SpendingPacePanel({
 
       {paceStatus !== 'on_track' && suggestedDaily > 0 && (
         <p className="text-xs text-[var(--color-brand-text-muted)] text-center">
-          {t.reports.suggestedDailyLabel.replace('{amount}', formatCurrency(suggestedDaily, currency))}
+          {t.reports.suggestedDailyLabel.replace('{amount}', formatAmount(suggestedDaily, currency))}
         </p>
       )}
 
@@ -120,7 +120,7 @@ export function SpendingPacePanel({
                   {categoryLabel(t, c.category)}
                 </span>
                 <span className="font-mono-numbers text-[var(--color-brand-primary-ink)]">
-                  {formatCurrency(c.spent, currency)} / {formatCurrency(c.cap, currency)}
+                  {formatAmount(c.spent, currency)} / {formatAmount(c.cap, currency)}
                 </span>
               </div>
             ))}

@@ -3,6 +3,7 @@ import { gateOutdatedClient } from '@/lib/server/clientGate'
 import { resolveApiUserId } from '@/lib/auth/resolveApiUser'
 import { createServiceRoleClient } from '@/lib/supabase/service'
 import { isUnreadForUser, userFacingStatus } from '@/lib/support/conversation'
+import { legacyStatus } from '@/lib/support/transitions'
 
 /** The signed-in user's own conversations, latest message first, each with its unread flag and a short preview. */
 export async function GET(request: Request) {
@@ -20,7 +21,8 @@ export async function GET(request: Request) {
   if (error) return NextResponse.json({ error: 'Could not load your requests' }, { status: 500 })
   const tickets = (data ?? []).map(({ user_last_read_at, ...t }) => {
     const state = { ...t, user_last_read_at }
-    return { ...t, unread: isUnreadForUser(state), display_status: userFacingStatus(state) }
+    // `status` keeps its old domain for installed builds; `stage` carries the v1 status (in_progress).
+    return { ...t, status: legacyStatus(t.status), stage: t.status, unread: isUnreadForUser(state), display_status: userFacingStatus(state) }
   })
   return NextResponse.json({ tickets, unread: tickets.filter((t) => t.unread).length }, { headers: { 'Cache-Control': 'private, no-store' } })
 }

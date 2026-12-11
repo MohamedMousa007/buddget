@@ -8,7 +8,7 @@ import type { ChatPlan } from '@/lib/buddgy/plan/chatPlan'
 import { chatPreview, summarize } from '@/lib/buddgy/plan/planSummary'
 import { useBuddgyPlanCopy } from '@/lib/i18n/buddgyPlanCopy'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 
 const CHAPTER_TONE: Record<BudgetChapter, string> = {
   mustPay: 'var(--color-brand-primary)',
@@ -42,7 +42,7 @@ function ReadySummary({ plan, onReview, onChange }: Omit<PlanReadyCardProps, 'ha
   const copy = useBuddgyPlanCopy().ready
   const base = useFinanceStore((s) => s.settings.baseCurrency)
   const sum = useMemo(() => summarize(chatPreview(useFinanceStore.getState(), plan)), [plan])
-  const money = (n: number) => formatCurrency(n, base, false)
+  const money = (n: number) => formatAmount(n, base, false)
   return (
     <div className="flex w-full flex-col gap-2">
       <p dir="auto" className="max-w-full rounded-2xl rounded-es-md bg-[var(--color-brand-elevated)] px-4 py-2.5 text-sm text-[var(--color-brand-text-primary)]">{copy.lead}</p>

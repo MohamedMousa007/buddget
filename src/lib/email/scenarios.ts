@@ -31,6 +31,7 @@ export const BUILTIN_SCENARIOS: readonly EmailScenario[] = [
   { key: 'password_changed', name: 'Password changed notice', usedIn: 'Security notice after a password change', vars: BASE, requiresAny: [], required: [] },
   { key: 'email_changed', name: 'Email changed notice', usedIn: 'Security notice after the email address changed', vars: [...BASE, 'old_email', 'new_email'], requiresAny: [], required: [] },
   { key: 'welcome', name: 'Welcome', usedIn: 'After the first sign-in', vars: BASE, requiresAny: [], required: [] },
+  { key: 'admin_alert', name: 'Admin alert', usedIn: 'Admin Inbox: a to-do alert or the hourly digest (fixed text, no user data)', vars: [...BASE, 'link', 'alert_title', 'alert_severity', 'alert_due', 'alert_count'], requiresAny: ['link'], required: ['link', 'alert_title'] },
 ]
 
 /** Emails that carry a one-time link or code. Only the owner publishes them, with a fresh step-up. */

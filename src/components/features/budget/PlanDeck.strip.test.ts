@@ -12,7 +12,7 @@ const plan = (id: string, name: string, status: BudgetPlan['status'] = 'archived
 const plans = [plan('r', 'Ramadan'), plan('d', 'Trip', 'draft'), plan('b', 'Balanced')]
 
 const props = (over: Partial<PlanStripProps> = {}): PlanStripProps => ({
-  look: 'strip', plans, activeId: 'b', summaries: {}, income: 30000, onSelect: () => {}, onNew: () => {}, ...over,
+  look: 'strip', plans, activeId: 'b', summaries: {}, incomes: { b: 30000 }, onSelect: () => {}, onNew: () => {}, ...over,
 })
 
 type Node = ReactElement<{ onClick?: () => void; children?: ReactNode }>

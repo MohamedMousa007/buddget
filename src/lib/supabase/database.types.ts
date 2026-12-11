@@ -354,8 +354,102 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_notification_deliveries: {
+        Row: {
+          channel: string
+          created_at: string
+          detail: string | null
+          id: number
+          sent_at: string | null
+          staff_id: string
+          status: string
+          step: number
+          todo_id: string
+        }
+        Insert: {
+          channel: string
+          created_at?: string
+          detail?: string | null
+          id?: number
+          sent_at?: string | null
+          staff_id: string
+          status?: string
+          step: number
+          todo_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          detail?: string | null
+          id?: number
+          sent_at?: string | null
+          staff_id?: string
+          status?: string
+          step?: number
+          todo_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_notification_deliveries_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "admin_staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_notification_deliveries_todo_id_fkey"
+            columns: ["todo_id"]
+            isOneToOne: false
+            referencedRelation: "admin_todos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_notify_routes: {
+        Row: {
+          email: boolean
+          event_key: string
+          push: boolean
+          role_key: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          email?: boolean
+          event_key: string
+          push?: boolean
+          role_key: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          email?: boolean
+          event_key?: string
+          push?: boolean
+          role_key?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_notify_routes_role_key_fkey"
+            columns: ["role_key"]
+            isOneToOne: false
+            referencedRelation: "admin_roles"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "admin_notify_routes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "admin_staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_roles: {
         Row: {
+          color: string | null
           created_at: string
           description: string
           is_system: boolean
@@ -363,8 +457,10 @@ export type Database = {
           name: string
           permissions: string[]
           rank: number
+          updated_at: string
         }
         Insert: {
+          color?: string | null
           created_at?: string
           description?: string
           is_system?: boolean
@@ -372,8 +468,10 @@ export type Database = {
           name: string
           permissions?: string[]
           rank: number
+          updated_at?: string
         }
         Update: {
+          color?: string | null
           created_at?: string
           description?: string
           is_system?: boolean
@@ -381,6 +479,7 @@ export type Database = {
           name?: string
           permissions?: string[]
           rank?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -425,6 +524,8 @@ export type Database = {
       }
       admin_staff: {
         Row: {
+          notify_email: boolean
+          denied_permissions: string[]
           created_at: string
           department: string | null
           display_name: string | null
@@ -439,6 +540,8 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          notify_email?: boolean
+          denied_permissions?: string[]
           created_at?: string
           department?: string | null
           display_name?: string | null
@@ -453,6 +556,8 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          notify_email?: boolean
+          denied_permissions?: string[]
           created_at?: string
           department?: string | null
           display_name?: string | null
@@ -482,6 +587,151 @@ export type Database = {
             referencedColumns: ["key"]
           },
         ]
+      }
+      admin_todos: {
+        Row: {
+          assignee_staff_id: string | null
+          backup_escalated_at: string | null
+          body: string | null
+          close_reason: string | null
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          created_by: string | null
+          dedupe_key: string
+          due_at: string
+          escalated_at: string | null
+          escalated_count: number | null
+          event_key: string
+          id: string
+          last_notified_at: string | null
+          next_remind_at: string | null
+          number: number
+          ref_number: number | null
+          remind_count: number
+          severity: string
+          snooze_reason: string | null
+          snoozed_until: string | null
+          source_gen: string
+          source_id: string | null
+          source_num: number | null
+          source_type: string | null
+          source_uuid: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assignee_staff_id?: string | null
+          backup_escalated_at?: string | null
+          body?: string | null
+          close_reason?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          dedupe_key: string
+          due_at: string
+          escalated_at?: string | null
+          escalated_count?: number | null
+          event_key: string
+          id?: string
+          last_notified_at?: string | null
+          next_remind_at?: string | null
+          ref_number?: number | null
+          remind_count?: number
+          severity: string
+          snooze_reason?: string | null
+          snoozed_until?: string | null
+          source_gen?: string
+          source_id?: string | null
+          source_type?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_staff_id?: string | null
+          backup_escalated_at?: string | null
+          body?: string | null
+          close_reason?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          dedupe_key?: string
+          due_at?: string
+          escalated_at?: string | null
+          escalated_count?: number | null
+          event_key?: string
+          id?: string
+          last_notified_at?: string | null
+          next_remind_at?: string | null
+          ref_number?: number | null
+          remind_count?: number
+          severity?: string
+          snooze_reason?: string | null
+          snoozed_until?: string | null
+          source_gen?: string
+          source_id?: string | null
+          source_type?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_todos_assignee_staff_id_fkey"
+            columns: ["assignee_staff_id"]
+            isOneToOne: false
+            referencedRelation: "admin_staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_todos_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "admin_staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_todos_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "admin_staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_trusted_devices: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          label: string | null
+          last_used_at: string | null
+          token_hash: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          label?: string | null
+          last_used_at?: string | null
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          label?: string | null
+          last_used_at?: string | null
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       admin_user_notes: {
         Row: {
@@ -1360,6 +1610,7 @@ export type Database = {
           intent: string
           name: string
           origin: string
+          planner: Json | null
           rationale: Json | null
           status: string
           updated_at: string
@@ -1378,6 +1629,7 @@ export type Database = {
           intent?: string
           name: string
           origin?: string
+          planner?: Json | null
           rationale?: Json | null
           status?: string
           updated_at?: string
@@ -1396,6 +1648,7 @@ export type Database = {
           intent?: string
           name?: string
           origin?: string
+          planner?: Json | null
           rationale?: Json | null
           status?: string
           updated_at?: string
@@ -1452,6 +1705,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      card_credit_rules: {
+        Row: {
+          answers: number
+          card_payment_method_id: string
+          created_at: string
+          demoted_at: string | null
+          evidence: string[]
+          key: string
+          label: string
+          template_version: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answers?: number
+          card_payment_method_id: string
+          created_at?: string
+          demoted_at?: string | null
+          evidence?: string[]
+          key: string
+          label: string
+          template_version?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answers?: number
+          card_payment_method_id?: string
+          created_at?: string
+          demoted_at?: string | null
+          evidence?: string[]
+          key?: string
+          label?: string
+          template_version?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       client_crash_events: {
         Row: {
@@ -1566,6 +1858,11 @@ export type Database = {
           amount_in_base: number | null
           amount_in_debt_unit: number | null
           created_at: string
+          credit_answered_at: string | null
+          credit_auto: boolean
+          credit_key: string | null
+          credit_pair_category: string | null
+          credit_label: string | null
           currency: Database["public"]["Enums"]["currency_code"]
           debt_id: string
           deleted_at: string | null
@@ -1589,6 +1886,11 @@ export type Database = {
           amount_in_base?: number | null
           amount_in_debt_unit?: number | null
           created_at?: string
+          credit_answered_at?: string | null
+          credit_auto?: boolean
+          credit_key?: string | null
+          credit_pair_category?: string | null
+          credit_label?: string | null
           currency?: Database["public"]["Enums"]["currency_code"]
           debt_id: string
           deleted_at?: string | null
@@ -1614,6 +1916,11 @@ export type Database = {
           amount_in_base?: number | null
           amount_in_debt_unit?: number | null
           created_at?: string
+          credit_answered_at?: string | null
+          credit_auto?: boolean
+          credit_key?: string | null
+          credit_pair_category?: string | null
+          credit_label?: string | null
           currency?: Database["public"]["Enums"]["currency_code"]
           debt_id?: string
           deleted_at?: string | null
@@ -1654,6 +1961,14 @@ export type Database = {
       debts: {
         Row: {
           amount: number
+          apr: number | null
+          card_payment: number | null
+          expected_by: string | null
+          pays_in_full: string | null
+          rate_type: string | null
+          repayment_agreed: boolean | null
+          standing: string | null
+          statement_day: number | null
           cleared_at: string | null
           created_at: string
           credit_limit: number | null
@@ -1696,6 +2011,8 @@ export type Database = {
           person: string | null
           principal_amount: number | null
           principal_at: string | null
+          written_off_amount: number | null
+          written_off_at: string | null
           principal_currency:
             | Database["public"]["Enums"]["currency_code"]
             | null
@@ -1711,6 +2028,14 @@ export type Database = {
         }
         Insert: {
           amount: number
+          apr?: number | null
+          card_payment?: number | null
+          expected_by?: string | null
+          pays_in_full?: string | null
+          rate_type?: string | null
+          repayment_agreed?: boolean | null
+          standing?: string | null
+          statement_day?: number | null
           cleared_at?: string | null
           created_at?: string
           credit_limit?: number | null
@@ -1753,6 +2078,8 @@ export type Database = {
           person?: string | null
           principal_amount?: number | null
           principal_at?: string | null
+          written_off_amount?: number | null
+          written_off_at?: string | null
           principal_currency?:
             | Database["public"]["Enums"]["currency_code"]
             | null
@@ -1768,6 +2095,14 @@ export type Database = {
         }
         Update: {
           amount?: number
+          apr?: number | null
+          card_payment?: number | null
+          expected_by?: string | null
+          pays_in_full?: string | null
+          rate_type?: string | null
+          repayment_agreed?: boolean | null
+          standing?: string | null
+          statement_day?: number | null
           cleared_at?: string | null
           created_at?: string
           credit_limit?: number | null
@@ -1810,6 +2145,8 @@ export type Database = {
           person?: string | null
           principal_amount?: number | null
           principal_at?: string | null
+          written_off_amount?: number | null
+          written_off_at?: string | null
           principal_currency?:
             | Database["public"]["Enums"]["currency_code"]
             | null
@@ -2051,6 +2388,7 @@ export type Database = {
           linked_debt_id: string | null
           linked_debt_payment_id: string | null
           linked_subscription_id: string | null
+          matched_sms_log_id: string | null
           notes: string | null
           occurred_at: string | null
           owed_by: string | null
@@ -2093,6 +2431,7 @@ export type Database = {
           linked_debt_id?: string | null
           linked_debt_payment_id?: string | null
           linked_subscription_id?: string | null
+          matched_sms_log_id?: string | null
           notes?: string | null
           occurred_at?: string | null
           owed_by?: string | null
@@ -2135,6 +2474,7 @@ export type Database = {
           linked_debt_id?: string | null
           linked_debt_payment_id?: string | null
           linked_subscription_id?: string | null
+          matched_sms_log_id?: string | null
           notes?: string | null
           occurred_at?: string | null
           owed_by?: string | null
@@ -2178,6 +2518,13 @@ export type Database = {
             columns: ["linked_subscription_id"]
             isOneToOne: false
             referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_matched_sms_log_id_fkey"
+            columns: ["matched_sms_log_id"]
+            isOneToOne: false
+            referencedRelation: "sms_parse_log"
             referencedColumns: ["id"]
           },
           {
@@ -3203,6 +3550,45 @@ export type Database = {
           type?: Database["public"]["Enums"]["notification_type"]
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      planner_answers: {
+        Row: {
+          answered_at: string
+          body: NonNullable<Json>
+          created_at: string
+          deleted_at: string | null
+          edited_at: string
+          id: string
+          q: string
+          updated_at: string
+          user_id: string
+          v: number
+        }
+        Insert: {
+          answered_at: string
+          body: NonNullable<Json>
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string
+          id?: string
+          q: string
+          updated_at?: string
+          user_id: string
+          v?: number
+        }
+        Update: {
+          answered_at?: string
+          body?: NonNullable<Json>
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string
+          id?: string
+          q?: string
+          updated_at?: string
+          user_id?: string
+          v?: number
         }
         Relationships: []
       }
@@ -5666,6 +6052,60 @@ export type Database = {
           },
         ]
       }
+      support_ticket_assignees: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          staff_id: string
+          ticket_id: string
+        }
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          staff_id: string
+          ticket_id: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          staff_id?: string
+          ticket_id?: string
+        }
+        Relationships: []
+      }
+      support_ticket_events: {
+        Row: {
+          actor_staff_id: string | null
+          actor_type: string
+          created_at: string
+          from_value: string | null
+          id: number
+          kind: string
+          ticket_id: string
+          to_value: string | null
+        }
+        Insert: {
+          actor_staff_id?: string | null
+          actor_type: string
+          created_at?: string
+          from_value?: string | null
+          id?: never
+          kind: string
+          ticket_id: string
+          to_value?: string | null
+        }
+        Update: {
+          actor_staff_id?: string | null
+          actor_type?: string
+          created_at?: string
+          from_value?: string | null
+          id?: never
+          kind?: string
+          ticket_id?: string
+          to_value?: string | null
+        }
+        Relationships: []
+      }
       support_ticket_messages: {
         Row: {
           attachments: Json
@@ -5740,6 +6180,7 @@ export type Database = {
           last_message_preview: string | null
           linear_issue_id: string | null
           linear_issue_url: string | null
+          linear_marker_nonce: string | null
           number: number
           platform: string | null
           priority: string
@@ -5759,6 +6200,13 @@ export type Database = {
           user_id: string | null
           user_last_read_at: string | null
           votes: number
+          closed_by: string | null
+          priority_reasons: string[]
+          priority_suggested: string | null
+          reopen_count: number
+          sla_paused_at: string | null
+          sla_paused_seconds: number
+          sla_started_at: string | null
         }
         Insert: {
           app_version?: string | null
@@ -5782,6 +6230,7 @@ export type Database = {
           last_message_preview?: string | null
           linear_issue_id?: string | null
           linear_issue_url?: string | null
+          linear_marker_nonce?: string | null
           number?: never
           platform?: string | null
           priority?: string
@@ -5801,6 +6250,13 @@ export type Database = {
           user_id?: string | null
           user_last_read_at?: string | null
           votes?: number
+          closed_by?: string | null
+          priority_reasons?: string[]
+          priority_suggested?: string | null
+          reopen_count?: number
+          sla_paused_at?: string | null
+          sla_paused_seconds?: number
+          sla_started_at?: string | null
         }
         Update: {
           app_version?: string | null
@@ -5824,6 +6280,7 @@ export type Database = {
           last_message_preview?: string | null
           linear_issue_id?: string | null
           linear_issue_url?: string | null
+          linear_marker_nonce?: string | null
           number?: never
           platform?: string | null
           priority?: string
@@ -5843,6 +6300,13 @@ export type Database = {
           user_id?: string | null
           user_last_read_at?: string | null
           votes?: number
+          closed_by?: string | null
+          priority_reasons?: string[]
+          priority_suggested?: string | null
+          reopen_count?: number
+          sla_paused_at?: string | null
+          sla_paused_seconds?: number
+          sla_started_at?: string | null
         }
         Relationships: [
           {
@@ -5860,6 +6324,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      support_upload_reservations: {
+        Row: {
+          bytes: number
+          expires_at: string
+          path: string
+          user_id: string
+        }
+        Insert: {
+          bytes: number
+          expires_at: string
+          path: string
+          user_id: string
+        }
+        Update: {
+          bytes?: number
+          expires_at?: string
+          path?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       trial_claims: {
         Row: {
@@ -6367,6 +6852,7 @@ export type Database = {
         }[]
       }
       admin_billing_counts: { Args: { p_days?: number }; Returns: Json }
+      admin_deliveries_mark: { Args: { p: Json }; Returns: number }
       admin_email_status_counts: {
         Args: {
           p_from?: string
@@ -6421,6 +6907,8 @@ export type Database = {
           platform: string
         }[]
       }
+      admin_notify_retention: { Args: never; Returns: undefined }
+      admin_notify_tick: { Args: never; Returns: boolean }
       admin_rate_hit: {
         Args: { p_key: string; p_max_hits: number; p_window_seconds: number }
         Returns: boolean
@@ -6551,6 +7039,7 @@ export type Database = {
           granted: number
         }[]
       }
+      admin_todos_mark_notified: { Args: { p: Json }; Returns: number }
       admin_user_directory: {
         Args: {
           p_limit?: number
@@ -7348,6 +7837,21 @@ export type Database = {
       }
       stay_offer_claim: { Args: { p_user: string }; Returns: Json }
       stay_offer_state: { Args: { p_user: string }; Returns: Json }
+      support_assign: {
+        Args: { p_actor: string; p_role: string; p_target: string | null; p_ticket: string }
+        Returns: string | null
+      }
+      support_attachment_usage: { Args: { p_uid: string }; Returns: number }
+      support_release_upload: { Args: { p_path: string; p_uid: string }; Returns: undefined }
+      support_reserve_upload: {
+        Args: { p_bytes: number; p_path: string; p_quota: number; p_uid: string }
+        Returns: boolean
+      }
+      support_set_priority: {
+        Args: { p_accept: boolean; p_priority: string; p_staff: string; p_ticket: string }
+        Returns: Database["public"]["Tables"]["support_tickets"]["Row"][]
+      }
+      support_sla_hours: { Args: { p_priority: string; p_which: string }; Returns: number }
       support_submit: {
         Args: {
           p_area: string
@@ -7368,6 +7872,32 @@ export type Database = {
           ticket_id: string
           ticket_number: number
         }[]
+      }
+      support_submit_v2: {
+        Args: {
+          p_area: string
+          p_body: string
+          p_confidence: number
+          p_context: Json
+          p_email: string
+          p_kind: string
+          p_platform: string
+          p_reasons: string[]
+          p_severity: string
+          p_state: string
+          p_subject: string
+          p_suggested: string
+          p_user: string
+          p_version: string
+        }
+        Returns: {
+          ticket_id: string
+          ticket_number: number
+        }[]
+      }
+      support_transition: {
+        Args: { p_actor_type: string; p_actor_user: string | null; p_staff: string | null; p_ticket: string; p_to: string }
+        Returns: Database["public"]["Tables"]["support_tickets"]["Row"][]
       }
       sync_changed_since: { Args: { p_since: string }; Returns: boolean }
       sync_pull: { Args: { p_since?: string }; Returns: Json }

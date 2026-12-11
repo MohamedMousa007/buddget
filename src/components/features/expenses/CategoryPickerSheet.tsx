@@ -21,19 +21,24 @@ export interface CategoryPickerSheetProps {
    * totals, so it is given back to its own category's "left".
    */
   own?: { category: string; amountBase: number }
+  /** Replaces the expense categories with another list, e.g. the planner's groups. */
+  options?: readonly { id: string; label: string }[]
+  /** False hides the "left this month" bar and line (default true). */
+  showLeft?: boolean
 }
 
 /** The expense's category, as tiles that show what is left of each one's budget this month. Closes on pick. */
-export function CategoryPickerSheet({ open, value, onChange, onClose, own }: CategoryPickerSheetProps) {
+export function CategoryPickerSheet({ open, value, onChange, onClose, own, options, showLeft = true }: CategoryPickerSheetProps) {
   const t = useT()
   const lt = useFlowLtCopy()
   const stats = useMonthlyStats()
   return (
     <PickerSheet open={open} onClose={onClose} title={t.expenseForm.category} subtitle={lt.expense.catPickSub} zIndexClassName="z-[120]">
       <div role="radiogroup" aria-label={t.expenseForm.category} className="grid grid-cols-2 gap-2 pb-2">
-        {EXPENSE_CATEGORY_GRID.map((c) => {
+        {(options ?? EXPENSE_CATEGORY_GRID).map((c) => {
           const colors = categoryChipColors(c.id)
-          const b = c.nonspend ? null : categoryBudget(c.id, stats.categoryBudgetCaps, stats.categorySpending)
+          const nonspend = 'nonspend' in c && c.nonspend
+          const b = !showLeft || nonspend ? null : categoryBudget(c.id, stats.categoryBudgetCaps, stats.categorySpending)
           const back = b && own && categoryBudget(own.category, stats.categoryBudgetCaps, {})?.row === b.row ? own.amountBase : 0
           const left = b ? b.left + back : 0
           const pct = b ? Math.max(0, (b.cap - left) / b.cap) : 0
@@ -53,7 +58,7 @@ export function CategoryPickerSheet({ open, value, onChange, onClose, own }: Cat
               <span aria-hidden className="flex size-9 items-center justify-center rounded-[11px]" style={{ background: colors.bg, color: colors.fg }}>
                 <CategoryIcon category={c.id} className="size-[18px]" />
               </span>
-              <span className="text-[0.875rem] font-semibold text-[var(--color-brand-text-primary)]">{t.expenseForm.categoryLabels[c.id] ?? c.id}</span>
+              <span className="text-[0.875rem] font-semibold text-[var(--color-brand-text-primary)]">{'label' in c ? c.label : (t.expenseForm.categoryLabels[c.id] ?? c.id)}</span>
               {b ? (
                 <>
                   <span aria-hidden className="block h-1 w-full rounded-full bg-[var(--color-brand-elevated)]">
@@ -63,9 +68,9 @@ export function CategoryPickerSheet({ open, value, onChange, onClose, own }: Cat
                     {left >= 0 ? lt.expense.catLeft(formatWhole(left)) : lt.expense.catOver(formatWhole(-left))}
                   </span>
                 </>
-              ) : (
-                <span className="text-xs text-[var(--color-brand-text-muted)]">{c.nonspend ? lt.expense.moneyMove : lt.filters.noBudget}</span>
-              )}
+              ) : showLeft ? (
+                <span className="text-xs text-[var(--color-brand-text-muted)]">{nonspend ? lt.expense.moneyMove : lt.filters.noBudget}</span>
+              ) : null}
             </SelectableCard>
           )
         })}

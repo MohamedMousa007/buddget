@@ -4,6 +4,7 @@ import { gateOutdatedClient } from '@/lib/server/clientGate'
 import { resolveApiUserId } from '@/lib/auth/resolveApiUser'
 import { createServiceRoleClient } from '@/lib/supabase/service'
 import { CSAT_COMMENT_MAX } from '@/lib/support/conversation'
+import { emitAdminEvent } from '@/lib/server/adminEvents'
 
 type Params = { params: Promise<{ number: string }> }
 
@@ -30,8 +31,9 @@ export async function POST(request: Request, { params }: Params) {
     .eq('user_id', uid)
     .in('status', ['resolved', 'closed'])
     .is('csat_rating', null)
-    .select('number')
+    .select('id')
   if (error) return NextResponse.json({ error: 'Could not save that' }, { status: 500 })
   if (!data?.length) return NextResponse.json({ error: 'Already rated or not resolved' }, { status: 409 })
+  if (parsed.data.rating === -1) await emitAdminEvent('support.csat_negative', data[0]!.id)
   return NextResponse.json({ ok: true })
 }

@@ -17,6 +17,12 @@ export interface AdminNavGroup {
 
 export const ADMIN_NAV: readonly AdminNavGroup[] = [
   {
+    label: 'Work',
+    items: [
+      { section: 'inbox', label: 'Inbox', icon: 'ListTodo', anyOf: [], description: 'To-dos routed to you and your role' },
+    ],
+  },
+  {
     label: 'Insights',
     items: [
       { section: 'overview', label: 'Overview', icon: 'LayoutDashboard', anyOf: ['overview.view'], description: 'Executive snapshot of the whole business' },
@@ -53,6 +59,7 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
     label: 'Governance',
     items: [
       { section: 'staff', label: 'Team & roles', icon: 'ShieldCheck', anyOf: ['staff.view'], description: 'Staff, roles and permissions' },
+      { section: 'notifications', label: 'Notifications', icon: 'BellRing', anyOf: ['notify.routing'], description: 'Who hears about which to-dos, and how' },
       { section: 'audit', label: 'Audit log', icon: 'ScrollText', anyOf: ['audit.view'], description: 'Every privileged action, append-only' },
       { section: 'security', label: 'My security', icon: 'KeyRound', anyOf: [], description: 'Password, 2FA, biometrics and sessions' },
     ],

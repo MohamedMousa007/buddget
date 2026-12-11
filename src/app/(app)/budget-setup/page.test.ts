@@ -5,6 +5,8 @@ import BudgetSetupPage from './page'
 
 const state = vi.hoisted(() => ({ user: { id: 'u1' } as { id: string } | null, dataReady: false, serverSyncedFor: null as string | null, budgetPlans: [] as unknown[] }))
 vi.mock('@/components/auth/AuthProvider', () => ({ useAuth: () => ({ user: state.user }) }))
+vi.mock('@/lib/i18n', () => ({ useT: () => ({ common: { tryAgain: 'Try again', loadStalled: 'stalled' } }) }))
+vi.mock('@/components/sync/SupabaseFinanceSync', () => ({ syncFinanceNow: () => Promise.resolve() }))
 vi.mock('@/lib/store/useFinanceStore', () => ({ useFinanceStore: (pick: (s: typeof state) => unknown) => pick(state) }))
 vi.mock('@/lib/store/useSettingsStore', () => ({ useSettingsStore: (pick: (s: typeof state) => unknown) => pick(state) }))
 // `ready` false is the skeleton; `ready` true with no plans is the create-a-budget chooser.

@@ -39,7 +39,7 @@ export function PrivacyLegalSections() {
         </p>
         <p>
           <strong className="text-[var(--color-brand-text-primary)]">Email:</strong>{' '}
-          <a href="mailto:support@buddget.app" className="text-[var(--color-brand-primary-ink)] hover:underline">
+          <a href="mailto:support@buddget.app" className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline">
             support@buddget.app
           </a>
         </p>
@@ -47,7 +47,7 @@ export function PrivacyLegalSections() {
           <strong className="text-[var(--color-brand-text-primary)]">Website:</strong>{' '}
           <a
             href="https://buddget.app"
-            className="text-[var(--color-brand-primary-ink)] hover:underline"
+            className="text-[var(--color-brand-primary-ink)] underline underline-offset-2 hover:no-underline"
             target="_blank"
             rel="noopener noreferrer"
           >

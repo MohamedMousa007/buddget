@@ -59,6 +59,15 @@ export const HSBC_PATTERNS: BankPatternSet = {
       verified: true,
     },
     {
+      // "From HSBC: 03OCT26 TT Payment to 103-104***-001 EGP 1,000.00+ Your available balance is …" ('+' = money in)
+      id: 'hsbc-tt-payment-in',
+      regex: /(\d{1,2}[A-Z]{3}\d{2,4})\s+TT\s+Payment\s+to\s+[\d\-]*\*+-?(\d{2,6})\s+([A-Z]{3})\s+([\d,]+(?:\.\d+)?)\+/,
+      kind: 'income',
+      groups: { datetime: 1, last4: 2, currency: 3, amount: 4 },
+      paymentInstrument: 'account',
+      verified: true,
+    },
+    {
       // "20JUN26 Phone Banking Transfer to 103-104***-001 EGP 9,968.00+ Your available balance is EGP 11,349.68"
       // '+' suffix = credit leg of own-account FX (USD→EGP). The account after 'to' is the user's own account credited,
       // so its visible tail is last4 (QA-37). Paired by dispatch with the 'from' debit leg.

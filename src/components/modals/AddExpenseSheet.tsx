@@ -38,6 +38,7 @@ export function AddExpenseSheet() {
         paymentMethods={sheet.paymentMethods}
         creditCardOutstandingHint={sheet.creditCardOutstandingHint}
         installment={sheet.installment}
+        transfer={sheet.transfer}
         onSubmit={sheet.handleSubmit}
         onClose={sheet.handleClose}
       />

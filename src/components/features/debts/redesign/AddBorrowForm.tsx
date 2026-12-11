@@ -15,6 +15,8 @@ import { SettingsSwitchRow } from '@/components/features/settings/SettingsSwitch
 import { accountTitle } from '@/components/features/accounts/accountDisplay'
 import { MethodPickerRow } from '@/components/features/debts/lt/MethodPickerRow'
 import { SheetGroup, TextRow } from '@/components/features/debts/lt/SheetParts'
+import { DebtPlanFields } from '@/components/features/debts/redesign/DebtPlanFields'
+import { personLender } from '@/lib/debts/planFields'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { goalAmountPerPayment, goalPaymentCount } from '@/lib/debts/borrowGoal'
 import { goldGramsToMoney } from '@/lib/utils/calculations'
@@ -32,7 +34,9 @@ const OVER_PRESETS = [3, 6, 9, 12, 18, 24, 36, 48] as const
 export function AddBorrowForm({ d, locked = false }: { d: AddDebtHook; locked?: boolean }) {
   const dict = useT()
   const legacy = dict.debts
-  const c = useDebtsSubsLtCopy().borrow
+  const lt = useDebtsSubsLtCopy()
+  const c = lt.borrow
+  const planCopy = lt.plan
   const timeLabel = useFlowLtCopy().expense.time
   const { locale } = useLocale()
   const gpg = useFinanceStore((s) => s.goldPricePerGram)
@@ -97,6 +101,18 @@ export function AddBorrowForm({ d, locked = false }: { d: AddDebtHook; locked?: 
         ].filter((o) => !locked || o.value === d.direction)}
       />
 
+      {d.lenderRow && owe ? (
+        <SegmentedControl
+          ariaLabel={planCopy.lender}
+          value={d.lenderCompany ? 'company' : 'person'}
+          onChange={(v) => d.setLenderCompany(v === 'company')}
+          options={[
+            { value: 'person' as const, label: planCopy.lenderValue.person },
+            { value: 'company' as const, label: planCopy.lenderValue.company },
+          ]}
+        />
+      ) : null}
+
       <SheetGroup>
         <TextRow label={c.person} value={d.person} onChange={d.setPerson} placeholder={c.personPh} />
         <TextRow label={c.forLabel} value={d.name} onChange={d.setName} placeholder={c.forPh} />
@@ -141,6 +157,18 @@ export function AddBorrowForm({ d, locked = false }: { d: AddDebtHook; locked?: 
             ) : null}
           </SheetGroup>
         </div>
+      ) : null}
+
+      {d.planFields ? (
+        <DebtPlanFields
+          kind="borrow"
+          value={d.plan}
+          onChange={d.setPlan}
+          currency={isGold ? base : d.currency}
+          direction={d.direction}
+          family={personLender(d.direction, d.lenderRow && d.lenderCompany)}
+          payment={!isGold}
+        />
       ) : null}
 
       <OptionSheet

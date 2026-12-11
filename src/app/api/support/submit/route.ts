@@ -2,17 +2,25 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { gateOutdatedClient } from '@/lib/server/clientGate'
 import { resolveApiUserId } from '@/lib/auth/resolveApiUser'
-import { triage } from '@/lib/support/triage'
+import { suggestPriority, triage, type Chosen } from '@/lib/support/triage'
+import { getUserEntitlements } from '@/lib/entitlements/server'
+import { emitAdminEvent } from '@/lib/server/adminEvents'
 import { isRateLimited } from '@/lib/server/rateLimit'
 import { createServiceRoleClient } from '@/lib/supabase/service'
 import type { Json } from '@/lib/supabase/database.types'
 import { ownAttachments } from '@/lib/support/attachments'
+import { verifyAttachments } from '@/lib/server/supportAttachments'
+import { deriveSubject, TOPIC_CHOICE } from '@/lib/support/topics'
 
 const PER_HOUR = 10
 
+// Two shapes: the v1 form (topic + one message, subject derived) and the older Bug/Idea/Question form that installed
+// native builds still send (chosen + title + description).
 const bodySchema = z.object({
-  chosen: z.enum(['bug', 'idea', 'question']),
-  title: z.string().trim().min(3).max(200),
+  topic: z.enum(['problem', 'question', 'idea', 'billing']).optional(),
+  message: z.string().trim().min(10).max(5000).optional(),
+  chosen: z.enum(['bug', 'idea', 'question']).optional(),
+  title: z.string().trim().min(3).max(200).optional(),
   description: z.string().trim().max(5000).default(''),
   context: z
     .object({
@@ -46,7 +54,12 @@ export async function POST(request: Request) {
   }
   const parsed = bodySchema.safeParse(json)
   if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
-  const { chosen, title, description, context } = parsed.data
+  const { context } = parsed.data
+  const isV1 = !!parsed.data.topic
+  if (isV1 ? !parsed.data.message : !(parsed.data.chosen && parsed.data.title)) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
+  const chosen: Chosen = isV1 ? TOPIC_CHOICE[parsed.data.topic!].chosen : parsed.data.chosen!
+  const description = isV1 ? parsed.data.message! : parsed.data.description
+  const title = isV1 ? (parsed.data.title ?? deriveSubject(description)) : parsed.data.title!
   const attachments = ownAttachments(uid, parsed.data.attachments)
   if (!attachments) return NextResponse.json({ error: 'Invalid attachment' }, { status: 400 })
 
@@ -60,13 +73,18 @@ export async function POST(request: Request) {
   const { data: profile } = authUser?.user?.email ? { data: null } : await service.from('profiles').select('email').eq('id', uid).maybeSingle()
   const requesterEmail = authUser?.user?.email ?? profile?.email ?? ''
   const t = triage({ chosen, title, body: description })
+  const kind = isV1 ? (TOPIC_CHOICE[parsed.data.topic!].kind ?? t.kind) : t.kind
+  // A paying user's report counts a step higher; a failed lookup just means no bump.
+  const isPro = await getUserEntitlements(service, uid).then((e) => e.planKey !== 'free' && (e.status === 'active' || e.status === 'trialing'), () => false)
+  const suggestion = suggestPriority({ kind, text: `${title}\n${description}`, isPro })
   const platform = context.platform ?? (['ios', 'android', 'web'].includes(request.headers.get('x-app-platform') ?? '') ? request.headers.get('x-app-platform') : null)
   const version = context.appVersion ?? request.headers.get('x-app-version')
 
-  const { data, error } = await service.rpc('support_submit', {
+  // Created at normal priority so it always has SLA due times; the rules' suggestion waits for a person to accept it.
+  const { data, error } = await service.rpc('support_submit_v2', {
     p_user: uid,
     p_email: requesterEmail,
-    p_kind: t.kind,
+    p_kind: kind,
     p_subject: title,
     p_body: description || title,
     p_area: t.area ?? '',
@@ -76,7 +94,8 @@ export async function POST(request: Request) {
     p_platform: platform ?? '',
     p_version: version ?? '',
     p_context: { route: context.route, locale: context.locale, device: context.device, osVersion: context.osVersion, timezone: context.timezone },
-    p_to_linear: false,
+    p_suggested: suggestion.priority,
+    p_reasons: suggestion.reasons,
   })
   const row = data?.[0]
   if (error || !row) {
@@ -86,14 +105,16 @@ export async function POST(request: Request) {
   // support_submit takes no attachments: they go on its first message right after. The ticket stands either way,
   // so a failure here is reported to the client instead of being hidden behind ok.
   let attachmentsSaved: boolean | undefined
+  await emitAdminEvent('support.ticket_new', row.ticket_id)
   if (attachments.length) {
+    const verified = await verifyAttachments(service, attachments)
     const { data: saved, error: attachError } = await service
       .from('support_ticket_messages')
-      .update({ attachments: attachments as unknown as Json })
+      .update({ attachments: verified as unknown as Json })
       .eq('ticket_id', row.ticket_id)
       .eq('author_type', 'user')
       .select('id')
-    attachmentsSaved = !attachError && (saved?.length ?? 0) > 0
+    attachmentsSaved = !attachError && (saved?.length ?? 0) > 0 && verified.length === attachments.length
     if (!attachmentsSaved) console.error('[support/submit] attachments not saved', attachError?.message)
   }
   return NextResponse.json({ ok: true, number: row.ticket_number, ...(attachmentsSaved === undefined ? {} : { attachmentsSaved }) })

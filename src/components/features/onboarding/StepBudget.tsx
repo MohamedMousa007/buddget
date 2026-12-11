@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useAccounts } from '@/lib/accounts/useAccounts'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { BuddgyHead, stepLead, stepTitle } from './BuddgyHead'
 import type { StepChrome } from './chrome'
 import { JourneyFrame } from './JourneyFrame'
@@ -48,7 +48,7 @@ export function StepBudget({ chrome }: { chrome: StepChrome }) {
       <Card className="mt-5 flex flex-col gap-3">
         <span className="text-xs font-bold uppercase tracking-[0.06em] text-[var(--color-brand-text-secondary)]">{c.budget.startFrom}</span>
         <div className="flex flex-wrap gap-2">
-          {income ? <Chip>{c.budget.income(formatCurrency(income.amount, base, false))}</Chip> : null}
+          {income ? <Chip>{c.budget.income(formatAmount(income.amount, base, false))}</Chip> : null}
           {accounts > 0 ? <Chip>{c.budget.accounts(accounts)}</Chip> : null}
           {(record?.goals ?? []).map((g) => <Chip key={g}>{c.goals.options[g]}</Chip>)}
         </div>

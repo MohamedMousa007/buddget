@@ -1,17 +1,20 @@
 'use client'
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AlertCircle, Check, Loader2, Plus } from 'lucide-react'
+import { AlertCircle, Check, Loader2, Plus, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useForegroundPoll } from '@/hooks/useForegroundPoll'
 import { useLocalizedFormatters } from '@/hooks/useLocalizedFormatters'
 import { apiFetchAuth } from '@/lib/apiBase'
-import type { Attachment } from '@/lib/support/attachments'
+import { isVideo, type Attachment } from '@/lib/support/attachments'
 import { refreshSupportUnread } from '@/lib/support/openThread'
 import { useSupportCopy } from '@/lib/support/supportCopy'
+import { replyFailure, userStage } from '@/lib/support/userStage'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { cn } from '@/lib/utils'
 import { SupportComposer } from './SupportComposer'
 import { SupportCsat } from './SupportCsat'
+import { SupportStatusCard } from './SupportStatusCard'
 import { SignedImage } from './SignedImage'
 import { PHOTO_ONLY_BODY, type CarriedDraft, type PendingMessage, type ThreadMessage, type ThreadTicket } from './types'
 
@@ -23,14 +26,17 @@ interface Bubble {
   name: string | null
   body: string
   at: string
-  images: string[]
+  images: Array<{ src: string; video: boolean }>
   pending?: PendingMessage
 }
 
 const dayKey = (iso: string) => new Date(iso).toDateString()
 
-/** One conversation as a chat: day separators, grouped bubbles, sending and failed states, the reply bar pinned below. */
-export function SupportThread({ number, onTicket, onStartNew }: { number: number; onTicket: (t: ThreadTicket) => void; onStartNew: (draft?: CarriedDraft) => void }) {
+/**
+ * One conversation as a chat: day separators, grouped bubbles, sending and failed states. Below it, the status card and the
+ * reply bar stay pinned; past the reopen limit or once closed, the reply bar gives way to "Start a new conversation".
+ */
+export function SupportThread({ number, onTicket, onStartNew, onDirtyChange }: { number: number; onTicket: (t: ThreadTicket) => void; onStartNew: (draft?: CarriedDraft) => void; onDirtyChange?: (dirty: boolean) => void }) {
   const copy = useSupportCopy()
   const fmt = useLocalizedFormatters()
   const [ticket, setTicket] = useState<ThreadTicket | null>(null)
@@ -40,7 +46,10 @@ export function SupportThread({ number, onTicket, onStartNew }: { number: number
   /** Rated in this view: the CSAT card stays to say thanks even after the next poll reports it answered. */
   const [rated, setRated] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
   const seen = useRef(0)
+  /** The view sits at the newest message: content that grows later (a photo loading, the status card) keeps it there. */
+  const pinned = useRef(true)
 
   const load = useCallback(async () => {
     try {
@@ -72,9 +81,9 @@ export function SupportThread({ number, onTicket, onStartNew }: { number: number
       name: m.author_type === 'staff' ? m.author_name : null,
       body: m.attachments.length && m.body === PHOTO_ONLY_BODY ? '' : m.body,
       at: m.created_at,
-      images: m.attachments.map((a) => a.url),
+      images: m.attachments.map((a) => ({ src: a.url, video: isVideo(a.mime) })),
     })),
-    ...pending.map((p) => ({ key: p.localId, mine: true, name: null, body: p.body, at: p.created_at, images: p.previews, pending: p })),
+    ...pending.map((p) => ({ key: p.localId, mine: true, name: null, body: p.body, at: p.created_at, images: p.previews.map((src, k) => ({ src, video: isVideo(p.attachments[k]?.mime ?? '') })), pending: p })),
   ]
 
   // Follow the conversation to its newest message whenever one arrives.
@@ -83,7 +92,21 @@ export function SupportThread({ number, onTicket, onStartNew }: { number: number
     if (!el || bubbles.length === seen.current) return
     seen.current = bubbles.length
     el.scrollTop = el.scrollHeight
+    pinned.current = true
   })
+
+  const hasMessages = messages !== null
+  useEffect(() => {
+    const el = scrollRef.current
+    const content = contentRef.current
+    if (!el || !content || typeof ResizeObserver === 'undefined') return
+    const follow = new ResizeObserver(() => {
+      if (pinned.current) el.scrollTop = el.scrollHeight
+    })
+    follow.observe(el)
+    follow.observe(content)
+    return () => follow.disconnect()
+  }, [hasMessages])
 
   const post = useCallback(
     async (p: PendingMessage) => {
@@ -94,13 +117,14 @@ export function SupportThread({ number, onTicket, onStartNew }: { number: number
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: p.body, attachments: p.attachments }),
         })
-        if (res.status === 409) {
-          // Closed meanwhile: the message stays on screen, marked, and can move to a new conversation with its photos.
+        const refused = res.ok ? null : replyFailure(res.status, await res.json().catch(() => null))
+        if (refused === 'closed' || refused === 'reopen_limit') {
+          // Closed (or reopened too often) meanwhile: the message stays on screen, marked, and can move to a new conversation with its attachments.
           setPending((list) => list.map((x) => (x.localId === p.localId ? { ...x, state: 'closed' } : x)))
           await load()
           return
         }
-        if (!res.ok) throw new Error(String(res.status))
+        if (refused) throw new Error(String(res.status))
         await load()
         // React batches this with the reload's state, so the sent message never shows twice.
         setPending((list) => list.filter((x) => x.localId !== p.localId))
@@ -118,23 +142,28 @@ export function SupportThread({ number, onTicket, onStartNew }: { number: number
   }
 
   if (!messages) {
-    return (
-      <div className="grid flex-1 place-items-center p-8 text-sm text-[var(--color-brand-text-muted)]">
-        {failed ? (
-          <div className="space-y-3 text-center">
-            <p>{copy.loadFailed}</p>
-            <Button variant="outline" size="touch" onClick={() => void load()}>{copy.retry}</Button>
-          </div>
-        ) : (
-          <Loader2 className="size-6 animate-spin" aria-label={copy.sending} />
-        )}
+    return failed ? (
+      <EmptyState
+        icon={<AlertCircle className="size-6" aria-hidden />}
+        iconTone="neutral"
+        title={copy.loadFailed}
+        action={<Button variant="outline" size="touch" onClick={() => void load()}><RotateCw />{copy.retry}</Button>}
+      />
+    ) : (
+      <div className="grid flex-1 place-items-center p-8 text-[var(--color-brand-text-muted)]" role="status">
+        <Loader2 className="size-6 animate-spin" aria-hidden />
+        <span className="sr-only">{copy.loading}</span>
       </div>
     )
   }
 
+  const stage = ticket ? userStage(ticket) : null
+  const replyOpen = ticket?.can_reply !== false && !(stage === 'resolved' && ticket?.can_reopen === false)
+
   return (
     <>
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-3" aria-live="polite" aria-relevant="additions">
+      <div ref={scrollRef} onScroll={(e) => { const el = e.currentTarget; pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48 }} className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-3" aria-live="polite" aria-relevant="additions">
+        <div ref={contentRef}>
         <ol className="flex flex-col">
           {bubbles.map((b, i) => {
             const prev = bubbles[i - 1]
@@ -152,17 +181,20 @@ export function SupportThread({ number, onTicket, onStartNew }: { number: number
                 <li className={cn('flex max-w-[82%] flex-col', b.mine ? 'self-end items-end' : 'self-start items-start', runStart ? 'mt-3' : 'mt-0.5')}>
                   {runStart && !b.mine ? (
                     <span className="mb-1 px-1 text-xs font-semibold text-[var(--color-brand-text-secondary)]">
-                      {copy.team}
-                      {b.name ? <span className="font-normal text-[var(--color-brand-text-muted)]"> · {b.name}</span> : null}
+                      {b.name ?? copy.team}
                     </span>
                   ) : null}
                   {b.images.length ? (
                     <div className={cn('mb-1 grid gap-1', b.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1')}>
-                      {b.images.map((src, k) => (
-                        <a key={`${b.key}-${k}`} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl" aria-label={`${copy.photo} ${k + 1}`}>
-                          <SignedImage src={src} className="max-h-48 w-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10" />
-                        </a>
-                      ))}
+                      {b.images.map(({ src, video }, k) =>
+                        video ? (
+                          <video key={`${b.key}-${k}`} src={src} controls playsInline preload="metadata" aria-label={`${copy.video} ${k + 1}`} className="max-h-64 w-full rounded-xl bg-black" />
+                        ) : (
+                          <a key={`${b.key}-${k}`} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl" aria-label={`${copy.photo} ${k + 1}`}>
+                            <SignedImage src={src} className="max-h-48 w-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10" />
+                          </a>
+                        ),
+                      )}
                     </div>
                   ) : null}
                   {b.body ? (
@@ -193,7 +225,7 @@ export function SupportThread({ number, onTicket, onStartNew }: { number: number
                   ) : b.pending?.state === 'failed' ? (
                     <Button variant="link" size="sm" className="mt-0.5 h-auto gap-1 px-1 text-xs text-[var(--color-brand-red)]" onClick={() => void post(b.pending!)}>
                       <AlertCircle className="size-3.5" aria-hidden />
-                      {copy.failed} · {copy.retry}
+                      {copy.failed}. {copy.retry}
                     </Button>
                   ) : runEnd ? (
                     <span className="mt-1 inline-flex items-center gap-1 px-1 font-mono-numbers text-[0.6875rem] text-[var(--color-brand-text-muted)]">
@@ -206,16 +238,16 @@ export function SupportThread({ number, onTicket, onStartNew }: { number: number
             )
           })}
         </ol>
-        {ticket?.display_status === 'resolved' ? <p className="mx-auto mt-5 max-w-xs text-center text-xs text-[var(--color-brand-text-muted)] [text-wrap:pretty]">{copy.resolvedNote}</p> : null}
-        {ticket?.can_rate || rated ? <div className="mt-4"><SupportCsat number={number} onDone={() => setRated(true)} /></div> : null}
+        {(ticket?.can_rate && stage === 'closed') || rated ? <div className="mt-5"><SupportCsat number={number} onDone={() => setRated(true)} /></div> : null}
+        </div>
       </div>
-      {ticket?.can_reply === false ? (
-        <div className="shrink-0 space-y-2 border-t border-[var(--color-brand-border)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center">
-          <p className="text-sm text-[var(--color-brand-text-secondary)]">{copy.closedNote}</p>
+      {ticket && stage ? <SupportStatusCard ticket={ticket} stage={stage} onChanged={load} onStartNew={() => onStartNew()} /> : null}
+      {replyOpen ? (
+        <SupportComposer onSend={send} onDirtyChange={onDirtyChange} />
+      ) : (
+        <div className="shrink-0 bg-[var(--color-brand-card)] px-4 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <Button size="touch" className="w-full" onClick={() => onStartNew()}><Plus />{copy.startNew}</Button>
         </div>
-      ) : (
-        <SupportComposer onSend={send} />
       )}
     </>
   )

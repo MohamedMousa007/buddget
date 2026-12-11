@@ -4,9 +4,12 @@ import { useEffect, useRef, useCallback, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, type MotionValue } from 'framer-motion'
 import { X, RotateCcw, Trash2, MessageCircle, Mic, CheckCircle2 } from 'lucide-react'
-import type { VoiceState } from '@/hooks/useVoiceExpense'
+import type { VoicePracticeResult as PracticeResult, VoiceState } from '@/hooks/useVoiceExpense'
 import { BuddgyIcon } from '@/components/ai/BuddgyIcon'
 import { VoiceRecapEditor } from '@/components/voice/VoiceRecapEditor'
+import { VoicePracticeResult } from '@/components/voice/VoicePracticeResult'
+import { Badge } from '@/components/ui/badge'
+import { useTourCopy } from '@/lib/i18n/tourCopy'
 import { Button } from '@/components/ui/button'
 import type { AIResponse, AIActionItem } from '@/lib/ai/gemini'
 import { useDismissable } from '@/hooks/useDismissable'
@@ -40,6 +43,8 @@ interface Props {
   onRedo: () => void
   onClose: () => void
   onOpenChat: () => void
+  /** The tour's practice run: marked as practice while recording, and its result is the practice sheet, never the recap. */
+  practice?: { result: PracticeResult | null; onTryAgain: () => void; onDone: () => void }
 }
 
 export function VoiceRecordOverlay({
@@ -62,6 +67,7 @@ export function VoiceRecordOverlay({
   onRedo,
   onClose,
   onOpenChat,
+  practice,
 }: Props) {
   const visible = state !== 'idle'
   // Back/Escape cancel the capture rather than navigating away mid-recording.
@@ -72,8 +78,11 @@ export function VoiceRecordOverlay({
   // (WebKit), which otherwise pushes the finger-tracked widget off-screen.
   if (typeof document === 'undefined') return null
 
-  return createPortal(
+  return (
+    <>
+      {createPortal(
     <AnimatePresence>
+      {visible && state === 'recording' && practice && <PracticeBadge key="practice-badge" />}
       {visible && state === 'recording' && (
         <FloatingRecordingWidget
           key="floating-recording"
@@ -122,6 +131,25 @@ export function VoiceRecordOverlay({
       )}
     </AnimatePresence>,
     document.body,
+      )}
+      {practice ? (
+        <VoicePracticeResult result={state === 'practice' ? practice.result : null} onTryAgain={practice.onTryAgain} onDone={practice.onDone} />
+      ) : null}
+    </>
+  )
+}
+
+function PracticeBadge() {
+  const c = useTourCopy().practice
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+4.5rem)] z-[61] flex justify-center"
+    >
+      <Badge tone="brand" size="sm">{c.badge}</Badge>
+    </motion.div>
   )
 }
 

@@ -13,6 +13,7 @@ import { useT } from '@/lib/i18n'
 import { formatFlex } from '@/lib/utils/formatters'
 import { selectFlagPrompts, type FlagPromptTarget } from '@/lib/sms/flagPrompts'
 import { isSamePhoneCopy } from '@/lib/sms/smsFlags'
+import { transferCategoryOn } from '@/lib/accounts/transferTarget'
 import { syncFinanceNow } from '@/components/sync/SupabaseFinanceSync'
 import { markDepositIncome, markWalletOwn, undoTopupRepair } from '@/lib/sms/flagActions'
 import type { Expense, IncomeEvent } from '@/lib/store/types'
@@ -74,7 +75,9 @@ export function SmsFlagPrompts() {
   }
   const markTransfer = (e: Expense) => {
     const before = { category: e.category, smsFlagsAck: e.smsFlagsAck ?? [] }
-    updateExpense(e.id, { category: 'Transfer', smsFlagsAck: [...new Set([...before.smsFlagsAck, 'model_kind_unproven'])] })
+    // T-1: a credit card's own move is a cash advance, never a Transfer.
+    const category = transferCategoryOn(e.paymentMethodId, e.toPaymentMethodId, useFinanceStore.getState().paymentMethods)
+    updateExpense(e.id, { category, smsFlagsAck: [...new Set([...before.smsFlagsAck, 'model_kind_unproven'])] })
     toast(copy.kindMarkedTransfer, { undo: () => updateExpense(e.id, before), undoLabel: t.common.undo })
   }
   const markCardLoadSpending = (e: Expense) => {
@@ -185,6 +188,17 @@ export function SmsFlagPrompts() {
         actions: [
           { label: copy.walletOwn, variant: 'default', onPress: () => void walletOwn(inc) },
           { label: copy.walletIncome, variant: 'secondary', onPress: dismiss },
+        ],
+      })
+    } else if (flag === 'card_cash_advance' && e) {
+      prompts.push({
+        ...base,
+        icon: CreditCard,
+        title: copy.cashAdvanceTitle,
+        description: copy.cashAdvanceBody(amountText),
+        actions: [
+          { label: copy.cashAdvanceEdit, variant: 'default', onPress: () => openEditor(kind, id) },
+          { label: copy.cashAdvanceKeep, variant: 'secondary', onPress: dismiss },
         ],
       })
     } else if (flag === 'topup_repaired' && e) {

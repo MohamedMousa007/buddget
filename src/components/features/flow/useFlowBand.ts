@@ -1,7 +1,7 @@
 'use client'
 
 import { intlTag } from '@/lib/i18n/dateFormat'
-import { createElement as h, useMemo, type ReactNode } from 'react'
+import { createElement as h, Fragment, useMemo, type ReactNode } from 'react'
 import { format } from 'date-fns'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useMonthlyStats } from '@/hooks/useMonthlyStats'
@@ -12,7 +12,8 @@ import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
 import { shortDate } from '@/lib/utils/shortDate'
 import { budgetHero } from '@/components/features/flow/budgetHero'
-import { BandNoteLine } from '@/components/features/hero/BandNoteLine'
+import { BandNoteLine, boldIn } from '@/components/features/hero/BandNoteLine'
+import { useChargedToCardsNotPaid } from '@/hooks/useChargedToCardsNotPaid'
 import { getMonthRange } from '@/lib/utils/calculations'
 import { totalDaysInMonth } from '@/lib/utils/spendingPace'
 import type { FlowSummaryBandProps } from '@/components/features/flow/FlowSummaryBand'
@@ -52,6 +53,7 @@ export function useFlowBand({ loading, onSetBudget }: { loading: boolean; onSetB
   const hidden = useMask('hero')
   const monthStartDay = useFinanceStore((s) => s.settings.monthStartDay)
   const monthFilter = useSettingsStore((s) => s.monthFilter)
+  const cardsNotPaid = useChargedToCardsNotPaid(monthFilter)
 
   return useMemo(() => {
     const formatWhole = (n: number) => (hidden ? MASK : whole(n))
@@ -68,7 +70,10 @@ export function useFlowBand({ loading, onSetBudget }: { loading: boolean; onSetB
     const budget = stats.totalExpenseBudget
     const totalDays = totalDaysInMonth(monthFilter, monthStartDay)
     const tick = (Math.min(stats.daysElapsed, totalDays) / totalDays) * 100
-    const note = inOutNote(signed(moneyIn), signed(-spent), lt.page.heroIn, lt.page.heroOut)
+    const inOut = inOutNote(signed(moneyIn), signed(-spent), lt.page.heroIn, lt.page.heroOut)
+    // D45: beside month spending, the part of it still owed on cards. Its own line: the note line never wraps.
+    const notPaid = formatWhole(cardsNotPaid)
+    const note = cardsNotPaid > 0 ? h(Fragment, null, inOut, h(BandNoteLine, { parts: [boldIn(t.flow.cardsNotPaid(notPaid), notPaid)] })) : inOut
     const sticky: Sticky = { primary: formatFixed2(spent), secondary: t.flow.stickySpent, right: [signed(moneyIn), signed(-spent)] }
 
     if (loading) {
@@ -120,11 +125,11 @@ export function useFlowBand({ loading, onSetBudget }: { loading: boolean; onSetB
         side: t.flow.perDay(formatWhole(closedCycle ? spent / totalDays : Math.max(0, left) / days)),
         sideSub: closedCycle ? t.flow.averageSoFar : isOver ? t.flow.budgetUsedUp : t.flow.untilDate(cycleEndLabel),
         bar: { pct: (spent / budget) * 100, tick },
-        scale: [startLabel, isOver ? t.flow.scaleOverBy(formatWhole(hero.amount)) : lt.page.left(formatWhole(hero.amount)), formatWhole(budget)],
+        scale: [startLabel, isOver ? t.flow.scaleOverBy(formatWhole(hero.amount)) : lt.page.left(formatWhole(hero.amount)), t.flow.ofBudget(formatWhole(budget))],
         note,
         contained: true,
       },
       sticky: { ...sticky, secondary: t.flow.of(formatWhole(budget)) },
     }
-  }, [t, lt, locale, monthFilter, monthStartDay, stats, loading, onSetBudget, hidden])
+  }, [t, lt, locale, monthFilter, monthStartDay, stats, loading, onSetBudget, hidden, cardsNotPaid])
 }

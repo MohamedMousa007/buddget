@@ -9,8 +9,9 @@ import { useAuth } from '@/components/auth/auth-context'
 import { useT } from '@/lib/i18n'
 import { apiFetch } from '@/lib/apiBase'
 import { applyDeviceTrust, checkThisDevice, trustThisDevice } from '@/lib/auth/deviceTrust'
+import { setPasswordUpdatedHint } from '@/components/auth/passwordUpdatedHint'
 import { navigateAfterAuth, safeInternalPath } from '@/lib/auth/postAuthRedirect'
-import { lockScroll, unlockScroll } from '@/lib/ui/scrollLock'
+import { lockScroll } from '@/lib/ui/scrollLock'
 import { isNative } from '@/lib/native/isNative'
 import { MIN_PASSWORD_LEN } from '@/components/features/auth-modal/authModalTokens'
 import { markSessionEphemeral } from '@/hooks/useEphemeralSessionGuard'
@@ -470,29 +471,38 @@ export function useAuthModal() {
     else void signUp()
   }, [passwordIntent, signIn, signUp])
 
+  const verifyingRef = useRef(false)
   const verifyOtpCode = useCallback(async () => {
     if (!supabase) {
       setError(t.auth.errorFallback)
       return
     }
+    if (verifyingRef.current) return
     setError('')
     const token = toLatinDigits(otp).replace(/\D/g, '').slice(0, EMAIL_OTP_LENGTH)
     if (token.length !== EMAIL_OTP_LENGTH) {
       setError(t.auth.errorOtpIncomplete)
       return
     }
+    verifyingRef.current = true
     setLoading(true)
     // 'signup' → email confirmation; 'recovery' → password reset code;
     // '2fa' → email-OTP device challenge (Supabase type 'email').
     const otpType: 'signup' | 'recovery' | 'email' =
       verifyPurpose === 'signup' ? 'signup' : verifyPurpose === 'recovery' ? 'recovery' : 'email'
-    const { error: e } = await supabase.auth.verifyOtp({
-      email: email.trim(),
-      token,
-      type: otpType,
-    })
+    let e: Awaited<ReturnType<typeof supabase.auth.verifyOtp>>['error']
+    try {
+      ;({ error: e } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: otpType }))
+    } catch (err) {
+      setLoading(false)
+      setError(t.auth.errorFallback)
+      throw err
+    } finally {
+      verifyingRef.current = false
+    }
     if (e) {
       setLoading(false)
+      setOtp('')
       setError(mapAuthError(e, 'otp', t))
       return
     }
@@ -542,7 +552,9 @@ export function useAuthModal() {
       }
       markSessionEphemeral(false)
       setLoading(false)
-      if (!isNative()) router.refresh()
+      // Native hard-loads below, so the success note is shown by the next page; web stays on this one.
+      if (isNative()) setPasswordUpdatedHint()
+      else router.refresh()
       navigateAfterAuth(router, safeNext)
     },
     [router, safeNext, sec, supabase, t],
@@ -627,10 +639,10 @@ export function useAuthModal() {
       if (e.key === 'Escape') closeAuthModal()
     }
     window.addEventListener('keydown', onKey)
-    lockScroll()
+    const release = lockScroll()
     return () => {
       window.removeEventListener('keydown', onKey)
-      unlockScroll()
+      release()
     }
   }, [closeAuthModal])
 

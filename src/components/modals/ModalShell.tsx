@@ -2,10 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type MutableRefObject, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, animate, motion, useDragControls, useIsPresent, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { useNumpadInset } from '@/lib/ui/numpadInset'
 import { useScrollLock } from '@/lib/ui/scrollLock'
+import { revealFocusedField } from '@/lib/ui/revealInScroller'
+import { useIosMajor } from '@/lib/native/iosVersion'
+import { isIPad, isSheetKeyboardUp, isViewportShrunk, sheetKeyboardLift, visualKeyboardInset } from '@/lib/ui/sheetKeyboard'
+import { releaseSheetDrag } from '@/lib/ui/sheetDrag'
 import { registerBackGuard } from '@/lib/navigation/backGuard'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
@@ -18,6 +22,8 @@ const OVERLAY_Z = 'z-[100]'
 // on the backdrop and instantly closes the modal (BUD-50 FAB flicker). Ignore
 // dismissal events landing within this window of the modal opening.
 const OPEN_GRACE_MS = 400
+/** A pull that does not close the sheet springs the panel back to rest (same spring as SwipeToDelete). */
+const SNAP_BACK = { type: 'spring', stiffness: 500, damping: 40 } as const
 
 /**
  * Id ModalShell generates for its dialog title, exposed to whichever header
@@ -184,13 +190,17 @@ export function ModalShell({
   const dismissGuard = useRef<DismissGuard | null>(null)
   const onBackRef = useRef(onBackdropClick)
   useEffect(() => { onBackRef.current = onBackdropClick })
-  const requestDismiss = useCallback(() => {
-    if (dismissGuard.current?.()) return
+  const openRef = useRef(open)
+  useEffect(() => { openRef.current = open }, [open])
+  /** False when the content's guard handled the request (e.g. opened an unsaved-changes confirm). */
+  const requestDismiss = useCallback((): boolean => {
+    if (dismissGuard.current?.()) return false
     onBackRef.current()
+    return true
   }, [])
-  const guardedDismiss = () => {
-    if (performance.now() - openedAtRef.current < OPEN_GRACE_MS) return
-    requestDismiss()
+  const guardedDismiss = (): boolean => {
+    if (performance.now() - openedAtRef.current < OPEN_GRACE_MS) return false
+    return requestDismiss()
   }
 
   // Android hardware-back: the topmost open sheet consumes the press and closes
@@ -209,7 +219,7 @@ export function ModalShell({
 
   const corner = anchor === 'corner'
   const panelStaticClasses = cn(
-    'fixed bottom-0 start-0 end-0 bg-[var(--color-brand-card)] rounded-t-3xl border-t border-[var(--color-brand-border)] max-h-[90dvh]',
+    'fixed bottom-0 start-0 end-0 bg-[var(--color-brand-card)] rounded-t-3xl border-t border-[var(--color-brand-border)] max-h-[min(90dvh,var(--tour-sheet-max,90dvh))]',
     corner
       ? 'lg:bottom-24 lg:end-8 lg:start-auto lg:w-[360px] lg:rounded-2xl lg:border lg:max-h-[min(90dvh,640px)]'
       : 'md:bottom-auto md:top-1/2 md:start-1/2 md:end-auto md:-translate-x-1/2 md:-translate-y-1/2 md:w-[min(440px,calc(100vw-2rem))] md:rounded-2xl md:border md:max-h-[90dvh] rtl:md:translate-x-1/2',
@@ -221,21 +231,49 @@ export function ModalShell({
   // shrink the panel so its content stays scrollable above the keyboard
   // instead of being clipped behind it.
   const [keyboardOffset, setKeyboardOffset] = useState(0)
+  const iosMajor = useIosMajor()
   useEffect(() => {
     if (!open) return
     if (typeof window === 'undefined') return
     const vv = window.visualViewport
     if (!vv) return
     const update = () => {
-      const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      const inset = visualKeyboardInset(window.innerHeight, vv.height, vv.offsetTop)
       setKeyboardOffset(inset)
+      if (inset > 0 && panelRef.current) requestAnimationFrame(() => panelRef.current && revealFocusedField(panelRef.current))
     }
+    // iOS does not always fire a visualViewport resize when focus moves between fields with different
+    // keyboards (text to decimal pad) or when a field is focused while the sheet is still sliding in, which
+    // left the panel with no inset (CTA under the keyboard). Re-measure once the keyboard has settled, and
+    // bring the focused field into view above it.
+    const timers: number[] = []
+    const cancel = () => { timers.forEach(clearTimeout); timers.length = 0 }
+    const settle = () => {
+      cancel()
+      for (const ms of [0, 120, 350, 700]) {
+        timers.push(window.setTimeout(() => {
+          update()
+          const up = visualKeyboardInset(window.innerHeight, vv.height, vv.offsetTop) > 0
+          if (up && panelRef.current) revealFocusedField(panelRef.current)
+        }, ms))
+      }
+    }
+    const panel = panelRef.current
+    panel?.addEventListener('touchstart', cancel, { passive: true })
+    panel?.addEventListener('wheel', cancel, { passive: true })
     update()
     vv.addEventListener('resize', update)
     vv.addEventListener('scroll', update)
+    document.addEventListener('focusin', settle)
+    document.addEventListener('focusout', settle)
     return () => {
+      cancel()
+      panel?.removeEventListener('touchstart', cancel)
+      panel?.removeEventListener('wheel', cancel)
       vv.removeEventListener('resize', update)
       vv.removeEventListener('scroll', update)
+      document.removeEventListener('focusin', settle)
+      document.removeEventListener('focusout', settle)
     }
   }, [open])
 
@@ -271,7 +309,7 @@ export function ModalShell({
     const update = () => {
       if (window.innerWidth !== baseW) { baseW = window.innerWidth; baseH = window.innerHeight }
       baseH = Math.max(baseH, window.innerHeight)
-      setViewportShrunk(baseH - window.innerHeight > 120)
+      setViewportShrunk(isViewportShrunk(baseH, window.innerHeight))
     }
     window.addEventListener('resize', update)
     return () => {
@@ -298,13 +336,12 @@ export function ModalShell({
 
   // Lift the panel above the OS keyboard OR the glass NumberPad (same code path).
   const numpadInset = useNumpadInset()
-  const bottomInset = Math.max(keyboardOffset, numpadInset)
+  const bottomInset = Math.max(sheetKeyboardLift(keyboardOffset, textEntryFocused && touchPrimary, iosMajor, typeof navigator !== 'undefined' && isIPad()), numpadInset)
 
-  // Published to CSS so pinned sheet footers (`.sheet-cta`) drop out of the layout while the
-  // keyboard is up: a submit button is pressed once the fields are done, so floating it above
-  // the keyboard only steals rows of screen from the fields still being filled in.
-  // Desktop keeps the footer — there is no keyboard eating the viewport there.
-  const keyboardUp = !desktopFadePanel && (bottomInset > 0 || (textEntryFocused && touchPrimary && viewportShrunk))
+  // Published to CSS (`data-keyboard-open`): pinned sheet footers (`.sheet-cta`) stay on screen above the
+  // keyboard with a compact bottom padding (globals.css). They are never hidden, so a misread keyboard can
+  // no longer strand a sheet without its CTA.
+  const keyboardUp = isSheetKeyboardUp({ desktop: desktopFadePanel, bottomInset, textEntryFocused, touchPrimary, viewportShrunk })
 
   // Portal to <body> so the sheet's `position: fixed` always resolves against
   // the viewport — a CSS transform on any ancestor (a parent framer-drag panel,
@@ -355,9 +392,15 @@ export function ModalShell({
             dragElastic={{ top: 0, bottom: 0.35 }}
             onDragEnd={(_, info) => {
               if (!dragToClose) return
-              if (info.offset.y > 72 || info.velocity.y > 450) {
-                guardedDismiss()
-              }
+              releaseSheetDrag(
+                { offsetY: info.offset.y, velocityY: info.velocity.y },
+                {
+                  requestClose: guardedDismiss,
+                  isOpen: () => openRef.current,
+                  snapBack: () => { if (panelRef.current) void animate(panelRef.current, { y: 0 }, SNAP_BACK) },
+                  later: (fn, ms) => { window.setTimeout(fn, ms) },
+                },
+              )
             }}
             className={cn(
               panelStaticClasses,
@@ -393,8 +436,9 @@ export function ModalShell({
                     <div className="h-1 w-9 rounded-full bg-[var(--color-brand-border-strong)]" />
                   </div>
                   <div
+                    data-sheet-scroll={scrollChild ? undefined : ''}
                     className={cn(
-                      'flex min-h-0 flex-1 flex-col',
+                      'flex min-h-[9rem] flex-1 flex-col',
                       !scrollChild && 'overflow-y-auto overscroll-y-contain touch-pan-y',
                       corner ? 'lg:pt-4' : 'md:pt-4',
                       padContent && 'px-5 pb-5',

@@ -24,7 +24,7 @@ export function isUnreadForStaff(t: ConversationState): boolean {
 
 /** An open conversation whose last word is the user's: it is the team's turn. */
 export function needsReply(t: ConversationState): boolean {
-  return (t.status === 'open' || t.status === 'pending') && t.last_message_from === 'user'
+  return (t.status === 'open' || t.status === 'in_progress' || t.status === 'pending') && t.last_message_from === 'user'
 }
 
 export type UserFacingStatus = 'open' | 'waiting' | 'resolved' | 'closed'

@@ -711,6 +711,8 @@ export function calculateCashOutflow(params: {
     // Savings-funded payoffs are a balance-sheet move (pocket → debt), already accounted
     // for by the pocket withdrawal; counting them as cash outflow would drop net worth twice.
     if (p.fundedFromSavings) continue
+    // D47: a credit the card received (cashback, a neutral card credit...) lowers what is owed without leaving the user.
+    if (p.creditLabel) continue
     // A card-plan instalment made with the card itself moves no money: the card bill is the cash leaving.
     const card = debt.linkedCreditCardDebtId ? debtById.get(debt.linkedCreditCardDebtId) : undefined
     if (card && isCardPlanTick(p, card)) continue
@@ -897,7 +899,9 @@ export function computeDebtPaymentRecord(
     return { ok: false, error: 'Invalid payment amount.' }
   }
 
-  if (isDebtFullyPaid(debt, debtPayments, balanceCtx)) {
+  // A card revolves and may be paid above what it owes: the rest is credit on the card (CARD-AUDIT-1), never refused.
+  const card = debt.debtType === 'credit_card'
+  if (!card && isDebtFullyPaid(debt, debtPayments, balanceCtx)) {
     return { ok: false, error: 'This debt is already fully paid.' }
   }
 
@@ -946,7 +950,7 @@ export function computeDebtPaymentRecord(
 
   const rateAtEntry = amount > 0 ? amountInBase / amount : 1
   const remainingRaw = calculateDebtRemainingRaw(debt, debtPayments, balanceCtx)
-  if (amountInDebtUnit > remainingRaw + debtPaidEps(debt)) {
+  if (!card && amountInDebtUnit > remainingRaw + debtPaidEps(debt)) {
     const unit = debt.isGold ? 'g' : debt.currency
     return {
       ok: false,

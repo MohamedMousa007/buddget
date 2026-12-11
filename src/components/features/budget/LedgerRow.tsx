@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { ChevronRight, Flag } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { BLOCK_META } from '@/lib/budget/blocks'
@@ -14,7 +15,7 @@ import { TintedTile } from './TintedTile'
 import { useBudgetBlocksCopy } from './useBlocksCopy'
 import { useOverviewCopy } from './useOverviewCopy'
 
-type Tone = 'ok' | 'warn' | 'bad' | 'mut'
+export type Tone = 'ok' | 'warn' | 'bad' | 'mut'
 const TONE: Record<Tone, string> = {
   ok: 'var(--color-brand-green)',
   warn: 'var(--color-brand-amber)',
@@ -107,6 +108,61 @@ export interface LedgerRowProps {
   onOpen: () => void
 }
 
+export interface LedgerRowBaseProps {
+  /** The tile's colour slot, 0 for neutral. */
+  cat: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  icon: ReactNode
+  name: string
+  status: string
+  tone: Tone
+  /** Top right: the figure. */
+  amount?: string
+  /** Under it: a share, a change, a unit. */
+  sub?: string
+  /** Puts the flag before the status. */
+  flagged?: boolean
+  /** A small badge after the name, e.g. "Start here". */
+  tag?: string
+  /** Lets a long name wrap onto a second line instead of ending in an ellipsis. Default off. */
+  wrapName?: boolean
+  ariaLabel: string
+  onOpen: () => void
+}
+
+/** The ledger row's look with no plan behind it: tile, name, status in words, and the figure that matters. */
+export function LedgerRowBase({ cat, icon, name, status, tone, amount, sub, flagged = false, tag, wrapName = false, ariaLabel, onOpen }: LedgerRowBaseProps) {
+  return (
+    <li>
+      <button
+        type="button"
+        data-raw-button-ok="a full-width tappable ledger row, not a control with a shared shape"
+        onClick={onOpen}
+        aria-label={ariaLabel}
+        className="flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2 text-start"
+      >
+        <TintedTile cat={cat} size={36}>
+          {icon}
+        </TintedTile>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className={`${wrapName ? 'line-clamp-2' : 'truncate'} text-[0.9375rem] font-semibold leading-tight text-[var(--color-brand-text-primary)]`}>{name}</span>
+            {tag ? <Badge tone="brand" size="sm" className="shrink-0">{tag}</Badge> : null}
+          </span>
+          <span className="flex min-w-0 items-center gap-1 text-xs font-medium leading-snug" style={{ color: TONE[tone] }}>
+            {flagged ? <Flag className="size-3 shrink-0" aria-hidden /> : null}
+            <span dir="auto" className="line-clamp-2">{status}</span>
+          </span>
+        </span>
+        <span className="flex shrink-0 flex-col items-end text-end">
+          {amount ? <span dir="auto" className="font-mono-numbers text-[0.9375rem] font-semibold leading-tight text-[var(--color-brand-text-primary)]">{amount}</span> : null}
+          {sub ? <span dir="auto" className="font-mono-numbers text-xs text-[var(--color-brand-text-secondary)]">{sub}</span> : null}
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-[var(--color-brand-text-muted)]" aria-hidden />
+      </button>
+    </li>
+  )
+}
+
 /** One of the seven segment rows: tile, name, status in words, and the figure that matters. No bars, no dots. */
 export function LedgerRow({ view, block, today, review = false, statusOverride, flagged: flaggedProp, tag, onOpen }: LedgerRowProps) {
   const copy = useOverviewCopy()
@@ -116,33 +172,19 @@ export function LedgerRow({ view, block, today, review = false, statusOverride, 
   const t = ledgerRowText(view, block, today, copy, (k) => monthKeyLabel(k, locale), review)
   const flagged = flaggedProp ?? (review && t.tone === 'warn')
   return (
-    <li>
-      <button
-        type="button"
-        data-raw-button-ok="a full-width tappable ledger row, not a control with a shared shape"
-        onClick={onOpen}
-        aria-label={copy.ledger.open(blocks.blockName[block])}
-        className="flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2 text-start"
-      >
-        <TintedTile cat={meta.cat} size={36}>
-          <LineIcon name={meta.icon} />
-        </TintedTile>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-[0.9375rem] font-semibold leading-tight text-[var(--color-brand-text-primary)]">{blocks.blockName[block]}</span>
-            {tag ? <Badge tone="brand" size="sm" className="shrink-0">{tag}</Badge> : null}
-          </span>
-          <span className="flex min-w-0 items-center gap-1 text-xs font-medium leading-snug" style={{ color: TONE[flaggedProp === undefined ? t.tone : flagged ? 'warn' : 'mut'] }}>
-            {flagged ? <Flag className="size-3 shrink-0" aria-hidden /> : null}
-            <span dir="auto" className="line-clamp-2">{statusOverride ?? t.status}</span>
-          </span>
-        </span>
-        <span className="flex shrink-0 flex-col items-end text-end">
-          {t.amount ? <span dir="auto" className="font-mono-numbers text-[0.9375rem] font-semibold leading-tight text-[var(--color-brand-text-primary)]">{t.amount}</span> : null}
-          {t.sub ? <span dir="auto" className="font-mono-numbers text-xs text-[var(--color-brand-text-secondary)]">{t.sub}</span> : null}
-        </span>
-        <ChevronRight className="size-4 shrink-0 text-[var(--color-brand-text-muted)]" aria-hidden />
-      </button>
-    </li>
+    <LedgerRowBase
+      cat={meta.cat}
+      icon={<LineIcon name={meta.icon} />}
+      name={blocks.blockName[block]}
+      status={statusOverride ?? t.status}
+      tone={flaggedProp === undefined ? t.tone : flagged ? 'warn' : 'mut'}
+      amount={t.amount}
+      sub={t.sub}
+      flagged={flagged}
+      tag={tag}
+      wrapName={Boolean(tag)}
+      ariaLabel={copy.ledger.open(blocks.blockName[block])}
+      onOpen={onOpen}
+    />
   )
 }

@@ -1,7 +1,7 @@
 import { differenceInCalendarDays, format, getDaysInMonth, parseISO, startOfDay } from 'date-fns'
 import type { Currency, Debt, DebtPayment, Expense } from '@/lib/store/types'
 import { addCalendarDays } from '@/lib/time/calendarDays'
-import { isNonSpendCategory } from '@/lib/constants/categoryMeta'
+import { isNonSpendCategory, isReportSpendRow } from '@/lib/constants/categoryMeta'
 import { sumConverted, tryConvertCurrency, type PartialSum } from '@/lib/utils/currency'
 import { isCardPlan } from '@/lib/debt/bnpl'
 import { addByFrequency } from '@/lib/debts/installmentSchedule'
@@ -11,33 +11,23 @@ function paidToward(debtId: string, payments: readonly DebtPayment[]): number {
 }
 
 /**
- * True for a row that genuinely adds to what is owed on the card.
- *
- * Excludes:
- *  - refunded/declined rows — the charge was reversed, so it must not inflate the balance
- *    forever (`expenseAmountInBase` already zeroes these everywhere else);
- *  - non-spend money movement, for two distinct reasons:
- *      · a `CC Payoff` posted against the card itself would cancel out its own payment;
- *      · every other non-spend category is money MOVING, whose consumption is recognised
- *        later, when it is actually spent. Loading a wallet (`Top up`) or taking cash out
- *        (`ATM Cash Withdrawal`) moves value you still hold; the purchase you eventually
- *        make from that wallet or cash is what counts. Adding the movement here as well
- *        would count the same money twice:
- *
- *            Top up 500 -> +500 owed  ... then spend 500 from the wallet -> −500 spend
- *            = −1000 for 500 of real consumption.
- *
- * A previous version narrowed this to settlements only, on the argument that a card
- * top-up is "money you owe". True of the DEBT DISPLAY in isolation, and wrong for net
- * worth — the offsetting value you now hold is exactly what the later spend records. This
- * matches `categoryMeta`'s definition and the wallet-transfer model: one movement, booked
- * once, counted when consumed.
+ * Money the card paid out to the user's own cash or wallet (D46, council 2026-12-03, reversing the 2026-07-17 rule): owed on
+ * the card and lowering its available limit. The same amount lands in Cash or the wallet, so net worth does not move, and it is
+ * not spending; the purchase later made with that money is. Own-account transfers, currency exchange and savings funded by a
+ * card are not decided yet and stay out.
+ */
+const CARD_CASH_OUT: ReadonlySet<string> = new Set(['ATM Cash Withdrawal', 'Top up'])
+
+/**
+ * True for a row that adds to what is owed on the card: a purchase, fee or interest in a spend category, or a cash advance /
+ * wallet top-up made with it. Left out: refunded or declined rows (the charge was reversed), the card's own settlements
+ * (`CC Payoff` would cancel its own payment; an `Installment` row is a plan payment, not a charge) and the other non-spend moves.
  */
 function chargesToCard(e: Expense, linkedPaymentMethodId: string): boolean {
   return (
     e.paymentMethodId === linkedPaymentMethodId &&
     !e.refundKind &&
-    !isNonSpendCategory(e.category)
+    (!isNonSpendCategory(e.category) || CARD_CASH_OUT.has(e.category))
   )
 }
 
@@ -103,10 +93,12 @@ export function isCardPlanTick(p: Pick<DebtPayment, 'paymentMethodId' | 'fundedF
 }
 
 /**
- * owed(c) (§4.1): starting balance + card charges − payments to the card − payments to its plans. The plan purchase is
- * one full-price charge; an instalment row on the card (legacy `Debt` charge or a new `Installment` one) is not a charge.
+ * The card's signed balance (§4.1): starting balance + card charges − payments to the card − payments to its plans. The plan
+ * purchase is one full-price charge; an instalment row on the card (legacy `Debt` charge or a new `Installment` one) is not
+ * a charge. Below 0 the card holds a credit (CARD-AUDIT-1): money paid in beyond what was owed, used by later purchases first.
+ * Read it through {@link cardOwed} and {@link cardCredit}, never summed signed across cards.
  */
-export function cardOwed(card: Debt, rows: CardRows, convert: Convert): number {
+export function cardBalance(card: Debt, rows: CardRows, convert: Convert): number {
   if (card.debtType !== 'credit_card') return card.startingBalance
   const plans = cardPlansOf(card, rows.debts, rows.expenses)
   const planIds = new Set(plans.map((p) => p.id))
@@ -121,7 +113,64 @@ export function cardOwed(card: Debt, rows: CardRows, convert: Convert): number {
     const paid = rows.payments.filter((p) => p.debtId === plan.id && !isCardPlanTick(p, card)).reduce((sum, p) => sum + p.amountPaid, 0)
     balance -= plan.currency === card.currency ? paid : (convert(paid, plan.currency, card.currency) ?? 0)
   }
-  return Math.max(0, balance)
+  return balance
+}
+
+/** owed(c): what the card owes, floored at 0 per card (a credit never lowers another card's or debt's total). */
+export function cardOwed(card: Debt, rows: CardRows, convert: Convert): number {
+  return Math.max(0, cardBalance(card, rows, convert))
+}
+
+/**
+ * Credit on the card (council 2026-12-10, CARD-AUDIT-1): the part paid in beyond what was owed, in the card's currency. An
+ * asset in net worth ("Credit on cards"), never cash and never available to spend. 0 for anything but a credit card.
+ */
+export function cardCredit(card: Debt, rows: CardRows, convert: Convert): number {
+  return card.debtType === 'credit_card' ? Math.max(0, -cardBalance(card, rows, convert)) : 0
+}
+
+/** Σ {@link cardCredit} over the credit cards in `debts`, in `base`; a card with no rate to `base` is left out. */
+export function totalCardCredit(debts: readonly Debt[], rows: CardRows, convert: Convert, base: string): number {
+  let total = 0
+  for (const card of debts) {
+    const credit = cardCredit(card, { ...rows, debts: rows.debts ?? debts }, convert)
+    if (credit > 0) total += convert(credit, card.currency, base) ?? 0
+  }
+  return total
+}
+
+/**
+ * D45: this month's spending on the card that its payments have not covered yet, in the card's currency. Payments cover the
+ * oldest balance first, so what is still owed is the newest charges: whatever is owed beyond the charges made after the month
+ * is this month's and older, capped by this month's spending. Spending = the headline's rows (`isReportSpendRow`), so this
+ * never exceeds what the month shows as spent. ponytail: a cash advance in the same month counts as paid before the
+ * purchases (owed sits on the purchases first), so the figure is an upper bound when both are unpaid; split by date if it
+ * ever misleads.
+ */
+export function cardChargedNotPaid(card: Debt, rows: CardRows, convert: Convert, range: { start: Date; end: Date }): number {
+  const linked = card.linkedPaymentMethodId
+  if (card.debtType !== 'credit_card' || !linked) return 0
+  const inCard = (e: Expense) => Math.max(0, e.amount - (e.refundedAmount ?? 0))
+  let month = 0
+  let later = 0
+  for (const e of rows.expenses) {
+    if (!chargesToCard(e, linked)) continue
+    const day = parseISO(e.date.slice(0, 10))
+    if (day > range.end) later += convert(inCard(e), e.currency, card.currency) ?? 0
+    else if (day >= range.start && isReportSpendRow(e)) month += convert(inCard(e), e.currency, card.currency) ?? 0
+  }
+  return Math.min(month, Math.max(0, cardOwed(card, rows, convert) - later))
+}
+
+/** "Charged to cards, not paid yet" (D45): {@link cardChargedNotPaid} over every card, in `base`; a card with no rate is left out. */
+export function chargedToCardsNotPaid(debts: readonly Debt[], rows: CardRows, convert: Convert, range: { start: Date; end: Date }, base: string): number {
+  let total = 0
+  for (const card of debts) {
+    if (card.debtType !== 'credit_card') continue
+    const owed = cardChargedNotPaid(card, { ...rows, debts: rows.debts ?? debts }, convert, range)
+    if (owed > 0) total += convert(owed, card.currency, base) ?? 0
+  }
+  return total
 }
 
 /**
@@ -136,6 +185,17 @@ export function computeCreditCardOutstanding(
   debts: readonly Debt[] = []
 ): number {
   return cardOwed(debt, { expenses, payments, debts }, (a, from, to) => tryConvertCurrency(a, from, to, exchangeRates))
+}
+
+/** {@link cardCredit} with the store's rate table. */
+export function computeCreditCardCredit(
+  debt: Debt,
+  expenses: Expense[],
+  payments: DebtPayment[],
+  exchangeRates: Record<string, number>,
+  debts: readonly Debt[] = []
+): number {
+  return cardCredit(debt, { expenses, payments, debts }, (a, from, to) => tryConvertCurrency(a, from, to, exchangeRates))
 }
 
 const dayKey = (d: Date) => format(d, 'yyyy-MM-dd')

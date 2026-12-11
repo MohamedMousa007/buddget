@@ -40,6 +40,8 @@ import { KnownSheet, type KnownRow } from './KnownSheet'
 import { OpenerStep } from './OpenerStep'
 import { ScreenStep } from './ScreenStep'
 import { UnderstoodStep } from './UnderstoodStep'
+import { localTodayISO } from '@/lib/utils/localDate'
+import { useFullFlowMarker } from '@/lib/navigation/fullFlow'
 
 const newId = () => crypto.randomUUID()
 const BUILD_TIMEOUT_MS = 30_000
@@ -72,6 +74,7 @@ export interface StudioPageProps {
 
 /** Card-by-card builder: related questions share a screen, answers are saved to the profile as they land. */
 export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPageProps) {
+  useFullFlowMarker()
   const ui = useBudgetStudioCopy()
   const page = useBudgetPageCopy()
   const store = useFinanceStore
@@ -237,7 +240,7 @@ export function StudioPage({ intent, handover, onClose, onBuilt }: StudioPagePro
         const folded = refined.ok ? applyRefinement(base0, refined.data) : null
         const final = relinkDraft(folded ? repairDraft(folded, draftContext(merged, folded)).draft : base0, created.current)
         const s = store.getState()
-        const id = s.addBudgetPlan(page.planNames.fresh, {
+        const id = s.addBudgetPlan(page.planNames.built(intent, localTodayISO()), {
           status: 'draft',
           origin: 'ai',
           intent: final.intent,

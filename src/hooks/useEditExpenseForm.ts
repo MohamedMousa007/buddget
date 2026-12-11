@@ -17,6 +17,10 @@ import { canonicalAmount, currencyDecimals, parseLocalizedAmount } from '@/lib/u
 import { amountInputText } from '@/lib/ui/amountSanitize'
 import type { Expense, Currency, SpendExclusion } from '@/lib/store/types'
 import { clockOf, editedOccurredAt } from '@/lib/time/occurredAt'
+import { asksDestination, cardTransferBlocked, editedTransferPatch, transferDestinations } from '@/lib/accounts/transferTarget'
+import { CASH_OUT_CATEGORY, cashOutEditPatch } from '@/lib/accounts/cashOutRow'
+import { ensureCashAccount } from '@/lib/accounts/actions'
+import { storedMethodId } from '@/lib/accounts/resolve'
 
 export function useEditExpenseForm(expense: Expense, onClose: () => void) {
   const { updateExpense, paymentMethods, settings, exchangeRates } = useFinanceStore(
@@ -39,6 +43,7 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
   const [paymentMethodId, setPaymentMethodId] = useState(expense.paymentMethodId)
   const [isRecurring, setIsRecurring] = useState(expense.isRecurring)
   const [notes, setNotes] = useState(expense.notes || '')
+  const [toMethodId, setToMethodId] = useState<string | null>(expense.toPaymentMethodId ?? null)
   const [spendExclusion, setSpendExclusion] = useState<SpendExclusion | undefined>(expense.spendExclusion)
   const [owedBy, setOwedBy] = useState(expense.owedBy ?? '')
   const [submitError, setSubmitError] = useState('')
@@ -54,6 +59,7 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
     const parsedAmount = parseLocalizedAmount(amount, cur)
     const title = description.trim()
     if (!title || !(parsedAmount > 0)) return
+    if (cardTransferBlocked(category, paymentMethodId, paymentMethods)) return
 
     const amountInBase = tryConvertCurrency(parsedAmount, cur, settings.baseCurrency, exchangeRates)
     if (amountInBase === null) {
@@ -80,6 +86,11 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
       currency: cur,
       amountInBaseCurrency: amountInBase,
       paymentMethodId,
+      ...editedTransferPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId, paymentMethodId: expense.paymentMethodId }, { category, fromId: paymentMethodId, toId: toMethodId, currency: cur }, paymentMethods),
+      // D46: a Cash out lands in Cash (an older one typed without a destination is healed on save).
+      ...(category === CASH_OUT_CATEGORY || expense.category === CASH_OUT_CATEGORY
+        ? cashOutEditPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId }, { category, fromId: storedMethodId(paymentMethodId, paymentMethods), asks: asksDestination(category, paymentMethodId, paymentMethods) }, ensureCashAccount())
+        : {}),
       isRecurring,
       notes: notes || undefined,
       spendExclusion: exclusion,
@@ -118,6 +129,8 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
     expense.currency,
     expense.owedSettledAt,
     expense.paymentMethodId,
+    expense.toPaymentMethodId,
+    toMethodId,
     spendExclusion,
     owedBy,
     paymentMethods,
@@ -160,5 +173,18 @@ export function useEditExpenseForm(expense: Expense, onClose: () => void) {
     setSubmitError,
     paymentMethods,
     handleSubmit,
+    toMethodId,
+    setToMethodId,
+    // Edit never blocks on a destination: older Transfers were saved without one. The row shows what will be saved, and a
+    // row with a booked destination amount (an SMS move) keeps its destination: that amount is in the old account's currency.
+    transfer: {
+      toId: asksDestination(category, paymentMethodId, paymentMethods) ? (editedTransferPatch({ category: expense.category, toPaymentMethodId: expense.toPaymentMethodId, paymentMethodId: expense.paymentMethodId }, { category, fromId: paymentMethodId, toId: toMethodId, currency }, paymentMethods).toPaymentMethodId ?? null) : toMethodId,
+      setToId: setToMethodId,
+      destinations: transferDestinations(paymentMethods, paymentMethodId, currency, category),
+      asked: asksDestination(category, paymentMethodId, paymentMethods),
+      required: false,
+      locked: expense.toAccountAmount != null,
+      cardBlocked: cardTransferBlocked(category, paymentMethodId, paymentMethods),
+    },
   }
 }

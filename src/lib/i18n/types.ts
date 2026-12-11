@@ -176,6 +176,7 @@ export interface Dictionary {
     confirmDeleteGeneric: string
     getStarted: string
     tryAgain: string
+    loadStalled: string
     /** Month/year picker — year dropdown label */
     yearLabel: string
     /** Accessible label for EN/AR language control */
@@ -183,6 +184,7 @@ export interface Dictionary {
     offlineBanner: string
     toastExpenseLogged: string
     toastIncomeAdded: string
+    toastCardCreditAdded: string
     toastDebtAdded: string
     toastDebtPaymentRecorded: string
     toastRepaymentReceived: string
@@ -283,6 +285,10 @@ export interface Dictionary {
     recent: string
     usesBalance: (account: string) => string
     cardLimit: string
+    /** Credit sitting on a credit card (CARD-AUDIT-1); never cash. */
+    cardCredit: (amount: string) => string
+    /** A card credit next to a same-amount payment within 3 days. */
+    possibleDuplicate: string
     matchesBuddget: string
     vsBuddget: (diff: string) => string
     buddgetHas: (amount: string) => string
@@ -1362,6 +1368,7 @@ export interface Dictionary {
     pickCardHint: string
     addCardHint: string
     addCreditCardBtn: string
+    editCreditCardTitle: string
     chargesTitle: string
     chargesSub: string
     chargesChip: (name: string) => string
@@ -2103,6 +2110,7 @@ export interface Dictionary {
 
     errorNetwork: string
     errorRateLimit: string
+    errorRateLimitWait: (seconds: number) => string
     errorBadPassword: string
     errorOtpExpired: string
     errorFallback: string
@@ -2153,7 +2161,7 @@ export interface Dictionary {
     hidePassword: string
     // Morph form (email-first)
     morphTitle: string
-    welcomeBack: (email: string) => string
+    welcomeBack: string
     createAccountFor: (email: string) => string
     backToEmail: string
     continueAriaLabel: string
@@ -2183,6 +2191,7 @@ export interface Dictionary {
     requestNewLink: string
     buttonSubmit: string
     successSignInPrompt: string
+    successSignedIn: string
   }
 
   notifications: {
@@ -2487,6 +2496,10 @@ export interface Dictionary {
     unlinkBody: string
     /** Deleting one card: its history stays; a used card closes instead of disappearing. */
     deleteCardBody: string
+    /** Appended when the card owes money: its debt goes with it. {amount} is the owed figure. */
+    deleteCardOwedNote: string
+    /** `{amount}`: the credit on the card, written off with it. */
+    deleteCardCreditNote: string
     relinkConfirm: string
     chooseProvider: string
     searchProviderPlaceholder: string
@@ -2964,6 +2977,7 @@ export interface Dictionary {
     heldAiQuota: string
     heldUnverifiedReading: string
     heldNewSenderCredit: string
+    heldDirection: string
     seeMessage: string
     hideMessage: string
     confirmN: (count: number) => string
@@ -3175,6 +3189,7 @@ export interface Dictionary {
     overBudget: string
     budgetUsedUp: string
     stickySpent: string
+    cardsNotPaid: (amount: string) => string
     stickyResults: (n: number) => string
     filters: string
     filtersCount: (n: number) => string
@@ -3206,6 +3221,7 @@ export interface Dictionary {
     returnedOn: (d: string) => string
     repaymentReceived: (person: string) => string
     repaymentNotIncome: string
+    cardCreditBadge: string
     askBuddgy: string
   }
 
@@ -3301,6 +3317,24 @@ export interface Dictionary {
     principalDupYes: string
     principalDupNo: string
     principalDupDone: string
+    cardCredit: {
+      title: string
+      body: (detail: string) => string
+      choose: string
+      sheetTitle: string
+      pick: string
+      current: string
+      close: string
+      section: string
+      waiting: string
+      auto: string
+      saved: string
+      failed: string
+      earlierBody: (n: number) => string
+      earlierApply: string
+      earlierKeep: string
+      labels: Record<'card_payment' | 'refund' | 'cashback' | 'card_credit' | 'income' | 'person_repayment', string>
+    }
     smsFlags: {
       badgeDuplicate: string
       badgeDate: string
@@ -3310,6 +3344,12 @@ export interface Dictionary {
       badgeCardLoad: string
       badgeWallet: string
       badgeTopup: string
+      /** ui-1210 T-1: an SMS move out of a credit card into a bank or unknown account, booked as a cash advance. */
+      badgeCashAdvance: string
+      cashAdvanceTitle: string
+      cashAdvanceBody: (amount: string) => string
+      cashAdvanceEdit: string
+      cashAdvanceKeep: string
       duplicateTitle: string
       duplicateBody: (detail: string) => string
       duplicateSamePhoneBody: (detail: string) => string
@@ -3643,7 +3683,6 @@ export interface Dictionary {
     colour: (name: string) => string
     colourGroup: string
     otpCode: string
-    otpDigit: (n: number, total: number) => string
     skipToContent: string
     goToSlide: (n: number) => string
     filters: string

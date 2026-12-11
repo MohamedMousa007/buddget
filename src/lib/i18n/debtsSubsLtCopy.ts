@@ -18,6 +18,8 @@ export interface DebtsSubsLtCopy {
     addInstallment: { title: string; sub: string }
     addCard: { title: string; sub: string }
     perMonth: (amount: string) => string
+    /** An instalment amount with its own cycle (a quarterly plan is not "a month"). */
+    perCycle: (amount: string, every: 'weekly' | 'monthly' | 'quarterly' | 'annually') => string
     leftOf: (left: number | string, of: number | string) => string
     statementDue: (date: string) => string
     usedPct: (pct: number) => string
@@ -108,6 +110,26 @@ export interface DebtsSubsLtCopy {
     cta: string
     providerKind: Record<ProviderCategory, string>
   }
+  plan: {
+    title: string
+    apr: string
+    aprPh: string
+    aprRange: string
+    rateType: string
+    rateTypeValue: { reducing: string; flat: string }
+    standing: string
+    standingValue: { legal: string; priority: string; standard: string; relational: string }
+    agreed: string
+    expectedBy: string
+    payment: string
+    dueDay: string
+    paysInFull: string
+    paysInFullValue: { yes: string; no: string; not_sure: string }
+    statementDay: string
+    choose: string
+    lender: string
+    lenderValue: { person: string; company: string }
+  }
   pay: {
     debt: string; paidFrom: string; into: string; left: (left: string, after: string) => string; leftOnly: (left: string) => string; note: string; repeat: string; repeatHint: (day: string) => string
     /** CTAs (mockup `debtpay` / `repaid`). */
@@ -168,7 +190,8 @@ export interface DebtsSubsLtCopy {
     cancelCta: string
     keep: string
     endsToast: (name: string) => string
-    empty: { title: string; body: string; scan: string; addMyself: string }
+    /** `bodyNoScan` and `add`: the empty state while scanning past SMS is off (flag `subs_sms_scan`). */
+    empty: { title: string; body: string; scan: string; addMyself: string; bodyNoScan: string; add: string }
     hero: { label: string; aMonth: string; paid: (x: string) => string; due: (x: string) => string; next: (name: string, date: string) => string; aYear: (x: string) => string }
   }
   line: {
@@ -190,6 +213,8 @@ export interface DebtsSubsLtCopy {
     openBlock: (name: string) => string
     /** The one list head on the Budget page (mockup `page-budget`). */
     categories: string
+    /** A short plan: lines with nothing planned and nothing spent, named once. */
+    notFunded: (names: string) => string
     /** The quiet row under the list that opens a group's page (bills, subscriptions, debts, everyday). */
     groups: string
   }
@@ -230,10 +255,11 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       add: 'Add',
       addTitle: 'Add a debt',
       addSub: 'What are you tracking?',
-      addBorrow: { title: 'Borrowed money', sub: 'From a person or a bank loan' },
+      addBorrow: { title: 'Borrowed money', sub: 'From a person or a bank' },
       addInstallment: { title: 'Installment plan', sub: 'valU, Contact, Souhoola and others' },
       addCard: { title: 'Credit card', sub: 'Limit, owed now and due day' },
       perMonth: (a) => `${a} a month`,
+      perCycle: (a, e) => `${a} ${{ weekly: 'a week', monthly: 'a month', quarterly: 'a quarter', annually: 'a year' }[e]}`,
       leftOf: (l, o) => `${l} of ${o} left`,
       statementDue: (d) => `Statement due ${d}`,
       usedPct: (p) => `${p}% used`,
@@ -329,6 +355,26 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       cta: 'Add plan',
       providerKind: { bnpl_short: 'Pay in a few months', installment_long: 'Long installment plans', bank_epp: 'Bank installments', other: 'Other plans' },
     },
+    plan: {
+      title: 'For your plan',
+      apr: 'Yearly rate (%)',
+      aprPh: 'e.g. 24',
+      aprRange: 'Use a rate from 0 to 200.',
+      rateType: 'Worked out on',
+      rateTypeValue: { reducing: 'What is left', flat: 'The full amount' },
+      standing: 'If a payment is missed',
+      standingValue: { legal: 'Legal action', priority: 'Hard to put off', standard: 'Fees or interest', relational: 'It strains a relationship' },
+      agreed: 'A repayment schedule was agreed',
+      expectedBy: 'Expected back by',
+      payment: 'Monthly payment',
+      dueDay: 'Due day',
+      paysInFull: 'Paid in full each month',
+      paysInFullValue: { yes: 'Yes', no: 'No', not_sure: 'Not sure' },
+      statementDay: 'Statement day',
+      choose: 'Choose',
+      lender: 'From',
+      lenderValue: { person: 'From a person', company: 'From a bank or company' },
+    },
     pay: { debt: 'Debt', paidFrom: 'Paid from', into: 'Into', left: (l, a) => `${l} left · ${a} after this`, leftOnly: (l) => `${l} left`, note: 'Add a note', repeat: 'Repeat monthly', repeatHint: (d) => `Logs it on the ${d}`, record: 'Record payment', markRepaid: 'Mark repaid', paidBack: (p) => `${p} paid you back`, forOn: (w, d) => `For ${w} on ${d}`, ofTotal: (a, t) => `${a} of ${t}`, more: 'More options' },
     vault: {
       title: 'Cleared debts',
@@ -357,7 +403,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       category: 'Category',
       repeatsLabel: 'Repeats',
       remind: 'Remind me',
-      remindHelp: 'A day before each charge',
+      remindHelp: '3 days before, and on the day',
       lastCharges: 'Last charges',
       save: 'Save changes',
       cancelLink: 'Cancel subscription',
@@ -384,7 +430,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       keep: 'Keep it',
       endsToast: (n) => `${n} moves to Ended`,
       hero: { label: 'Subscriptions · per month', aMonth: 'a month', paid: (x) => `Paid ${x}`, due: (x) => `${x} still due this month`, next: (n, d) => `Next ${n} on ${d}`, aYear: (x) => `${x} a year` },
-      empty: { title: 'Add your subscriptions', body: 'Tap a service for its usual price, or let Buddgy find them in your SMS.', scan: 'Scan my SMS', addMyself: 'Add one myself' },
+      empty: { title: 'Add your subscriptions', body: 'Tap a service for its usual price, or let Buddgy find them in your SMS.', scan: 'Scan my SMS', addMyself: 'Add one myself', bodyNoScan: 'Tap a service for its usual price.', add: 'Add a subscription' },
     },
     line: {
       subtitle: (g) => `${g} · monthly line`,
@@ -404,6 +450,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       planned: (p) => `${p}% of your income`,
       openBlock: (n) => `Open ${n}`,
       categories: 'Categories',
+      notFunded: (n) => `Not funded this month: ${n}`,
       groups: 'Budget groups',
     },
     payday: {
@@ -438,7 +485,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
     },
     received: {
       title: (n, m) => `${n} · ${m}`,
-      expected: (a) => `Expected ${a} · full amount`,
+      expected: (a) => `Expected ${a} · type what arrived`,
       short: (s) => `${s} short of expected`,
       full: (a) => `Full ${a}`,
       half: (a) => `Half ${a}`,
@@ -453,10 +500,11 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       add: 'إضافة',
       addTitle: 'إضافة دين',
       addSub: 'ماذا تريد أن تتابع؟',
-      addBorrow: { title: 'مال مستلف', sub: 'من شخص أو قرض بنكي' },
+      addBorrow: { title: 'مال مستلف', sub: 'من شخص أو من البنك' },
       addInstallment: { title: 'خطة تقسيط', sub: 'ڤاليو وكونتكت وسهولة وغيرها' },
       addCard: { title: 'بطاقة ائتمان', sub: 'الحد والمستحق الآن ويوم الاستحقاق' },
       perMonth: (a) => `${a} في الشهر`,
+      perCycle: (a, e) => `${a} ${{ weekly: 'في الأسبوع', monthly: 'في الشهر', quarterly: 'كل ربع سنة', annually: 'في السنة' }[e]}`,
       leftOf: (l, o) => `باقي ${l} من ${o}`,
       statementDue: (d) => `كشف الحساب مستحق ${d}`,
       usedPct: (p) => `${p}% مستخدم`,
@@ -552,6 +600,26 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       cta: 'إضافة الخطة',
       providerKind: { bnpl_short: 'ادفع على أشهر قليلة', installment_long: 'تقسيط طويل', bank_epp: 'تقسيط البنك', other: 'خطط أخرى' },
     },
+    plan: {
+      title: 'لخطتك',
+      apr: 'النسبة السنوية (%)',
+      aprPh: 'مثلًا 24',
+      aprRange: 'اكتب نسبة من 0 إلى 200.',
+      rateType: 'تُحسب على',
+      rateTypeValue: { reducing: 'المتبقي', flat: 'المبلغ كله' },
+      standing: 'لو اتأخرت دفعة',
+      standingValue: { legal: 'إجراء قانوني', priority: 'صعب تأجيله', standard: 'غرامات أو فوائد', relational: 'بيأثر على العلاقة' },
+      agreed: 'اتفقنا على جدول سداد',
+      expectedBy: 'متوقع يرجع قبل',
+      payment: 'القسط الشهري',
+      dueDay: 'يوم الاستحقاق',
+      paysInFull: 'بتسدد كامل كل شهر',
+      paysInFullValue: { yes: 'أيوه', no: 'لأ', not_sure: 'مش متأكد' },
+      statementDay: 'يوم كشف الحساب',
+      choose: 'اختر',
+      lender: 'من',
+      lenderValue: { person: 'من شخص', company: 'من بنك أو شركة' },
+    },
     pay: { debt: 'الدين', paidFrom: 'دفعته من', into: 'إلى', left: (l, a) => `باقي ${l} · ${a} بعد هذه`, leftOnly: (l) => `باقي ${l}`, note: 'أضف ملاحظة', repeat: 'كرّرها كل شهر', repeatHint: (d) => `تُسجَّل في ${d}`, record: 'سجّل الدفعة', markRepaid: 'تم السداد', paidBack: (p) => `${p} رجّع لك فلوسك`, forOn: (w, d) => `عن ${w} في ${d}`, ofTotal: (a, t) => `${a} من ${t}`, more: 'خيارات أكثر' },
     vault: {
       title: 'ديون مسددة',
@@ -580,7 +648,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       category: 'الفئة',
       repeatsLabel: 'يتكرر',
       remind: 'ذكّرني',
-      remindHelp: 'قبل كل خصم بيوم',
+      remindHelp: 'قبلها بـ٣ أيام، ويوم الخصم',
       lastCharges: 'آخر الخصومات',
       save: 'حفظ التغييرات',
       cancelLink: 'إلغاء الاشتراك',
@@ -607,7 +675,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       keep: 'أبقِه',
       endsToast: (n) => `${n} انتقل إلى المنتهية`,
       hero: { label: 'الاشتراكات · في الشهر', aMonth: 'في الشهر', paid: (x) => `مدفوع ${x}`, due: (x) => `${x} مستحق هذا الشهر`, next: (n, d) => `القادم ${n} في ${d}`, aYear: (x) => `${x} في السنة` },
-      empty: { title: 'أضف اشتراكاتك', body: 'اختر خدمة بسعرها المعتاد، أو دع Buddgy يجدها في رسائلك.', scan: 'افحص رسائلي', addMyself: 'أضف واحدًا بنفسي' },
+      empty: { title: 'أضف اشتراكاتك', body: 'اختر خدمة بسعرها المعتاد، أو دع Buddgy يجدها في رسائلك.', scan: 'افحص رسائلي', addMyself: 'أضف واحدًا بنفسي', bodyNoScan: 'اختر خدمة بسعرها المعتاد.', add: 'أضف اشتراكًا' },
     },
     line: {
       subtitle: (g) => `${g} · بند شهري`,
@@ -627,6 +695,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
       planned: (p) => `${p}% من دخلك`,
       openBlock: (n) => `فتح ${n}`,
       categories: 'الفئات',
+      notFunded: (n) => `بلا تمويل هذا الشهر: ${n}`,
       groups: 'مجموعات الميزانية',
     },
     payday: {
@@ -661,7 +730,7 @@ export const DEBTS_SUBS_LT_COPY: Record<Locale, DebtsSubsLtCopy> = {
     },
     received: {
       title: (n, m) => `${n} · ${m}`,
-      expected: (a) => `المتوقع ${a} · المبلغ كاملًا`,
+      expected: (a) => `المتوقع ${a} · اكتب المبلغ الذي وصل`,
       short: (s) => `أقل من المتوقع بـ ${s}`,
       full: (a) => `كامل ${a}`,
       half: (a) => `نصف ${a}`,

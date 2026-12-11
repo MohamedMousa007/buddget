@@ -25,6 +25,8 @@ interface SettingsRowProps {
   destructive?: boolean
   /** Lets settings search scroll to and highlight this row. */
   settingId?: string
+  /** Caps the title and the subtitle at two lines each (user-written text such as a conversation subject). */
+  clamp?: boolean
 }
 
 export function SettingsChip({ icon: Icon, tone = 'neutral', destructive = false, solid = false }: { icon: ComponentType<{ className?: string }>; tone?: RowTone; destructive?: boolean; solid?: boolean }) {
@@ -62,6 +64,7 @@ export function SettingsRow({
   trailing,
   destructive = false,
   settingId,
+  clamp = false,
 }: SettingsRowProps) {
   const defaultTrailing = trailing ?? <ChevronRight className="size-4 shrink-0 rtl:rotate-180 text-[var(--color-brand-text-muted)]" />
 
@@ -69,11 +72,11 @@ export function SettingsRow({
     <>
       {leading ?? (icon ? <SettingsChip icon={icon} tone={tone} destructive={destructive} solid={solid} /> : null)}
       <span className="min-w-0 flex-1">
-        <span className={cn('block text-[0.9375rem] font-semibold leading-tight', destructive ? 'text-[var(--color-brand-red)]' : 'text-[var(--color-brand-text-primary)]')}>
+        <span className={cn('block text-[0.9375rem] font-semibold leading-tight', clamp && 'line-clamp-2', destructive ? 'text-[var(--color-brand-red)]' : 'text-[var(--color-brand-text-primary)]')}>
           {title}
         </span>
         {subtitle ? (
-          <span dir="auto" className={cn('mt-0.5 block text-left text-xs leading-snug text-[var(--color-brand-text-muted)]')}>
+          <span dir="auto" className={cn('mt-0.5 block text-left text-xs leading-snug text-[var(--color-brand-text-muted)]', clamp && 'line-clamp-2')}>
             {subtitle}
           </span>
         ) : null}

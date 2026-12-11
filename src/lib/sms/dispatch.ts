@@ -36,6 +36,7 @@ import {
   type SmsRowData,
   type SmsExpenseKind,
 } from './createSmsExpense'
+import { adoptManualTransfer } from './manualTransferMatch'
 import { fillTopUpSource } from './heldTopUp'
 import {
   hasOppositeLegOnSameAccount,
@@ -75,6 +76,7 @@ import { isDeclineMessage, findDeclineTwin, findRefundOriginal, adoptEarlierUnma
 import { normalizeDigits } from './normalizeDigits'
 import { matchSalary } from './matchSalary'
 import { matchSubscription } from './matchSubscription'
+import { bookCardCredit, pairCardCreditWithDebit } from './cardCredit'
 
 export type SmsTxOutcome =
   | 'expense'
@@ -151,6 +153,16 @@ async function postTransferFee(
     occurred_at: smsOccurredAt(row),
     sms_log_id: row.logId ?? null,
   })
+}
+
+/**
+ * A credit that confirmed the user's own manual Transfer (ui-1210 T-2): settled like a paired leg, posting nothing. The
+ * manual row's id is deliberately not handed back: the log's `expense_id` is what SMS pairing edits or retires as a
+ * sibling's row, and the user's row must never be touched by a later message. The link lives on the row
+ * (`expenses.matched_sms_log_id`).
+ */
+function adoptedLeg(kind: SmsExpenseKind): SmsTxResult {
+  return { ...base('transfer_paired', kind), category: 'Transfer' }
 }
 
 function base(outcome: SmsTxOutcome, kind: SmsExpenseKind): SmsTxResult {
@@ -257,11 +269,26 @@ async function pairFundingLegWithPayoff(service: ServiceClient, row: SmsRowData,
   return base('transfer_paired', 'own_transfer')
 }
 
-export async function createSmsTransaction(
-  service: ServiceClient,
-  parsedRow: SmsRowData,
-  opts: { exchangeRates: Record<string, number>; userConfirmed?: boolean },
-): Promise<SmsTxResult> {
+/** `cardDebtId`: the card the user picked when confirming a card repayment that named none of their cards. */
+type DispatchOpts = { exchangeRates: Record<string, number>; userConfirmed?: boolean; cardDebtId?: string }
+
+export async function createSmsTransaction(service: ServiceClient, parsedRow: SmsRowData, opts: DispatchOpts): Promise<SmsTxResult> {
+  const result = await routeSmsTransaction(service, parsedRow, opts)
+  // D47 (a), credit first: a bank debit that just booked may be the other side of a card credit still waiting.
+  if (result.expenseId && !result.error && (DEBIT_KINDS as readonly (string | null)[]).includes(parsedRow.kind)) {
+    // The debit is already booked: pairing is a reconciliation and never fails the booking.
+    try {
+      await pairCardCreditWithDebit(service, parsedRow, result.expenseId)
+    } catch (e) {
+      console.warn('[sms/dispatch] card credit pairing failed', e)
+    }
+  }
+  return result
+}
+
+const DEBIT_KINDS = ['instant_transfer_out', 'own_transfer', 'cc_payoff'] as const
+
+async function routeSmsTransaction(service: ServiceClient, parsedRow: SmsRowData, opts: DispatchOpts): Promise<SmsTxResult> {
   // -1. The bank's own ledger sign beats the tier's reading of the wording. A tier that got
   //     the direction wrong also wrote a title describing that wrong direction ("Transfer to
   //     103-104***-110" for an inbound wire), so the title goes with it. A named counterparty
@@ -330,6 +357,13 @@ export async function createSmsTransaction(
     counterpartyHash: row.counterpartyHash ?? null,
     counterpartyIsSelf: row.counterpartyIsSelf ?? null,
     referenceHash: row.referenceHash ?? null,
+  }
+
+  // -0.5 Money credited to a credit card is never income or a transfer guess: it goes through the D47 ladder.
+  if (kind === 'income' || kind === 'instant_transfer_in') {
+    const credit = await bookCardCredit(service, row, opts.exchangeRates)
+    // A credit that reversed a purchase is persisted as a refund, whatever wording it arrived with.
+    if (credit) return { ...base(credit.outcome, credit.outcome === 'refund_matched' ? 'refund' : kind), ...credit }
   }
 
   // 0. Movements involving the user's own STORED-VALUE methods (wallets, prepaid cards).
@@ -598,6 +632,7 @@ export async function createSmsTransaction(
       return paired
     }
     if (!modelOwnTransfer) {
+      if (destinationLeg && (await adoptManualTransfer(service, row))) return adoptedLeg(kind)
       const res = await createSmsExpense(service, { ...row, kind, destinationLeg })
       return {
         ...base('transfer_single', kind),
@@ -648,17 +683,17 @@ export async function createSmsTransaction(
       if (claimed && row.logId) await unpairLegs(service, row.logId, claimed.siblingId)
     }
 
-    const res = await createSmsDebtPayment(service, row, { fundingLast4: funding?.fundingLast4 })
+    const res = await createSmsDebtPayment(service, row, { fundingLast4: funding?.fundingLast4, userConfirmed: opts.userConfirmed, cardDebtId: opts.cardDebtId })
     if (res.needsConfirm) {
-      // Ambiguous (several cards, foreign currency, gold, overpay): never guess a debt. The row waits for the user
-      // (pending confirmation); /confirm re-runs this with userConfirmed and then takes the plain fallback below.
+      // Ambiguous (several cards, foreign currency, gold): never guess a debt. The row waits for the user (pending
+      // confirmation); /confirm re-runs this with userConfirmed (and the card the user picked, if any), which books the
+      // repayment against the only card or the picked one; only what is still ambiguous takes the plain fallback below.
       if (!opts.userConfirmed) {
         await releaseClaim()
         return { ...base('awaiting_confirmation', kind), confirmReason: 'cc_ambiguous' }
       }
-      // Confirmed: post a non-spend CC Payoff expense with NO card linkage (last4 null) so spend
-      // totals stay correct and the card balance isn't wrongly inflated. The
-      // debt is not auto-reduced; the user can attach it. The money did leave the funding account, so that account
+      // Confirmed but still no single card (several and none picked, or a currency the debt cannot take): post a non-spend
+      // CC Payoff expense with NO card linkage (last4 null) so spend totals stay correct. No debt is reduced. The money did leave the funding account, so that account
       // is carried onto the expense and the funding row is retired now.
       const fundingPaymentMethodId = await resolveExactPaymentMethod(service, row.userId, funding?.fundingLast4)
       const fb = await createSmsExpense(service, { ...row, kind, last4: null, fundingPaymentMethodId })
@@ -751,6 +786,9 @@ export async function createSmsTransaction(
       // A concurrent stamp won: nothing was reversed here, so the refund asks like any unmatched one.
       if (error || stamped) return { ...base('refund_matched', kind), expenseId: original.id, category: original.category, error }
     }
+    // No purchase matched: on a credit card the money still lowers what is owed, as a card credit that asks.
+    const credit = twin ? null : await bookCardCredit(service, row, opts.exchangeRates)
+    if (credit) return { ...base(credit.outcome, kind), ...credit }
     const res = await createSmsExpense(service, { ...row, kind, unmatchedRefund: true, smsFlags: ['refund_unmatched'] })
     return {
       ...base('refund_unmatched', kind),
@@ -800,6 +838,8 @@ export async function createSmsTransaction(
     if (decision.outcome === 'confirm') {
       return { ...base('income_matched', kind), matchedSourceId: decision.sourceId, confirmReason: 'salary' }
     }
+    // Not a salary: the credit may be the bank's side of a Transfer the user already entered (ui-1210 T-2).
+    if (await adoptManualTransfer(service, row)) return adoptedLeg(kind)
     const res = await createSmsExpense(service, { ...row, kind })
     return { ...base('income', kind), incomeId: res.incomeId, error: res.error }
   }

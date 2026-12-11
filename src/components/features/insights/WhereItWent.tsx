@@ -13,7 +13,7 @@ import { useMask } from '@/lib/privacy/useMask'
 import { formatWhole } from '@/lib/utils/formatters'
 import { formatChangePct } from '@/lib/utils/changePct'
 import { ChartBox, useChartTip } from './ChartTip'
-import { DeltaChip, InsightsSection } from './InsightsParts'
+import { DeltaChip, InsightsSection, useInsightMoney } from './InsightsParts'
 
 /** Slices take the category ramp by rank, so neighbours never share a colour; "Other" is the neutral. */
 const sliceColor = (s: CategorySlice, i: number) => (s.name === OTHER_SLICE ? 'var(--color-brand-text-muted)' : `var(--color-cat-${i + 1})`)
@@ -35,7 +35,7 @@ export function WhereItWent({ slices, currency, lastMonth, days }: Props) {
   const t = useT()
   const c = useInsightsLtCopy().where
   const hidden = useMask('lists')
-  const money = (n: number) => (hidden ? MASK : formatWhole(n))
+  const money = useInsightMoney(hidden)
   const chart = useChartTip()
   const name = (s: CategorySlice) => (s.name === OTHER_SLICE ? c.other : categoryLabel(t, s.name))
   const total = slices.reduce((sum, s) => sum + s.amount, 0)
@@ -68,7 +68,7 @@ export function WhereItWent({ slices, currency, lastMonth, days }: Props) {
             ))}
           </svg>
           <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <b className="font-mono-numbers text-[1.0625rem] text-[var(--color-brand-text-primary)]">{money(total)}</b>
+            <b className="font-mono-numbers text-[1.0625rem] text-[var(--color-brand-text-primary)]">{hidden ? MASK : formatWhole(total)}</b>
             <span className="text-[0.6875rem] text-[var(--color-brand-text-muted)]">{c.spent(currency)}</span>
           </span>
         </ChartBox>

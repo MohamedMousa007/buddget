@@ -2,6 +2,7 @@
 
 import { useCallback, useState, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { isolateNegatives } from '@/lib/utils/bidi'
 
 interface Tip {
   text: string
@@ -49,7 +50,7 @@ export function ChartBox({ tip, boxRef, onLeave, children, className }: { tip: T
           className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-[var(--color-brand-text-primary)] px-2 py-1 font-mono-numbers text-[0.6875rem] font-semibold text-[var(--color-brand-card)] shadow-[var(--shadow-md)]"
           style={{ left: `clamp(64px, ${tip.x}px, calc(100% - 64px))`, top: Math.max(22, tip.y - 10) }}
         >
-          {tip.text}
+          {isolateNegatives(tip.text)}
         </span>
       ) : null}
     </div>

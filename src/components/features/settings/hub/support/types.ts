@@ -4,6 +4,8 @@ export interface ConversationRow {
   number: number
   subject: string
   display_status: UserFacingStatus
+  /** The stored v1 status (with in_progress); absent on servers that predate it. */
+  stage?: string
   unread: boolean
   last_message_at: string | null
   last_message_from: string | null
@@ -24,9 +26,15 @@ export interface ThreadTicket {
   number: number
   subject: string
   display_status: UserFacingStatus
+  stage?: string
+  updated_at?: string
   can_reply: boolean
   can_rate: boolean
+  can_close?: boolean
+  can_reopen?: boolean
   csat_rating: number | null
+  /** Public status history, oldest first. */
+  events?: Array<{ kind: string; to: string | null; at: string }>
 }
 
 /** A message that has left the composer but is not in the thread yet. */
@@ -47,5 +55,5 @@ export interface CarriedDraft {
   previews: string[]
 }
 
-/** Body text for a message that was only a photo. */
+/** Body text for a message that was only a photo or video. */
 export const PHOTO_ONLY_BODY = '📷'

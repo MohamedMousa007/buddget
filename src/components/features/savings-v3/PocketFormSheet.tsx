@@ -106,6 +106,7 @@ export function PocketFormSheet({ open, onClose, onDone, def, linkedMethod, onCr
         <V3SheetHeader onClose={onClose}>
           <V3SheetHeader.Title>{pf.newTitle(kindLabel)}</V3SheetHeader.Title>
         </V3SheetHeader>
+        <span hidden data-tour-target={holderId ? 'pocket-held' : 'pocket-form'} />
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-3 space-y-4">
           {/* preview */}

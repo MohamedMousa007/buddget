@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   codeOk: true,
   known: true,
   revoke: vi.fn(),
+  revokeTrusted: vi.fn(),
   bioDelete: vi.fn(),
   audit: vi.fn(),
 }))
@@ -50,6 +51,7 @@ vi.mock('@/lib/server/admin/session', () => ({
   sessionCookie: () => 'c=1',
   revokeAllAdminSessions: h.revoke,
 }))
+vi.mock('@/lib/server/admin/trustedDevice', () => ({ revokeTrustedDevices: h.revokeTrusted }))
 
 import { POST } from './route'
 
@@ -79,6 +81,7 @@ describe('POST /api/admin/auth/reset/confirm', () => {
     expect(h.row).toMatchObject({ password_hash: `hash:${NEW}`, reset_requested_at: null, failed_attempts: 0, locked_until: null })
     expect(h.revoke).toHaveBeenCalledWith(expect.anything(), 'a1')
     expect(h.bioDelete).toHaveBeenCalledWith('admin_biometric_devices')
+    expect(h.revokeTrusted).toHaveBeenCalledWith(expect.anything(), 'a1')
     expect(h.audit).toHaveBeenCalledWith('auth.password_reset')
   })
 

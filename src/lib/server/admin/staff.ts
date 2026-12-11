@@ -10,6 +10,8 @@ export interface StaffMember {
   department: string | null
   role_key: string
   extra_permissions: string[]
+  denied_permissions: string[]
+  notify_email: boolean
   status: 'active' | 'suspended'
   invited_by: string | null
   last_login_at: string | null
@@ -21,7 +23,7 @@ export interface StaffContext {
   permissions: Set<string>
 }
 
-const STAFF_COLUMNS = 'id, email, user_id, display_name, department, role_key, extra_permissions, status, invited_by, last_login_at'
+const STAFF_COLUMNS = 'id, email, user_id, display_name, department, role_key, extra_permissions, denied_permissions, notify_email, status, invited_by, last_login_at'
 
 /**
  * Staff emails are stored lowercase and matched exactly: a pattern match (`ilike`) would treat `_` and `%` in an
@@ -67,6 +69,6 @@ export async function resolveStaff(service: ServiceClient, user: User): Promise<
   return {
     staff: staff as StaffMember,
     role: { key: role.key, name: role.name, rank: role.rank },
-    permissions: resolvePermissions(role.key, role.permissions, staff.extra_permissions),
+    permissions: resolvePermissions(role.key, role.permissions, staff.extra_permissions, staff.denied_permissions),
   }
 }

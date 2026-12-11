@@ -4,7 +4,7 @@ import { getFirebaseAdmin } from '@/lib/server/firebaseAdmin'
 import { maskPush } from '@/lib/privacy/pushMask'
 import type { PrivacySettings } from '@/lib/store/types'
 import { capCollapseKey, isDeadTokenCode, safeData } from '@/lib/server/pushPayload'
-import { pushTargets, type DevicePrefs } from '@/lib/devices/policy'
+import { allDeviceTargets, pushTargets, type DevicePrefs } from '@/lib/devices/policy'
 
 export const PUSH_NOT_CONFIGURED = 'FIREBASE_SERVICE_ACCOUNT_JSON not configured'
 
@@ -16,6 +16,10 @@ export interface SendNativePushArgs {
   collapseKey?: string
   /** A test from one phone: goes to that phone alone, whatever its notification setting, so the button always answers. */
   onlyDeviceId?: string | null
+  /** `all_devices`: every phone the person is signed in on (admin alerts). Default: `pushTargets`. */
+  audience?: 'targets' | 'all_devices'
+  /** `admin`: fixed template text with no user data, so the user's own lock-screen masking does not apply. */
+  kind?: 'user' | 'admin'
 }
 
 export interface SendNativePushResult {
@@ -58,15 +62,15 @@ export async function sendNativePush(args: SendNativePushArgs): Promise<SendNati
   if (args.onlyDeviceId) {
     targets = rows.filter((r) => r.device_id === args.onlyDeviceId)
   } else {
-    targets = pushTargets(rows, new Map<string, DevicePrefs>((devsRes.data ?? []).map((d) => [d.device_id, d])))
+    const devices = new Map<string, DevicePrefs>((devsRes.data ?? []).map((d) => [d.device_id, d]))
+    targets = args.audience === 'all_devices' ? allDeviceTargets(rows, devices) : pushTargets(rows, devices)
   }
   if (targets.length === 0) return { ok: true, sent: 0, failed: 0 }
   const tokens = targets.map((r) => r.token)
-  const { title, body, data } = maskPush(
-    { title: args.title, body: args.body, data: args.data },
-    prefsError ? null : ((prefs?.privacy ?? undefined) as PrivacySettings | undefined),
-    prefs?.language,
-  )
+  const content = { title: args.title, body: args.body, data: args.data }
+  const { title, body, data } = args.kind === 'admin'
+    ? content
+    : maskPush(content, prefsError ? null : ((prefs?.privacy ?? undefined) as PrivacySettings | undefined), prefs?.language)
 
   const collapseKey = capCollapseKey(args.collapseKey)
   let sent = 0

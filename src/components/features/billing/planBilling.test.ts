@@ -30,11 +30,11 @@ describe('the plans block prices', () => {
     expect(planDisplays([])).toEqual([])
   })
   it('the store price wins once the store answers', () => {
-    const option = (kind: 'annual' | 'monthly', price: number, priceString: string): PlanOption => ({ kind, price: priceString, perMonth: null, pkg: { product: { price, currencyCode: 'AED', priceString } } as PlanOption['pkg'] })
-    const [yearly, monthly] = planDisplays([option('annual', 120, 'AED 120.00'), option('monthly', 20, 'AED 20.00')])
-    expect(yearly).toMatchObject({ price: 'AED 120.00', perMonth: 'AED 10.00', struck: 'AED 240.00', savePct: 50 })
+    const option = (kind: 'annual' | 'monthly', price: number, priceString: string): PlanOption => ({ kind, price: priceString, perMonth: kind === 'annual' ? '10.00 AED' : null, pkg: { product: { price, currencyCode: 'AED', priceString } } as PlanOption['pkg'] })
+    const [yearly, monthly] = planDisplays([option('annual', 120, '120.00 AED'), option('monthly', 20, '20.00 AED')])
+    expect(yearly).toMatchObject({ price: '120.00 AED', perMonth: '10.00 AED', struck: '240.00 AED', savePct: 50 })
     expect(yearly!.option.kind).toBe('annual')
-    expect(monthly!.price).toBe('AED 20.00')
+    expect(monthly!.price).toBe('20.00 AED')
   })
 })
 

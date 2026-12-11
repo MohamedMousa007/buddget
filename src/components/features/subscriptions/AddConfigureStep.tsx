@@ -50,6 +50,7 @@ export function AddConfigureStep({ form }: { form: AddSubscriptionFormReturn }) 
 
   return (
     <>
+      <span hidden data-tour-target="subs-configure" />
       <AmountHero
         value={amountText}
         onChange={(v) => {

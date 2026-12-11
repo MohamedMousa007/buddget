@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, Check, Lock, Plus } from 'lucide-react'
 import { ModalShell } from '@/components/modals/ModalShell'
+import { useDiscardPrompt } from '@/components/features/savings-v3/useDiscardPrompt'
 import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
 import { ProviderPickerSheet } from '@/components/features/payments/ProviderPickerSheet'
 import { PaymentMethodSetupSheet } from '@/components/features/payments/PaymentMethodSetupSheet'
@@ -94,6 +95,9 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
   const [savedId, setSavedId] = useState<string | null>(null)
   const [freshCardId, setFreshCardId] = useState<string | null>(null)
   const [cardRound, setCardRound] = useState(0)
+  // Typed data on the account form asks before the sheet closes.
+  const typed = !forCard && step.name === 'account' && (balance.trim() !== '' || label.trim() !== '' || last4 !== (prefill?.last4 ?? ''))
+  const discard = useDiscardPrompt(typed, onClose)
   const saved = useFinanceStore((s) => (savedId ? s.paymentMethods.find((m) => m.id === savedId) : undefined))
   const methods = useFinanceStore((s) => s.paymentMethods)
   const savedCards = useMemo(() => (savedId ? methods.filter((m) => m.parentId === savedId && !m.closedAt) : []), [methods, savedId])
@@ -194,7 +198,7 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
   const defaultName = !provider.trim() ? '' : forCard && kind === 'bank_account' ? lt.cardFlow.currentAccount(provider.trim()) : `${provider.trim()}${last4 ? ` \u2022\u2022${last4}` : ''}`
   const accountStep = (
     <div className="flex min-h-0 flex-1 flex-col">
-        <V3SheetHeader onClose={onClose}
+        <V3SheetHeader onClose={discard.close}
           leading={forCard ? <IconButton aria-label={tc.back} onClick={forCard.onBack} variant="sheetAction"><ArrowLeft className="rtl:rotate-180" /></IconButton> : undefined}>
           <V3SheetHeader.Title>{forCard ? lt.cardFlow.accountTitle(provider) : isCash ? lt.addAccount.cashTitle : t.addAccountTitle}</V3SheetHeader.Title>
           {forCard ? <V3SheetHeader.Subtitle>{lt.cardFlow.forCard(forCard.card.last4 ?? '')}</V3SheetHeader.Subtitle> : null}
@@ -307,8 +311,9 @@ export function AddAccountSheet({ open, onClose, initialKind = 'bank_account', p
   const slide = reduceMotion ? 0 : 36
   return (
     <ModalShell open={open} onBackdropClick={forCard?.onBack ?? onClose} scrollChild zIndexClassName={forCard?.zIndexClassName} panelClassName={step.name === 'card' ? 'h-[min(88dvh,760px)]' : ''}>
+      {discard.prompt}
       <AnimatePresence mode="wait" initial={false} custom={step.dir}>
-        <motion.div key={step.name === 'card' ? `card-${cardRound}` : step.name} custom={step.dir} className="flex min-h-0 flex-1 flex-col"
+        <motion.div key={step.name === 'card' ? `card-${cardRound}` : step.name} custom={step.dir} data-tour-target={`add-account-${step.name}`} className="flex min-h-0 flex-1 flex-col"
           variants={{ enter: (d: number) => ({ x: d * slide, opacity: 0 }), center: { x: 0, opacity: 1 }, exit: (d: number) => ({ x: -d * slide, opacity: 0 }) }}
           initial="enter" animate="center" exit="exit" transition={{ duration: reduceMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}>
           {current}

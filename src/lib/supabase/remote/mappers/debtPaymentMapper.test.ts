@@ -20,6 +20,17 @@ describe('debt payment mapper units (D2)', () => {
     expect(bare.original_amount).toBeNull()
   })
 
+  it('reads a D47 card credit label, so the credit stays out of cash and spending on the device', () => {
+    const row = { ...debtPaymentToRow(crossCurrency, 'u1'), credit_label: 'cashback', deleted_at: null, updated_at: 'x' } as DebtPaymentRow
+    expect(debtPaymentFromRow(row).creditLabel).toBe('cashback')
+    expect(debtPaymentFromRow({ ...row, credit_label: null } as DebtPaymentRow).creditLabel).toBeUndefined()
+  })
+
+  it('writes a card credit logged on the device (Money in to a card), and NULL for a real payment', () => {
+    expect(debtPaymentToRow({ ...crossCurrency, creditLabel: 'card_credit' }, 'u1').credit_label).toBe('card_credit')
+    expect(debtPaymentToRow(crossCurrency, 'u1').credit_label).toBeNull()
+  })
+
   it('round-trips a cross-currency payment without losing the paid amount', () => {
     const row = { ...debtPaymentToRow(crossCurrency, 'u1'), deleted_at: null, updated_at: 'x' } as DebtPaymentRow
     expect(debtPaymentFromRow(row)).toMatchObject({

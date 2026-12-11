@@ -18,9 +18,12 @@ import { useActionToast } from '@/components/ui/ActionToast'
 import { useT } from '@/lib/i18n'
 import { bnplPlanDebt, bnplSplitIssue } from '@/lib/debts/bnplSplit'
 import { useSubmitOnce } from '@/hooks/useSubmitOnce'
-import { defaultMethodId } from '@/lib/accounts/resolve'
+import { defaultMethodId, storedMethodId } from '@/lib/accounts/resolve'
+import { ensureCashAccount } from '@/lib/accounts/actions'
 import { canonicalAmount, currencyDecimals, parseLocalizedAmount } from '@/lib/ui/amountParse'
 import { manualOccurredAt } from '@/lib/time/occurredAt'
+import { asksDestination, cardTransferBlocked, transferDestinations, transferTarget } from '@/lib/accounts/transferTarget'
+import { CASH_OUT_CATEGORY, cashOutDestination } from '@/lib/accounts/cashOutRow'
 
 /** Default BNPL first-installment due: same day next month. */
 function firstOfNextMonth(): string {
@@ -30,6 +33,14 @@ function firstOfNextMonth(): string {
 /** Default funding card for BNPL installments — a non-BNPL method (can't fund Tabby from Tabby). */
 function nonBnplDefaultId(pms: PaymentMethod[], expenses: readonly Expense[]): string {
   return defaultMethodId(pms.filter((m) => m.type !== 'bnpl'), expenses)
+}
+
+/**
+ * The form's method: the one the user picked (or a prefill set), else the current default. The sheet is mounted once with
+ * the app, so a default copied into state at mount would ignore one set later (Samsung round 3: a default card opened on Cash).
+ */
+export function expenseFormMethodId(chosen: string | null, pms: readonly PaymentMethod[], expenses: readonly Expense[]): string {
+  return chosen ?? defaultMethodId(pms, expenses)
 }
 
 export function useAddExpenseSheet() {
@@ -62,10 +73,11 @@ export function useAddExpenseSheet() {
   const [currency, setCurrency] = useState<Currency>(settings.baseCurrency)
   const [category, setCategory] = useState<string>('')
   const [subcategory, setSubcategory] = useState<string | undefined>(undefined)
-  const [paymentMethodId, setPaymentMethodId] = useState(
-    defaultMethodId(paymentMethods, expenses)
-  )
+  const [chosenMethodId, setPaymentMethodId] = useState<string | null>(null)
+  const paymentMethodId = useMemo(() => expenseFormMethodId(chosenMethodId, paymentMethods, expenses), [chosenMethodId, paymentMethods, expenses])
   const [notes, setNotes] = useState('')
+  /** L-08: where a Transfer lands; kept across a category flip, written only for a Transfer. */
+  const [toMethodId, setToMethodId] = useState<string | null>(null)
   const [spendExclusion, setSpendExclusion] = useState<SpendExclusion | undefined>(undefined)
   const [owedBy, setOwedBy] = useState('')
   const [submitError, setSubmitError] = useState('')
@@ -80,6 +92,14 @@ export function useAddExpenseSheet() {
   const isBnplPurchase = selectedPm?.type === 'bnpl'
   const splitIssue = isBnplPurchase && splitInstallments ? bnplSplitIssue({ fundingMethodId, firstDue: installmentFirstDue, purchaseDate: date }) : null
   const splitError = splitIssue === 'funding' ? t.moneyFlows.splitNeedsFunding : splitIssue === 'firstDue' ? t.moneyFlows.splitFirstDueInvalid : undefined
+
+  const toAsked = asksDestination(category, paymentMethodId, paymentMethods)
+  const toDestinations = useMemo(() => transferDestinations(paymentMethods, paymentMethodId, currency, category), [paymentMethods, paymentMethodId, currency, category])
+  const toTarget = transferTarget(category, paymentMethodId, toMethodId, paymentMethods, currency)
+  // With nowhere else to go (one account), the Transfer saves as before; otherwise it waits for the destination.
+  const toRequired = toAsked && toDestinations.length > 0 && !toTarget
+  // T-1: a credit card or BNPL plan cannot send a Transfer; the sheet steers to Top up (a D46 cash advance).
+  const cardBlocked = cardTransferBlocked(category, paymentMethodId, paymentMethods)
 
   const creditCardOutstandingHint = useMemo(() => {
     const pm = paymentMethods.find((m) => m.id === paymentMethodId)
@@ -136,8 +156,9 @@ export function useAddExpenseSheet() {
     setCurrency(settings.baseCurrency)
     setCategory('')
     setSubcategory(undefined)
-    setPaymentMethodId(defaultMethodId(paymentMethods, useFinanceStore.getState().expenses))
+    setPaymentMethodId(null)
     setNotes('')
+    setToMethodId(null)
     setSpendExclusion(undefined)
     setOwedBy('')
     setSubmitError('')
@@ -166,7 +187,7 @@ export function useAddExpenseSheet() {
     const title = description.trim()
     // No category is preselected (a fast save must not file as the first one), so saving needs a pick.
     if (!title || !(parsedAmount > 0) || !category) return
-    if (splitError) return
+    if (splitError || toRequired || cardBlocked) return
     if (!submit.claim()) return
     setSubmitError('')
     // BNPL purchase split into a plan: an `installment` debt (remaining =
@@ -209,6 +230,7 @@ export function useAddExpenseSheet() {
       amount: parsedAmount,
       currency: cur,
       paymentMethodId,
+      toPaymentMethodId: category === CASH_OUT_CATEGORY ? cashOutDestination(category, storedMethodId(paymentMethodId, paymentMethods), toTarget, ensureCashAccount()) : toTarget,
       isRecurring: false,
       notes: notes || undefined,
       linkedDebtId,
@@ -223,6 +245,9 @@ export function useAddExpenseSheet() {
   }, [
     expensePrefill?.currency,
     splitError,
+    toRequired,
+    cardBlocked,
+    toTarget,
     addExpense,
     addDebt,
     addRecurringDebtPayment,
@@ -278,6 +303,8 @@ export function useAddExpenseSheet() {
     categoryChipOptions,
     handleSubmit,
     creditCardOutstandingHint,
+    // The row shows what will be saved: a pick that no longer fits (source moved onto it) reads as not chosen.
+    transfer: { toId: toTarget ?? null, setToId: setToMethodId, destinations: toDestinations, required: toRequired, cardBlocked, asked: toAsked },
     installment: {
       isBnplPurchase,
       enabled: splitInstallments,

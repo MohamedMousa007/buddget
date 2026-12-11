@@ -61,6 +61,7 @@ const HELD_REASON_KEY = {
   [AI_QUOTA_HOLD]: 'heldAiQuota',
   unverified_reading: 'heldUnverifiedReading',
   ai_credit_new_sender: 'heldNewSenderCredit',
+  direction_unconfirmed: 'heldDirection',
 } as const
 const heldReason = (code: string | null, s: Record<(typeof HELD_REASON_KEY)[keyof typeof HELD_REASON_KEY], string>): string | null =>
   code && code in HELD_REASON_KEY ? s[HELD_REASON_KEY[code as keyof typeof HELD_REASON_KEY]] : null

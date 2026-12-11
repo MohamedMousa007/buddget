@@ -29,7 +29,7 @@ import { useDebtsV9Copy } from '@/lib/i18n/debtsV9Copy'
 import { useMask } from '@/lib/privacy/useMask'
 import { SkeletonList } from '@/components/ui/SkeletonList'
 import { convertCurrency } from '@/lib/utils/currency'
-import { formatCurrency, formatWhole } from '@/lib/utils/formatters'
+import { formatWhole, formatAmount } from '@/lib/utils/formatters'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { OptionChip } from '@/components/ui/OptionChip'
@@ -80,7 +80,7 @@ export default function DebtsPage() {
 
   const secondaryText = useMemo(() => {
     if (!settings.showSecondaryCurrency || !settings.secondaryCurrency) return null
-    return formatCurrency(convertCurrency(data.owed, data.base, settings.secondaryCurrency, exchangeRates), settings.secondaryCurrency)
+    return formatAmount(convertCurrency(data.owed, data.base, settings.secondaryCurrency, exchangeRates), settings.secondaryCurrency)
   }, [settings.showSecondaryCurrency, settings.secondaryCurrency, data.owed, data.base, exchangeRates])
 
   const nextToClear = useMemo<NextToClear | null>(() => {
@@ -206,7 +206,7 @@ export default function DebtsPage() {
                     iconTone="positive"
                     title={c.emptyTitle}
                     description={c.emptyBody}
-                    action={<Button size="cta" className="w-full" onClick={() => setAddOpen(true)}>{c.emptyCta}</Button>}
+                    action={<Button size="cta" className="w-full" onClick={() => setAddOpen(true)} data-tour-target="debts-add">{c.emptyCta}</Button>}
                   />
                 ) : (
                   <>

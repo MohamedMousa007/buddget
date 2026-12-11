@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Lock, Plus, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -12,6 +13,9 @@ import { adminPost, errorMessage, useAdminQuery } from '../adminClient'
 import { ago, dateTime } from '../format'
 import { useForegroundPoll } from '@/hooks/useForegroundPoll'
 import { slaTone } from '@/lib/support/conversation'
+import { formatDuration, slaPill } from '@/lib/support/sla'
+import { mentionToken } from '@/lib/support/mentions'
+import { draftTitle } from '@/lib/support/linearLink'
 import { SignedImage } from '@/components/features/settings/hub/support/SignedImage'
 import { useAdminAction } from '../useAdminAction'
 import { AdminSheet } from '../ui/AdminSheet'
@@ -25,7 +29,8 @@ import type { AdminStatus } from '../types'
 interface Ticket {
   id: string; number: number; user_id: string | null; requester_email: string | null; subject: string; category: string
   priority: string; status: string; assignee_id: string | null; source: string; tags: string[]
-  kind: string; severity: string; votes: number; board_state: string; board_title: string | null; board_summary: string | null; triage_state: string; linear_issue_url: string | null; sla_first_response_due: string | null
+  kind: string; severity: string; votes: number; board_state: string; board_title: string | null; board_summary: string | null; triage_state: string; linear_issue_id?: string | null; linear_issue_url: string | null; sla_first_response_due: string | null; sla_resolution_due: string | null; sla_paused_at?: string | null
+  priority_suggested?: string | null; priority_reasons?: string[] | null; reopen_count?: number
   created_at: string; updated_at: string; first_response_at: string | null; resolved_at: string | null
   last_message_at: string | null; last_message_from: string | null; last_message_preview: string | null
   unread?: boolean; needs_reply?: boolean; waiting_since?: string | null
@@ -34,15 +39,21 @@ interface Ticket {
 }
 interface ListData { tickets: Ticket[]; staff: Array<{ id: string; name: string }>; counts: Record<string, number>; me: string }
 interface Message { id: string; author_type: string; author_label: string | null; body: string; internal: boolean; created_at: string; attachments?: Array<{ url: string; mime: string }> }
+interface Detail { ticket: Ticket; messages: Message[]; collaborators: string[]; staff: Array<{ id: string; name: string }>; me: string; linearDraftAvailable: boolean }
 
 const VIEWS = [
-  { value: 'needs_reply', label: 'Needs reply' }, { value: 'active', label: 'Active' }, { value: 'mine', label: 'Mine' }, { value: 'unassigned', label: 'Unassigned' }, { value: 'triage', label: 'Needs triage' },
+  { value: 'needs_reply', label: 'Needs reply' }, { value: 'active', label: 'Active' }, { value: 'mine', label: 'Mine' }, { value: 'unassigned', label: 'Unassigned' }, { value: 'triage', label: 'Needs triage' }, { value: 'stale', label: 'Stale' },
   { value: 'resolved', label: 'Resolved' }, { value: 'closed', label: 'Closed' },
 ] as const
-const PRIORITIES = ['low', 'normal', 'high', 'urgent'].map((v) => ({ value: v, label: v }))
-const STATUSES = ['open', 'pending', 'resolved', 'closed'].map((v) => ({ value: v, label: v }))
-const CATEGORIES = ['general', 'bug', 'sms', 'sync', 'billing', 'account', 'feature', 'other'].map((v) => ({ value: v, label: v }))
+const STATUS_LABEL: Record<string, string> = { open: 'Open', in_progress: 'In progress', pending: 'Waiting on user', resolved: 'Resolved', closed: 'Closed' }
+const PRIORITY_LABEL: Record<string, string> = { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' }
+const CATEGORY_LABEL: Record<string, string> = { general: 'General', bug: 'Bug', sms: 'SMS', sync: 'Sync', billing: 'Billing', account: 'Account', feature: 'Feature', other: 'Other' }
+const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }))
+const PRIORITIES = options(PRIORITY_LABEL)
+const STATUSES = options(STATUS_LABEL)
+const CATEGORIES = options(CATEGORY_LABEL)
 const SLA_PILL = { ok: 'neutral', warn: 'warn', breach: 'bad' } as const
+const AFTER_SEND = [{ value: 'wait', label: 'Then wait for the user' }, { value: 'progress', label: 'Then keep in progress' }, { value: 'resolve', label: 'Then resolve' }]
 const CONTEXT_LABELS: Array<[string, string]> = [['osVersion', 'OS'], ['device', 'Device'], ['route', 'Screen'], ['locale', 'Language'], ['timezone', 'Time zone']]
 
 /** How long the user has waited for the team, coloured past 24h (warn) and 48h (breach). */
@@ -80,8 +91,8 @@ function TicketList({ status }: { status: AdminStatus }) {
       ),
     },
     { key: 'waiting', header: 'Waiting', cell: (t) => <Waiting since={t.waiting_since} now={now} /> },
-    { key: 'status', header: 'Status', cell: (t) => <StatusPill status={t.status} /> },
-    { key: 'priority', header: 'Priority', cell: (t) => <StatusPill status={t.priority} /> },
+    { key: 'status', header: 'Status', cell: (t) => <StatusPill status={t.status} label={STATUS_LABEL[t.status]} /> },
+    { key: 'priority', header: 'Priority', cell: (t) => <StatusPill status={t.priority} label={PRIORITY_LABEL[t.priority]} /> },
     { key: 'assignee', header: 'Owner', cell: (t) => <span className="text-[var(--color-brand-text-secondary)]">{t.assignee_id ? (names.get(t.assignee_id) ?? 'Teammate') : <span className="text-[var(--color-brand-amber)]">Unassigned</span>}</span> },
     { key: 'source', header: 'Source', wide: true, cell: (t) => <Pill>{t.source.replace('_', ' ')}</Pill> },
     { key: 'age', header: 'Opened', cell: (t) => <span className="text-[var(--color-brand-text-secondary)]">{ago(t.created_at)}</span> },
@@ -147,10 +158,13 @@ function NewTicket({ open, onClose, onDone }: { open: boolean; onClose: () => vo
 }
 
 function TicketDetail({ id, status }: { id: string; status: AdminStatus }) {
-  const detail = useAdminQuery<{ ticket: Ticket; messages: Message[] }>(`/api/admin/support/tickets/${id}`)
-  const list = useAdminQuery<ListData>('/api/admin/support/tickets?view=active')
+  const detail = useAdminQuery<Detail>(`/api/admin/support/tickets/${id}`)
   const [text, setText] = useState('')
   const [internal, setInternal] = useState(false)
+  const [then, setThen] = useState('wait')
+  const [linearRef, setLinearRef] = useState('')
+  const [now] = useState(() => Date.now())
+  const [savingMacro, setSavingMacro] = useState(false)
   const macros = useAdminQuery<{ macros: Array<{ title: string; body: string }> }>('/api/admin/support/macros')
   const reload = async () => { await detail.refresh() }
   // A user reply lands while the ticket is open: pick it up without a reload.
@@ -161,28 +175,50 @@ function TicketDetail({ id, status }: { id: string; status: AdminStatus }) {
 
   if (detail.error && !detail.data) return <><BackLink /><Notice tone="negative">{detail.error}</Notice></>
   if (!detail.data) return <><BackLink /><Loading rows={6} /></>
-  const { ticket, messages } = detail.data
-  const staff = list.data?.staff ?? []
+  const { ticket, messages, collaborators, staff, me, linearDraftAvailable } = detail.data
   const canReply = can('support.reply')
+  const nameOf = (sid: string | null) => staff.find((s) => s.id === sid)?.name ?? 'Former teammate'
+  const sla = slaPill(ticket, now)
+  // The tab opens on the click (popup blockers allow it), then loads the draft link the server signs with a fresh nonce.
+  const openLinearDraft = async () => {
+    const tab = window.open('about:blank', '_blank')
+    if (tab) tab.opener = null
+    const ok = await run('linear_draft', { op: 'linear_draft' }, { success: 'Opened in Linear', then: (res) => { const url = (res as { url?: string | null }).url; if (!url) return; if (tab) tab.location.href = url; else window.open(url, '_blank', 'noopener') } })
+    if (!ok) tab?.close()
+  }
 
   return (
     <>
       <BackLink />
-      <PageHeader title={`#${ticket.number} · ${ticket.subject}`} description={`Opened ${dateTime(ticket.created_at)}`} actions={<div className="flex gap-2"><StatusPill status={ticket.status} /><StatusPill status={ticket.priority} />{ticket.linear_issue_url ? <a href={ticket.linear_issue_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-[var(--color-brand-primary)]">Linear</a> : null}</div>} />
+      <PageHeader title={`#${ticket.number} · ${ticket.subject}`} description={`Opened ${dateTime(ticket.created_at)}`} actions={<div className="flex flex-wrap items-center gap-2"><StatusPill status={ticket.status} label={STATUS_LABEL[ticket.status]} /><StatusPill status={ticket.priority} label={PRIORITY_LABEL[ticket.priority]} />{sla.tone === 'paused' ? <Pill>SLA paused</Pill> : sla.tone !== 'none' ? <span title={dateTime(sla.dueAt)}><Pill tone={SLA_PILL[sla.tone]}>{sla.which === 'first' ? 'First reply' : 'Resolve'} {sla.msLeft >= 0 ? `in ${formatDuration(sla.msLeft)}` : `${formatDuration(-sla.msLeft)} late`}</Pill></span> : null}{ticket.linear_issue_url ? <a href={ticket.linear_issue_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-[var(--color-brand-primary)]">Linear</a> : null}</div>} />
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <Panel title="Conversation" flush>
-          <ol className="divide-y divide-[var(--color-brand-border)]">
+          <ol className="flex flex-col gap-4 px-5 py-5">
             {messages.map((m) => (
-              <li key={m.id} className={m.internal ? 'bg-[var(--color-brand-amber-soft)]/50 px-5 py-4' : 'px-5 py-4'}>
-                <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--color-brand-text-muted)]">
-                  <span className="font-semibold text-[var(--color-brand-text-primary)]">{m.author_label ?? m.author_type}</span>
-                  {m.internal ? <Pill tone="warn"><Lock className="size-3" aria-hidden />Internal</Pill> : null}
+              <li key={m.id} className={cn('flex max-w-[85%] flex-col', m.author_type === 'user' ? 'self-start items-start' : 'self-end items-end')}>
+                <div className="mb-1 flex flex-wrap items-center gap-2 px-1 text-xs text-[var(--color-brand-text-muted)]">
+                  <span className="font-semibold text-[var(--color-brand-text-secondary)]">{m.author_label ?? m.author_type}</span>
+                  {m.internal ? <Pill tone="warn"><Lock className="size-3" aria-hidden />Internal note</Pill> : null}
                   <time title={dateTime(m.created_at)}>{ago(m.created_at)}</time>
                 </div>
-                <p dir="auto" className="whitespace-pre-wrap break-words text-sm text-[var(--color-brand-text-primary)]">{m.body}</p>
+                <p
+                  dir="auto"
+                  className={cn(
+                    'whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed text-[var(--color-brand-text-primary)]',
+                    m.internal
+                      ? 'border border-dashed border-[color-mix(in_oklab,var(--color-brand-amber)_45%,transparent)] bg-[var(--color-brand-amber-soft)]'
+                      : m.author_type === 'user'
+                        ? 'bg-[var(--color-brand-elevated)]'
+                        : 'bg-[var(--color-brand-primary-soft)]',
+                  )}
+                >
+                  {m.body}
+                </p>
                 {m.attachments?.length ? (
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {m.attachments.map((a, i) => (
+                    {m.attachments.map((a, i) => a.mime.startsWith('video/') ? (
+                      <video key={`${m.id}-${i}`} src={a.url} controls playsInline preload="metadata" aria-label={`Video ${i + 1}`} className="h-40 max-w-[280px] rounded-lg bg-black" />
+                    ) : (
                       <a key={`${m.id}-${i}`} href={a.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-[var(--color-brand-border)]" aria-label={`Screenshot ${i + 1}`}>
                         <SignedImage src={a.url} className="h-28 w-auto max-w-[220px] object-cover" />
                       </a>
@@ -197,20 +233,33 @@ function TicketDetail({ id, status }: { id: string; status: AdminStatus }) {
               {!internal && macros.data?.macros.length ? (
                 <SelectField aria-label="Saved reply" value="" className="h-12 w-full" placeholder="Insert a saved reply" items={macros.data.macros.map((m) => ({ value: m.title, label: m.title }))} onChange={(v) => { const m = macros.data?.macros.find((x) => x.title === v); if (m) setText((t) => (t ? `${t}\n\n${m.body}` : m.body)) }} />
               ) : null}
+              {internal && staff.length ? (
+                <SelectField aria-label="Mention a teammate" value="" className="h-12 w-full" placeholder="Mention a teammate (adds them as a collaborator)" items={staff.filter((s) => s.id !== me).map((s) => ({ value: s.id, label: s.name }))} onChange={(v) => setText((t) => `${t}${t && !t.endsWith(' ') ? ' ' : ''}${mentionToken(nameOf(v), v)} `)} />
+              ) : null}
               <Textarea aria-label="Reply" rows={4} placeholder={internal ? 'Write an internal note — the user will not see this' : 'Reply to the user — they get a push in their language. {{first_name}} becomes their first name.'} value={text} onChange={(e) => setText(e.target.value)} />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <SegmentedControl ariaLabel="Reply type" fill={false} value={internal ? 'note' : 'reply'} onChange={(v) => setInternal(v === 'note')} options={[{ value: 'reply', label: 'Reply to user' }, { value: 'note', label: 'Internal note' }]} />
-                <Button size="touch" loading={busy === 'reply'} disabled={!text.trim() || (!internal && !ticket.user_id)} onClick={async () => { if (await run('reply', { op: 'reply', message: text, internal }, { success: internal ? 'Note added' : 'Reply sent' })) setText('') }}>
+                {!internal ? <SelectField aria-label="After sending" value={then} items={AFTER_SEND} className="h-12 min-w-[13rem]" onChange={setThen} /> : null}
+                <Button size="touch" loading={busy === 'reply'} disabled={!text.trim() || (!internal && !ticket.user_id)} onClick={async () => { if (await run('reply', internal ? { op: 'reply', message: text, internal } : { op: 'reply', message: text, then }, { success: internal ? 'Note added' : 'Reply sent' })) { setText(''); setThen('wait') } }}>
                   <Send />{internal ? 'Add note' : 'Send reply'}
                 </Button>
-                {can('support.manage') && text.trim() ? <Button variant="outline" size="touch" onClick={async () => { const title = window.prompt('Name this saved reply')?.trim(); if (!title) return; try { await adminPost('/api/admin/support/macros', { op: 'add', title, text }); await macros.refresh() } catch (e) { window.alert(errorMessage(e)) } }}>Save as reply</Button> : null}
+                {can('support.manage') && text.trim() && !internal ? <Button variant="outline" size="touch" onClick={() => setSavingMacro(true)}>Save as saved reply</Button> : null}
               </div>
               {!internal && !ticket.user_id ? <p className="text-xs text-[var(--color-brand-text-muted)]">This ticket isn’t linked to an app user, so it can only take internal notes.</p> : null}
             </div>
           ) : null}
         </Panel>
+        <SaveMacro open={savingMacro} text={text} onClose={() => setSavingMacro(false)} onSaved={macros.refresh} />
 
         <div className="space-y-6">
+          {ticket.priority_suggested && canReply ? (
+            <Notice tone="warning">
+              <div className="space-y-2">
+                <p>Suggested priority: <strong>{ticket.priority_suggested}</strong>{ticket.priority_reasons?.length ? ` (${ticket.priority_reasons.join(', ')})` : ''}</p>
+                <Button size="touch" loading={busy === 'triage'} onClick={() => void run('triage', { op: 'triage_accept' }, { success: 'Priority set' })}>Accept</Button>
+              </div>
+            </Notice>
+          ) : null}
           <Panel title="Details">
             <div className="space-y-3">
               <Field label="Status"><SelectField aria-label="Status" value={ticket.status} items={STATUSES} className="h-12 w-full" disabled={!canReply} onChange={(v) => void run('status', { op: 'update', status: v }, { success: 'Status updated' })} /></Field>
@@ -218,11 +267,45 @@ function TicketDetail({ id, status }: { id: string; status: AdminStatus }) {
               <Field label="Category"><SelectField aria-label="Category" value={ticket.category} items={CATEGORIES} className="h-12 w-full" disabled={!canReply} onChange={(v) => void run('category', { op: 'update', category: v }, { success: 'Category updated' })} /></Field>
               <Field label="Owner">
                 <SelectField aria-label="Owner" value={ticket.assignee_id ?? ''} className="h-12 w-full" disabled={!canReply}
-                  items={[{ value: '', label: 'Unassigned' }, ...(can('support.manage') ? staff : staff.filter((s) => s.id === list.data?.me)).map((s) => ({ value: s.id, label: s.name }))]}
-                  onChange={(v) => void run('assignee', { op: 'update', assigneeId: v || null }, { success: 'Owner updated' })} />
+                  items={[{ value: '', label: 'Unassigned' }, ...(can('support.manage') ? staff : staff.filter((s) => s.id === me || s.id === ticket.assignee_id)).map((s) => ({ value: s.id, label: s.name }))]}
+                  onChange={(v) => void run('assignee', { op: 'assign', role: 'owner', targetId: v || null }, { success: 'Owner updated' })} />
+              </Field>
+              <Field label="Collaborators">
+                <div className="space-y-2">
+                  {collaborators.map((c) => (
+                    <div key={c} className="flex min-h-11 items-center justify-between gap-2 text-sm">
+                      <span>{nameOf(c)}</span>
+                      {can('support.manage') || c === me || ticket.assignee_id === me ? <Button variant="ghost" size="touch" onClick={() => void run('collab', { op: 'assign', role: 'remove', targetId: c }, { success: 'Removed' })}>Remove</Button> : null}
+                    </div>
+                  ))}
+                  {can('support.manage') || ticket.assignee_id === me ? (
+                    <SelectField aria-label="Add a collaborator" value="" placeholder="Add a collaborator" className="h-12 w-full"
+                      items={staff.filter((s) => s.id !== ticket.assignee_id && !collaborators.includes(s.id)).map((s) => ({ value: s.id, label: s.name }))}
+                      onChange={(v) => void run('collab', { op: 'assign', role: 'collaborator', targetId: v }, { success: 'Collaborator added' })} />
+                  ) : null}
+                </div>
               </Field>
             </div>
           </Panel>
+          {canReply ? (
+            <Panel title="Linear">
+              {ticket.linear_issue_id ? (
+                <div className="space-y-2">
+                  {ticket.linear_issue_url ? <a href={ticket.linear_issue_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-[var(--color-brand-primary)]">{ticket.linear_issue_id}</a> : <p className="text-sm">{ticket.linear_issue_id}</p>}
+                  {can('support.manage') ? <Button variant="outline" size="touch" className="w-full" onClick={() => void run('linear', { op: 'linear_unlink' }, { success: 'Unlinked' })}>Unlink</Button> : null}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Button variant="outline" size="touch" className="w-full" disabled={!linearDraftAvailable} loading={busy === 'linear_draft'} onClick={() => void openLinearDraft()}>Create in Linear</Button>
+                  <p className="text-xs text-[var(--color-brand-text-muted)]">{linearDraftAvailable ? <>Opens Linear signed in as you, prefilled with “{draftTitle(ticket)}” and facts only, no user text. It links back here once created.</> : 'Linear webhook secret is not set, so a new issue could not link back. Link an existing issue instead.'}</p>
+                  <div className="flex gap-2">
+                    <Input aria-label="Linear issue" placeholder="BUD-412 or a linear.app link" value={linearRef} onChange={(e) => setLinearRef(e.target.value)} />
+                    <Button variant="outline" size="touch" disabled={!linearRef.trim()} loading={busy === 'linear'} onClick={async () => { if (await run('linear', { op: 'linear_link', ref: linearRef }, { success: 'Linked' })) setLinearRef('') }}>Link</Button>
+                  </div>
+                </div>
+              )}
+            </Panel>
+          ) : null}
           <Panel title="Context" description="Attached automatically when the user wrote in.">
             <dl className="divide-y divide-[var(--color-brand-border)]">
               <KeyValue label="Platform">{ticket.platform || '—'}</KeyValue>
@@ -264,12 +347,43 @@ function BoardPanel({ ticket, run }: { ticket: Ticket; run: ReturnType<typeof us
   return (
     <Panel title="Feedback board" description={`Users vote on published ideas. They only see the title and summary you write here, never their own wording. ${ticket.votes} net votes; 10 sends it to Linear.`}>
       <div className="space-y-3">
-        <Field label="State"><SelectField aria-label="Board state" value={state} onChange={setState} className="h-12 w-full" items={['hidden', 'published', 'planned', 'shipped'].map((v) => ({ value: v, label: v }))} /></Field>
+        <Field label="State"><SelectField aria-label="Board state" value={state} onChange={setState} className="h-12 w-full" items={[{ value: 'hidden', label: 'Hidden' }, { value: 'published', label: 'Published' }, { value: 'planned', label: 'Planned' }, { value: 'shipped', label: 'Shipped' }]} /></Field>
         <Field label="Public title"><Input aria-label="Public title" value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} /></Field>
         <Field label="Public summary"><Textarea aria-label="Public summary" rows={3} maxLength={400} value={summary} onChange={(e) => setSummary(e.target.value)} /></Field>
         <Button size="touch" className="w-full" onClick={() => void run('board', { op: 'board', boardState: state, boardTitle: title, boardSummary: summary }, { success: 'Board updated' })}>Save</Button>
       </div>
     </Panel>
+  )
+}
+
+/** Names the reply being written and keeps it as a saved reply for the team. */
+function SaveMacro({ open, text, onClose, onSaved }: { open: boolean; text: string; onClose: () => void; onSaved: () => Promise<void> }) {
+  const [title, setTitle] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const save = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await adminPost('/api/admin/support/macros', { op: 'add', title: title.trim(), text })
+      await onSaved()
+      setTitle('')
+      onClose()
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <AdminSheet open={open} title="Save as saved reply" onClose={onClose}>
+      <div className="space-y-4">
+        <Field label="Name" hint="Shown in the saved-reply menu."><Input size="brand" autoFocus value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} /></Field>
+        <p dir="auto" className="line-clamp-4 whitespace-pre-wrap rounded-xl bg-[var(--color-brand-elevated)] px-4 py-3 text-sm text-[var(--color-brand-text-secondary)]">{text}</p>
+        {error ? <Notice tone="negative">{error}</Notice> : null}
+        <Button size="cta-block" loading={busy} disabled={!title.trim()} onClick={() => void save()}>Save reply</Button>
+      </div>
+    </AdminSheet>
   )
 }
 

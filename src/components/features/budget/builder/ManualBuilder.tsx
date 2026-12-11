@@ -15,6 +15,8 @@ import { findLineView } from '@/lib/budget/planView'
 import { BUILD_TEMPLATES, suggestionToCategory, suggestionsByBlock, templateDraft, type BuildTemplate } from '@/lib/budget/templates'
 import type { DraftLine } from '@/lib/budget/facts'
 import type { LineView } from '@/lib/budget/planView.types'
+import type { BudgetPlan } from '@/lib/store/types'
+import { approvePlan } from '@/lib/budget/activePlan'
 import { AddLineSheet } from '../sheets/AddLineSheet'
 import { LineSheet } from '../sheets/LineSheet'
 import { useBudgetBuilderCopy } from '../useBuilderCopy'
@@ -31,7 +33,7 @@ export interface ManualBuilderProps {
   /** Skip the template picker and start on an empty first block. */
   startEmpty?: boolean
   onExit: () => void
-  onFinish: (planId: string) => void
+  onFinish: (planId: string, statusBefore?: BudgetPlan['status']) => void
 }
 
 /** Block-by-block plan builder over a draft plan. Every edit lands in the store immediately. */
@@ -71,8 +73,7 @@ export function ManualBuilder({ planId, startEmpty = false, onExit, onFinish }: 
   const finish = () => {
     if (finishing.current) return
     finishing.current = true
-    store.getState().updateBudgetPlan(planId, { status: 'ready' })
-    onFinish(planId)
+    onFinish(planId, approvePlan(store.getState(), planId))
   }
 
   return (

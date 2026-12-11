@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ImagePlus, Send } from 'lucide-react'
 import { IconButton } from '@/components/ui/IconButton'
 import { Textarea } from '@/components/ui/textarea'
+import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { useSupportCopy } from '@/lib/support/supportCopy'
 import type { Attachment } from '@/lib/support/attachments'
 import { AttachmentStrip } from './AttachmentStrip'
@@ -15,11 +16,14 @@ const coarsePointer = () => typeof window !== 'undefined' && window.matchMedia?.
  * The reply bar pinned under a thread: grows with the text, Enter sends on a keyboard and breaks the line on a phone,
  * never fires mid-IME-composition. Same shape as the Buddgy chat composer.
  */
-export function SupportComposer({ onSend }: { onSend: (body: string, attachments: Attachment[], previews: string[]) => void }) {
+export function SupportComposer({ onSend, onDirtyChange }: { onSend: (body: string, attachments: Attachment[], previews: string[]) => void; onDirtyChange?: (dirty: boolean) => void }) {
   const copy = useSupportCopy()
   const [value, setValue] = useState('')
   const att = useImageAttachments()
-  const canSend = (value.trim().length > 0 || att.ready.length > 0) && !att.busy
+  const { online } = useNetworkStatus()
+  const canSend = (value.trim().length > 0 || att.ready.length > 0) && !att.busy && online
+  const dirty = value.trim().length > 0 || att.items.length > 0
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange])
 
   const send = () => {
     if (!canSend) return
@@ -29,8 +33,9 @@ export function SupportComposer({ onSend }: { onSend: (body: string, attachments
   }
 
   return (
-    <div className="shrink-0 space-y-2 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-card)] px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] [[data-keyboard-open=true]_&]:pb-3">
-      <AttachmentStrip att={att} />
+    <div className="shrink-0 space-y-2 bg-[var(--color-brand-card)] px-3 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] [[data-keyboard-open=true]_&]:pb-3">
+      <AttachmentStrip att={att} size="sm" />
+      {!online ? <p role="status" dir="auto" className="px-1 text-left text-xs text-[var(--color-brand-amber)]">{copy.offlineSend}</p> : null}
       <div className="flex items-end gap-2">
         <IconButton onClick={att.pick} disabled={att.full} aria-label={copy.attach} size="md" className="shrink-0">
           <ImagePlus className="size-5" aria-hidden />

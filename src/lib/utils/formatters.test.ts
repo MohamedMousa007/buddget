@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatCompact, formatCurrency, formatMoneyHero, formatQuantity, formatWhole } from './formatters'
+import { formatCompact, formatCurrency, formatMoneyHero, formatQuantity, formatWhole, formatAmount, withCurrency } from './formatters'
 
 describe('formatQuantity', () => {
   it('keeps crypto and gold decimals, trims zeros', () => {
@@ -96,5 +96,22 @@ describe('formatSignedFlex (QA-121)', () => {
     expect(formatSignedFlex(-15219.99)).toBe('−15,219.99')
     expect(formatSignedFlex(2400)).toBe('2,400')
     expect(formatSignedFlex(-0.001)).toBe('0')
+  })
+})
+
+describe('EGP renders as the code, never "E£"', () => {
+  it('formatCurrency uses EGP', () => {
+    expect(formatCurrency(500, 'EGP')).toBe('EGP 500.00')
+    expect(formatCurrency(500, 'EGP')).not.toContain('E£')
+  })
+})
+
+describe('inline amount order', () => {
+  it('writes the number first, then the currency code', () => {
+    expect(formatAmount(5500, 'EGP', false)).toBe('5,500 EGP')
+    expect(formatAmount(-12.5, 'USD')).toBe('-12.50 USD')
+    expect(formatAmount(1.2345, 'KWD')).toBe('1.235 KWD')
+    expect(withCurrency('5,500', 'ج.م')).toBe('5,500 ج.م')
+    expect(withCurrency('5,500', '')).toBe('5,500')
   })
 })

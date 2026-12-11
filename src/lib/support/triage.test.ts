@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { triage } from './triage'
+import { normalizeArabic, suggestPriority, triage } from './triage'
 
 describe('triage', () => {
   it('trusts the chosen type and routes a clear bug to Linear', () => {
@@ -30,5 +30,41 @@ describe('triage', () => {
   it('reads Arabic reports too', () => {
     const t = triage({ chosen: 'question', title: 'مشكلة في تسجيل الدخول', body: 'لا أستطيع تسجيل الدخول منذ أمس' })
     expect(t.kind).toBe('account')
+  })
+})
+
+describe('suggestPriority', () => {
+  const s = (text: string, kind: Parameters<typeof suggestPriority>[0]['kind'] = 'support', isPro = false) => suggestPriority({ kind, text, isPro })
+
+  it('money moved wrongly is urgent, with the reason', () => {
+    expect(s('I was charged twice for Pro this month', 'billing')).toEqual({ priority: 'urgent', reasons: ['Money: charge or refund'] })
+    expect(s('اتخصم مني مرتين؟ لا، خُصِمَ مرتين فعلاً').priority).toBe('urgent')
+  })
+  it('data loss is urgent, in English and Arabic', () => {
+    expect(s('All my transactions disappeared after the update').priority).toBe('urgent')
+    expect(s('اختفت بياناتي بعد التحديث').priority).toBe('urgent')
+  })
+  it("can't use the app is high", () => {
+    expect(s('The app crashes on launch', 'bug')).toMatchObject({ priority: 'high', reasons: ["Can't use the app"] })
+    expect(s('لا أستطيع تسجيل الدخول', 'account').priority).toBe('high')
+    expect(s('wrong balance on my wallet').priority).toBe('high')
+  })
+  it('an idea is low and stays low for a Pro user', () => {
+    expect(s('Dark mode for charts please', 'feature')).toEqual({ priority: 'low', reasons: ['Idea or praise'] })
+    expect(s('Dark mode for charts please', 'feature', true).priority).toBe('low')
+  })
+  it('Pro bumps one step, capped at high: only the words make a ticket urgent', () => {
+    expect(s('How do I export my data?', 'support', true)).toEqual({ priority: 'high', reasons: ['Pro subscriber'] })
+    expect(s('The app crashes', 'bug', true).priority).toBe('high')
+    expect(s('refund please', 'billing', true).priority).toBe('urgent')
+  })
+  it('a plain question stays normal with no reasons', () => {
+    expect(s('How do I add a category?')).toEqual({ priority: 'normal', reasons: [] })
+  })
+  it('only reads the first 4,000 characters', () => {
+    expect(s(`${'x'.repeat(4000)} charged twice`).priority).toBe('normal')
+  })
+  it('normalizes Arabic spelling variants', () => {
+    expect(normalizeArabic('أإآ ى ة ـ َ')).toBe('ااا ي ه  ')
   })
 })

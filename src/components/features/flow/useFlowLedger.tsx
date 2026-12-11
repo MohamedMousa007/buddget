@@ -6,7 +6,7 @@ import { localDayKey } from '@/lib/utils/localDate'
 import { useEffect, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { format, parseISO, subDays } from 'date-fns'
-import { CircleSlash, HandCoins, Link as LinkIcon, Link2, MessageSquare } from 'lucide-react'
+import { CircleSlash, CreditCard, HandCoins, Link as LinkIcon, Link2, MessageSquare } from 'lucide-react'
 import { CategoryIcon } from '@/components/dashboard/CategoryIcon'
 import { IncomeTypeIcon } from '@/components/features/income/IncomeTypeIcon'
 import { Badge } from '@/components/ui/badge'
@@ -19,11 +19,11 @@ import { amountInRange, amountIsFiltered, ONE_TIME_INCOME, useExpenseFilterStore
 import { resolveRange, type ResolvedRange } from '@/lib/expenses/dateRange'
 import { categoryChipColors } from '@/lib/expenses/categoryChip'
 import { isInternalMoveCategory, isNonSpendExpense } from '@/lib/constants/categoryMeta'
-import { isCashOut } from '@/lib/accounts/cashOutRow'
+import { CASH_OUT_CATEGORY, isCashOut } from '@/lib/accounts/cashOutRow'
 import { expenseAmountInBase } from '@/lib/utils/calculations'
 import { convertCurrency } from '@/lib/utils/currency'
 import { eventDaysLate } from '@/lib/utils/incomeOccurrences'
-import { formatCurrency, formatFlex, formatSignedAuto } from '@/lib/utils/formatters'
+import { formatCurrency, formatFlex, formatSignedAuto, formatAmount } from '@/lib/utils/formatters'
 import { useShortDate } from '@/hooks/useShortDate'
 import { decomposePaymentMethodName, methodDisplayName } from '@/lib/payment/paymentMethodDefaults'
 import { incomeSourceTypeLabel } from '@/lib/i18n/incomeSourceLabels'
@@ -104,6 +104,7 @@ export function useFlowLedger() {
     deleteIncomeSource,
     restoreIncomeEvent,
     restoreIncomeSource,
+    deleteDebtPayment,
   } = useFinanceStore(
     useShallow((s) => ({
       expenses: s.expenses,
@@ -118,6 +119,7 @@ export function useFlowLedger() {
       deleteIncomeSource: s.deleteIncomeSource,
       restoreIncomeEvent: s.restoreIncomeEvent,
       restoreIncomeSource: s.restoreIncomeSource,
+      deleteDebtPayment: s.deleteDebtPayment,
     })),
   )
   const { monthFilter, setActiveModal, setEditingExpenseId, setEditingIncomeEventId, setEditingIncomeId, openAssignIncome } =
@@ -179,9 +181,9 @@ export function useFlowLedger() {
     const sub = (amountBase: number, sign: string, original?: { amount: number; currency: string }) => {
       if (original && original.currency !== base) {
         const text = formatCurrency(original.amount, original.currency, true)
-        return text.includes(original.currency) ? text : `${text} ${original.currency}`
+        return text.includes(original.currency) ? formatAmount(original.amount, original.currency, true) : `${text} ${original.currency}`
       }
-      return secondary ? `≈ ${sign}${formatCurrency(convertCurrency(amountBase, base, secondary, rates), secondary, true)}` : undefined
+      return secondary ? `≈ ${sign}${formatAmount(convertCurrency(amountBase, base, secondary, rates), secondary, true)}` : undefined
     }
     const amountNode = (sign: string, v: number, struck: boolean) => (
       <>
@@ -203,6 +205,7 @@ export function useFlowLedger() {
       card_load: t.prompts.smsFlags.badgeCardLoad,
       wallet_unregistered: t.prompts.smsFlags.badgeWallet,
       topup_repaired: t.prompts.smsFlags.badgeTopup,
+      card_cash_advance: t.prompts.smsFlags.badgeCashAdvance,
     }
     const openFlag = (row: { smsFlags?: string[]; smsFlagsAck?: string[] } | undefined, kind: FlagRowKind) => {
       const flag = row ? firstOpenFlag(row, kind) : null
@@ -212,7 +215,8 @@ export function useFlowLedger() {
     for (const e of expenses) {
       const date = e.date.slice(0, 10)
       if (!inRange(date, resolved)) continue
-      if (!e.refundKind && isInternalMoveCategory(e.category) && !isCashOut(e)) continue
+      // A Cash out is listed even without a destination (typed before D46 was wired), so it can be opened and fixed.
+      if (!e.refundKind && isInternalMoveCategory(e.category) && e.category !== CASH_OUT_CATEGORY) continue
       items.push(expenseItem(e, date))
     }
 
@@ -231,7 +235,7 @@ export function useFlowLedger() {
         amountBase: gross,
         counted: !dim && !nonSpend,
         // A cash-out row is a transfer, never a spending category, so it adds no category filter option.
-        facet: isCashOut(e) ? '' : e.category,
+        facet: e.category === CASH_OUT_CATEGORY ? '' : e.category,
         methodId: e.paymentMethodId,
         row: {
           key: `x-${e.id}`,
@@ -468,6 +472,43 @@ export function useFlowLedger() {
       })
     }
 
+    // Money credited to a card (D47): money in that lowers what the card owes, never income, so it stays out of the totals.
+    // One typed on the device (no learning key) can be swiped away; a bank message's is changed from the card sheet.
+    for (const p of debtPayments) {
+      if (!p.creditLabel || !inRange(p.date.slice(0, 10), resolved)) continue
+      const debt = debts.find((d) => d.id === p.debtId)
+      const currency = p.paymentCurrency ?? String(debt?.currency ?? base)
+      const amountBase = convertCurrency(p.originalAmount ?? p.amountPaid, currency, base, rates)
+      const cardLabel = methodLabel(debt?.linkedPaymentMethodId ? pmById.get(debt.linkedPaymentMethodId) : undefined)
+      items.push({
+        id: p.id,
+        dir: 'in',
+        date: p.date.slice(0, 10),
+        at: instantOf(p.occurredAt, p.date.slice(0, 10)),
+        amountBase,
+        counted: false,
+        facet: '',
+        methodId: debt?.linkedPaymentMethodId,
+        row: {
+          key: `c-${p.id}`,
+          isIn: true,
+          row: {
+            icon: <CreditCard className="h-5 w-5" aria-hidden />,
+            iconBg: 'var(--color-brand-green-soft)',
+            iconFg: 'var(--color-brand-green)',
+            title: p.notes || t.prompts.cardCredit.labels[p.creditLabel],
+            badgeWrap: true,
+            titleBadge: <Badge variant="muted" size="xs" className="shrink-0">{t.flow.cardCreditBadge}</Badge>,
+            subtitle: cardLabel ? <span className="truncate">→ {cardLabel}</span> : undefined,
+            amount: amountNode('+', amountBase, false),
+            amountColor: 'var(--color-brand-green)',
+            sub: sub(amountBase, ''),
+          },
+          swipe: p.creditKey ? undefined : { deleteLabel: t.expenses.swipeDelete, onDelete: () => deleteDebtPayment(p.id) },
+        },
+      })
+    }
+
     // SMS captured offline: shown where they will land, muted and not counted, until they sync.
     // Their category is guessed offline, the way the server will: this user's own last
     // expense at the merchant, then the subscription catalog.
@@ -516,7 +557,7 @@ export function useFlowLedger() {
   }, [
     expenses, incomeEvents, incomeSources, debts, debtPayments, paymentMethods, previews, matches, resolved, base, secondary, rates, t, ac, possiblePassThrough,
     setActiveModal, setEditingExpenseId, setEditingIncomeEventId, setEditingIncomeId, openAssignIncome,
-    removeExpense, deleteIncomeEvent, deleteIncomeSource, restoreIncomeEvent, restoreIncomeSource, toast, shortDate,
+    removeExpense, deleteIncomeEvent, deleteIncomeSource, restoreIncomeEvent, restoreIncomeSource, deleteDebtPayment, toast, shortDate,
   ])
 
   const amountOn = amountIsFiltered(filters.amtMin, filters.amtMax)

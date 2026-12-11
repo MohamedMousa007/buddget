@@ -56,6 +56,7 @@ export function EditExpenseForm({ expense, onClose }: { expense: Expense; onClos
     f.currency !== expense.currency ||
     f.category !== expense.category ||
     f.paymentMethodId !== expense.paymentMethodId ||
+    (f.toMethodId ?? undefined) !== expense.toPaymentMethodId ||
     (f.notes || '') !== (expense.notes || '') ||
     f.exclusion.value !== expense.spendExclusion ||
     (f.exclusion.value === 'for_someone' && f.exclusion.owedBy.trim() !== (expense.owedBy ?? ''))
@@ -68,6 +69,7 @@ export function EditExpenseForm({ expense, onClose }: { expense: Expense; onClos
     f.setCurrency(expense.currency)
     f.setCategory(expense.category)
     f.setPaymentMethodId(expense.paymentMethodId)
+    f.setToMethodId(expense.toPaymentMethodId ?? null)
     f.setNotes(expense.notes || '')
     f.exclusion.setValue(expense.spendExclusion)
     f.exclusion.setOwedBy(expense.owedBy ?? '')
@@ -94,6 +96,7 @@ export function EditExpenseForm({ expense, onClose }: { expense: Expense; onClos
       exclusion={f.exclusion}
       submitError={f.submitError}
       paymentMethods={f.paymentMethods}
+      transfer={f.transfer}
       creditCardOutstandingHint={null}
       onSubmit={f.handleSubmit}
       onClose={onClose}

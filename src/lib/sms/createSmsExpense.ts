@@ -16,11 +16,13 @@ import {
 import { matchByTail, tailsMatch } from '@/lib/accounts/identity/accountRef'
 import { ensureProvisionalAccount, provisionalSpec } from './accountPlacement'
 import { toSupportedCurrency } from './ingestGuards'
+import { statedCardKind, type CardKind } from './statedCardKind'
 import { normalizeMerchant } from './merchantNormalizer'
 import { isServiceBill } from './merchantDictionary'
 import { resolveMerchantCategoryInfo, rememberMerchantCategory } from './merchantCategoryCache'
 import type { StampedFlag } from './smsFlags'
 import type { KnownSmsKind } from './smsKinds'
+import { transferCategoryFor } from './cardTransferCategory'
 
 export type SmsExpenseKind = KnownSmsKind | null
 
@@ -405,16 +407,18 @@ async function resolvePaymentMethodByProvider(
  * trusted stage named, or none. Without it (callers that predate the cascade) the bank is read from the sender and
  * the parsed bank name as before.
  */
-export interface SmsProvider { sender?: string | null; bankName?: string | null; bankKey?: string | null }
+export interface SmsProvider { sender?: string | null; bankName?: string | null; bankKey?: string | null; cardKind?: CardKind | null }
 
 export function bankKeyOf(p: SmsProvider | undefined): string | null {
   if (p && p.bankKey !== undefined) return p.bankKey
   return resolvePaymentBrandKey(p?.sender) ?? resolvePaymentBrandKey(p?.bankName)
 }
 
-export function providerOf(row: Pick<SmsRowData, 'sender' | 'bankName' | 'providerKey'>): SmsProvider {
-  return { sender: row.sender, bankName: row.bankName, ...(row.providerKey !== undefined ? { bankKey: row.providerKey } : {}) }
+export function providerOf(row: Pick<SmsRowData, 'sender' | 'bankName' | 'providerKey' | 'rawBody' | 'last4'>): SmsProvider {
+  return { sender: row.sender, bankName: row.bankName, cardKind: statedCardKind(row.rawBody, row.last4), ...(row.providerKey !== undefined ? { bankKey: row.providerKey } : {}) }
 }
+
+const CARD_TYPES_BY_TAIL: ReadonlySet<string> = new Set(['credit_card', 'debit_card', 'prepaid_card'])
 
 /** PostgREST code for "more than one row" on a single-row request. */
 const MULTIPLE_ROWS = 'PGRST116'
@@ -422,7 +426,8 @@ const MULTIPLE_ROWS = 'PGRST116'
 /**
  * The one registered method this tail names. An exact saved match wins. Otherwise the tail may be a shorter or longer
  * form of a saved one ("***-001" names the account saved as 0001) and exactly one method must fit. Two or more fitting
- * is ambiguous: neither is picked, because attributing money to the wrong account is worse than asking.
+ * is ambiguous: neither is picked, because attributing money to the wrong account is worse than asking. Only when
+ * every fit is a card and the message states which kind these digits are does that kind settle it (QA-165).
  */
 async function findUniqueByLast4(
   service: ServiceClient,
@@ -432,26 +437,33 @@ async function findUniqueByLast4(
 ): Promise<{ id: string | null; ambiguous: boolean }> {
   const { data, error } = await service
     .from('payment_methods')
-    .select('id, name, last4, last4_aliases, provisional, closed_at')
+    .select('id, name, type, last4, last4_aliases, provisional, closed_at')
     .eq('user_id', userId)
     .is('deleted_at', null)
   if (error) {
     console.warn('[sms/account] method lookup failed', error.message)
     return { id: null, ambiguous: false }
   }
-  type MethodRow = { id: string; name: string | null; last4: string | null; last4_aliases?: string[] | null; provisional?: boolean | null; closed_at?: string | null }
+  type MethodRow = { id: string; name: string | null; type?: string | null; last4: string | null; last4_aliases?: string[] | null; provisional?: boolean | null; closed_at?: string | null }
   const methods = ((data ?? []) as MethodRow[])
     // A provisional account the user merged away or removed can survive as a closed row (the delete guard closes an
     // account that still has history). It must not compete with the account that inherited its digits.
     .filter((m) => !(m.provisional && m.closed_at))
     .map((m) => ({
     id: m.id,
+    type: m.type,
     last4: m.last4,
     last4Aliases: m.last4_aliases,
     bankKey: resolvePaymentBrandKey(decomposePaymentMethodName((m.name ?? '').trim(), m.last4 ?? undefined).provider) ?? resolvePaymentBrandKey(m.name),
   }))
   const smsBankKey = bankKeyOf(provider)
-  return matchByTail(methods, last4, smsBankKey)
+  const match = matchByTail(methods, last4, smsBankKey)
+  if (!match.ambiguous || !provider?.cardKind) return match
+  const others = matchByTail(methods.filter((m) => !CARD_TYPES_BY_TAIL.has(m.type ?? '')), last4, smsBankKey)
+  if (others.id || others.ambiguous) return match
+  const wanted = provider.cardKind === 'credit' ? 'credit_card' : 'debit_card'
+  const narrowed = matchByTail(methods.filter((m) => m.type === wanted), last4, smsBankKey)
+  return narrowed.id ? narrowed : match
 }
 
 /**
@@ -564,11 +576,14 @@ export async function createSmsExpense(
   if (isIncomeKind(row.kind) && !row.unmatchedRefund) {
     if (row.adoptEventId) {
       // Only an event still without an SMS link is taken over; the account is set only when the message names one.
+      // A payday skipped by hand ("Won't get it") is adopted too: the money arrived, so it is received, on the SMS day.
       const accountId = await resolveCreditAccount(service, row)
       const { data: adopted, error: adoptErr } = await service
         .from('income_events')
         .update({
           amount: row.amount,
+          status: 'confirmed',
+          received_date: row.day || localTodayISO(),
           sms_log_id: row.logId ?? null,
           occurred_at: smsOccurredAt(row),
           ...(accountId ? { payment_method_id: accountId } : {}),
@@ -639,6 +654,7 @@ export async function createSmsExpense(
       : await resolvePaymentMethodByLast4(service, row.userId, row.last4, {
           sender: row.sender,
           bankName: row.bankName,
+          cardKind: statedCardKind(row.rawBody, row.last4),
         }, row.noProvisionalAccount ? undefined : { currency: row.currency, rawBody: row.rawBody })
   let mappedCategory = row.categoryOverride ?? mapKindToCategory(row.kind, row.categoryHint, row.rawBody)
   // Purchases are the only merchant-bearing spend kind. What is already known about the merchant (the user's own
@@ -671,6 +687,15 @@ export async function createSmsExpense(
 
   const refundMark = row.refundMark ?? (row.unmatchedRefund ? { refundKind: 'refunded' as const, day: row.day } : null)
 
+  // ui-1210 T-1: a Transfer never leaves a credit card. A move out of one is a D46 cash advance; one into a bank or an
+  // unknown account is booked the same way and asks the user to check it.
+  let rowFlags = smsFlags
+  if (mappedCategory === 'Transfer') {
+    const move = await transferCategoryFor(service, row.userId, paymentMethodId, toPaymentMethodId)
+    mappedCategory = move.category
+    if (move.review) rowFlags = [...(rowFlags ?? []), 'card_cash_advance']
+  }
+
   const { data, error } = await service
     .from('expenses')
     .insert({
@@ -690,7 +715,7 @@ export async function createSmsExpense(
       refunded_at: refundMark ? refundMark.day : null,
       refund_kind: refundMark?.refundKind ?? null,
       refund_sms_log_id: refundMark ? row.logId ?? null : null,
-      sms_flags: smsFlags,
+      sms_flags: rowFlags,
     })
     .select('id')
     .single()
@@ -972,14 +997,14 @@ async function singleDebtConflicts(
  * only because `computeCreditCardOutstanding` now skips non-spend rows; before that it
  * would have re-added the payoff to the balance and cancelled its own payment.
  *
- * Resolution: match the card debt by linked payment method last4; else, if
- * exactly one active credit-card debt exists, use it. When ambiguous (multiple
- * cards, no last4 match) returns `needsConfirm: true` and posts nothing.
+ * Resolution: the card the user picked on confirm (`cardDebtId`, only one of this user's active card debts); else the card
+ * whose linked method matches the last4; else the only active card debt, unless two known values conflict and the user has
+ * not confirmed yet. Several cards and no pick, or nothing to pay, returns `needsConfirm: true` and posts nothing.
  */
 export async function createSmsDebtPayment(
   service: ServiceClient,
   row: SmsRowData,
-  opts: { fundingLast4?: string | null } = {},
+  opts: { fundingLast4?: string | null; userConfirmed?: boolean; cardDebtId?: string | null } = {},
 ): Promise<CreateSmsExpenseResult & { needsConfirm?: boolean }> {
   // Active credit-card debts for this user.
   const { data: ccDebts } = await service
@@ -992,12 +1017,19 @@ export async function createSmsDebtPayment(
 
   const debts = ccDebts ?? []
   let debt = debts[0]
-  const pmId = await resolveExactPaymentMethod(service, row.userId, row.last4, providerOf(row))
-  const matched = pmId ? debts.find((d) => d.linked_payment_method_id === pmId) : undefined
-  if (matched) debt = matched
-  else if (debts.length > 1) return { ...emptyResult(), needsConfirm: true }
-  else if (debt && (await singleDebtConflicts(service, row, debt.linked_payment_method_id as string | null, pmId))) {
-    return { ...emptyResult(), needsConfirm: true }
+  if (opts.cardDebtId) {
+    // Picked by the user: it must be one of the debts read above (this user's, a card, active, not deleted).
+    const picked = debts.find((d) => d.id === opts.cardDebtId)
+    if (!picked) return { ...emptyResult(), needsConfirm: true }
+    debt = picked
+  } else {
+    const pmId = await resolveExactPaymentMethod(service, row.userId, row.last4, providerOf(row))
+    const matched = pmId ? debts.find((d) => d.linked_payment_method_id === pmId) : undefined
+    if (matched) debt = matched
+    else if (debts.length > 1) return { ...emptyResult(), needsConfirm: true }
+    else if (debt && !opts.userConfirmed && (await singleDebtConflicts(service, row, debt.linked_payment_method_id as string | null, pmId))) {
+      return { ...emptyResult(), needsConfirm: true }
+    }
   }
 
   if (!debt) return { ...emptyResult(), needsConfirm: true }

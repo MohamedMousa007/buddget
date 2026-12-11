@@ -25,6 +25,7 @@ import { UnifiedDatePicker, formatDatePillLabel } from '@/components/ui/UnifiedD
 import { PaymentMethodPicker } from '@/components/features/payments/PaymentMethodPicker'
 import { AssignIncomeSheet } from '@/components/modals/AssignIncomeSheet'
 import { IncomeTypeChipSlider } from '@/components/features/income/IncomeTypeChipSlider'
+import { incomeSourceTypeLabel } from '@/lib/i18n/incomeSourceLabels'
 import { deriveDefaultPaydays } from '@/lib/utils/paydaySchedule'
 import { MODAL_BODY_SCROLL_CLASS, MODAL_CONTROL_CLASS, MODAL_LABEL_CLASS } from '@/lib/modals/modalFormClasses'
 import { V3SheetHeader } from '@/components/features/savings-v3/V3SheetHeader'
@@ -170,15 +171,17 @@ export function IncomeSheetForm({ open, onClose, mode, source, prefill }: Props)
   const amtValid = !Number.isNaN(amt) && amt > 0
   const assignedSource = assigned ? incomeSources.find((s) => s.id === assigned.templateId) : undefined
 
+  // A name is optional (iOS round 12: Add stayed off with only "Enter an amount" as the hint): the type names it.
+  const savedName = name.trim() || incomeSourceTypeLabel(t.income, sourceType)
   const handleSubmit = () => {
-    if (!name.trim() || !amtValid || !submitOnce.claim()) return
+    if (!amtValid || !submitOnce.claim()) return
     const cur = clampFiatToAllowed(settings, currency)
     // Irregular keeps a monthly schedule underneath (`IncomeSource.irregular`), so every frequency reader stays as it is.
     const schedule: IncomeRecurringFrequency = irregular ? 'monthly' : frequency
     const ownIcon = sourceType === 'other' ? icon : undefined
     if (edit && source) {
       updateIncomeSource(source.id, {
-        name: name.trim(),
+        name: savedName,
         amount: amt,
         currency: cur,
         isRecurring: true,
@@ -200,7 +203,7 @@ export function IncomeSheetForm({ open, onClose, mode, source, prefill }: Props)
       const credit = prefill?.assignEventId ? useFinanceStore.getState().incomeEvents.find((e) => e.id === prefill.assignEventId) : undefined
       const today = localTodayISO()
       const id = addIncomeSource({
-        name: name.trim(),
+        name: savedName,
         amount: amt,
         currency: cur,
         isRecurring: true,
@@ -224,7 +227,7 @@ export function IncomeSheetForm({ open, onClose, mode, source, prefill }: Props)
       }
     } else {
       addIncomeEvent({
-        name: name.trim(),
+        name: savedName,
         amount: amt,
         currency: cur,
         sourceType,
@@ -420,7 +423,7 @@ export function IncomeSheetForm({ open, onClose, mode, source, prefill }: Props)
           <Button
             type="button"
             onClick={handleSubmit}
-            disabled={!name.trim() || !amtValid}
+            disabled={!amtValid}
             size="cta-block"
             className="text-sm font-semibold"
           >

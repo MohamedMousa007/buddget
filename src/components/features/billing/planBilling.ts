@@ -1,3 +1,4 @@
+import { formatAmount } from '@/lib/utils/formatters'
 import type { BillingMe } from '@/lib/billing/billingStore'
 import type { PlanOption } from '@/lib/billing/planOptions'
 import { subscriptionView, type SubscriptionView } from '@/lib/billing/subscriptionView'
@@ -13,7 +14,7 @@ export const PRO_ANCHORS: Record<PriceRegion, { currency: string; monthly: numbe
   US: { currency: 'USD', monthly: 4.99, yearly: 24.99 },
 }
 
-export const money =(currency: string, amount: number): string => `${currency} ${amount.toFixed(2)}`
+export const money = (currency: string, amount: number): string => formatAmount(amount, currency)
 
 export interface PlanDisplay {
   kind: 'annual' | 'monthly'

@@ -1,6 +1,11 @@
+import { syncStatusBar } from '@/lib/native/statusBar'
+
 type ThemeSetting = 'dark' | 'light' | 'system'
 
-function resolveEffective(setting: ThemeSetting): 'dark' | 'light' {
+/** Appearance on the basics screen: the phone's mode the first time, the saved choice once the screen was saved (finding 20). */
+export const initialLook = (saved: 'dark' | 'light', savedBefore: boolean, phone: 'dark' | 'light'): 'dark' | 'light' => (savedBefore ? saved : phone)
+
+export function resolveEffective(setting: ThemeSetting): 'dark' | 'light' {
   if (setting === 'system') {
     return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'dark'
@@ -20,6 +25,7 @@ export function applyTheme(setting: ThemeSetting): void {
   root.classList.toggle('dark', effective === 'dark')
   root.setAttribute('data-theme', effective)
   root.style.colorScheme = effective === 'dark' ? 'dark' : 'light'
+  syncStatusBar(effective)
 }
 
 /**

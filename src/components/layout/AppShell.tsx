@@ -1,5 +1,6 @@
 'use client'
 
+import { mainBottomPadding } from '@/components/layout/mainBottomPadding'
 import { BillingHost } from '@/components/features/billing/BillingHost'
 import { NetWorthSnapshotHost } from '@/components/features/wealth/NetWorthSnapshotHost'
 import { InsightsReminderHost } from '@/components/features/insights/InsightsReminderHost'
@@ -24,6 +25,8 @@ import { SubscriptionPlanChangeBanner } from '@/components/features/dashboard/Su
 import { ownsHeader } from '@/lib/navigation/ownsHeader'
 import { DesktopHeaderBar } from '@/components/layout/DesktopHeaderBar'
 import { OnboardingGate } from '@/components/features/onboarding/OnboardingGate'
+import { TourHost } from '@/components/features/tour/TourHost'
+import { useTourSession } from '@/lib/onboarding/tourSession'
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { useRates } from '@/hooks/useRates'
 import { useCycleAwareMonth } from '@/hooks/useCycleAwareMonth'
@@ -317,6 +320,7 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
   useCycleAwareMonth()
   const pathname = usePathname()
   const navPath = useNavPath()
+  const navLock = useTourSession((s) => s.navLock)
   // The admin host serves the portal at its root, which the browser still reports as "/".
   const shellPath = portalHost || navPath === '/admin' ? '/admin' : pathname
   const bare = isBareAuthRoute(shellPath)
@@ -341,11 +345,10 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
       <RouteAnnouncer />
       <Sidebar />
       <DesktopHeaderBar />
-      {/* Phone bottom clearance 9rem = tab bar clear (76) + Buddgy orb at its lowest (56) + 12 gap, so the last card scrolls clear of both. */}
       <main
         id={MAIN_ID}
         tabIndex={-1}
-        className={`outline-none native-scroll ${ownsHeader(navPath) ? 'pt-[env(safe-area-inset-top,0px)]' : 'pt-[calc(var(--app-header-h)+env(safe-area-inset-top,0px))]'} lg:pt-[var(--app-header-h-lg)] lg:ms-[var(--sidebar-w)] pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-24 min-h-[100dvh] safe-area-x`}
+        className={`outline-none native-scroll ${ownsHeader(navPath) ? 'pt-[calc(env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]' : 'pt-[calc(var(--app-header-h)+env(safe-area-inset-top,0px)+var(--tour-bar-h,0px))]'} lg:pt-[calc(var(--app-header-h-lg)+var(--tour-bar-h,0px))] lg:ms-[var(--sidebar-w)] ${mainBottomPadding(navPath)} min-h-[100dvh] safe-area-x`}
       >
         <PullToRefresh>
           <PendingCapturesChip />
@@ -362,10 +365,11 @@ export function AppShell({ children, portalHost = false }: AppShellProps) {
         <BannerStack />
       </TopNoticeRegion>
       <SyncFailureBanner />
-      <BottomNav />
+      <BottomNav lockedExcept={navLock ?? undefined} />
       <ModalProvider sidebar />
       <SmsStartupSync />
       <OnboardingGate />
+      <TourHost />
       <SmsNudgeSync />
       <SmsPushActionHandler />
       <AndroidBackHandler />
@@ -418,6 +422,10 @@ function SmsPushActionHandler() {
       } else if (kind === 'sms_salary_matched') {
         // No row created (matched to declared salary) — open income.
         navigate('/paydays')
+      } else if (kind === 'admin_todo') {
+        // Staff alert: open the portal's Inbox (the portal re-checks the admin session and visibility).
+        const todo = typeof data.todoId === 'string' && /^[0-9a-f-]{36}$/i.test(data.todoId) ? `&todo=${data.todoId}` : ''
+        window.location.assign(`/admin?s=inbox${todo}`)
       } else if (ticketFromPushData(data) !== null) {
         openSupportThread(ticketFromPushData(data)!)
       } else if (kind === 'notification') {

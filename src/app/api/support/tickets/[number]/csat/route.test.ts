@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const h = vi.hoisted(() => ({ result: vi.fn(), filters: [] as Array<[string, string, unknown]>, patch: null as unknown }))
+const h = vi.hoisted(() => ({ adminEvent: vi.fn(), result: vi.fn(), filters: [] as Array<[string, string, unknown]>, patch: null as unknown }))
 vi.mock('server-only', () => ({}))
+vi.mock('@/lib/server/adminEvents', () => ({ emitAdminEvent: h.adminEvent }))
 vi.mock('@/lib/server/clientGate', () => ({ gateOutdatedClient: async () => null }))
 vi.mock('@/lib/auth/resolveApiUser', () => ({ resolveApiUserId: async () => 'u1' }))
 vi.mock('@/lib/supabase/service', () => ({
@@ -27,7 +28,8 @@ const rate = (body: unknown) => POST(new Request('http://x', { method: 'POST', b
 
 describe('POST /api/support/tickets/[number]/csat', () => {
   beforeEach(() => {
-    h.result.mockReset().mockResolvedValue({ data: [{ number: 5 }], error: null })
+    h.result.mockReset().mockResolvedValue({ data: [{ id: 't5' }], error: null })
+    h.adminEvent.mockReset()
     h.filters.length = 0
     h.patch = null
   })
@@ -41,6 +43,17 @@ describe('POST /api/support/tickets/[number]/csat', () => {
   it('answers 409 when already rated (or not resolved, or not theirs)', async () => {
     h.result.mockResolvedValue({ data: [], error: null })
     expect((await rate({ rating: -1 })).status).toBe(409)
+  })
+
+  it('a thumbs-down raises support.csat_negative for the desk; a thumbs-up and a refused rating raise nothing', async () => {
+    await rate({ rating: 1 })
+    expect(h.adminEvent).not.toHaveBeenCalled()
+    await rate({ rating: -1, comment: 'slow' })
+    expect(h.adminEvent).toHaveBeenCalledWith('support.csat_negative', 't5')
+    h.adminEvent.mockReset()
+    h.result.mockResolvedValue({ data: [], error: null })
+    await rate({ rating: -1 })
+    expect(h.adminEvent).not.toHaveBeenCalled()
   })
 
   it('rejects a rating other than up or down', async () => {

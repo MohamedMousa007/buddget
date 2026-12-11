@@ -106,6 +106,8 @@ export interface ExpenseSheetFormProps {
   saved?: { category: string; amountBase: number }
   /** Edit-only: the row belongs to a debt payment; amount, date, account, category and whether it counts are read-only, with this line saying why. */
   lockedNote?: string
+  /** L-08: where a Transfer (or a card Top up, T-1) lands. The row shows only when `asked`; `required` holds the save until it is picked. */
+  transfer?: { toId: string | null; setToId: (id: string) => void; destinations: PaymentMethod[]; required: boolean; locked?: boolean; cardBlocked?: boolean; asked: boolean }
   /** Add-only: BNPL "split into installments" controls (shown when the PM is `bnpl`). */
   installment?: {
     isBnplPurchase: boolean
@@ -224,6 +226,7 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
     origin,
     saved,
     lockedNote,
+    transfer,
   } = props
   const t = useT()
   const lt = useFlowLtCopy()
@@ -238,6 +241,7 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
   const [calOpen, setCalOpen] = useState(false)
   const [catOpen, setCatOpen] = useState(false)
   const [methodOpen, setMethodOpen] = useState(false)
+  const [toOpen, setToOpen] = useState(false)
   const [receiptOpen, setReceiptOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -256,7 +260,7 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
   const addOnExcludedMethod = mode === 'add' && isMethodExcluded(paymentMethods, paymentMethodId)
   const amountNum = parseFloat(amount)
   const submitDisabled =
-    !amount.trim() || Number.isNaN(amountNum) || amountNum <= 0 || !description.trim() || (mode === 'add' && !category)
+    !amount.trim() || Number.isNaN(amountNum) || amountNum <= 0 || !description.trim() || (mode === 'add' && !category) || Boolean(transfer?.required) || Boolean(transfer?.cardBlocked)
 
   const setAmt = (v: string) => {
     if (/^[0-9]*\.?[0-9]*$/.test(v)) setAmount(v)
@@ -292,6 +296,8 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
   // "Counted in your Food budget · 590 left": this month's budget for the category, after this expense. An edit gives
   // its saved amount back first, since the month's totals already hold it.
   const method = paymentMethods.find((m) => m.id === paymentMethodId)
+  const toMethod = transfer?.toId ? paymentMethods.find((m) => m.id === transfer.toId) : undefined
+  const showTo = Boolean(transfer?.asked) && (transfer!.destinations.length > 0 || Boolean(toMethod))
   const excluded = exclusion.value !== undefined || addOnExcludedMethod || Boolean(refundKind)
   // Only an expense dated in the current cycle changes what is left this month.
   const cycle = getMonthRange(monthFilter, monthStartDay)
@@ -414,6 +420,14 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
               chevron={!lockedNote}
               value={method ? <MethodValue method={method} /> : <span className="text-[var(--color-brand-text-muted)]">{choose}</span>}
             />
+            {showTo ? (
+              <PickerRow
+                label={lt.expense.toAccount}
+                onClick={lockedNote || transfer?.locked ? undefined : () => setToOpen(true)}
+                chevron={!lockedNote && !transfer?.locked}
+                value={toMethod ? <MethodValue method={toMethod} /> : <span className="text-[var(--color-brand-text-muted)]">{choose}</span>}
+              />
+            ) : null}
             {originValue ? <PickerRow label={lt.expense.recordedFrom} value={<span className="inline-flex min-w-0 items-center gap-1.5">{originValue}</span>} /> : null}
           </Card>
 
@@ -558,8 +572,17 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
                 ? t.expenseForm.cueAmount
                 : !description.trim()
                   ? t.expenseForm.cueDescription
-                  : t.expenseForm.cueCategory}
+                  : mode === 'add' && !category
+                    ? t.expenseForm.cueCategory
+                    : transfer?.cardBlocked
+                      ? lt.expense.cardTransferBlocked
+                      : lt.expense.cueToAccount}
             </p>
+          ) : null}
+          {transfer?.cardBlocked ? (
+            <Button type="button" variant="secondary" size="cta-block" className="mb-2" onClick={() => setCategory('Top up')}>
+              {lt.expense.recordAsTopUp}
+            </Button>
           ) : null}
           <Button type="button" onClick={onSubmit} disabled={submitDisabled} size="cta-block" className="font-semibold">
             {mode === 'edit' ? t.expenseForm.saveChanges : t.expenseForm.saveExpense}
@@ -576,6 +599,15 @@ export function ExpenseSheetForm(props: ExpenseSheetFormProps) {
         onSelect={setPaymentMethodId}
         onClose={() => setMethodOpen(false)}
       />
+      {transfer ? (
+        <SelectPaymentMethodSheet
+          open={toOpen}
+          value={transfer.toId ?? ''}
+          paymentMethods={transfer.destinations}
+          onSelect={transfer.setToId}
+          onClose={() => setToOpen(false)}
+        />
+      ) : null}
       {receiptId ? <ReceiptDetailSheet receiptId={receiptId} open={receiptOpen} onClose={() => setReceiptOpen(false)} zIndexClassName="z-[120]" /> : null}
 
       {calOpen ? (

@@ -114,6 +114,8 @@ export interface PlanView {
   mode: PlanMode
   base: Currency
   income: number
+  /** What the declared income sources project for the month; a plan without its own income is sized on this. */
+  projectedIncome: number
   /** Income minus every line. Zero is balanced, negative is over-assigned. */
   free: number
   balanced: boolean

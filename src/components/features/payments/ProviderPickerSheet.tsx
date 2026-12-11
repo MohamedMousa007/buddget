@@ -8,8 +8,8 @@ import { ModalShell } from '@/components/modals/ModalShell'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/input'
-import { useT } from '@/lib/i18n'
-import { PAYMENT_BRANDS, PAYMENT_TYPE_META, brandIssuesType } from '@/lib/payment/paymentMethodDefaults'
+import { useLocale, useT } from '@/lib/i18n'
+import { PAYMENT_BRANDS, brandIssuesType } from '@/lib/payment/paymentMethodDefaults'
 import { rgba } from '@/lib/utils/color'
 import type { PaymentMethodType } from '@/lib/store/types'
 import { SelectableCard } from '@/components/ui/SelectableCard'
@@ -96,6 +96,7 @@ export function ProviderPickerSheet({
   items, title, searchPlaceholder, customLabel: customLabelOverride, subtitle, emptyLabel, emptyList, onBack, hideSearch = false,
 }: ProviderPickerSheetProps) {
   const t = useT()
+  const { locale } = useLocale()
   const [query, setQuery] = useState('')
   // Escape/back are handled by ModalShell's LIFO stack — no extra handler here (would double-peel).
 
@@ -176,7 +177,7 @@ export function ProviderPickerSheet({
 
   return (
     <ModalShell open={open} onBackdropClick={onClose} scrollChild zIndexClassName={zIndexClassName} panelClassName="h-[64dvh] md:w-[420px]">
-      <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
+      <div data-tour-target="provider-picker" className="flex min-h-0 flex-1 flex-col px-4 pb-4">
         <V3SheetHeader title={title ?? t.paymentMethods.chooseProvider} subtitle={subtitle} onClose={onClose}
           leading={onBack ? <IconButton aria-label={t.common.back} onClick={onBack} variant="sheetAction"><ArrowLeft className="rtl:rotate-180" /></IconButton> : undefined} />
         {hideSearch ? null : (
@@ -184,6 +185,7 @@ export function ProviderPickerSheet({
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-brand-text-muted)]" />
           <Input
             value={query} onChange={(e) => setQuery(e.target.value)}
+            autoCapitalize="none"
             placeholder={searchPlaceholder ?? t.paymentMethods.searchProviderPlaceholder}
             className="h-12 rounded-xl border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] ps-10 pe-3 text-[0.9375rem] text-[var(--color-brand-text-primary)] text-start"
           />
@@ -234,7 +236,8 @@ export function ProviderPickerSheet({
                 <span className="min-w-0 flex-1 text-start">
                   <span className="block truncate text-[0.90625rem] font-semibold text-[var(--color-brand-text-primary)]">{b.name}</span>
                   <span className="block text-[0.6875rem] font-medium text-[var(--color-brand-text-muted)]">
-                    {PAYMENT_TYPE_META[issuesType ?? b.type].label}{b.full ? ` · ${b.full}` : ''}
+                    {/* Device round 4, finding 19: the kind in the reader's language; the English legal name only in English. */}
+                    {t.expenseForm.paymentTypeLabels[issuesType ?? b.type]}{b.full && locale !== 'ar' ? ` · ${b.full}` : ''}
                   </span>
                 </span>
                 {sel && <Check className="h-[18px] w-[18px] shrink-0 text-[var(--color-brand-primary-ink)]" />}

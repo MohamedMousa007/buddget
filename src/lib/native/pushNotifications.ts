@@ -220,7 +220,7 @@ export async function unregisterPushToken(accessToken: string): Promise<void> {
 
 /**
  * Schedules a local notification (in-app reminders that don't need a server
- * round-trip — e.g. "Confirm yesterday's coffee?"). Falls back silently on web.
+ * round-trip — e.g. "Confirm yesterday's coffee?"). Falls back silently on web or without the permission.
  */
 export async function scheduleLocalNotification(opts: {
   title: string
@@ -235,11 +235,9 @@ export async function scheduleLocalNotification(opts: {
   try {
     const { LocalNotifications } = await import('@capacitor/local-notifications')
 
+    // Reminders follow the one notifications permission: checked, never asked for here.
     const perm = await LocalNotifications.checkPermissions()
-    if (perm.display !== 'granted') {
-      const r = await withNativeFlow(() => LocalNotifications.requestPermissions())
-      if (r.display !== 'granted') return
-    }
+    if (perm.display !== 'granted') return
 
     const at = opts.inSeconds && opts.inSeconds > 0
       ? new Date(Date.now() + opts.inSeconds * 1000)

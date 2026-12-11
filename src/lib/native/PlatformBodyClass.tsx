@@ -2,8 +2,9 @@
 
 import { useEffect } from 'react'
 import { getPlatform, isNative } from '@/lib/native/isNative'
-import { StatusBar, Style } from '@capacitor/status-bar'
+import { syncStatusBar } from '@/lib/native/statusBar'
 import { SplashScreen } from '@capacitor/splash-screen'
+import { installIosViewportReset } from '@/lib/native/iosViewportReset'
 
 const PLATFORM_CLASSES = ['platform-ios', 'platform-android', 'platform-web', 'platform-native'] as const
 
@@ -25,12 +26,10 @@ export function PlatformBodyClass() {
     if (native) body.classList.add('platform-native')
 
     if (native) {
-      StatusBar.setStyle({ style: Style.Dark }).catch(() => {})
-      if (platform === 'android') {
-        StatusBar.setBackgroundColor({ color: '#0A0A0F' }).catch(() => {})
-      }
+      syncStatusBar(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light')
       SplashScreen.hide({ fadeOutDuration: 300 }).catch(() => {})
     }
+    if (platform === 'ios' && native) return installIosViewportReset()
   }, [])
 
   return null

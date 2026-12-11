@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { Crown, Lock, Plus, ShieldCheck } from 'lucide-react'
+import { RANK_OWNER_ONLY, defaultNewRoleRank } from '@/lib/admin/delegation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { OptionChip } from '@/components/ui/OptionChip'
@@ -12,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useActionToast } from '@/components/ui/ActionToast'
 import { reviewFlags } from '@/lib/admin/accessReview'
 import { adminPost, errorMessage, useAdminQuery } from '../adminClient'
+import { adminNavigate, useAdminRoute } from '../adminRouter'
 import { ago } from '../format'
 import { useAdminAction } from '../useAdminAction'
 import { AdminSheet } from '../ui/AdminSheet'
@@ -21,29 +23,45 @@ import { Loading, Notice, PageHeader, Panel } from '../ui/Panel'
 import { Pill, StatusPill } from '../ui/Pill'
 import { confirmedInApp, useStepUp } from '../ui/StepUp'
 import type { AdminStatus } from '../types'
-
-interface Member {
-  id: string; email: string; user_id: string | null; display_name: string | null; department: string | null; role_key: string
-  extra_permissions: string[]; status: 'active' | 'suspended'; created_at: string; last_login_at: string | null
-  secured: boolean; liveSessions: number; isOwner: boolean
-}
-interface Role { key: string; name: string; description: string; rank: number; permissions: string[]; is_system: boolean }
-interface StaffData { staff: Member[]; roles: Role[]; permissions: Record<string, string>; ownerOnly: string[]; actorRank: number; ownerEmail: string; actorIsOwner: boolean }
+import { RoleCompare } from './staff/RoleCompare'
+import { RoleEditor } from './staff/RoleEditor'
+import { RolesList } from './staff/RolesList'
+import type { Member, Role, StaffData } from './staff/types'
 
 const groupOf = (perm: string) => perm.split('.')[0]!
 
 export default function StaffView({ status }: { status: AdminStatus }) {
   const { data, error, refresh } = useAdminQuery<StaffData>('/api/admin/staff')
-  const [tab, setTab] = useState<'team' | 'roles' | 'review' | 'access'>('team')
+  const route = useAdminRoute()
+  const [tab, setTab] = useState<'team' | 'roles' | 'compare' | 'review' | 'access'>(route.params.role ? 'roles' : 'team')
   const [inviting, setInviting] = useState(false)
   const [editing, setEditing] = useState<Member | null>(null)
   const [roleDraft, setRoleDraft] = useState<Role | null>(null)
+  const [copyFrom, setCopyFrom] = useState<Role | null>(null)
   const canManage = (status.permissions ?? []).some((p) => p === '*' || p === 'staff.manage')
 
   const roleName = useMemo(() => new Map(data?.roles.map((r) => [r.key, r.name])), [data])
 
   if (error && !data) return <Notice tone="negative">{error}</Notice>
   if (!data) return <Loading rows={6} />
+
+  const sheets = (
+    <>
+      {inviting ? <InviteSheet data={data} onClose={() => setInviting(false)} onDone={refresh} /> : null}
+      {editing ? <MemberSheet key={editing.id} member={editing} data={data} canManage={canManage} onClose={() => setEditing(null)} onDone={refresh} /> : null}
+      {roleDraft ? <RoleSheet role={roleDraft} data={data} onClose={() => setRoleDraft(null)} onDone={refresh} /> : null}
+      {copyFrom ? <DuplicateSheet data={data} from={copyFrom} onClose={() => setCopyFrom(null)} onDone={refresh} /> : null}
+    </>
+  )
+
+  if (route.params.role) {
+    return (
+      <>
+        <RoleEditor key={route.params.role} data={data} roleKey={route.params.role} canManage={canManage} onBack={() => adminNavigate('staff')} onSaved={refresh} onEditMember={setEditing} onDuplicate={setCopyFrom} />
+        {sheets}
+      </>
+    )
+  }
 
   const columns: Column<Member>[] = [
     { key: 'who', header: 'Teammate', cell: (m) => (
@@ -62,7 +80,7 @@ export default function StaffView({ status }: { status: AdminStatus }) {
   return (
     <>
       <PageHeader title="Team & roles" description="Who can see and do what. Every change here is audited." actions={canManage ? <Button size="touch" onClick={() => setInviting(true)}><Plus />Add teammate</Button> : undefined} />
-      <div className="mb-5"><SegmentedControl ariaLabel="Team section" fill={false} value={tab} onChange={setTab} options={[{ value: 'team', label: 'Team', count: data.staff.length }, { value: 'roles', label: 'Roles & permissions', count: data.roles.length }, { value: 'review', label: 'Access review' }, ...(data.actorIsOwner ? [{ value: 'access' as const, label: 'Financial access' }] : [])]} /></div>
+      <div className="mb-5"><SegmentedControl ariaLabel="Team section" fill={false} value={tab} onChange={setTab} options={[{ value: 'team', label: 'Team', count: data.staff.length }, { value: 'roles', label: 'Roles', count: data.roles.length }, { value: 'compare', label: 'Compare' }, { value: 'review', label: 'Access review' }, ...(data.actorIsOwner ? [{ value: 'access' as const, label: 'Financial access' }] : [])]} /></div>
 
       {tab === 'team' ? (
         <Panel flush>
@@ -72,13 +90,14 @@ export default function StaffView({ status }: { status: AdminStatus }) {
         <AccessTab />
       ) : tab === 'review' ? (
         <ReviewTab data={data} roleName={roleName} onOpen={setEditing} />
+      ) : tab === 'compare' ? (
+        <RoleCompare data={data} />
       ) : (
-        <RolesTab data={data} canManage={canManage} onSaved={refresh} onEdit={setRoleDraft} onCreate={() => setRoleDraft({ key: '', name: '', description: '', rank: data.actorRank + 40, permissions: [], is_system: false })} />
+        <RolesList data={data} onOpen={(r) => adminNavigate('staff', { role: r.key })} onDuplicate={setCopyFrom}
+          onCreate={() => setRoleDraft({ key: '', name: '', description: '', rank: defaultNewRoleRank(data.actorRank), permissions: [], is_system: false })} />
       )}
 
-      {inviting ? <InviteSheet data={data} onClose={() => setInviting(false)} onDone={refresh} /> : null}
-      {editing ? <MemberSheet key={editing.id} member={editing} data={data} canManage={canManage} onClose={() => setEditing(null)} onDone={refresh} /> : null}
-      {roleDraft ? <RoleSheet key={roleDraft.key || 'new'} role={roleDraft} data={data} onClose={() => setRoleDraft(null)} onDone={refresh} /> : null}
+      {sheets}
     </>
   )
 }
@@ -184,94 +203,27 @@ function ReviewTab({ data, roleName, onOpen }: { data: StaffData; roleName: Map<
   )
 }
 
-function RolesTab({ data, canManage, onEdit, onCreate, onSaved }: { data: StaffData; canManage: boolean; onEdit: (r: Role) => void; onCreate: () => void; onSaved: () => Promise<void> }) {
-  const groups = [...new Set(Object.keys(data.permissions).map(groupOf))]
-  const [draft, setDraft] = useState<Record<string, string[]>>({})
+function DuplicateSheet({ data, from: initial, onClose, onDone }: { data: StaffData; from: Role; onClose: () => void; onDone: () => Promise<void> }) {
+  const { run, busy } = useAdminAction('/api/admin/staff', async () => { await onDone(); onClose() })
   const stepUp = useStepUp()
-  const { run, busy } = useAdminAction('/api/admin/staff', async () => { setDraft({}); await onSaved() })
-  const editable = canManage && data.actorIsOwner
-  const changed = Object.keys(draft).length
-  const held = (r: Role) => draft[r.key] ?? r.permissions
-
-  const toggle = (r: Role, perm: string) => {
-    const next = held(r).includes(perm) ? held(r).filter((p) => p !== perm) : [...held(r), perm]
-    const same = next.length === r.permissions.length && next.every((p) => r.permissions.includes(p))
-    setDraft((d) => {
-      const rest = Object.fromEntries(Object.entries(d).filter(([k]) => k !== r.key))
-      return same ? rest : { ...rest, [r.key]: next }
-    })
-  }
+  const sources = data.roles.filter((r) => r.key !== 'owner')
+  const [from, setFrom] = useState(initial.key)
+  const [key, setKey] = useState('')
+  const [name, setName] = useState('')
   const save = async () => {
-    const proof = await stepUp('Changing what roles can do signs everyone in those roles out of the portal. Confirm it’s you.')
-    if (!proof) return
-    await run('perms', { op: 'set_role_permissions', changes: Object.entries(draft).map(([key, permissions]) => ({ key, permissions })), ...proof }, { success: 'Permissions saved' })
+    const proof = await stepUp('Copying a role can hand out sensitive permissions. Confirm it’s you.')
+    if (proof) await run('copy', { op: 'duplicate_role', fromKey: from, role: { key, name, permissions: [] }, ...proof }, { success: 'Role copied' })
   }
-
   return (
-    <div className="space-y-6">
-      <Panel
-        title="Permission matrix"
-        description={editable ? 'Switch a permission on or off for any role, then save. Lower rank = more power.' : 'Lower rank = more power. Only the owner can change what a role can do.'}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            {changed > 0 ? <Button variant="outline" size="touch" onClick={() => setDraft({})}>Discard</Button> : null}
-            {changed > 0 ? <Button size="touch" loading={busy === 'perms'} onClick={() => void save()}>Save {changed} role{changed === 1 ? '' : 's'}</Button> : null}
-            {canManage ? <Button variant="outline" size="touch" onClick={onCreate}><Plus />Custom role</Button> : null}
-          </div>
-        }
-        flush
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-xs">
-            <thead>
-              <tr className="border-b border-[var(--color-brand-border)]">
-                <th className="px-4 py-2.5 text-start text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-text-muted)]">Permission</th>
-                {data.roles.map((r) => (
-                  <th key={r.key} className="px-2 py-2.5 text-center">
-                    {canManage && !r.is_system && r.rank > data.actorRank ? <button type="button" data-raw-button-ok="role header opens the editor" onClick={() => onEdit(r)} className="font-semibold text-[var(--color-brand-primary-ink)] hover:underline">{r.name}</button> : <span className="font-semibold text-[var(--color-brand-text-primary)]">{r.name}</span>}
-                    <span className="block font-normal text-[var(--color-brand-text-muted)]">rank {r.rank}{draft[r.key] ? ' · edited' : ''}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map((g) => (
-                <GroupRows key={g} group={g} data={data} editable={editable} held={held} onToggle={toggle} />
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Panel>
-    </div>
-  )
-}
-
-function GroupRows({ group, data, editable, held, onToggle }: { group: string; data: StaffData; editable: boolean; held: (r: Role) => string[]; onToggle: (r: Role, perm: string) => void }) {
-  const perms = Object.keys(data.permissions).filter((p) => groupOf(p) === group)
-  return (
-    <>
-      <tr><td colSpan={data.roles.length + 1} className="bg-[var(--color-brand-elevated)]/60 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-text-muted)]">{group}</td></tr>
-      {perms.map((p) => {
-        const ownerOnly = data.ownerOnly.includes(p)
-        return (
-          <tr key={p} className="border-b border-[var(--color-brand-border)]">
-            <td className="px-4 py-2"><span className="font-mono text-[var(--color-brand-text-primary)]">{p}</span><span className="block text-[var(--color-brand-text-muted)]">{data.permissions[p]}</span></td>
-            {data.roles.map((r) => {
-              const isOwnerRole = r.permissions.includes('*')
-              const has = isOwnerRole ? !ownerOnly || r.key === 'owner' : held(r).includes(p)
-              const canToggle = editable && !isOwnerRole && !ownerOnly
-              return (
-                <td key={r.key} className="px-2 py-2 text-center">
-                  {canToggle ? (
-                    <Switch size="sm" checked={has} onCheckedChange={() => onToggle(r, p)} aria-label={`${r.name}: ${p}`} />
-                  ) : has ? <span className="text-[var(--color-brand-green)]" aria-label="Allowed">●</span> : <span className="text-[var(--color-brand-border-strong)]" aria-label="Not allowed">○</span>}
-                </td>
-              )
-            })}
-          </tr>
-        )
-      })}
-    </>
+    <AdminSheet open title="Duplicate a role" onClose={onClose}>
+      <div className="space-y-4">
+        <Field label="Copy from"><SelectField aria-label="Copy from" value={from} onChange={setFrom} items={sources.map((r) => ({ value: r.key, label: r.name }))} className="h-12 w-full" /></Field>
+        <Field label="New key" hint="Lowercase letters, numbers and underscores."><Input size="brand" value={key} maxLength={32} onChange={(e) => setKey(e.target.value)} /></Field>
+        <Field label="Name"><Input size="brand" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></Field>
+        <p className="text-xs text-[var(--color-brand-text-muted)]">The copy ranks below you and keeps the source’s notification routing.</p>
+        <Button size="cta-block" disabled={!key || !name.trim()} loading={busy === 'copy'} onClick={() => void save()}>Duplicate</Button>
+      </div>
+    </AdminSheet>
   )
 }
 
@@ -337,6 +289,7 @@ function MemberSheet({ member, data, canManage, onClose, onDone }: { member: Mem
   const [department, setDepartment] = useState(member.department ?? '')
   const [roleKey, setRoleKey] = useState(member.role_key)
   const [extra, setExtra] = useState(member.extra_permissions)
+  const [denied, setDenied] = useState(member.denied_permissions ?? [])
   const roles = assignable(data)
   const currentRole = data.roles.find((r) => r.key === roleKey)
   const editable = canManage && !member.isOwner && (data.roles.find((r) => r.key === member.role_key)?.rank ?? 0) > data.actorRank
@@ -356,13 +309,14 @@ function MemberSheet({ member, data, canManage, onClose, onDone }: { member: Mem
         </div>
         {!member.isOwner ? <Field label="Role"><SelectField aria-label="Role" value={roleKey} onChange={setRoleKey} items={roles.some((r) => r.value === roleKey) ? roles : [...roles, { value: roleKey, label: data.roles.find((r) => r.key === roleKey)?.name ?? roleKey, description: '' }]} className="h-12 w-full" disabled={!editable} /></Field> : null}
         {!member.isOwner ? <div><p className="mb-2 text-xs font-medium text-[var(--color-brand-text-secondary)]">Extra permissions on top of the role</p><PermissionPicker data={data} value={extra} onChange={setExtra} inherited={currentRole?.permissions ?? []} /></div> : null}
+        {!member.isOwner ? <div><p className="mb-2 text-xs font-medium text-[var(--color-brand-text-secondary)]">Blocked for this person, even if the role has it</p><PermissionPicker data={data} value={denied} onChange={setDenied} /></div> : null}
         <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-brand-text-muted)]">
           <Pill tone={member.secured ? 'good' : 'warn'}>{member.secured ? 'Set up' : 'Not secured yet'}</Pill>
           <span>{member.liveSessions} active session{member.liveSessions === 1 ? '' : 's'} · last sign-in {ago(member.last_login_at)}</span>
         </div>
         {editable ? (
           <div className="space-y-3 border-t border-[var(--color-brand-border)] pt-4">
-            <Button size="cta-block" loading={busy === 'save'} onClick={() => void guarded('save', { op: 'update', displayName: name, department, roleKey, extraPermissions: extra }, 'Changing a role or permissions signs that person out of the portal. Confirm it’s you.', { success: 'Saved' })}>Save changes</Button>
+            <Button size="cta-block" loading={busy === 'save'} onClick={() => void guarded('save', { op: 'update', displayName: name, department, roleKey, extraPermissions: extra, deniedPermissions: denied, base: { extraPermissions: member.extra_permissions, deniedPermissions: member.denied_permissions ?? [] } }, 'Changing a role or permissions signs that person out of the portal. Confirm it’s you.', { success: 'Saved' })}>Save changes</Button>
             <div className="flex flex-wrap gap-2">
               {member.status === 'active'
                 ? <Button variant="outline" size="touch" loading={busy === 'suspend'} onClick={() => void run('suspend', { op: 'suspend', id: member.id }, { success: 'Suspended', confirm: { title: `Suspend ${member.display_name?.trim() || member.email}?`, body: 'They lose portal access immediately.', destructive: true } })}>Suspend</Button>
@@ -381,27 +335,23 @@ function MemberSheet({ member, data, canManage, onClose, onDone }: { member: Mem
 function RoleSheet({ role, data, onClose, onDone }: { role: Role; data: StaffData; onClose: () => void; onDone: () => Promise<void> }) {
   const { run, busy } = useAdminAction('/api/admin/staff', async () => { await onDone(); onClose() })
   const stepUp = useStepUp()
-  const isNew = !role.key
   const [r, setR] = useState(role)
   return (
-    <AdminSheet open title={isNew ? 'Custom role' : `Edit ${role.name}`} onClose={onClose} wide>
+    <AdminSheet open title="New role" onClose={onClose} wide>
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Key"><Input size="brand" value={r.key} disabled={!isNew} onChange={(e) => setR({ ...r, key: e.target.value.toLowerCase() })} className="font-mono" /></Field>
+          <Field label="Key"><Input size="brand" value={r.key} onChange={(e) => setR({ ...r, key: e.target.value.toLowerCase() })} className="font-mono" /></Field>
           <Field label="Name"><Input size="brand" value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} /></Field>
         </div>
         <Field label="Description"><Textarea rows={2} value={r.description} onChange={(e) => setR({ ...r, description: e.target.value })} /></Field>
-        <Field label="Rank" hint={`Must be above ${data.actorRank}. Higher numbers have less authority.`}><Input size="brand" type="number" value={r.rank} onChange={(e) => setR({ ...r, rank: Number(e.target.value) })} /></Field>
-        <PermissionPicker data={data} value={r.permissions} onChange={(permissions) => setR({ ...r, permissions })} />
+        {data.actorIsOwner
+          ? <Field label="Rank" hint={`Must be above ${data.actorRank}. Higher numbers have less authority.`}><Input size="brand" type="number" value={r.rank} onChange={(e) => setR({ ...r, rank: Number(e.target.value) })} /></Field>
+          : <Field label="Rank" hint={RANK_OWNER_ONLY}><Input size="brand" type="number" value={r.rank} disabled readOnly /></Field>}
+        <p className="text-xs text-[var(--color-brand-text-muted)]">The role starts with no permissions. Open it from Roles to choose what it can do.</p>
         <Button size="cta-block" loading={busy === 'role'} disabled={!r.key || !r.name.trim()} onClick={async () => {
-          const proof = await stepUp('Creating or changing a role changes what staff can do. Confirm it’s you.')
-          if (proof) await run('role', { op: 'upsert_role', ...proof, role: { key: r.key, name: r.name, description: r.description, permissions: r.permissions, rank: r.rank } }, { success: 'Role saved' })
-        }}>Save role</Button>
-        {!isNew ? <Button variant="destructive" size="touch" onClick={async () => {
-          const confirm = { title: `Delete ${r.name}?`, destructive: true }
-          const proof = await stepUp('Deleting a role changes what staff can do. Confirm it’s you.', confirm)
-          if (proof) await run('delrole', { op: 'delete_role', key: r.key, ...proof }, { success: 'Role deleted', confirm: confirmedInApp(proof) ? undefined : confirm })
-        }}>Delete role</Button> : null}
+          const proof = await stepUp('Creating a role changes what staff can do. Confirm it’s you.')
+          if (proof && (await run('role', { op: 'upsert_role', ...proof, role: { key: r.key, name: r.name, description: r.description, permissions: [], rank: r.rank } }, { success: 'Role created' }))) adminNavigate('staff', { role: r.key })
+        }}>Create role</Button>
       </div>
     </AdminSheet>
   )

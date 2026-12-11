@@ -1,6 +1,6 @@
 'use client'
 
-import { Globe, ListChecks, Mail, MessagesSquare } from 'lucide-react'
+import { Globe, ListChecks, Mail, MessageSquarePlus, MessagesSquare } from 'lucide-react'
 import { ModalShell } from '@/components/modals/ModalShell'
 import { SettingsRow } from '@/components/features/settings/SettingsRow'
 import { SettingsSection } from '@/components/features/settings/SettingsSection'
@@ -10,7 +10,7 @@ import { BuddgetWordmark } from '@/components/brand'
 import { useSettingsHubCopy } from '@/lib/i18n/settingsHubCopy'
 import { SupportBoardSheet } from './SupportBoardSheet'
 import { SupportMessagesSheet } from './support/SupportMessagesSheet'
-import { Badge } from '@/components/ui/badge'
+import { SupportUnreadTrailing } from './support/SupportUnreadTrailing'
 import { useSupportCopy } from '@/lib/support/supportCopy'
 import { useSupportUnread } from '@/lib/support/openThread'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
@@ -42,7 +42,7 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   )
 }
 
-/** `support`: Messages (every conversation with the team, and a new one) and the ideas board. `about`: the legal pages and About. */
+/** `support`: Contact support (a new message), Your messages (every conversation with the team) and the ideas board. `about`: the legal pages and About. */
 export function HelpCard({ part }: { part: 'support' | 'about' }) {
   const copy = useSettingsHubCopy()
   const sheet = useSettingsStore((s) => s.settingsSheet)
@@ -55,14 +55,14 @@ export function HelpCard({ part }: { part: 'support' | 'about' }) {
       <SettingsSection>
         {part === 'support' ? (
           <>
+            <SettingsRow icon={MessageSquarePlus} tone={tone} title={support.entry} subtitle={support.entryHint} onClick={() => openSheet('feedback')} settingId="feedback" />
             <SettingsRow
               icon={MessagesSquare}
               tone={tone}
-              title={support.entry}
-              subtitle={unread ? support.unreadHint(unread) : support.entryHint}
+              title={support.inbox}
+              subtitle={unread ? support.unreadHint(unread) : support.inboxHint}
               onClick={() => openSheet('inbox')}
-              settingId="feedback"
-              trailing={unread ? <Badge tone="brand" size="sm" bordered={false} className="font-mono-numbers">{unread}</Badge> : undefined}
+              trailing={<SupportUnreadTrailing />}
             />
             <SettingsRow icon={ListChecks} tone={tone} title={copy.help.board} subtitle={copy.help.boardHint} onClick={() => openSheet('board')} settingId="board" />
           </>

@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8"><title>UI 12-10: L-08, P-17, P-16 mockups</title>
+<style>
+/* Light-theme token values from src/app/globals.css */
+:root{--bg:#F4F7F6;--card:#FFFFFF;--el:#ECF1F0;--bd:#DDE6E4;--bds:#CBD6D3;--tp:#0D1A18;--ts:#566B68;--tm:#5F6968;--pri:#0D8578;--ink:#0B7568;--soft:#E3F6F3;--amb:#8C5E0A;--red:#BE343A}
+body{margin:0;padding:24px;background:#e9eeee;font:14px system-ui;color:var(--tp);display:flex;flex-wrap:wrap;gap:28px}
+h2{width:100%;margin:12px 0 0;font-size:18px}p.n{width:100%;margin:0;color:var(--ts);max-width:1100px}
+figure{margin:0}figcaption{font-weight:600;margin-bottom:6px;max-width:260px}
+.p{width:393px;height:852px;background:var(--bg);border-radius:28px;position:relative;overflow:hidden;zoom:.62;box-shadow:0 2px 12px #0003;font-size:15px}
+.sheet{position:absolute;inset:60px 0 0;background:var(--card);border-radius:28px 28px 0 0;padding:14px 16px}
+.pill{display:inline-block;border:1px solid var(--bd);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600}
+.amt{text-align:center;font:600 40px ui-monospace,monospace;margin:28px 0 4px}.ttl{text-align:center;font-weight:600;font-size:18px}.sub{text-align:center;color:var(--ts);font-size:13px;margin:4px 0 16px}
+.grp{border:1px solid var(--bd);border-radius:16px;overflow:hidden}.row{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;border-top:1px solid var(--bd)}.row:first-child{border-top:0}.row span:first-child{color:var(--ts)}.row b{font-weight:600}
+.new{background:var(--soft)}.mut{color:var(--tm)!important;font-weight:500!important}
+.info{border:1px solid var(--bd);border-radius:16px;padding:10px 12px;margin-top:12px;font-size:12.5px;color:var(--ts)}
+.cta{position:absolute;left:16px;right:16px;bottom:26px;height:52px;border-radius:16px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.cta.off{opacity:.45}.cue{position:absolute;left:0;right:0;bottom:88px;text-align:center;font-size:12px;color:var(--tm)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin:12px 16px}
+.strip{display:flex;gap:10px;padding:0 16px;overflow:hidden}.sc{flex:0 0 214px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px;box-sizing:border-box}.sc.on{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.bar{height:8px;border-radius:99px;background:linear-gradient(90deg,#6aa 0 40%,#da6 40% 65%,#9ad 65%);margin:10px 0}
+.fig{display:flex;gap:14px;font-size:12px;color:var(--tm)}.fig b{display:block;color:var(--tp);font:600 13.5px ui-monospace,monospace}
+.note{font-size:12px;color:var(--ts);margin-top:8px;line-height:1.35}
+.badge{font-size:11px;border-radius:99px;padding:2px 8px;background:var(--soft);color:var(--ink);font-weight:600}
+.hl{outline:2px dashed var(--amb);outline-offset:2px;border-radius:8px}
+.big{font:600 32px ui-monospace,monospace}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;font-size:12px;color:var(--ts)}.g3 b{display:block;color:var(--tp);font:600 15px ui-monospace,monospace}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--bds);font-weight:600;color:var(--ink)}
+[dir=rtl]{text-align:right}
+</style>
+
+<h2>L-08 · Transfer between my accounts has no destination (expense sheet, category Transfer)</h2>
+<p class="n">Data: <code>expenses.to_payment_method_id</code> already exists live and is synced (Cash out and SMS own transfers use it); balance.ts credits it. No migration. The row appears only when the category is Transfer. The picker is the existing payment-method carousel, offering only accounts that hold a balance (bank, wallet, cash, prepaid), minus the account it came from.</p>
+<figure><figcaption>Before: Transfer only debits the source; the money vanishes</figcaption><div class="p"><div class="sheet">
+<span class="pill">Today · 14:20</span><div class="amt">−2,000 EGP</div><div class="ttl">To savings</div><div class="sub">Money moving between accounts</div>
+<div class="grp"><div class="row"><span>Category</span><b>Transfer</b></div><div class="row"><span>Paid with</span><b>CIB Debit</b></div></div>
+<div class="info">ⓘ Not counted as spending.</div><div class="cta">Save expense</div></div></div></figure>
+<figure><figcaption>After (add, nothing picked): "To account" row; save waits for it</figcaption><div class="p"><div class="sheet">
+<span class="pill">Today · 14:20</span><div class="amt">−2,000 EGP</div><div class="ttl">To savings</div><div class="sub">Money moving between accounts</div>
+<div class="grp"><div class="row"><span>Category</span><b>Transfer</b></div><div class="row"><span>Paid with</span><b>CIB Debit</b></div><div class="row new hl"><span>To account</span><b class="mut">Choose ›</b></div></div>
+<div class="info">ⓘ Not counted as spending.</div><div class="cue">Choose the account it went to</div><div class="cta off">Save expense</div></div></div></figure>
+<figure><figcaption>After (picked): saved as one row, CIB −2,000, QNB Savings +2,000</figcaption><div class="p"><div class="sheet">
+<span class="pill">Today · 14:20</span><div class="amt">−2,000 EGP</div><div class="ttl">To savings</div><div class="sub">Money moving between accounts</div>
+<div class="grp"><div class="row"><span>Category</span><b>Transfer</b></div><div class="row"><span>Paid with</span><b>CIB Debit</b></div><div class="row new"><span>To account</span><b>QNB Savings ›</b></div></div>
+<div class="info">ⓘ Not counted as spending.</div><div class="cta">Save expense</div></div></div></figure>
+<figure><figcaption>After, Arabic (layout stays LTR, copy Arabic)</figcaption><div class="p"><div class="sheet">
+<span class="pill">اليوم · ١٤:٢٠</span><div class="amt">−2,000 EGP</div><div class="ttl">للادخار</div><div class="sub">تحويل بين حساباتك</div>
+<div class="grp"><div class="row"><span>الفئة</span><b>تحويل</b></div><div class="row"><span>دفعت بـ</span><b>CIB Debit</b></div><div class="row new"><span>إلى حساب</span><b>QNB Savings ›</b></div></div>
+<div class="info">ⓘ لا يُحسب كإنفاق.</div><div class="cta">حفظ المصروف</div></div></div></figure>
+
+<h2>P-17 · Plan cards show the build income, labelled as current income</h2>
+<p class="n">Facts: every card shows the viewed plan's income (<code>view.income</code>), even on other plans' cards. A planner plan keeps <code>incomeOverride</code> = the income it was built on. Approved plans cannot be re-saved by the planner (<code>savePlannerPlan</code> blocks non-drafts), so "review" means a new build. Proposal: label "Plan income", each card its own plan income, and on the switcher sheet (where actions live) one neutral line + a button under the selected plan when the planner's own income figure for that plan differs from what it was built on. Strip cards are buttons, so they carry only the text line.</p>
+<figure><figcaption>Before: "Income 30,000" after income changed to 20,000; same number on every card</figcaption><div class="p"><div style="height:70px"></div><div class="strip">
+<div class="sc on"><b>Balanced plan</b> <span class="badge">Active</span><div class="bar"></div><div class="fig"><span>Income<b>30,000</b></span><span>Saves<b>18%</b></span></div></div>
+<div class="sc"><b>Old draft</b><div class="bar"></div><div class="fig"><span>Income<b>30,000</b></span><span>Saves<b>9%</b></span></div></div></div></div></figure>
+<figure><figcaption>After, Budget page strip: "Plan income" + one quiet line</figcaption><div class="p"><div style="height:70px"></div><div class="strip">
+<div class="sc on"><b>Balanced plan</b> <span class="badge">Active</span><div class="bar"></div><div class="fig"><span class="hl">Plan income<b>30,000</b></span><span>Saves<b>18%</b></span></div><div class="note hl">Rebuilt today: 20,000</div></div>
+<div class="sc"><b>Old draft</b><div class="bar"></div><div class="fig"><span>Plan income<b>25,000</b></span><span>Saves<b>9%</b></span></div></div></div></div></figure>
+<figure><figcaption>After, switcher sheet: note + "Rebuild plan" under the selected card</figcaption><div class="p"><div class="sheet" style="top:240px">
+<b style="font-size:18px">Your budgets</b>
+<div class="c" style="margin:12px 0;width:250px"><b>Balanced plan</b> <span class="badge">Active</span><div class="bar"></div><div class="fig"><span>Plan income<b>30,000 EGP</b></span><span>Savings rate<b>18%</b></span></div></div>
+<div class="c hl" style="margin:0 0 12px"><div class="note" style="margin:0">ⓘ Built on 30,000 · Rebuilt today: 20,000</div><div style="margin-top:8px"><span class="btn">Build a new plan</span></div></div>
+<div class="cta" style="position:static">Active</div></div></div></figure>
+<figure><figcaption>After, Arabic switcher sheet</figcaption><div class="p" dir="rtl"><div class="sheet" style="top:240px">
+<b style="font-size:18px">ميزانياتك</b>
+<div class="c" style="margin:12px 0;width:250px"><b>خطة متوازنة</b> <span class="badge">نشطة</span><div class="bar"></div><div class="fig"><span>دخل الخطة<b>30,000 EGP</b></span><span>نسبة الادخار<b>18%</b></span></div></div>
+<div class="c hl" style="margin:0 0 12px"><div class="note" style="margin:0">ⓘ مبنية على ‎30,000 · لو أُعيد بناؤها اليوم: ‎20,000</div><div style="margin-top:8px"><span class="btn">ابنِ خطة جديدة</span></div></div>
+<div class="cta" style="position:static">نشطة</div></div></div></figure>
+
+<h2>P-16 · Template / segment page shows "Planned 0 EGP" twice</h2>
+<p class="n">The segment hero shows Planned + "x of income"; the stats grid under it (plan mode, generic segments: Bills, Everyday, Grow &amp; give) repeats Planned and Of income. Same component serves the builder (Template) and the Budget page in plan mode. Proposal: drop the repeated Planned stat; Of income is the council's call (option B also drops it, leaving Lines only, so the grid hides).</p>
+<figure><figcaption>Before (Template, Grow &amp; give)</figcaption><div class="p"><div style="height:60px"></div><div class="c"><b style="font-size:20px">Grow &amp; give</b><div style="display:flex;justify-content:space-between;align-items:end;margin-top:10px"><div><span style="font-size:12px;color:var(--ts)">Planned</span><div class="big">0 EGP</div></div><span style="font-size:12px;color:var(--ts)">0% of income</span></div>
+<div class="g3"><span class="hl">Planned<b>0 EGP</b></span><span class="hl">Of income<b>0%</b></span><span>Lines<b>0</b></span></div></div></div></figure>
+<figure><figcaption>After A (recommended minimum): Planned stat removed</figcaption><div class="p"><div style="height:60px"></div><div class="c"><b style="font-size:20px">Grow &amp; give</b><div style="display:flex;justify-content:space-between;align-items:end;margin-top:10px"><div><span style="font-size:12px;color:var(--ts)">Planned</span><div class="big">0 EGP</div></div><span style="font-size:12px;color:var(--ts)">0% of income</span></div>
+<div class="g3"><span>Of income<b>0%</b></span><span>Lines<b>0</b></span></div></div></div></figure>
+<figure><figcaption>After B: both repeats removed; grid with only Lines hides</figcaption><div class="p"><div style="height:60px"></div><div class="c"><b style="font-size:20px">Grow &amp; give</b><div style="display:flex;justify-content:space-between;align-items:end;margin-top:10px"><div><span style="font-size:12px;color:var(--ts)">Planned</span><div class="big">0 EGP</div></div><span style="font-size:12px;color:var(--ts)">0% of income</span></div>
+<div class="g3"><span>Lines<b>0</b></span></div></div></div></figure>

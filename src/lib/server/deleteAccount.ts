@@ -1,6 +1,6 @@
 import 'server-only'
 import type { ServiceClient } from '@/lib/supabase/service'
-import { removeAvatarObject, scrubPersonalText, stampDataReset, wipeAccountData, wipeUserData } from '@/lib/server/userData'
+import { removeAvatarObject, removeSupportMedia, scrubPersonalText, stampDataReset, wipeAccountData, wipeUserData } from '@/lib/server/userData'
 
 export interface DeleteOptions {
   /**
@@ -37,6 +37,7 @@ export async function deleteUserCompletely(admin: ServiceClient, uid: string, op
       ...(await wipeAccountData(admin, uid, { keepSignIn: true })),
       ...(await scrubPersonalText(admin, uid, email)),
       ...(await removeAvatarObject(admin, uid)),
+      ...(await removeSupportMedia(admin, uid)),
       ...(await stampDataReset(admin, uid, { blankIdentity: true })),
     ]
     return { ok: true, partialErrors: errors, keptStaffAccess: true }
@@ -49,7 +50,7 @@ export async function deleteUserCompletely(admin: ServiceClient, uid: string, op
   const scrubErrors = await scrubPersonalText(admin, uid, email)
   if (scrubErrors.length > 0) return { ok: false, error: 'Failed to remove personal text', details: scrubErrors }
 
-  const avatarErrors = await removeAvatarObject(admin, uid)
+  const avatarErrors = [...(await removeAvatarObject(admin, uid)), ...(await removeSupportMedia(admin, uid))]
 
   // The auth user itself — revokes all sessions and cascades through every FK-linked table.
   const { error: delUserErr } = await admin.auth.admin.deleteUser(uid)

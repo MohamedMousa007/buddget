@@ -74,7 +74,7 @@ export function SheetFrame({
       onBackdropClick={onClose}
       scrollChild
       zIndexClassName={zClassName}
-      panelClassName="h-[calc(100dvh-48px)] max-h-[calc(100dvh-48px)] md:h-[min(46rem,calc(100dvh-4rem))] md:max-h-[calc(100dvh-4rem)] md:w-[min(28rem,calc(100vw-2rem))] md:rounded-3xl"
+      panelClassName="h-[min(calc(100dvh-48px),var(--tour-sheet-max,calc(100dvh-48px)))] max-h-[min(calc(100dvh-48px),var(--tour-sheet-max,calc(100dvh-48px)))] md:h-[min(46rem,calc(100dvh-4rem))] md:max-h-[calc(100dvh-4rem)] md:w-[min(28rem,calc(100vw-2rem))] md:rounded-3xl"
     >
       <div className="flex min-h-0 flex-1 flex-col">
         <Header title={title} subtitle={subtitle} onClose={onClose} onBack={onBack} actions={headerActions} start={headerStart} />

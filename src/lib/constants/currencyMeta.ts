@@ -4,7 +4,7 @@ import type { Currency } from '@/lib/store/types'
 export const CURRENCY_META: Record<string, { flag: string; name: string; symbol: string; symbolAr?: string; nameAr?: string }> = {
   AED: { flag: '🇦🇪', name: 'UAE Dirham', symbol: 'AED', symbolAr: 'د.إ', nameAr: 'الدرهم الإماراتي' },
   USD: { flag: '🇺🇸', name: 'US Dollar', symbol: '$', symbolAr: '$', nameAr: 'الدولار الأمريكي' },
-  EGP: { flag: '🇪🇬', name: 'Egyptian Pound', symbol: 'E£', symbolAr: 'ج.م', nameAr: 'الجنيه المصري' },
+  EGP: { flag: '🇪🇬', name: 'Egyptian Pound', symbol: 'EGP', symbolAr: 'ج.م', nameAr: 'الجنيه المصري' },
   EUR: { flag: '🇪🇺', name: 'Euro', symbol: '€', symbolAr: '€', nameAr: 'اليورو' },
   GBP: { flag: '🇬🇧', name: 'Pound Sterling', symbol: '£', symbolAr: '£', nameAr: 'الجنيه الإسترليني' },
   SAR: { flag: '🇸🇦', name: 'Saudi Riyal', symbol: 'SAR', symbolAr: 'ر.س', nameAr: 'الريال السعودي' },
@@ -28,7 +28,7 @@ export function currencySymbol(code: string): string {
 
 /**
  * The sign written before a foreign amount ("−$9.99 USD"): only for a currency other than the base whose symbol is a real
- * sign ($, €, £), never a letter code (AED, SAR) or the base's own (E£). Empty otherwise.
+ * sign ($, €, £), never a letter code (AED, SAR) or the base's own (EGP). Empty otherwise.
  */
 export function foreignSymbol(code: string, base: string): string {
   if (!code || code === base) return ''

@@ -1,0 +1,9 @@
+[
+{"q":"debts.rank","facts":[{"choice":"Cheques to the trader payment (cheques or a trust receipt: legal risk)"}]},
+{"q":"schedule:spend.c2","facts":[{"domain":"spend","data":{"cat":"housing.rent","value":{"amt":2200,"cur":"EGP"},"cadence":{"type":"monthly","day":1}}}]},
+{"q":"utilities.bills","facts":[
+{"domain":"spend","data":{"cat":"utilities.electricity","value":{"amt":250,"cur":"EGP"}}},
+{"domain":"spend","data":{"cat":"utilities.water","value":{"amt":60,"cur":"EGP"}}},
+{"domain":"spend","data":{"cat":"utilities.gas","value":{"amt":225,"cur":"EGP"}}},
+{"domain":"spend","data":{"cat":"utilities.mobile","value":{"amt":150,"cur":"EGP"}}}]}
+]

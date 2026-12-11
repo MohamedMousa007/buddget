@@ -14,7 +14,7 @@ import {
   isDebtFullyPaid,
   type DebtBalanceContext,
 } from '@/lib/utils/calculations'
-import { formatCurrency, formatFlex } from '@/lib/utils/formatters'
+import { formatFlex, formatAmount } from '@/lib/utils/formatters'
 import { isSettlementPlan } from '@/lib/debt/bnpl'
 import { isOwedToUser, settlesWithoutExpense } from '@/lib/debts/debtDirection'
 import { parseCardDay, parseCardPercent } from '@/lib/debts/cardTerms'
@@ -45,6 +45,7 @@ import { principalDuplicateKey } from '@/lib/debts/principalDuplicate'
 import { debtPayMethodId } from '@/lib/debts/debtPayMethod'
 import { switchBorrowGold, type GoldSwitchMemo } from '@/lib/debts/borrowGold'
 import { BLANK_DEBT_DRAFT, debtDraftDirty, debtDraftMissing, draftOfDebt } from '@/lib/debts/debtDraft'
+import { EMPTY_PLAN_DRAFT, aprOutOfRange, debtPlanPatch, personLender, planDraftOfDebt, type DebtPlanDraft } from '@/lib/debts/planFields'
 import { bookCardPlanPurchase } from '@/lib/debts/cardPlanPurchase'
 import { findPrincipalMatch, linkedExpensePatch, linkedIncomePatch, principalAccount, principalLegAt, principalLegFields, principalMovesByDefault } from '@/lib/debts/principalLeg'
 
@@ -115,9 +116,12 @@ export function useAddDebtSheet() {
     editingDebtId,
     setEditingDebtId,
     debtSheetGoalIntent: goalIntent,
+    debtSheetLenderRow: lenderRow,
   } = useSettingsStore()
   const isPayDebtFlow = activeModal === 'payDebt'
   const isEditFlow = activeModal === 'editDebt'
+  // "For your plan" shows on every borrow and instalment sheet: from the builder, and when adding or editing on the Debts tab.
+  const planFields = true
   const isOpen = activeModal === 'addDebt' || activeModal === 'payDebt' || activeModal === 'editDebt'
   const editingDebt = isEditFlow ? debts.find((d) => d.id === editingDebtId) : undefined
   const submit = useSubmitOnce(isOpen)
@@ -165,6 +169,10 @@ export function useAddDebtSheet() {
   /** Installment "Paid with": the plan's default card, preselected when a payment is recorded. */
   const [installmentPaidWith, setInstallmentPaidWith] = useState('')
   // Payoff goal (borrow only) — set inline in the add-borrow sheet (§4).
+  // Budget Builder (planFields / lenderRow): the "For your plan" answers and whether the lender is a bank or company.
+  const [plan, setPlanDraft] = useState<DebtPlanDraft>(EMPTY_PLAN_DRAFT)
+  const [lenderCompany, setLenderCompany] = useState(false)
+  const setPlan = useCallback((patch: Partial<DebtPlanDraft>) => setPlanDraft((p) => ({ ...p, ...patch })), [])
   const [goalEnabled, setGoalEnabled] = useState(false)
   const [goalDuration, setGoalDuration] = useState('12')
   const [goalUnit, setGoalUnit] = useState<GoalUnit>('months')
@@ -199,7 +207,10 @@ export function useAddDebtSheet() {
     if (!isEditFlow || !editingDebt || prefilledId.current === editingDebt.id) return
     prefilledId.current = editingDebt.id
     const dd = editingDebt
-    setDebtType(dd.debtType ?? 'personal')
+    // A bank or company lender is a `general` debt; with the lender row on it edits on the borrow form's own path.
+    setLenderCompany(lenderRow && dd.debtType === 'general')
+    setPlanDraft(planDraftOfDebt(dd))
+    setDebtType(lenderRow && dd.debtType === 'general' ? 'personal' : dd.debtType ?? 'personal')
     setName(dd.name ?? '')
     setPerson(dd.personName ?? dd.person ?? '')
     setRelationship(dd.relationship ?? '')
@@ -233,7 +244,7 @@ export function useAddDebtSheet() {
       setGoalEnabled(true)
     }
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [isOpen, isEditFlow, editingDebt, goalIntent, setStartingBalance])
+  }, [isOpen, isEditFlow, editingDebt, goalIntent, lenderRow, setStartingBalance])
 
   const debtBalanceCtx: DebtBalanceContext | undefined = useMemo(
     () => ({ expenses, exchangeRates, allDebts: debts }),
@@ -269,13 +280,18 @@ export function useAddDebtSheet() {
   const chooseDebtType = useCallback(
     (k: DebtKind) => {
       if (k === 'credit_card') {
-        closeSheet()
+        // Switch sheets without ever closing: a watcher keeps listening and the plan flag carries to the card sheet.
+        const keepPlan = useSettingsStore.getState().debtSheetPlanFields
+        resetDebtSheetIntent()
+        setEditingDebtId(null)
+        setPayDebtStep('select')
         setActiveModal('addCreditCard')
+        if (keepPlan) useSettingsStore.setState({ debtSheetPlanFields: true })
         return
       }
       setDebtType(k)
     },
-    [closeSheet, setActiveModal],
+    [resetDebtSheetIntent, setEditingDebtId, setActiveModal],
   )
 
   useEffect(() => {
@@ -411,7 +427,7 @@ export function useAddDebtSheet() {
     const d = debts.find((x) => x.id === selectedDebtId)
     if (!d) return
     methodPresetFor.current.add(selectedDebtId)
-    setPaymentMethodId(debtPayMethodId(d, paymentMethods))
+    setPaymentMethodId(debtPayMethodId(d, paymentMethods, useFinanceStore.getState()))
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [isOpen, mode, debtSheetPaymentOnly, isPayDebtFlow, payDebtStep, selectedDebtId, debts, paymentMethods])
 
@@ -471,6 +487,8 @@ export function useAddDebtSheet() {
     setPrincipalMoved(null)
     setPrincipalLinked(null)
     setAmountCleared(false)
+    setPlanDraft(EMPTY_PLAN_DRAFT)
+    setLenderCompany(false)
     goldMemo.current = null
   }, [settings.baseCurrency, setStartingBalance])
 
@@ -486,8 +504,8 @@ export function useAddDebtSheet() {
   // Did creating this debt move an account? Asked only for a new personal debt through a tracked account of the
   // user's own (never a credit card, BNPL or gold). A ledger row that already is this money is linked instead.
   const principalAcct = useMemo(
-    () => (!isEditFlow && debtType === 'personal' && !isGold ? principalAccount(paymentMethodId, paymentMethods) : null),
-    [isEditFlow, debtType, isGold, paymentMethodId, paymentMethods],
+    () => (!isEditFlow && debtType === 'personal' && !isGold ? principalAccount(paymentMethodId, paymentMethods, direction) : null),
+    [isEditFlow, debtType, isGold, paymentMethodId, paymentMethods, direction],
   )
   const principalMatch = useMemo(() => {
     const amount = parseFloat(startingBalance)
@@ -511,6 +529,7 @@ export function useAddDebtSheet() {
     }
     const total = parseFloat(startingBalance)
     if (!startingBalance || Number.isNaN(total) || total <= 0) return false
+    if (planFields && aprOutOfRange(plan.apr)) return false
     if (debtType === 'personal') return !!person.trim()
     if (debtType === 'installment') {
       const n = parseInt(installmentCount, 10)
@@ -529,6 +548,8 @@ export function useAddDebtSheet() {
     linkedCreditCardDebtId,
     name,
     person,
+    planFields,
+    plan.apr,
     startingBalance,
   ])
 
@@ -620,6 +641,12 @@ export function useAddDebtSheet() {
     if (debtType === 'general') {
       payload.creditor = creditor.trim() || undefined
     }
+    // Budget Builder: a bank or company lender is stored `general`; the plan group rides in this same write.
+    const lenderIsCompany = lenderRow && debtType === 'personal' && direction === 'i_owe' && lenderCompany
+    if (lenderIsCompany) payload.debtType = 'general'
+    if (planFields && (debtType === 'personal' || debtType === 'installment')) {
+      Object.assign(payload, debtPlanPatch(debtType === 'installment' ? 'installment' : 'borrow', plan, { direction, family: personLender(direction, lenderRow && lenderCompany), payment: !isGold }))
+    }
 
     if (isEditFlow && editingDebt) {
       const { status: _status, emoji: _emoji, ...rest } = payload
@@ -708,6 +735,10 @@ export function useAddDebtSheet() {
     principalMatch,
     updateExpense,
     updateIncomeEvent,
+    plan,
+    planFields,
+    lenderRow,
+    lenderCompany,
   ])
 
   const handleAddPayment = useCallback(() => {
@@ -898,7 +929,7 @@ export function useAddDebtSheet() {
         exchangeRates,
         goldPricePerGram
       )
-      return `≈ ${formatCurrency(converted, selectedDebt.currency)}`
+      return `≈ ${formatAmount(converted, selectedDebt.currency)}`
     }
     return null
   }, [
@@ -1045,5 +1076,11 @@ export function useAddDebtSheet() {
     handleAddDebt,
     handleAddPayment,
     paymentPreview,
+    planFields,
+    lenderRow,
+    plan,
+    setPlan,
+    lenderCompany,
+    setLenderCompany,
   }
 }

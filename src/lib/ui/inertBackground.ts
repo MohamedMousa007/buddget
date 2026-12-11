@@ -1,6 +1,6 @@
 const counts = new Map<Element, number>()
 
-/** Makes everything outside the dialog (and outside the toast region / exempt nodes) inert, ref-counted across stacked dialogs; returns the undo. */
+/** Makes everything outside the dialog (and outside the toast region / exempt nodes / the guided tour's bar and bubble, which must stay usable over a sheet) inert, ref-counted across stacked dialogs; returns the undo. */
 export function inertBackground(panel: HTMLElement): () => void {
   const marked: HTMLElement[] = []
   const walk = (parent: HTMLElement) => {
@@ -9,9 +9,10 @@ export function inertBackground(panel: HTMLElement): () => void {
         !(child instanceof HTMLElement) ||
         child.contains(panel) ||
         child.hasAttribute('data-modal-layer') ||
-        child.hasAttribute('data-inert-exempt')
+        child.hasAttribute('data-inert-exempt') ||
+        child.hasAttribute('data-tour-layer')
       ) continue
-      if (child.querySelector('[data-toast-region]')) walk(child)
+      if (child.querySelector('[data-toast-region]') || child.querySelector('[data-tour-layer]')) walk(child)
       else if (!child.hasAttribute('data-toast-region')) {
         counts.set(child, (counts.get(child) ?? 0) + 1)
         child.setAttribute('inert', '')

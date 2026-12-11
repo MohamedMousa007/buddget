@@ -49,7 +49,7 @@ describe('evaluateGoalAlerts', () => {
   it('renders the decided copy', () => {
     const [a] = evaluateGoalAlerts({ ...base, runsByGoal: { g: behind } })
     const { body } = renderGoalAlert(getServerDictionary('en'), a)
-    expect(body).toMatch(/^Vacation has been behind for 3 months\. Move the date to .+ or add EGP .+ a month\.$/)
+    expect(body).toMatch(/^Vacation has been behind for 3 months\. Move the date to .+ or add .+ EGP a month\.$/)
   })
 })
 

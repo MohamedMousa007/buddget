@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { useConfirm } from '@/components/ui/dialog/DialogProvider'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { convertCurrency } from '@/lib/utils/currency'
-import { formatCurrency } from '@/lib/utils/formatters'
+import { formatAmount } from '@/lib/utils/formatters'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { getSmsBridgeStatus } from '@/lib/native/smsTracker'
@@ -67,8 +67,8 @@ function Hero() {
           <span className="flex size-10 shrink-0 items-center justify-center rounded-[11px] bg-[var(--color-brand-amber-soft)] text-[var(--color-brand-amber)]" aria-hidden><Coffee className="size-5" /></span>
           <div className="min-w-0 flex-1"><p className="text-sm font-bold text-[var(--color-brand-text-primary)]">{g.heroMerchant}</p><p className="text-[0.6875rem] text-[var(--color-brand-text-muted)]">{g.heroCategory}</p></div>
           <div className="shrink-0 text-end">
-            <span className="font-mono-numbers text-sm font-bold text-[var(--color-brand-text-primary)]">{formatCurrency(45, 'EGP')}</span>
-            {base !== 'EGP' && <span className="block text-[0.625rem] text-[var(--color-brand-text-muted)]">{formatCurrency(convertCurrency(45, 'EGP', base, exchangeRates), base)}</span>}
+            <span className="font-mono-numbers text-sm font-bold text-[var(--color-brand-text-primary)]">{formatAmount(45, 'EGP')}</span>
+            {base !== 'EGP' && <span className="block text-[0.625rem] text-[var(--color-brand-text-muted)]">{formatAmount(convertCurrency(45, 'EGP', base, exchangeRates), base)}</span>}
             <p className="text-[0.6875rem] text-[var(--color-brand-text-muted)]">{g.heroMethod}</p>
           </div>
         </div>

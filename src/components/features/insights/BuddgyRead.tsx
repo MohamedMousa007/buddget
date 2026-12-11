@@ -7,12 +7,10 @@ import { useT } from '@/lib/i18n'
 import { categoryLabel } from '@/lib/i18n/categoryLabel'
 import { useInsightsLtCopy, type InsightsLtCopy } from '@/lib/i18n/insightsLtCopy'
 import { track } from '@/lib/analytics/events'
-import { MASK } from '@/lib/privacy/mask'
 import { useMask } from '@/lib/privacy/useMask'
 import { useSettingsStore } from '@/lib/store/useSettingsStore'
-import { formatWhole } from '@/lib/utils/formatters'
 import type { BuddgyRead as Read, ReadLine, ReadQuestion } from '@/lib/insights/narrative'
-import { Emphasis, InsightsSection } from './InsightsParts'
+import { Emphasis, InsightsSection, useInsightMoney } from './InsightsParts'
 
 function lineText(l: ReadLine, c: InsightsLtCopy['read'], money: (n: number) => string, cat: (raw: string) => string): string {
   switch (l.key) {
@@ -41,7 +39,7 @@ export function BuddgyReadCard({ read, month }: { read: Read; month: string }) {
   const c = useInsightsLtCopy().read
   const hidden = useMask('lists')
   const cat = (raw: string) => categoryLabel(t, raw)
-  const money = (n: number) => (hidden ? MASK : formatWhole(n))
+  const money = useInsightMoney(hidden)
   const text = read.lines.map((l) => lineText(l, c, money, cat)).join(' ')
   return (
     <section
@@ -66,7 +64,7 @@ export function BuddgyReadCard({ read, month }: { read: Read; month: string }) {
                 surface="card"
                 onClick={() => {
                   track('insights.read_ask', { question: q.key })
-                  useSettingsStore.getState().openAiChatWithSeed(seed, true)
+                  useSettingsStore.getState().openAiChatWithSeed(seed)
                 }}
               >
                 {label}

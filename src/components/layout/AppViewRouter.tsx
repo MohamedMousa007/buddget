@@ -1,5 +1,6 @@
 'use client'
 
+import { useLayoutEffect, useRef } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { useNavPath } from '@/lib/navigation/navStore'
 
@@ -82,6 +83,13 @@ const VIEW_MAP: Record<string, ComponentType> = {
  */
 export function AppViewRouter({ children }: { children: ReactNode }) {
   const path = useNavPath()
+  const first = useRef(true)
+  // navigate() scrolls before the new view mounts; the swap itself can leave the old offset (the shorter view clamps it
+  // partway down), so land every new view at its top once it is in place.
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return }
+    window.scrollTo(0, 0)
+  }, [path])
   const View = VIEW_MAP[path]
   return View ? <View /> : <>{children}</>
 }

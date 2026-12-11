@@ -7,6 +7,7 @@ export const SMS_FLAGS = [
   'card_load',
   'wallet_unregistered',
   'topup_repaired',
+  'card_cash_advance',
 ] as const
 
 export type SmsFlag = (typeof SMS_FLAGS)[number]

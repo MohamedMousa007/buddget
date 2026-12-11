@@ -27,6 +27,19 @@ export function pushTargets<T extends PushTarget>(tokens: readonly T[], devices:
   })
 }
 
+/**
+ * Admin alerts go to every phone the person is signed in on, not just the main one: any registered phone that is not
+ * removed and has not denied the OS permission. Unregistered tokens follow the same rule as `pushTargets`.
+ */
+export function allDeviceTargets<T extends PushTarget>(tokens: readonly T[], devices: ReadonlyMap<string, DevicePrefs>): T[] {
+  const registered = [...devices.values()].some((d) => !d.revoked_at)
+  if (!registered) return [...tokens]
+  return tokens.filter((t) => {
+    const d = t.device_id ? devices.get(t.device_id) : undefined
+    return !!d && !d.revoked_at && d.push_permission !== 'denied'
+  })
+}
+
 /** A readable default name from what the shell reports. */
 export function defaultDeviceName(platform: string, userAgent: string | null | undefined): string {
   if (platform === 'ios') return /iPad/.test(userAgent ?? '') ? 'iPad' : 'iPhone'

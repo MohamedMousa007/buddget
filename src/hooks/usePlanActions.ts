@@ -9,6 +9,8 @@ import { useBudgetPageCopy } from '@/components/features/budget/usePageCopy'
 import { cycleKeyOf } from '@/lib/budget/activations'
 import { duplicatePlanCategories, duplicatePlanExtras } from '@/lib/budget/duplicatePlan'
 import { planLimitReached } from '@/lib/usage/planGate'
+import { localTodayISO } from '@/lib/utils/localDate'
+import type { BudgetPlan } from '@/lib/store/types'
 
 const newId = () => crypto.randomUUID()
 
@@ -41,9 +43,9 @@ export function usePlanActions() {
     s.updateBudgetPlan(id, { status: 'ready' })
   }, [page, store])
 
-  /** A draft the manual builder fills in; it stays out of the way until the user finishes it. */
+  /** A draft the manual builder fills in; it stays out of the way until the user finishes it. Named like a finished plan ("Template · December 2026"), never a bare "New budget". */
   const createDraft = useCallback(
-    () => store.getState().addBudgetPlan(page.planNames.fresh, { status: 'draft', origin: 'manual' }),
+    (start: 'template' | null) => store.getState().addBudgetPlan(page.planNames.built(start, localTodayISO()), { status: 'draft', origin: 'manual' }),
     [page, store],
   )
 
@@ -60,12 +62,22 @@ export function usePlanActions() {
   )
 
   const activate = useCallback(
-    (id: string) => {
+    /**
+     * `statusBefore`: the plan's status before it was approved, so Undo also takes the approval back. `quiet`: no toast;
+     * the caller offers Undo itself (the first-plan cheer) with the returned undo.
+     */
+    (id: string, statusBefore?: BudgetPlan['status'], quiet = false): (() => void) | undefined => {
       const s = store.getState()
       const plan = s.budgetPlans.find((p) => p.id === id)
-      if (!plan) return
-      const undo = s.activateBudgetPlan(id, cycleKeyOf(new Date(), s.settings.monthStartDay))
-      toast(d.activate.done(plan.name), { undoLabel: d.activate.undo, undo: () => store.getState().restoreBudgetActivation(undo) })
+      if (!plan) return undefined
+      const undo = s.activateBudgetPlan(id, cycleKeyOf(new Date(), s.settings.monthStartDay), statusBefore)
+      const restore = () => {
+        // Device QA: shows in the log whether an Undo ran (ids only).
+        console.info('[budget] undo activation', { planId: id, back: undo.activeBudgetPlanId, status: undo.plan?.status ?? null })
+        store.getState().restoreBudgetActivation(undo)
+      }
+      if (!quiet) toast(d.activate.done(plan.name), { undoLabel: d.activate.undo, undo: restore })
+      return restore
     },
     [d, store, toast],
   )

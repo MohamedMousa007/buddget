@@ -28,7 +28,7 @@ describe('renderContext', () => {
     const out = renderContext(base)
     expect(out).toContain('2026-10-19 Mon 14:05 · cycle 2026-10-01→2026-10-31 (day 19/31)')
     expect(out).toContain('user Sara · lang ar · base EGP · also USD')
-    expect(out).toContain('income 12000 · spent 7400 · left 4600 · safe/day 380 · pace on_track')
+    expect(out).toContain('income 12,000 EGP · spent 7,400 EGP · left 4,600 EGP · safe/day 380 EGP · pace on_track')
     expect(out).toContain('on /expenses')
     expect(out.length).toBeLessThan(500)
   })

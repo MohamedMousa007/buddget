@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/components/auth/auth-context'
 import { useT } from '@/lib/i18n'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
@@ -27,6 +27,9 @@ import { isOnline } from '@/hooks/useNetworkStatus'
 import { isNative } from '@/lib/native/isNative'
 import { usePendingAiJobs, savePendingMedia, deletePendingMedia } from '@/lib/store/usePendingAiJobs'
 import { useBuddgyMoodWhile, useBuddgyMoodOnce } from '@/lib/ai/useBuddgyMood'
+import { parseQuickAdd, type QuickAddParse } from '@/lib/buddgy/local/parseQuickAdd'
+import { FIAT_CURRENCIES } from '@/lib/constants/finance'
+import { localTodayISO } from '@/lib/utils/localDate'
 
 export type VoiceState =
   | 'idle'
@@ -39,11 +42,15 @@ export type VoiceState =
   | 'error'
   /** Offline: recording saved on-device, queued for the pending-captures chip. */
   | 'queued'
+  /** Practice only: what was heard, shown and never saved. */
+  | 'practice'
 
 const TRANSCRIBE_TIMEOUT_MS = 20_000
 // Extract may run two sequential model calls (tier-1 → escalate to tier-2), so it
 // gets a wider budget than a single stage.
 const EXTRACT_TIMEOUT_MS = 30_000
+/** A practice clip ends by itself, so it stays one short sentence. */
+const PRACTICE_MAX_MS = 5_000
 
 /**
  * Turn a transcript into an AIResponse via the two-tier router:
@@ -72,6 +79,32 @@ async function extractCommand(
   return tier1
 }
 
+export interface VoicePracticeResult {
+  transcript: string
+  parse: QuickAddParse
+}
+
+export interface UseVoiceExpenseOptions {
+  /**
+   * The tour's practice run: the same recording and transcription, read on the device instead of by the model, and
+   * nothing is ever written (no expense, no transcript, no stored audio, no AI usage).
+   */
+  practice?: boolean
+}
+
+/** A practice sentence read without the model; only a plain expense counts. */
+function readPractice(text: string): QuickAddParse | null {
+  const { settings } = useFinanceStore.getState()
+  const parse = parseQuickAdd(text, {
+    baseCurrency: settings.baseCurrency,
+    knownCurrencies: [...FIAT_CURRENCIES],
+    paymentMethodNames: [],
+    today: localTodayISO(new Date()),
+    locale: settings.language === 'ar' ? 'ar' : 'en',
+  })
+  return parse?.tool === 'add_expense' ? parse : null
+}
+
 export interface UseVoiceCommandResult {
   state: VoiceState
   /** Parsed AI command — confirmation list, query answer, or clarification. */
@@ -82,6 +115,8 @@ export interface UseVoiceCommandResult {
   itemErrors: (string | null)[]
   transcript: string | null
   error: string | null
+  /** Practice only: what was heard and how it reads. */
+  practiceResult: VoicePracticeResult | null
   amplitude: number
   animTime: number
   start: () => Promise<void>
@@ -124,7 +159,7 @@ async function queueVoiceCapture(audio: Blob, mimeType: string | null): Promise<
   }
 }
 
-export function useVoiceExpense(): UseVoiceCommandResult {
+export function useVoiceExpense({ practice = false }: UseVoiceExpenseOptions = {}): UseVoiceCommandResult {
   const { session } = useAuth()
   const vt = useT().voice
   const monthFilter = useSettingsStore((s) => s.monthFilter)
@@ -155,6 +190,10 @@ export function useVoiceExpense(): UseVoiceCommandResult {
   const [itemErrors, setItemErrors] = useState<(string | null)[]>([])
   const [transcript, setTranscript] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [practiceResult, setPracticeResult] = useState<VoicePracticeResult | null>(null)
+  const practiceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const stopRef = useRef<() => Promise<void>>(async () => {})
+  useEffect(() => () => clearTimeout(practiceTimer.current), [])
   const reset = useCallback(() => {
     setState('idle')
     setResponse(null)
@@ -162,6 +201,7 @@ export function useVoiceExpense(): UseVoiceCommandResult {
     setItemErrors([])
     setTranscript(null)
     setError(null)
+    setPracticeResult(null)
   }, [])
 
   const requestPermission = useCallback(async () => {
@@ -176,14 +216,20 @@ export function useVoiceExpense(): UseVoiceCommandResult {
     setError(null)
     setResponse(null)
     setTranscript(null)
+    setPracticeResult(null)
     const out = await recStart()
     if (out.kind === 'error') {
       setError(out.message)
       setState('error')
     }
-  }, [recStart])
+    if (practice && out.kind === 'recording') {
+      clearTimeout(practiceTimer.current)
+      practiceTimer.current = setTimeout(() => void stopRef.current(), PRACTICE_MAX_MS)
+    }
+  }, [recStart, practice])
 
   const stop = useCallback(async () => {
+    clearTimeout(practiceTimer.current)
     const recording = await recStop()
     if (!recording) return
     setState('processing')
@@ -207,6 +253,26 @@ export function useVoiceExpense(): UseVoiceCommandResult {
     try {
       const { audio, inlineText, mimeType } = recording
       let text = inlineText?.trim() ?? ''
+
+      if (practice) {
+        if (!text && audio && !isOnline()) throw new VoiceStageError('transcribe', vt.errors.offline)
+        if (!text && audio) {
+          text = await runStage('transcribe', vt.errors.serverUnreachable, () =>
+            withTimeout(
+              transcribeAudio({ audio, mimeType, signal: abort.signal, accessToken: session?.access_token, errors: { tooLarge: vt.errors.tooLarge, transcriptionFailed: vt.errors.transcriptionFailed }, practice: true }),
+              TRANSCRIBE_TIMEOUT_MS,
+              'transcribe',
+              vt.errors.transcribeSlow,
+            ),
+            stageFormat('transcribe'),
+          )
+        }
+        const parse = text ? readPractice(text) : null
+        if (!parse) throw new VoiceStageError('transcribe', vt.errors.noCatch)
+        setPracticeResult({ transcript: text, parse })
+        setState('practice')
+        return
+      }
 
       // Offline capture-now-process-later (native): keep the recording on
       // device and queue it — the PendingCapturesChip replays it through
@@ -281,9 +347,11 @@ export function useVoiceExpense(): UseVoiceCommandResult {
     } finally {
       abortRef.current = null
     }
-  }, [monthFilter, recStop, session, vt, stageFormat])
+  }, [monthFilter, recStop, session, vt, stageFormat, practice])
+  stopRef.current = stop
 
   const cancel = useCallback(async () => {
+    clearTimeout(practiceTimer.current)
     abortRef.current?.abort()
     abortRef.current = null
     await recCancel()
@@ -304,7 +372,7 @@ export function useVoiceExpense(): UseVoiceCommandResult {
   }, [])
 
   const confirm = useCallback((): boolean => {
-    if (draftActions.length === 0) return false
+    if (practice || draftActions.length === 0) return false
     const store = useFinanceStore.getState()
     const ctx = buildAIActionHandlerContext(store)
 
@@ -334,13 +402,13 @@ export function useVoiceExpense(): UseVoiceCommandResult {
     }
     reset()
     return true
-  }, [draftActions, reset, vt])
+  }, [draftActions, reset, vt, practice])
 
   const openInChat = useCallback(() => {
     const text = transcript
     reset()
-    if (text) useSettingsStore.getState().openAiChatWithSeed(text)
-  }, [transcript, reset])
+    if (text && !practice) useSettingsStore.getState().openAiChatWithSeed(text)
+  }, [transcript, reset, practice])
 
   return {
     state,
@@ -349,6 +417,7 @@ export function useVoiceExpense(): UseVoiceCommandResult {
     itemErrors,
     transcript,
     error,
+    practiceResult,
     amplitude: recorder.amplitude,
     animTime: recorder.animTime,
     start,
