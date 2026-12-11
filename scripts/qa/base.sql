@@ -52,6 +52,8 @@ create or replace function auth.uid() returns uuid language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
 create or replace function auth.role() returns text language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role') $$;
+-- As on Supabase, the API roles can use the auth schema (to call the helpers above) but read none of its tables.
+grant usage on schema auth to anon, authenticated;
 -- Supabase keeps extensions in their own schema; live function bodies call extensions.digest / hmac / uuid_generate_v4.
 create schema if not exists extensions;
 create extension if not exists pgcrypto schema extensions;
