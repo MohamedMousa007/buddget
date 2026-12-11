@@ -12,6 +12,7 @@ import { cashOpeningPatch } from '../cashOpening'
 import { isTracked } from '../kinds'
 import { ledgerOf } from '@/lib/savings/pocketHome'
 import { calculateDebtRemaining } from '@/lib/utils/calculations'
+import { principalAccount, principalLegFields, principalMovesByDefault } from '@/lib/debts/principalLeg'
 
 const s = () => useFinanceStore.getState()
 const USER = '00000000-0000-4000-8000-0000000000c1'
@@ -111,5 +112,37 @@ describe('cash advance into an untracked Cash (D46)', () => {
   it('nothing moved into Cash: Cash stays untracked', () => {
     s().addExpense({ date: iso(Date.now()).slice(0, 10), description: 'Shoes', category: 'Shopping', amount: 900, currency: 'EGP', paymentMethodId: card, isRecurring: false })
     expect(isTracked(cash())).toBe(false)
+  })
+})
+
+// The borrow sheet's write (useAddDebtSheet): the leg account from "Received in", the default "it arrived" answer,
+// then `principalLegFields` merged into the payload of the store's own addDebt.
+describe('a borrow received into an untracked Cash (same verdict)', () => {
+  beforeEach(() => {
+    s().reset()
+    useFinanceStore.setState((st) => ({ profile: { ...st.profile, id: USER }, settings: { ...st.settings, baseCurrency: 'EGP' } }))
+    ensureCashAccount()
+  })
+  function borrow(amount: number, at: number) {
+    const acct = principalAccount(cashId(), s().paymentMethods, 'i_owe')
+    expect(acct?.id).toBe(cashId())
+    expect(principalMovesByDefault(acct!, at)).toBe(true)
+    return s().addDebt({
+      name: '', person: 'Brother', personName: 'Brother', startingBalance: amount, currency: 'EGP', isGold: false, debtType: 'personal', direction: 'i_owe', status: 'active', receivedVia: 'cash', emoji: '💳',
+      ...principalLegFields(acct!, amount, 'EGP', iso(at)),
+    } as never)
+  }
+  const owedAll = () => { const st = s(); return st.debts.reduce((t, d) => t + calculateDebtRemaining(d, st.debtPayments, { expenses: st.expenses, exchangeRates: st.exchangeRates, allDebts: st.debts }), 0) }
+
+  it('Cash starts tracking with the borrowed money and net worth does not move', () => {
+    const nw = assets() - owedAll()
+    borrow(12000, Date.now() - 60_000)
+    expect(isTracked(cash())).toBe(true)
+    expect(cashBalance()).toBe(12000)
+    expect(assets() - owedAll()).toBe(nw)
+  })
+
+  it('money lent out of an untracked Cash writes no leg and starts nothing', () => {
+    expect(principalAccount(cashId(), s().paymentMethods, 'they_owe')).toBeNull()
   })
 })

@@ -55,6 +55,9 @@ export function planDraftOfDebt(d: Debt): DebtPlanDraft {
   }
 }
 
+/** The record sheet shows "For your plan" when the builder opened it, and always when editing a debt (the Debts tab too). */
+export const showsPlanFields = (fromBuilder: boolean, editing: boolean): boolean => fromBuilder || editing
+
 /** A borrow whose lender is a person (not a bank or company): the agreed schedule and the expected date are asked. */
 export const personLender = (direction: 'i_owe' | 'they_owe' | undefined, lenderCompany: boolean): boolean => direction === 'i_owe' && !lenderCompany
 
