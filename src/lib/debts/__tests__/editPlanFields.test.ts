@@ -1,20 +1,19 @@
-// Samsung final check: the Edit borrow sheet opened from the Debts tab had no "For your plan" section, so a debt whose
-// standing, agreed schedule or due day was wrong could not be fixed there. The edit sheet now always shows it
-// (`showsPlanFields`), prefilled from the debt (`planDraftOfDebt`) and saved in the same write (`debtPlanPatch`, then
+// Samsung final check and Android recheck: the Debts tab's add and edit sheets had no "For your plan" section. Every
+// borrow and instalment sheet now shows it, prefilled from the debt (`planDraftOfDebt`) and saved in the same write (`debtPlanPatch`, then
 // the store's updateDebt), as useAddDebtSheet does.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
-import { debtPlanPatch, personLender, planDraftOfDebt, showsPlanFields } from '../planFields'
+import { debtPlanPatch, personLender, planDraftOfDebt } from '../planFields'
 
 const s = () => useFinanceStore.getState()
 
 describe('the Debts tab edit sheet carries the plan fields', () => {
   beforeEach(() => s().reset())
 
-  it('shows the section when editing, from the builder, and not on a plain add', () => {
-    expect(showsPlanFields(false, true)).toBe(true)
-    expect(showsPlanFields(true, false)).toBe(true)
-    expect(showsPlanFields(false, false)).toBe(false)
+  it('a borrow added on the Debts tab saves its plan fields in the same write', () => {
+    const plan = debtPlanPatch('borrow', { apr: '', rateType: null, standing: 'relational', agreed: true, expectedBy: '', payment: '1000', dueDay: 1, paysInFull: null, statementDay: null }, { direction: 'i_owe', family: personLender('i_owe', false), payment: true })
+    const id = s().addDebt({ name: '', person: 'Brother', personName: 'Brother', startingBalance: 12000, currency: 'EGP', isGold: false, debtType: 'personal', direction: 'i_owe', status: 'active', receivedVia: 'cash', ...plan } as never)
+    expect(s().debts.find((d) => d.id === id)).toMatchObject({ standing: 'relational', repaymentAgreed: true, installmentAmount: 1000, paymentDueDay: 1 })
   })
 
   it('a borrow saved with no plan fields gets them from the edit sheet', () => {
