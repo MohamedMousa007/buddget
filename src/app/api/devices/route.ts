@@ -15,7 +15,14 @@ const selfSchema = z.object({
   collectsSms: z.boolean().optional(),
   pushPermission: z.enum(['granted', 'denied']).nullish(),
   installKey: z.string().regex(INSTALL_KEY_PATTERN).nullish(),
-  smsQueue: z.object({ pending: z.number().int().min(0).max(100_000), oldestAt: z.string().max(40).nullable(), lastResult: z.string().max(60).nullable(), evicted: z.number().int().min(0).max(1_000_000).optional() }).optional(),
+  smsQueue: z.object({
+    pending: z.number().int().min(0).max(100_000),
+    // iOS builds up to 162 send "" for an empty queue. Written as-is, Postgres refused the whole update (timestamptz), so
+    // no iPhone queue report was saved unless an SMS was waiting at that moment (BUD-129). Anything that is not a date is null.
+    oldestAt: z.string().max(40).nullable().transform((v) => (v && Number.isFinite(Date.parse(v)) ? v : null)),
+    lastResult: z.string().max(60).nullable().transform((v) => v || null),
+    evicted: z.number().int().min(0).max(1_000_000).optional(),
+  }).optional(),
 })
 
 async function caller(request: Request) {
@@ -50,6 +57,13 @@ export async function GET(request: Request) {
   }, { headers: { 'Cache-Control': 'private, no-store' } })
 }
 
+const APP_VERSION_PATTERN = /^[0-9A-Za-z.+-]{1,50}$/
+
+function headerAppVersion(request: Request): string | null {
+  const v = request.headers.get('x-app-version')?.trim()
+  return v && APP_VERSION_PATTERN.test(v) ? v : null
+}
+
 async function report(request: Request) {
   const c = await caller(request)
   if ('res' in c) return { res: c.res }
@@ -57,7 +71,9 @@ async function report(request: Request) {
   const parsed = selfSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return { res: NextResponse.json({ error: 'Invalid request' }, { status: 400 }) }
   const { pushPermission, ...self } = parsed.data
-  const result = await upsertSelf(createServiceRoleClient(), c.userId, c.deviceId, { ...self, sessionId: c.sessionId, ...(pushPermission !== undefined ? { pushPermission } : {}) })
+  // No build sends appVersion in the body; every native request carries it in x-app-version (clientInfo.ts), so app_version was always null (BUD-129).
+  const appVersion = self.appVersion ?? headerAppVersion(request)
+  const result = await upsertSelf(createServiceRoleClient(), c.userId, c.deviceId, { ...self, ...(appVersion ? { appVersion } : {}), sessionId: c.sessionId, ...(pushPermission !== undefined ? { pushPermission } : {}) })
   return { result }
 }
 

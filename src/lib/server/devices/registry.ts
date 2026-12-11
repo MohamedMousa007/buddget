@@ -118,13 +118,19 @@ export async function upsertSelf(service: ServiceClient, userId: string, deviceI
       })
     }
   } else {
-    await service.from('user_devices').update({
-      platform: report.platform, model: report.model ?? null, app_version: report.appVersion ?? null, last_seen_at: now,
+    const { error: updateError } = await service.from('user_devices').update({
+      platform: report.platform, model: report.model ?? null, last_seen_at: now,
+      ...(report.appVersion ? { app_version: report.appVersion } : {}),
       ...(report.collectsSms !== undefined ? { collects_sms: report.collectsSms } : {}),
       ...(report.pushPermission !== undefined ? { push_permission: report.pushPermission } : {}),
       ...(report.sessionId ? { session_id: report.sessionId } : {}),
       ...(report.smsQueue ? { sms_queue_pending: report.smsQueue.pending, sms_queue_oldest_at: report.smsQueue.oldestAt, sms_last_result: report.smsQueue.lastResult, sms_queue_reported_at: now, ...(report.smsQueue.evicted !== undefined ? { sms_evicted_count: report.smsQueue.evicted } : {}) } : {}),
     }).eq('user_id', userId).eq('device_id', deviceId)
+    // A refused update used to pass silently and the route still answered 200, so the phone counted its report as saved (BUD-129).
+    if (updateError) {
+      console.error('[devices] self update failed', updateError.code, updateError.message)
+      throw new Error('device update failed')
+    }
     // Phones from before install_key learn theirs on the next heartbeat. If another live row already holds the key it is
     // this phone's earlier install (a merge that failed earlier heals here); the RPC folds it in and hands the key over.
     if (installKey && !existing.install_key) {

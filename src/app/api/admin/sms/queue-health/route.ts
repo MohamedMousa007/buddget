@@ -11,7 +11,7 @@ export async function GET(req: Request) {
 
   const [devices, canary] = await Promise.all([
     service.from('user_devices')
-      .select('user_id, device_id, platform, name, collects_sms, last_seen_at, last_sms_at, sms_queue_pending, sms_queue_oldest_at, sms_last_result, sms_evicted_count')
+      .select('user_id, device_id, platform, name, collects_sms, last_seen_at, last_sms_at, sms_queue_pending, sms_queue_oldest_at, sms_last_result, sms_evicted_count, sms_queue_reported_at')
       .is('revoked_at', null)
       .or('sms_queue_pending.gt.0,sms_evicted_count.gt.0,collects_sms.eq.true')
       .limit(5000),

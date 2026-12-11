@@ -76,7 +76,7 @@ export async function reportSmsQueue(status: { pendingCount?: number; oldestPend
     const res = await apiFetchAuth('/api/devices', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...(await selfReport()), smsQueue: { pending, oldestAt: status.oldestPendingAt ?? null, lastResult: smsLastResult(status.lastResult, status.drainOutcome), evicted } }),
+      body: JSON.stringify({ ...(await selfReport()), smsQueue: { pending, oldestAt: status.oldestPendingAt || null, lastResult: smsLastResult(status.lastResult, status.drainOutcome), evicted } }),
     })
     if (res.ok) lastQueueReport = { pending, evicted, at: Date.now() }
   } catch {

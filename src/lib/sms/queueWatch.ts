@@ -5,6 +5,8 @@
  */
 export const STUCK_AFTER_MS = 24 * 3600_000
 export const SILENT_AFTER_MS = 7 * 24 * 3600_000
+/** A phone drains its queue only when the app opens: not opened for this long, waiting messages simply have not had a chance. */
+export const INACTIVE_AFTER_MS = 3 * 24 * 3600_000
 /** The canary runs daily: no result for this long means the canary itself is down. */
 export const CANARY_STALE_AFTER_MS = 36 * 3600_000
 
@@ -20,9 +22,19 @@ export interface WatchDevice {
   sms_queue_oldest_at: string | null
   sms_last_result: string | null
   sms_evicted_count: number
+  sms_queue_reported_at: string | null
 }
 
 export type FindingKind = 'evicted' | 'stuck' | 'silent'
+
+/**
+ * Why a queue is waiting, so staff can tell a real in-app error from a phone that is simply not being used.
+ * stale_report: the phone has delivered SMS since its last queue report, so the numbers are out of date.
+ * inactive: the app has not been opened for days (the queue only drains on open).
+ * sign_in: the server refused the phone's session or token. network: the phone could not reach the server.
+ * refused: the server rejected that message (a parse or validation error). in_progress: the server was still working on it.
+ */
+export type StuckReason = 'stale_report' | 'inactive' | 'sign_in' | 'network' | 'refused' | 'in_progress' | 'unknown'
 
 export interface WatchFinding {
   kind: FindingKind
@@ -33,23 +45,50 @@ export interface WatchFinding {
   pending: number
   evicted: number
   lastResult: string | null
-  /** The timestamp the finding is measured from: oldest queued SMS, or last time the phone was seen. */
+  /** The timestamp the finding is measured from: oldest queued SMS, or the phone's last sign of life. */
   since: string | null
+  /** When the phone last reported its queue; the numbers above are as of then. */
+  reportedAt: string | null
+  /** The phone delivered SMS after this report, so the queue numbers are out of date. */
+  reportStale: boolean
+  /** Only for a stuck queue. */
+  reason: StuckReason | null
 }
 
 const RANK: Record<FindingKind, number> = { evicted: 0, stuck: 1, silent: 2 }
 const ms = (iso: string | null) => (iso ? Date.parse(iso) : NaN)
+const latest = (a: string | null, b: string | null) => (ms(b) > ms(a) || Number.isNaN(ms(a)) ? b : a)
+
+/** True when the phone has delivered an SMS after its last queue report: what it reported has been overtaken. */
+export function isReportStale(d: Pick<WatchDevice, 'last_sms_at' | 'sms_queue_reported_at'>): boolean {
+  return ms(d.last_sms_at) > ms(d.sms_queue_reported_at)
+}
+
+export function stuckReason(d: WatchDevice, now = Date.now()): StuckReason {
+  if (isReportStale(d)) return 'stale_report'
+  if (now - ms(d.last_seen_at) > INACTIVE_AFTER_MS) return 'inactive'
+  const r = d.sms_last_result ?? ''
+  if (/http_40[13]|no_token/.test(r)) return 'sign_in'
+  if (/claim_in_progress/.test(r)) return 'in_progress'
+  if (/network|queued/.test(r)) return 'network'
+  if (/http_4\d\d/.test(r)) return 'refused'
+  return 'unknown'
+}
 
 export function watchFindings(devices: WatchDevice[], now = Date.now()): WatchFinding[] {
   const out: WatchFinding[] = []
   for (const d of devices) {
-    const base = { userId: d.user_id, deviceId: d.device_id, platform: d.platform, name: d.name, pending: d.sms_queue_pending, evicted: d.sms_evicted_count, lastResult: d.sms_last_result }
+    const reportStale = d.sms_queue_reported_at !== null && isReportStale(d)
+    const base = { userId: d.user_id, deviceId: d.device_id, platform: d.platform, name: d.name, pending: d.sms_queue_pending, evicted: d.sms_evicted_count, lastResult: d.sms_last_result, reportedAt: d.sms_queue_reported_at, reportStale, reason: null }
     if (d.sms_evicted_count > 0) out.push({ ...base, kind: 'evicted', since: d.sms_queue_oldest_at })
-    if (d.sms_queue_pending > 0 && now - ms(d.sms_queue_oldest_at) > STUCK_AFTER_MS) out.push({ ...base, kind: 'stuck', since: d.sms_queue_oldest_at })
-    if (d.collects_sms && d.last_sms_at && now - ms(d.last_seen_at) > SILENT_AFTER_MS) out.push({ ...base, kind: 'silent', since: d.last_seen_at })
+    if (d.sms_queue_pending > 0 && now - ms(d.sms_queue_oldest_at) > STUCK_AFTER_MS) out.push({ ...base, kind: 'stuck', since: d.sms_queue_oldest_at, reason: stuckReason(d, now) })
+    // Silent = no sign of life at all: neither an app open nor a delivered SMS. A phone that keeps delivering SMS is not quiet.
+    const lastSign = latest(d.last_seen_at, d.last_sms_at)
+    if (d.collects_sms && d.last_sms_at && now - ms(lastSign) > SILENT_AFTER_MS) out.push({ ...base, kind: 'silent', since: lastSign })
   }
+  // An out-of-date report sorts after real findings of the same kind: its numbers may already be gone.
   const age = (f: WatchFinding) => ms(f.since) || now
-  return out.sort((a, b) => RANK[a.kind] - RANK[b.kind] || age(a) - age(b))
+  return out.sort((a, b) => RANK[a.kind] - RANK[b.kind] || Number(a.reason === 'stale_report') - Number(b.reason === 'stale_report') || age(a) - age(b))
 }
 
 export interface CanaryResult {

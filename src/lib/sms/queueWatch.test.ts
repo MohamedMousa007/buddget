@@ -5,7 +5,7 @@ const NOW = Date.parse('2026-11-13T12:00:00Z')
 const hoursAgo = (h: number) => new Date(NOW - h * 3600_000).toISOString()
 const device = (o: Partial<WatchDevice>): WatchDevice => ({
   user_id: 'u1', device_id: 'd1', platform: 'ios', name: null, collects_sms: true,
-  last_seen_at: hoursAgo(1), last_sms_at: hoursAgo(5), sms_queue_pending: 0, sms_queue_oldest_at: null, sms_last_result: null, sms_evicted_count: 0, ...o,
+  last_seen_at: hoursAgo(1), last_sms_at: hoursAgo(5), sms_queue_pending: 0, sms_queue_oldest_at: null, sms_last_result: null, sms_evicted_count: 0, sms_queue_reported_at: hoursAgo(5), ...o,
 })
 
 describe('watchFindings', () => {
@@ -22,10 +22,32 @@ describe('watchFindings', () => {
     expect(out.map((f) => `${f.deviceId}:${f.kind}`)).toEqual(['b:evicted', 'a:stuck'])
   })
 
-  it('flags a phone that received SMS before and has not been seen for a week', () => {
-    expect(watchFindings([device({ last_seen_at: hoursAgo(24 * 8) })], NOW).map((f) => f.kind)).toEqual(['silent'])
+  it('flags a phone that received SMS before and has shown no sign of life for a week', () => {
+    expect(watchFindings([device({ last_seen_at: hoursAgo(24 * 8), last_sms_at: hoursAgo(24 * 9) })], NOW).map((f) => f.kind)).toEqual(['silent'])
     expect(watchFindings([device({ last_seen_at: hoursAgo(24 * 8), last_sms_at: null })], NOW)).toEqual([])
-    expect(watchFindings([device({ last_seen_at: hoursAgo(24 * 8), collects_sms: false })], NOW)).toEqual([])
+    expect(watchFindings([device({ last_seen_at: hoursAgo(24 * 8), last_sms_at: hoursAgo(24 * 9), collects_sms: false })], NOW)).toEqual([])
+  })
+
+  it('BUD-129: a phone that still delivers SMS is never called silent, however long since the app was opened', () => {
+    expect(watchFindings([device({ last_seen_at: hoursAgo(24 * 8), last_sms_at: hoursAgo(2) })], NOW)).toEqual([])
+  })
+
+  it('BUD-129: says why a queue is waiting', () => {
+    const reason = (o: Partial<WatchDevice>) => watchFindings([device({ sms_queue_pending: 1, sms_queue_oldest_at: hoursAgo(30), sms_queue_reported_at: hoursAgo(30), last_sms_at: hoursAgo(40), ...o })], NOW)[0]?.reason
+    expect(reason({ sms_last_result: 'http_401' })).toBe('sign_in')
+    expect(reason({ sms_last_result: 'detected drain:claim_in_progress' })).toBe('in_progress')
+    expect(reason({ sms_last_result: 'queued drain:network' })).toBe('network')
+    expect(reason({ sms_last_result: 'drain:http_422' })).toBe('refused')
+    expect(reason({ sms_last_result: 'delivered' })).toBe('unknown')
+    expect(reason({ sms_last_result: 'http_401', last_seen_at: hoursAgo(24 * 4) })).toBe('inactive')
+  })
+
+  it('BUD-129: marks a queue report the phone has overtaken by delivering SMS since', () => {
+    const [f] = watchFindings([device({ sms_queue_pending: 1, sms_queue_oldest_at: hoursAgo(24 * 14), sms_queue_reported_at: hoursAgo(24 * 14), last_sms_at: hoursAgo(3), sms_last_result: 'http_401' })], NOW)
+    expect(f.kind).toBe('stuck')
+    expect(f.reason).toBe('stale_report')
+    expect(f.reportStale).toBe(true)
+    expect(f.reportedAt).toBe(hoursAgo(24 * 14))
   })
 
   it('reports nothing for a healthy phone', () => {
