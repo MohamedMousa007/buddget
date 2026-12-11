@@ -4,7 +4,7 @@ const fetchMock = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/apiBase', () => ({ apiFetchAuth: fetchMock }))
 vi.mock('@/lib/native/isNative', () => ({ isNative: () => true, isIOS: () => true, isAndroid: () => false }))
 
-import { setDeviceCollectsSms, readPendingSmsRole, resolveStartIntent, smsLastResult } from '@/lib/devices/client'
+import { setDeviceCollectsSms, readPendingSmsRole, resolveStartIntent, smsLastResult, splitQueue } from '@/lib/devices/client'
 
 beforeEach(() => {
   fetchMock.mockReset()
@@ -66,5 +66,12 @@ describe('smsLastResult', () => {
     const long = smsLastResult('x'.repeat(80), 'http_401')!
     expect(long).toHaveLength(60)
     expect(long.endsWith(' drain:http_401')).toBe(true)
+  })
+})
+
+describe('splitQueue (BUD-129)', () => {
+  it('counts queued SMS for this account, another account and no account', () => {
+    expect(splitQueue([{ userId: 'me' }, { userId: 'me' }, { userId: 'other' }, { userId: '' }, {}], 'me')).toEqual({ own: 2, other: 1, unowned: 2 })
+    expect(splitQueue([], 'me')).toEqual({ own: 0, other: 0, unowned: 0 })
   })
 })

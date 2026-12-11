@@ -50,6 +50,24 @@ describe('watchFindings', () => {
     expect(f.reportedAt).toBe(hoursAgo(24 * 14))
   })
 
+  it('BUD-129: a queue holding only another account\'s or no account\'s SMS says so, with the split', () => {
+    const stuck = (o: Partial<WatchDevice>) => watchFindings([device({ sms_queue_pending: 4, sms_queue_oldest_at: hoursAgo(24 * 20), sms_queue_reported_at: hoursAgo(2), last_sms_at: hoursAgo(3), sms_last_result: 'delivered', ...o })], NOW)[0]
+    const f = stuck({ sms_queue_own_count: 0, sms_queue_other_count: 1, sms_queue_unowned_count: 3 })
+    expect(f.reason).toBe('other_account')
+    expect(f.split).toEqual({ own: 0, other: 1, unowned: 3 })
+    // One sendable SMS among them: a real backlog, judged by the usual reasons.
+    expect(stuck({ sms_queue_own_count: 1, sms_queue_other_count: 0, sms_queue_unowned_count: 3 }).reason).toBe('unknown')
+    // Older builds send no split: no guess.
+    expect(stuck({}).split).toBeNull()
+    expect(stuck({ sms_queue_own_count: 0, sms_queue_other_count: null, sms_queue_unowned_count: 3 }).split).toBeNull()
+  })
+
+  it('BUD-128: carries the iPhone background run result', () => {
+    const [f] = watchFindings([device({ sms_queue_pending: 1, sms_queue_oldest_at: hoursAgo(30), sms_queue_reported_at: hoursAgo(2), last_sms_at: hoursAgo(40), sms_bg_result: 'bg_upload_network', sms_bg_at: hoursAgo(2) })], NOW)
+    expect(f.bgResult).toBe('bg_upload_network')
+    expect(f.bgAt).toBe(hoursAgo(2))
+  })
+
   it('reports nothing for a healthy phone', () => {
     expect(watchFindings([device({})], NOW)).toEqual([])
   })

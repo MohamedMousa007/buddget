@@ -37,6 +37,11 @@ export interface SmsBridgeStatus {
   evictedCount?: number
   /** receivedAt of the oldest still-queued SMS (backlog age); absent when the queue is empty. */
   oldestPendingAt?: string
+  /** iOS 163+: queued SMS stamped with the token's own account, the only ones the background run sends (BUD-128). */
+  sendablePendingCount?: number
+  /** iOS 163+: the last background run's own result (bg_delivered, bg_upload_network, ...) and when it was recorded. */
+  backgroundResult?: string
+  backgroundAt?: string
 }
 
 export interface PendingSmsItem {

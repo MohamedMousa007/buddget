@@ -23,6 +23,12 @@ export interface WatchDevice {
   sms_last_result: string | null
   sms_evicted_count: number
   sms_queue_reported_at: string | null
+  /** Migration 0409: queued SMS by owner, and the iPhone background run. Null until the phone sends them. */
+  sms_queue_own_count?: number | null
+  sms_queue_other_count?: number | null
+  sms_queue_unowned_count?: number | null
+  sms_bg_result?: string | null
+  sms_bg_at?: string | null
 }
 
 export type FindingKind = 'evicted' | 'stuck' | 'silent'
@@ -33,8 +39,18 @@ export type FindingKind = 'evicted' | 'stuck' | 'silent'
  * inactive: the app has not been opened for days (the queue only drains on open).
  * sign_in: the server refused the phone's session or token. network: the phone could not reach the server.
  * refused: the server rejected that message (a parse or validation error). in_progress: the server was still working on it.
+ * other_account: none of the waiting SMS belong to the account signed in on the phone (another account's, or caught with
+ * no account signed in), so no drain here sends them until that account signs in again.
  */
-export type StuckReason = 'stale_report' | 'inactive' | 'sign_in' | 'network' | 'refused' | 'in_progress' | 'unknown'
+export type StuckReason = 'stale_report' | 'other_account' | 'inactive' | 'sign_in' | 'network' | 'refused' | 'in_progress' | 'unknown'
+
+/** Queued SMS by owner, when the phone reported it (app builds from Dec 11 on). */
+export type QueueSplit = { own: number; other: number; unowned: number }
+
+export function queueSplit(d: Pick<WatchDevice, 'sms_queue_own_count' | 'sms_queue_other_count' | 'sms_queue_unowned_count'>): QueueSplit | null {
+  const { sms_queue_own_count: own, sms_queue_other_count: other, sms_queue_unowned_count: unowned } = d
+  return own == null || other == null || unowned == null ? null : { own, other, unowned }
+}
 
 export interface WatchFinding {
   kind: FindingKind
@@ -53,6 +69,11 @@ export interface WatchFinding {
   reportStale: boolean
   /** Only for a stuck queue. */
   reason: StuckReason | null
+  /** Who the waiting SMS belong to, as of reportedAt; null from builds that do not send it. */
+  split: QueueSplit | null
+  /** iPhone background run's own result and time; null on Android and older builds. */
+  bgResult: string | null
+  bgAt: string | null
 }
 
 const RANK: Record<FindingKind, number> = { evicted: 0, stuck: 1, silent: 2 }
@@ -66,6 +87,8 @@ export function isReportStale(d: Pick<WatchDevice, 'last_sms_at' | 'sms_queue_re
 
 export function stuckReason(d: WatchDevice, now = Date.now()): StuckReason {
   if (isReportStale(d)) return 'stale_report'
+  const split = queueSplit(d)
+  if (split && split.own === 0 && split.other + split.unowned > 0) return 'other_account'
   if (now - ms(d.last_seen_at) > INACTIVE_AFTER_MS) return 'inactive'
   const r = d.sms_last_result ?? ''
   if (/http_40[13]|no_token/.test(r)) return 'sign_in'
@@ -79,7 +102,7 @@ export function watchFindings(devices: WatchDevice[], now = Date.now()): WatchFi
   const out: WatchFinding[] = []
   for (const d of devices) {
     const reportStale = d.sms_queue_reported_at !== null && isReportStale(d)
-    const base = { userId: d.user_id, deviceId: d.device_id, platform: d.platform, name: d.name, pending: d.sms_queue_pending, evicted: d.sms_evicted_count, lastResult: d.sms_last_result, reportedAt: d.sms_queue_reported_at, reportStale, reason: null }
+    const base = { userId: d.user_id, deviceId: d.device_id, platform: d.platform, name: d.name, pending: d.sms_queue_pending, evicted: d.sms_evicted_count, lastResult: d.sms_last_result, reportedAt: d.sms_queue_reported_at, reportStale, reason: null, split: queueSplit(d), bgResult: d.sms_bg_result ?? null, bgAt: d.sms_bg_at ?? null }
     if (d.sms_evicted_count > 0) out.push({ ...base, kind: 'evicted', since: d.sms_queue_oldest_at })
     if (d.sms_queue_pending > 0 && now - ms(d.sms_queue_oldest_at) > STUCK_AFTER_MS) out.push({ ...base, kind: 'stuck', since: d.sms_queue_oldest_at, reason: stuckReason(d, now) })
     // Silent = no sign of life at all: neither an app open nor a delivered SMS. A phone that keeps delivering SMS is not quiet.

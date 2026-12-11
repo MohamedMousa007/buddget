@@ -22,6 +22,13 @@ const selfSchema = z.object({
     oldestAt: z.string().max(40).nullable().transform((v) => (v && Number.isFinite(Date.parse(v)) ? v : null)),
     lastResult: z.string().max(60).nullable().transform((v) => v || null),
     evicted: z.number().int().min(0).max(1_000_000).optional(),
+    // Who the queued SMS belong to (BUD-129, migration 0409). Only the signed-in account's SMS can be sent from here.
+    own: z.number().int().min(0).max(100_000).optional(),
+    other: z.number().int().min(0).max(100_000).optional(),
+    unowned: z.number().int().min(0).max(100_000).optional(),
+    // iPhone background run's own result and time (BUD-128); absent on Android and older builds.
+    bgResult: z.string().max(60).nullish().transform((v) => v || null),
+    bgAt: z.string().max(40).nullish().transform((v) => (v && Number.isFinite(Date.parse(v)) ? v : null)),
   }).optional(),
 })
 

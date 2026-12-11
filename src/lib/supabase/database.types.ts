@@ -6410,11 +6410,16 @@ export type Database = {
           push_permission: string | null
           revoked_at: string | null
           session_id: string | null
+          sms_bg_at: string | null
+          sms_bg_result: string | null
           sms_evicted_count: number
           sms_last_result: string | null
           sms_queue_oldest_at: string | null
+          sms_queue_other_count: number | null
+          sms_queue_own_count: number | null
           sms_queue_pending: number
           sms_queue_reported_at: string | null
+          sms_queue_unowned_count: number | null
           user_id: string
         }
         Insert: {
@@ -6435,11 +6440,16 @@ export type Database = {
           push_permission?: string | null
           revoked_at?: string | null
           session_id?: string | null
+          sms_bg_at?: string | null
+          sms_bg_result?: string | null
           sms_evicted_count?: number
           sms_last_result?: string | null
           sms_queue_oldest_at?: string | null
+          sms_queue_other_count?: number | null
+          sms_queue_own_count?: number | null
           sms_queue_pending?: number
           sms_queue_reported_at?: string | null
+          sms_queue_unowned_count?: number | null
           user_id: string
         }
         Update: {
@@ -6460,11 +6470,16 @@ export type Database = {
           push_permission?: string | null
           revoked_at?: string | null
           session_id?: string | null
+          sms_bg_at?: string | null
+          sms_bg_result?: string | null
           sms_evicted_count?: number
           sms_last_result?: string | null
           sms_queue_oldest_at?: string | null
+          sms_queue_other_count?: number | null
+          sms_queue_own_count?: number | null
           sms_queue_pending?: number
           sms_queue_reported_at?: string | null
+          sms_queue_unowned_count?: number | null
           user_id?: string
         }
         Relationships: []

@@ -16,9 +16,33 @@ export interface SelfReport {
   /** The Auth session this heartbeat arrived on; removing the phone ends exactly that session. */
   sessionId?: string | null
   /** The on-device SMS queue: captured messages the server has not accepted yet. */
-  smsQueue?: { pending: number; oldestAt: string | null; lastResult: string | null; evicted?: number }
+  smsQueue?: {
+    pending: number; oldestAt: string | null; lastResult: string | null; evicted?: number
+    /** Queued SMS by owner: this account, another account, no account (BUD-129). */
+    own?: number; other?: number; unowned?: number
+    /** iPhone background run result and time (BUD-128). */
+    bgResult?: string | null; bgAt?: string | null
+  }
   /** Survives a reinstall (Keychain / hashed ANDROID_ID): a new device_id with a live row's key is that same phone. */
   installKey?: string | null
+}
+
+/**
+ * The queue report as user_devices columns. The owner split and background result are written only when the phone sent
+ * them, so an older build never blanks what a newer one reported; the split is all or nothing, so the three counts
+ * always come from one report.
+ */
+export function smsQueueColumns(q: NonNullable<SelfReport['smsQueue']>, now: string) {
+  const split = q.own !== undefined && q.other !== undefined && q.unowned !== undefined
+  return {
+    sms_queue_pending: q.pending,
+    sms_queue_oldest_at: q.oldestAt,
+    sms_last_result: q.lastResult,
+    sms_queue_reported_at: now,
+    ...(q.evicted !== undefined ? { sms_evicted_count: q.evicted } : {}),
+    ...(split ? { sms_queue_own_count: q.own, sms_queue_other_count: q.other, sms_queue_unowned_count: q.unowned } : {}),
+    ...(q.bgResult ? { sms_bg_result: q.bgResult, sms_bg_at: q.bgAt ?? null } : {}),
+  }
 }
 
 export const INSTALL_KEY_PATTERN = /^[0-9a-f]{64}$/
@@ -124,7 +148,7 @@ export async function upsertSelf(service: ServiceClient, userId: string, deviceI
       ...(report.collectsSms !== undefined ? { collects_sms: report.collectsSms } : {}),
       ...(report.pushPermission !== undefined ? { push_permission: report.pushPermission } : {}),
       ...(report.sessionId ? { session_id: report.sessionId } : {}),
-      ...(report.smsQueue ? { sms_queue_pending: report.smsQueue.pending, sms_queue_oldest_at: report.smsQueue.oldestAt, sms_last_result: report.smsQueue.lastResult, sms_queue_reported_at: now, ...(report.smsQueue.evicted !== undefined ? { sms_evicted_count: report.smsQueue.evicted } : {}) } : {}),
+      ...(report.smsQueue ? smsQueueColumns(report.smsQueue, now) : {}),
     }).eq('user_id', userId).eq('device_id', deviceId)
     // A refused update used to pass silently and the route still answered 200, so the phone counted its report as saved (BUD-129).
     if (updateError) {

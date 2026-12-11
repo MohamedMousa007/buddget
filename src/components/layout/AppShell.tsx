@@ -146,10 +146,12 @@ function SmsStartupSync() {
       //    still reach the server. Skip while offline — items stay queued.
       if (!isOnline()) return
       await drainAndSubmitPendingSms(token, userId)
-      const { reportSmsQueue } = await import('@/lib/devices/client')
-      const { getLastDrainOutcome } = await import('@/lib/native/smsTracker')
+      const { reportSmsQueue, splitQueue } = await import('@/lib/devices/client')
+      const { getLastDrainOutcome, peekPendingSms } = await import('@/lib/native/smsTracker')
       const after = await getSmsBridgeStatus()
-      await reportSmsQueue(after && { ...after, drainOutcome: getLastDrainOutcome() })
+      // Who the SMS still queued belong to (BUD-129). Read from the queue itself, so it works on builds already out.
+      const split = after?.pendingCount ? splitQueue(await peekPendingSms(), userId) : { own: 0, other: 0, unowned: 0 }
+      await reportSmsQueue(after && { ...after, drainOutcome: getLastDrainOutcome() }, split)
     }
 
     let cancelled = false

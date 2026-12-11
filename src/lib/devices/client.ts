@@ -49,7 +49,24 @@ export async function sendDeviceHeartbeat(userId: string, collects: boolean | un
   }
 }
 
-let lastQueueReport = { pending: 0, evicted: 0, at: 0 }
+let lastQueueReport = { pending: 0, evicted: 0, split: '', bg: '', at: 0 }
+
+export type QueueSplit = { own: number; other: number; unowned: number }
+
+/**
+ * Who the queued SMS belong to (BUD-129). Only `own` can be sent while this account is signed in here: `other` waits
+ * for that account to sign in on this phone again, and `unowned` (caught while no account was signed in) goes only
+ * with the account the drain adopts it for. The admin queue uses this to tell a real backlog from SMS no drain sends.
+ */
+export function splitQueue(items: ReadonlyArray<{ userId?: string }>, userId: string): QueueSplit {
+  const split = { own: 0, other: 0, unowned: 0 }
+  for (const i of items) {
+    if (!i.userId) split.unowned++
+    else if (i.userId === userId) split.own++
+    else split.other++
+  }
+  return split
+}
 const QUEUE_REPORT_EVERY_MS = 10 * 60_000
 
 /**
@@ -66,19 +83,34 @@ export function smsLastResult(captureResult: string | null | undefined, drainOut
   return [capture || null, drainFailed].filter(Boolean).join(' ') || null
 }
 
-export async function reportSmsQueue(status: { pendingCount?: number; oldestPendingAt?: string; lastResult?: string; evictedCount?: number; drainOutcome?: string | null } | null): Promise<void> {
+export async function reportSmsQueue(
+  status: { pendingCount?: number; oldestPendingAt?: string; lastResult?: string; evictedCount?: number; drainOutcome?: string | null; backgroundResult?: string; backgroundAt?: string } | null,
+  split?: QueueSplit | null,
+): Promise<void> {
   if (!isNative() || !status) return
   const pending = status.pendingCount ?? 0
   const evicted = status.evictedCount ?? 0
-  const changed = pending !== lastQueueReport.pending || evicted !== lastQueueReport.evicted || lastQueueReport.at === 0
+  const splitKey = split ? `${split.own}/${split.other}/${split.unowned}` : ''
+  const bgKey = status.backgroundResult ? `${status.backgroundResult}@${status.backgroundAt ?? ''}` : ''
+  const changed = pending !== lastQueueReport.pending || evicted !== lastQueueReport.evicted || splitKey !== lastQueueReport.split || bgKey !== lastQueueReport.bg || lastQueueReport.at === 0
   if (!changed && (pending === 0 || Date.now() - lastQueueReport.at < QUEUE_REPORT_EVERY_MS)) return
   try {
     const res = await apiFetchAuth('/api/devices', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...(await selfReport()), smsQueue: { pending, oldestAt: status.oldestPendingAt || null, lastResult: smsLastResult(status.lastResult, status.drainOutcome), evicted } }),
+      body: JSON.stringify({
+        ...(await selfReport()),
+        smsQueue: {
+          pending,
+          oldestAt: status.oldestPendingAt || null,
+          lastResult: smsLastResult(status.lastResult, status.drainOutcome),
+          evicted,
+          ...(split ?? {}),
+          ...(status.backgroundResult ? { bgResult: status.backgroundResult.slice(0, 60), bgAt: status.backgroundAt || null } : {}),
+        },
+      }),
     })
-    if (res.ok) lastQueueReport = { pending, evicted, at: Date.now() }
+    if (res.ok) lastQueueReport = { pending, evicted, split: splitKey, bg: bgKey, at: Date.now() }
   } catch {
     /* the next drain reports again */
   }
