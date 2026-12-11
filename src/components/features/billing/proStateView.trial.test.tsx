@@ -75,3 +75,33 @@ describe('the plans once the store has answered', () => {
     expect(renderToStaticMarkup(createElement(PlansBlock, { plans: [], selected: 'annual', onSelect: () => undefined, label: 'Plans' }))).toBe('')
   })
 })
+
+// 2a67913d: the Free account's Plan and billing page (PlansView) dropped the owner's anchor prices; it shows only what the
+// store returns and carries the same legal block as the trial panel.
+describe('the Free plans page before and without the store', () => {
+  it('while the store has not answered: a skeleton, no price, the buy button off, legal links and renewal terms present', async () => {
+    const { PlansView } = await import('./PlansView')
+    const html = renderToStaticMarkup(createElement(PlansView))
+    expect(html).toContain('animate-pulse')
+    expect(html).not.toMatch(A_PRICE)
+    expect(html).not.toContain('role="radiogroup"')
+    expect(html).toContain('Restore purchases')
+    expect(html).toContain('href="/terms"')
+    expect(html).toContain('href="/privacy"')
+    expect(html).toContain('Renews until you cancel')
+  })
+
+  it('no store on this device: says buying is not available here, no skeleton and no price', async () => {
+    h.available = false
+    const { PlansView } = await import('./PlansView')
+    const html = renderToStaticMarkup(createElement(PlansView))
+    expect(html).toContain('Buying isn’t available on this device yet')
+    expect(html).not.toContain('animate-pulse')
+    expect(html).not.toMatch(A_PRICE)
+    // No plan to buy (and not loading): the buy button cannot be pressed; the line under it says why.
+    const buy = html.match(/<button(?:(?!<button).)*?Continue with yearly/)?.[0] ?? ''
+    expect(buy).toContain('Continue with yearly')
+    // The attribute itself, not the `disabled:` utility classes every button carries.
+    expect(buy.slice(0, buy.indexOf('>'))).toMatch(/\sdisabled(?:=""|\s|$)/)
+  })
+})
