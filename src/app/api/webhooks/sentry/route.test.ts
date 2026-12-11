@@ -66,3 +66,36 @@ describe('sentry webhook', () => {
     expect(rpc).toHaveBeenLastCalledWith('record_client_crash_v2', expect.objectContaining({ p_user_id: USER }))
   })
 })
+
+describe('sentry webhook: debug runs stay out (BUD-126)', () => {
+  beforeEach(() => {
+    rpc.mockReset().mockResolvedValue({ error: null })
+    registered.mockReset().mockResolvedValue({ data: null })
+    process.env.SENTRY_WEBHOOK_SECRET = SECRET
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+  })
+
+  it('acknowledges a development event so Sentry does not retry, and records nothing', async () => {
+    const res = await POST(req(event({ environment: 'development' })))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true, skipped: 'environment' })
+    expect(rpc).not.toHaveBeenCalled()
+    expect(registered).not.toHaveBeenCalled()
+  })
+
+  it('skips an event whose environment is only in its tags', async () => {
+    await POST(req(event({ tags: [['build', '12'], ['environment', 'staging']] })))
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it('records a production event and one that names no environment', async () => {
+    await POST(req(event({ environment: 'production' })))
+    await POST(req(event()))
+    expect(rpc).toHaveBeenCalledTimes(2)
+  })
+
+  it('still checks the signature before looking at the environment', async () => {
+    const r = req(event({ environment: 'development' }), { 'sentry-hook-signature': 'f'.repeat(64) })
+    expect((await POST(r)).status).toBe(401)
+  })
+})

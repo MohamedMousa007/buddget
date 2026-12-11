@@ -67,6 +67,7 @@ vi.mock('@/components/sync/flushedFingerprint', () => ({ baselineForBoot: (_u: s
 
 import { SupabaseFinanceSync, flushFinanceNow, flushPendingFingerprints, suspendFinanceSync, syncFinanceNow } from '@/components/sync/SupabaseFinanceSync'
 import { applyDelta, decideReset, pullDelta } from '@/lib/supabase/remote'
+import { subscribeNetwork } from '@/hooks/useNetworkStatus'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { clearPendingDeletes, readPendingDeletes, writePendingDeletes } from '@/lib/supabase/remote/pendingDeletes'
 
@@ -327,6 +328,38 @@ describe('finance sync flush / re-baseline', () => {
       expect([...(live![3] as Set<string>)]).toEqual(['e1'])
       expect(fold![3]).toBeUndefined()
       vi.mocked(applyDelta).mockReset()
+    })
+  })
+
+  describe('reconnect sync (BUD-127)', () => {
+    const goOnline = (online: boolean) => {
+      const cb = vi.mocked(subscribeNetwork).mock.calls.at(-1)![0] as (o: boolean) => void
+      cb(online)
+    }
+
+    it('waits the 2 s debounce plus its jitter, never less and never past 5 s', async () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.999)
+      goOnline(true)
+      await vi.advanceTimersByTimeAsync(4_900)
+      expect(h.flushDiff).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(200)
+      expect(h.flushDiff).toHaveBeenCalledTimes(1)
+    })
+
+    it('a connection that drops again before the wait ends never syncs, and repeated online events sync once', async () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0)
+      goOnline(true)
+      await vi.advanceTimersByTimeAsync(1_500)
+      goOnline(false)
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(h.flushDiff).not.toHaveBeenCalled()
+      goOnline(true)
+      await vi.advanceTimersByTimeAsync(1_500)
+      goOnline(true)
+      await vi.advanceTimersByTimeAsync(1_999)
+      expect(h.flushDiff).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(h.flushDiff).toHaveBeenCalledTimes(1)
     })
   })
 })

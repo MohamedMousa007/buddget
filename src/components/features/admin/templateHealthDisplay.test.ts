@@ -97,3 +97,22 @@ describe('quarantineSummary (BUD-133)', () => {
     expect(quarantineSummary(q({ quarantined_at: '2026-12-11T13:00:00Z' }), now).age).toBe('Since today')
   })
 })
+
+describe('quarantineSummary edges (BUD-133)', () => {
+  const now = Date.parse('2026-12-11T12:00:00Z')
+  const q = (over: Record<string, unknown>) => ({ quarantined_at: null, failure_count: 0, match_count: 0, hard_fail: false, ...over }) as never
+
+  it('an unreadable date reads as not recorded, never as a number of days', () => {
+    expect(quarantineSummary(q({ quarantined_at: 'not a date' }), now).age).toBe('Date not recorded')
+  })
+
+  it('counts whole days: just under one day is today, exactly one is one day, two is plural', () => {
+    expect(quarantineSummary(q({ quarantined_at: '2026-12-10T12:00:01Z' }), now).age).toBe('Since today')
+    expect(quarantineSummary(q({ quarantined_at: '2026-12-10T12:00:00Z' }), now).age).toBe('1 day')
+    expect(quarantineSummary(q({ quarantined_at: '2026-12-09T11:59:59Z' }), now).age).toBe('2 days')
+  })
+
+  it('a hard signal wins even with no failures counted', () => {
+    expect(quarantineSummary(q({ hard_fail: true }), now).reason).toBe('Hard signal')
+  })
+})

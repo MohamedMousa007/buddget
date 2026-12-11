@@ -245,3 +245,44 @@ describe('retire and release (BUD-133)', () => {
     expect((await POST(post({ op: 'retire', id: 'nope' }))).status).toBe(404)
   })
 })
+
+describe('retire and release: failure paths (BUD-133)', () => {
+  const quarantined = { status: 'quarantined', tier: 'template', prev_tier: 'curated_db', quarantined_at: null, failure_count: 0, hard_fail: false }
+  beforeEach(() => {
+    state.template = { data: { ...quarantined }, error: null }
+    state.updated = [{ id: 't1' }]
+  })
+
+  it('a failed database write answers 500 and neither busts the cache nor audits', async () => {
+    const fromWithError = (table: string) => {
+      const c = from(table) as Record<string, unknown>
+      c.then = (res: (v: unknown) => unknown) => Promise.resolve({ data: null, error: { message: 'boom' } }).then(res)
+      return c
+    }
+    state.guard = { ok: true, ctx: { permissions: new Set(['sms.view', 'sms.manage']), user: { id: 'u1' }, audit, service: { from: fromWithError, rpc: async () => state.rpc } } }
+    for (const [op, msg] of [['retire', 'Retire failed.'], ['release', 'Release failed.']]) {
+      const res = await POST(post({ op, id: 't1', code: '123456' }))
+      expect(res.status).toBe(500)
+      expect((await res.json()).error).toBe(msg)
+    }
+    expect(invalidate).not.toHaveBeenCalled()
+    expect(audit).not.toHaveBeenCalled()
+  })
+
+  it('without a template id, reads nothing, asks for no step-up and changes nothing', async () => {
+    for (const op of ['retire', 'release']) expect((await POST(post({ op }))).status).toBe(400)
+    expect(state.filters).toEqual([])
+    expect(stepUp).not.toHaveBeenCalled()
+    expect(state.updates).toHaveLength(0)
+  })
+
+  it('a quarantine with no date or failures recorded can still be released, and the audit row says so', async () => {
+    await POST(post({ op: 'release', id: 't1', code: '123456' }))
+    expect(audit).toHaveBeenCalledWith('sms.template_release', expect.objectContaining({ metadata: expect.objectContaining({ quarantinedAt: null, failureCount: 0, hardFail: false }) }))
+  })
+
+  it('returns the new row so the panel can show it without a reload', async () => {
+    const body = await (await POST(post({ op: 'retire', id: 't1', code: '123456' }))).json()
+    expect(body).toEqual({ ok: true, template: { status: 'retired', retired_at: expect.any(String), ai_enabled: false, updated_at: expect.any(String) } })
+  })
+})

@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   perms: ['support.view', 'support.reply', 'support.manage'] as string[],
   media: [] as Array<{ attachments: unknown }>,
   updates: [] as unknown[],
+  todos: vi.fn(async (..._a: unknown[]) => 0),
   inserts: [] as Array<[string, unknown]>,
 }))
 vi.mock('server-only', () => ({}))
@@ -24,7 +25,7 @@ vi.mock('@/lib/server/userDictionary', () => ({ getUserDictionary: async () => (
 vi.mock('@/lib/admin/permissions', () => ({ can: (_p: unknown, k: string) => h.perms.includes(k) }))
 vi.mock('@/lib/server/adminEvents', () => ({ emitAdminEvent: h.adminEvent }))
 vi.mock('@/lib/server/admin/targets', () => ({ UUID_RE: /^[0-9a-f-]{36}$/i }))
-vi.mock('@/lib/server/admin/todos', () => ({ resolveAdminTodos: async () => 0, assignAdminTodos: async () => undefined }))
+vi.mock('@/lib/server/admin/todos', () => ({ resolveAdminTodos: (...a: unknown[]) => h.todos(...a), assignAdminTodos: async () => undefined }))
 vi.mock('@/lib/server/admin/bodySchemas', () => ({ ticketUpdateBody: {}, readValidated: async () => h.body }))
 vi.mock('@/lib/server/admin/guard', () => {
   const table = (name: string) => {
@@ -369,5 +370,33 @@ describe('review fixes', () => {
     h.body = { op: 'linear_link', ref: 'BUD-2' }
     expect((await call()).status).toBe(403)
     expect(h.updates).toEqual([])
+  })
+})
+
+describe('an empty update is refused (7cdae292)', () => {
+  it('answers 400 and audits nothing, clears no to-do and touches nothing', async () => {
+    for (const body of [{ op: 'update' }, { op: 'update', note: 'stray field' }]) {
+      h.body = body
+      const res = await call()
+      expect(res.status).toBe(400)
+      expect((await res.json()).error).toBe('Nothing to update.')
+    }
+    expect(h.audit).not.toHaveBeenCalled()
+    expect(h.todos).not.toHaveBeenCalled()
+    expect(h.rpc).not.toHaveBeenCalled()
+    expect(h.updates).toEqual([])
+  })
+
+  it('an update that only clears the tags is not empty', async () => {
+    h.body = { op: 'update', tags: [] }
+    expect((await call()).status).toBe(200)
+    expect(h.updates).toEqual([{ tags: [] }])
+    expect(h.audit).toHaveBeenCalledWith('support.ticket_update', expect.anything())
+    expect(h.todos).toHaveBeenCalled()
+  })
+
+  it('unassigning (assignee null) is not empty either', async () => {
+    h.body = { op: 'update', assigneeId: null }
+    expect((await call()).status).toBe(200)
   })
 })

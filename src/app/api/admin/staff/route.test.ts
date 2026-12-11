@@ -283,3 +283,46 @@ describe('set_role_color', () => {
     expect(role('night').color).toBe('cat-1')
   })
 })
+
+describe('invite: extra permissions are refused, never silently dropped (7cdae292)', () => {
+  const invited = (email: string) => db.admin_staff!.find((r) => r.email === email)
+  const invite = (extraPermissions: string[], roleKey = 'desk', email = 'new@x.com') => post({ op: 'invite', email, roleKey, extraPermissions, sendEmail: false })
+  beforeEach(() => {
+    db.admin_roles!.push({ key: 'desk', rank: 50, permissions: ['support.view'], is_system: false, updated_at: 'v-desk', name: 'Desk', description: '' })
+    actor.current = { key: 'support_lead', rank: 20, perms: ['roles.manage', 'staff.manage', 'support.view', 'support.reply'] }
+  })
+
+  it('a delegate may hand out an extra they hold', async () => {
+    const r = await invite(['support.reply'])
+    expect(r.status).toBe(200)
+    expect(invited('new@x.com')).toMatchObject({ role_key: 'desk', extra_permissions: ['support.reply'] })
+  })
+
+  it('one extra the delegate lacks refuses the whole invite: nobody is added with the rest', async () => {
+    const r = await invite(['support.reply', 'users.view'])
+    expect(r.status).toBe(403)
+    expect(r.body.error).toMatch(/hold yourself/)
+    expect(invited('new@x.com')).toBeUndefined()
+  })
+
+  it('an owner-only extra is refused for the owner too', async () => {
+    actor.current = { key: 'owner', rank: 0, perms: ['*'] }
+    for (const p of ['users.delete', 'financial.approve', 'notify.email_optout']) {
+      const r = await invite(['support.reply', p])
+      expect(r.status, p).toBe(403)
+      expect(r.body.error).toMatch(/Owner-only/)
+    }
+    expect(invited('new@x.com')).toBeUndefined()
+  })
+
+  it('stores each extra once and leaves out names that are not permissions', async () => {
+    const r = await invite(['support.reply', 'support.reply', 'not.a.permission'])
+    expect(r.status).toBe(200)
+    expect(invited('new@x.com')!.extra_permissions).toEqual(['support.reply'])
+  })
+
+  it('an invite with no extras still works and stores none', async () => {
+    expect((await invite([])).status).toBe(200)
+    expect(invited('new@x.com')!.extra_permissions).toEqual([])
+  })
+})

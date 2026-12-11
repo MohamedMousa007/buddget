@@ -33,4 +33,30 @@ describe('proxy: /api/health', () => {
     await proxy(req).catch(() => undefined)
     expect(createServerClient).toHaveBeenCalled()
   })
+
+  it('answers the app CORS preflight for the probe without touching Supabase', async () => {
+    const { proxy } = await import('@/proxy')
+    const req = new NextRequest('https://buddget.app/api/health', { method: 'OPTIONS', headers: { host: 'buddget.app', origin: 'capacitor://localhost' } })
+    const res = await proxy(req)
+    expect(res.status).toBe(204)
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('capacitor://localhost')
+    expect(createServerClient).not.toHaveBeenCalled()
+  })
+
+  it('gives a foreign origin no CORS header, and still never touches Supabase', async () => {
+    const { proxy } = await import('@/proxy')
+    const req = new NextRequest('https://buddget.app/api/health', { headers: { host: 'buddget.app', origin: 'https://evil.example' } })
+    const res = await proxy(req)
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBeNull()
+    expect(createServerClient).not.toHaveBeenCalled()
+  })
+
+  it('skips Supabase only for the exact probe path, not for /api/health/deep or look-alikes', async () => {
+    const { proxy } = await import('@/proxy')
+    for (const path of ['/api/health/deep', '/api/healthz', '/api/health-check']) {
+      createServerClient.mockClear()
+      await proxy(new NextRequest(`https://buddget.app${path}`, { headers: { host: 'buddget.app', origin: 'https://localhost' } })).catch(() => undefined)
+      expect(createServerClient, path).toHaveBeenCalled()
+    }
+  })
 })

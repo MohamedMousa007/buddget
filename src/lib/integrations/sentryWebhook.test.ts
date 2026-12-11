@@ -80,3 +80,35 @@ describe('freshHook', () => {
     expect(freshHook('abc', now)).toBe(false)
   })
 })
+
+describe('environment and native frames: edges (BUD-126)', () => {
+  const base = { title: 'Boom', issue_id: 1, datetime: '2026-12-11T10:00:00Z', tags: [] as string[][] }
+  const env = (e: object) => parseCrashEvent({ data: { event: { ...base, ...e } } })!.environment
+
+  it('treats a blank or non-text environment as none (kept), and cuts a long one to 64 characters', () => {
+    expect(env({ environment: '   ' })).toBeNull()
+    expect(env({ environment: 42 })).toBeNull()
+    expect(env({ environment: 'x'.repeat(100) })).toBe('x'.repeat(64))
+    expect(env({ environment: '', tags: [['environment', 'development']] })).toBe('development')
+  })
+
+  it('keeps only the exact name production', () => {
+    expect(fromProduction({ environment: 'staging' })).toBe(false)
+    expect(fromProduction({ environment: 'Production' })).toBe(false)
+    expect(fromProduction({ environment: null })).toBe(true)
+  })
+
+  it('reads an image name from a Windows-style path, keeps a line number 0, and ignores blank names', () => {
+    expect(frameLine({ symbol: 'f', package: 'C:\\app\\libfoo.dll', instruction_addr: '0x1' })).toBe('  at f (libfoo.dll 0x1)')
+    expect(frameLine({ function: 'g', filename: 'g.js', lineno: 0 })).toBe('  at g (g.js:0)')
+    expect(frameLine({ function: '  ', raw_function: 'raw', filename: '', package: '/x/App', lineno: 7 })).toBe('  at raw (App:7)')
+  })
+
+  it('never lets a huge native stack past the stored limit', () => {
+    const frames = Array.from({ length: 200 }, (_, i) => ({ symbol: `s${i}_${'y'.repeat(300)}`, package: '/x/App', instruction_addr: `0x${i}` }))
+    const values = Array.from({ length: 5 }, () => ({ type: 'Crash', value: 'v', stacktrace: { frames } }))
+    const stack = parseCrashEvent({ data: { event: { ...base, exception: { values } } } })!.stack!
+    expect(stack.length).toBeLessThanOrEqual(6000)
+    expect(stack.split('\n').filter((l) => l.startsWith('  at ')).length).toBeLessThanOrEqual(5 * 25)
+  })
+})

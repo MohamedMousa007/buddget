@@ -39,3 +39,14 @@ describe('reconnectDelay (BUD-127)', () => {
     expect(reconnectDelay(() => 0.999)).toBe(4_997)
   })
 })
+
+describe('reconnectDelay bounds (BUD-127)', () => {
+  it('is always a whole number of ms in [2 s, 5 s), with the real random source too', () => {
+    for (let i = 0; i < 200; i++) {
+      const ms = reconnectDelay()
+      expect(Number.isInteger(ms)).toBe(true)
+      expect(ms).toBeGreaterThanOrEqual(2_000)
+      expect(ms).toBeLessThan(5_000)
+    }
+  })
+})

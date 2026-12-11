@@ -922,3 +922,20 @@ test('BUD-130', 'a quarterly cost with no due date inside the look-ahead is left
   const pl = quick(p, { asOf: '2026-12-01' })
   ok(pl.n.irregular.find((x: Loose) => x.id === 'sp.club')?.due === '2027-06-15' && !pl.warnings.some((x: Loose) => x.code === 'not_due_yet'), 'due on its start date')
 })
+test('BUD-130b', 'the look-ahead edge, a past quarterly start, a far yearly date, and a plan made only of such costs', () => {
+  const quarterly = (anchor: Loose): Loose => ({ id: 'sp.club', cat: 'subscriptions.item', label: 'Club', value: E(900), cadence: { type: 'quarterly', anchor }, prov: conf })
+  const at = (spend: Loose) => { const p = base(); p.spend = [spend]; return quick(p, { asOf: '2026-12-01' }) }
+  // The look-ahead runs 13 months from the plan date and its last day is excluded: 2027-12-31 is in, 2028-01-01 is out.
+  ok(at(quarterly('2027-12-31')).n.irregular.find((x: Loose) => x.id === 'sp.club')?.due === '2027-12-31', 'last day inside the look-ahead')
+  const edge = at(quarterly('2028-01-01'))
+  const w = edge.warnings.find((x: Loose) => x.id === 'sp.club')
+  ok(!edge.n.irregular.some((x: Loose) => x.id === 'sp.club') && w?.code === 'not_due_yet' && String(w.detail).includes('2028-01-01'), `first day after the look-ahead is left out and names it (${w?.detail})`)
+  // A quarterly cost that started years ago is due on its next quarter, not left out.
+  ok(at(quarterly('2020-02-15')).n.irregular.find((x: Loose) => x.id === 'sp.club')?.due === '2027-02-15', 'past start: next quarter')
+  // A yearly bill whose next date is far out is looked for from that date, so it always has one.
+  const yearly = at({ id: 'sp.ins', cat: 'subscriptions.item', label: 'Insurance', value: E(6000), cadence: { type: 'annual', month: 3, day: 1, next: '2029-03-01' }, prov: conf })
+  ok(yearly.n.irregular.find((x: Loose) => x.id === 'sp.ins')?.due === '2029-03-01' && !yearly.warnings.some((x: Loose) => x.code === 'not_due_yet'), 'far yearly date kept')
+  // A plan whose only cost is left out this way still builds, holds nothing back for it and keeps every invariant.
+  invariants(edge, 'BUD-130b')
+  ok(!edge.alloc.lines.some((l: Loose) => l.id === 'sp.club'), 'nothing is set aside for a cost left out')
+})
