@@ -76,6 +76,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
+    "eslint-plugin-react-hooks": "7.0.1",
     "pg": "^8.23.1",
     "sharp": "^0.35.5",
     "tailwindcss": "^4",
@@ -84,6 +85,6 @@
   },
   "overrides": {
     "tar": "8.0.5",
-    "eslint-plugin-react-hooks": "7.0.1"
+    "eslint-plugin-react-hooks": "$eslint-plugin-react-hooks"
   }
 }
