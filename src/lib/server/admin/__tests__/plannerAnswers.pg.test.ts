@@ -55,7 +55,10 @@ describe.skipIf(!applied)('planner_answers (migration 0385)', () => {
     await adminPool().query('insert into public.planner_answers (id, user_id, q, body, answered_at) values ($1, $2, $3, $4::jsonb, $5)', [a.id, a.user_id, a.q, a.body, a.answered_at])
     await as('authenticated', ben, async (c) => {
       expect((await c.query('select id from public.planner_answers where id = $1', [a.id])).rowCount).toBe(0)
+      // A failed statement aborts the transaction; the savepoint lets the update below still run.
+      await c.query('savepoint s1')
       await expect(insert(c, answer(ann))).rejects.toMatchObject({ code: '42501' })
+      await c.query('rollback to savepoint s1')
       expect((await c.query(`update public.planner_answers set q = 'x' where id = $1`, [a.id])).rowCount).toBe(0)
     })
     await adminPool().query('delete from public.planner_answers where id = $1', [a.id])
@@ -82,15 +85,16 @@ describe.skipIf(!applied)('planner_answers (migration 0385)', () => {
   })
 
   it('a tombstone moves updated_at, so the delta pull sees it', async () => {
+    // now() is fixed for a whole transaction, so the insert and the tombstone run in two, as they do in the app.
+    const a = answer(ann)
+    await adminPool().query('insert into public.planner_answers (id, user_id, q, body, answered_at) values ($1, $2, $3, $4::jsonb, $5)', [a.id, a.user_id, a.q, a.body, a.answered_at])
+    const before = (await adminPool().query('select updated_at from public.planner_answers where id = $1', [a.id])).rows[0].updated_at
     await as('authenticated', ann, async (c) => {
-      const a = answer(ann)
-      await insert(c, a)
-      const before = (await c.query('select updated_at from public.planner_answers where id = $1', [a.id])).rows[0].updated_at
-      await c.query('select pg_sleep(0.01)')
       await c.query(`update public.planner_answers set deleted_at = now(), edited_at = now() + interval '1 second' where id = $1`, [a.id])
       const after = (await c.query('select updated_at from public.planner_answers where id = $1', [a.id])).rows[0].updated_at
       expect(Date.parse(after)).toBeGreaterThan(Date.parse(before))
     })
+    await adminPool().query('delete from public.planner_answers where id = $1', [a.id])
   })
 
   it('sync_pull lists the table (live rows with no cursor) and sync_changed_since probes it', async () => {
