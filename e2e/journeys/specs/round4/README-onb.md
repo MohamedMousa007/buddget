@@ -67,6 +67,7 @@ Run: `QA_BASE=https://dev.buddget.app QA_WORKERS=1 npx playwright test e2e/journ
 | | N5 / N6 / N7 / N8 | push allowed / Not now (later + time) / OS denied / plugin rejects (UI-06 note) |
 | | N9 | iOS armed, no SMS: "Not confirmed yet" |
 | | N10 | app record at Automate resumes on the web at budget (5 of 5) |
+| onb-9-continue-crash | ONB-9 | About -> Continue reaches the next step: no "buddget hit a problem" screen and no "is not a function" page error (wave 1 re-run P1, scrollTo effect returned a Promise as cleanup) |
 
 ## Not covered
 - Matrix rows 10, 12-16, 17 as journeys (equivalent classes covered by M-rows, I3/I8, G3).
