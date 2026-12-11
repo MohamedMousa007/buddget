@@ -117,10 +117,11 @@ jobs:
       - name: Production dependency audit (high and critical)
         run: node scripts/audit-gate.mjs
 
-  # The six *.pg.test.ts admin suites skip silently without QA_PG_URL. scripts/qa/setup.sh builds a stub auth schema
+  # The *.pg.test.ts suites skip silently without QA_PG_URL. scripts/qa/setup.sh builds a stub auth schema
   # (base.sql), the live public/private schema snapshot (schema.live.sql) and config seed rows on a plain Postgres,
-  # so an ephemeral service container is enough. The suites share one database, so they run one file at a time. continue-on-error until this job has proven
-  # stable on a real runner (it could only be validated locally, not on GitHub Actions).
+  # so an ephemeral service container is enough. The suites share one database, so they run one file at a time.
+  # Required since Dec 11. When a migration changes what these suites touch, regenerate schema.live.sql
+  # (scripts/qa/schema-snapshot.sql) in the same change, or this job fails on the missing columns.
   pg-admin-tests:
     runs-on: ubuntu-latest
     services:
