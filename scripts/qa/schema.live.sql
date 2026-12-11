@@ -1,4 +1,4 @@
--- GENERATED from the live schema of project tzioppxwsljhlglyducm (structure only, no rows) on 2026-11-29 by the queries in
+-- GENERATED from the live schema of project tzioppxwsljhlglyducm (structure only, no rows) on 2026-12-11 by the queries in
 -- schema-snapshot.sql. Do not hand-edit; regenerate it. setup.sh loads it after base.sql with check_function_bodies off.
 create type public.budget_entry_mode as enum ('amount','percent_of_income');
 create type public.budget_household as enum ('solo','partner','family');
@@ -24,6 +24,9 @@ create type public.savings_type as enum ('bank','cash','gold','crypto','stock','
 create type public.subscription_billing_cycle as enum ('weekly','monthly','quarterly','yearly','semiannual');
 create type public.subscription_status as enum ('active','paused','cancelled','trial');
 create type public.theme_mode as enum ('dark','light');
+create sequence if not exists public.admin_todos_number_seq;
+create sequence if not exists public.admin_notification_deliveries_id_seq;
+create sequence if not exists public.support_ticket_events_id_seq;
 create sequence if not exists public.ai_model_alerts_id_seq;
 create sequence if not exists public.loyalty_seasonal_freezes_id_seq;
 create sequence if not exists public.member_number_seq;
@@ -135,6 +138,25 @@ create table public.admin_metrics_cache (
   value jsonb not null,
   computed_at timestamp with time zone default now() not null
 );
+create table public.admin_notification_deliveries (
+  id bigint generated always as identity not null,
+  todo_id uuid not null,
+  staff_id uuid not null,
+  channel text not null,
+  step smallint not null,
+  status text default 'queued'::text not null,
+  detail text,
+  created_at timestamp with time zone default now() not null,
+  sent_at timestamp with time zone
+);
+create table public.admin_notify_routes (
+  event_key text not null,
+  role_key text not null,
+  push boolean default true not null,
+  email boolean default true not null,
+  updated_by uuid,
+  updated_at timestamp with time zone default now() not null
+);
 create table public.admin_roles (
   key text not null,
   name text not null,
@@ -142,7 +164,9 @@ create table public.admin_roles (
   rank integer not null,
   permissions text[] default '{}'::text[] not null,
   is_system boolean default false not null,
-  created_at timestamp with time zone default now() not null
+  created_at timestamp with time zone default now() not null,
+  color text,
+  updated_at timestamp with time zone default now() not null
 );
 create table public.admin_sessions (
   id uuid default gen_random_uuid() not null,
@@ -168,7 +192,58 @@ create table public.admin_staff (
   invited_by uuid,
   created_at timestamp with time zone default now() not null,
   updated_at timestamp with time zone default now() not null,
-  last_login_at timestamp with time zone
+  last_login_at timestamp with time zone,
+  notify_email boolean default true not null,
+  denied_permissions text[] default '{}'::text[] not null
+);
+create table public.admin_todos (
+  id uuid default gen_random_uuid() not null,
+  number bigint generated always as identity not null,
+  event_key text not null,
+  dedupe_key text not null,
+  source_gen text default ''::text not null,
+  source_type text,
+  source_id text,
+  source_uuid uuid generated always as (
+CASE
+    WHEN (source_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'::text) THEN (source_id)::uuid
+    ELSE NULL::uuid
+END) stored,
+  source_num bigint generated always as (
+CASE
+    WHEN (source_id ~ '^[0-9]{1,18}$'::text) THEN (source_id)::bigint
+    ELSE NULL::bigint
+END) stored,
+  ref_number bigint,
+  title text not null,
+  body text,
+  severity text not null,
+  status text default 'open'::text not null,
+  assignee_staff_id uuid,
+  created_by uuid,
+  due_at timestamp with time zone not null,
+  next_remind_at timestamp with time zone,
+  last_notified_at timestamp with time zone,
+  remind_count smallint default 0 not null,
+  escalated_at timestamp with time zone,
+  escalated_count smallint,
+  backup_escalated_at timestamp with time zone,
+  snoozed_until timestamp with time zone,
+  snooze_reason text,
+  closed_at timestamp with time zone,
+  closed_by uuid,
+  close_reason text,
+  created_at timestamp with time zone default now() not null,
+  updated_at timestamp with time zone default now() not null
+);
+create table public.admin_trusted_devices (
+  id uuid default gen_random_uuid() not null,
+  user_id uuid not null,
+  token_hash text not null,
+  label text,
+  created_at timestamp with time zone default now() not null,
+  expires_at timestamp with time zone not null,
+  last_used_at timestamp with time zone
 );
 create table public.admin_user_notes (
   id uuid default gen_random_uuid() not null,
@@ -432,7 +507,8 @@ create table public.budget_plans (
   income_override numeric,
   rationale jsonb,
   engine_version text,
-  edited_at timestamp with time zone default now() not null
+  edited_at timestamp with time zone default now() not null,
+  planner jsonb
 );
 create table public.budget_subcategories (
   id uuid default gen_random_uuid() not null,
@@ -446,6 +522,18 @@ create table public.budget_subcategories (
   updated_at timestamp with time zone default now() not null,
   deleted_at timestamp with time zone,
   edited_at timestamp with time zone default now() not null
+);
+create table public.card_credit_rules (
+  user_id uuid not null,
+  card_payment_method_id uuid not null,
+  key text not null,
+  label text not null,
+  answers integer default 0 not null,
+  evidence uuid[] default '{}'::uuid[] not null,
+  template_version integer default 1 not null,
+  created_at timestamp with time zone default now() not null,
+  demoted_at timestamp with time zone,
+  updated_at timestamp with time zone default now() not null
 );
 create table public.client_crash_events (
   crash_id uuid not null,
@@ -498,7 +586,12 @@ create table public.debt_payments (
   rate_at_entry numeric,
   sms_log_id uuid,
   funded_from_savings_tx_id uuid,
-  edited_at timestamp with time zone default now() not null
+  edited_at timestamp with time zone default now() not null,
+  credit_label text,
+  credit_key text,
+  credit_auto boolean default false not null,
+  credit_answered_at timestamp with time zone,
+  credit_pair_category text
 );
 create table public.debts (
   id uuid default gen_random_uuid() not null,
@@ -549,7 +642,17 @@ create table public.debts (
   principal_at timestamp with time zone,
   default_payment_method_id uuid,
   installment_item_type text,
-  installment_item_icon text
+  installment_item_icon text,
+  written_off_at timestamp with time zone,
+  written_off_amount numeric,
+  apr numeric(7,3),
+  rate_type text,
+  standing text,
+  repayment_agreed boolean,
+  expected_by date,
+  pays_in_full text,
+  card_payment numeric(16,2),
+  statement_day smallint
 );
 create table public.email_log (
   id uuid default gen_random_uuid() not null,
@@ -645,7 +748,8 @@ create table public.expenses (
   refunded_amount numeric,
   server_rev integer default 0,
   account_amount numeric,
-  to_account_amount numeric
+  to_account_amount numeric,
+  matched_sms_log_id uuid
 );
 create table public.feature_flags (
   key text not null,
@@ -956,6 +1060,18 @@ create table public.paywall_views (
   platform text,
   source text,
   viewed_at timestamp with time zone default now() not null
+);
+create table public.planner_answers (
+  id uuid default gen_random_uuid() not null,
+  user_id uuid not null,
+  q text not null,
+  body jsonb not null,
+  answered_at timestamp with time zone not null,
+  v smallint default 1 not null,
+  created_at timestamp with time zone default now() not null,
+  updated_at timestamp with time zone default now() not null,
+  edited_at timestamp with time zone default now() not null,
+  deleted_at timestamp with time zone
 );
 create table public.plans (
   key text not null,
@@ -1601,6 +1717,22 @@ create table public.subscriptions (
   my_share numeric,
   edited_at timestamp with time zone default now() not null
 );
+create table public.support_ticket_assignees (
+  ticket_id uuid not null,
+  staff_id uuid not null,
+  added_by uuid,
+  added_at timestamp with time zone default now() not null
+);
+create table public.support_ticket_events (
+  id bigint generated always as identity not null,
+  ticket_id uuid not null,
+  kind text not null,
+  from_value text,
+  to_value text,
+  actor_type text not null,
+  actor_staff_id uuid,
+  created_at timestamp with time zone default now() not null
+);
 create table public.support_ticket_messages (
   id uuid default gen_random_uuid() not null,
   ticket_id uuid not null,
@@ -1652,7 +1784,21 @@ create table public.support_tickets (
   staff_last_read_at timestamp with time zone,
   csat_rating smallint,
   csat_comment text,
-  csat_at timestamp with time zone
+  csat_at timestamp with time zone,
+  reopen_count smallint default 0 not null,
+  closed_by text,
+  sla_started_at timestamp with time zone,
+  sla_paused_at timestamp with time zone,
+  sla_paused_seconds integer default 0 not null,
+  priority_suggested text,
+  priority_reasons text[] default '{}'::text[] not null,
+  linear_marker_nonce text
+);
+create table public.support_upload_reservations (
+  path text not null,
+  user_id uuid not null,
+  bytes bigint not null,
+  expires_at timestamp with time zone not null
 );
 create table public.trial_claims (
   email_key text not null,
@@ -1690,7 +1836,12 @@ create table public.user_devices (
   sms_queue_reported_at timestamp with time zone,
   sms_evicted_count integer default 0 not null,
   first_sms_at timestamp with time zone,
-  install_key text
+  install_key text,
+  sms_queue_own_count integer,
+  sms_queue_other_count integer,
+  sms_queue_unowned_count integer,
+  sms_bg_result text,
+  sms_bg_at timestamp with time zone
 );
 create table public.user_entitlements (
   user_id uuid not null,
@@ -1786,6 +1937,14 @@ alter table public.admin_biometric_devices add constraint admin_biometric_device
 alter table public.admin_credentials add constraint admin_credentials_pkey PRIMARY KEY (user_id);
 alter table public.admin_financial_exclusions add constraint admin_financial_exclusions_pkey PRIMARY KEY (user_id);
 alter table public.admin_metrics_cache add constraint admin_metrics_cache_pkey PRIMARY KEY (key);
+alter table public.admin_notification_deliveries add constraint admin_notification_deliveries_channel_check CHECK ((channel = ANY (ARRAY['push'::text, 'email'::text])));
+alter table public.admin_notification_deliveries add constraint admin_notification_deliveries_detail_check CHECK ((char_length(detail) <= 120));
+alter table public.admin_notification_deliveries add constraint admin_notification_deliveries_pkey PRIMARY KEY (id);
+alter table public.admin_notification_deliveries add constraint admin_notification_deliveries_status_check CHECK ((status = ANY (ARRAY['queued'::text, 'sent'::text, 'failed'::text, 'skipped'::text, 'digested'::text])));
+alter table public.admin_notification_deliveries add constraint admin_notification_deliveries_todo_id_staff_id_channel_step_key UNIQUE (todo_id, staff_id, channel, step);
+alter table public.admin_notify_routes add constraint admin_notify_routes_event_key_check CHECK ((char_length(event_key) <= 64));
+alter table public.admin_notify_routes add constraint admin_notify_routes_pkey PRIMARY KEY (event_key, role_key);
+alter table public.admin_roles add constraint admin_roles_color_check CHECK (((color IS NULL) OR (color ~ '^cat-[1-6]$'::text)));
 alter table public.admin_roles add constraint admin_roles_key_check CHECK ((key ~ '^[a-z][a-z0-9_]{1,31}$'::text));
 alter table public.admin_roles add constraint admin_roles_pkey PRIMARY KEY (key);
 alter table public.admin_roles add constraint admin_roles_rank_check CHECK ((rank >= 0));
@@ -1795,6 +1954,23 @@ alter table public.admin_sessions add constraint admin_sessions_token_hash_key U
 alter table public.admin_staff add constraint admin_staff_pkey PRIMARY KEY (id);
 alter table public.admin_staff add constraint admin_staff_status_check CHECK ((status = ANY (ARRAY['active'::text, 'suspended'::text])));
 alter table public.admin_staff add constraint admin_staff_user_id_key UNIQUE (user_id);
+alter table public.admin_todos add constraint admin_todos_body_check CHECK ((char_length(body) <= 500));
+alter table public.admin_todos add constraint admin_todos_close_reason_check CHECK ((char_length(close_reason) <= 500));
+alter table public.admin_todos add constraint admin_todos_dedupe_key_check CHECK ((char_length(dedupe_key) <= 200));
+alter table public.admin_todos add constraint admin_todos_event_key_check CHECK ((char_length(event_key) <= 64));
+alter table public.admin_todos add constraint admin_todos_number_key UNIQUE (number);
+alter table public.admin_todos add constraint admin_todos_pkey PRIMARY KEY (id);
+alter table public.admin_todos add constraint admin_todos_severity_check CHECK ((severity = ANY (ARRAY['urgent'::text, 'high'::text, 'normal'::text, 'low'::text])));
+alter table public.admin_todos add constraint admin_todos_snooze_reason_check CHECK ((char_length(snooze_reason) <= 300));
+alter table public.admin_todos add constraint admin_todos_source_gen_check CHECK ((char_length(source_gen) <= 40));
+alter table public.admin_todos add constraint admin_todos_source_id_check CHECK ((char_length(source_id) <= 100));
+alter table public.admin_todos add constraint admin_todos_source_type_check CHECK ((char_length(source_type) <= 40));
+alter table public.admin_todos add constraint admin_todos_status_check CHECK ((status = ANY (ARRAY['open'::text, 'snoozed'::text, 'done'::text, 'auto_closed'::text, 'dismissed'::text])));
+alter table public.admin_todos add constraint admin_todos_title_check CHECK ((char_length(title) <= 160));
+alter table public.admin_trusted_devices add constraint admin_trusted_devices_label_check CHECK (((label IS NULL) OR (char_length(label) <= 300)));
+alter table public.admin_trusted_devices add constraint admin_trusted_devices_pkey PRIMARY KEY (id);
+alter table public.admin_trusted_devices add constraint admin_trusted_devices_token_hash_check CHECK ((char_length(token_hash) = 64));
+alter table public.admin_trusted_devices add constraint admin_trusted_devices_token_hash_key UNIQUE (token_hash);
 alter table public.admin_user_notes add constraint admin_user_notes_body_check CHECK (((char_length(body) >= 1) AND (char_length(body) <= 5000)));
 alter table public.admin_user_notes add constraint admin_user_notes_pkey PRIMARY KEY (id);
 alter table public.advisor_free_uses add constraint advisor_free_uses_pkey PRIMARY KEY (id);
@@ -1842,9 +2018,12 @@ alter table public.budget_plans add constraint budget_plans_income_override_sane
 alter table public.budget_plans add constraint budget_plans_intent_check CHECK ((intent = ANY (ARRAY['balanced'::text, 'saver'::text, 'debt_crusher'::text, 'custom'::text])));
 alter table public.budget_plans add constraint budget_plans_origin_check CHECK ((origin = ANY (ARRAY['ai'::text, 'manual'::text, 'template'::text, 'clone'::text])));
 alter table public.budget_plans add constraint budget_plans_pkey PRIMARY KEY (id);
+alter table public.budget_plans add constraint budget_plans_planner_check CHECK (((planner IS NULL) OR (pg_column_size(planner) <= 32768)));
 alter table public.budget_plans add constraint budget_plans_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'ready'::text, 'archived'::text])));
 alter table public.budget_subcategories add constraint budget_subcategories_amount_sane CHECK (((amount IS NULL) OR ((amount > '-10000000000000000'::numeric) AND (amount < '10000000000000000'::numeric))));
 alter table public.budget_subcategories add constraint budget_subcategories_pkey PRIMARY KEY (id);
+alter table public.card_credit_rules add constraint card_credit_rules_label_check CHECK ((label = ANY (ARRAY['card_payment'::text, 'refund'::text, 'cashback'::text, 'card_credit'::text, 'income'::text, 'person_repayment'::text])));
+alter table public.card_credit_rules add constraint card_credit_rules_pkey PRIMARY KEY (user_id, card_payment_method_id, key);
 alter table public.client_crash_events add constraint client_crash_events_pkey PRIMARY KEY (crash_id, event_id);
 alter table public.client_crashes add constraint client_crashes_fingerprint_release_key UNIQUE (fingerprint, release);
 alter table public.client_crashes add constraint client_crashes_level_check CHECK ((level = ANY (ARRAY['fatal'::text, 'error'::text, 'warning'::text, 'info'::text])));
@@ -1853,16 +2032,23 @@ alter table public.client_crashes add constraint client_crashes_status_check CHE
 alter table public.coming_soon_interest add constraint coming_soon_interest_feature_check CHECK ((feature = ANY (ARRAY['partner_sharing'::text, 'advanced_insights'::text])));
 alter table public.coming_soon_interest add constraint coming_soon_interest_pkey PRIMARY KEY (user_id, feature);
 alter table public.debt_payments add constraint debt_payments_amount_pos CHECK (((amount > (0)::numeric) AND (amount < '10000000000000000'::numeric)));
+alter table public.debt_payments add constraint debt_payments_credit_label_check CHECK ((credit_label = ANY (ARRAY['card_credit'::text, 'cashback'::text, 'income'::text, 'person_repayment'::text])));
 alter table public.debt_payments add constraint debt_payments_date_sane CHECK (((payment_date IS NULL) OR ((payment_date >= '2000-01-01'::date) AND (payment_date < '2100-01-01'::date))));
 alter table public.debt_payments add constraint debt_payments_money_sane CHECK ((((amount_in_base IS NULL) OR ((amount_in_base > '-10000000000000000'::numeric) AND (amount_in_base < '10000000000000000'::numeric))) AND ((amount_in_debt_unit IS NULL) OR ((amount_in_debt_unit > '-10000000000000000'::numeric) AND (amount_in_debt_unit < '10000000000000000'::numeric))) AND ((original_amount IS NULL) OR ((original_amount > '-10000000000000000'::numeric) AND (original_amount < '10000000000000000'::numeric))) AND ((rate_at_entry IS NULL) OR ((rate_at_entry > (0)::numeric) AND (rate_at_entry < '1000000000'::numeric)))));
 alter table public.debt_payments add constraint debt_payments_pkey PRIMARY KEY (id);
+alter table public.debts add constraint debts_apr_check CHECK (((apr IS NULL) OR ((apr >= (0)::numeric) AND (apr <= (200)::numeric))));
+alter table public.debts add constraint debts_card_payment_check CHECK (((card_payment IS NULL) OR ((card_payment >= (0)::numeric) AND (card_payment < '10000000000000000'::numeric))));
 alter table public.debts add constraint debts_installment_item_icon_key CHECK (((installment_item_icon IS NULL) OR ((installment_item_icon ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text) AND (length(installment_item_icon) <= 40))));
 alter table public.debts add constraint debts_installment_item_type_check CHECK (((installment_item_type IS NULL) OR (installment_item_type = ANY (ARRAY['phone'::text, 'laptop'::text, 'appliance'::text, 'furniture'::text, 'car'::text, 'other'::text]))));
 alter table public.debts add constraint debts_minimum_payment_percent_range CHECK (((minimum_payment_percent IS NULL) OR ((minimum_payment_percent >= (0)::numeric) AND (minimum_payment_percent <= (100)::numeric))));
 alter table public.debts add constraint debts_money_sane CHECK ((((amount IS NULL) OR ((amount >= (0)::numeric) AND (amount < '10000000000000000'::numeric))) AND ((credit_limit IS NULL) OR ((credit_limit >= (0)::numeric) AND (credit_limit < '10000000000000000'::numeric))) AND ((installment_amount IS NULL) OR ((installment_amount >= (0)::numeric) AND (installment_amount < '10000000000000000'::numeric))) AND ((remaining_amount IS NULL) OR ((remaining_amount > '-10000000000000000'::numeric) AND (remaining_amount < '10000000000000000'::numeric))) AND ((starting_balance IS NULL) OR ((starting_balance > '-10000000000000000'::numeric) AND (starting_balance < '10000000000000000'::numeric))) AND ((interest_rate IS NULL) OR ((interest_rate >= (0)::numeric) AND (interest_rate < '10000'::numeric)))));
 alter table public.debts add constraint debts_payment_due_day_range CHECK (((payment_due_day IS NULL) OR ((payment_due_day >= 1) AND (payment_due_day <= 31))));
+alter table public.debts add constraint debts_pays_in_full_check CHECK ((pays_in_full = ANY (ARRAY['yes'::text, 'no'::text, 'not_sure'::text])));
 alter table public.debts add constraint debts_pkey PRIMARY KEY (id);
 alter table public.debts add constraint debts_principal_amount_check CHECK (((principal_amount IS NULL) OR (principal_amount > (0)::numeric)));
+alter table public.debts add constraint debts_rate_type_check CHECK ((rate_type = ANY (ARRAY['reducing'::text, 'flat'::text])));
+alter table public.debts add constraint debts_standing_check CHECK ((standing = ANY (ARRAY['legal'::text, 'priority'::text, 'standard'::text, 'relational'::text])));
+alter table public.debts add constraint debts_statement_day_check CHECK (((statement_day >= 1) AND (statement_day <= 31)));
 alter table public.email_log add constraint email_log_pkey PRIMARY KEY (id);
 alter table public.email_log add constraint email_log_source_check CHECK ((source = ANY (ARRAY['auth_hook'::text, 'admin'::text, 'system'::text])));
 alter table public.email_log add constraint email_log_status_check CHECK ((status = ANY (ARRAY['queued'::text, 'sent'::text, 'delivered'::text, 'bounced'::text, 'complained'::text, 'failed'::text])));
@@ -1967,6 +2153,9 @@ alter table public.payment_methods add constraint payment_methods_parent_not_sel
 alter table public.payment_methods add constraint payment_methods_pkey PRIMARY KEY (id);
 alter table public.paywall_views add constraint paywall_views_pkey PRIMARY KEY (id);
 alter table public.paywall_views add constraint paywall_views_platform_check CHECK ((platform = ANY (ARRAY['ios'::text, 'android'::text, 'web'::text])));
+alter table public.planner_answers add constraint planner_answers_body_check CHECK (((jsonb_typeof(body) = 'object'::text) AND (pg_column_size(body) <= 4096)));
+alter table public.planner_answers add constraint planner_answers_pkey PRIMARY KEY (id);
+alter table public.planner_answers add constraint planner_answers_q_check CHECK (((char_length(q) >= 1) AND (char_length(q) <= 120)));
 alter table public.plans add constraint plans_key_check CHECK ((key ~ '^[a-z][a-z0-9_]{1,31}$'::text));
 alter table public.plans add constraint plans_pkey PRIMARY KEY (key);
 alter table public.plans add constraint plans_price_monthly_cents_check CHECK ((price_monthly_cents >= 0));
@@ -2090,12 +2279,19 @@ alter table public.subscriptions add constraint subscriptions_my_share_sane CHEC
 alter table public.subscriptions add constraint subscriptions_pending_amount_sane CHECK (((pending_amount IS NULL) OR ((pending_amount > '-10000000000000000'::numeric) AND (pending_amount < '10000000000000000'::numeric))));
 alter table public.subscriptions add constraint subscriptions_pkey PRIMARY KEY (id);
 alter table public.subscriptions add constraint subscriptions_tracking_check CHECK ((tracking = ANY (ARRAY['sms'::text, 'ask'::text, 'log'::text])));
+alter table public.support_ticket_assignees add constraint support_ticket_assignees_pkey PRIMARY KEY (ticket_id, staff_id);
+alter table public.support_ticket_events add constraint support_ticket_events_actor_type_check CHECK ((actor_type = ANY (ARRAY['user'::text, 'staff'::text, 'system'::text])));
+alter table public.support_ticket_events add constraint support_ticket_events_from_value_check CHECK ((char_length(from_value) <= 80));
+alter table public.support_ticket_events add constraint support_ticket_events_kind_check CHECK ((kind = ANY (ARRAY['created'::text, 'status'::text, 'reopened'::text, 'assigned'::text, 'priority'::text, 'linked'::text])));
+alter table public.support_ticket_events add constraint support_ticket_events_pkey PRIMARY KEY (id);
+alter table public.support_ticket_events add constraint support_ticket_events_to_value_check CHECK ((char_length(to_value) <= 80));
 alter table public.support_ticket_messages add constraint support_ticket_messages_attachments_check CHECK (((jsonb_typeof(attachments) = 'array'::text) AND (jsonb_array_length(attachments) <= 4)));
 alter table public.support_ticket_messages add constraint support_ticket_messages_author_type_check CHECK ((author_type = ANY (ARRAY['user'::text, 'staff'::text, 'system'::text])));
 alter table public.support_ticket_messages add constraint support_ticket_messages_body_check CHECK (((char_length(body) >= 1) AND (char_length(body) <= 10000)));
 alter table public.support_ticket_messages add constraint support_ticket_messages_pkey PRIMARY KEY (id);
 alter table public.support_tickets add constraint support_tickets_board_state_check CHECK ((board_state = ANY (ARRAY['hidden'::text, 'published'::text, 'planned'::text, 'shipped'::text])));
 alter table public.support_tickets add constraint support_tickets_category_check CHECK ((category = ANY (ARRAY['general'::text, 'bug'::text, 'sms'::text, 'sync'::text, 'billing'::text, 'account'::text, 'feature'::text, 'other'::text])));
+alter table public.support_tickets add constraint support_tickets_closed_by_check CHECK ((closed_by = ANY (ARRAY['user'::text, 'staff'::text, 'system'::text])));
 alter table public.support_tickets add constraint support_tickets_csat_comment_check CHECK ((char_length(csat_comment) <= 500));
 alter table public.support_tickets add constraint support_tickets_csat_rating_check CHECK ((csat_rating = ANY (ARRAY['-1'::integer, 1])));
 alter table public.support_tickets add constraint support_tickets_kind_check CHECK ((kind = ANY (ARRAY['support'::text, 'bug'::text, 'feature'::text, 'billing'::text, 'account'::text, 'praise'::text, 'other'::text])));
@@ -2103,11 +2299,14 @@ alter table public.support_tickets add constraint support_tickets_last_message_f
 alter table public.support_tickets add constraint support_tickets_number_key UNIQUE (number);
 alter table public.support_tickets add constraint support_tickets_pkey PRIMARY KEY (id);
 alter table public.support_tickets add constraint support_tickets_priority_check CHECK ((priority = ANY (ARRAY['low'::text, 'normal'::text, 'high'::text, 'urgent'::text])));
+alter table public.support_tickets add constraint support_tickets_priority_suggested_check CHECK ((priority_suggested = ANY (ARRAY['low'::text, 'normal'::text, 'high'::text, 'urgent'::text])));
 alter table public.support_tickets add constraint support_tickets_severity_check CHECK ((severity = ANY (ARRAY['low'::text, 'normal'::text, 'high'::text, 'critical'::text])));
 alter table public.support_tickets add constraint support_tickets_source_check CHECK ((source = ANY (ARRAY['in_app'::text, 'email'::text, 'admin'::text, 'sms_queue'::text])));
-alter table public.support_tickets add constraint support_tickets_status_check CHECK ((status = ANY (ARRAY['open'::text, 'pending'::text, 'resolved'::text, 'closed'::text])));
+alter table public.support_tickets add constraint support_tickets_status_check CHECK ((status = ANY (ARRAY['open'::text, 'in_progress'::text, 'pending'::text, 'resolved'::text, 'closed'::text])));
 alter table public.support_tickets add constraint support_tickets_subject_check CHECK (((char_length(subject) >= 3) AND (char_length(subject) <= 200)));
 alter table public.support_tickets add constraint support_tickets_triage_state_check CHECK ((triage_state = ANY (ARRAY['new'::text, 'auto_triaged'::text, 'needs_human'::text, 'triaged'::text])));
+alter table public.support_upload_reservations add constraint support_upload_reservations_bytes_check CHECK ((bytes > 0));
+alter table public.support_upload_reservations add constraint support_upload_reservations_pkey PRIMARY KEY (path);
 alter table public.trial_claims add constraint trial_claims_pkey PRIMARY KEY (email_key);
 alter table public.trusted_devices add constraint trusted_devices_pkey PRIMARY KEY (user_id, device_id);
 alter table public.trusted_devices add constraint trusted_devices_secret_hash_hex CHECK (((secret_hash IS NULL) OR (secret_hash ~ '^[0-9a-f]{64}$'::text)));
@@ -2152,10 +2351,18 @@ alter table public.admin_access_grants add constraint admin_access_grants_staff_
 alter table public.admin_biometric_devices add constraint admin_biometric_devices_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.admin_credentials add constraint admin_credentials_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.admin_financial_exclusions add constraint admin_financial_exclusions_excluded_by_fkey FOREIGN KEY (excluded_by) REFERENCES admin_staff(id) ON DELETE SET NULL;
+alter table public.admin_notification_deliveries add constraint admin_notification_deliveries_staff_id_fkey FOREIGN KEY (staff_id) REFERENCES admin_staff(id) ON DELETE CASCADE;
+alter table public.admin_notification_deliveries add constraint admin_notification_deliveries_todo_id_fkey FOREIGN KEY (todo_id) REFERENCES admin_todos(id) ON DELETE CASCADE;
+alter table public.admin_notify_routes add constraint admin_notify_routes_role_key_fkey FOREIGN KEY (role_key) REFERENCES admin_roles(key) ON UPDATE CASCADE ON DELETE CASCADE;
+alter table public.admin_notify_routes add constraint admin_notify_routes_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES admin_staff(id) ON DELETE SET NULL;
 alter table public.admin_sessions add constraint admin_sessions_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.admin_staff add constraint admin_staff_invited_by_fkey FOREIGN KEY (invited_by) REFERENCES admin_staff(id) ON DELETE SET NULL;
 alter table public.admin_staff add constraint admin_staff_role_key_fkey FOREIGN KEY (role_key) REFERENCES admin_roles(key) ON UPDATE CASCADE;
 alter table public.admin_staff add constraint admin_staff_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+alter table public.admin_todos add constraint admin_todos_assignee_staff_id_fkey FOREIGN KEY (assignee_staff_id) REFERENCES admin_staff(id) ON DELETE SET NULL;
+alter table public.admin_todos add constraint admin_todos_closed_by_fkey FOREIGN KEY (closed_by) REFERENCES admin_staff(id) ON DELETE SET NULL;
+alter table public.admin_todos add constraint admin_todos_created_by_fkey FOREIGN KEY (created_by) REFERENCES admin_staff(id) ON DELETE SET NULL;
+alter table public.admin_trusted_devices add constraint admin_trusted_devices_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.admin_user_notes add constraint admin_user_notes_staff_id_fkey FOREIGN KEY (staff_id) REFERENCES admin_staff(id) ON DELETE SET NULL;
 alter table public.admin_user_notes add constraint admin_user_notes_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.advisor_free_uses add constraint advisor_free_uses_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
@@ -2184,6 +2391,8 @@ alter table public.budget_plan_activations add constraint budget_plan_activation
 alter table public.budget_plans add constraint budget_plans_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.budget_subcategories add constraint budget_subcategories_category_id_fkey FOREIGN KEY (category_id) REFERENCES budget_categories(id) ON DELETE CASCADE;
 alter table public.budget_subcategories add constraint budget_subcategories_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+alter table public.card_credit_rules add constraint card_credit_rules_card_payment_method_id_fkey FOREIGN KEY (card_payment_method_id) REFERENCES payment_methods(id) ON DELETE CASCADE;
+alter table public.card_credit_rules add constraint card_credit_rules_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.client_crash_events add constraint client_crash_events_crash_id_fkey FOREIGN KEY (crash_id) REFERENCES client_crashes(id) ON DELETE CASCADE;
 alter table public.client_crashes add constraint client_crashes_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
 alter table public.coming_soon_interest add constraint coming_soon_interest_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
@@ -2199,6 +2408,7 @@ alter table public.email_log add constraint email_log_user_id_fkey FOREIGN KEY (
 alter table public.expenses add constraint expenses_linked_debt_id_fkey FOREIGN KEY (linked_debt_id) REFERENCES debts(id) ON DELETE SET NULL;
 alter table public.expenses add constraint expenses_linked_debt_payment_id_fkey FOREIGN KEY (linked_debt_payment_id) REFERENCES debt_payments(id) ON DELETE SET NULL;
 alter table public.expenses add constraint expenses_linked_subscription_id_fkey FOREIGN KEY (linked_subscription_id) REFERENCES subscriptions(id) ON DELETE SET NULL;
+alter table public.expenses add constraint expenses_matched_sms_log_id_fkey FOREIGN KEY (matched_sms_log_id) REFERENCES sms_parse_log(id) ON DELETE SET NULL;
 alter table public.expenses add constraint expenses_payment_method_id_fkey FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE SET NULL;
 alter table public.expenses add constraint expenses_receipt_id_fkey FOREIGN KEY (receipt_id) REFERENCES receipts(id) ON DELETE SET NULL;
 alter table public.expenses add constraint expenses_refund_sms_log_id_fkey FOREIGN KEY (refund_sms_log_id) REFERENCES sms_parse_log(id) ON DELETE SET NULL;
@@ -2237,6 +2447,7 @@ alter table public.payment_methods add constraint payment_methods_parent_id_fkey
 alter table public.payment_methods add constraint payment_methods_pays_from_payment_method_id_fkey FOREIGN KEY (pays_from_payment_method_id) REFERENCES payment_methods(id) ON DELETE SET NULL;
 alter table public.payment_methods add constraint payment_methods_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.paywall_views add constraint paywall_views_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+alter table public.planner_answers add constraint planner_answers_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.platform_settings add constraint platform_settings_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES admin_staff(id) ON DELETE SET NULL;
 alter table public.pro_promo_grants add constraint pro_promo_grants_referral_id_fkey FOREIGN KEY (referral_id) REFERENCES referrals(id) ON DELETE SET NULL;
 alter table public.pro_promo_grants add constraint pro_promo_grants_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
@@ -2299,11 +2510,17 @@ alter table public.spark_spend add constraint spark_spend_purchase_id_fkey FOREI
 alter table public.spark_spend add constraint spark_spend_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.subscriptions add constraint subscriptions_payment_method_id_fkey FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE SET NULL;
 alter table public.subscriptions add constraint subscriptions_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+alter table public.support_ticket_assignees add constraint support_ticket_assignees_added_by_fkey FOREIGN KEY (added_by) REFERENCES admin_staff(id) ON DELETE SET NULL;
+alter table public.support_ticket_assignees add constraint support_ticket_assignees_staff_id_fkey FOREIGN KEY (staff_id) REFERENCES admin_staff(id) ON DELETE CASCADE;
+alter table public.support_ticket_assignees add constraint support_ticket_assignees_ticket_id_fkey FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE CASCADE;
+alter table public.support_ticket_events add constraint support_ticket_events_actor_staff_id_fkey FOREIGN KEY (actor_staff_id) REFERENCES admin_staff(id) ON DELETE SET NULL;
+alter table public.support_ticket_events add constraint support_ticket_events_ticket_id_fkey FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE CASCADE;
 alter table public.support_ticket_messages add constraint support_ticket_messages_author_staff_id_fkey FOREIGN KEY (author_staff_id) REFERENCES admin_staff(id) ON DELETE SET NULL;
 alter table public.support_ticket_messages add constraint support_ticket_messages_ticket_id_fkey FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE CASCADE;
 alter table public.support_tickets add constraint support_tickets_assignee_id_fkey FOREIGN KEY (assignee_id) REFERENCES admin_staff(id) ON DELETE SET NULL;
 alter table public.support_tickets add constraint support_tickets_duplicate_of_fkey FOREIGN KEY (duplicate_of) REFERENCES support_tickets(id) ON DELETE SET NULL;
 alter table public.support_tickets add constraint support_tickets_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
+alter table public.support_upload_reservations add constraint support_upload_reservations_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.trial_claims add constraint trial_claims_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
 alter table public.trusted_devices add constraint trusted_devices_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.user_devices add constraint user_devices_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
@@ -2554,6 +2771,7 @@ begin
           or new.currency is distinct from old.currency
           or new.payment_method_id is distinct from old.payment_method_id
           or new.received_date is distinct from old.received_date
+          or new.status is distinct from old.status
         then 1 else 0 end;
     end if;
     return new;
@@ -2601,6 +2819,7 @@ begin
       new.currency := old.currency;
       new.payment_method_id := old.payment_method_id;
       new.received_date := old.received_date;
+      new.status := old.status;
     end if;
     new.server_rev := coalesce(old.server_rev, 0);
   end if;
@@ -2939,6 +3158,8 @@ AS $function$
       'AND NOT EXISTS (SELECT 1 FROM public.debt_payments x WHERE x.funded_from_savings_tx_id = savings_transactions.id AND x.deleted_at IS NULL)'
     WHEN 'recurring_expenses' THEN
       'AND NOT EXISTS (SELECT 1 FROM public.subscriptions x WHERE x.linked_recurring_expense_id = recurring_expenses.id AND x.deleted_at IS NULL)'
+    WHEN 'debts' THEN
+      'AND NOT EXISTS (SELECT 1 FROM public.debt_payments x WHERE x.debt_id = debts.id AND x.deleted_at IS NULL)'
     ELSE ''
   END
 $function$
@@ -3181,6 +3402,20 @@ AS $function$
               else (make_date(extract(year from p)::int, extract(month from p)::int, p_day) - interval '1 month')::date end
 $function$
 ;
+CREATE OR REPLACE FUNCTION private.card_credit_unpair()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+begin
+  update public.expenses
+     set category = new.credit_pair_category::public.expense_category,
+         is_debt_payment = false, linked_debt_id = null, linked_debt_payment_id = null
+   where user_id = new.user_id and linked_debt_payment_id = new.id and deleted_at is null;
+  return null;
+end $function$
+;
 create view private.anon_cleanup_candidates as
  SELECT u.id,
     u.created_at,
@@ -3250,6 +3485,7 @@ revoke all on function private.month_boundary_after(date,integer) from public, a
 revoke all on function private.month_boundary_at_or_before(date,integer) from public, anon, authenticated, service_role; grant execute on function private.month_boundary_at_or_before(date,integer) to service_role;
 revoke all on function private.reject_stale_write() from public, anon, authenticated, service_role; grant execute on function private.reject_stale_write() to public;
 revoke all on function private.validate_platform_setting() from public, anon, authenticated, service_role; grant execute on function private.validate_platform_setting() to public;
+revoke all on function private.card_credit_unpair() from public, anon, authenticated, service_role; grant execute on function private.card_credit_unpair() to service_role;
 revoke all on function private.app_client_gate() from public, anon, authenticated, service_role; grant execute on function private.app_client_gate() to anon; grant execute on function private.app_client_gate() to authenticated; grant execute on function private.app_client_gate() to service_role;
 revoke all on function private.apply_savings_tx_delta() from public, anon, authenticated, service_role;
 revoke all on function private.assert_link_owner() from public, anon, authenticated, service_role;
@@ -3797,9 +4033,13 @@ BEGIN
   IF NEW.role_key = 'owner' AND lower(NEW.email) <> 'm.mousaofficial@gmail.com' THEN
     RAISE EXCEPTION 'Only m.mousaofficial@gmail.com can hold the owner role';
   END IF;
+  IF TG_OP = 'INSERT' AND NEW.role_key = 'owner' AND NEW.denied_permissions <> '{}' THEN
+    RAISE EXCEPTION 'The owner account is immutable';
+  END IF;
   IF TG_OP = 'UPDATE' AND OLD.role_key = 'owner' THEN
     IF NEW.role_key <> 'owner' OR NEW.status <> 'active' OR lower(NEW.email) <> lower(OLD.email)
        OR NEW.extra_permissions <> OLD.extra_permissions
+       OR NEW.denied_permissions <> OLD.denied_permissions
        OR (OLD.user_id IS NOT NULL AND NEW.user_id IS DISTINCT FROM OLD.user_id) THEN
       RAISE EXCEPTION 'The owner account is immutable';
     END IF;
@@ -5721,7 +5961,7 @@ BEGIN
   FOREACH t IN ARRAY ARRAY[
     'expenses','income_events','income_sources','debts','debt_payments','goals','budget_plans','budget_categories','budget_subcategories',
     'budget_plan_activations','payment_methods','receipts','recurring_debt_payments','recurring_expenses','recurring_savings_deposits',
-    'savings_accounts','savings_holdings','savings_transactions','subscriptions','buddgy_memories','account_adjustments'
+    'savings_accounts','savings_holdings','savings_transactions','subscriptions','buddgy_memories','account_adjustments','planner_answers'
   ] LOOP
     FOR k IN 1..20 LOOP
       EXECUTE format('DELETE FROM public.%I WHERE id IN (SELECT id FROM public.%I WHERE deleted_at < now() - interval ''90 days'' ' || private.tombstone_purge_guard(t) || ' LIMIT 2000)', t, t);
@@ -5742,9 +5982,9 @@ CREATE OR REPLACE FUNCTION public.increment_sms_template_match_count(p_id uuid)
  SECURITY DEFINER
  SET search_path TO 'public', 'extensions', 'pg_temp'
 AS $function$
-  UPDATE public.sms_tracking_templates_ai
-  SET match_count = match_count + 1, updated_at = now()
-  WHERE id = p_id;
+  update public.sms_tracking_templates_ai
+  set match_count = match_count + 1, last_matched_at = now(), updated_at = now()
+  where id = p_id;
 $function$
 ;
 CREATE OR REPLACE FUNCTION public.integration_outbox_claim(p_limit integer)
@@ -6446,7 +6686,7 @@ begin
     v_field := 'currency'; v_old := OLD.currency::text; v_new := NEW.currency::text;
   elsif v_new_date is distinct from v_old_date then
     v_field := 'date'; v_old := v_old_date; v_new := v_new_date;
-  elsif NEW.payment_method_id is distinct from OLD.payment_method_id then
+  elsif NEW.payment_method_id is distinct from OLD.payment_method_id and OLD.payment_method_id is not null then
     v_field := 'payment_method'; v_old := OLD.payment_method_id::text; v_new := NEW.payment_method_id::text;
   else
     return NEW;
@@ -7946,7 +8186,7 @@ BEGIN
   FOREACH t IN ARRAY ARRAY[
     'payment_methods','income_sources','income_events','expenses','receipts','recurring_expenses','subscriptions','debts',
     'debt_payments','recurring_debt_payments','savings_accounts','savings_holdings','savings_transactions',
-    'recurring_savings_deposits','goals','buddgy_memories','account_adjustments',
+    'recurring_savings_deposits','goals','buddgy_memories','account_adjustments','planner_answers',
     'budget_plans','budget_categories','budget_subcategories','budget_plan_activations'
   ] LOOP
     EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I t WHERE t.user_id = $1 AND t.updated_at > $2)', t) INTO hit USING uid, win;
@@ -7971,7 +8211,7 @@ BEGIN
   FOREACH t IN ARRAY ARRAY[
     'payment_methods','income_sources','income_events','expenses','receipts','recurring_expenses','subscriptions','debts',
     'debt_payments','recurring_debt_payments','savings_accounts','savings_holdings','savings_transactions',
-    'recurring_savings_deposits','goals','buddgy_memories','account_adjustments'
+    'recurring_savings_deposits','goals','buddgy_memories','account_adjustments','planner_answers'
   ] LOOP
     lists := lists || jsonb_build_object(t, sync_table_delta(t, win));
   END LOOP;
@@ -8035,7 +8275,7 @@ BEGIN
   IF p_table <> ALL (ARRAY[
     'payment_methods','income_sources','income_events','expenses','receipts','recurring_expenses','subscriptions','debts',
     'debt_payments','recurring_debt_payments','savings_accounts','savings_holdings','savings_transactions',
-    'recurring_savings_deposits','goals','buddgy_memories','account_adjustments'
+    'recurring_savings_deposits','goals','buddgy_memories','account_adjustments','planner_answers'
   ]) THEN RAISE EXCEPTION 'table not synced: %', p_table; END IF;
   EXECUTE format(
     'SELECT COALESCE(jsonb_agg(to_jsonb(t)), ''[]''::jsonb) FROM public.%I t WHERE t.user_id = (SELECT auth.uid()) AND %s',
@@ -10272,6 +10512,486 @@ begin
 end;
 $function$
 ;
+CREATE OR REPLACE FUNCTION public.admin_notify_tick()
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'extensions', 'pg_temp'
+AS $function$
+DECLARE
+  v_last timestamptz;
+  v_quarter text := to_char(now() at time zone 'Africa/Cairo', 'YYYY"Q"Q');
+BEGIN
+  IF (SELECT value FROM platform_settings WHERE key = 'admin_notify_enabled') IS DISTINCT FROM 'true'::jsonb THEN RETURN false; END IF;
+  PERFORM set_config('statement_timeout', '10s', true);
+  IF NOT pg_try_advisory_xact_lock(hashtext('admin_notify_tick')) THEN RETURN false; END IF;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_gen, source_type, source_id, ref_number, title, severity, due_at, next_remind_at)
+  SELECT 'support.ticket_new', 'support.ticket_new:' || s.id, '', 'support_ticket', s.id::text, s.number, 'New support ticket #' || s.number,
+         CASE s.priority WHEN 'urgent' THEN 'urgent' WHEN 'high' THEN 'high' ELSE 'normal' END, now() + interval '4 hours', now()
+  FROM support_tickets s
+  WHERE s.first_response_at IS NULL AND s.status IN ('open','pending') AND s.created_at > now() - interval '14 days'
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'support.ticket_new:' || s.id AND t.source_gen = '')
+  ORDER BY s.created_at LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_gen, source_type, source_id, ref_number, title, severity, due_at, next_remind_at)
+  SELECT 'support.unassigned', 'support.unassigned:' || s.id, '', 'support_ticket', s.id::text, s.number, 'Ticket #' || s.number || ' has no owner',
+         'high', now() + interval '2 hours', now()
+  FROM support_tickets s
+  WHERE s.assignee_id IS NULL AND s.status IN ('open','pending') AND s.created_at < now() - interval '4 hours' AND s.created_at > now() - interval '14 days'
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'support.unassigned:' || s.id AND t.source_gen = '')
+  ORDER BY s.created_at LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_gen, source_type, source_id, ref_number, title, severity, due_at, next_remind_at)
+  SELECT 'support.awaiting_reply', 'support.awaiting_reply:' || s.id, extract(epoch FROM s.last_message_at)::bigint::text, 'support_ticket', s.id::text, s.number,
+         'Ticket #' || s.number || ' waiting for a reply', 'high', now() + interval '4 hours', now()
+  FROM support_tickets s
+  WHERE s.status IN ('open','pending') AND s.last_message_from = 'user'
+    AND s.last_message_at < now() - interval '8 hours' AND s.last_message_at > now() - interval '14 days'
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'support.awaiting_reply:' || s.id AND t.source_gen = extract(epoch FROM s.last_message_at)::bigint::text)
+  ORDER BY s.last_message_at LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_gen, source_type, source_id, ref_number, title, severity, due_at, next_remind_at)
+  SELECT 'feedback.new', 'feedback.new:' || s.id, '', 'support_ticket', s.id::text, s.number, 'New feature request #' || s.number,
+         'low', now() + interval '72 hours', now()
+  FROM support_tickets s
+  WHERE s.category = 'feature' AND s.board_state = 'hidden' AND s.status IN ('open','pending') AND s.created_at > now() - interval '14 days'
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'feedback.new:' || s.id AND t.source_gen = '')
+  ORDER BY s.created_at LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_gen, source_type, source_id, title, severity, due_at, next_remind_at)
+  SELECT 'crash.new', 'crash.new:' || c.id, coalesce(extract(epoch FROM c.resolved_at)::bigint::text, ''), 'client_crash', c.id::text,
+         'New app crash', 'high', now() + interval '24 hours', now()
+  FROM client_crashes c
+  WHERE c.status = 'new' AND c.last_seen > now() - interval '7 days'
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'crash.new:' || c.id AND t.source_gen = coalesce(extract(epoch FROM c.resolved_at)::bigint::text, ''))
+  ORDER BY c.last_seen LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_type, source_id, title, severity, due_at, next_remind_at)
+  SELECT 'ai.model_alert', 'ai.model_alert:' || a.id, 'ai_model_alert', a.id::text, 'AI model alert', 'urgent', now() + interval '4 hours', now()
+  FROM ai_model_alerts a
+  WHERE a.alert_date >= current_date - 2
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'ai.model_alert:' || a.id AND t.source_gen = '')
+  ORDER BY a.alert_date LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  v_last := (SELECT (value ->> 'at')::timestamptz FROM platform_settings WHERE key = 'notification_cron_last_run');
+  IF v_last IS NULL OR v_last < now() - interval '36 hours' THEN
+    INSERT INTO admin_todos (event_key, dedupe_key, source_type, source_id, title, severity, due_at, next_remind_at)
+    VALUES ('ops.cron_stale', 'ops.cron_stale', 'cron', 'notifications', 'Notification cron is stale', 'urgent', now() + interval '2 hours', now())
+    ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+  ELSE
+    UPDATE admin_todos SET status = 'auto_closed', closed_at = now(), close_reason = 'auto', next_remind_at = NULL, updated_at = now()
+    WHERE status IN ('open','snoozed') AND source_type = 'cron' AND event_key = 'ops.cron_stale';
+  END IF;
+
+  IF extract(minute FROM now()) < 5 THEN
+    INSERT INTO admin_todos (event_key, dedupe_key, source_gen, source_type, source_id, title, severity, due_at, next_remind_at)
+    SELECT DISTINCT ON (j.jobname) 'ops.pg_cron_failed', 'ops.pg_cron_failed:' || j.jobname, to_char(current_date, 'YYYY-MM-DD'), 'pg_cron', left(j.jobname, 100),
+           'A scheduled job failed', 'high', now() + interval '4 hours', now()
+    FROM cron.job_run_details d JOIN cron.job j ON j.jobid = d.jobid
+    WHERE d.status = 'failed' AND d.end_time > now() - interval '65 minutes'
+      AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'ops.pg_cron_failed:' || j.jobname AND t.source_gen = to_char(current_date, 'YYYY-MM-DD'))
+    ORDER BY j.jobname
+    ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+  END IF;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_type, source_id, title, severity, due_at, next_remind_at)
+  SELECT 'billing.webhook_stuck', 'billing.webhook_stuck:' || b.id, 'billing_event', b.id::text, 'Payment webhook stuck', 'urgent', now() + interval '2 hours', now()
+  FROM billing_events b
+  WHERE b.outcome = 'received' AND b.received_at < now() - interval '1 hour' AND b.received_at > now() - interval '7 days'
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'billing.webhook_stuck:' || b.id AND t.source_gen = '')
+  ORDER BY b.received_at LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_gen, source_type, source_id, title, severity, due_at, next_remind_at)
+  SELECT 'sms.template_quarantined', 'sms.template_quarantined:' || m.id, extract(epoch FROM m.quarantined_at)::bigint::text, 'sms_template', m.id::text,
+         'SMS template quarantined', 'normal', now() + interval '48 hours', now()
+  FROM sms_tracking_templates_ai m
+  WHERE m.status = 'quarantined' AND m.quarantined_at > now() - interval '30 days'
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'sms.template_quarantined:' || m.id AND t.source_gen = extract(epoch FROM m.quarantined_at)::bigint::text)
+  ORDER BY m.quarantined_at LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_type, source_id, title, severity, due_at, next_remind_at)
+  SELECT 'sms.pattern_review', 'sms.pattern_review:' || r.id, 'sms_pattern_review', r.id::text, 'SMS pattern review due', 'normal', now() + interval '72 hours', now()
+  FROM sms_pattern_reviews r
+  WHERE r.status = 'pending' AND r.created_at > now() - interval '30 days'
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'sms.pattern_review:' || r.id AND t.source_gen = '')
+  ORDER BY r.created_at LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_type, source_id, title, severity, due_at, next_remind_at)
+  SELECT 'access.financial_request', 'access.financial_request:' || g.id, 'access_grant', g.id::text, 'Financial access request', 'urgent', now() + interval '1 hour', now()
+  FROM admin_access_grants g
+  WHERE g.approved_at IS NULL AND g.denied_at IS NULL AND g.revoked_at IS NULL AND g.requested_at > now() - interval '30 days'
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'access.financial_request:' || g.id AND t.source_gen = '')
+  ORDER BY g.requested_at LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_type, source_id, title, severity, due_at, next_remind_at)
+  SELECT 'leads.contact', 'leads.contact:' || l.id, 'site_lead', l.id::text, 'New website contact message', 'low', now() + interval '72 hours', now()
+  FROM site_leads l
+  WHERE l.created_at > now() - interval '7 days' AND l.kind = 'contact'
+    AND NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'leads.contact:' || l.id AND t.source_gen = '')
+  ORDER BY l.created_at LIMIT 500
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  INSERT INTO admin_todos (event_key, dedupe_key, source_gen, source_type, source_id, title, severity, due_at, next_remind_at)
+  SELECT 'staff.access_review', 'staff.access_review', v_quarter, 'access_review', v_quarter, 'Quarterly access review due', 'normal', now() + interval '7 days', now()
+  WHERE NOT EXISTS (SELECT 1 FROM admin_todos t WHERE t.dedupe_key = 'staff.access_review' AND t.source_gen = v_quarter)
+  ON CONFLICT (dedupe_key) WHERE status IN ('open','snoozed') DO NOTHING;
+
+  UPDATE admin_todos t SET status = 'auto_closed', closed_at = now(), close_reason = 'auto', next_remind_at = NULL, updated_at = now()
+  FROM support_tickets s
+  WHERE t.status IN ('open','snoozed') AND t.source_type = 'support_ticket' AND s.id = t.source_uuid
+    AND (s.status IN ('resolved','closed')
+      OR (t.event_key = 'support.ticket_new' AND s.first_response_at IS NOT NULL)
+      OR (t.event_key = 'support.unassigned' AND s.assignee_id IS NOT NULL)
+      OR (t.event_key = 'support.awaiting_reply' AND s.last_message_from = 'staff')
+      OR (t.event_key = 'feedback.new' AND s.board_state <> 'hidden'));
+  UPDATE admin_todos t SET status = 'auto_closed', closed_at = now(), close_reason = 'auto', next_remind_at = NULL, updated_at = now()
+  FROM client_crashes c
+  WHERE t.status IN ('open','snoozed') AND t.source_type = 'client_crash' AND c.id = t.source_uuid AND c.status <> 'new';
+  UPDATE admin_todos t SET status = 'auto_closed', closed_at = now(), close_reason = 'auto', next_remind_at = NULL, updated_at = now()
+  FROM billing_events b
+  WHERE t.status IN ('open','snoozed') AND t.source_type = 'billing_event' AND b.id = t.source_num AND b.outcome <> 'received';
+  UPDATE admin_todos t SET status = 'auto_closed', closed_at = now(), close_reason = 'auto', next_remind_at = NULL, updated_at = now()
+  FROM sms_tracking_templates_ai m
+  WHERE t.status IN ('open','snoozed') AND t.source_type = 'sms_template' AND m.id = t.source_uuid AND m.status <> 'quarantined';
+  UPDATE admin_todos t SET status = 'auto_closed', closed_at = now(), close_reason = 'auto', next_remind_at = NULL, updated_at = now()
+  FROM sms_pattern_reviews r
+  WHERE t.status IN ('open','snoozed') AND t.source_type = 'sms_pattern_review' AND r.id = t.source_uuid AND r.status <> 'pending';
+  UPDATE admin_todos t SET status = 'auto_closed', closed_at = now(), close_reason = 'auto', next_remind_at = NULL, updated_at = now()
+  FROM admin_access_grants g
+  WHERE t.status IN ('open','snoozed') AND t.source_type = 'access_grant' AND g.id = t.source_uuid
+    AND (g.approved_at IS NOT NULL OR g.denied_at IS NOT NULL OR g.revoked_at IS NOT NULL);
+
+  UPDATE admin_todos SET status = 'open', snoozed_until = NULL, next_remind_at = now(), updated_at = now()
+  WHERE status = 'snoozed' AND snoozed_until <= now();
+  UPDATE admin_todos t SET assignee_staff_id = NULL, next_remind_at = now(), updated_at = now()
+  FROM admin_staff s
+  WHERE t.status IN ('open','snoozed') AND t.assignee_staff_id = s.id AND s.status <> 'active';
+
+  IF EXISTS (SELECT 1 FROM admin_todos WHERE status = 'open' AND next_remind_at <= now())
+     OR (extract(minute FROM now()) < 5 AND EXISTS (SELECT 1 FROM admin_notification_deliveries WHERE status = 'queued')) THEN
+    PERFORM net.http_post(
+      url := 'https://my.buddget.app/api/cron/admin-notify',
+      headers := jsonb_build_object('Authorization', 'Bearer ' || (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'cron_secret')),
+      timeout_milliseconds := 55000
+    );
+    RETURN true;
+  END IF;
+  RETURN false;
+END $function$
+;
+CREATE OR REPLACE FUNCTION public.admin_todos_mark_notified(p jsonb)
+ RETURNS integer
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  WITH v AS (
+    SELECT (e ->> 'id')::uuid AS id, (e ->> 'remind_count')::smallint AS remind_count, (e ->> 'next_remind_at')::timestamptz AS next_at,
+           coalesce((e ->> 'escalated')::boolean, false) AS escalated, coalesce((e ->> 'backup')::boolean, false) AS backup
+    FROM jsonb_array_elements(p) e
+  ), u AS (
+    UPDATE admin_todos t SET
+      remind_count = v.remind_count,
+      next_remind_at = v.next_at,
+      last_notified_at = now(),
+      escalated_at = CASE WHEN v.escalated AND t.escalated_at IS NULL THEN now() ELSE t.escalated_at END,
+      escalated_count = CASE WHEN v.escalated AND t.escalated_at IS NULL THEN v.remind_count ELSE t.escalated_count END,
+      backup_escalated_at = CASE WHEN v.backup AND t.backup_escalated_at IS NULL THEN now() ELSE t.backup_escalated_at END,
+      updated_at = now()
+    FROM v WHERE t.id = v.id AND t.status = 'open'
+    RETURNING 1
+  ) SELECT count(*)::int FROM u
+$function$
+;
+CREATE OR REPLACE FUNCTION public.admin_deliveries_mark(p jsonb)
+ RETURNS integer
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  WITH v AS (
+    SELECT (e ->> 'id')::bigint AS id, e ->> 'status' AS status, left(e ->> 'detail', 120) AS detail FROM jsonb_array_elements(p) e
+  ), u AS (
+    UPDATE admin_notification_deliveries d SET status = v.status, detail = v.detail,
+      sent_at = CASE WHEN v.status IN ('sent','digested') THEN now() ELSE d.sent_at END
+    FROM v WHERE d.id = v.id
+    RETURNING 1
+  ) SELECT count(*)::int FROM u
+$function$
+;
+CREATE OR REPLACE FUNCTION public.admin_notify_retention()
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  PERFORM set_config('statement_timeout', '20s', true);
+  DELETE FROM admin_notification_deliveries WHERE id IN (
+    SELECT id FROM admin_notification_deliveries WHERE created_at < now() - interval '90 days' ORDER BY created_at LIMIT 5000);
+  DELETE FROM admin_todos WHERE id IN (
+    SELECT id FROM admin_todos WHERE status IN ('done','auto_closed','dismissed') AND closed_at < now() - interval '180 days' ORDER BY closed_at LIMIT 5000);
+END $function$
+;
+CREATE OR REPLACE FUNCTION public.support_sla_hours(p_priority text, p_which text)
+ RETURNS integer
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  select case p_which
+    when 'first' then case p_priority when 'urgent' then 4 when 'high' then 8 when 'low' then 48 else 24 end
+    else case p_priority when 'urgent' then 24 when 'high' then 72 when 'low' then 240 else 120 end
+  end
+$function$
+;
+CREATE OR REPLACE FUNCTION public.support_transition(p_ticket uuid, p_to text, p_actor_type text, p_actor_user uuid, p_staff uuid)
+ RETURNS SETOF support_tickets
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare
+  t public.support_tickets;
+  old_status text;
+  ok boolean;
+  reopening boolean;
+  paused int := 0;
+begin
+  if p_actor_type not in ('user', 'staff', 'system') then raise exception 'invalid_actor'; end if;
+  select * into t from public.support_tickets where id = p_ticket for update;
+  if not found or (p_actor_type = 'user' and (p_actor_user is null or t.user_id is distinct from p_actor_user)) then
+    raise exception 'not_found';
+  end if;
+  if t.status = p_to then return next t; return; end if;
+  old_status := t.status;
+  ok := case
+    when p_actor_type = 'user' then
+      (old_status = 'pending' and p_to = 'open') or (old_status = 'resolved' and p_to = 'open')
+      or (old_status in ('open', 'in_progress', 'pending', 'resolved') and p_to = 'closed')
+    else
+      (old_status = 'open' and p_to in ('in_progress', 'pending', 'resolved', 'closed'))
+      or (old_status = 'in_progress' and p_to in ('open', 'pending', 'resolved', 'closed'))
+      or (old_status = 'pending' and p_to in ('open', 'in_progress', 'resolved', 'closed'))
+      or (old_status = 'resolved' and p_to in ('open', 'in_progress', 'closed'))
+      or (old_status = 'closed' and p_to = 'open')
+  end;
+  if not ok then raise exception 'invalid_transition'; end if;
+  reopening := old_status in ('resolved', 'closed') and p_to in ('open', 'in_progress');
+  if reopening and p_actor_type = 'user' and t.reopen_count >= 3 then raise exception 'reopen_limit'; end if;
+  if old_status = 'pending' and t.sla_paused_at is not null then
+    paused := greatest(0, extract(epoch from now() - t.sla_paused_at))::int;
+  end if;
+  update public.support_tickets s set
+    status = p_to,
+    resolved_at = case when p_to = 'resolved' then now() when p_to = 'closed' then coalesce(s.resolved_at, now()) else null end,
+    closed_by = case when p_to = 'closed' then p_actor_type else null end,
+    reopen_count = s.reopen_count + case when reopening then 1 else 0 end,
+    sla_started_at = case when reopening then now() else coalesce(s.sla_started_at, s.created_at) end,
+    sla_paused_seconds = case when reopening then 0 else s.sla_paused_seconds + paused end,
+    sla_paused_at = case when p_to = 'pending' then now() else null end,
+    sla_resolution_due = case
+      when reopening then now() + make_interval(hours => public.support_sla_hours(s.priority, 'resolution'))
+      else s.sla_resolution_due + make_interval(secs => paused) end
+  where s.id = p_ticket
+  returning * into t;
+  insert into public.support_ticket_events (ticket_id, kind, from_value, to_value, actor_type, actor_staff_id)
+  values (p_ticket, case when reopening then 'reopened' else 'status' end, old_status, p_to, p_actor_type, p_staff);
+  return next t;
+end $function$
+;
+CREATE OR REPLACE FUNCTION public.support_set_priority(p_ticket uuid, p_priority text, p_staff uuid, p_accept boolean)
+ RETURNS SETOF support_tickets
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare t public.support_tickets; old text;
+begin
+  if p_priority not in ('low', 'normal', 'high', 'urgent') then raise exception 'invalid_priority'; end if;
+  select priority into old from public.support_tickets where id = p_ticket for update;
+  if not found then raise exception 'not_found'; end if;
+  update public.support_tickets s set
+    priority = p_priority,
+    priority_suggested = case when p_accept or s.priority_suggested = p_priority then null else s.priority_suggested end,
+    sla_first_response_due = coalesce(s.sla_started_at, s.created_at) + make_interval(hours => public.support_sla_hours(p_priority, 'first')),
+    sla_resolution_due = coalesce(s.sla_started_at, s.created_at) + make_interval(hours => public.support_sla_hours(p_priority, 'resolution'))
+                         + make_interval(secs => s.sla_paused_seconds)
+  where s.id = p_ticket
+  returning * into t;
+  if old is distinct from p_priority then
+    insert into public.support_ticket_events (ticket_id, kind, from_value, to_value, actor_type, actor_staff_id)
+    values (p_ticket, 'priority', old, p_priority, 'staff', p_staff);
+  end if;
+  return next t;
+end $function$
+;
+CREATE OR REPLACE FUNCTION public.support_assign(p_ticket uuid, p_target uuid, p_role text, p_actor uuid)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare prev uuid; added uuid := null; n int;
+begin
+  if p_role not in ('owner', 'collaborator', 'remove') then raise exception 'invalid_role'; end if;
+  if p_role <> 'remove' and p_target is not null
+     and not exists (select 1 from public.admin_staff where id = p_target and status = 'active') then
+    raise exception 'inactive_staff';
+  end if;
+  select assignee_id into prev from public.support_tickets where id = p_ticket for update;
+  if not found then raise exception 'not_found'; end if;
+  if p_role = 'owner' then
+    if prev is not distinct from p_target then return null; end if;
+    update public.support_tickets set assignee_id = p_target where id = p_ticket;
+    if p_target is not null then
+      delete from public.support_ticket_assignees where ticket_id = p_ticket and staff_id = p_target;
+      added := p_target;
+    end if;
+    if prev is not null then
+      insert into public.support_ticket_assignees (ticket_id, staff_id, added_by) values (p_ticket, prev, p_actor) on conflict do nothing;
+    end if;
+    insert into public.support_ticket_events (ticket_id, kind, from_value, to_value, actor_type, actor_staff_id)
+    values (p_ticket, 'assigned', 'owner:' || coalesce(prev::text, 'none'), 'owner:' || coalesce(p_target::text, 'none'), 'staff', p_actor);
+  elsif p_role = 'collaborator' then
+    if p_target is null or p_target is not distinct from prev then return null; end if;
+    insert into public.support_ticket_assignees (ticket_id, staff_id, added_by) values (p_ticket, p_target, p_actor) on conflict do nothing;
+    get diagnostics n = row_count;
+    if n > 0 then
+      added := p_target;
+      insert into public.support_ticket_events (ticket_id, kind, from_value, to_value, actor_type, actor_staff_id)
+      values (p_ticket, 'assigned', null, 'collaborator:' || p_target::text, 'staff', p_actor);
+    end if;
+  else
+    delete from public.support_ticket_assignees where ticket_id = p_ticket and staff_id = p_target;
+    get diagnostics n = row_count;
+    if n > 0 then
+      insert into public.support_ticket_events (ticket_id, kind, from_value, to_value, actor_type, actor_staff_id)
+      values (p_ticket, 'assigned', 'collaborator:' || p_target::text, 'none', 'staff', p_actor);
+    end if;
+  end if;
+  return added;
+end $function$
+;
+CREATE OR REPLACE FUNCTION public.support_submit_v2(p_user uuid, p_email text, p_kind text, p_subject text, p_body text, p_area text, p_severity text, p_state text, p_confidence real, p_platform text, p_version text, p_context jsonb, p_suggested text, p_reasons text[])
+ RETURNS TABLE(ticket_id uuid, ticket_number bigint)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare t_id uuid; t_no bigint; cat text;
+begin
+  cat := case p_kind when 'bug' then 'bug' when 'feature' then 'feature' when 'billing' then 'billing' when 'account' then 'account'
+                     when 'support' then 'general' else 'other' end;
+  insert into public.support_tickets (user_id, requester_email, subject, category, priority, source, kind, area, severity, triage_state,
+                               triage_confidence, app_version, platform, context, sla_started_at, sla_first_response_due, sla_resolution_due,
+                               priority_suggested, priority_reasons)
+  values (p_user, nullif(p_email, ''), left(p_subject, 200), cat, 'normal', 'in_app', p_kind, nullif(p_area, ''), p_severity, p_state,
+          p_confidence, nullif(p_version, ''), nullif(p_platform, ''), coalesce(p_context, '{}'::jsonb), now(),
+          now() + make_interval(hours => public.support_sla_hours('normal', 'first')),
+          now() + make_interval(hours => public.support_sla_hours('normal', 'resolution')),
+          case when p_suggested in ('low', 'high', 'urgent') then p_suggested end, coalesce(p_reasons[1:5], '{}'))
+  returning support_tickets.id, support_tickets.number into t_id, t_no;
+  insert into public.support_ticket_messages (ticket_id, author_type, author_label, body) values (t_id, 'user', 'Customer', left(p_body, 10000));
+  insert into public.support_ticket_events (ticket_id, kind, to_value, actor_type) values (t_id, 'created', 'open', 'user');
+  return query select t_id, t_no;
+end $function$
+;
+CREATE OR REPLACE FUNCTION public.support_attachment_usage(p_uid uuid)
+ RETURNS bigint
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'storage', 'pg_temp'
+AS $function$
+  select coalesce(sum((o.metadata->>'size')::bigint), 0)::bigint
+  from storage.objects o
+  where o.bucket_id = 'support-attachments'
+    and o.name collate "C" >= p_uid::text || '/' and o.name collate "C" < p_uid::text || '0'
+    and o.created_at > now() - interval '30 days'
+$function$
+;
+CREATE OR REPLACE FUNCTION public.support_reserve_upload(p_uid uuid, p_path text, p_bytes bigint, p_quota bigint)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'storage', 'pg_temp'
+AS $function$
+declare
+  v_used bigint;
+begin
+  if p_uid is null or p_bytes is null or p_bytes <= 0 or p_quota is null or p_path is null
+     or left(p_path, 37) <> p_uid::text || '/' then
+    raise exception 'invalid reservation' using errcode = '22023';
+  end if;
+  -- One quota check at a time per user: a parallel call waits here, then sees the first one's row.
+  perform pg_advisory_xact_lock(hashtextextended('support-upload:' || p_uid::text, 0));
+
+  delete from public.support_upload_reservations where user_id = p_uid and expires_at <= now();
+
+  select
+    coalesce((
+      select sum((o.metadata->>'size')::bigint)
+      from storage.objects o
+      where o.bucket_id = 'support-attachments'
+        and o.name collate "C" >= p_uid::text || '/' and o.name collate "C" < p_uid::text || '0'
+        and o.created_at > now() - interval '30 days'
+    ), 0)
+    + coalesce((
+      select sum(r.bytes)
+      from public.support_upload_reservations r
+      where r.user_id = p_uid
+        and r.expires_at > now()
+        and not exists (select 1 from storage.objects o where o.bucket_id = 'support-attachments' and o.name = r.path)
+    ), 0)
+  into v_used;
+
+  if v_used + p_bytes > p_quota then
+    return false;
+  end if;
+
+  insert into public.support_upload_reservations (path, user_id, bytes, expires_at)
+  values (p_path, p_uid, p_bytes, now() + interval '2 hours 5 minutes');
+  return true;
+end;
+$function$
+;
+CREATE OR REPLACE FUNCTION public.support_release_upload(p_uid uuid, p_path text)
+ RETURNS void
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'storage', 'pg_temp'
+AS $function$
+  delete from public.support_upload_reservations r
+  where r.path = p_path and r.user_id = p_uid
+    and not exists (select 1 from storage.objects o where o.bucket_id = 'support-attachments' and o.name = r.path)
+$function$
+;
+CREATE OR REPLACE FUNCTION public.sms_template_stamp_quarantine()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  -- Only on entering quarantine: a row that was already quarantined keeps whatever it had.
+  IF TG_OP = 'UPDATE' AND OLD.status = 'quarantined' THEN
+    RETURN NEW;
+  END IF;
+  NEW.quarantined_at := now();
+  RETURN NEW;
+END;
+$function$
+;
 create view public.app_activity_days with (security_invoker=true) as
  SELECT app_analytics_daily.day,
     app_analytics_daily.user_id,
@@ -10383,7 +11103,9 @@ CREATE INDEX sms_parse_log_user_received_idx ON public.sms_parse_log USING btree
 CREATE INDEX support_tickets_status_idx ON public.support_tickets USING btree (status, priority, created_at DESC);
 CREATE INDEX idx_debt_payments_debt ON public.debt_payments USING btree (debt_id, payment_date DESC);
 CREATE INDEX sms_parse_log_template_revoked ON public.sms_parse_log USING btree (matched_template_id) WHERE (template_revoked_at IS NOT NULL);
+CREATE INDEX idx_expenses_funded_savings_tx_live ON public.expenses USING btree (funded_from_savings_tx_id) WHERE ((funded_from_savings_tx_id IS NOT NULL) AND (deleted_at IS NULL));
 CREATE INDEX idx_income_events_user_updated ON public.income_events USING btree (user_id, updated_at);
+CREATE INDEX admin_notif_deliv_staff ON public.admin_notification_deliveries USING btree (staff_id, created_at DESC);
 CREATE INDEX income_events_updated_brin ON public.income_events USING brin (updated_at);
 CREATE INDEX idx_income_sources_shared_plan ON public.income_sources USING btree (shared_plan_id) WHERE (shared_plan_id IS NOT NULL);
 CREATE UNIQUE INDEX loyalty_ledger_earn_once_uidx ON public.loyalty_ledger USING btree (user_id, reason, ref) WHERE ((actor_id IS NULL) AND (ref IS NOT NULL));
@@ -10399,17 +11121,19 @@ CREATE INDEX savings_month_summary_pocket_idx ON public.savings_month_summary US
 CREATE INDEX idx_income_sources_linked_savings ON public.income_sources USING btree (linked_savings_account_id) WHERE (linked_savings_account_id IS NOT NULL);
 CREATE INDEX idx_debts_linked_payment_method ON public.debts USING btree (linked_payment_method_id) WHERE (linked_payment_method_id IS NOT NULL);
 CREATE INDEX trusted_devices_user_idx ON public.trusted_devices USING btree (user_id);
-CREATE INDEX support_tickets_needs_reply_idx ON public.support_tickets USING btree (last_message_at) WHERE ((status = ANY (ARRAY['open'::text, 'pending'::text])) AND (last_message_from = 'user'::text));
 CREATE INDEX budget_plan_activations_user_idx ON public.budget_plan_activations USING btree (user_id, effective_from DESC);
 CREATE UNIQUE INDEX waitlist_signups_email_key ON public.waitlist_signups USING btree (email);
 CREATE INDEX savings_month_summary_due_idx ON public.savings_month_summary USING btree (auto_apply_at) WHERE (status = 'proposed'::text);
 CREATE UNIQUE INDEX idx_sms_templates_sender_pattern ON public.sms_tracking_templates_ai USING btree (sender, md5(regex_pattern));
 CREATE INDEX api_rate_limits_cleanup_idx ON public.api_rate_limits USING btree (window_start);
+CREATE INDEX sms_pattern_reviews_pending_idx ON public.sms_pattern_reviews USING btree (created_at) WHERE (status = 'pending'::text);
 CREATE INDEX idx_sms_templates_user_sender ON public.sms_tracking_templates_ai USING btree (user_id, sender) WHERE (ai_enabled = true);
+CREATE INDEX support_tickets_feedback_hidden ON public.support_tickets USING btree (created_at) WHERE ((category = 'feature'::text) AND (board_state = 'hidden'::text) AND (status = ANY (ARRAY['open'::text, 'pending'::text])));
 CREATE INDEX idx_debts_live ON public.debts USING btree (user_id) WHERE (deleted_at IS NULL);
 CREATE INDEX paywall_views_user_idx ON public.paywall_views USING btree (user_id);
 CREATE INDEX profiles_display_name_trgm_idx ON public.profiles USING gin (display_name gin_trgm_ops);
 CREATE INDEX idx_budget_subcategories_category ON public.budget_subcategories USING btree (category_id, sort_order);
+CREATE INDEX support_tickets_unassigned_open ON public.support_tickets USING btree (created_at) WHERE ((assignee_id IS NULL) AND (status = ANY (ARRAY['open'::text, 'pending'::text])));
 CREATE INDEX sms_stats_outbox_user_idx ON public.sms_stats_outbox USING btree (user_id);
 CREATE INDEX idx_income_events_pm ON public.income_events USING btree (payment_method_id) WHERE (payment_method_id IS NOT NULL);
 CREATE INDEX admin_user_notes_user_idx ON public.admin_user_notes USING btree (user_id, created_at DESC);
@@ -10423,11 +11147,13 @@ CREATE INDEX idx_income_sources_live ON public.income_sources USING btree (user_
 CREATE INDEX merchant_category_votes_user_idx ON public.merchant_category_votes USING btree (user_id);
 CREATE INDEX integration_outbox_ticket_id_idx ON public.integration_outbox USING btree (ticket_id);
 CREATE INDEX ai_usage_events_user_cover_idx ON public.ai_usage_events USING btree (user_id, created_at DESC) INCLUDE (feature, units, cost_usd_micro, credits_exempt);
+CREATE INDEX admin_todos_snoozed ON public.admin_todos USING btree (snoozed_until) WHERE (status = 'snoozed'::text);
 CREATE INDEX balance_views_user_idx ON public.balance_views USING btree (user_id, viewed_at);
 CREATE INDEX push_tokens_device_idx ON public.push_tokens USING btree (user_id, device_id) WHERE (device_id IS NOT NULL);
 CREATE INDEX sms_parse_log_processing_idx ON public.sms_parse_log USING btree (status) WHERE (status = 'processing'::text);
 CREATE UNIQUE INDEX user_devices_install_key_idx ON public.user_devices USING btree (user_id, install_key) WHERE ((revoked_at IS NULL) AND (install_key IS NOT NULL));
 CREATE INDEX idx_sms_parse_log_income ON public.sms_parse_log USING btree (income_id) WHERE (income_id IS NOT NULL);
+CREATE INDEX admin_todos_list ON public.admin_todos USING btree (status, created_at DESC, id);
 CREATE INDEX idx_payment_methods_user ON public.payment_methods USING btree (user_id);
 CREATE INDEX sms_parse_log_user_reference_idx ON public.sms_parse_log USING btree (user_id, reference_hash) WHERE (reference_hash IS NOT NULL);
 CREATE INDEX user_entitlements_granted_by_idx ON public.user_entitlements USING btree (granted_by);
@@ -10440,15 +11166,18 @@ CREATE INDEX buddgy_memories_user_idx ON public.buddgy_memories USING btree (use
 CREATE INDEX idx_account_adjustments_pm_fk ON public.account_adjustments USING btree (payment_method_id);
 CREATE INDEX idx_sms_parse_log_pm ON public.sms_parse_log USING btree (payment_method_id) WHERE (payment_method_id IS NOT NULL);
 CREATE INDEX waitlist_signups_referral_open_idx ON public.waitlist_signups USING btree (created_at) WHERE ((referral_status IS NULL) AND ((referred_by IS NOT NULL) OR (app_invite_code IS NOT NULL)));
+CREATE INDEX billing_events_received ON public.billing_events USING btree (received_at) WHERE (outcome = 'received'::text);
 CREATE INDEX idx_sms_corrections_source_template ON public.sms_corrections USING btree (source_template_id) WHERE (source_template_id IS NOT NULL);
 CREATE INDEX idx_sms_templates_promoted ON public.sms_tracking_templates_ai USING btree (sender, tier) WHERE (tier = 'promoted'::text);
+CREATE INDEX sms_templates_quarantined_idx ON public.sms_tracking_templates_ai USING btree (quarantined_at) WHERE (status = 'quarantined'::text);
 CREATE INDEX referrals_inviter_net_idx ON public.referrals USING btree (inviter_id, invitee_net, created_at) WHERE (invitee_net IS NOT NULL);
 CREATE INDEX idx_savings_accounts_user ON public.savings_accounts USING btree (user_id);
 CREATE INDEX spark_purchases_user_at_idx ON public.spark_purchases USING btree (user_id, purchased_at DESC);
 CREATE INDEX idx_sms_templates_merged_into ON public.sms_tracking_templates_ai USING btree (merged_into) WHERE (merged_into IS NOT NULL);
-CREATE INDEX admin_staff_role_idx ON public.admin_staff USING btree (role_key);
 CREATE INDEX user_milestones_milestone_idx ON public.user_milestones USING btree (milestone, first_at);
+CREATE INDEX admin_staff_role_idx ON public.admin_staff USING btree (role_key);
 CREATE INDEX advisor_free_uses_user_idx ON public.advisor_free_uses USING btree (user_id, used_at);
+CREATE INDEX support_tickets_stale_resolved_idx ON public.support_tickets USING btree (resolved_at) WHERE (status = 'resolved'::text);
 CREATE INDEX idx_recurring_debt_payments_payment_method ON public.recurring_debt_payments USING btree (payment_method_id) WHERE (payment_method_id IS NOT NULL);
 CREATE INDEX idx_payment_methods_live ON public.payment_methods USING btree (user_id) WHERE (deleted_at IS NULL);
 CREATE UNIQUE INDEX plans_single_default ON public.plans USING btree ((true)) WHERE is_default;
@@ -10458,16 +11187,22 @@ CREATE INDEX idx_recurring_savings_deposits_live ON public.recurring_savings_dep
 CREATE INDEX waitlist_signups_created_idx ON public.waitlist_signups USING btree (created_at DESC, id DESC);
 CREATE INDEX idx_account_adjustments_pm ON public.account_adjustments USING btree (user_id, payment_method_id) WHERE (deleted_at IS NULL);
 CREATE INDEX pro_promo_grants_user_idx ON public.pro_promo_grants USING btree (user_id, created_at DESC);
+CREATE INDEX support_ticket_assignees_added_by_idx ON public.support_ticket_assignees USING btree (added_by) WHERE (added_by IS NOT NULL);
 CREATE INDEX support_tickets_triage_idx ON public.support_tickets USING btree (triage_state, created_at DESC) WHERE (triage_state = ANY (ARRAY['new'::text, 'needs_human'::text]));
 CREATE INDEX idx_goals_user_status ON public.goals USING btree (user_id, status, priority);
+CREATE INDEX idx_debt_payments_debt_live ON public.debt_payments USING btree (debt_id) WHERE (deleted_at IS NULL);
 CREATE INDEX spark_purchases_user_idx ON public.spark_purchases USING btree (user_id) WHERE (refunded_at IS NULL);
 CREATE INDEX admin_access_grants_lookup_idx ON public.admin_access_grants USING btree (staff_id, target_user_id, scope, expires_at DESC);
 CREATE UNIQUE INDEX sms_parse_log_hash_unique_idx ON public.sms_parse_log USING btree (user_id, sms_hash) WHERE (is_duplicate = false);
 CREATE INDEX admin_sessions_user_idx ON public.admin_sessions USING btree (user_id, created_at DESC);
+CREATE INDEX planner_answers_user_live ON public.planner_answers USING btree (user_id, id) WHERE (deleted_at IS NULL);
 CREATE INDEX admin_access_grants_pending_idx ON public.admin_access_grants USING btree (requested_at DESC) WHERE ((approved_at IS NULL) AND (denied_at IS NULL) AND (revoked_at IS NULL));
 CREATE UNIQUE INDEX uq_savings_parts_goal_home ON public.savings_accounts USING btree (goal_id, held_in_payment_method_id) WHERE ((goal_id IS NOT NULL) AND (held_in_payment_method_id IS NOT NULL) AND (deleted_at IS NULL));
+CREATE INDEX support_ticket_events_staff_idx ON public.support_ticket_events USING btree (actor_staff_id) WHERE (actor_staff_id IS NOT NULL);
+CREATE INDEX idx_subscriptions_linked_recurring_live ON public.subscriptions USING btree (linked_recurring_expense_id) WHERE ((linked_recurring_expense_id IS NOT NULL) AND (deleted_at IS NULL));
 CREATE INDEX sms_templates_tier_status_idx ON public.sms_tracking_templates_ai USING btree (tier, status) WHERE (merged_into IS NULL);
 CREATE INDEX ai_credit_resets_user_idx ON public.ai_credit_resets USING btree (user_id, scope, created_at DESC);
+CREATE INDEX admin_todos_due_remind ON public.admin_todos USING btree (next_remind_at) WHERE (status = 'open'::text);
 CREATE INDEX sms_parse_log_user_hash_idx ON public.sms_parse_log USING btree (user_id, sms_hash) WHERE (sms_hash IS NOT NULL);
 CREATE INDEX savings_transactions_pair_id_idx ON public.savings_transactions USING btree (pair_id) WHERE (pair_id IS NOT NULL);
 CREATE INDEX support_tickets_user_recent_idx ON public.support_tickets USING btree (user_id, last_message_at DESC NULLS LAST);
@@ -10475,6 +11210,7 @@ CREATE INDEX sms_parse_log_raw_purge_idx ON public.sms_parse_log USING btree (re
 CREATE INDEX admin_biometric_devices_user_idx ON public.admin_biometric_devices USING btree (user_id);
 CREATE INDEX app_analytics_events_user_id_created_at_idx ON public.app_analytics_events USING btree (user_id, created_at DESC);
 CREATE INDEX admin_audit_log_created_idx ON public.admin_audit_log USING btree (created_at DESC);
+CREATE INDEX card_credit_rules_card_idx ON public.card_credit_rules USING btree (card_payment_method_id);
 CREATE INDEX ai_reservations_turn_idx ON public.ai_reservations USING btree (user_id, turn_id) WHERE (turn_id IS NOT NULL);
 CREATE INDEX idx_debt_payments_payment_method ON public.debt_payments USING btree (payment_method_id) WHERE (payment_method_id IS NOT NULL);
 CREATE INDEX sms_template_signals_pending_idx ON public.sms_template_signals USING btree (template_id) WHERE (verdict IS NULL);
@@ -10491,6 +11227,7 @@ CREATE INDEX idx_debts_cc_lookup ON public.debts USING btree (user_id, debt_type
 CREATE UNIQUE INDEX sms_parse_log_same_capture_idx ON public.sms_parse_log USING btree (user_id, body_hash, captured_at) WHERE ((is_duplicate = false) AND (body_hash IS NOT NULL) AND (captured_at IS NOT NULL));
 CREATE INDEX idx_goals_live ON public.goals USING btree (user_id) WHERE (deleted_at IS NULL);
 CREATE INDEX referrals_inviter_idx ON public.referrals USING btree (inviter_id, created_at DESC) WHERE (inviter_id IS NOT NULL);
+CREATE INDEX admin_trusted_devices_user_idx ON public.admin_trusted_devices USING btree (user_id, expires_at);
 CREATE INDEX spark_allowances_open_idx ON public.spark_allowances USING btree (user_id, period_end);
 CREATE INDEX sms_parse_log_savings_tx_idx ON public.sms_parse_log USING btree (savings_transaction_id) WHERE (savings_transaction_id IS NOT NULL);
 CREATE UNIQUE INDEX trial_claims_user_uidx ON public.trial_claims USING btree (user_id) WHERE (user_id IS NOT NULL);
@@ -10499,11 +11236,15 @@ CREATE INDEX idx_recurring_debt_payments_live ON public.recurring_debt_payments 
 CREATE UNIQUE INDEX sms_template_signals_dedupe_idx ON public.sms_template_signals USING btree (template_id, sms_log_id, signal_kind) WHERE (sms_log_id IS NOT NULL);
 CREATE INDEX budget_plan_activations_plan_idx ON public.budget_plan_activations USING btree (plan_id);
 CREATE INDEX pro_promo_grants_banked_idx ON public.pro_promo_grants USING btree (user_id) WHERE ((started_at IS NULL) AND (revoked_at IS NULL));
+CREATE INDEX admin_todos_closed_by ON public.admin_todos USING btree (closed_by);
 CREATE INDEX idx_debt_payments_user_updated ON public.debt_payments USING btree (user_id, updated_at);
+CREATE INDEX idx_debt_payments_funded_savings_tx_live ON public.debt_payments USING btree (funded_from_savings_tx_id) WHERE ((funded_from_savings_tx_id IS NOT NULL) AND (deleted_at IS NULL));
 CREATE INDEX admin_audit_log_actor_idx ON public.admin_audit_log USING btree (actor_id, created_at DESC);
+CREATE UNIQUE INDEX expenses_matched_sms_log_key ON public.expenses USING btree (matched_sms_log_id) WHERE (matched_sms_log_id IS NOT NULL);
 CREATE INDEX idx_income_events_template ON public.income_events USING btree (template_id) WHERE (template_id IS NOT NULL);
 CREATE INDEX debts_default_payment_method_id_idx ON public.debts USING btree (default_payment_method_id) WHERE (default_payment_method_id IS NOT NULL);
 CREATE UNIQUE INDEX admin_staff_single_owner ON public.admin_staff USING btree ((true)) WHERE (role_key = 'owner'::text);
+CREATE INDEX support_ticket_events_ticket_idx ON public.support_ticket_events USING btree (ticket_id, created_at);
 CREATE INDEX support_ticket_messages_author_staff_id_idx ON public.support_ticket_messages USING btree (author_staff_id);
 CREATE INDEX idx_budget_subcategories_live ON public.budget_subcategories USING btree (user_id) WHERE (deleted_at IS NULL);
 CREATE INDEX income_events_retracted_by_sms_log_idx ON public.income_events USING btree (retracted_by_sms_log_id) WHERE (retracted_by_sms_log_id IS NOT NULL);
@@ -10511,12 +11252,15 @@ CREATE INDEX payment_methods_pays_from_idx ON public.payment_methods USING btree
 CREATE INDEX feature_flags_updated_by_idx ON public.feature_flags USING btree (updated_by);
 CREATE INDEX ai_usage_events_chat_id_idx ON public.ai_usage_events USING btree (chat_id);
 CREATE INDEX support_tickets_assignee_idx ON public.support_tickets USING btree (assignee_id);
+CREATE INDEX support_upload_reservations_user_expires_idx ON public.support_upload_reservations USING btree (user_id, expires_at);
 CREATE INDEX sms_ingest_tokens_user_idx ON public.sms_ingest_tokens USING btree (user_id);
 CREATE INDEX idx_expenses_receipt ON public.expenses USING btree (receipt_id) WHERE (receipt_id IS NOT NULL);
 CREATE INDEX feedback_votes_user_idx ON public.feedback_votes USING btree (user_id);
 CREATE UNIQUE INDEX debt_payments_sms_log_unique_idx ON public.debt_payments USING btree (sms_log_id) WHERE ((sms_log_id IS NOT NULL) AND (deleted_at IS NULL));
 CREATE INDEX account_adjustments_anchor_idx ON public.account_adjustments USING btree (payment_method_id, occurred_at) WHERE ((anchor_balance IS NOT NULL) AND (deleted_at IS NULL));
+CREATE INDEX admin_notify_routes_updated_by ON public.admin_notify_routes USING btree (updated_by);
 CREATE INDEX ai_chats_user_started_idx ON public.ai_chats USING btree (user_id, started_at DESC);
+CREATE INDEX planner_answers_user_updated ON public.planner_answers USING btree (user_id, updated_at);
 CREATE INDEX ai_turns_open_idx ON public.ai_turns USING btree (user_id) WHERE (state = 'open'::text);
 CREATE INDEX sms_parse_log_matched_template_idx ON public.sms_parse_log USING btree (matched_template_id) WHERE (matched_template_id IS NOT NULL);
 CREATE UNIQUE INDEX income_events_template_occurrence_uniq ON public.income_events USING btree (template_id, occurrence_date) WHERE ((deleted_at IS NULL) AND (template_id IS NOT NULL) AND (occurrence_date IS NOT NULL));
@@ -10531,8 +11275,10 @@ CREATE INDEX client_crashes_user_idx ON public.client_crashes USING btree (user_
 CREATE INDEX idx_budget_subcategories_user ON public.budget_subcategories USING btree (user_id);
 CREATE UNIQUE INDEX payment_methods_provisional_identity ON public.payment_methods USING btree (user_id, lower(name), currency) WHERE (provisional AND (deleted_at IS NULL));
 CREATE INDEX support_tickets_board_idx ON public.support_tickets USING btree (votes DESC) WHERE (board_state <> 'hidden'::text);
+CREATE INDEX admin_notify_routes_role ON public.admin_notify_routes USING btree (role_key);
 CREATE INDEX sms_parse_log_received_idx ON public.sms_parse_log USING btree (received_at DESC);
 CREATE INDEX email_log_provider_idx ON public.email_log USING btree (provider_message_id) WHERE (provider_message_id IS NOT NULL);
+CREATE INDEX support_tickets_needs_reply_idx ON public.support_tickets USING btree (last_message_at) WHERE ((status = ANY (ARRAY['open'::text, 'in_progress'::text, 'pending'::text])) AND (last_message_from = 'user'::text));
 CREATE INDEX sms_parse_log_masked_body_hash ON public.sms_parse_log USING hash (masked_body) WHERE (masked_body IS NOT NULL);
 CREATE UNIQUE INDEX uq_balance_reports_sms ON public.account_balance_reports USING btree (sms_parse_log_id) WHERE (sms_parse_log_id IS NOT NULL);
 CREATE INDEX idx_savings_accounts_live ON public.savings_accounts USING btree (user_id) WHERE (deleted_at IS NULL);
@@ -10542,6 +11288,7 @@ CREATE UNIQUE INDEX loyalty_events_once_uidx ON public.loyalty_events USING btre
 CREATE INDEX sms_parse_log_confirmed_brin ON public.sms_parse_log USING brin (user_confirmed_at);
 CREATE UNIQUE INDEX sms_ingest_tokens_token_hash_key ON public.sms_ingest_tokens USING btree (token_hash);
 CREATE INDEX idx_expenses_to_pm ON public.expenses USING btree (to_payment_method_id) WHERE (to_payment_method_id IS NOT NULL);
+CREATE INDEX support_tickets_suggested_idx ON public.support_tickets USING btree (created_at DESC) WHERE (priority_suggested IS NOT NULL);
 CREATE INDEX email_log_created_idx ON public.email_log USING btree (created_at DESC);
 CREATE INDEX platform_settings_updated_by_idx ON public.platform_settings USING btree (updated_by);
 CREATE UNIQUE INDEX waitlist_signups_share_code_key ON public.waitlist_signups USING btree (share_code);
@@ -10549,20 +11296,25 @@ CREATE INDEX sms_corpus_sender_idx ON public.sms_corpus USING btree (sender_key,
 CREATE INDEX idx_sms_templates_sender ON public.sms_tracking_templates_ai USING btree (sender);
 CREATE INDEX idx_savings_holdings_user ON public.savings_holdings USING btree (user_id);
 CREATE INDEX idx_expenses_linked_debt_payment ON public.expenses USING btree (linked_debt_payment_id) WHERE (linked_debt_payment_id IS NOT NULL);
+CREATE INDEX support_tickets_new_unanswered ON public.support_tickets USING btree (created_at) WHERE ((first_response_at IS NULL) AND (status = ANY (ARRAY['open'::text, 'pending'::text])));
 CREATE INDEX idx_savings_tx_pm ON public.savings_transactions USING btree (payment_method_id) WHERE (payment_method_id IS NOT NULL);
 CREATE INDEX idx_income_events_live_user_id ON public.income_events USING btree (user_id, id) WHERE (deleted_at IS NULL);
 CREATE INDEX billing_events_user_at_idx ON public.billing_events USING btree (user_id, event_at DESC) WHERE (user_id IS NOT NULL);
 CREATE INDEX email_log_user_idx ON public.email_log USING btree (user_id);
 CREATE INDEX idx_debt_payments_live ON public.debt_payments USING btree (user_id) WHERE (deleted_at IS NULL);
+CREATE INDEX admin_todos_assignee ON public.admin_todos USING btree (assignee_staff_id, created_at DESC) WHERE (status = ANY (ARRAY['open'::text, 'snoozed'::text]));
 CREATE INDEX waitlist_signups_referred_by_idx ON public.waitlist_signups USING btree (referred_by) WHERE (referred_by IS NOT NULL);
 CREATE INDEX sms_parse_log_user_tail ON public.sms_parse_log USING btree (user_id, account_last4) WHERE (account_last4 IS NOT NULL);
+CREATE INDEX admin_todos_open_source ON public.admin_todos USING btree (source_type, event_key) WHERE (status = ANY (ARRAY['open'::text, 'snoozed'::text]));
 CREATE INDEX support_ticket_messages_ticket_idx ON public.support_ticket_messages USING btree (ticket_id, created_at);
 CREATE INDEX referrals_device_idx ON public.referrals USING btree (device_id) WHERE (device_id IS NOT NULL);
+CREATE INDEX client_crashes_new_idx ON public.client_crashes USING btree (last_seen) WHERE (status = 'new'::text);
 CREATE UNIQUE INDEX email_templates_one_published ON public.email_templates USING btree (key, locale) WHERE (status = 'published'::text);
 CREATE INDEX idx_sms_corrections_source_signal ON public.sms_corrections USING btree (source_signal_id) WHERE (source_signal_id IS NOT NULL);
 CREATE INDEX trial_claims_day_idx ON public.trial_claims USING btree (claimed_at);
 CREATE INDEX idx_expenses_user_date ON public.expenses USING btree (user_id, expense_date DESC);
 CREATE INDEX idx_debts_linked_credit_card_debt ON public.debts USING btree (linked_credit_card_debt_id) WHERE (linked_credit_card_debt_id IS NOT NULL);
+CREATE INDEX admin_notif_deliv_created ON public.admin_notification_deliveries USING btree (created_at);
 CREATE INDEX admin_access_grants_approved_by_idx ON public.admin_access_grants USING btree (approved_by);
 CREATE UNIQUE INDEX user_devices_one_main_idx ON public.user_devices USING btree (user_id) WHERE (is_main AND (revoked_at IS NULL));
 CREATE INDEX sms_parse_log_format_key ON public.sms_parse_log USING btree (format_key) WHERE (format_key IS NOT NULL);
@@ -10577,6 +11329,7 @@ CREATE INDEX savings_transactions_updated_brin ON public.savings_transactions US
 CREATE INDEX idx_income_events_savings ON public.income_events USING btree (linked_savings_account_id) WHERE (linked_savings_account_id IS NOT NULL);
 CREATE UNIQUE INDEX referrals_invitee_mailbox_key ON public.referrals USING btree (invitee_mailbox) WHERE (invitee_mailbox IS NOT NULL);
 CREATE UNIQUE INDEX ai_price_book_current ON public.ai_price_book USING btree (model) WHERE (effective_to IS NULL);
+CREATE INDEX admin_todos_closed_at ON public.admin_todos USING btree (closed_at) WHERE (status = ANY (ARRAY['done'::text, 'auto_closed'::text, 'dismissed'::text]));
 CREATE UNIQUE INDEX notifications_user_dedupe_uq ON public.notifications USING btree (user_id, dedupe_key) WHERE (dedupe_key IS NOT NULL);
 CREATE INDEX savings_accounts_linked_pm_idx ON public.savings_accounts USING btree (linked_payment_method_id) WHERE (linked_payment_method_id IS NOT NULL);
 CREATE INDEX sms_corrections_shape_idx ON public.sms_corrections USING btree (body_shape_key) WHERE (revoked_at IS NULL);
@@ -10587,6 +11340,7 @@ CREATE INDEX sms_parse_log_discard_requested_idx ON public.sms_parse_log USING b
 CREATE INDEX idx_receipts_payment_method ON public.receipts USING btree (payment_method_id) WHERE (payment_method_id IS NOT NULL);
 CREATE INDEX admin_financial_exclusions_excluded_by_idx ON public.admin_financial_exclusions USING btree (excluded_by);
 CREATE INDEX client_crashes_last_seen_idx ON public.client_crashes USING btree (last_seen DESC);
+CREATE INDEX admin_todos_created_by ON public.admin_todos USING btree (created_by);
 CREATE INDEX idx_payment_methods_parent ON public.payment_methods USING btree (parent_id) WHERE (parent_id IS NOT NULL);
 CREATE UNIQUE INDEX user_entitlements_store_txn_uidx ON public.user_entitlements USING btree (store_original_txn) WHERE (store_original_txn IS NOT NULL);
 CREATE INDEX budget_feedback_plan_id_idx ON public.budget_feedback USING btree (plan_id);
@@ -10600,16 +11354,19 @@ CREATE INDEX ai_reservations_chat_id_idx ON public.ai_reservations USING btree (
 CREATE UNIQUE INDEX expenses_sms_log_unique_idx ON public.expenses USING btree (sms_log_id, ((description = 'Transfer fee'::text))) WHERE ((sms_log_id IS NOT NULL) AND (deleted_at IS NULL));
 CREATE INDEX biometric_devices_user_id_idx ON public.biometric_devices USING btree (user_id);
 CREATE INDEX paywall_views_day_idx ON public.paywall_views USING btree (viewed_at);
+CREATE INDEX support_ticket_assignees_staff_idx ON public.support_ticket_assignees USING btree (staff_id);
 CREATE INDEX ai_model_alerts_date_idx ON public.ai_model_alerts USING btree (alert_date DESC);
 CREATE INDEX idx_expenses_user_updated ON public.expenses USING btree (user_id, updated_at);
 CREATE UNIQUE INDEX sms_template_signals_null_tpl_dedupe_idx ON public.sms_template_signals USING btree (sms_log_id, signal_kind) WHERE ((template_id IS NULL) AND (sms_log_id IS NOT NULL));
 CREATE INDEX integration_outbox_due_idx ON public.integration_outbox USING btree (next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'failed'::text]));
 CREATE INDEX idx_subscriptions_live ON public.subscriptions USING btree (user_id) WHERE (deleted_at IS NULL);
 CREATE INDEX loyalty_ledger_user_idx ON public.loyalty_ledger USING btree (user_id, created_at DESC);
+CREATE UNIQUE INDEX admin_todos_open_dedupe ON public.admin_todos USING btree (dedupe_key) WHERE (status = ANY (ARRAY['open'::text, 'snoozed'::text]));
 CREATE INDEX idx_recurring_expenses_user ON public.recurring_expenses USING btree (user_id);
 CREATE INDEX idx_sms_templates_match_count ON public.sms_tracking_templates_ai USING btree (user_id, match_count DESC);
 CREATE INDEX idx_budget_categories_user ON public.budget_categories USING btree (user_id);
 CREATE INDEX idx_sms_parse_log_expense ON public.sms_parse_log USING btree (expense_id) WHERE (expense_id IS NOT NULL);
+CREATE INDEX support_tickets_linear_idx ON public.support_tickets USING btree (linear_issue_id) WHERE (linear_issue_id IS NOT NULL);
 CREATE INDEX idx_subscriptions_payment_method ON public.subscriptions USING btree (payment_method_id) WHERE (payment_method_id IS NOT NULL);
 CREATE INDEX profiles_default_carry_pocket_idx ON public.profiles USING btree (default_carry_pocket_id) WHERE (default_carry_pocket_id IS NOT NULL);
 CREATE INDEX sms_parse_log_debt_payment_idx ON public.sms_parse_log USING btree (debt_payment_id) WHERE (debt_payment_id IS NOT NULL);
@@ -10630,14 +11387,17 @@ CREATE INDEX idx_income_sources_linked_debt ON public.income_sources USING btree
 CREATE INDEX admin_staff_invited_by_idx ON public.admin_staff USING btree (invited_by);
 CREATE INDEX idx_debts_principal_payment_method ON public.debts USING btree (principal_payment_method_id) WHERE (principal_payment_method_id IS NOT NULL);
 CREATE INDEX savings_accounts_goal_id_idx ON public.savings_accounts USING btree (goal_id) WHERE (goal_id IS NOT NULL);
+CREATE INDEX admin_todos_dedupe_gen ON public.admin_todos USING btree (dedupe_key, source_gen);
 CREATE INDEX sms_parse_log_zero_variance_idx ON public.sms_parse_log USING btree (matched_template_id, received_at) INCLUDE (sms_hash, amount) WHERE ((matched_template_id IS NOT NULL) AND (amount IS NOT NULL) AND (sms_hash IS NOT NULL));
 CREATE UNIQUE INDEX admin_staff_email_key ON public.admin_staff USING btree (lower(email));
 CREATE INDEX idx_savings_transactions_live ON public.savings_transactions USING btree (user_id) WHERE (deleted_at IS NULL);
 CREATE INDEX site_leads_created_at_idx ON public.site_leads USING btree (created_at DESC);
+CREATE INDEX admin_notif_deliv_queued ON public.admin_notification_deliveries USING btree (created_at) WHERE (status = 'queued'::text);
 CREATE INDEX referrals_inviter_rewarded_idx ON public.referrals USING btree (inviter_id, rewarded_at) WHERE (rewarded_at IS NOT NULL);
 CREATE INDEX buddgy_memories_plan_id_idx ON public.buddgy_memories USING btree (plan_id) WHERE (plan_id IS NOT NULL);
 CREATE UNIQUE INDEX uq_savings_tx_live_group ON public.savings_transactions USING btree (user_id, account_id, transfer_group_id) WHERE ((transfer_group_id IS NOT NULL) AND (deleted_at IS NULL));
 CREATE INDEX admin_audit_log_target_idx ON public.admin_audit_log USING btree (target_type, target_id, created_at DESC);
+CREATE INDEX support_tickets_stale_pending_idx ON public.support_tickets USING btree (last_message_at) WHERE (status = 'pending'::text);
 CREATE INDEX ai_usage_daily_user_idx ON public.ai_usage_daily USING btree (user_id);
 CREATE INDEX idx_savings_holdings_account ON public.savings_holdings USING btree (account_id);
 CREATE INDEX idx_income_events_debt ON public.income_events USING btree (linked_debt_id) WHERE (linked_debt_id IS NOT NULL);
@@ -10665,6 +11425,7 @@ CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.income_sources FOR EACH R
 CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.income_sources FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
 CREATE TRIGGER link_guard_income_sources BEFORE INSERT OR UPDATE ON public.income_sources FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('linked_debt_id', 'debts', 'linked_savings_account_id', 'savings_accounts', 'payment_method_id', 'payment_methods');
 CREATE TRIGGER trg_income_sources_updated_at BEFORE UPDATE ON public.income_sources FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER support_tickets_touch BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION admin_touch_updated_at();
 CREATE TRIGGER trg_savings_month_summary_updated_at BEFORE UPDATE ON public.savings_month_summary FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.account_adjustments FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
 CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.account_adjustments FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
@@ -10679,23 +11440,12 @@ CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.buddgy_memories FOR
 CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.buddgy_memories FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
 CREATE TRIGGER link_guard_buddgy_memories BEFORE INSERT OR UPDATE ON public.buddgy_memories FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('plan_id', 'budget_plans');
 CREATE TRIGGER trg_buddgy_memories_updated_at BEFORE UPDATE ON public.buddgy_memories FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.debts FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
-CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.debts FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
-CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.debts FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
-CREATE TRIGGER link_guard_debts BEFORE INSERT OR UPDATE ON public.debts FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('linked_credit_card_debt_id', 'debts', 'linked_payment_method_id', 'payment_methods', 'principal_payment_method_id', 'payment_methods');
-CREATE TRIGGER trg_debts_updated_at BEFORE UPDATE ON public.debts FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.goals FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
 CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.goals FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
 CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.goals FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
 CREATE TRIGGER goal_achieved_final BEFORE UPDATE ON public.goals FOR EACH ROW EXECUTE FUNCTION private.keep_goal_achieved();
 CREATE TRIGGER link_array_guard_goals BEFORE INSERT OR UPDATE ON public.goals FOR EACH ROW EXECUTE FUNCTION private.assert_link_array_owner('linked_savings_account_ids', 'savings_accounts', 'linked_debt_ids', 'debts');
 CREATE TRIGGER trg_goals_updated_at BEFORE UPDATE ON public.goals FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
-CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
-CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
-CREATE TRIGGER budget_plans_limit BEFORE INSERT OR UPDATE OF deleted_at ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION budget_plans_limit();
-CREATE TRIGGER budget_plans_tombstone_activations AFTER UPDATE OF deleted_at ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION private.tombstone_plan_activations();
-CREATE TRIGGER trg_budget_plans_updated_at BEFORE UPDATE ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER admin_audit_log_immutable BEFORE DELETE OR UPDATE ON public.admin_audit_log FOR EACH ROW EXECUTE FUNCTION admin_audit_immutable();
 CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.budget_categories FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
 CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.budget_categories FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
@@ -10713,9 +11463,11 @@ CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.budget_plan_activat
 CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.budget_plan_activations FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
 CREATE TRIGGER link_guard_budget_plan_activations BEFORE INSERT OR UPDATE ON public.budget_plan_activations FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('plan_id', 'budget_plans');
 CREATE TRIGGER trg_budget_plan_activations_updated_at BEFORE UPDATE ON public.budget_plan_activations FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_push_tokens_updated_at BEFORE UPDATE ON public.push_tokens FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER admin_roles_guard BEFORE DELETE OR UPDATE ON public.admin_roles FOR EACH ROW EXECUTE FUNCTION admin_guard_system_roles();
+CREATE TRIGGER admin_roles_touch BEFORE UPDATE ON public.admin_roles FOR EACH ROW EXECUTE FUNCTION admin_touch_updated_at();
+CREATE TRIGGER trg_push_tokens_updated_at BEFORE UPDATE ON public.push_tokens FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER admin_credentials_touch BEFORE UPDATE ON public.admin_credentials FOR EACH ROW EXECUTE FUNCTION admin_touch_updated_at();
+CREATE TRIGGER sms_template_stamp_quarantine BEFORE INSERT OR UPDATE OF status ON public.sms_tracking_templates_ai FOR EACH ROW WHEN (((new.status = 'quarantined'::text) AND (new.quarantined_at IS NULL))) EXECUTE FUNCTION sms_template_stamp_quarantine();
 CREATE TRIGGER trg_merchant_category_overrides_updated_at BEFORE UPDATE ON public.merchant_category_overrides FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER founders_loyalty_tier AFTER INSERT OR DELETE OR UPDATE OF user_id, retired_at ON public.founders FOR EACH ROW EXECUTE FUNCTION loyalty_tier_on_change();
 CREATE TRIGGER loyalty_accounts_touch BEFORE UPDATE ON public.loyalty_accounts FOR EACH ROW EXECUTE FUNCTION admin_touch_updated_at();
@@ -10727,25 +11479,12 @@ CREATE TRIGGER sms_discard_on_income_delete AFTER UPDATE OF deleted_at ON public
 CREATE TRIGGER sms_discard_on_income_revive AFTER UPDATE OF deleted_at ON public.income_events FOR EACH ROW WHEN (((old.deleted_at IS NOT NULL) AND (new.deleted_at IS NULL) AND (new.sms_log_id IS NOT NULL))) EXECUTE FUNCTION private.sms_discard_on_row_revive();
 CREATE TRIGGER sms_signal_on_income_update AFTER UPDATE ON public.income_events FOR EACH ROW WHEN (((new.sms_log_id IS NOT NULL) AND ((old.amount IS DISTINCT FROM new.amount) OR (old.currency IS DISTINCT FROM new.currency) OR (old.received_date IS DISTINCT FROM new.received_date) OR (old.payment_method_id IS DISTINCT FROM new.payment_method_id) OR (old.deleted_at IS DISTINCT FROM new.deleted_at)))) EXECUTE FUNCTION record_sms_template_signal();
 CREATE TRIGGER trg_income_events_updated BEFORE UPDATE ON public.income_events FOR EACH ROW EXECUTE FUNCTION touch_income_events_updated_at();
-CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
-CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
-CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
-CREATE TRIGGER debt_payments_autolink_expense AFTER INSERT ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION debt_payments_autolink_expense();
-CREATE TRIGGER link_guard_debt_payments BEFORE INSERT OR UPDATE ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('debt_id', 'debts', 'payment_method_id', 'payment_methods', 'sms_log_id', 'sms_parse_log', 'funded_from_savings_tx_id', 'savings_transactions');
-CREATE TRIGGER trg_debt_payments_updated_at BEFORE UPDATE ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.savings_accounts FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
 CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.savings_accounts FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
 CREATE TRIGGER a_balance_guard BEFORE INSERT OR UPDATE ON public.savings_accounts FOR EACH ROW EXECUTE FUNCTION private.guard_savings_balance();
 CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.savings_accounts FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
 CREATE TRIGGER link_guard_savings_accounts BEFORE INSERT OR UPDATE ON public.savings_accounts FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('linked_payment_method_id', 'payment_methods', 'held_in_payment_method_id', 'payment_methods', 'goal_id', 'goals');
 CREATE TRIGGER trg_savings_accounts_updated_at BEFORE UPDATE ON public.savings_accounts FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
-CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
-CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
-CREATE TRIGGER label_withdrawal_clamp BEFORE INSERT ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION private.clamp_label_withdrawal();
-CREATE TRIGGER link_guard_savings_transactions BEFORE INSERT OR UPDATE ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('account_id', 'savings_accounts', 'payment_method_id', 'payment_methods');
-CREATE TRIGGER trg_savings_transactions_updated_at BEFORE UPDATE ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_savings_tx_delta AFTER INSERT OR DELETE OR UPDATE OF amount, kind, account_id, deleted_at ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION private.apply_savings_tx_delta();
 CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.expenses FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
 CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.expenses FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
 CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.expenses FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
@@ -10757,15 +11496,43 @@ CREATE TRIGGER sms_discard_on_expense_revive AFTER UPDATE OF deleted_at ON publi
 CREATE TRIGGER sms_signal_on_expense_update AFTER UPDATE ON public.expenses FOR EACH ROW WHEN (((new.sms_log_id IS NOT NULL) AND ((old.amount IS DISTINCT FROM new.amount) OR (old.currency IS DISTINCT FROM new.currency) OR (old.expense_date IS DISTINCT FROM new.expense_date) OR (old.payment_method_id IS DISTINCT FROM new.payment_method_id) OR (old.deleted_at IS DISTINCT FROM new.deleted_at)))) EXECUTE FUNCTION record_sms_template_signal();
 CREATE TRIGGER trg_expenses_updated_at BEFORE UPDATE ON public.expenses FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER trg_remember_merchant_category AFTER UPDATE OF category ON public.expenses FOR EACH ROW WHEN (((old.category IS DISTINCT FROM new.category) AND (new.sms_log_id IS NOT NULL))) EXECUTE FUNCTION remember_merchant_category_on_edit();
-CREATE TRIGGER support_tickets_touch BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION admin_touch_updated_at();
+CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.debts FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
+CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.debts FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
+CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.debts FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
+CREATE TRIGGER link_guard_debts BEFORE INSERT OR UPDATE ON public.debts FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('linked_credit_card_debt_id', 'debts', 'linked_payment_method_id', 'payment_methods', 'principal_payment_method_id', 'payment_methods');
+CREATE TRIGGER trg_debts_updated_at BEFORE UPDATE ON public.debts FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
+CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
+CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
+CREATE TRIGGER label_withdrawal_clamp BEFORE INSERT ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION private.clamp_label_withdrawal();
+CREATE TRIGGER link_guard_savings_transactions BEFORE INSERT OR UPDATE ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('account_id', 'savings_accounts', 'payment_method_id', 'payment_methods');
+CREATE TRIGGER trg_savings_transactions_updated_at BEFORE UPDATE ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_savings_tx_delta AFTER INSERT OR DELETE OR UPDATE OF amount, kind, account_id, deleted_at ON public.savings_transactions FOR EACH ROW EXECUTE FUNCTION private.apply_savings_tx_delta();
+CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
+CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
+CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
+CREATE TRIGGER budget_plans_limit BEFORE INSERT OR UPDATE OF deleted_at ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION budget_plans_limit();
+CREATE TRIGGER budget_plans_tombstone_activations AFTER UPDATE OF deleted_at ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION private.tombstone_plan_activations();
+CREATE TRIGGER trg_budget_plans_updated_at BEFORE UPDATE ON public.budget_plans FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
+CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
+CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
+CREATE TRIGGER card_credit_unpair AFTER UPDATE OF deleted_at ON public.debt_payments FOR EACH ROW WHEN (((old.deleted_at IS NULL) AND (new.deleted_at IS NOT NULL) AND (new.credit_pair_category IS NOT NULL))) EXECUTE FUNCTION private.card_credit_unpair();
+CREATE TRIGGER debt_payments_autolink_expense AFTER INSERT ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION debt_payments_autolink_expense();
+CREATE TRIGGER link_guard_debt_payments BEFORE INSERT OR UPDATE ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('debt_id', 'debts', 'payment_method_id', 'payment_methods', 'sms_log_id', 'sms_parse_log', 'funded_from_savings_tx_id', 'savings_transactions');
+CREATE TRIGGER trg_debt_payments_updated_at BEFORE UPDATE ON public.debt_payments FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER support_message_bump AFTER INSERT ON public.support_ticket_messages FOR EACH ROW EXECUTE FUNCTION support_message_bump();
+CREATE TRIGGER a0_reject_stale_write BEFORE UPDATE ON public.planner_answers FOR EACH ROW EXECUTE FUNCTION private.reject_stale_write();
+CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.planner_answers FOR EACH ROW EXECUTE FUNCTION private.stamp_insert();
+CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.planner_answers FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
+CREATE TRIGGER trg_planner_answers_updated_at BEFORE UPDATE ON public.planner_answers FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER trg_notifications_updated_at BEFORE UPDATE ON public.notifications FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER user_entitlements_loyalty_tier AFTER INSERT OR DELETE OR UPDATE OF plan_key, status, trial_ends_at, current_period_end, grace_ends_at ON public.user_entitlements FOR EACH ROW EXECUTE FUNCTION loyalty_tier_on_change();
 CREATE TRIGGER user_entitlements_touch BEFORE UPDATE ON public.user_entitlements FOR EACH ROW EXECUTE FUNCTION admin_touch_updated_at();
-CREATE TRIGGER client_crashes_stamp_resolved BEFORE UPDATE OF status ON public.client_crashes FOR EACH ROW EXECUTE FUNCTION client_crash_stamp_resolved();
 CREATE TRIGGER admin_staff_guard_owner BEFORE INSERT OR DELETE OR UPDATE ON public.admin_staff FOR EACH ROW EXECUTE FUNCTION admin_guard_owner();
 CREATE TRIGGER admin_staff_touch BEFORE UPDATE ON public.admin_staff FOR EACH ROW EXECUTE FUNCTION admin_touch_updated_at();
 CREATE TRIGGER trg_admin_staff_claim AFTER INSERT OR DELETE OR UPDATE OF user_id, status ON public.admin_staff FOR EACH ROW EXECUTE FUNCTION sync_staff_claim();
+CREATE TRIGGER client_crashes_stamp_resolved BEFORE UPDATE OF status ON public.client_crashes FOR EACH ROW EXECUTE FUNCTION client_crash_stamp_resolved();
 CREATE TRIGGER plans_touch BEFORE UPDATE ON public.plans FOR EACH ROW EXECUTE FUNCTION admin_touch_updated_at();
 CREATE TRIGGER platform_settings_validate BEFORE INSERT OR UPDATE ON public.platform_settings FOR EACH ROW EXECUTE FUNCTION private.validate_platform_setting();
 CREATE TRIGGER trg_sms_template_users_recount AFTER DELETE ON public.sms_template_users FOR EACH ROW EXECUTE FUNCTION sms_template_users_recount();
@@ -10796,12 +11563,20 @@ CREATE TRIGGER a0_stamp_insert BEFORE INSERT ON public.subscriptions FOR EACH RO
 CREATE TRIGGER a_suppress_noop_updates BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger();
 CREATE TRIGGER link_guard_subscriptions BEFORE INSERT OR UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION private.assert_link_owner('payment_method_id', 'payment_methods', 'linked_recurring_expense_id', 'recurring_expenses');
 CREATE TRIGGER trg_subscriptions_updated_at BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+alter table public.admin_trusted_devices enable row level security;
+alter table public.admin_todos enable row level security;
+alter table public.admin_notification_deliveries enable row level security;
+alter table public.admin_notify_routes enable row level security;
 alter table public.ai_turns enable row level security;
 alter table public.payment_methods enable row level security;
 alter table public.receipts enable row level security;
 alter table public.profiles enable row level security;
 alter table public.income_sources enable row level security;
+alter table public.support_tickets enable row level security;
+alter table public.support_ticket_events enable row level security;
+alter table public.support_ticket_assignees enable row level security;
 alter table public.savings_month_summary enable row level security;
+alter table public.card_credit_rules enable row level security;
 alter table public.ai_model_alerts enable row level security;
 alter table public.pro_promo_grants enable row level security;
 alter table public.account_adjustments enable row level security;
@@ -10812,11 +11587,9 @@ alter table public.biometric_devices enable row level security;
 alter table public.account_balance_reports enable row level security;
 alter table public.sms_parse_log enable row level security;
 alter table public.buddgy_memories enable row level security;
-alter table public.debts enable row level security;
 alter table public.goals enable row level security;
 alter table public.ai_chats enable row level security;
 alter table public.app_analytics_events enable row level security;
-alter table public.budget_plans enable row level security;
 alter table public.admin_audit_log enable row level security;
 alter table public.budget_categories enable row level security;
 alter table public.budget_subcategories enable row level security;
@@ -10824,10 +11597,10 @@ alter table public.budget_feedback enable row level security;
 alter table public.budget_plan_activations enable row level security;
 alter table public.live_market_data enable row level security;
 alter table public.ai_usage_events enable row level security;
+alter table public.admin_roles enable row level security;
 alter table public.push_tokens enable row level security;
 alter table public.sms_template_signals enable row level security;
 alter table public.admin_biometric_devices enable row level security;
-alter table public.admin_roles enable row level security;
 alter table public.admin_credentials enable row level security;
 alter table public.sms_tracking_templates_ai enable row level security;
 alter table public.merchant_category_overrides enable row level security;
@@ -10846,19 +11619,22 @@ alter table public.loyalty_events enable row level security;
 alter table public.loyalty_accounts enable row level security;
 alter table public.loyalty_ledger enable row level security;
 alter table public.income_events enable row level security;
-alter table public.debt_payments enable row level security;
 alter table public.member_numbers enable row level security;
 alter table public.savings_accounts enable row level security;
-alter table public.savings_transactions enable row level security;
 alter table public.expenses enable row level security;
-alter table public.support_tickets enable row level security;
+alter table public.debts enable row level security;
+alter table public.savings_transactions enable row level security;
+alter table public.budget_plans enable row level security;
+alter table public.debt_payments enable row level security;
 alter table public.support_ticket_messages enable row level security;
+alter table public.planner_answers enable row level security;
 alter table public.coming_soon_interest enable row level security;
 alter table public.referral_codes enable row level security;
 alter table public.net_worth_snapshots enable row level security;
 alter table public.loyalty_shop_items enable row level security;
 alter table public.loyalty_owned_items enable row level security;
 alter table public.api_rate_limits enable row level security;
+alter table public.support_upload_reservations enable row level security;
 alter table public.notifications enable row level security;
 alter table public.user_entitlements enable row level security;
 alter table public.sms_own_transfer_answers enable row level security;
@@ -10874,13 +11650,12 @@ alter table public.sms_stats_outbox enable row level security;
 alter table public.ai_usage_daily enable row level security;
 alter table public.admin_access_grants enable row level security;
 alter table public.integration_outbox enable row level security;
-alter table public.user_devices enable row level security;
+alter table public.admin_staff enable row level security;
 alter table public.feedback_votes enable row level security;
 alter table public.user_milestones enable row level security;
 alter table public.client_crashes enable row level security;
 alter table public.admin_financial_exclusions enable row level security;
 alter table public.admin_sessions enable row level security;
-alter table public.admin_staff enable row level security;
 alter table public.admin_user_notes enable row level security;
 alter table public.ai_price_book enable row level security;
 alter table public.client_crash_events enable row level security;
@@ -10903,6 +11678,7 @@ alter table public.founder_candidates enable row level security;
 alter table public.loyalty_tiers enable row level security;
 alter table public.ai_credit_sessions enable row level security;
 alter table public.ai_reservations enable row level security;
+alter table public.user_devices enable row level security;
 alter table public.ai_credit_resets enable row level security;
 alter table public.advisor_free_uses enable row level security;
 alter table public.balance_views enable row level security;
@@ -10950,20 +11726,12 @@ create policy "own biometric device read" on public.biometric_devices as PERMISS
 create policy account_balance_reports_select_own on public.account_balance_reports as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy sms_parse_log_select_own on public.sms_parse_log as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy buddgy_memories_own on public.buddgy_memories as PERMISSIVE for ALL to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
-create policy debts_delete_own on public.debts as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
-create policy debts_insert_own on public.debts as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
-create policy debts_select_own on public.debts as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
-create policy debts_update_own on public.debts as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy goals_delete_own on public.goals as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy goals_insert_own on public.goals as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy goals_select_own on public.goals as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy goals_update_own on public.goals as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy ai_chats_select_own on public.ai_chats as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy analytics_insert_own on public.app_analytics_events as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
-create policy budget_plans_delete_own on public.budget_plans as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
-create policy budget_plans_insert_own on public.budget_plans as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
-create policy budget_plans_select_own on public.budget_plans as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
-create policy budget_plans_update_own on public.budget_plans as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy budget_categories_delete_own on public.budget_categories as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy budget_categories_insert_own on public.budget_categories as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy budget_categories_select_own on public.budget_categories as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
@@ -10998,23 +11766,34 @@ create policy income_events_delete_own on public.income_events as PERMISSIVE for
 create policy income_events_insert_own on public.income_events as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy income_events_select_own on public.income_events as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy income_events_update_own on public.income_events as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
-create policy debt_payments_delete_own on public.debt_payments as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
-create policy debt_payments_insert_own on public.debt_payments as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
-create policy debt_payments_select_own on public.debt_payments as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
-create policy debt_payments_update_own on public.debt_payments as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy member_numbers_own on public.member_numbers as PERMISSIVE for SELECT to authenticated using ((user_id = ( SELECT auth.uid() AS uid)));
 create policy savings_accounts_delete_own on public.savings_accounts as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy savings_accounts_insert_own on public.savings_accounts as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy savings_accounts_select_own on public.savings_accounts as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy savings_accounts_update_own on public.savings_accounts as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
-create policy savings_transactions_delete_own on public.savings_transactions as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
-create policy savings_transactions_insert_own on public.savings_transactions as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
-create policy savings_transactions_select_own on public.savings_transactions as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
-create policy savings_transactions_update_own on public.savings_transactions as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy expenses_delete_own on public.expenses as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy expenses_insert_own on public.expenses as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy expenses_select_own on public.expenses as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy expenses_update_own on public.expenses as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy debts_delete_own on public.debts as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
+create policy debts_insert_own on public.debts as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy debts_select_own on public.debts as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
+create policy debts_update_own on public.debts as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy savings_transactions_delete_own on public.savings_transactions as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
+create policy savings_transactions_insert_own on public.savings_transactions as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy savings_transactions_select_own on public.savings_transactions as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
+create policy savings_transactions_update_own on public.savings_transactions as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy budget_plans_delete_own on public.budget_plans as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
+create policy budget_plans_insert_own on public.budget_plans as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy budget_plans_select_own on public.budget_plans as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
+create policy budget_plans_update_own on public.budget_plans as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy debt_payments_delete_own on public.debt_payments as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
+create policy debt_payments_insert_own on public.debt_payments as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy debt_payments_select_own on public.debt_payments as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
+create policy debt_payments_update_own on public.debt_payments as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy planner_answers_insert_own on public.planner_answers as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy planner_answers_select_own on public.planner_answers as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
+create policy planner_answers_update_own on public.planner_answers as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy coming_soon_interest_own on public.coming_soon_interest as PERMISSIVE for SELECT to authenticated using ((user_id = ( SELECT auth.uid() AS uid)));
 create policy referral_codes_own on public.referral_codes as PERMISSIVE for SELECT to authenticated using ((user_id = ( SELECT auth.uid() AS uid)));
 create policy net_worth_snapshots_delete_own on public.net_worth_snapshots as PERMISSIVE for DELETE to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
@@ -11050,257 +11829,278 @@ create policy subscriptions_delete_own on public.subscriptions as PERMISSIVE for
 create policy subscriptions_insert_own on public.subscriptions as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy subscriptions_select_own on public.subscriptions as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 create policy subscriptions_update_own on public.subscriptions as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
-revoke all on function ai_turn_close_charged(uuid,uuid,uuid) from public, anon, authenticated, service_role; grant execute on function ai_turn_close_charged(uuid,uuid,uuid) to service_role;
-revoke all on function ai_quota_reserve_v2(uuid,uuid,text,numeric,boolean,uuid) from public, anon, authenticated, service_role; grant execute on function ai_quota_reserve_v2(uuid,uuid,text,numeric,boolean,uuid) to service_role;
-revoke all on function ai_quota_settle(uuid,uuid,numeric,integer,integer,integer,text,text,integer,text,integer,bigint,boolean,boolean) from public, anon, authenticated, service_role; grant execute on function ai_quota_settle(uuid,uuid,numeric,integer,integer,integer,text,text,integer,text,integer,bigint,boolean,boolean) to service_role;
-revoke all on function ai_chat_error_check() from public, anon, authenticated, service_role; grant execute on function ai_chat_error_check() to service_role;
-revoke all on function referral_inviter_first_name(text) from public, anon, authenticated, service_role; grant execute on function referral_inviter_first_name(text) to anon; grant execute on function referral_inviter_first_name(text) to authenticated;
-revoke all on function devices_supersede(uuid,text,text) from public, anon, authenticated, service_role; grant execute on function devices_supersede(uuid,text,text) to service_role;
-revoke all on function support_message_bump() from public, anon, authenticated, service_role; grant execute on function support_message_bump() to service_role;
-revoke all on function sms_legacy_harvest_pending() from public, anon, authenticated, service_role; grant execute on function sms_legacy_harvest_pending() to service_role;
-revoke all on function admin_user_directory(text,integer,integer,text,text,text,boolean,boolean) from public, anon, authenticated, service_role; grant execute on function admin_user_directory(text,integer,integer,text,text,text,boolean,boolean) to service_role;
-revoke all on function label_part(uuid,uuid,numeric,savings_transaction_kind,text,uuid,uuid,date,text) from public, anon, authenticated, service_role; grant execute on function label_part(uuid,uuid,numeric,savings_transaction_kind,text,uuid,uuid,date,text) to service_role;
-revoke all on function rls_auto_enable() from public, anon, authenticated, service_role; grant execute on function rls_auto_enable() to service_role;
-revoke all on function apply_month_end(uuid,uuid,integer,jsonb,jsonb,jsonb,jsonb,text) from public, anon, authenticated, service_role; grant execute on function apply_month_end(uuid,uuid,integer,jsonb,jsonb,jsonb,jsonb,text) to service_role;
-revoke all on function month_end_ledger(uuid,date) from public, anon, authenticated, service_role; grant execute on function month_end_ledger(uuid,date) to service_role;
-revoke all on function undo_month_end(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function undo_month_end(uuid,uuid) to service_role;
-revoke all on function month_end_due_users(uuid,integer,uuid) from public, anon, authenticated, service_role; grant execute on function month_end_due_users(uuid,integer,uuid) to service_role;
-revoke all on function waitlist_share_code() from public, anon, authenticated, service_role; grant execute on function waitlist_share_code() to service_role;
-revoke all on function waitlist_join(text,text,text,text,text,text,text,text,text,text,text,text,text,text,text) from public, anon, authenticated, service_role; grant execute on function waitlist_join(text,text,text,text,text,text,text,text,text,text,text,text,text,text,text) to service_role;
-revoke all on function referral_redeem(uuid,text,text,text,text,text,boolean) from public, anon, authenticated, service_role; grant execute on function referral_redeem(uuid,text,text,text,text,text,boolean) to service_role;
-revoke all on function waitlist_referral_candidates(integer) from public, anon, authenticated, service_role; grant execute on function waitlist_referral_candidates(integer) to service_role;
-revoke all on function referral_code_nowait(uuid) from public, anon, authenticated, service_role; grant execute on function referral_code_nowait(uuid) to service_role;
-revoke all on function ai_quota_reserve_v2_core(uuid,uuid,text,numeric) from public, anon, authenticated, service_role; grant execute on function ai_quota_reserve_v2_core(uuid,uuid,text,numeric) to service_role;
-revoke all on function ai_quota_release(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function ai_quota_release(uuid,uuid) to service_role;
-revoke all on function admin_entitlement_counts() from public, anon, authenticated, service_role; grant execute on function admin_entitlement_counts() to service_role;
-revoke all on function ai_quota_reserve(uuid,uuid,text,numeric) from public, anon, authenticated, service_role; grant execute on function ai_quota_reserve(uuid,uuid,text,numeric) to service_role;
-revoke all on function add_debt_payment_with_expense(jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function add_debt_payment_with_expense(jsonb,jsonb) to service_role; grant execute on function add_debt_payment_with_expense(jsonb,jsonb) to authenticated;
-revoke all on function admin_activity_series(integer) from public, anon, authenticated, service_role; grant execute on function admin_activity_series(integer) to service_role;
-revoke all on function admin_guard_system_roles() from public, anon, authenticated, service_role; grant execute on function admin_guard_system_roles() to service_role;
-revoke all on function admin_adjust_loyalty_points(uuid,integer,text,uuid) from public, anon, authenticated, service_role; grant execute on function admin_adjust_loyalty_points(uuid,integer,text,uuid) to service_role;
-revoke all on function admin_ai_cost_daily(integer) from public, anon, authenticated, service_role; grant execute on function admin_ai_cost_daily(integer) to service_role;
-revoke all on function admin_audit_immutable() from public, anon, authenticated, service_role; grant execute on function admin_audit_immutable() to service_role;
-revoke all on function admin_billing_counts(integer) from public, anon, authenticated, service_role; grant execute on function admin_billing_counts(integer) to service_role;
-revoke all on function admin_funnel(integer) from public, anon, authenticated, service_role; grant execute on function admin_funnel(integer) to service_role;
-revoke all on function admin_granted_users(uuid,uuid[]) from public, anon, authenticated, service_role; grant execute on function admin_granted_users(uuid,uuid[]) to service_role;
-revoke all on function admin_guard_owner() from public, anon, authenticated, service_role; grant execute on function admin_guard_owner() to service_role;
-revoke all on function admin_has_grant(uuid,uuid,text) from public, anon, authenticated, service_role; grant execute on function admin_has_grant(uuid,uuid,text) to service_role;
-revoke all on function admin_loyalty_summary() from public, anon, authenticated, service_role; grant execute on function admin_loyalty_summary() to service_role;
-revoke all on function admin_overview() from public, anon, authenticated, service_role; grant execute on function admin_overview() to service_role;
-revoke all on function admin_push_platform_counts() from public, anon, authenticated, service_role; grant execute on function admin_push_platform_counts() to service_role;
-revoke all on function admin_rate_hit(text,integer,integer) from public, anon, authenticated, service_role; grant execute on function admin_rate_hit(text,integer,integer) to service_role;
-revoke all on function admin_refresh_metrics() from public, anon, authenticated, service_role; grant execute on function admin_refresh_metrics() to service_role;
-revoke all on function admin_refresh_metrics_if_stale(interval) from public, anon, authenticated, service_role; grant execute on function admin_refresh_metrics_if_stale(interval) to service_role;
-revoke all on function admin_retention_days(integer) from public, anon, authenticated, service_role; grant execute on function admin_retention_days(integer) to service_role;
-revoke all on function admin_signup_series(integer) from public, anon, authenticated, service_role; grant execute on function admin_signup_series(integer) to service_role;
-revoke all on function sms_run_my_pending_discards() from public, anon, authenticated, service_role; grant execute on function sms_run_my_pending_discards() to service_role; grant execute on function sms_run_my_pending_discards() to authenticated;
-revoke all on function admin_sms_health(integer) from public, anon, authenticated, service_role; grant execute on function admin_sms_health(integer) to service_role;
-revoke all on function admin_ticket_counts() from public, anon, authenticated, service_role; grant execute on function admin_ticket_counts() to service_role;
-revoke all on function admin_touch_updated_at() from public, anon, authenticated, service_role; grant execute on function admin_touch_updated_at() to service_role;
-revoke all on function sms_last4_match(text,text) from public, anon, authenticated, service_role; grant execute on function sms_last4_match(text,text) to authenticated; grant execute on function sms_last4_match(text,text) to service_role;
-revoke all on function admin_user_financial_snapshot(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function admin_user_financial_snapshot(uuid,uuid) to service_role;
-revoke all on function admin_user_overview(uuid) from public, anon, authenticated, service_role; grant execute on function admin_user_overview(uuid) to service_role;
-revoke all on function advisor_gate(uuid) from public, anon, authenticated, service_role; grant execute on function advisor_gate(uuid) to service_role;
-revoke all on function ai_cost_usd_micro(text,integer,integer,integer) from public, anon, authenticated, service_role; grant execute on function ai_cost_usd_micro(text,integer,integer,integer) to authenticated; grant execute on function ai_cost_usd_micro(text,integer,integer,integer) to service_role;
-revoke all on function ai_cost_usd_micro(text,integer,integer,integer,integer,bigint) from public, anon, authenticated, service_role; grant execute on function ai_cost_usd_micro(text,integer,integer,integer,integer,bigint) to authenticated; grant execute on function ai_cost_usd_micro(text,integer,integer,integer,integer,bigint) to service_role;
-revoke all on function ai_default_limits() from public, anon, authenticated, service_role; grant execute on function ai_default_limits() to authenticated; grant execute on function ai_default_limits() to service_role;
-revoke all on function ai_quota_settle_core(uuid,uuid,numeric,integer,integer,integer,text,text,integer,text,integer,bigint) from public, anon, authenticated, service_role; grant execute on function ai_quota_settle_core(uuid,uuid,numeric,integer,integer,integer,text,text,integer,text,integer,bigint) to service_role;
-revoke all on function ai_usage_state(uuid) from public, anon, authenticated, service_role; grant execute on function ai_usage_state(uuid) to service_role;
 revoke all on function analytics_rollup() from public, anon, authenticated, service_role; grant execute on function analytics_rollup() to service_role;
-revoke all on function app_version_below(text,text) from public, anon, authenticated, service_role; grant execute on function app_version_below(text,text) to authenticated; grant execute on function app_version_below(text,text) to service_role;
-revoke all on function analytics_touch(integer,integer,jsonb) from public, anon, authenticated, service_role; grant execute on function analytics_touch(integer,integer,jsonb) to service_role; grant execute on function analytics_touch(integer,integer,jsonb) to authenticated;
-revoke all on function assert_debt_owned(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function assert_debt_owned(uuid,uuid) to service_role;
-revoke all on function assert_payment_method_owned(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function assert_payment_method_owned(uuid,uuid) to service_role;
-revoke all on function balance_view(uuid) from public, anon, authenticated, service_role; grant execute on function balance_view(uuid) to authenticated; grant execute on function balance_view(uuid) to service_role;
-revoke all on function budget_plans_limit() from public, anon, authenticated, service_role; grant execute on function budget_plans_limit() to service_role;
-revoke all on function billing_enabled() from public, anon, authenticated, service_role; grant execute on function billing_enabled() to service_role;
-revoke all on function billing_note(uuid,text,text,bigint) from public, anon, authenticated, service_role; grant execute on function billing_note(uuid,text,text,bigint) to service_role;
-revoke all on function bump_sms_keyword(text,text) from public, anon, authenticated, service_role; grant execute on function bump_sms_keyword(text,text) to authenticated; grant execute on function bump_sms_keyword(text,text) to service_role;
-revoke all on function bump_sms_sender(text,boolean) from public, anon, authenticated, service_role; grant execute on function bump_sms_sender(text,boolean) to authenticated; grant execute on function bump_sms_sender(text,boolean) to service_role;
-revoke all on function bump_sms_template_failure(uuid,boolean,text) from public, anon, authenticated, service_role; grant execute on function bump_sms_template_failure(uuid,boolean,text) to service_role;
-revoke all on function cancel_subscription(uuid) from public, anon, authenticated, service_role; grant execute on function cancel_subscription(uuid) to service_role; grant execute on function cancel_subscription(uuid) to authenticated;
-revoke all on function check_email_exists(text) from public, anon, authenticated, service_role; grant execute on function check_email_exists(text) to service_role;
-revoke all on function check_sms_promotion_eligibility() from public, anon, authenticated, service_role; grant execute on function check_sms_promotion_eligibility() to service_role;
-revoke all on function coming_soon_notify(text) from public, anon, authenticated, service_role; grant execute on function coming_soon_notify(text) to authenticated; grant execute on function coming_soon_notify(text) to service_role;
-revoke all on function correct_savings_balance(uuid,numeric,text,uuid) from public, anon, authenticated, service_role; grant execute on function correct_savings_balance(uuid,numeric,text,uuid) to service_role; grant execute on function correct_savings_balance(uuid,numeric,text,uuid) to authenticated;
-revoke all on function deposit_to_savings(uuid,numeric,currency_code,text,date,uuid) from public, anon, authenticated, service_role; grant execute on function deposit_to_savings(uuid,numeric,currency_code,text,date,uuid) to service_role; grant execute on function deposit_to_savings(uuid,numeric,currency_code,text,date,uuid) to authenticated;
-revoke all on function entitlement_grants(text,timestamp with time zone,timestamp with time zone,timestamp with time zone,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function entitlement_grants(text,timestamp with time zone,timestamp with time zone,timestamp with time zone,timestamp with time zone) to authenticated; grant execute on function entitlement_grants(text,timestamp with time zone,timestamp with time zone,timestamp with time zone,timestamp with time zone) to service_role;
-revoke all on function expense_inherit_exclusion() from public, anon, authenticated, service_role; grant execute on function expense_inherit_exclusion() to service_role;
-revoke all on function expenses_autolink_debt_payment() from public, anon, authenticated, service_role; grant execute on function expenses_autolink_debt_payment() to service_role;
-revoke all on function find_unclaimed_debt_payment(uuid,uuid,date,numeric,uuid,uuid) from public, anon, authenticated, service_role; grant execute on function find_unclaimed_debt_payment(uuid,uuid,date,numeric,uuid,uuid) to service_role;
-revoke all on function get_sms_keyword_pool(integer) from public, anon, authenticated, service_role; grant execute on function get_sms_keyword_pool(integer) to authenticated; grant execute on function get_sms_keyword_pool(integer) to service_role;
-revoke all on function guard_profile_server_columns() from public, anon, authenticated, service_role; grant execute on function guard_profile_server_columns() to service_role;
-revoke all on function handle_new_user() from public, anon, authenticated, service_role; grant execute on function handle_new_user() to service_role;
-revoke all on function integration_outbox_claim(integer) from public, anon, authenticated, service_role; grant execute on function integration_outbox_claim(integer) to service_role;
-revoke all on function jsonb_counts_add(jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function jsonb_counts_add(jsonb,jsonb) to authenticated; grant execute on function jsonb_counts_add(jsonb,jsonb) to service_role;
-revoke all on function latest_balance_reports() from public, anon, authenticated, service_role; grant execute on function latest_balance_reports() to authenticated; grant execute on function latest_balance_reports() to service_role;
-revoke all on function learn_sms_sender_currency(uuid,text,currency_code,boolean) from public, anon, authenticated, service_role; grant execute on function learn_sms_sender_currency(uuid,text,currency_code,boolean) to authenticated; grant execute on function learn_sms_sender_currency(uuid,text,currency_code,boolean) to service_role;
-revoke all on function loyalty_award(uuid,integer,text,text) from public, anon, authenticated, service_role; grant execute on function loyalty_award(uuid,integer,text,text) to service_role;
-revoke all on function sms_leg_direction(text,text) from public, anon, authenticated, service_role; grant execute on function sms_leg_direction(text,text) to authenticated; grant execute on function sms_leg_direction(text,text) to service_role;
-revoke all on function loyalty_decide_credit_name(uuid,boolean) from public, anon, authenticated, service_role; grant execute on function loyalty_decide_credit_name(uuid,boolean) to service_role;
-revoke all on function loyalty_grant_founders() from public, anon, authenticated, service_role; grant execute on function loyalty_grant_founders() to service_role;
-revoke all on function loyalty_local_day(timestamp with time zone,text) from public, anon, authenticated, service_role; grant execute on function loyalty_local_day(timestamp with time zone,text) to authenticated; grant execute on function loyalty_local_day(timestamp with time zone,text) to service_role;
-revoke all on function loyalty_next_founder_number() from public, anon, authenticated, service_role; grant execute on function loyalty_next_founder_number() to service_role;
-revoke all on function loyalty_record_week_check(text) from public, anon, authenticated, service_role; grant execute on function loyalty_record_week_check(text) to authenticated; grant execute on function loyalty_record_week_check(text) to service_role;
-revoke all on function loyalty_request_credit_name(text) from public, anon, authenticated, service_role; grant execute on function loyalty_request_credit_name(text) to authenticated; grant execute on function loyalty_request_credit_name(text) to service_role;
-revoke all on function loyalty_week_start(date,smallint) from public, anon, authenticated, service_role; grant execute on function loyalty_week_start(date,smallint) to authenticated; grant execute on function loyalty_week_start(date,smallint) to service_role;
-revoke all on function sms_heal_stuck() from public, anon, authenticated, service_role; grant execute on function sms_heal_stuck() to service_role;
-revoke all on function loyalty_week_summary() from public, anon, authenticated, service_role; grant execute on function loyalty_week_summary() to authenticated; grant execute on function loyalty_week_summary() to service_role;
-revoke all on function notification_candidate_users() from public, anon, authenticated, service_role; grant execute on function notification_candidate_users() to service_role;
-revoke all on function notifications_tick() from public, anon, authenticated, service_role; grant execute on function notifications_tick() to service_role;
-revoke all on function payment_methods_sms_cap() from public, anon, authenticated, service_role; grant execute on function payment_methods_sms_cap() to service_role;
-revoke all on function publish_email_template(text,text,uuid) from public, anon, authenticated, service_role; grant execute on function publish_email_template(text,text,uuid) to service_role;
-revoke all on function record_client_crash(text,text,text,text,text,text,text,text,text,uuid,text,text,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function record_client_crash(text,text,text,text,text,text,text,text,text,uuid,text,text,timestamp with time zone) to service_role;
-revoke all on function record_sms_template_shadow(uuid,boolean) from public, anon, authenticated, service_role; grant execute on function record_sms_template_shadow(uuid,boolean) to service_role;
-revoke all on function record_sms_template_signal() from public, anon, authenticated, service_role; grant execute on function record_sms_template_signal() to service_role;
-revoke all on function remember_merchant_category_on_edit() from public, anon, authenticated, service_role; grant execute on function remember_merchant_category_on_edit() to service_role;
-revoke all on function revoke_auth_session(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function revoke_auth_session(uuid,uuid) to service_role;
-revoke all on function savings_balance_drift() from public, anon, authenticated, service_role; grant execute on function savings_balance_drift() to service_role;
-revoke all on function second_factor_verified(uuid,uuid,jsonb) from public, anon, authenticated, service_role; grant execute on function second_factor_verified(uuid,uuid,jsonb) to service_role;
-revoke all on function set_updated_at() from public, anon, authenticated, service_role; grant execute on function set_updated_at() to service_role;
-revoke all on function site_stat_bump(text,text,text,text) from public, anon, authenticated, service_role; grant execute on function site_stat_bump(text,text,text,text) to service_role;
-revoke all on function sms_coverage_by_bank() from public, anon, authenticated, service_role; grant execute on function sms_coverage_by_bank() to service_role;
-revoke all on function sms_mark_acked(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function sms_mark_acked(uuid,uuid) to service_role;
-revoke all on function sms_mark_pushed(uuid,jsonb,boolean) from public, anon, authenticated, service_role; grant execute on function sms_mark_pushed(uuid,jsonb,boolean) to service_role;
-revoke all on function sms_pair_guards_ok(sms_parse_log,sms_parse_log,text,text,text) from public, anon, authenticated, service_role; grant execute on function sms_pair_guards_ok(sms_parse_log,sms_parse_log,text,text,text) to authenticated; grant execute on function sms_pair_guards_ok(sms_parse_log,sms_parse_log,text,text,text) to service_role;
-revoke all on function spark_pack_refund(text) from public, anon, authenticated, service_role; grant execute on function spark_pack_refund(text) to service_role;
-revoke all on function sms_repayment_fee_proven(sms_parse_log,sms_parse_log,text) from public, anon, authenticated, service_role; grant execute on function sms_repayment_fee_proven(sms_parse_log,sms_parse_log,text) to authenticated; grant execute on function sms_repayment_fee_proven(sms_parse_log,sms_parse_log,text) to service_role;
-revoke all on function sms_retention() from public, anon, authenticated, service_role; grant execute on function sms_retention() to service_role;
-revoke all on function sms_review_pack(date,date) from public, anon, authenticated, service_role; grant execute on function sms_review_pack(date,date) to service_role;
-revoke all on function sms_run_pending_discards(uuid) from public, anon, authenticated, service_role; grant execute on function sms_run_pending_discards(uuid) to service_role;
-revoke all on function sms_s3_apply(text,text,uuid[],jsonb) from public, anon, authenticated, service_role; grant execute on function sms_s3_apply(text,text,uuid[],jsonb) to service_role;
-revoke all on function sms_s3_revert(text,text) from public, anon, authenticated, service_role; grant execute on function sms_s3_revert(text,text) to service_role;
-revoke all on function sms_safe_tz(text) from public, anon, authenticated, service_role; grant execute on function sms_safe_tz(text) to authenticated; grant execute on function sms_safe_tz(text) to service_role;
-revoke all on function sms_zero_variance_sweep() from public, anon, authenticated, service_role; grant execute on function sms_zero_variance_sweep() to service_role;
-revoke all on function sms_template_users_recount() from public, anon, authenticated, service_role; grant execute on function sms_template_users_recount() to service_role;
-revoke all on function sms_try_pair(uuid,uuid,timestamp with time zone,integer,numeric,boolean,text[],numeric,text,text,boolean,text,text,uuid,boolean) from public, anon, authenticated, service_role; grant execute on function sms_try_pair(uuid,uuid,timestamp with time zone,integer,numeric,boolean,text[],numeric,text,text,boolean,text,text,uuid,boolean) to service_role;
-revoke all on function spark_available(uuid,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function spark_available(uuid,timestamp with time zone) to service_role;
-revoke all on function spark_charge(uuid,integer,uuid,text) from public, anon, authenticated, service_role; grant execute on function spark_charge(uuid,integer,uuid,text) to service_role;
-revoke all on function spark_open_plan_period(uuid,timestamp with time zone,timestamp with time zone,integer,text) from public, anon, authenticated, service_role; grant execute on function spark_open_plan_period(uuid,timestamp with time zone,timestamp with time zone,integer,text) to service_role;
-revoke all on function spark_open_trial(uuid,timestamp with time zone,timestamp with time zone,integer) from public, anon, authenticated, service_role; grant execute on function spark_open_trial(uuid,timestamp with time zone,timestamp with time zone,integer) to service_role;
-revoke all on function spark_restore_plan_period(uuid) from public, anon, authenticated, service_role; grant execute on function spark_restore_plan_period(uuid) to service_role;
-revoke all on function stable_uuid(uuid,text) from public, anon, authenticated, service_role; grant execute on function stable_uuid(uuid,text) to authenticated; grant execute on function stable_uuid(uuid,text) to service_role;
-revoke all on function support_submit(uuid,text,text,text,text,text,text,text,real,text,text,jsonb,boolean) from public, anon, authenticated, service_role; grant execute on function support_submit(uuid,text,text,text,text,text,text,text,real,text,text,jsonb,boolean) to service_role;
-revoke all on function sync_pull(timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function sync_pull(timestamp with time zone) to authenticated; grant execute on function sync_pull(timestamp with time zone) to service_role;
-revoke all on function sync_pull_v2(timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function sync_pull_v2(timestamp with time zone) to authenticated; grant execute on function sync_pull_v2(timestamp with time zone) to service_role;
-revoke all on function sync_staff_claim() from public, anon, authenticated, service_role; grant execute on function sync_staff_claim() to service_role;
-revoke all on function sync_table_delta(text,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function sync_table_delta(text,timestamp with time zone) to authenticated; grant execute on function sync_table_delta(text,timestamp with time zone) to service_role;
-revoke all on function touch_income_events_updated_at() from public, anon, authenticated, service_role; grant execute on function touch_income_events_updated_at() to service_role;
-revoke all on function touch_income_sources_updated_at() from public, anon, authenticated, service_role; grant execute on function touch_income_sources_updated_at() to service_role;
-revoke all on function update_subscription_and_re(uuid,jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function update_subscription_and_re(uuid,jsonb,jsonb) to service_role; grant execute on function update_subscription_and_re(uuid,jsonb,jsonb) to authenticated;
-revoke all on function usage_reset(uuid,text,uuid,text) from public, anon, authenticated, service_role; grant execute on function usage_reset(uuid,text,uuid,text) to service_role;
-revoke all on function usage_resets_seen(uuid) from public, anon, authenticated, service_role; grant execute on function usage_resets_seen(uuid) to service_role;
-revoke all on function spark_grant_reward(uuid,integer,text,text,boolean) from public, anon, authenticated, service_role; grant execute on function spark_grant_reward(uuid,integer,text,text,boolean) to service_role;
-revoke all on function loyalty_tier_key(integer,boolean,boolean) from public, anon, authenticated, service_role; grant execute on function loyalty_tier_key(integer,boolean,boolean) to service_role;
-revoke all on function loyalty_pro_active(uuid) from public, anon, authenticated, service_role; grant execute on function loyalty_pro_active(uuid) to service_role;
-revoke all on function loyalty_tiers_enabled() from public, anon, authenticated, service_role; grant execute on function loyalty_tiers_enabled() to service_role;
-revoke all on function spark_pack_bonus_percent(uuid,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function spark_pack_bonus_percent(uuid,timestamp with time zone) to service_role;
-revoke all on function loyalty_refresh_tier(uuid) from public, anon, authenticated, service_role; grant execute on function loyalty_refresh_tier(uuid) to service_role;
-revoke all on function loyalty_gap_uncovered(uuid,date,date) from public, anon, authenticated, service_role; grant execute on function loyalty_gap_uncovered(uuid,date,date) to service_role;
-revoke all on function loyalty_repairable_week(uuid) from public, anon, authenticated, service_role; grant execute on function loyalty_repairable_week(uuid) to service_role;
-revoke all on function loyalty_refresh_pro_tiers() from public, anon, authenticated, service_role; grant execute on function loyalty_refresh_pro_tiers() to service_role;
-revoke all on function loyalty_apply_cosmetic(text,text) from public, anon, authenticated, service_role; grant execute on function loyalty_apply_cosmetic(text,text) to authenticated; grant execute on function loyalty_apply_cosmetic(text,text) to service_role;
-revoke all on function loyalty_shop_buy(text) from public, anon, authenticated, service_role; grant execute on function loyalty_shop_buy(text) to authenticated; grant execute on function loyalty_shop_buy(text) to service_role;
-revoke all on function referrals_enabled() from public, anon, authenticated, service_role; grant execute on function referrals_enabled() to service_role;
-revoke all on function admin_rewards_bank_pro_days(uuid,uuid,integer) from public, anon, authenticated, service_role; grant execute on function admin_rewards_bank_pro_days(uuid,uuid,integer) to service_role;
-revoke all on function referrals_on_invitee_deleted() from public, anon, authenticated, service_role; grant execute on function referrals_on_invitee_deleted() to service_role;
-revoke all on function referral_ensure_code(uuid) from public, anon, authenticated, service_role; grant execute on function referral_ensure_code(uuid) to service_role;
-revoke all on function promo_apply_banked(uuid) from public, anon, authenticated, service_role; grant execute on function promo_apply_banked(uuid) to service_role;
-revoke all on function referral_reward(bigint,boolean) from public, anon, authenticated, service_role; grant execute on function referral_reward(bigint,boolean) to service_role;
-revoke all on function referral_clawback(bigint,text) from public, anon, authenticated, service_role; grant execute on function referral_clawback(bigint,text) to service_role;
-revoke all on function referral_evaluate(uuid,integer) from public, anon, authenticated, service_role; grant execute on function referral_evaluate(uuid,integer) to service_role;
-revoke all on function referral_my_summary() from public, anon, authenticated, service_role; grant execute on function referral_my_summary() to authenticated; grant execute on function referral_my_summary() to service_role;
-revoke all on function rewards_touch(uuid) from public, anon, authenticated, service_role; grant execute on function rewards_touch(uuid) to service_role;
-revoke all on function entitlements_state(uuid) from public, anon, authenticated, service_role; grant execute on function entitlements_state(uuid) to service_role;
-revoke all on function rewards_daily(integer) from public, anon, authenticated, service_role; grant execute on function rewards_daily(integer) to service_role;
-revoke all on function rewards_admin_audit(uuid,text,uuid,text,jsonb) from public, anon, authenticated, service_role; grant execute on function rewards_admin_audit(uuid,text,uuid,text,jsonb) to service_role;
-revoke all on function admin_rewards_pro_grant(uuid,uuid,timestamp with time zone,text) from public, anon, authenticated, service_role; grant execute on function admin_rewards_pro_grant(uuid,uuid,timestamp with time zone,text) to service_role;
-revoke all on function admin_rewards_set_tier(uuid,uuid,text,boolean) from public, anon, authenticated, service_role; grant execute on function admin_rewards_set_tier(uuid,uuid,text,boolean) to service_role;
-revoke all on function admin_rewards_founder_set(uuid,uuid,smallint) from public, anon, authenticated, service_role; grant execute on function admin_rewards_founder_set(uuid,uuid,smallint) to service_role;
-revoke all on function admin_rewards_referrals_for(uuid) from public, anon, authenticated, service_role; grant execute on function admin_rewards_referrals_for(uuid) to service_role;
-revoke all on function admin_rewards_referral_approve(uuid,bigint) from public, anon, authenticated, service_role; grant execute on function admin_rewards_referral_approve(uuid,bigint) to service_role;
-revoke all on function ai_credit_windows(uuid,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function ai_credit_windows(uuid,timestamp with time zone) to service_role;
-revoke all on function ai_effective_limits(uuid) from public, anon, authenticated, service_role; grant execute on function ai_effective_limits(uuid) to service_role;
-revoke all on function ai_quota_status(uuid) from public, anon, authenticated, service_role; grant execute on function ai_quota_status(uuid) to service_role;
-revoke all on function ai_spend_today() from public, anon, authenticated, service_role; grant execute on function ai_spend_today() to service_role;
-revoke all on function billing_apply(uuid,text,text,bigint,jsonb) from public, anon, authenticated, service_role; grant execute on function billing_apply(uuid,text,text,bigint,jsonb) to service_role;
-revoke all on function loyalty_decide_founder(uuid,uuid,boolean,text) from public, anon, authenticated, service_role; grant execute on function loyalty_decide_founder(uuid,uuid,boolean,text) to service_role;
-revoke all on function spark_end_plan_period(uuid,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function spark_end_plan_period(uuid,timestamp with time zone) to service_role;
-revoke all on function spark_ensure_allowance(uuid,timestamp with time zone,integer) from public, anon, authenticated, service_role; grant execute on function spark_ensure_allowance(uuid,timestamp with time zone,integer) to service_role;
-revoke all on function admin_trial_grants_daily(integer) from public, anon, authenticated, service_role; grant execute on function admin_trial_grants_daily(integer) to service_role;
-revoke all on function admin_rewards_trial_end(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function admin_rewards_trial_end(uuid,uuid) to service_role;
-revoke all on function admin_rewards_add_freezes(uuid,uuid,integer) from public, anon, authenticated, service_role; grant execute on function admin_rewards_add_freezes(uuid,uuid,integer) to service_role;
-revoke all on function spark_pack_grant(uuid,text,text,text,bigint,text,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function spark_pack_grant(uuid,text,text,text,bigint,text,timestamp with time zone) to service_role;
-revoke all on function loyalty_credits() from public, anon, authenticated, service_role; grant execute on function loyalty_credits() to authenticated; grant execute on function loyalty_credits() to service_role;
-revoke all on function admin_rewards_unbank_pro_days(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function admin_rewards_unbank_pro_days(uuid,uuid) to service_role;
-revoke all on function admin_email_status_counts(text,text,timestamp with time zone,timestamp with time zone,text) from public, anon, authenticated, service_role; grant execute on function admin_email_status_counts(text,text,timestamp with time zone,timestamp with time zone,text) to service_role;
+revoke all on function admin_refresh_metrics_if_stale(interval) from public, anon, authenticated, service_role; grant execute on function admin_refresh_metrics_if_stale(interval) to service_role;
 revoke all on function admin_feature_adoption() from public, anon, authenticated, service_role; grant execute on function admin_feature_adoption() to service_role;
-revoke all on function admin_founder_candidates() from public, anon, authenticated, service_role; grant execute on function admin_founder_candidates() to service_role;
-revoke all on function admin_onboarding_funnel(integer) from public, anon, authenticated, service_role; grant execute on function admin_onboarding_funnel(integer) to service_role;
-revoke all on function admin_retention(integer) from public, anon, authenticated, service_role; grant execute on function admin_retention(integer) to service_role;
-revoke all on function admin_rewards_sparks_adjust(uuid,uuid,integer,text,text) from public, anon, authenticated, service_role; grant execute on function admin_rewards_sparks_adjust(uuid,uuid,integer,text,text) to service_role;
-revoke all on function admin_rewards_sparks_ledger(uuid,integer) from public, anon, authenticated, service_role; grant execute on function admin_rewards_sparks_ledger(uuid,integer) to service_role;
-revoke all on function admin_rewards_pro_remove(uuid,uuid,text) from public, anon, authenticated, service_role; grant execute on function admin_rewards_pro_remove(uuid,uuid,text) to service_role;
-revoke all on function admin_rewards_trial_start(uuid,uuid,integer) from public, anon, authenticated, service_role; grant execute on function admin_rewards_trial_start(uuid,uuid,integer) to service_role;
-revoke all on function admin_rewards_set_streak(uuid,uuid,integer,smallint,date) from public, anon, authenticated, service_role; grant execute on function admin_rewards_set_streak(uuid,uuid,integer,smallint,date) to service_role;
-revoke all on function admin_rewards_founder_remove(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function admin_rewards_founder_remove(uuid,uuid) to service_role;
-revoke all on function admin_rewards_loyalty_reset(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function admin_rewards_loyalty_reset(uuid,uuid) to service_role;
-revoke all on function admin_rewards_referral_revoke(uuid,bigint) from public, anon, authenticated, service_role; grant execute on function admin_rewards_referral_revoke(uuid,bigint) to service_role;
-revoke all on function admin_rewards_referral_mark_activated(uuid,bigint) from public, anon, authenticated, service_role; grant execute on function admin_rewards_referral_mark_activated(uuid,bigint) to service_role;
-revoke all on function admin_rewards_platform_switch(uuid,text,boolean) from public, anon, authenticated, service_role; grant execute on function admin_rewards_platform_switch(uuid,text,boolean) to service_role;
-revoke all on function add_income_with_debt(jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function add_income_with_debt(jsonb,jsonb) to service_role; grant execute on function add_income_with_debt(jsonb,jsonb) to authenticated;
-revoke all on function reactivate_subscription(uuid) from public, anon, authenticated, service_role; grant execute on function reactivate_subscription(uuid) to service_role; grant execute on function reactivate_subscription(uuid) to authenticated;
-revoke all on function add_sms_debt_payment_with_expense(uuid,uuid,jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function add_sms_debt_payment_with_expense(uuid,uuid,jsonb,jsonb) to service_role;
-revoke all on function add_subscription_with_recurring_expense(jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function add_subscription_with_recurring_expense(jsonb,jsonb) to service_role; grant execute on function add_subscription_with_recurring_expense(jsonb,jsonb) to authenticated;
-revoke all on function adjust_pocket_balance(uuid,uuid,numeric,savings_transaction_kind,uuid,uuid,date,text,text) from public, anon, authenticated, service_role; grant execute on function adjust_pocket_balance(uuid,uuid,numeric,savings_transaction_kind,uuid,uuid,date,text,text) to service_role;
-revoke all on function api_rate_hit(text,integer,integer) from public, anon, authenticated, service_role; grant execute on function api_rate_hit(text,integer,integer) to service_role;
-revoke all on function bump_sms_template_failure_v2(uuid,boolean,text,uuid) from public, anon, authenticated, service_role; grant execute on function bump_sms_template_failure_v2(uuid,boolean,text,uuid) to service_role;
-revoke all on function cast_feedback_vote(uuid,uuid,integer,integer) from public, anon, authenticated, service_role; grant execute on function cast_feedback_vote(uuid,uuid,integer,integer) to service_role;
-revoke all on function check_email_status(text) from public, anon, authenticated, service_role; grant execute on function check_email_status(text) to service_role;
-revoke all on function client_crash_stamp_resolved() from public, anon, authenticated, service_role; grant execute on function client_crash_stamp_resolved() to service_role;
-revoke all on function cleanup_abandoned_anon_users() from public, anon, authenticated, service_role; grant execute on function cleanup_abandoned_anon_users() to service_role;
+revoke all on function admin_user_financial_snapshot(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function admin_user_financial_snapshot(uuid,uuid) to service_role;
+revoke all on function admin_rewards_set_tier(uuid,uuid,text,boolean) from public, anon, authenticated, service_role; grant execute on function admin_rewards_set_tier(uuid,uuid,text,boolean) to service_role;
+revoke all on function admin_refresh_metrics() from public, anon, authenticated, service_role; grant execute on function admin_refresh_metrics() to service_role;
+revoke all on function ai_quota_reserve(uuid,uuid,text,numeric) from public, anon, authenticated, service_role; grant execute on function ai_quota_reserve(uuid,uuid,text,numeric) to service_role;
+revoke all on function admin_notify_retention() from public, anon, authenticated, service_role; grant execute on function admin_notify_retention() to service_role;
+revoke all on function support_attachment_usage(uuid) from public, anon, authenticated, service_role; grant execute on function support_attachment_usage(uuid) to service_role;
 revoke all on function cleanup_expired_trusted_devices() from public, anon, authenticated, service_role; grant execute on function cleanup_expired_trusted_devices() to service_role;
-revoke all on function correct_savings_balance_v2(uuid,numeric,date,uuid,text) from public, anon, authenticated, service_role; grant execute on function correct_savings_balance_v2(uuid,numeric,date,uuid,text) to service_role; grant execute on function correct_savings_balance_v2(uuid,numeric,date,uuid,text) to authenticated;
-revoke all on function db_retention() from public, anon, authenticated, service_role; grant execute on function db_retention() to service_role;
-revoke all on function debt_payments_autolink_expense() from public, anon, authenticated, service_role; grant execute on function debt_payments_autolink_expense() to service_role;
-revoke all on function detect_zero_variance_templates(integer) from public, anon, authenticated, service_role; grant execute on function detect_zero_variance_templates(integer) to service_role;
-revoke all on function housekeeping(integer) from public, anon, authenticated, service_role; grant execute on function housekeeping(integer) to service_role;
-revoke all on function increment_sms_template_match_count(uuid) from public, anon, authenticated, service_role; grant execute on function increment_sms_template_match_count(uuid) to service_role;
-revoke all on function notification_due_users(timestamp with time zone,uuid,integer) from public, anon, authenticated, service_role; grant execute on function notification_due_users(timestamp with time zone,uuid,integer) to service_role;
-revoke all on function payment_methods_guard() from public, anon, authenticated, service_role; grant execute on function payment_methods_guard() to service_role;
-revoke all on function push_token_sweep() from public, anon, authenticated, service_role; grant execute on function push_token_sweep() to service_role;
-revoke all on function record_second_factor(uuid,uuid,text) from public, anon, authenticated, service_role; grant execute on function record_second_factor(uuid,uuid,text) to service_role;
-revoke all on function record_client_crash_v2(text,text,text,text,text,text,text,text,text,uuid,text,text,timestamp with time zone,text) from public, anon, authenticated, service_role; grant execute on function record_client_crash_v2(text,text,text,text,text,text,text,text,text,uuid,text,text,timestamp with time zone,text) to service_role;
-revoke all on function record_paywall_view(uuid,text,text) from public, anon, authenticated, service_role; grant execute on function record_paywall_view(uuid,text,text) to service_role;
-revoke all on function refresh_user_milestones() from public, anon, authenticated, service_role; grant execute on function refresh_user_milestones() to service_role;
-revoke all on function sms_discard_message(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function sms_discard_message(uuid,uuid) to service_role;
-revoke all on function second_factor_status() from public, anon, authenticated, service_role; grant execute on function second_factor_status() to service_role; grant execute on function second_factor_status() to authenticated;
-revoke all on function sms_discard_after_confirm(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function sms_discard_after_confirm(uuid,uuid) to service_role;
-revoke all on function sms_promotion_candidates() from public, anon, authenticated, service_role; grant execute on function sms_promotion_candidates() to service_role;
-revoke all on function sms_s3_record_insert(text,text,uuid,text,uuid) from public, anon, authenticated, service_role; grant execute on function sms_s3_record_insert(text,text,uuid,text,uuid) to service_role;
-revoke all on function sms_stats_drain(integer) from public, anon, authenticated, service_role; grant execute on function sms_stats_drain(integer) to service_role;
+revoke all on function admin_overview() from public, anon, authenticated, service_role; grant execute on function admin_overview() to service_role;
+revoke all on function loyalty_gap_uncovered(uuid,date,date) from public, anon, authenticated, service_role; grant execute on function loyalty_gap_uncovered(uuid,date,date) to service_role;
+revoke all on function guard_profile_server_columns() from public, anon, authenticated, service_role; grant execute on function guard_profile_server_columns() to service_role;
+revoke all on function add_subscription_with_recurring_expense(jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function add_subscription_with_recurring_expense(jsonb,jsonb) to service_role;
+revoke all on function expense_inherit_exclusion() from public, anon, authenticated, service_role; grant execute on function expense_inherit_exclusion() to service_role;
+revoke all on function sms_leg_direction(text,text) from public, anon, authenticated, service_role; grant execute on function sms_leg_direction(text,text) to authenticated; grant execute on function sms_leg_direction(text,text) to service_role;
+revoke all on function admin_funnel(integer) from public, anon, authenticated, service_role; grant execute on function admin_funnel(integer) to service_role;
+revoke all on function assert_payment_method_owned(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function assert_payment_method_owned(uuid,uuid) to service_role;
+revoke all on function admin_billing_counts(integer) from public, anon, authenticated, service_role; grant execute on function admin_billing_counts(integer) to service_role;
+revoke all on function apply_month_end(uuid,uuid,integer,jsonb,jsonb,jsonb,jsonb,text) from public, anon, authenticated, service_role; grant execute on function apply_month_end(uuid,uuid,integer,jsonb,jsonb,jsonb,jsonb,text) to service_role;
+revoke all on function admin_rewards_sparks_adjust(uuid,uuid,integer,text,text) from public, anon, authenticated, service_role; grant execute on function admin_rewards_sparks_adjust(uuid,uuid,integer,text,text) to service_role;
+revoke all on function sms_run_my_pending_discards() from public, anon, authenticated, service_role; grant execute on function sms_run_my_pending_discards() to service_role; grant execute on function sms_run_my_pending_discards() to authenticated;
+revoke all on function loyalty_tiers_enabled() from public, anon, authenticated, service_role; grant execute on function loyalty_tiers_enabled() to service_role;
+revoke all on function sms_safe_tz(text) from public, anon, authenticated, service_role; grant execute on function sms_safe_tz(text) to authenticated; grant execute on function sms_safe_tz(text) to service_role;
+revoke all on function spark_grant_reward(uuid,integer,text,text,boolean) from public, anon, authenticated, service_role; grant execute on function spark_grant_reward(uuid,integer,text,text,boolean) to service_role;
+revoke all on function sms_template_users_recount() from public, anon, authenticated, service_role; grant execute on function sms_template_users_recount() to service_role;
+revoke all on function admin_rewards_pro_grant(uuid,uuid,timestamp with time zone,text) from public, anon, authenticated, service_role; grant execute on function admin_rewards_pro_grant(uuid,uuid,timestamp with time zone,text) to service_role;
+revoke all on function analytics_touch(integer,integer,jsonb) from public, anon, authenticated, service_role; grant execute on function analytics_touch(integer,integer,jsonb) to service_role; grant execute on function analytics_touch(integer,integer,jsonb) to authenticated;
+revoke all on function add_debt_payment_with_expense(jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function add_debt_payment_with_expense(jsonb,jsonb) to service_role;
+revoke all on function ai_quota_release(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function ai_quota_release(uuid,uuid) to service_role;
+revoke all on function sms_retention() from public, anon, authenticated, service_role; grant execute on function sms_retention() to service_role;
+revoke all on function stable_uuid(uuid,text) from public, anon, authenticated, service_role; grant execute on function stable_uuid(uuid,text) to authenticated; grant execute on function stable_uuid(uuid,text) to service_role;
+revoke all on function admin_loyalty_summary() from public, anon, authenticated, service_role; grant execute on function admin_loyalty_summary() to service_role;
+revoke all on function spark_ensure_allowance(uuid,timestamp with time zone,integer) from public, anon, authenticated, service_role; grant execute on function spark_ensure_allowance(uuid,timestamp with time zone,integer) to service_role;
+revoke all on function admin_rewards_referral_mark_activated(uuid,bigint) from public, anon, authenticated, service_role; grant execute on function admin_rewards_referral_mark_activated(uuid,bigint) to service_role;
+revoke all on function advisor_gate(uuid) from public, anon, authenticated, service_role; grant execute on function advisor_gate(uuid) to service_role;
+revoke all on function ai_turn_close_charged(uuid,uuid,uuid) from public, anon, authenticated, service_role; grant execute on function ai_turn_close_charged(uuid,uuid,uuid) to service_role;
+revoke all on function undo_month_end(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function undo_month_end(uuid,uuid) to service_role;
+revoke all on function spark_pack_bonus_percent(uuid,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function spark_pack_bonus_percent(uuid,timestamp with time zone) to service_role;
+revoke all on function loyalty_award(uuid,integer,text,text) from public, anon, authenticated, service_role; grant execute on function loyalty_award(uuid,integer,text,text) to service_role;
+revoke all on function admin_founder_candidates() from public, anon, authenticated, service_role; grant execute on function admin_founder_candidates() to service_role;
+revoke all on function waitlist_referral_candidates(integer) from public, anon, authenticated, service_role; grant execute on function waitlist_referral_candidates(integer) to service_role;
+revoke all on function loyalty_week_start(date,smallint) from public, anon, authenticated, service_role; grant execute on function loyalty_week_start(date,smallint) to authenticated; grant execute on function loyalty_week_start(date,smallint) to service_role;
+revoke all on function record_sms_template_shadow(uuid,boolean) from public, anon, authenticated, service_role; grant execute on function record_sms_template_shadow(uuid,boolean) to service_role;
+revoke all on function admin_rewards_platform_switch(uuid,text,boolean) from public, anon, authenticated, service_role; grant execute on function admin_rewards_platform_switch(uuid,text,boolean) to service_role;
 revoke all on function sms_templates_awaiting_adjudication(integer) from public, anon, authenticated, service_role; grant execute on function sms_templates_awaiting_adjudication(integer) to service_role;
-revoke all on function sms_tick() from public, anon, authenticated, service_role; grant execute on function sms_tick() to service_role;
-revoke all on function upsert_merchant_category(text,expense_category,text,text) from public, anon, authenticated, service_role; grant execute on function upsert_merchant_category(text,expense_category,text,text) to service_role;
-revoke all on function user_id_by_email(text) from public, anon, authenticated, service_role; grant execute on function user_id_by_email(text) to service_role;
-revoke all on function user_settings_sms_first_on() from public, anon, authenticated, service_role; grant execute on function user_settings_sms_first_on() to service_role;
-revoke all on function withdraw_from_savings(uuid,numeric,currency_code,text,date,uuid) from public, anon, authenticated, service_role; grant execute on function withdraw_from_savings(uuid,numeric,currency_code,text,date,uuid) to service_role; grant execute on function withdraw_from_savings(uuid,numeric,currency_code,text,date,uuid) to authenticated;
-revoke all on function loyalty_tier_on_change() from public, anon, authenticated, service_role; grant execute on function loyalty_tier_on_change() to service_role;
-revoke all on function stay_offer_state(uuid) from public, anon, authenticated, service_role; grant execute on function stay_offer_state(uuid) to service_role;
-revoke all on function withdraw_from_savings_v2(uuid,numeric,currency_code,date,uuid,text) from public, anon, authenticated, service_role; grant execute on function withdraw_from_savings_v2(uuid,numeric,currency_code,date,uuid,text) to service_role; grant execute on function withdraw_from_savings_v2(uuid,numeric,currency_code,date,uuid,text) to authenticated;
-revoke all on function deposit_to_savings_v2(uuid,numeric,currency_code,date,uuid,text) from public, anon, authenticated, service_role; grant execute on function deposit_to_savings_v2(uuid,numeric,currency_code,date,uuid,text) to service_role; grant execute on function deposit_to_savings_v2(uuid,numeric,currency_code,date,uuid,text) to authenticated;
-revoke all on function trial_claim(uuid,text,text) from public, anon, authenticated, service_role; grant execute on function trial_claim(uuid,text,text) to service_role;
-revoke all on function stay_offer_claim(uuid) from public, anon, authenticated, service_role; grant execute on function stay_offer_claim(uuid) to service_role;
-revoke all on function loyalty_founder_bar(uuid[]) from public, anon, authenticated, service_role; grant execute on function loyalty_founder_bar(uuid[]) to service_role;
-revoke all on function session_is_live(uuid) from public, anon, authenticated, service_role; grant execute on function session_is_live(uuid) to service_role;
-revoke all on function loyalty_close_periods(uuid) from public, anon, authenticated, service_role; grant execute on function loyalty_close_periods(uuid) to service_role;
+revoke all on function admin_ai_cost_daily(integer) from public, anon, authenticated, service_role; grant execute on function admin_ai_cost_daily(integer) to service_role;
+revoke all on function sms_discard_after_confirm(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function sms_discard_after_confirm(uuid,uuid) to service_role;
+revoke all on function admin_rewards_trial_start(uuid,uuid,integer) from public, anon, authenticated, service_role; grant execute on function admin_rewards_trial_start(uuid,uuid,integer) to service_role;
+revoke all on function loyalty_decide_founder(uuid,uuid,boolean,text) from public, anon, authenticated, service_role; grant execute on function loyalty_decide_founder(uuid,uuid,boolean,text) to service_role;
+revoke all on function rewards_daily(integer) from public, anon, authenticated, service_role; grant execute on function rewards_daily(integer) to service_role;
+revoke all on function get_sms_keyword_pool(integer) from public, anon, authenticated, service_role; grant execute on function get_sms_keyword_pool(integer) to authenticated; grant execute on function get_sms_keyword_pool(integer) to service_role;
+revoke all on function balance_view(uuid) from public, anon, authenticated, service_role; grant execute on function balance_view(uuid) to authenticated; grant execute on function balance_view(uuid) to service_role;
+revoke all on function ai_credit_windows(uuid,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function ai_credit_windows(uuid,timestamp with time zone) to service_role;
+revoke all on function admin_todos_mark_notified(jsonb) from public, anon, authenticated, service_role; grant execute on function admin_todos_mark_notified(jsonb) to service_role;
+revoke all on function spark_end_plan_period(uuid,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function spark_end_plan_period(uuid,timestamp with time zone) to service_role;
+revoke all on function sms_stats_drain(integer) from public, anon, authenticated, service_role; grant execute on function sms_stats_drain(integer) to service_role;
+revoke all on function admin_activity_series(integer) from public, anon, authenticated, service_role; grant execute on function admin_activity_series(integer) to service_role;
+revoke all on function second_factor_status() from public, anon, authenticated, service_role; grant execute on function second_factor_status() to service_role; grant execute on function second_factor_status() to authenticated;
+revoke all on function revoke_auth_session(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function revoke_auth_session(uuid,uuid) to service_role;
+revoke all on function sms_s3_record_insert(text,text,uuid,text,uuid) from public, anon, authenticated, service_role; grant execute on function sms_s3_record_insert(text,text,uuid,text,uuid) to service_role;
+revoke all on function add_income_with_debt(jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function add_income_with_debt(jsonb,jsonb) to service_role;
+revoke all on function deposit_to_savings(uuid,numeric,currency_code,text,date,uuid) from public, anon, authenticated, service_role; grant execute on function deposit_to_savings(uuid,numeric,currency_code,text,date,uuid) to service_role;
+revoke all on function app_version_below(text,text) from public, anon, authenticated, service_role; grant execute on function app_version_below(text,text) to authenticated; grant execute on function app_version_below(text,text) to service_role;
+revoke all on function admin_touch_updated_at() from public, anon, authenticated, service_role; grant execute on function admin_touch_updated_at() to service_role;
+revoke all on function spark_open_plan_period(uuid,timestamp with time zone,timestamp with time zone,integer,text) from public, anon, authenticated, service_role; grant execute on function spark_open_plan_period(uuid,timestamp with time zone,timestamp with time zone,integer,text) to service_role;
+revoke all on function loyalty_local_day(timestamp with time zone,text) from public, anon, authenticated, service_role; grant execute on function loyalty_local_day(timestamp with time zone,text) to authenticated; grant execute on function loyalty_local_day(timestamp with time zone,text) to service_role;
+revoke all on function check_email_exists(text) from public, anon, authenticated, service_role; grant execute on function check_email_exists(text) to service_role;
+revoke all on function label_part(uuid,uuid,numeric,savings_transaction_kind,text,uuid,uuid,date,text) from public, anon, authenticated, service_role; grant execute on function label_part(uuid,uuid,numeric,savings_transaction_kind,text,uuid,uuid,date,text) to service_role;
+revoke all on function handle_new_user() from public, anon, authenticated, service_role; grant execute on function handle_new_user() to service_role;
 revoke all on function sync_changed_since(timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function sync_changed_since(timestamp with time zone) to authenticated; grant execute on function sync_changed_since(timestamp with time zone) to service_role;
+revoke all on function admin_adjust_loyalty_points(uuid,integer,text,uuid) from public, anon, authenticated, service_role; grant execute on function admin_adjust_loyalty_points(uuid,integer,text,uuid) to service_role;
+revoke all on function admin_rewards_referrals_for(uuid) from public, anon, authenticated, service_role; grant execute on function admin_rewards_referrals_for(uuid) to service_role;
+revoke all on function sms_mark_pushed(uuid,jsonb,boolean) from public, anon, authenticated, service_role; grant execute on function sms_mark_pushed(uuid,jsonb,boolean) to service_role;
+revoke all on function referral_code_nowait(uuid) from public, anon, authenticated, service_role; grant execute on function referral_code_nowait(uuid) to service_role;
+revoke all on function spark_pack_grant(uuid,text,text,text,bigint,text,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function spark_pack_grant(uuid,text,text,text,bigint,text,timestamp with time zone) to service_role;
+revoke all on function loyalty_grant_founders() from public, anon, authenticated, service_role; grant execute on function loyalty_grant_founders() to service_role;
+revoke all on function admin_rewards_bank_pro_days(uuid,uuid,integer) from public, anon, authenticated, service_role; grant execute on function admin_rewards_bank_pro_days(uuid,uuid,integer) to service_role;
+revoke all on function ai_usage_state(uuid) from public, anon, authenticated, service_role; grant execute on function ai_usage_state(uuid) to service_role;
+revoke all on function sms_legacy_harvest_pending() from public, anon, authenticated, service_role; grant execute on function sms_legacy_harvest_pending() to service_role;
+revoke all on function notification_candidate_users() from public, anon, authenticated, service_role; grant execute on function notification_candidate_users() to service_role;
+revoke all on function admin_onboarding_funnel(integer) from public, anon, authenticated, service_role; grant execute on function admin_onboarding_funnel(integer) to service_role;
+revoke all on function ai_cost_usd_micro(text,integer,integer,integer) from public, anon, authenticated, service_role; grant execute on function ai_cost_usd_micro(text,integer,integer,integer) to authenticated; grant execute on function ai_cost_usd_micro(text,integer,integer,integer) to service_role;
+revoke all on function loyalty_repairable_week(uuid) from public, anon, authenticated, service_role; grant execute on function loyalty_repairable_week(uuid) to service_role;
+revoke all on function sms_zero_variance_sweep() from public, anon, authenticated, service_role; grant execute on function sms_zero_variance_sweep() to service_role;
+revoke all on function admin_rewards_add_freezes(uuid,uuid,integer) from public, anon, authenticated, service_role; grant execute on function admin_rewards_add_freezes(uuid,uuid,integer) to service_role;
+revoke all on function session_is_live(uuid) from public, anon, authenticated, service_role; grant execute on function session_is_live(uuid) to service_role;
+revoke all on function site_stat_bump(text,text,text,text) from public, anon, authenticated, service_role; grant execute on function site_stat_bump(text,text,text,text) to service_role;
+revoke all on function withdraw_from_savings_v2(uuid,numeric,currency_code,date,uuid,text) from public, anon, authenticated, service_role; grant execute on function withdraw_from_savings_v2(uuid,numeric,currency_code,date,uuid,text) to service_role; grant execute on function withdraw_from_savings_v2(uuid,numeric,currency_code,date,uuid,text) to authenticated;
+revoke all on function month_end_ledger(uuid,date) from public, anon, authenticated, service_role; grant execute on function month_end_ledger(uuid,date) to service_role;
+revoke all on function admin_rewards_referral_approve(uuid,bigint) from public, anon, authenticated, service_role; grant execute on function admin_rewards_referral_approve(uuid,bigint) to service_role;
+revoke all on function update_subscription_and_re(uuid,jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function update_subscription_and_re(uuid,jsonb,jsonb) to service_role;
+revoke all on function sms_discard_message(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function sms_discard_message(uuid,uuid) to service_role;
+revoke all on function referral_ensure_code(uuid) from public, anon, authenticated, service_role; grant execute on function referral_ensure_code(uuid) to service_role;
+revoke all on function usage_resets_seen(uuid) from public, anon, authenticated, service_role; grant execute on function usage_resets_seen(uuid) to service_role;
+revoke all on function rewards_touch(uuid) from public, anon, authenticated, service_role; grant execute on function rewards_touch(uuid) to service_role;
+revoke all on function month_end_due_users(uuid,integer,uuid) from public, anon, authenticated, service_role; grant execute on function month_end_due_users(uuid,integer,uuid) to service_role;
+revoke all on function deposit_to_savings_v2(uuid,numeric,currency_code,date,uuid,text) from public, anon, authenticated, service_role; grant execute on function deposit_to_savings_v2(uuid,numeric,currency_code,date,uuid,text) to service_role; grant execute on function deposit_to_savings_v2(uuid,numeric,currency_code,date,uuid,text) to authenticated;
+revoke all on function ai_chat_error_check() from public, anon, authenticated, service_role; grant execute on function ai_chat_error_check() to service_role;
+revoke all on function ai_quota_settle(uuid,uuid,numeric,integer,integer,integer,text,text,integer,text,integer,bigint,boolean,boolean) from public, anon, authenticated, service_role; grant execute on function ai_quota_settle(uuid,uuid,numeric,integer,integer,integer,text,text,integer,text,integer,bigint,boolean,boolean) to service_role;
+revoke all on function payment_methods_guard() from public, anon, authenticated, service_role; grant execute on function payment_methods_guard() to service_role;
+revoke all on function admin_audit_immutable() from public, anon, authenticated, service_role; grant execute on function admin_audit_immutable() to service_role;
+revoke all on function billing_enabled() from public, anon, authenticated, service_role; grant execute on function billing_enabled() to service_role;
+revoke all on function support_reserve_upload(uuid,text,bigint,bigint) from public, anon, authenticated, service_role; grant execute on function support_reserve_upload(uuid,text,bigint,bigint) to service_role;
+revoke all on function sms_mark_acked(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function sms_mark_acked(uuid,uuid) to service_role;
+revoke all on function support_transition(uuid,text,text,uuid,uuid) from public, anon, authenticated, service_role; grant execute on function support_transition(uuid,text,text,uuid,uuid) to service_role;
+revoke all on function sync_table_delta(text,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function sync_table_delta(text,timestamp with time zone) to authenticated; grant execute on function sync_table_delta(text,timestamp with time zone) to service_role;
+revoke all on function sms_template_stamp_quarantine() from public, anon, authenticated, service_role; grant execute on function sms_template_stamp_quarantine() to service_role;
+revoke all on function sms_coverage_by_bank() from public, anon, authenticated, service_role; grant execute on function sms_coverage_by_bank() to service_role;
+revoke all on function record_client_crash_v2(text,text,text,text,text,text,text,text,text,uuid,text,text,timestamp with time zone,text) from public, anon, authenticated, service_role; grant execute on function record_client_crash_v2(text,text,text,text,text,text,text,text,text,uuid,text,text,timestamp with time zone,text) to service_role;
+revoke all on function support_release_upload(uuid,text) from public, anon, authenticated, service_role; grant execute on function support_release_upload(uuid,text) to service_role;
+revoke all on function admin_ticket_counts() from public, anon, authenticated, service_role; grant execute on function admin_ticket_counts() to service_role;
+revoke all on function find_unclaimed_debt_payment(uuid,uuid,date,numeric,uuid,uuid) from public, anon, authenticated, service_role; grant execute on function find_unclaimed_debt_payment(uuid,uuid,date,numeric,uuid,uuid) to service_role;
+revoke all on function touch_income_events_updated_at() from public, anon, authenticated, service_role; grant execute on function touch_income_events_updated_at() to service_role;
+revoke all on function loyalty_tier_on_change() from public, anon, authenticated, service_role; grant execute on function loyalty_tier_on_change() to service_role;
+revoke all on function sms_run_pending_discards(uuid) from public, anon, authenticated, service_role; grant execute on function sms_run_pending_discards(uuid) to service_role;
+revoke all on function sms_promotion_candidates() from public, anon, authenticated, service_role; grant execute on function sms_promotion_candidates() to service_role;
+revoke all on function correct_savings_balance_v2(uuid,numeric,date,uuid,text) from public, anon, authenticated, service_role; grant execute on function correct_savings_balance_v2(uuid,numeric,date,uuid,text) to service_role; grant execute on function correct_savings_balance_v2(uuid,numeric,date,uuid,text) to authenticated;
+revoke all on function loyalty_apply_cosmetic(text,text) from public, anon, authenticated, service_role; grant execute on function loyalty_apply_cosmetic(text,text) to authenticated; grant execute on function loyalty_apply_cosmetic(text,text) to service_role;
+revoke all on function loyalty_credits() from public, anon, authenticated, service_role; grant execute on function loyalty_credits() to authenticated; grant execute on function loyalty_credits() to service_role;
+revoke all on function spark_open_trial(uuid,timestamp with time zone,timestamp with time zone,integer) from public, anon, authenticated, service_role; grant execute on function spark_open_trial(uuid,timestamp with time zone,timestamp with time zone,integer) to service_role;
+revoke all on function client_crash_stamp_resolved() from public, anon, authenticated, service_role; grant execute on function client_crash_stamp_resolved() to service_role;
+revoke all on function referral_inviter_first_name(text) from public, anon, authenticated, service_role; grant execute on function referral_inviter_first_name(text) to service_role;
+revoke all on function coming_soon_notify(text) from public, anon, authenticated, service_role; grant execute on function coming_soon_notify(text) to authenticated; grant execute on function coming_soon_notify(text) to service_role;
+revoke all on function referral_evaluate(uuid,integer) from public, anon, authenticated, service_role; grant execute on function referral_evaluate(uuid,integer) to service_role;
+revoke all on function cleanup_abandoned_anon_users() from public, anon, authenticated, service_role; grant execute on function cleanup_abandoned_anon_users() to service_role;
+revoke all on function stay_offer_claim(uuid) from public, anon, authenticated, service_role; grant execute on function stay_offer_claim(uuid) to service_role;
+revoke all on function sms_try_pair(uuid,uuid,timestamp with time zone,integer,numeric,boolean,text[],numeric,text,text,boolean,text,text,uuid,boolean) from public, anon, authenticated, service_role; grant execute on function sms_try_pair(uuid,uuid,timestamp with time zone,integer,numeric,boolean,text[],numeric,text,text,boolean,text,text,uuid,boolean) to service_role;
+revoke all on function admin_rewards_set_streak(uuid,uuid,integer,smallint,date) from public, anon, authenticated, service_role; grant execute on function admin_rewards_set_streak(uuid,uuid,integer,smallint,date) to service_role;
+revoke all on function bump_sms_keyword(text,text) from public, anon, authenticated, service_role; grant execute on function bump_sms_keyword(text,text) to authenticated; grant execute on function bump_sms_keyword(text,text) to service_role;
+revoke all on function referrals_on_invitee_deleted() from public, anon, authenticated, service_role; grant execute on function referrals_on_invitee_deleted() to service_role;
+revoke all on function budget_plans_limit() from public, anon, authenticated, service_role; grant execute on function budget_plans_limit() to service_role;
+revoke all on function housekeeping(integer) from public, anon, authenticated, service_role; grant execute on function housekeeping(integer) to service_role;
+revoke all on function latest_balance_reports() from public, anon, authenticated, service_role; grant execute on function latest_balance_reports() to authenticated; grant execute on function latest_balance_reports() to service_role;
+revoke all on function record_client_crash(text,text,text,text,text,text,text,text,text,uuid,text,text,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function record_client_crash(text,text,text,text,text,text,text,text,text,uuid,text,text,timestamp with time zone) to service_role;
+revoke all on function ai_quota_reserve_v2_core(uuid,uuid,text,numeric) from public, anon, authenticated, service_role; grant execute on function ai_quota_reserve_v2_core(uuid,uuid,text,numeric) to service_role;
+revoke all on function admin_rate_hit(text,integer,integer) from public, anon, authenticated, service_role; grant execute on function admin_rate_hit(text,integer,integer) to service_role;
+revoke all on function promo_apply_banked(uuid) from public, anon, authenticated, service_role; grant execute on function promo_apply_banked(uuid) to service_role;
+revoke all on function support_message_bump() from public, anon, authenticated, service_role; grant execute on function support_message_bump() to service_role;
+revoke all on function sms_s3_apply(text,text,uuid[],jsonb) from public, anon, authenticated, service_role; grant execute on function sms_s3_apply(text,text,uuid[],jsonb) to service_role;
+revoke all on function rls_auto_enable() from public, anon, authenticated, service_role; grant execute on function rls_auto_enable() to service_role;
+revoke all on function waitlist_share_code() from public, anon, authenticated, service_role; grant execute on function waitlist_share_code() to service_role;
+revoke all on function second_factor_verified(uuid,uuid,jsonb) from public, anon, authenticated, service_role; grant execute on function second_factor_verified(uuid,uuid,jsonb) to service_role;
+revoke all on function cast_feedback_vote(uuid,uuid,integer,integer) from public, anon, authenticated, service_role; grant execute on function cast_feedback_vote(uuid,uuid,integer,integer) to service_role;
+revoke all on function admin_push_platform_counts() from public, anon, authenticated, service_role; grant execute on function admin_push_platform_counts() to service_role;
+revoke all on function admin_rewards_trial_end(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function admin_rewards_trial_end(uuid,uuid) to service_role;
+revoke all on function bump_sms_template_failure(uuid,boolean,text) from public, anon, authenticated, service_role; grant execute on function bump_sms_template_failure(uuid,boolean,text) to service_role;
+revoke all on function learn_sms_sender_currency(uuid,text,currency_code,boolean) from public, anon, authenticated, service_role; grant execute on function learn_sms_sender_currency(uuid,text,currency_code,boolean) to authenticated; grant execute on function learn_sms_sender_currency(uuid,text,currency_code,boolean) to service_role;
+revoke all on function loyalty_tier_key(integer,boolean,boolean) from public, anon, authenticated, service_role; grant execute on function loyalty_tier_key(integer,boolean,boolean) to service_role;
+revoke all on function upsert_merchant_category(text,expense_category,text,text) from public, anon, authenticated, service_role; grant execute on function upsert_merchant_category(text,expense_category,text,text) to service_role;
+revoke all on function referral_clawback(bigint,text) from public, anon, authenticated, service_role; grant execute on function referral_clawback(bigint,text) to service_role;
+revoke all on function support_sla_hours(text,text) from public, anon, authenticated, service_role; grant execute on function support_sla_hours(text,text) to service_role;
+revoke all on function record_sms_template_signal() from public, anon, authenticated, service_role; grant execute on function record_sms_template_signal() to service_role;
+revoke all on function ai_cost_usd_micro(text,integer,integer,integer,integer,bigint) from public, anon, authenticated, service_role; grant execute on function ai_cost_usd_micro(text,integer,integer,integer,integer,bigint) to authenticated; grant execute on function ai_cost_usd_micro(text,integer,integer,integer,integer,bigint) to service_role;
+revoke all on function spark_available(uuid,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function spark_available(uuid,timestamp with time zone) to service_role;
+revoke all on function payment_methods_sms_cap() from public, anon, authenticated, service_role; grant execute on function payment_methods_sms_cap() to service_role;
+revoke all on function support_submit(uuid,text,text,text,text,text,text,text,real,text,text,jsonb,boolean) from public, anon, authenticated, service_role; grant execute on function support_submit(uuid,text,text,text,text,text,text,text,real,text,text,jsonb,boolean) to service_role;
+revoke all on function db_retention() from public, anon, authenticated, service_role; grant execute on function db_retention() to service_role;
+revoke all on function cancel_subscription(uuid) from public, anon, authenticated, service_role; grant execute on function cancel_subscription(uuid) to service_role;
+revoke all on function admin_rewards_sparks_ledger(uuid,integer) from public, anon, authenticated, service_role; grant execute on function admin_rewards_sparks_ledger(uuid,integer) to service_role;
+revoke all on function touch_income_sources_updated_at() from public, anon, authenticated, service_role; grant execute on function touch_income_sources_updated_at() to service_role;
+revoke all on function push_token_sweep() from public, anon, authenticated, service_role; grant execute on function push_token_sweep() to service_role;
+revoke all on function record_paywall_view(uuid,text,text) from public, anon, authenticated, service_role; grant execute on function record_paywall_view(uuid,text,text) to service_role;
+revoke all on function adjust_pocket_balance(uuid,uuid,numeric,savings_transaction_kind,uuid,uuid,date,text,text) from public, anon, authenticated, service_role; grant execute on function adjust_pocket_balance(uuid,uuid,numeric,savings_transaction_kind,uuid,uuid,date,text,text) to service_role;
+revoke all on function trial_claim(uuid,text,text) from public, anon, authenticated, service_role; grant execute on function trial_claim(uuid,text,text) to service_role;
+revoke all on function assert_debt_owned(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function assert_debt_owned(uuid,uuid) to service_role;
+revoke all on function admin_deliveries_mark(jsonb) from public, anon, authenticated, service_role; grant execute on function admin_deliveries_mark(jsonb) to service_role;
+revoke all on function sms_repayment_fee_proven(sms_parse_log,sms_parse_log,text) from public, anon, authenticated, service_role; grant execute on function sms_repayment_fee_proven(sms_parse_log,sms_parse_log,text) to authenticated; grant execute on function sms_repayment_fee_proven(sms_parse_log,sms_parse_log,text) to service_role;
+revoke all on function integration_outbox_claim(integer) from public, anon, authenticated, service_role; grant execute on function integration_outbox_claim(integer) to service_role;
+revoke all on function sms_pair_guards_ok(sms_parse_log,sms_parse_log,text,text,text) from public, anon, authenticated, service_role; grant execute on function sms_pair_guards_ok(sms_parse_log,sms_parse_log,text,text,text) to authenticated; grant execute on function sms_pair_guards_ok(sms_parse_log,sms_parse_log,text,text,text) to service_role;
+revoke all on function admin_user_overview(uuid) from public, anon, authenticated, service_role; grant execute on function admin_user_overview(uuid) to service_role;
+revoke all on function bump_sms_template_failure_v2(uuid,boolean,text,uuid) from public, anon, authenticated, service_role; grant execute on function bump_sms_template_failure_v2(uuid,boolean,text,uuid) to service_role;
+revoke all on function ai_spend_today() from public, anon, authenticated, service_role; grant execute on function ai_spend_today() to service_role;
+revoke all on function admin_rewards_pro_remove(uuid,uuid,text) from public, anon, authenticated, service_role; grant execute on function admin_rewards_pro_remove(uuid,uuid,text) to service_role;
+revoke all on function waitlist_join(text,text,text,text,text,text,text,text,text,text,text,text,text,text,text) from public, anon, authenticated, service_role; grant execute on function waitlist_join(text,text,text,text,text,text,text,text,text,text,text,text,text,text,text) to service_role;
+revoke all on function sync_pull(timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function sync_pull(timestamp with time zone) to authenticated; grant execute on function sync_pull(timestamp with time zone) to service_role;
+revoke all on function devices_supersede(uuid,text,text) from public, anon, authenticated, service_role; grant execute on function devices_supersede(uuid,text,text) to service_role;
+revoke all on function admin_signup_series(integer) from public, anon, authenticated, service_role; grant execute on function admin_signup_series(integer) to service_role;
+revoke all on function reactivate_subscription(uuid) from public, anon, authenticated, service_role; grant execute on function reactivate_subscription(uuid) to service_role;
+revoke all on function sms_tick() from public, anon, authenticated, service_role; grant execute on function sms_tick() to service_role;
+revoke all on function rewards_admin_audit(uuid,text,uuid,text,jsonb) from public, anon, authenticated, service_role; grant execute on function rewards_admin_audit(uuid,text,uuid,text,jsonb) to service_role;
+revoke all on function increment_sms_template_match_count(uuid) from public, anon, authenticated, service_role; grant execute on function increment_sms_template_match_count(uuid) to service_role;
+revoke all on function admin_rewards_founder_remove(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function admin_rewards_founder_remove(uuid,uuid) to service_role;
+revoke all on function referral_my_summary() from public, anon, authenticated, service_role; grant execute on function referral_my_summary() to authenticated; grant execute on function referral_my_summary() to service_role;
+revoke all on function admin_sms_health(integer) from public, anon, authenticated, service_role; grant execute on function admin_sms_health(integer) to service_role;
+revoke all on function admin_rewards_loyalty_reset(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function admin_rewards_loyalty_reset(uuid,uuid) to service_role;
+revoke all on function admin_rewards_unbank_pro_days(uuid,uuid) from public, anon, authenticated, service_role; grant execute on function admin_rewards_unbank_pro_days(uuid,uuid) to service_role;
+revoke all on function support_set_priority(uuid,text,uuid,boolean) from public, anon, authenticated, service_role; grant execute on function support_set_priority(uuid,text,uuid,boolean) to service_role;
+revoke all on function publish_email_template(text,text,uuid) from public, anon, authenticated, service_role; grant execute on function publish_email_template(text,text,uuid) to service_role;
+revoke all on function usage_reset(uuid,text,uuid,text) from public, anon, authenticated, service_role; grant execute on function usage_reset(uuid,text,uuid,text) to service_role;
+revoke all on function ai_quota_status(uuid) from public, anon, authenticated, service_role; grant execute on function ai_quota_status(uuid) to service_role;
+revoke all on function support_submit_v2(uuid,text,text,text,text,text,text,text,real,text,text,jsonb,text,text[]) from public, anon, authenticated, service_role; grant execute on function support_submit_v2(uuid,text,text,text,text,text,text,text,real,text,text,jsonb,text,text[]) to service_role;
+revoke all on function admin_email_status_counts(text,text,timestamp with time zone,timestamp with time zone,text) from public, anon, authenticated, service_role; grant execute on function admin_email_status_counts(text,text,timestamp with time zone,timestamp with time zone,text) to service_role;
+revoke all on function jsonb_counts_add(jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function jsonb_counts_add(jsonb,jsonb) to authenticated; grant execute on function jsonb_counts_add(jsonb,jsonb) to service_role;
+revoke all on function add_sms_debt_payment_with_expense(uuid,uuid,jsonb,jsonb) from public, anon, authenticated, service_role; grant execute on function add_sms_debt_payment_with_expense(uuid,uuid,jsonb,jsonb) to service_role;
+revoke all on function user_settings_sms_first_on() from public, anon, authenticated, service_role; grant execute on function user_settings_sms_first_on() to service_role;
+revoke all on function api_rate_hit(text,integer,integer) from public, anon, authenticated, service_role; grant execute on function api_rate_hit(text,integer,integer) to service_role;
+revoke all on function sms_review_pack(date,date) from public, anon, authenticated, service_role; grant execute on function sms_review_pack(date,date) to service_role;
+revoke all on function admin_guard_system_roles() from public, anon, authenticated, service_role; grant execute on function admin_guard_system_roles() to service_role;
+revoke all on function referral_redeem(uuid,text,text,text,text,text,boolean) from public, anon, authenticated, service_role; grant execute on function referral_redeem(uuid,text,text,text,text,text,boolean) to service_role;
+revoke all on function notification_due_users(timestamp with time zone,uuid,integer) from public, anon, authenticated, service_role; grant execute on function notification_due_users(timestamp with time zone,uuid,integer) to service_role;
+revoke all on function refresh_user_milestones() from public, anon, authenticated, service_role; grant execute on function refresh_user_milestones() to service_role;
+revoke all on function notifications_tick() from public, anon, authenticated, service_role; grant execute on function notifications_tick() to service_role;
+revoke all on function admin_retention_days(integer) from public, anon, authenticated, service_role; grant execute on function admin_retention_days(integer) to service_role;
+revoke all on function withdraw_from_savings(uuid,numeric,currency_code,text,date,uuid) from public, anon, authenticated, service_role; grant execute on function withdraw_from_savings(uuid,numeric,currency_code,text,date,uuid) to service_role;
+revoke all on function referral_reward(bigint,boolean) from public, anon, authenticated, service_role; grant execute on function referral_reward(bigint,boolean) to service_role;
+revoke all on function billing_apply(uuid,text,text,bigint,jsonb) from public, anon, authenticated, service_role; grant execute on function billing_apply(uuid,text,text,bigint,jsonb) to service_role;
+revoke all on function user_id_by_email(text) from public, anon, authenticated, service_role; grant execute on function user_id_by_email(text) to service_role;
+revoke all on function remember_merchant_category_on_edit() from public, anon, authenticated, service_role; grant execute on function remember_merchant_category_on_edit() to service_role;
+revoke all on function sync_staff_claim() from public, anon, authenticated, service_role; grant execute on function sync_staff_claim() to service_role;
+revoke all on function loyalty_refresh_tier(uuid) from public, anon, authenticated, service_role; grant execute on function loyalty_refresh_tier(uuid) to service_role;
+revoke all on function bump_sms_sender(text,boolean) from public, anon, authenticated, service_role; grant execute on function bump_sms_sender(text,boolean) to authenticated; grant execute on function bump_sms_sender(text,boolean) to service_role;
+revoke all on function correct_savings_balance(uuid,numeric,text,uuid) from public, anon, authenticated, service_role; grant execute on function correct_savings_balance(uuid,numeric,text,uuid) to service_role;
+revoke all on function admin_has_grant(uuid,uuid,text) from public, anon, authenticated, service_role; grant execute on function admin_has_grant(uuid,uuid,text) to service_role;
+revoke all on function admin_user_directory(text,integer,integer,text,text,text,boolean,boolean) from public, anon, authenticated, service_role; grant execute on function admin_user_directory(text,integer,integer,text,text,text,boolean,boolean) to service_role;
+revoke all on function admin_notify_tick() from public, anon, authenticated, service_role; grant execute on function admin_notify_tick() to service_role;
+revoke all on function ai_quota_reserve_v2(uuid,uuid,text,numeric,boolean,uuid) from public, anon, authenticated, service_role; grant execute on function ai_quota_reserve_v2(uuid,uuid,text,numeric,boolean,uuid) to service_role;
+revoke all on function expenses_autolink_debt_payment() from public, anon, authenticated, service_role; grant execute on function expenses_autolink_debt_payment() to service_role;
+revoke all on function admin_entitlement_counts() from public, anon, authenticated, service_role; grant execute on function admin_entitlement_counts() to service_role;
+revoke all on function loyalty_shop_buy(text) from public, anon, authenticated, service_role; grant execute on function loyalty_shop_buy(text) to authenticated; grant execute on function loyalty_shop_buy(text) to service_role;
+revoke all on function sms_s3_revert(text,text) from public, anon, authenticated, service_role; grant execute on function sms_s3_revert(text,text) to service_role;
+revoke all on function entitlement_grants(text,timestamp with time zone,timestamp with time zone,timestamp with time zone,timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function entitlement_grants(text,timestamp with time zone,timestamp with time zone,timestamp with time zone,timestamp with time zone) to authenticated; grant execute on function entitlement_grants(text,timestamp with time zone,timestamp with time zone,timestamp with time zone,timestamp with time zone) to service_role;
+revoke all on function sync_pull_v2(timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function sync_pull_v2(timestamp with time zone) to authenticated; grant execute on function sync_pull_v2(timestamp with time zone) to service_role;
+revoke all on function stay_offer_state(uuid) from public, anon, authenticated, service_role; grant execute on function stay_offer_state(uuid) to service_role;
+revoke all on function support_assign(uuid,uuid,text,uuid) from public, anon, authenticated, service_role; grant execute on function support_assign(uuid,uuid,text,uuid) to service_role;
+revoke all on function spark_charge(uuid,integer,uuid,text) from public, anon, authenticated, service_role; grant execute on function spark_charge(uuid,integer,uuid,text) to service_role;
+revoke all on function spark_restore_plan_period(uuid) from public, anon, authenticated, service_role; grant execute on function spark_restore_plan_period(uuid) to service_role;
+revoke all on function sms_last4_match(text,text) from public, anon, authenticated, service_role; grant execute on function sms_last4_match(text,text) to authenticated; grant execute on function sms_last4_match(text,text) to service_role;
+revoke all on function loyalty_record_week_check(text) from public, anon, authenticated, service_role; grant execute on function loyalty_record_week_check(text) to authenticated; grant execute on function loyalty_record_week_check(text) to service_role;
+revoke all on function billing_note(uuid,text,text,bigint) from public, anon, authenticated, service_role; grant execute on function billing_note(uuid,text,text,bigint) to service_role;
+revoke all on function loyalty_pro_active(uuid) from public, anon, authenticated, service_role; grant execute on function loyalty_pro_active(uuid) to service_role;
+revoke all on function sms_heal_stuck() from public, anon, authenticated, service_role; grant execute on function sms_heal_stuck() to service_role;
+revoke all on function referrals_enabled() from public, anon, authenticated, service_role; grant execute on function referrals_enabled() to service_role;
+revoke all on function loyalty_decide_credit_name(uuid,boolean) from public, anon, authenticated, service_role; grant execute on function loyalty_decide_credit_name(uuid,boolean) to service_role;
+revoke all on function ai_effective_limits(uuid) from public, anon, authenticated, service_role; grant execute on function ai_effective_limits(uuid) to service_role;
+revoke all on function debt_payments_autolink_expense() from public, anon, authenticated, service_role; grant execute on function debt_payments_autolink_expense() to service_role;
+revoke all on function loyalty_close_periods(uuid) from public, anon, authenticated, service_role; grant execute on function loyalty_close_periods(uuid) to service_role;
+revoke all on function entitlements_state(uuid) from public, anon, authenticated, service_role; grant execute on function entitlements_state(uuid) to service_role;
+revoke all on function ai_quota_settle_core(uuid,uuid,numeric,integer,integer,integer,text,text,integer,text,integer,bigint) from public, anon, authenticated, service_role; grant execute on function ai_quota_settle_core(uuid,uuid,numeric,integer,integer,integer,text,text,integer,text,integer,bigint) to service_role;
+revoke all on function record_second_factor(uuid,uuid,text) from public, anon, authenticated, service_role; grant execute on function record_second_factor(uuid,uuid,text) to service_role;
+revoke all on function check_email_status(text) from public, anon, authenticated, service_role; grant execute on function check_email_status(text) to service_role;
+revoke all on function loyalty_request_credit_name(text) from public, anon, authenticated, service_role; grant execute on function loyalty_request_credit_name(text) to authenticated; grant execute on function loyalty_request_credit_name(text) to service_role;
+revoke all on function admin_granted_users(uuid,uuid[]) from public, anon, authenticated, service_role; grant execute on function admin_granted_users(uuid,uuid[]) to service_role;
+revoke all on function admin_trial_grants_daily(integer) from public, anon, authenticated, service_role; grant execute on function admin_trial_grants_daily(integer) to service_role;
+revoke all on function loyalty_week_summary() from public, anon, authenticated, service_role; grant execute on function loyalty_week_summary() to authenticated; grant execute on function loyalty_week_summary() to service_role;
+revoke all on function admin_rewards_founder_set(uuid,uuid,smallint) from public, anon, authenticated, service_role; grant execute on function admin_rewards_founder_set(uuid,uuid,smallint) to service_role;
+revoke all on function savings_balance_drift() from public, anon, authenticated, service_role; grant execute on function savings_balance_drift() to service_role;
+revoke all on function spark_pack_refund(text) from public, anon, authenticated, service_role; grant execute on function spark_pack_refund(text) to service_role;
+revoke all on function admin_rewards_referral_revoke(uuid,bigint) from public, anon, authenticated, service_role; grant execute on function admin_rewards_referral_revoke(uuid,bigint) to service_role;
+revoke all on function loyalty_founder_bar(uuid[]) from public, anon, authenticated, service_role; grant execute on function loyalty_founder_bar(uuid[]) to service_role;
+revoke all on function loyalty_refresh_pro_tiers() from public, anon, authenticated, service_role; grant execute on function loyalty_refresh_pro_tiers() to service_role;
+revoke all on function admin_retention(integer) from public, anon, authenticated, service_role; grant execute on function admin_retention(integer) to service_role;
+revoke all on function detect_zero_variance_templates(integer) from public, anon, authenticated, service_role; grant execute on function detect_zero_variance_templates(integer) to service_role;
+revoke all on function set_updated_at() from public, anon, authenticated, service_role; grant execute on function set_updated_at() to service_role;
+revoke all on function ai_default_limits() from public, anon, authenticated, service_role; grant execute on function ai_default_limits() to authenticated; grant execute on function ai_default_limits() to service_role;
+revoke all on function check_sms_promotion_eligibility() from public, anon, authenticated, service_role; grant execute on function check_sms_promotion_eligibility() to service_role;
+revoke all on function loyalty_next_founder_number() from public, anon, authenticated, service_role; grant execute on function loyalty_next_founder_number() to service_role;
+revoke all on function admin_guard_owner() from public, anon, authenticated, service_role; grant execute on function admin_guard_owner() to service_role;
+revoke all on public.admin_trusted_devices from anon, authenticated, service_role; grant INSERT on public.admin_trusted_devices to service_role; grant SELECT on public.admin_trusted_devices to service_role; grant UPDATE on public.admin_trusted_devices to service_role; grant DELETE on public.admin_trusted_devices to service_role; grant TRUNCATE on public.admin_trusted_devices to service_role; grant REFERENCES on public.admin_trusted_devices to service_role; grant TRIGGER on public.admin_trusted_devices to service_role;
+revoke all on public.admin_todos from anon, authenticated, service_role; grant INSERT on public.admin_todos to service_role; grant SELECT on public.admin_todos to service_role; grant UPDATE on public.admin_todos to service_role; grant DELETE on public.admin_todos to service_role; grant TRUNCATE on public.admin_todos to service_role; grant REFERENCES on public.admin_todos to service_role; grant TRIGGER on public.admin_todos to service_role;
+revoke all on public.admin_notification_deliveries from anon, authenticated, service_role; grant INSERT on public.admin_notification_deliveries to service_role; grant SELECT on public.admin_notification_deliveries to service_role; grant UPDATE on public.admin_notification_deliveries to service_role; grant DELETE on public.admin_notification_deliveries to service_role; grant TRUNCATE on public.admin_notification_deliveries to service_role; grant REFERENCES on public.admin_notification_deliveries to service_role; grant TRIGGER on public.admin_notification_deliveries to service_role;
+revoke all on public.admin_notify_routes from anon, authenticated, service_role; grant INSERT on public.admin_notify_routes to service_role; grant SELECT on public.admin_notify_routes to service_role; grant UPDATE on public.admin_notify_routes to service_role; grant DELETE on public.admin_notify_routes to service_role; grant TRUNCATE on public.admin_notify_routes to service_role; grant REFERENCES on public.admin_notify_routes to service_role; grant TRIGGER on public.admin_notify_routes to service_role;
 revoke all on public.ai_turns from anon, authenticated, service_role; grant INSERT on public.ai_turns to service_role; grant SELECT on public.ai_turns to service_role; grant UPDATE on public.ai_turns to service_role; grant DELETE on public.ai_turns to service_role; grant TRUNCATE on public.ai_turns to service_role; grant REFERENCES on public.ai_turns to service_role; grant TRIGGER on public.ai_turns to service_role;
 revoke all on public.payment_methods from anon, authenticated, service_role; grant INSERT on public.payment_methods to authenticated; grant SELECT on public.payment_methods to authenticated; grant UPDATE on public.payment_methods to authenticated; grant DELETE on public.payment_methods to authenticated; grant INSERT on public.payment_methods to service_role; grant SELECT on public.payment_methods to service_role; grant UPDATE on public.payment_methods to service_role; grant DELETE on public.payment_methods to service_role; grant TRUNCATE on public.payment_methods to service_role; grant REFERENCES on public.payment_methods to service_role; grant TRIGGER on public.payment_methods to service_role;
 revoke all on public.receipts from anon, authenticated, service_role; grant INSERT on public.receipts to authenticated; grant SELECT on public.receipts to authenticated; grant UPDATE on public.receipts to authenticated; grant DELETE on public.receipts to authenticated; grant INSERT on public.receipts to service_role; grant SELECT on public.receipts to service_role; grant UPDATE on public.receipts to service_role; grant DELETE on public.receipts to service_role; grant TRUNCATE on public.receipts to service_role; grant REFERENCES on public.receipts to service_role; grant TRIGGER on public.receipts to service_role;
 revoke all on public.profiles from anon, authenticated, service_role; grant INSERT on public.profiles to authenticated; grant SELECT on public.profiles to authenticated; grant UPDATE on public.profiles to authenticated; grant INSERT on public.profiles to service_role; grant SELECT on public.profiles to service_role; grant UPDATE on public.profiles to service_role; grant DELETE on public.profiles to service_role; grant TRUNCATE on public.profiles to service_role; grant REFERENCES on public.profiles to service_role; grant TRIGGER on public.profiles to service_role;
 revoke all on public.income_sources from anon, authenticated, service_role; grant INSERT on public.income_sources to authenticated; grant SELECT on public.income_sources to authenticated; grant UPDATE on public.income_sources to authenticated; grant DELETE on public.income_sources to authenticated; grant INSERT on public.income_sources to service_role; grant SELECT on public.income_sources to service_role; grant UPDATE on public.income_sources to service_role; grant DELETE on public.income_sources to service_role; grant TRUNCATE on public.income_sources to service_role; grant REFERENCES on public.income_sources to service_role; grant TRIGGER on public.income_sources to service_role;
+revoke all on public.support_tickets from anon, authenticated, service_role; grant INSERT on public.support_tickets to service_role; grant SELECT on public.support_tickets to service_role; grant UPDATE on public.support_tickets to service_role; grant DELETE on public.support_tickets to service_role; grant TRUNCATE on public.support_tickets to service_role; grant REFERENCES on public.support_tickets to service_role; grant TRIGGER on public.support_tickets to service_role;
+revoke all on public.support_ticket_events from anon, authenticated, service_role; grant INSERT on public.support_ticket_events to service_role; grant SELECT on public.support_ticket_events to service_role; grant UPDATE on public.support_ticket_events to service_role; grant DELETE on public.support_ticket_events to service_role; grant TRUNCATE on public.support_ticket_events to service_role; grant REFERENCES on public.support_ticket_events to service_role; grant TRIGGER on public.support_ticket_events to service_role;
+revoke all on public.support_ticket_assignees from anon, authenticated, service_role; grant INSERT on public.support_ticket_assignees to service_role; grant SELECT on public.support_ticket_assignees to service_role; grant UPDATE on public.support_ticket_assignees to service_role; grant DELETE on public.support_ticket_assignees to service_role; grant TRUNCATE on public.support_ticket_assignees to service_role; grant REFERENCES on public.support_ticket_assignees to service_role; grant TRIGGER on public.support_ticket_assignees to service_role;
 revoke all on public.savings_month_summary from anon, authenticated, service_role; grant SELECT on public.savings_month_summary to authenticated; grant INSERT on public.savings_month_summary to service_role; grant SELECT on public.savings_month_summary to service_role; grant UPDATE on public.savings_month_summary to service_role; grant DELETE on public.savings_month_summary to service_role; grant TRUNCATE on public.savings_month_summary to service_role; grant REFERENCES on public.savings_month_summary to service_role; grant TRIGGER on public.savings_month_summary to service_role;
+revoke all on public.card_credit_rules from anon, authenticated, service_role; grant INSERT on public.card_credit_rules to service_role; grant SELECT on public.card_credit_rules to service_role; grant UPDATE on public.card_credit_rules to service_role; grant DELETE on public.card_credit_rules to service_role; grant TRUNCATE on public.card_credit_rules to service_role; grant REFERENCES on public.card_credit_rules to service_role; grant TRIGGER on public.card_credit_rules to service_role;
 revoke all on public.ai_model_alerts from anon, authenticated, service_role; grant INSERT on public.ai_model_alerts to service_role; grant SELECT on public.ai_model_alerts to service_role; grant UPDATE on public.ai_model_alerts to service_role; grant DELETE on public.ai_model_alerts to service_role; grant TRUNCATE on public.ai_model_alerts to service_role; grant REFERENCES on public.ai_model_alerts to service_role; grant TRIGGER on public.ai_model_alerts to service_role;
 revoke all on public.pro_promo_grants from anon, authenticated, service_role; grant INSERT on public.pro_promo_grants to service_role; grant SELECT on public.pro_promo_grants to service_role; grant UPDATE on public.pro_promo_grants to service_role; grant DELETE on public.pro_promo_grants to service_role; grant TRUNCATE on public.pro_promo_grants to service_role; grant REFERENCES on public.pro_promo_grants to service_role; grant TRIGGER on public.pro_promo_grants to service_role; grant SELECT on public.pro_promo_grants to authenticated;
 revoke all on public.loyalty_action_days from anon, authenticated, service_role; grant INSERT on public.loyalty_action_days to service_role; grant SELECT on public.loyalty_action_days to service_role; grant UPDATE on public.loyalty_action_days to service_role; grant DELETE on public.loyalty_action_days to service_role; grant TRUNCATE on public.loyalty_action_days to service_role; grant REFERENCES on public.loyalty_action_days to service_role; grant TRIGGER on public.loyalty_action_days to service_role;
@@ -11313,11 +12113,9 @@ revoke all on public.biometric_devices from anon, authenticated, service_role; g
 revoke all on public.account_balance_reports from anon, authenticated, service_role; grant SELECT on public.account_balance_reports to authenticated; grant INSERT on public.account_balance_reports to service_role; grant SELECT on public.account_balance_reports to service_role; grant UPDATE on public.account_balance_reports to service_role; grant DELETE on public.account_balance_reports to service_role; grant TRUNCATE on public.account_balance_reports to service_role; grant REFERENCES on public.account_balance_reports to service_role; grant TRIGGER on public.account_balance_reports to service_role;
 revoke all on public.sms_parse_log from anon, authenticated, service_role; grant SELECT on public.sms_parse_log to authenticated; grant INSERT on public.sms_parse_log to service_role; grant SELECT on public.sms_parse_log to service_role; grant UPDATE on public.sms_parse_log to service_role; grant DELETE on public.sms_parse_log to service_role; grant TRUNCATE on public.sms_parse_log to service_role; grant REFERENCES on public.sms_parse_log to service_role; grant TRIGGER on public.sms_parse_log to service_role;
 revoke all on public.buddgy_memories from anon, authenticated, service_role; grant INSERT on public.buddgy_memories to authenticated; grant SELECT on public.buddgy_memories to authenticated; grant UPDATE on public.buddgy_memories to authenticated; grant DELETE on public.buddgy_memories to authenticated; grant INSERT on public.buddgy_memories to service_role; grant SELECT on public.buddgy_memories to service_role; grant UPDATE on public.buddgy_memories to service_role; grant DELETE on public.buddgy_memories to service_role; grant TRUNCATE on public.buddgy_memories to service_role; grant REFERENCES on public.buddgy_memories to service_role; grant TRIGGER on public.buddgy_memories to service_role;
-revoke all on public.debts from anon, authenticated, service_role; grant INSERT on public.debts to authenticated; grant SELECT on public.debts to authenticated; grant UPDATE on public.debts to authenticated; grant DELETE on public.debts to authenticated; grant INSERT on public.debts to service_role; grant SELECT on public.debts to service_role; grant UPDATE on public.debts to service_role; grant DELETE on public.debts to service_role; grant TRUNCATE on public.debts to service_role; grant REFERENCES on public.debts to service_role; grant TRIGGER on public.debts to service_role;
 revoke all on public.goals from anon, authenticated, service_role; grant INSERT on public.goals to authenticated; grant SELECT on public.goals to authenticated; grant UPDATE on public.goals to authenticated; grant DELETE on public.goals to authenticated; grant INSERT on public.goals to service_role; grant SELECT on public.goals to service_role; grant UPDATE on public.goals to service_role; grant DELETE on public.goals to service_role; grant TRUNCATE on public.goals to service_role; grant REFERENCES on public.goals to service_role; grant TRIGGER on public.goals to service_role;
 revoke all on public.ai_chats from anon, authenticated, service_role; grant SELECT on public.ai_chats to authenticated; grant INSERT on public.ai_chats to service_role; grant SELECT on public.ai_chats to service_role; grant UPDATE on public.ai_chats to service_role; grant DELETE on public.ai_chats to service_role; grant TRUNCATE on public.ai_chats to service_role; grant REFERENCES on public.ai_chats to service_role; grant TRIGGER on public.ai_chats to service_role;
 revoke all on public.app_analytics_events from anon, authenticated, service_role; grant INSERT on public.app_analytics_events to authenticated; grant SELECT on public.app_analytics_events to authenticated; grant INSERT on public.app_analytics_events to service_role; grant SELECT on public.app_analytics_events to service_role; grant UPDATE on public.app_analytics_events to service_role; grant DELETE on public.app_analytics_events to service_role; grant TRUNCATE on public.app_analytics_events to service_role; grant REFERENCES on public.app_analytics_events to service_role; grant TRIGGER on public.app_analytics_events to service_role;
-revoke all on public.budget_plans from anon, authenticated, service_role; grant INSERT on public.budget_plans to authenticated; grant SELECT on public.budget_plans to authenticated; grant UPDATE on public.budget_plans to authenticated; grant DELETE on public.budget_plans to authenticated; grant INSERT on public.budget_plans to service_role; grant SELECT on public.budget_plans to service_role; grant UPDATE on public.budget_plans to service_role; grant DELETE on public.budget_plans to service_role; grant TRUNCATE on public.budget_plans to service_role; grant REFERENCES on public.budget_plans to service_role; grant TRIGGER on public.budget_plans to service_role;
 revoke all on public.admin_audit_log from anon, authenticated, service_role; grant INSERT on public.admin_audit_log to service_role; grant SELECT on public.admin_audit_log to service_role; grant UPDATE on public.admin_audit_log to service_role; grant DELETE on public.admin_audit_log to service_role; grant TRUNCATE on public.admin_audit_log to service_role; grant REFERENCES on public.admin_audit_log to service_role; grant TRIGGER on public.admin_audit_log to service_role;
 revoke all on public.budget_categories from anon, authenticated, service_role; grant INSERT on public.budget_categories to authenticated; grant SELECT on public.budget_categories to authenticated; grant UPDATE on public.budget_categories to authenticated; grant DELETE on public.budget_categories to authenticated; grant INSERT on public.budget_categories to service_role; grant SELECT on public.budget_categories to service_role; grant UPDATE on public.budget_categories to service_role; grant DELETE on public.budget_categories to service_role; grant TRUNCATE on public.budget_categories to service_role; grant REFERENCES on public.budget_categories to service_role; grant TRIGGER on public.budget_categories to service_role;
 revoke all on public.budget_subcategories from anon, authenticated, service_role; grant INSERT on public.budget_subcategories to authenticated; grant SELECT on public.budget_subcategories to authenticated; grant UPDATE on public.budget_subcategories to authenticated; grant DELETE on public.budget_subcategories to authenticated; grant INSERT on public.budget_subcategories to service_role; grant SELECT on public.budget_subcategories to service_role; grant UPDATE on public.budget_subcategories to service_role; grant DELETE on public.budget_subcategories to service_role; grant TRUNCATE on public.budget_subcategories to service_role; grant REFERENCES on public.budget_subcategories to service_role; grant TRIGGER on public.budget_subcategories to service_role;
@@ -11325,10 +12123,10 @@ revoke all on public.budget_feedback from anon, authenticated, service_role; gra
 revoke all on public.budget_plan_activations from anon, authenticated, service_role; grant INSERT on public.budget_plan_activations to authenticated; grant SELECT on public.budget_plan_activations to authenticated; grant UPDATE on public.budget_plan_activations to authenticated; grant DELETE on public.budget_plan_activations to authenticated; grant INSERT on public.budget_plan_activations to service_role; grant SELECT on public.budget_plan_activations to service_role; grant UPDATE on public.budget_plan_activations to service_role; grant DELETE on public.budget_plan_activations to service_role; grant TRUNCATE on public.budget_plan_activations to service_role; grant REFERENCES on public.budget_plan_activations to service_role; grant TRIGGER on public.budget_plan_activations to service_role;
 revoke all on public.live_market_data from anon, authenticated, service_role; grant INSERT on public.live_market_data to authenticated; grant SELECT on public.live_market_data to authenticated; grant UPDATE on public.live_market_data to authenticated; grant DELETE on public.live_market_data to authenticated; grant INSERT on public.live_market_data to service_role; grant SELECT on public.live_market_data to service_role; grant UPDATE on public.live_market_data to service_role; grant DELETE on public.live_market_data to service_role; grant TRUNCATE on public.live_market_data to service_role; grant REFERENCES on public.live_market_data to service_role; grant TRIGGER on public.live_market_data to service_role;
 revoke all on public.ai_usage_events from anon, authenticated, service_role; grant INSERT on public.ai_usage_events to authenticated; grant SELECT on public.ai_usage_events to authenticated; grant UPDATE on public.ai_usage_events to authenticated; grant DELETE on public.ai_usage_events to authenticated; grant INSERT on public.ai_usage_events to service_role; grant SELECT on public.ai_usage_events to service_role; grant UPDATE on public.ai_usage_events to service_role; grant DELETE on public.ai_usage_events to service_role; grant TRUNCATE on public.ai_usage_events to service_role; grant REFERENCES on public.ai_usage_events to service_role; grant TRIGGER on public.ai_usage_events to service_role;
+revoke all on public.admin_roles from anon, authenticated, service_role; grant INSERT on public.admin_roles to service_role; grant SELECT on public.admin_roles to service_role; grant UPDATE on public.admin_roles to service_role; grant DELETE on public.admin_roles to service_role; grant TRUNCATE on public.admin_roles to service_role; grant REFERENCES on public.admin_roles to service_role; grant TRIGGER on public.admin_roles to service_role;
 revoke all on public.push_tokens from anon, authenticated, service_role; grant INSERT on public.push_tokens to authenticated; grant SELECT on public.push_tokens to authenticated; grant UPDATE on public.push_tokens to authenticated; grant DELETE on public.push_tokens to authenticated; grant INSERT on public.push_tokens to service_role; grant SELECT on public.push_tokens to service_role; grant UPDATE on public.push_tokens to service_role; grant DELETE on public.push_tokens to service_role; grant TRUNCATE on public.push_tokens to service_role; grant REFERENCES on public.push_tokens to service_role; grant TRIGGER on public.push_tokens to service_role;
 revoke all on public.sms_template_signals from anon, authenticated, service_role; grant INSERT on public.sms_template_signals to authenticated; grant SELECT on public.sms_template_signals to authenticated; grant UPDATE on public.sms_template_signals to authenticated; grant DELETE on public.sms_template_signals to authenticated; grant INSERT on public.sms_template_signals to service_role; grant SELECT on public.sms_template_signals to service_role; grant UPDATE on public.sms_template_signals to service_role; grant DELETE on public.sms_template_signals to service_role; grant TRUNCATE on public.sms_template_signals to service_role; grant REFERENCES on public.sms_template_signals to service_role; grant TRIGGER on public.sms_template_signals to service_role;
 revoke all on public.admin_biometric_devices from anon, authenticated, service_role; grant INSERT on public.admin_biometric_devices to service_role; grant SELECT on public.admin_biometric_devices to service_role; grant UPDATE on public.admin_biometric_devices to service_role; grant DELETE on public.admin_biometric_devices to service_role; grant TRUNCATE on public.admin_biometric_devices to service_role; grant REFERENCES on public.admin_biometric_devices to service_role; grant TRIGGER on public.admin_biometric_devices to service_role;
-revoke all on public.admin_roles from anon, authenticated, service_role; grant INSERT on public.admin_roles to service_role; grant SELECT on public.admin_roles to service_role; grant UPDATE on public.admin_roles to service_role; grant DELETE on public.admin_roles to service_role; grant TRUNCATE on public.admin_roles to service_role; grant REFERENCES on public.admin_roles to service_role; grant TRIGGER on public.admin_roles to service_role;
 revoke all on public.admin_credentials from anon, authenticated, service_role; grant INSERT on public.admin_credentials to service_role; grant SELECT on public.admin_credentials to service_role; grant UPDATE on public.admin_credentials to service_role; grant DELETE on public.admin_credentials to service_role; grant TRUNCATE on public.admin_credentials to service_role; grant REFERENCES on public.admin_credentials to service_role; grant TRIGGER on public.admin_credentials to service_role;
 revoke all on public.sms_tracking_templates_ai from anon, authenticated, service_role; grant INSERT on public.sms_tracking_templates_ai to authenticated; grant SELECT on public.sms_tracking_templates_ai to authenticated; grant UPDATE on public.sms_tracking_templates_ai to authenticated; grant DELETE on public.sms_tracking_templates_ai to authenticated; grant INSERT on public.sms_tracking_templates_ai to service_role; grant SELECT on public.sms_tracking_templates_ai to service_role; grant UPDATE on public.sms_tracking_templates_ai to service_role; grant DELETE on public.sms_tracking_templates_ai to service_role; grant TRUNCATE on public.sms_tracking_templates_ai to service_role; grant REFERENCES on public.sms_tracking_templates_ai to service_role; grant TRIGGER on public.sms_tracking_templates_ai to service_role;
 revoke all on public.merchant_category_overrides from anon, authenticated, service_role; grant INSERT on public.merchant_category_overrides to service_role; grant SELECT on public.merchant_category_overrides to service_role; grant UPDATE on public.merchant_category_overrides to service_role; grant DELETE on public.merchant_category_overrides to service_role; grant TRUNCATE on public.merchant_category_overrides to service_role; grant REFERENCES on public.merchant_category_overrides to service_role; grant TRIGGER on public.merchant_category_overrides to service_role; grant SELECT on public.merchant_category_overrides to authenticated; grant DELETE on public.merchant_category_overrides to authenticated;
@@ -11347,19 +12145,22 @@ revoke all on public.loyalty_events from anon, authenticated, service_role; gran
 revoke all on public.loyalty_accounts from anon, authenticated, service_role; grant INSERT on public.loyalty_accounts to service_role; grant SELECT on public.loyalty_accounts to service_role; grant UPDATE on public.loyalty_accounts to service_role; grant DELETE on public.loyalty_accounts to service_role; grant TRUNCATE on public.loyalty_accounts to service_role; grant REFERENCES on public.loyalty_accounts to service_role; grant TRIGGER on public.loyalty_accounts to service_role; grant SELECT on public.loyalty_accounts to authenticated;
 revoke all on public.loyalty_ledger from anon, authenticated, service_role; grant INSERT on public.loyalty_ledger to service_role; grant SELECT on public.loyalty_ledger to service_role; grant UPDATE on public.loyalty_ledger to service_role; grant DELETE on public.loyalty_ledger to service_role; grant TRUNCATE on public.loyalty_ledger to service_role; grant REFERENCES on public.loyalty_ledger to service_role; grant TRIGGER on public.loyalty_ledger to service_role; grant SELECT on public.loyalty_ledger to authenticated;
 revoke all on public.income_events from anon, authenticated, service_role; grant INSERT on public.income_events to authenticated; grant SELECT on public.income_events to authenticated; grant UPDATE on public.income_events to authenticated; grant DELETE on public.income_events to authenticated; grant INSERT on public.income_events to service_role; grant SELECT on public.income_events to service_role; grant UPDATE on public.income_events to service_role; grant DELETE on public.income_events to service_role; grant TRUNCATE on public.income_events to service_role; grant REFERENCES on public.income_events to service_role; grant TRIGGER on public.income_events to service_role;
-revoke all on public.debt_payments from anon, authenticated, service_role; grant INSERT on public.debt_payments to authenticated; grant SELECT on public.debt_payments to authenticated; grant UPDATE on public.debt_payments to authenticated; grant DELETE on public.debt_payments to authenticated; grant INSERT on public.debt_payments to service_role; grant SELECT on public.debt_payments to service_role; grant UPDATE on public.debt_payments to service_role; grant DELETE on public.debt_payments to service_role; grant TRUNCATE on public.debt_payments to service_role; grant REFERENCES on public.debt_payments to service_role; grant TRIGGER on public.debt_payments to service_role;
 revoke all on public.member_numbers from anon, authenticated, service_role; grant INSERT on public.member_numbers to service_role; grant SELECT on public.member_numbers to service_role; grant UPDATE on public.member_numbers to service_role; grant DELETE on public.member_numbers to service_role; grant TRUNCATE on public.member_numbers to service_role; grant REFERENCES on public.member_numbers to service_role; grant TRIGGER on public.member_numbers to service_role; grant SELECT on public.member_numbers to authenticated;
 revoke all on public.savings_accounts from anon, authenticated, service_role; grant INSERT on public.savings_accounts to authenticated; grant SELECT on public.savings_accounts to authenticated; grant UPDATE on public.savings_accounts to authenticated; grant DELETE on public.savings_accounts to authenticated; grant INSERT on public.savings_accounts to service_role; grant SELECT on public.savings_accounts to service_role; grant UPDATE on public.savings_accounts to service_role; grant DELETE on public.savings_accounts to service_role; grant TRUNCATE on public.savings_accounts to service_role; grant REFERENCES on public.savings_accounts to service_role; grant TRIGGER on public.savings_accounts to service_role;
-revoke all on public.savings_transactions from anon, authenticated, service_role; grant INSERT on public.savings_transactions to authenticated; grant SELECT on public.savings_transactions to authenticated; grant UPDATE on public.savings_transactions to authenticated; grant DELETE on public.savings_transactions to authenticated; grant INSERT on public.savings_transactions to service_role; grant SELECT on public.savings_transactions to service_role; grant UPDATE on public.savings_transactions to service_role; grant DELETE on public.savings_transactions to service_role; grant TRUNCATE on public.savings_transactions to service_role; grant REFERENCES on public.savings_transactions to service_role; grant TRIGGER on public.savings_transactions to service_role;
 revoke all on public.expenses from anon, authenticated, service_role; grant INSERT on public.expenses to authenticated; grant SELECT on public.expenses to authenticated; grant UPDATE on public.expenses to authenticated; grant DELETE on public.expenses to authenticated; grant INSERT on public.expenses to service_role; grant SELECT on public.expenses to service_role; grant UPDATE on public.expenses to service_role; grant DELETE on public.expenses to service_role; grant TRUNCATE on public.expenses to service_role; grant REFERENCES on public.expenses to service_role; grant TRIGGER on public.expenses to service_role;
-revoke all on public.support_tickets from anon, authenticated, service_role; grant INSERT on public.support_tickets to service_role; grant SELECT on public.support_tickets to service_role; grant UPDATE on public.support_tickets to service_role; grant DELETE on public.support_tickets to service_role; grant TRUNCATE on public.support_tickets to service_role; grant REFERENCES on public.support_tickets to service_role; grant TRIGGER on public.support_tickets to service_role;
+revoke all on public.debts from anon, authenticated, service_role; grant INSERT on public.debts to authenticated; grant SELECT on public.debts to authenticated; grant UPDATE on public.debts to authenticated; grant DELETE on public.debts to authenticated; grant INSERT on public.debts to service_role; grant SELECT on public.debts to service_role; grant UPDATE on public.debts to service_role; grant DELETE on public.debts to service_role; grant TRUNCATE on public.debts to service_role; grant REFERENCES on public.debts to service_role; grant TRIGGER on public.debts to service_role;
+revoke all on public.savings_transactions from anon, authenticated, service_role; grant INSERT on public.savings_transactions to authenticated; grant SELECT on public.savings_transactions to authenticated; grant UPDATE on public.savings_transactions to authenticated; grant DELETE on public.savings_transactions to authenticated; grant INSERT on public.savings_transactions to service_role; grant SELECT on public.savings_transactions to service_role; grant UPDATE on public.savings_transactions to service_role; grant DELETE on public.savings_transactions to service_role; grant TRUNCATE on public.savings_transactions to service_role; grant REFERENCES on public.savings_transactions to service_role; grant TRIGGER on public.savings_transactions to service_role;
+revoke all on public.budget_plans from anon, authenticated, service_role; grant INSERT on public.budget_plans to authenticated; grant SELECT on public.budget_plans to authenticated; grant UPDATE on public.budget_plans to authenticated; grant DELETE on public.budget_plans to authenticated; grant INSERT on public.budget_plans to service_role; grant SELECT on public.budget_plans to service_role; grant UPDATE on public.budget_plans to service_role; grant DELETE on public.budget_plans to service_role; grant TRUNCATE on public.budget_plans to service_role; grant REFERENCES on public.budget_plans to service_role; grant TRIGGER on public.budget_plans to service_role;
+revoke all on public.debt_payments from anon, authenticated, service_role; grant INSERT on public.debt_payments to authenticated; grant SELECT on public.debt_payments to authenticated; grant UPDATE on public.debt_payments to authenticated; grant DELETE on public.debt_payments to authenticated; grant INSERT on public.debt_payments to service_role; grant SELECT on public.debt_payments to service_role; grant UPDATE on public.debt_payments to service_role; grant DELETE on public.debt_payments to service_role; grant TRUNCATE on public.debt_payments to service_role; grant REFERENCES on public.debt_payments to service_role; grant TRIGGER on public.debt_payments to service_role;
 revoke all on public.support_ticket_messages from anon, authenticated, service_role; grant INSERT on public.support_ticket_messages to service_role; grant SELECT on public.support_ticket_messages to service_role; grant UPDATE on public.support_ticket_messages to service_role; grant DELETE on public.support_ticket_messages to service_role; grant TRUNCATE on public.support_ticket_messages to service_role; grant REFERENCES on public.support_ticket_messages to service_role; grant TRIGGER on public.support_ticket_messages to service_role;
+revoke all on public.planner_answers from anon, authenticated, service_role; grant INSERT on public.planner_answers to authenticated; grant SELECT on public.planner_answers to authenticated; grant UPDATE on public.planner_answers to authenticated; grant INSERT on public.planner_answers to service_role; grant SELECT on public.planner_answers to service_role; grant UPDATE on public.planner_answers to service_role; grant DELETE on public.planner_answers to service_role;
 revoke all on public.coming_soon_interest from anon, authenticated, service_role; grant INSERT on public.coming_soon_interest to service_role; grant SELECT on public.coming_soon_interest to service_role; grant UPDATE on public.coming_soon_interest to service_role; grant DELETE on public.coming_soon_interest to service_role; grant TRUNCATE on public.coming_soon_interest to service_role; grant REFERENCES on public.coming_soon_interest to service_role; grant TRIGGER on public.coming_soon_interest to service_role; grant SELECT on public.coming_soon_interest to authenticated;
 revoke all on public.referral_codes from anon, authenticated, service_role; grant INSERT on public.referral_codes to service_role; grant SELECT on public.referral_codes to service_role; grant UPDATE on public.referral_codes to service_role; grant DELETE on public.referral_codes to service_role; grant TRUNCATE on public.referral_codes to service_role; grant REFERENCES on public.referral_codes to service_role; grant TRIGGER on public.referral_codes to service_role; grant SELECT on public.referral_codes to authenticated;
 revoke all on public.net_worth_snapshots from anon, authenticated, service_role; grant INSERT on public.net_worth_snapshots to authenticated; grant SELECT on public.net_worth_snapshots to authenticated; grant UPDATE on public.net_worth_snapshots to authenticated; grant DELETE on public.net_worth_snapshots to authenticated; grant INSERT on public.net_worth_snapshots to service_role; grant SELECT on public.net_worth_snapshots to service_role; grant UPDATE on public.net_worth_snapshots to service_role; grant DELETE on public.net_worth_snapshots to service_role; grant TRUNCATE on public.net_worth_snapshots to service_role; grant REFERENCES on public.net_worth_snapshots to service_role; grant TRIGGER on public.net_worth_snapshots to service_role;
 revoke all on public.loyalty_shop_items from anon, authenticated, service_role; grant INSERT on public.loyalty_shop_items to service_role; grant SELECT on public.loyalty_shop_items to service_role; grant UPDATE on public.loyalty_shop_items to service_role; grant DELETE on public.loyalty_shop_items to service_role; grant TRUNCATE on public.loyalty_shop_items to service_role; grant REFERENCES on public.loyalty_shop_items to service_role; grant TRIGGER on public.loyalty_shop_items to service_role; grant SELECT on public.loyalty_shop_items to authenticated;
 revoke all on public.loyalty_owned_items from anon, authenticated, service_role; grant INSERT on public.loyalty_owned_items to service_role; grant SELECT on public.loyalty_owned_items to service_role; grant UPDATE on public.loyalty_owned_items to service_role; grant DELETE on public.loyalty_owned_items to service_role; grant TRUNCATE on public.loyalty_owned_items to service_role; grant REFERENCES on public.loyalty_owned_items to service_role; grant TRIGGER on public.loyalty_owned_items to service_role; grant SELECT on public.loyalty_owned_items to authenticated;
 revoke all on public.api_rate_limits from anon, authenticated, service_role; grant INSERT on public.api_rate_limits to authenticated; grant SELECT on public.api_rate_limits to authenticated; grant UPDATE on public.api_rate_limits to authenticated; grant DELETE on public.api_rate_limits to authenticated; grant INSERT on public.api_rate_limits to service_role; grant SELECT on public.api_rate_limits to service_role; grant UPDATE on public.api_rate_limits to service_role; grant DELETE on public.api_rate_limits to service_role; grant TRUNCATE on public.api_rate_limits to service_role; grant REFERENCES on public.api_rate_limits to service_role; grant TRIGGER on public.api_rate_limits to service_role;
+revoke all on public.support_upload_reservations from anon, authenticated, service_role; grant INSERT on public.support_upload_reservations to service_role; grant SELECT on public.support_upload_reservations to service_role; grant UPDATE on public.support_upload_reservations to service_role; grant DELETE on public.support_upload_reservations to service_role; grant TRUNCATE on public.support_upload_reservations to service_role; grant REFERENCES on public.support_upload_reservations to service_role; grant TRIGGER on public.support_upload_reservations to service_role;
 revoke all on public.notifications from anon, authenticated, service_role; grant INSERT on public.notifications to authenticated; grant SELECT on public.notifications to authenticated; grant UPDATE on public.notifications to authenticated; grant DELETE on public.notifications to authenticated; grant INSERT on public.notifications to service_role; grant SELECT on public.notifications to service_role; grant UPDATE on public.notifications to service_role; grant DELETE on public.notifications to service_role; grant TRUNCATE on public.notifications to service_role; grant REFERENCES on public.notifications to service_role; grant TRIGGER on public.notifications to service_role;
 revoke all on public.sms_ai_today from anon, authenticated, service_role; grant INSERT on public.sms_ai_today to service_role; grant SELECT on public.sms_ai_today to service_role; grant UPDATE on public.sms_ai_today to service_role; grant DELETE on public.sms_ai_today to service_role; grant TRUNCATE on public.sms_ai_today to service_role; grant REFERENCES on public.sms_ai_today to service_role; grant TRIGGER on public.sms_ai_today to service_role;
 revoke all on public.sms_parse_today from anon, authenticated, service_role; grant INSERT on public.sms_parse_today to service_role; grant SELECT on public.sms_parse_today to service_role; grant UPDATE on public.sms_parse_today to service_role; grant DELETE on public.sms_parse_today to service_role; grant TRUNCATE on public.sms_parse_today to service_role; grant REFERENCES on public.sms_parse_today to service_role; grant TRIGGER on public.sms_parse_today to service_role; grant SELECT on public.sms_parse_today to authenticated;
@@ -11378,13 +12179,12 @@ revoke all on public.sms_stats_outbox from anon, authenticated, service_role; gr
 revoke all on public.ai_usage_daily from anon, authenticated, service_role; grant INSERT on public.ai_usage_daily to service_role; grant SELECT on public.ai_usage_daily to service_role; grant UPDATE on public.ai_usage_daily to service_role; grant DELETE on public.ai_usage_daily to service_role; grant TRUNCATE on public.ai_usage_daily to service_role; grant REFERENCES on public.ai_usage_daily to service_role; grant TRIGGER on public.ai_usage_daily to service_role;
 revoke all on public.admin_access_grants from anon, authenticated, service_role; grant INSERT on public.admin_access_grants to service_role; grant SELECT on public.admin_access_grants to service_role; grant UPDATE on public.admin_access_grants to service_role; grant DELETE on public.admin_access_grants to service_role; grant TRUNCATE on public.admin_access_grants to service_role; grant REFERENCES on public.admin_access_grants to service_role; grant TRIGGER on public.admin_access_grants to service_role;
 revoke all on public.integration_outbox from anon, authenticated, service_role; grant INSERT on public.integration_outbox to service_role; grant SELECT on public.integration_outbox to service_role; grant UPDATE on public.integration_outbox to service_role; grant DELETE on public.integration_outbox to service_role; grant TRUNCATE on public.integration_outbox to service_role; grant REFERENCES on public.integration_outbox to service_role; grant TRIGGER on public.integration_outbox to service_role;
-revoke all on public.user_devices from anon, authenticated, service_role; grant INSERT on public.user_devices to service_role; grant SELECT on public.user_devices to service_role; grant UPDATE on public.user_devices to service_role; grant DELETE on public.user_devices to service_role; grant TRUNCATE on public.user_devices to service_role; grant REFERENCES on public.user_devices to service_role; grant TRIGGER on public.user_devices to service_role;
+revoke all on public.admin_staff from anon, authenticated, service_role; grant INSERT on public.admin_staff to service_role; grant SELECT on public.admin_staff to service_role; grant UPDATE on public.admin_staff to service_role; grant DELETE on public.admin_staff to service_role; grant TRUNCATE on public.admin_staff to service_role; grant REFERENCES on public.admin_staff to service_role; grant TRIGGER on public.admin_staff to service_role;
 revoke all on public.feedback_votes from anon, authenticated, service_role; grant INSERT on public.feedback_votes to service_role; grant SELECT on public.feedback_votes to service_role; grant UPDATE on public.feedback_votes to service_role; grant DELETE on public.feedback_votes to service_role; grant TRUNCATE on public.feedback_votes to service_role; grant REFERENCES on public.feedback_votes to service_role; grant TRIGGER on public.feedback_votes to service_role;
 revoke all on public.user_milestones from anon, authenticated, service_role; grant INSERT on public.user_milestones to service_role; grant SELECT on public.user_milestones to service_role; grant UPDATE on public.user_milestones to service_role; grant DELETE on public.user_milestones to service_role; grant TRUNCATE on public.user_milestones to service_role; grant REFERENCES on public.user_milestones to service_role; grant TRIGGER on public.user_milestones to service_role;
 revoke all on public.client_crashes from anon, authenticated, service_role; grant INSERT on public.client_crashes to service_role; grant SELECT on public.client_crashes to service_role; grant UPDATE on public.client_crashes to service_role; grant DELETE on public.client_crashes to service_role; grant TRUNCATE on public.client_crashes to service_role; grant REFERENCES on public.client_crashes to service_role; grant TRIGGER on public.client_crashes to service_role;
 revoke all on public.admin_financial_exclusions from anon, authenticated, service_role; grant INSERT on public.admin_financial_exclusions to service_role; grant SELECT on public.admin_financial_exclusions to service_role; grant UPDATE on public.admin_financial_exclusions to service_role; grant DELETE on public.admin_financial_exclusions to service_role; grant TRUNCATE on public.admin_financial_exclusions to service_role; grant REFERENCES on public.admin_financial_exclusions to service_role; grant TRIGGER on public.admin_financial_exclusions to service_role;
 revoke all on public.admin_sessions from anon, authenticated, service_role; grant INSERT on public.admin_sessions to service_role; grant SELECT on public.admin_sessions to service_role; grant UPDATE on public.admin_sessions to service_role; grant DELETE on public.admin_sessions to service_role; grant TRUNCATE on public.admin_sessions to service_role; grant REFERENCES on public.admin_sessions to service_role; grant TRIGGER on public.admin_sessions to service_role;
-revoke all on public.admin_staff from anon, authenticated, service_role; grant INSERT on public.admin_staff to service_role; grant SELECT on public.admin_staff to service_role; grant UPDATE on public.admin_staff to service_role; grant DELETE on public.admin_staff to service_role; grant TRUNCATE on public.admin_staff to service_role; grant REFERENCES on public.admin_staff to service_role; grant TRIGGER on public.admin_staff to service_role;
 revoke all on public.admin_user_notes from anon, authenticated, service_role; grant INSERT on public.admin_user_notes to service_role; grant SELECT on public.admin_user_notes to service_role; grant UPDATE on public.admin_user_notes to service_role; grant DELETE on public.admin_user_notes to service_role; grant TRUNCATE on public.admin_user_notes to service_role; grant REFERENCES on public.admin_user_notes to service_role; grant TRIGGER on public.admin_user_notes to service_role;
 revoke all on public.ai_price_book from anon, authenticated, service_role; grant INSERT on public.ai_price_book to service_role; grant SELECT on public.ai_price_book to service_role; grant UPDATE on public.ai_price_book to service_role; grant DELETE on public.ai_price_book to service_role; grant TRUNCATE on public.ai_price_book to service_role; grant REFERENCES on public.ai_price_book to service_role; grant TRIGGER on public.ai_price_book to service_role;
 revoke all on public.client_crash_events from anon, authenticated, service_role; grant INSERT on public.client_crash_events to service_role; grant SELECT on public.client_crash_events to service_role; grant UPDATE on public.client_crash_events to service_role; grant DELETE on public.client_crash_events to service_role; grant TRUNCATE on public.client_crash_events to service_role; grant REFERENCES on public.client_crash_events to service_role; grant TRIGGER on public.client_crash_events to service_role;
@@ -11407,6 +12207,7 @@ revoke all on public.founder_candidates from anon, authenticated, service_role; 
 revoke all on public.loyalty_tiers from anon, authenticated, service_role; grant INSERT on public.loyalty_tiers to service_role; grant SELECT on public.loyalty_tiers to service_role; grant UPDATE on public.loyalty_tiers to service_role; grant DELETE on public.loyalty_tiers to service_role; grant TRUNCATE on public.loyalty_tiers to service_role; grant REFERENCES on public.loyalty_tiers to service_role; grant TRIGGER on public.loyalty_tiers to service_role;
 revoke all on public.ai_credit_sessions from anon, authenticated, service_role; grant INSERT on public.ai_credit_sessions to service_role; grant SELECT on public.ai_credit_sessions to service_role; grant UPDATE on public.ai_credit_sessions to service_role; grant DELETE on public.ai_credit_sessions to service_role; grant TRUNCATE on public.ai_credit_sessions to service_role; grant REFERENCES on public.ai_credit_sessions to service_role; grant TRIGGER on public.ai_credit_sessions to service_role;
 revoke all on public.ai_reservations from anon, authenticated, service_role; grant INSERT on public.ai_reservations to service_role; grant SELECT on public.ai_reservations to service_role; grant UPDATE on public.ai_reservations to service_role; grant DELETE on public.ai_reservations to service_role; grant TRUNCATE on public.ai_reservations to service_role; grant REFERENCES on public.ai_reservations to service_role; grant TRIGGER on public.ai_reservations to service_role;
+revoke all on public.user_devices from anon, authenticated, service_role; grant INSERT on public.user_devices to service_role; grant SELECT on public.user_devices to service_role; grant UPDATE on public.user_devices to service_role; grant DELETE on public.user_devices to service_role; grant TRUNCATE on public.user_devices to service_role; grant REFERENCES on public.user_devices to service_role; grant TRIGGER on public.user_devices to service_role;
 revoke all on public.ai_credit_resets from anon, authenticated, service_role; grant INSERT on public.ai_credit_resets to service_role; grant SELECT on public.ai_credit_resets to service_role; grant UPDATE on public.ai_credit_resets to service_role; grant DELETE on public.ai_credit_resets to service_role; grant TRUNCATE on public.ai_credit_resets to service_role; grant REFERENCES on public.ai_credit_resets to service_role; grant TRIGGER on public.ai_credit_resets to service_role;
 revoke all on public.advisor_free_uses from anon, authenticated, service_role; grant INSERT on public.advisor_free_uses to service_role; grant SELECT on public.advisor_free_uses to service_role; grant UPDATE on public.advisor_free_uses to service_role; grant DELETE on public.advisor_free_uses to service_role; grant TRUNCATE on public.advisor_free_uses to service_role; grant REFERENCES on public.advisor_free_uses to service_role; grant TRIGGER on public.advisor_free_uses to service_role;
 revoke all on public.balance_views from anon, authenticated, service_role; grant INSERT on public.balance_views to service_role; grant SELECT on public.balance_views to service_role; grant UPDATE on public.balance_views to service_role; grant DELETE on public.balance_views to service_role; grant TRUNCATE on public.balance_views to service_role; grant REFERENCES on public.balance_views to service_role; grant TRIGGER on public.balance_views to service_role;
