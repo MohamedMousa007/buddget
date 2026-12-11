@@ -157,7 +157,7 @@ jobs:
 
       - name: Run pg suites (fail if any is skipped)
         run: |
-          npx vitest run .pg.test.ts --no-file-parallelism --reporter=json --outputFile=pg-report.json
+          npx vitest run .pg.test.ts --no-file-parallelism --reporter=default --reporter=json --outputFile.json=pg-report.json
           node -e "const r=require('./pg-report.json'); if(r.numPendingTests>0||r.numTotalTests===0){console.error('pg suites skipped:',r.numPendingTests,'of',r.numTotalTests);process.exit(1)}"
 
   # Aggregate gate under the historical check name so branch protection that requires `lint-test-build` still reports.
