@@ -17,4 +17,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
     }
+
+    /// With scenes, iOS calls this and never AppDelegate.applicationDidEnterBackground, so the drain used to be
+    /// scheduled only by the Shortcut itself (BUD-128). Off the main thread: it reads the Keychain queue.
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        DispatchQueue.global(qos: .utility).async { SmsBackgroundDrain.scheduleIfPending() }
+    }
 }

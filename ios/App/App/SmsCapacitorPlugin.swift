@@ -143,7 +143,7 @@ public class SmsCapacitorPlugin: CAPInstancePlugin, CAPBridgedPlugin {
     }
 
     @objc func getStatus(_ call: CAPPluginCall) {
-        call.resolve([
+        var status: JSObject = [
             "tokenSaved": SmsCredentialStore.token != nil,
             "enabled": SmsCredentialStore.isEnabled,
             "setupCompleted": SmsCredentialStore.isSetupCompleted,
@@ -155,8 +155,13 @@ public class SmsCapacitorPlugin: CAPInstancePlugin, CAPBridgedPlugin {
             "lastResult": SmsCredentialStore.lastResult ?? "",
             "pendingCount": SmsCredentialStore.pendingCount,
             "evictedCount": SmsCredentialStore.evictedCount,
-            "oldestPendingAt": SmsCredentialStore.oldestPendingAt ?? ""
-        ])
+            "sendablePendingCount": SmsCredentialStore.sendablePendingCount,
+            "backgroundResult": SmsCredentialStore.backgroundResult ?? "",
+            "backgroundAt": SmsCredentialStore.backgroundAt ?? ""
+        ]
+        // Left out when the queue is empty, as on Android: "" reached a date column and failed the report (BUD-129).
+        if let oldest = SmsCredentialStore.oldestPendingAt { status["oldestPendingAt"] = oldest }
+        call.resolve(status)
     }
 
     /// The iOS version only (for picking the setup guide). Nothing else about the device is read.
@@ -298,6 +303,10 @@ enum SmsCredentialStore {
     private static let lastRunAtKey = "buddget.sms.last_run_at"
     private static let armedAtKey = "buddget.sms.armed_at"
     private static let lastResultKey = "buddget.sms.last_result"
+    /// What the closed-app retry last did (scheduled, delivered, schedule refused...), kept apart from the Shortcut's own
+    /// lastResult so staff can tell whether the background path runs at all (BUD-128).
+    private static let backgroundResultKey = "buddget.sms.bg_result"
+    private static let backgroundAtKey = "buddget.sms.bg_at"
     private static let pendingQueueKey = "buddget.sms.pending_queue"
 
     /// Serializes queue read-modify-write: CatchBankSmsIntent (Swift-concurrency
@@ -485,6 +494,24 @@ enum SmsCredentialStore {
         return readQueue()?.count ?? 0
     }
 
+    /// Queued SMS the stored token may send: stamped with the token's own account. Another account's SMS and unstamped
+    /// ones never leave in the background (only the app, signed in as their owner, sends them), so they must not keep
+    /// asking iOS for retry slots (BUD-128).
+    static var sendablePendingCount: Int {
+        guard let owner = tokenUserId, !owner.isEmpty else { return 0 }
+        queueLock.lock(); defer { queueLock.unlock() }
+        return (readQueue() ?? []).filter { $0["userId"] == owner }.count
+    }
+
+    static func recordBackground(result: String) {
+        let d = UserDefaults.standard
+        d.set(String(result.prefix(40)), forKey: backgroundResultKey)
+        d.set(ISO8601DateFormatter().string(from: Date()), forKey: backgroundAtKey)
+    }
+
+    static var backgroundResult: String? { UserDefaults.standard.string(forKey: backgroundResultKey) }
+    static var backgroundAt: String? { UserDefaults.standard.string(forKey: backgroundAtKey) }
+
     static func save(token: String, apiUrl: String, userId: String) {
         _ = migrated
         SmsKeychain.write(tokenAccount, Data(token.utf8))
@@ -572,17 +599,23 @@ enum SmsBackgroundDrain {
         }
     }
 
-    /// Asks iOS for a drain slot while anything is still queued. Safe to call repeatedly.
+    /// Asks iOS for a drain slot while anything this token can send is still queued. Safe to call repeatedly.
+    /// A refused request is recorded (it used to vanish in try?), so staff can see a phone whose retry never gets a slot.
     static func scheduleIfPending() {
-        guard SmsCredentialStore.pendingCount > 0 else { return }
+        guard SmsCredentialStore.sendablePendingCount > 0 else { return }
         let request = BGProcessingTaskRequest(identifier: identifier)
         request.requiresNetworkConnectivity = true
         request.requiresExternalPower = false
         request.earliestBeginDate = Date(timeIntervalSinceNow: earliestDelay)
-        try? BGTaskScheduler.shared.submit(request)
+        do {
+            try BGTaskScheduler.shared.submit(request)
+        } catch {
+            SmsCredentialStore.recordBackground(result: "bg_schedule_failed_\((error as NSError).code)")
+        }
     }
 
     private static func handle(_ task: BGProcessingTask) {
+        SmsCredentialStore.recordBackground(result: "bg_started")
         let work = Task {
             let finished = await drain()
             scheduleIfPending() // anything still queued asks for the next slot
@@ -597,7 +630,10 @@ enum SmsBackgroundDrain {
         guard let token = SmsCredentialStore.token,
               let userId = SmsCredentialStore.tokenUserId, !userId.isEmpty,
               let base = SmsCredentialStore.apiUrl,
-              let url = URL(string: base + "/api/sms/parse") else { return false }
+              let url = URL(string: base + "/api/sms/parse") else {
+            SmsCredentialStore.recordBackground(result: "bg_no_token")
+            return false
+        }
         for item in SmsCredentialStore.peekPending() {
             if Task.isCancelled { return false }
             let owner = item["userId"] ?? ""
@@ -612,16 +648,148 @@ enum SmsBackgroundDrain {
             if let eventId = item["eventId"], !eventId.isEmpty { req.setValue(eventId, forHTTPHeaderField: "x-sms-event-id") }
             req.timeoutInterval = 20
             req.httpBody = body
-            guard let (_, response) = try? await URLSession.shared.data(for: req), let http = response as? HTTPURLResponse else { return false }
+            guard let (_, response) = try? await URLSession.shared.data(for: req), let http = response as? HTTPURLResponse else {
+                SmsCredentialStore.recordBackground(result: "bg_network")
+                return false
+            }
             let code = http.statusCode
             if (200..<300).contains(code) && code != 202 {
                 SmsCredentialStore.removePending([item])
-                SmsCredentialStore.recordRun(result: "delivered")
+                // Not recordRun: "delivered" there is the Shortcut's own result, and this was the closed-app retry.
+                SmsCredentialStore.recordBackground(result: "bg_delivered")
             } else if code == 202 || code == 401 || code == 403 || code == 408 || code == 429 || code >= 500 {
+                SmsCredentialStore.recordBackground(result: "bg_http_\(code)")
                 return false // the rest would fail the same way; they stay queued
+            } else {
+                // any other 4xx belongs to this one message: it stays queued and the next one goes
+                SmsCredentialStore.recordBackground(result: "bg_http_\(code)")
             }
-            // any other 4xx belongs to this one message: it stays queued and the next one goes
         }
         return true
+    }
+}
+
+/// Hands a Shortcut's failed send to iOS itself (BUD-128). The Shortcut gets one short window and its 15 s POST dies
+/// with it; BGProcessingTask slots come rarely and only while the phone idles, so a bank SMS caught on a weak signal
+/// used to wait for the next app open. A background-session upload is the system's own way to send while the app is
+/// suspended or killed: iOS keeps the request, waits for a network, sends it, and wakes the app to record the answer.
+/// The Keychain queue stays the source of truth: only a confirmed answer removes the SMS, and the app-open drain and
+/// the processing task still cover anything this misses. The server takes the same eventId once, so a send here and a
+/// drain of the same SMS cannot double-book it.
+final class SmsBackgroundUpload: NSObject, URLSessionDataDelegate {
+    static let identifier = "app.buddget.sms-upload"
+    static let shared = SmsBackgroundUpload()
+
+    /// iOS hands this over when it relaunches the app for finished uploads; it must be called once the events are in.
+    private var finishEvents: (() -> Void)?
+    private let lock = NSLock()
+    /// One session per identifier per process, made when `shared` is first used (Swift makes that once, thread-safely).
+    private var session: URLSession!
+
+    private override init() {
+        super.init()
+        let config = URLSessionConfiguration.background(withIdentifier: SmsBackgroundUpload.identifier)
+        config.isDiscretionary = false // a bank SMS is wanted now, not when iOS finds charging and Wi-Fi
+        config.sessionSendsLaunchEvents = true
+        config.timeoutIntervalForResource = 3 * 24 * 60 * 60 // after that the app-open drain has it
+        session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
+    }
+
+    private static var directory: URL {
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("sms-upload", isDirectory: true)
+    }
+
+    /// Called at launch so the session exists before iOS delivers answers for uploads started in an earlier run.
+    static func reconnect() {
+        _ = shared
+        removeOldFiles()
+    }
+
+    /// Queues one send with iOS. Returns false when nothing was queued (the SMS stays in the Keychain queue either way).
+    @discardableResult
+    func enqueue(_ request: URLRequest, body: Data, eventId: String, receivedAt: String) async -> Bool {
+        if await session.allTasks.contains(where: { SmsBackgroundUpload.item(from: $0.taskDescription)?["eventId"] == eventId }) {
+            return true // already with iOS from an earlier run for the same SMS
+        }
+        do {
+            try FileManager.default.createDirectory(at: SmsBackgroundUpload.directory, withIntermediateDirectories: true)
+            let name = UUID().uuidString + ".json"
+            let file = SmsBackgroundUpload.directory.appendingPathComponent(name)
+            // Holds the SMS text until the upload ends; the Caches folder is excluded from backups.
+            try body.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            var req = request
+            req.httpBody = nil
+            req.timeoutInterval = 60
+            let task = session.uploadTask(with: req, fromFile: file)
+            task.taskDescription = SmsBackgroundUpload.tag(eventId: eventId, receivedAt: receivedAt, file: name)
+            task.resume()
+            SmsCredentialStore.recordBackground(result: "bg_upload_queued")
+            return true
+        } catch {
+            SmsCredentialStore.recordBackground(result: "bg_upload_not_queued")
+            return false
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        let tagged = SmsBackgroundUpload.item(from: task.taskDescription)
+        defer { SmsBackgroundUpload.removeFile(named: tagged?["file"]) }
+        guard let tagged, let eventId = tagged["eventId"] else { return }
+        let item = ["eventId": eventId, "receivedAt": tagged["receivedAt"] ?? ""]
+        guard error == nil, let http = task.response as? HTTPURLResponse else {
+            SmsCredentialStore.recordBackground(result: "bg_upload_network")
+            SmsBackgroundDrain.scheduleIfPending()
+            return
+        }
+        let code = http.statusCode
+        if (200..<300).contains(code) && code != 202 {
+            SmsCredentialStore.removePending([item])
+            SmsCredentialStore.recordBackground(result: "bg_upload_delivered")
+        } else {
+            // 202 is the server mid-claim; anything else stays queued for the app, which knows how to handle it.
+            SmsCredentialStore.recordBackground(result: "bg_upload_http_\(code)")
+            SmsBackgroundDrain.scheduleIfPending()
+        }
+    }
+
+    func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
+        lock.lock()
+        let done = finishEvents
+        finishEvents = nil
+        lock.unlock()
+        DispatchQueue.main.async { done?() }
+    }
+
+    func setFinishEvents(_ handler: @escaping () -> Void) {
+        lock.lock(); finishEvents = handler; lock.unlock()
+    }
+
+    private static func removeFile(named name: String?) {
+        guard let name, !name.isEmpty, !name.contains("/") else { return }
+        try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
+    }
+
+    /// Sweeps body files left by uploads that ended while no app was running to see it; older than any live upload.
+    private static func removeOldFiles(olderThan age: TimeInterval = 4 * 24 * 60 * 60) {
+        let fm = FileManager.default
+        guard let files = try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        let cutoff = Date().addingTimeInterval(-age)
+        for file in files {
+            let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            if modified < cutoff { try? fm.removeItem(at: file) }
+        }
+    }
+
+    private static func tag(eventId: String, receivedAt: String, file: String) -> String {
+        let data = (try? JSONSerialization.data(withJSONObject: ["eventId": eventId, "receivedAt": receivedAt, "file": file])) ?? Data()
+        return String(data: data, encoding: .utf8) ?? ""
+    }
+
+    private static func item(from tag: String?) -> [String: String]? {
+        guard let data = tag?.data(using: .utf8),
+              let item = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+              item["eventId"]?.isEmpty == false else { return nil }
+        return item
     }
 }

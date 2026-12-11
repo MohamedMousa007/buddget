@@ -36,6 +36,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         #endif
         FirebaseApp.configure()
         SmsBackgroundDrain.register()
+        SmsBackgroundUpload.reconnect()
         return true
     }
 
@@ -47,7 +48,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationDidEnterBackground(_ application: UIApplication) {
         // Use this method to release shared resources, save user data, invalidate timers, and store enough application state information to restore your application to its current state in case it is terminated later.
         // If your application supports background execution, this method is called instead of applicationWillTerminate: when the user quits.
-        SmsBackgroundDrain.scheduleIfPending()
+        // Not called under the scene lifecycle: SceneDelegate.sceneDidEnterBackground schedules the drain (BUD-128).
     }
 
     func applicationWillEnterForeground(_ application: UIApplication) {
@@ -60,6 +61,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationWillTerminate(_ application: UIApplication) {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
+    }
+
+    /// iOS relaunched the app because uploads handed over by the SMS Shortcut finished (BUD-128).
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
+                     completionHandler: @escaping () -> Void) {
+        guard identifier == SmsBackgroundUpload.identifier else { completionHandler(); return }
+        SmsBackgroundUpload.shared.setFinishEvents(completionHandler)
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {

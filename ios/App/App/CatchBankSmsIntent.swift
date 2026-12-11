@@ -94,21 +94,28 @@ struct CatchBankSmsIntent: AppIntent {
             "eventId": eventId
         ])
 
-        if await send(req) {
+        let status = await send(req)
+        if let status, (200..<300).contains(status), status != 202 {
             SmsCredentialStore.removePending([["message": message, "receivedAt": receivedAt, "eventId": eventId]])
             SmsCredentialStore.recordRun(result: "delivered")
         } else {
-            SmsCredentialStore.recordRun(result: "queued")
+            SmsCredentialStore.recordRun(result: status.map { "queued_http_\($0)" } ?? "queued")
+            // No answer, a busy server or the server mid-claim: iOS sends it again by itself once it can, even after
+            // this run's window closes (BUD-128). Any other answer belongs to this message, so it waits for the app.
+            if status == nil || status == 202 || status == 408 || status == 429 || (status ?? 0) >= 500,
+               let body = req.httpBody {
+                await SmsBackgroundUpload.shared.enqueue(req, body: body, eventId: eventId, receivedAt: receivedAt)
+            }
             SmsBackgroundDrain.scheduleIfPending()
         }
         return .result()
     }
 
-    private func send(_ req: URLRequest) async -> Bool {
+    /// The HTTP status, or nil when no answer came (timeout, no network, the window closing).
+    private func send(_ req: URLRequest) async -> Int? {
         guard let (_, response) = try? await URLSession.shared.data(for: req),
-              let http = response as? HTTPURLResponse else { return false }
-        // 202 / 409 mean the server is mid-claim on this SMS: keep it queued.
-        return (200..<300).contains(http.statusCode) && http.statusCode != 202
+              let http = response as? HTTPURLResponse else { return nil }
+        return http.statusCode
     }
 }
 
