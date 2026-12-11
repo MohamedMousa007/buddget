@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
 import { test as vtest } from 'vitest'
 import type { Loose } from '../types'
-import { imp, SNAPSHOT, SNAPSHOT_V } from './support/modules'
-import { brokenTexts, rawKeys } from './support/texts'
+import { imp, SNAPSHOT } from './support/modules'
 import { buildPlan, statusOf, pricesUpdated } from '../engine/plan'
 import { SCENARIOS, MUST } from '../engine/allocate'
-import { fmt, stable, hash, toMinor, convert } from '../money'
+import { stable, hash, toMinor, convert } from '../money'
 import { POLICY, POLICY_BASIS } from '../policy'
 import { LEVELS } from '../engine/readiness'
 import { REFERENCE } from '../reference'
@@ -633,16 +632,6 @@ test('B12', 'the input hash does not change with the order of answered-question 
   const k: Loose = S2('karim')
   ok(quick(k).meta.inputHash === quick({ ...k, answered: [...k.answered].reverse() }).meta.inputHash, 'answered order does not change the stamp')
 })
-const n1file = (id: Loose, f: Loose) => JSON.parse(readFileSync(new URL(`./validation/runs/${id}/n1/${f}`, import.meta.url), 'utf8'))
-
-// ---------------------------------------------------------------- Part 4c: last round (life events, remittances, earmarks)
-const qv = (st: Loose) => buildPlan(st, SNAPSHOT_V, { sensitivity: false, options: false })
-
-// ---------------------------------------------------------------- Part 4d: answering from typed fields
-const synth = (f: Loose, k: Loose = 0) => f.kind === 'amount' ? String(1000 + 37 * k) : f.kind === 'day' ? 5 : f.kind === 'date' ? '2027-03-01' : f.kind === 'rate' ? 20 : f.kind === 'count' ? 3
-  : f.kind === 'text' ? `Test ${k}` : f.kind === 'choice' ? (f.multi ? (f.ordered ? f.options : [f.options[0]]) : f.options[0])
-  : f.kind === 'list' ? [Object.fromEntries(f.rows.map((r: Loose) => [r.key, synth(r, k)]))] : undefined
-const KINDS = new Set(['amount', 'day', 'date', 'rate', 'count', 'text', 'choice', 'list', 'currency'])
 
 test('ASK-WORDS', 'every question names what it asks about; no "undefined", no subjectless "is it due"', () => {
   for (const persona of PERSONAS) for (const st of Object.values<Loose>(stages(persona)).filter((x) => x && x.id)) {
@@ -801,7 +790,6 @@ test('C-INCOME', 'with no income known, the first question is income: nothing el
   const q = quick({ id: 'c', country: 'EG', planCur: 'EGP', incomes: [], accounts: [] }).questions
   ok(q[0]?.id === 'income.any', `first question: ${q[0]?.id}`)
 })
-const goalRec = { id: 'g1', name: 'Car', targetAmount: 90000, currency: 'EGP', targetDate: '2028-01-01', priority: 1 }
 
 // "I'm not sure, estimate it for me" puts Buddgy's estimate into the plan (engine/policy.js estimateFor): a share of the
 // person's own usual income, by household size, from the country's survey shares; a fixed figure only with no income.

@@ -27,6 +27,7 @@ export function SmsBrandIntro({ platform = 'ios', cta, ctaIcon, onCta, ctaLoadin
   return (
     <section className="flex min-h-0 flex-1 flex-col px-6 pb-6 pt-3.5" aria-label={`${c.introTitle1} ${c.introTitle2}`}>
       <div className="flex h-9 items-center gap-2.5">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a bundled app asset in a static export (images are unoptimized), sized by CSS */}
         <img src="/icons/icon-192.png" alt="" className="size-8 rounded-[9px] shadow-[var(--shadow-sm)]" />
         <span className="text-base font-bold tracking-[-0.01em] text-[var(--color-brand-text-primary)]">buddget</span>
         {onClose ? (

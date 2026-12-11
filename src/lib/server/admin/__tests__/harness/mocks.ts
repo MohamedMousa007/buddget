@@ -1,5 +1,5 @@
 /** vi.mock factories shared by the Postgres-backed admin tests. */
-import { adminPool, createPgServiceClient, loadAuthUser } from './pgSupabase'
+import { adminPool, createPgServiceClient } from './pgSupabase'
 
 export const serviceMock = () => ({
   createServiceRoleClient: () => createPgServiceClient(),

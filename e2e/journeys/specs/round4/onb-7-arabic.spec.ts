@@ -1,4 +1,3 @@
-/* eslint-disable no-empty-pattern -- Playwright fixture functions take an empty first argument */
 // Round 5: the onboarding journey in Arabic, switched on step 1 with its own language control (R5 found that a stored
 // language or the bdg-lang cookie does not localise onboarding). Selectors are the Arabic copy from
 // src/lib/i18n/onboardingCopy.ts (onboardingCopyAr), dictionaries/ar.ts (account sheet) and budgetPage/studioCopy.ts (opener).

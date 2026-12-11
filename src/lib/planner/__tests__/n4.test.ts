@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test as vtest } from 'vitest'
 import type { Loose } from '../types'
 import { imp } from './support/modules'
-import { brokenTexts, rawKeys } from './support/texts'
 const ok = (cond: Loose, msg?: Loose) => assert.ok(cond, msg)
 const test = (id: string, name: string, fn: () => unknown) => { vtest(`${id} ${name}`, fn as () => Promise<void>) }
 
@@ -10,14 +9,12 @@ const test = (id: string, name: string, fn: () => unknown) => { vtest(`${id} ${n
 
 const E = (amt: Loose, cur: Loose = 'EGP'): Loose => ({ amt, cur })
 const conf = { source: 'question', status: 'confirmed', at: '2026-12-01' }
-const said = (quote: Loose): Loose => ({ source: 'typed', status: 'confirmed', certainty: 'explicit', at: '2026-12-01', quote })
 const monthly = (day?: Loose) => (day ? { type: 'monthly', day } : { type: 'monthly' })
 const DONE = ['subs.any', 'irregular.any', 'goals.any', 'lifestyle', 'support.family', 'food.groceries', 'transport.any', 'personal.any', 'bills.other', 'health.any', 'events.coming', 'owed.to.you', 'savings.any', 'debts.any', 'gameya.any', 'stock.any', 'utilities.bills']
 
 
   const { buildPlan } = await imp('./engine/plan.js')
   const { SNAPSHOT } = await imp('./data/snapshot.js')
-  const F = await imp('./engine/fields.js')
   const quick = (p: Loose, opts: Loose = {}) => buildPlan(p, SNAPSHOT, { sensitivity: false, options: false, ...opts })
   const person = (extra: Loose = {}): Loose => ({
     id: 'n', country: 'EG', planCur: 'EGP', household: { adults: 1 }, housing: { status: 'rent' }, car: { owned: false },
@@ -27,12 +24,6 @@ const DONE = ['subs.any', 'irregular.any', 'goals.any', 'lifestyle', 'support.fa
     answered: [...DONE],
     ...extra,
   })
-  const asks = (plan: Loose, id: Loose) => plan.questions.find((q: Loose) => q.id === id)
-  const fill = (f: Loose, k: Loose = 0) => f.kind === 'amount' ? '100' : f.kind === 'day' ? 5 : f.kind === 'date' ? '2027-03-01' : f.kind === 'rate' ? 4 : f.kind === 'count' ? 2
-    : f.kind === 'text' ? `Item ${k}` : f.kind === 'choice' ? (f.multi ? [f.options[0]] : f.options[0]) : f.kind === 'list' ? [Object.fromEntries(f.rows.map((r: Loose) => [r.key, fill(r, k)]))] : undefined
-  const nanny = { id: 'c8', domain: 'spend', data: { cat: 'family.childcare', label: 'Nanny', value: E(5000), cadence: monthly() }, certainty: 'explicit', quote: 'The nanny is 5,000 a month',
-    options: [{ key: 'usual', label: 'Nanny is 5,000 a month', data: { cat: 'family.childcare', label: 'Nanny', value: E(5000), cadence: monthly() } }, { key: 'last', label: 'Nanny was 4,500 last month', data: { cat: 'family.childcare', label: 'Nanny', value: E(4500), cadence: monthly() } }] }
-  const utter = 'The nanny is 5,000 a month. Last month she took 4,500.'
 
   test('N4-6', 'a debt paid out of money sent to family is shown as paid from it, with its own clear date; never "pays 0, clears never"', async () => {
     const p = person({

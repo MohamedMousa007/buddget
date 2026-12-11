@@ -2,7 +2,7 @@ import { computeMonthlyStats, type MonthlyStatsInput } from './monthlyStats'
 
 type Stats = ReturnType<typeof computeMonthlyStats>
 
-let last: { input: MonthlyStatsInput; result: Stats } | null = null
+let last: { input: MonthlyStatsInput; day: string; result: Stats } | null = null
 
 function sameInput(a: MonthlyStatsInput, b: MonthlyStatsInput): boolean {
   const keys = Object.keys(a) as (keyof MonthlyStatsInput)[]
@@ -11,11 +11,12 @@ function sameInput(a: MonthlyStatsInput, b: MonthlyStatsInput): boolean {
 
 /**
  * Hook instances on one screen (page + useNetWorth + useFlowBand...) share identical inputs,
- * so the last result is reused instead of recomputing the whole ledger per instance.
+ * so the last result is reused instead of recomputing the whole ledger per instance. The stats read today's date
+ * (days left, pace), so `day` is part of the key: a new day recomputes even when no input changed.
  */
-export function computeMonthlyStatsShared(input: MonthlyStatsInput): Stats {
-  if (last && sameInput(last.input, input)) return last.result
+export function computeMonthlyStatsShared(input: MonthlyStatsInput, day: string): Stats {
+  if (last && last.day === day && sameInput(last.input, input)) return last.result
   const result = computeMonthlyStats(input)
-  last = { input, result }
+  last = { input, day, result }
   return result
 }

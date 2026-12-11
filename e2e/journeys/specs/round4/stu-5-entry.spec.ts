@@ -1,4 +1,3 @@
-/* eslint-disable no-empty-pattern -- Playwright fixture functions take an empty first argument */
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store JSON */
 // Other ways into a budget: the chooser's Template / Blank / Copy, continuing a draft, cancelling an empty one, and the
 // Buddgy chat hand-off. Templates: only "Use my data" (mine) and "Start empty" are reachable; Essentials, Debt crusher and

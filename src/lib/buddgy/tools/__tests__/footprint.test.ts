@@ -13,7 +13,6 @@ describe('registry', () => {
   it('keeps the cached prefix (prompt + tool declarations) lean', () => {
     const decl = JSON.stringify(ALL_SPECS.map(toGeminiDeclaration))
     const approxTokens = Math.round((decl.length + SYSTEM_PROMPT.length) / 4)
-    // eslint-disable-next-line no-console
     console.log(`tools=${ALL_SPECS.length} declChars=${decl.length} promptChars=${SYSTEM_PROMPT.length} approxTokens=${approxTokens}`)
     expect(approxTokens).toBeLessThan(9000)
   })

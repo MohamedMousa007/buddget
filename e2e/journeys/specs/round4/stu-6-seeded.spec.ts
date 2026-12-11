@@ -1,5 +1,3 @@
-/* eslint-disable no-empty-pattern -- Playwright fixture functions take an empty first argument */
-/* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 // Round 5: the three Studio defects that need records the app already holds (discovery studio-graph section 5).
 // Seeds are service-role inserts for the fixture's own user, minimal columns, as round3/seed.ts and stu-helpers SEED do;
 // remembered answers are written where recordBuild keeps them (profile.financialProfile.budgetProfile, learnHooks.ts:39-43).

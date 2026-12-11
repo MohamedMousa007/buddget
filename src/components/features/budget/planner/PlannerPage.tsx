@@ -6,7 +6,6 @@ import { useShallow } from 'zustand/react/shallow'
 import { TourBubble } from '@/components/features/tour/TourBubble'
 import { PageBody } from '@/components/layout/PageContainer'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { useConfirm } from '@/components/ui/dialog/DialogProvider'
 import { SelectableCard } from '@/components/ui/SelectableCard'
 import type { CreateIntent } from '@/lib/budget/templates'
@@ -254,12 +253,6 @@ export function PlannerPage({ intent, onClose, resumeId = null, onApprove, blank
     </div>
   )
   const buildFailed = failed ? <p role="alert" className="text-sm text-[var(--color-brand-red-text)]">{words.t(failed === 'blocked' ? 'build.plan_changed' : 'build.could_not_save')}</p> : null
-  const buildButton = (
-    <>
-      {buildFailed}
-      <Button size="touch" className="w-full" onClick={build}>{words.t('build.build_my_plan')}</Button>
-    </>
-  )
 
   let body: React.ReactNode
   if (flow.view === 'opener') {

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- test code */
 // Seeds one synthetic user (qa-e2e-ui-*) with accounts, spending, income and a debt, then saves e2e/ui/.st1.json for the sweeps.
 // Run: PW_CHROMIUM_EXECUTABLE=... npx tsx e2e/ui/seed.ts   (cleanup: npx tsx e2e/journeys/lib/cleanup.ts --mine)
 import { chromium, expect } from '@playwright/test'

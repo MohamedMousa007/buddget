@@ -1,4 +1,4 @@
-import {chromium,open,SHOTS,BASE} from './lib.mjs'
+import { chromium, open, BASE } from './lib.mjs'
 const b=await chromium.launch(); const c=await open(b,'mobile'); const p=await c.newPage()
 await p.goto(BASE+'/flow',{waitUntil:'networkidle'}); await p.waitForTimeout(1500)
 const desc=()=>p.evaluate(()=>{const a=document.activeElement;return a?(a.tagName+':'+(a.getAttribute('aria-label')||a.innerText||a.id||'').replace(/\s+/g,' ').slice(0,30)+(a.closest('[role=dialog]')?' [in-dialog]':' [OUTSIDE]')):'none'})

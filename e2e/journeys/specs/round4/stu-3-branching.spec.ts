@@ -1,4 +1,3 @@
-/* eslint-disable no-empty-pattern -- Playwright fixture functions take an empty first argument */
 // Studio branching: follow-ups unlocking and locking on one card, reopening answers from "What I know" (STU-03 fixed, STU-09),
 // company housing utilities (STU-04), confirm cards with seeded records, Build now at readiness, resume after reload,
 // leaving mid-build (STU-11 fixed), an opener reading in a later module (STU-02 fixed) and the car payment outside the debt

@@ -42,6 +42,7 @@ export function SmsLockHero({ platform = 'ios', story }: { platform?: 'ios' | 'a
               <span className={s.ding} />
             </div>
             <div className={cn(s.note, s.bud)}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a bundled app asset in a static export (images are unoptimized), sized by CSS */}
               <img className={s.noteIcon} src="/icons/icon-192.png" alt="" />
               <div className={s.noteBody}>
                 <div className={s.noteHead}>buddget<span>{c.heroNow}</span></div>

@@ -40,7 +40,6 @@ import type {
   Expense,
   FinanceStore,
   Goal,
-  IncomeSource,
   IncomeEvent,
   IncomeSourceType,
   PaymentMethod,

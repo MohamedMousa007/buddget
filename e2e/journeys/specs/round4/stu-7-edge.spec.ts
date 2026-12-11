@@ -1,4 +1,3 @@
-/* eslint-disable no-empty-pattern -- Playwright fixture functions take an empty first argument */
 /* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 // Round 5: Studio edge cases and the persona axes the earlier rounds left open (README-round5.md maps every test to its
 // brief row). /api/budget/ai is stubbed everywhere (no real model). Counts read from the server are ids and status only.

@@ -1,6 +1,6 @@
 // usage: node _probe.mjs [off] goto:/x tap:Label shot:name dump wait:ms eval:js
 import fs from 'fs'
-import { launch, phoneContext, seededState, go, tap, dump, settle } from './light-touch-lib.mjs'
+import { launch, phoneContext, seededState, go, tap, dump } from './light-touch-lib.mjs'
 const S = process.env.S
 const b = await launch()
 const st = fs.existsSync(S + '/state.json') ? JSON.parse(fs.readFileSync(S + '/state.json')) : await seededState(b)

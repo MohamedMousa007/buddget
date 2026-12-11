@@ -19,7 +19,7 @@ import { HomeClose, HomeCompare, HomeFaq, HomePricing, HomeProof } from './home/
 import { BottomCta, FaqList, PageHero, PlanCards, Reviews, Split, StoreBadges } from './sections'
 import { WaitlistForm } from './WaitlistForm'
 import { InviteHero } from './WaitlistPass'
-import { ButtonLink, Card, Container, Eyebrow, H2, H3, Lede, Section, SectionHead, TextLink, Ticks } from './ui'
+import { ButtonLink, Card, Container, Eyebrow, H2, H3, Lede, Section, Ticks } from './ui'
 
 type P = { locale: SiteLocale }
 

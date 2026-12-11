@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { confirmRecurringDebtPayment, snoozeRecurringDebtPayment } from '@/lib/debts/recurringDebtDueHandlers'
 import { installmentPaymentsCompleted } from '@/lib/debts/installmentSchedule'

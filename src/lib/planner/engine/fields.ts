@@ -260,7 +260,7 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
   if (qid === 'stock.any') return S([amount('amount', 'What the goods would sell for', cur)], (v: Loose) => [{ domain: 'accounts', data: { label: 'Goods for sale', type: 'stock', role: 'store', balance: v.amount } }])
   if (qid === 'savings.any') {
     return S([list('savings', 'Money put aside', [choice('kind', 'Kind', SAVINGS_KINDS), opt(text('name', 'Name')), amount('amount', 'Amount', cur, { help: 'For gold, the number of grams' }), ...(pack.noLocalGold ? [] : [opt(choice('karat', 'Karat, for gold', ['24 karat', '21 karat', '18 karat'], { when: { key: 'kind', is: [SAVINGS_KINDS[3]] } }))])], [])],
-      (v: Loose) => v.savings.map((r: Loose, i: Loose) => {
+      (v: Loose) => v.savings.map((r: Loose) => {
         const k = r.kind.index
         const label = r.name || SAVINGS_KINDS[k]
         if (k === 3) return { domain: 'accounts', data: { label, type: 'gold', role: 'store', balance: { mg: Math.round(r.amount.amt * 1000), purity: r.karat ? KARAT_PURITY[parseInt(r.karat.label, 10)] : ex.goldPurity } } }
@@ -280,7 +280,6 @@ const S = (fields: Loose, build: Loose) => ({ fields, build })
       }))
   }
   if (qid === 'irregular.any') {
-    const kinds = ['School', 'Car', 'Eid and gifts', 'Insurance', 'Other']
     // A car cost is suggested only to a car owner whose car costs are not yet entered (iOS rounds 13 and 13b).
     const carCosts = [...(profile.spend ?? []), ...(profile.irregular ?? [])].some((x: Loose) => /^transport\.car_(licence|insurance)$/.test(x?.cat ?? ''))
     const suggest = ex.irregular.filter((x: string) => !/\bcar\b/i.test(x) || (profile.car?.owned && !carCosts))

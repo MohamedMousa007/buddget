@@ -2,7 +2,6 @@
 // QA night bugs 14 and 15 (ebc9aa8d, b058352f, decisions D13 and D16 in docs/plans/QA_NIGHT_PLAN.md): Flow lists no
 // own-account moves and has no "Not counted" chip; an account's Recent row opens the expense editor; Cash can change
 // its currency and is asked again in the new one.
-import type { Page } from '@playwright/test'
 import { expect, goto, localWait, test } from '../lib/fixtures'
 import { serverRows } from '../lib/server'
 import { addAccount, addExpense, blur, dialog, shown, openAccount } from '../lib/ui'

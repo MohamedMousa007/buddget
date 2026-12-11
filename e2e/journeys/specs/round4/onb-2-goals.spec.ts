@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 // Onboarding step 2 (goals): all 16 goal classes, third-pick replacement, priorities mapping, draft behaviour.
 import { localWait } from '../../lib/fixtures'
 import { expect, test } from './guard'

@@ -12,7 +12,6 @@ import { bad, guardAdmin, json, readJson } from '@/lib/server/admin/guard'
 import { TEMPLATE_COLUMNS, asRow, findScenario, htmlFor, translateInto, writeDraft } from '@/lib/server/email/catalog'
 import { sendTemplatedEmail } from '@/lib/server/email/send'
 import { invalidateTemplate } from '@/lib/server/email/store'
-import type { Json } from '@/lib/supabase/database.types'
 
 const isLocale = (v: unknown): v is EmailLocale => (EMAIL_LOCALES as readonly unknown[]).includes(v)
 

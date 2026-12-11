@@ -1,4 +1,4 @@
-import {chromium,open,SHOTS,BASE} from './lib.mjs'
+import { chromium, open, BASE } from './lib.mjs'
 const b=await chromium.launch()
 for(const loc of ['en','ar']){
  const c=await open(b,'mobile',{locale:loc}); await c.addInitScript((l)=>{try{const k='buddget-storage';const j=JSON.parse(localStorage.getItem(k)||'{"state":{}}');j.state.settings={...(j.state.settings||{}),theme:'light',language:l};localStorage.setItem(k,JSON.stringify(j));document.cookie='bdg-lang='+l+'; path=/'}catch{}},loc)

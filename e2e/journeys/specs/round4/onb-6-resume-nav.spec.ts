@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- test code reads untyped store and PostgREST JSON */
 // Skip, Back, hardware back, reload resume, resume from Flow's card, cross-device resume, eligibility.
 import { localState, localWait, waitSynced } from '../../lib/fixtures'
 import { expect, test } from './guard'

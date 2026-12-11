@@ -84,7 +84,7 @@ export function useMonthlyStats(monthKey?: string) {
         goldPriceAvailable,
         monthFilter,
         trustLocalFinance,
-      }),
+      }, today),
     [expenses, incomeSources, incomeEvents, budgetCategories, budgetPlans, budgetPlanActivations, activeBudgetPlanId, savingsHoldings, savingsAccounts, savingsTransactions, debts, debtPayments, settings, exchangeRates, goldPricePerGram, goldPriceAvailable, monthFilter, trustLocalFinance, today],
   )
 }

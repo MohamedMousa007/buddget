@@ -27,7 +27,6 @@ import {
 } from './stu-helpers'
 
 const ai = aiMode()
-// eslint-disable-next-line no-empty-pattern
 test.use({ ai: async ({}, provide) => { await provide(stuAi(ai)) } })
 test.describe.configure({ timeout: 360_000 })
 test.beforeEach(() => {
@@ -221,7 +220,6 @@ async function currentScreen(page: Page, timeout = 80_000): Promise<At | null> {
   }, { timeout, intervals: [250, 500, 1000], message: 'next Studio screen or the review' }).not.toBe('wait')
   return found.at
 }
-const kindsOf = (at: At) => screenNodes(at.s, at.head, {}, []).map((x) => x.control)
 /** Passes the opener whatever the network check decides (it is hidden offline, StudioPage.tsx:332). The AI stub fails the read. */
 async function passOpener(page: Page) {
   await expect(openerBox(page).or(cta(page)).first()).toBeVisible({ timeout: 40_000 })

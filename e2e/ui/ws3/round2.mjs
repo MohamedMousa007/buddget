@@ -96,7 +96,7 @@ if (only.includes('plusn')) {
         const chip = hero.locator('button').filter({ hasText: /^\s*\+\d+\s*$/ }).first()
         if (await chip.isVisible().catch(() => false)) {
           const bb = await chip.evaluate((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}` })
-          const hit = await chip.evaluate((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e, '::before'); return cs.content !== 'none' ? `before ${cs.width}x${cs.height}` : 'no ::before' })
+          const hit = await chip.evaluate((e) => { const cs = getComputedStyle(e, '::before'); return cs.content !== 'none' ? `before ${cs.width}x${cs.height}` : 'no ::before' })
           await page.screenshot({ path: OUT + `1-hero${p.replace('/', '-')}-${w}-plusN-${T}.png` })
           await chip.click(); await page.waitForTimeout(700)
           await page.screenshot({ path: OUT + `1-hero${p.replace('/', '-')}-${w}-plusN-card-${T}.png` })

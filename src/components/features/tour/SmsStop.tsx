@@ -8,7 +8,6 @@ import { useTourCopy } from '@/lib/i18n/tourCopy'
 import { isIOS } from '@/lib/native/isNative'
 import { guideVariantFor, useIosMajor } from '@/lib/native/iosVersion'
 import { leaveSmsStop } from '@/lib/onboarding/tour'
-import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { BrandedPopup } from './BrandedPopup'
 
 /**

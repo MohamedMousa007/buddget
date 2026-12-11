@@ -1,4 +1,3 @@
-/* eslint-disable no-empty-pattern -- Playwright fixture functions take an empty first argument */
 // Studio opener ("Tell me about yourself"): the 12-1000 character gate, what is sent, every reading outcome (full, empty,
 // partial, not-applicable), failures (500 + retry, 429, 20 s hang), offline skip, and one real-model read (@real-ai).
 // Readings are canned per the situation contract (discovery/studio-graph.md section 7): question ids from ANSWERABLE plus

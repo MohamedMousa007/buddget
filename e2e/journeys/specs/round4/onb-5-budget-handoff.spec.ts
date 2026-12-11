@@ -14,7 +14,6 @@ import {
 } from './stu-helpers'
 
 // A function option must be given as a fixture, or Playwright calls it as one.
-// eslint-disable-next-line no-empty-pattern
 test.use({ onboarding: true, ai: async ({}, provide) => provide((op: string) => (op === 'situation' ? { json: { data: { income: 5000, incomeType: 'salary', hasDebts: false } } } : undefined)) })
 
 const build = (page: Page) => page.getByRole('button', { name: 'Build my budget' })
@@ -148,7 +147,6 @@ test.describe('ONB-5 pairwise matrix (web rows)', () => {
 // (QA_STUDIO_PERSONA) for the report; only ids, status and amounts are read from the server.
 const stu = aiMode()
 test.describe('ONB-5 ENG-21 no-income budget', () => {
-  // eslint-disable-next-line no-empty-pattern
   test.use({ ai: async ({}, provide) => { await provide(stuAi(stu)) } })
   test.describe.configure({ timeout: 420_000 })
   test.beforeEach(() => resetAi(stu))

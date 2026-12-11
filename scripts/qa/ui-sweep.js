@@ -1,5 +1,5 @@
-window.__qaSweep = async function (opts) {
-  opts = opts || {}; const d = document, w = window; const res = { path: location.pathname };
+window.__qaSweep = async function () {
+  const d = document, w = window; const res = { path: location.pathname };
   try {
     if (!w.axe) await new Promise((ok, bad) => { const s = d.createElement('script'); s.src = '/qa-axe.min.js'; const n = [...d.scripts].find(x => x.nonce); if (n) { s.setAttribute('nonce', n.nonce); } s.onload = ok; s.onerror = () => bad('axe load'); d.head.appendChild(s); setTimeout(() => bad('axe timeout'), 8000); });
     const ax = await w.axe.run(d, { resultTypes: ['violations'], runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] } });

@@ -420,9 +420,6 @@ export function providerOf(row: Pick<SmsRowData, 'sender' | 'bankName' | 'provid
 
 const CARD_TYPES_BY_TAIL: ReadonlySet<string> = new Set(['credit_card', 'debit_card', 'prepaid_card'])
 
-/** PostgREST code for "more than one row" on a single-row request. */
-const MULTIPLE_ROWS = 'PGRST116'
-
 /**
  * The one registered method this tail names. An exact saved match wins. Otherwise the tail may be a shorter or longer
  * form of a saved one ("***-001" names the account saved as 0001) and exactly one method must fit. Two or more fitting

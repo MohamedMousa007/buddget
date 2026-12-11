@@ -5,6 +5,20 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+          destructuredArrayIgnorePattern: "^_",
+          ignoreRestSiblings: true,
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -26,6 +40,8 @@ const eslintConfig = defineConfig([
     "public/worker-*.js",
     // Design handoff references (not app code)
     "design/**",
+    // Static HTML mockup sources (browser scripts, not app code)
+    "docs/mockups/**",
     // design-sync artifacts: the generated design-system bundle, the emitted
     // declaration tree, and the staged converter scripts. All regenerated, never
     // hand-edited, and all gitignored.

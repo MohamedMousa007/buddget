@@ -181,7 +181,7 @@ Brain on the server, hands on the device. Full guide: `docs/buddgy/INTERNAL_GUID
 | Purpose | Path |
 |---|---|
 | Global CSS + tokens | `src/app/globals.css` |
-| Tailwind config | `tailwind.config.ts` |
+| Tailwind config | `tailwind.config.mts` |
 | Store types | `src/lib/store/types.ts` |
 | Supabase DB types | `src/lib/supabase/database.types.ts` |
 | Supabase client | `src/lib/supabase/client.ts` |
