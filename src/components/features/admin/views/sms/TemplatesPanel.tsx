@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, Copy, FileCode2, Power, RefreshCw, Trash2 } from 'lucide-react'
+import { Archive, ArrowDown, ArrowUp, Copy, FileCode2, Power, RefreshCw, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/IconButton'
 import { Switch } from '@/components/ui/switch'
@@ -10,8 +10,9 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { useConfirm } from '@/components/ui/dialog/DialogProvider'
 import { exportAsBankPatternSet } from '@/lib/sms/exportTemplates'
 import { adminPost, errorMessage } from '../../adminClient'
-import { failureRate, matchesFilter, type TemplateFilter } from '../../templateHealthDisplay'
+import { failureRate, matchesFilter, quarantineSummary, type TemplateFilter } from '../../templateHealthDisplay'
 import { AdminSheet } from '../../ui/AdminSheet'
+import { useStepUp } from '../../ui/StepUp'
 import { Toolbar } from '../../ui/Field'
 import { Loading, Notice, Panel } from '../../ui/Panel'
 import { Pill, type Tone } from '../../ui/Pill'
@@ -26,6 +27,7 @@ const STATUS_TONE: Record<string, { label: string; tone: Tone; title: string }> 
 
 export function TemplatesPanel({ canManage }: { canManage: boolean }) {
   const confirm = useConfirm()
+  const stepUp = useStepUp()
   const [rows, setRows] = useState<SmsTemplateRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -74,6 +76,21 @@ export function TemplatesPanel({ canManage }: { canManage: boolean }) {
   const kill = async (t: SmsTemplateRow) => {
     if (!(await confirm({ title: `Switch off the template for ${t.sender}?`, body: 'It stops parsing for everyone and the transactions it created are flagged for review.', destructive: true, confirmLabel: 'Switch off' }))) return
     if (await post({ op: 'kill', id: t.id })) patch(t.id, { ai_enabled: false, tier: 'template' })
+  }
+
+  /** BUD-133: end a quarantine by hand, for a template no message reaches any more. Step-up confirms it. */
+  const endQuarantine = async (t: SmsTemplateRow, op: 'retire' | 'release') => {
+    const proof = await stepUp(
+      op === 'retire'
+        ? `Retiring the template for ${t.sender} stops it matching for good. The row and its sample stay for learning. Confirm it’s you.`
+        : `Releasing the template for ${t.sender} puts it back into parsing at its previous stage and clears its failure count. Confirm it’s you.`,
+      op === 'retire'
+        ? { title: `Retire the template for ${t.sender}?`, confirmLabel: 'Retire' }
+        : { title: `Release the template for ${t.sender}?`, confirmLabel: 'Release' },
+    )
+    if (!proof) return
+    const res = await post({ op, id: t.id, ...proof })
+    if (res?.template) patch(t.id, res.template as Partial<SmsTemplateRow>)
   }
 
   const setTier = async (t: SmsTemplateRow, op: 'promote' | 'demote') => {
@@ -143,6 +160,7 @@ export function TemplatesPanel({ canManage }: { canManage: boolean }) {
               {visible.map((t) => {
                 const s = STATUS_TONE[t.status] ?? { label: t.status, tone: 'neutral' as Tone, title: '' }
                 const rate = failureRate(t)
+                const q = t.status === 'quarantined' ? quarantineSummary(t) : null
                 return (
                   <tr key={t.id} className="align-top hover:bg-[var(--color-brand-elevated)]/50">
                     <td className="px-3 py-3"><input type="checkbox" className="size-4 accent-[var(--color-brand-primary)] disabled:opacity-30" checked={selected.has(t.id)} disabled={t.tier !== 'curated_db'} aria-label={`Select ${t.sender} for export`} title={t.tier === 'curated_db' ? 'Select for export' : 'Only Curated DB templates can be exported'} onChange={() => setSelected((p) => { const n = new Set(p); if (n.has(t.id)) n.delete(t.id); else n.add(t.id); return n })} /></td>
@@ -166,9 +184,10 @@ export function TemplatesPanel({ canManage }: { canManage: boolean }) {
                         {t.hard_fail ? <span title="A hard oracle fired — the bank’s own ledger sign contradicted this template, or it captured a constant instead of the amount"><Pill tone="bad">hard</Pill></span> : null}
                         {t.failure_count > 0 ? <span className="text-[var(--color-brand-text-muted)]" title={`${t.failure_count} failure(s) over ${t.match_count} matches`}>{rate !== null ? `${Math.round(rate * 100)}%` : t.failure_count}</span> : null}
                       </span>
+                      {q ? <span className="mt-1 block text-[11px] text-[var(--color-brand-text-muted)]" title={t.quarantined_at ? `Quarantined ${new Date(t.quarantined_at).toLocaleString()}` : 'No quarantine date was recorded'}>{q.reason} · {q.age}</span> : null}
                     </td>
                     <td className="px-3 py-3"><Switch checked={t.ai_enabled} disabled={!canManage} aria-label={`Bypass for ${t.sender}`} onCheckedChange={() => void toggle(t)} /></td>
-                    <td className="px-3 py-3">{canManage ? <span className="inline-flex items-center gap-1.5">{t.ai_enabled ? <IconButton aria-label={`Switch off template for ${t.sender}`} title="Switch off for everyone and flag its transactions" variant="danger" size="sm" hitArea={false} onClick={() => void kill(t)}><Power /></IconButton> : null}<IconButton aria-label={`Delete template for ${t.sender}`} variant="danger" size="sm" hitArea={false} onClick={() => void remove(t)}><Trash2 /></IconButton></span> : null}</td>
+                    <td className="px-3 py-3">{canManage ? <span className="inline-flex items-center gap-1.5">{q ? <><IconButton aria-label={`Release template for ${t.sender}`} title="Release: back to parsing at its previous stage, failures cleared" variant="outlined" size="sm" hitArea={false} onClick={() => void endQuarantine(t, 'release')}><RotateCcw /></IconButton><IconButton aria-label={`Retire template for ${t.sender}`} title="Retire: never matched again; the row stays for learning" variant="danger" size="sm" hitArea={false} onClick={() => void endQuarantine(t, 'retire')}><Archive /></IconButton></> : null}{t.ai_enabled ? <IconButton aria-label={`Switch off template for ${t.sender}`} title="Switch off for everyone and flag its transactions" variant="danger" size="sm" hitArea={false} onClick={() => void kill(t)}><Power /></IconButton> : null}<IconButton aria-label={`Delete template for ${t.sender}`} variant="danger" size="sm" hitArea={false} onClick={() => void remove(t)}><Trash2 /></IconButton></span> : null}</td>
                   </tr>
                 )
               })}

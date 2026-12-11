@@ -7,6 +7,7 @@ import { loadReplayCases } from '@/lib/sms/replayLoader'
 import { replayCandidate } from '@/lib/sms/replayHarness'
 import type { MappingRules } from '@/lib/sms/templateApply'
 import { remaskTemplateRow } from '@/lib/sms/templateSample'
+import { releasedState, retiredState } from '@/lib/sms/quarantineExit'
 import type { AdminContext } from '@/lib/server/admin/guard'
 
 type Body = {
@@ -128,6 +129,27 @@ export async function POST(req: Request) {
     const flagged = await flagTemplateRows(service, id, now)
     await ctx.audit('sms.template_demote', { ...target, summary: 'Demoted to supervised', metadata: { flagged } })
     return json({ ok: true, flagged })
+  }
+
+  // BUD-133: end a quarantine by hand with the same row `record_sms_template_shadow` leaves (see quarantineExit.ts), for
+  // templates no message reaches any more. Only a currently quarantined row; the status filter on the UPDATE keeps a
+  // concurrent shadow verdict from being overwritten.
+  if ((op === 'retire' || op === 'release') && typeof id === 'string') {
+    const { data: tpl } = await service.from(TABLE).select('status, tier, prev_tier, quarantined_at, failure_count, hard_fail').eq('id', id).single()
+    if (!tpl) return bad('Template not found.', 404)
+    if (tpl.status !== 'quarantined') return bad('Only a quarantined template can be retired or released.')
+    if (!(await stepUp(ctx, body))) return bad(STEP_UP_ERROR, 401)
+    const next = op === 'retire' ? retiredState(now) : releasedState(tpl, now)
+    const { data: changed, error } = await service.from(TABLE).update(next).eq('id', id).eq('status', 'quarantined').select('id')
+    if (error) return bad(op === 'retire' ? 'Retire failed.' : 'Release failed.', 500)
+    if (!changed?.length) return bad('This template is no longer quarantined. Refresh and try again.', 409)
+    invalidateCuratedDbCache()
+    await ctx.audit(op === 'retire' ? 'sms.template_retire' : 'sms.template_release', {
+      ...target,
+      summary: op === 'retire' ? 'Retired quarantined SMS template' : 'Released SMS template from quarantine',
+      metadata: { quarantinedAt: tpl.quarantined_at, failureCount: tpl.failure_count, hardFail: tpl.hard_fail, status: next.status, ...('tier' in next ? { tier: next.tier } : {}) },
+    })
+    return json({ ok: true, template: next })
   }
 
   if (op === 'candidates') {
