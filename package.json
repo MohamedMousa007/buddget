@@ -47,7 +47,7 @@
     "@capgo/capacitor-social-login": "^8.3.26",
     "@revenuecat/purchases-capacitor": "14.1.0",
     "@sentry/capacitor": "4.6.0",
-    "@sentry/react": "10.69.0",
+    "@sentry/react": "10.76.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",
