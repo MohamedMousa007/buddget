@@ -96,7 +96,7 @@ export function CardActionMenu({ anchor, items, onClose, title, zClassName = 'z-
   const [box, setBox] = useState<{ height: number; inset: number } | null>(null)
   useLayoutEffect(() => {
     const el = menuRef.current
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- measures the rendered menu before paint
+     
     setBox(el ? { height: el.offsetHeight, inset: bottomInset() } : null)
   }, [anchor, items.length, title])
   useEffect(() => {

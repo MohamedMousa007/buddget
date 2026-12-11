@@ -425,6 +425,7 @@ function SmsPushActionHandler() {
       } else if (kind === 'admin_todo') {
         // Staff alert: open the portal's Inbox (the portal re-checks the admin session and visibility).
         const todo = typeof data.todoId === 'string' && /^[0-9a-f-]{36}$/i.test(data.todoId) ? `&todo=${data.todoId}` : ''
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the admin portal is a separate app with its own session; a full load is required
         window.location.assign(`/admin?s=inbox${todo}`)
       } else if (ticketFromPushData(data) !== null) {
         openSupportThread(ticketFromPushData(data)!)

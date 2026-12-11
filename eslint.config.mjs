@@ -42,6 +42,8 @@ const eslintConfig = defineConfig([
     "design/**",
     // Static HTML mockup sources (browser scripts, not app code)
     "docs/mockups/**",
+    // Generated test coverage report
+    "coverage/**",
     // design-sync artifacts: the generated design-system bundle, the emitted
     // declaration tree, and the staged converter scripts. All regenerated, never
     // hand-edited, and all gitignored.

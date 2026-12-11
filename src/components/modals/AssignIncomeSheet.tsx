@@ -69,13 +69,13 @@ export function AssignIncomeSheet({ open, onClose, credit, onAssign, initialTemp
   const [chosen, setChosen] = useState<string>(NONE)
   const prevOpen = useRef(false)
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- seed the choice when the sheet opens */
+     
     if (open && !prevOpen.current) {
       const pre = options.find((o) => o.source.id === initialTemplateId) ?? options.find((o) => o.plausible)
       setChosen(pre?.occ.key ?? NONE)
     }
     prevOpen.current = open
-    /* eslint-enable react-hooks/set-state-in-effect */
+     
   }, [open, options, initialTemplateId])
   useEscapeClose(open, onClose)
 

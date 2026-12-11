@@ -31,6 +31,7 @@ function openInvite(url: string | undefined): boolean {
   const code = inviteCodeFromAppUrl(url)
   if (!code) return false
   rememberInvite(code)
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- runs from a native deep-link listener outside the React tree, before routes mount
   window.location.assign(INVITE_TARGET)
   return true
 }

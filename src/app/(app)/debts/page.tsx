@@ -65,11 +65,11 @@ export default function DebtsPage() {
 
   // Smart default: land on the first non-empty family (once, when data is ready).
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- one-time landing tab from store */
+     
     if (pickedDefault.current || !dataReady) return
     pickedDefault.current = true
     { const st = useFinanceStore.getState(); setTab(firstNonEmptyFamily(countedDebts(st.debts, st.paymentMethods))) }
-    /* eslint-enable react-hooks/set-state-in-effect */
+     
   }, [dataReady])
 
   // Hardware / gesture back leaves the Cleared page before leaving Debts.

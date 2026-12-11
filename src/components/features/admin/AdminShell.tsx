@@ -80,6 +80,7 @@ export function AdminShell({ status, onLock, children }: { status: AdminStatus; 
 
   const backToApp = () => {
     if (isNativeShellBuild()) navigate('/')
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- web admin lives on another origin; a full load is required
     else window.location.assign(`${appOrigin()}/`)
   }
 

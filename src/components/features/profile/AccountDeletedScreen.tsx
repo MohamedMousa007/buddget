@@ -18,6 +18,7 @@ export function AccountDeletedScreen() {
     } catch {
       /* user already deleted — safe to ignore */
     }
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload drops every in-memory store of the deleted account
     window.location.assign('/')
   }
 

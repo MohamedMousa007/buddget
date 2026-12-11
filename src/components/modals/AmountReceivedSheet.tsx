@@ -99,7 +99,7 @@ export function AmountReceivedSheet() {
   const [methodId, setMethodId] = useState('')
   const prevOpen = useRef(false)
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- prefill when the sheet opens */
+     
     if (isOpen && !prevOpen.current) {
       setAmount(current ? String(current.amount) : '')
       // A payday still in the future can only have been received early or today; anything
@@ -110,7 +110,7 @@ export function AmountReceivedSheet() {
       setMethodId(paydayLogMethodId(saved, source, paymentMethods))
     }
     prevOpen.current = isOpen
-    /* eslint-enable react-hooks/set-state-in-effect */
+     
   }, [isOpen, current, currentReceivedDate, savedClock, saved, source, paymentMethods])
 
   const close = () => setActiveModal(null)

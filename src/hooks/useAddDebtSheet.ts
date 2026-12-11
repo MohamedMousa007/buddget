@@ -495,10 +495,10 @@ export function useAddDebtSheet() {
   // Closing by any route (X, backdrop, back, discard) clears the form, so the next add sheet starts empty.
   const wasOpen = useRef(false)
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- reset the form when the sheet closes */
+     
     if (wasOpen.current && !isOpen) resetForm()
     wasOpen.current = isOpen
-    /* eslint-enable react-hooks/set-state-in-effect */
+     
   }, [isOpen, resetForm])
 
   // Did creating this debt move an account? Asked only for a new personal debt through a tracked account of the

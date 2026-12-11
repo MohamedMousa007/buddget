@@ -35,14 +35,14 @@ export function SelectPaymentMethodSheet({ open, value, paymentMethods: allMetho
   useEscapeClose(open, onClose)
 
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- focus the selected card when the sheet opens */
+     
     if (open && !prevOpen.current) {
       const idx = paymentMethods.findIndex((m) => m.id === value)
       setActive(idx >= 0 ? idx : Math.max(0, paymentMethods.findIndex((m) => m.isDefault)))
       setSetupOpen(false)
     }
     prevOpen.current = open
-    /* eslint-enable react-hooks/set-state-in-effect */
+     
   }, [open, value, paymentMethods])
 
   const choose = (id: string) => { onSelect(id); onClose() }

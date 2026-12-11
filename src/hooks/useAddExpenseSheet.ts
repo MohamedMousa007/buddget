@@ -138,14 +138,14 @@ export function useAddExpenseSheet() {
   }, [isOpen, expensePrefill, setExpensePrefill, paymentMethods, settings])
 
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- default currency when opening without AI prefill */
+     
     if (!isOpen || expensePrefill) return
     if (skipNextDefaultCurrencySync.current) {
       skipNextDefaultCurrencySync.current = false
       return
     }
     setCurrency(settings.baseCurrency)
-    /* eslint-enable react-hooks/set-state-in-effect */
+     
   }, [isOpen, expensePrefill, settings.baseCurrency])
 
   const resetForm = useCallback(() => {

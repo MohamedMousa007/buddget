@@ -73,12 +73,12 @@ export function useRecurringDebtPaymentSheet() {
   const selectedDebt = debts.find((d) => d.id === selectedDebtId)
 
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- sync default currency when sheet opens */
+     
     if (isOpen && !prevIsOpen.current) {
       setPaymentCurrency(settings.baseCurrency)
     }
     prevIsOpen.current = isOpen
-    /* eslint-enable react-hooks/set-state-in-effect */
+     
   }, [isOpen, settings.baseCurrency])
 
   const resetForm = useCallback(() => {
