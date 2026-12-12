@@ -16,6 +16,28 @@ export const PRO_ANCHORS: Record<PriceRegion, { currency: string; monthly: numbe
 
 export const money = (currency: string, amount: number): string => formatAmount(amount, currency)
 
+/**
+ * `amount` written the way the store wrote `template` (its own price string, such as "$4.99", "AED 19.99" or
+ * "4,99 €"): same symbol, place, decimal mark and grouping, so a figure we work out sits beside the store's prices
+ * in the same form (BUD-139). Falls back to {@link money} when the template has no plain number to copy.
+ */
+export function inStoreFormat(template: string, amount: number, currency: string): string {
+  const match = template.match(/\d(?:[\d.,\u00a0\u202f' ]*\d)?/)
+  if (!match || !Number.isFinite(amount)) return money(currency, amount)
+  const num = match[0]
+  const lastSep = Math.max(num.lastIndexOf('.'), num.lastIndexOf(','))
+  const tail = lastSep >= 0 ? num.slice(lastSep + 1) : ''
+  // A separator followed by other than three digits is the decimal mark ("4.99"); three digits is grouping ("1,000").
+  const decimalMark = lastSep >= 0 && /^\d+$/.test(tail) && tail.length !== 3 ? num[lastSep] : null
+  const decimals = decimalMark ? tail.length : 0
+  const intPart = decimalMark ? num.slice(0, lastSep) : num
+  const group = intPart.match(/[^\d]/)?.[0] ?? (decimalMark === ',' ? '.' : decimalMark === '.' ? ',' : '')
+  const [whole, frac = ''] = amount.toFixed(decimals).split('.')
+  const grouped = group ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, group) : whole
+  const written = decimalMark ? `${grouped}${decimalMark}${frac}` : grouped
+  return `${template.slice(0, match.index)}${written}${template.slice((match.index ?? 0) + num.length)}`
+}
+
 export interface PlanDisplay {
   kind: 'annual' | 'monthly'
   price: string
@@ -41,8 +63,8 @@ export function planDisplays(options: readonly PlanOption[]): PlanDisplay[] {
     out.push({
       kind: 'annual',
       price: yearly.price,
-      perMonth: yearly.perMonth ?? (y.price > 0 ? money(y.currencyCode, y.price / 12) : null),
-      struck: m && twelve > y.price ? money(m.currencyCode, twelve) : null,
+      perMonth: yearly.perMonth ?? (y.price > 0 ? inStoreFormat(yearly.price, y.price / 12, y.currencyCode) : null),
+      struck: m && monthly && twelve > y.price ? inStoreFormat(monthly.price, twelve, m.currencyCode) : null,
       savePct: twelve > y.price ? Math.floor((1 - y.price / twelve) * 100) : 0,
       option: yearly,
     })

@@ -10,8 +10,8 @@ import { ModalShell } from '@/components/modals/ModalShell'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 import { CurrencyField } from '@/components/ui/CurrencyField'
 import { AmountField } from '@/components/ui/AmountField'
-import { scanDocument, ReceiptCaptureCancelled, type CapturedImage } from '@/lib/native/cameraScanner'
-import { isNative } from '@/lib/native/isNative'
+import { scanDocument, ReceiptCaptureCancelled, CameraUnavailable, type CapturedImage } from '@/lib/native/cameraScanner'
+import { getPlatform, isNative } from '@/lib/native/isNative'
 import { saveReceiptImage } from '@/lib/native/receiptImages'
 import { useFinanceStore } from '@/lib/store/useFinanceStore'
 import { isOnline } from '@/hooks/useNetworkStatus'
@@ -208,7 +208,7 @@ export function ReceiptScanSheet({ open, onClose, seed, onConfirmed }: ReceiptSc
           else setState('idle')
           return
         }
-        setError(e instanceof Error ? e.message : rc.errors.scannerFallback)
+        setError(e instanceof CameraUnavailable ? rc.errors.cameraBlocked(getPlatform()) : e instanceof Error ? e.message : rc.errors.scannerFallback)
         setState('error')
       }), [onClose, submitPhotos, rc])
   const runScan = useCallback((source: 'camera' | 'gallery') => {
@@ -410,6 +410,16 @@ export function ReceiptScanSheet({ open, onClose, seed, onConfirmed }: ReceiptSc
                 <RefreshCcw className="h-4 w-4" /> {rc.scanAgain}
               </Button>
             )}
+            {photos.length === 0 ? (
+              <Button
+                type="button"
+                onClick={() => void runScan('gallery')}
+                variant="outline"
+                size="touch"
+              >
+                <Images className="h-4 w-4" /> {rc.chooseGallery}
+              </Button>
+            ) : null}
           </Centered>
         </div>
       ) : null}

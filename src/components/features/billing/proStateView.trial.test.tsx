@@ -33,8 +33,8 @@ describe('the trial "Keep Pro" panel (App Store 3.1.2)', () => {
   it('carries Restore purchases, Terms, Privacy and the renewal fine print', () => {
     const html = renderToStaticMarkup(createElement(ProStateView, { me: trialMe }))
     expect(html).toContain('Restore purchases')
-    expect(html).toContain('href="/terms"')
-    expect(html).toContain('href="/privacy"')
+    expect(html).toContain('href="/legal/terms"')
+    expect(html).toContain('href="/legal/privacy"')
     expect(html).toContain('Renews until you cancel')
   })
   it('while the store has not answered: a skeleton where the prices go, no price anywhere', () => {
@@ -86,8 +86,8 @@ describe('the Free plans page before and without the store', () => {
     expect(html).not.toMatch(A_PRICE)
     expect(html).not.toContain('role="radiogroup"')
     expect(html).toContain('Restore purchases')
-    expect(html).toContain('href="/terms"')
-    expect(html).toContain('href="/privacy"')
+    expect(html).toContain('href="/legal/terms"')
+    expect(html).toContain('href="/legal/privacy"')
     expect(html).toContain('Renews until you cancel')
   })
 

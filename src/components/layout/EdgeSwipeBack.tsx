@@ -19,8 +19,9 @@ const computed = (el: EdgeTarget) => {
  * iOS left-edge swipe = the app's back action (BDG-017). WKWebView's own back-forward gesture stays
  * off: it pops history before the back guards can close a sheet, goes back from tab roots, and has
  * no Flow fallback. Android's system back gesture arrives as Capacitor `backButton` instead.
+ * `onBack` replaces the shell's back action, for pages that render outside the shell.
  */
-export function EdgeSwipeBack() {
+export function EdgeSwipeBack({ onBack }: { onBack?: () => void } = {}) {
   useEffect(() => {
     if (!isIOS()) return
     let tracking = false
@@ -49,6 +50,8 @@ export function EdgeSwipeBack() {
       tracking = false
       const t = e.changedTouches[0]
       if (!t || swipeVerdict(t.clientX - startX, t.clientY - startY, rtl, true) !== 'back') return
+      // A page outside the shell (legal pages) brings its own way back.
+      if (onBack) { onBack(); return }
       const settings = useSettingsStore.getState()
       goBack('ios', {
         runGuards: runBackGuards,
@@ -73,7 +76,7 @@ export function EdgeSwipeBack() {
       window.removeEventListener('touchend', onEnd)
       window.removeEventListener('touchcancel', onCancel)
     }
-  }, [])
+  }, [onBack])
 
   return null
 }

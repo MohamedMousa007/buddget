@@ -28,10 +28,27 @@ export class ReceiptCaptureCancelled extends Error {
   }
 }
 
+/**
+ * Thrown when the camera can't be used: permission refused, or no camera (the iOS simulator). The photo library
+ * still works, so callers offer it beside the message.
+ */
+export class CameraUnavailable extends Error {
+  constructor() {
+    super('Camera unavailable')
+    this.name = 'CameraUnavailable'
+  }
+}
+
 /** Matches the varied cancel messages Capacitor Camera throws across platforms. */
 function isCaptureCancellation(e: unknown): boolean {
   const m = String(e instanceof Error ? e.message : e).toLowerCase()
   return /cancel/.test(m) || /no image/.test(m) || m.includes('user cancelled')
+}
+
+/** Matches the plugin's "no camera on this device" rejections (iOS simulator, devices without one). */
+function isNoCamera(e: unknown): boolean {
+  const m = String(e instanceof Error ? e.message : e).toLowerCase()
+  return m.includes('camera') && (m.includes('not available') || m.includes('unavailable') || m.includes('simulator'))
 }
 
 /**
@@ -83,14 +100,13 @@ async function captureNative(source: 'camera' | 'gallery'): Promise<CapturedImag
   const cam = await import('@capacitor/camera')
   const { Camera, CameraResultType, CameraSource } = cam
 
-  // Explicit permission request before accessing hardware — avoids silent failure.
-  const permCheck = await Camera.checkPermissions()
-  if (permCheck.camera !== 'granted') {
-    const req = await withNativeFlow(() => Camera.requestPermissions({ permissions: ['camera'] }))
-    if (req.camera !== 'granted') {
-      throw new Error(
-        'Camera access denied. Please go to Settings → Apps → buddget → Permissions and enable Camera.'
-      )
+  // Camera only: ask before opening it, so a refusal is a clear message, not a silent failure. The photo library
+  // never needs camera permission (iOS's picker needs none, and the plugin asks for photos itself where it must).
+  if (source === 'camera') {
+    const permCheck = await Camera.checkPermissions()
+    if (permCheck.camera !== 'granted') {
+      const req = await withNativeFlow(() => Camera.requestPermissions({ permissions: ['camera'] }))
+      if (req.camera !== 'granted') throw new CameraUnavailable()
     }
   }
 
@@ -107,6 +123,8 @@ async function captureNative(source: 'camera' | 'gallery'): Promise<CapturedImag
   } catch (e) {
     // User backed out of the camera/picker — silent cancel, not a failure.
     if (isCaptureCancellation(e)) throw new ReceiptCaptureCancelled()
+    // No camera on this device (the iOS simulator): same as a refusal, the library still works.
+    if (source === 'camera' && isNoCamera(e)) throw new CameraUnavailable()
     throw e
   }
 

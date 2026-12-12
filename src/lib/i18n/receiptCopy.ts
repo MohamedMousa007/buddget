@@ -11,6 +11,8 @@ export interface ReceiptScanCopy {
     scanFallback: string
     scannerFallback: string
     storedImageUnreadable: string
+    /** The camera can't be used (permission refused, or no camera): where to turn it on, and that a photo works too. */
+    cameraBlocked: (platform: 'ios' | 'android' | 'web') => string
   }
   openingCamera: string
   openingCameraHint: string
@@ -57,6 +59,10 @@ export const receiptScanCopyEn: ReceiptScanCopy = {
     scanFallback: 'Couldn’t scan that receipt. Try again.',
     scannerFallback: 'Couldn’t open the scanner. Try again.',
     storedImageUnreadable: 'Couldn’t read the stored receipt image.',
+    cameraBlocked: (platform) =>
+      platform === 'android'
+        ? 'buddget can’t use the camera here. Turn on Camera in Settings → Apps → buddget → Permissions, or choose a photo instead.'
+        : 'buddget can’t use the camera here. Turn on Camera in Settings → buddget, or choose a photo instead.',
   },
   openingCamera: 'Opening camera…',
   openingCameraHint: 'Line up your receipt and capture it.',
@@ -104,6 +110,10 @@ export const receiptScanCopyAr: ReceiptScanCopy = {
     scanFallback: 'تعذّر مسح هذا الإيصال. حاول مرة أخرى.',
     scannerFallback: 'تعذّر فتح الماسح. حاول مرة أخرى.',
     storedImageUnreadable: 'تعذّرت قراءة صورة الإيصال المحفوظة.',
+    cameraBlocked: (platform) =>
+      platform === 'android'
+        ? 'لا يمكن لبادجت استخدام الكاميرا هنا. فعّل الكاميرا من الإعدادات ثم التطبيقات ثم buddget ثم الأذونات، أو اختر صورة بدلاً من ذلك.'
+        : 'لا يمكن لبادجت استخدام الكاميرا هنا. فعّل الكاميرا من الإعدادات ثم buddget، أو اختر صورة بدلاً من ذلك.',
   },
   openingCamera: 'جارٍ فتح الكاميرا…',
   openingCameraHint: 'وجّه الكاميرا نحو الإيصال والتقطه.',

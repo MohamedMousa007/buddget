@@ -71,8 +71,8 @@ export function StoreLinks({ onRestore, disabled }: { onRestore: () => void; dis
   return (
     <div className="flex flex-wrap items-center justify-center gap-1">
       <Button size="touch" variant="ghost" disabled={disabled} onClick={onRestore} className="text-xs text-[var(--color-brand-text-secondary)] underline">{p.restoreLink}</Button>
-      <Button size="touch" variant="ghost" nativeButton={false} render={<Link href="/terms" />} className="text-xs text-[var(--color-brand-text-secondary)] underline">{c.plans.terms}</Button>
-      <Button size="touch" variant="ghost" nativeButton={false} render={<Link href="/privacy" />} className="text-xs text-[var(--color-brand-text-secondary)] underline">{c.plans.privacyLink}</Button>
+      <Button size="touch" variant="ghost" nativeButton={false} render={<Link href="/legal/terms" />} className="text-xs text-[var(--color-brand-text-secondary)] underline">{c.plans.terms}</Button>
+      <Button size="touch" variant="ghost" nativeButton={false} render={<Link href="/legal/privacy" />} className="text-xs text-[var(--color-brand-text-secondary)] underline">{c.plans.privacyLink}</Button>
     </div>
   )
 }

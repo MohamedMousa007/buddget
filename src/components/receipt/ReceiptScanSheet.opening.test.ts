@@ -12,7 +12,8 @@ const h = vi.hoisted(() => ({ native: true }))
 vi.mock('@/lib/native/isNative', () => ({ isNative: () => h.native, isAndroid: () => false, isIOS: () => h.native, getPlatform: () => (h.native ? 'ios' : 'web') }))
 vi.mock('@/lib/native/cameraScanner', () => {
   class ReceiptCaptureCancelled extends Error {}
-  return { ReceiptCaptureCancelled, scanDocument: vi.fn() }
+  class CameraUnavailable extends Error {}
+  return { ReceiptCaptureCancelled, CameraUnavailable, scanDocument: vi.fn() }
 })
 vi.mock('@/lib/apiBase', () => ({ apiFetchAuth: vi.fn() }))
 vi.mock('@/lib/i18n', async () => {
@@ -54,6 +55,17 @@ function withProp(node: unknown, prop: string): ReactElement<Record<string, unkn
     const el = node as ReactElement<Record<string, unknown>>
     if (prop in el.props) return el
     return withProp(el.props.children, prop)
+  }
+  return null
+}
+/** The first element with an onClick whose own text includes `label`. */
+function findButton(node: unknown, label: string): ReactElement<Record<string, unknown>> | null {
+  if (Array.isArray(node)) {
+    for (const n of node) { const f = findButton(n, label); if (f) return f }
+  } else if (node && typeof node === 'object' && 'props' in node) {
+    const el = node as ReactElement<Record<string, unknown>>
+    if (typeof el.props.onClick === 'function' && words(el.props.children).includes(label)) return el
+    return findButton(el.props.children, label)
   }
   return null
 }
@@ -122,6 +134,28 @@ describe('the receipt sheet on a phone', () => {
     s.set({ open: true })
     expect(scan).toHaveBeenCalledTimes(2)
     expect(s.text()).toContain(rc.openingCamera)
+  })
+
+  it('when the camera cannot be used, it says so for this phone and offers a photo from the library (BUD-138)', async () => {
+    const { CameraUnavailable } = await import('@/lib/native/cameraScanner')
+    scan.mockRejectedValueOnce(new CameraUnavailable())
+    const s = mount({ open: true })
+    await s.view.actAsync(flush)
+    expect(s.text()).toContain(rc.errors.cameraBlocked('ios'))
+    expect(s.text().join(' ')).not.toContain('Camera access denied')
+    const gallery = findButton(s.view.result.current, rc.chooseGallery)
+    expect(gallery).not.toBeNull()
+    scan.mockReturnValue(new Promise(() => {}))
+    s.view.act(() => (gallery!.props.onClick as () => void)())
+    expect(scan).toHaveBeenLastCalledWith('gallery')
+  })
+
+  it('any other failure before a photo exists also offers the library beside Scan again', async () => {
+    scan.mockRejectedValueOnce(new Error('scanner broke'))
+    const s = mount({ open: true })
+    await s.view.actAsync(flush)
+    expect(findButton(s.view.result.current, rc.scanAgain)).not.toBeNull()
+    expect(findButton(s.view.result.current, rc.chooseGallery)).not.toBeNull()
   })
 
   it('backing out of the scanner closes the sheet', async () => {

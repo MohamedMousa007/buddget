@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { BillingMe } from '@/lib/billing/billingStore'
 import type { PlanOption } from '@/lib/billing/planOptions'
 import type { ProThisMonth } from '@/lib/loyalty/rewardsTypes'
-import { isStoreSubscriber, monthView, multipleLabel, planDisplays, planPageStateOf } from './planBilling'
+import { inStoreFormat, isStoreSubscriber, money, monthView, multipleLabel, planDisplays, planPageStateOf } from './planBilling'
 
 const me = (over: Partial<BillingMe>): BillingMe => ({ planKey: 'free', planName: 'Free', status: 'active', trialEndsAt: null, billingEnabled: true, sparks: null, ...over })
 const sub = { fromStore: true, billingIssue: false, graceEndsAt: null, willRenew: true, renewsAt: '2027-11-17T00:00:00Z', productId: 'pro_annual', memberSince: '2026-11-17T00:00:00Z' }
@@ -35,6 +35,23 @@ describe('the plans block prices', () => {
     expect(yearly).toMatchObject({ price: '120.00 AED', perMonth: '10.00 AED', struck: '240.00 AED', savePct: 50 })
     expect(yearly!.option.kind).toBe('annual')
     expect(monthly!.price).toBe('20.00 AED')
+  })
+  it('twelve months struck through are written like the store\'s own prices (BUD-139: not "59.88 USD" beside "$24.99")', () => {
+    const option = (kind: 'annual' | 'monthly', price: number, priceString: string, perMonth: string | null = null): PlanOption => ({ kind, price: priceString, perMonth, pkg: { product: { price, currencyCode: 'USD', priceString } } as PlanOption['pkg'] })
+    const [yearly] = planDisplays([option('annual', 24.99, '$24.99'), option('monthly', 4.99, '$4.99')])
+    expect(yearly).toMatchObject({ price: '$24.99', struck: '$59.88', perMonth: '$2.08' })
+  })
+  it('copies the store\'s symbol, place, decimal mark and grouping', () => {
+    expect(inStoreFormat('$4.99', 59.88, 'USD')).toBe('$59.88')
+    expect(inStoreFormat('AED 19.99', 239.88, 'AED')).toBe('AED 239.88')
+    expect(inStoreFormat('69.99 EGP', 839.88, 'EGP')).toBe('839.88 EGP')
+    expect(inStoreFormat('4,99 €', 59.88, 'EUR')).toBe('59,88 €')
+    expect(inStoreFormat('1.234,50 €', 14814, 'EUR')).toBe('14.814,00 €')
+    expect(inStoreFormat('$1,000', 12000, 'USD')).toBe('$12,000')
+    expect(inStoreFormat('¥500', 6000, 'JPY')).toBe('¥6000')
+  })
+  it('falls back to the app\'s own format when the store string has no plain number', () => {
+    expect(inStoreFormat('٤٫٩٩ US$', 59.88, 'USD')).toBe(money('USD', 59.88))
   })
 })
 
