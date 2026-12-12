@@ -17,6 +17,7 @@
     "cap:android": "npm run cap:build && npx cap open android",
     "cap:ios": "npm run cap:build && npx cap open ios",
     "cap:sync": "npx cap sync",
+    "native:dev": "bash scripts/native-dev.sh",
     "postinstall": "node scripts/patch-android-plugins.mjs",
     "eval:ai": "RUN_AI_EVAL=1 vitest run src/lib/ai/buddgy.eval.test.ts",
     "test:pg": "bash scripts/qa/setup.sh && QA_PG_URL=${QA_PG_URL:-postgres://postgres@localhost:54329/qa} vitest run --no-file-parallelism --reporter=verbose .pg.test.ts"
