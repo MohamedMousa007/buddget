@@ -18,6 +18,8 @@
 # Usage: bash scripts/native-dev.sh [--ios-only | --android-only] [--device "iPhone 17"] [--api https://dev.buddget.app]
 #                                   [--testflight]
 #   or:  npm run native:dev -- [same options]
+# Node gets 4 GB for the web build; BUDDGET_NODE_HEAP=<MB> changes that (e.g. BUDDGET_NODE_HEAP=3072 npm run native:dev).
+# Quit Xcode, Simulator and other heavy apps first on an 8 GB Mac.
 #
 # Needs on this Mac: Xcode with an iOS simulator runtime, a complete .env.local (see .env.example) and the two Firebase
 # files. Android also needs a JDK 21 (~/Library/Java) and the Android SDK (~/Library/Android/sdk).
@@ -84,12 +86,12 @@ trap cleanup EXIT
 pkill -f "$ROOT/node_modules/.*next build" 2>/dev/null && echo "Stopped a leftover next build." || true
 rm -rf .next
 
-# The web build needs more memory than Node's default. Use 6 GB, or 3/4 of this Mac's memory if that is less.
-# A NODE_OPTIONS you set yourself wins.
+# The web build needs more memory than Node's default (about 2 GB runs out). 4 GB is enough and is what works on an
+# 8 GB MacBook Air; 6 GB froze and restarted that Mac (Dec 12). Change it with BUDDGET_NODE_HEAP=<MB>.
+# A NODE_OPTIONS you set yourself wins over both.
 if [ -z "${NODE_OPTIONS:-}" ]; then
-  MEM_MB=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 8589934592) / 1048576 ))
-  HEAP=$(( MEM_MB * 3 / 4 ))
-  [ "$HEAP" -gt 6144 ] && HEAP=6144
+  HEAP="${BUDDGET_NODE_HEAP:-4096}"
+  case "$HEAP" in ''|*[!0-9]*) echo "BUDDGET_NODE_HEAP must be a number of MB, got '$HEAP'" >&2; exit 1 ;; esac
   export NODE_OPTIONS="--max-old-space-size=$HEAP"
 fi
 echo "== Node memory: $NODE_OPTIONS"
