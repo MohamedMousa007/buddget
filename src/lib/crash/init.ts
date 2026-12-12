@@ -39,7 +39,8 @@ async function loadSentry(): Promise<void> {
       dsn: DSN,
       release: `buddget@${APP_CLIENT_VERSION}`,
       dist: build,
-      environment: IN_DEV ? 'development' : 'production',
+      // native-dev.sh tags dev builds (simulator, dev TestFlight) so they stay out of production crash data.
+      environment: IN_DEV ? 'development' : process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT?.trim() || 'production',
       enableNative: isNative(),
       sendDefaultPii: false,
       tracesSampleRate: 0,

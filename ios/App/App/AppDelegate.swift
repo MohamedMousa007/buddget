@@ -23,7 +23,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 #if DEBUG
                 options.environment = "development"
                 #else
-                options.environment = "production"
+                // scripts/native-dev.sh sets SENTRY_ENVIRONMENT=dev for dev TestFlight builds; store builds leave it empty.
+                let env = (info?["SentryEnvironment"] as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
+                options.environment = env.isEmpty || env.hasPrefix("$(") ? "production" : env
                 #endif
                 // Native reports bypass the JS scrubber (src/lib/crash/scrub.ts): keep type, stack and thread, drop free text that could carry SMS content or amounts.
                 options.beforeSend = { event in
